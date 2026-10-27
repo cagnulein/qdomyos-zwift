@@ -18,6 +18,7 @@
 #include "../../src/fit-sdk/fit_record_mesg.hpp"
 #include "../../src/fit-sdk/fit_session_mesg.hpp"
 #include "../../src/fit-sdk/fit_lap_mesg.hpp"
+#include "../../src/fit-sdk/fit_user_profile_mesg.hpp"
 #include <fstream>
 #include <vector>
 
@@ -632,6 +633,99 @@ TEST(QFitExport, TreadmillGradePreservesFractionalIncline) {
     verify(TREADMILL, FIT_SPORT_RUNNING, "running_grade.fit");
     verify(TREADMILL, FIT_SPORT_WALKING, "walking_grade.fit");
     verify(BIKE, FIT_SPORT_CYCLING, "cycling_no_grade.fit");
+}
+
+TEST(QFitExport, LongStringsAreCutTo254Utf8Bytes) {
+    QTemporaryDir tempDir;
+    ASSERT_TRUE(tempDir.isValid());
+    QList<SessionLine> workout;
+    const QDateTime start = QDateTime::currentDateTime();
+    for (int i = 0; i < 3; ++i) {
+        SessionLine line;
+        line.time = start.addSecs(i);
+        line.elapsedTime = i;
+        line.speed = 20.0;
+        line.distance = i * 0.01;
+        workout.append(line);
+    }
+
+    struct NicknameReader : fit::MesgListener {
+        QString nickname;
+        void OnMesg(fit::Mesg &mesg) override {
+            if (mesg.GetNum() != FIT_MESG_NUM_USER_PROFILE)
+                return;
+            const FIT_WSTRING name = fit::UserProfileMesg(mesg).GetFriendlyName();
+            nickname = QString::fromWCharArray(name.c_str(), static_cast<int>(name.size()));
+        }
+    };
+
+    QSettings settings;
+    const QString key = QZSettings::user_nickname;
+    struct RestoreSetting {
+        QSettings &settings;
+        QString key;
+        bool existed;
+        QVariant previous;
+        ~RestoreSetting() {
+            if (existed)
+                settings.setValue(key, previous);
+            else
+                settings.remove(key);
+            settings.sync();
+        }
+    } restore{settings, key, settings.contains(key), settings.value(key)};
+
+    // UTF-8 bytes of one character: a - 1, zhe - 2, euro - 3, emoji (a surrogate pair in UTF-16) - 4
+    const QString a = QStringLiteral("a");
+    const QString zhe = QString(QChar(0x0416));
+    const QString euro = QString(QChar(0x20AC));
+    const QString emoji = QString(QChar(0xD83D)) + QChar(0xDEB4);
+    struct Case {
+        const char *name;
+        QString text;
+        QString expected;
+    };
+    const std::vector<Case> cases = {
+        {"254 bytes", a.repeated(254), a.repeated(254)},
+        {"254 bytes, Cyrillic", zhe.repeated(127), zhe.repeated(127)},
+        {"255 bytes", a.repeated(255), a.repeated(254)},
+        {"256 bytes", a.repeated(256), a.repeated(254)},
+        {"300 bytes", a.repeated(300), a.repeated(254)},
+        {"300 bytes, Cyrillic", zhe.repeated(150), zhe.repeated(127)},
+        {"Cyrillic letter on the limit", a + zhe.repeated(150), a + zhe.repeated(126)},
+        {"3-byte character on the limit", a.repeated(252) + euro, a.repeated(252)},
+        {"emoji ends at 255 bytes", a.repeated(251) + emoji, a.repeated(251)},
+        {"emoji starts at 254 bytes", a.repeated(253) + emoji, a.repeated(253)},
+    };
+
+    int number = 0;
+    for (const Case &c : cases) {
+        SCOPED_TRACE(c.name);
+        settings.setValue(key, c.text);
+        settings.sync();
+        const QString path = tempDir.filePath(QString::number(number++) + ".fit");
+        qfit::save(path, workout, BIKE, QFIT_PROCESS_NONE, FIT_SPORT_CYCLING, c.text, "Test Device", c.text, c.text,
+                   c.text, c.text);
+
+        std::ifstream file(path.toLocal8Bit().constData(), std::ios::binary);
+        ASSERT_TRUE(file.is_open());
+        fit::Decode decoder;
+        NicknameReader reader;
+        EXPECT_TRUE(decoder.Read(file, reader));
+        file.close();
+        EXPECT_STREQ(c.expected.toUtf8().constData(), reader.nickname.toUtf8().constData());
+
+        QList<SessionLine> reopened;
+        FIT_SPORT sport = FIT_SPORT_INVALID;
+        QString title, source, pelotonId, pelotonUrl, program;
+        qfit::open(path, &reopened, &sport, &title, &source, &pelotonId, &pelotonUrl, &program);
+        EXPECT_EQ(workout.size(), reopened.size());
+        EXPECT_STREQ(c.expected.toUtf8().constData(), title.toUtf8().constData());
+        EXPECT_STREQ(c.expected.toUtf8().constData(), source.toUtf8().constData());
+        EXPECT_STREQ(c.expected.toUtf8().constData(), pelotonId.toUtf8().constData());
+        EXPECT_STREQ(c.expected.toUtf8().constData(), pelotonUrl.toUtf8().constData());
+        EXPECT_STREQ(c.expected.toUtf8().constData(), program.toUtf8().constData());
+    }
 }
 
 TEST(FitDatabasePaths, OldAbsolutePathsBecomeRelative) {
