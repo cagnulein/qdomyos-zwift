@@ -22,7 +22,7 @@ ApplicationWindow {
     // getTopPadding()/getBottomPadding(), and the status bar stays
     // (AndroidStatusBar.setSystemBarsColor). Qt 6.9+ does this itself with
     // Qt::ExpandedClientAreaHint and QWindow::safeAreaMargins(), none of it in Qt 5.15
-    visibility: Qt.platform.os === "ios" && settings.ui_modern ? Window.FullScreen : Qt.WindowFullScreen
+    visibility: Qt.platform.os === "ios" && uiLookSettings.ui_modern ? Window.FullScreen : Qt.WindowFullScreen
     visible: true
 	 objectName: "stack"
     title: Qt.platform.os === "ios" ? "" : qsTr("qDomyos-Zwift")
@@ -102,14 +102,14 @@ ApplicationWindow {
         if (Qt.platform.os === "ios") return iosInsetLeft();
         if (Qt.platform.os !== "android" || AndroidStatusBar.apiLevel < 31) return 0;
         return (Screen.orientation === Qt.LandscapeOrientation || Screen.orientation === Qt.InvertedLandscapeOrientation) ?
-               (settings.android_landscape_cutout_margin ? AndroidStatusBar.leftInset : AndroidStatusBar.systemBarLeftInset) : 0;
+               (cutoutMarginSettings.android_landscape_cutout_margin ? AndroidStatusBar.leftInset : AndroidStatusBar.systemBarLeftInset) : 0;
     }
 
     function getRightPadding() {
         if (Qt.platform.os === "ios") return iosInsetRight();
         if (Qt.platform.os !== "android" || AndroidStatusBar.apiLevel < 31) return 0;
         return (Screen.orientation === Qt.LandscapeOrientation || Screen.orientation === Qt.InvertedLandscapeOrientation) ?
-               (settings.android_landscape_cutout_margin ? AndroidStatusBar.rightInset : AndroidStatusBar.systemBarRightInset) : 0;
+               (cutoutMarginSettings.android_landscape_cutout_margin ? AndroidStatusBar.rightInset : AndroidStatusBar.systemBarRightInset) : 0;
     }
 
     // Side margin for text, after the Material 3 window margins (16 on compact windows
@@ -236,8 +236,6 @@ ApplicationWindow {
         property string profile_name: "default"        
         property string theme_status_bar_background_color: "#800080"
         property bool volume_change_gears: false
-        property string peloton_username: "username"
-        property string peloton_password: "password"
 
         property bool gym_mode: false
 
@@ -307,27 +305,42 @@ ApplicationWindow {
         property string shortcut_lap: ""
         property string shortcut_start_stop: ""
         property string shortcut_stop: ""
-        property bool android_landscape_cutout_margin: true
-        property bool android_landscape_cutout_prompt_shown: false
+    }
+
+    // The keys the window writes itself sit in copies of their own, like the one of profiles.qml.
+    // A change of any property makes Qt.labs.settings write every property of its copy, and the
+    // copy above holds what was read at start: with these keys in it, a write here put back the
+    // old values of the settings changed on the settings page since then (gym mode, shortcuts)
+    Settings {
+        id: textScaleSettings
+        Component.onCompleted: retakeSettingsSnapshot(textScaleSettings)
+        // the settings page writes both through setTextScaleOption too, so one is not stale when
+        // the other is written (a profile loaded from C++ asks for a restart anyway)
         property int ui_text_scale: 100
         property bool ui_text_scale_system: true
+    }
+    Settings {
+        id: uiLookSettings
+        Component.onCompleted: retakeSettingsSnapshot(uiLookSettings)
+        // written by ui.setOption(): the settings page (Appearance, Theme, Accent, the switch of
+        // the modern look) and Yes in the question about the modern look
         property bool ui_modern: false
         property string ui_theme: "graphite"
         property string ui_accent: "violet"
         property string ui_theme_mode: "auto"
     }
 
-    // Modern look (settings.ui_modern, off by default), switched in Settings > General UI
+    // Modern look (ui_modern, off by default), switched in Settings > General UI
     // Options. Pages and Ui* components read the palette
     // and the text sizes through window.ui; with ui.modern off every page keeps its classic look,
     // and nothing here asks the system for its theme
     readonly property QtObject ui: QtObject {
-        readonly property bool modern: settings.ui_modern
+        readonly property bool modern: uiLookSettings.ui_modern
 
         // Appearance: "auto" follows the night mode of the phone (dark on Android before 10 and
         // iOS before 13, which have no dark theme), "dark" and "light" are fixed. The classic look
         // is always dark.
-        readonly property string themeMode: settings.ui_theme_mode
+        readonly property string themeMode: uiLookSettings.ui_theme_mode
         property bool systemDark: true
         readonly property bool dark: !modern || themeMode === "dark" || (themeMode !== "light" && systemDark)
 
@@ -362,8 +375,8 @@ ApplicationWindow {
             "violet": "#6444BE", "blue": "#1B59B3", "teal": "#00675B",
             "green": "#26682A", "orange": "#984200", "pink": "#A32C62"
         })
-        readonly property var t: dark ? (themes[settings.ui_theme] || themes["graphite"])
-                                      : (lightThemes[settings.ui_theme] || lightThemes["graphite"])
+        readonly property var t: dark ? (themes[uiLookSettings.ui_theme] || themes["graphite"])
+                                      : (lightThemes[uiLookSettings.ui_theme] || lightThemes["graphite"])
         readonly property var a: dark ? accents : lightAccents
 
         // The system is asked only while the modern look is on
@@ -385,9 +398,9 @@ ApplicationWindow {
         // dark page and a dark one on a light page
         readonly property color inverseSurface: t.inverseSurface
         readonly property color inverseText: t.inverseText
-        readonly property color accent: a[settings.ui_accent] || a["violet"]
+        readonly property color accent: a[uiLookSettings.ui_accent] || a["violet"]
         // the name of the accent: UiButton.inverse takes the one of the opposite theme
-        readonly property string accentName: settings.ui_accent
+        readonly property string accentName: uiLookSettings.ui_accent
         readonly property color accentInk: dark ? "#12101A" : "#FFFFFF"
         readonly property color danger: dark ? "#FF8A80" : "#C62828"
         readonly property color ok: dark ? "#7EDC8A" : "#2E7D32"
@@ -440,7 +453,7 @@ ApplicationWindow {
         // The app font (12 on the emulator, not the Material 14): labels, fields, buttons, lists
         readonly property int fontBase: fontPx(window.appFontPx)
 
-        readonly property string themeName: settings.ui_theme
+        readonly property string themeName: uiLookSettings.ui_theme
 
         function alpha(c, a) { return Qt.rgba(c.r, c.g, c.b, a) }
         // A title without its emoji ("Maps 🗺️", "Video 🎥"): Qt 5 on Android draws no colour emoji
@@ -480,11 +493,11 @@ ApplicationWindow {
         // The settings page has its own Settings object, which the window's does not hear
         // about until a restart: it writes through here, so the look changes at once
         function setOption(key, value) {
-            settings[key] = value
+            uiLookSettings[key] = value
         }
         // ...and reads through here ("Changed" and the cards of the settings search): the copy of
         // the window is the one that applies the look
-        function option(key) { return settings[key] }
+        function option(key) { return uiLookSettings[key] }
         // Zone colours of the tiles are made for a dark page: darker ones on a light page
         function zoneInk(c) { return dark ? c : Qt.darker(c, 1.7) }
 
@@ -557,6 +570,23 @@ ApplicationWindow {
         function onDarkChanged() { window.applySystemBars() }
         function onModernChanged() { window.applySystemBars() }
     }
+    Settings {
+        id: pelotonLoginSettings
+        Component.onCompleted: retakeSettingsSnapshot(pelotonLoginSettings)
+        // written together, by the Peloton authentication question
+        property string peloton_username: "username"
+        property string peloton_password: "password"
+    }
+    // The two cutout keys apart: the flag is written while the margin may have been changed on
+    // the settings page, which this copy does not know of
+    Settings {
+        id: cutoutMarginSettings
+        property bool android_landscape_cutout_margin: true
+    }
+    Settings {
+        id: cutoutPromptSettings
+        property bool android_landscape_cutout_prompt_shown: false
+    }
 
     // Text size of the app (not the tiles, they follow ui_zoom). On Android and iOS it follows the
     // system text size by default, capped so the fixed-height rows still fit; otherwise ui_text_scale.
@@ -565,9 +595,9 @@ ApplicationWindow {
     readonly property bool systemTextScaleAvailable: Qt.platform.os === "android" || Qt.platform.os === "ios"
     readonly property real systemTextScaleCap: 1.5
     property real systemTextScale: AndroidStatusBar.systemFontScale()
-    readonly property real textScale: systemTextScaleAvailable && settings.ui_text_scale_system
+    readonly property real textScale: systemTextScaleAvailable && textScaleSettings.ui_text_scale_system
         ? Math.max(0.8, Math.min(systemTextScaleCap, systemTextScale))
-        : Math.max(0.8, Math.min(1.7, settings.ui_text_scale / 100))
+        : Math.max(0.8, Math.min(1.7, textScaleSettings.ui_text_scale / 100))
     // At 100 % every size stays exactly as before
     function fontPx(base) { return textScale === 1 ? base : Math.round(base * textScale) }
     // On iOS the app font is not the one of the controls: Qt gives it the size of the body text,
@@ -623,7 +653,7 @@ ApplicationWindow {
     // The settings page has its own Settings object, which this one does not hear about until a
     // restart: the text size options are written through here, so the size changes at once
     function setTextScaleOption(key, value) {
-        settings[key] = value
+        textScaleSettings[key] = value
     }
     // The system text size is changed in the phone settings, while QZ is in the background
     Connections {
@@ -884,8 +914,8 @@ ApplicationWindow {
            informativeText: qsTr("Peloton has moved to a new authentication system. Username and password are no longer required.\n\nWould you like to switch to the new authentication method now?")
            buttons: (MessageDialog.Yes | MessageDialog.No)
            onYesClicked: {
-               settings.peloton_username = "username"
-               settings.peloton_password = "password"
+               pelotonLoginSettings.peloton_username = "username"
+               pelotonLoginSettings.peloton_password = "password"
                stackView.push("WebPelotonAuth.qml")
                peloton_connect_clicked()
            }
@@ -899,7 +929,7 @@ ApplicationWindow {
        running: true
        repeat: false
        onTriggered: {
-           if (settings.peloton_password !== "password") {
+           if (pelotonLoginSettings.peloton_password !== "password") {
                popupPelotonAuth.visible = true
            }
        }
@@ -1235,16 +1265,27 @@ ApplicationWindow {
     // the content go under the cutout instead. The delay lets the rotation settle first.
     readonly property bool landscapeCutoutPromptDue: Qt.platform.os === "android" && AndroidStatusBar.apiLevel >= 31 &&
         (Screen.orientation === Qt.LandscapeOrientation || Screen.orientation === Qt.InvertedLandscapeOrientation) &&
-        settings.android_landscape_cutout_margin && !settings.android_landscape_cutout_prompt_shown &&
+        cutoutMarginSettings.android_landscape_cutout_margin && !cutoutPromptSettings.android_landscape_cutout_prompt_shown &&
         // the cutout safe inset also covers curved (waterfall) edges, which are not a camera
         (AndroidStatusBar.leftInset > Math.max(AndroidStatusBar.systemBarLeftInset, AndroidStatusBar.waterfallLeftInset) ||
          AndroidStatusBar.rightInset > Math.max(AndroidStatusBar.systemBarRightInset, AndroidStatusBar.waterfallRightInset))
+    // The settings page keeps both cutout keys in its own copy, read when it opened, and its next
+    // write would put back what it read: the question waits until that page is closed
+    readonly property bool settingsPageInStack: stackView.depth > 1 &&
+        stackView.find(function(item) { return typeof item.showSettingsSearch === "function" }) !== null
 
     Timer {
         interval: 5000
-        running: window.landscapeCutoutPromptDue
+        running: window.landscapeCutoutPromptDue && !window.settingsPageInStack
         onTriggered: {
-            settings.android_landscape_cutout_prompt_shown = true
+            // the margin may have been switched off on the settings page since this copy read it:
+            // then take that value and do not ask (read back as a bool, or "false" from the file)
+            var margin = cutoutMarginSettings.value("android_landscape_cutout_margin", true)
+            if (margin === false || margin === "false") {
+                cutoutMarginSettings.android_landscape_cutout_margin = false
+                return
+            }
+            cutoutPromptSettings.android_landscape_cutout_prompt_shown = true
             popupLandscapeCutout.visible = true
         }
     }
@@ -1254,7 +1295,7 @@ ApplicationWindow {
         text: qsTr("Camera Cutout")
         informativeText: qsTr("In landscape, QZ keeps a margin on the camera side so the camera hole does not cover the content.\nDo you want to use the full screen width instead?\n\nYou can change it later in Settings > General UI Options > Keep Content Clear of the Camera Cutout.")
         buttons: (MessageDialog.Yes | MessageDialog.No)
-        onYesClicked: settings.android_landscape_cutout_margin = false
+        onYesClicked: cutoutMarginSettings.android_landscape_cutout_margin = false
         onNoClicked: this.visible = false
         visible: false
     }
