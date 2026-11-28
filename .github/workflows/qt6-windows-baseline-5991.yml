@@ -1,5 +1,5 @@
 name: Qt6 Windows baseline 5991
-on: [push, workflow_dispatch]
+on: [push, pull_request, workflow_dispatch]
 jobs:
   windows-msvc:
     runs-on: windows-2022
