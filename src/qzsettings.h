@@ -3560,6 +3560,9 @@ class QZSettings {
     static const QString chart_smooth_lines;
     static constexpr int default_chart_smooth_lines = 0;
 
+    static const QString virtual_treadmill_send_distance;
+    static constexpr bool default_virtual_treadmill_send_distance = true;
+
     /**
      * @brief Write the QSettings values using the constants from this namespace.
      * @param showDefaults Optionally indicates if the default should be shown with the key.

@@ -8,17 +8,22 @@ let RSCControlPointUuid = CBUUID(string: "0x2a55");
 
 let treadmilldataUuid = CBUUID(string: "0x2ACD");
 
-let forwardedTreadmillFTMSFeatures = Data([0x09, 0x14, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00])
+func virtualTreadmillFTMSFeatures(forwardControl: Bool, sendDistance: Bool) -> Data {
+    var features: [UInt8] = forwardControl
+        ? [0x09, 0x14, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00]
+        : [0x83, 0x14, 0x00, 0x00, 0x0c, 0xe0, 0x00, 0x00]
+    if sendDistance { features[0] |= 0x04 }
+    return Data(features)
+}
 
-// Total Distance (flag bit 2, UINT24) is intentionally absent from FTMS
-// treadmill notifications; keep distance for average speed and RSC separately.
+// Total Distance (flag bit 2, UINT24) is optional; keep distance for average speed and RSC separately.
 func encodeVirtualTreadmillData(speed: UInt16, inclination: UInt16, heartRate: UInt8,
                                 elapsed: UInt16, distanceMeters: UInt64,
-                                includeAverageSpeed: Bool) -> Data {
+                                includeAverageSpeed: Bool, sendDistance: Bool = true) -> Data {
     func littleEndian(_ value: UInt16) -> [UInt8] {
         return [UInt8(value & 0xFF), UInt8((value >> 8) & 0xFF)]
     }
-    var bytes: [UInt8] = [includeAverageSpeed ? 0x0A : 0x08, 0x05]
+    var bytes: [UInt8] = [(includeAverageSpeed ? 0x0A : 0x08) | (sendDistance ? 0x04 : 0), 0x05]
     bytes += littleEndian(speed)
     if includeAverageSpeed {
         var averageSpeed: UInt16 = 0
@@ -27,6 +32,9 @@ func encodeVirtualTreadmillData(speed: UInt16, inclination: UInt16, heartRate: U
             averageSpeed = UInt16(min(max(kmh * 100.0, 0), Double(UInt16.max)))
         }
         bytes += littleEndian(averageSpeed)
+    }
+    if sendDistance {
+        bytes += [UInt8(distanceMeters & 0xff), UInt8((distanceMeters >> 8) & 0xff), UInt8((distanceMeters >> 16) & 0xff)]
     }
     bytes += littleEndian(inclination)
     bytes += littleEndian(inclination) // Preserve existing ramp-angle encoding.
@@ -38,9 +46,9 @@ func encodeVirtualTreadmillData(speed: UInt16, inclination: UInt16, heartRate: U
 @objc public class virtualtreadmill_zwift: NSObject {
     private var peripheralManager: BLEPeripheralManagerTreadmillZwift!
 
-    @objc public init(garmin_bluetooth_compatibility: Bool, bike_cadence_sensor: Bool, disable_hr: Bool) {
+    @objc public init(garmin_bluetooth_compatibility: Bool, bike_cadence_sensor: Bool, disable_hr: Bool, sendDistance: Bool) {
       super.init()
-        peripheralManager = BLEPeripheralManagerTreadmillZwift(garmin_bluetooth_compatibility: garmin_bluetooth_compatibility, bike_cadence_sensor: bike_cadence_sensor, disable_hr: disable_hr)
+        peripheralManager = BLEPeripheralManagerTreadmillZwift(garmin_bluetooth_compatibility: garmin_bluetooth_compatibility, bike_cadence_sensor: bike_cadence_sensor, disable_hr: disable_hr, sendDistance: sendDistance)
     }
     
     @objc public func updateHeartRate(HeartRate: UInt8)
@@ -150,6 +158,7 @@ class BLEPeripheralManagerTreadmillZwift: NSObject, CBPeripheralManagerDelegate 
   private var garmin_bluetooth_compatibility: Bool = false
   private var bike_cadence_sensor: Bool = false
   private var disable_hr: Bool = false
+  private let sendDistance: Bool
   private var peripheralManager: CBPeripheralManager!
   let SwiftDebug = swiftDebug()
 
@@ -191,7 +200,8 @@ class BLEPeripheralManagerTreadmillZwift: NSObject, CBPeripheralManagerDelegate 
   private var notificationTimer: Timer! = nil
   //var delegate: BLEPeripheralManagerDelegate?
 
-  init(garmin_bluetooth_compatibility: Bool, bike_cadence_sensor: Bool, disable_hr: Bool) {
+  init(garmin_bluetooth_compatibility: Bool, bike_cadence_sensor: Bool, disable_hr: Bool, sendDistance: Bool) {
+    self.sendDistance = sendDistance
     super.init()
       self.garmin_bluetooth_compatibility = garmin_bluetooth_compatibility
       self.bike_cadence_sensor = bike_cadence_sensor
@@ -227,7 +237,7 @@ class BLEPeripheralManagerTreadmillZwift: NSObject, CBPeripheralManagerDelegate 
             let FitnessMachineFeaturePermissions: CBAttributePermissions = [.readable]
             self.FitnessMachineFeatureCharacteristic = CBMutableCharacteristic(type: FitnessMachineFeatureCharacteristicUuid,
                                                                                properties: FitnessMachineFeatureProperties,
-                                                                               value: forwardControlPointWrites ? forwardedTreadmillFTMSFeatures : Data (bytes: [0x83, 0x14, 0x00, 0x00, 0x0c, 0xe0, 0x00, 0x00]),
+                                                                               value: virtualTreadmillFTMSFeatures(forwardControl: forwardControlPointWrites, sendDistance: sendDistance),
                                                                                permissions: FitnessMachineFeaturePermissions)
             
             let supported_resistance_level_rangeProperties: CBCharacteristicProperties = [.read]
@@ -493,7 +503,7 @@ class BLEPeripheralManagerTreadmillZwift: NSObject, CBPeripheralManagerDelegate 
                                           heartRate: self.heartRate,
                                           elapsed: self.ElapsedTimeSeconds,
                                           distanceMeters: self.CurrentDistance,
-                                          includeAverageSpeed: !bike_cadence_sensor)
+                                          includeAverageSpeed: !bike_cadence_sensor, sendDistance: sendDistance)
     }
 
     func calculateRSCMeasurement() -> Data {

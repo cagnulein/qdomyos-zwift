@@ -12,8 +12,8 @@ int CharacteristicNotifier2ACD::notify(QByteArray &value) {
         QSettings settings;
         bool bike_cadence_sensor = settings.value(QZSettings::bike_cadence_sensor, QZSettings::default_bike_cadence_sensor).toBool();
 
-        // Total Distance is optional. The BLE virtual treadmill omits it so
-        // clients can integrate instantaneous speed across reconnects.
+        // Total Distance is optional. When disabled, clients can integrate
+        // instantaneous speed across reconnects.
         value.append(static_cast<char>(0x08 | (includeDistance ? 0x04 : 0x00) |
                                        (bike_cadence_sensor ? 0x00 : 0x02)));
         //value.append((char)0x01); // heart rate available
