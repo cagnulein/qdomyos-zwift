@@ -23,9 +23,8 @@ from test_chart_smoothing import lines, run_page, session  # noqa: E402
 SLICES = 1200  # Math.max(innerWidth, innerHeight) / 2 of the harness
 # 2 h 45 min with a pause: slices of 8 points up to 9600 points, of 16 after
 POINTS = session(9900, 2, 3000, 90, 7)
-# the end of the line a new point may change: the last slice, and the one before it, whose
-# lowest or highest point may be the same as a point of the last one
-TAIL = 2 * 16
+# the end of the line a new point may change: the last slice (at most 16 points long here)
+TAIL = 16
 
 
 def drawn(count):
@@ -60,13 +59,13 @@ class ChartThinningTest(unittest.TestCase):
         for key in (("canvasHeart", 0), ("canvas", 0), ("canvasCadence", 0)):
             with self.subTest(line=key):
                 kept = head(after[key], 9601)
-                had = [p for p in before[key]]
-                self.assertTrue(all(p in had for p in kept), key)
+                self.assertTrue(kept)
+                self.assertTrue(all(p in before[key] for p in kept), key)
                 self.assertLess(len(kept), len(head(before[key], 9601)))
 
     def test_peaks_stay(self):
-        """The highest and the lowest heart rate of the session are on the thinned line, and it
-        is thinned to no more points than two a slice."""
+        """The highest and the lowest heart rate of the session are on the thinned line. The
+        heart chart has one line without gaps, so it keeps at most two points a slice."""
         for count in (2401, 7300, 9900):
             heart = drawn(count)[("canvasHeart", 0)]
             values = [p["heart"] for p in POINTS[:count]]
