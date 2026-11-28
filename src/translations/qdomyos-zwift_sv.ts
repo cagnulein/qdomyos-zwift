@@ -6788,6 +6788,14 @@ Ange den nedan:</translation>
         <translation>Löpbandsalternativ</translation>
     </message>
     <message>
+        <source>Send distance on virtual treadmill</source>
+        <translation>Skicka distans på virtuellt löpband</translation>
+    </message>
+    <message>
+        <source>Enabled by default. Disable if an app such as Peloton reports incorrect distance after a Bluetooth reconnect. This lets the app calculate distance from speed instead. QZ still records distance. Restart QZ after changing this setting.</source>
+        <translation>Aktiverat som standard. Inaktivera om en app som Peloton visar fel distans efter återanslutning via Bluetooth. Då kan appen beräkna distansen utifrån hastigheten i stället. QZ fortsätter att registrera distansen. Starta om QZ efter att du har ändrat inställningen.</translation>
+    </message>
+    <message>
         <source>Treadmill as a Bike</source>
         <translation>Löpband som cykel</translation>
     </message>

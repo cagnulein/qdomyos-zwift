@@ -6828,6 +6828,14 @@ Voer de code hieronder in:</translation>
         <translation>Loopbandopties</translation>
     </message>
     <message>
+        <source>Send distance on virtual treadmill</source>
+        <translation>Afstand verzenden op de virtuele loopband</translation>
+    </message>
+    <message>
+        <source>Enabled by default. Disable if an app such as Peloton reports incorrect distance after a Bluetooth reconnect. This lets the app calculate distance from speed instead. QZ still records distance. Restart QZ after changing this setting.</source>
+        <translation>Standaard ingeschakeld. Schakel dit uit als een app zoals Peloton een onjuiste afstand meldt nadat Bluetooth opnieuw is verbonden. Zo kan de app de afstand zelf berekenen op basis van de snelheid. QZ blijft de afstand registreren. Start QZ opnieuw nadat je deze instelling hebt gewijzigd.</translation>
+    </message>
+    <message>
         <source>Treadmill as a Bike</source>
         <translation>Loopband als fiets</translation>
     </message>

@@ -6828,6 +6828,14 @@ Please enter it below:</source>
         <translation>트레드밀 옵션</translation>
     </message>
     <message>
+        <source>Send distance on virtual treadmill</source>
+        <translation>가상 트레드밀에서 거리 전송</translation>
+    </message>
+    <message>
+        <source>Enabled by default. Disable if an app such as Peloton reports incorrect distance after a Bluetooth reconnect. This lets the app calculate distance from speed instead. QZ still records distance. Restart QZ after changing this setting.</source>
+        <translation>기본적으로 활성화됩니다. Peloton 등의 앱에서 Bluetooth 재연결 후 거리가 잘못 표시되면 비활성화하세요. 그러면 앱이 속도를 기반으로 거리를 계산할 수 있습니다. QZ는 계속 거리를 기록합니다. 이 설정을 변경한 후 QZ를 다시 시작하세요.</translation>
+    </message>
+    <message>
         <source>Treadmill as a Bike</source>
         <translation>트레드밀을 자전거로</translation>
     </message>
