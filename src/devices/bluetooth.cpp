@@ -17,19 +17,17 @@
 #include <QAndroidJniObject>
 #endif
 
-#ifndef Q_OS_IOS
-// Some RUN-series consoles advertise "RUN 71" instead of "RUN71".
-// Normalize only the single optional separator; the model code stays five
-// characters (RUN followed by two digits), without a regular expression.
+// RUN 7 and RUN 71 are observed BLE names. Preserve the existing two-digit
+// model matching and accept the exact single-digit RUN 7, with an optional space.
 static bool isKettlerRunBleName(const QString &advertisedName) {
     QString name = advertisedName;
-    if (name.size() == 6 && name.at(3) == QLatin1Char(' '))
+    if ((name.size() == 5 || name.size() == 6) && name.at(3) == QLatin1Char(' '))
         name.remove(3, 1);
-    return name.size() == 5 &&
-           name.startsWith(QStringLiteral("RUN"), Qt::CaseInsensitive) &&
-           name.at(3).isDigit() && name.at(4).isDigit();
+    return name.compare(QStringLiteral("RUN7"), Qt::CaseInsensitive) == 0 ||
+           (name.size() == 5 &&
+            name.startsWith(QStringLiteral("RUN"), Qt::CaseInsensitive) &&
+            name.at(3).isDigit() && name.at(4).isDigit());
 }
-#endif
 
 static void updateDiscoveredDevice(QList<QBluetoothDeviceInfo> &devices, const QBluetoothDeviceInfo &device) {
     QMutableListIterator<QBluetoothDeviceInfo> i(devices);
@@ -2145,7 +2143,6 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                     emit searchingStop();
                 this->signalBluetoothDeviceConnected(ypooTreadmill);
             }
-#ifndef Q_OS_IOS
             // Check before generic FTMS/Horizon routing: a customer may have
             // previously selected RUN 71 in the FTMS Treadmill setting.
             else if (isKettlerRunBleName(b.name()) &&
@@ -2162,7 +2159,6 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                 kettlerRun7Treadmill->deviceDiscovered(b);
                 this->signalBluetoothDeviceConnected(kettlerRun7Treadmill);
             }
-#endif
             else if ((b.name().toUpper().startsWith(QStringLiteral("HORIZON")) ||
                         b.name().toUpper().startsWith(QStringLiteral("YPTM-")) ||
                         b.name().toUpper().startsWith(QStringLiteral("HZ_T101-")) ||
@@ -5099,12 +5095,10 @@ void bluetooth::restart() {
         delete kettlerClassicBike;
         kettlerClassicBike = nullptr;
     }
-#ifndef Q_OS_IOS
     if (kettlerRun7Treadmill) {
         delete kettlerRun7Treadmill;
         kettlerRun7Treadmill = nullptr;
     }
-#endif
     if (kettlerCoachRower) {
         delete kettlerCoachRower;
         kettlerCoachRower = nullptr;
@@ -5632,10 +5626,8 @@ bluetoothdevice *bluetooth::device() {
         return stagesBike;
     } else if (kettlerClassicBike) {
         return kettlerClassicBike;
-#ifndef Q_OS_IOS
     } else if (kettlerRun7Treadmill) {
         return kettlerRun7Treadmill;
-#endif
     } else if (kettlerCoachRower) {
         return kettlerCoachRower;
     } else if (toorx) {
