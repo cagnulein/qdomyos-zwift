@@ -29,7 +29,7 @@ public:
      * @param organisationName The organisation name to be used in combination with the application name to distinguish the QSettings content from others.
      * @param applicationName The application name to be used in combination with the organisation name to distinguish the QSettings content from others.
      */
-    explicit TestSettings(const QString& organisationName, const QString& applicationName) : qsettings(organisationName, applicationName) {
+    explicit TestSettings(const QString& organisationName, const QString& applicationName) : qsettings(QSettings::defaultFormat(), QSettings::UserScope, organisationName, applicationName) {
         // TODO: make sure there's only ever 1 instance.
     }
 
