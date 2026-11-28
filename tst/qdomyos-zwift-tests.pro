@@ -8,6 +8,8 @@ TEMPLATE = app
 CONFIG += console c++11
 CONFIG -= app_bundle
 CONFIG += thread
+win32: DEFINES += NOMINMAX
+win32: LIBS += -luser32
 
 SOURCES += \
         Devices/bluetoothdevicetestdata.cpp \
@@ -44,7 +46,7 @@ SOURCES += \
 
 # Avoid the "File too big" error building in Windows. This has happened when a template class is used with Google Test / typed tests
 # to produce a large number of classes.
-win32:QMAKE_CXXFLAGS += -Wa,-mbig-obj
+win32-g++:QMAKE_CXXFLAGS += -Wa,-mbig-obj
 
 win32:CONFIG(release, debug|release): LIBS += -L$$OUT_PWD/../src/release/ -lqdomyos-zwift
 else:win32:CONFIG(debug, debug|release): LIBS += -L$$OUT_PWD/../src/debug/ -lqdomyos-zwift
