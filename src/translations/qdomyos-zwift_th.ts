@@ -6546,6 +6546,14 @@ Please enter it below:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Send distance on virtual treadmill</source>
+        <translation>ส่งระยะทางบนลู่วิ่งเสมือน</translation>
+    </message>
+    <message>
+        <source>Enabled by default. Disable if an app such as Peloton reports incorrect distance after a Bluetooth reconnect. This lets the app calculate distance from speed instead. QZ still records distance. Restart QZ after changing this setting.</source>
+        <translation>เปิดใช้งานตามค่าเริ่มต้น ปิดหากแอป เช่น Peloton แสดงระยะทางไม่ถูกต้องหลังจากเชื่อมต่อ Bluetooth ใหม่ เพื่อให้แอปคำนวณระยะทางจากความเร็วแทน QZ ยังคงบันทึกระยะทาง เริ่ม QZ ใหม่หลังเปลี่ยนการตั้งค่านี้</translation>
+    </message>
+    <message>
         <source>Treadmill as a Bike</source>
         <translation type="unfinished"></translation>
     </message>

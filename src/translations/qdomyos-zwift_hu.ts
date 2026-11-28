@@ -6788,6 +6788,14 @@ Please enter it below:</source>
         <translation>Futópad beállításai</translation>
     </message>
     <message>
+        <source>Send distance on virtual treadmill</source>
+        <translation>Távolság küldése a virtuális futópadon</translation>
+    </message>
+    <message>
+        <source>Enabled by default. Disable if an app such as Peloton reports incorrect distance after a Bluetooth reconnect. This lets the app calculate distance from speed instead. QZ still records distance. Restart QZ after changing this setting.</source>
+        <translation>Alapértelmezés szerint engedélyezve. Kapcsolja ki, ha egy alkalmazás, például a Peloton, helytelen távolságot jelez a Bluetooth újracsatlakozása után. Így az alkalmazás a sebességből számíthatja ki a távolságot. A QZ továbbra is rögzíti a távolságot. A beállítás módosítása után indítsa újra a QZ-t.</translation>
+    </message>
+    <message>
         <source>Treadmill as a Bike</source>
         <translation>Futópad kerékpárként</translation>
     </message>
