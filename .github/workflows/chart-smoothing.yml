@@ -5,6 +5,7 @@ on:
     paths:
       - 'src/inner_templates/chartjs/dochart.js'
       - 'tests/test_chart_smoothing.py'
+      - 'tests/test_chart_thinning.py'
       - 'tests/chart_smoothing_harness.js'
       - 'tests/fixtures/chart_smoothing_master.json'
       - 'src/inner_templates/chartjs/livesmooth.js'
@@ -41,3 +42,8 @@ jobs:
       # speed line are the trailing moving average
       - name: Test the smoothing of the live charts
         run: python3 -m unittest -v tests/test_live_chart_smoothing.py
+
+      # a long workout keeps the peaks of each slice of the time axis; the page redrawn every
+      # second must not pick other peaks along the whole line
+      - name: Test the thinning of the chart lines
+        run: python3 -m unittest -v tests/test_chart_thinning.py
