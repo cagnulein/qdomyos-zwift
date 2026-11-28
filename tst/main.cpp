@@ -5,6 +5,8 @@
 #include <QResource>
 #include <QScopedPointer>
 #include <QTimer>
+#include <QSettings>
+#include <QTemporaryDir>
 #include "Devices/devicetestdataindex.h"
 
 // https://forum.qt.io/topic/84229/is-there-a-canonical-way-to-set-up-qapplication-and-google-test-together/2
@@ -81,6 +83,13 @@ int main(int argc, char *argv[])
     }
 
     QCoreApplication app{argc, argv};
+
+    QTemporaryDir settingsDir;
+    if (!settingsDir.isValid()) return 1;
+    QCoreApplication::setOrganizationName(QStringLiteral("QZ-CI"));
+    QCoreApplication::setApplicationName(QStringLiteral("QZ-tests"));
+    QSettings::setDefaultFormat(QSettings::IniFormat);
+    QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, settingsDir.path());
 
     DeviceTestDataIndex::Initialize();
 
