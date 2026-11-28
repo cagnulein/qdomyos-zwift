@@ -2,6 +2,7 @@ import QtQuick 2.15
 import QtQml 2.15
 import QtQuick.Controls 2.15
 import QtQuick.Layouts 1.15
+import QtQuick.Window 2.15
 import Qt.labs.settings 1.0
 
 Page {
@@ -18,16 +19,26 @@ Page {
                                          (Qt.platform.os === "ios" || Qt.platform.os === "android")
 
     // The software keyboard is reported in window coordinates. Only remove the
-    // part that overlaps this page (Android may already have resized the window).
+    // part that overlaps this page.
+    // Android: keyboardRectangle is in physical pixels (QTBUG-50756, the same in Qt 6),
+    // so its top is divided by the pixel ratio, as in settings.qml. iOS: only a keyboard
+    // docked at the bottom, and not in an iPad window of Split View, Slide Over or Stage
+    // Manager, as in settings.qml. While the keyboard comes in its rectangle is the one it
+    // starts from: below the window the first time (no lift yet), the previous one when
+    // the focus moves to another field (the lift stays).
     readonly property real keyboardOverlap: {
         if (!modernMobile || !Qt.inputMethod.visible)
             return 0
         var keyboard = Qt.inputMethod.keyboardRectangle
         if (keyboard.height <= 0 || keyboard.width <= 0)
             return 0
-        var top = keyboard.y
+        var ios = Qt.platform.os === "ios"
+        if (ios && (window.iosMultiWindowMode ||
+                    (keyboard.y > 0 && keyboard.y + keyboard.height < window.height - 1)))
+            return 0
+        var top = ios ? keyboard.y : keyboard.y / Screen.devicePixelRatio
         if (top <= 0) {
-            if (Qt.platform.os !== "ios")
+            if (!ios)
                 return 0
             top = window.height - keyboard.height
         }
@@ -133,28 +144,6 @@ Page {
         anchors.bottomMargin: wizardPage.keyboardOverlap
 
         initialItem: welcomeComponent
-
-        // Passive tap recognition: do not intercept the scroll view, buttons or
-        // other input controls. A tap inside the focused editor keeps it open.
-        TapHandler {
-            enabled: wizardPage.modernMobile && Qt.inputMethod.visible
-            gesturePolicy: TapHandler.DragThreshold
-            onTapped: function(eventPoint, button) {
-                // Let the navigation buttons handle focus themselves before
-                // changing pages; hiding here could move the bar mid-click.
-                if (eventPoint.position.y >= stackViewLocal.height - wizardPage.modernBarHeight)
-                    return
-                var editor = window.activeFocusItem
-                if (editor && typeof editor.inputMethodComposing !== "undefined") {
-                    var pos = editor.mapFromItem(stackViewLocal,
-                                                 eventPoint.position.x, eventPoint.position.y)
-                    if (pos.x >= 0 && pos.x < editor.width &&
-                            pos.y >= 0 && pos.y < editor.height)
-                        return
-                }
-                wizardPage.dismissKeyboard()
-            }
-        }
     }
 
     component WizardButton: Button {
@@ -290,6 +279,23 @@ Page {
             property: "flickableDirection"
             value: Flickable.AutoFlickIfNeeded
             restoreMode: Binding.RestoreBindingOrValue
+        }
+
+        // A tap on empty space of the step hides the keyboard. The handler is on an item of the
+        // step's Flickable behind its content, as in settings.qml: a handler on the StackView gets
+        // no press over the ScrollView, and one declared in the content would miss a tap below a
+        // short step. Controls above this item keep their taps, and a drag still scrolls. The item
+        // is not a child of the bar, so it does not follow the bar's visible: enabled says when.
+        Item {
+            parent: wizardBar.flick
+            anchors.fill: parent
+            z: -1
+            TapHandler {
+                enabled: wizardPage.modernMobile && Qt.inputMethod.visible
+                gesturePolicy: TapHandler.DragThreshold
+                // a tap on the focused field never gets here: the field takes it first
+                onTapped: wizardPage.dismissKeyboard()
+            }
         }
 
         UiButton {
