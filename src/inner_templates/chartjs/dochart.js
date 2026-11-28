@@ -66,17 +66,19 @@ function isPointRow(row) {
     return Array.isArray(row) && row.length > 0 && typeof row[0] === 'object' && row[0] !== null;
 }
 
-// the lines keep the lowest and the highest point of each slice of the time axis, one slice for
-// every 2 px of the screen: a long workout draws as fast as a short one, and the peaks stay.
+// the lines keep the lowest and the highest point of each slice of the time axis, one or two
+// slices for every 2 px of the screen: a long workout draws as fast as a short one, and the peaks stay.
 // The lines of a chart keep the same points (the union of their lowest and highest ones), so
 // the tooltip, which takes the point of one index from every line, shows them at one time.
 // Averages, maximums and zones are counted on the whole session before this.
 // The slices stand still while the workout goes on and the page is redrawn every second: a
 // slice is a power of two points long and starts at a multiple of its length, so a new point
 // changes only the last slice. With length / slices the bounds of every slice moved with each
-// point, and other peaks were picked along the whole line. When the slices get twice as long,
-// each one is two former ones, so its lowest and highest points were already drawn: the line
-// only loses points
+// point, and other peaks were picked along the whole line. The slices are as short as they can
+// be with at most twice as many of them as asked: there are never fewer than asked, so the
+// lines, and the pictures of the workout email, keep at least as much as before. When the
+// slices get twice as long, each one is two former ones, so its lowest and highest points were
+// already drawn: the line only loses points
 function thinLines(datasets, slices) {
     let rows = [], length = 0;
     datasets.forEach(function (d) {
@@ -90,7 +92,7 @@ function thinLines(datasets, slices) {
     if (length <= slices * 2)
         return;
     let keep = [], size = 1;
-    while (size * slices < length)
+    while (size * slices * 2 < length)
         size *= 2;
     for (let from = 0; from < length; from += size) {
         let to = Math.min(length, from + size);

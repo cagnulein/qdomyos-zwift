@@ -21,9 +21,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_chart_smoothing import lines, run_page, session  # noqa: E402
 
 SLICES = 1200  # Math.max(innerWidth, innerHeight) / 2 of the harness
-# 2 h 45 min with a pause: slices of 8 points up to 9600 points, of 16 after
+# 2 h 45 min with a pause: slices of 2 points up to 4800 points, of 4 up to 9600, of 8 after
 POINTS = session(9900, 2, 3000, 90, 7)
-# the end of the line a new point may change: the last slice (at most 16 points long here)
+# the end of the line a new point may change: the last slice (at most 8 points long here)
 TAIL = 16
 
 
@@ -65,13 +65,15 @@ class ChartThinningTest(unittest.TestCase):
 
     def test_peaks_stay(self):
         """The highest and the lowest heart rate of the session are on the thinned line. The
-        heart chart has one line without gaps, so it keeps at most two points a slice."""
-        for count in (2401, 7300, 9900):
+        heart chart has one line without gaps, so it keeps one or two points a slice, and there
+        are SLICES to 2 * SLICES slices: never fewer than asked."""
+        for count in (2401, 4800, 4801, 7300, 9600, 9601, 9900):
             heart = drawn(count)[("canvasHeart", 0)]
             values = [p["heart"] for p in POINTS[:count]]
             with self.subTest(points=count):
                 self.assertLess(len(heart), count)
-                self.assertLessEqual(len(heart), 2 * SLICES)
+                self.assertGreaterEqual(len(heart), SLICES)
+                self.assertLessEqual(len(heart), 4 * SLICES)
                 self.assertEqual(max(p["y"] for p in heart), max(values))
                 self.assertEqual(min(p["y"] for p in heart), min(values))
 
