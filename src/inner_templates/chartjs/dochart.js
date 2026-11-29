@@ -1758,7 +1758,9 @@ function drawPace(pace, maxEl, backgroundFill) {
                     reverse: true,
                     ticks: {
                         callback: function(value, index, values) {
-                            return Math.floor(value).toString() + ":" + Math.floor(value * 60 % 60).toString().padStart(2, "0");
+                            // whole seconds first: 4.1 * 60 is 245.99..., a floor of it lost a second
+                            var s = Math.round(value * 60);
+                            return Math.floor(s / 60).toString() + ":" + (s % 60).toString().padStart(2, "0");
                         },
                     }
                 }
