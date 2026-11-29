@@ -35,7 +35,7 @@
     <name>Classifica</name>
     <message>
         <source>Close</source>
-        <translation type="unfinished">Fechar</translation>
+        <translation>Fechar</translation>
     </message>
 </context>
 <context>
@@ -220,7 +220,7 @@ Would you like to do that now?</source>
     </message>
     <message>
         <source>Light</source>
-        <translation type="unfinished"></translation>
+        <translation>Claro</translation>
     </message>
     <message>
         <source>Moderate</source>
@@ -322,27 +322,27 @@ Would you like to enable the required services?</source>
     </message>
     <message>
         <source>Auto Resistance is off</source>
-        <translation type="unfinished"></translation>
+        <translation>Resistência automática desativada</translation>
     </message>
     <message>
         <source>QZ is not changing the resistance now. Apply: levels from the Resistance, Target R. and preset tiles take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation>O QZ não está alterando a resistência agora. Aplicar: os níveis dos blocos Resistência, R. alvo e predefinições entram em vigor enquanto a resistência automática permanece desativada. Comandos de aplicativos (por exemplo, Zwift) continuam sendo ignorados.</translation>
     </message>
     <message>
         <source>Apply</source>
-        <translation type="unfinished"></translation>
+        <translation>Aplicar</translation>
     </message>
     <message>
         <source>Enable Auto Resistance</source>
-        <translation type="unfinished"></translation>
+        <translation>Ativar resistência automática</translation>
     </message>
     <message>
         <source>Try the new interface?</source>
-        <translation type="unfinished"></translation>
+        <translation>Experimentar a nova interface?</translation>
     </message>
     <message>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
-        <translation type="unfinished"></translation>
+        <translation>O QZ tem um novo visual para a tela principal, o menu lateral, as configurações e o assistente. Você pode voltar a qualquer momento em Configurações &gt; Opções gerais da interface.</translation>
     </message>
 </context>
 <context>
@@ -605,7 +605,7 @@ Would you like to enable the required services?</source>
     <name>PreviewChart</name>
     <message>
         <source>Close</source>
-        <translation type="unfinished">Fechar</translation>
+        <translation>Fechar</translation>
     </message>
 </context>
 <context>
@@ -1214,7 +1214,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished">Fechar</translation>
+        <translation>Fechar</translation>
     </message>
     <message>
         <source>Cancel</source>
@@ -1230,7 +1230,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Apply</source>
-        <translation type="unfinished"></translation>
+        <translation>Aplicar</translation>
     </message>
     <message>
         <source>Reset</source>
@@ -1481,7 +1481,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Training programs</source>
-        <translation type="unfinished"></translation>
+        <translation>Programas de treino</translation>
     </message>
 </context>
 <context>
@@ -1552,7 +1552,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Training programs</source>
-        <translation type="unfinished"></translation>
+        <translation>Programas de treino</translation>
     </message>
 </context>
 <context>
@@ -2479,7 +2479,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished">Fechar</translation>
+        <translation>Fechar</translation>
     </message>
     <message>
         <source>Start/Pause</source>
@@ -2593,15 +2593,15 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Full screen</source>
-        <translation type="unfinished"></translation>
+        <translation>Tela cheia</translation>
     </message>
     <message>
         <source>Exit full screen</source>
-        <translation type="unfinished"></translation>
+        <translation>Sair da tela cheia</translation>
     </message>
     <message>
         <source>Swipe left or right to switch charts</source>
-        <translation type="unfinished"></translation>
+        <translation>Deslize para a esquerda ou direita para alternar os gráficos</translation>
     </message>
 </context>
 <context>
@@ -2780,7 +2780,7 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished">Fechar</translation>
+        <translation>Fechar</translation>
     </message>
     <message>
         <source>Select Your Fitness Device</source>
@@ -3133,7 +3133,7 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished">Fechar</translation>
+        <translation>Fechar</translation>
     </message>
     <message>
         <source>Filter by date</source>
@@ -4319,15 +4319,15 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Connecting to %1...</source>
-        <translation type="unfinished"></translation>
+        <translation>Conectando a %1...</translation>
     </message>
     <message>
         <source>The workout was opened but could not be saved.</source>
-        <translation type="unfinished"></translation>
+        <translation>O treino foi aberto, mas não pôde ser salvo.</translation>
     </message>
     <message>
         <source>This workout sport does not match the connected device.</source>
-        <translation type="unfinished"></translation>
+        <translation>A modalidade deste treino não corresponde ao dispositivo conectado.</translation>
     </message>
 </context>
 <context>
@@ -4822,7 +4822,7 @@ Não: o QZ ativa Without Wheel Diameter Protocol (Configurações &gt; Opções 
     </message>
     <message>
         <source>Try the new interface</source>
-        <translation type="unfinished"></translation>
+        <translation>Experimentar a nova interface</translation>
     </message>
 </context>
 <context>
@@ -4933,13 +4933,6 @@ Não: o QZ ativa Without Wheel Diameter Protocol (Configurações &gt; Opções 
     <message>
         <source>Load</source>
         <translation>Carregar</translation>
-    </message>
-</context>
-<context>
-    <name>qserialdatasource</name>
-    <message>
-        <source>%1</source>
-        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -8699,208 +8692,208 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Reset section?</source>
-        <translation type="unfinished"></translation>
+        <translation>Redefinir seção?</translation>
     </message>
     <message>
         <source>Settings in “%2” that go back to their default values: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurações em “%2” que voltarão aos valores padrão: %1</translation>
     </message>
     <message>
         <source>Reset section</source>
-        <translation type="unfinished"></translation>
+        <translation>Redefinir seção</translation>
     </message>
     <message>
         <source>Treadmill Calories from Walking/Running Model</source>
-        <translation type="unfinished"></translation>
+        <translation>Calorias da esteira pelo modelo de caminhada/corrida</translation>
     </message>
     <message>
         <source>Treadmills whose console does not report calories. Calories come from belt speed, incline and your weight, height, age and sex, using a walking model below your walk-to-run speed (set by your height) and a running model above it. Turn off to use the power-based value instead. A console that reports calories, an external power sensor (Stryd etc.), and Calculate Calories from Heart Rate when it is on, still take priority.</source>
-        <translation type="unfinished"></translation>
+        <translation>Para esteiras cujo console não informa calorias. As calorias são calculadas pela velocidade da esteira, inclinação, peso, altura, idade e sexo, usando um modelo de caminhada abaixo da velocidade de transição para corrida (definida pela altura) e um modelo de corrida acima dela. Desative para usar o valor baseado na potência. O console que informa calorias, um sensor externo de potência (Stryd etc.) e o cálculo de calorias pela frequência cardíaca, quando ativado, continuam tendo prioridade.</translation>
     </message>
     <message>
         <source>Trixter X-Dream Bike Options (Windows/Linux only)</source>
-        <translation type="unfinished"></translation>
+        <translation>Opções da bicicleta Trixter X-Dream (somente Windows/Linux)</translation>
     </message>
     <message>
         <source>Trixter X-Dream Bike Enabled</source>
-        <translation type="unfinished"></translation>
+        <translation>Bicicleta Trixter X-Dream ativada</translation>
     </message>
     <message>
         <source>Use this to enable or disable detection of the Trixter X-Dream Bike. Not supported in iOS.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ativa ou desativa a detecção da bicicleta Trixter X-Dream. Não disponível no iOS.</translation>
     </message>
     <message>
         <source>Initial connection timeout (ms)</source>
-        <translation type="unfinished"></translation>
+        <translation>Tempo limite da conexão inicial (ms)</translation>
     </message>
     <message>
         <source>The number of milliseconds the app will wait for data from the bike when searching a port.</source>
-        <translation type="unfinished"></translation>
+        <translation>Número de milissegundos que o aplicativo aguarda os dados da bicicleta ao procurar uma porta.</translation>
     </message>
     <message>
         <source>The number of milliseconds the app will wait for data from the bike when searching a port : </source>
-        <translation type="unfinished"></translation>
+        <translation>Número de milissegundos que o aplicativo aguarda os dados da bicicleta ao procurar uma porta : </translation>
     </message>
     <message>
         <source>Heart Rate Signal Enabled</source>
-        <translation type="unfinished"></translation>
+        <translation>Sinal de frequência cardíaca ativado</translation>
     </message>
     <message>
         <source>Use this to enable or disable the heart rate signal.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ativa ou desativa o sinal de frequência cardíaca.</translation>
     </message>
     <message>
         <source>Steering Enabled</source>
-        <translation type="unfinished"></translation>
+        <translation>Direção ativada</translation>
     </message>
     <message>
         <source>Use this to enable or disable steering.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ativa ou desativa a direção.</translation>
     </message>
     <message>
         <source>Steering Calibration (Use values from Steering Tile with default calibration)</source>
-        <translation type="unfinished"></translation>
+        <translation>Calibração da direção (use os valores do bloco Direção com a calibração padrão)</translation>
     </message>
     <message>
         <source>Unadjusted steering angle that is 100% left.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ângulo de direção não calibrado correspondente a 100% à esquerda.</translation>
     </message>
     <message>
         <source>Unadjusted steering angle that is 100% left : </source>
-        <translation type="unfinished"></translation>
+        <translation>Ângulo de direção não calibrado correspondente a 100% à esquerda : </translation>
     </message>
     <message>
         <source>Leftmost unadjusted steering angle to be mapped to 0 degrees.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ângulo de direção não calibrado mais à esquerda a associar a 0 graus.</translation>
     </message>
     <message>
         <source>Leftmost unadjusted steering angle to be mapped to 0 degrees : </source>
-        <translation type="unfinished"></translation>
+        <translation>Ângulo de direção não calibrado mais à esquerda a associar a 0 graus : </translation>
     </message>
     <message>
         <source>Rightmost unadjusted steering angle to be mapped to 0 degrees.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ângulo de direção não calibrado mais à direita a associar a 0 graus.</translation>
     </message>
     <message>
         <source>Rightmost unadjusted steering angle to be mapped to 0 degrees : </source>
-        <translation type="unfinished"></translation>
+        <translation>Ângulo de direção não calibrado mais à direita a associar a 0 graus : </translation>
     </message>
     <message>
         <source>Unadjusted steering angle that is 100% right.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ângulo de direção não calibrado correspondente a 100% à direita.</translation>
     </message>
     <message>
         <source>Unadjusted steering angle that is 100% right : </source>
-        <translation type="unfinished"></translation>
+        <translation>Ângulo de direção não calibrado correspondente a 100% à direita : </translation>
     </message>
     <message>
         <source>Modern interface</source>
-        <translation type="unfinished"></translation>
+        <translation>Interface moderna</translation>
     </message>
     <message>
         <source>New look of the main screen, the side menu, the settings and the wizard. Turn it off to get the classic look back.</source>
-        <translation type="unfinished"></translation>
+        <translation>Novo visual da tela principal, do menu lateral, das configurações e do assistente. Desative para voltar ao visual clássico.</translation>
     </message>
     <message>
         <source>Appearance</source>
-        <translation type="unfinished"></translation>
+        <translation>Aparência</translation>
     </message>
     <message>
         <source>As on the phone</source>
-        <translation type="unfinished"></translation>
+        <translation>Como no celular</translation>
     </message>
     <message>
         <source>Dark</source>
-        <translation type="unfinished"></translation>
+        <translation>Escuro</translation>
     </message>
     <message>
         <source>Light</source>
         <extracomment>Colour theme: the light one (not &quot;easy&quot; as in the effort scale)</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Claro</translation>
     </message>
     <message>
         <source>Theme</source>
-        <translation type="unfinished"></translation>
+        <translation>Tema</translation>
     </message>
     <message>
         <source>Graphite</source>
-        <translation type="unfinished"></translation>
+        <translation>Grafite</translation>
     </message>
     <message>
         <source>Black / white</source>
-        <translation type="unfinished"></translation>
+        <translation>Preto / branco</translation>
     </message>
     <message>
         <source>Midnight blue</source>
-        <translation type="unfinished"></translation>
+        <translation>Azul meia-noite</translation>
     </message>
     <message>
         <source>Accent color</source>
-        <translation type="unfinished"></translation>
+        <translation>Cor de destaque</translation>
     </message>
     <message>
         <source>Violet</source>
-        <translation type="unfinished"></translation>
+        <translation>Violeta</translation>
     </message>
     <message>
         <source>Blue</source>
-        <translation type="unfinished"></translation>
+        <translation>Azul</translation>
     </message>
     <message>
         <source>Teal</source>
-        <translation type="unfinished"></translation>
+        <translation>Verde-azulado</translation>
     </message>
     <message>
         <source>Green</source>
-        <translation type="unfinished"></translation>
+        <translation>Verde</translation>
     </message>
     <message>
         <source>Orange</source>
-        <translation type="unfinished"></translation>
+        <translation>Laranja</translation>
     </message>
     <message>
         <source>Pink</source>
-        <translation type="unfinished"></translation>
+        <translation>Rosa</translation>
     </message>
     <message>
         <source>Smooth Chart Lines:</source>
-        <translation type="unfinished"></translation>
+        <translation>Suavizar linhas dos gráficos:</translation>
     </message>
     <message>
         <source>Auto</source>
-        <translation type="unfinished"></translation>
+        <translation>Automático</translation>
     </message>
     <message>
         <source>%1 s</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 s</translation>
     </message>
     <message>
         <source>On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Na página Gráficos, no gráfico ao vivo da tela principal e nos gráficos do e-mail de treino, exibe as linhas de potência, cadência e velocidade como média móvel na janela escolhida em vez dos valores brutos segundo a segundo. No gráfico ao vivo, é a média dos últimos segundos até cada ponto. Automático: 3 segundos durante o treino; após Parar, 3 segundos mais 2 a cada 30 minutos completos de treino, até 15. Médias, máximos, zonas, distribuição de potência e o arquivo FIT continuam usando os valores brutos. O padrão é Desativado.</translation>
     </message>
     <message>
         <source>Virtual Gearing Profile</source>
-        <translation type="unfinished"></translation>
+        <translation>Perfil de marchas virtuais</translation>
     </message>
     <message>
         <source>Mixed Terrain (1×24)</source>
-        <translation type="unfinished"></translation>
+        <translation>Terreno misto (1×24)</translation>
     </message>
     <message>
         <source>Flat</source>
-        <translation type="unfinished"></translation>
+        <translation>Plano</translation>
     </message>
     <message>
         <source>All-Arounder</source>
-        <translation type="unfinished"></translation>
+        <translation>Versátil</translation>
     </message>
     <message>
         <source>Climbing</source>
-        <translation type="unfinished"></translation>
+        <translation>Subida</translation>
     </message>
     <message>
         <source>Select the same sequential gearing profile as in Rouvy.</source>
-        <translation type="unfinished"></translation>
+        <translation>Selecione o mesmo perfil de marchas sequenciais do Rouvy.</translation>
     </message>
 </context>
 <context>

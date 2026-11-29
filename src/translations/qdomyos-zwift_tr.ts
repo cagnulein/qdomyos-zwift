@@ -8995,11 +8995,11 @@ Varsayılan: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Unadjusted steering angle that is 100% left.</source>
-        <translation>%100 sola karşılık gelen kalibre edilmemiş yönlendirme açısı.</translation>
+        <translation>100% sola karşılık gelen kalibre edilmemiş yönlendirme açısı.</translation>
     </message>
     <message>
         <source>Unadjusted steering angle that is 100% left : </source>
-        <translation>%100 sola karşılık gelen kalibre edilmemiş yönlendirme açısı : </translation>
+        <translation>100% sola karşılık gelen kalibre edilmemiş yönlendirme açısı : </translation>
     </message>
     <message>
         <source>Leftmost unadjusted steering angle to be mapped to 0 degrees.</source>
@@ -9019,11 +9019,11 @@ Varsayılan: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Unadjusted steering angle that is 100% right.</source>
-        <translation>%100 sağa karşılık gelen kalibre edilmemiş yönlendirme açısı.</translation>
+        <translation>100% sağa karşılık gelen kalibre edilmemiş yönlendirme açısı.</translation>
     </message>
     <message>
         <source>Unadjusted steering angle that is 100% right : </source>
-        <translation>%100 sağa karşılık gelen kalibre edilmemiş yönlendirme açısı : </translation>
+        <translation>100% sağa karşılık gelen kalibre edilmemiş yönlendirme açısı : </translation>
     </message>
     <message>
         <source>Virtual Gearing Profile</source>
