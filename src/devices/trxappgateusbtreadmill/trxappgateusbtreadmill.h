@@ -132,6 +132,8 @@ class trxappgateusbtreadmill : public treadmill {
     bool readyToStart = false;
     bool iconsoleTreadmill = false;
     bool iconsoleTransactionInProgress = false;
+    bool iconsoleManualModeAttempted = false;
+    bool iconsoleConsoleIdle = false;
     bool iconsoleAwaitingBeltStart = false;
     bool iconsoleStartWaitLogged = false;
     bool iconsoleWorkoutUploadRequired = false;
