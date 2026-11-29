@@ -1508,7 +1508,7 @@ QZ 설정을 업데이트하시겠습니까?</translation>
     </message>
     <message>
         <source>Training programs</source>
-        <translation type="unfinished"></translation>
+        <translation>훈련 프로그램</translation>
     </message>
 </context>
 <context>
@@ -1587,7 +1587,7 @@ QZ 설정을 업데이트하시겠습니까?</translation>
     </message>
     <message>
         <source>Training programs</source>
-        <translation type="unfinished"></translation>
+        <translation>훈련 프로그램</translation>
     </message>
 </context>
 <context>
@@ -4384,11 +4384,11 @@ This may take a few moments on first startup.</source>
     </message>
     <message>
         <source>The workout was opened but could not be saved.</source>
-        <translation type="unfinished"></translation>
+        <translation>운동을 열었지만 저장하지 못했습니다.</translation>
     </message>
     <message>
         <source>This workout sport does not match the connected device.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 운동의 종목이 연결된 기기와 일치하지 않습니다.</translation>
     </message>
 </context>
 <context>
@@ -5052,13 +5052,6 @@ QZ가 이 값을 변경하도록 허용하시겠습니까?
     <message>
         <source>Other folders</source>
         <translation>다른 폴더</translation>
-    </message>
-</context>
-<context>
-    <name>qserialdatasource</name>
-    <message>
-        <source>%1</source>
-        <translation type="unfinished">%1%2W {1?}</translation>
     </message>
 </context>
 <context>
@@ -8958,103 +8951,103 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
     </message>
     <message>
         <source>Trixter X-Dream Bike Options (Windows/Linux only)</source>
-        <translation type="unfinished"></translation>
+        <translation>Trixter X-Dream 자전거 옵션 (Windows/Linux 전용)</translation>
     </message>
     <message>
         <source>Trixter X-Dream Bike Enabled</source>
-        <translation type="unfinished"></translation>
+        <translation>Trixter X-Dream 자전거 활성화</translation>
     </message>
     <message>
         <source>Use this to enable or disable detection of the Trixter X-Dream Bike. Not supported in iOS.</source>
-        <translation type="unfinished"></translation>
+        <translation>Trixter X-Dream 자전거 감지를 활성화하거나 비활성화합니다. iOS에서는 지원하지 않습니다.</translation>
     </message>
     <message>
         <source>Initial connection timeout (ms)</source>
-        <translation type="unfinished"></translation>
+        <translation>초기 연결 시간 제한 (ms)</translation>
     </message>
     <message>
         <source>The number of milliseconds the app will wait for data from the bike when searching a port.</source>
-        <translation type="unfinished"></translation>
+        <translation>포트를 검색할 때 앱이 자전거의 데이터를 기다리는 시간(밀리초)입니다.</translation>
     </message>
     <message>
         <source>The number of milliseconds the app will wait for data from the bike when searching a port : </source>
-        <translation type="unfinished"></translation>
+        <translation>포트를 검색할 때 앱이 자전거의 데이터를 기다리는 시간(밀리초)입니다 : </translation>
     </message>
     <message>
         <source>Heart Rate Signal Enabled</source>
-        <translation type="unfinished"></translation>
+        <translation>심박수 신호 활성화</translation>
     </message>
     <message>
         <source>Use this to enable or disable the heart rate signal.</source>
-        <translation type="unfinished"></translation>
+        <translation>심박수 신호를 활성화하거나 비활성화합니다.</translation>
     </message>
     <message>
         <source>Steering Enabled</source>
-        <translation type="unfinished"></translation>
+        <translation>조향 활성화</translation>
     </message>
     <message>
         <source>Use this to enable or disable steering.</source>
-        <translation type="unfinished"></translation>
+        <translation>조향을 활성화하거나 비활성화합니다.</translation>
     </message>
     <message>
         <source>Steering Calibration (Use values from Steering Tile with default calibration)</source>
-        <translation type="unfinished"></translation>
+        <translation>조향 보정 (기본 보정 상태의 조향 타일 값 사용)</translation>
     </message>
     <message>
         <source>Unadjusted steering angle that is 100% left.</source>
-        <translation type="unfinished"></translation>
+        <translation>왼쪽 100%에 해당하는 보정 전 조향 각도입니다.</translation>
     </message>
     <message>
         <source>Unadjusted steering angle that is 100% left : </source>
-        <translation type="unfinished"></translation>
+        <translation>왼쪽 100%에 해당하는 보정 전 조향 각도입니다 : </translation>
     </message>
     <message>
         <source>Leftmost unadjusted steering angle to be mapped to 0 degrees.</source>
-        <translation type="unfinished"></translation>
+        <translation>0도에 매핑할 가장 왼쪽의 보정 전 조향 각도입니다.</translation>
     </message>
     <message>
         <source>Leftmost unadjusted steering angle to be mapped to 0 degrees : </source>
-        <translation type="unfinished"></translation>
+        <translation>0도에 매핑할 가장 왼쪽의 보정 전 조향 각도입니다 : </translation>
     </message>
     <message>
         <source>Rightmost unadjusted steering angle to be mapped to 0 degrees.</source>
-        <translation type="unfinished"></translation>
+        <translation>0도에 매핑할 가장 오른쪽의 보정 전 조향 각도입니다.</translation>
     </message>
     <message>
         <source>Rightmost unadjusted steering angle to be mapped to 0 degrees : </source>
-        <translation type="unfinished"></translation>
+        <translation>0도에 매핑할 가장 오른쪽의 보정 전 조향 각도입니다 : </translation>
     </message>
     <message>
         <source>Unadjusted steering angle that is 100% right.</source>
-        <translation type="unfinished"></translation>
+        <translation>오른쪽 100%에 해당하는 보정 전 조향 각도입니다.</translation>
     </message>
     <message>
         <source>Unadjusted steering angle that is 100% right : </source>
-        <translation type="unfinished"></translation>
+        <translation>오른쪽 100%에 해당하는 보정 전 조향 각도입니다 : </translation>
     </message>
     <message>
         <source>Virtual Gearing Profile</source>
-        <translation type="unfinished"></translation>
+        <translation>가상 기어 프로필</translation>
     </message>
     <message>
         <source>Mixed Terrain (1×24)</source>
-        <translation type="unfinished"></translation>
+        <translation>혼합 지형 (1×24)</translation>
     </message>
     <message>
         <source>Flat</source>
-        <translation type="unfinished"></translation>
+        <translation>평지</translation>
     </message>
     <message>
         <source>All-Arounder</source>
-        <translation type="unfinished"></translation>
+        <translation>올라운드</translation>
     </message>
     <message>
         <source>Climbing</source>
-        <translation type="unfinished"></translation>
+        <translation>오르막</translation>
     </message>
     <message>
         <source>Select the same sequential gearing profile as in Rouvy.</source>
-        <translation type="unfinished"></translation>
+        <translation>Rouvy와 동일한 순차 변속 프로필을 선택합니다.</translation>
     </message>
 </context>
 <context>
