@@ -185,7 +185,11 @@ ColumnLayout {
                 Accessible.name: qsTr("Profile name") + ": " + text
                 text: settings.profile_name
                 font.pixelSize: window.ui.fontTitleSmall
-                onAccepted: settings.profile_name = text
+                onAccepted: {
+                    settings.profile_name = text
+                    // the drawer shows the name from the window (main.qml), not from this copy
+                    window.currentProfileName = text
+                }
                 onActiveFocusChanged: if (activeFocus) cursorPosition = text.length
             }
             RowLayout {
@@ -433,7 +437,11 @@ ColumnLayout {
             horizontalAlignment: Text.AlignRight
             Layout.fillHeight: false
             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-            onAccepted: settings.profile_name = text
+            onAccepted: {
+                settings.profile_name = text
+                // the drawer shows the name from the window (main.qml), not from this copy
+                window.currentProfileName = text
+            }
             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
         }
         Button {
