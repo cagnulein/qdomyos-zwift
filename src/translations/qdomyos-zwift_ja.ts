@@ -2313,6 +2313,25 @@ QZの設定を更新しますか?</translation>
         <translation>スピードと傾斜</translation>
     </message>
     <message>
+        <source>Heart Rate Distribution</source>
+        <translation>心拍数の分布</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <extracomment>Chart title: the best average power the user held for 5 seconds, 1 minute, 20 minutes and so on.</extracomment>
+        <translation>パワーカーブ</translation>
+    </message>
+    <message>
+        <source>{value} s</source>
+        <extracomment>Duration on the power curve axis, for example &quot;15 s&quot;. Keep {value}.</extracomment>
+        <translation>{value} 秒</translation>
+    </message>
+    <message>
+        <source>{value} min</source>
+        <extracomment>Duration on the power curve axis, for example &quot;20 min&quot;. Keep {value}.</extracomment>
+        <translation>{value} 分</translation>
+    </message>
+    <message>
         <source>Watt AVG: {value}</source>
         <translation>平均ワット: {value}</translation>
     </message>
@@ -6114,6 +6133,18 @@ QZ がこの値を変更することを許可しますか？
         <translation>「グラフ」ページ、メイン画面のライブグラフ、トレーニングのメールのグラフで、パワー、ケイデンス、速度の線を 1 秒ごとの生の値ではなく、選んだ幅の移動平均で描きます。ライブグラフでは各点まで（その点を含む）の直近数秒の平均です。自動: トレーニング中は 3 秒、停止後は 3 秒にトレーニングの 30 分ごとに 2 秒を加えた値（最大 15 秒）。平均、最大、ゾーン、パワー分布、FIT ファイルは引き続き生の値を使います。既定はオフです。</translation>
     </message>
     <message>
+        <source>Heart Rate Distribution</source>
+        <translation>心拍数の分布</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <translation>パワーカーブ</translation>
+    </message>
+    <message>
+        <source>Pace</source>
+        <translation>ペース</translation>
+    </message>
+    <message>
         <source>UI Themes</source>
         <translation>UIテーマ</translation>
     </message>
@@ -7379,6 +7410,18 @@ Please enter it below:</source>
     <message>
         <source>Speed and Inclination Chart Position</source>
         <translation>スピードと傾斜のグラフの位置</translation>
+    </message>
+    <message>
+        <source>Heart Rate Distribution Chart Position</source>
+        <translation>心拍数の分布グラフの位置</translation>
+    </message>
+    <message>
+        <source>Power Curve Chart Position</source>
+        <translation>パワーカーブグラフの位置</translation>
+    </message>
+    <message>
+        <source>Pace Chart Position</source>
+        <translation>ペースグラフの位置</translation>
     </message>
     <message>
         <source>Numeric position of this chart in Workout History. Reorder using the up and down buttons in General UI Options.</source>

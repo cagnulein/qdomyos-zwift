@@ -2221,6 +2221,25 @@ Szeretné frissíteni a QZ beállításait?</translation>
         <translation>Célemelkedés</translation>
     </message>
     <message>
+        <source>Heart Rate Distribution</source>
+        <translation>Pulzuseloszlás</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <extracomment>Chart title: the best average power the user held for 5 seconds, 1 minute, 20 minutes and so on.</extracomment>
+        <translation>Teljesítménygörbe</translation>
+    </message>
+    <message>
+        <source>{value} s</source>
+        <extracomment>Duration on the power curve axis, for example &quot;15 s&quot;. Keep {value}.</extracomment>
+        <translation>{value} s</translation>
+    </message>
+    <message>
+        <source>{value} min</source>
+        <extracomment>Duration on the power curve axis, for example &quot;20 min&quot;. Keep {value}.</extracomment>
+        <translation>{value} min</translation>
+    </message>
+    <message>
         <source>Peloton Workout in progress!</source>
         <translation>Peloton-edzés folyamatban!</translation>
     </message>
@@ -5301,6 +5320,18 @@ Engedélyezi, hogy a QZ módosítsa ezt az értéket?
         <translation>Visszaállított beállítások: %1</translation>
     </message>
     <message>
+        <source>Heart Rate Distribution Chart Position</source>
+        <translation>Pulzuseloszlás-diagram helye</translation>
+    </message>
+    <message>
+        <source>Power Curve Chart Position</source>
+        <translation>Teljesítménygörbe-diagram helye</translation>
+    </message>
+    <message>
+        <source>Pace Chart Position</source>
+        <translation>Tempódiagram helye</translation>
+    </message>
+    <message>
         <source>Reset all</source>
         <translation>Összes visszaállítása</translation>
     </message>
@@ -6236,6 +6267,18 @@ Engedélyezi, hogy a QZ módosítsa ezt az értéket?
     <message>
         <source>On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.</source>
         <translation>A Diagramok oldalon, a főképernyő élő diagramján és az edzésről szóló e-mail diagramjain a teljesítmény, a pedálfordulat és a sebesség vonalát a választott ablakra vett mozgóátlagként rajzolja a másodpercenkénti nyers értékek helyett. Az élő diagramon ez az utolsó másodpercek átlaga az egyes pontokig, a pontot is beleértve. Automatikus: edzés közben 3 másodperc; Stop után 3 másodperc, plusz 2 az edzés minden teljes 30 percéért, legfeljebb 15. Az átlagok, a maximumok, a zónák, a teljesítményeloszlás és a FIT-fájl továbbra is a nyers értékeket használja. Alapértelmezés: Ki.</translation>
+    </message>
+    <message>
+        <source>Heart Rate Distribution</source>
+        <translation>Pulzuseloszlás</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <translation>Teljesítménygörbe</translation>
+    </message>
+    <message>
+        <source>Pace</source>
+        <translation>Tempó</translation>
     </message>
     <message>
         <source>iOS Live Activity Left Metric:</source>

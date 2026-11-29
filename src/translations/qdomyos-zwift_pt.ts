@@ -2313,6 +2313,25 @@ Deseja atualizar as configurações do QZ?</translation>
         <translation>Velocidade e inclinação</translation>
     </message>
     <message>
+        <source>Heart Rate Distribution</source>
+        <translation>Distribuição da frequência cardíaca</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <extracomment>Chart title: the best average power the user held for 5 seconds, 1 minute, 20 minutes and so on.</extracomment>
+        <translation>Curva de potência</translation>
+    </message>
+    <message>
+        <source>{value} s</source>
+        <extracomment>Duration on the power curve axis, for example &quot;15 s&quot;. Keep {value}.</extracomment>
+        <translation>{value} s</translation>
+    </message>
+    <message>
+        <source>{value} min</source>
+        <extracomment>Duration on the power curve axis, for example &quot;20 min&quot;. Keep {value}.</extracomment>
+        <translation>{value} min</translation>
+    </message>
+    <message>
         <source>Watt AVG: {value}</source>
         <translation>Watt MÉD: {value}</translation>
     </message>
@@ -6130,6 +6149,18 @@ Permitir que o QZ altere esse valor?
         <translation>Na página Gráficos, no gráfico em direto do ecrã principal e nos gráficos do e-mail do treino, desenha as linhas de potência, cadência e velocidade como uma média móvel sobre a janela escolhida em vez dos valores brutos segundo a segundo. No gráfico em direto é a média dos últimos segundos até cada ponto, inclusive. Auto: 3 segundos durante o treino; depois de Parar, 3 segundos mais 2 por cada 30 minutos completos do treino, até 15. As médias, os máximos, as zonas, a distribuição de potência e o ficheiro FIT continuam a usar os valores brutos. Predefinição: Desligado.</translation>
     </message>
     <message>
+        <source>Heart Rate Distribution</source>
+        <translation>Distribuição da frequência cardíaca</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <translation>Curva de potência</translation>
+    </message>
+    <message>
+        <source>Pace</source>
+        <translation>Ritmo</translation>
+    </message>
+    <message>
         <source>UI Themes</source>
         <translation>Temas da Interface</translation>
     </message>
@@ -8324,6 +8355,18 @@ Padrão: A = -0.96, B = 1.33</translation>
     <message>
         <source>Power</source>
         <translation>Potência</translation>
+    </message>
+    <message>
+        <source>Heart Rate Distribution Chart Position</source>
+        <translation>Posição do gráfico de distribuição da frequência cardíaca</translation>
+    </message>
+    <message>
+        <source>Power Curve Chart Position</source>
+        <translation>Posição do gráfico de curva de potência</translation>
+    </message>
+    <message>
+        <source>Pace Chart Position</source>
+        <translation>Posição do gráfico de ritmo</translation>
     </message>
     <message>
         <source>Reset section?</source>

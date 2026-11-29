@@ -2192,6 +2192,25 @@ Do you want to update QZ settings?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Heart Rate Distribution</source>
+        <translation>हृदय गति वितरण</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <extracomment>Chart title: the best average power the user held for 5 seconds, 1 minute, 20 minutes and so on.</extracomment>
+        <translation>पावर कर्व</translation>
+    </message>
+    <message>
+        <source>{value} s</source>
+        <extracomment>Duration on the power curve axis, for example &quot;15 s&quot;. Keep {value}.</extracomment>
+        <translation>{value} से.</translation>
+    </message>
+    <message>
+        <source>{value} min</source>
+        <extracomment>Duration on the power curve axis, for example &quot;20 min&quot;. Keep {value}.</extracomment>
+        <translation>{value} मि.</translation>
+    </message>
+    <message>
         <source>Peloton Workout in progress!</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5126,6 +5145,18 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Heart Rate Distribution Chart Position</source>
+        <translation>हृदय गति वितरण चार्ट की स्थिति</translation>
+    </message>
+    <message>
+        <source>Power Curve Chart Position</source>
+        <translation>पावर कर्व चार्ट की स्थिति</translation>
+    </message>
+    <message>
+        <source>Pace Chart Position</source>
+        <translation>पेस चार्ट की स्थिति</translation>
+    </message>
+    <message>
         <source>Reset all</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6023,6 +6054,18 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Choose which charts to display in the footer: both heart rate and power charts, only heart rate chart, or only power chart.</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Heart Rate Distribution</source>
+        <translation>हृदय गति वितरण</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <translation>पावर कर्व</translation>
+    </message>
+    <message>
+        <source>Pace</source>
+        <translation>पेस</translation>
     </message>
     <message>
         <source>iOS Live Activity Left Metric:</source>

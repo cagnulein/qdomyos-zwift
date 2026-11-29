@@ -2313,6 +2313,25 @@ Möchten Sie die QZ-Einstellungen aktualisieren?</translation>
         <translation>Geschwindigkeit und Neigung</translation>
     </message>
     <message>
+        <source>Heart Rate Distribution</source>
+        <translation>Herzfrequenzverteilung</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <extracomment>Chart title: the best average power the user held for 5 seconds, 1 minute, 20 minutes and so on.</extracomment>
+        <translation>Leistungskurve</translation>
+    </message>
+    <message>
+        <source>{value} s</source>
+        <extracomment>Duration on the power curve axis, for example &quot;15 s&quot;. Keep {value}.</extracomment>
+        <translation>{value} s</translation>
+    </message>
+    <message>
+        <source>{value} min</source>
+        <extracomment>Duration on the power curve axis, for example &quot;20 min&quot;. Keep {value}.</extracomment>
+        <translation>{value} Min.</translation>
+    </message>
+    <message>
         <source>Watt AVG: {value}</source>
         <translation>Watt Ø: {value}</translation>
     </message>
@@ -6094,6 +6113,18 @@ Darf QZ diesen Wert ändern?
         <translation>Auf der Seite „Diagramme“, im Live-Diagramm des Hauptbildschirms und in den Diagrammen der Trainings-E-Mail werden die Linien für Leistung, Trittfrequenz und Geschwindigkeit als gleitender Durchschnitt über das gewählte Fenster gezeichnet statt mit den sekündlichen Rohwerten. Im Live-Diagramm ist es der Durchschnitt der letzten Sekunden bis einschließlich jedes Punkts. Auto: 3 Sekunden während des Trainings; nach Stopp 3 Sekunden plus 2 für jede volle halbe Stunde des Trainings, höchstens 15. Durchschnitte, Maxima, Zonen, die Leistungsverteilung und die FIT-Datei verwenden weiterhin die Rohwerte. Standard ist Aus.</translation>
     </message>
     <message>
+        <source>Heart Rate Distribution</source>
+        <translation>Herzfrequenzverteilung</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <translation>Leistungskurve</translation>
+    </message>
+    <message>
+        <source>Pace</source>
+        <translation>Tempo</translation>
+    </message>
+    <message>
         <source>UI Themes</source>
         <translation>UI-Themen</translation>
     </message>
@@ -8320,6 +8351,18 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Power</source>
         <translation>Leistung</translation>
+    </message>
+    <message>
+        <source>Heart Rate Distribution Chart Position</source>
+        <translation>Position des Herzfrequenzverteilungsdiagramms</translation>
+    </message>
+    <message>
+        <source>Power Curve Chart Position</source>
+        <translation>Position des Leistungskurvendiagramms</translation>
+    </message>
+    <message>
+        <source>Pace Chart Position</source>
+        <translation>Position des Tempodiagramms</translation>
     </message>
     <message>
         <source>Reset section?</source>

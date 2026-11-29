@@ -2237,6 +2237,25 @@ QZ 설정을 업데이트하시겠습니까?</translation>
         <translation>목표 경사도</translation>
     </message>
     <message>
+        <source>Heart Rate Distribution</source>
+        <translation>심박수 분포</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <extracomment>Chart title: the best average power the user held for 5 seconds, 1 minute, 20 minutes and so on.</extracomment>
+        <translation>파워 곡선</translation>
+    </message>
+    <message>
+        <source>{value} s</source>
+        <extracomment>Duration on the power curve axis, for example &quot;15 s&quot;. Keep {value}.</extracomment>
+        <translation>{value}초</translation>
+    </message>
+    <message>
+        <source>{value} min</source>
+        <extracomment>Duration on the power curve axis, for example &quot;20 min&quot;. Keep {value}.</extracomment>
+        <translation>{value}분</translation>
+    </message>
+    <message>
         <source>Peloton Workout in progress!</source>
         <translation>Peloton 운동 진행 중!</translation>
     </message>
@@ -5325,6 +5344,18 @@ QZ가 이 값을 변경하도록 허용하시겠습니까?
         <translation>초기화한 설정: %1</translation>
     </message>
     <message>
+        <source>Heart Rate Distribution Chart Position</source>
+        <translation>심박수 분포 그래프 위치</translation>
+    </message>
+    <message>
+        <source>Power Curve Chart Position</source>
+        <translation>파워 곡선 그래프 위치</translation>
+    </message>
+    <message>
+        <source>Pace Chart Position</source>
+        <translation>페이스 그래프 위치</translation>
+    </message>
+    <message>
         <source>Reset all</source>
         <translation>모두 초기화</translation>
     </message>
@@ -6276,6 +6307,18 @@ QZ가 이 값을 변경하도록 허용하시겠습니까?
     <message>
         <source>On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.</source>
         <translation>그래프 페이지, 메인 화면의 실시간 그래프와 운동 이메일의 그래프에서 파워, 케이던스, 속도 선을 초 단위 원시 값 대신 선택한 구간의 이동 평균으로 그립니다. 실시간 그래프에서는 각 지점까지(해당 지점 포함) 최근 몇 초의 평균입니다. 자동: 운동 중에는 3초, 정지 후에는 3초에 운동 30분마다 2초를 더한 값(최대 15초). 평균, 최대값, 구간, 파워 분포와 FIT 파일은 계속 원시 값을 사용합니다. 기본값은 끔입니다.</translation>
+    </message>
+    <message>
+        <source>Heart Rate Distribution</source>
+        <translation>심박수 분포</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <translation>파워 곡선</translation>
+    </message>
+    <message>
+        <source>Pace</source>
+        <translation>페이스</translation>
     </message>
     <message>
         <source>iOS Live Activity Left Metric:</source>

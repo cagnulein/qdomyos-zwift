@@ -930,6 +930,9 @@ import AndroidStatusBar 1.0
             QT_TR_NOOP("Cadence Chart Position"),
             QT_TR_NOOP("Power Distribution Chart Position"),
             QT_TR_NOOP("Speed and Inclination Chart Position"),
+            QT_TR_NOOP("Heart Rate Distribution Chart Position"),
+            QT_TR_NOOP("Power Curve Chart Position"),
+            QT_TR_NOOP("Pace Chart Position"),
             QT_TR_NOOP("Numeric position of this chart in Workout History. Reorder using the up and down buttons in General UI Options.")
         ]
 
@@ -3028,6 +3031,9 @@ import AndroidStatusBar 1.0
             property bool ui_modern_new_install_checked: false
             property bool ui_modern_offer_pending: false
             property int chart_smooth_lines: 0
+            property int history_chart_heart_distribution_order: 7
+            property int history_chart_power_curve_order: 8
+            property int history_chart_pace_order: 9
 
         }
 
@@ -9186,7 +9192,8 @@ import AndroidStatusBar 1.0
 
                             readonly property var defaultChartIds: [
                                 "power", "heart", "resistance", "pelotonResistance",
-                                "cadence", "powerDistribution", "speedInclination"
+                                "cadence", "powerDistribution", "speedInclination",
+                                "heartDistribution", "powerCurve", "pace"
                             ]
                             property var chartOrder: []
 
@@ -9198,7 +9205,10 @@ import AndroidStatusBar 1.0
                                     settings.history_chart_peloton_resistance_order,
                                     settings.history_chart_cadence_order,
                                     settings.history_chart_power_distribution_order,
-                                    settings.history_chart_speed_inclination_order
+                                    settings.history_chart_speed_inclination_order,
+                                    settings.history_chart_heart_distribution_order,
+                                    settings.history_chart_power_curve_order,
+                                    settings.history_chart_pace_order
                                 ]
                                 var order = defaultChartIds.slice()
                                 order.sort(function(a, b) {
@@ -9217,6 +9227,9 @@ import AndroidStatusBar 1.0
                                 settings.history_chart_cadence_order = chartOrder.indexOf("cadence")
                                 settings.history_chart_power_distribution_order = chartOrder.indexOf("powerDistribution")
                                 settings.history_chart_speed_inclination_order = chartOrder.indexOf("speedInclination")
+                                settings.history_chart_heart_distribution_order = chartOrder.indexOf("heartDistribution")
+                                settings.history_chart_power_curve_order = chartOrder.indexOf("powerCurve")
+                                settings.history_chart_pace_order = chartOrder.indexOf("pace")
                             }
 
                             function chartLabel(chartId) {
@@ -9228,6 +9241,9 @@ import AndroidStatusBar 1.0
                                 case "cadence": return qsTr("Cadence")
                                 case "powerDistribution": return qsTr("Power Distribution")
                                 case "speedInclination": return qsTr("Speed and Inclination")
+                                case "heartDistribution": return qsTr("Heart Rate Distribution")
+                                case "powerCurve": return qsTr("Power Curve")
+                                case "pace": return qsTr("Pace")
                                 default: return chartId
                                 }
                             }

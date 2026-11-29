@@ -2221,6 +2221,25 @@ Vil du oppdatere QZ-innstillingene?</translation>
         <translation>Målstigning</translation>
     </message>
     <message>
+        <source>Heart Rate Distribution</source>
+        <translation>Pulsfordeling</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <extracomment>Chart title: the best average power the user held for 5 seconds, 1 minute, 20 minutes and so on.</extracomment>
+        <translation>Effektkurve</translation>
+    </message>
+    <message>
+        <source>{value} s</source>
+        <extracomment>Duration on the power curve axis, for example &quot;15 s&quot;. Keep {value}.</extracomment>
+        <translation>{value} s</translation>
+    </message>
+    <message>
+        <source>{value} min</source>
+        <extracomment>Duration on the power curve axis, for example &quot;20 min&quot;. Keep {value}.</extracomment>
+        <translation>{value} min</translation>
+    </message>
+    <message>
         <source>Peloton Workout in progress!</source>
         <translation>Peloton-treningsøkt pågår!</translation>
     </message>
@@ -5301,6 +5320,18 @@ Skal QZ få endre denne verdien?
         <translation>Tilbakestilte innstillinger: %1</translation>
     </message>
     <message>
+        <source>Heart Rate Distribution Chart Position</source>
+        <translation>Plassering av pulsfordelingsdiagram</translation>
+    </message>
+    <message>
+        <source>Power Curve Chart Position</source>
+        <translation>Plassering av effektkurvediagram</translation>
+    </message>
+    <message>
+        <source>Pace Chart Position</source>
+        <translation>Plassering av tempodiagram</translation>
+    </message>
+    <message>
         <source>Reset all</source>
         <translation>Tilbakestill alle</translation>
     </message>
@@ -6236,6 +6267,18 @@ Skal QZ få endre denne verdien?
     <message>
         <source>On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.</source>
         <translation>På Diagrammer-siden, i live-diagrammet på hovedskjermen og i diagrammene i treningseposten tegnes linjene for effekt, kadens og fart som et glidende gjennomsnitt over det valgte vinduet i stedet for de rå verdiene sekund for sekund. I live-diagrammet er det gjennomsnittet av de siste sekundene til og med hvert punkt. Auto: 3 sekunder under treningen; etter Stopp 3 sekunder pluss 2 for hver hele 30 minutter av treningen, opptil 15. Gjennomsnitt, maksimum, soner, effektfordelingen og FIT-filen bruker fortsatt de rå verdiene. Standard er Av.</translation>
+    </message>
+    <message>
+        <source>Heart Rate Distribution</source>
+        <translation>Pulsfordeling</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <translation>Effektkurve</translation>
+    </message>
+    <message>
+        <source>Pace</source>
+        <translation>Tempo</translation>
     </message>
     <message>
         <source>iOS Live Activity Left Metric:</source>

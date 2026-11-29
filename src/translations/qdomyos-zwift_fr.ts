@@ -2313,6 +2313,25 @@ Voulez-vous mettre à jour les paramètres de QZ ?</translation>
         <translation>Vitesse et inclinaison</translation>
     </message>
     <message>
+        <source>Heart Rate Distribution</source>
+        <translation>Répartition de la fréquence cardiaque</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <extracomment>Chart title: the best average power the user held for 5 seconds, 1 minute, 20 minutes and so on.</extracomment>
+        <translation>Courbe de puissance</translation>
+    </message>
+    <message>
+        <source>{value} s</source>
+        <extracomment>Duration on the power curve axis, for example &quot;15 s&quot;. Keep {value}.</extracomment>
+        <translation>{value} s</translation>
+    </message>
+    <message>
+        <source>{value} min</source>
+        <extracomment>Duration on the power curve axis, for example &quot;20 min&quot;. Keep {value}.</extracomment>
+        <translation>{value} min</translation>
+    </message>
+    <message>
         <source>Watt AVG: {value}</source>
         <translation>Watts MOY : {value}</translation>
     </message>
@@ -6098,6 +6117,18 @@ Autoriser QZ à modifier cette valeur ?
         <translation>Sur la page Graphiques, dans le graphique en direct de l’écran principal et dans les graphiques de l’e-mail d’entraînement, trace les courbes de puissance, de cadence et de vitesse en moyenne glissante sur la fenêtre choisie au lieu des valeurs brutes seconde par seconde. Dans le graphique en direct, c’est la moyenne des dernières secondes jusqu’à chaque point inclus. Auto : 3 secondes pendant l’entraînement ; après Stop, 3 secondes plus 2 pour chaque tranche complète de 30 minutes d’entraînement, jusqu’à 15. Les moyennes, les maximums, les zones, la répartition de la puissance et le fichier FIT utilisent toujours les valeurs brutes. Par défaut : Désactivé.</translation>
     </message>
     <message>
+        <source>Heart Rate Distribution</source>
+        <translation>Répartition de la fréquence cardiaque</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <translation>Courbe de puissance</translation>
+    </message>
+    <message>
+        <source>Pace</source>
+        <translation>Allure</translation>
+    </message>
+    <message>
         <source>UI Themes</source>
         <translation>Thèmes de l&apos;interface</translation>
     </message>
@@ -7351,6 +7382,18 @@ Veuillez le saisir ci-dessous :</translation>
     <message>
         <source>Speed and Inclination Chart Position</source>
         <translation>Position du graphique vitesse et inclinaison</translation>
+    </message>
+    <message>
+        <source>Heart Rate Distribution Chart Position</source>
+        <translation>Position du graphique de répartition de la fréquence cardiaque</translation>
+    </message>
+    <message>
+        <source>Power Curve Chart Position</source>
+        <translation>Position du graphique de courbe de puissance</translation>
+    </message>
+    <message>
+        <source>Pace Chart Position</source>
+        <translation>Position du graphique d&apos;allure</translation>
     </message>
     <message>
         <source>Numeric position of this chart in Workout History. Reorder using the up and down buttons in General UI Options.</source>

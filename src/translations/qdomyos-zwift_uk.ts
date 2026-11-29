@@ -2313,6 +2313,25 @@ Do you want to update QZ settings?</source>
         <translation>Швидкість і нахил</translation>
     </message>
     <message>
+        <source>Heart Rate Distribution</source>
+        <translation>Розподіл пульсу</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <extracomment>Chart title: the best average power the user held for 5 seconds, 1 minute, 20 minutes and so on.</extracomment>
+        <translation>Крива потужності</translation>
+    </message>
+    <message>
+        <source>{value} s</source>
+        <extracomment>Duration on the power curve axis, for example &quot;15 s&quot;. Keep {value}.</extracomment>
+        <translation>{value} с</translation>
+    </message>
+    <message>
+        <source>{value} min</source>
+        <extracomment>Duration on the power curve axis, for example &quot;20 min&quot;. Keep {value}.</extracomment>
+        <translation>{value} хв</translation>
+    </message>
+    <message>
         <source>Watt AVG: {value}</source>
         <translation>Сер. потужність: {value}</translation>
     </message>
@@ -5257,6 +5276,18 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation>Скинуто налаштувань: %1</translation>
     </message>
     <message>
+        <source>Heart Rate Distribution Chart Position</source>
+        <translation>Позиція графіка розподілу пульсу</translation>
+    </message>
+    <message>
+        <source>Power Curve Chart Position</source>
+        <translation>Позиція графіка кривої потужності</translation>
+    </message>
+    <message>
+        <source>Pace Chart Position</source>
+        <translation>Позиція графіка темпу</translation>
+    </message>
+    <message>
         <source>Reset all</source>
         <translation>Скинути все</translation>
     </message>
@@ -7416,6 +7447,18 @@ Please enter it below:</source>
     <message>
         <source>Size of the text of the app (settings, menus, dialogs), in percent, from 80 to 170. The default is 100. The tiles keep their own size setting.</source>
         <translation>Розмір тексту застосунку (налаштування, меню, діалоги) у відсотках, від 80 до 170. Типово – 100. Для плиток – окреме налаштування розміру.</translation>
+    </message>
+    <message>
+        <source>Heart Rate Distribution</source>
+        <translation>Розподіл пульсу</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <translation>Крива потужності</translation>
+    </message>
+    <message>
+        <source>Pace</source>
+        <translation>Темп</translation>
     </message>
     <message>
         <source>Speed</source>
