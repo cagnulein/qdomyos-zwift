@@ -1508,7 +1508,7 @@ Wil je de QZ-instellingen bijwerken?</translation>
     </message>
     <message>
         <source>Training programs</source>
-        <translation type="unfinished"></translation>
+        <translation>Trainingsprogramma’s</translation>
     </message>
 </context>
 <context>
@@ -1587,7 +1587,7 @@ Wil je de QZ-instellingen bijwerken?</translation>
     </message>
     <message>
         <source>Training programs</source>
-        <translation type="unfinished"></translation>
+        <translation>Trainingsprogramma’s</translation>
     </message>
 </context>
 <context>
@@ -4384,11 +4384,11 @@ Bij de eerste start kan dit even duren.</translation>
     </message>
     <message>
         <source>The workout was opened but could not be saved.</source>
-        <translation type="unfinished"></translation>
+        <translation>De training is geopend, maar kon niet worden opgeslagen.</translation>
     </message>
     <message>
         <source>This workout sport does not match the connected device.</source>
-        <translation type="unfinished"></translation>
+        <translation>De sport van deze training komt niet overeen met het verbonden apparaat.</translation>
     </message>
 </context>
 <context>
@@ -5052,13 +5052,6 @@ Mag QZ deze waarde wijzigen?
     <message>
         <source>Other folders</source>
         <translation>Andere mappen</translation>
-    </message>
-</context>
-<context>
-    <name>qserialdatasource</name>
-    <message>
-        <source>%1</source>
-        <translation type="unfinished">%1%2W {1?}</translation>
     </message>
 </context>
 <context>
@@ -8958,103 +8951,103 @@ Standaard: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Trixter X-Dream Bike Options (Windows/Linux only)</source>
-        <translation type="unfinished"></translation>
+        <translation>Trixter X-Dream-fietsopties (alleen Windows/Linux)</translation>
     </message>
     <message>
         <source>Trixter X-Dream Bike Enabled</source>
-        <translation type="unfinished"></translation>
+        <translation>Trixter X-Dream-fiets ingeschakeld</translation>
     </message>
     <message>
         <source>Use this to enable or disable detection of the Trixter X-Dream Bike. Not supported in iOS.</source>
-        <translation type="unfinished"></translation>
+        <translation>Schakelt de detectie van de Trixter X-Dream-fiets in of uit. Niet ondersteund op iOS.</translation>
     </message>
     <message>
         <source>Initial connection timeout (ms)</source>
-        <translation type="unfinished"></translation>
+        <translation>Time-out eerste verbinding (ms)</translation>
     </message>
     <message>
         <source>The number of milliseconds the app will wait for data from the bike when searching a port.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aantal milliseconden dat de app bij het zoeken naar een poort op fietsgegevens wacht.</translation>
     </message>
     <message>
         <source>The number of milliseconds the app will wait for data from the bike when searching a port : </source>
-        <translation type="unfinished"></translation>
+        <translation>Aantal milliseconden dat de app bij het zoeken naar een poort op fietsgegevens wacht : </translation>
     </message>
     <message>
         <source>Heart Rate Signal Enabled</source>
-        <translation type="unfinished"></translation>
+        <translation>Hartslagsignaal ingeschakeld</translation>
     </message>
     <message>
         <source>Use this to enable or disable the heart rate signal.</source>
-        <translation type="unfinished"></translation>
+        <translation>Schakelt het hartslagsignaal in of uit.</translation>
     </message>
     <message>
         <source>Steering Enabled</source>
-        <translation type="unfinished"></translation>
+        <translation>Sturing ingeschakeld</translation>
     </message>
     <message>
         <source>Use this to enable or disable steering.</source>
-        <translation type="unfinished"></translation>
+        <translation>Schakelt de sturing in of uit.</translation>
     </message>
     <message>
         <source>Steering Calibration (Use values from Steering Tile with default calibration)</source>
-        <translation type="unfinished"></translation>
+        <translation>Stuurkalibratie (gebruik de waarden van de stuurtegel met standaardkalibratie)</translation>
     </message>
     <message>
         <source>Unadjusted steering angle that is 100% left.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ongekalibreerde stuurhoek voor 100% links.</translation>
     </message>
     <message>
         <source>Unadjusted steering angle that is 100% left : </source>
-        <translation type="unfinished"></translation>
+        <translation>Ongekalibreerde stuurhoek voor 100% links : </translation>
     </message>
     <message>
         <source>Leftmost unadjusted steering angle to be mapped to 0 degrees.</source>
-        <translation type="unfinished"></translation>
+        <translation>Meest linkse ongekalibreerde stuurhoek die aan 0 graden wordt gekoppeld.</translation>
     </message>
     <message>
         <source>Leftmost unadjusted steering angle to be mapped to 0 degrees : </source>
-        <translation type="unfinished"></translation>
+        <translation>Meest linkse ongekalibreerde stuurhoek die aan 0 graden wordt gekoppeld : </translation>
     </message>
     <message>
         <source>Rightmost unadjusted steering angle to be mapped to 0 degrees.</source>
-        <translation type="unfinished"></translation>
+        <translation>Meest rechtse ongekalibreerde stuurhoek die aan 0 graden wordt gekoppeld.</translation>
     </message>
     <message>
         <source>Rightmost unadjusted steering angle to be mapped to 0 degrees : </source>
-        <translation type="unfinished"></translation>
+        <translation>Meest rechtse ongekalibreerde stuurhoek die aan 0 graden wordt gekoppeld : </translation>
     </message>
     <message>
         <source>Unadjusted steering angle that is 100% right.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ongekalibreerde stuurhoek voor 100% rechts.</translation>
     </message>
     <message>
         <source>Unadjusted steering angle that is 100% right : </source>
-        <translation type="unfinished"></translation>
+        <translation>Ongekalibreerde stuurhoek voor 100% rechts : </translation>
     </message>
     <message>
         <source>Virtual Gearing Profile</source>
-        <translation type="unfinished"></translation>
+        <translation>Virtueel schakelprofiel</translation>
     </message>
     <message>
         <source>Mixed Terrain (1×24)</source>
-        <translation type="unfinished"></translation>
+        <translation>Gemengd terrein (1×24)</translation>
     </message>
     <message>
         <source>Flat</source>
-        <translation type="unfinished"></translation>
+        <translation>Vlak</translation>
     </message>
     <message>
         <source>All-Arounder</source>
-        <translation type="unfinished"></translation>
+        <translation>Allround</translation>
     </message>
     <message>
         <source>Climbing</source>
-        <translation type="unfinished"></translation>
+        <translation>Klimmen</translation>
     </message>
     <message>
         <source>Select the same sequential gearing profile as in Rouvy.</source>
-        <translation type="unfinished"></translation>
+        <translation>Selecteer hetzelfde sequentiële schakelprofiel als in Rouvy.</translation>
     </message>
 </context>
 <context>
