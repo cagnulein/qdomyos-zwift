@@ -2192,6 +2192,25 @@ Do you want to update QZ settings?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Heart Rate Distribution</source>
+        <translation>Sykejakauma</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <extracomment>Chart title: the best average power the user held for 5 seconds, 1 minute, 20 minutes and so on.</extracomment>
+        <translation>Tehokäyrä</translation>
+    </message>
+    <message>
+        <source>{value} s</source>
+        <extracomment>Duration on the power curve axis, for example &quot;15 s&quot;. Keep {value}.</extracomment>
+        <translation>{value} s</translation>
+    </message>
+    <message>
+        <source>{value} min</source>
+        <extracomment>Duration on the power curve axis, for example &quot;20 min&quot;. Keep {value}.</extracomment>
+        <translation>{value} min</translation>
+    </message>
+    <message>
         <source>Peloton Workout in progress!</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6023,6 +6042,18 @@ Jos valitset Ei, QZ ottaa käyttöön asetuksen Without Wheel Diameter Protocol 
     <message>
         <source>Choose which charts to display in the footer: both heart rate and power charts, only heart rate chart, or only power chart.</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Heart Rate Distribution</source>
+        <translation>Sykejakauma</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <translation>Tehokäyrä</translation>
+    </message>
+    <message>
+        <source>Pace</source>
+        <translation>Vauhti</translation>
     </message>
     <message>
         <source>iOS Live Activity Left Metric:</source>

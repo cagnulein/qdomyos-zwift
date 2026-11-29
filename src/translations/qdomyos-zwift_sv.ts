@@ -2221,6 +2221,25 @@ Vill du uppdatera QZ-inställningarna?</translation>
         <translation>Mållutning</translation>
     </message>
     <message>
+        <source>Heart Rate Distribution</source>
+        <translation>Pulsfördelning</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <extracomment>Chart title: the best average power the user held for 5 seconds, 1 minute, 20 minutes and so on.</extracomment>
+        <translation>Effektkurva</translation>
+    </message>
+    <message>
+        <source>{value} s</source>
+        <extracomment>Duration on the power curve axis, for example &quot;15 s&quot;. Keep {value}.</extracomment>
+        <translation>{value} s</translation>
+    </message>
+    <message>
+        <source>{value} min</source>
+        <extracomment>Duration on the power curve axis, for example &quot;20 min&quot;. Keep {value}.</extracomment>
+        <translation>{value} min</translation>
+    </message>
+    <message>
         <source>Peloton Workout in progress!</source>
         <translation>Peloton-träningspass pågår!</translation>
     </message>
@@ -6236,6 +6255,18 @@ Vill du tillåta att QZ ändrar värdet?
     <message>
         <source>On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.</source>
         <translation>På sidan Diagram, i livediagrammet på huvudskärmen och i diagrammen i träningsmejlet ritas linjerna för effekt, kadens och hastighet som ett glidande medelvärde över det valda fönstret i stället för de råa värdena sekund för sekund. I livediagrammet är det medelvärdet av de senaste sekunderna till och med varje punkt. Auto: 3 sekunder under träningen; efter Stopp 3 sekunder plus 2 för varje hel halvtimme av träningen, högst 15. Medelvärden, maxvärden, zoner, effektfördelningen och FIT-filen använder fortfarande de råa värdena. Standard är Av.</translation>
+    </message>
+    <message>
+        <source>Heart Rate Distribution</source>
+        <translation>Pulsfördelning</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <translation>Effektkurva</translation>
+    </message>
+    <message>
+        <source>Pace</source>
+        <translation>Tempo</translation>
     </message>
     <message>
         <source>iOS Live Activity Left Metric:</source>

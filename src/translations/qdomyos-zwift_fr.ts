@@ -2313,6 +2313,25 @@ Voulez-vous mettre à jour les paramètres de QZ ?</translation>
         <translation>Vitesse et inclinaison</translation>
     </message>
     <message>
+        <source>Heart Rate Distribution</source>
+        <translation>Répartition de la fréquence cardiaque</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <extracomment>Chart title: the best average power the user held for 5 seconds, 1 minute, 20 minutes and so on.</extracomment>
+        <translation>Courbe de puissance</translation>
+    </message>
+    <message>
+        <source>{value} s</source>
+        <extracomment>Duration on the power curve axis, for example &quot;15 s&quot;. Keep {value}.</extracomment>
+        <translation>{value} s</translation>
+    </message>
+    <message>
+        <source>{value} min</source>
+        <extracomment>Duration on the power curve axis, for example &quot;20 min&quot;. Keep {value}.</extracomment>
+        <translation>{value} min</translation>
+    </message>
+    <message>
         <source>Watt AVG: {value}</source>
         <translation>Watts MOY : {value}</translation>
     </message>
@@ -6096,6 +6115,18 @@ Autoriser QZ à modifier cette valeur ?
     <message>
         <source>On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.</source>
         <translation>Sur la page Graphiques, dans le graphique en direct de l’écran principal et dans les graphiques de l’e-mail d’entraînement, trace les courbes de puissance, de cadence et de vitesse en moyenne glissante sur la fenêtre choisie au lieu des valeurs brutes seconde par seconde. Dans le graphique en direct, c’est la moyenne des dernières secondes jusqu’à chaque point inclus. Auto : 3 secondes pendant l’entraînement ; après Stop, 3 secondes plus 2 pour chaque tranche complète de 30 minutes d’entraînement, jusqu’à 15. Les moyennes, les maximums, les zones, la répartition de la puissance et le fichier FIT utilisent toujours les valeurs brutes. Par défaut : Désactivé.</translation>
+    </message>
+    <message>
+        <source>Heart Rate Distribution</source>
+        <translation>Répartition de la fréquence cardiaque</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <translation>Courbe de puissance</translation>
+    </message>
+    <message>
+        <source>Pace</source>
+        <translation>Allure</translation>
     </message>
     <message>
         <source>UI Themes</source>

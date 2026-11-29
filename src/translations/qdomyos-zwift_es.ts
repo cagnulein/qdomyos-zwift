@@ -2313,6 +2313,25 @@ Do you want to update QZ settings?</source>
         <translation>Velocidad e inclinación</translation>
     </message>
     <message>
+        <source>Heart Rate Distribution</source>
+        <translation>Distribución de la frecuencia cardíaca</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <extracomment>Chart title: the best average power the user held for 5 seconds, 1 minute, 20 minutes and so on.</extracomment>
+        <translation>Curva de potencia</translation>
+    </message>
+    <message>
+        <source>{value} s</source>
+        <extracomment>Duration on the power curve axis, for example &quot;15 s&quot;. Keep {value}.</extracomment>
+        <translation>{value} s</translation>
+    </message>
+    <message>
+        <source>{value} min</source>
+        <extracomment>Duration on the power curve axis, for example &quot;20 min&quot;. Keep {value}.</extracomment>
+        <translation>{value} min</translation>
+    </message>
+    <message>
         <source>Watt AVG: {value}</source>
         <translation>Vatios PROM: {value}</translation>
     </message>
@@ -6156,6 +6175,18 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.</source>
         <translation>En la página Gráficos, en el gráfico en vivo de la pantalla principal y en los gráficos del correo del entrenamiento, dibuja las líneas de potencia, cadencia y velocidad como una media móvil sobre la ventana elegida en lugar de los valores brutos segundo a segundo. En el gráfico en vivo es la media de los últimos segundos hasta cada punto, incluido. Auto: 3 segundos durante el entrenamiento; tras Detener, 3 segundos más 2 por cada 30 minutos completos del entrenamiento, hasta 15. Las medias, los máximos, las zonas, la distribución de potencia y el archivo FIT siguen usando los valores brutos. Por defecto: Apagado.</translation>
+    </message>
+    <message>
+        <source>Heart Rate Distribution</source>
+        <translation>Distribución de la frecuencia cardíaca</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <translation>Curva de potencia</translation>
+    </message>
+    <message>
+        <source>Pace</source>
+        <translation>Ritmo</translation>
     </message>
     <message>
         <source>UI Themes</source>

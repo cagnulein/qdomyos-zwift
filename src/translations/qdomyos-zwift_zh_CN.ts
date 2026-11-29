@@ -2313,6 +2313,25 @@ Do you want to update QZ settings?</source>
         <translation>速度与坡度</translation>
     </message>
     <message>
+        <source>Heart Rate Distribution</source>
+        <translation>心率分布</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <extracomment>Chart title: the best average power the user held for 5 seconds, 1 minute, 20 minutes and so on.</extracomment>
+        <translation>功率曲线</translation>
+    </message>
+    <message>
+        <source>{value} s</source>
+        <extracomment>Duration on the power curve axis, for example &quot;15 s&quot;. Keep {value}.</extracomment>
+        <translation>{value} 秒</translation>
+    </message>
+    <message>
+        <source>{value} min</source>
+        <extracomment>Duration on the power curve axis, for example &quot;20 min&quot;. Keep {value}.</extracomment>
+        <translation>{value} 分钟</translation>
+    </message>
+    <message>
         <source>Watt AVG: {value}</source>
         <translation>平均功率：{value}</translation>
     </message>
@@ -6176,6 +6195,18 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.</source>
         <translation>在“图表”页面、主屏幕的实时图表和训练邮件的图表中，功率、踏频和速度曲线按所选窗口的移动平均绘制，而不是逐秒的原始值。主屏幕的实时图表取截至每个点（含该点）最近若干秒的平均值。自动：训练中为 3 秒；停止后为 3 秒，训练每满 30 分钟再加 2 秒，最多 15 秒。平均值、最大值、区间、功率分布和 FIT 文件仍使用原始值。默认为关。</translation>
+    </message>
+    <message>
+        <source>Heart Rate Distribution</source>
+        <translation>心率分布</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <translation>功率曲线</translation>
+    </message>
+    <message>
+        <source>Pace</source>
+        <translation>配速</translation>
     </message>
     <message>
         <source>UI Themes</source>
