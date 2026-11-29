@@ -1713,6 +1713,12 @@ function drawPace(pace, maxEl, backgroundFill) {
         options: {
             responsive: true,
             aspectRatio: 1.5,
+            // room for the top y label below the full screen button, as in the heart rate distribution
+            layout: {
+                padding: {
+                    top: 10,
+                },
+            },
             plugins: {
                 title: {
                     display: true,
