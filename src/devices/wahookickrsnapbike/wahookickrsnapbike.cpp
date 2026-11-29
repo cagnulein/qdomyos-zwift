@@ -39,6 +39,12 @@ wahookickrsnapbike::wahookickrsnapbike(bool noWriteResistance, bool noHeartServi
     lastGearModifierValue = gearsModifier();
     refresh->start(settings.value(QZSettings::poll_device_time, QZSettings::default_poll_device_time).toInt());
 
+    experimentalFastGradeEnabled = settings.value(QStringLiteral("KickrExperimental/fastGrade"), false).toBool();
+    fastGradeTimer = new QTimer(this);
+    fastGradeTimer->setSingleShot(true);
+    fastGradeTimer->setTimerType(Qt::PreciseTimer);
+    connect(fastGradeTimer, &QTimer::timeout, this, &wahookickrsnapbike::processWriteQueue);
+
     // Initialize write timeout timer
     writeTimeoutTimer = new QTimer(this);
     writeTimeoutTimer->setSingleShot(true);
@@ -56,6 +62,10 @@ wahookickrsnapbike::wahookickrsnapbike(bool noWriteResistance, bool noHeartServi
         isWriting = false;
         currentWriteWaitingForResponse = false;
         currentWriteInfo.clear();
+        if (currentWriteIsFastGrade) {
+            emit debug(QStringLiteral("KICKR fast grade BLE write completion timeout"));
+            currentWriteIsFastGrade = false;
+        }
         processWriteQueue();
     });
 
@@ -74,6 +84,20 @@ void wahookickrsnapbike::restoreDefaultWheelDiameter() {
 
 bool wahookickrsnapbike::writeCharacteristic(uint8_t *data, uint8_t data_len, QString info, bool disable_log,
                                              bool wait_for_response, uint8_t response_opcode, uint8_t coalesce_key) {
+    const bool fastGrade = experimentalFastGradeEnabled && WAHOO_KICKR && !KICKR_BIKE && !KICKR_SNAP &&
+        response_opcode == _setSimGrade &&
+        QSettings().value(QZSettings::wahoo_without_wheel_diameter, QZSettings::default_wahoo_without_wheel_diameter).toBool();
+
+    // Do not let a pending experimental grade delay a change out of SIM mode.
+    if (experimentalFastGradeEnabled && data_len &&
+        (data[0] == _setResistanceMode || data[0] == _setStandardMode || data[0] == _setErgMode)) {
+        for (auto it = writeQueue.begin(); it != writeQueue.end();) {
+            if (it->experimentalFastGrade)
+                it = writeQueue.erase(it);
+            else
+                ++it;
+        }
+    }
     if (coalesce_key != _noCommandGroup) {
         for (auto it = writeQueue.begin(); it != writeQueue.end();) {
             if (it->coalesce_key == coalesce_key)
@@ -88,8 +112,9 @@ bool wahookickrsnapbike::writeCharacteristic(uint8_t *data, uint8_t data_len, QS
     request.data = QByteArray((const char *)data, data_len);
     request.info = info;
     request.disable_log = disable_log;
-    request.wait_for_response = wait_for_response;
-    request.response_opcode = response_opcode;
+    request.wait_for_response = fastGrade ? false : wait_for_response;
+    request.response_opcode = fastGrade ? 0 : response_opcode;
+    request.experimentalFastGrade = fastGrade;
     request.coalesce_key = coalesce_key;
 
     writeQueue.enqueue(request);
@@ -123,11 +148,21 @@ void wahookickrsnapbike::processWriteQueue() {
         return;
     }
 
+    // Rate-limit actual sends, not requests. The queue continues coalescing grades while waiting.
+    if (writeQueue.head().experimentalFastGrade && lastFastGradeSent.isValid()) {
+        const qint64 remaining = 250 - lastFastGradeSent.elapsed();
+        if (remaining > 0) {
+            fastGradeTimer->start(static_cast<int>(remaining));
+            return;
+        }
+    }
+    fastGradeTimer->stop();
     // Get next request from queue
     WriteRequest request = writeQueue.dequeue();
     isWriting = true;
     currentWriteWaitingForResponse = request.wait_for_response;
     currentWriteResponseOpcode = request.response_opcode;
+    currentWriteIsFastGrade = request.experimentalFastGrade;
     currentWriteInfo = request.info;
 
     // Update write buffer
@@ -139,6 +174,11 @@ void wahookickrsnapbike::processWriteQueue() {
     if (currentWriteResponseOpcode)
         currentWriteTimer.start();
 
+    if (currentWriteIsFastGrade) {
+        lastFastGradeSent.start();
+        emit debug(QStringLiteral("KICKR fast grade TX ") + writeBuffer->toHex(' ') +
+                   QStringLiteral(" (4 Hz max; no device ACK gate)"));
+    }
     // Write the characteristic
     gattPowerChannelService->writeCharacteristic(gattWriteCharacteristic, *writeBuffer);
 
@@ -553,6 +593,12 @@ void wahookickrsnapbike::handleCharacteristicValueChanged(const QBluetoothUuid &
     // notifications are not command acknowledgements.
     const bool expectedDeviceResponse = isExpectedCommandResponse(uuid, newValue);
     const QBluetoothUuid wahooControlPoint(QStringLiteral("A026E005-0A7D-4AB3-97FA-F1500F9FEB8B"));
+    // Log the raw responses independently: pipelined commands have no sequence ID,
+    // so an ACK cannot always be assigned unambiguously to an individual send.
+    if (experimentalFastGradeEnabled && WAHOO_KICKR && uuid == wahooControlPoint && newValue.size() >= 2 &&
+        static_cast<uint8_t>(newValue.at(0)) == 0x01 && static_cast<uint8_t>(newValue.at(1)) == _setSimGrade) {
+        emit debug(QStringLiteral("KICKR experimental grade response ") + newValue.toHex(' '));
+    }
     const bool matchingLegacyControlResponse =
         writeBuffer && !writeBuffer->isEmpty() && uuid == wahooControlPoint && newValue.size() >= 2 &&
         static_cast<uint8_t>(newValue.at(0)) == 0x01 && newValue.at(1) == writeBuffer->at(0);
@@ -936,6 +982,10 @@ void wahookickrsnapbike::characteristicWritten(const QLowEnergyCharacteristic &c
     Q_UNUSED(characteristic);
     emit debug(QStringLiteral("characteristicWritten ") + newValue.toHex(' '));
 
+    // Ignore unrelated or late BLE write completions in the experiment.
+    if (experimentalFastGradeEnabled && (!isWriting || !writeBuffer || newValue != *writeBuffer ||
+        characteristic.uuid() != gattWriteCharacteristic.uuid()))
+        return;
     // If the current write is NOT waiting for a response, we can process the next one
     if (!currentWriteWaitingForResponse) {
         // Stop timeout timer
@@ -943,6 +993,7 @@ void wahookickrsnapbike::characteristicWritten(const QLowEnergyCharacteristic &c
 
         // Mark writing as complete and process next item in queue
         isWriting = false;
+        currentWriteIsFastGrade = false;
         processWriteQueue();
     }
     // Otherwise, we need to wait for characteristicChanged signal
@@ -1079,6 +1130,17 @@ void wahookickrsnapbike::controllerStateChanged(QLowEnergyController::Controller
     qDebug() << QStringLiteral("controllerStateChanged") << state;
     if (state == QLowEnergyController::UnconnectedState && m_control) {
         qDebug() << QStringLiteral("trying to connect back again...");
+        if (experimentalFastGradeEnabled) {
+            fastGradeTimer->stop();
+            writeTimeoutTimer->stop();
+            writeQueue.clear();
+            isWriting = false;
+            currentWriteWaitingForResponse = false;
+            currentWriteResponseOpcode = 0;
+            currentWriteIsFastGrade = false;
+            currentWriteInfo.clear();
+            lastFastGradeSent.invalidate();
+        }
         initDone = false;
         connectBackLater();
     }
