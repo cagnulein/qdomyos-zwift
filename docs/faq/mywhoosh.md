@@ -46,7 +46,7 @@ A rider confirmed a two-device Android setup with a **HAMMER SX8 BT**. QZ connec
 
 Apply the settings, fully restart QZ, and press **Start** on the SX8 BT console. Run QZ and MyWhoosh on separate devices for this tested setup. In MyWhoosh, select QZ's advertised virtual trainer (the Wahoo-compatible trainer), not the physical SX8 BT. Keep both devices on the same local network when using Wahoo direct connect.
 
-**Confirmed result:** with this configuration, the rider reported that QZ values rose and fell with pedaling, returned to zero when pedaling stopped, and MyWhoosh's avatar moved. The successful log still had the bike's i-Console entry selected as the heart-rate belt; disabling **Heart Rate Belt Name** was not needed for this confirmed run. This is one tested setup, not proof that every listed switch is individually required on every bike. **MyWhoosh Compatibility** is MyWhoosh-specific; disable it when switching to Zwift.
+**Confirmed result:** with this configuration, the rider reported that QZ values rose and fell with pedaling, returned to zero when pedaling stopped, and MyWhoosh's avatar moved. The successful log still had the bike's i-Console entry selected as the heart-rate belt; disabling **Heart Rate Belt Name** was not needed for this confirmed run. This is one tested setup, not proof that every listed switch is individually required on every bike. The same rider later reported that the connection dropped again after several minutes on a subsequent session, so this is a confirmed initial connection setup, not a confirmed long-term stability fix. **MyWhoosh Compatibility** is MyWhoosh-specific; disable it when switching to Zwift.
 
 ## My Elite Rizer connects to QZ but does not follow hills in MyWhoosh. What should I check?
 
