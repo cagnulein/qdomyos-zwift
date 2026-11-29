@@ -37,6 +37,18 @@ ColumnLayout {
         property string profile_name: "default"
     }
 
+    // The profile in use, for the "Active" mark and the row the classic list preselects: read from
+    // the store with the page (this copy), then set by the page's own Save, "+", Enter and Load,
+    // which the copy does not see. The drawer keeps its own name in the window (main.qml).
+    property string activeName: settings.profile_name
+
+    // After loadSettings() the store has the profile of this file, its name too: saveProfile()
+    // names the file after the profile
+    function useLoadedName(name) {
+        activeName = name
+        window.currentProfileName = name
+    }
+
     Loader {
         id: fileDialogLoader
         active: false
@@ -125,12 +137,14 @@ ColumnLayout {
 
             saveProfile(profileNameTextField.text);
             restoreSettings()
+            activeName = "default"
 
             newProfileDialog.visible = false;
             restoreSettingsDialog.visible = true
         }
         onNoClicked: {
             restoreSettings()
+            activeName = "default"
             newProfileDialog.visible = false;
             restoreSettingsDialog.visible = true
         }
@@ -143,6 +157,7 @@ ColumnLayout {
         let fileUrl = folderModel.get(i, 'fileUrl') || folderModel.get(i, 'fileURL');
         if (fileUrl) {
             loadSettings(fileUrl);
+            useLoadedName(folderModel.get(i, 'fileBaseName'))
             quitDialog.visible = true
         }
     }
@@ -189,6 +204,7 @@ ColumnLayout {
                     settings.profile_name = text
                     // the drawer shows the name from the window (main.qml), not from this copy
                     window.currentProfileName = text
+                    activeName = text
                 }
                 onActiveFocusChanged: if (activeFocus) cursorPosition = text.length
             }
@@ -209,6 +225,7 @@ ColumnLayout {
                     onClicked: {
                         profileNameTextField.text = modernNameField.text
                         saveProfile(modernNameField.text);
+                        activeName = modernNameField.text
                         saveDialog.visible = true;
                     }
                 }
@@ -281,8 +298,7 @@ ColumnLayout {
             id: profileCard
             readonly property bool selected: ListView.isCurrentItem
             readonly property string profileName: fileName.substring(0, fileName.length-4)
-            // the name in use from the window (main.qml): after "+" this page's copy still has the old one
-            readonly property bool active: profileName === window.currentProfileName
+            readonly property bool active: profileName === profilesPage.activeName
             width: ListView.view.width - profilesPage.modernMargin
             // Material 3 list item: two lines (name, "Active") at least 72, the icon and the button 16
             // from the edges, the text 16 after the icon; a bigger text grows it, 8 above and below
@@ -442,6 +458,7 @@ ColumnLayout {
                 settings.profile_name = text
                 // the drawer shows the name from the window (main.qml), not from this copy
                 window.currentProfileName = text
+                activeName = text
             }
             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
         }
@@ -461,6 +478,7 @@ ColumnLayout {
             onClicked: {
                 console.log("folder is " + rootItem.getWritableAppDir() + 'profiles')
                 saveProfile(profileNameTextField.text);
+                activeName = profileNameTextField.text
                 saveDialog.visible = true;
             }
         }
@@ -490,7 +508,7 @@ ColumnLayout {
                                 FolderListModel.Ready && list.clicked == false) {
                             for(var i=0; i<folderModel.count; i++) {
                                 if(folderModel.get(i,
-                                                   "fileBaseName") === window.currentProfileName) {
+                                                   "fileBaseName") === profilesPage.activeName) {
                                     list.currentIndex = i;
                                     modernList.currentIndex = i;
                                     return;
@@ -540,6 +558,7 @@ ColumnLayout {
                                     let fileUrl = folderModel.get(list.currentIndex, 'fileUrl') || folderModel.get(list.currentIndex, 'fileURL');
                                     if (fileUrl) {
                                         loadSettings(fileUrl);
+                                        useLoadedName(folderModel.get(list.currentIndex, 'fileBaseName'))
                                         quitDialog.visible = true
                                     }
                                 }
