@@ -608,7 +608,9 @@ void trxappgateusbtreadmill::forceIncline(double requestIncline) {
         if (!std::isfinite(requestIncline)) {
             return;
         }
-        const int target = qRound(qBound(0.0, requestIncline, 254.0));
+        // Conservative experimental cap: 12% has previously been demonstrated
+        // on this hardware in native programs; live testing starts at 0–3%.
+        const int target = qRound(qBound(0.0, requestIncline, 12.0));
         if (target == currentInclination().value()) {
             return;
         }
@@ -721,6 +723,36 @@ void trxappgateusbtreadmill::update() {
         } else {
             const uint8_t noOpData[] = {0xf0, 0xa2, 0x23, 0xd3, 0x88};
             writeCharacteristic((uint8_t *)noOpData, sizeof(noOpData), QStringLiteral("noOp"), false, true);
+        }
+
+        // Kinomap selects an open-ended manual profile (A3=04, zero time in A4).
+        // Prepare it once, only from fresh idle telemetry, never over a native
+        // workout or after the physical Start has already been pressed.
+        if (iconsoleTreadmill && iconsolePollSucceeded && iconsoleConsoleIdle &&
+            !iconsoleManualModeAttempted && !iconsoleWorkoutUploadRequired &&
+            requestStart == -1 && requestStop == -1) {
+            iconsoleManualModeAttempted = true;
+            IconsoleTransactionScope transactionScope(iconsoleTransactionInProgress, true);
+            const QList<QByteArray> frames = {
+                QByteArray::fromHex("f0a301d30401010101010171"),
+                QByteArray::fromHex("f0ac01d301646439"),
+                QByteArray::fromHex("f0a401d3010101010101010101010173"),
+                QByteArray::fromHex("f0af01d30275")};
+            bool prepared = true;
+            for (QByteArray frame : frames) {
+                if (iconsoleWorkoutUploadRequired || requestStart != -1 || requestStop != -1 ||
+                    !m_control || m_control->state() != QLowEnergyController::DiscoveredState ||
+                    !gattCommunicationChannelService || !gattWriteCharacteristic.isValid() ||
+                    !writeCharacteristic(reinterpret_cast<uint8_t *>(frame.data()),
+                                         static_cast<uint8_t>(frame.size()), QStringLiteral("iConsole manual profile"),
+                                         false, true, static_cast<quint8>(frame.at(1)))) {
+                    prepared = false;
+                    break;
+                }
+            }
+            emit debug(prepared ? QStringLiteral("iConsole manual profile acknowledged; use physical Start")
+                                : QStringLiteral("iConsole manual profile interrupted or not acknowledged"));
+            return;
         }
 
         if (requestSpeed != -1) {
@@ -933,6 +965,8 @@ void trxappgateusbtreadmill::processTelemetryPacket() {
     bool beltStartDetected = false;
     if (iconsoleTreadmill) {
         const IconsoleRunState state = iconsoleRunStateFromPacket(lastPacket);
+        iconsoleConsoleIdle = lastPacket.mid(15, 3) == QByteArray::fromHex("040402") &&
+                              GetSpeedFromPacket(lastPacket) == 0.0;
         const bool wasReady = readyToStart;
         readyToStart = state == IconsoleRunState::Ready;
         // Preserve the legacy console-Start handshake for a manual session.
@@ -1634,6 +1668,8 @@ void trxappgateusbtreadmill::controllerStateChanged(QLowEnergyController::Contro
             iconsoleWorkoutUploadSucceeded = false;
             iconsoleAwaitingBeltStart = false;
             iconsoleStartWaitLogged = false;
+            iconsoleManualModeAttempted = false;
+            iconsoleConsoleIdle = false;
             readyToStart = false;
             requestStart = -1;
             requestInclination = -100;
