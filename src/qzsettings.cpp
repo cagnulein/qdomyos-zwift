@@ -1389,7 +1389,7 @@ const QString QZSettings::ui_modern_offer_pending = QStringLiteral("ui_modern_of
 
 const QString QZSettings::chart_smooth_lines = QStringLiteral("chart_smooth_lines");
 
-const uint32_t allSettingsCount = 1079;
+const uint32_t allSettingsCount = 1080;
 
 QVariant allSettings[allSettingsCount][2] = {
     {QZSettings::cryptoKeySettingsProfiles, QZSettings::default_cryptoKeySettingsProfiles},
