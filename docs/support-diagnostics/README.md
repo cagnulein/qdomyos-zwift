@@ -19,7 +19,7 @@ This directory contains reusable diagnostic intake guidance for QZ support. It f
 - [Treadmill control diagnostics](treadmill-controls.md)
 - [Virtual device settings diagnostics](virtual-device-settings.md)
 - [Virtual profile diagnostic intake](virtual-profile-intake.md)
-- [Workout recording and history](workout-recording.md)
+- [Workout recording and history](workout-recording.md), including [missing treadmill step counts](workout-recording.md#treadmill-step-count-stays-at-zero-while-other-metrics-work)
 - [Power and training metrics](power-metrics.md)
 
 
