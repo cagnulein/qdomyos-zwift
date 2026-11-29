@@ -7493,8 +7493,11 @@ void homeform::setTargetPowerReleaseVisible(bool value) {
 
 bool homeform::updateTargetPowerOverride(bike *device) {
     // the condition of the T.Power(W) loop in update(); also called right after +/- on the tile, so the app's
-    // resistance is held from the first press and not only from the next update() tick
-    const bool loop = (!trainProgram || !trainProgram->isStarted()) && !device->ergModeSupportedAvailableBySoftware() &&
+    // resistance is held from the first press and not only from the next update() tick.
+    // A program without rows is no program: Start after Pause or Stop marks even the empty one as started
+    // (restart() and bikeStarted -> onTapeStarted()), and the loop would stay off until QZ is restarted.
+    const bool programRunning = trainProgram && trainProgram->isStarted() && !trainProgram->rows.isEmpty();
+    const bool loop = !programRunning && !device->ergModeSupportedAvailableBySoftware() &&
                       device->lastRequestedPower().value() > 0 && m_overridePower;
     device->setTargetPowerOverrideActive(loop);
     setTargetPowerReleaseVisible(device->targetPowerReleaseAvailable());
