@@ -26,7 +26,6 @@ ColumnLayout {
         function onAndroidDocumentPicked(kind, localUrl) {
             if (kind === "profile") {
                 profile_open_clicked(localUrl)
-                useStoredName()
             }
         }
     }
@@ -38,26 +37,11 @@ ColumnLayout {
         property string profile_name: "default"
     }
 
-    // The profile in use, for the "Active" mark and the row the lists preselect when the folder is
-    // read: from the store with the page (this copy), then set by the page's own Save, "+", Enter,
-    // Load and import, which the copy does not see. The drawer shows window.currentProfileName.
-    property string activeName: settings.profile_name
-
-    // After loading a profile (loadSettings(), or profile_open_clicked() that loads it on Android)
-    // the store has its name: C++ writes it before the call returns. value() reads the store, not
-    // this copy (Qt 5.15 qqmlsettings.cpp: value() goes to the QSettings instance)
-    function useStoredName() {
-        activeName = settings.value("profile_name", "default")
-        window.currentProfileName = activeName
-    }
-
-    // Enter: setValue() writes at once and also when the name equals this copy's value (after "+"
-    // the copy still has the old name, and a property set to the same value is not written)
+    // Enter in the name field: written through C++, which tells the menu (window.currentProfileName).
+    // The copy too, so a later write of this copy does not put the old name back
     function setNameInUse(name) {
         settings.profile_name = name
-        settings.setValue("profile_name", name)
-        activeName = name
-        window.currentProfileName = name
+        rootItem.setProfileName(name)
     }
 
     Loader {
@@ -71,7 +55,6 @@ ColumnLayout {
                 onAccepted: {
                     console.log("You chose: " + fileUrl)
                     profile_open_clicked(fileUrl)
-                    useStoredName()
                     close()
                     // Destroy and recreate the dialog for next use
                     fileDialogLoader.active = false
@@ -149,14 +132,12 @@ ColumnLayout {
 
             saveProfile(profileNameTextField.text);
             restoreSettings()
-            activeName = "default"
 
             newProfileDialog.visible = false;
             restoreSettingsDialog.visible = true
         }
         onNoClicked: {
             restoreSettings()
-            activeName = "default"
             newProfileDialog.visible = false;
             restoreSettingsDialog.visible = true
         }
@@ -169,7 +150,6 @@ ColumnLayout {
         let fileUrl = folderModel.get(i, 'fileUrl') || folderModel.get(i, 'fileURL');
         if (fileUrl) {
             loadSettings(fileUrl);
-            useStoredName()
             quitDialog.visible = true
         }
     }
@@ -232,7 +212,6 @@ ColumnLayout {
                     onClicked: {
                         profileNameTextField.text = modernNameField.text
                         saveProfile(modernNameField.text);
-                        activeName = modernNameField.text
                         saveDialog.visible = true;
                     }
                 }
@@ -305,7 +284,7 @@ ColumnLayout {
             id: profileCard
             readonly property bool selected: ListView.isCurrentItem
             readonly property string profileName: fileName.substring(0, fileName.length-4)
-            readonly property bool active: profileName === profilesPage.activeName
+            readonly property bool active: profileName === window.currentProfileName
             width: ListView.view.width - profilesPage.modernMargin
             // Material 3 list item: two lines (name, "Active") at least 72, the icon and the button 16
             // from the edges, the text 16 after the icon; a bigger text grows it, 8 above and below
@@ -480,7 +459,6 @@ ColumnLayout {
             onClicked: {
                 console.log("folder is " + rootItem.getWritableAppDir() + 'profiles')
                 saveProfile(profileNameTextField.text);
-                activeName = profileNameTextField.text
                 saveDialog.visible = true;
             }
         }
@@ -510,7 +488,7 @@ ColumnLayout {
                                 FolderListModel.Ready && list.clicked == false) {
                             for(var i=0; i<folderModel.count; i++) {
                                 if(folderModel.get(i,
-                                                   "fileBaseName") === profilesPage.activeName) {
+                                                   "fileBaseName") === window.currentProfileName) {
                                     list.currentIndex = i;
                                     modernList.currentIndex = i;
                                     return;
@@ -560,7 +538,6 @@ ColumnLayout {
                                     let fileUrl = folderModel.get(list.currentIndex, 'fileUrl') || folderModel.get(list.currentIndex, 'fileURL');
                                     if (fileUrl) {
                                         loadSettings(fileUrl);
-                                        useStoredName()
                                         quitDialog.visible = true
                                     }
                                 }

@@ -193,12 +193,10 @@ ApplicationWindow {
     signal saveProfile(string profilename)
     signal restart()
 
-    // The profile in use, shown in the drawer. C++ writes the name (homeform::saveProfile, and
-    // QZSettings::restoreAll puts back "default"), and the Settings copy below reads the store
-    // only once, when it is made: the drawer kept the old name until a restart
-    property string currentProfileName: settings.profile_name
-    onSaveProfile: currentProfileName = profilename
-    onRestoreSettings: currentProfileName = "default"
+    // The profile in use, for the drawer and the profiles page: from C++ (homeform.profileName), which
+    // raises its change on Save, "+", Load and Enter. The Settings copy below reads the store only once,
+    // when it is made, so it kept the old name until a restart. rootItem comes after the window is made
+    readonly property string currentProfileName: rootReady ? rootItem.profileName : settings.profile_name
     // Sent by the settings page when a key of the home page copy changes (Home.qml)
     signal tileSettingChanged(string key, var value)
     // Sent by the home page each time it reads the state of the Bluetooth search (once a second): the
@@ -1786,11 +1784,8 @@ ApplicationWindow {
             UiIcon { anchors.centerIn: parent; width: 24; height: 24; name: "upload_file"; color: window.ui.textMain; visible: window.ui.modern }
             onClicked: {
                 stackView.push("SettingsList.qml")
+                stackView.currentItem.loadSettings.connect(loadSettings)
                 stackView.currentItem.loadSettings.connect(function(url) {
-                    // C++ (homeform::loadSettings) writes the file into the store, profile_name too;
-                    // the call returns when it is done, so the name is read after it
-                    loadSettings(url)
-                    currentProfileName = settings.value("profile_name", "default")
                     stackView.pop();
                     if (stackView.depth > 1) {
                         stackView.pop()
