@@ -192,6 +192,13 @@ ApplicationWindow {
     signal restoreSettings()
     signal saveProfile(string profilename)
     signal restart()
+
+    // The profile in use, shown in the drawer. C++ writes the name (homeform::saveProfile, and
+    // QZSettings::restoreAll puts back "default"), and the Settings copy below reads the store
+    // only once, when it is made: the drawer kept the old name until a restart
+    property string currentProfileName: settings.profile_name
+    onSaveProfile: currentProfileName = profilename
+    onRestoreSettings: currentProfileName = "default"
     // Sent by the settings page when a key of the home page copy changes (Home.qml)
     signal tileSettingChanged(string key, var value)
     // Sent by the home page each time it reads the state of the Bluetooth search (once a second): the
@@ -812,7 +819,7 @@ ApplicationWindow {
                 stackView.currentItem &&
                 typeof stackView.currentItem.profileSaveReminderNeeded === "function" &&
                 stackView.currentItem.profileSaveReminderNeeded()
-        var activeProfileName = settings.profile_name
+        var activeProfileName = currentProfileName
 
         if(window.settings_restart_to_apply === true) {
             window.settings_restart_to_apply = false;
@@ -2363,7 +2370,7 @@ ApplicationWindow {
                 spacing: 3
 
                 ItemDelegate {
-                    text: qsTr("Profile: ") + settings.profile_name
+                    text: qsTr("Profile: ") + currentProfileName
                     width: parent.width
                     onClicked: drawerAction("profile")
                 }
@@ -2701,7 +2708,7 @@ ApplicationWindow {
                             Label {
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: Math.min(implicitWidth, drawer.width - 110)
-                                text: qsTr("Profile: ") + settings.profile_name
+                                text: qsTr("Profile: ") + currentProfileName
                                 font.pixelSize: window.ui.fontLabel
                                 font.weight: Font.Medium
                                 color: window.ui.textMain
@@ -2713,7 +2720,7 @@ ApplicationWindow {
                             anchors.fill: parent
                             onClicked: drawerAction("profile")
                             Accessible.role: Accessible.Button
-                            Accessible.name: qsTr("Profile: ") + settings.profile_name
+                            Accessible.name: qsTr("Profile: ") + currentProfileName
                             Accessible.onPressAction: drawerAction("profile")
                         }
                     }
