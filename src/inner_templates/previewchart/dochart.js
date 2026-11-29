@@ -1137,7 +1137,7 @@ function process_arr(arr) {
 // time spent in each of the 5 heart rate zones; hidden while there is no heart rate at all
 function drawHeartDistribution(distribution, backgroundFill) {
     let total = distribution.reduce(function(a, b) { return a + b; }, 0);
-    $('#heartDistributionBox').toggle(total > 0);
+    if (total > 0) $('#heartDistributionBox').show(); else $('#heartDistributionBox').hide();
     if (total === 0)
         return;
     let labels = [
@@ -1234,7 +1234,7 @@ function bestAverages(values, durations) {
 
 function drawPowerCurve(wattsRow, backgroundFill) {
     let best = bestAverages(wattsRow, POWER_CURVE_DURATIONS);
-    $('#powerCurveBox').toggle(best.length > 0);
+    if (best.length > 0) $('#powerCurveBox').show(); else $('#powerCurveBox').hide();
     if (best.length === 0)
         return;
     let labels = POWER_CURVE_DURATIONS.slice(0, best.length).map(function(d) {
@@ -1310,7 +1310,7 @@ function drawPowerCurve(wattsRow, backgroundFill) {
 // treadmill pace, minutes per km or mile; the axis is reversed so faster is higher
 function drawPace(pace, maxEl, backgroundFill) {
     let any = pace.some(function(p) { return p.y !== null; });
-    $('#paceBox').toggle(any);
+    if (any) $('#paceBox').show(); else $('#paceBox').hide();
     if (!any)
         return;
     let unit = miles === 1 ? t('unit.minPerKm', 'min/km') : t('unit.minPerMi', 'min/mi');
