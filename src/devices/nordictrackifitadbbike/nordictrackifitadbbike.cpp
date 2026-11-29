@@ -1,5 +1,6 @@
 #include "nordictrackifitadbbike.h"
 #include "s22icontrol.h"
+#include "fitproergcontrol.h"
 #include "virtualdevices/virtualbike.h"
 #ifdef Q_OS_ANDROID
 #include "keepawakehelper.h"
@@ -889,7 +890,26 @@ resistance_t nordictrackifitadbbike::resistanceFromPowerRequest(uint16_t power) 
     if (Cadence.value() == 0)
         return 0;
 
-    for (resistance_t i = 0; i < max_resistance; i++) {
+    int softwareLimit = 0;
+#ifdef Q_OS_ANDROID
+    if (grpcInitialized) {
+        softwareLimit = QAndroidJniObject::callStaticMethod<jint>(
+            "org/cagnulen/qdomyoszwift/FitProDeviceService", "softwareErgMaxResistance", "()I");
+        if (softwareLimit > 0) {
+            // update_metrics() already collects and persists the actual bike samples.
+            const int learned = FitProErgControl::learnedResistance(
+                _ergTable.getConsolidatedData(), qRound(Cadence.value()), power, softwareLimit);
+            if (learned > 0) {
+                qDebug() << "FitPro software ERG: learned resistance" << learned << "target watts" << power;
+                return static_cast<resistance_t>(learned);
+            }
+            qDebug() << "FitPro software ERG: insufficient learned coverage, using legacy curve";
+        }
+    }
+#endif
+    const resistance_t fallbackLimit = softwareLimit > 0
+        ? qMin(max_resistance, static_cast<resistance_t>(softwareLimit)) : max_resistance;
+    for (resistance_t i = 0; i < fallbackLimit; i++) {
         if (wattsFromResistance(i, Cadence.value()) <= power && wattsFromResistance(i + 1, Cadence.value()) >= power) {
             qDebug() << QStringLiteral("resistanceFromPowerRequest") << wattsFromResistance(i, Cadence.value())
                      << wattsFromResistance(i + 1, Cadence.value()) << power;
@@ -899,7 +919,7 @@ resistance_t nordictrackifitadbbike::resistanceFromPowerRequest(uint16_t power) 
     if (power < wattsFromResistance(0, Cadence.value()))
         return 0;
     else
-        return max_resistance;
+        return fallbackLimit;
 }
 
 uint16_t nordictrackifitadbbike::wattsFromResistance(double inclination, double cadence) {
@@ -1248,6 +1268,11 @@ void nordictrackifitadbbike::changePower(int32_t power) {
     
     // If gRPC is available, use it to set the power directly
 #ifdef Q_OS_ANDROID
+    if (grpcInitialized && QAndroidJniObject::callStaticMethod<jint>(
+            "org/cagnulen/qdomyoszwift/FitProDeviceService", "softwareErgMaxResistance", "()I") > 0) {
+        // The base class has already calculated the software resistance. Do not queue native ERG.
+        return;
+    }
     if (grpcInitialized && power > 0) {
         setGrpcWatts(static_cast<double>(power));
         emit debug(QString("changePower: Set power to %1W via gRPC").arg(power));

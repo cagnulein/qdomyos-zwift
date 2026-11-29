@@ -1,5 +1,7 @@
 #include "../../src/devices/nordictrackifitadbbike/s22icontrol.h"
 #include <cassert>
+#include <vector>
+#include "../../src/devices/nordictrackifitadbbike/fitproergcontrol.h"
 
 int main() {
     // Slope and resistance must both survive an FTMS simulation command.
@@ -13,4 +15,12 @@ int main() {
     assert(S22iControl::inclineTarget(3.5, 4, true, false) == 3.5);
     assert(S22iControl::discardResistanceAfterIncline(false));
     assert(S22iControl::applyGearToIncline(false));
+    struct Point { int cadence, wattage, resistance; };
+    std::vector<Point> samples = {{80, 200, 10}, {80, 230, 11}, {80, 210, 0}, {60, 210, 8}, {80, 210, 23}};
+    assert(FitProErgControl::learnedResistance(samples, 80, 210, 22) == 10);
+    assert(FitProErgControl::learnedResistance(samples, 80, 220, 22) == 11);
+    assert(FitProErgControl::learnedResistance(samples, 80, 300, 22) == -1);
+    assert(FitProErgControl::learnedResistance(samples, 80, 220, 10) == -1);
+    assert(FitProErgControl::learnedResistance(samples, 0, 210, 22) == -1);
+    assert(FitProErgControl::learnedResistance(std::vector<Point>{}, 80, 210, 22) == -1);
 }

@@ -191,6 +191,12 @@ object FitProDeviceService {
     @JvmStatic fun getCurrentWatts(): Double = (latest.power ?: 0).toDouble()
     @JvmStatic fun getCurrentCadence(): Double = (latest.cadence ?: 0).toDouble()
     @JvmStatic fun usesS22iGearResistance(): Boolean = (session as? V1Session)?.usesS22iGearResistance() == true
+    @JvmStatic fun softwareErgMaxResistance(): Int {
+        val limit = (session as? V1Session)?.softwareErgMaxResistance() ?: 0
+        return if (qzMaxResistance in 1 until sourceMaxResistance) {
+            minOf(limit, qzMaxResistance)
+        } else limit
+    }
     @JvmStatic fun getCurrentRpm(): Double = (latest.cadence ?: 0).toDouble()
     @JvmStatic fun getCurrentStrokeRate(): Double = (latest.strokeRate ?: 0).toDouble()
     // Rescale the FitPro level onto the machine's real resistance range when the user has configured

@@ -517,6 +517,15 @@ class V1Session(
         }
     }
 
+    // Only known V1 bikes that lack native ERG and expose resistance can use the learned software table.
+    fun softwareErgMaxResistance(): Int {
+        if (detectedDeviceType != DeviceType.BIKE || supportedBitFields.isEmpty() ||
+            V1DataField.RESISTANCE.fieldIndex !in supportedBitFields ||
+            v1TargetPowerFields(true, supportedBitFields, 1).isNotEmpty() ||
+            usesS22iGearResistance()) return 0
+        return (capabilities?.maxResistance ?: deviceInfo.maxResistance).coerceIn(0, 255)
+    }
+
     // Only the controller in Scott's capture: do not infer gear control for every FitPro bike.
     fun usesS22iGearResistance(): Boolean =
         detectedDeviceType == DeviceType.BIKE && partNumber == 426458 && model == 2120 &&
