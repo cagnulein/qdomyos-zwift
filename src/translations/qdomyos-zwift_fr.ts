@@ -1480,7 +1480,7 @@ Voulez-vous mettre à jour les paramètres de QZ ?</translation>
     </message>
     <message>
         <source>Training programs (*.xml *.zwo *.mrc *.erg *.json *.xsr)</source>
-        <translation>Programmes d&apos;entraînement (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
+        <translation type="vanished">Programmes d&apos;entraînement (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
     </message>
     <message>
         <source>All files (*)</source>
@@ -1506,6 +1506,10 @@ Voulez-vous mettre à jour les paramètres de QZ ?</translation>
         <source>Other folders</source>
         <translation>Autres dossiers</translation>
     </message>
+    <message>
+        <source>Training programs</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>TrainingProgramsListJS</name>
@@ -1515,7 +1519,7 @@ Voulez-vous mettre à jour les paramètres de QZ ?</translation>
     </message>
     <message>
         <source>Training programs (*.xml *.zwo *.mrc *.erg *.json *.xsr)</source>
-        <translation>Programmes d&apos;entraînement (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
+        <translation type="vanished">Programmes d&apos;entraînement (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
     </message>
     <message>
         <source>All files (*)</source>
@@ -1580,6 +1584,10 @@ Voulez-vous mettre à jour les paramètres de QZ ?</translation>
     <message>
         <source>Start Workout</source>
         <translation>Démarrer l&apos;entraînement</translation>
+    </message>
+    <message>
+        <source>Training programs</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -4382,6 +4390,14 @@ Cela peut prendre quelques instants au premier démarrage.</translation>
         <source>Bluetooth is off</source>
         <translation>Bluetooth désactivé</translation>
     </message>
+    <message>
+        <source>The workout was opened but could not be saved.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This workout sport does not match the connected device.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -4441,7 +4457,7 @@ redémarrez l&apos;application.</translation>
     </message>
     <message>
         <source>Disabled</source>
-        <translation>Désactivé</translation>
+        <translation type="vanished">Désactivé</translation>
     </message>
     <message>
         <source>Select a device</source>
@@ -4449,7 +4465,7 @@ redémarrez l&apos;application.</translation>
     </message>
     <message>
         <source>The list refreshes automatically every 10 seconds.</source>
-        <translation>La liste se rafraîchit automatiquement toutes les 10 secondes.</translation>
+        <translation type="vanished">La liste se rafraîchit automatiquement toutes les 10 secondes.</translation>
     </message>
     <message>
         <source>Skip</source>
@@ -5044,6 +5060,13 @@ Autoriser QZ à modifier cette valeur ?
     <message>
         <source>Restore files</source>
         <translation>Restaurer les fichiers</translation>
+    </message>
+</context>
+<context>
+    <name>qserialdatasource</name>
+    <message>
+        <source>%1</source>
+        <translation type="unfinished">%1%2W {1?}</translation>
     </message>
 </context>
 <context>
@@ -8972,6 +8995,106 @@ Par défaut : A = -0.96, B = 1.33</translation>
     <message>
         <source>Treadmills whose console does not report calories. Calories come from belt speed, incline and your weight, height, age and sex, using a walking model below your walk-to-run speed (set by your height) and a running model above it. Turn off to use the power-based value instead. A console that reports calories, an external power sensor (Stryd etc.), and Calculate Calories from Heart Rate when it is on, still take priority.</source>
         <translation>Pour les tapis dont la console n&apos;envoie pas de calories. Les calories sont calculées à partir de la vitesse du tapis, de l&apos;inclinaison et de votre poids, taille, âge et sexe : un modèle de marche sous votre vitesse de passage de la marche à la course (fixée par votre taille) et un modèle de course au-dessus. Désactivez pour utiliser à la place la valeur basée sur la puissance. Les calories d&apos;une console, un capteur de puissance externe (Stryd, etc.) et Calculer les calories à partir de la fréquence cardiaque (si activé) restent prioritaires.</translation>
+    </message>
+    <message>
+        <source>Trixter X-Dream Bike Options (Windows/Linux only)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Trixter X-Dream Bike Enabled</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable detection of the Trixter X-Dream Bike. Not supported in iOS.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Initial connection timeout (ms)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The number of milliseconds the app will wait for data from the bike when searching a port.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The number of milliseconds the app will wait for data from the bike when searching a port : </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Heart Rate Signal Enabled</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable the heart rate signal.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Steering Enabled</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable steering.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Steering Calibration (Use values from Steering Tile with default calibration)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% left.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% left : </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Leftmost unadjusted steering angle to be mapped to 0 degrees.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Leftmost unadjusted steering angle to be mapped to 0 degrees : </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rightmost unadjusted steering angle to be mapped to 0 degrees.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rightmost unadjusted steering angle to be mapped to 0 degrees : </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% right.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% right : </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Virtual Gearing Profile</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mixed Terrain (1×24)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Flat</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All-Arounder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Climbing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select the same sequential gearing profile as in Rouvy.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>

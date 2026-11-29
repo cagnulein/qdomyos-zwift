@@ -175,7 +175,7 @@
     </message>
     <message>
         <source>QZ is not changing the resistance now. Apply: levels from the Resistance, Target R. and preset tiles take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
-        <translation>지금은 QZ가 저항을 바꾸지 않습니다. '적용': 저항, 목표 저항, 프리셋 타일의 레벨이 자동 저항이 꺼져 있는 동안 적용됩니다. 앱(예: Zwift)의 명령은 계속 무시됩니다.</translation>
+        <translation>지금은 QZ가 저항을 바꾸지 않습니다. &apos;적용&apos;: 저항, 목표 저항, 프리셋 타일의 레벨이 자동 저항이 꺼져 있는 동안 적용됩니다. 앱(예: Zwift)의 명령은 계속 무시됩니다.</translation>
     </message>
     <message>
         <source>Apply</source>
@@ -1480,7 +1480,7 @@ QZ 설정을 업데이트하시겠습니까?</translation>
     </message>
     <message>
         <source>Training programs (*.xml *.zwo *.mrc *.erg *.json *.xsr)</source>
-        <translation>훈련 프로그램 (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
+        <translation type="vanished">훈련 프로그램 (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
     </message>
     <message>
         <source>All files (*)</source>
@@ -1506,6 +1506,10 @@ QZ 설정을 업데이트하시겠습니까?</translation>
         <source>Other folders</source>
         <translation>다른 폴더</translation>
     </message>
+    <message>
+        <source>Training programs</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>TrainingProgramsListJS</name>
@@ -1515,7 +1519,7 @@ QZ 설정을 업데이트하시겠습니까?</translation>
     </message>
     <message>
         <source>Training programs (*.xml *.zwo *.mrc *.erg *.json *.xsr)</source>
-        <translation>훈련 프로그램 (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
+        <translation type="vanished">훈련 프로그램 (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
     </message>
     <message>
         <source>All files (*)</source>
@@ -1580,6 +1584,10 @@ QZ 설정을 업데이트하시겠습니까?</translation>
     <message>
         <source>Start Workout</source>
         <translation>운동 시작</translation>
+    </message>
+    <message>
+        <source>Training programs</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -4374,6 +4382,14 @@ This may take a few moments on first startup.</source>
         <source>Bluetooth is off</source>
         <translation>Bluetooth가 꺼져 있습니다</translation>
     </message>
+    <message>
+        <source>The workout was opened but could not be saved.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This workout sport does not match the connected device.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -4429,7 +4445,7 @@ QZ Classifica를 켠 다음
     </message>
     <message>
         <source>The list refreshes automatically every 10 seconds.</source>
-        <translation>목록은 10초마다 자동으로 새로 고쳐집니다.</translation>
+        <translation type="vanished">목록은 10초마다 자동으로 새로 고쳐집니다.</translation>
     </message>
     <message>
         <source>Skip</source>
@@ -4725,7 +4741,7 @@ In the next window, allow access to the QZ folder.</source>
     </message>
     <message>
         <source>Disabled</source>
-        <translation>사용 안 함</translation>
+        <translation type="vanished">사용 안 함</translation>
     </message>
     <message>
         <source>Camera Cutout</source>
@@ -5036,6 +5052,13 @@ QZ가 이 값을 변경하도록 허용하시겠습니까?
     <message>
         <source>Other folders</source>
         <translation>다른 폴더</translation>
+    </message>
+</context>
+<context>
+    <name>qserialdatasource</name>
+    <message>
+        <source>%1</source>
+        <translation type="unfinished">%1%2W {1?}</translation>
     </message>
 </context>
 <context>
@@ -8932,6 +8955,106 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
     <message>
         <source>Treadmills whose console does not report calories. Calories come from belt speed, incline and your weight, height, age and sex, using a walking model below your walk-to-run speed (set by your height) and a running model above it. Turn off to use the power-based value instead. A console that reports calories, an external power sensor (Stryd etc.), and Calculate Calories from Heart Rate when it is on, still take priority.</source>
         <translation>콘솔이 칼로리를 보내지 않는 트레드밀용입니다. 벨트 속도, 경사, 체중, 키, 나이, 성별로 칼로리를 계산하며, 키로 정해지는 걷기에서 달리기로 바뀌는 속도보다 느리면 걷기 모델, 빠르면 달리기 모델을 사용합니다. 끄면 대신 파워 기반 값을 사용합니다. 콘솔이 보내는 칼로리, 외부 파워 센서(Stryd 등), 켜져 있을 때의 심박수로 칼로리 계산이 계속 우선합니다.</translation>
+    </message>
+    <message>
+        <source>Trixter X-Dream Bike Options (Windows/Linux only)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Trixter X-Dream Bike Enabled</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable detection of the Trixter X-Dream Bike. Not supported in iOS.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Initial connection timeout (ms)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The number of milliseconds the app will wait for data from the bike when searching a port.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The number of milliseconds the app will wait for data from the bike when searching a port : </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Heart Rate Signal Enabled</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable the heart rate signal.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Steering Enabled</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable steering.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Steering Calibration (Use values from Steering Tile with default calibration)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% left.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% left : </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Leftmost unadjusted steering angle to be mapped to 0 degrees.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Leftmost unadjusted steering angle to be mapped to 0 degrees : </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rightmost unadjusted steering angle to be mapped to 0 degrees.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rightmost unadjusted steering angle to be mapped to 0 degrees : </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% right.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% right : </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Virtual Gearing Profile</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mixed Terrain (1×24)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Flat</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All-Arounder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Climbing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select the same sequential gearing profile as in Rouvy.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
