@@ -1492,7 +1492,7 @@ Vil du oppdatere QZ-innstillingene?</translation>
     </message>
     <message>
         <source>Training programs</source>
-        <translation type="unfinished"></translation>
+        <translation>Treningsprogrammer</translation>
     </message>
 </context>
 <context>
@@ -1571,7 +1571,7 @@ Vil du oppdatere QZ-innstillingene?</translation>
     </message>
     <message>
         <source>Training programs</source>
-        <translation type="unfinished"></translation>
+        <translation>Treningsprogrammer</translation>
     </message>
 </context>
 <context>
@@ -4368,11 +4368,11 @@ Dette kan ta litt tid ved første oppstart.</translation>
     </message>
     <message>
         <source>The workout was opened but could not be saved.</source>
-        <translation type="unfinished"></translation>
+        <translation>Treningsøkten ble åpnet, men kunne ikke lagres.</translation>
     </message>
     <message>
         <source>This workout sport does not match the connected device.</source>
-        <translation type="unfinished"></translation>
+        <translation>Treningsøktens idrett samsvarer ikke med den tilkoblede enheten.</translation>
     </message>
 </context>
 <context>
@@ -5036,13 +5036,6 @@ Skal QZ få endre denne verdien?
     <message>
         <source>Other folders</source>
         <translation>Andre mapper</translation>
-    </message>
-</context>
-<context>
-    <name>qserialdatasource</name>
-    <message>
-        <source>%1</source>
-        <translation type="unfinished">%1%2W {1?}</translation>
     </message>
 </context>
 <context>
@@ -8934,103 +8927,103 @@ Standard: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Trixter X-Dream Bike Options (Windows/Linux only)</source>
-        <translation type="unfinished"></translation>
+        <translation>Alternativer for Trixter X-Dream-sykkel (kun Windows/Linux)</translation>
     </message>
     <message>
         <source>Trixter X-Dream Bike Enabled</source>
-        <translation type="unfinished"></translation>
+        <translation>Trixter X-Dream-sykkel aktivert</translation>
     </message>
     <message>
         <source>Use this to enable or disable detection of the Trixter X-Dream Bike. Not supported in iOS.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aktiverer eller deaktiverer registrering av Trixter X-Dream-sykkelen. Støttes ikke på iOS.</translation>
     </message>
     <message>
         <source>Initial connection timeout (ms)</source>
-        <translation type="unfinished"></translation>
+        <translation>Tidsavbrudd for første tilkobling (ms)</translation>
     </message>
     <message>
         <source>The number of milliseconds the app will wait for data from the bike when searching a port.</source>
-        <translation type="unfinished"></translation>
+        <translation>Antall millisekunder appen venter på data fra sykkelen ved søk etter en port.</translation>
     </message>
     <message>
         <source>The number of milliseconds the app will wait for data from the bike when searching a port : </source>
-        <translation type="unfinished"></translation>
+        <translation>Antall millisekunder appen venter på data fra sykkelen ved søk etter en port : </translation>
     </message>
     <message>
         <source>Heart Rate Signal Enabled</source>
-        <translation type="unfinished"></translation>
+        <translation>Pulssignal aktivert</translation>
     </message>
     <message>
         <source>Use this to enable or disable the heart rate signal.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aktiverer eller deaktiverer pulssignalet.</translation>
     </message>
     <message>
         <source>Steering Enabled</source>
-        <translation type="unfinished"></translation>
+        <translation>Styring aktivert</translation>
     </message>
     <message>
         <source>Use this to enable or disable steering.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aktiverer eller deaktiverer styringen.</translation>
     </message>
     <message>
         <source>Steering Calibration (Use values from Steering Tile with default calibration)</source>
-        <translation type="unfinished"></translation>
+        <translation>Kalibrering av styring (bruk verdiene fra styringsfeltet med standardkalibrering)</translation>
     </message>
     <message>
         <source>Unadjusted steering angle that is 100% left.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ukalibrert styrevinkel som tilsvarer 100% til venstre.</translation>
     </message>
     <message>
         <source>Unadjusted steering angle that is 100% left : </source>
-        <translation type="unfinished"></translation>
+        <translation>Ukalibrert styrevinkel som tilsvarer 100% til venstre : </translation>
     </message>
     <message>
         <source>Leftmost unadjusted steering angle to be mapped to 0 degrees.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ukalibrert styrevinkel lengst til venstre som skal tilsvare 0 grader.</translation>
     </message>
     <message>
         <source>Leftmost unadjusted steering angle to be mapped to 0 degrees : </source>
-        <translation type="unfinished"></translation>
+        <translation>Ukalibrert styrevinkel lengst til venstre som skal tilsvare 0 grader : </translation>
     </message>
     <message>
         <source>Rightmost unadjusted steering angle to be mapped to 0 degrees.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ukalibrert styrevinkel lengst til høyre som skal tilsvare 0 grader.</translation>
     </message>
     <message>
         <source>Rightmost unadjusted steering angle to be mapped to 0 degrees : </source>
-        <translation type="unfinished"></translation>
+        <translation>Ukalibrert styrevinkel lengst til høyre som skal tilsvare 0 grader : </translation>
     </message>
     <message>
         <source>Unadjusted steering angle that is 100% right.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ukalibrert styrevinkel som tilsvarer 100% til høyre.</translation>
     </message>
     <message>
         <source>Unadjusted steering angle that is 100% right : </source>
-        <translation type="unfinished"></translation>
+        <translation>Ukalibrert styrevinkel som tilsvarer 100% til høyre : </translation>
     </message>
     <message>
         <source>Virtual Gearing Profile</source>
-        <translation type="unfinished"></translation>
+        <translation>Virtuell girprofil</translation>
     </message>
     <message>
         <source>Mixed Terrain (1×24)</source>
-        <translation type="unfinished"></translation>
+        <translation>Blandet terreng (1×24)</translation>
     </message>
     <message>
         <source>Flat</source>
-        <translation type="unfinished"></translation>
+        <translation>Flatt</translation>
     </message>
     <message>
         <source>All-Arounder</source>
-        <translation type="unfinished"></translation>
+        <translation>Allround</translation>
     </message>
     <message>
         <source>Climbing</source>
-        <translation type="unfinished"></translation>
+        <translation>Klatring</translation>
     </message>
     <message>
         <source>Select the same sequential gearing profile as in Rouvy.</source>
-        <translation type="unfinished"></translation>
+        <translation>Velg samme sekvensielle girprofil som i Rouvy.</translation>
     </message>
 </context>
 <context>

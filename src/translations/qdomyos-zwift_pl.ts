@@ -1508,7 +1508,7 @@ Zaktualizować ustawienia QZ?</translation>
     </message>
     <message>
         <source>Training programs</source>
-        <translation type="unfinished"></translation>
+        <translation>Programy treningowe</translation>
     </message>
 </context>
 <context>
@@ -1587,7 +1587,7 @@ Zaktualizować ustawienia QZ?</translation>
     </message>
     <message>
         <source>Training programs</source>
-        <translation type="unfinished"></translation>
+        <translation>Programy treningowe</translation>
     </message>
 </context>
 <context>
@@ -4384,11 +4384,11 @@ Przy pierwszym uruchomieniu może to chwilę potrwać.</translation>
     </message>
     <message>
         <source>The workout was opened but could not be saved.</source>
-        <translation type="unfinished"></translation>
+        <translation>Trening został otwarty, ale nie udało się go zapisać.</translation>
     </message>
     <message>
         <source>This workout sport does not match the connected device.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dyscyplina tego treningu nie odpowiada podłączonemu urządzeniu.</translation>
     </message>
 </context>
 <context>
@@ -5052,13 +5052,6 @@ Zezwolić QZ na zmianę tej wartości?
     <message>
         <source>Other folders</source>
         <translation>Inne foldery</translation>
-    </message>
-</context>
-<context>
-    <name>qserialdatasource</name>
-    <message>
-        <source>%1</source>
-        <translation type="unfinished">%1%2 W {1?}</translation>
     </message>
 </context>
 <context>
@@ -8958,103 +8951,103 @@ Domyślnie: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Trixter X-Dream Bike Options (Windows/Linux only)</source>
-        <translation type="unfinished"></translation>
+        <translation>Opcje roweru Trixter X-Dream (tylko Windows/Linux)</translation>
     </message>
     <message>
         <source>Trixter X-Dream Bike Enabled</source>
-        <translation type="unfinished"></translation>
+        <translation>Rower Trixter X-Dream włączony</translation>
     </message>
     <message>
         <source>Use this to enable or disable detection of the Trixter X-Dream Bike. Not supported in iOS.</source>
-        <translation type="unfinished"></translation>
+        <translation>Włącza lub wyłącza wykrywanie roweru Trixter X-Dream. Brak obsługi w iOS.</translation>
     </message>
     <message>
         <source>Initial connection timeout (ms)</source>
-        <translation type="unfinished"></translation>
+        <translation>Limit czasu początkowego połączenia (ms)</translation>
     </message>
     <message>
         <source>The number of milliseconds the app will wait for data from the bike when searching a port.</source>
-        <translation type="unfinished"></translation>
+        <translation>Liczba milisekund oczekiwania aplikacji na dane z roweru podczas wyszukiwania portu.</translation>
     </message>
     <message>
         <source>The number of milliseconds the app will wait for data from the bike when searching a port : </source>
-        <translation type="unfinished"></translation>
+        <translation>Liczba milisekund oczekiwania aplikacji na dane z roweru podczas wyszukiwania portu : </translation>
     </message>
     <message>
         <source>Heart Rate Signal Enabled</source>
-        <translation type="unfinished"></translation>
+        <translation>Sygnał tętna włączony</translation>
     </message>
     <message>
         <source>Use this to enable or disable the heart rate signal.</source>
-        <translation type="unfinished"></translation>
+        <translation>Włącza lub wyłącza sygnał tętna.</translation>
     </message>
     <message>
         <source>Steering Enabled</source>
-        <translation type="unfinished"></translation>
+        <translation>Sterowanie kierunkiem włączone</translation>
     </message>
     <message>
         <source>Use this to enable or disable steering.</source>
-        <translation type="unfinished"></translation>
+        <translation>Włącza lub wyłącza sterowanie kierunkiem.</translation>
     </message>
     <message>
         <source>Steering Calibration (Use values from Steering Tile with default calibration)</source>
-        <translation type="unfinished"></translation>
+        <translation>Kalibracja kierownicy (użyj wartości z kafelka kierownicy przy domyślnej kalibracji)</translation>
     </message>
     <message>
         <source>Unadjusted steering angle that is 100% left.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nieskalibrowany kąt skrętu odpowiadający 100% w lewo.</translation>
     </message>
     <message>
         <source>Unadjusted steering angle that is 100% left : </source>
-        <translation type="unfinished"></translation>
+        <translation>Nieskalibrowany kąt skrętu odpowiadający 100% w lewo : </translation>
     </message>
     <message>
         <source>Leftmost unadjusted steering angle to be mapped to 0 degrees.</source>
-        <translation type="unfinished"></translation>
+        <translation>Skrajny lewy nieskalibrowany kąt skrętu przypisywany do 0 stopni.</translation>
     </message>
     <message>
         <source>Leftmost unadjusted steering angle to be mapped to 0 degrees : </source>
-        <translation type="unfinished"></translation>
+        <translation>Skrajny lewy nieskalibrowany kąt skrętu przypisywany do 0 stopni : </translation>
     </message>
     <message>
         <source>Rightmost unadjusted steering angle to be mapped to 0 degrees.</source>
-        <translation type="unfinished"></translation>
+        <translation>Skrajny prawy nieskalibrowany kąt skrętu przypisywany do 0 stopni.</translation>
     </message>
     <message>
         <source>Rightmost unadjusted steering angle to be mapped to 0 degrees : </source>
-        <translation type="unfinished"></translation>
+        <translation>Skrajny prawy nieskalibrowany kąt skrętu przypisywany do 0 stopni : </translation>
     </message>
     <message>
         <source>Unadjusted steering angle that is 100% right.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nieskalibrowany kąt skrętu odpowiadający 100% w prawo.</translation>
     </message>
     <message>
         <source>Unadjusted steering angle that is 100% right : </source>
-        <translation type="unfinished"></translation>
+        <translation>Nieskalibrowany kąt skrętu odpowiadający 100% w prawo : </translation>
     </message>
     <message>
         <source>Virtual Gearing Profile</source>
-        <translation type="unfinished"></translation>
+        <translation>Profil wirtualnych przełożeń</translation>
     </message>
     <message>
         <source>Mixed Terrain (1×24)</source>
-        <translation type="unfinished"></translation>
+        <translation>Teren mieszany (1×24)</translation>
     </message>
     <message>
         <source>Flat</source>
-        <translation type="unfinished"></translation>
+        <translation>Płaski</translation>
     </message>
     <message>
         <source>All-Arounder</source>
-        <translation type="unfinished"></translation>
+        <translation>Uniwersalny</translation>
     </message>
     <message>
         <source>Climbing</source>
-        <translation type="unfinished"></translation>
+        <translation>Podjazdy</translation>
     </message>
     <message>
         <source>Select the same sequential gearing profile as in Rouvy.</source>
-        <translation type="unfinished"></translation>
+        <translation>Wybierz ten sam profil sekwencyjnej zmiany przełożeń co w Rouvy.</translation>
     </message>
 </context>
 <context>
