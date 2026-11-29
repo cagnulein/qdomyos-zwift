@@ -138,6 +138,8 @@ int trxappgateusbtreadmill::iconsoleExpectedResponseSize(quint8 requestCommand) 
     case 0xa5:
     case 0xaf:
         return 6;
+    case 0xac:
+        return 8;
     case 0xa6:
     case 0xa7:
     case 0xa8:
@@ -510,8 +512,12 @@ bool trxappgateusbtreadmill::writeCharacteristic(uint8_t *data, uint8_t data_len
     QByteArray responseBuffer;
 
     if (expectedIconsoleResponse != 0) {
+        // BC echoes the three AC payload bytes; ignore a stale ACK for another target.
+        const QByteArray expectedInclinePayload = expectedIconsoleResponse == 0xac && data_len == 8
+            ? QByteArray(reinterpret_cast<const char *>(data + 4), 3) : QByteArray();
         connect(this, &trxappgateusbtreadmill::packetReceived, &loop,
-                [this, &loop, &responseBuffer, &receivedResponse, expectedIconsoleResponse](const QByteArray &packet) {
+                [this, &loop, &responseBuffer, &receivedResponse, expectedIconsoleResponse,
+                 expectedInclinePayload](const QByteArray &packet) {
                     responseBuffer.append(packet);
                     const int expectedSize = iconsoleExpectedResponseSize(expectedIconsoleResponse);
                     while (expectedSize > 0 && !responseBuffer.isEmpty()) {
@@ -535,6 +541,10 @@ bool trxappgateusbtreadmill::writeCharacteristic(uint8_t *data, uint8_t data_len
                             return;
                         }
                         if (iconsoleResponseMatches(expectedIconsoleResponse, responseBuffer.left(expectedSize))) {
+                            if (expectedIconsoleResponse == 0xac && responseBuffer.mid(4, 3) != expectedInclinePayload) {
+                                responseBuffer.remove(0, expectedSize);
+                                continue;
+                            }
                             receivedResponse = true;
                             loop.quit();
                             return;
@@ -593,6 +603,23 @@ void trxappgateusbtreadmill::changeInclinationRequested(double grade, double per
 }
 
 void trxappgateusbtreadmill::forceIncline(double requestIncline) {
+    if (iconsoleTreadmill) {
+        // Kinomap HCI: AC payload is incline + 1, 0x64, 0x64; BC echoes it.
+        if (!std::isfinite(requestIncline)) {
+            return;
+        }
+        const int target = qRound(qBound(0.0, requestIncline, 254.0));
+        if (target == currentInclination().value()) {
+            return;
+        }
+        uint8_t write[] = {0xf0, 0xac, 0x01, 0xd3, 0x01, 0x64, 0x64, 0x39};
+        write[4] = static_cast<uint8_t>(target + 1);
+        write[7] = static_cast<uint8_t>(write[4] + 0x38);
+        if (!writeCharacteristic(write, sizeof(write), QStringLiteral("iConsole live incline"), false, true, 0xac)) {
+            emit debug(QStringLiteral("iConsole live incline not acknowledged; waiting for a new request"));
+        }
+        return;
+    }
     QSettings settings;
     bool reebok_fr30_treadmill =
         settings.value(QZSettings::reebok_fr30_treadmill, QZSettings::default_reebok_fr30_treadmill).toBool();
@@ -670,10 +697,11 @@ void trxappgateusbtreadmill::update() {
         }
 
         bool toorx30 = settings.value(QZSettings::toorx_3_0, QZSettings::default_toorx_3_0).toBool();
+        bool iconsolePollSucceeded = false;
         if (iconsoleTreadmill) {
             QByteArray noOpData = iconsoleKeepAliveFrame();
-            writeCharacteristic(reinterpret_cast<uint8_t *>(noOpData.data()),
-                                static_cast<uint8_t>(noOpData.size()), QStringLiteral("noOp"), false, true);
+            iconsolePollSucceeded = writeCharacteristic(reinterpret_cast<uint8_t *>(noOpData.data()),
+                                static_cast<uint8_t>(noOpData.size()), QStringLiteral("noOp"), false, true, 0xa2);
         } else if (treadmill_type == TYPE::FLOW_FITNESS) {
             const uint8_t noOpData[] = {0xf0, 0xa2, 0x2e, 0xd3, 0x93};
             writeCharacteristic((uint8_t *)noOpData, sizeof(noOpData), QStringLiteral("noOp"), false, true);
@@ -702,7 +730,16 @@ void trxappgateusbtreadmill::update() {
             }
             requestSpeed = -1;
         }
-        if (requestInclination != -100) {
+        if (iconsoleTreadmill && requestInclination != -100) {
+            // Leave the native program's inclination timeline to the console.
+            // Consume before the nested wait so a newer request is not lost.
+            const double target = requestInclination;
+            requestInclination = -100;
+            if (!iconsoleWorkoutUploadRequired && requestStop == -1 && iconsolePollSucceeded &&
+                currentSpeed().value() > 0.0) {
+                forceIncline(target);
+            }
+        } else if (requestInclination != -100) {
             // only 0.5 changes otherwise it beeps forever
             if (jtx_fitness_sprint_treadmill)
                 requestInclination = qRound(requestInclination * 2.0) / 2.0;
@@ -1599,6 +1636,7 @@ void trxappgateusbtreadmill::controllerStateChanged(QLowEnergyController::Contro
             iconsoleStartWaitLogged = false;
             readyToStart = false;
             requestStart = -1;
+            requestInclination = -100;
         }
         connectBackLater();
     }
