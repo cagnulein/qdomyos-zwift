@@ -307,8 +307,14 @@ TEST_P(MerachT12PriorityTestSuite, FitShowTakesPriorityOverFitPlus) {
 
     this->testSettings.loadFrom(merachConfigs[0]);
     this->applyCiSafeRuntimeSettings();
+#ifdef Q_OS_WIN
+    // Windows keeps the already selected fitness device until discovery restarts.
+    this->tryDetectDevice(bt, *merachConfigs[0].DeviceInfo());
+    EXPECT_TRUE(fitPlusData->IsExpectedDevice(bt.device()));
+    bt.restart();
+#endif
     this->testDeviceDetection(this->testParam, bt, *merachConfigs[0].DeviceInfo(), true, true,
-                              QStringLiteral("Merach T12 should use FitShow even when FitPlus was detected first"));
+                              QStringLiteral("Merach T12 should use FitShow after FitPlus detection"));
 }
 
 INSTANTIATE_TEST_SUITE_P(MerachT12Priority, MerachT12PriorityTestSuite,
