@@ -1480,7 +1480,7 @@ QZの設定を更新しますか?</translation>
     </message>
     <message>
         <source>Training programs (*.xml *.zwo *.mrc *.erg *.json *.xsr)</source>
-        <translation>トレーニングプログラム (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
+        <translation type="vanished">トレーニングプログラム (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
     </message>
     <message>
         <source>All files (*)</source>
@@ -1506,6 +1506,10 @@ QZの設定を更新しますか?</translation>
         <source>Other folders</source>
         <translation>その他のフォルダー</translation>
     </message>
+    <message>
+        <source>Training programs</source>
+        <translation>トレーニングプログラム</translation>
+    </message>
 </context>
 <context>
     <name>TrainingProgramsListJS</name>
@@ -1515,7 +1519,7 @@ QZの設定を更新しますか?</translation>
     </message>
     <message>
         <source>Training programs (*.xml *.zwo *.mrc *.erg *.json *.xsr)</source>
-        <translation>トレーニングプログラム (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
+        <translation type="vanished">トレーニングプログラム (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
     </message>
     <message>
         <source>All files (*)</source>
@@ -1580,6 +1584,10 @@ QZの設定を更新しますか?</translation>
     <message>
         <source>Start Workout</source>
         <translation>ワークアウトを開始</translation>
+    </message>
+    <message>
+        <source>Training programs</source>
+        <translation>トレーニングプログラム</translation>
     </message>
 </context>
 <context>
@@ -4386,6 +4394,14 @@ This may take a few moments on first startup.</source>
         <source>Bluetooth is off</source>
         <translation>Bluetoothがオフです</translation>
     </message>
+    <message>
+        <source>The workout was opened but could not be saved.</source>
+        <translation>ワークアウトを開きましたが、保存できませんでした。</translation>
+    </message>
+    <message>
+        <source>This workout sport does not match the connected device.</source>
+        <translation>このワークアウトの種目は接続中の機器と一致しません。</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -4445,7 +4461,7 @@ QZ Classificaを有効にして
     </message>
     <message>
         <source>Disabled</source>
-        <translation>無効</translation>
+        <translation type="vanished">無効</translation>
     </message>
     <message>
         <source>Select a device</source>
@@ -4453,7 +4469,7 @@ QZ Classificaを有効にして
     </message>
     <message>
         <source>The list refreshes automatically every 10 seconds.</source>
-        <translation>リストは10秒ごとに自動更新されます。</translation>
+        <translation type="vanished">リストは10秒ごとに自動更新されます。</translation>
     </message>
     <message>
         <source>Skip</source>
@@ -8996,6 +9012,106 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
     <message>
         <source>Treadmills whose console does not report calories. Calories come from belt speed, incline and your weight, height, age and sex, using a walking model below your walk-to-run speed (set by your height) and a running model above it. Turn off to use the power-based value instead. A console that reports calories, an external power sensor (Stryd etc.), and Calculate Calories from Heart Rate when it is on, still take priority.</source>
         <translation>コンソールが消費カロリーを送らないトレッドミル向けです。ベルト速度、傾斜、体重・身長・年齢・性別から計算し、身長から決まる歩行から走行への切り替え速度より遅いときは歩行モデル、速いときは走行モデルを使います。オフにするとパワーに基づく値を使います。コンソールが送る消費カロリー、外部パワーセンサー（Stryd など）、オンのときの「心拍数ベースで消費カロリーを計算」が引き続き優先されます。</translation>
+    </message>
+    <message>
+        <source>Trixter X-Dream Bike Options (Windows/Linux only)</source>
+        <translation>Trixter X-Dream バイク設定（Windows/Linux のみ）</translation>
+    </message>
+    <message>
+        <source>Trixter X-Dream Bike Enabled</source>
+        <translation>Trixter X-Dream バイクを有効化</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable detection of the Trixter X-Dream Bike. Not supported in iOS.</source>
+        <translation>Trixter X-Dream バイクの検出を有効または無効にします。iOS ではサポートされません。</translation>
+    </message>
+    <message>
+        <source>Initial connection timeout (ms)</source>
+        <translation>初回接続タイムアウト（ms）</translation>
+    </message>
+    <message>
+        <source>The number of milliseconds the app will wait for data from the bike when searching a port.</source>
+        <translation>ポート検索時にバイクからのデータを待つ時間（ミリ秒）。</translation>
+    </message>
+    <message>
+        <source>The number of milliseconds the app will wait for data from the bike when searching a port : </source>
+        <translation>ポート検索時にバイクからのデータを待つ時間（ミリ秒） : </translation>
+    </message>
+    <message>
+        <source>Heart Rate Signal Enabled</source>
+        <translation>心拍信号を有効化</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable the heart rate signal.</source>
+        <translation>心拍信号を有効または無効にします。</translation>
+    </message>
+    <message>
+        <source>Steering Enabled</source>
+        <translation>ステアリングを有効化</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable steering.</source>
+        <translation>ステアリングを有効または無効にします。</translation>
+    </message>
+    <message>
+        <source>Steering Calibration (Use values from Steering Tile with default calibration)</source>
+        <translation>ステアリングのキャリブレーション（初期設定でステアリングタイルに表示される値を使用）</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% left.</source>
+        <translation>左100%に対応する未補正のステアリング角度。</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% left : </source>
+        <translation>左100%に対応する未補正のステアリング角度 : </translation>
+    </message>
+    <message>
+        <source>Leftmost unadjusted steering angle to be mapped to 0 degrees.</source>
+        <translation>0度に割り当てる左端の未補正ステアリング角度。</translation>
+    </message>
+    <message>
+        <source>Leftmost unadjusted steering angle to be mapped to 0 degrees : </source>
+        <translation>0度に割り当てる左端の未補正ステアリング角度 : </translation>
+    </message>
+    <message>
+        <source>Rightmost unadjusted steering angle to be mapped to 0 degrees.</source>
+        <translation>0度に割り当てる右端の未補正ステアリング角度。</translation>
+    </message>
+    <message>
+        <source>Rightmost unadjusted steering angle to be mapped to 0 degrees : </source>
+        <translation>0度に割り当てる右端の未補正ステアリング角度 : </translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% right.</source>
+        <translation>右100%に対応する未補正のステアリング角度。</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% right : </source>
+        <translation>右100%に対応する未補正のステアリング角度 : </translation>
+    </message>
+    <message>
+        <source>Virtual Gearing Profile</source>
+        <translation>仮想ギアプロファイル</translation>
+    </message>
+    <message>
+        <source>Mixed Terrain (1×24)</source>
+        <translation>ミックス地形（1×24）</translation>
+    </message>
+    <message>
+        <source>Flat</source>
+        <translation>平坦</translation>
+    </message>
+    <message>
+        <source>All-Arounder</source>
+        <translation>オールラウンド</translation>
+    </message>
+    <message>
+        <source>Climbing</source>
+        <translation>登坂</translation>
+    </message>
+    <message>
+        <source>Select the same sequential gearing profile as in Rouvy.</source>
+        <translation>Rouvy と同じシーケンシャルギアプロファイルを選択します。</translation>
     </message>
 </context>
 <context>

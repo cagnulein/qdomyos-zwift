@@ -1480,7 +1480,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Training programs (*.xml *.zwo *.mrc *.erg *.json *.xsr)</source>
-        <translation>Програми тренувань (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
+        <translation type="vanished">Програми тренувань (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
     </message>
     <message>
         <source>All files (*)</source>
@@ -1506,6 +1506,10 @@ Do you want to update QZ settings?</source>
         <source>Other folders</source>
         <translation>Інші папки</translation>
     </message>
+    <message>
+        <source>Training programs</source>
+        <translation>Програми тренувань</translation>
+    </message>
 </context>
 <context>
     <name>TrainingProgramsListJS</name>
@@ -1515,7 +1519,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Training programs (*.xml *.zwo *.mrc *.erg *.json *.xsr)</source>
-        <translation>Програми тренувань (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
+        <translation type="vanished">Програми тренувань (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
     </message>
     <message>
         <source>All files (*)</source>
@@ -1580,6 +1584,10 @@ Do you want to update QZ settings?</source>
     <message>
         <source>Start Workout</source>
         <translation>Почати тренування</translation>
+    </message>
+    <message>
+        <source>Training programs</source>
+        <translation>Програми тренувань</translation>
     </message>
 </context>
 <context>
@@ -4374,6 +4382,14 @@ This may take a few moments on first startup.</source>
         <source>Bluetooth is off</source>
         <translation>Bluetooth вимкнено</translation>
     </message>
+    <message>
+        <source>The workout was opened but could not be saved.</source>
+        <translation>Тренування відкрито, але його не вдалося зберегти.</translation>
+    </message>
+    <message>
+        <source>This workout sport does not match the connected device.</source>
+        <translation>Вид спорту цього тренування не відповідає підключеному пристрою.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -4429,7 +4445,7 @@ restart the app.</source>
     </message>
     <message>
         <source>Disabled</source>
-        <translation>Вимкнено</translation>
+        <translation type="vanished">Вимкнено</translation>
     </message>
     <message>
         <source>Select a device</source>
@@ -4437,7 +4453,7 @@ restart the app.</source>
     </message>
     <message>
         <source>The list refreshes automatically every 10 seconds.</source>
-        <translation>Список оновлюється автоматично кожні 10 секунд.</translation>
+        <translation type="vanished">Список оновлюється автоматично кожні 10 секунд.</translation>
     </message>
     <message>
         <source>Skip</source>
@@ -8936,6 +8952,106 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Treadmills whose console does not report calories. Calories come from belt speed, incline and your weight, height, age and sex, using a walking model below your walk-to-run speed (set by your height) and a running model above it. Turn off to use the power-based value instead. A console that reports calories, an external power sensor (Stryd etc.), and Calculate Calories from Heart Rate when it is on, still take priority.</source>
         <translation>Для бігових доріжок, консоль яких не передає калорії. Калорії розраховуються за швидкістю полотна, нахилом, а також вашою вагою, зростом, віком і статтю: нижче вашої швидкості переходу від ходьби до бігу (залежить від зросту) — за моделлю ходьби, вище — за моделлю бігу. Вимкніть, щоб натомість використовувати значення на основі потужності. Калорії консолі, зовнішній датчик потужності (Stryd тощо) та «Розрахунок калорій за пульсом» (якщо увімкнено) і надалі мають пріоритет.</translation>
+    </message>
+    <message>
+        <source>Trixter X-Dream Bike Options (Windows/Linux only)</source>
+        <translation>Налаштування велосипеда Trixter X-Dream (лише Windows/Linux)</translation>
+    </message>
+    <message>
+        <source>Trixter X-Dream Bike Enabled</source>
+        <translation>Велосипед Trixter X-Dream увімкнено</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable detection of the Trixter X-Dream Bike. Not supported in iOS.</source>
+        <translation>Вмикає або вимикає виявлення велосипеда Trixter X-Dream. Не підтримується в iOS.</translation>
+    </message>
+    <message>
+        <source>Initial connection timeout (ms)</source>
+        <translation>Час очікування початкового підключення (мс)</translation>
+    </message>
+    <message>
+        <source>The number of milliseconds the app will wait for data from the bike when searching a port.</source>
+        <translation>Кількість мілісекунд, протягом яких застосунок очікує дані від велосипеда під час пошуку порту.</translation>
+    </message>
+    <message>
+        <source>The number of milliseconds the app will wait for data from the bike when searching a port : </source>
+        <translation>Кількість мілісекунд, протягом яких застосунок очікує дані від велосипеда під час пошуку порту : </translation>
+    </message>
+    <message>
+        <source>Heart Rate Signal Enabled</source>
+        <translation>Сигнал пульсу увімкнено</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable the heart rate signal.</source>
+        <translation>Вмикає або вимикає сигнал пульсу.</translation>
+    </message>
+    <message>
+        <source>Steering Enabled</source>
+        <translation>Керування напрямком увімкнено</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable steering.</source>
+        <translation>Вмикає або вимикає керування напрямком.</translation>
+    </message>
+    <message>
+        <source>Steering Calibration (Use values from Steering Tile with default calibration)</source>
+        <translation>Калібрування керма (використовуйте значення плитки керма з типовим калібруванням)</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% left.</source>
+        <translation>Некалібрований кут повороту керма, що відповідає 100% ліворуч.</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% left : </source>
+        <translation>Некалібрований кут повороту керма, що відповідає 100% ліворуч : </translation>
+    </message>
+    <message>
+        <source>Leftmost unadjusted steering angle to be mapped to 0 degrees.</source>
+        <translation>Крайній лівий некалібрований кут повороту керма, що має відповідати 0 градусам.</translation>
+    </message>
+    <message>
+        <source>Leftmost unadjusted steering angle to be mapped to 0 degrees : </source>
+        <translation>Крайній лівий некалібрований кут повороту керма, що має відповідати 0 градусам : </translation>
+    </message>
+    <message>
+        <source>Rightmost unadjusted steering angle to be mapped to 0 degrees.</source>
+        <translation>Крайній правий некалібрований кут повороту керма, що має відповідати 0 градусам.</translation>
+    </message>
+    <message>
+        <source>Rightmost unadjusted steering angle to be mapped to 0 degrees : </source>
+        <translation>Крайній правий некалібрований кут повороту керма, що має відповідати 0 градусам : </translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% right.</source>
+        <translation>Некалібрований кут повороту керма, що відповідає 100% праворуч.</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% right : </source>
+        <translation>Некалібрований кут повороту керма, що відповідає 100% праворуч : </translation>
+    </message>
+    <message>
+        <source>Virtual Gearing Profile</source>
+        <translation>Профіль віртуальних передач</translation>
+    </message>
+    <message>
+        <source>Mixed Terrain (1×24)</source>
+        <translation>Змішаний рельєф (1×24)</translation>
+    </message>
+    <message>
+        <source>Flat</source>
+        <translation>Рівнина</translation>
+    </message>
+    <message>
+        <source>All-Arounder</source>
+        <translation>Універсальний</translation>
+    </message>
+    <message>
+        <source>Climbing</source>
+        <translation>Підйоми</translation>
+    </message>
+    <message>
+        <source>Select the same sequential gearing profile as in Rouvy.</source>
+        <translation>Виберіть такий самий профіль послідовного перемикання передач, як у Rouvy.</translation>
     </message>
 </context>
 <context>

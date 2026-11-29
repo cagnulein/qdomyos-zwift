@@ -1480,7 +1480,7 @@ QZ ayarları güncellensin mi?</translation>
     </message>
     <message>
         <source>Training programs (*.xml *.zwo *.mrc *.erg *.json *.xsr)</source>
-        <translation>Antrenman programları (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
+        <translation type="vanished">Antrenman programları (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
     </message>
     <message>
         <source>All files (*)</source>
@@ -1506,6 +1506,10 @@ QZ ayarları güncellensin mi?</translation>
         <source>Other folders</source>
         <translation>Diğer klasörler</translation>
     </message>
+    <message>
+        <source>Training programs</source>
+        <translation>Antrenman programları</translation>
+    </message>
 </context>
 <context>
     <name>TrainingProgramsListJS</name>
@@ -1515,7 +1519,7 @@ QZ ayarları güncellensin mi?</translation>
     </message>
     <message>
         <source>Training programs (*.xml *.zwo *.mrc *.erg *.json *.xsr)</source>
-        <translation>Antrenman programları (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
+        <translation type="vanished">Antrenman programları (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
     </message>
     <message>
         <source>All files (*)</source>
@@ -1580,6 +1584,10 @@ QZ ayarları güncellensin mi?</translation>
     <message>
         <source>Start Workout</source>
         <translation>Antrenmanı başlat</translation>
+    </message>
+    <message>
+        <source>Training programs</source>
+        <translation>Antrenman programları</translation>
     </message>
 </context>
 <context>
@@ -4374,6 +4382,14 @@ This may take a few moments on first startup.</source>
         <source>Bluetooth is off</source>
         <translation>Bluetooth kapalı</translation>
     </message>
+    <message>
+        <source>The workout was opened but could not be saved.</source>
+        <translation>Antrenman açıldı ancak kaydedilemedi.</translation>
+    </message>
+    <message>
+        <source>This workout sport does not match the connected device.</source>
+        <translation>Bu antrenmanın spor türü bağlı cihazla eşleşmiyor.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -4429,7 +4445,7 @@ uygulamayı yeniden başlatın.</translation>
     </message>
     <message>
         <source>The list refreshes automatically every 10 seconds.</source>
-        <translation>Liste her 10 saniyede bir otomatik olarak yenilenir.</translation>
+        <translation type="vanished">Liste her 10 saniyede bir otomatik olarak yenilenir.</translation>
     </message>
     <message>
         <source>Skip</source>
@@ -4725,7 +4741,7 @@ Sonraki pencerede QZ klasörüne erişime izin verin.</translation>
     </message>
     <message>
         <source>Disabled</source>
-        <translation>Devre dışı</translation>
+        <translation type="vanished">Devre dışı</translation>
     </message>
     <message>
         <source>Camera Cutout</source>
@@ -8932,6 +8948,106 @@ Varsayılan: A = -0.96, B = 1.33</translation>
     <message>
         <source>Treadmills whose console does not report calories. Calories come from belt speed, incline and your weight, height, age and sex, using a walking model below your walk-to-run speed (set by your height) and a running model above it. Turn off to use the power-based value instead. A console that reports calories, an external power sensor (Stryd etc.), and Calculate Calories from Heart Rate when it is on, still take priority.</source>
         <translation>Konsolu kalori göndermeyen koşu bantları için. Kalori; bant hızı, eğim ve kilonuz, boyunuz, yaşınız ve cinsiyetinizden hesaplanır: boyunuza göre belirlenen yürümeden koşuya geçiş hızınızın altında yürüme modeli, üstünde koşu modeli kullanılır. Bunun yerine güce dayalı değeri kullanmak için kapatın. Konsolun gönderdiği kalori, harici bir güç sensörü (Stryd vb.) ve açıksa Kaloriyi nabıza göre hesapla yine önceliklidir.</translation>
+    </message>
+    <message>
+        <source>Trixter X-Dream Bike Options (Windows/Linux only)</source>
+        <translation>Trixter X-Dream Bisiklet Seçenekleri (yalnızca Windows/Linux)</translation>
+    </message>
+    <message>
+        <source>Trixter X-Dream Bike Enabled</source>
+        <translation>Trixter X-Dream bisiklet etkin</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable detection of the Trixter X-Dream Bike. Not supported in iOS.</source>
+        <translation>Trixter X-Dream bisiklet algılamasını etkinleştirir veya devre dışı bırakır. iOS'ta desteklenmez.</translation>
+    </message>
+    <message>
+        <source>Initial connection timeout (ms)</source>
+        <translation>İlk bağlantı zaman aşımı (ms)</translation>
+    </message>
+    <message>
+        <source>The number of milliseconds the app will wait for data from the bike when searching a port.</source>
+        <translation>Uygulamanın bağlantı noktası ararken bisikletten veri bekleyeceği milisaniye sayısı.</translation>
+    </message>
+    <message>
+        <source>The number of milliseconds the app will wait for data from the bike when searching a port : </source>
+        <translation>Uygulamanın bağlantı noktası ararken bisikletten veri bekleyeceği milisaniye sayısı : </translation>
+    </message>
+    <message>
+        <source>Heart Rate Signal Enabled</source>
+        <translation>Kalp atış hızı sinyali etkin</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable the heart rate signal.</source>
+        <translation>Kalp atış hızı sinyalini etkinleştirir veya devre dışı bırakır.</translation>
+    </message>
+    <message>
+        <source>Steering Enabled</source>
+        <translation>Yönlendirme etkin</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable steering.</source>
+        <translation>Yönlendirmeyi etkinleştirir veya devre dışı bırakır.</translation>
+    </message>
+    <message>
+        <source>Steering Calibration (Use values from Steering Tile with default calibration)</source>
+        <translation>Yönlendirme kalibrasyonu (varsayılan kalibrasyonla yönlendirme kutucuğundaki değerleri kullanın)</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% left.</source>
+        <translation>100% sola karşılık gelen kalibre edilmemiş yönlendirme açısı.</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% left : </source>
+        <translation>100% sola karşılık gelen kalibre edilmemiş yönlendirme açısı : </translation>
+    </message>
+    <message>
+        <source>Leftmost unadjusted steering angle to be mapped to 0 degrees.</source>
+        <translation>0 dereceye eşlenecek en soldaki kalibre edilmemiş yönlendirme açısı.</translation>
+    </message>
+    <message>
+        <source>Leftmost unadjusted steering angle to be mapped to 0 degrees : </source>
+        <translation>0 dereceye eşlenecek en soldaki kalibre edilmemiş yönlendirme açısı : </translation>
+    </message>
+    <message>
+        <source>Rightmost unadjusted steering angle to be mapped to 0 degrees.</source>
+        <translation>0 dereceye eşlenecek en sağdaki kalibre edilmemiş yönlendirme açısı.</translation>
+    </message>
+    <message>
+        <source>Rightmost unadjusted steering angle to be mapped to 0 degrees : </source>
+        <translation>0 dereceye eşlenecek en sağdaki kalibre edilmemiş yönlendirme açısı : </translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% right.</source>
+        <translation>100% sağa karşılık gelen kalibre edilmemiş yönlendirme açısı.</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% right : </source>
+        <translation>100% sağa karşılık gelen kalibre edilmemiş yönlendirme açısı : </translation>
+    </message>
+    <message>
+        <source>Virtual Gearing Profile</source>
+        <translation>Sanal vites profili</translation>
+    </message>
+    <message>
+        <source>Mixed Terrain (1×24)</source>
+        <translation>Karma arazi (1×24)</translation>
+    </message>
+    <message>
+        <source>Flat</source>
+        <translation>Düz</translation>
+    </message>
+    <message>
+        <source>All-Arounder</source>
+        <translation>Çok yönlü</translation>
+    </message>
+    <message>
+        <source>Climbing</source>
+        <translation>Tırmanış</translation>
+    </message>
+    <message>
+        <source>Select the same sequential gearing profile as in Rouvy.</source>
+        <translation>Rouvy'dekiyle aynı sıralı vites profilini seçin.</translation>
     </message>
 </context>
 <context>

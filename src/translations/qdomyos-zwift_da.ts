@@ -1464,7 +1464,7 @@ Vil du opdatere QZ-indstillingerne?</translation>
     </message>
     <message>
         <source>Training programs (*.xml *.zwo *.mrc *.erg *.json *.xsr)</source>
-        <translation>Træningsprogrammer (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
+        <translation type="vanished">Træningsprogrammer (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
     </message>
     <message>
         <source>All files (*)</source>
@@ -1490,6 +1490,10 @@ Vil du opdatere QZ-indstillingerne?</translation>
         <source>Other folders</source>
         <translation>Andre mapper</translation>
     </message>
+    <message>
+        <source>Training programs</source>
+        <translation>Træningsprogrammer</translation>
+    </message>
 </context>
 <context>
     <name>TrainingProgramsListJS</name>
@@ -1499,7 +1503,7 @@ Vil du opdatere QZ-indstillingerne?</translation>
     </message>
     <message>
         <source>Training programs (*.xml *.zwo *.mrc *.erg *.json *.xsr)</source>
-        <translation>Træningsprogrammer (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
+        <translation type="vanished">Træningsprogrammer (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
     </message>
     <message>
         <source>All files (*)</source>
@@ -1564,6 +1568,10 @@ Vil du opdatere QZ-indstillingerne?</translation>
     <message>
         <source>Start Workout</source>
         <translation>Start træning</translation>
+    </message>
+    <message>
+        <source>Training programs</source>
+        <translation>Træningsprogrammer</translation>
     </message>
 </context>
 <context>
@@ -4358,6 +4366,14 @@ Det kan tage et øjeblik ved første start.</translation>
         <source>Bluetooth is off</source>
         <translation>Bluetooth er slået fra</translation>
     </message>
+    <message>
+        <source>The workout was opened but could not be saved.</source>
+        <translation>Træningen blev åbnet, men kunne ikke gemmes.</translation>
+    </message>
+    <message>
+        <source>This workout sport does not match the connected device.</source>
+        <translation>Træningens sportsgren passer ikke til den tilsluttede enhed.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -4413,7 +4429,7 @@ genstarte appen.</translation>
     </message>
     <message>
         <source>The list refreshes automatically every 10 seconds.</source>
-        <translation>Listen opdateres automatisk hvert 10. sekund.</translation>
+        <translation type="vanished">Listen opdateres automatisk hvert 10. sekund.</translation>
     </message>
     <message>
         <source>Skip</source>
@@ -4709,7 +4725,7 @@ Tillad adgang til QZ-mappen i det næste vindue.</translation>
     </message>
     <message>
         <source>Disabled</source>
-        <translation>Deaktiveret</translation>
+        <translation type="vanished">Deaktiveret</translation>
     </message>
     <message>
         <source>Camera Cutout</source>
@@ -5306,7 +5322,7 @@ Må QZ ændre værdien?
     </message>
     <message>
         <source>Settings in “%2” that go back to their default values: %1</source>
-        <translation>Indstillinger i "%2", der nulstilles til standardværdierne: %1</translation>
+        <translation>Indstillinger i &quot;%2&quot;, der nulstilles til standardværdierne: %1</translation>
     </message>
     <message>
         <source>Reset section</source>
@@ -8908,6 +8924,106 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Treadmills whose console does not report calories. Calories come from belt speed, incline and your weight, height, age and sex, using a walking model below your walk-to-run speed (set by your height) and a running model above it. Turn off to use the power-based value instead. A console that reports calories, an external power sensor (Stryd etc.), and Calculate Calories from Heart Rate when it is on, still take priority.</source>
         <translation>Løbebånd, hvis konsol ikke sender kalorier. Kalorierne beregnes ud fra båndets hastighed, hældning og din vægt, højde, alder og køn: en gangmodel under din skiftehastighed fra gang til løb (bestemt af din højde) og en løbemodel over den. Slå fra for at bruge den effektbaserede værdi i stedet. Kalorier fra en konsol, en ekstern effektsensor (Stryd osv.) og Beregn kalorier ud fra puls (når den er slået til) har stadig forrang.</translation>
+    </message>
+    <message>
+        <source>Trixter X-Dream Bike Options (Windows/Linux only)</source>
+        <translation>Indstillinger for Trixter X-Dream-cykel (kun Windows/Linux)</translation>
+    </message>
+    <message>
+        <source>Trixter X-Dream Bike Enabled</source>
+        <translation>Trixter X-Dream-cykel aktiveret</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable detection of the Trixter X-Dream Bike. Not supported in iOS.</source>
+        <translation>Aktiverer eller deaktiverer registrering af Trixter X-Dream-cyklen. Understøttes ikke på iOS.</translation>
+    </message>
+    <message>
+        <source>Initial connection timeout (ms)</source>
+        <translation>Timeout for første forbindelse (ms)</translation>
+    </message>
+    <message>
+        <source>The number of milliseconds the app will wait for data from the bike when searching a port.</source>
+        <translation>Antal millisekunder appen venter på data fra cyklen, når den søger efter en port.</translation>
+    </message>
+    <message>
+        <source>The number of milliseconds the app will wait for data from the bike when searching a port : </source>
+        <translation>Antal millisekunder appen venter på data fra cyklen, når den søger efter en port : </translation>
+    </message>
+    <message>
+        <source>Heart Rate Signal Enabled</source>
+        <translation>Pulssignal aktiveret</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable the heart rate signal.</source>
+        <translation>Aktiverer eller deaktiverer pulssignalet.</translation>
+    </message>
+    <message>
+        <source>Steering Enabled</source>
+        <translation>Styring aktiveret</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable steering.</source>
+        <translation>Aktiverer eller deaktiverer styringen.</translation>
+    </message>
+    <message>
+        <source>Steering Calibration (Use values from Steering Tile with default calibration)</source>
+        <translation>Kalibrering af styring (brug værdier fra styringsfeltet med standardkalibrering)</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% left.</source>
+        <translation>Ukalibreret styrevinkel svarende til 100% til venstre.</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% left : </source>
+        <translation>Ukalibreret styrevinkel svarende til 100% til venstre : </translation>
+    </message>
+    <message>
+        <source>Leftmost unadjusted steering angle to be mapped to 0 degrees.</source>
+        <translation>Ukalibreret styrevinkel længst til venstre, der skal svare til 0 grader.</translation>
+    </message>
+    <message>
+        <source>Leftmost unadjusted steering angle to be mapped to 0 degrees : </source>
+        <translation>Ukalibreret styrevinkel længst til venstre, der skal svare til 0 grader : </translation>
+    </message>
+    <message>
+        <source>Rightmost unadjusted steering angle to be mapped to 0 degrees.</source>
+        <translation>Ukalibreret styrevinkel længst til højre, der skal svare til 0 grader.</translation>
+    </message>
+    <message>
+        <source>Rightmost unadjusted steering angle to be mapped to 0 degrees : </source>
+        <translation>Ukalibreret styrevinkel længst til højre, der skal svare til 0 grader : </translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% right.</source>
+        <translation>Ukalibreret styrevinkel svarende til 100% til højre.</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% right : </source>
+        <translation>Ukalibreret styrevinkel svarende til 100% til højre : </translation>
+    </message>
+    <message>
+        <source>Virtual Gearing Profile</source>
+        <translation>Virtuel gearprofil</translation>
+    </message>
+    <message>
+        <source>Mixed Terrain (1×24)</source>
+        <translation>Blandet terræn (1×24)</translation>
+    </message>
+    <message>
+        <source>Flat</source>
+        <translation>Fladt</translation>
+    </message>
+    <message>
+        <source>All-Arounder</source>
+        <translation>Allround</translation>
+    </message>
+    <message>
+        <source>Climbing</source>
+        <translation>Stigning</translation>
+    </message>
+    <message>
+        <source>Select the same sequential gearing profile as in Rouvy.</source>
+        <translation>Vælg samme sekventielle gearprofil som i Rouvy.</translation>
     </message>
 </context>
 <context>

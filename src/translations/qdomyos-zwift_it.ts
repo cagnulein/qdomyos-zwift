@@ -1480,7 +1480,7 @@ Vuoi aggiornare le impostazioni di QZ?</translation>
     </message>
     <message>
         <source>Training programs (*.xml *.zwo *.mrc *.erg *.json *.xsr)</source>
-        <translation>Programmi di allenamento (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
+        <translation type="vanished">Programmi di allenamento (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
     </message>
     <message>
         <source>All files (*)</source>
@@ -1506,6 +1506,10 @@ Vuoi aggiornare le impostazioni di QZ?</translation>
         <source>Other folders</source>
         <translation>Altre cartelle</translation>
     </message>
+    <message>
+        <source>Training programs</source>
+        <translation>Programmi di allenamento</translation>
+    </message>
 </context>
 <context>
     <name>TrainingProgramsListJS</name>
@@ -1515,7 +1519,7 @@ Vuoi aggiornare le impostazioni di QZ?</translation>
     </message>
     <message>
         <source>Training programs (*.xml *.zwo *.mrc *.erg *.json *.xsr)</source>
-        <translation>Programmi di allenamento (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
+        <translation type="vanished">Programmi di allenamento (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
     </message>
     <message>
         <source>All files (*)</source>
@@ -1580,6 +1584,10 @@ Vuoi aggiornare le impostazioni di QZ?</translation>
     <message>
         <source>Start Workout</source>
         <translation>Avvia allenamento</translation>
+    </message>
+    <message>
+        <source>Training programs</source>
+        <translation>Programmi di allenamento</translation>
     </message>
 </context>
 <context>
@@ -4382,6 +4390,14 @@ Al primo avvio potrebbe richiedere qualche istante.</translation>
         <source>Bluetooth is off</source>
         <translation>Bluetooth disattivato</translation>
     </message>
+    <message>
+        <source>The workout was opened but could not be saved.</source>
+        <translation>L’allenamento è stato aperto ma non è stato possibile salvarlo.</translation>
+    </message>
+    <message>
+        <source>This workout sport does not match the connected device.</source>
+        <translation>Lo sport di questo allenamento non corrisponde al dispositivo connesso.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -4441,7 +4457,7 @@ riavvia l&apos;app.</translation>
     </message>
     <message>
         <source>Disabled</source>
-        <translation>Disattivato</translation>
+        <translation type="vanished">Disattivato</translation>
     </message>
     <message>
         <source>Select a device</source>
@@ -4449,7 +4465,7 @@ riavvia l&apos;app.</translation>
     </message>
     <message>
         <source>The list refreshes automatically every 10 seconds.</source>
-        <translation>La lista si aggiorna automaticamente ogni 10 secondi.</translation>
+        <translation type="vanished">La lista si aggiorna automaticamente ogni 10 secondi.</translation>
     </message>
     <message>
         <source>Skip</source>
@@ -8948,6 +8964,106 @@ Predefinito: A = -0.96, B = 1.33</translation>
     <message>
         <source>Treadmills whose console does not report calories. Calories come from belt speed, incline and your weight, height, age and sex, using a walking model below your walk-to-run speed (set by your height) and a running model above it. Turn off to use the power-based value instead. A console that reports calories, an external power sensor (Stryd etc.), and Calculate Calories from Heart Rate when it is on, still take priority.</source>
         <translation>Per i tapis roulant la cui console non invia le calorie. Le calorie si calcolano da velocità del nastro, pendenza e dal tuo peso, altezza, età e sesso: un modello di camminata sotto la tua velocità di passaggio dalla camminata alla corsa (data dalla tua altezza) e un modello di corsa sopra. Disattiva per usare invece il valore basato sulla potenza. Le calorie di una console, un sensore di potenza esterno (Stryd ecc.) e Calcola calorie dalla frequenza cardiaca (se attivo) hanno ancora la precedenza.</translation>
+    </message>
+    <message>
+        <source>Trixter X-Dream Bike Options (Windows/Linux only)</source>
+        <translation>Opzioni bici Trixter X-Dream (solo Windows/Linux)</translation>
+    </message>
+    <message>
+        <source>Trixter X-Dream Bike Enabled</source>
+        <translation>Bici Trixter X-Dream abilitata</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable detection of the Trixter X-Dream Bike. Not supported in iOS.</source>
+        <translation>Abilita o disabilita il rilevamento della bici Trixter X-Dream. Non supportato su iOS.</translation>
+    </message>
+    <message>
+        <source>Initial connection timeout (ms)</source>
+        <translation>Timeout di connessione iniziale (ms)</translation>
+    </message>
+    <message>
+        <source>The number of milliseconds the app will wait for data from the bike when searching a port.</source>
+        <translation>Numero di millisecondi di attesa dei dati dalla bici durante la ricerca di una porta.</translation>
+    </message>
+    <message>
+        <source>The number of milliseconds the app will wait for data from the bike when searching a port : </source>
+        <translation>Numero di millisecondi di attesa dei dati dalla bici durante la ricerca di una porta: </translation>
+    </message>
+    <message>
+        <source>Heart Rate Signal Enabled</source>
+        <translation>Segnale della frequenza cardiaca abilitato</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable the heart rate signal.</source>
+        <translation>Abilita o disabilita il segnale della frequenza cardiaca.</translation>
+    </message>
+    <message>
+        <source>Steering Enabled</source>
+        <translation>Sterzo abilitato</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable steering.</source>
+        <translation>Abilita o disabilita lo sterzo.</translation>
+    </message>
+    <message>
+        <source>Steering Calibration (Use values from Steering Tile with default calibration)</source>
+        <translation>Calibrazione dello sterzo (usa i valori del riquadro Sterzo con la calibrazione predefinita)</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% left.</source>
+        <translation>Angolo di sterzo non calibrato corrispondente al 100% a sinistra.</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% left : </source>
+        <translation>Angolo di sterzo non calibrato corrispondente al 100% a sinistra: </translation>
+    </message>
+    <message>
+        <source>Leftmost unadjusted steering angle to be mapped to 0 degrees.</source>
+        <translation>Angolo di sterzo non calibrato più a sinistra da associare a 0 gradi.</translation>
+    </message>
+    <message>
+        <source>Leftmost unadjusted steering angle to be mapped to 0 degrees : </source>
+        <translation>Angolo di sterzo non calibrato più a sinistra da associare a 0 gradi: </translation>
+    </message>
+    <message>
+        <source>Rightmost unadjusted steering angle to be mapped to 0 degrees.</source>
+        <translation>Angolo di sterzo non calibrato più a destra da associare a 0 gradi.</translation>
+    </message>
+    <message>
+        <source>Rightmost unadjusted steering angle to be mapped to 0 degrees : </source>
+        <translation>Angolo di sterzo non calibrato più a destra da associare a 0 gradi: </translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% right.</source>
+        <translation>Angolo di sterzo non calibrato corrispondente al 100% a destra.</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% right : </source>
+        <translation>Angolo di sterzo non calibrato corrispondente al 100% a destra: </translation>
+    </message>
+    <message>
+        <source>Virtual Gearing Profile</source>
+        <translation>Profilo cambio virtuale</translation>
+    </message>
+    <message>
+        <source>Mixed Terrain (1×24)</source>
+        <translation>Terreno misto (1×24)</translation>
+    </message>
+    <message>
+        <source>Flat</source>
+        <translation>Pianura</translation>
+    </message>
+    <message>
+        <source>All-Arounder</source>
+        <translation>Tuttofare</translation>
+    </message>
+    <message>
+        <source>Climbing</source>
+        <translation>Salita</translation>
+    </message>
+    <message>
+        <source>Select the same sequential gearing profile as in Rouvy.</source>
+        <translation>Seleziona lo stesso profilo di cambio sequenziale di Rouvy.</translation>
     </message>
 </context>
 <context>

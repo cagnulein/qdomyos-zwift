@@ -1464,7 +1464,7 @@ Vill du uppdatera QZ-inställningarna?</translation>
     </message>
     <message>
         <source>Training programs (*.xml *.zwo *.mrc *.erg *.json *.xsr)</source>
-        <translation>Träningsprogram (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
+        <translation type="vanished">Träningsprogram (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
     </message>
     <message>
         <source>All files (*)</source>
@@ -1490,6 +1490,10 @@ Vill du uppdatera QZ-inställningarna?</translation>
         <source>Other folders</source>
         <translation>Andra mappar</translation>
     </message>
+    <message>
+        <source>Training programs</source>
+        <translation>Träningsprogram</translation>
+    </message>
 </context>
 <context>
     <name>TrainingProgramsListJS</name>
@@ -1499,7 +1503,7 @@ Vill du uppdatera QZ-inställningarna?</translation>
     </message>
     <message>
         <source>Training programs (*.xml *.zwo *.mrc *.erg *.json *.xsr)</source>
-        <translation>Träningsprogram (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
+        <translation type="vanished">Träningsprogram (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
     </message>
     <message>
         <source>All files (*)</source>
@@ -1564,6 +1568,10 @@ Vill du uppdatera QZ-inställningarna?</translation>
     <message>
         <source>Start Workout</source>
         <translation>Starta träningspass</translation>
+    </message>
+    <message>
+        <source>Training programs</source>
+        <translation>Träningsprogram</translation>
     </message>
 </context>
 <context>
@@ -4358,6 +4366,14 @@ Det kan ta en stund vid första starten.</translation>
         <source>Bluetooth is off</source>
         <translation>Bluetooth är av</translation>
     </message>
+    <message>
+        <source>The workout was opened but could not be saved.</source>
+        <translation>Träningspasset öppnades men kunde inte sparas.</translation>
+    </message>
+    <message>
+        <source>This workout sport does not match the connected device.</source>
+        <translation>Träningspassets sport stämmer inte överens med den anslutna enheten.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -4413,7 +4429,7 @@ startar om appen.</translation>
     </message>
     <message>
         <source>The list refreshes automatically every 10 seconds.</source>
-        <translation>Listan uppdateras automatiskt var 10:e sekund.</translation>
+        <translation type="vanished">Listan uppdateras automatiskt var 10:e sekund.</translation>
     </message>
     <message>
         <source>Skip</source>
@@ -4709,7 +4725,7 @@ Tillåt åtkomst till QZ-mappen i nästa fönster.</translation>
     </message>
     <message>
         <source>Disabled</source>
-        <translation>Av</translation>
+        <translation type="vanished">Av</translation>
     </message>
     <message>
         <source>Camera Cutout</source>
@@ -8908,6 +8924,106 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Treadmills whose console does not report calories. Calories come from belt speed, incline and your weight, height, age and sex, using a walking model below your walk-to-run speed (set by your height) and a running model above it. Turn off to use the power-based value instead. A console that reports calories, an external power sensor (Stryd etc.), and Calculate Calories from Heart Rate when it is on, still take priority.</source>
         <translation>För löpband vars konsol inte skickar kalorier. Kalorierna beräknas från bandets hastighet, lutning och din vikt, längd, ålder och kön: en gångmodell under din övergångshastighet från gång till löpning (bestäms av din längd) och en löpmodell över den. Stäng av för att använda det effektbaserade värdet i stället. Kalorier från en konsol, en extern effektsensor (Stryd m.fl.) och Beräkna kalorier från puls (när den är på) har fortfarande företräde.</translation>
+    </message>
+    <message>
+        <source>Trixter X-Dream Bike Options (Windows/Linux only)</source>
+        <translation>Inställningar för Trixter X-Dream-cykel (endast Windows/Linux)</translation>
+    </message>
+    <message>
+        <source>Trixter X-Dream Bike Enabled</source>
+        <translation>Trixter X-Dream-cykel aktiverad</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable detection of the Trixter X-Dream Bike. Not supported in iOS.</source>
+        <translation>Aktiverar eller inaktiverar identifiering av Trixter X-Dream-cykeln. Stöds inte på iOS.</translation>
+    </message>
+    <message>
+        <source>Initial connection timeout (ms)</source>
+        <translation>Tidsgräns för första anslutning (ms)</translation>
+    </message>
+    <message>
+        <source>The number of milliseconds the app will wait for data from the bike when searching a port.</source>
+        <translation>Antal millisekunder som appen väntar på data från cykeln vid sökning efter en port.</translation>
+    </message>
+    <message>
+        <source>The number of milliseconds the app will wait for data from the bike when searching a port : </source>
+        <translation>Antal millisekunder som appen väntar på data från cykeln vid sökning efter en port : </translation>
+    </message>
+    <message>
+        <source>Heart Rate Signal Enabled</source>
+        <translation>Pulssignal aktiverad</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable the heart rate signal.</source>
+        <translation>Aktiverar eller inaktiverar pulssignalen.</translation>
+    </message>
+    <message>
+        <source>Steering Enabled</source>
+        <translation>Styrning aktiverad</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable steering.</source>
+        <translation>Aktiverar eller inaktiverar styrningen.</translation>
+    </message>
+    <message>
+        <source>Steering Calibration (Use values from Steering Tile with default calibration)</source>
+        <translation>Styrkalibrering (använd värdena från styrrutan med standardkalibrering)</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% left.</source>
+        <translation>Okalibrerad styrvinkel för 100% åt vänster.</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% left : </source>
+        <translation>Okalibrerad styrvinkel för 100% åt vänster : </translation>
+    </message>
+    <message>
+        <source>Leftmost unadjusted steering angle to be mapped to 0 degrees.</source>
+        <translation>Okalibrerad styrvinkel längst till vänster som ska motsvara 0 grader.</translation>
+    </message>
+    <message>
+        <source>Leftmost unadjusted steering angle to be mapped to 0 degrees : </source>
+        <translation>Okalibrerad styrvinkel längst till vänster som ska motsvara 0 grader : </translation>
+    </message>
+    <message>
+        <source>Rightmost unadjusted steering angle to be mapped to 0 degrees.</source>
+        <translation>Okalibrerad styrvinkel längst till höger som ska motsvara 0 grader.</translation>
+    </message>
+    <message>
+        <source>Rightmost unadjusted steering angle to be mapped to 0 degrees : </source>
+        <translation>Okalibrerad styrvinkel längst till höger som ska motsvara 0 grader : </translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% right.</source>
+        <translation>Okalibrerad styrvinkel för 100% åt höger.</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% right : </source>
+        <translation>Okalibrerad styrvinkel för 100% åt höger : </translation>
+    </message>
+    <message>
+        <source>Virtual Gearing Profile</source>
+        <translation>Virtuell växlingsprofil</translation>
+    </message>
+    <message>
+        <source>Mixed Terrain (1×24)</source>
+        <translation>Blandad terräng (1×24)</translation>
+    </message>
+    <message>
+        <source>Flat</source>
+        <translation>Plant</translation>
+    </message>
+    <message>
+        <source>All-Arounder</source>
+        <translation>Allround</translation>
+    </message>
+    <message>
+        <source>Climbing</source>
+        <translation>Klättring</translation>
+    </message>
+    <message>
+        <source>Select the same sequential gearing profile as in Rouvy.</source>
+        <translation>Välj samma sekventiella växlingsprofil som i Rouvy.</translation>
     </message>
 </context>
 <context>

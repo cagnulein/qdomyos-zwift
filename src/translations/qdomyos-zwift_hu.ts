@@ -1464,7 +1464,7 @@ Szeretné frissíteni a QZ beállításait?</translation>
     </message>
     <message>
         <source>Training programs (*.xml *.zwo *.mrc *.erg *.json *.xsr)</source>
-        <translation>Edzésprogramok (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
+        <translation type="vanished">Edzésprogramok (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
     </message>
     <message>
         <source>All files (*)</source>
@@ -1490,6 +1490,10 @@ Szeretné frissíteni a QZ beállításait?</translation>
         <source>Other folders</source>
         <translation>Egyéb mappák</translation>
     </message>
+    <message>
+        <source>Training programs</source>
+        <translation>Edzésprogramok</translation>
+    </message>
 </context>
 <context>
     <name>TrainingProgramsListJS</name>
@@ -1499,7 +1503,7 @@ Szeretné frissíteni a QZ beállításait?</translation>
     </message>
     <message>
         <source>Training programs (*.xml *.zwo *.mrc *.erg *.json *.xsr)</source>
-        <translation>Edzésprogramok (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
+        <translation type="vanished">Edzésprogramok (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
     </message>
     <message>
         <source>All files (*)</source>
@@ -1564,6 +1568,10 @@ Szeretné frissíteni a QZ beállításait?</translation>
     <message>
         <source>Start Workout</source>
         <translation>Edzés indítása</translation>
+    </message>
+    <message>
+        <source>Training programs</source>
+        <translation>Edzésprogramok</translation>
     </message>
 </context>
 <context>
@@ -4358,6 +4366,14 @@ Az első indításkor ez eltarthat néhány pillanatig.</translation>
         <source>Bluetooth is off</source>
         <translation>A Bluetooth ki van kapcsolva</translation>
     </message>
+    <message>
+        <source>The workout was opened but could not be saved.</source>
+        <translation>Az edzés megnyílt, de nem sikerült menteni.</translation>
+    </message>
+    <message>
+        <source>This workout sport does not match the connected device.</source>
+        <translation>Az edzés sportága nem egyezik a csatlakoztatott eszközzel.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -4413,7 +4429,7 @@ majd indítsa újra az alkalmazást.</translation>
     </message>
     <message>
         <source>The list refreshes automatically every 10 seconds.</source>
-        <translation>A lista 10 másodpercenként automatikusan frissül.</translation>
+        <translation type="vanished">A lista 10 másodpercenként automatikusan frissül.</translation>
     </message>
     <message>
         <source>Skip</source>
@@ -4709,7 +4725,7 @@ A következő ablakban engedélyezze a hozzáférést a QZ-mappához.</translati
     </message>
     <message>
         <source>Disabled</source>
-        <translation>Kikapcsolva</translation>
+        <translation type="vanished">Kikapcsolva</translation>
     </message>
     <message>
         <source>Camera Cutout</source>
@@ -8908,6 +8924,106 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
     <message>
         <source>Treadmills whose console does not report calories. Calories come from belt speed, incline and your weight, height, age and sex, using a walking model below your walk-to-run speed (set by your height) and a running model above it. Turn off to use the power-based value instead. A console that reports calories, an external power sensor (Stryd etc.), and Calculate Calories from Heart Rate when it is on, still take priority.</source>
         <translation>Olyan futópadokhoz, amelyek konzolja nem küld kalóriát. A kalória a szalag sebességéből, az emelkedésből, valamint a testsúlyodból, magasságodból, életkorodból és nemedből számolódik: a séta–futás váltási sebességed (a magasságod alapján) alatt sétamodellel, felette futómodellel. Kapcsold ki, ha inkább a teljesítmény alapú értéket használnád. A konzol kalóriája, egy külső teljesítménymérő (Stryd stb.) és a Kalória számítása pulzusból (ha be van kapcsolva) továbbra is elsőbbséget élvez.</translation>
+    </message>
+    <message>
+        <source>Trixter X-Dream Bike Options (Windows/Linux only)</source>
+        <translation>Trixter X-Dream kerékpár beállításai (csak Windows/Linux)</translation>
+    </message>
+    <message>
+        <source>Trixter X-Dream Bike Enabled</source>
+        <translation>Trixter X-Dream kerékpár engedélyezve</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable detection of the Trixter X-Dream Bike. Not supported in iOS.</source>
+        <translation>Engedélyezi vagy letiltja a Trixter X-Dream kerékpár felismerését. iOS-en nem támogatott.</translation>
+    </message>
+    <message>
+        <source>Initial connection timeout (ms)</source>
+        <translation>Kezdeti csatlakozási időkorlát (ms)</translation>
+    </message>
+    <message>
+        <source>The number of milliseconds the app will wait for data from the bike when searching a port.</source>
+        <translation>Ennyi ezredmásodpercig vár az alkalmazás a kerékpár adataira a port keresésekor.</translation>
+    </message>
+    <message>
+        <source>The number of milliseconds the app will wait for data from the bike when searching a port : </source>
+        <translation>Ennyi ezredmásodpercig vár az alkalmazás a kerékpár adataira a port keresésekor : </translation>
+    </message>
+    <message>
+        <source>Heart Rate Signal Enabled</source>
+        <translation>Pulzusjel engedélyezve</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable the heart rate signal.</source>
+        <translation>Engedélyezi vagy letiltja a pulzusjelet.</translation>
+    </message>
+    <message>
+        <source>Steering Enabled</source>
+        <translation>Kormányzás engedélyezve</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable steering.</source>
+        <translation>Engedélyezi vagy letiltja a kormányzást.</translation>
+    </message>
+    <message>
+        <source>Steering Calibration (Use values from Steering Tile with default calibration)</source>
+        <translation>Kormányzás kalibrálása (a Kormányzás csempe értékei alapértelmezett kalibrálással)</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% left.</source>
+        <translation>A 100%-os balra fordulásnak megfelelő kalibrálatlan kormányszög.</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% left : </source>
+        <translation>A 100%-os balra fordulásnak megfelelő kalibrálatlan kormányszög : </translation>
+    </message>
+    <message>
+        <source>Leftmost unadjusted steering angle to be mapped to 0 degrees.</source>
+        <translation>A 0 fokhoz rendelendő legbaloldalibb kalibrálatlan kormányszög.</translation>
+    </message>
+    <message>
+        <source>Leftmost unadjusted steering angle to be mapped to 0 degrees : </source>
+        <translation>A 0 fokhoz rendelendő legbaloldalibb kalibrálatlan kormányszög : </translation>
+    </message>
+    <message>
+        <source>Rightmost unadjusted steering angle to be mapped to 0 degrees.</source>
+        <translation>A 0 fokhoz rendelendő legjobboldalibb kalibrálatlan kormányszög.</translation>
+    </message>
+    <message>
+        <source>Rightmost unadjusted steering angle to be mapped to 0 degrees : </source>
+        <translation>A 0 fokhoz rendelendő legjobboldalibb kalibrálatlan kormányszög : </translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% right.</source>
+        <translation>A 100%-os jobbra fordulásnak megfelelő kalibrálatlan kormányszög.</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% right : </source>
+        <translation>A 100%-os jobbra fordulásnak megfelelő kalibrálatlan kormányszög : </translation>
+    </message>
+    <message>
+        <source>Virtual Gearing Profile</source>
+        <translation>Virtuális váltóprofil</translation>
+    </message>
+    <message>
+        <source>Mixed Terrain (1×24)</source>
+        <translation>Vegyes terep (1×24)</translation>
+    </message>
+    <message>
+        <source>Flat</source>
+        <translation>Sík</translation>
+    </message>
+    <message>
+        <source>All-Arounder</source>
+        <translation>Sokoldalú</translation>
+    </message>
+    <message>
+        <source>Climbing</source>
+        <translation>Emelkedő</translation>
+    </message>
+    <message>
+        <source>Select the same sequential gearing profile as in Rouvy.</source>
+        <translation>Válaszd ugyanazt a szekvenciális váltóprofilt, mint a Rouvyban.</translation>
     </message>
 </context>
 <context>
