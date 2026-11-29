@@ -2647,19 +2647,21 @@ void homeform::onToastRequested(QString message) {
 // translation: each translation names its language in the string below, and without a translation
 // (or with an empty one) it stays "en". The voice is chosen once the engine is ready - on Android it
 // binds after the constructor and a language set before that is dropped - and again when the
-// translation changes. English when the engine has no voice for the language.
+// translation changes. English when the engine has no voice for the language; then the language is
+// tried again on the next phrase, so a voice installed meanwhile is picked up without a restart.
 void homeform::speak(const QString &text) {
     //: Text-to-speech: not a word to translate - the code of the language of this translation, such as "de", "pt_BR" or "zh_CN". The voice that reads the translated texts aloud is chosen by it.
     QString language = tr("en", "TTS voice language").trimmed();
 
     if (language != m_speechLanguage && m_speech.state() == QTextToSpeech::Ready) {
-        m_speechLanguage = language;
         QLocale locale(language);
+        // English, or a code QLocale does not know (C), is spoken with the English voice.
+        bool wanted = locale.language() != QLocale::English && locale.language() != QLocale::C;
         // setLocale() emits localeChanged only when the engine took the language. Since Qt 6 it also
         // returns without the signal when the engine already has this language (qtexttospeech.cpp
         // v6.8.0:1187-1188), so that case counts as taken too.
-        bool taken = m_speech.locale() == locale;
-        if (locale.language() != QLocale::English && locale.language() != QLocale::C) {
+        bool taken = wanted && m_speech.locale() == locale;
+        if (wanted) {
             QMetaObject::Connection c =
                 connect(&m_speech, &QTextToSpeech::localeChanged, this, [&taken]() { taken = true; });
             m_speech.setLocale(locale);
@@ -2667,6 +2669,9 @@ void homeform::speak(const QString &text) {
         }
         if (!taken) {
             m_speech.setLocale(QLocale::English);
+        }
+        if (taken || !wanted) {
+            m_speechLanguage = language;
         }
         qDebug() << "tts language" << language << "voice of the language" << taken << "voice"
                  << m_speech.voice().name();
