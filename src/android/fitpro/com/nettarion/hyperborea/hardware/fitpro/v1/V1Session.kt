@@ -381,14 +381,11 @@ class V1Session(
             mapOf(V1DataField.KPH to lastSentSpeed)
         }
         is DeviceCommand.SetTargetPower -> {
-            if (detectedDeviceType == DeviceType.BIKE && command.watts <= 0) {
-                mapOf(V1DataField.IS_CONSTANT_WATTS_MODE to 0f)
-            } else {
-                mapOf(
-                    V1DataField.WATT_GOAL to command.watts.toFloat(),
-                    V1DataField.IS_CONSTANT_WATTS_MODE to 1f,
-                )
+            val fields = v1TargetPowerFields(detectedDeviceType == DeviceType.BIKE, supportedBitFields, command.watts)
+            if (fields.isEmpty()) {
+                logger.d(TAG, "Skipping unsupported native ERG target; QZ software resistance control remains active")
             }
+            fields
         }
         is DeviceCommand.PauseWorkout -> {
             mapOf(V1DataField.WORKOUT_MODE to WorkoutMode.PAUSE.raw)
@@ -414,7 +411,7 @@ class V1Session(
         is DeviceCommand.SetPauseTimeout -> mapOf(V1DataField.PAUSE_TIMEOUT to command.seconds.toFloat())
         is DeviceCommand.SetWarmUpMode -> mapOf(V1DataField.WORKOUT_MODE to WorkoutMode.WARM_UP.raw)
         is DeviceCommand.SetCoolDownMode -> mapOf(V1DataField.WORKOUT_MODE to WorkoutMode.COOL_DOWN.raw)
-        is DeviceCommand.SetErgMode -> mapOf(V1DataField.IS_CONSTANT_WATTS_MODE to if (command.enable) 1f else 0f)
+        is DeviceCommand.SetErgMode -> v1ErgModeFields(detectedDeviceType == DeviceType.BIKE, supportedBitFields, command.enable)
     }
 
     private suspend fun handshake() {
@@ -1193,4 +1190,28 @@ class V1Session(
         private const val KEY_GEAR_UP = 9
         private const val KEY_GEAR_DOWN = 10
     }
+}
+
+
+// A known V1 bike capability mask is authoritative. Older controllers such as the S10i
+// (issue #5980) declare neither native ERG field; writing those fields alongside the
+// software-generated RESISTANCE can invalidate the entire ReadWriteData transaction.
+// Preserve legacy behavior when capabilities are unknown and for non-bike equipment.
+internal fun v1TargetPowerFields(
+    bike: Boolean, supported: Set<Int>, watts: Int,
+): Map<V1DataField, Float> {
+    if (bike && watts <= 0) return v1ErgModeFields(true, supported, false)
+    val goal = V1DataField.WATT_GOAL
+    val mode = V1DataField.IS_CONSTANT_WATTS_MODE
+    if (bike && supported.isNotEmpty() &&
+        (goal.fieldIndex !in supported || mode.fieldIndex !in supported)) return emptyMap()
+    return mapOf(goal to watts.toFloat(), mode to 1f)
+}
+
+internal fun v1ErgModeFields(
+    bike: Boolean, supported: Set<Int>, enable: Boolean,
+): Map<V1DataField, Float> {
+    val mode = V1DataField.IS_CONSTANT_WATTS_MODE
+    if (bike && supported.isNotEmpty() && mode.fieldIndex !in supported) return emptyMap()
+    return mapOf(mode to if (enable) 1f else 0f)
 }
