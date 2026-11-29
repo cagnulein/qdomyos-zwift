@@ -670,7 +670,7 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
         QString(), QStringLiteral("icons/icons/clock.png"), QStringLiteral("0:00:00"), true,
         QStringLiteral("remainingtimetrainprogramrow"), valueElapsedFontSize, labelFontSize);
 
-    nextRows = new DataObject(QString(), QStringLiteral("icons/icons/clock.png"), QStringLiteral("N/A"),
+    nextRows = new DataObject(QString(), QStringLiteral("icons/icons/clock.png"), QString(QChar(0x2013)),
                        false, QStringLiteral("nextrows"), valueElapsedFontSize, labelFontSize);
 
     mets = new DataObject(QString(), QStringLiteral("icons/icons/watt.png"), QStringLiteral("0"), false,
@@ -7620,18 +7620,38 @@ void homeform::update() {
                 }
             }
 
+            // Without a loaded workout (free ride, an app driving the bike) these tiles show a dash
+            // instead of placeholders like 0:00:00 (0/0) or -1.0
+            const QString noValue = QString(QChar(0x2013));
+            const bool noProgramRows = trainProgram->rows.isEmpty();
+
             peloton_offset->setValue(QString::number(trainProgram->offsetElapsedTime()) + tr(" sec."));
-            peloton_remaining->setValue(trainProgram->remainingTime().toString("h:mm:ss"));
+            if (noProgramRows) {
+                peloton_remaining->setValue(noValue);
+            } else {
+                peloton_remaining->setValue(trainProgram->remainingTime().toString("h:mm:ss"));
+            }
             peloton_remaining->setSecondLine(QString::number(trainProgram->offsetElapsedTime()) +
                                              tr(" sec."));
-            remaningTimeTrainingProgramCurrentRow->setValue(
-                trainProgram->currentRowRemainingTime().toString(QStringLiteral("h:mm:ss")));
-            remaningTimeTrainingProgramCurrentRow->setSecondLine(
-                trainProgram->currentRowElapsedTime().toString(QStringLiteral("h:mm:ss")) +
-                QStringLiteral(" (") + QString::number(trainProgram->currentLogicalStep()) +
-                QStringLiteral("/") + QString::number(trainProgram->totalLogicalSteps()) +
-                QStringLiteral(")"));
-            targetMets->setValue(QString::number(trainProgram->currentTargetMets(), 'f', 1));
+            if (noProgramRows) {
+                remaningTimeTrainingProgramCurrentRow->setValue(noValue);
+                remaningTimeTrainingProgramCurrentRow->setSecondLine(QString());
+            } else {
+                remaningTimeTrainingProgramCurrentRow->setValue(
+                    trainProgram->currentRowRemainingTime().toString(QStringLiteral("h:mm:ss")));
+                remaningTimeTrainingProgramCurrentRow->setSecondLine(
+                    trainProgram->currentRowElapsedTime().toString(QStringLiteral("h:mm:ss")) +
+                    QStringLiteral(" (") + QString::number(trainProgram->currentLogicalStep()) +
+                    QStringLiteral("/") + QString::number(trainProgram->totalLogicalSteps()) +
+                    QStringLiteral(")"));
+            }
+            // a row without a METS target keeps the default -1
+            const double targetMetsValue = trainProgram->currentTargetMets();
+            if (targetMetsValue > 0) {
+                targetMets->setValue(QString::number(targetMetsValue, 'f', 1));
+            } else {
+                targetMets->setValue(noValue);
+            }
             trainrow next = trainProgram->getRowFromCurrent(1);
             trainrow next_1 = trainProgram->getRowFromCurrent(2);
             if (next.duration.second() != 0 || next.duration.minute() != 0 || next.duration.hour() != 0 ||
@@ -7725,11 +7745,12 @@ void homeform::update() {
                                                     duration_1);
                         }
                     } else {
-                        nextRows->setSecondLine(QStringLiteral("N/A"));
+                        nextRows->setSecondLine(noValue);
                     }
                 }
             } else {
-                nextRows->setValue(QStringLiteral("N/A"));
+                nextRows->setValue(noValue);
+                nextRows->setSecondLine(QString());
             }
         }
         mets->setValue(QString::number(bluetoothManager->device()->currentMETS().value(), 'f', 1));
