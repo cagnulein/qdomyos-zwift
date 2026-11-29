@@ -8036,6 +8036,10 @@ Standaard: A = -0.96, B = 1.33</translation>
         <translation>QZ stuurt een Bluetooth-profiel van een roeitrainer in plaats van een fietsprofiel naar apps van derden die roeien ondersteunen (bijvoorbeeld Kinomap en BitGym). Voor Zwift moet dit uitstaan. Standaard: uit.</translation>
     </message>
     <message>
+        <source>PM5 SkiErg mode</source>
+        <translation>PM5 SkiErg-modus</translation>
+    </message>
+    <message>
         <source>Virtual Rower as PM5</source>
         <translation>Virtuele roeitrainer als PM5</translation>
     </message>

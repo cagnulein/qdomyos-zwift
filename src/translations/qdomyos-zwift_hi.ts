@@ -7758,6 +7758,10 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>PM5 SkiErg mode</source>
+        <translation>PM5 SkiErg मोड</translation>
+    </message>
+    <message>
         <source>Virtual Rower as PM5</source>
         <translation type="unfinished"></translation>
     </message>

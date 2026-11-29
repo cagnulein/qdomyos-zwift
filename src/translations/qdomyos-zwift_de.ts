@@ -8597,6 +8597,10 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Ermöglicht QZ, ein Ruder-Bluetooth-Profil anstelle eines Fahrradprofils an Drittanbieter-Apps zu senden, die Rudern unterstützen (Beispiele: Kinomap und BitGym). Dies sollte für Zwift deaktiviert sein. Standardmäßig ist es deaktiviert.</translation>
     </message>
     <message>
+        <source>PM5 SkiErg mode</source>
+        <translation>PM5-SkiErg-Modus</translation>
+    </message>
+    <message>
         <source>Virtual Rower as PM5</source>
         <translation>Virtueller Ruderer als PM5</translation>
     </message>

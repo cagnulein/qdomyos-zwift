@@ -422,6 +422,7 @@ const QString QZSettings::virtual_device_echelon = QStringLiteral("virtual_devic
 const QString QZSettings::virtual_device_ifit = QStringLiteral("virtual_device_ifit");
 const QString QZSettings::virtual_device_rower = QStringLiteral("virtual_device_rower");
 const QString QZSettings::virtual_device_rower_pm5 = QStringLiteral("virtual_device_rower_pm5");
+const QString QZSettings::virtual_device_rower_pm5_skierg = QStringLiteral("virtual_device_rower_pm5_skierg");
 const QString QZSettings::virtual_device_rower_cadence_gain = QStringLiteral("virtual_device_rower_cadence_gain");
 const QString QZSettings::virtual_device_rower_cadence_offset = QStringLiteral("virtual_device_rower_cadence_offset");
 const QString QZSettings::virtual_device_force_bike = QStringLiteral("virtual_device_force_bike");
@@ -1391,7 +1392,7 @@ const QString QZSettings::history_chart_heart_distribution_order = QStringLitera
 const QString QZSettings::history_chart_power_curve_order = QStringLiteral("history_chart_power_curve_order");
 const QString QZSettings::history_chart_pace_order = QStringLiteral("history_chart_pace_order");
 
-const uint32_t allSettingsCount = 1082;
+const uint32_t allSettingsCount = 1083;
 
 QVariant allSettings[allSettingsCount][2] = {
     {QZSettings::cryptoKeySettingsProfiles, QZSettings::default_cryptoKeySettingsProfiles},
@@ -1718,6 +1719,7 @@ QVariant allSettings[allSettingsCount][2] = {
     {QZSettings::virtual_device_ifit, QZSettings::default_virtual_device_ifit},
     {QZSettings::virtual_device_rower, QZSettings::default_virtual_device_rower},
     {QZSettings::virtual_device_rower_pm5, QZSettings::default_virtual_device_rower_pm5},
+    {QZSettings::virtual_device_rower_pm5_skierg, QZSettings::default_virtual_device_rower_pm5_skierg},
     {QZSettings::virtual_device_force_bike, QZSettings::default_virtual_device_force_bike},
     {QZSettings::virtual_device_force_treadmill, QZSettings::default_virtual_device_force_treadmill},
     {QZSettings::volume_change_gears, QZSettings::default_volume_change_gears},

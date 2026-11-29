@@ -84,6 +84,7 @@ class virtualrower : public virtualdevice {
     FtmsDistance ftmsDistance;
     FtmsStrokeCount ftmsStrokeCount;
     bool pm5Mode = false;
+    bool pm5SkiErg = false;
     double virtualRowerCadenceGain = 1.0;
     double virtualRowerCadenceOffset = 0.0;
 

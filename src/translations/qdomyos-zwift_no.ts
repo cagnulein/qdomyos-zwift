@@ -7988,6 +7988,10 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Lar QZ sende en Bluetooth-profil for romaskin i stedet for sykkel til tredjepartsapper som støtter roing (for eksempel Kinomap og BitGym). Skal være av for Zwift. Standard: av.</translation>
     </message>
     <message>
+        <source>PM5 SkiErg mode</source>
+        <translation>PM5 SkiErg-modus</translation>
+    </message>
+    <message>
         <source>Virtual Rower as PM5</source>
         <translation>Virtuell romaskin som PM5</translation>
     </message>

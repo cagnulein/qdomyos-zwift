@@ -1188,6 +1188,8 @@ class QZSettings {
      */
     static const QString virtual_device_rower_pm5;
     static constexpr bool default_virtual_device_rower_pm5 = false;
+    static const QString virtual_device_rower_pm5_skierg;
+    static constexpr bool default_virtual_device_rower_pm5_skierg = false;
     /**
      *@brief Gain applied to the stroke rate advertised by the virtual rower.
      */

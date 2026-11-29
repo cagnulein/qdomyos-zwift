@@ -395,9 +395,9 @@ void lockscreen::virtualrower_ios()
     _virtualrower = [[virtualrower_zwift alloc] init];
 }
 
-void lockscreen::virtualrower_ios_pm5(bool pm5Mode)
+void lockscreen::virtualrower_ios_pm5(bool pm5Mode, bool skiErg)
 {
-    _virtualrower = [[virtualrower_zwift alloc] initWithPm5Mode:pm5Mode];
+    _virtualrower = [[virtualrower_zwift alloc] initWithPm5Mode:pm5Mode skiErg:skiErg];
 }
 
 double lockscreen::virtualbike_getCurrentSlope()
