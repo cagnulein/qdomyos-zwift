@@ -8646,6 +8646,14 @@ Default: A = -0.96, B = 1.33</source>
         <source>Use Console Gears</source>
         <translation>Sử dụng số trên bảng điều khiển</translation>
     </message>
+    <message>
+        <source>Bike Calories from Cycling Model</source>
+        <translation>Calo xe đạp theo mô hình đạp xe</translation>
+    </message>
+    <message>
+        <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
+        <translation>Dùng mô hình đạp xe ACSM để ước tính calo từ công suất và trọng lượng cơ thể. Tắt để dùng công thức cũ. Calo do xe đạp báo cáo và calo tính theo nhịp tim khi được bật vẫn được ưu tiên.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>

@@ -8646,6 +8646,14 @@ Default: A = -0.96, B = 1.33</source>
         <source>Use Console Gears</source>
         <translation>Käytä konsolin vaihteita</translation>
     </message>
+    <message>
+        <source>Bike Calories from Cycling Model</source>
+        <translation>Pyöräilyn kalorit pyöräilymallin mukaan</translation>
+    </message>
+    <message>
+        <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
+        <translation>Arvioi kalorit tehon ja kehon painon perusteella ACSM:n pyöräilymallilla. Poista käytöstä, jos haluat käyttää aiempaa kaavaa. Pyörän ilmoittamat kalorit ja käyttöön otettu sykeperusteinen kalorilaskenta ovat edelleen etusijalla.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>

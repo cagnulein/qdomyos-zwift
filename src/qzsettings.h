@@ -3562,6 +3562,9 @@ class QZSettings {
     static const QString chart_smooth_lines;
     static constexpr int default_chart_smooth_lines = 0;
 
+    static const QString bike_calories_model;
+    static constexpr bool default_bike_calories_model = false;
+
     /**
      * @brief Write the QSettings values using the constants from this namespace.
      * @param showDefaults Optionally indicates if the default should be shown with the key.

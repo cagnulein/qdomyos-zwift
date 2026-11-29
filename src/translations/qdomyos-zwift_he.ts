@@ -8646,6 +8646,14 @@ Default: A = -0.96, B = 1.33</source>
         <source>Use Console Gears</source>
         <translation>השתמש בהילוכים של הקונסולה</translation>
     </message>
+    <message>
+        <source>Bike Calories from Cycling Model</source>
+        <translation>קלוריות אופניים לפי מודל רכיבה</translation>
+    </message>
+    <message>
+        <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
+        <translation>השתמשו במודל הרכיבה של ACSM להערכת קלוריות לפי הספק ומשקל הגוף. כבו כדי להשתמש בנוסחה הקודמת. קלוריות שמדווחות מהאופניים וקלוריות לפי דופק, כאשר האפשרות מופעלת, עדיין מקבלות עדיפות.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>

@@ -8646,6 +8646,14 @@ Default: A = -0.96, B = 1.33</source>
         <source>Use Console Gears</source>
         <translation>使用控制台檔位</translation>
     </message>
+    <message>
+        <source>Bike Calories from Cycling Model</source>
+        <translation>使用騎乘模型計算自行車熱量</translation>
+    </message>
+    <message>
+        <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
+        <translation>使用 ACSM 騎乘模型根據功率與體重估算熱量。關閉後使用舊公式。自行車回報的熱量以及啟用時依心率計算的熱量仍然優先。</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
