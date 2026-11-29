@@ -690,3 +690,33 @@ TEST(TrxAppGateUsTreadmillParserTest, RejectsDistanceLapAndFractionalSecondRows)
     EXPECT_FALSE(trxappgateusbtreadmill::buildIconsoleWorkoutFrames({row}, &frames));
     EXPECT_TRUE(frames.isEmpty());
 }
+
+TEST(TrxAppGateUsTreadmillParserTest, AcceptsCapturedTx90LiveInclineAcknowledgements) {
+    EXPECT_EQ(trxappgateusbtreadmill::iconsoleExpectedResponseSize(0xac), 8);
+    for (const char *hex : {"f0bc01d301646449", "f0bc01d30264644a",
+                            "f0bc01d30364644b", "f0bc01d30464644c"}) {
+        const QByteArray ack = QByteArray::fromHex(hex);
+        EXPECT_TRUE(trxappgateusbtreadmill::iconsoleResponseMatches(0xac, ack));
+        EXPECT_FALSE(trxappgateusbtreadmill::iconsoleResponseMatches(0xa2, ack));
+        EXPECT_FALSE(trxappgateusbtreadmill::iconsoleResponseMatches(0xac, ack.left(7)));
+        QByteArray corrupt = ack;
+        corrupt[7] = char(0);
+        EXPECT_FALSE(trxappgateusbtreadmill::iconsoleResponseMatches(0xac, corrupt));
+    }
+}
+
+TEST(TrxAppGateUsTreadmillParserTest, SeparatesFragmentedTx90InclineAckFromTelemetry) {
+    const QByteArray ack = QByteArray::fromHex("f0bc01d30464644c");
+    const QByteArray telemetry = QByteArray::fromHex("f0b201d30504010f010a0101011f04030403ca");
+    QByteArray buffer = ack.left(4);
+    QByteArray frame;
+    EXPECT_FALSE(trxappgateusbtreadmill::takeIconsoleResponse(buffer, frame));
+    buffer += ack.mid(4) + telemetry;
+    ASSERT_TRUE(trxappgateusbtreadmill::takeIconsoleResponse(buffer, frame));
+    EXPECT_EQ(frame, ack);
+    ASSERT_TRUE(trxappgateusbtreadmill::takeIconsoleResponse(buffer, frame));
+    EXPECT_EQ(frame, telemetry);
+    EXPECT_TRUE(buffer.isEmpty());
+    EXPECT_EQ(trxappgateusbtreadmill::iconsoleRunStateFromPacket(telemetry),
+              trxappgateusbtreadmill::IconsoleRunState::Running);
+}
