@@ -109,6 +109,13 @@ void kettlercoachrower::connectToBondedDevice(const QBluetoothDeviceInfo &device
 #endif
 
 void kettlercoachrower::deviceDiscovered(const QBluetoothDeviceInfo &device) {
+#ifdef Q_OS_WIN
+    // Classic Bluetooth service discovery requires a hardware address on Windows.
+    if (device.address().isNull()) {
+        emit debug(QStringLiteral("Kettler Coach S device has no Bluetooth address"));
+        return;
+    }
+#endif
     bluetoothDevice = device;
     emit debug(QStringLiteral("Found Kettler Coach S: ") + device.name());
     discoveryAgent = new QBluetoothServiceDiscoveryAgent(this);
