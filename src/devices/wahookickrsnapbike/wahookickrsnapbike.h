@@ -91,6 +91,8 @@ class wahookickrsnapbike : public bike {
     bool writeCharacteristic(uint8_t *data, uint8_t data_len, QString info, bool disable_log = false,
                              bool wait_for_response = false);
     void processWriteQueue();
+    bool canWriteGatt() const;
+    void resetGattConnection();
     uint16_t wattsFromResistance(double resistance);
     metric ResistanceFromFTMSAccessory;
     void startDiscover();
@@ -103,6 +105,7 @@ class wahookickrsnapbike : public bike {
     QList<QLowEnergyService *> gattCommunicationChannelService;
     QLowEnergyService *gattPowerChannelService = nullptr;
     QLowEnergyCharacteristic gattWriteCharacteristic;
+    bool gattServicesConfigured = false;
 
     // Async write queue management
     QQueue<WriteRequest> writeQueue;

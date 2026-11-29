@@ -64,6 +64,11 @@ void wahookickrsnapbike::restoreDefaultWheelDiameter() {
 
 bool wahookickrsnapbike::writeCharacteristic(uint8_t *data, uint8_t data_len, QString info, bool disable_log,
                                              bool wait_for_response) {
+    if (!canWriteGatt()) {
+        qDebug() << QStringLiteral("KICKR GATT not ready, dropping write") << info;
+        return false;
+    }
+
     // Create write request and add to queue
     WriteRequest request;
     request.data = QByteArray((const char *)data, data_len);
@@ -79,26 +84,52 @@ bool wahookickrsnapbike::writeCharacteristic(uint8_t *data, uint8_t data_len, QS
     return true;
 }
 
+bool wahookickrsnapbike::canWriteGatt() const {
+    return m_control && m_control->state() == QLowEnergyController::DiscoveredState &&
+           gattServicesConfigured && notificationSubscribed == 0 &&
+           gattPowerChannelService && gattCommunicationChannelService.contains(gattPowerChannelService) &&
+           gattPowerChannelService->state() == QLowEnergyService::ServiceDiscovered &&
+           gattWriteCharacteristic.isValid();
+}
+
+void wahookickrsnapbike::resetGattConnection() {
+    qDebug() << QStringLiteral("KICKR GATT reset, services:") << gattCommunicationChannelService.size()
+             << QStringLiteral("pending writes:") << writeQueue.size();
+    writeTimeoutTimer->stop();
+    writeQueue.clear();
+    isWriting = false;
+    currentWriteWaitingForResponse = false;
+    initDone = false;
+    initRequest = false;
+    notificationSubscribed = 0;
+    gattServicesConfigured = false;
+    gattPowerChannelService = nullptr;
+    gattWriteCharacteristic = QLowEnergyCharacteristic();
+
+    // Invalidate our references before scheduling deletion. Ignore already
+    // queued callbacks from these services by checking sender membership.
+    const auto oldServices = gattCommunicationChannelService;
+    gattCommunicationChannelService.clear();
+    for (QLowEnergyService *service : oldServices) {
+        QObject::disconnect(service, nullptr, this, nullptr);
+        service->deleteLater();
+    }
+}
+
 void wahookickrsnapbike::processWriteQueue() {
     // If already writing or queue is empty, do nothing
     if (isWriting || writeQueue.isEmpty()) {
         return;
     }
 
-    // Check connection state
-    if (!gattPowerChannelService) {
-        qDebug() << QStringLiteral("gattPowerChannelService not found, write skipping...");
-        // Clear the queue on disconnection
+    // A valid characteristic alone is not proof that its service still belongs
+    // to the current, fully discovered connection.
+    if (!canWriteGatt()) {
+        qDebug() << QStringLiteral("KICKR GATT not ready, clearing pending writes");
+        writeTimeoutTimer->stop();
         writeQueue.clear();
         isWriting = false;
-        return;
-    }
-
-    if (!gattWriteCharacteristic.isValid()) {
-        qDebug() << QStringLiteral("gattWriteCharacteristic is invalid");
-        // Clear the queue on invalid characteristic
-        writeQueue.clear();
-        isWriting = false;
+        currentWriteWaitingForResponse = false;
         return;
     }
 
@@ -481,6 +512,9 @@ uint16_t wahookickrsnapbike::wattsFromResistance(double resistance) {
 
 void wahookickrsnapbike::characteristicChanged(const QLowEnergyCharacteristic &characteristic,
                                                const QByteArray &newValue) {
+    if (!m_control || m_control->state() != QLowEnergyController::DiscoveredState ||
+        !gattCommunicationChannelService.contains(qobject_cast<QLowEnergyService *>(sender())))
+        return;
     handleCharacteristicValueChanged(characteristic.uuid(), newValue);
 }
 
@@ -725,6 +759,11 @@ void wahookickrsnapbike::handleCharacteristicValueChanged(const QBluetoothUuid &
 }
 
 void wahookickrsnapbike::stateChanged(QLowEnergyService::ServiceState state) {
+    if (!m_control || m_control->state() != QLowEnergyController::DiscoveredState ||
+        gattServicesConfigured ||
+        !gattCommunicationChannelService.contains(qobject_cast<QLowEnergyService *>(sender())))
+        return;
+
     QBluetoothUuid _gattWriteCharCustomService(QStringLiteral("A026E005-0A7D-4AB3-97FA-F1500F9FEB8B"));
 
     QMetaEnum metaEnum = QMetaEnum::fromType<QLowEnergyService::ServiceState>();
@@ -738,6 +777,7 @@ void wahookickrsnapbike::stateChanged(QLowEnergyService::ServiceState state) {
         }
     }
 
+    gattServicesConfigured = true;
     notificationSubscribed = 0;
 
     qDebug() << QStringLiteral("all services discovered!");
@@ -745,14 +785,14 @@ void wahookickrsnapbike::stateChanged(QLowEnergyService::ServiceState state) {
     for (QLowEnergyService *s : qAsConst(gattCommunicationChannelService)) {
         if (s->state() == QLowEnergyService::ServiceDiscovered) {
             // establish hook into notifications
-            connect(s, &QLowEnergyService::characteristicChanged, this, &wahookickrsnapbike::characteristicChanged);
-            connect(s, &QLowEnergyService::characteristicWritten, this, &wahookickrsnapbike::characteristicWritten);
-            connect(s, &QLowEnergyService::characteristicRead, this, &wahookickrsnapbike::characteristicRead);
+            connect(s, &QLowEnergyService::characteristicChanged, this, &wahookickrsnapbike::characteristicChanged, Qt::UniqueConnection);
+            connect(s, &QLowEnergyService::characteristicWritten, this, &wahookickrsnapbike::characteristicWritten, Qt::UniqueConnection);
+            connect(s, &QLowEnergyService::characteristicRead, this, &wahookickrsnapbike::characteristicRead, Qt::UniqueConnection);
             connect(
                 s, static_cast<void (QLowEnergyService::*)(QLowEnergyService::ServiceError)>(&QLowEnergyService::error),
-                this, &wahookickrsnapbike::errorService);
-            connect(s, &QLowEnergyService::descriptorWritten, this, &wahookickrsnapbike::descriptorWritten);
-            connect(s, &QLowEnergyService::descriptorRead, this, &wahookickrsnapbike::descriptorRead);
+                this, &wahookickrsnapbike::errorService, Qt::UniqueConnection);
+            connect(s, &QLowEnergyService::descriptorWritten, this, &wahookickrsnapbike::descriptorWritten, Qt::UniqueConnection);
+            connect(s, &QLowEnergyService::descriptorRead, this, &wahookickrsnapbike::descriptorRead, Qt::UniqueConnection);
 
             qDebug() << s->serviceUuid() << QStringLiteral("connected!");
 
@@ -774,8 +814,8 @@ void wahookickrsnapbike::stateChanged(QLowEnergyService::ServiceState state) {
                     QByteArray descriptor;
                     descriptor.append((char)0x01);
                     descriptor.append((char)0x00);
-                    notificationSubscribed++;
                     if (c.descriptor(QBluetoothUuid::ClientCharacteristicConfiguration).isValid()) {
+                        notificationSubscribed++;
                         s->writeDescriptor(c.descriptor(QBluetoothUuid::ClientCharacteristicConfiguration), descriptor);
                     } else {
                         qDebug() << QStringLiteral("ClientCharacteristicConfiguration") << c.uuid()
@@ -790,8 +830,8 @@ void wahookickrsnapbike::stateChanged(QLowEnergyService::ServiceState state) {
                     QByteArray descriptor;
                     descriptor.append((char)0x02);
                     descriptor.append((char)0x00);
-                    notificationSubscribed++;
                     if (c.descriptor(QBluetoothUuid::ClientCharacteristicConfiguration).isValid()) {
+                        notificationSubscribed++;
                         s->writeDescriptor(c.descriptor(QBluetoothUuid::ClientCharacteristicConfiguration), descriptor);
                     } else {
                         qDebug() << QStringLiteral("ClientCharacteristicConfiguration") << c.uuid()
@@ -843,15 +883,24 @@ void wahookickrsnapbike::stateChanged(QLowEnergyService::ServiceState state) {
         }
     }
     firstStateChanged = 1;
+    // A trainer with no valid CCC descriptors has nothing to acknowledge.
+    if (!notificationSubscribed && gattPowerChannelService) {
+        initRequest = true;
+        emit connectedAndDiscovered();
+    }
     // ********************************************************************************************************
 }
 
 void wahookickrsnapbike::descriptorWritten(const QLowEnergyDescriptor &descriptor, const QByteArray &newValue) {
+    if (!m_control || m_control->state() != QLowEnergyController::DiscoveredState ||
+        !gattServicesConfigured || !notificationSubscribed ||
+        !gattCommunicationChannelService.contains(qobject_cast<QLowEnergyService *>(sender())))
+        return;
+
     qDebug() << QStringLiteral("descriptorWritten ") << descriptor.name() << newValue.toHex(' ')
              << notificationSubscribed;
 
-    if (notificationSubscribed)
-        notificationSubscribed--;
+    notificationSubscribed--;
 
     if (!notificationSubscribed) {
         initRequest = true;
@@ -865,7 +914,9 @@ void wahookickrsnapbike::descriptorRead(const QLowEnergyDescriptor &descriptor, 
 
 void wahookickrsnapbike::characteristicWritten(const QLowEnergyCharacteristic &characteristic,
                                                const QByteArray &newValue) {
-    Q_UNUSED(characteristic);
+    if (!canWriteGatt() || sender() != gattPowerChannelService || !isWriting ||
+        characteristic != gattWriteCharacteristic)
+        return;
     emit debug(QStringLiteral("characteristicWritten ") + newValue.toHex(' '));
 
     // If the current write is NOT waiting for a response, we can process the next one
@@ -886,6 +937,9 @@ void wahookickrsnapbike::characteristicRead(const QLowEnergyCharacteristic &char
 }
 
 void wahookickrsnapbike::serviceScanDone(void) {
+    if (!m_control || m_control->state() != QLowEnergyController::DiscoveredState ||
+        !gattCommunicationChannelService.isEmpty())
+        return;
     emit debug(QStringLiteral("serviceScanDone"));
 
 #ifdef Q_OS_ANDROID
@@ -900,16 +954,24 @@ void wahookickrsnapbike::serviceScanDone(void) {
     zwift_found = false;
     wahoo_found = false;
     for (const QBluetoothUuid &s : qAsConst(services_list)) {
-        gattCommunicationChannelService.append(m_control->createServiceObject(s));
-        connect(gattCommunicationChannelService.constLast(), &QLowEnergyService::stateChanged, this,
-                &wahookickrsnapbike::stateChanged);
-        gattCommunicationChannelService.constLast()->discoverDetails();
+        QLowEnergyService *service = m_control->createServiceObject(s, this);
+        if (!service) {
+            qWarning() << QStringLiteral("KICKR could not create GATT service") << s;
+            continue;
+        }
+        gattCommunicationChannelService.append(service);
+        connect(service, &QLowEnergyService::stateChanged, this,
+                &wahookickrsnapbike::stateChanged, Qt::UniqueConnection);
         if(s == QBluetoothUuid(QStringLiteral("00000001-19ca-4651-86e5-fa29dcdd09d1"))) {
             zwift_found = true;
         } else if(s == QBluetoothUuid(QStringLiteral("a026ee01-0a7d-4ab3-97fa-f1500f9feb8b"))) {
             wahoo_found = true;
         }
     }
+
+    // Populate the full list before discovery can deliver state callbacks.
+    for (QLowEnergyService *service : qAsConst(gattCommunicationChannelService))
+        service->discoverDetails();
 
     qDebug() << "zwift service found " << zwift_found << "wahoo service found" << wahoo_found;
 
@@ -1009,9 +1071,11 @@ void wahookickrsnapbike::resistanceFromFTMSAccessory(resistance_t res) {
 
 void wahookickrsnapbike::controllerStateChanged(QLowEnergyController::ControllerState state) {
     qDebug() << QStringLiteral("controllerStateChanged") << state;
+    if (state == QLowEnergyController::ClosingState || state == QLowEnergyController::UnconnectedState)
+        resetGattConnection();
+
     if (state == QLowEnergyController::UnconnectedState && m_control) {
         qDebug() << QStringLiteral("trying to connect back again...");
-        initDone = false;
         connectBackLater();
     }
 }
@@ -1027,6 +1091,9 @@ bool wahookickrsnapbike::waitForWheelQuestion(bool withoutWheelDiameter) {
 
 void wahookickrsnapbike::inclinationChanged(double grade, double percentage) {
     Q_UNUSED(percentage);
+    // Do not consume a grade update against a disconnected or rediscovering trainer.
+    if (!canWriteGatt())
+        return;
     QSettings settings;
     
     // a grade from the virtual bike or a workout before the init: it is sent again after the answer,
