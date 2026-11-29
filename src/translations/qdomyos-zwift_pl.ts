@@ -5344,6 +5344,18 @@ Zezwolić QZ na zmianę tej wartości?
         <translation>Zresetowano ustawienia: %1</translation>
     </message>
     <message>
+        <source>Heart Rate Distribution Chart Position</source>
+        <translation>Pozycja wykresu rozkładu tętna</translation>
+    </message>
+    <message>
+        <source>Power Curve Chart Position</source>
+        <translation>Pozycja wykresu krzywej mocy</translation>
+    </message>
+    <message>
+        <source>Pace Chart Position</source>
+        <translation>Pozycja wykresu tempa</translation>
+    </message>
+    <message>
         <source>Reset all</source>
         <translation>Resetuj wszystko</translation>
     </message>

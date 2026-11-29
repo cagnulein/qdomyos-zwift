@@ -6166,6 +6166,18 @@ Consentire a QZ di modificare questo valore?
         <translation>Impostazione salvata!</translation>
     </message>
     <message>
+        <source>Heart Rate Distribution Chart Position</source>
+        <translation>Posizione del grafico della distribuzione della frequenza cardiaca</translation>
+    </message>
+    <message>
+        <source>Power Curve Chart Position</source>
+        <translation>Posizione del grafico della curva di potenza</translation>
+    </message>
+    <message>
+        <source>Pace Chart Position</source>
+        <translation>Posizione del grafico del ritmo</translation>
+    </message>
+    <message>
         <source>Reset section?</source>
         <translation>Ripristinare la sezione?</translation>
     </message>

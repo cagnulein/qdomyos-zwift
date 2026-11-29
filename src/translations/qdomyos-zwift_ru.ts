@@ -5276,6 +5276,18 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation>Сброшено настроек: %1</translation>
     </message>
     <message>
+        <source>Heart Rate Distribution Chart Position</source>
+        <translation>Позиция графика распределения пульса</translation>
+    </message>
+    <message>
+        <source>Power Curve Chart Position</source>
+        <translation>Позиция графика кривой мощности</translation>
+    </message>
+    <message>
+        <source>Pace Chart Position</source>
+        <translation>Позиция графика темпа</translation>
+    </message>
+    <message>
         <source>Reset all</source>
         <translation>Сбросить все</translation>
     </message>

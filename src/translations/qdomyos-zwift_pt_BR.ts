@@ -5145,6 +5145,18 @@ Não: o QZ ativa Without Wheel Diameter Protocol (Configurações &gt; Opções 
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Heart Rate Distribution Chart Position</source>
+        <translation>Posição do gráfico de distribuição da frequência cardíaca</translation>
+    </message>
+    <message>
+        <source>Power Curve Chart Position</source>
+        <translation>Posição do gráfico de curva de potência</translation>
+    </message>
+    <message>
+        <source>Pace Chart Position</source>
+        <translation>Posição do gráfico de ritmo</translation>
+    </message>
+    <message>
         <source>Reset all</source>
         <translation type="unfinished"></translation>
     </message>

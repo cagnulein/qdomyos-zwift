@@ -5145,6 +5145,18 @@ Jos valitset Ei, QZ ottaa käyttöön asetuksen Without Wheel Diameter Protocol 
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Heart Rate Distribution Chart Position</source>
+        <translation>Sykejakaumakaavion sijainti</translation>
+    </message>
+    <message>
+        <source>Power Curve Chart Position</source>
+        <translation>Tehokäyräkaavion sijainti</translation>
+    </message>
+    <message>
+        <source>Pace Chart Position</source>
+        <translation>Vauhtikaavion sijainti</translation>
+    </message>
+    <message>
         <source>Reset all</source>
         <translation type="unfinished"></translation>
     </message>

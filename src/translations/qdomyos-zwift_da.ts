@@ -5320,6 +5320,18 @@ Må QZ ændre værdien?
         <translation>Nulstillede indstillinger: %1</translation>
     </message>
     <message>
+        <source>Heart Rate Distribution Chart Position</source>
+        <translation>Placering af pulsfordelingsgraf</translation>
+    </message>
+    <message>
+        <source>Power Curve Chart Position</source>
+        <translation>Placering af effektkurvegraf</translation>
+    </message>
+    <message>
+        <source>Pace Chart Position</source>
+        <translation>Placering af tempograf</translation>
+    </message>
+    <message>
         <source>Reset all</source>
         <translation>Nulstil alle</translation>
     </message>

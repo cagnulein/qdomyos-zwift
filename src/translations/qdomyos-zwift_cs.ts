@@ -5344,6 +5344,18 @@ Povolit QZ tuto hodnotu měnit?
         <translation>Obnovená nastavení: %1</translation>
     </message>
     <message>
+        <source>Heart Rate Distribution Chart Position</source>
+        <translation>Pozice grafu rozložení tepové frekvence</translation>
+    </message>
+    <message>
+        <source>Power Curve Chart Position</source>
+        <translation>Pozice grafu výkonové křivky</translation>
+    </message>
+    <message>
+        <source>Pace Chart Position</source>
+        <translation>Pozice grafu tempa</translation>
+    </message>
+    <message>
         <source>Reset all</source>
         <translation>Obnovit vše</translation>
     </message>

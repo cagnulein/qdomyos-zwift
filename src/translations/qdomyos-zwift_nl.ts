@@ -5344,6 +5344,18 @@ Mag QZ deze waarde wijzigen?
         <translation>Instellingen gereset: %1</translation>
     </message>
     <message>
+        <source>Heart Rate Distribution Chart Position</source>
+        <translation>Positie van hartslagverdelingsgrafiek</translation>
+    </message>
+    <message>
+        <source>Power Curve Chart Position</source>
+        <translation>Positie van vermogenscurvegrafiek</translation>
+    </message>
+    <message>
+        <source>Pace Chart Position</source>
+        <translation>Positie van tempografiek</translation>
+    </message>
+    <message>
         <source>Reset all</source>
         <translation>Alles resetten</translation>
     </message>

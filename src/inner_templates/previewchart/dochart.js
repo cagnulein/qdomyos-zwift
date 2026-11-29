@@ -1163,6 +1163,13 @@ function drawHeartDistribution(distribution, backgroundFill) {
             animation: false,
             responsive: true,
             aspectRatio: 1.5,
+            // the top y label stands on the top edge of the plot area, half of it above: room for it
+            // below the full screen button, which is in the title row (chartfullscreen.js)
+            layout: {
+                padding: {
+                    top: 10,
+                },
+            },
             plugins: {
                 title: {
                     display: true,
@@ -1195,7 +1202,6 @@ function drawHeartDistribution(distribution, backgroundFill) {
                         callback: function(value, index, values) {
                             return value !== 0 ? Math.floor(value / 60).toString().padStart(2, "0") + ":" + Math.floor(value % 60).toString().padStart(2, "0") : "";
                         },
-                        align: "end",
                     },
                 },
             }
@@ -1263,6 +1269,12 @@ function drawPowerCurve(wattsRow, backgroundFill) {
             animation: false,
             responsive: true,
             aspectRatio: 1.5,
+            // room for the top y label below the full screen button, as in the heart rate distribution
+            layout: {
+                padding: {
+                    top: 10,
+                },
+            },
             plugins: {
                 title: {
                     display: true,

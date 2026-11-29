@@ -5344,6 +5344,18 @@ QZ&apos;nin bu değeri değiştirmesine izin verilsin mi?
         <translation>Sıfırlanan ayarlar: %1</translation>
     </message>
     <message>
+        <source>Heart Rate Distribution Chart Position</source>
+        <translation>Nabız dağılımı grafiğinin konumu</translation>
+    </message>
+    <message>
+        <source>Power Curve Chart Position</source>
+        <translation>Güç eğrisi grafiğinin konumu</translation>
+    </message>
+    <message>
+        <source>Pace Chart Position</source>
+        <translation>Tempo grafiğinin konumu</translation>
+    </message>
+    <message>
         <source>Reset all</source>
         <translation>Tümünü sıfırla</translation>
     </message>

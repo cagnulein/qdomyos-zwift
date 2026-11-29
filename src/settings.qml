@@ -930,6 +930,9 @@ import AndroidStatusBar 1.0
             QT_TR_NOOP("Cadence Chart Position"),
             QT_TR_NOOP("Power Distribution Chart Position"),
             QT_TR_NOOP("Speed and Inclination Chart Position"),
+            QT_TR_NOOP("Heart Rate Distribution Chart Position"),
+            QT_TR_NOOP("Power Curve Chart Position"),
+            QT_TR_NOOP("Pace Chart Position"),
             QT_TR_NOOP("Numeric position of this chart in Workout History. Reorder using the up and down buttons in General UI Options.")
         ]
 

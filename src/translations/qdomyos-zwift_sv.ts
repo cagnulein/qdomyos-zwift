@@ -5320,6 +5320,18 @@ Vill du tillåta att QZ ändrar värdet?
         <translation>Återställda inställningar: %1</translation>
     </message>
     <message>
+        <source>Heart Rate Distribution Chart Position</source>
+        <translation>Placering av pulsfördelningsdiagram</translation>
+    </message>
+    <message>
+        <source>Power Curve Chart Position</source>
+        <translation>Placering av effektkurvediagram</translation>
+    </message>
+    <message>
+        <source>Pace Chart Position</source>
+        <translation>Placering av tempodiagram</translation>
+    </message>
+    <message>
         <source>Reset all</source>
         <translation>Återställ alla</translation>
     </message>

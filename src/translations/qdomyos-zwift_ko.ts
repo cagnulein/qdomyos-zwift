@@ -5344,6 +5344,18 @@ QZ가 이 값을 변경하도록 허용하시겠습니까?
         <translation>초기화한 설정: %1</translation>
     </message>
     <message>
+        <source>Heart Rate Distribution Chart Position</source>
+        <translation>심박수 분포 그래프 위치</translation>
+    </message>
+    <message>
+        <source>Power Curve Chart Position</source>
+        <translation>파워 곡선 그래프 위치</translation>
+    </message>
+    <message>
+        <source>Pace Chart Position</source>
+        <translation>페이스 그래프 위치</translation>
+    </message>
+    <message>
         <source>Reset all</source>
         <translation>모두 초기화</translation>
     </message>

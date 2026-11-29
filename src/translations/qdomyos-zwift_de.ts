@@ -8353,6 +8353,18 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Leistung</translation>
     </message>
     <message>
+        <source>Heart Rate Distribution Chart Position</source>
+        <translation>Position des Herzfrequenzverteilungsdiagramms</translation>
+    </message>
+    <message>
+        <source>Power Curve Chart Position</source>
+        <translation>Position des Leistungskurvendiagramms</translation>
+    </message>
+    <message>
+        <source>Pace Chart Position</source>
+        <translation>Position des Tempodiagramms</translation>
+    </message>
+    <message>
         <source>Reset section?</source>
         <translation>Abschnitt zurücksetzen?</translation>
     </message>

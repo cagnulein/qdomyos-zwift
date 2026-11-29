@@ -7384,6 +7384,18 @@ Veuillez le saisir ci-dessous :</translation>
         <translation>Position du graphique vitesse et inclinaison</translation>
     </message>
     <message>
+        <source>Heart Rate Distribution Chart Position</source>
+        <translation>Position du graphique de répartition de la fréquence cardiaque</translation>
+    </message>
+    <message>
+        <source>Power Curve Chart Position</source>
+        <translation>Position du graphique de courbe de puissance</translation>
+    </message>
+    <message>
+        <source>Pace Chart Position</source>
+        <translation>Position du graphique d&apos;allure</translation>
+    </message>
+    <message>
         <source>Numeric position of this chart in Workout History. Reorder using the up and down buttons in General UI Options.</source>
         <translation>Position de ce graphique dans l&apos;historique des entraînements. L&apos;ordre se modifie avec les boutons Monter et Descendre dans Options générales de l&apos;interface.</translation>
     </message>

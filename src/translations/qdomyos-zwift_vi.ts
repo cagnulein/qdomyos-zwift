@@ -5145,6 +5145,18 @@ Nếu chọn Không, QZ sẽ bật Without Wheel Diameter Protocol (Cài đặt 
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Heart Rate Distribution Chart Position</source>
+        <translation>Vị trí biểu đồ phân bố nhịp tim</translation>
+    </message>
+    <message>
+        <source>Power Curve Chart Position</source>
+        <translation>Vị trí biểu đồ đường cong công suất</translation>
+    </message>
+    <message>
+        <source>Pace Chart Position</source>
+        <translation>Vị trí biểu đồ nhịp độ</translation>
+    </message>
+    <message>
         <source>Reset all</source>
         <translation type="unfinished"></translation>
     </message>

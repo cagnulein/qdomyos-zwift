@@ -5145,6 +5145,18 @@ Jika memilih Tidak, QZ mengaktifkan Without Wheel Diameter Protocol (Pengaturan 
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Heart Rate Distribution Chart Position</source>
+        <translation>Posisi Grafik Distribusi Detak Jantung</translation>
+    </message>
+    <message>
+        <source>Power Curve Chart Position</source>
+        <translation>Posisi Grafik Kurva Daya</translation>
+    </message>
+    <message>
+        <source>Pace Chart Position</source>
+        <translation>Posisi Grafik Laju</translation>
+    </message>
+    <message>
         <source>Reset all</source>
         <translation type="unfinished"></translation>
     </message>
