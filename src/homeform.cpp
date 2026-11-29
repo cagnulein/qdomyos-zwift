@@ -2655,8 +2655,10 @@ void homeform::speak(const QString &text) {
     if (language != m_speechLanguage && m_speech.state() == QTextToSpeech::Ready) {
         m_speechLanguage = language;
         QLocale locale(language);
-        // setLocale() emits localeChanged only when the engine took the language
-        bool taken = false;
+        // setLocale() emits localeChanged only when the engine took the language. Since Qt 6 it also
+        // returns without the signal when the engine already has this language (qtexttospeech.cpp
+        // v6.8.0:1187-1188), so that case counts as taken too.
+        bool taken = m_speech.locale() == locale;
         if (locale.language() != QLocale::English && locale.language() != QLocale::C) {
             QMetaObject::Connection c =
                 connect(&m_speech, &QTextToSpeech::localeChanged, this, [&taken]() { taken = true; });
