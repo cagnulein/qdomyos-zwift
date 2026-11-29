@@ -35,7 +35,7 @@
     <name>Classifica</name>
     <message>
         <source>Close</source>
-        <translation type="unfinished">Tutup</translation>
+        <translation>Tutup</translation>
     </message>
 </context>
 <context>
@@ -220,7 +220,7 @@ Would you like to do that now?</source>
     </message>
     <message>
         <source>Light</source>
-        <translation type="unfinished"></translation>
+        <translation>Terang</translation>
     </message>
     <message>
         <source>Moderate</source>
@@ -322,27 +322,27 @@ Would you like to enable the required services?</source>
     </message>
     <message>
         <source>Auto Resistance is off</source>
-        <translation type="unfinished"></translation>
+        <translation>Resistansi otomatis nonaktif</translation>
     </message>
     <message>
         <source>QZ is not changing the resistance now. Apply: levels from the Resistance, Target R. and preset tiles take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation>QZ saat ini tidak mengubah resistansi. Terapkan: level dari ubin Resistansi, R. Target, dan prasetel berlaku sementara Resistansi Otomatis tetap nonaktif. Perintah dari aplikasi (misalnya Zwift) tetap diabaikan.</translation>
     </message>
     <message>
         <source>Apply</source>
-        <translation type="unfinished"></translation>
+        <translation>Terapkan</translation>
     </message>
     <message>
         <source>Enable Auto Resistance</source>
-        <translation type="unfinished"></translation>
+        <translation>Aktifkan Resistansi Otomatis</translation>
     </message>
     <message>
         <source>Try the new interface?</source>
-        <translation type="unfinished"></translation>
+        <translation>Coba antarmuka baru?</translation>
     </message>
     <message>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
-        <translation type="unfinished"></translation>
+        <translation>QZ memiliki tampilan baru untuk layar utama, menu samping, pengaturan, dan panduan. Anda dapat kembali kapan saja di Pengaturan &gt; Opsi UI Umum.</translation>
     </message>
 </context>
 <context>
@@ -605,7 +605,7 @@ Would you like to enable the required services?</source>
     <name>PreviewChart</name>
     <message>
         <source>Close</source>
-        <translation type="unfinished">Tutup</translation>
+        <translation>Tutup</translation>
     </message>
 </context>
 <context>
@@ -1214,7 +1214,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished">Tutup</translation>
+        <translation>Tutup</translation>
     </message>
     <message>
         <source>Cancel</source>
@@ -1230,7 +1230,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Apply</source>
-        <translation type="unfinished"></translation>
+        <translation>Terapkan</translation>
     </message>
     <message>
         <source>Reset</source>
@@ -1481,7 +1481,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Training programs</source>
-        <translation type="unfinished"></translation>
+        <translation>Program latihan</translation>
     </message>
 </context>
 <context>
@@ -1552,7 +1552,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Training programs</source>
-        <translation type="unfinished"></translation>
+        <translation>Program latihan</translation>
     </message>
 </context>
 <context>
@@ -2479,7 +2479,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished">Tutup</translation>
+        <translation>Tutup</translation>
     </message>
     <message>
         <source>Start/Pause</source>
@@ -2593,15 +2593,15 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Full screen</source>
-        <translation type="unfinished"></translation>
+        <translation>Layar penuh</translation>
     </message>
     <message>
         <source>Exit full screen</source>
-        <translation type="unfinished"></translation>
+        <translation>Keluar dari layar penuh</translation>
     </message>
     <message>
         <source>Swipe left or right to switch charts</source>
-        <translation type="unfinished"></translation>
+        <translation>Geser ke kiri atau kanan untuk berganti grafik</translation>
     </message>
 </context>
 <context>
@@ -2780,7 +2780,7 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished">Tutup</translation>
+        <translation>Tutup</translation>
     </message>
     <message>
         <source>Select Your Fitness Device</source>
@@ -3133,7 +3133,7 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished">Tutup</translation>
+        <translation>Tutup</translation>
     </message>
     <message>
         <source>Filter by date</source>
@@ -4319,15 +4319,15 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Connecting to %1...</source>
-        <translation type="unfinished"></translation>
+        <translation>Menghubungkan ke %1...</translation>
     </message>
     <message>
         <source>The workout was opened but could not be saved.</source>
-        <translation type="unfinished"></translation>
+        <translation>Latihan dibuka tetapi tidak dapat disimpan.</translation>
     </message>
     <message>
         <source>This workout sport does not match the connected device.</source>
-        <translation type="unfinished"></translation>
+        <translation>Jenis olahraga latihan ini tidak sesuai dengan perangkat yang terhubung.</translation>
     </message>
 </context>
 <context>
@@ -4822,7 +4822,7 @@ Jika memilih Tidak, QZ mengaktifkan Without Wheel Diameter Protocol (Pengaturan 
     </message>
     <message>
         <source>Try the new interface</source>
-        <translation type="unfinished"></translation>
+        <translation>Coba antarmuka baru</translation>
     </message>
 </context>
 <context>
@@ -4933,13 +4933,6 @@ Jika memilih Tidak, QZ mengaktifkan Without Wheel Diameter Protocol (Pengaturan 
     <message>
         <source>Load</source>
         <translation>Muat</translation>
-    </message>
-</context>
-<context>
-    <name>qserialdatasource</name>
-    <message>
-        <source>%1</source>
-        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -8699,208 +8692,208 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Reset section?</source>
-        <translation type="unfinished"></translation>
+        <translation>Reset bagian?</translation>
     </message>
     <message>
         <source>Settings in “%2” that go back to their default values: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Pengaturan di “%2” yang akan kembali ke nilai bawaan: %1</translation>
     </message>
     <message>
         <source>Reset section</source>
-        <translation type="unfinished"></translation>
+        <translation>Reset bagian</translation>
     </message>
     <message>
         <source>Treadmill Calories from Walking/Running Model</source>
-        <translation type="unfinished"></translation>
+        <translation>Kalori treadmill dari model berjalan/berlari</translation>
     </message>
     <message>
         <source>Treadmills whose console does not report calories. Calories come from belt speed, incline and your weight, height, age and sex, using a walking model below your walk-to-run speed (set by your height) and a running model above it. Turn off to use the power-based value instead. A console that reports calories, an external power sensor (Stryd etc.), and Calculate Calories from Heart Rate when it is on, still take priority.</source>
-        <translation type="unfinished"></translation>
+        <translation>Untuk treadmill yang konsolnya tidak melaporkan kalori. Kalori dihitung dari kecepatan sabuk, kemiringan, berat, tinggi, usia, dan jenis kelamin, dengan model berjalan di bawah kecepatan transisi berjalan ke berlari (ditentukan oleh tinggi badan) dan model berlari di atasnya. Nonaktifkan untuk memakai nilai berbasis daya. Konsol yang melaporkan kalori, sensor daya eksternal (Stryd dll.), dan Hitung Kalori dari Detak Jantung jika aktif tetap diprioritaskan.</translation>
     </message>
     <message>
         <source>Trixter X-Dream Bike Options (Windows/Linux only)</source>
-        <translation type="unfinished"></translation>
+        <translation>Opsi sepeda Trixter X-Dream (khusus Windows/Linux)</translation>
     </message>
     <message>
         <source>Trixter X-Dream Bike Enabled</source>
-        <translation type="unfinished"></translation>
+        <translation>Sepeda Trixter X-Dream diaktifkan</translation>
     </message>
     <message>
         <source>Use this to enable or disable detection of the Trixter X-Dream Bike. Not supported in iOS.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aktifkan atau nonaktifkan deteksi sepeda Trixter X-Dream. Tidak didukung di iOS.</translation>
     </message>
     <message>
         <source>Initial connection timeout (ms)</source>
-        <translation type="unfinished"></translation>
+        <translation>Batas waktu koneksi awal (ms)</translation>
     </message>
     <message>
         <source>The number of milliseconds the app will wait for data from the bike when searching a port.</source>
-        <translation type="unfinished"></translation>
+        <translation>Jumlah milidetik aplikasi menunggu data dari sepeda saat mencari port.</translation>
     </message>
     <message>
         <source>The number of milliseconds the app will wait for data from the bike when searching a port : </source>
-        <translation type="unfinished"></translation>
+        <translation>Jumlah milidetik aplikasi menunggu data dari sepeda saat mencari port : </translation>
     </message>
     <message>
         <source>Heart Rate Signal Enabled</source>
-        <translation type="unfinished"></translation>
+        <translation>Sinyal detak jantung diaktifkan</translation>
     </message>
     <message>
         <source>Use this to enable or disable the heart rate signal.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aktifkan atau nonaktifkan sinyal detak jantung.</translation>
     </message>
     <message>
         <source>Steering Enabled</source>
-        <translation type="unfinished"></translation>
+        <translation>Kemudi diaktifkan</translation>
     </message>
     <message>
         <source>Use this to enable or disable steering.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aktifkan atau nonaktifkan kemudi.</translation>
     </message>
     <message>
         <source>Steering Calibration (Use values from Steering Tile with default calibration)</source>
-        <translation type="unfinished"></translation>
+        <translation>Kalibrasi kemudi (gunakan nilai ubin Kemudi dengan kalibrasi bawaan)</translation>
     </message>
     <message>
         <source>Unadjusted steering angle that is 100% left.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sudut kemudi sebelum kalibrasi yang sesuai dengan 100% ke kiri.</translation>
     </message>
     <message>
         <source>Unadjusted steering angle that is 100% left : </source>
-        <translation type="unfinished"></translation>
+        <translation>Sudut kemudi sebelum kalibrasi yang sesuai dengan 100% ke kiri : </translation>
     </message>
     <message>
         <source>Leftmost unadjusted steering angle to be mapped to 0 degrees.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sudut kemudi sebelum kalibrasi paling kiri yang dipetakan ke 0 derajat.</translation>
     </message>
     <message>
         <source>Leftmost unadjusted steering angle to be mapped to 0 degrees : </source>
-        <translation type="unfinished"></translation>
+        <translation>Sudut kemudi sebelum kalibrasi paling kiri yang dipetakan ke 0 derajat : </translation>
     </message>
     <message>
         <source>Rightmost unadjusted steering angle to be mapped to 0 degrees.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sudut kemudi sebelum kalibrasi paling kanan yang dipetakan ke 0 derajat.</translation>
     </message>
     <message>
         <source>Rightmost unadjusted steering angle to be mapped to 0 degrees : </source>
-        <translation type="unfinished"></translation>
+        <translation>Sudut kemudi sebelum kalibrasi paling kanan yang dipetakan ke 0 derajat : </translation>
     </message>
     <message>
         <source>Unadjusted steering angle that is 100% right.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sudut kemudi sebelum kalibrasi yang sesuai dengan 100% ke kanan.</translation>
     </message>
     <message>
         <source>Unadjusted steering angle that is 100% right : </source>
-        <translation type="unfinished"></translation>
+        <translation>Sudut kemudi sebelum kalibrasi yang sesuai dengan 100% ke kanan : </translation>
     </message>
     <message>
         <source>Modern interface</source>
-        <translation type="unfinished"></translation>
+        <translation>Antarmuka modern</translation>
     </message>
     <message>
         <source>New look of the main screen, the side menu, the settings and the wizard. Turn it off to get the classic look back.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tampilan baru layar utama, menu samping, pengaturan, dan panduan. Nonaktifkan untuk kembali ke tampilan klasik.</translation>
     </message>
     <message>
         <source>Appearance</source>
-        <translation type="unfinished"></translation>
+        <translation>Tampilan</translation>
     </message>
     <message>
         <source>As on the phone</source>
-        <translation type="unfinished"></translation>
+        <translation>Ikuti ponsel</translation>
     </message>
     <message>
         <source>Dark</source>
-        <translation type="unfinished"></translation>
+        <translation>Gelap</translation>
     </message>
     <message>
         <source>Light</source>
         <extracomment>Colour theme: the light one (not &quot;easy&quot; as in the effort scale)</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Terang</translation>
     </message>
     <message>
         <source>Theme</source>
-        <translation type="unfinished"></translation>
+        <translation>Tema</translation>
     </message>
     <message>
         <source>Graphite</source>
-        <translation type="unfinished"></translation>
+        <translation>Grafit</translation>
     </message>
     <message>
         <source>Black / white</source>
-        <translation type="unfinished"></translation>
+        <translation>Hitam / putih</translation>
     </message>
     <message>
         <source>Midnight blue</source>
-        <translation type="unfinished"></translation>
+        <translation>Biru tengah malam</translation>
     </message>
     <message>
         <source>Accent color</source>
-        <translation type="unfinished"></translation>
+        <translation>Warna aksen</translation>
     </message>
     <message>
         <source>Violet</source>
-        <translation type="unfinished"></translation>
+        <translation>Ungu</translation>
     </message>
     <message>
         <source>Blue</source>
-        <translation type="unfinished"></translation>
+        <translation>Biru</translation>
     </message>
     <message>
         <source>Teal</source>
-        <translation type="unfinished"></translation>
+        <translation>Biru kehijauan</translation>
     </message>
     <message>
         <source>Green</source>
-        <translation type="unfinished"></translation>
+        <translation>Hijau</translation>
     </message>
     <message>
         <source>Orange</source>
-        <translation type="unfinished"></translation>
+        <translation>Jingga</translation>
     </message>
     <message>
         <source>Pink</source>
-        <translation type="unfinished"></translation>
+        <translation>Merah muda</translation>
     </message>
     <message>
         <source>Smooth Chart Lines:</source>
-        <translation type="unfinished"></translation>
+        <translation>Haluskan garis grafik:</translation>
     </message>
     <message>
         <source>Auto</source>
-        <translation type="unfinished"></translation>
+        <translation>Otomatis</translation>
     </message>
     <message>
         <source>%1 s</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 dtk</translation>
     </message>
     <message>
         <source>On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Pada halaman Grafik, grafik langsung di layar utama, dan grafik dalam email latihan, tampilkan garis daya, kadensi, dan kecepatan sebagai rata-rata bergerak selama jendela waktu yang dipilih, bukan nilai mentah per detik. Grafik langsung menggunakan rata-rata beberapa detik terakhir hingga tiap titik. Otomatis: 3 detik selama latihan; setelah Berhenti, 3 detik ditambah 2 untuk setiap 30 menit penuh latihan, hingga 15. Rata-rata, maksimum, zona, distribusi daya, dan berkas FIT tetap memakai nilai mentah. Bawaan: Nonaktif.</translation>
     </message>
     <message>
         <source>Virtual Gearing Profile</source>
-        <translation type="unfinished"></translation>
+        <translation>Profil gigi virtual</translation>
     </message>
     <message>
         <source>Mixed Terrain (1×24)</source>
-        <translation type="unfinished"></translation>
+        <translation>Medan campuran (1×24)</translation>
     </message>
     <message>
         <source>Flat</source>
-        <translation type="unfinished"></translation>
+        <translation>Datar</translation>
     </message>
     <message>
         <source>All-Arounder</source>
-        <translation type="unfinished"></translation>
+        <translation>Serbaguna</translation>
     </message>
     <message>
         <source>Climbing</source>
-        <translation type="unfinished"></translation>
+        <translation>Tanjakan</translation>
     </message>
     <message>
         <source>Select the same sequential gearing profile as in Rouvy.</source>
-        <translation type="unfinished"></translation>
+        <translation>Pilih profil perpindahan gigi berurutan yang sama dengan Rouvy.</translation>
     </message>
 </context>
 <context>
