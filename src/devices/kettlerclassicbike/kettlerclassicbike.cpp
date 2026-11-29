@@ -4,12 +4,6 @@
 #include <QBluetoothLocalDevice>
 #include <QSettings>
 #include <QtMath>
-#ifdef Q_OS_WIN
-#include <cstdio>
-#define KETTLER_CI_TRACE(s) do { std::fprintf(stderr, "Kettler trace: %s\n", s); std::fflush(stderr); } while (0)
-#else
-#define KETTLER_CI_TRACE(s) do {} while (0)
-#endif
 
 namespace {
 constexpr quint16 SERIAL_PORT_UUID = 0x1101;
@@ -42,7 +36,6 @@ kettlerclassicbike::kettlerclassicbike(bool noWriteResistance, bool noHeartServi
 }
 
 kettlerclassicbike::~kettlerclassicbike() {
-    KETTLER_CI_TRACE("destructor");
     requestTimeoutTimer.stop();
     if (socket) {
         socket->disconnect(this);
@@ -56,22 +49,24 @@ kettlerclassicbike::~kettlerclassicbike() {
 }
 
 void kettlerclassicbike::deviceDiscovered(const QBluetoothDeviceInfo &device) {
+#ifdef Q_OS_WIN
+    // Classic Bluetooth service discovery requires a hardware address on Windows.
+    if (device.address().isNull()) {
+        emit debug(QStringLiteral("Kettler Classic device has no Bluetooth address"));
+        return;
+    }
+#endif
     bluetoothDevice = device;
     emit debug(QStringLiteral("Found Kettler Classic device: ") + device.name() + QStringLiteral(" (") +
                device.address().toString() + ')');
 
-    KETTLER_CI_TRACE("before discovery agent construction");
     discoveryAgent = new QBluetoothServiceDiscoveryAgent(this);
-    KETTLER_CI_TRACE("after discovery agent construction");
     discoveryAgent->setRemoteAddress(device.address());
-    KETTLER_CI_TRACE("after setRemoteAddress");
     connect(discoveryAgent, &QBluetoothServiceDiscoveryAgent::serviceDiscovered, this,
             &kettlerclassicbike::serviceDiscovered);
     connect(discoveryAgent, &QBluetoothServiceDiscoveryAgent::finished, this, &kettlerclassicbike::serviceFinished);
     connect(discoveryAgent, &QBluetoothServiceDiscoveryAgent::canceled, this, &kettlerclassicbike::serviceFinished);
-    KETTLER_CI_TRACE("before start discovery");
     discoveryAgent->start(QBluetoothServiceDiscoveryAgent::FullDiscovery);
-    KETTLER_CI_TRACE("after start discovery");
 }
 
 void kettlerclassicbike::serviceDiscovered(const QBluetoothServiceInfo &service) {
