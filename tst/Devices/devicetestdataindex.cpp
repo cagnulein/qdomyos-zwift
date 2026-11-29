@@ -404,11 +404,17 @@ void DeviceTestDataIndex::Initialize() {
         ->expectDevice<fitplusrower>()
         ->acceptDeviceName("MRK-R28-6B51", DeviceNameComparison::Exact);
 
+    // FitPlus Rower - Merach R02 (observed BLE name in the support log)
+    RegisterNewDeviceTestData(DeviceIndex::FitPlusRower_MRK_R02)
+        ->expectDevice<fitplusrower>()
+        ->acceptDeviceName("MRK-R02-73C2", DeviceNameComparison::Exact);
+
     // FitPlus MRK
     RegisterNewDeviceTestData(DeviceIndex::FitPlusBike_MRK_NoSettings)
         ->expectDevice<fitplusbike>()
         ->acceptDeviceName("MRK-", DeviceNameComparison::StartsWith)
         ->rejectDeviceName("MRK-R28-", DeviceNameComparison::StartsWithIgnoreCase)
+        ->rejectDeviceName("MRK-R02-", DeviceNameComparison::StartsWithIgnoreCase)
         ->excluding<ftmsbike>()
         ->excluding<fitplusrower>()
         ->excluding<snodebike>();
