@@ -1786,8 +1786,11 @@ ApplicationWindow {
             UiIcon { anchors.centerIn: parent; width: 24; height: 24; name: "upload_file"; color: window.ui.textMain; visible: window.ui.modern }
             onClicked: {
                 stackView.push("SettingsList.qml")
-                stackView.currentItem.loadSettings.connect(loadSettings)
                 stackView.currentItem.loadSettings.connect(function(url) {
+                    // C++ (homeform::loadSettings) writes the file into the store, profile_name too;
+                    // the call returns when it is done, so the name is read after it
+                    loadSettings(url)
+                    currentProfileName = settings.value("profile_name", "default")
                     stackView.pop();
                     if (stackView.depth > 1) {
                         stackView.pop()

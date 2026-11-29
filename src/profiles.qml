@@ -26,6 +26,7 @@ ColumnLayout {
         function onAndroidDocumentPicked(kind, localUrl) {
             if (kind === "profile") {
                 profile_open_clicked(localUrl)
+                useStoredName()
             }
         }
     }
@@ -37,14 +38,24 @@ ColumnLayout {
         property string profile_name: "default"
     }
 
-    // The profile in use, for the "Active" mark and the row the classic list preselects: read from
-    // the store with the page (this copy), then set by the page's own Save, "+", Enter and Load,
-    // which the copy does not see. The drawer keeps its own name in the window (main.qml).
+    // The profile in use, for the "Active" mark and the row the lists preselect when the folder is
+    // read: from the store with the page (this copy), then set by the page's own Save, "+", Enter,
+    // Load and import, which the copy does not see. The drawer shows window.currentProfileName.
     property string activeName: settings.profile_name
 
-    // After loadSettings() the store has the profile of this file, its name too: saveProfile()
-    // names the file after the profile
-    function useLoadedName(name) {
+    // After loading a profile (loadSettings(), or profile_open_clicked() that loads it on Android)
+    // the store has its name: C++ writes it before the call returns. value() reads the store, not
+    // this copy (Qt 5.15 qqmlsettings.cpp: value() goes to the QSettings instance)
+    function useStoredName() {
+        activeName = settings.value("profile_name", "default")
+        window.currentProfileName = activeName
+    }
+
+    // Enter: setValue() writes at once and also when the name equals this copy's value (after "+"
+    // the copy still has the old name, and a property set to the same value is not written)
+    function setNameInUse(name) {
+        settings.profile_name = name
+        settings.setValue("profile_name", name)
         activeName = name
         window.currentProfileName = name
     }
@@ -60,6 +71,7 @@ ColumnLayout {
                 onAccepted: {
                     console.log("You chose: " + fileUrl)
                     profile_open_clicked(fileUrl)
+                    useStoredName()
                     close()
                     // Destroy and recreate the dialog for next use
                     fileDialogLoader.active = false
@@ -157,7 +169,7 @@ ColumnLayout {
         let fileUrl = folderModel.get(i, 'fileUrl') || folderModel.get(i, 'fileURL');
         if (fileUrl) {
             loadSettings(fileUrl);
-            useLoadedName(folderModel.get(i, 'fileBaseName'))
+            useStoredName()
             quitDialog.visible = true
         }
     }
@@ -200,12 +212,7 @@ ColumnLayout {
                 Accessible.name: qsTr("Profile name") + ": " + text
                 text: settings.profile_name
                 font.pixelSize: window.ui.fontTitleSmall
-                onAccepted: {
-                    settings.profile_name = text
-                    // the drawer shows the name from the window (main.qml), not from this copy
-                    window.currentProfileName = text
-                    activeName = text
-                }
+                onAccepted: setNameInUse(text)
                 onActiveFocusChanged: if (activeFocus) cursorPosition = text.length
             }
             RowLayout {
@@ -454,12 +461,7 @@ ColumnLayout {
             horizontalAlignment: Text.AlignRight
             Layout.fillHeight: false
             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-            onAccepted: {
-                settings.profile_name = text
-                // the drawer shows the name from the window (main.qml), not from this copy
-                window.currentProfileName = text
-                activeName = text
-            }
+            onAccepted: setNameInUse(text)
             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
         }
         Button {
@@ -558,7 +560,7 @@ ColumnLayout {
                                     let fileUrl = folderModel.get(list.currentIndex, 'fileUrl') || folderModel.get(list.currentIndex, 'fileURL');
                                     if (fileUrl) {
                                         loadSettings(fileUrl);
-                                        useLoadedName(folderModel.get(list.currentIndex, 'fileBaseName'))
+                                        useStoredName()
                                         quitDialog.visible = true
                                     }
                                 }
