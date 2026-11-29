@@ -193,9 +193,7 @@ void daumbike::update() {
     }
 
     if (watts()) {
-        KCal += ((((0.048 * static_cast<double>(watts()) + 1.19) *
-                   settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-                  200.0) /
+        KCal += ((metric::cyclingCaloriesPerMinute(static_cast<double>(watts()), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
                  (60000.0 / static_cast<double>(lastRefreshCharacteristicChanged.msecsTo(QDateTime::currentDateTime()))));
     }
 

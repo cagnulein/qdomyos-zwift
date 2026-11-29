@@ -8945,6 +8945,14 @@ Predeterminado: A = -0.96, B = 1.33</translation>
         <source>Treadmills whose console does not report calories. Calories come from belt speed, incline and your weight, height, age and sex, using a walking model below your walk-to-run speed (set by your height) and a running model above it. Turn off to use the power-based value instead. A console that reports calories, an external power sensor (Stryd etc.), and Calculate Calories from Heart Rate when it is on, still take priority.</source>
         <translation>Para cintas cuya consola no informa de las calorías. Las calorías se calculan a partir de la velocidad de la cinta, la inclinación y tu peso, altura, edad y sexo: un modelo de caminar por debajo de tu velocidad de transición de caminar a correr (según tu altura) y un modelo de correr por encima. Desactívalo para usar en su lugar el valor basado en la potencia. Las calorías de la consola, un sensor de potencia externo (Stryd, etc.) y Calcular calorías por frecuencia cardíaca (si está activado) siguen teniendo prioridad.</translation>
     </message>
+    <message>
+        <source>Bike Calories from Cycling Model</source>
+        <translation>Calorías de bicicleta según el modelo de ciclismo</translation>
+    </message>
+    <message>
+        <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
+        <translation>Usa el modelo de ciclismo ACSM para estimar las calorías a partir de la potencia y el peso corporal. Desactívalo para usar la fórmula anterior. Las calorías proporcionadas por la bicicleta y las calculadas por frecuencia cardíaca, si están activadas, siguen teniendo prioridad.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>

@@ -165,10 +165,8 @@ void inspirebike::characteristicChanged(const QLowEnergyCharacteristic &characte
 
     if (validIntegrationInterval && watts())
         KCal +=
-            ((((0.048 * ((double)watts()) + 1.19) * settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-              200.0) /
-             (60000.0 / ((double)deltaMs))); //(( (0.048* Output in watts +1.19) * body weight in kg
-                                                              //* 3.5) / 200 ) / 60
+            ((metric::cyclingCaloriesPerMinute(((double)watts()), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
+             (60000.0 / ((double)deltaMs)));
 
     if (validIntegrationInterval)
         Distance += ((Speed.value() / 3600000.0) * ((double)deltaMs));

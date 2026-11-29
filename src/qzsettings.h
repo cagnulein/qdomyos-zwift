@@ -3553,6 +3553,9 @@ class QZSettings {
     static const QString ui_modern_offer_pending;
     static constexpr bool default_ui_modern_offer_pending = false;
 
+    static const QString bike_calories_model;
+    static constexpr bool default_bike_calories_model = false;
+
     /**
      * @brief Write the QSettings values using the constants from this namespace.
      * @param showDefaults Optionally indicates if the default should be shown with the key.

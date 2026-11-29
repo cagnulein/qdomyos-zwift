@@ -12360,6 +12360,20 @@
       "restartRequired": false
     },
     {
+      "key": "bike_calories_model",
+      "name": "Bike Calories from Cycling Model",
+      "description": "Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.",
+      "parent": "Heart Rate Options",
+      "type": "boolean",
+      "qmlType": "bool",
+      "control": "switch",
+      "visible": true,
+      "defaultValue": false,
+      "defaultExpression": "false",
+      "options": null,
+      "restartRequired": false
+    },
+    {
       "key": "bike_power_offset",
       "name": "Zwift Power Offset (W)",
       "description": "Add an offset in watts to the requested power from apps like Zwift. Positive values increase power, negative values decrease it. Default is 0.",
@@ -17447,6 +17461,7 @@
       "calories_active_only": "heartRateOptionsAccordion",
       "calories_from_hr": "heartRateOptionsAccordion",
       "treadmill_calories_model": "heartRateOptionsAccordion",
+      "bike_calories_model": "heartRateOptionsAccordion",
       "chart_display_mode": "uiGeneralOptionsAccordion",
       "computrainer_serialport": "computrainerBikeAccordion",
       "confirm_stop_workout": "advancedSettingsAccordion",
@@ -18050,6 +18065,7 @@
       "calories_active_only": "settings.qml",
       "calories_from_hr": "settings.qml",
       "treadmill_calories_model": "settings.qml",
+      "bike_calories_model": "settings.qml",
       "chart_display_mode": "settings.qml",
       "computrainer_serialport": "settings.qml",
       "confirm_stop_workout": "settings.qml",

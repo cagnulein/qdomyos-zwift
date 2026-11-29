@@ -1382,6 +1382,7 @@ const QString QZSettings::resistance_compatibility = QStringLiteral("resistance_
 
 const QString QZSettings::strava_synthetic_gps_track = QStringLiteral("strava_synthetic_gps_track");
 const QString QZSettings::treadmill_calories_model = QStringLiteral("treadmill_calories_model");
+const QString QZSettings::bike_calories_model = QStringLiteral("bike_calories_model");
 
 const QString QZSettings::ui_modern_new_install_checked = QStringLiteral("ui_modern_new_install_checked");
 const QString QZSettings::ui_modern_offer_pending = QStringLiteral("ui_modern_offer_pending");
@@ -2475,6 +2476,7 @@ QVariant allSettings[allSettingsCount][2] = {
     {QZSettings::treadmill_calories_model, QZSettings::default_treadmill_calories_model},
     {QZSettings::ui_modern_new_install_checked, QZSettings::default_ui_modern_new_install_checked},
     {QZSettings::ui_modern_offer_pending, QZSettings::default_ui_modern_offer_pending},
+    {QZSettings::bike_calories_model, QZSettings::default_bike_calories_model},
 };
 
 void QZSettings::qDebugAllSettings(bool showDefaults) {

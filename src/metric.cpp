@@ -11,6 +11,21 @@ static uint8_t random_value_uint8 = 0;
 
 metric::metric() {}
 
+double metric::cyclingCaloriesPerMinute(double watts, double weightKg) {
+    QSettings settings;
+    return cyclingCaloriesPerMinute(watts, weightKg, settings.value(QZSettings::bike_calories_model, QZSettings::default_bike_calories_model).toBool());
+}
+
+double metric::cyclingCaloriesPerMinute(double watts, double weightKg, bool useModel) {
+    if (!useModel)
+        return ((0.048 * watts + 1.19) * weightKg * 3.5) / 200.0;
+    if (!std::isfinite(watts) || !std::isfinite(weightKg) || watts <= 0.0 || weightKg <= 0.0)
+        return 0.0;
+    // ACSM leg cycling: VO2 = 10.8 W/kg + 7 ml/kg/min; approximately 5 kcal/L O2.
+    // Gross calories; active-only handling remains in bluetoothdevice::calories().
+    return (10.8 * watts + 7.0 * weightKg) / 200.0;
+}
+
 void metric::setType(_metric_type t, BLUETOOTH_TYPE bt) {
     m_type = t;
     m_bluetooth_type = bt;

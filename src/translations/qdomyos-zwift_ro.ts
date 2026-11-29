@@ -8646,6 +8646,14 @@ Default: A = -0.96, B = 1.33</source>
         <source>Use Console Gears</source>
         <translation>Folosește treptele consolei</translation>
     </message>
+    <message>
+        <source>Bike Calories from Cycling Model</source>
+        <translation>Calorii pe bicicletă conform modelului de ciclism</translation>
+    </message>
+    <message>
+        <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
+        <translation>Utilizați modelul de ciclism ACSM pentru a estima caloriile pe baza puterii și greutății corporale. Dezactivați pentru a utiliza formula anterioară. Caloriile raportate de bicicletă și cele bazate pe puls, când sunt activate, au în continuare prioritate.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>

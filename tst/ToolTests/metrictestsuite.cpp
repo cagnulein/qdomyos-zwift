@@ -184,3 +184,23 @@ TEST_F(MetricPowerSpeedTest, PreservesLimitsAndCalibration) {
     settings.setValue(QZSettings::speed_offset, 3.0);
     EXPECT_NEAR(metric::calculateSpeedFromPower(0, 0, 63, 0, 0), 30.0, 1e-8);
 }
+
+TEST(CyclingCaloriesTest, AcsmWorkTermDoesNotScaleWithWeight) {
+    EXPECT_NEAR(metric::cyclingCaloriesPerMinute(150, 93, true) * 60, 681.3, 1e-9);
+    EXPECT_NEAR(metric::cyclingCaloriesPerMinute(150, 50, true) * 60, 591.0, 1e-9);
+    EXPECT_NEAR(metric::cyclingCaloriesPerMinute(200, 93, true) - metric::cyclingCaloriesPerMinute(150, 93, true),
+                metric::cyclingCaloriesPerMinute(200, 50, true) - metric::cyclingCaloriesPerMinute(150, 50, true), 1e-9);
+}
+
+TEST(CyclingCaloriesTest, LegacyAndStoppedBehavior) {
+    EXPECT_DOUBLE_EQ(metric::cyclingCaloriesPerMinute(150, 93, false), ((0.048 * 150 + 1.19) * 93 * 3.5) / 200.0);
+    EXPECT_DOUBLE_EQ(metric::cyclingCaloriesPerMinute(0, 93, true), 0.0);
+    EXPECT_DOUBLE_EQ(metric::cyclingCaloriesPerMinute(150, 0, true), 0.0);
+}
+
+TEST_F(MetricMaxWattTest, CyclingCaloriesOptIn) {
+    QSettings settings;
+    EXPECT_DOUBLE_EQ(metric::cyclingCaloriesPerMinute(150, 93), metric::cyclingCaloriesPerMinute(150, 93, false));
+    settings.setValue(QZSettings::bike_calories_model, true);
+    EXPECT_DOUBLE_EQ(metric::cyclingCaloriesPerMinute(150, 93), metric::cyclingCaloriesPerMinute(150, 93, true));
+}

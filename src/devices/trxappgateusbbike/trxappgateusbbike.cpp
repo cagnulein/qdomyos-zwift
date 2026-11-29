@@ -264,23 +264,17 @@ void trxappgateusbbike::characteristicChanged(const QLowEnergyCharacteristic &ch
         speed = cadence * 0.37407407407407407407407407407407;
         watt = GetWattFromPacketFytter(newValue);
         if (watt)
-            KCal += ((((0.048 * ((double)watts()) + 1.19) *
-                                     settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-                                    200.0) /
+            KCal += ((metric::cyclingCaloriesPerMinute(((double)watts()), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
                                    (60000.0 / ((double)lastTimeCharChanged.msecsTo(
-                                                  now)))); //(( (0.048* Output in watts +1.19) *
-                                                                            // body weight in kg * 3.5) / 200 ) / 60
+                                                  now))));
     } else if (bike_type == TUNTURI || bike_type == TUNTURI_2 || bike_type == FAL_SPORTS) {
         speed = cadence * 0.37407407407407407407407407407407;
         resistance = GetResistanceFromPacket(newValue);
         watt = GetWattFromPacket(newValue);
         if (watt)
-            KCal += ((((0.048 * ((double)watts()) + 1.19) *
-                                     settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-                                    200.0) /
+            KCal += ((metric::cyclingCaloriesPerMinute(((double)watts()), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
                                    (60000.0 / ((double)lastTimeCharChanged.msecsTo(
-                                                  now)))); //(( (0.048* Output in watts +1.19) *
-                                                                            // body weight in kg * 3.5) / 200 ) / 60
+                                                  now))));
     } else if (bike_type != JLL_IC400 && bike_type != ASVIVA && bike_type != HAMMER_SPEED_BIKE_S) {
 
         speed = GetSpeedFromPacket(newValue);
@@ -290,12 +284,9 @@ void trxappgateusbbike::characteristicChanged(const QLowEnergyCharacteristic &ch
             KCal = GetKcalFromPacket(newValue);
         else {
             if (watt)
-                KCal += ((((0.048 * ((double)watts()) + 1.19) *
-                                      settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-                                     200.0) /
+                KCal += ((metric::cyclingCaloriesPerMinute(((double)watts()), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
                                     (60000.0 / ((double)lastTimeCharChanged.msecsTo(
-                                                   now)))); //(( (0.048* Output in watts +1.19) * body
-                                                                             // weight in kg * 3.5) / 200 ) / 60
+                                                   now))));
         }
     } else {
 
@@ -304,12 +295,9 @@ void trxappgateusbbike::characteristicChanged(const QLowEnergyCharacteristic &ch
             watt = wattFromHR(true);
 
             if (watt)
-                KCal += ((((0.048 * ((double)watt) + 1.19) *
-                                      settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-                                     200.0) /
+                KCal += ((metric::cyclingCaloriesPerMinute(((double)watt), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
                                     (60000.0 / ((double)lastTimeCharChanged.msecsTo(
-                                                   now)))); //(( (0.048* Output in watts +1.19) *
-                                                                             // body weight in kg * 3.5) / 200 ) / 60
+                                                   now))));
         }
     }
 
