@@ -88,6 +88,7 @@ class ftmsbike : public bike {
         qint64 controlEchoGuardMs;
     };
     static bool physicalResistanceGearsEnabled(const QString &deviceName, bool optionEnabled);
+    static bool domyosPhysicalResistanceGearsEnabled(const QString &deviceName, bool optionEnabled);
     static bool physicalResistanceGearDelta(resistance_t previousResistance, resistance_t currentResistance,
                                             qint64 millisecondsSinceControlCommand,
                                             const PhysicalResistanceGearLimits &limits, resistance_t *delta);
@@ -171,6 +172,7 @@ class ftmsbike : public bike {
     uint16_t watts() override;
     void init();
     void forceResistance(resistance_t requestResistance);
+    void observeDomyosPhysicalResistance(resistance_t nativeLevel, const QDateTime &now, bool enabled);
     void forcePower(int16_t requestPower);
     void forceInclination(double requestInclination);
     void stopBodytoneSlopePower();

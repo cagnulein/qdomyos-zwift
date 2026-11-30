@@ -91,6 +91,35 @@ TEST(FtmsBikeParserTest, PhysicalResistanceGearDetectionIsExplicitlyOptedInAndMo
     }
 }
 
+TEST(FtmsBikeParserTest, DomyosPhysicalKnobRequiresOptInAndAdvertisedFamily) {
+    EXPECT_TRUE(ftmsbike::domyosPhysicalResistanceGearsEnabled(QStringLiteral("Domyos-Bike-0055"), true));
+    EXPECT_TRUE(ftmsbike::domyosPhysicalResistanceGearsEnabled(QStringLiteral("DOMYOS-BIKE-1234"), true));
+    EXPECT_FALSE(ftmsbike::domyosPhysicalResistanceGearsEnabled(QStringLiteral("Domyos-Bike-0055"), false));
+    for (const QString &name : {QStringLiteral("Domyos-Bike-"), QStringLiteral("Domyos-Run-0055"),
+                               QStringLiteral("D500V2"), QStringLiteral("H9110 BI9200")})
+        EXPECT_FALSE(ftmsbike::domyosPhysicalResistanceGearsEnabled(name, true));
+    // The BI9200-only three-byte write gate must remain separate.
+    EXPECT_FALSE(ftmsbike::physicalResistanceGearsEnabled(QStringLiteral("Domyos-Bike-0055"), true));
+}
+
+TEST(FtmsBikeParserTest, DomyosKnobRecordedIndoorBikeResistanceSequence) {
+    const ftmsbike::PhysicalResistanceGearLimits limits{1, 32, 5, 3000};
+    // Distinct native levels from 0x2AD2 in issue #6039, including a fast 4->6 turn.
+    const int levels[] = {1, 2, 3, 4, 3, 2, 1, 2, 3, 4, 6, 5, 4, 3, 2, 1};
+    resistance_t delta = 0;
+    EXPECT_FALSE(ftmsbike::physicalResistanceGearDelta(-1, levels[0], -1, limits, &delta));
+    int total = 0;
+    for (unsigned i = 1; i < sizeof(levels) / sizeof(levels[0]); ++i) {
+        ASSERT_TRUE(ftmsbike::physicalResistanceGearDelta(levels[i-1], levels[i], -1, limits, &delta));
+        EXPECT_EQ(levels[i] - levels[i-1], delta);
+        total += delta;
+        EXPECT_FALSE(ftmsbike::physicalResistanceGearDelta(levels[i], levels[i], -1, limits, &delta));
+    }
+    EXPECT_EQ(0, total);
+    EXPECT_FALSE(ftmsbike::physicalResistanceGearDelta(1, 2, 1500, limits, &delta));
+    EXPECT_FALSE(ftmsbike::physicalResistanceGearDelta(1, 0, -1, limits, &delta));
+}
+
 TEST(FtmsBikeParserTest, PhysicalResistanceGearDeltaCoversRecordedNormalShifts) {
     const ftmsbike::PhysicalResistanceGearLimits limits{1, 32, 5, 3000};
     // Full BI9200 QZ-only recorded sequence 1->6->1.
