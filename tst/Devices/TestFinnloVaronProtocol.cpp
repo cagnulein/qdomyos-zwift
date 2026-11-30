@@ -67,3 +67,26 @@ TEST(FinnloVaronProtocolTest, RetryIsBoundedAndNoUnsolicitedStart) {
     EXPECT_EQ(Cmd::IdentityAck, p.receive(identity, sizeof(identity), 12300));
     EXPECT_EQ(Cmd::Initialize, p.tick(12500));
 }
+
+TEST(FinnloVaronProtocolTest, ExperimentalPowerMatchesKinomapReferences) {
+    EXPECT_EQ(0, Protocol::estimatedWatts(0.0));
+    EXPECT_EQ(78, Protocol::estimatedWatts(23.7));
+    EXPECT_EQ(149, Protocol::estimatedWatts(30.6));
+    EXPECT_GT(Protocol::estimatedWatts(42.5), Protocol::estimatedWatts(30.6));
+    uint16_t previous = 0;
+    for (int tenth = 0; tenth <= 425; ++tenth) {
+        const auto watts = Protocol::estimatedWatts(tenth / 10.0);
+        EXPECT_GE(watts, previous);
+        previous = watts;
+    }
+}
+
+TEST(FinnloVaronProtocolTest, RejectsInvalidPowerInputsAndStartupSample) {
+    EXPECT_EQ(0, Protocol::estimatedWatts(-1.0));
+    EXPECT_EQ(0, Protocol::estimatedWatts(std::numeric_limits<double>::quiet_NaN()));
+    EXPECT_EQ(0, Protocol::estimatedWatts(std::numeric_limits<double>::infinity()));
+    EXPECT_EQ(0, Protocol::estimatedWatts(6553.5));
+    EXPECT_TRUE(Protocol::isStartupSample(Protocol::Telemetry{956, 0, 100}));
+    EXPECT_FALSE(Protocol::isStartupSample(Protocol::Telemetry{425, 0, 52}));
+    EXPECT_FALSE(Protocol::isStartupSample(Protocol::Telemetry{0, 0, 0}));
+}
