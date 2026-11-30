@@ -220,6 +220,10 @@ function process_arr(arr) {
     $('.summary_jouls').text(totalJouls + ' ' + t('unit.kj', 'kJ'));
     $('.summary_calories').text(totalCalories + ' ' + t('unit.kcal', 'kcal'));
     $('.summary_distance').text((totalDistance * miles).toFixed(2) + ' ' + (miles === 1 ? t('unit.km', 'km') : t('unit.mi', 'mi')));
+    const stepSummary = arr.length ? arr[arr.length - 1] : null;
+    if (stepSummary && Number.isFinite(stepSummary.stepCount) && stepSummary.stepCount > 0) {
+        $('<div>').text((stepSummary.stepCountLabel || 'Step Count') + ': ' + Math.floor(stepSummary.stepCount)).appendTo('.summary_distance');
+    }
     $('.summary_cadence_avg').text(Math.floor(cadence_avg) + ' ' + t('unit.rpm', 'rpm'));
     $('.summary_cadence_max').text(Math.floor(cadence_max) + ' ' + t('unit.rpm', 'rpm'));
     $('.summary_resistance_avg').text(avgResistance + ' ' + t('unit.level', 'lvl'));
