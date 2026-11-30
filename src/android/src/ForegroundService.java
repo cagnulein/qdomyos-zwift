@@ -35,7 +35,7 @@ public class ForegroundService extends Service {
 					Notification notification = new NotificationCompat.Builder(this, CHANNEL_ID)
 					 .setContentTitle(input)
 					 .setContentText(input)
-					 .setSmallIcon(R.drawable.icon)
+					 .setSmallIcon(R.drawable.ic_stat_qz)
 					 .setContentIntent(pendingIntent)
 					 .setOnlyAlertOnce(true)
 					 .build();

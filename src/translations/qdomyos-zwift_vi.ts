@@ -35,7 +35,7 @@
     <name>Classifica</name>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Đóng</translation>
     </message>
 </context>
 <context>
@@ -228,7 +228,7 @@ Would you like to do that now?</source>
     </message>
     <message>
         <source>Light</source>
-        <translation type="unfinished"></translation>
+        <translation>Sáng</translation>
     </message>
     <message>
         <source>Moderate</source>
@@ -327,6 +327,30 @@ Would you like to enable the required services?</source>
     <message>
         <source>Give load control back to the app</source>
         <translation>Trả quyền điều khiển tải về cho ứng dụng</translation>
+    </message>
+    <message>
+        <source>Auto Resistance is off</source>
+        <translation>Kháng lực tự động đang tắt</translation>
+    </message>
+    <message>
+        <source>QZ is not changing the resistance now. Apply: levels from the Resistance, Target R. and preset tiles take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>QZ hiện không thay đổi kháng lực. Áp dụng: các mức từ ô Kháng lực, Kháng lực mục tiêu và ô đặt trước sẽ có hiệu lực trong khi kháng lực tự động vẫn tắt. Lệnh từ các ứng dụng (ví dụ Zwift) vẫn bị bỏ qua.</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>Áp dụng</translation>
+    </message>
+    <message>
+        <source>Enable Auto Resistance</source>
+        <translation>Bật kháng lực tự động</translation>
+    </message>
+    <message>
+        <source>Try the new interface?</source>
+        <translation>Thử giao diện mới?</translation>
+    </message>
+    <message>
+        <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
+        <translation>QZ có diện mạo mới cho màn hình chính, menu bên, cài đặt và trình hướng dẫn. Bạn có thể chuyển lại bất cứ lúc nào trong Cài đặt &gt; Tùy chọn giao diện chung.</translation>
     </message>
 </context>
 <context>
@@ -609,7 +633,7 @@ Roberto Viola</source>
     <name>PreviewChart</name>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Đóng</translation>
     </message>
 </context>
 <context>
@@ -1218,7 +1242,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Đóng</translation>
     </message>
     <message>
         <source>Cancel</source>
@@ -1234,7 +1258,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Apply</source>
-        <translation type="unfinished"></translation>
+        <translation>Áp dụng</translation>
     </message>
     <message>
         <source>Reset</source>
@@ -1460,10 +1484,6 @@ Do you want to update QZ settings?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Training programs (*.xml *.zwo *.mrc *.erg *.json *.xsr)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>All files (*)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1487,15 +1507,15 @@ Do you want to update QZ settings?</source>
         <source>Other folders</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Training programs</source>
+        <translation>Chương trình tập luyện</translation>
+    </message>
 </context>
 <context>
     <name>TrainingProgramsListJS</name>
     <message>
         <source>Please choose a file</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Training programs (*.xml *.zwo *.mrc *.erg *.json *.xsr)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1557,6 +1577,10 @@ Do you want to update QZ settings?</source>
     <message>
         <source>Show more</source>
         <translation>Hiển thị thêm</translation>
+    </message>
+    <message>
+        <source>Training programs</source>
+        <translation>Chương trình tập luyện</translation>
     </message>
 </context>
 <context>
@@ -2318,6 +2342,25 @@ Do you want to update QZ settings?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Heart Rate Distribution</source>
+        <translation>Phân bố nhịp tim</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <extracomment>Chart title: the best average power the user held for 5 seconds, 1 minute, 20 minutes and so on.</extracomment>
+        <translation>Đường cong công suất</translation>
+    </message>
+    <message>
+        <source>{value} s</source>
+        <extracomment>Duration on the power curve axis, for example &quot;15 s&quot;. Keep {value}.</extracomment>
+        <translation>{value} giây</translation>
+    </message>
+    <message>
+        <source>{value} min</source>
+        <extracomment>Duration on the power curve axis, for example &quot;20 min&quot;. Keep {value}.</extracomment>
+        <translation>{value} phút</translation>
+    </message>
+    <message>
         <source>Peloton Workout in progress!</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2605,7 +2648,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Đóng</translation>
     </message>
     <message>
         <source>Start/Pause</source>
@@ -2716,6 +2759,18 @@ Do you want to update QZ settings?</source>
         <source>Default</source>
         <extracomment>Workout editor, &quot;HR PID actuator&quot; option: use the global &quot;PID HR actuator&quot; setting.</extracomment>
         <translation>Mặc định</translation>
+    </message>
+    <message>
+        <source>Full screen</source>
+        <translation>Toàn màn hình</translation>
+    </message>
+    <message>
+        <source>Exit full screen</source>
+        <translation>Thoát toàn màn hình</translation>
+    </message>
+    <message>
+        <source>Swipe left or right to switch charts</source>
+        <translation>Vuốt sang trái hoặc phải để đổi biểu đồ</translation>
     </message>
 </context>
 <context>
@@ -2930,7 +2985,7 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Đóng</translation>
     </message>
     <message>
         <source>Select Your Fitness Device</source>
@@ -3335,7 +3390,7 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Đóng</translation>
     </message>
     <message>
         <source>Filter by date</source>
@@ -4069,6 +4124,22 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Start pressed</source>
+        <extracomment>Text-to-speech: spoken when the workout is started or resumed with the Start button.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop pressed</source>
+        <extracomment>Text-to-speech: spoken when the workout is stopped with the Stop button.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>en</source>
+        <comment>TTS voice language</comment>
+        <extracomment>Text-to-speech: not a word to translate - the code of the language of this translation, such as &quot;de&quot;, &quot;pt_BR&quot; or &quot;zh_CN&quot;. The voice that reads the translated texts aloud is chosen by it.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Files of a previous installation restored: %1.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4535,6 +4606,18 @@ The following questions will customize QZ for your equipment and goals.</source>
         <source>Bluetooth is off</source>
         <translation>Bluetooth đang tắt</translation>
     </message>
+    <message>
+        <source>Connecting to %1...</source>
+        <translation>Đang kết nối với %1...</translation>
+    </message>
+    <message>
+        <source>The workout was opened but could not be saved.</source>
+        <translation>Đã mở bài tập nhưng không thể lưu.</translation>
+    </message>
+    <message>
+        <source>This workout sport does not match the connected device.</source>
+        <translation>Môn thể thao của bài tập này không phù hợp với thiết bị đã kết nối.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -4579,10 +4662,6 @@ restart the app.</source>
     </message>
     <message>
         <source>Select a device</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>The list refreshes automatically every 10 seconds.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4767,10 +4846,6 @@ In the next window, allow access to the QZ folder.</source>
     </message>
     <message>
         <source>Press back again to exit</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Disabled</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -5106,6 +5181,10 @@ Nếu chọn Không, QZ sẽ bật Without Wheel Diameter Protocol (Cài đặt 
         <source>Rower</source>
         <translation>Máy chèo thuyền</translation>
     </message>
+    <message>
+        <source>Try the new interface</source>
+        <translation>Thử giao diện mới</translation>
+    </message>
 </context>
 <context>
     <name>peloton</name>
@@ -5406,6 +5485,18 @@ Nếu chọn Không, QZ sẽ bật Without Wheel Diameter Protocol (Cài đặt 
     <message>
         <source>Settings reset: %1</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Heart Rate Distribution Chart Position</source>
+        <translation>Vị trí biểu đồ phân bố nhịp tim</translation>
+    </message>
+    <message>
+        <source>Power Curve Chart Position</source>
+        <translation>Vị trí biểu đồ đường cong công suất</translation>
+    </message>
+    <message>
+        <source>Pace Chart Position</source>
+        <translation>Vị trí biểu đồ nhịp độ</translation>
     </message>
     <message>
         <source>Reset all</source>
@@ -6833,6 +6924,18 @@ Nếu chọn Không, QZ sẽ bật Without Wheel Diameter Protocol (Cài đặt 
     <message>
         <source>Choose which charts to display in the footer: both heart rate and power charts, only heart rate chart, or only power chart.</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Heart Rate Distribution</source>
+        <translation>Phân bố nhịp tim</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <translation>Đường cong công suất</translation>
+    </message>
+    <message>
+        <source>Pace</source>
+        <translation>Nhịp độ</translation>
     </message>
     <message>
         <source>iOS Live Activity Left Metric:</source>
@@ -10331,6 +10434,211 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Use Console Gears</source>
         <translation>Sử dụng số trên bảng điều khiển</translation>
+    </message>
+    <message>
+        <source>Reset section?</source>
+        <translation>Đặt lại mục?</translation>
+    </message>
+    <message>
+        <source>Settings in “%2” that go back to their default values: %1</source>
+        <translation>Các cài đặt trong “%2” sẽ trở về giá trị mặc định: %1</translation>
+    </message>
+    <message>
+        <source>Reset section</source>
+        <translation>Đặt lại mục</translation>
+    </message>
+    <message>
+        <source>Treadmill Calories from Walking/Running Model</source>
+        <translation>Calo máy chạy bộ theo mô hình đi bộ/chạy bộ</translation>
+    </message>
+    <message>
+        <source>Treadmills whose console does not report calories. Calories come from belt speed, incline and your weight, height, age and sex, using a walking model below your walk-to-run speed (set by your height) and a running model above it. Turn off to use the power-based value instead. A console that reports calories, an external power sensor (Stryd etc.), and Calculate Calories from Heart Rate when it is on, still take priority.</source>
+        <translation>Dành cho máy chạy bộ có bảng điều khiển không báo lượng calo. Calo được tính từ tốc độ băng tải, độ dốc, cân nặng, chiều cao, tuổi và giới tính, dùng mô hình đi bộ dưới tốc độ chuyển từ đi bộ sang chạy bộ (xác định theo chiều cao) và mô hình chạy bộ trên tốc độ đó. Tắt để sử dụng giá trị dựa trên công suất. Bảng điều khiển báo calo, cảm biến công suất ngoài (Stryd, v.v.) và tính calo từ nhịp tim khi được bật vẫn được ưu tiên.</translation>
+    </message>
+    <message>
+        <source>Trixter X-Dream Bike Options (Windows/Linux only)</source>
+        <translation>Tùy chọn xe đạp Trixter X-Dream (chỉ Windows/Linux)</translation>
+    </message>
+    <message>
+        <source>Trixter X-Dream Bike Enabled</source>
+        <translation>Đã bật xe đạp Trixter X-Dream</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable detection of the Trixter X-Dream Bike. Not supported in iOS.</source>
+        <translation>Bật hoặc tắt phát hiện xe đạp Trixter X-Dream. Không hỗ trợ trên iOS.</translation>
+    </message>
+    <message>
+        <source>Initial connection timeout (ms)</source>
+        <translation>Thời gian chờ kết nối ban đầu (ms)</translation>
+    </message>
+    <message>
+        <source>The number of milliseconds the app will wait for data from the bike when searching a port.</source>
+        <translation>Số mili giây ứng dụng chờ dữ liệu từ xe đạp khi tìm cổng.</translation>
+    </message>
+    <message>
+        <source>The number of milliseconds the app will wait for data from the bike when searching a port : </source>
+        <translation>Số mili giây ứng dụng chờ dữ liệu từ xe đạp khi tìm cổng : </translation>
+    </message>
+    <message>
+        <source>Heart Rate Signal Enabled</source>
+        <translation>Đã bật tín hiệu nhịp tim</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable the heart rate signal.</source>
+        <translation>Bật hoặc tắt tín hiệu nhịp tim.</translation>
+    </message>
+    <message>
+        <source>Steering Enabled</source>
+        <translation>Đã bật điều hướng</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable steering.</source>
+        <translation>Bật hoặc tắt điều hướng.</translation>
+    </message>
+    <message>
+        <source>Steering Calibration (Use values from Steering Tile with default calibration)</source>
+        <translation>Hiệu chuẩn điều hướng (dùng giá trị ô Điều hướng với hiệu chuẩn mặc định)</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% left.</source>
+        <translation>Góc lái chưa hiệu chuẩn tương ứng với 100% sang trái.</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% left : </source>
+        <translation>Góc lái chưa hiệu chuẩn tương ứng với 100% sang trái : </translation>
+    </message>
+    <message>
+        <source>Leftmost unadjusted steering angle to be mapped to 0 degrees.</source>
+        <translation>Góc lái chưa hiệu chuẩn ngoài cùng bên trái được ánh xạ về 0 độ.</translation>
+    </message>
+    <message>
+        <source>Leftmost unadjusted steering angle to be mapped to 0 degrees : </source>
+        <translation>Góc lái chưa hiệu chuẩn ngoài cùng bên trái được ánh xạ về 0 độ : </translation>
+    </message>
+    <message>
+        <source>Rightmost unadjusted steering angle to be mapped to 0 degrees.</source>
+        <translation>Góc lái chưa hiệu chuẩn ngoài cùng bên phải được ánh xạ về 0 độ.</translation>
+    </message>
+    <message>
+        <source>Rightmost unadjusted steering angle to be mapped to 0 degrees : </source>
+        <translation>Góc lái chưa hiệu chuẩn ngoài cùng bên phải được ánh xạ về 0 độ : </translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% right.</source>
+        <translation>Góc lái chưa hiệu chuẩn tương ứng với 100% sang phải.</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% right : </source>
+        <translation>Góc lái chưa hiệu chuẩn tương ứng với 100% sang phải : </translation>
+    </message>
+    <message>
+        <source>Modern interface</source>
+        <translation>Giao diện hiện đại</translation>
+    </message>
+    <message>
+        <source>New look of the main screen, the side menu, the settings and the wizard. Turn it off to get the classic look back.</source>
+        <translation>Diện mạo mới của màn hình chính, menu bên, cài đặt và trình hướng dẫn. Tắt để quay về giao diện cổ điển.</translation>
+    </message>
+    <message>
+        <source>Appearance</source>
+        <translation>Giao diện</translation>
+    </message>
+    <message>
+        <source>As on the phone</source>
+        <translation>Theo điện thoại</translation>
+    </message>
+    <message>
+        <source>Dark</source>
+        <translation>Tối</translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <extracomment>Colour theme: the light one (not &quot;easy&quot; as in the effort scale)</extracomment>
+        <translation>Sáng</translation>
+    </message>
+    <message>
+        <source>Theme</source>
+        <translation>Chủ đề</translation>
+    </message>
+    <message>
+        <source>Graphite</source>
+        <translation>Than chì</translation>
+    </message>
+    <message>
+        <source>Black / white</source>
+        <translation>Đen / trắng</translation>
+    </message>
+    <message>
+        <source>Midnight blue</source>
+        <translation>Xanh lam đêm</translation>
+    </message>
+    <message>
+        <source>Accent color</source>
+        <translation>Màu nhấn</translation>
+    </message>
+    <message>
+        <source>Violet</source>
+        <translation>Tím</translation>
+    </message>
+    <message>
+        <source>Blue</source>
+        <translation>Xanh lam</translation>
+    </message>
+    <message>
+        <source>Teal</source>
+        <translation>Xanh ngọc</translation>
+    </message>
+    <message>
+        <source>Green</source>
+        <translation>Xanh lá</translation>
+    </message>
+    <message>
+        <source>Orange</source>
+        <translation>Cam</translation>
+    </message>
+    <message>
+        <source>Pink</source>
+        <translation>Hồng</translation>
+    </message>
+    <message>
+        <source>Smooth Chart Lines:</source>
+        <translation>Làm mượt đường biểu đồ:</translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <translation>Tự động</translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation>%1 giây</translation>
+    </message>
+    <message>
+        <source>On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.</source>
+        <translation>Trên trang Biểu đồ, biểu đồ trực tiếp của màn hình chính và biểu đồ trong email bài tập, vẽ các đường công suất, guồng chân và tốc độ dưới dạng trung bình trượt trong khoảng thời gian đã chọn thay cho giá trị thô từng giây. Trên biểu đồ trực tiếp, đó là trung bình của những giây cuối tính đến mỗi điểm. Tự động: 3 giây khi tập; sau khi Dừng, 3 giây cộng thêm 2 cho mỗi 30 phút tập đầy đủ, tối đa 15. Giá trị trung bình, tối đa, vùng, phân bố công suất và tệp FIT vẫn dùng giá trị thô. Mặc định là Tắt.</translation>
+    </message>
+    <message>
+        <source>Virtual Gearing Profile</source>
+        <translation>Cấu hình số ảo</translation>
+    </message>
+    <message>
+        <source>Mixed Terrain (1×24)</source>
+        <translation>Địa hình hỗn hợp (1×24)</translation>
+    </message>
+    <message>
+        <source>Flat</source>
+        <translation>Bằng phẳng</translation>
+    </message>
+    <message>
+        <source>All-Arounder</source>
+        <translation>Đa dụng</translation>
+    </message>
+    <message>
+        <source>Climbing</source>
+        <translation>Leo dốc</translation>
+    </message>
+    <message>
+        <source>Select the same sequential gearing profile as in Rouvy.</source>
+        <translation>Chọn cùng cấu hình chuyển số tuần tự như trong Rouvy.</translation>
     </message>
 </context>
 <context>

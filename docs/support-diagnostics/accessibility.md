@@ -77,3 +77,23 @@ These checks identify whether a control is discoverable, can be activated throug
 
 - Focus, editable-field accessibility semantics, physical keyboard input, Voice Access actions, search filtering and spoken save confirmation are separate stages. QZ's QML UI exposes accessible roles and actions, so the exact control and activation method matter more than a Bluetooth fitness-machine log.
 - In a reviewed Android case, the search and text-field problems were reproduced by another tester; the physical keyboard issue still needed a separate comparison. The reported keyboard layout, interface and activation gesture made that investigation more specific without assuming a fix.
+
+## VoiceOver accepts a text edit, but the setting reverts after saving
+
+### Provide first
+
+- Give the exact QZ build, interface language, iOS/iPadOS version, settings page and field type (numeric or text).
+- Report what VoiceOver announces when focusing the field, activating it, and focusing the individual Save/OK button and the section-level Save button. Distinguish the two buttons.
+- Describe whether the keyboard actually opens, whether the existing value is announced, whether the replacement can be entered, and whether the keyboard offers Done or Return. Do not assume a numeric keypad has either key.
+- After saving, leave Settings and reopen the same page **without restarting QZ**. Report whether the new value is already lost or is lost only after a full restart.
+
+### If still unclear
+
+- Compare the field's individual Save action with the section Save action, using a reversible, non-sensitive test value. If the keyboard has Done/Return, report the result of using it before Save; if it does not, skip that step rather than requiring keyboard confirmation.
+- Check whether a toggle switch in another settings section persists after leaving and reopening Settings. Restore any test settings afterward.
+- Report actual persistence separately from audible or visual save feedback. A spoken confirmation alone is not proof that the new value was stored.
+
+### Why it matters
+
+- A field can open a keyboard without committing its edited value. Losing the value immediately on reopening a page is different from losing it only after restarting the app.
+- A reviewed iOS test found that a numeric field reverted even after both save buttons were activated, whereas toggle changes persisted. The numeric keypad had no Done/Return key. These observations isolate the input/save path for further investigation; they do not establish the underlying cause or a fix.
