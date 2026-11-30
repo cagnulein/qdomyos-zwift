@@ -44,6 +44,14 @@ A confirmed alternative to an unreliable two-device Wi-Fi bridge is to run both 
 
 **Important:** This is an **iOS beta feature**, not a guarantee for older stable versions or Android. iOS background execution and initial virtual-trainer discovery can behave differently from an established connection; test pairing and stability before a long workout. If Zwift cannot initially discover QZ when QZ is backgrounded, see the [Zwift background discovery FAQ](zwift.md).
 
+## QZ crashes with floating metrics and iOS Background Keep Alive enabled. Is there a workaround?
+
+On an affected iOS TestFlight build, try disabling **Settings > Experimental Settings > iOS Background Keep Alive**, fully restarting QZ and leaving **Floating Metrics (Picture in Picture)** enabled. Keep the trainer pairing and other settings unchanged for the comparison.
+
+A rider explicitly confirmed a **50-minute ROUVY session without issues** with Keep Alive off and Picture in Picture on. They separately reported a crash after activating a heart-rate monitor when both features were enabled. This supports a configuration workaround for that tested setup, not a confirmed root cause or a guarantee for other builds and sensors.
+
+With Keep Alive disabled, do not assume QZ will keep running with the screen locked or without the floating window. Verify live metrics and control in a short test first. If the crash persists, use the [iOS floating-metrics diagnostic checklist](../support-diagnostics/crashes.md#ios-floating-metrics-picture-in-picture-freezes-or-qz-exits-when-switching-apps).
+
 ## Can I also keep QZ on one iOS device and run MyWhoosh on another?
 
 **Yes.** The two-device arrangement still works: for example, QZ on an **iPhone** connected to the physical trainer, and **MyWhoosh on an iPad** paired with QZ's virtual trainer.
