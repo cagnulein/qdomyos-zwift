@@ -48,6 +48,21 @@ inline bool decodeMotion(const uint8_t *p, std::size_t n, Motion &out) {
     return true;
 }
 
+// A negative age means no workout notification since start/reset. The console
+// can keep transmitting the last nonzero motion sample while paused.
+inline bool workoutActive(int64_t workoutAgeMs) {
+    return workoutAgeMs >= 0 && workoutAgeMs < workoutTimeoutMs;
+}
+
+inline Motion effectiveMotion(const Motion &raw, bool active) {
+    return active ? raw : Motion{};
+}
+
+// Never integrate across a pause, or across a long gap in motion packets.
+inline int64_t motionIntegrationMs(bool active, int64_t elapsedMs) {
+    return active && elapsedMs > 0 && elapsedMs <= workoutTimeoutMs ? elapsedMs : 0;
+}
+
 // The crank count is 16.8 fixed point; the bike's clock wraps every 64 s.
 // Reject duplicates, resets and implausible deltas; the caller resets after
 // a host-side notification gap so a long pause cannot alias the 16-bit clock.
