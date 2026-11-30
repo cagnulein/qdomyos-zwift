@@ -43,10 +43,16 @@ class heartratebelt : public treadmill {
     void disconnectForGood();
 
   private:
+    void resetGattConnection();
+    bool isCurrentService(QObject *service) const;
+    void scheduleReconnect();
     bool disconnectingForGood = false;
     QLowEnergyService *gattCommunicationChannelService = nullptr;
     QLowEnergyService *gattBatteryService = nullptr;
     QLowEnergyCharacteristic gattNotifyCharacteristic;
+    bool heartServiceConfigured = false;
+    bool batteryServiceConfigured = false;
+    QTimer *reconnectTimer = nullptr;
     QDateTime connectingTime;  // Timestamp when entering connecting state
     static const int CONNECTION_TIMEOUT = 10000; // 10 seconds in milliseconds
     // No heart rate this long after the last one: the sensor is silent and its heart rate becomes 0

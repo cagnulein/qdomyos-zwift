@@ -14,39 +14,68 @@ heartratebelt::heartratebelt() {
     updateTimer->setInterval(1000);  // 1 second
     connect(updateTimer, &QTimer::timeout, this, &heartratebelt::update);
     updateTimer->start();
+    reconnectTimer = new QTimer(this);
+    reconnectTimer->setSingleShot(true);
+    connect(reconnectTimer, &QTimer::timeout, this, [this]() {
+        if (!disconnectingForGood && m_control &&
+            m_control->state() == QLowEnergyController::UnconnectedState) {
+            qDebug() << QStringLiteral("HR GATT reconnect");
+            m_control->connectToDevice();
+        }
+    });
 }
 
 heartratebelt::~heartratebelt() {
-    if (updateTimer) {
-        updateTimer->stop();
-        delete updateTimer;
+    disconnectingForGood = true;
+    reconnectTimer->stop();
+    updateTimer->stop();
+    if (m_control)
+        QObject::disconnect(m_control, nullptr, this, nullptr);
+    resetGattConnection();
+}
+
+void heartratebelt::scheduleReconnect() {
+    if (!disconnectingForGood && m_control &&
+        m_control->state() == QLowEnergyController::UnconnectedState &&
+        !reconnectTimer->isActive())
+        reconnectTimer->start(1000);
+}
+
+void heartratebelt::resetGattConnection() {
+    QLowEnergyService *oldHeart = gattCommunicationChannelService;
+    QLowEnergyService *oldBattery = gattBatteryService;
+    if (oldHeart || oldBattery)
+        qDebug() << QStringLiteral("HR GATT reset") << oldHeart << oldBattery;
+    gattCommunicationChannelService = nullptr;
+    gattBatteryService = nullptr;
+    gattNotifyCharacteristic = QLowEnergyCharacteristic();
+    heartServiceConfigured = false;
+    batteryServiceConfigured = false;
+    for (QLowEnergyService *service : {oldHeart, oldBattery}) {
+        if (service) {
+            QObject::disconnect(service, nullptr, this, nullptr);
+            service->deleteLater();
+        }
     }
 }
 
+bool heartratebelt::isCurrentService(QObject *service) const {
+    return !disconnectingForGood && m_control &&
+           m_control->state() == QLowEnergyController::DiscoveredState &&
+           service && (service == gattCommunicationChannelService || service == gattBatteryService);
+}
+
 void heartratebelt::update() {
-    QSettings settings;
-    
-    // Check if we are in connecting state and more than 10 seconds have passed
-    if (m_control && 
-        m_control->state() == QLowEnergyController::ConnectingState && 
+    // Cached iOS devices must not stay in ConnectingState indefinitely either.
+    if (!disconnectingForGood && m_control &&
+        m_control->state() == QLowEnergyController::ConnectingState &&
         !connectingTime.isNull() &&
-        connectingTime.msecsTo(QDateTime::currentDateTime()) > CONNECTION_TIMEOUT
-#ifdef Q_OS_IOS
-        && !settings.value(QZSettings::ios_cache_heart_device, QZSettings::default_ios_cache_heart_device).toBool()
-#endif
-        ) {
-        
+        connectingTime.msecsTo(QDateTime::currentDateTime()) > CONNECTION_TIMEOUT) {
         emit debug(QStringLiteral("Connection timeout in ConnectingState - disconnecting and retrying..."));
+        connectingTime = QDateTime();
         disconnectBluetooth();
-        connectingTime = QDateTime();  // Reset the timestamp
-        
-        // Reconnect after 1 second
-        QTimer::singleShot(1000, this, [this]() {
-            if (m_control && !disconnectingForGood) {
-                emit debug(QStringLiteral("Attempting to reconnect after timeout..."));
-                m_control->connectToDevice();
-            }
-        });
+        // The controller's UnconnectedState handler owns retry scheduling.
+        scheduleReconnect();
     }
 
     // A watch that stops broadcasting keeps the link up, and a lost link sends nothing more: either way the
@@ -78,12 +107,19 @@ void heartratebelt::disconnectBluetooth() {
 
 void heartratebelt::disconnectForGood() {
     disconnectingForGood = true;
+    reconnectTimer->stop();
     updateTimer->stop();
+    resetGattConnection();
     disconnectBluetooth();
 }
 
 void heartratebelt::characteristicChanged(const QLowEnergyCharacteristic &characteristic, const QByteArray &newValue) {
-    // qDebug() << "characteristicChanged" << characteristic.uuid() << newValue << newValue.length();
+    if (!isCurrentService(sender()) || !characteristic.isValid())
+        return;
+    const auto uuid = characteristic.uuid();
+    if (uuid != QBluetoothUuid(QBluetoothUuid::HeartRateMeasurement) &&
+        uuid != QBluetoothUuid((quint16)0x2A19))
+        return;
     emit packetReceived();
 
     emit debug(QStringLiteral(" << ") + newValue.toHex(' '));
@@ -111,7 +147,9 @@ void heartratebelt::characteristicChanged(const QLowEnergyCharacteristic &charac
         // 0 = UINT8, 1 = UINT16
         bool hrFormat16bit = (flags & 0x01) != 0;
 
-        if (hrFormat16bit && newValue.length() > 2) {
+        if (hrFormat16bit && newValue.length() < 3)
+            return;
+        if (hrFormat16bit) {
             // 16-bit heart rate value
             Heart = (uint16_t)(((uint8_t)newValue[2] << 8) | (uint8_t)newValue[1]);
             index = 3;
@@ -160,13 +198,18 @@ void heartratebelt::characteristicChanged(const QLowEnergyCharacteristic &charac
 }
 
 void heartratebelt::stateChanged(QLowEnergyService::ServiceState state) {
+    auto *service = qobject_cast<QLowEnergyService *>(sender());
+    if (!isCurrentService(service))
+        return;
     QMetaEnum metaEnum = QMetaEnum::fromType<QLowEnergyService::ServiceState>();
     emit debug(QStringLiteral("BTLE stateChanged ") + QString::fromLocal8Bit(metaEnum.valueToKey(state)));
 
     if (state == QLowEnergyService::ServiceDiscovered) {
         // Check if this is the Battery Service
-        QLowEnergyService* service = qobject_cast<QLowEnergyService*>(sender());
-        if (service && service == gattBatteryService) {
+        if (service == gattBatteryService) {
+            if (batteryServiceConfigured)
+                return;
+            batteryServiceConfigured = true;
             // Handle Battery Service
             auto characteristics_list = gattBatteryService->characteristics();
             for (const QLowEnergyCharacteristic &c : qAsConst(characteristics_list)) {
@@ -174,10 +217,10 @@ void heartratebelt::stateChanged(QLowEnergyService::ServiceState state) {
             }
 
             connect(gattBatteryService, &QLowEnergyService::characteristicChanged, this,
-                    &heartratebelt::characteristicChanged);
+                    &heartratebelt::characteristicChanged, Qt::UniqueConnection);
             connect(gattBatteryService,
                     static_cast<void (QLowEnergyService::*)(QLowEnergyService::ServiceError)>(&QLowEnergyService::error),
-                    this, &heartratebelt::errorService);
+                    this, &heartratebelt::errorService, Qt::UniqueConnection);
 
             // Enable notifications for battery level
             for (const QLowEnergyCharacteristic &c : qAsConst(characteristics_list)) {
@@ -185,14 +228,17 @@ void heartratebelt::stateChanged(QLowEnergyService::ServiceState state) {
                     QByteArray descriptor;
                     descriptor.append((char)0x01);
                     descriptor.append((char)0x00);
-                    gattBatteryService->writeDescriptor(
-                        c.descriptor(QBluetoothUuid::ClientCharacteristicConfiguration), descriptor);
+                    const auto ccc = c.descriptor(QBluetoothUuid::ClientCharacteristicConfiguration);
+                    if (ccc.isValid())
+                        gattBatteryService->writeDescriptor(ccc, descriptor);
                 }
             }
             return;
         }
 
-        // Original code for Heart Rate Service
+        // Only configure the current heart-rate service once.
+        if (service != gattCommunicationChannelService || heartServiceConfigured)
+            return;
         auto characteristics_list = gattCommunicationChannelService->characteristics();
         for (const QLowEnergyCharacteristic &c : qAsConst(characteristics_list)) {
             emit debug(QStringLiteral("characteristic ") + c.uuid().toString());
@@ -205,35 +251,48 @@ void heartratebelt::stateChanged(QLowEnergyService::ServiceState state) {
             return;
         }
 
+        const auto ccc = gattNotifyCharacteristic.descriptor(QBluetoothUuid::ClientCharacteristicConfiguration);
+        if (!ccc.isValid()) {
+            qWarning() << QStringLiteral("HR GATT notification descriptor invalid");
+            return;
+        }
+        heartServiceConfigured = true;
         // establish hook into notifications
         connect(gattCommunicationChannelService, &QLowEnergyService::characteristicChanged, this,
-                &heartratebelt::characteristicChanged);
+                &heartratebelt::characteristicChanged, Qt::UniqueConnection);
         connect(gattCommunicationChannelService, &QLowEnergyService::characteristicWritten, this,
-                &heartratebelt::characteristicWritten);
+                &heartratebelt::characteristicWritten, Qt::UniqueConnection);
         connect(gattCommunicationChannelService,
                 static_cast<void (QLowEnergyService::*)(QLowEnergyService::ServiceError)>(&QLowEnergyService::error),
-                this, &heartratebelt::errorService);
+                this, &heartratebelt::errorService, Qt::UniqueConnection);
         connect(gattCommunicationChannelService, &QLowEnergyService::descriptorWritten, this,
-                &heartratebelt::descriptorWritten);
+                &heartratebelt::descriptorWritten, Qt::UniqueConnection);
 
         QByteArray descriptor;
         descriptor.append((char)0x01);
         descriptor.append((char)0x00);
-        gattCommunicationChannelService->writeDescriptor(
-            gattNotifyCharacteristic.descriptor(QBluetoothUuid::ClientCharacteristicConfiguration), descriptor);
+        gattCommunicationChannelService->writeDescriptor(ccc, descriptor);
     }
 }
 
 void heartratebelt::descriptorWritten(const QLowEnergyDescriptor &descriptor, const QByteArray &newValue) {
+    if (!isCurrentService(sender()))
+        return;
     emit debug(QStringLiteral("descriptorWritten ") + descriptor.name() + " " + newValue.toHex(' '));
 }
 
 void heartratebelt::characteristicWritten(const QLowEnergyCharacteristic &characteristic, const QByteArray &newValue) {
+    if (!isCurrentService(sender()))
+        return;
     Q_UNUSED(characteristic);
     emit debug(QStringLiteral("characteristicWritten ") + newValue.toHex(' '));
 }
 
 void heartratebelt::serviceScanDone(void) {
+    if (disconnectingForGood || !m_control || sender() != m_control ||
+        m_control->state() != QLowEnergyController::DiscoveredState ||
+        gattCommunicationChannelService || gattBatteryService)
+        return;
     emit debug(QStringLiteral("serviceScanDone"));
 
     auto services_list = m_control->services();
@@ -241,22 +300,32 @@ void heartratebelt::serviceScanDone(void) {
         qDebug() << QStringLiteral("heartRateBelt services ") << s.toString();
         if (s == QBluetoothUuid::HeartRate) {
             QBluetoothUuid _gattCommunicationChannelServiceId(QBluetoothUuid::HeartRate);
-            gattCommunicationChannelService = m_control->createServiceObject(_gattCommunicationChannelServiceId);
+            gattCommunicationChannelService = m_control->createServiceObject(_gattCommunicationChannelServiceId, this);
+            if (!gattCommunicationChannelService) {
+                qWarning() << QStringLiteral("HR GATT service creation failed");
+                continue;
+            }
             connect(gattCommunicationChannelService, &QLowEnergyService::stateChanged, this,
-                    &heartratebelt::stateChanged);
+                    &heartratebelt::stateChanged, Qt::UniqueConnection);
             gattCommunicationChannelService->discoverDetails();
         }
         else if (s == QBluetoothUuid::BatteryService) {
             QBluetoothUuid _gattBatteryServiceId(QBluetoothUuid::BatteryService);
-            gattBatteryService = m_control->createServiceObject(_gattBatteryServiceId);
+            gattBatteryService = m_control->createServiceObject(_gattBatteryServiceId, this);
+            if (!gattBatteryService) {
+                qWarning() << QStringLiteral("HR GATT service creation failed");
+                continue;
+            }
             connect(gattBatteryService, &QLowEnergyService::stateChanged, this,
-                    &heartratebelt::stateChanged);
+                    &heartratebelt::stateChanged, Qt::UniqueConnection);
             gattBatteryService->discoverDetails();
         }
     }
 }
 
 void heartratebelt::errorService(QLowEnergyService::ServiceError err) {
+    if (!isCurrentService(sender()))
+        return;
     QMetaEnum metaEnum = QMetaEnum::fromType<QLowEnergyService::ServiceError>();
     emit debug(QStringLiteral("heartratebelt::errorService") + QString::fromLocal8Bit(metaEnum.valueToKey(err)) +
                m_control->errorString());
@@ -269,6 +338,8 @@ void heartratebelt::error(QLowEnergyController::Error err) {
 }
 
 void heartratebelt::deviceDiscovered(const QBluetoothDeviceInfo &device) {
+    if (disconnectingForGood || m_control)
+        return;
     QSettings settings;
     
     emit debug(QStringLiteral("Found new device: ") + device.name() + QStringLiteral(" (") +
@@ -297,7 +368,8 @@ void heartratebelt::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                     emit disconnected();
                 });
         connect(m_control, &QLowEnergyController::connected, this, [this]() {
-            Q_UNUSED(this);
+            if (disconnectingForGood || !m_control)
+                return;
             emit debug(QStringLiteral("Controller connected. Search services..."));
             m_control->discoverServices();
         });
@@ -321,9 +393,14 @@ bool heartratebelt::connected() {
 }
 
 void heartratebelt::controllerStateChanged(QLowEnergyController::ControllerState state) {
+    if (sender() != m_control)
+        return;
+    if (state == QLowEnergyController::ClosingState || state == QLowEnergyController::UnconnectedState)
+        resetGattConnection();
     qDebug() << QStringLiteral("controllerStateChanged") << state;
     
     if (state == QLowEnergyController::ConnectingState) {
+        reconnectTimer->stop();
         connectingTime = QDateTime::currentDateTime();
     } else {
         connectingTime = QDateTime();  // Reset timestamp for other states
@@ -331,6 +408,6 @@ void heartratebelt::controllerStateChanged(QLowEnergyController::ControllerState
     
     if (state == QLowEnergyController::UnconnectedState && m_control && !disconnectingForGood) {
         qDebug() << QStringLiteral("trying to connect back again...");
-        connectBackLater();
+        scheduleReconnect();
     }
 }

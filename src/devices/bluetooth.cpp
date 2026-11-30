@@ -3796,7 +3796,8 @@ void bluetooth::connectedAndDiscovered() {
     if (this->device() != nullptr) {
 
 #ifdef Q_OS_IOS
-        if (settings.value(QZSettings::ios_cache_heart_device, QZSettings::default_ios_cache_heart_device).toBool()) {
+        if (!heartRateBelt &&
+            settings.value(QZSettings::ios_cache_heart_device, QZSettings::default_ios_cache_heart_device).toBool()) {
             QString heartRateBeltName =
                 settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name).toString();
             QString b =
@@ -4493,6 +4494,8 @@ void bluetooth::selectGymModeDevice(const QString &deviceName) {
 }
 
 void bluetooth::connectHeartRateBelt(const QBluetoothDeviceInfo &b) {
+    if (heartRateBelt || !this->device())
+        return;
     QSettings settings;
     settings.setValue(QZSettings::hrm_lastdevice_name, b.name());
 
