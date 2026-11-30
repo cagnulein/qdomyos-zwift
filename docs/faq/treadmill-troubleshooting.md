@@ -30,6 +30,8 @@ This setting is especially relevant when the treadmill advertises a usable FTMS 
 
 Note that some treadmill consoles disable their physical controls while an app has an active Bluetooth control connection. That behavior can be firmware-specific and is separate from QZ's protocol selection.
 
+**Horizon Paragon X: Zwift incline does not move the treadmill.** If QZ is already connected and the treadmill supports physical incline control, check that **Simulate Inclination with Speed** is disabled. A Paragon X rider explicitly confirmed that physical incline started following Zwift's hills after disabling this option. Test at a low speed with the emergency stop accessible. This fixed incline control only; the rider's separate stop and stale-speed reporting issues were still under investigation.
+
 ## My Horizon 7.4AT is set to km/h, but QZ shows a value about 1.609 times higher. How can I keep Peloton automatic speed control working?
 
 On some Horizon 7.4AT setups, the proprietary Horizon protocol can report a speed value that QZ interprets as miles per hour even though the treadmill itself is configured for km/h. A typical symptom is that the treadmill shows **0.8** while QZ shows about **1.3 km/h**.
@@ -265,3 +267,13 @@ For Runna to connect to QZ as a treadmill, QZ's **Virtual Device Bluetooth** mus
 With Zwift and any other app that might connect to the treadmill **fully closed**, open **QZ Settings > Treadmill Options > FTMS Treadmill** and select the treadmill's advertised Bluetooth name. Scroll the device list if necessary, confirm the selection, then **fully close and restart QZ** while the treadmill is powered on and advertising. Check that live treadmill metrics appear in QZ before opening Zwift again.
 
 A Yesoul T5 Max owner confirmed that the treadmill was detected after applying the FTMS selection during the QZ restart procedure. This confirms discovery/connection for that setup, not automatic speed or incline control on every T5 Max firmware. Do not force the FTMS profile for unrelated treadmills without checking that they expose the FTMS service.
+
+## My treadmill speed buttons do nothing or immediately reduce the belt to its minimum speed. What should I check?
+
+If QZ displays the treadmill's actual speed correctly and incline control works, but Speed + / Speed - requests are ignored or send the belt straight to its minimum speed, check the configured speed limits before changing the Bluetooth profile.
+
+1. In **QZ Settings > Treadmill Options**, check the maximum treadmill speed (`treadmill_speed_max`). It must be a suitable non-zero value within the machine's rated speed range; a low limit is sufficient for an initial test.
+2. Check that the minimum speed is appropriate (normally 0), and save the settings. **Speed Step** controls the requested increment, not the maximum speed.
+3. Restart QZ and test the speed buttons with other training apps disconnected, at low speed while standing off the belt. Keep the physical Stop button and safety key accessible.
+
+**Confirmed result:** A FitShow treadmill user reported that QZ speed changes were ineffective or reduced the belt to 1 km/h. The debug log showed a maximum speed of 0. Setting a non-zero maximum restored manual speed control. QZ's treadmill code clamps requested speed to this configured maximum. This does not establish that Pause or Stop works; test those separately and always use the physical stop controls if the treadmill does not respond.

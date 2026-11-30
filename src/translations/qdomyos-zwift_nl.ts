@@ -220,6 +220,14 @@ Would you like to do that now?</source>
 Wil je dat nu doen?</translation>
     </message>
     <message>
+        <source>Try the new interface?</source>
+        <translation>De nieuwe interface proberen?</translation>
+    </message>
+    <message>
+        <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
+        <translation>QZ heeft een nieuw uiterlijk voor het hoofdscherm, het zijmenu, de instellingen en de wizard. Je kunt altijd terugschakelen via Instellingen &gt; Algemene interface-opties.</translation>
+    </message>
+    <message>
         <source>Adjustable. Current value: </source>
         <translation>Instelbaar. Huidige waarde: </translation>
     </message>
@@ -1472,7 +1480,7 @@ Wil je de QZ-instellingen bijwerken?</translation>
     </message>
     <message>
         <source>Training programs (*.xml *.zwo *.mrc *.erg *.json *.xsr)</source>
-        <translation>Trainingsprogramma&apos;s (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
+        <translation type="vanished">Trainingsprogramma&apos;s (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
     </message>
     <message>
         <source>All files (*)</source>
@@ -1498,6 +1506,10 @@ Wil je de QZ-instellingen bijwerken?</translation>
         <source>Other folders</source>
         <translation>Andere mappen</translation>
     </message>
+    <message>
+        <source>Training programs</source>
+        <translation>Trainingsprogramma’s</translation>
+    </message>
 </context>
 <context>
     <name>TrainingProgramsListJS</name>
@@ -1507,7 +1519,7 @@ Wil je de QZ-instellingen bijwerken?</translation>
     </message>
     <message>
         <source>Training programs (*.xml *.zwo *.mrc *.erg *.json *.xsr)</source>
-        <translation>Trainingsprogramma&apos;s (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
+        <translation type="vanished">Trainingsprogramma&apos;s (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
     </message>
     <message>
         <source>All files (*)</source>
@@ -1572,6 +1584,10 @@ Wil je de QZ-instellingen bijwerken?</translation>
     <message>
         <source>Start Workout</source>
         <translation>Training starten</translation>
+    </message>
+    <message>
+        <source>Training programs</source>
+        <translation>Trainingsprogramma’s</translation>
     </message>
 </context>
 <context>
@@ -2221,6 +2237,25 @@ Wil je de QZ-instellingen bijwerken?</translation>
         <translation>Doelhelling</translation>
     </message>
     <message>
+        <source>Heart Rate Distribution</source>
+        <translation>Hartslagverdeling</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <extracomment>Chart title: the best average power the user held for 5 seconds, 1 minute, 20 minutes and so on.</extracomment>
+        <translation>Vermogenscurve</translation>
+    </message>
+    <message>
+        <source>{value} s</source>
+        <extracomment>Duration on the power curve axis, for example &quot;15 s&quot;. Keep {value}.</extracomment>
+        <translation>{value} s</translation>
+    </message>
+    <message>
+        <source>{value} min</source>
+        <extracomment>Duration on the power curve axis, for example &quot;20 min&quot;. Keep {value}.</extracomment>
+        <translation>{value} min</translation>
+    </message>
+    <message>
         <source>Peloton Workout in progress!</source>
         <translation>Peloton-training bezig!</translation>
     </message>
@@ -2423,6 +2458,18 @@ Wil je de QZ-instellingen bijwerken?</translation>
     <message>
         <source>1 Mile</source>
         <translation>1 mijl</translation>
+    </message>
+    <message>
+        <source>Full screen</source>
+        <translation>Volledig scherm</translation>
+    </message>
+    <message>
+        <source>Exit full screen</source>
+        <translation>Volledig scherm sluiten</translation>
+    </message>
+    <message>
+        <source>Swipe left or right to switch charts</source>
+        <translation>Veeg naar links of rechts om van grafiek te wisselen</translation>
     </message>
     <message>
         <source>AVG</source>
@@ -3876,6 +3923,22 @@ Bij de eerste start kan dit even duren.</translation>
         <translation>snelheid gewijzigd naar </translation>
     </message>
     <message>
+        <source>Start pressed</source>
+        <extracomment>Text-to-speech: spoken when the workout is started or resumed with the Start button.</extracomment>
+        <translation>Startknop ingedrukt</translation>
+    </message>
+    <message>
+        <source>Stop pressed</source>
+        <extracomment>Text-to-speech: spoken when the workout is stopped with the Stop button.</extracomment>
+        <translation>Stopknop ingedrukt</translation>
+    </message>
+    <message>
+        <source>en</source>
+        <comment>TTS voice language</comment>
+        <extracomment>Text-to-speech: not a word to translate - the code of the language of this translation, such as &quot;de&quot;, &quot;pt_BR&quot; or &quot;zh_CN&quot;. The voice that reads the translated texts aloud is chosen by it.</extracomment>
+        <translation>nl</translation>
+    </message>
+    <message>
         <source>Files of a previous installation restored: %1.</source>
         <translation>Bestanden hersteld: %1.</translation>
     </message>
@@ -4354,6 +4417,14 @@ Bij de eerste start kan dit even duren.</translation>
         <source>Bluetooth is off</source>
         <translation>Bluetooth staat uit</translation>
     </message>
+    <message>
+        <source>The workout was opened but could not be saved.</source>
+        <translation>De training is geopend, maar kon niet worden opgeslagen.</translation>
+    </message>
+    <message>
+        <source>This workout sport does not match the connected device.</source>
+        <translation>De sport van deze training komt niet overeen met het verbonden apparaat.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -4409,7 +4480,7 @@ start de app opnieuw.</translation>
     </message>
     <message>
         <source>The list refreshes automatically every 10 seconds.</source>
-        <translation>De lijst wordt elke 10 seconden automatisch vernieuwd.</translation>
+        <translation type="vanished">De lijst wordt elke 10 seconden automatisch vernieuwd.</translation>
     </message>
     <message>
         <source>Skip</source>
@@ -4596,6 +4667,10 @@ Geef in het volgende venster toegang tot de QZ-map.</translation>
         <translation>Instellingen</translation>
     </message>
     <message>
+        <source>Try the new interface</source>
+        <translation>Probeer de nieuwe interface</translation>
+    </message>
+    <message>
         <source>Workouts History</source>
         <translation>Trainingsgeschiedenis</translation>
     </message>
@@ -4701,7 +4776,7 @@ Geef in het volgende venster toegang tot de QZ-map.</translation>
     </message>
     <message>
         <source>Disabled</source>
-        <translation>Uitgeschakeld</translation>
+        <translation type="vanished">Uitgeschakeld</translation>
     </message>
     <message>
         <source>Camera Cutout</source>
@@ -5283,6 +5358,18 @@ Mag QZ deze waarde wijzigen?
     <message>
         <source>Settings reset: %1</source>
         <translation>Instellingen gereset: %1</translation>
+    </message>
+    <message>
+        <source>Heart Rate Distribution Chart Position</source>
+        <translation>Positie van hartslagverdelingsgrafiek</translation>
+    </message>
+    <message>
+        <source>Power Curve Chart Position</source>
+        <translation>Positie van vermogenscurvegrafiek</translation>
+    </message>
+    <message>
+        <source>Pace Chart Position</source>
+        <translation>Positie van tempografiek</translation>
     </message>
     <message>
         <source>Reset all</source>
@@ -6220,6 +6307,34 @@ Mag QZ deze waarde wijzigen?
     <message>
         <source>Choose which charts to display in the footer: both heart rate and power charts, only heart rate chart, or only power chart.</source>
         <translation>Kies welke grafieken onderaan worden getoond: hartslag en vermogen, alleen hartslag of alleen vermogen.</translation>
+    </message>
+    <message>
+        <source>Smooth Chart Lines:</source>
+        <translation>Grafieklijnen afvlakken:</translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <translation>Auto</translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation>%1 s</translation>
+    </message>
+    <message>
+        <source>On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.</source>
+        <translation>Op de pagina Grafieken, in de livegrafiek van het hoofdscherm en in de grafieken van de trainingsmail worden de lijnen voor vermogen, cadans en snelheid getekend als voortschrijdend gemiddelde over het gekozen venster in plaats van de ruwe waarden per seconde. In de livegrafiek is het het gemiddelde van de laatste seconden tot en met elk punt. Auto: 3 seconden tijdens de training; na Stop 3 seconden plus 2 voor elk volledig halfuur van de training, tot 15. Gemiddelden, maxima, zones, de vermogensverdeling en het FIT-bestand gebruiken nog steeds de ruwe waarden. Standaard is Uit.</translation>
+    </message>
+    <message>
+        <source>Heart Rate Distribution</source>
+        <translation>Hartslagverdeling</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <translation>Vermogenscurve</translation>
+    </message>
+    <message>
+        <source>Pace</source>
+        <translation>Tempo</translation>
     </message>
     <message>
         <source>iOS Live Activity Left Metric:</source>
@@ -8892,6 +9007,106 @@ Standaard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Treadmills whose console does not report calories. Calories come from belt speed, incline and your weight, height, age and sex, using a walking model below your walk-to-run speed (set by your height) and a running model above it. Turn off to use the power-based value instead. A console that reports calories, an external power sensor (Stryd etc.), and Calculate Calories from Heart Rate when it is on, still take priority.</source>
         <translation>Voor loopbanden waarvan de console geen calorieën doorgeeft. De calorieën komen uit bandsnelheid, helling en je gewicht, lengte, leeftijd en geslacht: een wandelmodel onder je overgangssnelheid van wandelen naar hardlopen (bepaald door je lengte) en een hardloopmodel daarboven. Zet uit om in plaats daarvan de op vermogen gebaseerde waarde te gebruiken. Calorieën van een console, een externe vermogenssensor (Stryd enz.) en Calorieën berekenen uit hartslag (als die aan staat) gaan nog steeds voor.</translation>
+    </message>
+    <message>
+        <source>Trixter X-Dream Bike Options (Windows/Linux only)</source>
+        <translation>Trixter X-Dream-fietsopties (alleen Windows/Linux)</translation>
+    </message>
+    <message>
+        <source>Trixter X-Dream Bike Enabled</source>
+        <translation>Trixter X-Dream-fiets ingeschakeld</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable detection of the Trixter X-Dream Bike. Not supported in iOS.</source>
+        <translation>Schakelt de detectie van de Trixter X-Dream-fiets in of uit. Niet ondersteund op iOS.</translation>
+    </message>
+    <message>
+        <source>Initial connection timeout (ms)</source>
+        <translation>Time-out eerste verbinding (ms)</translation>
+    </message>
+    <message>
+        <source>The number of milliseconds the app will wait for data from the bike when searching a port.</source>
+        <translation>Aantal milliseconden dat de app bij het zoeken naar een poort op fietsgegevens wacht.</translation>
+    </message>
+    <message>
+        <source>The number of milliseconds the app will wait for data from the bike when searching a port : </source>
+        <translation>Aantal milliseconden dat de app bij het zoeken naar een poort op fietsgegevens wacht : </translation>
+    </message>
+    <message>
+        <source>Heart Rate Signal Enabled</source>
+        <translation>Hartslagsignaal ingeschakeld</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable the heart rate signal.</source>
+        <translation>Schakelt het hartslagsignaal in of uit.</translation>
+    </message>
+    <message>
+        <source>Steering Enabled</source>
+        <translation>Sturing ingeschakeld</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable steering.</source>
+        <translation>Schakelt de sturing in of uit.</translation>
+    </message>
+    <message>
+        <source>Steering Calibration (Use values from Steering Tile with default calibration)</source>
+        <translation>Stuurkalibratie (gebruik de waarden van de stuurtegel met standaardkalibratie)</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% left.</source>
+        <translation>Ongekalibreerde stuurhoek voor 100% links.</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% left : </source>
+        <translation>Ongekalibreerde stuurhoek voor 100% links : </translation>
+    </message>
+    <message>
+        <source>Leftmost unadjusted steering angle to be mapped to 0 degrees.</source>
+        <translation>Meest linkse ongekalibreerde stuurhoek die aan 0 graden wordt gekoppeld.</translation>
+    </message>
+    <message>
+        <source>Leftmost unadjusted steering angle to be mapped to 0 degrees : </source>
+        <translation>Meest linkse ongekalibreerde stuurhoek die aan 0 graden wordt gekoppeld : </translation>
+    </message>
+    <message>
+        <source>Rightmost unadjusted steering angle to be mapped to 0 degrees.</source>
+        <translation>Meest rechtse ongekalibreerde stuurhoek die aan 0 graden wordt gekoppeld.</translation>
+    </message>
+    <message>
+        <source>Rightmost unadjusted steering angle to be mapped to 0 degrees : </source>
+        <translation>Meest rechtse ongekalibreerde stuurhoek die aan 0 graden wordt gekoppeld : </translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% right.</source>
+        <translation>Ongekalibreerde stuurhoek voor 100% rechts.</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% right : </source>
+        <translation>Ongekalibreerde stuurhoek voor 100% rechts : </translation>
+    </message>
+    <message>
+        <source>Virtual Gearing Profile</source>
+        <translation>Virtueel schakelprofiel</translation>
+    </message>
+    <message>
+        <source>Mixed Terrain (1×24)</source>
+        <translation>Gemengd terrein (1×24)</translation>
+    </message>
+    <message>
+        <source>Flat</source>
+        <translation>Vlak</translation>
+    </message>
+    <message>
+        <source>All-Arounder</source>
+        <translation>Allround</translation>
+    </message>
+    <message>
+        <source>Climbing</source>
+        <translation>Klimmen</translation>
+    </message>
+    <message>
+        <source>Select the same sequential gearing profile as in Rouvy.</source>
+        <translation>Selecteer hetzelfde sequentiële schakelprofiel als in Rouvy.</translation>
     </message>
 </context>
 <context>

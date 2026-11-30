@@ -35,7 +35,7 @@
     <name>Classifica</name>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>ปิด</translation>
     </message>
 </context>
 <context>
@@ -220,7 +220,7 @@ Would you like to do that now?</source>
     </message>
     <message>
         <source>Light</source>
-        <translation type="unfinished"></translation>
+        <translation>สว่าง</translation>
     </message>
     <message>
         <source>Moderate</source>
@@ -319,6 +319,30 @@ Would you like to enable the required services?</source>
     <message>
         <source>Give load control back to the app</source>
         <translation>คืนการควบคุมแรงต้านให้แอป</translation>
+    </message>
+    <message>
+        <source>Auto Resistance is off</source>
+        <translation>ปิดแรงต้านอัตโนมัติอยู่</translation>
+    </message>
+    <message>
+        <source>QZ is not changing the resistance now. Apply: levels from the Resistance, Target R. and preset tiles take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>ขณะนี้ QZ ไม่ได้เปลี่ยนแรงต้าน ใช้: ระดับจากช่องแรงต้าน แรงต้านเป้าหมาย และค่าที่ตั้งไว้ล่วงหน้าจะมีผล โดยแรงต้านอัตโนมัติยังปิดอยู่ คำสั่งจากแอปอื่น (เช่น Zwift) จะยังถูกละเว้น</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>ใช้</translation>
+    </message>
+    <message>
+        <source>Enable Auto Resistance</source>
+        <translation>เปิดแรงต้านอัตโนมัติ</translation>
+    </message>
+    <message>
+        <source>Try the new interface?</source>
+        <translation>ลองอินเทอร์เฟซใหม่หรือไม่?</translation>
+    </message>
+    <message>
+        <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
+        <translation>QZ มีรูปลักษณ์ใหม่สำหรับหน้าจอหลัก เมนูด้านข้าง การตั้งค่า และตัวช่วยตั้งค่า คุณสามารถกลับไปใช้แบบเดิมได้ทุกเมื่อที่ การตั้งค่า &gt; ตัวเลือก UI ทั่วไป</translation>
     </message>
 </context>
 <context>
@@ -581,7 +605,7 @@ Would you like to enable the required services?</source>
     <name>PreviewChart</name>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>ปิด</translation>
     </message>
 </context>
 <context>
@@ -1190,7 +1214,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>ปิด</translation>
     </message>
     <message>
         <source>Cancel</source>
@@ -1206,7 +1230,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Apply</source>
-        <translation type="unfinished"></translation>
+        <translation>ใช้</translation>
     </message>
     <message>
         <source>Reset</source>
@@ -1432,10 +1456,6 @@ Do you want to update QZ settings?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Training programs (*.xml *.zwo *.mrc *.erg *.json *.xsr)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>All files (*)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1459,15 +1479,15 @@ Do you want to update QZ settings?</source>
         <source>Other folders</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Training programs</source>
+        <translation>โปรแกรมการฝึก</translation>
+    </message>
 </context>
 <context>
     <name>TrainingProgramsListJS</name>
     <message>
         <source>Please choose a file</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Training programs (*.xml *.zwo *.mrc *.erg *.json *.xsr)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1529,6 +1549,10 @@ Do you want to update QZ settings?</source>
     <message>
         <source>Show more</source>
         <translation>แสดงเพิ่มเติม</translation>
+    </message>
+    <message>
+        <source>Training programs</source>
+        <translation>โปรแกรมการฝึก</translation>
     </message>
 </context>
 <context>
@@ -2168,6 +2192,25 @@ Do you want to update QZ settings?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Heart Rate Distribution</source>
+        <translation>การกระจายอัตราการเต้นของหัวใจ</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <extracomment>Chart title: the best average power the user held for 5 seconds, 1 minute, 20 minutes and so on.</extracomment>
+        <translation>เส้นโค้งกำลัง</translation>
+    </message>
+    <message>
+        <source>{value} s</source>
+        <extracomment>Duration on the power curve axis, for example &quot;15 s&quot;. Keep {value}.</extracomment>
+        <translation>{value} วิ</translation>
+    </message>
+    <message>
+        <source>{value} min</source>
+        <extracomment>Duration on the power curve axis, for example &quot;20 min&quot;. Keep {value}.</extracomment>
+        <translation>{value} นาที</translation>
+    </message>
+    <message>
         <source>Peloton Workout in progress!</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2455,7 +2498,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>ปิด</translation>
     </message>
     <message>
         <source>Start/Pause</source>
@@ -2566,6 +2609,18 @@ Do you want to update QZ settings?</source>
         <source>Default</source>
         <extracomment>Workout editor, &quot;HR PID actuator&quot; option: use the global &quot;PID HR actuator&quot; setting.</extracomment>
         <translation>ค่าเริ่มต้น</translation>
+    </message>
+    <message>
+        <source>Full screen</source>
+        <translation>เต็มหน้าจอ</translation>
+    </message>
+    <message>
+        <source>Exit full screen</source>
+        <translation>ออกจากโหมดเต็มหน้าจอ</translation>
+    </message>
+    <message>
+        <source>Swipe left or right to switch charts</source>
+        <translation>ปัดไปทางซ้ายหรือขวาเพื่อสลับกราฟ</translation>
     </message>
 </context>
 <context>
@@ -2744,7 +2799,7 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>ปิด</translation>
     </message>
     <message>
         <source>Select Your Fitness Device</source>
@@ -3097,7 +3152,7 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>ปิด</translation>
     </message>
     <message>
         <source>Filter by date</source>
@@ -3815,6 +3870,22 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Start pressed</source>
+        <extracomment>Text-to-speech: spoken when the workout is started or resumed with the Start button.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop pressed</source>
+        <extracomment>Text-to-speech: spoken when the workout is stopped with the Stop button.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>en</source>
+        <comment>TTS voice language</comment>
+        <extracomment>Text-to-speech: not a word to translate - the code of the language of this translation, such as &quot;de&quot;, &quot;pt_BR&quot; or &quot;zh_CN&quot;. The voice that reads the translated texts aloud is chosen by it.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Files of a previous installation restored: %1.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4281,6 +4352,18 @@ The following questions will customize QZ for your equipment and goals.</source>
         <source>Bluetooth is off</source>
         <translation>Bluetooth ปิดอยู่</translation>
     </message>
+    <message>
+        <source>Connecting to %1...</source>
+        <translation>กำลังเชื่อมต่อกับ %1...</translation>
+    </message>
+    <message>
+        <source>The workout was opened but could not be saved.</source>
+        <translation>เปิดการออกกำลังกายแล้ว แต่ไม่สามารถบันทึกได้</translation>
+    </message>
+    <message>
+        <source>This workout sport does not match the connected device.</source>
+        <translation>ประเภทกีฬาของการออกกำลังกายนี้ไม่ตรงกับอุปกรณ์ที่เชื่อมต่อ</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -4325,10 +4408,6 @@ restart the app.</source>
     </message>
     <message>
         <source>Select a device</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>The list refreshes automatically every 10 seconds.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4513,10 +4592,6 @@ In the next window, allow access to the QZ folder.</source>
     </message>
     <message>
         <source>Press back again to exit</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Disabled</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4779,6 +4854,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Rower</source>
         <translation>เครื่องกรรเชียงบก</translation>
+    </message>
+    <message>
+        <source>Try the new interface</source>
+        <translation>ลองอินเทอร์เฟซใหม่</translation>
     </message>
 </context>
 <context>
@@ -5080,6 +5159,18 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Settings reset: %1</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Heart Rate Distribution Chart Position</source>
+        <translation>ตำแหน่งกราฟการกระจายอัตราการเต้นของหัวใจ</translation>
+    </message>
+    <message>
+        <source>Power Curve Chart Position</source>
+        <translation>ตำแหน่งกราฟเส้นโค้งกำลัง</translation>
+    </message>
+    <message>
+        <source>Pace Chart Position</source>
+        <translation>ตำแหน่งกราฟเพซ</translation>
     </message>
     <message>
         <source>Reset all</source>
@@ -5979,6 +6070,18 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Choose which charts to display in the footer: both heart rate and power charts, only heart rate chart, or only power chart.</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Heart Rate Distribution</source>
+        <translation>การกระจายอัตราการเต้นของหัวใจ</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <translation>เส้นโค้งกำลัง</translation>
+    </message>
+    <message>
+        <source>Pace</source>
+        <translation>เพซ</translation>
     </message>
     <message>
         <source>iOS Live Activity Left Metric:</source>
@@ -8645,6 +8748,211 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Use Console Gears</source>
         <translation>ใช้เกียร์จากคอนโซล</translation>
+    </message>
+    <message>
+        <source>Reset section?</source>
+        <translation>รีเซ็ตส่วนนี้หรือไม่?</translation>
+    </message>
+    <message>
+        <source>Settings in “%2” that go back to their default values: %1</source>
+        <translation>การตั้งค่าใน “%2” ที่จะกลับไปเป็นค่าเริ่มต้น: %1</translation>
+    </message>
+    <message>
+        <source>Reset section</source>
+        <translation>รีเซ็ตส่วน</translation>
+    </message>
+    <message>
+        <source>Treadmill Calories from Walking/Running Model</source>
+        <translation>แคลอรีของลู่วิ่งจากแบบจำลองการเดิน/วิ่ง</translation>
+    </message>
+    <message>
+        <source>Treadmills whose console does not report calories. Calories come from belt speed, incline and your weight, height, age and sex, using a walking model below your walk-to-run speed (set by your height) and a running model above it. Turn off to use the power-based value instead. A console that reports calories, an external power sensor (Stryd etc.), and Calculate Calories from Heart Rate when it is on, still take priority.</source>
+        <translation>สำหรับลู่วิ่งที่คอนโซลไม่รายงานแคลอรี ระบบคำนวณแคลอรีจากความเร็วสายพาน ความชัน น้ำหนัก ส่วนสูง อายุ และเพศ โดยใช้แบบจำลองการเดินเมื่อความเร็วต่ำกว่าจุดเปลี่ยนจากเดินเป็นวิ่ง (กำหนดจากส่วนสูง) และแบบจำลองการวิ่งเมื่อสูงกว่า ปิดเพื่อใช้ค่าที่คำนวณจากกำลังแทน คอนโซลที่รายงานแคลอรี เซ็นเซอร์กำลังภายนอก (Stryd ฯลฯ) และการคำนวณแคลอรีจากอัตราการเต้นหัวใจเมื่อเปิดใช้งานยังคงมีลำดับความสำคัญสูงกว่า</translation>
+    </message>
+    <message>
+        <source>Trixter X-Dream Bike Options (Windows/Linux only)</source>
+        <translation>ตัวเลือกจักรยาน Trixter X-Dream (เฉพาะ Windows/Linux)</translation>
+    </message>
+    <message>
+        <source>Trixter X-Dream Bike Enabled</source>
+        <translation>เปิดใช้งานจักรยาน Trixter X-Dream</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable detection of the Trixter X-Dream Bike. Not supported in iOS.</source>
+        <translation>เปิดหรือปิดการตรวจจับจักรยาน Trixter X-Dream ไม่รองรับบน iOS</translation>
+    </message>
+    <message>
+        <source>Initial connection timeout (ms)</source>
+        <translation>ระยะหมดเวลาการเชื่อมต่อครั้งแรก (ms)</translation>
+    </message>
+    <message>
+        <source>The number of milliseconds the app will wait for data from the bike when searching a port.</source>
+        <translation>จำนวนมิลลิวินาทีที่แอปจะรอข้อมูลจากจักรยานเมื่อค้นหาพอร์ต</translation>
+    </message>
+    <message>
+        <source>The number of milliseconds the app will wait for data from the bike when searching a port : </source>
+        <translation>จำนวนมิลลิวินาทีที่แอปจะรอข้อมูลจากจักรยานเมื่อค้นหาพอร์ต : </translation>
+    </message>
+    <message>
+        <source>Heart Rate Signal Enabled</source>
+        <translation>เปิดสัญญาณอัตราการเต้นหัวใจ</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable the heart rate signal.</source>
+        <translation>เปิดหรือปิดสัญญาณอัตราการเต้นหัวใจ</translation>
+    </message>
+    <message>
+        <source>Steering Enabled</source>
+        <translation>เปิดการบังคับเลี้ยว</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable steering.</source>
+        <translation>เปิดหรือปิดการบังคับเลี้ยว</translation>
+    </message>
+    <message>
+        <source>Steering Calibration (Use values from Steering Tile with default calibration)</source>
+        <translation>การปรับเทียบการบังคับเลี้ยว (ใช้ค่าจากช่องการบังคับเลี้ยวเมื่อใช้การปรับเทียบเริ่มต้น)</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% left.</source>
+        <translation>มุมบังคับเลี้ยวก่อนปรับเทียบที่ตรงกับการเลี้ยวซ้าย 100%</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% left : </source>
+        <translation>มุมบังคับเลี้ยวก่อนปรับเทียบที่ตรงกับการเลี้ยวซ้าย 100% : </translation>
+    </message>
+    <message>
+        <source>Leftmost unadjusted steering angle to be mapped to 0 degrees.</source>
+        <translation>มุมบังคับเลี้ยวก่อนปรับเทียบซ้ายสุดที่จะจับคู่กับ 0 องศา</translation>
+    </message>
+    <message>
+        <source>Leftmost unadjusted steering angle to be mapped to 0 degrees : </source>
+        <translation>มุมบังคับเลี้ยวก่อนปรับเทียบซ้ายสุดที่จะจับคู่กับ 0 องศา : </translation>
+    </message>
+    <message>
+        <source>Rightmost unadjusted steering angle to be mapped to 0 degrees.</source>
+        <translation>มุมบังคับเลี้ยวก่อนปรับเทียบขวาสุดที่จะจับคู่กับ 0 องศา</translation>
+    </message>
+    <message>
+        <source>Rightmost unadjusted steering angle to be mapped to 0 degrees : </source>
+        <translation>มุมบังคับเลี้ยวก่อนปรับเทียบขวาสุดที่จะจับคู่กับ 0 องศา : </translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% right.</source>
+        <translation>มุมบังคับเลี้ยวก่อนปรับเทียบที่ตรงกับการเลี้ยวขวา 100%</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% right : </source>
+        <translation>มุมบังคับเลี้ยวก่อนปรับเทียบที่ตรงกับการเลี้ยวขวา 100% : </translation>
+    </message>
+    <message>
+        <source>Modern interface</source>
+        <translation>อินเทอร์เฟซสมัยใหม่</translation>
+    </message>
+    <message>
+        <source>New look of the main screen, the side menu, the settings and the wizard. Turn it off to get the classic look back.</source>
+        <translation>รูปลักษณ์ใหม่ของหน้าจอหลัก เมนูด้านข้าง การตั้งค่า และตัวช่วยตั้งค่า ปิดเพื่อกลับไปใช้รูปลักษณ์คลาสสิก</translation>
+    </message>
+    <message>
+        <source>Appearance</source>
+        <translation>รูปลักษณ์</translation>
+    </message>
+    <message>
+        <source>As on the phone</source>
+        <translation>ตามโทรศัพท์</translation>
+    </message>
+    <message>
+        <source>Dark</source>
+        <translation>มืด</translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <extracomment>Colour theme: the light one (not &quot;easy&quot; as in the effort scale)</extracomment>
+        <translation>สว่าง</translation>
+    </message>
+    <message>
+        <source>Theme</source>
+        <translation>ธีม</translation>
+    </message>
+    <message>
+        <source>Graphite</source>
+        <translation>กราไฟต์</translation>
+    </message>
+    <message>
+        <source>Black / white</source>
+        <translation>ดำ / ขาว</translation>
+    </message>
+    <message>
+        <source>Midnight blue</source>
+        <translation>น้ำเงินมิดไนต์</translation>
+    </message>
+    <message>
+        <source>Accent color</source>
+        <translation>สีเน้น</translation>
+    </message>
+    <message>
+        <source>Violet</source>
+        <translation>ม่วง</translation>
+    </message>
+    <message>
+        <source>Blue</source>
+        <translation>น้ำเงิน</translation>
+    </message>
+    <message>
+        <source>Teal</source>
+        <translation>เขียวอมฟ้า</translation>
+    </message>
+    <message>
+        <source>Green</source>
+        <translation>เขียว</translation>
+    </message>
+    <message>
+        <source>Orange</source>
+        <translation>ส้ม</translation>
+    </message>
+    <message>
+        <source>Pink</source>
+        <translation>ชมพู</translation>
+    </message>
+    <message>
+        <source>Smooth Chart Lines:</source>
+        <translation>ปรับเส้นกราฟให้เรียบ:</translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <translation>อัตโนมัติ</translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation>%1 วินาที</translation>
+    </message>
+    <message>
+        <source>On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.</source>
+        <translation>ในหน้ากราฟ กราฟสดบนหน้าจอหลัก และกราฟในอีเมลการออกกำลังกาย ให้แสดงเส้นกำลัง รอบขา และความเร็วเป็นค่าเฉลี่ยเคลื่อนที่ในช่วงเวลาที่เลือกแทนค่าดิบรายวินาที สำหรับกราฟสดจะใช้ค่าเฉลี่ยของวินาทีล่าสุดจนถึงแต่ละจุด อัตโนมัติ: 3 วินาทีระหว่างออกกำลังกาย หลังหยุด 3 วินาทีบวก 2 วินาทีต่อการออกกำลังกายครบ 30 นาที สูงสุด 15 วินาที ค่าเฉลี่ย ค่าสูงสุด โซน การกระจายกำลัง และไฟล์ FIT ยังคงใช้ค่าดิบ ค่าเริ่มต้นคือปิด</translation>
+    </message>
+    <message>
+        <source>Virtual Gearing Profile</source>
+        <translation>โปรไฟล์เกียร์เสมือน</translation>
+    </message>
+    <message>
+        <source>Mixed Terrain (1×24)</source>
+        <translation>ภูมิประเทศผสม (1×24)</translation>
+    </message>
+    <message>
+        <source>Flat</source>
+        <translation>ทางราบ</translation>
+    </message>
+    <message>
+        <source>All-Arounder</source>
+        <translation>อเนกประสงค์</translation>
+    </message>
+    <message>
+        <source>Climbing</source>
+        <translation>ทางขึ้น</translation>
+    </message>
+    <message>
+        <source>Select the same sequential gearing profile as in Rouvy.</source>
+        <translation>เลือกโปรไฟล์เปลี่ยนเกียร์ตามลำดับแบบเดียวกับใน Rouvy</translation>
     </message>
 </context>
 <context>

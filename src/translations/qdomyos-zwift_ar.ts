@@ -35,7 +35,7 @@
     <name>Classifica</name>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>إغلاق</translation>
     </message>
 </context>
 <context>
@@ -220,7 +220,7 @@ Would you like to do that now?</source>
     </message>
     <message>
         <source>Light</source>
-        <translation type="unfinished"></translation>
+        <translation>فاتح</translation>
     </message>
     <message>
         <source>Moderate</source>
@@ -319,6 +319,30 @@ Would you like to enable the required services?</source>
     <message>
         <source>Give load control back to the app</source>
         <translation>إعادة التحكم في الحمل إلى التطبيق</translation>
+    </message>
+    <message>
+        <source>Auto Resistance is off</source>
+        <translation>المقاومة التلقائية متوقفة</translation>
+    </message>
+    <message>
+        <source>QZ is not changing the resistance now. Apply: levels from the Resistance, Target R. and preset tiles take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>لا يغيّر QZ المقاومة الآن. تطبيق: تسري المستويات من مربعات المقاومة والمقاومة المستهدفة والإعدادات المسبقة مع بقاء المقاومة التلقائية متوقفة. يستمر تجاهل الأوامر من التطبيقات (مثل Zwift).</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>تطبيق</translation>
+    </message>
+    <message>
+        <source>Enable Auto Resistance</source>
+        <translation>تمكين المقاومة التلقائية</translation>
+    </message>
+    <message>
+        <source>Try the new interface?</source>
+        <translation>هل تريد تجربة الواجهة الجديدة؟</translation>
+    </message>
+    <message>
+        <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
+        <translation>لدى QZ مظهر جديد للشاشة الرئيسية والقائمة الجانبية والإعدادات والمعالج. يمكنك العودة في أي وقت من الإعدادات &gt; خيارات الواجهة العامة.</translation>
     </message>
 </context>
 <context>
@@ -581,7 +605,7 @@ Would you like to enable the required services?</source>
     <name>PreviewChart</name>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>إغلاق</translation>
     </message>
 </context>
 <context>
@@ -1190,7 +1214,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>إغلاق</translation>
     </message>
     <message>
         <source>Cancel</source>
@@ -1206,7 +1230,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Apply</source>
-        <translation type="unfinished"></translation>
+        <translation>تطبيق</translation>
     </message>
     <message>
         <source>Reset</source>
@@ -1432,10 +1456,6 @@ Do you want to update QZ settings?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Training programs (*.xml *.zwo *.mrc *.erg *.json *.xsr)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>All files (*)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1459,15 +1479,15 @@ Do you want to update QZ settings?</source>
         <source>Other folders</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Training programs</source>
+        <translation>برامج التدريب</translation>
+    </message>
 </context>
 <context>
     <name>TrainingProgramsListJS</name>
     <message>
         <source>Please choose a file</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Training programs (*.xml *.zwo *.mrc *.erg *.json *.xsr)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1529,6 +1549,10 @@ Do you want to update QZ settings?</source>
     <message>
         <source>Show more</source>
         <translation>عرض المزيد</translation>
+    </message>
+    <message>
+        <source>Training programs</source>
+        <translation>برامج التدريب</translation>
     </message>
 </context>
 <context>
@@ -2168,6 +2192,25 @@ Do you want to update QZ settings?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Heart Rate Distribution</source>
+        <translation>توزيع معدل ضربات القلب</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <extracomment>Chart title: the best average power the user held for 5 seconds, 1 minute, 20 minutes and so on.</extracomment>
+        <translation>منحنى القدرة</translation>
+    </message>
+    <message>
+        <source>{value} s</source>
+        <extracomment>Duration on the power curve axis, for example &quot;15 s&quot;. Keep {value}.</extracomment>
+        <translation>{value} ث</translation>
+    </message>
+    <message>
+        <source>{value} min</source>
+        <extracomment>Duration on the power curve axis, for example &quot;20 min&quot;. Keep {value}.</extracomment>
+        <translation>{value} د</translation>
+    </message>
+    <message>
         <source>Peloton Workout in progress!</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2455,7 +2498,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>إغلاق</translation>
     </message>
     <message>
         <source>Start/Pause</source>
@@ -2566,6 +2609,18 @@ Do you want to update QZ settings?</source>
         <source>Default</source>
         <extracomment>Workout editor, &quot;HR PID actuator&quot; option: use the global &quot;PID HR actuator&quot; setting.</extracomment>
         <translation>افتراضي</translation>
+    </message>
+    <message>
+        <source>Full screen</source>
+        <translation>ملء الشاشة</translation>
+    </message>
+    <message>
+        <source>Exit full screen</source>
+        <translation>الخروج من ملء الشاشة</translation>
+    </message>
+    <message>
+        <source>Swipe left or right to switch charts</source>
+        <translation>اسحب يسارًا أو يمينًا للتبديل بين المخططات</translation>
     </message>
 </context>
 <context>
@@ -2744,7 +2799,7 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>إغلاق</translation>
     </message>
     <message>
         <source>Select Your Fitness Device</source>
@@ -3097,7 +3152,7 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>إغلاق</translation>
     </message>
     <message>
         <source>Filter by date</source>
@@ -3815,6 +3870,22 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Start pressed</source>
+        <extracomment>Text-to-speech: spoken when the workout is started or resumed with the Start button.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop pressed</source>
+        <extracomment>Text-to-speech: spoken when the workout is stopped with the Stop button.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>en</source>
+        <comment>TTS voice language</comment>
+        <extracomment>Text-to-speech: not a word to translate - the code of the language of this translation, such as &quot;de&quot;, &quot;pt_BR&quot; or &quot;zh_CN&quot;. The voice that reads the translated texts aloud is chosen by it.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Files of a previous installation restored: %1.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4281,6 +4352,18 @@ The following questions will customize QZ for your equipment and goals.</source>
         <source>Bluetooth is off</source>
         <translation>Bluetooth مغلق</translation>
     </message>
+    <message>
+        <source>Connecting to %1...</source>
+        <translation>جارٍ الاتصال بـ %1...</translation>
+    </message>
+    <message>
+        <source>The workout was opened but could not be saved.</source>
+        <translation>تم فتح التمرين ولكن تعذر حفظه.</translation>
+    </message>
+    <message>
+        <source>This workout sport does not match the connected device.</source>
+        <translation>نوع الرياضة في هذا التمرين لا يتطابق مع الجهاز المتصل.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -4325,10 +4408,6 @@ restart the app.</source>
     </message>
     <message>
         <source>Select a device</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>The list refreshes automatically every 10 seconds.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4513,10 +4592,6 @@ In the next window, allow access to the QZ folder.</source>
     </message>
     <message>
         <source>Press back again to exit</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Disabled</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4779,6 +4854,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Rower</source>
         <translation>جهاز التجديف</translation>
+    </message>
+    <message>
+        <source>Try the new interface</source>
+        <translation>جرّب الواجهة الجديدة</translation>
     </message>
 </context>
 <context>
@@ -5080,6 +5159,18 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Settings reset: %1</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Heart Rate Distribution Chart Position</source>
+        <translation>موضع مخطط توزيع معدل ضربات القلب</translation>
+    </message>
+    <message>
+        <source>Power Curve Chart Position</source>
+        <translation>موضع مخطط منحنى القدرة</translation>
+    </message>
+    <message>
+        <source>Pace Chart Position</source>
+        <translation>موضع مخطط الوتيرة</translation>
     </message>
     <message>
         <source>Reset all</source>
@@ -5979,6 +6070,18 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Choose which charts to display in the footer: both heart rate and power charts, only heart rate chart, or only power chart.</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Heart Rate Distribution</source>
+        <translation>توزيع معدل ضربات القلب</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <translation>منحنى القدرة</translation>
+    </message>
+    <message>
+        <source>Pace</source>
+        <translation>الوتيرة</translation>
     </message>
     <message>
         <source>iOS Live Activity Left Metric:</source>
@@ -8645,6 +8748,211 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Use Console Gears</source>
         <translation>استخدام تروس وحدة التحكم</translation>
+    </message>
+    <message>
+        <source>Reset section?</source>
+        <translation>إعادة ضبط القسم؟</translation>
+    </message>
+    <message>
+        <source>Settings in “%2” that go back to their default values: %1</source>
+        <translation>الإعدادات في «%2» التي ستعود إلى قيمها الافتراضية: %1</translation>
+    </message>
+    <message>
+        <source>Reset section</source>
+        <translation>إعادة ضبط القسم</translation>
+    </message>
+    <message>
+        <source>Treadmill Calories from Walking/Running Model</source>
+        <translation>سعرات جهاز المشي وفق نموذج المشي/الجري</translation>
+    </message>
+    <message>
+        <source>Treadmills whose console does not report calories. Calories come from belt speed, incline and your weight, height, age and sex, using a walking model below your walk-to-run speed (set by your height) and a running model above it. Turn off to use the power-based value instead. A console that reports calories, an external power sensor (Stryd etc.), and Calculate Calories from Heart Rate when it is on, still take priority.</source>
+        <translation>لأجهزة المشي التي لا تعرض وحدتها السعرات الحرارية. تُحسب السعرات من سرعة السير والميل والوزن والطول والعمر والجنس، باستخدام نموذج المشي دون سرعة الانتقال من المشي إلى الجري (المحددة حسب الطول) ونموذج الجري فوقها. أوقف هذا الخيار لاستخدام القيمة المستندة إلى القدرة. تظل الأولوية لوحدة التحكم التي تبلغ عن السعرات، ومستشعر القدرة الخارجي (مثل Stryd)، وحساب السعرات من معدل ضربات القلب عند تفعيله.</translation>
+    </message>
+    <message>
+        <source>Trixter X-Dream Bike Options (Windows/Linux only)</source>
+        <translation>خيارات دراجة Trixter X-Dream (Windows/Linux فقط)</translation>
+    </message>
+    <message>
+        <source>Trixter X-Dream Bike Enabled</source>
+        <translation>دراجة Trixter X-Dream مفعّلة</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable detection of the Trixter X-Dream Bike. Not supported in iOS.</source>
+        <translation>تمكين أو تعطيل اكتشاف دراجة Trixter X-Dream. غير مدعوم على iOS.</translation>
+    </message>
+    <message>
+        <source>Initial connection timeout (ms)</source>
+        <translation>مهلة الاتصال الأولي (مللي ثانية)</translation>
+    </message>
+    <message>
+        <source>The number of milliseconds the app will wait for data from the bike when searching a port.</source>
+        <translation>عدد المللي ثواني التي ينتظرها التطبيق للحصول على بيانات الدراجة عند البحث عن منفذ.</translation>
+    </message>
+    <message>
+        <source>The number of milliseconds the app will wait for data from the bike when searching a port : </source>
+        <translation>عدد المللي ثواني التي ينتظرها التطبيق للحصول على بيانات الدراجة عند البحث عن منفذ : </translation>
+    </message>
+    <message>
+        <source>Heart Rate Signal Enabled</source>
+        <translation>إشارة معدل ضربات القلب مفعّلة</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable the heart rate signal.</source>
+        <translation>تمكين أو تعطيل إشارة معدل ضربات القلب.</translation>
+    </message>
+    <message>
+        <source>Steering Enabled</source>
+        <translation>التوجيه مفعّل</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable steering.</source>
+        <translation>تمكين أو تعطيل التوجيه.</translation>
+    </message>
+    <message>
+        <source>Steering Calibration (Use values from Steering Tile with default calibration)</source>
+        <translation>معايرة التوجيه (استخدم قيم مربع التوجيه مع المعايرة الافتراضية)</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% left.</source>
+        <translation>زاوية التوجيه غير المعايرة المقابلة لـ 100% إلى اليسار.</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% left : </source>
+        <translation>زاوية التوجيه غير المعايرة المقابلة لـ 100% إلى اليسار : </translation>
+    </message>
+    <message>
+        <source>Leftmost unadjusted steering angle to be mapped to 0 degrees.</source>
+        <translation>أقصى زاوية توجيه غير معايرة إلى اليسار تُطابق 0 درجة.</translation>
+    </message>
+    <message>
+        <source>Leftmost unadjusted steering angle to be mapped to 0 degrees : </source>
+        <translation>أقصى زاوية توجيه غير معايرة إلى اليسار تُطابق 0 درجة : </translation>
+    </message>
+    <message>
+        <source>Rightmost unadjusted steering angle to be mapped to 0 degrees.</source>
+        <translation>أقصى زاوية توجيه غير معايرة إلى اليمين تُطابق 0 درجة.</translation>
+    </message>
+    <message>
+        <source>Rightmost unadjusted steering angle to be mapped to 0 degrees : </source>
+        <translation>أقصى زاوية توجيه غير معايرة إلى اليمين تُطابق 0 درجة : </translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% right.</source>
+        <translation>زاوية التوجيه غير المعايرة المقابلة لـ 100% إلى اليمين.</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% right : </source>
+        <translation>زاوية التوجيه غير المعايرة المقابلة لـ 100% إلى اليمين : </translation>
+    </message>
+    <message>
+        <source>Modern interface</source>
+        <translation>واجهة حديثة</translation>
+    </message>
+    <message>
+        <source>New look of the main screen, the side menu, the settings and the wizard. Turn it off to get the classic look back.</source>
+        <translation>مظهر جديد للشاشة الرئيسية والقائمة الجانبية والإعدادات والمعالج. أوقفه لاستعادة المظهر الكلاسيكي.</translation>
+    </message>
+    <message>
+        <source>Appearance</source>
+        <translation>المظهر</translation>
+    </message>
+    <message>
+        <source>As on the phone</source>
+        <translation>مثل الهاتف</translation>
+    </message>
+    <message>
+        <source>Dark</source>
+        <translation>داكن</translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <extracomment>Colour theme: the light one (not &quot;easy&quot; as in the effort scale)</extracomment>
+        <translation>فاتح</translation>
+    </message>
+    <message>
+        <source>Theme</source>
+        <translation>السمة</translation>
+    </message>
+    <message>
+        <source>Graphite</source>
+        <translation>غرافيت</translation>
+    </message>
+    <message>
+        <source>Black / white</source>
+        <translation>أسود / أبيض</translation>
+    </message>
+    <message>
+        <source>Midnight blue</source>
+        <translation>أزرق ليلي</translation>
+    </message>
+    <message>
+        <source>Accent color</source>
+        <translation>لون التمييز</translation>
+    </message>
+    <message>
+        <source>Violet</source>
+        <translation>بنفسجي</translation>
+    </message>
+    <message>
+        <source>Blue</source>
+        <translation>أزرق</translation>
+    </message>
+    <message>
+        <source>Teal</source>
+        <translation>أزرق مخضر</translation>
+    </message>
+    <message>
+        <source>Green</source>
+        <translation>أخضر</translation>
+    </message>
+    <message>
+        <source>Orange</source>
+        <translation>برتقالي</translation>
+    </message>
+    <message>
+        <source>Pink</source>
+        <translation>وردي</translation>
+    </message>
+    <message>
+        <source>Smooth Chart Lines:</source>
+        <translation>تنعيم خطوط المخططات:</translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <translation>تلقائي</translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation>%1 ث</translation>
+    </message>
+    <message>
+        <source>On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.</source>
+        <translation>في صفحة المخططات والمخطط المباشر للشاشة الرئيسية ومخططات البريد الإلكتروني للتمرين، تُرسم خطوط القدرة ومعدل التدوير والسرعة كمتوسط متحرك ضمن النافذة الزمنية المختارة بدلًا من القيم الخام لكل ثانية. في المخطط المباشر يُستخدم متوسط الثواني الأخيرة حتى كل نقطة. تلقائي: 3 ثوانٍ أثناء التمرين؛ بعد الإيقاف 3 ثوانٍ بالإضافة إلى ثانيتين لكل 30 دقيقة كاملة من التمرين، حتى 15 ثانية. تظل المتوسطات والقيم القصوى والمناطق وتوزيع القدرة وملف FIT مستندة إلى القيم الخام. الافتراضي هو الإيقاف.</translation>
+    </message>
+    <message>
+        <source>Virtual Gearing Profile</source>
+        <translation>ملف التروس الافتراضية</translation>
+    </message>
+    <message>
+        <source>Mixed Terrain (1×24)</source>
+        <translation>تضاريس مختلطة (1×24)</translation>
+    </message>
+    <message>
+        <source>Flat</source>
+        <translation>مسطح</translation>
+    </message>
+    <message>
+        <source>All-Arounder</source>
+        <translation>متعدد الاستخدامات</translation>
+    </message>
+    <message>
+        <source>Climbing</source>
+        <translation>صعود</translation>
+    </message>
+    <message>
+        <source>Select the same sequential gearing profile as in Rouvy.</source>
+        <translation>اختر ملف تبديل التروس التسلسلي نفسه كما في Rouvy.</translation>
     </message>
 </context>
 <context>

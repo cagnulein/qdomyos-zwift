@@ -312,6 +312,14 @@ Would you like to do that now?</source>
 今すぐ再起動しますか？</translation>
     </message>
     <message>
+        <source>Try the new interface?</source>
+        <translation>新しいインターフェースを試しますか？</translation>
+    </message>
+    <message>
+        <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
+        <translation>QZ のメイン画面、サイドメニュー、設定、ウィザードが新しいデザインになりました。設定 &gt; UI・画面表示設定 からいつでも元に戻せます。</translation>
+    </message>
+    <message>
         <source>Adjustable. Current value: </source>
         <translation>調整可能。現在の値： </translation>
     </message>
@@ -1472,7 +1480,7 @@ QZの設定を更新しますか?</translation>
     </message>
     <message>
         <source>Training programs (*.xml *.zwo *.mrc *.erg *.json *.xsr)</source>
-        <translation>トレーニングプログラム (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
+        <translation type="vanished">トレーニングプログラム (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
     </message>
     <message>
         <source>All files (*)</source>
@@ -1498,6 +1506,10 @@ QZの設定を更新しますか?</translation>
         <source>Other folders</source>
         <translation>その他のフォルダー</translation>
     </message>
+    <message>
+        <source>Training programs</source>
+        <translation>トレーニングプログラム</translation>
+    </message>
 </context>
 <context>
     <name>TrainingProgramsListJS</name>
@@ -1507,7 +1519,7 @@ QZの設定を更新しますか?</translation>
     </message>
     <message>
         <source>Training programs (*.xml *.zwo *.mrc *.erg *.json *.xsr)</source>
-        <translation>トレーニングプログラム (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
+        <translation type="vanished">トレーニングプログラム (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
     </message>
     <message>
         <source>All files (*)</source>
@@ -1572,6 +1584,10 @@ QZの設定を更新しますか?</translation>
     <message>
         <source>Start Workout</source>
         <translation>ワークアウトを開始</translation>
+    </message>
+    <message>
+        <source>Training programs</source>
+        <translation>トレーニングプログラム</translation>
     </message>
 </context>
 <context>
@@ -2297,6 +2313,25 @@ QZの設定を更新しますか?</translation>
         <translation>スピードと傾斜</translation>
     </message>
     <message>
+        <source>Heart Rate Distribution</source>
+        <translation>心拍数の分布</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <extracomment>Chart title: the best average power the user held for 5 seconds, 1 minute, 20 minutes and so on.</extracomment>
+        <translation>パワーカーブ</translation>
+    </message>
+    <message>
+        <source>{value} s</source>
+        <extracomment>Duration on the power curve axis, for example &quot;15 s&quot;. Keep {value}.</extracomment>
+        <translation>{value} 秒</translation>
+    </message>
+    <message>
+        <source>{value} min</source>
+        <extracomment>Duration on the power curve axis, for example &quot;20 min&quot;. Keep {value}.</extracomment>
+        <translation>{value} 分</translation>
+    </message>
+    <message>
         <source>Watt AVG: {value}</source>
         <translation>平均ワット: {value}</translation>
     </message>
@@ -2403,6 +2438,18 @@ QZの設定を更新しますか?</translation>
     <message>
         <source>1 Mile</source>
         <translation>1マイル</translation>
+    </message>
+    <message>
+        <source>Full screen</source>
+        <translation>全画面表示</translation>
+    </message>
+    <message>
+        <source>Exit full screen</source>
+        <translation>全画面表示を終了</translation>
+    </message>
+    <message>
+        <source>Swipe left or right to switch charts</source>
+        <translation>左右にスワイプしてグラフを切り替え</translation>
     </message>
     <message>
         <source>Peloton Workout in progress!</source>
@@ -3952,6 +3999,22 @@ This may take a few moments on first startup.</source>
         <translation>速度は</translation>
     </message>
     <message>
+        <source>Start pressed</source>
+        <extracomment>Text-to-speech: spoken when the workout is started or resumed with the Start button.</extracomment>
+        <translation>スタートが押されました</translation>
+    </message>
+    <message>
+        <source>Stop pressed</source>
+        <extracomment>Text-to-speech: spoken when the workout is stopped with the Stop button.</extracomment>
+        <translation>ストップが押されました</translation>
+    </message>
+    <message>
+        <source>en</source>
+        <comment>TTS voice language</comment>
+        <extracomment>Text-to-speech: not a word to translate - the code of the language of this translation, such as &quot;de&quot;, &quot;pt_BR&quot; or &quot;zh_CN&quot;. The voice that reads the translated texts aloud is chosen by it.</extracomment>
+        <translation>ja</translation>
+    </message>
+    <message>
         <source>Files of a previous installation restored: %1.</source>
         <translation>復元したファイル: %1。</translation>
     </message>
@@ -4366,6 +4429,14 @@ This may take a few moments on first startup.</source>
         <source>Bluetooth is off</source>
         <translation>Bluetoothがオフです</translation>
     </message>
+    <message>
+        <source>The workout was opened but could not be saved.</source>
+        <translation>ワークアウトを開きましたが、保存できませんでした。</translation>
+    </message>
+    <message>
+        <source>This workout sport does not match the connected device.</source>
+        <translation>このワークアウトの種目は接続中の機器と一致しません。</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -4425,7 +4496,7 @@ QZ Classificaを有効にして
     </message>
     <message>
         <source>Disabled</source>
-        <translation>無効</translation>
+        <translation type="vanished">無効</translation>
     </message>
     <message>
         <source>Select a device</source>
@@ -4433,7 +4504,7 @@ QZ Classificaを有効にして
     </message>
     <message>
         <source>The list refreshes automatically every 10 seconds.</source>
-        <translation>リストは10秒ごとに自動更新されます。</translation>
+        <translation type="vanished">リストは10秒ごとに自動更新されます。</translation>
     </message>
     <message>
         <source>Skip</source>
@@ -4708,6 +4779,10 @@ In the next window, allow access to the QZ folder.</source>
     <message>
         <source>Settings</source>
         <translation>設定</translation>
+    </message>
+    <message>
+        <source>Try the new interface</source>
+        <translation>新しいインターフェースを試す</translation>
     </message>
     <message>
         <source>Workouts History</source>
@@ -6058,6 +6133,34 @@ QZ がこの値を変更することを許可しますか？
         <translation>フッターに表示するチャートを選択します：心拍数とパワーの両方、心拍数のみ、またはパワーのみ。</translation>
     </message>
     <message>
+        <source>Smooth Chart Lines:</source>
+        <translation>グラフの線を滑らかにする:</translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <translation>自動</translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation>%1 秒</translation>
+    </message>
+    <message>
+        <source>On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.</source>
+        <translation>「グラフ」ページ、メイン画面のライブグラフ、トレーニングのメールのグラフで、パワー、ケイデンス、速度の線を 1 秒ごとの生の値ではなく、選んだ幅の移動平均で描きます。ライブグラフでは各点まで（その点を含む）の直近数秒の平均です。自動: トレーニング中は 3 秒、停止後は 3 秒にトレーニングの 30 分ごとに 2 秒を加えた値（最大 15 秒）。平均、最大、ゾーン、パワー分布、FIT ファイルは引き続き生の値を使います。既定はオフです。</translation>
+    </message>
+    <message>
+        <source>Heart Rate Distribution</source>
+        <translation>心拍数の分布</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <translation>パワーカーブ</translation>
+    </message>
+    <message>
+        <source>Pace</source>
+        <translation>ペース</translation>
+    </message>
+    <message>
         <source>UI Themes</source>
         <translation>UIテーマ</translation>
     </message>
@@ -7323,6 +7426,18 @@ Please enter it below:</source>
     <message>
         <source>Speed and Inclination Chart Position</source>
         <translation>スピードと傾斜のグラフの位置</translation>
+    </message>
+    <message>
+        <source>Heart Rate Distribution Chart Position</source>
+        <translation>心拍数の分布グラフの位置</translation>
+    </message>
+    <message>
+        <source>Power Curve Chart Position</source>
+        <translation>パワーカーブグラフの位置</translation>
+    </message>
+    <message>
+        <source>Pace Chart Position</source>
+        <translation>ペースグラフの位置</translation>
     </message>
     <message>
         <source>Numeric position of this chart in Workout History. Reorder using the up and down buttons in General UI Options.</source>
@@ -8956,6 +9071,106 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
     <message>
         <source>Treadmills whose console does not report calories. Calories come from belt speed, incline and your weight, height, age and sex, using a walking model below your walk-to-run speed (set by your height) and a running model above it. Turn off to use the power-based value instead. A console that reports calories, an external power sensor (Stryd etc.), and Calculate Calories from Heart Rate when it is on, still take priority.</source>
         <translation>コンソールが消費カロリーを送らないトレッドミル向けです。ベルト速度、傾斜、体重・身長・年齢・性別から計算し、身長から決まる歩行から走行への切り替え速度より遅いときは歩行モデル、速いときは走行モデルを使います。オフにするとパワーに基づく値を使います。コンソールが送る消費カロリー、外部パワーセンサー（Stryd など）、オンのときの「心拍数ベースで消費カロリーを計算」が引き続き優先されます。</translation>
+    </message>
+    <message>
+        <source>Trixter X-Dream Bike Options (Windows/Linux only)</source>
+        <translation>Trixter X-Dream バイク設定（Windows/Linux のみ）</translation>
+    </message>
+    <message>
+        <source>Trixter X-Dream Bike Enabled</source>
+        <translation>Trixter X-Dream バイクを有効化</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable detection of the Trixter X-Dream Bike. Not supported in iOS.</source>
+        <translation>Trixter X-Dream バイクの検出を有効または無効にします。iOS ではサポートされません。</translation>
+    </message>
+    <message>
+        <source>Initial connection timeout (ms)</source>
+        <translation>初回接続タイムアウト（ms）</translation>
+    </message>
+    <message>
+        <source>The number of milliseconds the app will wait for data from the bike when searching a port.</source>
+        <translation>ポート検索時にバイクからのデータを待つ時間（ミリ秒）。</translation>
+    </message>
+    <message>
+        <source>The number of milliseconds the app will wait for data from the bike when searching a port : </source>
+        <translation>ポート検索時にバイクからのデータを待つ時間（ミリ秒） : </translation>
+    </message>
+    <message>
+        <source>Heart Rate Signal Enabled</source>
+        <translation>心拍信号を有効化</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable the heart rate signal.</source>
+        <translation>心拍信号を有効または無効にします。</translation>
+    </message>
+    <message>
+        <source>Steering Enabled</source>
+        <translation>ステアリングを有効化</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable steering.</source>
+        <translation>ステアリングを有効または無効にします。</translation>
+    </message>
+    <message>
+        <source>Steering Calibration (Use values from Steering Tile with default calibration)</source>
+        <translation>ステアリングのキャリブレーション（初期設定でステアリングタイルに表示される値を使用）</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% left.</source>
+        <translation>左100%に対応する未補正のステアリング角度。</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% left : </source>
+        <translation>左100%に対応する未補正のステアリング角度 : </translation>
+    </message>
+    <message>
+        <source>Leftmost unadjusted steering angle to be mapped to 0 degrees.</source>
+        <translation>0度に割り当てる左端の未補正ステアリング角度。</translation>
+    </message>
+    <message>
+        <source>Leftmost unadjusted steering angle to be mapped to 0 degrees : </source>
+        <translation>0度に割り当てる左端の未補正ステアリング角度 : </translation>
+    </message>
+    <message>
+        <source>Rightmost unadjusted steering angle to be mapped to 0 degrees.</source>
+        <translation>0度に割り当てる右端の未補正ステアリング角度。</translation>
+    </message>
+    <message>
+        <source>Rightmost unadjusted steering angle to be mapped to 0 degrees : </source>
+        <translation>0度に割り当てる右端の未補正ステアリング角度 : </translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% right.</source>
+        <translation>右100%に対応する未補正のステアリング角度。</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% right : </source>
+        <translation>右100%に対応する未補正のステアリング角度 : </translation>
+    </message>
+    <message>
+        <source>Virtual Gearing Profile</source>
+        <translation>仮想ギアプロファイル</translation>
+    </message>
+    <message>
+        <source>Mixed Terrain (1×24)</source>
+        <translation>ミックス地形（1×24）</translation>
+    </message>
+    <message>
+        <source>Flat</source>
+        <translation>平坦</translation>
+    </message>
+    <message>
+        <source>All-Arounder</source>
+        <translation>オールラウンド</translation>
+    </message>
+    <message>
+        <source>Climbing</source>
+        <translation>登坂</translation>
+    </message>
+    <message>
+        <source>Select the same sequential gearing profile as in Rouvy.</source>
+        <translation>Rouvy と同じシーケンシャルギアプロファイルを選択します。</translation>
     </message>
 </context>
 <context>
