@@ -1,5 +1,25 @@
 # External speed and cadence sensors
 
+## Cadence-derived treadmill speed needs a ratio that the settings field cannot retain
+
+### Provide first
+
+- QZ build/platform, sensor model and mounting location: treadmill roller, wheel, or body-worn step sensor. State whether **Cadence Sensor as a Treadmill** is selected and which source supplies speed.
+- Under **Accessories > Cadence Sensor Options > Wheel Ratio**, report the intended value, the value visible immediately after typing, and the value shown after pressing OK and reopening Settings. Distinguish digits rejected while typing from a saved value that changes only after restarting.
+- Give one simultaneous cadence and QZ speed reading, including units, and an independent speed or distance reference if available. State whether power-based speed is enabled; do not change it during the comparison.
+
+### If still unclear
+
+- For a roller-mounted sensor, provide the measured belt travel, its units, the number of roller revolutions, and how many sensor events occur per revolution. Measure only with the treadmill safely stopped and isolated from powered operation; do not reach near a moving belt or roller.
+- Provide a cropped screenshot or short recording of entering the ratio and saving it, plus the system language/decimal separator. Keep fixed-incline settings unchanged: incline persistence and speed calibration are separate tests.
+- If the required ratio is retained but speed is still wrong, capture a short QZ-only debug log with steady movement and the approximate reference-reading time. Verify the active speed source and effective saved ratio before investigating Bluetooth decoding or downstream app pairing.
+
+### Why it matters
+
+- Wheel Ratio is a cadence-to-speed multiplier, not a roller circumference in millimeters. Sensor placement and events per revolution determine how a physical belt measurement relates to that multiplier; a step sensor needs a different calibration from a roller sensor.
+- The current Wheel Ratio control uses `SettingsNumberField` without overriding its default two-decimal editing limit. A report requiring more precision can therefore identify an input limitation before any sensor or speed-calculation failure; confirm the installed build rather than promising a precision fix.
+- On the CSC cadence-derived path, QZ multiplies cadence by the saved ratio unless power-based speed is selected. A value truncated before saving, an incorrect physical conversion, and a different active speed source require different evidence. See the [settings control](../../src/settings.qml) and [numeric-field implementation](../../src/SettingsNumberField.qml).
+
 ## QZ discovers accessory sensors, but no workout tiles appear or the sensor data is not used
 
 ### Provide first

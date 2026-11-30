@@ -11,7 +11,7 @@ This directory contains reusable diagnostic intake guidance for QZ support. It f
 - [Heart rate source diagnostics](heart-rate.md)
 - [Android installation and embedded consoles](android-installation.md)
 - [USB and serial-connected machines](usb-serial.md)
-- [External speed and cadence sensors](external-sensors.md)
+- [External speed and cadence sensors](external-sensors.md), including [cadence-derived speed calibration and ratio input precision](external-sensors.md#cadence-derived-treadmill-speed-needs-a-ratio-that-the-settings-field-cannot-retain)
 - [Rower telemetry and protocol intake](rower-telemetry.md)
 - [Test and beta build verification](test-builds.md)
 - [Profiles and settings storage](profiles.md)
