@@ -150,6 +150,12 @@ bool ftmsbike::domyosPhysicalResistanceGearsEnabled(const QString &deviceName, b
            deviceName.size() > QStringLiteral("Domyos-Bike-").size();
 }
 
+bool ftmsbike::shouldRetryDomyosTarget(resistance_t rejectedTarget, resistance_t nativeLevel,
+                                         resistance_t pendingRequest, bool gearChanged, bool relativeControl) {
+    return rejectedTarget >= 1 && rejectedTarget <= 32 && rejectedTarget != nativeLevel &&
+           pendingRequest == -1 && !gearChanged && !relativeControl;
+}
+
 bool ftmsbike::physicalResistanceGearDelta(resistance_t previousResistance, resistance_t currentResistance,
                                            qint64 millisecondsSinceControlCommand,
                                            const PhysicalResistanceGearLimits &limits, resistance_t *delta) {
@@ -436,7 +442,7 @@ void ftmsbike::init() {
         return;
     }
 
-    if (initDone)
+    if (initDone || domyosRecoveringControl)
         return;
 
     if(ICSE || HAMMER || DRUMFIT) {
@@ -678,6 +684,8 @@ void ftmsbike::observeDomyosPhysicalResistance(resistance_t nativeLevel, const Q
     if (!commandEcho && !isPhysicalResistanceCommandSettling(sinceWrite, 2000) &&
         !(autoResistance() && lastRequestedPower().value() > 0) &&
         physicalResistanceGearDelta(lastPhysicalGearResistance, nativeLevel, sinceOther, limits, &delta)) {
+        // A newer physical adjustment supersedes a rejected standalone target.
+        domyosRejectedTarget = -1;
         qDebug() << "Domyos physical knob" << lastPhysicalGearResistance << nativeLevel << "delta" << delta;
         lastRawRequestedResistanceValue = -1;
         physicalGearChangePending = true;
@@ -691,6 +699,10 @@ void ftmsbike::observeDomyosPhysicalResistance(resistance_t nativeLevel, const Q
 
 void ftmsbike::forceResistance(resistance_t requestResistance) {
     if (DOMYOS) {
+        if (domyosRecoveringControl) {
+            domyosRejectedTarget = qBound<resistance_t>(1, requestResistance, 32);
+            return;
+        }
         lastDomyosResistanceCommand = QDateTime::currentDateTime();
         lastDomyosRequestedResistance = requestResistance;
     }
@@ -990,6 +1002,35 @@ void ftmsbike::update() {
             physicalGearFeatureEnabled, resistance_lvl_mode, autoResistance(),
             virtualBike && virtualBike->ftmsDeviceConnected(), requestPower) &&
             (!domyosKnob || (lastPhysicalGearResistance >= 1 && lastRequestedPower().value() <= 0));
+        // The Domyos firmware can revoke FTMS permission while still streaming
+        // telemetry. Preserve the newest requests and wait for an explicit
+        // Request Control success before sending another resistance command.
+        if (domyosRecoveringControl) {
+            if (!domyosKnob) {
+                domyosRecoveringControl = false;
+                domyosRecoveryRequestAt = QDateTime();
+                domyosRejectedTarget = -1;
+            } else {
+                const QDateTime now = QDateTime::currentDateTime();
+                if (now >= domyosResistanceRetryAfter && !isWriting && writeQueue.isEmpty() &&
+                    (!domyosRecoveryRequestAt.isValid() || domyosRecoveryRequestAt.msecsTo(now) >= 3000)) {
+                    uint8_t control[] = {FTMS_REQUEST_CONTROL};
+                    if (writeCharacteristic(control, sizeof(control), "Domyos recover requestControl", false, true))
+                        domyosRecoveryRequestAt = now;
+                }
+                return;
+            }
+        }
+        if (domyosRejectedTarget >= 1) {
+            const resistance_t rejectedTarget = domyosRejectedTarget;
+            domyosRejectedTarget = -1;
+            // Relative mode already retains its desired target. In standalone
+            // mode replay the final native level, NOT an additional gear offset.
+            if (domyosKnob && shouldRetryDomyosTarget(rejectedTarget, lastPhysicalGearResistance,
+                                                      requestResistance, gearChanged, relativePhysicalGearControl)) {
+                forceResistance(rejectedTarget);
+            }
+        }
         if (relativePhysicalGearControl) {
             if (desiredPhysicalResistance < 1) {
                 desiredPhysicalResistance = lastPhysicalGearResistance >= 1
@@ -1336,7 +1377,9 @@ void ftmsbike::characteristicChanged(const QLowEnergyCharacteristic &characteris
     if (isWriting && currentWriteWaitingForResponse && sender() == currentWriteService) {
         // Only an ACK for the queued opcode can advance the Matrix control-point
         // queue. Unrelated notifications, or late ACKs, must not release it.
-        if (!uses16BitResistanceForDevice(bluetoothDevice.name()) ||
+        const bool domyosRecoveryAck = domyosRecoveringControl && writeBuffer && !writeBuffer->isEmpty() &&
+            static_cast<uint8_t>(writeBuffer->at(0)) == FTMS_REQUEST_CONTROL;
+        if ((!uses16BitResistanceForDevice(bluetoothDevice.name()) && !domyosRecoveryAck) ||
             (writeBuffer && !writeBuffer->isEmpty() &&
              isMatchingFtmsControlResponse(characteristic.uuid(), newValue,
                                            (uint8_t)writeBuffer->at(0)))) {
@@ -1454,10 +1497,33 @@ void ftmsbike::characteristicChanged(const QLowEnergyCharacteristic &characteris
             }
         }
 
+        if (domyosRecoveringControl && responseCode == FTMS_RESPONSE_CODE && requestCode == FTMS_REQUEST_CONTROL) {
+            if (resultCode == FTMS_SUCCESS) {
+                domyosRecoveringControl = false;
+                domyosRecoveryRequestAt = QDateTime();
+                initDone = true;
+                qDebug() << "DOMYOS control recovered; retrying latest target";
+            } else {
+                domyosResistanceRetryAfter = now.addMSecs(3000);
+                domyosRecoveryRequestAt = QDateTime();
+            }
+        }
+
         if (DOMYOS && responseCode == FTMS_RESPONSE_CODE && requestCode == FTMS_SET_TARGET_RESISTANCE_LEVEL) {
             if (resultCode == FTMS_CONTROL_NOT_PERMITTED) {
                 domyosResistanceRetryAfter = now.addMSecs(3000);
                 initDone = false;
+                if (domyosPhysicalResistanceGearsEnabled(bluetoothDevice.name(),
+                        settings.value(QZSettings::gears_from_bike, QZSettings::default_gears_from_bike).toBool())) {
+                    domyosRecoveringControl = true;
+                    domyosRecoveryRequestAt = QDateTime();
+                    domyosRejectedTarget = qBound<resistance_t>(1, lastDomyosRequestedResistance, 32);
+                    // A rejected command is neither an applied target nor a motor echo.
+                    lastPhysicalGearTarget = -1;
+                    if (!recentPhysicalResistanceCommands.isEmpty())
+                        recentPhysicalResistanceCommands.removeLast();
+                    lastPhysicalResistanceWrite = QDateTime();
+                }
                 qDebug() << "DOMYOS resistance command rejected with CONTROL_NOT_PERMITTED"
                          << "lastRequestedResistance:" << lastDomyosRequestedResistance
                          << "backoffUntil:" << domyosResistanceRetryAfter;
@@ -2902,6 +2968,9 @@ void ftmsbike::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                device.address().toString() + ')');
     {
         bluetoothDevice = device;
+        domyosRecoveringControl = false;
+        domyosRecoveryRequestAt = QDateTime();
+        domyosRejectedTarget = -1;
         lastFsIb50Resistance = -1;
         lastFsIb50InclinationCommand = QDateTime();
         lastPhysicalGearResistance = -1;
@@ -3260,6 +3329,9 @@ void ftmsbike::controllerStateChanged(QLowEnergyController::ControllerState stat
     qDebug() << QStringLiteral("controllerStateChanged") << state;
     if (state == QLowEnergyController::UnconnectedState && m_control) {
         qDebug() << QStringLiteral("trying to connect back again...");
+        domyosRecoveringControl = false;
+        domyosRecoveryRequestAt = QDateTime();
+        domyosRejectedTarget = -1;
         initDone = false;
         gearInclinationSent = false;
         if (R200_nativeGearObserved) {
