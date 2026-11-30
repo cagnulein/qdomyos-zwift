@@ -2636,6 +2636,7 @@ void homeform::onToastRequested(QString message) {
 
     // Use TTS if enabled
     if (settings.value(QZSettings::tts_enabled, QZSettings::default_tts_enabled).toBool()) {
+        m_toastSaidByTts = message;
         speak(message);
     }
 }
@@ -2674,6 +2675,29 @@ void homeform::speak(const QString &text) {
                  << m_speech.voice().name();
     }
     m_speech.say(text);
+}
+
+// A toast is drawn by QML only, so a screen reader says nothing about it. Qt 5.15 cannot announce:
+// QAccessibleAnnouncementEvent and Accessible.announce() come with Qt 6.8, and Android and iOS get them
+// from Qt 6.9.2 (6.8.5 LTS) - as the same TYPE_ANNOUNCEMENT event and UIAccessibilityAnnouncementNotification
+// as here. Nothing without a screen reader.
+void homeform::announceForAccessibility(const QString &text) {
+    // only the next toast can be the one TTS has just said
+    const bool saidByTts = (text == m_toastSaidByTts);
+    m_toastSaidByTts.clear();
+    if (text.isEmpty() || saidByTts) {
+        return;
+    }
+#ifdef Q_OS_ANDROID
+    QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity",
+                                              "announceForAccessibility", "(Ljava/lang/String;)V",
+                                              QAndroidJniObject::fromString(text).object<jstring>());
+#endif
+#ifdef Q_OS_IOS
+#ifndef IO_UNDER_QT
+    lockscreen::announceForAccessibility(text.toUtf8().constData());
+#endif
+#endif
 }
 
 void homeform::onTrainingProgramIntervalTransition() {

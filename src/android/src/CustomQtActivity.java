@@ -539,6 +539,29 @@ public class CustomQtActivity extends QtActivity {
         });
     }
 
+    // Called by Qt from its own thread (homeform::announceForAccessibility) for a toast, which QML draws and
+    // TalkBack does not see. The same TYPE_ANNOUNCEMENT event Qt 6.9.2 sends for QAccessibleAnnouncementEvent;
+    // only with a screen reader on
+    public static void announceForAccessibility(final String text) {
+        final CustomQtActivity activity = accessibilityActivity;
+        if (activity == null || text == null || text.isEmpty()) {
+            return;
+        }
+        activity.accessibilityHandler.post(new Runnable() {
+            @Override
+            public void run() {
+                if (!activity.screenReaderOn()) {
+                    return;
+                }
+                View view = activity.qtAccessibilityView();
+                if (view == null) {
+                    view = activity.getWindow().getDecorView();
+                }
+                view.announceForAccessibility(text);
+            }
+        });
+    }
+
     private interface ProviderCall {
         void run(ScrollToFocusProvider provider);
     }

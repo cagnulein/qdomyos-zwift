@@ -756,6 +756,8 @@ ApplicationWindow {
                 window.lapPromptText = rootItem.toastRequested;
                 window.lapPromptVisible = true;
                 lapPromptAutoClose.restart();
+                // the lap prompt is drawn by QML only, like a toast (ToastManager.show())
+                rootItem.announceForAccessibility(rootItem.toastRequested);
             } else {
                 toast.show(rootItem.toastRequested);
             }

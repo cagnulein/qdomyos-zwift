@@ -1098,4 +1098,13 @@ void lockscreen::shareFile(const char* path) {
         [root presentViewController:sheet animated:YES completion:nil];
     });
 }
+
+void lockscreen::announceForAccessibility(const char* text) {
+    NSString *message = text ? [NSString stringWithUTF8String:text] : nil;
+    // called from the Qt GUI thread, which on iOS is the main thread of UIKit
+    if (message.length == 0 || !UIAccessibilityIsVoiceOverRunning()) {
+        return;
+    }
+    UIAccessibilityPostNotification(UIAccessibilityAnnouncementNotification, message);
+}
 #endif
