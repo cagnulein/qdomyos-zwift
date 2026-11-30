@@ -40,7 +40,7 @@ class SessionLine {
     double target_resistance;
     double target_inclination;
     double target_speed;
-    double stepCount;
+    double stepCount = 0;
     double coreTemp;
     double bodyTemp;
     double heatStrainIndex;
