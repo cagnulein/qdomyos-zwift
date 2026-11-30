@@ -12190,8 +12190,9 @@ bool homeform::isVoiceOverRunning() {
 }
 
 void homeform::announceToVoiceOver(const QString &text) {
+    // the texts are translated, so speak() reads them with a voice of the language of the translation
     if (isVoiceOverRunning())
-        m_speech.say(text);
+        speak(text);
 }
 
 void homeform::onNativeWorkoutEditorClosedStatic() {
