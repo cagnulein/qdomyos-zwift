@@ -159,6 +159,9 @@ class lockscreen {
 
     // the share sheet with a file (a saved workout)
     static void shareFile(const char* path);
+
+    // says a short text (a toast) with VoiceOver, when it is on
+    static void announceForAccessibility(const char* text);
 };
 
 #endif // LOCKSCREEN_H

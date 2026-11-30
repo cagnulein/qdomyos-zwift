@@ -280,6 +280,8 @@ class homeform : public QObject {
     Q_INVOKABLE bool bluetoothSearchStopped();
     // Android: Bluetooth is off, the status line says so; false once connected
     Q_INVOKABLE bool bluetoothSearchOff();
+    // says a toast to the screen reader (TalkBack, VoiceOver), when one is on
+    Q_INVOKABLE void announceForAccessibility(const QString &text);
     // Tap on the Bluetooth icon: search right away, or when Android allows it again (with a toast saying when)
     Q_INVOKABLE void bluetoothSearchNow();
     // Seconds to the next automatic search, the countdown of the status line; 0 while a search runs
@@ -1283,6 +1285,8 @@ public:
     bool m_pelotonAskStart = false;
     QString m_pelotonProvider = "";
     QString m_toastRequested = "";
+    // the last toast the voice of TTS already said (onToastRequested): not announced a second time
+    QString m_toastSaidByTts;
     bool m_stravaUploadRequested = false;
     bool m_garminMfaRequested = false;
     bool m_garminWorkoutPromptRequested = false;

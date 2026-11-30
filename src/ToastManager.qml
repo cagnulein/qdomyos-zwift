@@ -21,6 +21,10 @@ ListView {
         // Always a number: a ListModel role takes its type from the first insert, so after one
         // toast with a duration an undefined one came back as 0 and the toast lasted 0.6 s
         model.insert(0, {text: text, duration: (typeof duration === "number" && duration > 0) ? duration : 0});
+        // The toast is drawn by QML only: a screen reader (TalkBack, VoiceOver) says nothing about it
+        if (typeof rootItem !== "undefined" && rootItem) {
+            rootItem.announceForAccessibility(text);
+        }
     }
 
     /**
