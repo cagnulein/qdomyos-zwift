@@ -280,6 +280,23 @@ import AndroidStatusBar 1.0
             }
         }
 
+        // A tap on empty space of the page (between the sections, beside a description, below the
+        // last search result) drops the focus too, as in other apps: nothing there ever takes it.
+        // An item of the Flickable behind its content, as big as the page - not a handler declared
+        // here: the Flickable gives such a handler to its content item (addPointerHandler,
+        // qquickflickable.cpp), which is only as tall as the content, and a tap below a short list
+        // of results would miss it. The content is above this item, so a tap on a switch, a field
+        // or a section goes to that control as before; the grab of the handler is passive and the
+        // Flickable filters the touches of its children, so a drag still scrolls the page.
+        Item {
+            parent: settingsPane.contentItem
+            anchors.fill: parent
+            z: -1
+            Handlers.TapHandler {
+                onTapped: settingsPane.dropTextFocus()
+            }
+        }
+
         function currentSearch(viaPush) {
             return { query: settingsSearchTextField.displayText, changedOnly: changedOnly,
                      results: filteredSettings, scroll: contentItem.contentY, viaPush: viaPush,
@@ -913,6 +930,9 @@ import AndroidStatusBar 1.0
             QT_TR_NOOP("Cadence Chart Position"),
             QT_TR_NOOP("Power Distribution Chart Position"),
             QT_TR_NOOP("Speed and Inclination Chart Position"),
+            QT_TR_NOOP("Heart Rate Distribution Chart Position"),
+            QT_TR_NOOP("Power Curve Chart Position"),
+            QT_TR_NOOP("Pace Chart Position"),
             QT_TR_NOOP("Numeric position of this chart in Workout History. Reorder using the up and down buttons in General UI Options.")
         ]
 
@@ -3011,6 +3031,9 @@ import AndroidStatusBar 1.0
             property bool ui_modern_new_install_checked: false
             property bool ui_modern_offer_pending: false
             property int chart_smooth_lines: 0
+            property int history_chart_heart_distribution_order: 7
+            property int history_chart_power_curve_order: 8
+            property int history_chart_pace_order: 9
 
         }
 
@@ -9418,7 +9441,8 @@ import AndroidStatusBar 1.0
                         UiComboBox {
                             id: chartSmoothLinesComboBox
                             // the order is the index saved in chart_smooth_lines, read by
-                            // SMOOTH_WINDOWS in inner_templates/chartjs/dochart.js
+                            // SMOOTH_WINDOWS in inner_templates/chartjs/dochart.js and
+                            // LIVE_SMOOTH_WINDOWS in inner_templates/chartjs/livesmooth.js
                             model: [qsTr("Off"), qsTr("Auto"), qsTr("%1 s").arg(3), qsTr("%1 s").arg(5),
                                 qsTr("%1 s").arg(10), qsTr("%1 s").arg(15), qsTr("%1 s").arg(30)]
                             savedIndex: settings.chart_smooth_lines
@@ -9437,7 +9461,7 @@ import AndroidStatusBar 1.0
                     }
 
                     Label {
-                        text: qsTr("On the Charts page and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.")
+                        text: qsTr("On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.")
                         font.bold: !window.ui.modern
                         font.italic: !window.ui.modern
                         font.pixelSize: window.fontHint
@@ -9464,7 +9488,8 @@ import AndroidStatusBar 1.0
 
                             readonly property var defaultChartIds: [
                                 "power", "heart", "resistance", "pelotonResistance",
-                                "cadence", "powerDistribution", "speedInclination"
+                                "cadence", "powerDistribution", "speedInclination",
+                                "heartDistribution", "powerCurve", "pace"
                             ]
                             property var chartOrder: []
 
@@ -9476,7 +9501,10 @@ import AndroidStatusBar 1.0
                                     settings.history_chart_peloton_resistance_order,
                                     settings.history_chart_cadence_order,
                                     settings.history_chart_power_distribution_order,
-                                    settings.history_chart_speed_inclination_order
+                                    settings.history_chart_speed_inclination_order,
+                                    settings.history_chart_heart_distribution_order,
+                                    settings.history_chart_power_curve_order,
+                                    settings.history_chart_pace_order
                                 ]
                                 var order = defaultChartIds.slice()
                                 order.sort(function(a, b) {
@@ -9495,6 +9523,9 @@ import AndroidStatusBar 1.0
                                 settings.history_chart_cadence_order = chartOrder.indexOf("cadence")
                                 settings.history_chart_power_distribution_order = chartOrder.indexOf("powerDistribution")
                                 settings.history_chart_speed_inclination_order = chartOrder.indexOf("speedInclination")
+                                settings.history_chart_heart_distribution_order = chartOrder.indexOf("heartDistribution")
+                                settings.history_chart_power_curve_order = chartOrder.indexOf("powerCurve")
+                                settings.history_chart_pace_order = chartOrder.indexOf("pace")
                             }
 
                             function chartLabel(chartId) {
@@ -9506,6 +9537,9 @@ import AndroidStatusBar 1.0
                                 case "cadence": return qsTr("Cadence")
                                 case "powerDistribution": return qsTr("Power Distribution")
                                 case "speedInclination": return qsTr("Speed and Inclination")
+                                case "heartDistribution": return qsTr("Heart Rate Distribution")
+                                case "powerCurve": return qsTr("Power Curve")
+                                case "pace": return qsTr("Pace")
                                 default: return chartId
                                 }
                             }

@@ -7,7 +7,7 @@ This directory contains reusable diagnostic intake guidance for QZ support. It f
 - [Connection and device discovery, including protocol selection](connection-and-discovery.md)
 - [Accessibility and screen-reader controls](accessibility.md)
 - [Third-party app integration](third-party-apps.md)
-- [Crashes and unexpected exits](crashes.md)
+- [Crashes and unexpected exits](crashes.md), including [iOS floating-window and background comparisons](crashes.md#ios-floating-metrics-picture-in-picture-freezes-or-qz-exits-when-switching-apps)
 - [Heart rate source diagnostics](heart-rate.md)
 - [Android installation and embedded consoles](android-installation.md)
 - [USB and serial-connected machines](usb-serial.md)
@@ -19,7 +19,7 @@ This directory contains reusable diagnostic intake guidance for QZ support. It f
 - [Treadmill control diagnostics](treadmill-controls.md)
 - [Virtual device settings diagnostics](virtual-device-settings.md)
 - [Virtual profile diagnostic intake](virtual-profile-intake.md)
-- [Workout recording and history](workout-recording.md)
+- [Workout recording and history](workout-recording.md), including [missing treadmill step counts](workout-recording.md#treadmill-step-count-stays-at-zero-while-other-metrics-work)
 - [Power and training metrics](power-metrics.md)
 
 
