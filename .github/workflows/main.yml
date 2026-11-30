@@ -1292,6 +1292,41 @@ jobs:
       - name: patching qt for bluetooth
         run: cp qt-patches/windows/5.15.2/binary/msvc2019/*.* ${{ github.workspace }}/src/debug/output/
 
+      - name: Check Windows startup and capture screen
+        shell: pwsh
+        run: |
+          $exe = Join-Path $env:GITHUB_WORKSPACE 'src/debug/output/qdomyos-zwift.exe'
+          $proc = Start-Process -FilePath $exe -WorkingDirectory (Split-Path $exe) -PassThru
+          try {
+            $found = $false
+            for ($i = 0; $i -lt 60; $i++) {
+              Start-Sleep -Seconds 1
+              $proc.Refresh()
+              if ($proc.HasExited) { throw "QZ exited during startup: $($proc.ExitCode)" }
+              if ($proc.MainWindowHandle -ne 0) { $found = $true; break }
+            }
+            if (-not $found) { throw 'QZ did not show a window within 60 seconds' }
+            Start-Sleep -Seconds 5
+            Add-Type -AssemblyName System.Windows.Forms
+            Add-Type -AssemblyName System.Drawing
+            $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bitmap = [System.Drawing.Bitmap]::new($bounds.Width, $bounds.Height)
+            $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+            $graphics.CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
+            $bitmap.Save((Join-Path $env:GITHUB_WORKSPACE 'windows-startup.png'), [System.Drawing.Imaging.ImageFormat]::Png)
+            $graphics.Dispose()
+            $bitmap.Dispose()
+          } finally {
+            if (-not $proc.HasExited) { Stop-Process -Id $proc.Id -Force }
+          }
+
+      - name: Archive startup screenshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-startup-python-${{ matrix.config.python }}
+          path: windows-startup.png
+          if-no-files-found: error
+
       - name: Zip artifact for deployment
         run: Compress-Archive src/debug/output windows-msvc2022-binary.zip
         if: matrix.config.python
