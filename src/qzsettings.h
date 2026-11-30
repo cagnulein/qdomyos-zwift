@@ -3552,6 +3552,27 @@ class QZSettings {
     // The question "Try the new interface?" on the home page is still to be asked: cleared by the answer
     static const QString ui_modern_offer_pending;
     static constexpr bool default_ui_modern_offer_pending = false;
+    // QZ on a Wear OS watch measures heart rate only during a workout (homeform::watchHeartTick);
+    // off keeps it awake whenever QZ runs on the phone
+    static const QString wear_hr_auto_sleep;
+    static constexpr bool default_wear_hr_auto_sleep = true;
+
+    // Smooth Chart Lines: the Charts page (chartjs/dochart.js, also the charts of the workout email) draws
+    // the power, cadence and speed lines as a moving average; the live charts of a workout
+    // (chartjs/livesmooth.js) draw the power and the treadmill speed line as a trailing one. The index
+    // in the list of settings.qml:
+    // 0 Off, 1 Auto, 2..6 a window of 3, 5, 10, 15, 30 seconds. Only the lines: the averages, maximums,
+    // zones and the FIT file stay on the raw values
+    static const QString chart_smooth_lines;
+    static constexpr int default_chart_smooth_lines = 0;
+
+    // Position of the charts added after the first seven in the workout history (see history_chart_power_order)
+    static const QString history_chart_heart_distribution_order;
+    static constexpr int default_history_chart_heart_distribution_order = 7;
+    static const QString history_chart_power_curve_order;
+    static constexpr int default_history_chart_power_curve_order = 8;
+    static const QString history_chart_pace_order;
+    static constexpr int default_history_chart_pace_order = 9;
 
     static const QString finnlo_varon_legacy;
     static constexpr bool default_finnlo_varon_legacy = false;

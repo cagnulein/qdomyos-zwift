@@ -71,7 +71,7 @@ qint64 qserialdatasource::readBufferSize() {
 }
 
 QString qserialdatasource::error() {
-    return serial->parent()->tr("%1").arg(this->serial->error());
+    return QString::number(static_cast<int>(this->serial->error()));
 }
 
 void qserialdatasource::close() {

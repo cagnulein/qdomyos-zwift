@@ -192,6 +192,11 @@ ApplicationWindow {
     signal restoreSettings()
     signal saveProfile(string profilename)
     signal restart()
+
+    // The profile in use, for the drawer and the profiles page: from C++ (homeform.profileName), which
+    // raises its change on Save, "+", Load and Enter. The Settings copy below reads the store only once,
+    // when it is made, so it kept the old name until a restart. rootItem comes after the window is made
+    readonly property string currentProfileName: rootReady ? rootItem.profileName : settings.profile_name
     // Sent by the settings page when a key of the home page copy changes (Home.qml)
     signal tileSettingChanged(string key, var value)
     // Sent by the home page each time it reads the state of the Bluetooth search (once a second): the
@@ -751,6 +756,8 @@ ApplicationWindow {
                 window.lapPromptText = rootItem.toastRequested;
                 window.lapPromptVisible = true;
                 lapPromptAutoClose.restart();
+                // the lap prompt is drawn by QML only, like a toast (ToastManager.show())
+                rootItem.announceForAccessibility(rootItem.toastRequested);
             } else {
                 toast.show(rootItem.toastRequested);
             }
@@ -812,11 +819,18 @@ ApplicationWindow {
                 stackView.currentItem &&
                 typeof stackView.currentItem.profileSaveReminderNeeded === "function" &&
                 stackView.currentItem.profileSaveReminderNeeded()
-        var activeProfileName = settings.profile_name
+        var activeProfileName = currentProfileName
 
         if(window.settings_restart_to_apply === true) {
             window.settings_restart_to_apply = false;
-            popupRestartApp.visible = true;
+            // Not when the settings are back as they were at the opening of the settings page (a
+            // setting switched on and off again). That page may be under the current one (Tiles
+            // Options...): those pages change the same settings
+            var settingsPage = stackView.find(function(item) {
+                return typeof item.settingsChangedSinceOpen === "function"
+            })
+            if (settingsPage === null || settingsPage.settingsChangedSinceOpen())
+                popupRestartApp.visible = true;
         }
 
         stackView.pop()
@@ -2356,7 +2370,7 @@ ApplicationWindow {
                 spacing: 3
 
                 ItemDelegate {
-                    text: qsTr("Profile: ") + settings.profile_name
+                    text: qsTr("Profile: ") + currentProfileName
                     width: parent.width
                     onClicked: drawerAction("profile")
                 }
@@ -2694,7 +2708,7 @@ ApplicationWindow {
                             Label {
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: Math.min(implicitWidth, drawer.width - 110)
-                                text: qsTr("Profile: ") + settings.profile_name
+                                text: qsTr("Profile: ") + currentProfileName
                                 font.pixelSize: window.ui.fontLabel
                                 font.weight: Font.Medium
                                 color: window.ui.textMain
@@ -2706,7 +2720,7 @@ ApplicationWindow {
                             anchors.fill: parent
                             onClicked: drawerAction("profile")
                             Accessible.role: Accessible.Button
-                            Accessible.name: qsTr("Profile: ") + settings.profile_name
+                            Accessible.name: qsTr("Profile: ") + currentProfileName
                             Accessible.onPressAction: drawerAction("profile")
                         }
                     }

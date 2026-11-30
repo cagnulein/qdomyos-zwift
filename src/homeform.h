@@ -152,6 +152,10 @@ class homeform : public QObject {
     // info is "<device> found": QML tells it by this, not by the translated text
     Q_PROPERTY(bool infoDeviceFound READ infoDeviceFound NOTIFY infoChanged)
     Q_PROPERTY(QString signal READ signal NOTIFY signalChanged)
+    // The profile in use (profile_name), for the side menu and the profiles page. A Settings copy in QML reads the
+    // store only when it is made, so it does not see the name that saveProfile, restoreSettings and loadSettings
+    // write: they raise profileNameChanged
+    Q_PROPERTY(QString profileName READ profileName NOTIFY profileNameChanged)
     Q_PROPERTY(QString startText READ startText NOTIFY startTextChanged)
     Q_PROPERTY(QString startIcon READ startIcon NOTIFY startIconChanged)
     Q_PROPERTY(QString startColor READ startColor NOTIFY startColorChanged)
@@ -276,6 +280,8 @@ class homeform : public QObject {
     Q_INVOKABLE bool bluetoothSearchStopped();
     // Android: Bluetooth is off, the status line says so; false once connected
     Q_INVOKABLE bool bluetoothSearchOff();
+    // says a toast to the screen reader (TalkBack, VoiceOver), when one is on
+    Q_INVOKABLE void announceForAccessibility(const QString &text);
     // Tap on the Bluetooth icon: search right away, or when Android allows it again (with a toast saying when)
     Q_INVOKABLE void bluetoothSearchNow();
     // Seconds to the next automatic search, the countdown of the status line; 0 while a search runs
@@ -523,6 +529,15 @@ class homeform : public QObject {
     }
 
     Q_INVOKABLE bool firstRun() { return neverConnected(); }
+
+    QString profileName() const {
+        return QSettings().value(QZSettings::profile_name, QZSettings::default_profile_name).toString();
+    }
+    // The name typed in the profile name field (Enter): written here so the menu follows it
+    Q_INVOKABLE void setProfileName(const QString &name) {
+        QSettings().setValue(QZSettings::profile_name, name);
+        emit profileNameChanged();
+    }
 
     // Static for main.cpp, which calls it before the QML is loaded, so the window opens in the look written here
     static void startModernForNewInstall();
@@ -1253,12 +1268,25 @@ public:
 
     // Timer jitter detection variables (same logic as trainprogram::scheduler)
     QDateTime lastUpdateCall = QDateTime::currentDateTime();
+
+    // Watch heart-rate wake/sleep (Android, QZ watch app)
+    bool wearHeartUsed = false;
+    bool watchAwake = false;
+    bool watchWorkoutStarted = false; // independent of the HR sleep state
+    QDateTime watchLastWake;
+    QDateTime watchActiveAt; // last time the equipment moved or Start was pressed
+    void setWatchAwake(bool awake, bool start = false);
+    bool watchAutoSleep() const;
+    bool watchLongBreak(const QDateTime &now) const;
+    void watchHeartTick();
     qint64 currentUpdateJitter = 0;
 
     peloton *pelotonHandler = nullptr;
     bool m_pelotonAskStart = false;
     QString m_pelotonProvider = "";
     QString m_toastRequested = "";
+    // the last toast the voice of TTS already said (onToastRequested): not announced a second time
+    QString m_toastSaidByTts;
     bool m_stravaUploadRequested = false;
     bool m_garminMfaRequested = false;
     bool m_garminWorkoutPromptRequested = false;
@@ -1416,7 +1444,9 @@ public:
     bool getLap();
     void Start_inner(bool send_event_to_device);
 
+    void speak(const QString &text);
     QTextToSpeech m_speech;
+    QString m_speechLanguage; // the language of the translation the voice was chosen for, empty = not yet
     int tts_summary_count = 0;
 
 #if defined(Q_OS_WIN) || (defined(Q_OS_MAC) && !defined(Q_OS_IOS)) || (defined(Q_OS_ANDROID) && defined(LICENSE))
@@ -1635,6 +1665,7 @@ public:
     void pzpLoginChanged(int ok);
     void zwiftLoginChanged(int ok);
     void userProfileChanged();
+    void profileNameChanged();
     void workoutNameChanged(QString name);
     void workoutStartDateChanged(QString name);
     void instructorNameChanged(QString name);

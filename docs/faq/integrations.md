@@ -169,7 +169,18 @@ You can change QZ virtual gears using several controls, depending on your setup:
 
 To use a **CYCPLUS BC2** as the gear controller, enable **CYCPLUS BC2** under **QZ Settings > Accessories** so QZ connects to the controller. In a confirmed setup, enabling this option made the BC2 shifts work while QZ continued to bridge the bike to ROUVY.
 
-The current virtual gear is managed by QZ. ROUVY does not currently provide a field where QZ can inject its gear number, so you should not expect the QZ gear to appear natively in the ROUVY ride screen. Keep the QZ **Gear** tile visible if you want to see the current gear while riding.
+When **QZ owns the virtual gears**, ROUVY does not display QZ's local gear number natively. Keep QZ's **Gear** tile visible. Alternatively, with a controller supported directly by ROUVY, ROUVY can own the virtual shifting and display its own gear number.
+
+### Can I see my virtual gear in ROUVY with a CYCPLUS BC2?
+
+Yes. On a recent QZ build supporting this integration, use a different controller pairing arrangement:
+
+1. Disable **CYCPLUS BC2** under QZ **Accessories**, enable **Get Gears from Zwift** under **Zwift Options**, and enable **ROUVY Compatibility**.
+2. Restart QZ and pair ROUVY with QZ's virtual trainer as usual.
+3. Wake the BC2 and pair it directly in ROUVY through the **Cycling remote control** tile. Enable **Virtual Shifting** on ROUVY's **Smart trainer** tile and select the desired gear configuration.
+4. Check that ROUVY displays the current gear and that the bike responds to shifts. Do not connect the BC2 to both applications at once.
+
+A Tunturi E60 rider using ROUVY on Android confirmed that this arrangement worked with ROUVY's **1×24** configuration. On recent QZ nightly builds, **ROUVY Options** also contains a gear-profile setting (`rouvy_virtual_gearing_profile`); this setting exists in the current QZ code, but the rider's preferred alternative ratios have not yet been tested. See [ROUVY's virtual shifting instructions](https://support.rouvy.com/hc/en-us/articles/47277356759441-Virtual-Shifting-setup-settings-and-troubleshooting).
 
 ### Confirmed RENPHO R-Q002 + ROUVY + CYCPLUS BC2 setup
 
@@ -344,4 +355,6 @@ A Garmin fēnix 8 user confirmed that disabling the watch's Bluetooth phone conn
 
 Yes. If QZ is running on an **iPhone** and ROUVY on a computer detects its virtual **ELITE AVANTI** Wi-Fi/DirCon trainer but fails to connect, temporarily turn **Cellular Data** off on the iPhone. Leave **Wi-Fi and Bluetooth on**, ensure the computer and phone are on the same local network, and keep QZ open in the foreground. Fully close and reopen ROUVY, then retry pairing the QZ-advertised Wi-Fi trainer. Also disable any active VPN during this test. You can restore cellular data afterward.
 
-In a confirmed BKOOL Smart Bike v1 / iPhone / Windows ROUVY setup, switching off iPhone cellular data restored the Wi-Fi trainer connection after other troubleshooting had failed. This only confirms the **connection**: the rider separately reported abnormal cadence and power values that still needed investigation. If the connection still fails, check the local network, firewall, and QZ DirCon settings rather than assuming cellular data is always the cause.
+In a confirmed BKOOL Smart Bike v1 / iPhone / Windows 11 ROUVY setup, switching off iPhone cellular data restored the Wi-Fi trainer connection after other troubleshooting had failed. This only confirms the **connection**: the rider separately reported abnormal cadence and power values that still needed investigation.
+
+In another confirmed Windows 11 setup, enabling **Wahoo DIRCON** in QZ's **Experimental Settings** and temporarily disabling the Windows firewall made ROUVY discover and connect to QZ's **ELITE AVANTI** virtual trainer. A 17 km route and a 10-minute ERG session both worked. Re-enable the firewall after testing and allow QZ/ROUVY on the private network if needed; do not leave the firewall disabled as the permanent setup. If the connection still fails, check the local network, firewall rules, and QZ DIRCON settings rather than assuming cellular data is always the cause.

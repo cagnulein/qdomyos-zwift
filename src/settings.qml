@@ -88,7 +88,7 @@ import AndroidStatusBar 1.0
                 settingsSearchTextField.height - settingsSearchTextField.bottomInset
         // The glow of the last jump: gone at once when back returns to the results
         property var activeGlow: null
-        // Set while back puts the old query into the field: its onTextChanged must not search
+        // Set while back puts the old query into the field: its onDisplayTextChanged must not search
         property bool restoringSearch: false
         // Modern look, "Changed": the section whose Reset section is being confirmed
         property string resetSectionName: ""
@@ -280,8 +280,25 @@ import AndroidStatusBar 1.0
             }
         }
 
+        // A tap on empty space of the page (between the sections, beside a description, below the
+        // last search result) drops the focus too, as in other apps: nothing there ever takes it.
+        // An item of the Flickable behind its content, as big as the page - not a handler declared
+        // here: the Flickable gives such a handler to its content item (addPointerHandler,
+        // qquickflickable.cpp), which is only as tall as the content, and a tap below a short list
+        // of results would miss it. The content is above this item, so a tap on a switch, a field
+        // or a section goes to that control as before; the grab of the handler is passive and the
+        // Flickable filters the touches of its children, so a drag still scrolls the page.
+        Item {
+            parent: settingsPane.contentItem
+            anchors.fill: parent
+            z: -1
+            Handlers.TapHandler {
+                onTapped: settingsPane.dropTextFocus()
+            }
+        }
+
         function currentSearch(viaPush) {
-            return { query: settingsSearchTextField.text, changedOnly: changedOnly,
+            return { query: settingsSearchTextField.displayText, changedOnly: changedOnly,
                      results: filteredSettings, scroll: contentItem.contentY, viaPush: viaPush,
                      modern: window.ui.modern }
         }
@@ -290,10 +307,12 @@ import AndroidStatusBar 1.0
         function openPageResult(entry) {
             // A setting tapped before the index came must not open over this page later
             pendingJump = null
-            searchReturn = currentSearch(true)
+            // Kept for back only after the field lost the focus (see jumpToSetting)
+            var kept = currentSearch(true)
             // Or the search field takes the focus back with the keyboard on the way back
             dropTextFocus()
             stackView.push(entry.target, { settings: settings })
+            searchReturn = kept
         }
 
         // A search result opens the setting itself: its page, its sections, scrolled to it and
@@ -322,21 +341,26 @@ import AndroidStatusBar 1.0
             }
             var page = settingsPane
             var context = "settings"
-            searchReturn = currentSearch(false)
+            // A word still being composed (underlined) is committed when the field is cleared or
+            // loses the focus below, and the commit comes as textEdited, which forgets the search
+            // kept for back. So the search is taken here and kept only after that
+            var kept = currentSearch(false)
             if (where.file !== "settings.qml") {
-                searchReturn.viaPush = true
+                kept.viaPush = true
                 stackView.push(where.file, { settings: settings })
                 page = stackView.currentItem
                 context = where.file.replace(/\.qml$/, "")
             }
             // The filter is kept in searchReturn: back brings it up with its results
             changedOnly = false
-            settingsSearchTextField.text = ""
+            // clear(): a word still being composed goes too (see the clear button)
+            settingsSearchTextField.clear()
             // With the filter on and no text the line above changes nothing: the results are
             // closed here, or the page under them stays hidden and the setting is not found
             settingsSearchActive = false
             settingsSearchPending = false
             dropTextFocus()
+            searchReturn = kept
 
             var container = page.contentItem
             var switchedOff = null
@@ -670,7 +694,8 @@ import AndroidStatusBar 1.0
             pendingJump = null
             settingsSearchDebounceTimer.stop()
             changedOnly = false
-            settingsSearchTextField.text = ""
+            // clear(): a word still being composed goes too (see the clear button)
+            settingsSearchTextField.clear()
             settingsSearchVisible = false
             settingsSearchActive = false
             settingsSearchPending = false
@@ -761,6 +786,13 @@ import AndroidStatusBar 1.0
             return settings.profile_name.length > 0 &&
                    settings.profile_name !== "default" &&
                    initialProfileSettingsSnapshot.length > 0 &&
+                   initialProfileSettingsSnapshot !== profileSettingsSnapshot()
+        }
+
+        // main.qml, back from the settings: a setting switched and switched back still raised the
+        // restart question, though the settings are as they were. Without a snapshot - changed
+        function settingsChangedSinceOpen() {
+            return initialProfileSettingsSnapshot.length === 0 ||
                    initialProfileSettingsSnapshot !== profileSettingsSnapshot()
         }
 
@@ -898,6 +930,9 @@ import AndroidStatusBar 1.0
             QT_TR_NOOP("Cadence Chart Position"),
             QT_TR_NOOP("Power Distribution Chart Position"),
             QT_TR_NOOP("Speed and Inclination Chart Position"),
+            QT_TR_NOOP("Heart Rate Distribution Chart Position"),
+            QT_TR_NOOP("Power Curve Chart Position"),
+            QT_TR_NOOP("Pace Chart Position"),
             QT_TR_NOOP("Numeric position of this chart in Workout History. Reorder using the up and down buttons in General UI Options.")
         ]
 
@@ -1032,7 +1067,7 @@ import AndroidStatusBar 1.0
                 return
             }
 
-            var query = settingsSearchTextField ? settingsSearchTextField.text.trim().toLowerCase() : ""
+            var query = settingsSearchTextField ? settingsSearchTextField.displayText.trim().toLowerCase() : ""
             if (query.length === 0 && !changedOnly) {
                 filteredSettings = []
                 settingsSearchPending = false
@@ -1115,7 +1150,7 @@ import AndroidStatusBar 1.0
             searchReturn = null
             pendingJump = null
             settingsSearchDebounceTimer.stop()
-            settingsSearchActive = on || settingsSearchTextField.text.trim().length > 0
+            settingsSearchActive = on || settingsSearchTextField.displayText.trim().length > 0
             settingsSearchPending = settingsSearchActive
             filteredSettings = []
             loadSettingsCatalog()
@@ -1275,7 +1310,7 @@ import AndroidStatusBar 1.0
             var states = sectionStates(contentItem, [])
             var snapshot = initialProfileSettingsSnapshot
             var restartToApply = window.settings_restart_to_apply
-            var query = settingsSearchTextField.text
+            var query = settingsSearchTextField.displayText
             var scroll = { y: contentItem.contentY, height: contentHeight }
             // The catalog and the index of the pages read here: the new page lists "Changed" at
             // once with them, and can put the list where it was. Reading them again would list it
@@ -1331,9 +1366,9 @@ import AndroidStatusBar 1.0
         // The value of a result as text, read only. It is changed on its own page, where its
         // rules are (the range, the settings it depends on, the restart question); an editor
         // here would have to repeat them all. Empty when the value cannot be told for sure - a
-        // Bluetooth device, a stored value that is not one of the list, a secret, a text of
-        // several lines, a type not known here: then the result shows no value rather than a
-        // wrong one
+        // stored value that is not one of the list, a secret, a text of several lines, a type
+        // not known here: then the result shows no value rather than a wrong one. A Bluetooth
+        // device shows its saved name, as its page does (the list of devices found is not read)
         function searchValueText(entry) {
             try {
                 if (entry.catalogKind === "virtual") {
@@ -1342,11 +1377,17 @@ import AndroidStatusBar 1.0
                 }
                 if (entry.catalogKind !== "setting")
                     return ""
-                if (isPrivateSetting(entry) || isBluetoothDeviceSetting(entry))
+                if (isPrivateSetting(entry))
                     return ""
                 var value = settingValue(entry)
                 if (value === undefined || value === null)
                     return ""
+                // The name is saved without the signal of the list ("Name", not "Name (80%)");
+                // "Disabled" translated, as the labels of its field
+                if (isBluetoothDeviceSetting(entry)) {
+                    var name = String(value)
+                    return name === "Disabled" ? qsTr("Disabled") : name
+                }
                 if (entry.type === "boolean")
                     return value ? qsTr("On") : qsTr("Off")
                 // As its page: a saved language with no translation is loaded as Auto
@@ -2995,6 +3036,11 @@ import AndroidStatusBar 1.0
             property bool treadmill_calories_model: false
             property bool ui_modern_new_install_checked: false
             property bool ui_modern_offer_pending: false
+            property int chart_smooth_lines: 0
+            property int history_chart_heart_distribution_order: 7
+            property int history_chart_power_curve_order: 8
+            property int history_chart_pace_order: 9
+            property bool wear_hr_auto_sleep: true
             property bool finnlo_varon_legacy: false
 
         }
@@ -3145,12 +3191,27 @@ import AndroidStatusBar 1.0
                         settingsPane.searchReturn = null
                         settingsPane.pendingJump = null
                     }
-                    onTextChanged: {
+                    // textEdited does not come for a word still being composed
+                    onPreeditTextChanged: {
+                        if (preeditText.length > 0) {
+                            settingsPane.searchReturn = null
+                            settingsPane.pendingJump = null
+                        }
+                    }
+                    // The text the search below was last started for
+                    property string searchedText: ""
+                    // displayText, not text: also the word still being composed (underlined). Its
+                    // signal comes for every input method event, also with the text unchanged (a
+                    // word committed): the same text keeps its results
+                    onDisplayTextChanged: {
+                        if (displayText === searchedText)
+                            return
+                        searchedText = displayText
                         if (settingsPane.restoringSearch)
                             return
-                        settingsPane.settingsSearchActive = text.trim().length > 0 || settingsPane.changedOnly
+                        settingsPane.settingsSearchActive = displayText.trim().length > 0 || settingsPane.changedOnly
                         settingsSearchDebounceTimer.stop()
-                        if (text.trim().length === 0 && settingsPane.changedOnly) {
+                        if (displayText.trim().length === 0 && settingsPane.changedOnly) {
                             // The text cleared: the whole list of changed settings at once
                             settingsPane.updateFilteredSettings()
                         } else if (settingsPane.settingsSearchActive) {
@@ -3176,7 +3237,7 @@ import AndroidStatusBar 1.0
                     }
 
                     MouseArea {
-                        visible: window.ui.modern && settingsSearchTextField.text.length > 0
+                        visible: window.ui.modern && settingsSearchTextField.displayText.length > 0
                         anchors.right: parent.right
                         anchors.top: parent.top
                         anchors.bottom: parent.bottom
@@ -3190,7 +3251,12 @@ import AndroidStatusBar 1.0
                         function clear() {
                             settingsPane.searchReturn = null
                             settingsPane.pendingJump = null
-                            settingsSearchTextField.text = ""
+                            // clear(), not text = "": with only a word being composed text is already
+                            // "", setting it does nothing and the word stays. clear() resets the input
+                            // method first (on Android that commits the word into text) and then
+                            // empties text (TextInput::clear; since Qt 6.2 clear() drops the word
+                            // itself, QTBUG-95461)
+                            settingsSearchTextField.clear()
                         }
                         // Qt 5.15: a double tap of the screen reader does not reach onClicked
                         Accessible.onPressAction: clear()
@@ -3254,7 +3320,7 @@ import AndroidStatusBar 1.0
                               changedOnly && filteredSettings.length > 0 ?
                                   qsTr("Changed settings") + " (" + filteredSettings.length + ")" :
                               // With a text the changed settings may be there, just not matching it
-                              changedOnly && settingsSearchTextField.text.trim().length === 0 ?
+                              changedOnly && settingsSearchTextField.displayText.trim().length === 0 ?
                                   qsTr("No changed settings") :
                               filteredSettings.length === 0 ? qsTr("No settings found") :
                               qsTr("Search results") + " (" + filteredSettings.length + ")"
@@ -4478,6 +4544,36 @@ import AndroidStatusBar 1.0
 
                     Label {
                         text: qsTr("Treadmills whose console does not report calories. Calories come from belt speed, incline and your weight, height, age and sex, using a walking model below your walk-to-run speed (set by your height) and a running model above it. Turn off to use the power-based value instead. A console that reports calories, an external power sensor (Stryd etc.), and Calculate Calories from Heart Rate when it is on, still take priority.")
+                        font.bold: !window.ui.modern
+                        font.italic: !window.ui.modern
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+
+                    IndicatorOnlySwitch {
+                        id: switchWearHrAutoSleepDelegate
+                        text: qsTr("Wear OS Watch Heart Rate Sleeps Between Workouts")
+                        spacing: 0
+                        bottomPadding: 0
+                        topPadding: 0
+                        rightPadding: 0
+                        leftPadding: 0
+                        clip: false
+                        checked: settings.wear_hr_auto_sleep
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        onClicked: settings.wear_hr_auto_sleep = checked
+                        Accessible.onPressAction: { toggle(); settings.wear_hr_auto_sleep = checked }
+                    }
+
+                    Label {
+                        text: qsTr("With the QZ app on a Wear OS watch, the watch measures heart rate only during a workout and sleeps in between, which saves its battery. Turn off to keep it measuring whenever QZ is open on the phone, for example for workouts where the equipment reports no speed or cadence.")
                         font.bold: !window.ui.modern
                         font.italic: !window.ui.modern
                         font.pixelSize: window.fontHint
@@ -9093,6 +9189,51 @@ import AndroidStatusBar 1.0
                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
                     }
 
+                    UiSettingsRow {
+                        spacing: 10
+                        Label {
+                            Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+                            id: labelChartSmoothLines
+                            text: qsTr("Smooth Chart Lines:")
+                            wrapMode: window.labelWrap
+                            Layout.fillWidth: true
+                        }
+                        UiComboBox {
+                            id: chartSmoothLinesComboBox
+                            // the order is the index saved in chart_smooth_lines, read by
+                            // SMOOTH_WINDOWS in inner_templates/chartjs/dochart.js and
+                            // LIVE_SMOOTH_WINDOWS in inner_templates/chartjs/livesmooth.js
+                            model: [qsTr("Off"), qsTr("Auto"), qsTr("%1 s").arg(3), qsTr("%1 s").arg(5),
+                                qsTr("%1 s").arg(10), qsTr("%1 s").arg(15), qsTr("%1 s").arg(30)]
+                            savedIndex: settings.chart_smooth_lines
+                            // the label already ends with ":" and is translated
+                            Accessible.name: labelChartSmoothLines.text + " " + displayText
+                            Layout.fillHeight: false
+                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        }
+                        UiButton {
+                            id: okChartSmoothLinesButton
+                            text: qsTr("OK")
+                            enabled: chartSmoothLinesComboBox.dirty
+                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                            onClicked: { settings.chart_smooth_lines = chartSmoothLinesComboBox.currentIndex; toast.show(qsTr("Setting saved!")); }
+                        }
+                    }
+
+                    Label {
+                        text: qsTr("On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.")
+                        font.bold: !window.ui.modern
+                        font.italic: !window.ui.modern
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+
                     // Workout History (not the live charts): customize the order of saved workout graphs.
                     AccordionElement {
                         id: historyChartsAccordion
@@ -9107,7 +9248,8 @@ import AndroidStatusBar 1.0
 
                             readonly property var defaultChartIds: [
                                 "power", "heart", "resistance", "pelotonResistance",
-                                "cadence", "powerDistribution", "speedInclination"
+                                "cadence", "powerDistribution", "speedInclination",
+                                "heartDistribution", "powerCurve", "pace"
                             ]
                             property var chartOrder: []
 
@@ -9119,7 +9261,10 @@ import AndroidStatusBar 1.0
                                     settings.history_chart_peloton_resistance_order,
                                     settings.history_chart_cadence_order,
                                     settings.history_chart_power_distribution_order,
-                                    settings.history_chart_speed_inclination_order
+                                    settings.history_chart_speed_inclination_order,
+                                    settings.history_chart_heart_distribution_order,
+                                    settings.history_chart_power_curve_order,
+                                    settings.history_chart_pace_order
                                 ]
                                 var order = defaultChartIds.slice()
                                 order.sort(function(a, b) {
@@ -9138,6 +9283,9 @@ import AndroidStatusBar 1.0
                                 settings.history_chart_cadence_order = chartOrder.indexOf("cadence")
                                 settings.history_chart_power_distribution_order = chartOrder.indexOf("powerDistribution")
                                 settings.history_chart_speed_inclination_order = chartOrder.indexOf("speedInclination")
+                                settings.history_chart_heart_distribution_order = chartOrder.indexOf("heartDistribution")
+                                settings.history_chart_power_curve_order = chartOrder.indexOf("powerCurve")
+                                settings.history_chart_pace_order = chartOrder.indexOf("pace")
                             }
 
                             function chartLabel(chartId) {
@@ -9149,6 +9297,9 @@ import AndroidStatusBar 1.0
                                 case "cadence": return qsTr("Cadence")
                                 case "powerDistribution": return qsTr("Power Distribution")
                                 case "speedInclination": return qsTr("Speed and Inclination")
+                                case "heartDistribution": return qsTr("Heart Rate Distribution")
+                                case "powerCurve": return qsTr("Power Curve")
+                                case "pace": return qsTr("Pace")
                                 default: return chartId
                                 }
                             }
