@@ -1111,9 +1111,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip install "protobuf<=3.20.2,>=3.1.0"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -m pip install paddlepaddle==2.5.1
+          python -m pip install paddlepaddle==2.6.2
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -m pip install paddleocr
+          python -m pip install "paddleocr==2.7.3"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip install imutils
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -1121,7 +1121,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip install opencv-python
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -m pip install numpy
+          python -m pip install "numpy<2"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip install pywin32
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
