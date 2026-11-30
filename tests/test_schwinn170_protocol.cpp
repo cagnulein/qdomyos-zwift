@@ -66,6 +66,32 @@ int main() {
     b.clock += 3000;
     assert(!tracker.update(b, rpm, revolutions));
 
+    // Independent Schwinn tester packets published by louiskl (Upcycle).
+    // Build 9 level 11, and Build 7 level 4, respectively:
+    // https://github.com/louiskl/upcycle-source/blob/7bde8ba19e168ef1280deb07f9e19f82e4009065/PitPatBridgeTests/BetaDriverTests.swift
+    // https://github.com/louiskl/upcycle-source/blob/03f17bfbc3a77158acb81c0a48343c97f2c4444c/PitPatBridgeTests/BetaDriverTests.swift
+    const uint8_t testerA[] = {0x11,0x20,0x00,0x20,0x8a,0x01,0x00,0xa0,0x54,0x76,0xb0,0x3e,0x81,0x05,0x00,0x00,0x0b};
+    const uint8_t testerB[] = {0x11,0x20,0x00,0x40,0x8a,0x01,0x00,0x78,0xbf,0x76,0xc8,0xb4,0x81,0x05,0x00,0x00,0x0b};
+    const uint8_t testerC[] = {0x11,0x20,0x00,0x40,0x2d,0x00,0x00,0x2b,0xc0,0xc3,0x0a,0x64,0x73,0x00,0x00,0x00,0x04};
+    assert(decodeWorkout(testerA, sizeof(testerA), a));
+    assert(decodeWorkout(testerB, sizeof(testerB), b));
+    assert(a.level == 11 && b.level == 11);
+    assert(b.cranks256 - a.cranks256 == 32);
+    assert(static_cast<uint16_t>(b.clock - a.clock) == 107);
+    tracker.reset();
+    assert(!tracker.update(a, rpm, revolutions));
+    assert(tracker.update(b, rpm, revolutions));
+    near(rpm, 7680.0 / 107.0);
+    uint8_t wrongLevel[20] = {};
+    wrongLevel[18] = 12; // synthetic reproduction of the invalid-marker level report
+    uint8_t rejectedLevel = 11;
+    assert(!decodeFallbackLevel(wrongLevel, sizeof(wrongLevel), rejectedLevel));
+    assert(rejectedLevel == 11);
+    assert(decodeWorkout(testerC, sizeof(testerC), a));
+    assert(a.level == 4 && a.cranks256 == 0x2d40 && a.clock == 0xc3c0);
+    tracker.reset();
+    assert(!tracker.update(a, rpm, revolutions));
+
     // Real motion and level packets from #1957 and #3220.
     uint8_t motionA[] = {0x6c,0xf0,0x61,0xba,0x03,0x60,0x53,0x0a,0x3d,0x00,0x00,0x3e,0x03,0x00};
     const uint8_t motionB[] = {0x89,0x64,0x61,0xc9,0x00,0x60,0x21,0x01,0x3d,0x00,0x00,0x3e,0x00,0x00};
@@ -82,6 +108,43 @@ int main() {
     motionA[5] = 0x61;
     assert(!decodeMotion(motionA, sizeof(motionA), motion));
     assert(!decodeMotion(motionB, sizeof(motionB)-1, motion));
+
+    // Repeated nonzero motion notifications during a console pause must not
+    // revive stale speed/watts or add distance. Synthetic host timing uses
+    // the same gating and integration helpers as the production driver.
+    assert(decodeMotion(motionB, sizeof(motionB), motion));
+    assert(!workoutActive(-1));
+    assert(workoutActive(0) && workoutActive(2499));
+    assert(!workoutActive(2500) && !workoutActive(3000));
+    double distance = 0;
+    double beforePause = 0;
+    bool previousActive = false;
+    for (int64_t now = 0; now <= 6500; now += 100) {
+        const int64_t age = now < 6000 ? now : now - 6000;
+        const bool active = workoutActive(age);
+        const Motion effective = effectiveMotion(motion, active);
+        const int64_t elapsed = motionIntegrationMs(active, previousActive ? 100 : 0);
+        distance += effective.speedKph * elapsed / 3600000.0;
+        if (now == 2400)
+            beforePause = distance;
+        if (now >= 2500 && now < 6000) {
+            near(effective.speedKph, 0);
+            near(effective.watts, 0);
+            near(distance, beforePause);
+            assert(elapsed == 0);
+        }
+        if (now == 6000) {
+            near(effective.speedKph, motion.speedKph);
+            near(effective.watts, motion.watts);
+            near(distance, beforePause); // no integration across the pause
+            assert(elapsed == 0);
+        }
+        previousActive = active;
+    }
+    assert(distance > beforePause);
+    assert(motionIntegrationMs(true, 2501) == 0);
+    assert(motionIntegrationMs(true, -10) == 0);
+    assert(motionIntegrationMs(false, 100) == 0);
 
     uint8_t hr[] = {0x6c,0x20,0x02,0x97,0x00,0x1f,0x28,0x01,0x19,0x00,0x39,0x01,0x3c,0x0e,0x00,0x5a,0x00,0x5c,0x04,0x5f};
     uint8_t level = 0;
