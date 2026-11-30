@@ -1101,20 +1101,30 @@ jobs:
 
       - uses: actions/setup-python@v4
         with:
-          python-version: 3.7
+          python-version: '3.10'
       - name: download python and paddleocr
         run: |
           python -VV
           python -m pip install --upgrade pip
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip install --upgrade setuptools
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip install "protobuf<=3.20.2,>=3.1.0"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip install paddlepaddle==2.5.1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip install paddleocr
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip install imutils
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip install "Pillow<10.0.0"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip install opencv-python
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip install numpy
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip install pywin32
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         if: matrix.config.python          
 
       - name: Install Qt
@@ -1213,8 +1223,11 @@ jobs:
             Copy-Item -Path ${{ runner.workspace }}\vcpkg\installed\x64-windows\include\* -Destination src/ -Recurse -Verbose
         run: |
             lrelease src/qdomyos-zwift.pri
-            qmake
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            qmake -r qdomyos-zwift.pro CONFIG-=debug_and_release CONFIG+=debug
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             nmake
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             cd src/debug
             mkdir output
             mkdir appx
@@ -1229,7 +1242,7 @@ jobs:
             Copy-Item -Path ${{ runner.workspace }}\vcpkg\installed\x64-windows\bin\*.* -Destination . -Verbose
             mkdir adb
             mkdir python
-            Copy-Item -Path C:\hostedtoolcache\windows\Python\3.7.9\x64 -Destination python -Recurse
+            Copy-Item -Path $env:pythonLocation\* -Destination python -Recurse
             cp ../../adb/* adb/
             cd ..
             cd appx
@@ -1243,8 +1256,11 @@ jobs:
 #            Copy-Item -Path ${{ runner.workspace }}\vcpkg\installed\x64-windows\include\* -Destination src/ -Recurse -Verbose
         run: |
             lrelease src/qdomyos-zwift.pri
-            qmake
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            qmake -r qdomyos-zwift.pro CONFIG-=debug_and_release CONFIG+=debug
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             nmake
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             cd src/debug
             mkdir output
             mkdir appx
