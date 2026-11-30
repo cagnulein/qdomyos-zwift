@@ -530,15 +530,12 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
 #ifdef Q_OS_IOS
     const int labelFontSize = 14;
     const int valueElapsedFontSize = 36;
-    const int valueTimeFontSize = 26;
 #elif defined Q_OS_ANDROID
     const int labelFontSize = 16;
     const int valueElapsedFontSize = 36;
-    const int valueTimeFontSize = 26;
 #else
     const int labelFontSize = 10;
     const int valueElapsedFontSize = 30;
-    const int valueTimeFontSize = 22;
 #endif
 
     stravaAuthWebVisible = false;
@@ -648,7 +645,7 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
                        false, QStringLiteral("moving_time"), valueElapsedFontSize, labelFontSize);
     datetime = new DataObject(QString(), QStringLiteral("icons/icons/clock.png"),
                               QTime::currentTime().toString(QStringLiteral("hh:mm:ss")), false,
-                              QStringLiteral("datetime"), valueTimeFontSize, labelFontSize);
+                              QStringLiteral("datetime"), valueElapsedFontSize, labelFontSize);
     lapElapsed = new DataObject(QString(), QStringLiteral("icons/icons/clock.png"),
                                 QStringLiteral("0:00:00"), false, QStringLiteral("lapElapsed"), valueElapsedFontSize,
                                 labelFontSize);
