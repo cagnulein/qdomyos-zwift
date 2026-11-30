@@ -12,6 +12,7 @@
 #include "../../src/fit-sdk/fit_decode.hpp"
 #include "../../src/fit-sdk/fit_record_mesg.hpp"
 #include "../../src/fit-sdk/fit_session_mesg.hpp"
+#include "../../src/fit-sdk/fit_lap_mesg.hpp"
 #include <fstream>
 #include <vector>
 
@@ -363,4 +364,47 @@ TEST(QFitExport, HalfCadenceSessionStatistics) {
     else
         settings.remove(key);
     settings.sync();
+}
+
+
+TEST(QFitExport, TreadmillNativeStepsInSessionAndLaps) {
+    QTemporaryDir tempDir;
+    ASSERT_TRUE(tempDir.isValid());
+    QList<SessionLine> workout;
+    const QDateTime start = QDateTime::currentDateTime();
+    const std::vector<FIT_UINT32> steps = {0, 31, 83, 120, 193};
+    for (int i = 0; i < static_cast<int>(steps.size()); ++i) {
+        SessionLine line(4.5, 0, i * 0.001, 100, 0, 0, 100, 0, 90, 0,
+                         0, 0, i, i == 2, 0, 0, 0, 0, QGeoCoordinate(),
+                         0, 0, 0, steps[i], 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                         QList<double>(), start.addSecs(i));
+        workout.append(line);
+    }
+    struct StepReader : fit::MesgListener {
+        FIT_UINT32 total = FIT_UINT32_INVALID;
+        std::vector<FIT_UINT32> laps;
+        void OnMesg(fit::Mesg &mesg) override {
+            if (mesg.GetNum() == FIT_MESG_NUM_SESSION)
+                total = fit::SessionMesg(mesg).GetTotalCycles();
+            else if (mesg.GetNum() == FIT_MESG_NUM_LAP)
+                laps.push_back(fit::LapMesg(mesg).GetTotalCycles());
+        }
+    };
+    for (FIT_SPORT sport : {FIT_SPORT_RUNNING, FIT_SPORT_WALKING}) {
+        const QString path = tempDir.filePath(QString::number(sport) + ".fit");
+        qfit::save(path, workout, TREADMILL, QFIT_PROCESS_NONE, sport);
+        std::ifstream file(path.toStdString(), std::ios::binary);
+        ASSERT_TRUE(file.is_open());
+        fit::Decode decoder;
+        StepReader reader;
+        ASSERT_TRUE(decoder.Read(file, reader));
+        EXPECT_EQ(193u, reader.total);
+        EXPECT_EQ((std::vector<FIT_UINT32>{83, 110}), reader.laps);
+        file.close();
+        QList<SessionLine> reopened;
+        FIT_SPORT reopenedSport = FIT_SPORT_INVALID;
+        qfit::open(path, &reopened, &reopenedSport);
+        ASSERT_FALSE(reopened.isEmpty());
+        EXPECT_DOUBLE_EQ(193.0, reopened.last().stepCount);
+    }
 }
