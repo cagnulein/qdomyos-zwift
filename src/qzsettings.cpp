@@ -1389,8 +1389,11 @@ const QString QZSettings::ui_modern_new_install_checked = QStringLiteral("ui_mod
 const QString QZSettings::ui_modern_offer_pending = QStringLiteral("ui_modern_offer_pending");
 
 const QString QZSettings::chart_smooth_lines = QStringLiteral("chart_smooth_lines");
+const QString QZSettings::history_chart_heart_distribution_order = QStringLiteral("history_chart_heart_distribution_order");
+const QString QZSettings::history_chart_power_curve_order = QStringLiteral("history_chart_power_curve_order");
+const QString QZSettings::history_chart_pace_order = QStringLiteral("history_chart_pace_order");
 
-const uint32_t allSettingsCount = 1081;
+const uint32_t allSettingsCount = 1084;
 
 QVariant allSettings[allSettingsCount][2] = {
     {QZSettings::cryptoKeySettingsProfiles, QZSettings::default_cryptoKeySettingsProfiles},
@@ -2499,6 +2502,9 @@ QVariant allSettings[allSettingsCount][2] = {
     {QZSettings::wahoo_without_wheel_diameter, QZSettings::default_wahoo_without_wheel_diameter},
     {QZSettings::nordictrack_vr21, QZSettings::default_nordictrack_vr21},
     {QZSettings::chart_smooth_lines, QZSettings::default_chart_smooth_lines},
+    {QZSettings::history_chart_heart_distribution_order, QZSettings::default_history_chart_heart_distribution_order},
+    {QZSettings::history_chart_power_curve_order, QZSettings::default_history_chart_power_curve_order},
+    {QZSettings::history_chart_pace_order, QZSettings::default_history_chart_pace_order},
 };
 
 void QZSettings::qDebugAllSettings(bool showDefaults) {

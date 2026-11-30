@@ -1480,7 +1480,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Training programs (*.xml *.zwo *.mrc *.erg *.json *.xsr)</source>
-        <translation>Programas de entrenamiento (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
+        <translation type="vanished">Programas de entrenamiento (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
     </message>
     <message>
         <source>All files (*)</source>
@@ -1506,6 +1506,10 @@ Do you want to update QZ settings?</source>
         <source>Other folders</source>
         <translation>Otras carpetas</translation>
     </message>
+    <message>
+        <source>Training programs</source>
+        <translation>Programas de entrenamiento</translation>
+    </message>
 </context>
 <context>
     <name>TrainingProgramsListJS</name>
@@ -1515,7 +1519,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Training programs (*.xml *.zwo *.mrc *.erg *.json *.xsr)</source>
-        <translation>Programas de entrenamiento (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
+        <translation type="vanished">Programas de entrenamiento (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
     </message>
     <message>
         <source>All files (*)</source>
@@ -1580,6 +1584,10 @@ Do you want to update QZ settings?</source>
     <message>
         <source>Start Workout</source>
         <translation>Iniciar entrenamiento</translation>
+    </message>
+    <message>
+        <source>Training programs</source>
+        <translation>Programas de entrenamiento</translation>
     </message>
 </context>
 <context>
@@ -2303,6 +2311,25 @@ Do you want to update QZ settings?</source>
     <message>
         <source>Speed and Inclination</source>
         <translation>Velocidad e inclinación</translation>
+    </message>
+    <message>
+        <source>Heart Rate Distribution</source>
+        <translation>Distribución de la frecuencia cardíaca</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <extracomment>Chart title: the best average power the user held for 5 seconds, 1 minute, 20 minutes and so on.</extracomment>
+        <translation>Curva de potencia</translation>
+    </message>
+    <message>
+        <source>{value} s</source>
+        <extracomment>Duration on the power curve axis, for example &quot;15 s&quot;. Keep {value}.</extracomment>
+        <translation>{value} s</translation>
+    </message>
+    <message>
+        <source>{value} min</source>
+        <extracomment>Duration on the power curve axis, for example &quot;20 min&quot;. Keep {value}.</extracomment>
+        <translation>{value} min</translation>
     </message>
     <message>
         <source>Watt AVG: {value}</source>
@@ -3968,6 +3995,22 @@ Esto puede tardar un poco en el primer inicio.</translation>
         <translation>velocidad cambiada a</translation>
     </message>
     <message>
+        <source>Start pressed</source>
+        <extracomment>Text-to-speech: spoken when the workout is started or resumed with the Start button.</extracomment>
+        <translation>Se pulsó Empezar</translation>
+    </message>
+    <message>
+        <source>Stop pressed</source>
+        <extracomment>Text-to-speech: spoken when the workout is stopped with the Stop button.</extracomment>
+        <translation>Se pulsó Detener</translation>
+    </message>
+    <message>
+        <source>en</source>
+        <comment>TTS voice language</comment>
+        <extracomment>Text-to-speech: not a word to translate - the code of the language of this translation, such as &quot;de&quot;, &quot;pt_BR&quot; or &quot;zh_CN&quot;. The voice that reads the translated texts aloud is chosen by it.</extracomment>
+        <translation>es</translation>
+    </message>
+    <message>
         <source>Files of a previous installation restored: %1.</source>
         <translation>Archivos restaurados: %1.</translation>
     </message>
@@ -4382,6 +4425,14 @@ Esto puede tardar un poco en el primer inicio.</translation>
         <source>Bluetooth is off</source>
         <translation>Bluetooth desactivado</translation>
     </message>
+    <message>
+        <source>The workout was opened but could not be saved.</source>
+        <translation>Se abrió el entrenamiento, pero no se pudo guardar.</translation>
+    </message>
+    <message>
+        <source>This workout sport does not match the connected device.</source>
+        <translation>El deporte de este entrenamiento no coincide con el dispositivo conectado.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -4441,7 +4492,7 @@ reinicia la aplicación.</translation>
     </message>
     <message>
         <source>Disabled</source>
-        <translation>Desactivado</translation>
+        <translation type="vanished">Desactivado</translation>
     </message>
     <message>
         <source>Select a device</source>
@@ -4449,7 +4500,7 @@ reinicia la aplicación.</translation>
     </message>
     <message>
         <source>The list refreshes automatically every 10 seconds.</source>
-        <translation>La lista se actualiza automáticamente cada 10 segundos.</translation>
+        <translation type="vanished">La lista se actualiza automáticamente cada 10 segundos.</translation>
     </message>
     <message>
         <source>Skip</source>
@@ -6138,8 +6189,20 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation>%1 s</translation>
     </message>
     <message>
-        <source>On the Charts page and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.</source>
-        <translation>En la página Gráficos y en los gráficos del correo del entrenamiento, dibuja las líneas de potencia, cadencia y velocidad como una media móvil sobre la ventana elegida en lugar de los valores brutos segundo a segundo. Auto: 3 segundos durante el entrenamiento; tras Detener, 3 segundos más 2 por cada 30 minutos completos del entrenamiento, hasta 15. Las medias, los máximos, las zonas, la distribución de potencia y el archivo FIT siguen usando los valores brutos. Por defecto: Apagado.</translation>
+        <source>On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.</source>
+        <translation>En la página Gráficos, en el gráfico en vivo de la pantalla principal y en los gráficos del correo del entrenamiento, dibuja las líneas de potencia, cadencia y velocidad como una media móvil sobre la ventana elegida en lugar de los valores brutos segundo a segundo. En el gráfico en vivo es la media de los últimos segundos hasta cada punto, incluido. Auto: 3 segundos durante el entrenamiento; tras Detener, 3 segundos más 2 por cada 30 minutos completos del entrenamiento, hasta 15. Las medias, los máximos, las zonas, la distribución de potencia y el archivo FIT siguen usando los valores brutos. Por defecto: Apagado.</translation>
+    </message>
+    <message>
+        <source>Heart Rate Distribution</source>
+        <translation>Distribución de la frecuencia cardíaca</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <translation>Curva de potencia</translation>
+    </message>
+    <message>
+        <source>Pace</source>
+        <translation>Ritmo</translation>
     </message>
     <message>
         <source>UI Themes</source>
@@ -7335,6 +7398,18 @@ Por favor, ingrésalo a continuación:</translation>
     <message>
         <source>Speed and Inclination Chart Position</source>
         <translation>Posición del gráfico de velocidad e inclinación</translation>
+    </message>
+    <message>
+        <source>Heart Rate Distribution Chart Position</source>
+        <translation>Posición del gráfico de distribución de la frecuencia cardíaca</translation>
+    </message>
+    <message>
+        <source>Power Curve Chart Position</source>
+        <translation>Posición del gráfico de curva de potencia</translation>
+    </message>
+    <message>
+        <source>Pace Chart Position</source>
+        <translation>Posición del gráfico de ritmo</translation>
     </message>
     <message>
         <source>Numeric position of this chart in Workout History. Reorder using the up and down buttons in General UI Options.</source>
@@ -8972,6 +9047,106 @@ Predeterminado: A = -0.96, B = 1.33</translation>
     <message>
         <source>Treadmills whose console does not report calories. Calories come from belt speed, incline and your weight, height, age and sex, using a walking model below your walk-to-run speed (set by your height) and a running model above it. Turn off to use the power-based value instead. A console that reports calories, an external power sensor (Stryd etc.), and Calculate Calories from Heart Rate when it is on, still take priority.</source>
         <translation>Para cintas cuya consola no informa de las calorías. Las calorías se calculan a partir de la velocidad de la cinta, la inclinación y tu peso, altura, edad y sexo: un modelo de caminar por debajo de tu velocidad de transición de caminar a correr (según tu altura) y un modelo de correr por encima. Desactívalo para usar en su lugar el valor basado en la potencia. Las calorías de la consola, un sensor de potencia externo (Stryd, etc.) y Calcular calorías por frecuencia cardíaca (si está activado) siguen teniendo prioridad.</translation>
+    </message>
+    <message>
+        <source>Trixter X-Dream Bike Options (Windows/Linux only)</source>
+        <translation>Opciones de la bicicleta Trixter X-Dream (solo Windows/Linux)</translation>
+    </message>
+    <message>
+        <source>Trixter X-Dream Bike Enabled</source>
+        <translation>Bicicleta Trixter X-Dream activada</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable detection of the Trixter X-Dream Bike. Not supported in iOS.</source>
+        <translation>Activa o desactiva la detección de la bicicleta Trixter X-Dream. No compatible con iOS.</translation>
+    </message>
+    <message>
+        <source>Initial connection timeout (ms)</source>
+        <translation>Tiempo de espera de conexión inicial (ms)</translation>
+    </message>
+    <message>
+        <source>The number of milliseconds the app will wait for data from the bike when searching a port.</source>
+        <translation>Número de milisegundos que la aplicación espera los datos de la bicicleta al buscar un puerto.</translation>
+    </message>
+    <message>
+        <source>The number of milliseconds the app will wait for data from the bike when searching a port : </source>
+        <translation>Número de milisegundos que la aplicación espera los datos de la bicicleta al buscar un puerto : </translation>
+    </message>
+    <message>
+        <source>Heart Rate Signal Enabled</source>
+        <translation>Señal de frecuencia cardíaca activada</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable the heart rate signal.</source>
+        <translation>Activa o desactiva la señal de frecuencia cardíaca.</translation>
+    </message>
+    <message>
+        <source>Steering Enabled</source>
+        <translation>Dirección activada</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable steering.</source>
+        <translation>Activa o desactiva la dirección.</translation>
+    </message>
+    <message>
+        <source>Steering Calibration (Use values from Steering Tile with default calibration)</source>
+        <translation>Calibración de la dirección (usa los valores del mosaico Dirección con la calibración predeterminada)</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% left.</source>
+        <translation>Ángulo de dirección sin calibrar correspondiente al 100% a la izquierda.</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% left : </source>
+        <translation>Ángulo de dirección sin calibrar correspondiente al 100% a la izquierda : </translation>
+    </message>
+    <message>
+        <source>Leftmost unadjusted steering angle to be mapped to 0 degrees.</source>
+        <translation>Ángulo de dirección sin calibrar más a la izquierda que se asignará a 0 grados.</translation>
+    </message>
+    <message>
+        <source>Leftmost unadjusted steering angle to be mapped to 0 degrees : </source>
+        <translation>Ángulo de dirección sin calibrar más a la izquierda que se asignará a 0 grados : </translation>
+    </message>
+    <message>
+        <source>Rightmost unadjusted steering angle to be mapped to 0 degrees.</source>
+        <translation>Ángulo de dirección sin calibrar más a la derecha que se asignará a 0 grados.</translation>
+    </message>
+    <message>
+        <source>Rightmost unadjusted steering angle to be mapped to 0 degrees : </source>
+        <translation>Ángulo de dirección sin calibrar más a la derecha que se asignará a 0 grados : </translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% right.</source>
+        <translation>Ángulo de dirección sin calibrar correspondiente al 100% a la derecha.</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% right : </source>
+        <translation>Ángulo de dirección sin calibrar correspondiente al 100% a la derecha : </translation>
+    </message>
+    <message>
+        <source>Virtual Gearing Profile</source>
+        <translation>Perfil de marchas virtuales</translation>
+    </message>
+    <message>
+        <source>Mixed Terrain (1×24)</source>
+        <translation>Terreno mixto (1×24)</translation>
+    </message>
+    <message>
+        <source>Flat</source>
+        <translation>Llano</translation>
+    </message>
+    <message>
+        <source>All-Arounder</source>
+        <translation>Polivalente</translation>
+    </message>
+    <message>
+        <source>Climbing</source>
+        <translation>Subida</translation>
+    </message>
+    <message>
+        <source>Select the same sequential gearing profile as in Rouvy.</source>
+        <translation>Selecciona el mismo perfil de cambio secuencial que en Rouvy.</translation>
     </message>
 </context>
 <context>

@@ -530,15 +530,12 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
 #ifdef Q_OS_IOS
     const int labelFontSize = 14;
     const int valueElapsedFontSize = 36;
-    const int valueTimeFontSize = 26;
 #elif defined Q_OS_ANDROID
     const int labelFontSize = 16;
     const int valueElapsedFontSize = 36;
-    const int valueTimeFontSize = 26;
 #else
     const int labelFontSize = 10;
     const int valueElapsedFontSize = 30;
-    const int valueTimeFontSize = 22;
 #endif
 
     stravaAuthWebVisible = false;
@@ -648,7 +645,7 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
                        false, QStringLiteral("moving_time"), valueElapsedFontSize, labelFontSize);
     datetime = new DataObject(QString(), QStringLiteral("icons/icons/clock.png"),
                               QTime::currentTime().toString(QStringLiteral("hh:mm:ss")), false,
-                              QStringLiteral("datetime"), valueTimeFontSize, labelFontSize);
+                              QStringLiteral("datetime"), valueElapsedFontSize, labelFontSize);
     lapElapsed = new DataObject(QString(), QStringLiteral("icons/icons/clock.png"),
                                 QStringLiteral("0:00:00"), false, QStringLiteral("lapElapsed"), valueElapsedFontSize,
                                 labelFontSize);
@@ -1215,8 +1212,6 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
                 setToastRequested(message);
             });
     fitProcessor->processDirectory(getWritableAppDir() + "fit");
-
-    m_speech.setLocale(QLocale::English);
 
 #if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     QBluetoothDeviceInfo b;
@@ -2641,8 +2636,44 @@ void homeform::onToastRequested(QString message) {
 
     // Use TTS if enabled
     if (settings.value(QZSettings::tts_enabled, QZSettings::default_tts_enabled).toBool()) {
-        m_speech.say(message);
+        speak(message);
     }
+}
+
+// The spoken texts are translated, so they are spoken with a voice of the language of the loaded
+// translation: each translation names its language in the string below, and without a translation
+// (or with an empty one) it stays "en". The voice is chosen once the engine is ready - on Android it
+// binds after the constructor and a language set before that is dropped - and again when the
+// translation changes. English when the engine has no voice for the language; then the language is
+// tried again on the next phrase, so a voice installed meanwhile is picked up without a restart.
+void homeform::speak(const QString &text) {
+    //: Text-to-speech: not a word to translate - the code of the language of this translation, such as "de", "pt_BR" or "zh_CN". The voice that reads the translated texts aloud is chosen by it.
+    QString language = tr("en", "TTS voice language").trimmed();
+
+    if (language != m_speechLanguage && m_speech.state() == QTextToSpeech::Ready) {
+        QLocale locale(language);
+        // English, or a code QLocale does not know (C), is spoken with the English voice.
+        bool wanted = locale.language() != QLocale::English && locale.language() != QLocale::C;
+        // setLocale() emits localeChanged only when the engine took the language. Since Qt 6 it also
+        // returns without the signal when the engine already has this language (qtexttospeech.cpp
+        // v6.8.0:1187-1188), so that case counts as taken too.
+        bool taken = wanted && m_speech.locale() == locale;
+        if (wanted) {
+            QMetaObject::Connection c =
+                connect(&m_speech, &QTextToSpeech::localeChanged, this, [&taken]() { taken = true; });
+            m_speech.setLocale(locale);
+            disconnect(c);
+        }
+        if (!taken) {
+            m_speech.setLocale(QLocale::English);
+        }
+        if (taken || !wanted) {
+            m_speechLanguage = language;
+        }
+        qDebug() << "tts language" << language << "voice of the language" << taken << "voice"
+                 << m_speech.voice().name();
+    }
+    m_speech.say(text);
 }
 
 void homeform::onTrainingProgramIntervalTransition() {
@@ -6736,7 +6767,8 @@ void homeform::Start_inner(bool send_event_to_device) {
     clearTargetPowerOverride();
 
     if (settings.value(QZSettings::tts_enabled, QZSettings::default_tts_enabled).toBool())
-        m_speech.say("Start pressed");
+        //: Text-to-speech: spoken when the workout is started or resumed with the Start button.
+        speak(tr("Start pressed"));
 
     if (!paused && !stopped) {
         paused = true;
@@ -6935,7 +6967,8 @@ void homeform::Stop() {
 #endif
 
     if (settings.value(QZSettings::tts_enabled, QZSettings::default_tts_enabled).toBool())
-        m_speech.say("Stop pressed");
+        //: Text-to-speech: spoken when the workout is stopped with the Stop button.
+        speak(tr("Stop pressed"));
 
     if (bluetoothManager->device()) {
         bluetoothManager->device()->stop(false);
@@ -9623,7 +9656,7 @@ void homeform::update() {
                                      QString::number(bluetoothManager->device()->wattKg().max(), 'f', 1));
 
                         qDebug() << "tts" << s;
-                        m_speech.say(s);
+                        speak(s);
                     } else if (bluetoothManager->device()->deviceType() == TREADMILL &&
                                bluetoothManager->device()->currentSpeed().value() != tts_speed_played &&
                                settings.value(QZSettings::tts_act_speed, QZSettings::default_tts_act_speed).toBool()) {
@@ -9638,7 +9671,7 @@ void homeform::update() {
                                                            'f', 1)) +
                                  (description ? tr(" miles per hour") : ""));
                         qDebug() << "tts" << s;
-                        m_speech.say(s);
+                        speak(s);
                     }
                 }
             }
@@ -12788,6 +12821,8 @@ void homeform::loadSettings(const QUrl &filename) {
     // Emit signal when settings are loaded as they might contain user profile changes
     if (homeform::singleton()) {
         emit homeform::singleton()->userProfileChanged();
+        // the file has its own profile_name
+        emit homeform::singleton()->profileNameChanged();
     }
 }
 
@@ -12796,6 +12831,8 @@ void homeform::restoreSettings() {
     QZSettings::restoreAll(); 
     // Emit signal when settings are restored as this might affect user profiles
     emit userProfileChanged();
+    // restoreAll puts back the default profile_name
+    emit profileNameChanged();
 }
 
 QString homeform::getProfileDir() {
@@ -12810,6 +12847,7 @@ void homeform::saveProfile(QString profilename) {
 
     QSettings settings;
     settings.setValue(QZSettings::profile_name, profilename);
+    emit profileNameChanged();
     QSettings settings2Save(path + "/" + profilename + QStringLiteral(".qzs"), QSettings::IniFormat);
     auto settigsAllKeys = settings.allKeys();
     for (const QString &s : qAsConst(settigsAllKeys)) {

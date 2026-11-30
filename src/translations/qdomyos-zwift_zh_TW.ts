@@ -35,7 +35,7 @@
     <name>Classifica</name>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>關閉</translation>
     </message>
 </context>
 <context>
@@ -220,7 +220,7 @@ Would you like to do that now?</source>
     </message>
     <message>
         <source>Light</source>
-        <translation type="unfinished"></translation>
+        <translation>淺色</translation>
     </message>
     <message>
         <source>Moderate</source>
@@ -319,6 +319,30 @@ Would you like to enable the required services?</source>
     <message>
         <source>Give load control back to the app</source>
         <translation>將負載控制權交還給應用程式</translation>
+    </message>
+    <message>
+        <source>Auto Resistance is off</source>
+        <translation>自動阻力已關閉</translation>
+    </message>
+    <message>
+        <source>QZ is not changing the resistance now. Apply: levels from the Resistance, Target R. and preset tiles take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>QZ 目前不會調整阻力。套用：阻力、目標阻力及預設方塊的等級將生效，自動阻力仍保持關閉。其他應用程式（例如 Zwift）的指令仍會被忽略。</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>套用</translation>
+    </message>
+    <message>
+        <source>Enable Auto Resistance</source>
+        <translation>啟用自動阻力</translation>
+    </message>
+    <message>
+        <source>Try the new interface?</source>
+        <translation>試用新版介面？</translation>
+    </message>
+    <message>
+        <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
+        <translation>QZ 的主畫面、側邊選單、設定與精靈有全新外觀。您可隨時在設定 &gt; 一般介面選項中切換回去。</translation>
     </message>
 </context>
 <context>
@@ -581,7 +605,7 @@ Would you like to enable the required services?</source>
     <name>PreviewChart</name>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>關閉</translation>
     </message>
 </context>
 <context>
@@ -1190,7 +1214,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>關閉</translation>
     </message>
     <message>
         <source>Cancel</source>
@@ -1206,7 +1230,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Apply</source>
-        <translation type="unfinished"></translation>
+        <translation>套用</translation>
     </message>
     <message>
         <source>Reset</source>
@@ -1432,10 +1456,6 @@ Do you want to update QZ settings?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Training programs (*.xml *.zwo *.mrc *.erg *.json *.xsr)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>All files (*)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1459,15 +1479,15 @@ Do you want to update QZ settings?</source>
         <source>Other folders</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Training programs</source>
+        <translation>訓練計畫</translation>
+    </message>
 </context>
 <context>
     <name>TrainingProgramsListJS</name>
     <message>
         <source>Please choose a file</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Training programs (*.xml *.zwo *.mrc *.erg *.json *.xsr)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1529,6 +1549,10 @@ Do you want to update QZ settings?</source>
     <message>
         <source>Show more</source>
         <translation>顯示更多</translation>
+    </message>
+    <message>
+        <source>Training programs</source>
+        <translation>訓練計畫</translation>
     </message>
 </context>
 <context>
@@ -2168,6 +2192,25 @@ Do you want to update QZ settings?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Heart Rate Distribution</source>
+        <translation>心率分布</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <extracomment>Chart title: the best average power the user held for 5 seconds, 1 minute, 20 minutes and so on.</extracomment>
+        <translation>功率曲線</translation>
+    </message>
+    <message>
+        <source>{value} s</source>
+        <extracomment>Duration on the power curve axis, for example &quot;15 s&quot;. Keep {value}.</extracomment>
+        <translation>{value} 秒</translation>
+    </message>
+    <message>
+        <source>{value} min</source>
+        <extracomment>Duration on the power curve axis, for example &quot;20 min&quot;. Keep {value}.</extracomment>
+        <translation>{value} 分鐘</translation>
+    </message>
+    <message>
         <source>Peloton Workout in progress!</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2455,7 +2498,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>關閉</translation>
     </message>
     <message>
         <source>Start/Pause</source>
@@ -2566,6 +2609,18 @@ Do you want to update QZ settings?</source>
         <source>Default</source>
         <extracomment>Workout editor, &quot;HR PID actuator&quot; option: use the global &quot;PID HR actuator&quot; setting.</extracomment>
         <translation>預設</translation>
+    </message>
+    <message>
+        <source>Full screen</source>
+        <translation>全螢幕</translation>
+    </message>
+    <message>
+        <source>Exit full screen</source>
+        <translation>離開全螢幕</translation>
+    </message>
+    <message>
+        <source>Swipe left or right to switch charts</source>
+        <translation>向左或向右滑動以切換圖表</translation>
     </message>
 </context>
 <context>
@@ -2744,7 +2799,7 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>關閉</translation>
     </message>
     <message>
         <source>Select Your Fitness Device</source>
@@ -3097,7 +3152,7 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>關閉</translation>
     </message>
     <message>
         <source>Filter by date</source>
@@ -3815,6 +3870,22 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Start pressed</source>
+        <extracomment>Text-to-speech: spoken when the workout is started or resumed with the Start button.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop pressed</source>
+        <extracomment>Text-to-speech: spoken when the workout is stopped with the Stop button.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>en</source>
+        <comment>TTS voice language</comment>
+        <extracomment>Text-to-speech: not a word to translate - the code of the language of this translation, such as &quot;de&quot;, &quot;pt_BR&quot; or &quot;zh_CN&quot;. The voice that reads the translated texts aloud is chosen by it.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Files of a previous installation restored: %1.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4281,6 +4352,18 @@ The following questions will customize QZ for your equipment and goals.</source>
         <source>Bluetooth is off</source>
         <translation>藍牙已關閉</translation>
     </message>
+    <message>
+        <source>Connecting to %1...</source>
+        <translation>正在連線至 %1...</translation>
+    </message>
+    <message>
+        <source>The workout was opened but could not be saved.</source>
+        <translation>已開啟訓練，但無法儲存。</translation>
+    </message>
+    <message>
+        <source>This workout sport does not match the connected device.</source>
+        <translation>此訓練的運動類型與已連線的裝置不符。</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -4325,10 +4408,6 @@ restart the app.</source>
     </message>
     <message>
         <source>Select a device</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>The list refreshes automatically every 10 seconds.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4513,10 +4592,6 @@ In the next window, allow access to the QZ folder.</source>
     </message>
     <message>
         <source>Press back again to exit</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Disabled</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4779,6 +4854,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Rower</source>
         <translation>划船機</translation>
+    </message>
+    <message>
+        <source>Try the new interface</source>
+        <translation>試用新版介面</translation>
     </message>
 </context>
 <context>
@@ -5080,6 +5159,18 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Settings reset: %1</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Heart Rate Distribution Chart Position</source>
+        <translation>心率分布圖表位置</translation>
+    </message>
+    <message>
+        <source>Power Curve Chart Position</source>
+        <translation>功率曲線圖表位置</translation>
+    </message>
+    <message>
+        <source>Pace Chart Position</source>
+        <translation>配速圖表位置</translation>
     </message>
     <message>
         <source>Reset all</source>
@@ -5979,6 +6070,18 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Choose which charts to display in the footer: both heart rate and power charts, only heart rate chart, or only power chart.</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Heart Rate Distribution</source>
+        <translation>心率分布</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <translation>功率曲線</translation>
+    </message>
+    <message>
+        <source>Pace</source>
+        <translation>配速</translation>
     </message>
     <message>
         <source>iOS Live Activity Left Metric:</source>
@@ -8657,6 +8760,211 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Use Console Gears</source>
         <translation>使用控制台檔位</translation>
+    </message>
+    <message>
+        <source>Reset section?</source>
+        <translation>重設區段？</translation>
+    </message>
+    <message>
+        <source>Settings in “%2” that go back to their default values: %1</source>
+        <translation>「%2」中將恢復預設值的設定：%1</translation>
+    </message>
+    <message>
+        <source>Reset section</source>
+        <translation>重設區段</translation>
+    </message>
+    <message>
+        <source>Treadmill Calories from Walking/Running Model</source>
+        <translation>依步行／跑步模型計算跑步機熱量</translation>
+    </message>
+    <message>
+        <source>Treadmills whose console does not report calories. Calories come from belt speed, incline and your weight, height, age and sex, using a walking model below your walk-to-run speed (set by your height) and a running model above it. Turn off to use the power-based value instead. A console that reports calories, an external power sensor (Stryd etc.), and Calculate Calories from Heart Rate when it is on, still take priority.</source>
+        <translation>適用於主控台不回報熱量的跑步機。熱量依跑帶速度、坡度、體重、身高、年齡與性別計算，低於步行轉跑步速度（由身高決定）時使用步行模型，高於此速度時使用跑步模型。關閉即可改用功率計算值。若主控台回報熱量、有外部功率感測器（Stryd 等），或已啟用依心率計算熱量，仍以這些來源優先。</translation>
+    </message>
+    <message>
+        <source>Trixter X-Dream Bike Options (Windows/Linux only)</source>
+        <translation>Trixter X-Dream 自行車選項（僅 Windows/Linux）</translation>
+    </message>
+    <message>
+        <source>Trixter X-Dream Bike Enabled</source>
+        <translation>啟用 Trixter X-Dream 自行車</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable detection of the Trixter X-Dream Bike. Not supported in iOS.</source>
+        <translation>啟用或停用 Trixter X-Dream 自行車偵測。iOS 不支援。</translation>
+    </message>
+    <message>
+        <source>Initial connection timeout (ms)</source>
+        <translation>初始連線逾時（毫秒）</translation>
+    </message>
+    <message>
+        <source>The number of milliseconds the app will wait for data from the bike when searching a port.</source>
+        <translation>搜尋連接埠時應用程式等待自行車資料的毫秒數。</translation>
+    </message>
+    <message>
+        <source>The number of milliseconds the app will wait for data from the bike when searching a port : </source>
+        <translation>搜尋連接埠時應用程式等待自行車資料的毫秒數 : </translation>
+    </message>
+    <message>
+        <source>Heart Rate Signal Enabled</source>
+        <translation>啟用心率訊號</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable the heart rate signal.</source>
+        <translation>啟用或停用心率訊號。</translation>
+    </message>
+    <message>
+        <source>Steering Enabled</source>
+        <translation>啟用轉向</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable steering.</source>
+        <translation>啟用或停用轉向。</translation>
+    </message>
+    <message>
+        <source>Steering Calibration (Use values from Steering Tile with default calibration)</source>
+        <translation>轉向校正（使用預設校正時轉向方塊的數值）</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% left.</source>
+        <translation>對應向左 100% 的未校正轉向角度。</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% left : </source>
+        <translation>對應向左 100% 的未校正轉向角度 : </translation>
+    </message>
+    <message>
+        <source>Leftmost unadjusted steering angle to be mapped to 0 degrees.</source>
+        <translation>對應 0 度的最左側未校正轉向角度。</translation>
+    </message>
+    <message>
+        <source>Leftmost unadjusted steering angle to be mapped to 0 degrees : </source>
+        <translation>對應 0 度的最左側未校正轉向角度 : </translation>
+    </message>
+    <message>
+        <source>Rightmost unadjusted steering angle to be mapped to 0 degrees.</source>
+        <translation>對應 0 度的最右側未校正轉向角度。</translation>
+    </message>
+    <message>
+        <source>Rightmost unadjusted steering angle to be mapped to 0 degrees : </source>
+        <translation>對應 0 度的最右側未校正轉向角度 : </translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% right.</source>
+        <translation>對應向右 100% 的未校正轉向角度。</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% right : </source>
+        <translation>對應向右 100% 的未校正轉向角度 : </translation>
+    </message>
+    <message>
+        <source>Modern interface</source>
+        <translation>現代介面</translation>
+    </message>
+    <message>
+        <source>New look of the main screen, the side menu, the settings and the wizard. Turn it off to get the classic look back.</source>
+        <translation>主畫面、側邊選單、設定與精靈的全新外觀。關閉可恢復經典外觀。</translation>
+    </message>
+    <message>
+        <source>Appearance</source>
+        <translation>外觀</translation>
+    </message>
+    <message>
+        <source>As on the phone</source>
+        <translation>跟隨手機</translation>
+    </message>
+    <message>
+        <source>Dark</source>
+        <translation>深色</translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <extracomment>Colour theme: the light one (not &quot;easy&quot; as in the effort scale)</extracomment>
+        <translation>淺色</translation>
+    </message>
+    <message>
+        <source>Theme</source>
+        <translation>主題</translation>
+    </message>
+    <message>
+        <source>Graphite</source>
+        <translation>石墨色</translation>
+    </message>
+    <message>
+        <source>Black / white</source>
+        <translation>黑／白</translation>
+    </message>
+    <message>
+        <source>Midnight blue</source>
+        <translation>午夜藍</translation>
+    </message>
+    <message>
+        <source>Accent color</source>
+        <translation>強調色</translation>
+    </message>
+    <message>
+        <source>Violet</source>
+        <translation>紫色</translation>
+    </message>
+    <message>
+        <source>Blue</source>
+        <translation>藍色</translation>
+    </message>
+    <message>
+        <source>Teal</source>
+        <translation>藍綠色</translation>
+    </message>
+    <message>
+        <source>Green</source>
+        <translation>綠色</translation>
+    </message>
+    <message>
+        <source>Orange</source>
+        <translation>橙色</translation>
+    </message>
+    <message>
+        <source>Pink</source>
+        <translation>粉紅色</translation>
+    </message>
+    <message>
+        <source>Smooth Chart Lines:</source>
+        <translation>平滑圖表線條：</translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <translation>自動</translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation>%1 秒</translation>
+    </message>
+    <message>
+        <source>On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.</source>
+        <translation>在圖表頁面、主畫面即時圖表及訓練電子郵件圖表中，功率、踏頻與速度線條改以所選時間窗的移動平均值呈現，而非每秒原始值。即時圖表使用截至各點的最近數秒平均值。自動：訓練時 3 秒；停止後為 3 秒，每完整 30 分鐘訓練再加 2 秒，最多 15 秒。平均值、最大值、區間、功率分布及 FIT 檔案仍使用原始值。預設為關閉。</translation>
+    </message>
+    <message>
+        <source>Virtual Gearing Profile</source>
+        <translation>虛擬變速設定檔</translation>
+    </message>
+    <message>
+        <source>Mixed Terrain (1×24)</source>
+        <translation>混合地形（1×24）</translation>
+    </message>
+    <message>
+        <source>Flat</source>
+        <translation>平路</translation>
+    </message>
+    <message>
+        <source>All-Arounder</source>
+        <translation>全能</translation>
+    </message>
+    <message>
+        <source>Climbing</source>
+        <translation>爬坡</translation>
+    </message>
+    <message>
+        <source>Select the same sequential gearing profile as in Rouvy.</source>
+        <translation>選擇與 Rouvy 相同的循序變速設定檔。</translation>
     </message>
 </context>
 <context>

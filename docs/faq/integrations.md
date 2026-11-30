@@ -169,7 +169,18 @@ You can change QZ virtual gears using several controls, depending on your setup:
 
 To use a **CYCPLUS BC2** as the gear controller, enable **CYCPLUS BC2** under **QZ Settings > Accessories** so QZ connects to the controller. In a confirmed setup, enabling this option made the BC2 shifts work while QZ continued to bridge the bike to ROUVY.
 
-The current virtual gear is managed by QZ. ROUVY does not currently provide a field where QZ can inject its gear number, so you should not expect the QZ gear to appear natively in the ROUVY ride screen. Keep the QZ **Gear** tile visible if you want to see the current gear while riding.
+When **QZ owns the virtual gears**, ROUVY does not display QZ's local gear number natively. Keep QZ's **Gear** tile visible. Alternatively, with a controller supported directly by ROUVY, ROUVY can own the virtual shifting and display its own gear number.
+
+### Can I see my virtual gear in ROUVY with a CYCPLUS BC2?
+
+Yes. On a recent QZ build supporting this integration, use a different controller pairing arrangement:
+
+1. Disable **CYCPLUS BC2** under QZ **Accessories**, enable **Get Gears from Zwift** under **Zwift Options**, and enable **ROUVY Compatibility**.
+2. Restart QZ and pair ROUVY with QZ's virtual trainer as usual.
+3. Wake the BC2 and pair it directly in ROUVY through the **Cycling remote control** tile. Enable **Virtual Shifting** on ROUVY's **Smart trainer** tile and select the desired gear configuration.
+4. Check that ROUVY displays the current gear and that the bike responds to shifts. Do not connect the BC2 to both applications at once.
+
+A Tunturi E60 rider using ROUVY on Android confirmed that this arrangement worked with ROUVY's **1×24** configuration. On recent QZ nightly builds, **ROUVY Options** also contains a gear-profile setting (`rouvy_virtual_gearing_profile`); this setting exists in the current QZ code, but the rider's preferred alternative ratios have not yet been tested. See [ROUVY's virtual shifting instructions](https://support.rouvy.com/hc/en-us/articles/47277356759441-Virtual-Shifting-setup-settings-and-troubleshooting).
 
 ### Confirmed RENPHO R-Q002 + ROUVY + CYCPLUS BC2 setup
 
