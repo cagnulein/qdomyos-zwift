@@ -62,6 +62,8 @@ void schwinn170bike::resetWorkout() {
     cadenceTracker.reset();
     lastWorkoutPacket.invalidate();
     lastRefreshCharacteristicChanged = QDateTime();
+    Speed = 0;
+    m_watt = 0;
     QSettings settings;
     if (settings.value(QZSettings::cadence_sensor_name, QZSettings::default_cadence_sensor_name)
             .toString().startsWith(QStringLiteral("Disabled"))) {
@@ -72,15 +74,8 @@ void schwinn170bike::resetWorkout() {
 void schwinn170bike::update() {
     if (!m_control)
         return;
-    if (lastWorkoutPacket.isValid() && lastWorkoutPacket.elapsed() >= Schwinn170Protocol::workoutTimeoutMs) {
-        cadenceTracker.reset();
-        lastWorkoutPacket.invalidate();
-        QSettings settings;
-        if (settings.value(QZSettings::cadence_sensor_name, QZSettings::default_cadence_sensor_name)
-                .toString().startsWith(QStringLiteral("Disabled"))) {
-            Cadence = 0;
-        }
-    }
+    if (lastWorkoutPacket.isValid() && !Schwinn170Protocol::workoutActive(lastWorkoutPacket.elapsed()))
+        resetWorkout();
     if (m_control->state() == QLowEnergyController::UnconnectedState) {
 
         emit disconnected();
@@ -176,8 +171,8 @@ void schwinn170bike::characteristicChanged(const QLowEnergyCharacteristic &chara
             Resistance = workout.level;
             emit resistanceRead(Resistance.value());
         }
-        if (!lastWorkoutPacket.isValid() || lastWorkoutPacket.elapsed() >= Schwinn170Protocol::workoutTimeoutMs)
-            cadenceTracker.reset();
+        if (!lastWorkoutPacket.isValid() || !Schwinn170Protocol::workoutActive(lastWorkoutPacket.elapsed()))
+            resetWorkout();
         lastWorkoutPacket.start();
 
         double rpm = 0;
@@ -202,10 +197,20 @@ void schwinn170bike::characteristicChanged(const QLowEnergyCharacteristic &chara
 
     lastPacket = newValue;
 
+    // Pause can leave speed and power frozen in the 14-byte stream.
+    // Check here as well as in update() to avoid a timer/notification race.
+    const bool active = Schwinn170Protocol::workoutActive(
+        lastWorkoutPacket.isValid() ? lastWorkoutPacket.elapsed() : -1);
+    if (!active && lastWorkoutPacket.isValid())
+        resetWorkout();
+    motion = Schwinn170Protocol::effectiveMotion(motion, active);
     m_watt = motion.watts;
     emit debug(QStringLiteral("Current Watt: ") + QString::number(m_watt.value()));
 
-    if (!settings.value(QZSettings::speed_power_based, QZSettings::default_speed_power_based).toBool()) {
+    if (!active) {
+        // Do not let either raw or power-based speed keep accumulating distance.
+        Speed = 0;
+    } else if (!settings.value(QZSettings::speed_power_based, QZSettings::default_speed_power_based).toBool()) {
         Speed = motion.speedKph;
     } else {
         Speed = metric::calculateSpeedFromPower(
@@ -216,7 +221,7 @@ void schwinn170bike::characteristicChanged(const QLowEnergyCharacteristic &chara
 
     const qint64 elapsed = lastRefreshCharacteristicChanged.isValid()
                                ? lastRefreshCharacteristicChanged.msecsTo(now) : 0;
-    const double motionElapsed = elapsed > 0 && elapsed <= Schwinn170Protocol::workoutTimeoutMs ? elapsed : 0;
+    const double motionElapsed = Schwinn170Protocol::motionIntegrationMs(active, elapsed);
     Distance += Speed.value() * motionElapsed / 3600000.0;
 
     emit debug(QStringLiteral("Current Distance: ") + QString::number(Distance.value()));
@@ -238,7 +243,7 @@ void schwinn170bike::characteristicChanged(const QLowEnergyCharacteristic &chara
     {
     }
 
-    if (!internalCadence && Cadence.value() > 0) {
+    if (active && !internalCadence && Cadence.value() > 0) {
 
         CrankRevs++;
         LastCrankEventTime += (uint16_t)(1024.0 / (((double)(Cadence.value())) / 60.0));
@@ -282,7 +287,8 @@ void schwinn170bike::characteristicChanged(const QLowEnergyCharacteristic &chara
         qDebug() << QStringLiteral("resistance not updated cause to schwinn_resistance_smooth setting");
     }
 
-    lastRefreshCharacteristicChanged = now;
+    // The first motion sample after resuming establishes a new time baseline.
+    lastRefreshCharacteristicChanged = active ? now : QDateTime();
 
     bool disable_hr_frommachinery =
         settings.value(QZSettings::heart_ignore_builtin, QZSettings::default_heart_ignore_builtin).toBool();
