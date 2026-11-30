@@ -4,6 +4,8 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <cmath>
+#include <limits>
 
 // Experimental legacy FINNLO TC174 protocol, derived from four Kinomap sessions.
 // No physical resistance or target-power commands are known.
@@ -41,6 +43,22 @@ public:
         out.middle = p[5];
         out.second = static_cast<uint16_t>(p[6] | (p[7] << 8));
         return true;
+    }
+
+    // The initial 956/0/100 tuple seen in the capture is not riding telemetry.
+    static bool isStartupSample(const Telemetry &sample) {
+        return sample.first == 956 && sample.middle == 0 && sample.second == 100;
+    }
+
+    // Empirical Kinomap fit: 23.7 km/h -> 78 W, 30.6 km/h -> 149 W.
+    // Estimated power only; resistance and speed scaling are not calibrated.
+    static uint16_t estimatedWatts(double speedKmh) {
+        if (!std::isfinite(speedKmh) || speedKmh <= 0.0)
+            return 0;
+        const double power = 0.025697805 * std::pow(speedKmh, 2.53297164);
+        if (!std::isfinite(power) || power > std::numeric_limits<uint16_t>::max())
+            return 0;
+        return static_cast<uint16_t>(std::lround(power));
     }
 
     void reset() { state = State::WaitingIdentity; due = 0; retries = 0; }
