@@ -1296,7 +1296,10 @@ jobs:
         shell: pwsh
         run: |
           $exe = Join-Path $env:GITHUB_WORKSPACE 'src/debug/output/qdomyos-zwift.exe'
-          $proc = Start-Process -FilePath $exe -WorkingDirectory (Split-Path $exe) -PassThru
+          $stdout = Join-Path $env:RUNNER_TEMP 'qz-stdout.log'
+          $stderr = Join-Path $env:RUNNER_TEMP 'qz-stderr.log'
+          $env:QT_DEBUG_PLUGINS = '1'
+          $proc = Start-Process -FilePath $exe -WorkingDirectory (Split-Path $exe) -RedirectStandardOutput $stdout -RedirectStandardError $stderr -PassThru
           try {
             $found = $false
             for ($i = 0; $i -lt 60; $i++) {
@@ -1318,6 +1321,7 @@ jobs:
             $bitmap.Dispose()
           } finally {
             if (-not $proc.HasExited) { Stop-Process -Id $proc.Id -Force }
+            foreach ($log in @($stdout, $stderr)) { if (Test-Path $log) { Write-Host "--- $log ---"; Get-Content $log } }
           }
 
       - name: Archive startup screenshot
