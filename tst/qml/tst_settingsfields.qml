@@ -80,6 +80,31 @@ TestCase {
         compare(type(f, "1.2345"), "1.23")
     }
 
+    function test_wheel_ratio_six_decimals() {
+        var f = make(numberField, { decimals: 6, savedText: 0.33 })
+        f.selectAll()
+        compare(type(f, "0.0171607"), "0.017160")
+        verify(f.valid)
+        verify(f.dirty)
+        compare(f.value, 0.017160)
+        var savedRatio = f.value
+        f.savedText = savedRatio
+        verify(!f.dirty)
+        compare(f.value, 0.017160)
+
+        // Reopening the settings field must preserve the numeric value, even
+        // if its equivalent textual representation drops the trailing zero.
+        var reopened = make(numberField, { decimals: 6, savedText: savedRatio })
+        verify(reopened.valid)
+        verify(!reopened.dirty)
+        compare(reopened.value, 0.017160)
+        reopened.selectAll()
+        compare(type(reopened, "0,017161"), "0,017161")
+        verify(reopened.valid)
+        verify(reopened.dirty)
+        compare(reopened.value, 0.017161)
+    }
+
     function test_range() {
         var f = make(numberField, { decimals: 0, minimum: 1, maximum: 120 })
         type(f, "150")
