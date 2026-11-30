@@ -7,6 +7,7 @@
 #include <QSettings>
 #include <chrono>
 #include <math.h>
+#include <thread>
 
 #ifdef Q_OS_ANDROID
 #include "keepawakehelper.h"
@@ -45,10 +46,23 @@ void appendVarint(QByteArray &packet, quint32 value) {
 }
 
 uint8_t newProtocolMessageType(const QByteArray &payload) {
-    if (payload.startsWith(QByteArray::fromHex("02b53130362f34"))) {
-        return 0x03;
+    if (payload.isEmpty()) {
+        return 0x01;
     }
-    return 0x01;
+
+    // The frame type follows the first payload byte in the official Keep app capture:
+    //   0x01 -> 0x01 plain query
+    //   0x02 -> 0x03 command the bike has to execute and ack (e.g. 106/6 resistance)
+    //   0x03 -> 0x04 config write (e.g. 106/8 range)
+    //   0x04 -> 0x01 legacy "04 61 00 55" envelope
+    switch (static_cast<uint8_t>(payload.at(0))) {
+    case 0x02:
+        return 0x03;
+    case 0x03:
+        return 0x04;
+    default:
+        return 0x01;
+    }
 }
 }
 
@@ -109,9 +123,14 @@ QByteArray keepbike::buildNewProtocolFrame(uint16_t sequence, quint32 session, c
 }
 
 QByteArray keepbike::buildNewProtocolResistancePayload(resistance_t resistance) {
-    QByteArray payload = QByteArray::fromHex("01b53130362f37ff");
-    appendVarint(payload, 0x20);
-    appendVarint(payload, resistance * 1000);
+    // 106/6 with protobuf field 1 (0x08) is what the official app sends to set the level:
+    //   02 b5 "106/6" ff 08 <level>
+    // The leading 0x02 selects frame type 0x03, i.e. a command the bike must execute and ack.
+    // The previous 106/7 + field 0x20 + level*1000 payload was acked but never executed,
+    // which is why the resistance tile never moved (issue #5872).
+    QByteArray payload = QByteArray::fromHex("02b53130362f36ff");
+    appendVarint(payload, 0x08);
+    appendVarint(payload, resistance);
     return payload;
 }
 
@@ -190,17 +209,17 @@ resistance_t keepbike::parseNewProtocolResistanceFrame(const QByteArray &packet)
     }
 
     const QByteArray payload = body.mid(12);
-    const QByteArray readPrefix = QByteArray::fromHex("01b53130362f34ff");
-    const QByteArray notifyPrefix = QByteArray::fromHex("04b53130362f34ff");
-    const QByteArray writePrefix = QByteArray::fromHex("02b53130362f34ff");
+    // The bike answers both the 106/4 status query and the 106/6 resistance command with the
+    // same protobuf layout (field 1 = current level); only the envelope byte in front of
+    // "b5 106/x" changes (0x01 query, 0x02 command, 0x04 notify), so match from index 1.
+    const QByteArray res34 = QByteArray::fromHex("b53130362f34ff");
+    const QByteArray res36 = QByteArray::fromHex("b53130362f36ff");
 
     QByteArray protobuf;
-    if (payload.startsWith(readPrefix)) {
-        protobuf = payload.mid(readPrefix.length());
-    } else if (payload.startsWith(notifyPrefix)) {
-        protobuf = payload.mid(notifyPrefix.length());
-    } else if (payload.startsWith(writePrefix)) {
-        protobuf = payload.mid(writePrefix.length());
+    if (payload.length() > 8 && payload.mid(1).startsWith(res34)) {
+        protobuf = payload.mid(1 + res34.length());
+    } else if (payload.length() > 8 && payload.mid(1).startsWith(res36)) {
+        protobuf = payload.mid(1 + res36.length());
     } else {
         return -1;
     }
@@ -657,23 +676,100 @@ void keepbike::btinit() {
     }
 }
 
+quint32 keepbike::newProtocolSessionValue(const QByteArray &payload, quint16 frameIndex,
+                                          quint16 &sessionCounter) {
+    // Bytes 0x0c..0x0f are three counters, not one nonce. Reversed from an HCI capture of the
+    // official Keep app on a Keep C1 Mini and checked frame by frame: all 24 start-up frames and
+    // every following poll reproduce byte for byte.
+    //   0x0c       constant 0x16
+    //   0x0d       0x88 + frame index, +1 on every frame written
+    //   0x0e/0x0f  0x077a + n, where n only grows on frames carrying the b5/b6 envelope
+    // The legacy "04 61 00 55" envelope keeps 0x0065 and does not advance n, and the two v1
+    // start-up frames use 0x0000 / 0x000b.
+    quint16 sessionLow;
+    if (payload.startsWith(QByteArray::fromHex("04610055"))) {
+        sessionLow = 0x0065;
+    } else if (payload.length() > 1 && static_cast<quint8>(payload.at(0)) == 0x01 &&
+               static_cast<quint8>(payload.at(1)) == 0xb3) {
+        sessionLow = (frameIndex == 0) ? 0x0000 : 0x000b;
+    } else {
+        sessionLow = sessionCounter++;
+    }
+
+    return (static_cast<quint32>(sessionLow) << 16) |
+           (static_cast<quint32>((0x88 + frameIndex) & 0xff) << 8) | 0x16u;
+}
+
 void keepbike::writeNewProtocolCommand(const QByteArray &payload, const QString &info, bool wait_for_response) {
+    // With these three counters in step the bike answers a 106/6 write with 0x45/0x04 and really
+    // moves the resistance; with any of them out of step it drops the frame without a single byte
+    // of reply, which is the "the +/- tiles do nothing" symptom from issue #5872.
+    newProtocolSession = newProtocolSessionValue(payload, newProtocolFrameIndex, newProtocolSessionCounter);
+    ++newProtocolFrameIndex;
+
     QByteArray frame = buildNewProtocolFrame(newProtocolSequence, newProtocolSession, payload);
     newProtocolSequence += 0x0100;
     writeCharacteristic(reinterpret_cast<uint8_t *>(frame.data()), frame.length(), info, false, wait_for_response);
 }
 
 void keepbike::btinitNewProtocol() {
-    newProtocolSession = static_cast<quint32>(QDateTime::currentMSecsSinceEpoch() & 0xffffffff);
+    newProtocolSessionCounter = 0x077a;
     newProtocolSequence = 0x00a0;
+    newProtocolFrameIndex = 0;
 
-    writeNewProtocolCommand(QByteArray::fromHex("01b3312f31ff6134633664323438353566623930376300"),
-                            QStringLiteral("new protocol device id"));
-    writeNewProtocolCommand(QByteArray::fromHex(
-                                "046100553130362f33ff0a18353966393532633231636633643130393064366138376333121066643265353031653665356464363230"),
-                            QStringLiteral("new protocol auth"));
-    writeNewProtocolCommand(QByteArray::fromHex("046100553130362f36"), QStringLiteral("new protocol mode"));
-    writeNewProtocolCommand(QByteArray::fromHex("046100553130362f34"), QStringLiteral("new protocol status"));
+    // Start-up handshake of the official Keep app on a Keep C1 Mini, replayed byte for byte from
+    // an HCI capture of device Keep_CC_00102806.
+    //
+    // The bike acks writes on the control characteristic no matter what, but it only *executes* a
+    // resistance change after this exact sequence has been sent. The shorter handshake used before
+    // (device id + one auth + 106/6 + 106/4) leaves the control channel read-only: every 106/6
+    // write is answered with an empty 0x45/0x81 and the resistance never moves.
+    //
+    // Three pieces were missing and are required: the "0/3" frame right after the device id
+    // exchange, the first 106/3 auth using the "02 b5" envelope with the weight and epoch fields
+    // (the "04 61 00 55" one alone is not enough), and the third 106/12 interleaved between the
+    // 106/8 range commands.
+    static const struct
+    {
+        const char *hex;
+        const char *info;
+    } officialInit[] = {
+        {"01b3312f31ff6134633664323438353562663930376300", "new protocol device id"},
+        {"01b3302f33", "new protocol 0/3"},
+        {"046100553130362f36", "new protocol 106/6 query"},
+        {"02b53130362f33ff0a18366230613538353666633631643830303031356263326237121061393764326635653762"
+         "3735626430611d0000784220d09fb0d806",
+         "new protocol 106/3 auth"},
+        {"01b63130362f3133", "new protocol 106/13"},
+        {"02b63130362f3231ff0a0431323030", "new protocol 106/21 1200"},
+        {"02b63130362f3231ff0a0433363030", "new protocol 106/21 3600"},
+        {"046100553130362f34", "new protocol 106/4"},
+        {"046100553130362f34", "new protocol 106/4"},
+        {"046100553130362f36", "new protocol 106/6"},
+        {"01b53130362f34", "new protocol 106/4"},
+        {"046100553130362f33ff0a18366230613538353666633631643830303031356263326237121061393764326635653762"
+         "373562643061",
+         "new protocol 106/3 auth short"},
+        {"01b53130362f31", "new protocol 106/1"},
+        {"01b53130362f31", "new protocol 106/1"},
+        {"01b53130362f34", "new protocol 106/4"},
+        {"01b63130362f3132", "new protocol 106/12"},
+        {"03b53130362f38ff0802", "new protocol 106/8"},
+        {"02b53130362f34ff0802", "new protocol 106/4 range"},
+        {"01b63130362f3132", "new protocol 106/12"},
+        {"01b53130362f38ff0802", "new protocol 106/8"},
+        {"01b53130362f38ff08021801", "new protocol 106/8 gain"},
+        {"03b53130362f38ff0802", "new protocol 106/8"},
+        {"01b63130362f3132", "new protocol 106/12"},
+        {"01b53130362f37", "new protocol 106/7"},
+    };
+
+    // The official app spaces these ~160 ms apart; sending them back to back makes the bike
+    // ignore the sequence.
+    for (const auto &step : officialInit) {
+        writeNewProtocolCommand(QByteArray::fromHex(step.hex), QString::fromLatin1(step.info));
+        std::this_thread::sleep_for(160ms);
+    }
 
     initDone = true;
 }
