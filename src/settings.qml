@@ -17681,10 +17681,11 @@ import AndroidStatusBar 1.0
                                 SettingsNumberField {
                                     id: cadenceSpeedRatioTextField
                                     savedText: settings.cadence_sensor_speed_ratio
+                                    decimals: 6
+                                    Layout.preferredWidth: 120
                                     horizontalAlignment: Text.AlignRight
                                     Layout.fillHeight: false
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    inputMethodHints: Qt.ImhDigitsOnly
                                     onAccepted: settings.cadence_sensor_speed_ratio = value
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
                                 }
