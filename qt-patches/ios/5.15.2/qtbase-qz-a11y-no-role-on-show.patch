@@ -1,0 +1,118 @@
+Subject: [PATCH] iOS: Don't read the role of an element on ObjectShow
+
+QDomyos-Zwift change on top of the backport of b006d6d9de (Qt 5.15.2, not a
+Qt commit). b006d6d9de reads the role on every ObjectCreated, ObjectShow,
+ObjectHide and ObjectDestroyed. ~QQuickItem unparents the item while it is
+half-destroyed, and an item that was visible under a hidden parent sends
+ObjectShow then (qquickitem.cpp:2310-2311 and 6053 of v5.15.2). The role of a
+Qt Quick Control comes from a virtual function of the control, so reading it
+there is a call into a destroyed object. In Qt 6 the same call crashed: on
+macOS from this very path (QTBUG-139107), and from the ObjectHide and
+ObjectDestroyed that ~QQuickItem sends there (QTBUG-144331); both were fixed
+in qtdeclarative (3c70e7fa7d, c58ff1e6d4), which a patch of this plugin can't
+reach.
+
+ObjectCreated and ObjectHide come from whole objects: the role is read there,
+and the Window and Dialog elements are kept with their ids for ObjectShow
+(QAccessibleCache can give the id of a deleted interface to a new one, so
+ObjectShow checks the object too; the entries of deleted objects are dropped
+when a new entry is added, as 5.15.2 sends no ObjectDestroyed). A QWindow
+shown is a screen change as before (5.15.2 sends no ObjectShow for a QWindow;
+the result of b006d6d9de is kept). An Item with an explicit Accessible.role of
+Dialog or Window gets its ObjectCreated before the role is set, so if it is
+shown before it is ever hidden, it posts LayoutChanged instead of
+ScreenChanged.
+ObjectDestroyed reads no role and posts nothing, as d6a6429906 of Qt dev.
+---
+diff --git a/src/plugins/platforms/ios/qiosplatformaccessibility.mm b/src/plugins/platforms/ios/qiosplatformaccessibility.mm
+--- a/src/plugins/platforms/ios/qiosplatformaccessibility.mm
++++ b/src/plugins/platforms/ios/qiosplatformaccessibility.mm
+@@ -70,30 +70,75 @@ void invalidateCache(QAccessibleInterface *iface)
+ }
+ 
+ 
++// The elements with the Window or Dialog role, by id, for ObjectShow. ~QQuickItem unparents the
++// item while it is half-destroyed, and an item that was visible under a hidden parent sends ObjectShow
++// then; role() of a Qt Quick Control calls a virtual function of that half-destroyed object (in Qt 6
++// QTBUG-139107 and QTBUG-144331, fixed in qtdeclarative, out of reach of this plugin). ObjectCreated
++// and ObjectHide come from whole objects, so the role is read there and remembered, and ObjectShow
++// takes it from here. QAccessibleCache can give the id of a deleted interface to a new one, so the
++// object is kept with the id and ObjectShow checks it. 5.15.2 sends no ObjectDestroyed, so the entries
++// of deleted objects are dropped when a new entry is added.
++static QHash<QAccessible::Id, QPointer<QObject>> &screenChangeObjects()
++{
++    static QHash<QAccessible::Id, QPointer<QObject>> objects;
++    return objects;
++}
++
++static bool readScreenChange(QAccessibleInterface *iface)
++{
++    const QAccessible::Role role = iface->role();
++    const bool screenChange = role == QAccessible::Window || role == QAccessible::Dialog;
++    if (screenChange) {
++        auto &objects = screenChangeObjects();
++        for (auto it = objects.begin(); it != objects.end();) {
++            if (it.value().isNull())
++                it = objects.erase(it);
++            else
++                ++it;
++        }
++        objects.insert(QAccessible::uniqueId(iface), iface->object());
++    } else
++        screenChangeObjects().remove(QAccessible::uniqueId(iface));
++    return screenChange;
++}
++
++static bool isScreenChangeObject(QAccessibleInterface *iface)
++{
++    QObject *object = iface->object();
++    const auto it = screenChangeObjects().constFind(QAccessible::uniqueId(iface));
++    return object && it != screenChangeObjects().constEnd() && it.value() == object;
++}
++
+ void QIOSPlatformAccessibility::notifyAccessibilityUpdate(QAccessibleEvent *event)
+ {
+     auto *accessibleInterface = event->accessibleInterface();
+     if (!isActive() || !accessibleInterface)
+         return;
++    bool screenChange = false;
+     switch (event->type()) {
+     case QAccessible::ObjectCreated:
+-    case QAccessible::ObjectShow:
+     case QAccessible::ObjectHide:
++        screenChange = readScreenChange(accessibleInterface);
++        break;
++    case QAccessible::ObjectShow:
++        screenChange = qobject_cast<QWindow *>(event->object())
++                || isScreenChangeObject(accessibleInterface);
++        break;
+     case QAccessible::ObjectDestroyed:
++        // No role of a destroyed object and no notification, as d6a6429906 of Qt dev
++        screenChangeObjects().remove(QAccessible::uniqueId(accessibleInterface));
+         invalidateCache(accessibleInterface);
+-        switch (accessibleInterface->role()) {
+-        case QAccessible::Window:
+-        case QAccessible::Dialog:
+-            // Bigger changes to the UI require a full reset of VoiceOver
+-            UIAccessibilityPostNotification(UIAccessibilityScreenChangedNotification, nil);
+-            break;
+-        default:
+-            // While smaller changes can be handled by re-reading the layout
+-            UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification, nil);
+-        }
+-        break;
++        return;
+     default:
+-        break;
++        return;
++    }
++    invalidateCache(accessibleInterface);
++    if (screenChange) {
++        // Bigger changes to the UI require a full reset of VoiceOver
++        UIAccessibilityPostNotification(UIAccessibilityScreenChangedNotification, nil);
++    } else {
++        // While smaller changes can be handled by re-reading the layout
++        UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification, nil);
+     }
+ }
+ 

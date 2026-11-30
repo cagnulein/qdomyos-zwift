@@ -1,0 +1,36 @@
+From c5d381a5920379affe146957b6c2b9e80d5dccf4 Mon Sep 17 00:00:00 2001
+From: Andy Shaw <andy.shaw@qt.io>
+Date: Fri, 7 May 2021 13:25:42 +0200
+Subject: [PATCH] iOS: Accessibility: Don't cut off the last character from the
+ text value
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The second parameter is the position of the first character not to be
+returned when calling text(). So it needs to be passed the length of
+the text, otherwise the last character is cut off.
+
+Task-number: QTBUG-93494
+Change-Id: I7dd8324b3939220de125ba819b7b77588b21bd4b
+Reviewed-by: Tor Arne Vestbø <tor.arne.vestbo@qt.io>
+(cherry picked from commit 5c29f981fa069907678f961cf58ecefd64bf268b)
+Reviewed-by: Qt Cherry-pick Bot <cherrypick_bot@qt-project.org>
+---
+ src/plugins/platforms/ios/quiaccessibilityelement.mm | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/src/plugins/platforms/ios/quiaccessibilityelement.mm b/src/plugins/platforms/ios/quiaccessibilityelement.mm
+index be3f713b98a6..d2792838c0bb 100644
+--- a/src/plugins/platforms/ios/quiaccessibilityelement.mm
++++ b/src/plugins/platforms/ios/quiaccessibilityelement.mm
+@@ -123,8 +123,7 @@ - (NSString*)accessibilityValue
+     if (val) {
+         return val->currentValue().toString().toNSString();
+     } else if (QAccessibleTextInterface *text = iface->textInterface()) {
+-        // FIXME doesn't work?
+-        return text->text(0, text->characterCount() - 1).toNSString();
++        return text->text(0, text->characterCount()).toNSString();
+     }
+ 
+     return [super accessibilityHint];
