@@ -3669,7 +3669,22 @@ This may take a few moments on first startup.</source>
     </message>
     <message>
         <source>Sprint</source>
-        <translation type="vanished">スプリント</translation>
+        <translation>スプリント</translation>
+    </message>
+    <message>
+        <source>Gear +</source>
+        <extracomment>Button tile on the home page: one virtual gear up</extracomment>
+        <translation>ギア +</translation>
+    </message>
+    <message>
+        <source>Gear -</source>
+        <extracomment>Button tile on the home page: one virtual gear down</extracomment>
+        <translation>ギア -</translation>
+    </message>
+    <message>
+        <source>ERG MODE</source>
+        <extracomment>Button tile on the home page: turns the ERG mode (the trainer holds the target power) on and off</extracomment>
+        <translation>ERGモード</translation>
     </message>
     <message>
         <source>Power Avg</source>
@@ -3708,6 +3723,30 @@ This may take a few moments on first startup.</source>
         <translation>歩数</translation>
     </message>
     <message>
+        <source>Heat Zone %1</source>
+        <extracomment>Tile title: time spent in heat zone %1, from a CORE body temperature sensor</extracomment>
+        <translation>熱ストレスゾーン%1</translation>
+    </message>
+    <message>
+        <source>Core Temp</source>
+        <extracomment>Tile title: core body temperature, from a CORE sensor</extracomment>
+        <translation>深部体温</translation>
+    </message>
+    <message>
+        <source>HR Zone %1</source>
+        <extracomment>Tile title: time spent in heart rate zone %1 only</extracomment>
+        <translation>心拍ゾーン%1</translation>
+    </message>
+    <message>
+        <source>HR Zone %1+</source>
+        <extracomment>Tile title: time spent in heart rate zone %1 and in the zones above it</extracomment>
+        <translation>心拍ゾーン%1+</translation>
+    </message>
+    <message>
+        <source>Stroke Rate</source>
+        <translation>ストロークレート</translation>
+    </message>
+    <message>
         <source>Odometer (m)</source>
         <translation>走行距離 (m)</translation>
     </message>
@@ -3722,6 +3761,15 @@ This may take a few moments on first startup.</source>
     <message>
         <source>T.Pace(m/500m)</source>
         <translation>目標ペース(m/500m)</translation>
+    </message>
+    <message>
+        <source>Sequence</source>
+        <extracomment>Tile title on a jump rope: jumps in a row without a miss</extracomment>
+        <translation>連続ジャンプ</translation>
+    </message>
+    <message>
+        <source>Jumps Count</source>
+        <translation>ジャンプ数</translation>
     </message>
     <message>
         <source>Stop</source>

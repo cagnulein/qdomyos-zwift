@@ -3600,11 +3600,30 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Cruise</source>
-        <translation type="unfinished"></translation>
+        <translation>ครูซ</translation>
     </message>
     <message>
         <source>Climb</source>
-        <translation type="unfinished"></translation>
+        <translation>ไต่ขึ้น</translation>
+    </message>
+    <message>
+        <source>Sprint</source>
+        <translation>สปรินต์</translation>
+    </message>
+    <message>
+        <source>Gear +</source>
+        <extracomment>Button tile on the home page: one virtual gear up</extracomment>
+        <translation>เกียร์ +</translation>
+    </message>
+    <message>
+        <source>Gear -</source>
+        <extracomment>Button tile on the home page: one virtual gear down</extracomment>
+        <translation>เกียร์ -</translation>
+    </message>
+    <message>
+        <source>ERG MODE</source>
+        <extracomment>Button tile on the home page: turns the ERG mode (the trainer holds the target power) on and off</extracomment>
+        <translation>โหมด ERG</translation>
     </message>
     <message>
         <source>Power Avg</source>
@@ -3633,6 +3652,39 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Step Count</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Heat Zone %1</source>
+        <extracomment>Tile title: time spent in heat zone %1, from a CORE body temperature sensor</extracomment>
+        <translation>โซนความร้อน %1</translation>
+    </message>
+    <message>
+        <source>Core Temp</source>
+        <extracomment>Tile title: core body temperature, from a CORE sensor</extracomment>
+        <translation>อุณหภูมิแกนกาย</translation>
+    </message>
+    <message>
+        <source>HR Zone %1</source>
+        <extracomment>Tile title: time spent in heart rate zone %1 only</extracomment>
+        <translation>โซนชีพจร %1</translation>
+    </message>
+    <message>
+        <source>HR Zone %1+</source>
+        <extracomment>Tile title: time spent in heart rate zone %1 and in the zones above it</extracomment>
+        <translation>โซนชีพจร %1+</translation>
+    </message>
+    <message>
+        <source>Stroke Rate</source>
+        <translation>อัตราการพาย</translation>
+    </message>
+    <message>
+        <source>Sequence</source>
+        <extracomment>Tile title on a jump rope: jumps in a row without a miss</extracomment>
+        <translation>กระโดดต่อเนื่อง</translation>
+    </message>
+    <message>
+        <source>Jumps Count</source>
+        <translation>จำนวนกระโดด</translation>
     </message>
     <message>
         <source>Stop</source>

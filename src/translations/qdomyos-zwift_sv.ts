@@ -3644,6 +3644,25 @@ Det kan ta en stund vid första starten.</translation>
         <translation>Klättring</translation>
     </message>
     <message>
+        <source>Sprint</source>
+        <translation>Spurt</translation>
+    </message>
+    <message>
+        <source>Gear +</source>
+        <extracomment>Button tile on the home page: one virtual gear up</extracomment>
+        <translation>Växel +</translation>
+    </message>
+    <message>
+        <source>Gear -</source>
+        <extracomment>Button tile on the home page: one virtual gear down</extracomment>
+        <translation>Växel -</translation>
+    </message>
+    <message>
+        <source>ERG MODE</source>
+        <extracomment>Button tile on the home page: turns the ERG mode (the trainer holds the target power) on and off</extracomment>
+        <translation>ERG-LÄGE</translation>
+    </message>
+    <message>
         <source>Power Avg</source>
         <translation>Medeleffekt</translation>
     </message>
@@ -3670,6 +3689,39 @@ Det kan ta en stund vid första starten.</translation>
     <message>
         <source>Step Count</source>
         <translation>Antal steg</translation>
+    </message>
+    <message>
+        <source>Heat Zone %1</source>
+        <extracomment>Tile title: time spent in heat zone %1, from a CORE body temperature sensor</extracomment>
+        <translation>Värmezon %1</translation>
+    </message>
+    <message>
+        <source>Core Temp</source>
+        <extracomment>Tile title: core body temperature, from a CORE sensor</extracomment>
+        <translation>Kärntemp.</translation>
+    </message>
+    <message>
+        <source>HR Zone %1</source>
+        <extracomment>Tile title: time spent in heart rate zone %1 only</extracomment>
+        <translation>Pulszon %1</translation>
+    </message>
+    <message>
+        <source>HR Zone %1+</source>
+        <extracomment>Tile title: time spent in heart rate zone %1 and in the zones above it</extracomment>
+        <translation>Pulszon %1+</translation>
+    </message>
+    <message>
+        <source>Stroke Rate</source>
+        <translation>Tagfrekvens</translation>
+    </message>
+    <message>
+        <source>Sequence</source>
+        <extracomment>Tile title on a jump rope: jumps in a row without a miss</extracomment>
+        <translation>Hopp i rad</translation>
+    </message>
+    <message>
+        <source>Jumps Count</source>
+        <translation>Antal hopp</translation>
     </message>
     <message>
         <source>Stop</source>
