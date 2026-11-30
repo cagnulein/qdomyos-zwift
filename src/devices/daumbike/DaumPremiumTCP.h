@@ -10,6 +10,7 @@
 #include <QThread>
 #include <QUrl>
 #include <cmath>
+#include <cstdint>
 
 // Daum Premium/Medical ASCII protocol (SP-KOMM-PM1).
 // Unlike Classic, the TCP transport uses SOH/ETB and decimal checksums.
@@ -193,7 +194,7 @@ private:
                             if (!exchange(socket, "S201", reply) || reply.trimmed() != "1") break;
                             loadEnabled = true;
                         }
-                        if (!exchange(socket, "S23" + QByteArray::number(writeTarget, 'f', 2), reply)) break;
+                        if (!exchange(socket, "S23" + QByteArray::number(static_cast<double>(writeTarget), 'f', 2), reply)) break;
                     }
                     pauseWorker(1000);
                 }
