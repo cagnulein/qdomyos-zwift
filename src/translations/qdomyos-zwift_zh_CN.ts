@@ -8581,6 +8581,10 @@ Default: A = -0.96, B = 1.33</source>
         <translation>启用 QZ 向支持划船的第三方应用发送划船器蓝牙配置文件，而不是自行车配置文件（示例：Kinomap 和 BitGym）。使用 Zwift 时应关闭此功能。默认关闭。</translation>
     </message>
     <message>
+        <source>PM5 SkiErg mode</source>
+        <translation>PM5 SkiErg 模式</translation>
+    </message>
+    <message>
         <source>Virtual Rower as PM5</source>
         <translation>虚拟划船机（PM5 模式）</translation>
     </message>

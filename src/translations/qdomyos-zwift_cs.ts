@@ -8052,6 +8052,10 @@ Výchozí: A = -0.96, B = 1.33</translation>
         <translation>QZ bude aplikacím třetích stran, které podporují veslování (například Kinomap a BitGym), posílat Bluetooth profil veslovacího trenažéru místo profilu kola. Pro Zwift má být vypnuto. Výchozí: vypnuto.</translation>
     </message>
     <message>
+        <source>PM5 SkiErg mode</source>
+        <translation>Režim PM5 SkiErg</translation>
+    </message>
+    <message>
         <source>Virtual Rower as PM5</source>
         <translation>Virtuální veslovací trenažér jako PM5</translation>
     </message>

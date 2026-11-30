@@ -8621,6 +8621,10 @@ Predeterminado: A = -0.96, B = 1.33</translation>
         <translation>Permite que QZ envíe un perfil Bluetooth de remo en lugar de un perfil de bicicleta a aplicaciones de terceros que admiten remo (ejemplos: Kinomap y BitGym). Esto debe estar desactivado para Zwift. Por defecto, está desactivado.</translation>
     </message>
     <message>
+        <source>PM5 SkiErg mode</source>
+        <translation>Modo SkiErg del PM5</translation>
+    </message>
+    <message>
         <source>Virtual Rower as PM5</source>
         <translation>Remo virtual como PM5</translation>
     </message>

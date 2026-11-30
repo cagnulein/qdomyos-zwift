@@ -37,9 +37,9 @@ let PM5_MULTIPLEXED_INFO_UUID = CBUUID(string: "CE060080-43E5-11E4-916C-0800200C
       peripheralManager = rowerBLEPeripheralManagerZwift(pm5Mode: false)
     }
 
-    @objc public init(pm5Mode: Bool) {
+    @objc public init(pm5Mode: Bool, skiErg: Bool) {
       super.init()
-      peripheralManager = rowerBLEPeripheralManagerZwift(pm5Mode: pm5Mode)
+      peripheralManager = rowerBLEPeripheralManagerZwift(pm5Mode: pm5Mode, skiErg: skiErg)
     }
 
     @objc public func updateHeartRate(HeartRate: UInt8)
@@ -130,6 +130,7 @@ class rowerBLEPeripheralManagerZwift: NSObject, CBPeripheralManagerDelegate {
 
   // PM5 Mode
   public var pm5Mode: Bool = false
+  private var pm5SkiErg: Bool = false
   private var startTime: Date = Date()
   private var pm5SampleRate: UInt8 = 0x01
 
@@ -166,9 +167,10 @@ class rowerBLEPeripheralManagerZwift: NSObject, CBPeripheralManagerDelegate {
     peripheralManager = CBPeripheralManager(delegate: self, queue: nil)
   }
 
-  init(pm5Mode: Bool) {
+  init(pm5Mode: Bool, skiErg: Bool = false) {
     super.init()
     self.pm5Mode = pm5Mode
+    self.pm5SkiErg = skiErg
     startTime = Date()
     peripheralManager = CBPeripheralManager(delegate: self, queue: nil)
   }
@@ -327,7 +329,7 @@ class rowerBLEPeripheralManagerZwift: NSObject, CBPeripheralManagerDelegate {
 
       self.PM5ErgMachineTypeCharacteristic = CBMutableCharacteristic(type: PM5_ERG_MACHINE_TYPE_UUID,
                                                                      properties: [.read],
-                                                                     value: Data([0x00]), // 0 = Rower
+                                                                     value: Data([pm5SkiErg ? 0x80 : 0x00]),
                                                                      permissions: [.readable])
 
       PM5DeviceInfoService.characteristics = [PM5ModelCharacteristic, PM5SerialCharacteristic,
@@ -731,8 +733,8 @@ class rowerBLEPeripheralManagerZwift: NSObject, CBPeripheralManagerDelegate {
     value[16] = UInt8(CurrentWatt & 0xFF)
     value[17] = UInt8((CurrentWatt >> 8) & 0xFF)
 
-    // Erg Machine Type - 0 = Rower
-    value[18] = 0x00
+    // Match the Erg Machine Type characteristic.
+    value[18] = pm5SkiErg ? 0x80 : 0x00
 
     return value
   }

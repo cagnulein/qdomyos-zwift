@@ -8597,6 +8597,10 @@ Default: A = -0.96, B = 1.33</source>
         <translation>QZ передаватиме стороннім застосункам для веслування (наприклад, Kinomap і BitGym) Bluetooth-профіль гребного тренажера замість профілю велотренажера. Для Zwift має бути вимкнено. Типово вимкнено.</translation>
     </message>
     <message>
+        <source>PM5 SkiErg mode</source>
+        <translation>Режим PM5 SkiErg</translation>
+    </message>
+    <message>
         <source>Virtual Rower as PM5</source>
         <translation>Віртуальний гребний тренажер як PM5</translation>
     </message>

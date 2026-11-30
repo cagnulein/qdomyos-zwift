@@ -8004,6 +8004,10 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Gör att QZ skickar en Bluetooth-profil för roddmaskin i stället för cykel till tredjepartsappar med stöd för rodd (t.ex. Kinomap och BitGym). Ska vara av för Zwift. Standard: av.</translation>
     </message>
     <message>
+        <source>PM5 SkiErg mode</source>
+        <translation>PM5 SkiErg-läge</translation>
+    </message>
+    <message>
         <source>Virtual Rower as PM5</source>
         <translation>Virtuell roddmaskin som PM5</translation>
     </message>

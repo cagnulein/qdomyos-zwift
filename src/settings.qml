@@ -3034,6 +3034,7 @@ import AndroidStatusBar 1.0
             property int history_chart_heart_distribution_order: 7
             property int history_chart_power_curve_order: 8
             property int history_chart_pace_order: 9
+            property bool virtual_device_rower_pm5_skierg: false
 
         }
 
@@ -19924,6 +19925,16 @@ import AndroidStatusBar 1.0
                                         Layout.fillWidth: true
                                         visible: settings.virtual_device_rower
                                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                                    }
+
+                                    IndicatorOnlySwitch {
+                                        id: virtualDeviceRowerPm5SkiErgDelegate
+                                        text: qsTr("PM5 SkiErg mode")
+                                        checked: settings.virtual_device_rower_pm5_skierg
+                                        visible: settings.virtual_device_rower && settings.virtual_device_rower_pm5
+                                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                                        Layout.fillWidth: true
+                                        onClicked: { settings.virtual_device_rower_pm5_skierg = checked; window.settings_restart_to_apply = true; }
                                     }
 
                                     AccordionElement {

@@ -8052,6 +8052,10 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
         <translation>로잉을 지원하는 타사 앱(예: Kinomap, BitGym)에 자전거 프로필 대신 로잉 머신 Bluetooth 프로필을 보냅니다. Zwift에서는 꺼 두어야 합니다. 기본값: 꺼짐.</translation>
     </message>
     <message>
+        <source>PM5 SkiErg mode</source>
+        <translation>PM5 SkiErg 모드</translation>
+    </message>
+    <message>
         <source>Virtual Rower as PM5</source>
         <translation>PM5로 가상 로잉 머신</translation>
     </message>

@@ -83,8 +83,7 @@ enum PM5StrokeState {
 // PM5 Erg machine types
 enum PM5ErgMachineType {
     PM5_ERG_ROWER = 0,
-    PM5_ERG_SKIERG = 1,
-    PM5_ERG_BIKEERG = 2
+    PM5_ERG_SKIERG = 128
 };
 
 #ifdef Q_OS_ANDROID
@@ -113,6 +112,8 @@ virtualrower::virtualrower(bluetoothdevice *t, bool noWriteResistance, bool noHe
 
     // Check if PM5 mode is enabled
     pm5Mode = settings.value(QZSettings::virtual_device_rower_pm5, QZSettings::default_virtual_device_rower_pm5).toBool();
+    pm5SkiErg = settings.value(QZSettings::virtual_device_rower_pm5_skierg,
+                               QZSettings::default_virtual_device_rower_pm5_skierg).toBool();
     virtualRowerCadenceGain =
         settings.value(QZSettings::virtual_device_rower_cadence_gain,
                        QZSettings::default_virtual_device_rower_cadence_gain)
@@ -135,7 +136,7 @@ virtualrower::virtualrower(bluetoothdevice *t, bool noWriteResistance, bool noHe
         qDebug() << "ios_zwift_workaround activated!";
         h = new lockscreen();
         if (pm5Mode) {
-            h->virtualrower_ios_pm5(true);
+            h->virtualrower_ios_pm5(true, pm5SkiErg);
             qDebug() << "iOS PM5 mode enabled";
         } else {
             h->virtualrower_ios();
@@ -1188,12 +1189,12 @@ void virtualrower::setupPM5Services() {
     QByteArray manufacturerValue = QByteArray("Concept2").leftJustified(16, '\0');
     charManufacturer.setValue(manufacturerValue);
 
-    // Erg Machine Type (CE060016) - 0 = Rower
+    // Erg Machine Type (CE060016), per Concept2 PM5 BLE specification.
     QLowEnergyCharacteristicData charErgType;
     charErgType.setUuid(PM5_ERG_MACHINE_TYPE_UUID);
     charErgType.setProperties(QLowEnergyCharacteristic::Read);
     QByteArray ergTypeValue;
-    ergTypeValue.append((char)PM5_ERG_ROWER);
+    ergTypeValue.append((char)(pm5SkiErg ? PM5_ERG_SKIERG : PM5_ERG_ROWER));
     charErgType.setValue(ergTypeValue);
 
     serviceDataPM5DeviceInfo.addCharacteristic(charModel);
@@ -1471,8 +1472,8 @@ QByteArray virtualrower::buildPM5AdditionalStatus() {
     value[16] = (char)(avgPower & 0xFF);
     value[17] = (char)((avgPower >> 8) & 0xFF);
 
-    // Erg Machine Type - 0 = Rower
-    value[18] = PM5_ERG_ROWER;
+    // Erg Machine Type must match the device information characteristic.
+    value[18] = static_cast<char>(pm5SkiErg ? PM5_ERG_SKIERG : PM5_ERG_ROWER);
 
     return value;
 }

@@ -8657,6 +8657,10 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
         <translation>QZが、ローイングに対応するサードパーティアプリ（例：Kinomap、BitGym）に対し、自転車プロファイルではなくローイングのBluetoothプロファイルを送信できるようにします。Zwiftの場合はオフにしてください。初期設定はオフです。</translation>
     </message>
     <message>
+        <source>PM5 SkiErg mode</source>
+        <translation>PM5 SkiErg モード</translation>
+    </message>
+    <message>
         <source>Virtual Rower as PM5</source>
         <translation>PM5 バーチャルローイング</translation>
     </message>

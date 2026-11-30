@@ -7292,6 +7292,10 @@ NOTE IMPORTANTI:
         <translation>Bluetooth si blocca dopo 30 min</translation>
     </message>
     <message>
+        <source>PM5 SkiErg mode</source>
+        <translation>Modalità SkiErg del PM5</translation>
+    </message>
+    <message>
         <source>Virtual Rower as PM5</source>
         <translation>Rematore Virtuale come PM5</translation>
     </message>

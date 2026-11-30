@@ -8633,6 +8633,10 @@ Par défaut : A = -0.96, B = 1.33</translation>
         <translation>Permet à QZ d&apos;envoyer un profil Bluetooth de rameur au lieu d&apos;un profil de vélo aux applications tierces prenant en charge le rameur (exemples : Kinomap et BitGym). Ceci doit être désactivé pour Zwift. Par défaut, désactivé.</translation>
     </message>
     <message>
+        <source>PM5 SkiErg mode</source>
+        <translation>Mode SkiErg du PM5</translation>
+    </message>
+    <message>
         <source>Virtual Rower as PM5</source>
         <translation>Rameur virtuel comme PM5</translation>
     </message>

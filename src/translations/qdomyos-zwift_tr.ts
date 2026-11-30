@@ -8052,6 +8052,10 @@ Varsayılan: A = -0.96, B = 1.33</translation>
         <translation>QZ&apos;nin, kürek çekmeyi destekleyen üçüncü taraf uygulamalara (ör. Kinomap ve BitGym) bisiklet profili yerine kürek makinesi Bluetooth profili göndermesini sağlar. Zwift için kapalı olmalıdır. Varsayılan: kapalı.</translation>
     </message>
     <message>
+        <source>PM5 SkiErg mode</source>
+        <translation>PM5 SkiErg modu</translation>
+    </message>
+    <message>
         <source>Virtual Rower as PM5</source>
         <translation>PM5 olarak sanal kürek makinesi</translation>
     </message>

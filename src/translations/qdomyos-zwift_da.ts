@@ -8004,6 +8004,10 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Får QZ til at sende en Bluetooth-profil for romaskine i stedet for en cykelprofil til tredjepartsapps, der understøtter roning (f.eks. Kinomap og BitGym). Skal være slået fra til Zwift. Standard: fra.</translation>
     </message>
     <message>
+        <source>PM5 SkiErg mode</source>
+        <translation>PM5 SkiErg-tilstand</translation>
+    </message>
+    <message>
         <source>Virtual Rower as PM5</source>
         <translation>Virtuel romaskine som PM5</translation>
     </message>

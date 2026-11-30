@@ -8004,6 +8004,10 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
         <translation>A QZ kerékpárprofil helyett evezőgép Bluetooth-profilt küld az evezést támogató külső alkalmazásoknak (például Kinomap és BitGym). A Zwifthez kapcsolja ki. Alapértelmezett: ki.</translation>
     </message>
     <message>
+        <source>PM5 SkiErg mode</source>
+        <translation>PM5 SkiErg mód</translation>
+    </message>
+    <message>
         <source>Virtual Rower as PM5</source>
         <translation>Virtuális evezőgép PM5-ként</translation>
     </message>

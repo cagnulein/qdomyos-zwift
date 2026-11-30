@@ -8052,6 +8052,10 @@ Domyślnie: A = -0.96, B = 1.33</translation>
         <translation>Umożliwia QZ wysyłanie profilu Bluetooth ergometru wioślarskiego zamiast profilu roweru do aplikacji innych firm obsługujących wioślarstwo, takich jak Kinomap i BitGym. W przypadku Zwift ta opcja powinna być wyłączona. Domyślnie: wyłączone.</translation>
     </message>
     <message>
+        <source>PM5 SkiErg mode</source>
+        <translation>Tryb SkiErg PM5</translation>
+    </message>
+    <message>
         <source>Virtual Rower as PM5</source>
         <translation>Wirtualny ergometr wioślarski jako PM5</translation>
     </message>
