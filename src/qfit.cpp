@@ -605,9 +605,6 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
 
     // First, set sport and subsport based on device type
     if (type == TREADMILL) {
-        if(session.last().stepCount > 0)
-            sessionMesg.SetTotalStrides(session.last().stepCount);
-
         sessionMesg.SetSport(treadmill_activity_sport);
 
         if (strava_virtual_activity) {
@@ -667,6 +664,16 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
             sessionMesg.SetSubSport(FIT_SUB_SPORT_INDOOR_CYCLING);
         }
     }
+
+    // Write the native main field, not a sport-dependent subfield. The SDK silently
+    // rejects SetTotalStrides before the sport is set (and for unsupported sports).
+    const auto fitSteps = [](double steps) -> FIT_UINT32 {
+        return std::isfinite(steps) && steps >= 0 && steps < FIT_UINT32_INVALID
+            ? static_cast<FIT_UINT32>(steps) : 0;
+    };
+    const FIT_UINT32 totalSteps = type == TREADMILL ? fitSteps(session.last().stepCount) : 0;
+    if (totalSteps > 0)
+        sessionMesg.SetTotalCycles(totalSteps);
 
     // Then, override the sport if requested (keeping the subsport from above)
     if (overrideSport != FIT_SPORT_INVALID) {
@@ -1032,6 +1039,7 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
 
     uint32_t lastLapTimer = 0;
     double lastLapOdometer = startingDistanceOffset;
+    FIT_UINT32 lastLapSteps = 0;
     double lapCoreTempSum = 0;
     double lapCoreTempMin = 0;
     double lapCoreTempMax = 0;
@@ -1177,6 +1185,11 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
             lastLapOdometer = sl.distance;
 
             fit::LapMesg lapMesgToWrite(lapMesg);
+            if (totalSteps > 0) {
+                const FIT_UINT32 steps = qBound(lastLapSteps, fitSteps(sl.stepCount), totalSteps);
+                lapMesgToWrite.SetTotalCycles(steps - lastLapSteps);
+                lastLapSteps = steps;
+            }
             if (lapCoreTempCount > 0) {
                 addCoreTemperatureSummaryFields(lapMesgToWrite,
                                                 lapAvgCoreTemperatureFieldDesc,
@@ -1208,6 +1221,8 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
     lapMesg.SetLapTrigger(FIT_LAP_TRIGGER_SESSION_END);
     lapMesg.SetMessageIndex(lap_index++);
     fit::LapMesg lapMesgToWrite(lapMesg);
+    if (totalSteps > 0)
+        lapMesgToWrite.SetTotalCycles(totalSteps - lastLapSteps);
     if (lapCoreTempCount > 0) {
         addCoreTemperatureSummaryFields(lapMesgToWrite,
                                         lapAvgCoreTemperatureFieldDesc,
@@ -1524,6 +1539,14 @@ class Listener : public fit::FileIdMesgListener,
             printf("   Sport type from session: %d\n", static_cast<int>(*sport));
         }
         
+        // Preserve the recorded workout total when reopening a running/walking FIT.
+        // Do not infer steps from cadence or interpret cycling/rowing cycles as steps.
+        if (sessionOpening != nullptr && !sessionOpening->isEmpty() &&
+            mesg.IsSportValid() && (mesg.GetSport() == FIT_SPORT_RUNNING || mesg.GetSport() == FIT_SPORT_WALKING) &&
+            mesg.IsTotalCyclesValid()) {
+            sessionOpening->last().stepCount = mesg.GetTotalCycles();
+        }
+
         if (workoutName != nullptr) {
             for (auto devField : mesg.GetDeveloperFields()) {
                 std::string fieldName = devField.GetName();
