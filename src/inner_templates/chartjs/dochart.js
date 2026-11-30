@@ -462,6 +462,10 @@ function process_arr(arr) {
     $('.summary_jouls').text(Math.floor(jouls / 1000.0) + ' ' + t('unit.kj', 'kJ'));
     $('.summary_calories').text(Math.floor(calories) + ' ' + t('unit.kcal', 'kcal'));
     $('.summary_distance').text((distance * miles).toFixed(1) + ' ' + (miles === 1 ? t('unit.km', 'km') : t('unit.mi', 'mi')));
+    const stepSummary = arr.length ? arr[arr.length - 1] : null;
+    if (stepSummary && Number.isFinite(stepSummary.stepCount) && stepSummary.stepCount > 0) {
+        $('<div>').text((stepSummary.stepCountLabel || 'Step Count') + ': ' + Math.floor(stepSummary.stepCount)).appendTo('.summary_distance');
+    }
     $('.summary_cadence_avg').text(Math.floor(cadence_avg) + ' ' + t('unit.rpm', 'rpm'));
     // Use resistance_avg for ellipticals (deviceType 4), peloton_resistance_avg for bikes/rowers
     $('.summary_resistance_avg').text(Math.floor(deviceType === 4 ? resistance_avg : peloton_resistance_avg) + ' ' + t('unit.level', 'lvl'));
