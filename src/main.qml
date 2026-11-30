@@ -2490,7 +2490,7 @@ ApplicationWindow {
                     text: qsTr("Profile: ") + currentProfileName
                     width: parent.width
                     Accessible.role: Accessible.Button
-                    Accessible.name: qsTr("Profile: ") + settings.profile_name
+                    Accessible.name: qsTr("Profile: ") + currentProfileName
                     Accessible.onPressAction: drawerAction("profile")
                     onClicked: drawerAction("profile")
                 }
