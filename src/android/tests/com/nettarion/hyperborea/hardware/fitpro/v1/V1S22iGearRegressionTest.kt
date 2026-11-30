@@ -34,6 +34,33 @@ class V1S22iGearRegressionTest {
         assertEquals(24f, session.commandToFields(DeviceCommand.SetResistance(200))[gear])
     }
 
+    @Test fun s10iUsesGearAndKeepsSoftwareErgWithoutNativeWrites() = runBlocking {
+        val controller = FakeController()
+        val session = session(controller)
+        set(session, "partNumber", 394629)
+        set(session, "model", 5117)
+        set(session, "capabilities", V1Capabilities(equipmentDeviceId = 8, maxResistance = 22))
+        set(session, "supportedBitFields", (controlReads - erg).map { it.fieldIndex }.toSet())
+        set(session, "pollReadBatches", listOf(controlReads - erg))
+        assertTrue(session.usesS10iGearResistance())
+        assertFalse(session.usesS22iGearResistance())
+        assertEquals(22, session.softwareErgMaxResistance())
+        assertTrue(session.commandToFields(DeviceCommand.SetResistance(3)).isEmpty())
+        poll(session)
+        assertTrue(session.commandToFields(DeviceCommand.SetResistance(0)).isEmpty())
+        assertTrue(session.commandToFields(DeviceCommand.SetTargetPower(210)).isEmpty())
+        assertEquals(mapOf(gear to 22f), session.commandToFields(DeviceCommand.SetResistance(100)))
+        set(session, "pendingWriteFields", session.commandToFields(DeviceCommand.SetResistance(5)))
+        poll(session)
+        assertEquals(5, session.exerciseData.value!!.resistance)
+        assertEquals(0, get(session, "actualResistanceLevel"))
+        assertEquals(0, controller.motorWrites)
+        assertEquals(capturedGear.toMutableList().also { it[4] = 5 }, controller.lastWrittenGear)
+        set(session, "model", 5118)
+        assertFalse(session.usesGearResistance())
+        assertTrue(session.commandToFields(DeviceCommand.SetResistance(5)).containsKey(motor))
+    }
+
     @Test fun profileRequiresTheExactControllerAndDeclaredGearSupport() {
         val changes: List<Pair<String, Any>> = listOf(
             "partNumber" to 426459, "model" to 2121,
