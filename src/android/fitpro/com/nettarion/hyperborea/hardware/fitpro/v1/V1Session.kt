@@ -76,6 +76,7 @@ class V1Session(
     @Volatile private var lastGearPayload: List<Byte>? = null
     private var actualResistanceLevel: Int? = null
     private var lastGearReadback: Int? = null
+    private var lastLoggedS10iRaw: Float? = null
     private val gripHeartRate = GripHeartRateFilter()
 
     /** Device capabilities read from MCU during handshake. */
@@ -131,6 +132,7 @@ class V1Session(
             lastGearPayload = null
             actualResistanceLevel = null
             lastGearReadback = null
+            lastLoggedS10iRaw = null
             transport.open()
 
             _sessionState.value = SessionState.Handshaking
@@ -346,12 +348,14 @@ class V1Session(
 
     internal fun commandToFields(command: DeviceCommand): Map<V1DataField, Float> = when (command) {
         is DeviceCommand.SetResistance -> {
-            if (usesS22iGearResistance()) {
-                if (lastGearPayload == null) {
-                    logger.w(TAG, "S22i gear command ignored: waiting for a validated GEAR readback")
+            if (usesGearResistance()) {
+                if (usesS10iGearResistance() && command.level <= 0) {
+                    emptyMap() // Software ERG emits zero when cadence is zero; do not move the motor.
+                } else if (lastGearPayload == null) {
+                    logger.w(TAG, "FitPro gear command ignored: waiting for a validated GEAR readback")
                     emptyMap()
                 } else {
-                    val gear = command.level.coerceIn(1, s22iMaxGear())
+                    val gear = command.level.coerceIn(1, gearMaxResistance())
                     bikeManualErgExitFields(true, supportedBitFields) + mapOf(V1DataField.GEAR to gear.toFloat())
                 }
             } else {
@@ -512,8 +516,8 @@ class V1Session(
 
         // 5. Read startup fields (device limits + equipment stats)
         readStartupFields(equipmentDeviceId)
-        if (usesS22iGearResistance()) {
-            logger.i(TAG, "S22i gear resistance profile: part=$partNumber model=$model, levels=1..${s22iMaxGear()}; motor resistance remains separate")
+        if (usesGearResistance()) {
+            logger.i(TAG, "FitPro gear resistance profile: part=$partNumber model=$model, levels=1..${gearMaxResistance()}; motor resistance remains separate")
         }
     }
 
@@ -526,13 +530,23 @@ class V1Session(
         return (capabilities?.maxResistance ?: deviceInfo.maxResistance).coerceIn(0, 255)
     }
 
-    // Only the controller in Scott's capture: do not infer gear control for every FitPro bike.
-    fun usesS22iGearResistance(): Boolean =
-        detectedDeviceType == DeviceType.BIKE && partNumber == 426458 && model == 2120 &&
+    // Only controllers identified in hardware captures; never infer gear control from GEAR alone.
+    private fun hasGearControlFields(): Boolean =
+        detectedDeviceType == DeviceType.BIKE &&
             capabilities?.equipmentDeviceId == V1Message.DEVICE_SPIN_BIKE &&
             V1DataField.GEAR.fieldIndex in supportedBitFields
 
-    private fun s22iMaxGear(): Int =
+    fun usesS22iGearResistance(): Boolean =
+        partNumber == 426458 && model == 2120 && hasGearControlFields()
+
+    fun usesS10iGearResistance(): Boolean =
+        partNumber == 394629 && model == 5117 && hasGearControlFields() &&
+            capabilities?.maxResistance == 22 && V1DataField.RESISTANCE.fieldIndex in supportedBitFields &&
+            v1TargetPowerFields(true, supportedBitFields, 1).isEmpty()
+
+    fun usesGearResistance(): Boolean = usesS22iGearResistance() || usesS10iGearResistance()
+
+    private fun gearMaxResistance(): Int =
         capabilities?.maxResistance?.takeIf { it in 1..255 } ?: deviceInfo.maxResistance.coerceIn(1, 255)
 
     /**
@@ -828,7 +842,7 @@ class V1Session(
     ): Boolean {
         logSafetyWrites(writeFields)
         val resistanceWrite = if (detectedDeviceType == DeviceType.BIKE) writeFields[V1DataField.RESISTANCE] else null
-        val gearWrite = if (usesS22iGearResistance()) writeFields[V1DataField.GEAR] else null
+        val gearWrite = if (usesGearResistance()) writeFields[V1DataField.GEAR] else null
         if (resistanceWrite != null || gearWrite != null) {
             logger.i(TAG, "V1 bike resistance write: raw=$resistanceWrite, gearTarget=$gearWrite, modeWrite=${writeFields[V1DataField.IS_CONSTANT_WATTS_MODE]}, previousModeReadback=$lastBikeErgReadback")
         }
@@ -917,8 +931,8 @@ class V1Session(
                     lastBikeErgReadback = mode
                 }
             }
-            if (usesS22iGearResistance() && !decoded.isTruncated &&
-                decoded.fields[V1DataField.GEAR]?.toInt() in 1..s22iMaxGear()) {
+            if (usesGearResistance() && !decoded.isTruncated &&
+                decoded.fields[V1DataField.GEAR]?.toInt() in 1..gearMaxResistance()) {
                 decoded.gearPayload?.let { lastGearPayload = it }
             }
             applyDataResponse(decoded.fields)
@@ -958,15 +972,19 @@ class V1Session(
                 V1DataField.KPH -> if (detectedDeviceType.isBeltBased) accumulator.updateSpeed(value)
                 V1DataField.RESISTANCE -> {
                     val level = resistance.rawToLevel(value.toInt())
-                    if (usesS22iGearResistance()) actualResistanceLevel = level
+                    if (usesGearResistance()) actualResistanceLevel = level
                     else accumulator.updateResistance(level)
+                    if (usesS10iGearResistance() && value != lastLoggedS10iRaw) {
+                        logger.d(TAG, "S10i motor readback: raw=$value level=$level selectedGear=$lastGearReadback")
+                        lastLoggedS10iRaw = value
+                    }
                 }
-                V1DataField.GEAR -> if (usesS22iGearResistance()) {
+                V1DataField.GEAR -> if (usesGearResistance()) {
                     val gear = value.toInt()
-                    if (gear in 1..s22iMaxGear()) {
+                    if (gear in 1..gearMaxResistance()) {
                         accumulator.updateResistance(gear)
                         if (gear != lastGearReadback) {
-                            logger.d(TAG, "S22i gear readback: gear=$gear, actualResistanceLevel=$actualResistanceLevel")
+                            logger.d(TAG, "FitPro gear readback: gear=$gear, actualResistanceLevel=$actualResistanceLevel, part=$partNumber")
                             lastGearReadback = gear
                         }
                     }
@@ -1076,7 +1094,7 @@ class V1Session(
         val snapshot = accumulator.snapshot()
         if (snapshot.power != null && snapshot.power != 0) return // MCU provides power
         val speed = snapshot.speed ?: return
-        val resistance = (if (usesS22iGearResistance()) actualResistanceLevel else snapshot.resistance) ?: return
+        val resistance = (if (usesGearResistance()) actualResistanceLevel else snapshot.resistance) ?: return
         val maxRes = deviceInfo.maxResistance
         if (maxRes <= 0) return
 
