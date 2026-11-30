@@ -89,6 +89,8 @@ class ftmsbike : public bike {
     };
     static bool physicalResistanceGearsEnabled(const QString &deviceName, bool optionEnabled);
     static bool domyosPhysicalResistanceGearsEnabled(const QString &deviceName, bool optionEnabled);
+    static bool shouldRetryDomyosTarget(resistance_t rejectedTarget, resistance_t nativeLevel,
+                                       resistance_t pendingRequest, bool gearChanged, bool relativeControl);
     static bool physicalResistanceGearDelta(resistance_t previousResistance, resistance_t currentResistance,
                                             qint64 millisecondsSinceControlCommand,
                                             const PhysicalResistanceGearLimits &limits, resistance_t *delta);
@@ -205,6 +207,9 @@ class ftmsbike : public bike {
     QDateTime lastRefreshCharacteristicChanged2ACE = QDateTime::currentDateTime();
     QDateTime lastDomyosResistanceCommand = QDateTime::currentDateTime().addSecs(-60);
     QDateTime domyosResistanceRetryAfter = QDateTime::currentDateTime().addSecs(-60);
+    bool domyosRecoveringControl = false;
+    QDateTime domyosRecoveryRequestAt;
+    resistance_t domyosRejectedTarget = -1;
     bool ftmsFrameReceived = false;
     uint8_t firstStateChanged = 0;
     int8_t bikeResistanceOffset = 4;
