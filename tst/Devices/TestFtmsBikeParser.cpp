@@ -102,6 +102,16 @@ TEST(FtmsBikeParserTest, DomyosPhysicalKnobRequiresOptInAndAdvertisedFamily) {
     EXPECT_FALSE(ftmsbike::physicalResistanceGearsEnabled(QStringLiteral("Domyos-Bike-0055"), true));
 }
 
+TEST(FtmsBikeParserTest, DomyosRejectedTargetRetryDoesNotOverwriteNewerIntent) {
+    EXPECT_TRUE(ftmsbike::shouldRetryDomyosTarget(3, 2, -1, false, false));
+    EXPECT_FALSE(ftmsbike::shouldRetryDomyosTarget(3, 3, -1, false, false));
+    EXPECT_FALSE(ftmsbike::shouldRetryDomyosTarget(3, 2, 4, false, false));
+    EXPECT_FALSE(ftmsbike::shouldRetryDomyosTarget(3, 2, -1, true, false));
+    EXPECT_FALSE(ftmsbike::shouldRetryDomyosTarget(3, 2, -1, false, true));
+    EXPECT_FALSE(ftmsbike::shouldRetryDomyosTarget(-1, 2, -1, false, false));
+    EXPECT_FALSE(ftmsbike::shouldRetryDomyosTarget(33, 2, -1, false, false));
+}
+
 TEST(FtmsBikeParserTest, DomyosKnobRecordedIndoorBikeResistanceSequence) {
     const ftmsbike::PhysicalResistanceGearLimits limits{1, 32, 5, 3000};
     // Distinct native levels from 0x2AD2 in issue #6039, including a fast 4->6 turn.
