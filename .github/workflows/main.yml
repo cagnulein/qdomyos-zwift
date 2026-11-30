@@ -1133,7 +1133,7 @@ jobs:
       - name: Generate Windows QML cache sources
         shell: pwsh
         run: |
-          $tool = Join-Path $env:QT_ROOT_DIR 'bin/qmlcachegen.exe'
+          $tool = Join-Path $env:Qt6_DIR 'bin/qmlcachegen.exe'
           $sourceDir = Join-Path $env:GITHUB_WORKSPACE 'src'
           $qrc = Join-Path $sourceDir 'settings-qmlcache.qrc'
           $jobs = @(
