@@ -1130,6 +1130,26 @@ jobs:
           cache: 'true'
           cache-key-prefix: 'install-qt-action-windows'          
 
+      - name: Generate Windows QML cache sources
+        shell: pwsh
+        run: |
+          $tool = Join-Path $env:QT_ROOT_DIR 'bin/qmlcachegen.exe'
+          $sourceDir = Join-Path $env:GITHUB_WORKSPACE 'src'
+          $qrc = Join-Path $sourceDir 'settings-qmlcache.qrc'
+          $jobs = @(
+            @{ Arguments = @("--resource=$qrc", '-o', (Join-Path $sourceDir 'qmlcache_settings_qml.cpp'), (Join-Path $sourceDir 'settings.qml')); Output = 'qmlcache_settings_qml.cpp' },
+            @{ Arguments = @("--resource=$qrc", '-o', (Join-Path $sourceDir 'qmlcache_settings-tiles_qml.cpp'), (Join-Path $sourceDir 'settings-tiles.qml')); Output = 'qmlcache_settings-tiles_qml.cpp' },
+            @{ Arguments = @("--resource-file-mapping=$qrc", '-o', (Join-Path $sourceDir 'settings_qmlcache_loader.cpp'), $qrc); Output = 'settings_qmlcache_loader.cpp' }
+          )
+          if (-not (Test-Path -LiteralPath $tool -PathType Leaf)) { throw "qmlcachegen not found: $tool" }
+          foreach ($job in $jobs) {
+            $arguments = $job.Arguments
+            & $tool @arguments
+            if ($LASTEXITCODE -ne 0) { throw "qmlcachegen failed for $($job.Output) with $LASTEXITCODE" }
+            $output = Join-Path $sourceDir $job.Output
+            if (-not (Test-Path -LiteralPath $output -PathType Leaf)) { throw "qmlcachegen did not create $output" }
+          }
+
       - name: Install MSVC compiler
         uses: ilammy/msvc-dev-cmd@v1
         with: 
