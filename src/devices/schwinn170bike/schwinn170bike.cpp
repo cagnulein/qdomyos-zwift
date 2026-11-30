@@ -58,7 +58,29 @@ void schwinn170bike::writeCharacteristic(QLowEnergyService *service, QLowEnergyC
     loop.exec();
 }
 
+void schwinn170bike::resetWorkout() {
+    cadenceTracker.reset();
+    lastWorkoutPacket.invalidate();
+    lastRefreshCharacteristicChanged = QDateTime();
+    QSettings settings;
+    if (settings.value(QZSettings::cadence_sensor_name, QZSettings::default_cadence_sensor_name)
+            .toString().startsWith(QStringLiteral("Disabled"))) {
+        Cadence = 0;
+    }
+}
+
 void schwinn170bike::update() {
+    if (!m_control)
+        return;
+    if (lastWorkoutPacket.isValid() && lastWorkoutPacket.elapsed() >= Schwinn170Protocol::workoutTimeoutMs) {
+        cadenceTracker.reset();
+        lastWorkoutPacket.invalidate();
+        QSettings settings;
+        if (settings.value(QZSettings::cadence_sensor_name, QZSettings::default_cadence_sensor_name)
+                .toString().startsWith(QStringLiteral("Disabled"))) {
+            Cadence = 0;
+        }
+    }
     if (m_control->state() == QLowEnergyController::UnconnectedState) {
 
         emit disconnected();
@@ -119,59 +141,72 @@ void schwinn170bike::characteristicChanged(const QLowEnergyCharacteristic &chara
     double heart = 0.0;
 
     // qDebug() << "characteristicChanged" << characteristic.uuid() << newValue << newValue.length();
-    Q_UNUSED(characteristic);
     QSettings settings;
+    const auto uuid = characteristic.uuid();
+    const auto *packet = reinterpret_cast<const uint8_t *>(newValue.constData());
+    const bool internalCadence = settings.value(QZSettings::cadence_sensor_name, QZSettings::default_cadence_sensor_name)
+                                     .toString().startsWith(QStringLiteral("Disabled"));
     QString heartRateBeltName =
         settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name).toString();
 
     qDebug() << QStringLiteral(" << ") << newValue.toHex(' ') << characteristic.uuid();
 
-    if (newValue.length() == 20) {
-        Resistance = newValue.at(18);
-
-        emit resistanceRead(Resistance.value());
+    if (uuid == QBluetoothUuid(QStringLiteral("6be8f580-9803-11e3-ab03-0002a5d5c51b"))) {
+        uint8_t level = 0;
+        if ((!lastWorkoutPacket.isValid() || lastWorkoutPacket.elapsed() >= Schwinn170Protocol::workoutTimeoutMs) &&
+            Schwinn170Protocol::decodeFallbackLevel(packet, newValue.size(), level)) {
+            Resistance = level;
+            emit resistanceRead(Resistance.value());
+        }
         return;
     }
 
-    if (newValue.length() == 17) {
-        double cadence_gain = settings.value(QZSettings::cadence_gain, QZSettings::default_cadence_gain).toDouble();
-        double cadence_offset = settings.value(QZSettings::cadence_offset, QZSettings::default_cadence_offset).toDouble();
-
-        if (settings.value(QZSettings::cadence_sensor_name, QZSettings::default_cadence_sensor_name)
-                .toString()
-                .startsWith(QStringLiteral("Disabled"))) {
-            double current = ((double)(((uint16_t)((uint8_t)newValue.at(5)) << 8) | (uint16_t)((uint8_t)newValue.at(4))));
-            if (current != lastCadenceValue) {
-                QDateTime now = QDateTime::currentDateTime();
-                double c = ((current - lastCadenceValue) / fabs(now.msecsTo(lastCadenceChanged))) * 60000.0;
-                lastCadenceValue = current;
-                lastCadenceChanged = now;
-                if (c < 255) {
-                    if (c > 0)
-                        Cadence = (c * cadence_gain) + cadence_offset;
-                    else
-                        Cadence = 0;
-                } else {
-                    qDebug() << "Cadence too high" << c << "discarded!";
-                }
-            }
+    if (uuid == QBluetoothUuid(QStringLiteral("5c7d82a0-9803-11e3-8a6c-0002a5d5c51b"))) {
+        if (newValue.size() == 5 && packet[0] == 0x05 && packet[1] == 0x09 &&
+            (packet[3] == 1 || packet[3] == 3)) {
+            resetWorkout();
+            return;
         }
 
-        emit debug(QStringLiteral("Current Cadence: ") + QString::number(Cadence.value()));
+        Schwinn170Protocol::Workout workout;
+        if (!Schwinn170Protocol::decodeWorkout(packet, newValue.size(), workout))
+            return;
 
+        if (Schwinn170Protocol::validLevel(workout.level)) {
+            Resistance = workout.level;
+            emit resistanceRead(Resistance.value());
+        }
+        if (!lastWorkoutPacket.isValid() || lastWorkoutPacket.elapsed() >= Schwinn170Protocol::workoutTimeoutMs)
+            cadenceTracker.reset();
+        lastWorkoutPacket.start();
+
+        double rpm = 0;
+        uint16_t revolutions = 0;
+        if (cadenceTracker.update(workout, rpm, revolutions) && internalCadence) {
+            const double gain = settings.value(QZSettings::cadence_gain, QZSettings::default_cadence_gain).toDouble();
+            const double offset = settings.value(QZSettings::cadence_offset, QZSettings::default_cadence_offset).toDouble();
+            Cadence = qMax(0.0, rpm * gain + offset);
+            if (revolutions) {
+                CrankRevs += revolutions;
+                LastCrankEventTime = workout.clock;
+            }
+        }
+        emit debug(QStringLiteral("Current Cadence: ") + QString::number(Cadence.value()));
         return;
     }
-    
-    if (newValue.length() != 14)
+
+    Schwinn170Protocol::Motion motion;
+    if (uuid != QBluetoothUuid(QStringLiteral("a46a4a80-9803-11e3-8f3c-0002a5d5c51b")) ||
+        !Schwinn170Protocol::decodeMotion(packet, newValue.size(), motion))
         return;
 
     lastPacket = newValue;
 
-    m_watt = ((double)(((uint16_t)((uint8_t)newValue.at(7)) << 8) | (uint16_t)((uint8_t)newValue.at(6)))) / 100.0;
+    m_watt = motion.watts;
     emit debug(QStringLiteral("Current Watt: ") + QString::number(m_watt.value()));
 
     if (!settings.value(QZSettings::speed_power_based, QZSettings::default_speed_power_based).toBool()) {
-        Speed = ((double)(((uint16_t)((uint8_t)newValue.at(4)) << 8) | (uint16_t)((uint8_t)newValue.at(3)))) / 100.0;
+        Speed = motion.speedKph;
     } else {
         Speed = metric::calculateSpeedFromPower(
             watts(), Inclination.value(), Speed.value(),
@@ -179,17 +214,18 @@ void schwinn170bike::characteristicChanged(const QLowEnergyCharacteristic &chara
     }
     emit debug(QStringLiteral("Current Speed: ") + QString::number(Speed.value()));
 
-    Distance += ((Speed.value() / 3600000.0) *
-                 ((double)lastRefreshCharacteristicChanged.msecsTo(now)));
+    const qint64 elapsed = lastRefreshCharacteristicChanged.isValid()
+                               ? lastRefreshCharacteristicChanged.msecsTo(now) : 0;
+    const double motionElapsed = elapsed > 0 && elapsed <= Schwinn170Protocol::workoutTimeoutMs ? elapsed : 0;
+    Distance += Speed.value() * motionElapsed / 3600000.0;
 
     emit debug(QStringLiteral("Current Distance: ") + QString::number(Distance.value()));
 
-    if (watts())
+    if (watts() && motionElapsed > 0)
         KCal += ((((0.048 * ((double)watts()) + 1.19) *
                    settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
                   200.0) /
-                 (60000.0 / ((double)lastRefreshCharacteristicChanged.msecsTo(
-                                now)))); //(( (0.048* Output in watts +1.19) * body weight in
+                 (60000.0 / motionElapsed)); //(( (0.048* Output in watts +1.19) * body weight in
                                                                   // kg * 3.5) / 200 ) / 60
 
     emit debug(QStringLiteral("Current KCal: ") + QString::number(KCal.value()));
@@ -202,7 +238,7 @@ void schwinn170bike::characteristicChanged(const QLowEnergyCharacteristic &chara
     {
     }
 
-    if (Cadence.value() > 0) {
+    if (!internalCadence && Cadence.value() > 0) {
 
         CrankRevs++;
         LastCrankEventTime += (uint16_t)(1024.0 / (((double)(Cadence.value())) / 60.0));
@@ -352,23 +388,28 @@ void schwinn170bike::stateChanged(QLowEnergyService::ServiceState state) {
                     }
 
                     qDebug() << s->serviceUuid() << c.uuid() << QStringLiteral("indication subscribed!");
-                } else if ((c.properties() & QLowEnergyCharacteristic::Read) == QLowEnergyCharacteristic::Read) {
-                    // s->readCharacteristic(c);
-                    // qDebug() << s->serviceUuid() << c.uuid() << "reading!";
-                } else if ((c.properties() & QLowEnergyCharacteristic::Write) == QLowEnergyCharacteristic::Write &&
-                           (c.uuid() == QBluetoothUuid(QStringLiteral("5ec4e520-9804-11e3-b4b9-0002a5d5c51b")) ||
-                            c.uuid() == QBluetoothUuid(QStringLiteral("1717b3c0-9803-11e3-90e1-0002a5d5c51b")))) {
-                    qDebug() << s->serviceUuid() << c.uuid() << "writing!";
-                    uint8_t init[] = {0x07, 0x01, 0xd3, 0x00, 0x1f, 0x05, 0x01};
-                    writeCharacteristic(s, c, init, sizeof(init), "init");
-                } else if ((c.properties() & QLowEnergyCharacteristic::WriteNoResponse) ==
-                           QLowEnergyCharacteristic::WriteNoResponse) {
-                    qDebug() << s->serviceUuid() << c.uuid() << "writing!";
-                    uint8_t init[] = {0x07, 0x01, 0xd3, 0x00, 0x1f, 0x05, 0x01};
-                    writeCharacteristic(s, c, init, sizeof(init), "init");
                 }
             }
         }
+    }
+
+    // Send the original Explore the World command only on the control
+    // characteristic, after notification subscriptions have been queued.
+    if (!initCommandSent) {
+        const QBluetoothUuid controlUuid(QStringLiteral("1717b3c0-9803-11e3-90e1-0002a5d5c51b"));
+        for (QLowEnergyService *s : qAsConst(gattCommunicationChannelService)) {
+            if (s->state() != QLowEnergyService::ServiceDiscovered)
+                continue;
+            const auto control = s->characteristic(controlUuid);
+            if (control.isValid() && (control.properties() & QLowEnergyCharacteristic::Write)) {
+                initCommandSent = true;
+                uint8_t init[] = {0x07, 0x01, 0xd3, 0x00, 0x1f, 0x05, 0x01};
+                writeCharacteristic(s, control, init, sizeof(init), "init");
+                break;
+            }
+        }
+        if (!initCommandSent)
+            emit debug(QStringLiteral("Schwinn control characteristic not found"));
     }
 
     // ******************************************* virtual bike init *************************************
@@ -433,6 +474,8 @@ void schwinn170bike::serviceScanDone(void) {
     emit debug(QStringLiteral("serviceScanDone"));
 
     initRequest = false;
+    initCommandSent = false;
+    resetWorkout();
     auto services_list = m_control->services();
     for (const QBluetoothUuid &s : qAsConst(services_list)) {
         gattCommunicationChannelService.append(m_control->createServiceObject(s));
@@ -517,6 +560,8 @@ void schwinn170bike::controllerStateChanged(QLowEnergyController::ControllerStat
         qDebug() << QStringLiteral("trying to connect back again...");
 
         initDone = false;
+        initCommandSent = false;
+        resetWorkout();
         connectBackLater();
     }
 }
