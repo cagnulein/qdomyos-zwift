@@ -129,6 +129,7 @@
 - Exact treadmill and console model, advertised Bluetooth name, QZ platform/build, and operating-system version. Include firmware and manufacturer-app versions if readily available.
 - During one short walk, report which QZ live metrics update and whether the **Step Count** tile is absent, stays at zero, or changes. Compare the step total from the treadmill's manufacturer app for that same session; if the concern is Apple Health, say separately whether QZ shows steps and whether Apple Health records them.
 - State how the session was started and stopped (QZ controls, treadmill controls, or both), its approximate duration, and when each step total was checked.
+- If live Step Count is correct, report the final value immediately before Stop, whether QZ's workout summary/history includes it, and whether the matching Garmin Connect or Apple Health activity shows it. Distinguish activity-level steps from the platform's daily step total.
 - Provide screenshots of the relevant QZ dashboard tiles and the manufacturer app's workout summary/details for that same session. Mask names, account identifiers, and unrelated health information.
 
 ### If still unclear
@@ -137,9 +138,11 @@
 - If the log contains a decrypted step-count field, report its timestamp and the simultaneous QZ tile value. This confirms that step data reached the decoded device payload, but does not by itself establish that QZ mapped it into the live tile, workout record, or Apple Health.
 - If the QZ Step Count is correct but Apple Health is not, provide the QZ workout's step total and a screenshot of the matching Apple Health activity/step view and QZ Health permissions. If QZ never shows steps and the log does not identify the source, provide nRF Connect screenshots of the advertised device name and connected services; do not collect BLE captures before confirming the basic identity and QZ-only result.
 
+- If live steps are correct but a completed-workout summary or external export omits them, request the original QZ FIT file (including the backup FIT if available) from the **same session**, with the corresponding summary screenshots and export destination. Check the session's total-cycles/total-strides field before requesting another Bluetooth capture; a FIT file is appropriate for this export question, not a substitute for a connection log.
+
 ### Why it matters
 
 - Speed, distance, and cadence can work while a separate step-count field is absent or not mapped into the QZ workout session. A working Bluetooth connection alone does not establish that step counts are available in QZ's live tiles or exports.
 - Comparing the same session across the treadmill app, QZ, and Apple Health separates device telemetry from QZ display/session recording and downstream HealthKit export.
-- In a reviewed WalkingPad report, the debug log showed a decrypted step-count field while the reported QZ Step Count remained zero. That made the decoded payload and the visible/session metric distinct diagnostic checkpoints; it did not confirm a fix.
-- QZ's current KingSmith parser documents `RunningSteps` as a field needing explicit handling. A decoded field in the log must therefore not be described as proof that the dashboard, workout record, or Apple Health has received the count.
+- In a reviewed WalkingPad report, a test build subsequently restored the live count, but the completed workout summary and Garmin Connect display still needed investigation. This separates the live telemetry fix from session recording and downstream export.
+- QZ's FIT exporter (`src/qfit.cpp`) writes a positive final treadmill step count to the session's total-strides field. A decoded device value or live tile does not prove that the final FIT field was populated or that a receiving service will use it for its daily step total.
