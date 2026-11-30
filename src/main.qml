@@ -1,4 +1,5 @@
 import QtQuick 2.12
+import QtQuick.Effects
 import QtQuick.Controls 2.5
 import QtQuick.Controls.Material 2.12
 import QtQuick.Dialogs
@@ -704,13 +705,13 @@ ApplicationWindow {
         border.width: window.ui.modern ? 0 : 3
         opacity: visible ? 1 : 0
         layer.enabled: window.ui.modern && visible
-        layer.effect: DropShadow {
-            transparentBorder: true
-            horizontalOffset: 0
-            verticalOffset: 2
-            radius: 8
-            samples: 17
-            color: Qt.rgba(0, 0, 0, window.ui.dark ? 0.5 : 0.25)
+        layer.effect: MultiEffect {
+            shadowEnabled: true
+            shadowHorizontalOffset: 0
+            shadowVerticalOffset: 2
+            blurMax: 8
+            shadowBlur: 1.0
+            shadowColor: Qt.rgba(0, 0, 0, window.ui.dark ? 0.5 : 0.25)
         }
 
         Label {
