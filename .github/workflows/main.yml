@@ -1117,13 +1117,19 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip install imutils
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -m pip install "Pillow<10.0.0"
+          python -m pip install "Pillow>=10.1,<11"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip install opencv-python
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip install "numpy<2"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip install pywin32
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install "opencv-python-headless<4.12"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -c "import paddle; import paddleocr; print(paddle.__version__, paddleocr.__version__)"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         if: matrix.config.python          
 
