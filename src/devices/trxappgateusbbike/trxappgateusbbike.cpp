@@ -134,7 +134,8 @@ void trxappgateusbbike::update() {
             finnloLastSample = -1;
         }
         requestResistance = -1;
-        update_metrics(false, 0);
+        // Standard metric update preserves external power-sensor precedence.
+        update_metrics(true, FinnloVaronProtocol::estimatedWatts(Speed.value()));
         return;
     }
 
@@ -281,9 +282,12 @@ void trxappgateusbbike::handleFinnloPacket(const QByteArray &packet) {
         return;
     emit debug(QStringLiteral("FINNLO legacy raw fields: %1 / %2 / %3")
                    .arg(sample.first).arg(sample.middle).arg(sample.second));
-    // Experimental hypothesis only: first raw field is speed in tenths of km/h.
-    // Do not publish unverified cadence, power or resistance.
+    if (FinnloVaronProtocol::isStartupSample(sample))
+        return;
+    // Experimental speed scaling; cadence and resistance remain unavailable.
     Speed = sample.first / 10.0;
+    emit debug(QStringLiteral("FINNLO legacy estimated power: %1 W")
+                   .arg(FinnloVaronProtocol::estimatedWatts(Speed.value())));
     if (finnloLastSample >= 0 && now > finnloLastSample && now - finnloLastSample <= 3500)
         Distance += Speed.value() * (now - finnloLastSample) / 3600000.0;
     finnloLastSample = now;
@@ -1467,6 +1471,9 @@ void trxappgateusbbike::deviceDiscovered(const QBluetoothDeviceInfo &device) {
 }
 
 uint16_t trxappgateusbbike::watts() {
+    // Legacy FINNLO does not provide verified cadence; do not gate power on it.
+    if (finnloLegacy)
+        return m_watt.value();
     if (currentCadence().value() == 0) {
         return 0;
     }
@@ -1492,6 +1499,7 @@ void trxappgateusbbike::controllerStateChanged(QLowEnergyController::ControllerS
             finnloProtocol.reset();
             finnloLastSample = -1;
             Speed = 0;
+            m_watt = 0;
             gattWriteCharacteristic = QLowEnergyCharacteristic();
             gattNotify1Characteristic = QLowEnergyCharacteristic();
         }
