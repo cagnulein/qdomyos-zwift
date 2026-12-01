@@ -735,11 +735,6 @@ HomeForm {
                 headerToolbar.barShift = 0
             }
         }
-        Screen.orientationUpdateMask:  Qt.LandscapeOrientation | Qt.PortraitOrientation | Qt.InvertedLandscapeOrientation | Qt.InvertedPortraitOrientation
-        Screen.onPrimaryOrientationChanged:{
-            // Nothing to recompute: cellWidth and the grid width follow the page width
-        }
-
         Accessible.ignored: true
 
         delegate: Item {
