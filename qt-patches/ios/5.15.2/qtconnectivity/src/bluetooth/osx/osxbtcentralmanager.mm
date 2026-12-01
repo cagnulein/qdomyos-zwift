@@ -166,6 +166,8 @@ QT_USE_NAMESPACE
     OSXBluetooth::ServiceHash serviceMap;
     OSXBluetooth::CharHash charMap;
     OSXBluetooth::DescHash descMap;
+    // CoreBluetooth can drop its references before reporting service invalidation.
+    std::vector<OSXBluetooth::ObjCStrongReference<NSObject>> gattObjects;
 
     QLowEnergyHandle lastValidHandle;
 
@@ -272,17 +274,22 @@ QT_USE_NAMESPACE
 
 - (void)timeout:(id)sender
 {
-    Q_UNUSED(sender)
-
     using namespace OSXBluetooth;
 
-    GCDTimerObjC *watcher = static_cast<GCDTimerObjC *>(sender);
-    id cbObject = [watcher objectUnderWatch];
+    auto *watcher = static_cast<GCDTimerObjC *>(sender);
+    const auto current = std::find_if(timeoutWatchdogs.cbegin(), timeoutWatchdogs.cend(),
+                                      [watcher](const GCDTimer &timer) { return timer.data() == watcher; });
+    if (current == timeoutWatchdogs.cend() || !peripheral || !notifier)
+        return;
+
+    // The delegate callback below can cancel this timer and release its object.
+    const ObjCStrongReference<NSObject> watchedObject([watcher objectUnderWatch], true);
+    id cbObject = watchedObject.data();
     const OperationTimeout type = [watcher timeoutType];
+    if (!cbObject)
+        return;
 
-    Q_ASSERT([self objectIsUnderWatch:cbObject operation:type]);
-
-    NSLog(@"Timeout caused by: %@", cbObject);
+    qCWarning(QT_BT_OSX) << "CoreBluetooth operation timed out:" << static_cast<int>(type);
 
     // Note that after this switch the 'watcher' is released (we don't
     // own it anymore), though GCD is probably still holding a reference.
@@ -674,6 +681,7 @@ QT_USE_NAMESPACE
     // later fails to do this with some error. Otherwise, if we try to implement
     // rollback/transaction logic interface is getting too ugly/complicated.
     ++lastValidHandle;
+    gattObjects.emplace_back(service, true);
     serviceMap[lastValidHandle] = service;
     qtService->startHandle = lastValidHandle;
 
@@ -685,6 +693,7 @@ QT_USE_NAMESPACE
         for (CBCharacteristic *c in cs) {
             ++lastValidHandle;
             // Register this characteristic:
+            gattObjects.emplace_back(c, true);
             charMap[lastValidHandle] = c;
             // Create a Qt's internal characteristic:
             QLowEnergyServicePrivate::CharData newChar = {};
@@ -700,6 +709,7 @@ QT_USE_NAMESPACE
                 for (CBDescriptor *d in ds) {
                     // Register this descriptor:
                     ++lastValidHandle;
+                    gattObjects.emplace_back(d, true);
                     descMap[lastValidHandle] = d;
                     // Create a Qt's internal descriptor:
                     QLowEnergyServicePrivate::DescData newDesc = {};
@@ -1182,23 +1192,13 @@ QT_USE_NAMESPACE
 
 - (bool)cacheWriteValue:(const QByteArray &)value for:(NSObject *)obj
 {
-    Q_ASSERT_X(obj, Q_FUNC_INFO, "invalid object (nil)");
-
-    if ([obj isKindOfClass:[CBCharacteristic class]]) {
-        CBCharacteristic *const ch = static_cast<CBCharacteristic *>(obj);
-        if (!charMap.key(ch)) {
-            qCWarning(QT_BT_OSX) << "unexpected characteristic, no handle found";
-            return false;
-        }
-    } else if ([obj isKindOfClass:[CBDescriptor class]]) {
-        CBDescriptor *const d = static_cast<CBDescriptor *>(obj);
-        if (!descMap.key(d)) {
-            qCWarning(QT_BT_OSX) << "unexpected descriptor, no handle found";
-            return false;
-        }
-    } else {
-        qCWarning(QT_BT_OSX) << "invalid object, characteristic "
-                                "or descriptor required";
+    // Compare identities only. Sending a message to validate a stale object can crash.
+    const bool registered = std::any_of(gattObjects.cbegin(), gattObjects.cend(),
+                                        [obj](const ObjCStrongReference<NSObject> &entry) {
+                                            return entry.data() == obj;
+                                        });
+    if (!registered) {
+        qCWarning(QT_BT_OSX) << "write target is no longer registered";
         return false;
     }
 
@@ -1215,6 +1215,7 @@ QT_USE_NAMESPACE
 
 - (void)reset
 {
+    [self stopWatchers];
     requestPending = false;
     valuesToWrite.clear();
     requests.clear();
@@ -1224,8 +1225,7 @@ QT_USE_NAMESPACE
     charMap.clear();
     descMap.clear();
     currentReadHandle = 0;
-    [self stopWatchers];
-    // TODO: also serviceToVisit/VisitNext and visitedServices ?
+    gattObjects.clear();
 }
 
 - (void)handleReadWriteError:(NSError *)error
@@ -1754,10 +1754,7 @@ QT_USE_NAMESPACE
         didWriteValueForCharacteristic:(CBCharacteristic *)characteristic
         error:(NSError *)error
 {
-    Q_UNUSED(aPeripheral)
-    Q_UNUSED(characteristic)
-
-    if (!notifier) {
+    if (!notifier || aPeripheral != peripheral || !requestPending) {
         // Detached.
         return;
     }
@@ -1803,9 +1800,8 @@ QT_USE_NAMESPACE
         didWriteValueForDescriptor:(CBDescriptor *)descriptor
         error:(NSError *)error
 {
-    Q_UNUSED(aPeripheral)
 
-    if (!notifier) {
+    if (!notifier || aPeripheral != peripheral || !requestPending || !valuesToWrite.contains(descriptor)) {
         // Detached already.
         return;
     }
@@ -1839,19 +1835,20 @@ QT_USE_NAMESPACE
         didUpdateNotificationStateForCharacteristic:(CBCharacteristic *)characteristic
         error:(NSError *)error
 {
-    Q_UNUSED(aPeripheral)
 
-    if (!notifier)
+    if (!notifier || aPeripheral != peripheral || !requestPending || !charMap.key(characteristic))
         return;
 
     using namespace OSXBluetooth;
 
     QT_BT_MAC_AUTORELEASEPOOL;
 
-    requestPending = false;
-
     const QBluetoothUuid qtUuid(QBluetoothUuid::ClientCharacteristicConfiguration);
     CBDescriptor *const descriptor = [self descriptor:qtUuid forCharacteristic:characteristic];
+    if (!valuesToWrite.contains(descriptor))
+        return;
+
+    requestPending = false;
     const QByteArray valueToReport(valuesToWrite.value(descriptor, QByteArray()));
     const int nRemoved = valuesToWrite.remove(descriptor);
 

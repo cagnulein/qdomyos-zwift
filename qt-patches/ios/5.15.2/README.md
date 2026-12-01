@@ -27,3 +27,17 @@ The QtBluetooth backend also contains a small Xcode 27 compatibility guard in
 deliver a duplicate connection request while the manager is busy, which was a
 fatal assertion in a Debug build on “My Mac (Designed for iPad)”. The matching
 release and Debug archives are versioned under `binary/`.
+
+### Rebuild the QtBluetooth device patch
+
+On macOS with Xcode 27 selected, run this against a copy of the Qt 5.15.2 iOS SDK:
+
+```sh
+bash tools/build_qtbluetooth_ios.sh /path/to/Qt/5.15.2/ios
+```
+
+The script replaces the central manager and timer objects in the arm64 device
+slice of the SDK's Release `libQt5Bluetooth.a`. It keeps the other objects and
+architecture slices from that SDK. The archive workflow applies this during
+`ci_post_clone.sh`. The app no longer compiles the old `SafeCache` category,
+which overrode the QtBluetooth implementation in the Xcode target.

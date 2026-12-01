@@ -120,6 +120,7 @@ if ! command -v qmake &> /dev/null || [[ "$(qmake -v | grep -o "5\.[0-9]*\.[0-9]
             if [[ -d "ios" ]]; then
                 cp -R ios /tmp/Qt-5.15.2/
                 echo "Copied ios directory"
+                bash "$CI_PRIMARY_REPOSITORY_PATH/tools/build_qtbluetooth_ios.sh" /tmp/Qt-5.15.2/ios || exit 1
             fi
             
             if [[ -d "clang_64" ]]; then
