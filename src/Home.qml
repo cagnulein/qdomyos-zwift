@@ -1,4 +1,5 @@
 import QtQuick 2.12
+import QtQuick.Effects
 import QtQuick.Controls 2.5
 import QtQuick.Controls.Material 2.12
 import QtQuick.Window 2.12
@@ -858,7 +859,7 @@ HomeForm {
                     }
                     readonly property bool mono: monoIcons.indexOf(iconName) >= 0
                     layer.enabled: mono
-                    layer.effect: ColorOverlay { color: window.ui.textMuted }
+                    layer.effect: MultiEffect { colorization: 1.0; colorizationColor: window.ui.textMuted }
                 }
 
                 Text {
@@ -1308,13 +1309,13 @@ HomeForm {
                 radius: 16
                 color: window.ui.surfaceHigh
                 layer.enabled: visible
-                layer.effect: DropShadow {
-                    transparentBorder: true
-                    horizontalOffset: 0
-                    verticalOffset: -1
-                    radius: 6
-                    samples: 13
-                    color: Qt.rgba(0, 0, 0, window.ui.dark ? 0.45 : 0.10)
+                layer.effect: MultiEffect {
+                    shadowEnabled: true
+                    shadowHorizontalOffset: 0
+                    shadowVerticalOffset: -1
+                    blurMax: 6
+                    shadowBlur: 1.0
+                    shadowColor: Qt.rgba(0, 0, 0, window.ui.dark ? 0.45 : 0.10)
                 }
             }
 
