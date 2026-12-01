@@ -1299,6 +1299,10 @@ jobs:
           $stdout = Join-Path $env:RUNNER_TEMP 'qz-stdout.log'
           $stderr = Join-Path $env:RUNNER_TEMP 'qz-stderr.log'
           $env:QT_DEBUG_PLUGINS = '1'
+          # Simulate an existing installation so the startup screenshot exercises Home, not the wizard.
+          $settingsKey = 'HKCU:\Software\Roberto Viola\qDomyos-Zwift'
+          New-Item -Path $settingsKey -Force | Out-Null
+          New-ItemProperty -Path $settingsKey -Name 'bluetooth_lastdevice_name' -Value 'CI-home-check' -PropertyType String -Force | Out-Null
           $proc = Start-Process -FilePath $exe -WorkingDirectory (Split-Path $exe) -RedirectStandardOutput $stdout -RedirectStandardError $stderr -PassThru
           try {
             $found = $false
