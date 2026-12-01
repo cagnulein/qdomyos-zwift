@@ -40,9 +40,26 @@ function timeAxisLabel(value, scale) {
         return "";
     const h = Math.floor(value / 3600), m = Math.floor(value % 3600 / 60), s = Math.floor(value % 60);
     const mm = m.toString().padStart(2, "0"), ss = s.toString().padStart(2, "0");
+    let label;
     if (scale.max < 3600)
-        return m + ":" + ss;
-    if (timeAxisStep(scale.max - scale.min) < 60)
-        return h.toString().padStart(2, "0") + ":" + mm + ":" + ss;
-    return h.toString().padStart(2, "0") + ":" + mm;
+        label = m + ":" + ss;
+    else if (timeAxisStep(scale.max - scale.min) < 60)
+        label = h.toString().padStart(2, "0") + ":" + mm + ":" + ss;
+    else
+        label = h.toString().padStart(2, "0") + ":" + mm;
+    return timeAxisLabelFits(label, value, scale) ? label : "";
+}
+
+// The pages draw a label to the left of its tick (align "end"). The zoom starts anywhere,
+// so its first tick can be a few seconds from the left edge, and the label was cut there
+// (":00" for 3:00): a tick nearer to the left edge than its label is wide gets no label.
+// scale.width is the length Chart.js gave the axis before it asks for the labels.
+function timeAxisLabelFits(label, value, scale) {
+    if (!scale.ctx || !(scale.width > 0) || scale.max <= scale.min)
+        return true;
+    scale.ctx.save();
+    scale.ctx.font = Chart.helpers.toFont(scale.options.ticks.font).string;
+    const width = scale.ctx.measureText(label).width;
+    scale.ctx.restore();
+    return (value - scale.min) / (scale.max - scale.min) * scale.width >= width;
 }
