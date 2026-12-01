@@ -1310,6 +1310,15 @@ jobs:
             }
             if (-not $found) { throw 'QZ did not show a window within 60 seconds' }
             Start-Sleep -Seconds 5
+            $proc.Refresh()
+            if ($proc.HasExited) { throw "QZ exited after showing a window: $($proc.ExitCode)" }
+            if (Test-Path $stderr) {
+              $qmlFailures = @(Select-String -Path $stderr -Pattern 'initialItem:.*(is not a type|is not available|not installed|Error|failed)', 'QQmlApplicationEngine failed to load component', 'QQmlComponent: Component is not ready')
+              if ($qmlFailures.Count -gt 0) {
+                $qmlFailures | ForEach-Object { Write-Host $_.Line }
+                throw 'QML startup component failed to load'
+              }
+            }
             Add-Type -AssemblyName System.Windows.Forms
             Add-Type -AssemblyName System.Drawing
             $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
