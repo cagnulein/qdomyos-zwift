@@ -5544,19 +5544,32 @@ void homeform::moveTile(QString name, int newIndex, int oldIndex) {
             return QStringLiteral("tile_") + d->m_id.toLower() + QStringLiteral("_order");
         };
 
-        int i = 0;
+        // The new order of the tiles: the moved tile at newIndex
+        QList<DataObject *> order;
         foreach (QObject *d, dataList) {
-            if (i == newIndex) {
-                settings.setValue(orderKey(current), i);
-                i++;
-            }
-            if (((DataObject *)d)->name().compare(name)) {
-                settings.setValue(orderKey((DataObject *)d), i);
-                i++;
+            if (d != current)
+                order.append((DataObject *)d);
+        }
+        order.insert(qBound(0, newIndex, order.size()), current);
+
+        // The two gear tiles share one key: sortTiles() shows them next to each other, on the
+        // places key - 1 and key. Keep the pair together, around the gear tile that was moved
+        bool swap = settings.value(QZSettings::tile_biggears_swap, QZSettings::default_tile_biggears_swap).toBool();
+        DataObject *firstGear = swap ? biggearsPlus : biggearsMinus;
+        DataObject *secondGear = swap ? biggearsMinus : biggearsPlus;
+        if (order.contains(firstGear) && order.contains(secondGear)) {
+            if (current == firstGear) {
+                order.removeOne(secondGear);
+                order.insert(order.indexOf(firstGear) + 1, secondGear);
+            } else {
+                order.removeOne(firstGear);
+                order.insert(order.indexOf(secondGear), firstGear);
             }
         }
-        if (i <= newIndex) {
-            settings.setValue(orderKey(current), newIndex);
+
+        // the second gear tile is written after the first one, so the shared key gets its place
+        for (int i = 0; i < order.size(); i++) {
+            settings.setValue(orderKey(order.at(i)), i);
         }
 
         // very dirty, but i needed a way to synchronize QML with C++
