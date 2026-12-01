@@ -18,6 +18,19 @@ If speed is updating but distance is still not behaving correctly, check **QZ Se
 
 In a confirmed support case, the session/distance started working after correcting these settings. QZ's current treadmill implementation also calculates distance from speed when `Treadmill Direct Distance` is disabled.
 
+## BH Fitness LX90TFT: distance is too low or the workout timer stays at zero
+
+On a BH Fitness LX90TFT (Bluetooth name starting with `T01_`), a confirmed support case showed that the treadmill's direct distance counter could report roughly one tenth of the distance shown on the console. QZ could also enter automatic pause if the session was started before the belt began moving.
+
+1. Open **QZ Settings > Treadmill Options** and disable **Treadmill Direct Distance**.
+2. Fully close and restart QZ.
+3. Start the treadmill from its own console before pressing **Play** in QZ.
+4. Check that the QZ workout timer advances and compare the recorded distance with the treadmill console.
+
+With these steps, the user confirmed that QZ and the console reported the same distance. QZ calculates distance from speed over time instead of using the treadmill's direct counter.
+
+This workaround addresses workout recording, not remote speed control. On the tested LX90TFT firmware, FTMS Set Target Speed returned an unsupported-operation response; incline control was reported to work. Do not assume that other BH Fitness models or firmware versions have the same capabilities.
+
 ## My Horizon treadmill connects to QZ but behaves incorrectly or does not expose all expected data/control. What should I try?
 
 Some Horizon treadmills expose both Horizon's proprietary Bluetooth service and the standard FTMS service. If QZ connects but the treadmill behaves incorrectly, try forcing QZ to use FTMS instead of the proprietary Horizon protocol.
