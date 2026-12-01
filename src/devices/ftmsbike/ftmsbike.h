@@ -89,6 +89,8 @@ class ftmsbike : public bike {
     };
     static bool physicalResistanceGearsEnabled(const QString &deviceName, bool optionEnabled);
     static bool domyosPhysicalResistanceGearsEnabled(const QString &deviceName, bool optionEnabled);
+    static resistance_t domyosResistanceIntentTarget(resistance_t desired, resistance_t previousAppBase,
+                                                      resistance_t requested, bool fromApp);
     static bool shouldRetryDomyosTarget(resistance_t rejectedTarget, resistance_t nativeLevel,
                                        resistance_t pendingRequest, bool gearChanged, bool relativeControl);
     static bool physicalResistanceGearDelta(resistance_t previousResistance, resistance_t currentResistance,
@@ -131,6 +133,10 @@ class ftmsbike : public bike {
     resistance_t maxResistance() override { return max_resistance; }
     resistance_t resistanceFromPowerRequest(uint16_t power) override;
     void changePower(int32_t power) override;
+    void changeResistance(resistance_t resistance) override;
+    void changeResistanceFromApp(resistance_t resistance) override;
+    bool applyGearModifier() const override;
+    bool replayResistanceOnGearChange() const override;
     void changeInclination(double grade, double percentage) override;
     static bool usesSlopePowerForDevice(const QString &deviceName);
     double maxGears() override;
@@ -210,6 +216,9 @@ class ftmsbike : public bike {
     bool domyosRecoveringControl = false;
     QDateTime domyosRecoveryRequestAt;
     resistance_t domyosRejectedTarget = -1;
+    bool domyosReceivingAppResistance = false;
+    bool domyosAppSessionConnected = false;
+    bool domyosKnobEnabled() const;
     bool ftmsFrameReceived = false;
     uint8_t firstStateChanged = 0;
     int8_t bikeResistanceOffset = 4;

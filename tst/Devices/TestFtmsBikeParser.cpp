@@ -102,6 +102,21 @@ TEST(FtmsBikeParserTest, DomyosPhysicalKnobRequiresOptInAndAdvertisedFamily) {
     EXPECT_FALSE(ftmsbike::physicalResistanceGearsEnabled(QStringLiteral("Domyos-Bike-0055"), true));
 }
 
+TEST(FtmsBikeParserTest, DomyosLocalMinusIsAbsoluteEvenWithAnActiveAppBase) {
+    // Nov 30 log: native 8, previous app base 5, tile requests 7. The old
+    // relative controller added +2 to 8, sending 10 instead of 7.
+    EXPECT_EQ(7, ftmsbike::domyosResistanceIntentTarget(8, 5, 7, false));
+    EXPECT_EQ(9, ftmsbike::domyosResistanceIntentTarget(10, 5, 9, false));
+    EXPECT_EQ(11, ftmsbike::domyosResistanceIntentTarget(12, 5, 11, false));
+    EXPECT_EQ(7, ftmsbike::domyosResistanceIntentTarget(7, 5, 5, true));
+    EXPECT_EQ(8, ftmsbike::domyosResistanceIntentTarget(7, 5, 6, true));
+    EXPECT_EQ(4, ftmsbike::domyosResistanceIntentTarget(1, -1, 4, true));
+    EXPECT_EQ(4, ftmsbike::domyosResistanceIntentTarget(4, 4, 4, true));
+    EXPECT_EQ(1, ftmsbike::domyosResistanceIntentTarget(8, 5, 0, false));
+    EXPECT_EQ(32, ftmsbike::domyosResistanceIntentTarget(8, 5, 40, false));
+    EXPECT_EQ(6, ftmsbike::domyosResistanceIntentTarget(8, 5, 6, false)); // ERG
+}
+
 TEST(FtmsBikeParserTest, DomyosRejectedTargetRetryDoesNotOverwriteNewerIntent) {
     EXPECT_TRUE(ftmsbike::shouldRetryDomyosTarget(3, 2, -1, false, false));
     EXPECT_FALSE(ftmsbike::shouldRetryDomyosTarget(3, 3, -1, false, false));
