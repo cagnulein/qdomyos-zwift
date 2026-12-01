@@ -3041,6 +3041,7 @@ import AndroidStatusBar 1.0
             property int history_chart_power_curve_order: 8
             property int history_chart_pace_order: 9
             property bool wear_hr_auto_sleep: true
+            property bool finnlo_varon_legacy: false
 
         }
 
@@ -6532,6 +6533,24 @@ import AndroidStatusBar 1.0
                         wrapMode: Text.WordWrap
                         verticalAlignment: Text.AlignVCenter
                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+
+                    IndicatorOnlySwitch {
+                        text: qsTr("FINNLO Varon XTR BT (legacy TC174, experimental)")
+                        checked: settings.finnlo_varon_legacy
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        onClicked: { settings.finnlo_varon_legacy = checked; window.settings_restart_to_apply = true; }
+                    }
+                    Label {
+                        text: qsTr("Only for the older non-FTMS TC174. Set FTMS Bike to Disabled and restart QZ. Read-only experimental support.")
+                        font.bold: !window.ui.modern
+                        font.italic: !window.ui.modern
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        wrapMode: Text.WordWrap
                         Layout.fillWidth: true
                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
                     }

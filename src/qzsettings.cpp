@@ -1392,7 +1392,9 @@ const QString QZSettings::history_chart_heart_distribution_order = QStringLitera
 const QString QZSettings::history_chart_power_curve_order = QStringLiteral("history_chart_power_curve_order");
 const QString QZSettings::history_chart_pace_order = QStringLiteral("history_chart_pace_order");
 
-const uint32_t allSettingsCount = 1083;
+const QString QZSettings::finnlo_varon_legacy = QStringLiteral("finnlo_varon_legacy");
+
+const uint32_t allSettingsCount = 1084;
 
 QVariant allSettings[allSettingsCount][2] = {
     {QZSettings::cryptoKeySettingsProfiles, QZSettings::default_cryptoKeySettingsProfiles},
@@ -2503,6 +2505,7 @@ QVariant allSettings[allSettingsCount][2] = {
     {QZSettings::history_chart_power_curve_order, QZSettings::default_history_chart_power_curve_order},
     {QZSettings::history_chart_pace_order, QZSettings::default_history_chart_pace_order},
     {QZSettings::wear_hr_auto_sleep, QZSettings::default_wear_hr_auto_sleep},
+    {QZSettings::finnlo_varon_legacy, QZSettings::default_finnlo_varon_legacy},
 };
 
 void QZSettings::qDebugAllSettings(bool showDefaults) {

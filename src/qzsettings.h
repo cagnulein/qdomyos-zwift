@@ -3574,6 +3574,9 @@ class QZSettings {
     static const QString history_chart_pace_order;
     static constexpr int default_history_chart_pace_order = 9;
 
+    static const QString finnlo_varon_legacy;
+    static constexpr bool default_finnlo_varon_legacy = false;
+
     /**
      * @brief Write the QSettings values using the constants from this namespace.
      * @param showDefaults Optionally indicates if the default should be shown with the key.
