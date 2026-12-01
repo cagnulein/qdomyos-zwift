@@ -151,6 +151,7 @@
 #include "technogymbike/technogymbike.h"
 #include "devices/toorxtreadmill/toorxtreadmill.h"
 #include "devices/kettlerclassicbike/kettlerclassicbike.h"
+#include "devices/kettlerrun7treadmill/kettlerrun7treadmill.h"
 #include "devices/kettlercoachrower/kettlercoachrower.h"
 #include "devices/iconsolebike/iconsolebike.h"
 #include "devices/treadmill.h"
@@ -300,6 +301,7 @@ class bluetooth : public QObject, public SignalHandler {
     iconsolebike *iconsole = nullptr;
     iconceptbike *iConceptBike = nullptr;
     kettlerclassicbike *kettlerClassicBike = nullptr;
+    kettlerrun7treadmill *kettlerRun7Treadmill = nullptr;
     kettlercoachrower *kettlerCoachRower = nullptr;
     iconceptelliptical *iConceptElliptical = nullptr;
     trxappgateusbtreadmill *trxappgateusb = nullptr;

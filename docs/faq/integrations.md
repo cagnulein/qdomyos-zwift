@@ -1,5 +1,17 @@
 # Integrations and authentication
 
+## Where do I connect QZ to Strava if I cannot find the option in Settings?
+
+Open QZ's **left sidebar** and **scroll down to the Strava banner** near the bottom of the menu. Tap it to start connecting your Strava account. The banner may be below the visible portion of the menu; it is not necessary to look for a separate Settings toggle.
+
+This location is verified in QZ's sidebar implementation and was confirmed in support when scrolling down revealed the missing option.
+
+## QZ Companion's floating window stopped working on my TV. What should I check first?
+
+Check that the TV running **QZ Companion** and the device running the main **QZ app** are on the same local network. Temporarily disable any active **VPN**, then retry the floating window. Also check the floating-window icon at the top left of the main QZ app.
+
+In a confirmed NVIDIA Shield setup, a VPN left enabled prevented both floating-window layouts from working; removing that interference resolved the problem. Check this before changing window layouts or reinstalling the apps. For a similar network check affecting ROUVY rather than QZ Companion, see the VPN guidance below.
+
 ## Can I use QZ to get treadmill data into Garmin without Zwift or another training app?
 
 Yes. There are two different approaches depending on whether you want the Garmin watch to receive the treadmill metrics live or you only want the completed activity in Garmin Connect.

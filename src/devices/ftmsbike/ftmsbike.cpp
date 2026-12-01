@@ -2877,7 +2877,7 @@ void ftmsbike::deviceDiscovered(const QBluetoothDeviceInfo &device) {
         } else if (bluetoothDevice.name().toUpper().startsWith("D500V2")) {
             qDebug() << QStringLiteral("D500V2 found - enabling workaround for start simulation command");
             D500V2 = true;           
-        } else if ((bluetoothDevice.name().toUpper().startsWith("3G Cardio RB"))) {
+        } else if ((bluetoothDevice.name().toUpper().startsWith("3G CARDIO RB"))) {
             qDebug() << QStringLiteral("_3G_Cardio_RB found");
             _3G_Cardio_RB = true;
         } else if((bluetoothDevice.name().toUpper().startsWith("SCH_190U"))) {

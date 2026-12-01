@@ -1366,9 +1366,9 @@ import AndroidStatusBar 1.0
         // The value of a result as text, read only. It is changed on its own page, where its
         // rules are (the range, the settings it depends on, the restart question); an editor
         // here would have to repeat them all. Empty when the value cannot be told for sure - a
-        // Bluetooth device, a stored value that is not one of the list, a secret, a text of
-        // several lines, a type not known here: then the result shows no value rather than a
-        // wrong one
+        // stored value that is not one of the list, a secret, a text of several lines, a type
+        // not known here: then the result shows no value rather than a wrong one. A Bluetooth
+        // device shows its saved name, as its page does (the list of devices found is not read)
         function searchValueText(entry) {
             try {
                 if (entry.catalogKind === "virtual") {
@@ -1377,11 +1377,17 @@ import AndroidStatusBar 1.0
                 }
                 if (entry.catalogKind !== "setting")
                     return ""
-                if (isPrivateSetting(entry) || isBluetoothDeviceSetting(entry))
+                if (isPrivateSetting(entry))
                     return ""
                 var value = settingValue(entry)
                 if (value === undefined || value === null)
                     return ""
+                // The name is saved without the signal of the list ("Name", not "Name (80%)");
+                // "Disabled" translated, as the labels of its field
+                if (isBluetoothDeviceSetting(entry)) {
+                    var name = String(value)
+                    return name === "Disabled" ? qsTr("Disabled") : name
+                }
                 if (entry.type === "boolean")
                     return value ? qsTr("On") : qsTr("Off")
                 // As its page: a saved language with no translation is loaded as Auto
@@ -3034,6 +3040,7 @@ import AndroidStatusBar 1.0
             property int history_chart_heart_distribution_order: 7
             property int history_chart_power_curve_order: 8
             property int history_chart_pace_order: 9
+            property bool wear_hr_auto_sleep: true
             property bool cadence_sensor_fixed_inclination_enabled: false
             property real cadence_sensor_fixed_inclination: 0.0
             property bool cadence_sensor_on_roller: false
@@ -4541,6 +4548,36 @@ import AndroidStatusBar 1.0
 
                     Label {
                         text: qsTr("Treadmills whose console does not report calories. Calories come from belt speed, incline and your weight, height, age and sex, using a walking model below your walk-to-run speed (set by your height) and a running model above it. Turn off to use the power-based value instead. A console that reports calories, an external power sensor (Stryd etc.), and Calculate Calories from Heart Rate when it is on, still take priority.")
+                        font.bold: !window.ui.modern
+                        font.italic: !window.ui.modern
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+
+                    IndicatorOnlySwitch {
+                        id: switchWearHrAutoSleepDelegate
+                        text: qsTr("Wear OS Watch Heart Rate Sleeps Between Workouts")
+                        spacing: 0
+                        bottomPadding: 0
+                        topPadding: 0
+                        rightPadding: 0
+                        leftPadding: 0
+                        clip: false
+                        checked: settings.wear_hr_auto_sleep
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        onClicked: settings.wear_hr_auto_sleep = checked
+                        Accessible.onPressAction: { toggle(); settings.wear_hr_auto_sleep = checked }
+                    }
+
+                    Label {
+                        text: qsTr("With the QZ app on a Wear OS watch, the watch measures heart rate only during a workout and sleeps in between, which saves its battery. Turn off to keep it measuring whenever QZ is open on the phone, for example for workouts where the equipment reports no speed or cadence.")
                         font.bold: !window.ui.modern
                         font.italic: !window.ui.modern
                         font.pixelSize: window.fontHint

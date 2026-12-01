@@ -1390,13 +1390,14 @@ const QString QZSettings::treadmill_calories_model = QStringLiteral("treadmill_c
 
 const QString QZSettings::ui_modern_new_install_checked = QStringLiteral("ui_modern_new_install_checked");
 const QString QZSettings::ui_modern_offer_pending = QStringLiteral("ui_modern_offer_pending");
+const QString QZSettings::wear_hr_auto_sleep = QStringLiteral("wear_hr_auto_sleep");
 
 const QString QZSettings::chart_smooth_lines = QStringLiteral("chart_smooth_lines");
 const QString QZSettings::history_chart_heart_distribution_order = QStringLiteral("history_chart_heart_distribution_order");
 const QString QZSettings::history_chart_power_curve_order = QStringLiteral("history_chart_power_curve_order");
 const QString QZSettings::history_chart_pace_order = QStringLiteral("history_chart_pace_order");
 
-const uint32_t allSettingsCount = 1087;
+const uint32_t allSettingsCount = 1088;
 
 QVariant allSettings[allSettingsCount][2] = {
     {QZSettings::cryptoKeySettingsProfiles, QZSettings::default_cryptoKeySettingsProfiles},
@@ -2511,6 +2512,7 @@ QVariant allSettings[allSettingsCount][2] = {
     {QZSettings::history_chart_heart_distribution_order, QZSettings::default_history_chart_heart_distribution_order},
     {QZSettings::history_chart_power_curve_order, QZSettings::default_history_chart_power_curve_order},
     {QZSettings::history_chart_pace_order, QZSettings::default_history_chart_pace_order},
+    {QZSettings::wear_hr_auto_sleep, QZSettings::default_wear_hr_auto_sleep},
 };
 
 void QZSettings::qDebugAllSettings(bool showDefaults) {

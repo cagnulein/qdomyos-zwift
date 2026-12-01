@@ -60,6 +60,10 @@ ColumnLayout {
         anchors.fill: parent
         anchors.leftMargin: -column1.offScreen
         anchors.rightMargin: column1.offScreen
+        // Classic look: down to the Close button, not over it. On Android and iOS the web view is
+        // a native view drawn over everything QML draws: it hid the button, and on iOS VoiceOver
+        // still read it and sent its double tap to the button, which did nothing
+        anchors.bottomMargin: closeButton.visible ? closeButton.height : 0
         visible: true
         // Not on iOS: its web view (Qt 5.15.2) sends titleChanged only when a load ends. There the
         // header stays and the toolbar arrow leaves the page; the chart folds by its own button
@@ -108,16 +112,18 @@ ColumnLayout {
 
     // Modern look: no Close button at the bottom (the back arrow of the toolbar does it), the
     // page runs down to the edge like the other pages
-    Button {
+    // UiButton: in the classic look the same Material button, and a screen reader's press clicks it
+    UiButton {
         id: closeButton
         visible: !window.ui.modern
         height: 50
         width: parent.width
         text: qsTr("Close")
         Layout.alignment: Qt.AlignCenter | Qt.AlignVCenter
-        // nothing listens to popupclose(): back the same way as the toolbar arrow
+        // nothing listens to popupclose(): back the same way as the back key - a chart spread over
+        // the page folds first (handleBack), as the button is no longer under the web view
         onClicked: {
-            window.navigateBack(false);
+            window.navigateBack(true);
         }
         anchors {
             bottom: parent.bottom
