@@ -23,6 +23,25 @@
 - A machine connected both directly and through QZ can create competing control paths or make it unclear which device is producing the observed behavior.
 - Testing manual control in QZ separates machine-control problems from commands originating in the third-party application.
 
+## A video-class app integration request does not specify what should connect
+
+### Provide first
+
+- Name the class app and class type, the machine, QZ build/platform, and the device playing the video. Distinguish playback on the QZ phone from playback on a TV, streaming box, or second device.
+- Ask which outcome is wanted: **record metrics in QZ while watching**, **show live metrics inside the class app**, or **automatically follow the class's resistance instructions**. These are separate requests, not interchangeable meanings of "sync."
+- For live metrics or automatic control, ask whether the class app actually offers a fitness-device pairing screen and which sensor/control roles it lists. If there is no such screen, record that before asking for Bluetooth diagnostics.
+
+### If still unclear
+
+- Request a cropped screenshot of the class app's equipment-pairing screen only if one exists. Verify support for that app, platform, and requested data/control direction before treating it as a failed existing integration.
+- For QZ-only recording or manual effort changes alongside video, first verify live metrics and QZ's own controls with the class app closed. Compare on-screen gear controls with physical controller buttons separately; note both tile changes and physical effort, not just a changing gear number.
+- Request a short debug log only for the specific QZ connection or control action that fails in that baseline. A missing class-app integration is not itself evidence of a Bluetooth failure.
+
+### Why it matters
+
+- A video player, a receiver of live fitness metrics, and a source of workout control commands have different prerequisites. QZ's local recording and gear controls do not establish that a class app can receive those metrics or send class-synchronized commands.
+- QZ supports local gear controls without a receiving training app; see the [local virtual-gearing FAQ](../faq/zwift.md#can-i-use-qzs-on-screen-virtual-gear-buttons-without-zwift-click-or-running-zwift). Establishing the intended outcome avoids unnecessary pairing instructions, subscriptions, or deep captures when the request is simply to watch a class while using QZ independently.
+
 ## Resistance or incline behaves unexpectedly only when a third-party app controls the machine
 
 ### Provide first
