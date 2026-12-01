@@ -91,6 +91,7 @@ class ftmsbike : public bike {
     static bool domyosPhysicalResistanceGearsEnabled(const QString &deviceName, bool optionEnabled);
     static resistance_t domyosResistanceIntentTarget(resistance_t desired, resistance_t previousAppBase,
                                                       resistance_t requested, bool fromApp);
+    static int domyosNativeGearSteps(double previousGear, double newGear, double gain);
     static bool shouldRetryDomyosTarget(resistance_t rejectedTarget, resistance_t nativeLevel,
                                        resistance_t pendingRequest, bool gearChanged, bool relativeControl);
     static bool physicalResistanceGearDelta(resistance_t previousResistance, resistance_t currentResistance,
@@ -218,6 +219,7 @@ class ftmsbike : public bike {
     resistance_t domyosRejectedTarget = -1;
     bool domyosReceivingAppResistance = false;
     bool domyosAppSessionConnected = false;
+    bool domyosGearBaselineValid = false;
     bool domyosKnobEnabled() const;
     bool ftmsFrameReceived = false;
     uint8_t firstStateChanged = 0;

@@ -159,6 +159,10 @@ resistance_t ftmsbike::domyosResistanceIntentTarget(resistance_t desired, resist
     return relativeResistanceTarget(desired, previousAppBase, requested);
 }
 
+int ftmsbike::domyosNativeGearSteps(double previousGear, double newGear, double gain) {
+    return qRound((newGear - previousGear) / (gain > 0 ? gain : 1.0));
+}
+
 bool ftmsbike::shouldRetryDomyosTarget(resistance_t rejectedTarget, resistance_t nativeLevel,
                                          resistance_t pendingRequest, bool gearChanged, bool relativeControl) {
     return rejectedTarget >= 1 && rejectedTarget <= 32 && rejectedTarget != nativeLevel &&
@@ -765,7 +769,9 @@ void ftmsbike::observeDomyosPhysicalResistance(resistance_t nativeLevel, const Q
         lastPhysicalGearTarget = nativeLevel;
         QSettings settings;
         const double gain = settings.value(QZSettings::gears_gain, QZSettings::default_gears_gain).toDouble();
-        setGears(gears() + applyFsIb50GearGain(delta, gain));
+        const bool discreteGears = settings.value(QZSettings::gears_zwift_ratio, QZSettings::default_gears_zwift_ratio).toBool() ||
+            settings.value(QZSettings::gears_custom_table_enabled, QZSettings::default_gears_custom_table_enabled).toBool();
+        setGears(gears() + applyFsIb50GearGain(delta, discreteGears || gain <= 0 ? 1.0 : gain));
     }
     lastPhysicalGearResistance = nativeLevel;
 }
@@ -1087,6 +1093,9 @@ void ftmsbike::update() {
                 }
             }
             domyosAppSessionConnected = appConnected;
+        } else {
+            domyosGearBaselineValid = false;
+            domyosAppSessionConnected = false;
         }
         // The Domyos firmware can revoke FTMS permission while still streaming
         // telemetry. Preserve the newest requests and wait for an explicit
@@ -1115,9 +1124,11 @@ void ftmsbike::update() {
             } else {
                 // A physical shift already moved the motor. Only software shifts
                 // need a new target, in native levels rather than display units.
-                if (gearChanged && replayGearChange && lastGearValue >= 0 && lastRequestedPower().value() <= 0) {
+                if (gearChanged && replayGearChange && domyosGearBaselineValid && lastRequestedPower().value() <= 0) {
                     const double gain = settings.value(QZSettings::gears_gain, QZSettings::default_gears_gain).toDouble();
-                    const int steps = qRound((gears() - lastGearValue) / (gain > 0 ? gain : 1.0));
+                    const bool discreteGears = settings.value(QZSettings::gears_zwift_ratio, QZSettings::default_gears_zwift_ratio).toBool() ||
+                        settings.value(QZSettings::gears_custom_table_enabled, QZSettings::default_gears_custom_table_enabled).toBool();
+                    const int steps = domyosNativeGearSteps(lastGearValue, gears(), discreteGears ? 1.0 : gain);
                     const resistance_t anchor = desiredPhysicalResistance >= 1 ? desiredPhysicalResistance : lastPhysicalGearResistance;
                     if (anchor >= 1)
                         desiredPhysicalResistance = qBound<int>(1, anchor + steps, 32);
@@ -1376,6 +1387,8 @@ void ftmsbike::update() {
         }
 
         lastGearValue = gears();
+        if (domyosKnob)
+            domyosGearBaselineValid = true;
         // Clear after processing one update; on-screen QZ shifts and future
         // Zwift grade commands must retain their regular behavior.
         physicalGearChangePending = false;
@@ -3082,6 +3095,7 @@ void ftmsbike::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                device.address().toString() + ')');
     {
         bluetoothDevice = device;
+        domyosGearBaselineValid = false;
         domyosAppSessionConnected = false;
         domyosReceivingAppResistance = false;
         domyosRecoveringControl = false;
@@ -3446,6 +3460,7 @@ void ftmsbike::controllerStateChanged(QLowEnergyController::ControllerState stat
     if (state == QLowEnergyController::UnconnectedState && m_control) {
         qDebug() << QStringLiteral("trying to connect back again...");
         if (domyosKnobEnabled()) {
+            domyosGearBaselineValid = false;
             domyosAppSessionConnected = false;
             lastPhysicalGearResistance = -1;
             lastPhysicalGearTarget = -1;

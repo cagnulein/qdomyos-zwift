@@ -117,6 +117,14 @@ TEST(FtmsBikeParserTest, DomyosLocalMinusIsAbsoluteEvenWithAnActiveAppBase) {
     EXPECT_EQ(6, ftmsbike::domyosResistanceIntentTarget(8, 5, 6, false)); // ERG
 }
 
+TEST(FtmsBikeParserTest, DomyosFractionalAndNegativeDisplayGearsMapToNativeSteps) {
+    EXPECT_EQ(1, ftmsbike::domyosNativeGearSteps(-1.0, -0.75, 0.25));
+    EXPECT_EQ(-1, ftmsbike::domyosNativeGearSteps(0, -0.25, 0.25));
+    EXPECT_EQ(3, ftmsbike::domyosNativeGearSteps(-0.5, 0.25, 0.25));
+    EXPECT_EQ(-2, ftmsbike::domyosNativeGearSteps(12, 10, 1));
+    EXPECT_EQ(1, ftmsbike::domyosNativeGearSteps(0, 1, 0));
+}
+
 TEST(FtmsBikeParserTest, DomyosRejectedTargetRetryDoesNotOverwriteNewerIntent) {
     EXPECT_TRUE(ftmsbike::shouldRetryDomyosTarget(3, 2, -1, false, false));
     EXPECT_FALSE(ftmsbike::shouldRetryDomyosTarget(3, 3, -1, false, false));
