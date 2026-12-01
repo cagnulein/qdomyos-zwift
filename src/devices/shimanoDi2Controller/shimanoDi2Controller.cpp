@@ -21,9 +21,13 @@ void shimanodi2controller::deviceDiscovered(const QBluetoothDeviceInfo &device) 
     bluetoothDevice = device;
     m_control = QLowEnergyController::createCentral(bluetoothDevice, this);
     connect(m_control, &QLowEnergyController::discoveryFinished, this, &shimanodi2controller::serviceScanDone);
+#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
+    connect(m_control, &QLowEnergyController::errorOccurred, this, &shimanodi2controller::error);
+#else
     connect(m_control,
             static_cast<void (QLowEnergyController::*)(QLowEnergyController::Error)>(&QLowEnergyController::error),
             this, &shimanodi2controller::error);
+#endif
     connect(m_control, &QLowEnergyController::stateChanged, this, &shimanodi2controller::controllerStateChanged);
     connect(m_control, &QLowEnergyController::connected, this, [this]() {
         emit debug(QStringLiteral("shimanodi2controller connected, discovering services..."));
@@ -56,9 +60,13 @@ void shimanodi2controller::serviceScanDone(void) {
     connect(dflyService, &QLowEnergyService::stateChanged, this, &shimanodi2controller::stateChanged);
     connect(dflyService, &QLowEnergyService::characteristicChanged, this, &shimanodi2controller::characteristicChanged);
     connect(dflyService, &QLowEnergyService::descriptorWritten, this, &shimanodi2controller::descriptorWritten);
+#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
+    connect(dflyService, &QLowEnergyService::errorOccurred, this, &shimanodi2controller::errorService);
+#else
     connect(dflyService,
             static_cast<void (QLowEnergyService::*)(QLowEnergyService::ServiceError)>(&QLowEnergyService::error), this,
             &shimanodi2controller::errorService);
+#endif
     dflyService->discoverDetails();
 }
 
@@ -79,7 +87,11 @@ void shimanodi2controller::stateChanged(QLowEnergyService::ServiceState state) {
     // A fresh link reports its channels from scratch.
     parser.reset();
 
+#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
+    QLowEnergyDescriptor cccd = dflyChar.descriptor(QBluetoothUuid::DescriptorType::ClientCharacteristicConfiguration);
+#else
     QLowEnergyDescriptor cccd = dflyChar.descriptor(QBluetoothUuid::ClientCharacteristicConfiguration);
+#endif
     if (!cccd.isValid()) {
         emit debug(QStringLiteral("shimanodi2controller: no CCCD on 0x2AC2"));
         return;
