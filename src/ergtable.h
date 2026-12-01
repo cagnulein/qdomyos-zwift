@@ -91,6 +91,17 @@ class ergTable : public QObject {
     // startup overwrite the points the bike learned during the session.
     ~ergTable() {}
 
+    // Switch calibration domains without deleting or mixing the previous calibration.
+    void useStorageKey(const QString &key) {
+        if (storageKey == key) return;
+        storageKey = key;
+        wattageData.clear();
+        consolidatedData.clear();
+        lastResistanceValue = 0xFFFF;
+        lastResistanceTime = QDateTime::currentDateTime();
+        loadSettings();
+    }
+
     void reset() {
         wattageData.clear();
         consolidatedData.clear();
@@ -99,7 +110,7 @@ class ergTable : public QObject {
 
         // Clear the settings completely
         QSettings settings;
-        settings.remove(QZSettings::ergDataPoints);
+        settings.remove(storageKey);
         settings.sync();
     }
 
@@ -269,6 +280,7 @@ class ergTable : public QObject {
     }
 
   private:
+    QString storageKey = QZSettings::ergDataPoints;
     QMap<CadenceResistancePair, WattageStats> wattageData;
     QList<ergDataPoint> consolidatedData;
     uint16_t lastResistanceValue = 0xFFFF;
@@ -304,8 +316,8 @@ class ergTable : public QObject {
 
     void loadSettings() {
         QSettings settings;
-        QString data = settings.value(QZSettings::ergDataPoints,
-                                      QZSettings::default_ergDataPoints).toString();
+        QString data = settings.value(storageKey, storageKey == QZSettings::ergDataPoints
+                                      ? QZSettings::default_ergDataPoints : QString()).toString();
         QStringList dataList = data.split(";", Qt::SkipEmptyParts);
 
         for (const QString& triple : dataList) {
@@ -329,7 +341,7 @@ class ergTable : public QObject {
                                    .arg(point.resistance));
         }
 
-        settings.setValue(QZSettings::ergDataPoints, dataStrings.join(";"));
+        settings.setValue(storageKey, dataStrings.join(";"));
     }
 };
 

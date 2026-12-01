@@ -71,7 +71,12 @@ class V1Session(
     private var lastSentGrade = 0f
     private var lastSentSpeed = 0f
     private var lastKeyCode = -1 // for KEY_OBJECT press-edge detection
-    private val resistance = ResistanceConverter(deviceInfo.maxResistance)
+    @Volatile private var resistance = ResistanceConverter(deviceInfo.maxResistance)
+    private var lastBikeErgReadback: Float? = null
+    @Volatile private var lastGearPayload: List<Byte>? = null
+    private var actualResistanceLevel: Int? = null
+    private var lastGearReadback: Int? = null
+    private var lastLoggedS10iRaw: Float? = null
     private val gripHeartRate = GripHeartRateFilter()
 
     /** Device capabilities read from MCU during handshake. */
@@ -114,6 +119,7 @@ class V1Session(
      * NordicTrack 2950 Argon-firmware -10595 kcal / 139 km screenshot).
      */
     private var pollFields: Set<V1DataField> = V1DataField.periodicReadFields
+    private var pollReadBatches: List<Set<V1DataField>> = listOf(pollFields)
 
     /** Tracks whether the previous poll's response was flagged truncated, so we log only on the edge. */
     private var lastTruncatedSeen: Boolean = false
@@ -123,6 +129,10 @@ class V1Session(
 
         try {
             _sessionState.value = SessionState.Connecting
+            lastGearPayload = null
+            actualResistanceLevel = null
+            lastGearReadback = null
+            lastLoggedS10iRaw = null
             transport.open()
 
             _sessionState.value = SessionState.Handshaking
@@ -338,11 +348,26 @@ class V1Session(
 
     internal fun commandToFields(command: DeviceCommand): Map<V1DataField, Float> = when (command) {
         is DeviceCommand.SetResistance -> {
-            mapOf(V1DataField.RESISTANCE to resistance.levelToRaw(command.level).toFloat())
+            if (usesGearResistance()) {
+                if (usesS10iGearResistance() && command.level <= 0) {
+                    emptyMap() // Software ERG emits zero when cadence is zero; do not move the motor.
+                } else if (lastGearPayload == null) {
+                    logger.w(TAG, "FitPro gear command ignored: waiting for a validated GEAR readback")
+                    emptyMap()
+                } else {
+                    val gear = command.level.coerceIn(1, gearMaxResistance())
+                    bikeManualErgExitFields(true, supportedBitFields) + mapOf(V1DataField.GEAR to gear.toFloat())
+                }
+            } else {
+                val raw = resistance.levelToRaw(command.level).toFloat()
+                bikeManualErgExitFields(detectedDeviceType == DeviceType.BIKE, supportedBitFields) +
+                    mapOf(V1DataField.RESISTANCE to raw)
+            }
         }
         is DeviceCommand.SetIncline -> {
             lastSentGrade = roundToStep(command.percent, deviceInfo.inclineStep)
-            mapOf(V1DataField.GRADE to lastSentGrade)
+            bikeManualErgExitFields(detectedDeviceType == DeviceType.BIKE, supportedBitFields) +
+                mapOf(V1DataField.GRADE to lastSentGrade)
         }
         is DeviceCommand.SetTargetSpeed -> {
             lastSentSpeed = command.kph
@@ -351,7 +376,8 @@ class V1Session(
         is DeviceCommand.AdjustIncline -> {
             lastSentGrade += if (command.increase) deviceInfo.inclineStep else -deviceInfo.inclineStep
             lastSentGrade = lastSentGrade.coerceIn(deviceInfo.minIncline, deviceInfo.maxIncline)
-            mapOf(V1DataField.GRADE to lastSentGrade)
+            bikeManualErgExitFields(detectedDeviceType == DeviceType.BIKE, supportedBitFields) +
+                mapOf(V1DataField.GRADE to lastSentGrade)
         }
         is DeviceCommand.AdjustSpeed -> {
             lastSentSpeed += if (command.increase) deviceInfo.speedStep else -deviceInfo.speedStep
@@ -359,10 +385,11 @@ class V1Session(
             mapOf(V1DataField.KPH to lastSentSpeed)
         }
         is DeviceCommand.SetTargetPower -> {
-            mapOf(
-                V1DataField.WATT_GOAL to command.watts.toFloat(),
-                V1DataField.IS_CONSTANT_WATTS_MODE to 1f,
-            )
+            val fields = v1TargetPowerFields(detectedDeviceType == DeviceType.BIKE, supportedBitFields, command.watts)
+            if (fields.isEmpty()) {
+                logger.d(TAG, "Skipping unsupported native ERG target; QZ software resistance control remains active")
+            }
+            fields
         }
         is DeviceCommand.PauseWorkout -> {
             mapOf(V1DataField.WORKOUT_MODE to WorkoutMode.PAUSE.raw)
@@ -388,7 +415,7 @@ class V1Session(
         is DeviceCommand.SetPauseTimeout -> mapOf(V1DataField.PAUSE_TIMEOUT to command.seconds.toFloat())
         is DeviceCommand.SetWarmUpMode -> mapOf(V1DataField.WORKOUT_MODE to WorkoutMode.WARM_UP.raw)
         is DeviceCommand.SetCoolDownMode -> mapOf(V1DataField.WORKOUT_MODE to WorkoutMode.COOL_DOWN.raw)
-        is DeviceCommand.SetErgMode -> mapOf(V1DataField.IS_CONSTANT_WATTS_MODE to if (command.enable) 1f else 0f)
+        is DeviceCommand.SetErgMode -> v1ErgModeFields(detectedDeviceType == DeviceType.BIKE, supportedBitFields, command.enable)
     }
 
     private suspend fun handshake() {
@@ -414,6 +441,11 @@ class V1Session(
         )
         pollFields = computePollFields(supportedBitFields)
         detectedDeviceType = DeviceDatabase.deviceTypeFromEquipmentId(equipmentDeviceId)
+        pollReadBatches = if (detectedDeviceType == DeviceType.BIKE) {
+            bikeUsbReadBatches(pollFields).also { batches ->
+                logger.i(TAG, "V1 bike USB read batches: ${batches.map { 5 + it.sumOf { field -> field.sizeBytes } }} bytes")
+            }
+        } else listOf(pollFields)
         logger.d(TAG, "Detected device type: $detectedDeviceType")
 
         delay(COMMAND_DELAY_MS)
@@ -484,7 +516,39 @@ class V1Session(
 
         // 5. Read startup fields (device limits + equipment stats)
         readStartupFields(equipmentDeviceId)
+        if (usesGearResistance()) {
+            logger.i(TAG, "FitPro gear resistance profile: part=$partNumber model=$model, levels=1..${gearMaxResistance()}; motor resistance remains separate")
+        }
     }
+
+    // Only known V1 bikes that lack native ERG and expose resistance can use the learned software table.
+    fun softwareErgMaxResistance(): Int {
+        if (detectedDeviceType != DeviceType.BIKE || supportedBitFields.isEmpty() ||
+            V1DataField.RESISTANCE.fieldIndex !in supportedBitFields ||
+            v1TargetPowerFields(true, supportedBitFields, 1).isNotEmpty() ||
+            usesS22iGearResistance()) return 0
+        return (capabilities?.maxResistance ?: deviceInfo.maxResistance).coerceIn(0, 255)
+    }
+
+    // Only controllers identified in hardware captures; never infer gear control from GEAR alone.
+    private fun hasGearControlFields(): Boolean =
+        detectedDeviceType == DeviceType.BIKE &&
+            capabilities?.equipmentDeviceId == V1Message.DEVICE_SPIN_BIKE &&
+            V1DataField.GEAR.fieldIndex in supportedBitFields
+
+    fun usesS22iGearResistance(): Boolean =
+        partNumber == 426458 && model == 2120 && hasGearControlFields()
+
+    fun usesS10iGearResistance(): Boolean =
+        // Model 5117 identifies this controller family; part numbers can vary by revision.
+        model == 5117 && hasGearControlFields() &&
+            capabilities?.maxResistance == 22 && V1DataField.RESISTANCE.fieldIndex in supportedBitFields &&
+            v1TargetPowerFields(true, supportedBitFields, 1).isEmpty()
+
+    fun usesGearResistance(): Boolean = usesS22iGearResistance() || usesS10iGearResistance()
+
+    private fun gearMaxResistance(): Int =
+        capabilities?.maxResistance?.takeIf { it in 1..255 } ?: deviceInfo.maxResistance.coerceIn(1, 255)
 
     /**
      * Asks the controller which request command opcodes it accepts. Returns the declared set, or
@@ -539,6 +603,13 @@ class V1Session(
             equipmentDeviceId = equipmentDeviceId,
         )
         logger.i(TAG, "Capabilities: $capabilities")
+        // Use the MCU limit rather than the initial catalog guess when the startup shape is valid.
+        if (detectedDeviceType == DeviceType.BIKE && !response.isTruncated) {
+            capabilities?.maxResistance?.takeIf { it in 1..10_000 }?.let {
+                resistance = ResistanceConverter(it)
+                logger.i(TAG, "V1 bike resistance scaling: MCU maxResistance=$it")
+            }
+        }
         // TOTAL_TIME / MOTOR_TOTAL_DISTANCE units are device-dependent: bikes report seconds and
         // metres, but belt machines (e.g. the NordicTrack 2950) report milliseconds and millimetres
         // — which, read as raw s/m, would show a ~13-year runtime and an 833,757 km odometer. Scale
@@ -760,14 +831,30 @@ class V1Session(
             writeFields = pendingWriteFields
             pendingWriteFields = emptyMap()
         }
+        for ((index, readFields) in pollReadBatches.withIndex()) {
+            // Send queued commands once, with the small control readback batch.
+            if (!pollReadWriteLocked(if (index == 0) writeFields else emptyMap(), readFields)) return
+        }
+    }
+
+    private suspend fun pollReadWriteLocked(
+        writeFields: Map<V1DataField, Float>,
+        readFields: Set<V1DataField>,
+    ): Boolean {
         logSafetyWrites(writeFields)
+        val resistanceWrite = if (detectedDeviceType == DeviceType.BIKE) writeFields[V1DataField.RESISTANCE] else null
+        val gearWrite = if (usesGearResistance()) writeFields[V1DataField.GEAR] else null
+        if (resistanceWrite != null || gearWrite != null) {
+            logger.i(TAG, "V1 bike resistance write: raw=$resistanceWrite, gearTarget=$gearWrite, modeWrite=${writeFields[V1DataField.IS_CONSTANT_WATTS_MODE]}, previousModeReadback=$lastBikeErgReadback")
+        }
 
         // ReadWriteData targets DEVICE_MAIN (0x02) — FITNESS_BIKE (0x07) returns DEV_NOT_SUPPORTED.
         // pollFields is periodicReadFields ∩ supportedBitFields so the response payload size matches
         // the decoder's positional read; see V1Codec.decodeDataResponseForFields.
         writeMessage(V1Message.Outgoing.ReadWriteData(
             writeFields = writeFields,
-            readFields = pollFields,
+            readFields = readFields,
+            gearPayload = if (gearWrite != null) lastGearPayload else null,
         ))
 
         delay(READ_DELAY_MS)
@@ -780,11 +867,14 @@ class V1Session(
                     pendingWriteFields = writeFields + pendingWriteFields
                 }
             }
-            return
+            return false
         }
 
         val decoded = try {
-            readResponse(firstPacket, pollFields)
+            if (detectedDeviceType == DeviceType.BIKE) {
+                V1Codec.decodeUsbDataResponse(firstPacket, readFields)
+                    ?: throw IllegalStateException("Invalid USB data reply: bytes=${firstPacket.size}, declared=${firstPacket.getOrNull(1)?.toInt()?.and(0xFF)}, expected=${5 + readFields.sumOf { it.sizeBytes }}")
+            } else readResponse(firstPacket, readFields)
         } catch (e: Exception) {
             logger.w(TAG, "Malformed response (${firstPacket.size} bytes): ${e.message}")
             // Re-queue write fields so commands aren't lost
@@ -793,9 +883,12 @@ class V1Session(
                     pendingWriteFields = writeFields + pendingWriteFields
                 }
             }
-            return
+            return false
         }
         if (decoded is V1Message.Incoming.DataResponse) {
+            if (resistanceWrite != null || gearWrite != null) {
+                logger.i(TAG, "V1 bike resistance response: status=${decoded.status}, raw=${decoded.fields[V1DataField.RESISTANCE]}, gear=${decoded.fields[V1DataField.GEAR]}, mode=${decoded.fields[V1DataField.IS_CONSTANT_WATTS_MODE]}, truncated=${decoded.isTruncated}")
+            }
             if (decoded.status == V1Message.STATUS_SECURITY_BLOCK) {
                 logger.w(TAG, "Security block — re-verifying")
                 if (writeFields.isNotEmpty()) {
@@ -804,15 +897,15 @@ class V1Session(
                     }
                 }
                 verifySecurity()
-                return
+                return false
             }
             if (decoded.status != V1Message.STATUS_DONE) {
-                return
+                return false
             }
 
             if (decoded.fields.isEmpty()) {
                 logger.w(TAG, "DataResponse OK but empty fields (payload size mismatch)")
-                return
+                return false
             }
 
             // Edge-triggered: log once when the response shape stops matching the request shape,
@@ -821,8 +914,8 @@ class V1Session(
             if (decoded.isTruncated && !lastTruncatedSeen) {
                 logger.w(
                     TAG,
-                    "DataResponse payload size doesn't match the requested ${pollFields.size}-field shape " +
-                        "(requested=[${pollFields.sortedBy { it.fieldIndex }.joinToString { it.name }}], " +
+                    "DataResponse payload size doesn't match the requested ${readFields.size}-field shape " +
+                        "(requested=[${readFields.sortedBy { it.fieldIndex }.joinToString { it.name }}], " +
                         "decoded ${decoded.fields.size}=[${decoded.fields.keys.joinToString { it.name }}], " +
                         "supportedBitFields=${supportedBitFields.sorted()}) — later field offsets may be unreliable.",
                 )
@@ -831,6 +924,18 @@ class V1Session(
             }
             lastTruncatedSeen = decoded.isTruncated
 
+            if (detectedDeviceType == DeviceType.BIKE && V1DataField.IS_CONSTANT_WATTS_MODE in readFields) {
+                // Positional decode is not authoritative when the response shape is wrong.
+                val mode = if (decoded.isTruncated) null else decoded.fields[V1DataField.IS_CONSTANT_WATTS_MODE]
+                if (mode != lastBikeErgReadback) {
+                    logger.i(TAG, "V1 bike constant-watts readback: $mode (null means unavailable)")
+                    lastBikeErgReadback = mode
+                }
+            }
+            if (usesGearResistance() && !decoded.isTruncated &&
+                decoded.fields[V1DataField.GEAR]?.toInt() in 1..gearMaxResistance()) {
+                decoded.gearPayload?.let { lastGearPayload = it }
+            }
             applyDataResponse(decoded.fields)
             handleKeyObject(decoded.keyObject)
             estimatePowerIfNeeded()
@@ -846,6 +951,7 @@ class V1Session(
                 }
             }
         }
+        return decoded is V1Message.Incoming.DataResponse
     }
 
     private fun applyDataResponse(fields: Map<V1DataField, Float>) {
@@ -865,7 +971,25 @@ class V1Session(
                 // surface it as a target — no meaningless blue speed arrow on a bike.
                 V1DataField.ACTUAL_KPH -> if (!detectedDeviceType.isBeltBased) accumulator.updateSpeed(value)
                 V1DataField.KPH -> if (detectedDeviceType.isBeltBased) accumulator.updateSpeed(value)
-                V1DataField.RESISTANCE -> accumulator.updateResistance(resistance.rawToLevel(value.toInt()))
+                V1DataField.RESISTANCE -> {
+                    val level = resistance.rawToLevel(value.toInt())
+                    if (usesGearResistance()) actualResistanceLevel = level
+                    else accumulator.updateResistance(level)
+                    if (usesS10iGearResistance() && value != lastLoggedS10iRaw) {
+                        logger.d(TAG, "S10i motor readback: raw=$value level=$level selectedGear=$lastGearReadback")
+                        lastLoggedS10iRaw = value
+                    }
+                }
+                V1DataField.GEAR -> if (usesGearResistance()) {
+                    val gear = value.toInt()
+                    if (gear in 1..gearMaxResistance()) {
+                        accumulator.updateResistance(gear)
+                        if (gear != lastGearReadback) {
+                            logger.d(TAG, "FitPro gear readback: gear=$gear, actualResistanceLevel=$actualResistanceLevel, part=$partNumber")
+                            lastGearReadback = gear
+                        }
+                    }
+                }
                 V1DataField.ACTUAL_INCLINE -> accumulator.updateIncline(value)
                 V1DataField.GRADE -> accumulator.updateTargetIncline(value)
                 // Grip HR is a noisy analog contact reading — gate + smooth it, and clear (null) on
@@ -916,7 +1040,6 @@ class V1Session(
                 V1DataField.IDLE_MODE_LOCKOUT,
                 V1DataField.REQUIRE_START_REQUESTED,
                 V1DataField.VOLUME,
-                V1DataField.GEAR,
                 V1DataField.PAUSE_TIMEOUT,
                 V1DataField.WARMUP_TIMEOUT,
                 V1DataField.COOLDOWN_TIMEOUT,
@@ -972,7 +1095,7 @@ class V1Session(
         val snapshot = accumulator.snapshot()
         if (snapshot.power != null && snapshot.power != 0) return // MCU provides power
         val speed = snapshot.speed ?: return
-        val resistance = snapshot.resistance ?: return
+        val resistance = (if (usesGearResistance()) actualResistanceLevel else snapshot.resistance) ?: return
         val maxRes = deviceInfo.maxResistance
         if (maxRes <= 0) return
 
@@ -1095,4 +1218,28 @@ class V1Session(
         private const val KEY_GEAR_UP = 9
         private const val KEY_GEAR_DOWN = 10
     }
+}
+
+
+// A known V1 bike capability mask is authoritative. Older controllers such as the S10i
+// (issue #5980) declare neither native ERG field; writing those fields alongside the
+// software-generated RESISTANCE can invalidate the entire ReadWriteData transaction.
+// Preserve legacy behavior when capabilities are unknown and for non-bike equipment.
+internal fun v1TargetPowerFields(
+    bike: Boolean, supported: Set<Int>, watts: Int,
+): Map<V1DataField, Float> {
+    if (bike && watts <= 0) return v1ErgModeFields(true, supported, false)
+    val goal = V1DataField.WATT_GOAL
+    val mode = V1DataField.IS_CONSTANT_WATTS_MODE
+    if (bike && supported.isNotEmpty() &&
+        (goal.fieldIndex !in supported || mode.fieldIndex !in supported)) return emptyMap()
+    return mapOf(goal to watts.toFloat(), mode to 1f)
+}
+
+internal fun v1ErgModeFields(
+    bike: Boolean, supported: Set<Int>, enable: Boolean,
+): Map<V1DataField, Float> {
+    val mode = V1DataField.IS_CONSTANT_WATTS_MODE
+    if (bike && supported.isNotEmpty() && mode.fieldIndex !in supported) return emptyMap()
+    return mapOf(mode to if (enable) 1f else 0f)
 }

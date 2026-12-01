@@ -1,4 +1,6 @@
 #include "nordictrackifitadbbike.h"
+#include "s22icontrol.h"
+#include "fitproergcontrol.h"
 #include "virtualdevices/virtualbike.h"
 #ifdef Q_OS_ANDROID
 #include "keepawakehelper.h"
@@ -184,6 +186,7 @@ nordictrackifitadbbike::nordictrackifitadbbike(bool noWriteResistance, bool noHe
     ip = settings.value(QZSettings::tdf_10_ip, QZSettings::default_tdf_10_ip).toString();
     refresh->start(debounceMs);
 
+    crankClock.start();
     socket = new QUdpSocket(this);
     bool result = socket->bind(QHostAddress::AnyIPv4, 8002);
     qDebug() << result;
@@ -522,10 +525,9 @@ void nordictrackifitadbbike::processPendingDatagrams() {
         Distance += ((Speed.value() / 3600000.0) *
                      ((double)lastRefreshCharacteristicChanged.msecsTo(now)));
 
-        if (Cadence.value() > 0) {
-            CrankRevs++;
-            LastCrankEventTime += (uint16_t)(1024.0 / (((double)(Cadence.value())) / 60.0));
-        }
+        // The local FitPro/gRPC poll is authoritative when initialized.
+        if (!grpcInitialized)
+            CrankRevs += crankEvents.update(crankClock.elapsed(), Cadence.value(), LastCrankEventTime);
 
         lastRefreshCharacteristicChanged = now;
 
@@ -707,6 +709,12 @@ void nordictrackifitadbbike::update() {
 #ifdef Q_OS_ANDROID
     // Use gRPC to fetch current metrics
     if (grpcInitialized) {
+        const bool s10iGearResistance = QAndroidJniObject::callStaticMethod<jboolean>(
+            "org/cagnulen/qdomyoszwift/FitProDeviceService", "usesS10iGearResistance", "()Z");
+        const bool s22iGearResistance = s10iGearResistance || QAndroidJniObject::callStaticMethod<jboolean>(
+            "org/cagnulen/qdomyoszwift/FitProDeviceService", "usesS22iGearResistance", "()Z");
+        if (s10iGearResistance)
+            _ergTable.useStorageKey(QStringLiteral("fitproS10iGearErgDataPoints"));
         double currentSpeed = getGrpcSpeed();
         double currentIncline = getGrpcIncline();
         double currentWatts = getGrpcWatts();
@@ -776,13 +784,14 @@ void nordictrackifitadbbike::update() {
                 double currentInc = qRound(currentInclination().value() / 0.5) * 0.5;
                 if (inc != currentInc) {
                     emit debug(QStringLiteral("writing inclination ") + QString::number(requestInclination));
-                    setGrpcIncline(lastRawRequestedInclinationValue + (nordictrackadbbike_gear_resistance_mode ? 0 : gears()));
+                    setGrpcIncline(S22iControl::inclineTarget(lastRawRequestedInclinationValue, gears(), nordictrackadbbike_gear_resistance_mode, s22iGearResistance));
                     lastGrpcInclinationChanged = now;
                 }
             }
             requestInclination = -100;
-            requestResistance = -1;
-        } else if((virtualBike && virtualBike->ftmsDeviceConnected()) && lastGearValue != gears() && lastRawRequestedInclinationValue != -100 && !nordictrackadbbike_resistance) {
+            if (S22iControl::discardResistanceAfterIncline(s22iGearResistance))
+                requestResistance = -1;
+        } else if(S22iControl::applyGearToIncline(s22iGearResistance) && (virtualBike && virtualBike->ftmsDeviceConnected()) && lastGearValue != gears() && lastRawRequestedInclinationValue != -100 && !nordictrackadbbike_resistance) {
             // in order to send the new gear value ASAP (similar to tacxneo2)
             setGrpcIncline(lastRawRequestedInclinationValue + (nordictrackadbbike_gear_resistance_mode ? 0 : gears()));
             requestResistance = -1;
@@ -792,7 +801,11 @@ void nordictrackifitadbbike::update() {
             setGrpcResistance(requestResistance);
             requestResistance = -1;
         } else if (lastGearValue != gears()) {
-            if (nordictrackadbbike_gear_resistance_mode) {
+            if (s22iGearResistance) {
+                // The controller's displayed gear is an absolute resistance level; virtual
+                // gear changes are relative and must not change the physical incline.
+                setGrpcResistance(S22iControl::resistanceAfterGearChange(Resistance.value(), gears(), lastGearValue));
+            } else if (nordictrackadbbike_gear_resistance_mode) {
                 // In gear resistance mode: use debounced gear changes to avoid overloading gRPC
                 pendingGearValue = gears();
                 gearChangesPending = true;
@@ -832,10 +845,7 @@ void nordictrackifitadbbike::update() {
         }
         Distance += ((Speed.value() / 3600000.0) * ((double)lastRefreshCharacteristicChanged.msecsTo(now)));
 
-        if (Cadence.value() > 0) {
-            CrankRevs++;
-            LastCrankEventTime += (uint16_t)(1024.0 / (((double)(Cadence.value())) / 60.0));
-        }
+        CrankRevs += crankEvents.update(crankClock.elapsed(), Cadence.value(), LastCrankEventTime);
 
         lastRefreshCharacteristicChanged = now;
     }
@@ -884,7 +894,34 @@ resistance_t nordictrackifitadbbike::resistanceFromPowerRequest(uint16_t power) 
     if (Cadence.value() == 0)
         return 0;
 
-    for (resistance_t i = 0; i < max_resistance; i++) {
+    int softwareLimit = 0;
+#ifdef Q_OS_ANDROID
+    if (grpcInitialized) {
+        softwareLimit = QAndroidJniObject::callStaticMethod<jint>(
+            "org/cagnulen/qdomyoszwift/FitProDeviceService", "softwareErgMaxResistance", "()I");
+        if (softwareLimit > 0) {
+            const bool s10i = QAndroidJniObject::callStaticMethod<jboolean>(
+                "org/cagnulen/qdomyoszwift/FitProDeviceService", "usesS10iGearResistance", "()Z");
+            if (s10i) _ergTable.useStorageKey(QStringLiteral("fitproS10iGearErgDataPoints"));
+            // update_metrics() already collects and persists the actual bike samples.
+            const int learned = FitProErgControl::learnedResistance(
+                _ergTable.getConsolidatedData(), qRound(Cadence.value()), power, softwareLimit);
+            if (learned > 0) {
+                qDebug() << "FitPro software ERG: learned resistance" << learned << "target watts" << power;
+                return static_cast<resistance_t>(learned);
+            }
+            if (s10i) {
+                // The old motor/incline curve is not valid in the new gear domain.
+                qDebug() << "S10i software ERG: insufficient gear calibration, holding current gear";
+                return static_cast<resistance_t>(qBound(1, qRound(Resistance.value()), softwareLimit));
+            }
+            qDebug() << "FitPro software ERG: insufficient learned coverage, using legacy curve";
+        }
+    }
+#endif
+    const resistance_t fallbackLimit = softwareLimit > 0
+        ? qMin(max_resistance, static_cast<resistance_t>(softwareLimit)) : max_resistance;
+    for (resistance_t i = 0; i < fallbackLimit; i++) {
         if (wattsFromResistance(i, Cadence.value()) <= power && wattsFromResistance(i + 1, Cadence.value()) >= power) {
             qDebug() << QStringLiteral("resistanceFromPowerRequest") << wattsFromResistance(i, Cadence.value())
                      << wattsFromResistance(i + 1, Cadence.value()) << power;
@@ -894,7 +931,7 @@ resistance_t nordictrackifitadbbike::resistanceFromPowerRequest(uint16_t power) 
     if (power < wattsFromResistance(0, Cadence.value()))
         return 0;
     else
-        return max_resistance;
+        return fallbackLimit;
 }
 
 uint16_t nordictrackifitadbbike::wattsFromResistance(double inclination, double cadence) {
@@ -1183,6 +1220,13 @@ double nordictrackifitadbbike::getGrpcHeartRate() {
 void nordictrackifitadbbike::setGrpcResistance(double resistance) {
 #ifdef Q_OS_ANDROID
     if (grpcInitialized) {
+        if (QAndroidJniObject::callStaticMethod<jboolean>(
+                "org/cagnulen/qdomyoszwift/FitProDeviceService", "usesS10iGearResistance", "()Z")) {
+            if (resistance > 0)
+                QAndroidJniObject::callStaticMethod<void>(
+                    "org/cagnulen/qdomyoszwift/FitProDeviceService", "setS10iGear", "(D)V", resistance);
+            return;
+        }
         QAndroidJniObject::callStaticMethod<void>(
             "org/cagnulen/qdomyoszwift/FitProDeviceService",
             "adjustResistance",
@@ -1243,6 +1287,11 @@ void nordictrackifitadbbike::changePower(int32_t power) {
     
     // If gRPC is available, use it to set the power directly
 #ifdef Q_OS_ANDROID
+    if (grpcInitialized && QAndroidJniObject::callStaticMethod<jint>(
+            "org/cagnulen/qdomyoszwift/FitProDeviceService", "softwareErgMaxResistance", "()I") > 0) {
+        // The base class has already calculated the software resistance. Do not queue native ERG.
+        return;
+    }
     if (grpcInitialized && power > 0) {
         setGrpcWatts(static_cast<double>(power));
         emit debug(QString("changePower: Set power to %1W via gRPC").arg(power));
