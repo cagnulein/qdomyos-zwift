@@ -4364,6 +4364,10 @@ The following questions will customize QZ for your equipment and goals.</source>
         <source>This workout sport does not match the connected device.</source>
         <translation>Το άθλημα αυτής της προπόνησης δεν ταιριάζει με τη συνδεδεμένη συσκευή.</translation>
     </message>
+    <message>
+        <source>Roller revs: %1</source>
+        <translation>Περιστροφές κυλίνδρου: %1</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -8965,6 +8969,30 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Select the same sequential gearing profile as in Rouvy.</source>
         <translation>Επιλέξτε το ίδιο προφίλ διαδοχικής αλλαγής ταχυτήτων με το Rouvy.</translation>
+    </message>
+    <message>
+        <source>Cadence Sensor Mounted on Treadmill Roller</source>
+        <translation>Αισθητήρας ρυθμού περιστροφής στον κύλινδρο του διαδρόμου</translation>
+    </message>
+    <message>
+        <source>Use the roller sensor for speed and distance, not running cadence. Show the revolution count in the Odometer tile. Restart QZ after changing this setting.</source>
+        <translation>Χρησιμοποιήστε τον αισθητήρα του κυλίνδρου για ταχύτητα και απόσταση, όχι για τον ρυθμό βημάτων. Εμφανίστε τον αριθμό περιστροφών στο πλακίδιο απόστασης. Επανεκκινήστε το QZ μετά την αλλαγή αυτής της ρύθμισης.</translation>
+    </message>
+    <message>
+        <source>Treadmill Odometer: 3 Decimal Places</source>
+        <translation>Απόσταση διαδρόμου: 3 δεκαδικά ψηφία</translation>
+    </message>
+    <message>
+        <source>Display treadmill distance with three decimal places.</source>
+        <translation>Εμφανίστε την απόσταση του διαδρόμου με τρία δεκαδικά ψηφία.</translation>
+    </message>
+    <message>
+        <source>Reset Dashboard Statistics After Saving</source>
+        <translation>Επαναφορά στατιστικών του πίνακα μετά την αποθήκευση</translation>
+    </message>
+    <message>
+        <source>Clear the dashboard after a workout is saved, while retaining the workout data for review and export.</source>
+        <translation>Μηδενίστε τα στατιστικά του πίνακα μετά την αποθήκευση μιας προπόνησης, διατηρώντας τα δεδομένα για προβολή και εξαγωγή.</translation>
     </message>
 </context>
 <context>

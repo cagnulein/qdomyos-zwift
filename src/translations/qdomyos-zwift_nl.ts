@@ -4425,6 +4425,10 @@ Bij de eerste start kan dit even duren.</translation>
         <source>This workout sport does not match the connected device.</source>
         <translation>De sport van deze training komt niet overeen met het verbonden apparaat.</translation>
     </message>
+    <message>
+        <source>Roller revs: %1</source>
+        <translation>Rolomwentelingen: %1</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -9119,6 +9123,30 @@ Standaard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Select the same sequential gearing profile as in Rouvy.</source>
         <translation>Selecteer hetzelfde sequentiële schakelprofiel als in Rouvy.</translation>
+    </message>
+    <message>
+        <source>Cadence Sensor Mounted on Treadmill Roller</source>
+        <translation>Cadanssensor gemonteerd op de loopbandrol</translation>
+    </message>
+    <message>
+        <source>Use the roller sensor for speed and distance, not running cadence. Show the revolution count in the Odometer tile. Restart QZ after changing this setting.</source>
+        <translation>Gebruik de rolsensor voor snelheid en afstand, niet voor de loopcadans. Toon het aantal omwentelingen in de afstandstegel. Start QZ opnieuw nadat je deze instelling hebt gewijzigd.</translation>
+    </message>
+    <message>
+        <source>Treadmill Odometer: 3 Decimal Places</source>
+        <translation>Loopbandafstand: 3 decimalen</translation>
+    </message>
+    <message>
+        <source>Display treadmill distance with three decimal places.</source>
+        <translation>Toon de loopbandafstand met drie decimalen.</translation>
+    </message>
+    <message>
+        <source>Reset Dashboard Statistics After Saving</source>
+        <translation>Dashboardstatistieken na opslaan resetten</translation>
+    </message>
+    <message>
+        <source>Clear the dashboard after a workout is saved, while retaining the workout data for review and export.</source>
+        <translation>Wis het dashboard nadat een training is opgeslagen, maar behoud de trainingsgegevens voor inzage en export.</translation>
     </message>
 </context>
 <context>

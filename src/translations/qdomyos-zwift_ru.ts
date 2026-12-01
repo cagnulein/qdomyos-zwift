@@ -4425,6 +4425,10 @@ This may take a few moments on first startup.</source>
         <source>This workout sport does not match the connected device.</source>
         <translation>Вид спорта этой тренировки не соответствует подключённому устройству.</translation>
     </message>
+    <message>
+        <source>Roller revs: %1</source>
+        <translation>Обороты ролика: %1</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -9123,6 +9127,30 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Select the same sequential gearing profile as in Rouvy.</source>
         <translation>Выберите тот же профиль последовательного переключения передач, что и в Rouvy.</translation>
+    </message>
+    <message>
+        <source>Cadence Sensor Mounted on Treadmill Roller</source>
+        <translation>Датчик каденса установлен на ролике беговой дорожки</translation>
+    </message>
+    <message>
+        <source>Use the roller sensor for speed and distance, not running cadence. Show the revolution count in the Odometer tile. Restart QZ after changing this setting.</source>
+        <translation>Используйте датчик ролика для определения скорости и расстояния, а не частоты шагов. Отображайте число оборотов на плитке расстояния. Перезапустите QZ после изменения этой настройки.</translation>
+    </message>
+    <message>
+        <source>Treadmill Odometer: 3 Decimal Places</source>
+        <translation>Расстояние на беговой дорожке: 3 знака после запятой</translation>
+    </message>
+    <message>
+        <source>Display treadmill distance with three decimal places.</source>
+        <translation>Отображать расстояние на беговой дорожке с тремя знаками после запятой.</translation>
+    </message>
+    <message>
+        <source>Reset Dashboard Statistics After Saving</source>
+        <translation>Сбрасывать статистику панели после сохранения</translation>
+    </message>
+    <message>
+        <source>Clear the dashboard after a workout is saved, while retaining the workout data for review and export.</source>
+        <translation>Очищать панель после сохранения тренировки, сохраняя данные тренировки для просмотра и экспорта.</translation>
     </message>
 </context>
 <context>

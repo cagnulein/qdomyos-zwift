@@ -4425,6 +4425,10 @@ This may take a few moments on first startup.</source>
         <source>This workout sport does not match the connected device.</source>
         <translation>이 운동의 종목이 연결된 기기와 일치하지 않습니다.</translation>
     </message>
+    <message>
+        <source>Roller revs: %1</source>
+        <translation>롤러 회전 수: %1</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -9119,6 +9123,30 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
     <message>
         <source>Select the same sequential gearing profile as in Rouvy.</source>
         <translation>Rouvy와 동일한 순차 변속 프로필을 선택합니다.</translation>
+    </message>
+    <message>
+        <source>Cadence Sensor Mounted on Treadmill Roller</source>
+        <translation>트레드밀 롤러에 장착한 케이던스 센서</translation>
+    </message>
+    <message>
+        <source>Use the roller sensor for speed and distance, not running cadence. Show the revolution count in the Odometer tile. Restart QZ after changing this setting.</source>
+        <translation>롤러 센서를 속도와 거리 측정에 사용하고 러닝 케이던스에는 사용하지 않습니다. 거리 타일에 회전 수를 표시합니다. 이 설정을 변경한 후 QZ를 다시 시작하세요.</translation>
+    </message>
+    <message>
+        <source>Treadmill Odometer: 3 Decimal Places</source>
+        <translation>트레드밀 거리: 소수점 이하 3자리</translation>
+    </message>
+    <message>
+        <source>Display treadmill distance with three decimal places.</source>
+        <translation>트레드밀 거리를 소수점 이하 세 자리로 표시합니다.</translation>
+    </message>
+    <message>
+        <source>Reset Dashboard Statistics After Saving</source>
+        <translation>저장 후 대시보드 통계 초기화</translation>
+    </message>
+    <message>
+        <source>Clear the dashboard after a workout is saved, while retaining the workout data for review and export.</source>
+        <translation>운동을 저장한 후 대시보드를 초기화하되 검토 및 내보내기를 위해 운동 데이터는 유지합니다.</translation>
     </message>
 </context>
 <context>

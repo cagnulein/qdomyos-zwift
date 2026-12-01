@@ -4409,6 +4409,10 @@ Det kan tage et øjeblik ved første start.</translation>
         <source>This workout sport does not match the connected device.</source>
         <translation>Træningens sportsgren passer ikke til den tilsluttede enhed.</translation>
     </message>
+    <message>
+        <source>Roller revs: %1</source>
+        <translation>Rulleomdrejninger: %1</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -9095,6 +9099,30 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Select the same sequential gearing profile as in Rouvy.</source>
         <translation>Vælg samme sekventielle gearprofil som i Rouvy.</translation>
+    </message>
+    <message>
+        <source>Cadence Sensor Mounted on Treadmill Roller</source>
+        <translation>Kadencesensor monteret på løbebåndets rulle</translation>
+    </message>
+    <message>
+        <source>Use the roller sensor for speed and distance, not running cadence. Show the revolution count in the Odometer tile. Restart QZ after changing this setting.</source>
+        <translation>Brug rullesensoren til hastighed og distance, ikke til løbekadence. Vis antallet af omdrejninger i distancefeltet. Genstart QZ efter ændring af denne indstilling.</translation>
+    </message>
+    <message>
+        <source>Treadmill Odometer: 3 Decimal Places</source>
+        <translation>Løbebåndsdistance: 3 decimaler</translation>
+    </message>
+    <message>
+        <source>Display treadmill distance with three decimal places.</source>
+        <translation>Vis løbebåndets distance med tre decimaler.</translation>
+    </message>
+    <message>
+        <source>Reset Dashboard Statistics After Saving</source>
+        <translation>Nulstil dashboardets statistik efter lagring</translation>
+    </message>
+    <message>
+        <source>Clear the dashboard after a workout is saved, while retaining the workout data for review and export.</source>
+        <translation>Nulstil dashboardet, når en træning er gemt, men behold træningsdata til gennemgang og eksport.</translation>
     </message>
 </context>
 <context>

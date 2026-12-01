@@ -4441,6 +4441,10 @@ This may take a few moments on first startup.</source>
         <source>This workout sport does not match the connected device.</source>
         <translation>此训练的运动类型与已连接的设备不匹配。</translation>
     </message>
+    <message>
+        <source>Roller revs: %1</source>
+        <translation>滚轴转数：%1</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -9179,6 +9183,30 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Select the same sequential gearing profile as in Rouvy.</source>
         <translation>选择与 Rouvy 中相同的顺序变速配置。</translation>
+    </message>
+    <message>
+        <source>Cadence Sensor Mounted on Treadmill Roller</source>
+        <translation>踏频传感器安装在跑步机滚轴上</translation>
+    </message>
+    <message>
+        <source>Use the roller sensor for speed and distance, not running cadence. Show the revolution count in the Odometer tile. Restart QZ after changing this setting.</source>
+        <translation>使用滚轴传感器测量速度和距离，而非跑步步频。在里程磁贴中显示转数。更改此设置后请重启 QZ。</translation>
+    </message>
+    <message>
+        <source>Treadmill Odometer: 3 Decimal Places</source>
+        <translation>跑步机里程：保留 3 位小数</translation>
+    </message>
+    <message>
+        <source>Display treadmill distance with three decimal places.</source>
+        <translation>以三位小数显示跑步机距离。</translation>
+    </message>
+    <message>
+        <source>Reset Dashboard Statistics After Saving</source>
+        <translation>保存后重置仪表盘统计数据</translation>
+    </message>
+    <message>
+        <source>Clear the dashboard after a workout is saved, while retaining the workout data for review and export.</source>
+        <translation>保存训练后清空仪表盘，同时保留训练数据供查看和导出。</translation>
     </message>
 </context>
 <context>

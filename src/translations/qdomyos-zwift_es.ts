@@ -4433,6 +4433,10 @@ Esto puede tardar un poco en el primer inicio.</translation>
         <source>This workout sport does not match the connected device.</source>
         <translation>El deporte de este entrenamiento no coincide con el dispositivo conectado.</translation>
     </message>
+    <message>
+        <source>Roller revs: %1</source>
+        <translation>Vueltas del rodillo: %1</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -9147,6 +9151,30 @@ Predeterminado: A = -0.96, B = 1.33</translation>
     <message>
         <source>Select the same sequential gearing profile as in Rouvy.</source>
         <translation>Selecciona el mismo perfil de cambio secuencial que en Rouvy.</translation>
+    </message>
+    <message>
+        <source>Cadence Sensor Mounted on Treadmill Roller</source>
+        <translation>Sensor de cadencia montado en el rodillo de la cinta de correr</translation>
+    </message>
+    <message>
+        <source>Use the roller sensor for speed and distance, not running cadence. Show the revolution count in the Odometer tile. Restart QZ after changing this setting.</source>
+        <translation>Usa el sensor del rodillo para la velocidad y la distancia, no para la cadencia de carrera. Muestra el número de vueltas en el indicador de distancia. Reinicia QZ después de cambiar este ajuste.</translation>
+    </message>
+    <message>
+        <source>Treadmill Odometer: 3 Decimal Places</source>
+        <translation>Distancia de la cinta: 3 decimales</translation>
+    </message>
+    <message>
+        <source>Display treadmill distance with three decimal places.</source>
+        <translation>Muestra la distancia de la cinta de correr con tres decimales.</translation>
+    </message>
+    <message>
+        <source>Reset Dashboard Statistics After Saving</source>
+        <translation>Restablecer las estadísticas del panel después de guardar</translation>
+    </message>
+    <message>
+        <source>Clear the dashboard after a workout is saved, while retaining the workout data for review and export.</source>
+        <translation>Restablece el panel tras guardar un entrenamiento, conservando los datos para su consulta y exportación.</translation>
     </message>
 </context>
 <context>

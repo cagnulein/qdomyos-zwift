@@ -4364,6 +4364,10 @@ The following questions will customize QZ for your equipment and goals.</source>
         <source>This workout sport does not match the connected device.</source>
         <translation>इस वर्कआउट का खेल कनेक्ट किए गए उपकरण से मेल नहीं खाता।</translation>
     </message>
+    <message>
+        <source>Roller revs: %1</source>
+        <translation>रोलर के चक्कर: %1</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -8965,6 +8969,30 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Select the same sequential gearing profile as in Rouvy.</source>
         <translation>Rouvy की तरह वही क्रमिक गियर बदलने की प्रोफ़ाइल चुनें।</translation>
+    </message>
+    <message>
+        <source>Cadence Sensor Mounted on Treadmill Roller</source>
+        <translation>ट्रेडमिल के रोलर पर लगा कैडेंस सेंसर</translation>
+    </message>
+    <message>
+        <source>Use the roller sensor for speed and distance, not running cadence. Show the revolution count in the Odometer tile. Restart QZ after changing this setting.</source>
+        <translation>रोलर सेंसर का उपयोग गति और दूरी के लिए करें, दौड़ने की कैडेंस के लिए नहीं। दूरी टाइल में रोलर के चक्करों की संख्या दिखाएँ। यह सेटिंग बदलने के बाद QZ को पुनः आरंभ करें।</translation>
+    </message>
+    <message>
+        <source>Treadmill Odometer: 3 Decimal Places</source>
+        <translation>ट्रेडमिल की दूरी: 3 दशमलव स्थान</translation>
+    </message>
+    <message>
+        <source>Display treadmill distance with three decimal places.</source>
+        <translation>ट्रेडमिल की दूरी तीन दशमलव स्थानों तक दिखाएँ।</translation>
+    </message>
+    <message>
+        <source>Reset Dashboard Statistics After Saving</source>
+        <translation>सहेजने के बाद डैशबोर्ड के आँकड़े रीसेट करें</translation>
+    </message>
+    <message>
+        <source>Clear the dashboard after a workout is saved, while retaining the workout data for review and export.</source>
+        <translation>वर्कआउट सहेजने के बाद डैशबोर्ड साफ़ करें, लेकिन समीक्षा और निर्यात के लिए वर्कआउट का डेटा बनाए रखें।</translation>
     </message>
 </context>
 <context>

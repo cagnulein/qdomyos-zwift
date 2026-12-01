@@ -4425,6 +4425,10 @@ This may take a few moments on first startup.</source>
         <source>This workout sport does not match the connected device.</source>
         <translation>Bu antrenmanın spor türü bağlı cihazla eşleşmiyor.</translation>
     </message>
+    <message>
+        <source>Roller revs: %1</source>
+        <translation>Silindir dönüşleri: %1</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -9119,6 +9123,30 @@ Varsayılan: A = -0.96, B = 1.33</translation>
     <message>
         <source>Select the same sequential gearing profile as in Rouvy.</source>
         <translation>Rouvy'dekiyle aynı sıralı vites profilini seçin.</translation>
+    </message>
+    <message>
+        <source>Cadence Sensor Mounted on Treadmill Roller</source>
+        <translation>Koşu bandı silindirine takılı kadans sensörü</translation>
+    </message>
+    <message>
+        <source>Use the roller sensor for speed and distance, not running cadence. Show the revolution count in the Odometer tile. Restart QZ after changing this setting.</source>
+        <translation>Silindir sensörünü koşu kadansı için değil, hız ve mesafe için kullanın. Mesafe kutucuğunda dönüş sayısını gösterin. Bu ayarı değiştirdikten sonra QZ&apos;yi yeniden başlatın.</translation>
+    </message>
+    <message>
+        <source>Treadmill Odometer: 3 Decimal Places</source>
+        <translation>Koşu bandı mesafesi: 3 ondalık basamak</translation>
+    </message>
+    <message>
+        <source>Display treadmill distance with three decimal places.</source>
+        <translation>Koşu bandı mesafesini üç ondalık basamakla gösterin.</translation>
+    </message>
+    <message>
+        <source>Reset Dashboard Statistics After Saving</source>
+        <translation>Kaydettikten sonra gösterge paneli istatistiklerini sıfırla</translation>
+    </message>
+    <message>
+        <source>Clear the dashboard after a workout is saved, while retaining the workout data for review and export.</source>
+        <translation>Antrenmanı kaydettikten sonra gösterge panelini temizleyin; inceleme ve dışa aktarma için antrenman verilerini saklayın.</translation>
     </message>
 </context>
 <context>

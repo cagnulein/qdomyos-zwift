@@ -4364,6 +4364,10 @@ The following questions will customize QZ for your equipment and goals.</source>
         <source>This workout sport does not match the connected device.</source>
         <translation>نوع الرياضة في هذا التمرين لا يتطابق مع الجهاز المتصل.</translation>
     </message>
+    <message>
+        <source>Roller revs: %1</source>
+        <translation>دورات الأسطوانة: %1</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -8965,6 +8969,30 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Select the same sequential gearing profile as in Rouvy.</source>
         <translation>اختر ملف تبديل التروس التسلسلي نفسه كما في Rouvy.</translation>
+    </message>
+    <message>
+        <source>Cadence Sensor Mounted on Treadmill Roller</source>
+        <translation>مستشعر معدل الدوران مثبت على أسطوانة جهاز المشي</translation>
+    </message>
+    <message>
+        <source>Use the roller sensor for speed and distance, not running cadence. Show the revolution count in the Odometer tile. Restart QZ after changing this setting.</source>
+        <translation>استخدم مستشعر الأسطوانة لقياس السرعة والمسافة وليس معدل خطوات الجري. اعرض عدد الدورات في مربع المسافة. أعد تشغيل QZ بعد تغيير هذا الإعداد.</translation>
+    </message>
+    <message>
+        <source>Treadmill Odometer: 3 Decimal Places</source>
+        <translation>مسافة جهاز المشي: 3 منازل عشرية</translation>
+    </message>
+    <message>
+        <source>Display treadmill distance with three decimal places.</source>
+        <translation>اعرض مسافة جهاز المشي بثلاث منازل عشرية.</translation>
+    </message>
+    <message>
+        <source>Reset Dashboard Statistics After Saving</source>
+        <translation>إعادة ضبط إحصاءات لوحة المعلومات بعد الحفظ</translation>
+    </message>
+    <message>
+        <source>Clear the dashboard after a workout is saved, while retaining the workout data for review and export.</source>
+        <translation>امسح إحصاءات لوحة المعلومات بعد حفظ التمرين مع الاحتفاظ ببيانات التمرين للمراجعة والتصدير.</translation>
     </message>
 </context>
 <context>

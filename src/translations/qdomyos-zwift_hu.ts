@@ -4409,6 +4409,10 @@ Az első indításkor ez eltarthat néhány pillanatig.</translation>
         <source>This workout sport does not match the connected device.</source>
         <translation>Az edzés sportága nem egyezik a csatlakoztatott eszközzel.</translation>
     </message>
+    <message>
+        <source>Roller revs: %1</source>
+        <translation>Görgőfordulatok: %1</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -9095,6 +9099,30 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
     <message>
         <source>Select the same sequential gearing profile as in Rouvy.</source>
         <translation>Válaszd ugyanazt a szekvenciális váltóprofilt, mint a Rouvyban.</translation>
+    </message>
+    <message>
+        <source>Cadence Sensor Mounted on Treadmill Roller</source>
+        <translation>A futópad görgőjére szerelt pedálfordulat-érzékelő</translation>
+    </message>
+    <message>
+        <source>Use the roller sensor for speed and distance, not running cadence. Show the revolution count in the Odometer tile. Restart QZ after changing this setting.</source>
+        <translation>A görgő érzékelőjét a sebesség és a távolság mérésére használja, ne a futási lépésfrekvenciához. Jelenítse meg a fordulatok számát a távolság csempéjén. A beállítás módosítása után indítsa újra a QZ-t.</translation>
+    </message>
+    <message>
+        <source>Treadmill Odometer: 3 Decimal Places</source>
+        <translation>Futópad távolsága: 3 tizedesjegy</translation>
+    </message>
+    <message>
+        <source>Display treadmill distance with three decimal places.</source>
+        <translation>Jelenítse meg a futópad távolságát három tizedesjeggyel.</translation>
+    </message>
+    <message>
+        <source>Reset Dashboard Statistics After Saving</source>
+        <translation>A műszerfal statisztikáinak nullázása mentés után</translation>
+    </message>
+    <message>
+        <source>Clear the dashboard after a workout is saved, while retaining the workout data for review and export.</source>
+        <translation>Az edzés mentése után nullázza a műszerfal statisztikáit, de őrizze meg az edzésadatokat megtekintéshez és exportáláshoz.</translation>
     </message>
 </context>
 <context>

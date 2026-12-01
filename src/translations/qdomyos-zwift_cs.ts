@@ -4425,6 +4425,10 @@ Při prvním spuštění to může chvíli trvat.</translation>
         <source>This workout sport does not match the connected device.</source>
         <translation>Sport tohoto tréninku neodpovídá připojenému zařízení.</translation>
     </message>
+    <message>
+        <source>Roller revs: %1</source>
+        <translation>Otáčky válce: %1</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -9119,6 +9123,30 @@ Výchozí: A = -0.96, B = 1.33</translation>
     <message>
         <source>Select the same sequential gearing profile as in Rouvy.</source>
         <translation>Vyberte stejný profil sekvenčního řazení jako v Rouvy.</translation>
+    </message>
+    <message>
+        <source>Cadence Sensor Mounted on Treadmill Roller</source>
+        <translation>Snímač kadence namontovaný na válci běžeckého pásu</translation>
+    </message>
+    <message>
+        <source>Use the roller sensor for speed and distance, not running cadence. Show the revolution count in the Odometer tile. Restart QZ after changing this setting.</source>
+        <translation>Používejte snímač válce pro rychlost a vzdálenost, nikoli pro kadenci běhu. Zobrazte počet otáček na dlaždici vzdálenosti. Po změně tohoto nastavení restartujte QZ.</translation>
+    </message>
+    <message>
+        <source>Treadmill Odometer: 3 Decimal Places</source>
+        <translation>Vzdálenost běžeckého pásu: 3 desetinná místa</translation>
+    </message>
+    <message>
+        <source>Display treadmill distance with three decimal places.</source>
+        <translation>Zobrazujte vzdálenost běžeckého pásu na tři desetinná místa.</translation>
+    </message>
+    <message>
+        <source>Reset Dashboard Statistics After Saving</source>
+        <translation>Vynulovat statistiky panelu po uložení</translation>
+    </message>
+    <message>
+        <source>Clear the dashboard after a workout is saved, while retaining the workout data for review and export.</source>
+        <translation>Po uložení tréninku vymažte statistiky panelu, ale data tréninku zachovejte pro prohlížení a export.</translation>
     </message>
 </context>
 <context>

@@ -4364,6 +4364,10 @@ The following questions will customize QZ for your equipment and goals.</source>
         <source>This workout sport does not match the connected device.</source>
         <translation>A modalidade deste treino não corresponde ao dispositivo conectado.</translation>
     </message>
+    <message>
+        <source>Roller revs: %1</source>
+        <translation>Voltas do rolo: %1</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -8965,6 +8969,30 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Select the same sequential gearing profile as in Rouvy.</source>
         <translation>Selecione o mesmo perfil de marchas sequenciais do Rouvy.</translation>
+    </message>
+    <message>
+        <source>Cadence Sensor Mounted on Treadmill Roller</source>
+        <translation>Sensor de cadência montado no rolo da esteira</translation>
+    </message>
+    <message>
+        <source>Use the roller sensor for speed and distance, not running cadence. Show the revolution count in the Odometer tile. Restart QZ after changing this setting.</source>
+        <translation>Use o sensor do rolo para velocidade e distância, não para a cadência de corrida. Mostre o número de voltas no bloco de distância. Reinicie o QZ após alterar essa configuração.</translation>
+    </message>
+    <message>
+        <source>Treadmill Odometer: 3 Decimal Places</source>
+        <translation>Distância da esteira: 3 casas decimais</translation>
+    </message>
+    <message>
+        <source>Display treadmill distance with three decimal places.</source>
+        <translation>Exiba a distância da esteira com três casas decimais.</translation>
+    </message>
+    <message>
+        <source>Reset Dashboard Statistics After Saving</source>
+        <translation>Zerar as estatísticas do painel após salvar</translation>
+    </message>
+    <message>
+        <source>Clear the dashboard after a workout is saved, while retaining the workout data for review and export.</source>
+        <translation>Limpe o painel após salvar um treino, mantendo os dados para consulta e exportação.</translation>
     </message>
 </context>
 <context>
