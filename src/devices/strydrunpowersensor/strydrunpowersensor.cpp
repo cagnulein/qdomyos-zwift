@@ -67,6 +67,24 @@ if(!disable_log)
 loop.exec();
 }*/
 
+bool strydrunpowersensor::rollerSensorMode() const {
+    QSettings settings;
+    return !noVirtualDevice &&
+           settings.value(QZSettings::cadence_sensor_as_treadmill, QZSettings::default_cadence_sensor_as_treadmill).toBool() &&
+           settings.value(QZSettings::cadence_sensor_on_roller, QZSettings::default_cadence_sensor_on_roller).toBool();
+}
+
+bool strydrunpowersensor::fixedInclinationActive() const {
+    QSettings settings;
+    if (noVirtualDevice ||
+        !settings.value(QZSettings::cadence_sensor_as_treadmill, QZSettings::default_cadence_sensor_as_treadmill).toBool() ||
+        !settings.value(QZSettings::cadence_sensor_fixed_inclination_enabled, QZSettings::default_cadence_sensor_fixed_inclination_enabled).toBool())
+        return false;
+    bool ok = false;
+    const double grade = settings.value(QZSettings::cadence_sensor_fixed_inclination, QZSettings::default_cadence_sensor_fixed_inclination).toDouble(&ok);
+    return ok && std::isfinite(grade) && grade >= 0.0 && grade <= 100.0;
+}
+
 // A cadence sensor on a manual treadmill cannot measure its physical grade.
 // Only apply this opt-in to the primary cadence-as-treadmill device.
 bool strydrunpowersensor::applyFixedInclination() {
@@ -98,6 +116,7 @@ void strydrunpowersensor::changeInclination(double grade, double percentage) {
 void strydrunpowersensor::clearStats() {
     treadmill::clearStats();
     lastFixedInclinationUpdate = QDateTime();
+    rollerCounter.resetSession();
     applyFixedInclination();
 }
 
@@ -124,6 +143,18 @@ void strydrunpowersensor::update() {
             settings.value(QZSettings::power_sensor_as_treadmill, QZSettings::default_power_sensor_as_treadmill)
                 .toBool();
         const bool fixedInclination = applyFixedInclination();
+        if (rollerMeasurementActive()) {
+            const qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
+            if (rollerCounter.expire(nowMs)) {
+                Speed = 0.0;
+                emit speedChanged(0.0);
+            }
+            // Keep a fresh, independent athlete cadence source, never roller RPM.
+            const bool freshExternalCadence = lastCadenceSensorMs > 0 &&
+                nowMs - lastCadenceSensorMs <= 3000;
+            if (!freshExternalCadence && !cadenceFromAppleWatch())
+                Cadence = 0;
+        }
         if (fixedInclination && !externalPowerMeasured()) {
             const double weight = settings.value(QZSettings::weight, QZSettings::default_weight).toDouble();
             m_watt = wattsCalc(weight, Speed.value(), Inclination.value());
@@ -487,6 +518,12 @@ void strydrunpowersensor::characteristicChanged(const QLowEnergyCharacteristic &
         emit debug(QStringLiteral("Current Cadence: ") + QString::number(cadence));
         lastRefreshCadenceChanged = now;
     } else if (characteristic.uuid() == QBluetoothUuid::CSCMeasurement) {
+        if (newValue.isEmpty())
+            return;
+        const int requiredSize = 1 + ((quint8(newValue.at(0)) & 0x01) ? 6 : 0) +
+                                     ((quint8(newValue.at(0)) & 0x02) ? 4 : 0);
+        if (newValue.size() < requiredSize)
+            return;
         uint16_t _LastCrankEventTime = 0;
         double _CrankRevs = 0;
         uint16_t _LastWheelEventTime = 0;
@@ -518,6 +555,33 @@ void strydrunpowersensor::characteristicChanged(const QLowEnergyCharacteristic &
             _LastCrankEventTime =
                 (((uint16_t)((uint8_t)newValue.at(index + 1)) << 8) | (uint16_t)((uint8_t)newValue.at(index)));
             emit debug(QStringLiteral("Current Crank Event Time: ") + QString::number(_LastCrankEventTime));
+        }
+
+        if (rollerSensorMode()) {
+            if (!CrankPresent && !WheelPresent)
+                return;
+            // Keep the chosen counter source across crank wraparound.
+            const bool useWheel = WheelPresent && (!CrankPresent ||
+                (rollerCounter.hasBaseline() ? rollerCounter.isWheel() : _CrankRevs == 0));
+            rollerCscSeen = true;
+            rollerCounter.update(useWheel ? quint32(_WheelRevs) : quint32(_CrankRevs),
+                                 useWheel ? _LastWheelEventTime : _LastCrankEventTime,
+                                 useWheel, now.toMSecsSinceEpoch(), !paused);
+            Speed = rollerCounter.rpm() * settings.value(QZSettings::cadence_sensor_speed_ratio,
+                                               QZSettings::default_cadence_sensor_speed_ratio).toDouble();
+            emit speedChanged(Speed.value());
+            if (!paused)
+                Distance += ((Speed.value() / 3600000.0) *
+                             qMax<qint64>(0, lastRefreshCadenceChanged.msecsTo(now)));
+            lastRefreshCadenceChanged = now;
+            if (fixedInclination && !externalPowerMeasured()) {
+                m_watt = wattsCalc(settings.value(QZSettings::weight, QZSettings::default_weight).toFloat(),
+                                   Speed.value(), Inclination.value());
+            }
+            lastGoodCadence = now;
+            emit debug(QStringLiteral("Roller RPM: ") + QString::number(rollerCounter.rpm()) +
+                       QStringLiteral(" Roller revolutions: ") + QString::number(rollerRevolutions()));
+            return;
         }
 
         if ((!CrankPresent || _CrankRevs == 0) && WheelPresent) {
@@ -888,6 +952,11 @@ void strydrunpowersensor::controllerStateChanged(QLowEnergyController::Controlle
     qDebug() << QStringLiteral("controllerStateChanged") << state;
     if (state == QLowEnergyController::UnconnectedState && m_control) {
         qDebug() << QStringLiteral("trying to connect back again...");
+        if (rollerSensorMode()) {
+            rollerCounter.reconnect();
+            Speed = 0.0;
+            lastRefreshCadenceChanged = QDateTime::currentDateTime();
+        }
         initDone = false;
         connectBackLater();
     }

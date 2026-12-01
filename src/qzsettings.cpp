@@ -377,6 +377,9 @@ const QString QZSettings::cadence_sensor_name = QStringLiteral("cadence_sensor_n
 const QString QZSettings::default_cadence_sensor_name = QStringLiteral("Disabled");
 const QString QZSettings::cadence_sensor_as_bike = QStringLiteral("cadence_sensor_as_bike");
 const QString QZSettings::cadence_sensor_as_treadmill = QStringLiteral("cadence_sensor_as_treadmill");
+const QString QZSettings::cadence_sensor_on_roller = QStringLiteral("cadence_sensor_on_roller");
+const QString QZSettings::treadmill_odometer_three_decimals = QStringLiteral("treadmill_odometer_three_decimals");
+const QString QZSettings::reset_dashboard_after_save = QStringLiteral("reset_dashboard_after_save");
 const QString QZSettings::cadence_sensor_fixed_inclination_enabled = QStringLiteral("cadence_sensor_fixed_inclination_enabled");
 const QString QZSettings::cadence_sensor_fixed_inclination = QStringLiteral("cadence_sensor_fixed_inclination");
 const QString QZSettings::cadence_sensor_speed_ratio = QStringLiteral("cadence_sensor_speed_ratio");
@@ -1393,7 +1396,7 @@ const QString QZSettings::history_chart_heart_distribution_order = QStringLitera
 const QString QZSettings::history_chart_power_curve_order = QStringLiteral("history_chart_power_curve_order");
 const QString QZSettings::history_chart_pace_order = QStringLiteral("history_chart_pace_order");
 
-const uint32_t allSettingsCount = 1084;
+const uint32_t allSettingsCount = 1087;
 
 QVariant allSettings[allSettingsCount][2] = {
     {QZSettings::cryptoKeySettingsProfiles, QZSettings::default_cryptoKeySettingsProfiles},
@@ -1680,6 +1683,9 @@ QVariant allSettings[allSettingsCount][2] = {
     {QZSettings::cadence_sensor_name, QZSettings::default_cadence_sensor_name},
     {QZSettings::cadence_sensor_as_bike, QZSettings::default_cadence_sensor_as_bike},
     {QZSettings::cadence_sensor_as_treadmill, QZSettings::default_cadence_sensor_as_treadmill},
+    {QZSettings::cadence_sensor_on_roller, QZSettings::default_cadence_sensor_on_roller},
+    {QZSettings::treadmill_odometer_three_decimals, QZSettings::default_treadmill_odometer_three_decimals},
+    {QZSettings::reset_dashboard_after_save, QZSettings::default_reset_dashboard_after_save},
     {QZSettings::cadence_sensor_fixed_inclination_enabled, QZSettings::default_cadence_sensor_fixed_inclination_enabled},
     {QZSettings::cadence_sensor_fixed_inclination, QZSettings::default_cadence_sensor_fixed_inclination},
     {QZSettings::cadence_sensor_speed_ratio, QZSettings::default_cadence_sensor_speed_ratio},

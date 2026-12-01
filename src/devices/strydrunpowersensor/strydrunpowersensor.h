@@ -27,6 +27,7 @@
 #include <QString>
 
 #include "treadmill.h"
+#include "rollerrevolutioncounter.h"
 
 
 #ifdef Q_OS_IOS
@@ -40,6 +41,9 @@ class strydrunpowersensor : public treadmill {
     bool connected() override;
     void changeInclination(double grade, double percentage) override;
     void clearStats() override;
+    bool rollerMeasurementActive() const { return rollerCscSeen && rollerSensorMode(); }
+    bool fixedInclinationActive() const;
+    quint64 rollerRevolutions() const { return rollerCounter.revolutions(); }
 
   protected:
     // used as a treadmill, the Stryd measures the watts itself: keep the power-based calories
@@ -50,6 +54,9 @@ class strydrunpowersensor : public treadmill {
                              bool wait_for_response = false);
     void startDiscover();
     bool applyFixedInclination();
+    bool rollerSensorMode() const;
+    bool rollerCscSeen = false;
+    RollerRevolutionCounter rollerCounter;
     uint16_t watts();
 
     QTimer *refresh;

@@ -3036,6 +3036,9 @@ import AndroidStatusBar 1.0
             property int history_chart_pace_order: 9
             property bool cadence_sensor_fixed_inclination_enabled: false
             property real cadence_sensor_fixed_inclination: 0.0
+            property bool cadence_sensor_on_roller: false
+            property bool treadmill_odometer_three_decimals: false
+            property bool reset_dashboard_after_save: false
 
         }
 
@@ -8533,6 +8536,68 @@ import AndroidStatusBar 1.0
                 //anchors.topMargin: 10
                 accordionContent: ColumnLayout {
                     spacing: 0
+
+                    IndicatorOnlySwitch {
+                        id: treadmillOdometerThreeDecimalsSwitch
+                        text: qsTr("Treadmill Odometer: 3 Decimal Places")
+                        Accessible.onPressAction: { toggle(); clicked(); }
+                        spacing: 0
+                        bottomPadding: 0
+                        topPadding: 0
+                        rightPadding: 0
+                        leftPadding: 0
+                        clip: false
+                        checked: settings.treadmill_odometer_three_decimals
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        onClicked: {
+                            settings.treadmill_odometer_three_decimals = checked;
+                        }
+                    }
+                    Label {
+                        text: qsTr("Display treadmill distance with three decimal places.")
+                        font.bold: !window.ui.modern
+                        font.italic: !window.ui.modern
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+
+                    IndicatorOnlySwitch {
+                        id: resetDashboardAfterSaveSwitch
+                        text: qsTr("Reset Dashboard Statistics After Saving")
+                        Accessible.onPressAction: { toggle(); clicked(); }
+                        spacing: 0
+                        bottomPadding: 0
+                        topPadding: 0
+                        rightPadding: 0
+                        leftPadding: 0
+                        clip: false
+                        checked: settings.reset_dashboard_after_save
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        onClicked: {
+                            settings.reset_dashboard_after_save = checked;
+                        }
+                    }
+                    Label {
+                        text: qsTr("Clear the dashboard after a workout is saved, while retaining the workout data for review and export.")
+                        font.bold: !window.ui.modern
+                        font.italic: !window.ui.modern
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
 
                     // Look of the app: modern or classic, theme and accent colour
                     IndicatorOnlySwitch {
@@ -17563,6 +17628,40 @@ import AndroidStatusBar 1.0
 
                             Label {
                                 text: qsTr("If your equipment doesn’t have Bluetooth, these settings allow you to use a cadence sensor so it will work with QZ as a bike or treadmill. Default is off.")
+                                font.bold: !window.ui.modern
+                                font.italic: !window.ui.modern
+                                font.pixelSize: window.fontHint
+                                bottomPadding: window.hintGap
+                                textFormat: Text.PlainText
+                                wrapMode: Text.WordWrap
+                                verticalAlignment: Text.AlignVCenter
+                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                                Layout.fillWidth: true
+                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                            }
+
+                            IndicatorOnlySwitch {
+                                id: cadenceSensorOnRollerSwitch
+                                text: qsTr("Cadence Sensor Mounted on Treadmill Roller")
+                                Accessible.onPressAction: { toggle(); clicked(); }
+                                visible: settings.cadence_sensor_as_treadmill
+                                spacing: 0
+                                bottomPadding: 0
+                                topPadding: 0
+                                rightPadding: 0
+                                leftPadding: 0
+                                clip: false
+                                checked: settings.cadence_sensor_on_roller
+                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                                Layout.fillWidth: true
+                                onClicked: {
+                                    settings.cadence_sensor_on_roller = checked;
+                                    window.settings_restart_to_apply = true;
+                                }
+                            }
+                            Label {
+                                visible: settings.cadence_sensor_as_treadmill
+                                text: qsTr("Use the roller sensor for speed and distance, not running cadence. Show the revolution count in the Odometer tile. Restart QZ after changing this setting.")
                                 font.bold: !window.ui.modern
                                 font.italic: !window.ui.modern
                                 font.pixelSize: window.fontHint

@@ -42,10 +42,10 @@ static QString fromFitString(const std::wstring &w) { return QString::fromWCharA
 
 qfit::qfit(QObject *parent) : QObject(parent) {}
 
-void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_TYPE type,
+bool qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_TYPE type,
                 uint32_t processFlag, FIT_SPORT overrideSport, QString workoutName, QString bluetooth_device_name,
                 QString workoutSource, QString pelotonWorkoutId, QString pelotonUrl, QString trainingProgramFile,
-                int workoutRpe, int workoutFeel) {
+                int workoutRpe, int workoutFeel, bool omitUnknownCadence) {
     QSettings settings;
     bool strava_virtual_activity =
         settings.value(QZSettings::strava_virtual_activity, QZSettings::default_strava_virtual_activity).toBool();
@@ -71,7 +71,7 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
     std::list<fit::RecordMesg> records;
     fit::Encode encode(fit::ProtocolVersion::V20);
     if (session.isEmpty()) {
-        return;
+        return false;
     }
     std::fstream file;
     uint32_t firstRealIndex = 0;
@@ -95,7 +95,7 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
 
     if (!file.is_open()) {
         qDebug() << "Error opening file stream";
-        return;
+        return false;
     }
 
     bool fit_file_garmin_device_training_effect = settings.value(QZSettings::fit_file_garmin_device_training_effect, QZSettings::default_fit_file_garmin_device_training_effect).toBool();
@@ -1055,7 +1055,8 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
 
         // fit::DateTime date((time_t)session.at(i).time.toSecsSinceEpoch());
         newRecord.SetHeartRate(sl.heart);
-        newRecord.SetCadence(cadenceForFit(sl.cadence));
+        if (!omitUnknownCadence || sl.cadence > 0)
+            newRecord.SetCadence(cadenceForFit(sl.cadence));
         newRecord.SetDistance((sl.distance - startingDistanceOffset) * 1000.0); // meters
         newRecord.SetSpeed(sl.speed / 3.6);                                     // meter per second
         newRecord.SetPower(sl.watt);
@@ -1224,12 +1225,12 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
     if (!encode.Close()) {
 
         printf("Error closing encode.\n");
-        return;
+        return false;
     }
     file.close();
 
     printf("Encoded FIT file ExampleActivity.fit.\n");
-    return;
+    return !file.fail();
 }
 
 class Listener : public fit::FileIdMesgListener,
@@ -1475,7 +1476,7 @@ class Listener : public fit::FileIdMesgListener,
         if (sessionOpening != nullptr) {
             SessionLine s;
             s.heart = record.GetHeartRate();
-            s.cadence = record.GetCadence();
+            s.cadence = record.IsCadenceValid() ? record.GetCadence() : 0;
             s.distance = record.GetDistance() / 1000;
             s.speed = record.GetSpeed() * 3.6;
             s.watt = record.GetPower();

@@ -1,4 +1,5 @@
 #include "homeform.h"
+#include "devices/strydrunpowersensor/strydrunpowersensor.h"
 #include <QTranslator>
 #include "devices/lifefitnesstreadmill/lifefitnessworkout.h"
 #include "devices/echelonconnectsport/echelonconnectsport.h"
@@ -6805,6 +6806,10 @@ void homeform::Start_inner(bool send_event_to_device) {
                 bluetoothManager->device()->clearStats();
             }
             Session.clear();
+            if (m_dashboardStatsReset) {
+                m_dashboardStatsReset = false;
+                emit dashboardStatsResetChanged();
+            }
             chartImagesFilenames.clear();
             mailSent = false;
 
@@ -7617,9 +7622,17 @@ void homeform::update() {
 #endif
 #endif
 
+        if (bluetoothManager->device()->deviceType() != TREADMILL)
+            odometer->setSecondLine(QString());
         if (bluetoothManager->device()->deviceType() == TREADMILL) {
             double _rss = ((treadmill *)bluetoothManager->device())->runningStressScore();
-            odometer->setValue(QString::number(bluetoothManager->device()->odometer() * unit_conversion, 'f', 2));
+            auto *sensorTreadmill = qobject_cast<strydrunpowersensor *>(bluetoothManager->device());
+            const bool fixedGrade = sensorTreadmill && sensorTreadmill->fixedInclinationActive();
+            const int distanceDigits = settings.value(QZSettings::treadmill_odometer_three_decimals,
+                QZSettings::default_treadmill_odometer_three_decimals).toBool() ? 3 : 2;
+            odometer->setValue(QString::number(bluetoothManager->device()->odometer() * unit_conversion, 'f', distanceDigits));
+            odometer->setSecondLine(sensorTreadmill && sensorTreadmill->rollerMeasurementActive()
+                ? tr("Roller revs: %1").arg(sensorTreadmill->rollerRevolutions()) : QString());
             if (bluetoothManager->device()->currentSpeed().value()) {
                 pace = 10000 / (((treadmill *)bluetoothManager->device())->currentPace().second() +
                                 (((treadmill *)bluetoothManager->device())->currentPace().minute() * 60));
@@ -7672,12 +7685,13 @@ void homeform::update() {
             } else {
                 this->target_power->setSecondLine(QStringLiteral(""));
             }
-            this->inclination->setValue(QString::number(inclination, 'f', 1));
+            const int inclinationDigits = fixedGrade ? 2 : 1;
+            this->inclination->setValue(QString::number(inclination, 'f', inclinationDigits));
             this->inclination->setSecondLine(
                 QObject::tr("AVG: ") +
-                QString::number(((treadmill *)bluetoothManager->device())->currentInclination().average(), 'f', 1) +
+                QString::number(((treadmill *)bluetoothManager->device())->currentInclination().average(), 'f', inclinationDigits) +
                 QObject::tr(" MAX: ") +
-                QString::number(((treadmill *)bluetoothManager->device())->currentInclination().max(), 'f', 1));
+                QString::number(((treadmill *)bluetoothManager->device())->currentInclination().max(), 'f', inclinationDigits));
 
             this->stepCount->setValue(QString::number(
                 ((treadmill *)bluetoothManager->device())->currentStepCount().value(), 'f', 0));
@@ -10886,11 +10900,12 @@ void homeform::fit_save_clicked() {
             }
         }
         
-        qfit::save(filename, Session, dev->deviceType(),
+        auto *sensorTreadmill = qobject_cast<strydrunpowersensor *>(dev);
+        const bool saved = qfit::save(filename, Session, dev->deviceType(),
                    qobject_cast<m3ibike *>(dev) ? QFIT_PROCESS_DISTANCENOISE : QFIT_PROCESS_NONE,
                    stravaPelotonWorkoutType, workoutName, dev->bluetoothDevice.name(),
                    workoutSource, pelotonWorkoutId, pelotonUrl, trainingProgramFile,
-                   m_workoutRpe, m_workoutFeel);
+                   m_workoutRpe, m_workoutFeel, sensorTreadmill && sensorTreadmill->rollerMeasurementActive());
         lastFitFileSaved = filename;
 
         // Process the newly saved file immediately and refresh workout model
@@ -10946,6 +10961,16 @@ void homeform::fit_save_clicked() {
             // Check for access token
             if (!settings.value(QZSettings::intervalsicu_accesstoken, QZSettings::default_intervalsicu_accesstoken).toString().isEmpty()) {
                 intervalsicu_upload_file_prepare();
+            }
+        }
+
+        // Reset only the presentation, not the completed Session or metrics:
+        // delayed summary, screenshot, email and upload code still need them.
+        if (saved && stopped && settings.value(QZSettings::reset_dashboard_after_save,
+                QZSettings::default_reset_dashboard_after_save).toBool()) {
+            if (!m_dashboardStatsReset) {
+                m_dashboardStatsReset = true;
+                emit dashboardStatsResetChanged();
             }
         }
     }
