@@ -1194,7 +1194,7 @@ QT_USE_NAMESPACE
 {
     // Compare identities only. Sending a message to validate a stale object can crash.
     const bool registered = std::any_of(gattObjects.cbegin(), gattObjects.cend(),
-                                        [obj](const ObjCStrongReference<NSObject> &entry) {
+                                        [obj](const OSXBluetooth::ObjCStrongReference<NSObject> &entry) {
                                             return entry.data() == obj;
                                         });
     if (!registered) {
