@@ -2593,6 +2593,12 @@ class QZSettings {
     static const QString sram_axs_controller;
     static constexpr bool default_sram_axs_controller = false;
 
+    static const QString shimano_di2_controller;
+    static constexpr bool default_shimano_di2_controller = false;
+
+    static const QString shimano_di2_swap;
+    static constexpr bool default_shimano_di2_swap = false;
+
     static const QString proform_treadmill_c960i;
     static constexpr bool default_proform_treadmill_c960i = false;
 

@@ -137,6 +137,7 @@
 #include "devices/sportstechelliptical/sportstechelliptical.h"
 #include "devices/sportstechrower/sportstechrower.h"
 #include "devices/sramAXSController/sramAXSController.h"
+#include "devices/shimanoDi2Controller/shimanoDi2Controller.h"
 #include "devices/stagesbike/stagesbike.h"
 #include "devices/kettlerc12bike/kettlerc12bike.h"
 
@@ -419,6 +420,7 @@ class bluetooth : public QObject, public SignalHandler {
     cycplusbc2controller* cycplusBC2Controller = nullptr;
     thinkridercontroller* thinkriderController = nullptr;
     sramaxscontroller* sramAXSController = nullptr;
+    shimanodi2controller* shimanoDi2Controller = nullptr;
     elitesquarecontroller* eliteSquareController = nullptr;
     QString filterDevice = QLatin1String("");
     QString gymModeSessionDevice = QLatin1String("");
@@ -462,6 +464,7 @@ class bluetooth : public QObject, public SignalHandler {
     bool fitmetriaFanfitAvaiable();
     bool zwiftDeviceAvaiable();
     bool sramDeviceAvaiable();
+    bool shimanoDi2DeviceAvaiable();
     bool cycplusBC2DeviceAvaiable();
     bool thinkriderDeviceAvaiable();
     bool tryConnectSelectedDirconDevice();
