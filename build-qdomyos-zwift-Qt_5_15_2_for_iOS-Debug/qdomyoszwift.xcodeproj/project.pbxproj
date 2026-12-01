@@ -496,6 +496,8 @@
 		87A4B76125AF27CB0027EF3C /* metric.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 87A4B75F25AF27CB0027EF3C /* metric.cpp */; };
 		87A6825A2CE3AB3100586A2A /* moc_sramAXSController.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 87A682592CE3AB3100586A2A /* moc_sramAXSController.cpp */; };
 		87A6825D2CE3AB4000586A2A /* sramAXSController.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 87A6825C2CE3AB4000586A2A /* sramAXSController.cpp */; };
+		9A8AF662C671294195464512 /* shimanoDi2Controller.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 7B22CB337E22862300B67CB9 /* shimanoDi2Controller.cpp */; };
+		368DCB491DE78DEB75A657E8 /* moc_shimanoDi2Controller.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = C1F2641EAC56BDE1781B0B18 /* moc_shimanoDi2Controller.cpp */; };
 		87A892562F0C12EB00811D95 /* deerruntreadmill.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 87A892552F0C12EB00811D95 /* deerruntreadmill.cpp */; };
 		87A892582F0C173600811D95 /* sportsplusrower.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 87A892572F0C173600811D95 /* sportsplusrower.cpp */; };
 		87ACBE9E2E250F7D00F1B6EA /* moc_androidstatusbar.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 87ACBE9D2E250F7D00F1B6EA /* moc_androidstatusbar.cpp */; };
@@ -1635,6 +1637,9 @@
 		87A682592CE3AB3100586A2A /* moc_sramAXSController.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = moc_sramAXSController.cpp; sourceTree = "<group>"; };
 		87A6825B2CE3AB4000586A2A /* sramAXSController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = sramAXSController.h; path = ../src/devices/sramAXSController/sramAXSController.h; sourceTree = SOURCE_ROOT; };
 		87A6825C2CE3AB4000586A2A /* sramAXSController.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = sramAXSController.cpp; path = ../src/devices/sramAXSController/sramAXSController.cpp; sourceTree = SOURCE_ROOT; };
+		CCCDA2A909201DFC162D0AE0 /* shimanoDi2Controller.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = shimanoDi2Controller.h; path = ../src/devices/shimanoDi2Controller/shimanoDi2Controller.h; sourceTree = SOURCE_ROOT; };
+		7B22CB337E22862300B67CB9 /* shimanoDi2Controller.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = shimanoDi2Controller.cpp; path = ../src/devices/shimanoDi2Controller/shimanoDi2Controller.cpp; sourceTree = SOURCE_ROOT; };
+		C1F2641EAC56BDE1781B0B18 /* moc_shimanoDi2Controller.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = moc_shimanoDi2Controller.cpp; sourceTree = "<group>"; };
 		87A892552F0C12EB00811D95 /* deerruntreadmill.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = deerruntreadmill.cpp; path = ../src/devices/deeruntreadmill/deerruntreadmill.cpp; sourceTree = SOURCE_ROOT; };
 		87A892572F0C173600811D95 /* sportsplusrower.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = sportsplusrower.cpp; path = ../src/devices/sportsplusrower/sportsplusrower.cpp; sourceTree = SOURCE_ROOT; };
 		87ACBE9B2E250F7D00F1B6EA /* androidstatusbar.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = androidstatusbar.h; path = ../src/androidstatusbar.h; sourceTree = SOURCE_ROOT; };
@@ -2663,6 +2668,9 @@
 				87A6825B2CE3AB4000586A2A /* sramAXSController.h */,
 				87A6825C2CE3AB4000586A2A /* sramAXSController.cpp */,
 				87A682592CE3AB3100586A2A /* moc_sramAXSController.cpp */,
+				CCCDA2A909201DFC162D0AE0 /* shimanoDi2Controller.h */,
+				7B22CB337E22862300B67CB9 /* shimanoDi2Controller.cpp */,
+				C1F2641EAC56BDE1781B0B18 /* moc_shimanoDi2Controller.cpp */,
 				87A083062C73361C00567A4E /* characteristicnotifier2ad9.h */,
 				8772B7F92CB5603A004AB8E9 /* deerruntreadmill.h */,
 				8772B7F32CB55E80004AB8E9 /* moc_deerruntreadmill.cpp */,
@@ -4191,6 +4199,7 @@
 				FE77C778768741F1A161682E /* fit_mesg_definition.cpp in Compile Sources */,
 				875F69B926342E8D0009FD78 /* spirittreadmill.cpp in Compile Sources */,
 				87A6825D2CE3AB4000586A2A /* sramAXSController.cpp in Compile Sources */,
+				9A8AF662C671294195464512 /* shimanoDi2Controller.cpp in Compile Sources */,
 				87DF68B825E2673B00FCDA46 /* eslinkertreadmill.cpp in Compile Sources */,
 				8720890E2CE65451008C2C17 /* qmqttsubscriptionproperties.cpp in Compile Sources */,
 				8720890F2CE65451008C2C17 /* qmqttconnectionproperties.cpp in Compile Sources */,
@@ -4473,6 +4482,7 @@
 				874D272229AFA13B0007C079 /* moc_apexbike.cpp in Compile Sources */,
 				8738248127E646C1004F1B46 /* characteristicnotifier2ad2.cpp in Compile Sources */,
 				87A6825A2CE3AB3100586A2A /* moc_sramAXSController.cpp in Compile Sources */,
+				368DCB491DE78DEB75A657E8 /* moc_shimanoDi2Controller.cpp in Compile Sources */,
 				87A0771029B641D600A368BF /* wahookickrheadwind.cpp in Compile Sources */,
 				87EAC3D32D1D8D1D004FE975 /* moc_pitpatbike.cpp in Compile Sources */,
 				8791A8AB25C861BD003B50B2 /* inspirebike.cpp in Compile Sources */,
