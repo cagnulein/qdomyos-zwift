@@ -850,6 +850,28 @@ void DeviceTestDataIndex::Initialize() {
         ->expectDevice<keepbike>()
         ->acceptDeviceName("KEEP_BIKE_", DeviceNameComparison::StartsWithIgnoreCase);
 
+    // Kettler RUN BLE: observed RUN 7 and existing RUN## names,
+    // with one optional separator after RUN, on all platforms.
+    RegisterNewDeviceTestData(DeviceIndex::KettlerRun7Treadmill)
+        ->expectDevice<kettlerrun7treadmill>()
+        ->acceptDeviceName("RUN71", DeviceNameComparison::IgnoreCase)
+        ->acceptDeviceName("RUN 71", DeviceNameComparison::IgnoreCase)
+        ->acceptDeviceName("RUN09", DeviceNameComparison::IgnoreCase)
+        ->acceptDeviceName("RUN 09", DeviceNameComparison::IgnoreCase)
+        ->acceptDeviceName("RUN00", DeviceNameComparison::IgnoreCase)
+        ->acceptDeviceName("RUN7", DeviceNameComparison::IgnoreCase)
+        ->acceptDeviceName("RUN 7", DeviceNameComparison::IgnoreCase)
+        ->rejectDeviceName("RUN8", DeviceNameComparison::IgnoreCase)
+        ->rejectDeviceName("RUN 8", DeviceNameComparison::IgnoreCase)
+        ->rejectDeviceName("RUN  7", DeviceNameComparison::IgnoreCase)
+        ->rejectDeviceName("RUN  71", DeviceNameComparison::IgnoreCase)
+        ->rejectDeviceName("RUN123", DeviceNameComparison::IgnoreCase)
+        ->rejectDeviceName("RUN 711", DeviceNameComparison::IgnoreCase)
+        ->rejectDeviceName("RUN7A", DeviceNameComparison::IgnoreCase)
+        ->rejectDeviceName("RUN A1", DeviceNameComparison::IgnoreCase)
+        ->rejectDeviceName("RUNAA", DeviceNameComparison::IgnoreCase)
+        ->rejectDeviceName("XRUN71", DeviceNameComparison::IgnoreCase);
+
     // The two Classic Bluetooth Kettler devices share framing, not driver or metrics.
     RegisterNewDeviceTestData(DeviceIndex::KettlerClassicBike)
         ->expectDevice<kettlerclassicbike>()
