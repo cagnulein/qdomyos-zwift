@@ -2672,7 +2672,7 @@ ApplicationWindow {
                             Accessible.ignored: true
                             // The bars are white: on a light page paint them in the text colour
                             layer.enabled: !window.ui.dark
-                            layer.effect: ColorOverlay { color: window.ui.textMuted }
+                            layer.effect: MultiEffect { colorization: 1.0; colorizationColor: window.ui.textMuted }
                         }
                     }
 
