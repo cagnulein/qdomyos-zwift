@@ -11,6 +11,10 @@
 #include "ios/ios_background_keepalive.h"
 #include "qzsettings.h"
 #include <QSettings>
+#include <QAccessible>
+#include <QPointer>
+#include <QQuickItem>
+#include <QVector>
 
 // Qt defines QIOSApplicationDelegate internally as a UIResponder-backed
 // UIApplicationDelegate.  Keep the local declaration aligned with that shape
@@ -237,5 +241,205 @@ performFetchWithCompletionHandler:(void (^)(UIBackgroundFetchResult result))comp
     qDebug() << "QZ iOS continueUserActivity returning NO";
     return NO;
 }
+@end
+
+// VoiceOver's three-finger scroll. In Qt 5.15.2 -[accessibilityScroll:] runs the scroll action of the focused
+// element only, and answers YES even when the element has none (quiaccessibilityelement.mm:199-226): the list under
+// a focused row never moves. Qt 6 still does the same (6.8, dev); the reporter of QTBUG-141793 (6.9.3, 6.10.0)
+// scrolls with Accessible.onScroll...Action handlers on every row. Here the gesture goes close to UIKit's scroll
+// views: an element with its own Accessible.onScroll...Action keeps it; otherwise the nearest Flickable above the element
+// (ListView, GridView, the content of a ScrollView) turns one page, and VoiceOver moves to the first element of the
+// new page in its own order; when there is nothing more to show that way the answer is NO, and VoiceOver plays its
+// border sound.
+// The element class of Qt's iOS plugin (quiaccessibilityelement.h):
+@interface QMacAccessibilityElement : UIAccessibilityElement
+@property(readonly) QAccessible::Id axid;
+@end
+
+// The action Qt runs for the direction (quiaccessibilityelement.mm:199-226)
+static QString qzQtScrollAction(UIAccessibilityScrollDirection direction) {
+    switch (direction) {
+    case UIAccessibilityScrollDirectionRight:
+        return QAccessibleActionInterface::scrollRightAction();
+    case UIAccessibilityScrollDirectionLeft:
+        return QAccessibleActionInterface::scrollLeftAction();
+    case UIAccessibilityScrollDirectionUp:
+        return QAccessibleActionInterface::scrollUpAction();
+    case UIAccessibilityScrollDirectionDown:
+        return QAccessibleActionInterface::scrollDownAction();
+    case UIAccessibilityScrollDirectionNext:
+        return QAccessibleActionInterface::nextPageAction();
+    case UIAccessibilityScrollDirectionPrevious:
+        return QAccessibleActionInterface::previousPageAction();
+    }
+    return QString();
+}
+
+static qreal qzCoveredTop(QQuickItem *flickable, QQuickItem *content);
+
+// One page of the Flickable along one axis; false when the content does not move that way (it fits in the view, or
+// the view is already at that end). The vertical directions of UIKit follow the scroll bar: Down shows the page
+// below. Left shows the page on the right, as a finger moving left would. A vertical page is the part of the view
+// not under a header drawn over its top, so no strip of the content stays hidden behind the header on both pages.
+static bool qzTurnPage(QQuickItem *flickable, bool vertical, bool forward) {
+    const char *position = vertical ? "contentY" : "contentX";
+    const qreal view = vertical ? flickable->height() : flickable->width();
+    const qreal origin = flickable->property(vertical ? "originY" : "originX").toReal();
+    const qreal size = flickable->property(vertical ? "contentHeight" : "contentWidth").toReal();
+    const qreal startMargin = flickable->property(vertical ? "topMargin" : "leftMargin").toReal();
+    const qreal endMargin = flickable->property(vertical ? "bottomMargin" : "rightMargin").toReal();
+    QQuickItem *content = flickable->property("contentItem").value<QQuickItem *>();
+    const qreal first = origin - startMargin;
+    const qreal last = qMax(first, origin + size + endMargin - view);
+    const qreal now = flickable->property(position).toReal();
+    // up: the strip under the header now goes to the bottom of the previous page
+    const qreal covered = vertical && !forward ? qzCoveredTop(flickable, content) : 0;
+    const qreal next = forward ? qMin(now + view, last) : qMax(now - view + covered, first);
+    if (view <= 0 || qAbs(next - now) < 1)
+        return false;
+    QMetaObject::invokeMethod(flickable, "cancelFlick");
+    flickable->setProperty(position, next);
+    if (vertical && forward) {
+        // down: the header of the new page is known only on it (UiStickyHeader follows contentY at once, and its
+        // height with it); the content right below the old page must not stay under it. Measured again once after
+        // the step back, as the header there can be taller
+        for (int i = 0; i < 2; ++i) {
+            const qreal at = flickable->property(position).toReal();
+            const qreal back = qMin(at, now + view - qzCoveredTop(flickable, content));
+            if (back >= at || back <= now + 1)
+                break;
+            flickable->setProperty(position, back);
+        }
+    }
+    qDebug() << "QZ VoiceOver scroll:" << flickable << position << now << "->"
+             << flickable->property(position).toReal();
+    return true;
+}
+
+// The nearest interactive Flickable from item up that turns a page in the direction, or nullptr
+static QQuickItem *qzTurnPageAbove(QQuickItem *item, UIAccessibilityScrollDirection direction) {
+    const bool forward = direction == UIAccessibilityScrollDirectionDown ||
+                         direction == UIAccessibilityScrollDirectionLeft ||
+                         direction == UIAccessibilityScrollDirectionNext;
+    const bool canVertical = direction != UIAccessibilityScrollDirectionLeft &&
+                             direction != UIAccessibilityScrollDirectionRight;
+    const bool canHorizontal = direction != UIAccessibilityScrollDirectionUp &&
+                               direction != UIAccessibilityScrollDirectionDown;
+    // the innermost Flickable first, both of its axes (vertical first for Next and Previous) before the ones above:
+    // Next on a horizontal list inside a page turns the list, as a finger on it would
+    for (QQuickItem *p = item; p; p = p->parentItem()) {
+        if (!p->inherits("QQuickFlickable") || !p->property("interactive").toBool())
+            continue;
+        // flickableDirection: HorizontalFlick 1, VerticalFlick 2; the automatic values follow the content size,
+        // which qzTurnPage checks itself
+        const int allowed = p->property("flickableDirection").toInt();
+        if (canVertical && allowed != 1 && qzTurnPage(p, true, forward))
+            return p;
+        if (canHorizontal && allowed != 2 && qzTurnPage(p, false, forward))
+            return p;
+    }
+    return nullptr;
+}
+
+// How much of the top of the view an item drawn over the content hides: a child of the Flickable itself, not of its
+// contentItem, starting at the top and shorter than half the view (the section header copy of UiStickyHeader; a
+// ScrollBar runs the whole height and is not counted)
+static qreal qzCoveredTop(QQuickItem *flickable, QQuickItem *content) {
+    qreal covered = 0;
+    const QList<QQuickItem *> children = flickable->childItems();
+    for (QQuickItem *child : children) {
+        if (child == content || !child->isVisible() || child->opacity() <= 0)
+            continue;
+        if (child->y() <= 1 && child->height() < flickable->height() / 2)
+            covered = qMax(covered, child->y() + child->height());
+    }
+    return covered;
+}
+
+// The first element of the turned page: of the elements of the content of the Flickable whose top is on the page and
+// not under an item drawn over it, the top row (tops above the middle of the topmost one), and in it the first in
+// VoiceOver's order, so a row's label comes before its button. The order of the view's own list (made in the order
+// of the tree, only for items with a name, description or value - quiview_accessibility.mm:47-55) is not the order
+// on the screen: a list turned up makes its new delegates bottom-up (qquicklistview.cpp:733-745), hence the row
+// first. The object of that list, not another one with the same id: VoiceOver finds its place among the elements by
+// the object (indexOfAccessibilityElement: uses indexOfObject:).
+static id qzFirstOnPage(id container, QQuickItem *flickable, QQuickItem *content) {
+    const qreal top = qzCoveredTop(flickable, content);
+    NSMutableArray *onPage = [NSMutableArray array];
+    QVector<QRectF> rects;
+    for (id element in [container accessibilityElements]) {
+        if (![element isKindOfClass:[QMacAccessibilityElement class]])
+            continue;
+        QAccessibleInterface *iface = QAccessible::accessibleInterface([(QMacAccessibilityElement *)element axid]);
+        QQuickItem *item = iface && iface->isValid() ? qobject_cast<QQuickItem *>(iface->object()) : nullptr;
+        if (!item || !item->isVisible())
+            continue;
+        QQuickItem *up = item->parentItem();
+        while (up && up != content)
+            up = up->parentItem();
+        if (!up)
+            continue;
+        const QRectF r = item->mapRectToItem(flickable, QRectF(0, 0, item->width(), item->height()));
+        if (r.top() >= top - 1 && r.top() < flickable->height() && r.left() >= -1 && r.left() < flickable->width()) {
+            [onPage addObject:element];
+            rects.append(r);
+        }
+    }
+    if (rects.isEmpty())
+        return nil;
+    QRectF topmost = rects.first();
+    for (const QRectF &r : rects)
+        if (r.top() < topmost.top())
+            topmost = r;
+    for (int i = 0; i < rects.size(); ++i)
+        if (rects.at(i).top() < topmost.center().y())
+            return onPage[i];
+    return nil;
+}
+
+@implementation QMacAccessibilityElement (QZThreeFingerScroll)
+
++ (void)load {
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        Method originalMethod = class_getInstanceMethod(self, @selector(accessibilityScroll:));
+        Method swizzledMethod = class_getInstanceMethod(self, @selector(qz_accessibilityScroll:));
+        method_exchangeImplementations(originalMethod, swizzledMethod);
+    });
+}
+
+- (BOOL)qz_accessibilityScroll:(UIAccessibilityScrollDirection)direction {
+    QAccessibleInterface *iface = QAccessible::accessibleInterface(self.axid);
+    if (!iface || !iface->isValid())
+        return NO;
+    QAccessibleActionInterface *action = iface->actionInterface();
+    if (action && action->actionNames().contains(qzQtScrollAction(direction)))
+        return [self qz_accessibilityScroll:direction]; // Qt's own: the element's Accessible.onScroll...Action
+    // Read before the turn and not touched after it: a view that makes delegates while it moves makes Qt empty the
+    // list of elements (ObjectCreated/ObjectShow -> clearAccessibleCache, qiosplatformaccessibility.mm:76-87,
+    // quiview_accessibility.mm:83-86), and that list was all that held this element
+    id container = self.accessibilityContainer;
+    QQuickItem *flickable = qzTurnPageAbove(qobject_cast<QQuickItem *>(iface->object()), direction);
+    if (!flickable)
+        return NO;
+    // on the next turn of the main queue: after the delegates of the new page and the screen changes Qt posts for
+    // them, so that VoiceOver lands on the new page and not where the last screen change put it
+    QPointer<QQuickItem> turned(flickable);
+    dispatch_async(dispatch_get_main_queue(), ^{
+        if (!turned || !container)
+            return;
+        QQuickItem *content = turned->property("contentItem").value<QQuickItem *>();
+        id first = content ? qzFirstOnPage(container, turned, content) : nil;
+        if (!first) {
+            qDebug() << "QZ VoiceOver scroll: no element on the page";
+            return;
+        }
+        qDebug() << "QZ VoiceOver scroll: first on the page"
+                 << QString::fromNSString([first accessibilityLabel] ?: @"");
+        UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification, first);
+    });
+    return YES;
+}
+
 @end
 #endif
