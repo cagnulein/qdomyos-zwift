@@ -540,7 +540,8 @@ class V1Session(
         partNumber == 426458 && model == 2120 && hasGearControlFields()
 
     fun usesS10iGearResistance(): Boolean =
-        partNumber == 394629 && model == 5117 && hasGearControlFields() &&
+        // Model 5117 identifies this controller family; part numbers can vary by revision.
+        model == 5117 && hasGearControlFields() &&
             capabilities?.maxResistance == 22 && V1DataField.RESISTANCE.fieldIndex in supportedBitFields &&
             v1TargetPowerFields(true, supportedBitFields, 1).isEmpty()
 
