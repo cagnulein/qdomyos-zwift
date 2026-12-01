@@ -5516,7 +5516,10 @@ void homeform::moveTile(QString name, int newIndex, int oldIndex) {
 
         // Some DataObject m_ids don't match their QZSettings _order key (camelCase vs snake_case).
         // This lambda returns the correct settings key for a given DataObject.
-        auto orderKey = [](const DataObject *d) -> QString {
+        auto orderKey = [this](const DataObject *d) -> QString {
+            // These two tiles share the m_id "pace" with the pace tile, so the m_id can't tell them apart
+            if (d == pace_last500m) return QZSettings::tile_pace_last500m_order;
+            if (d == target_pace) return QZSettings::tile_target_pace_order;
             static const QHash<QString, QString> overrides = {
                 {QStringLiteral("avgWattLap"),          QStringLiteral("tile_avg_watt_lap_order")},
                 {QStringLiteral("joul"),                QStringLiteral("tile_jouls_order")},
@@ -5524,9 +5527,20 @@ void homeform::moveTile(QString name, int newIndex, int oldIndex) {
                 {QStringLiteral("stride_length"),       QStringLiteral("tile_instantaneous_stride_length_order")},
                 {QStringLiteral("external_inclination"),QStringLiteral("tile_ext_incline_order")},
                 {QStringLiteral("target_inclination"),  QStringLiteral("tile_target_incline_order")},
+                {QStringLiteral("nextrows"),            QStringLiteral("tile_nextrowstrainprogram_order")},
+                {QStringLiteral("powerAvg"),            QStringLiteral("tile_power_avg_order")},
+                {QStringLiteral("autoVirtualShiftingCruise"), QStringLiteral("tile_auto_virtual_shifting_cruise_order")},
+                {QStringLiteral("autoVirtualShiftingClimb"),  QStringLiteral("tile_auto_virtual_shifting_climb_order")},
+                {QStringLiteral("autoVirtualShiftingSprint"), QStringLiteral("tile_auto_virtual_shifting_sprint_order")},
+                // both gear tiles use one key: sortTiles() puts them on two places next to each other
+                {QStringLiteral("biggearsplus"),        QStringLiteral("tile_biggears_order")},
+                {QStringLiteral("biggearsminus"),       QStringLiteral("tile_biggears_order")},
             };
             auto it = overrides.constFind(d->m_id);
             if (it != overrides.constEnd()) return it.value();
+            // the time in zone tiles already have the "tile_" prefix in their m_id
+            if (d->m_id.startsWith(QStringLiteral("tile_")))
+                return d->m_id.toLower() + QStringLiteral("_order");
             return QStringLiteral("tile_") + d->m_id.toLower() + QStringLiteral("_order");
         };
 
