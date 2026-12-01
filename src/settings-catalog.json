@@ -16966,7 +16966,7 @@
       "key": "treadmill_odometer_three_decimals",
       "name": "Treadmill Odometer: 3 Decimal Places",
       "description": "Display treadmill distance with three decimal places.",
-      "parent": "General UI Options",
+      "parent": "tile_odometer_enabled",
       "type": "boolean",
       "qmlType": "bool",
       "control": "switch",
@@ -18157,7 +18157,6 @@
       "cadence_sensor_fixed_inclination_enabled": "cadenceSensorOptionsAccordion",
       "cadence_sensor_fixed_inclination": "cadenceSensorOptionsAccordion",
       "cadence_sensor_on_roller": "cadenceSensorOptionsAccordion",
-      "treadmill_odometer_three_decimals": "uiGeneralOptionsAccordion",
       "reset_dashboard_after_save": "uiGeneralOptionsAccordion"
     },
     "virtualNodeByKey": {
@@ -19221,7 +19220,7 @@
       "cadence_sensor_fixed_inclination_enabled": "settings.qml",
       "cadence_sensor_fixed_inclination": "settings.qml",
       "cadence_sensor_on_roller": "settings.qml",
-      "treadmill_odometer_three_decimals": "settings.qml",
+      "treadmill_odometer_three_decimals": "settings-tiles.qml",
       "reset_dashboard_after_save": "settings.qml"
     },
     "itemOrderByKey": {
@@ -20123,10 +20122,11 @@
       "cadence_sensor_fixed_inclination_enabled": 14335,
       "cadence_sensor_fixed_inclination": 14336,
       "cadence_sensor_on_roller": 14337,
-      "treadmill_odometer_three_decimals": 6908,
-      "reset_dashboard_after_save": 6910
+      "treadmill_odometer_three_decimals": 673,
+      "reset_dashboard_after_save": 7384
     },
     "externalEntryOrderByKey": {
+      "treadmill_odometer_three_decimals": 673,
       "miles_unit": 20,
       "shortcut_auto_resistance": 313,
       "shortcut_avs_climb": 318,

@@ -352,32 +352,69 @@ ScrollView {
             settings: settingsTilesPane.settings
             card: true
             description: qsTr("Estimated distance traveled during the session.")
-            accordionContent: RowLayout {
-                spacing: 10
-                Label {
-                    id: labelodometerOrder
-                    text: qsTr("order index:")
-                    wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+            accordionContent: ColumnLayout {
+                UiSwitchDelegate {
+                    Binding on font.pixelSize { when: window.scaledFontPx > 0; value: window.rowScaledPx; restoreMode: Binding.RestoreBindingOrValue }
+                    id: treadmillOdometerThreeDecimalsSwitch
+                    text: qsTranslate("settings", "Treadmill Odometer: 3 Decimal Places")
+                    Accessible.name: text
+                    Accessible.checkable: true
+                    Accessible.checked: checked
+                    Accessible.onPressAction: { checked = !checked; clicked(); }
+                    spacing: 0
+                    bottomPadding: 0
+                    topPadding: 0
+                    rightPadding: 0
+                    leftPadding: 0
+                    clip: false
+                    checked: settings.treadmill_odometer_three_decimals
+                    Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                     Layout.fillWidth: true
-                    horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+                    onClicked: {
+                        settings.treadmill_odometer_three_decimals = checked;
+                    }
                 }
-                UiComboBox {
-                    id: odometerOrderTextField
-                    Accessible.name: odometerEnabledAccordion.title + ", " + labelodometerOrder.text + " " + displayText
-                    model: rootItem.tile_order
-                    savedText: settings.tile_odometer_order
-                    Layout.fillHeight: false
-                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                    onActivated: {
-                        displayText = odometerOrderTextField.currentValue
-                     }
+                Label {
+                    text: qsTranslate("settings", "Display treadmill distance with three decimal places.")
+                    font.bold: !window.ui.modern
+                    font.italic: !window.ui.modern
+                    font.pixelSize: window.fontHint
+                    bottomPadding: window.hintGap
+                    textFormat: Text.PlainText
+                    wrapMode: Text.WordWrap
+                    verticalAlignment: Text.AlignVCenter
+                    Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                    Layout.fillWidth: true
+                    color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
                 }
-                UiButton {
-                    id: okodometerOrderButton
-                    text: qsTr("OK")
-                    enabled: odometerOrderTextField.dirty
-                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                    onClicked: {settings.tile_odometer_order = odometerOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
+
+                RowLayout {
+                    spacing: 10
+                    Label {
+                        id: labelodometerOrder
+                        text: qsTr("order index:")
+                        wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                        Layout.fillWidth: true
+                        horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+                    }
+                    UiComboBox {
+                        id: odometerOrderTextField
+                        Accessible.name: odometerEnabledAccordion.title + ", " + labelodometerOrder.text + " " + displayText
+                        model: rootItem.tile_order
+                        savedText: settings.tile_odometer_order
+                        Layout.fillHeight: false
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onActivated: {
+                            displayText = odometerOrderTextField.currentValue
+                         }
+                    }
+                    UiButton {
+                        id: okodometerOrderButton
+                        text: qsTr("OK")
+                        enabled: odometerOrderTextField.dirty
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onClicked: {settings.tile_odometer_order = odometerOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                    }
                 }
             }
         }

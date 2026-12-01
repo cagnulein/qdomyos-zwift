@@ -8574,68 +8574,6 @@ import AndroidStatusBar 1.0
                 accordionContent: ColumnLayout {
                     spacing: 0
 
-                    IndicatorOnlySwitch {
-                        id: treadmillOdometerThreeDecimalsSwitch
-                        text: qsTr("Treadmill Odometer: 3 Decimal Places")
-                        Accessible.onPressAction: { toggle(); clicked(); }
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.treadmill_odometer_three_decimals
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: {
-                            settings.treadmill_odometer_three_decimals = checked;
-                        }
-                    }
-                    Label {
-                        text: qsTr("Display treadmill distance with three decimal places.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    IndicatorOnlySwitch {
-                        id: resetDashboardAfterSaveSwitch
-                        text: qsTr("Reset Dashboard Statistics After Saving")
-                        Accessible.onPressAction: { toggle(); clicked(); }
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.reset_dashboard_after_save
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: {
-                            settings.reset_dashboard_after_save = checked;
-                        }
-                    }
-                    Label {
-                        text: qsTr("Clear the dashboard after a workout is saved, while retaining the workout data for review and export.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
                     // Look of the app: modern or classic, theme and accent colour
                     IndicatorOnlySwitch {
                         text: qsTr("Modern interface")
@@ -9688,6 +9626,37 @@ import AndroidStatusBar 1.0
                                 }
                             }
                         }
+                    }
+
+                    IndicatorOnlySwitch {
+                        id: resetDashboardAfterSaveSwitch
+                        text: qsTr("Reset Dashboard Statistics After Saving")
+                        Accessible.onPressAction: { toggle(); clicked(); }
+                        spacing: 0
+                        bottomPadding: 0
+                        topPadding: 0
+                        rightPadding: 0
+                        leftPadding: 0
+                        clip: false
+                        checked: settings.reset_dashboard_after_save
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        onClicked: {
+                            settings.reset_dashboard_after_save = checked;
+                        }
+                    }
+                    Label {
+                        text: qsTr("Clear the dashboard after a workout is saved, while retaining the workout data for review and export.")
+                        font.bold: !window.ui.modern
+                        font.italic: !window.ui.modern
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
                     }
                 }
             }
