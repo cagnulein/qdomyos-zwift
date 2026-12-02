@@ -94,3 +94,7 @@ Yes, if the rower supports resistance control through QZ. First verify that the 
 4. Enable automatic resistance and start rowing. No separate workout file is required. Allow time for heart rate to respond, and reduce resistance or disable the PID if necessary.
 
 The current QZ code (`homeform.cpp`) evaluates heart-rate zone control during an active, unpaused session with valid heart rate and non-zero speed, and requests resistance changes on a rowing device when the current zone differs from the target zone. This is code-verified guidance; a support user confirmed manual resistance control on an Echelon rower, but had not yet confirmed the automatic heart-rate-controlled session.
+
+## Why can changing Speed Gain alter my rowing pace without changing QZ's distance?
+
+For FTMS rowers that supply total distance, QZ normally uses the rower's reported distance independently of the calibrated speed. **Speed Gain** can therefore change displayed speed and pace without rescaling the odometer. If total distance is not supplied, QZ calculates distance from speed over time; some device-specific implementations also use calculated distance. A speed calibration is not a universal distance-calibration control.

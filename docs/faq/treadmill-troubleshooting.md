@@ -290,3 +290,7 @@ If QZ displays the treadmill's actual speed correctly and incline control works,
 3. Restart QZ and test the speed buttons with other training apps disconnected, at low speed while standing off the belt. Keep the physical Stop button and safety key accessible.
 
 **Confirmed result:** A FitShow treadmill user reported that QZ speed changes were ineffective or reduced the belt to 1 km/h. The debug log showed a maximum speed of 0. Setting a non-zero maximum restored manual speed control. QZ's treadmill code clamps requested speed to this configured maximum. This does not establish that Pause or Stop works; test those separately and always use the physical stop controls if the treadmill does not respond.
+
+## My NordicTrack Commercial LE shows metrics, but QZ cannot change the incline. What can I try?
+
+For the **Commercial LE with a non-touch LCD console**, disable the manually selected **FTMS Treadmill** option and select **Nordictrack Ultra LE** in QZ's NordicTrack treadmill options, then restart QZ and retest. This combination restored control in a confirmed Commercial LE support case. It is not a universal profile recommendation for other NordicTrack treadmills.
