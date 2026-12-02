@@ -969,6 +969,8 @@ const QString QZSettings::proform_performance_300i = QStringLiteral("proform_per
 const QString QZSettings::proform_performance_400i = QStringLiteral("proform_performance_400i");
 const QString QZSettings::proform_treadmill_c700 = QStringLiteral("proform_treadmill_c700");
 const QString QZSettings::sram_axs_controller = QStringLiteral("sram_axs_controller");
+const QString QZSettings::shimano_di2_controller = QStringLiteral("shimano_di2_controller");
+const QString QZSettings::shimano_di2_swap = QStringLiteral("shimano_di2_swap");
 const QString QZSettings::proform_treadmill_c960i = QStringLiteral("proform_treadmill_c960i");
 const QString QZSettings::mqtt_host = QStringLiteral("mqtt_host");
 const QString QZSettings::default_mqtt_host = QStringLiteral("");
@@ -1392,7 +1394,7 @@ const QString QZSettings::history_chart_heart_distribution_order = QStringLitera
 const QString QZSettings::history_chart_power_curve_order = QStringLiteral("history_chart_power_curve_order");
 const QString QZSettings::history_chart_pace_order = QStringLiteral("history_chart_pace_order");
 
-const uint32_t allSettingsCount = 1083;
+const uint32_t allSettingsCount = 1085;
 
 QVariant allSettings[allSettingsCount][2] = {
     {QZSettings::cryptoKeySettingsProfiles, QZSettings::default_cryptoKeySettingsProfiles},
@@ -2503,6 +2505,8 @@ QVariant allSettings[allSettingsCount][2] = {
     {QZSettings::history_chart_power_curve_order, QZSettings::default_history_chart_power_curve_order},
     {QZSettings::history_chart_pace_order, QZSettings::default_history_chart_pace_order},
     {QZSettings::wear_hr_auto_sleep, QZSettings::default_wear_hr_auto_sleep},
+    {QZSettings::shimano_di2_controller, QZSettings::default_shimano_di2_controller},
+    {QZSettings::shimano_di2_swap, QZSettings::default_shimano_di2_swap},
 };
 
 void QZSettings::qDebugAllSettings(bool showDefaults) {

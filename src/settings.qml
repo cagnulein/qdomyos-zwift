@@ -3042,6 +3042,9 @@ import AndroidStatusBar 1.0
             property int history_chart_pace_order: 9
             property bool wear_hr_auto_sleep: true
 
+            property bool shimano_di2_controller: false
+            property bool shimano_di2_swap: false
+
         }
 
         // The home page has its own Settings copy, read once when it is created: hand it every new
@@ -19147,6 +19150,76 @@ import AndroidStatusBar 1.0
                             }
                         }
                     }*/
+
+                AccordionElement {
+                        title: qsTr("Shimano Di2 Options")
+                        indicatRectColor: Material.color(Material.Grey)
+                        textColor: Material.color(Material.Yellow)
+                        color: Material.backgroundColor
+
+                        accordionContent: ColumnLayout {
+                            spacing: 0
+                            IndicatorOnlySwitch {
+                                text: qsTr("Shimano Di2 (D-FLY)")
+                                spacing: 0
+                                bottomPadding: 0
+                                topPadding: 0
+                                rightPadding: 0
+                                leftPadding: 0
+                                clip: false
+                                checked: settings.shimano_di2_controller
+                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                                Layout.fillWidth: true
+                                // Qt 5.15: a double tap of the screen reader does not reach onClicked
+                                Accessible.onPressAction: { toggle(); settings.shimano_di2_controller = checked; window.settings_restart_to_apply = true; }
+                                onClicked: { settings.shimano_di2_controller = checked; window.settings_restart_to_apply = true; }
+                            }
+
+                            Label {
+                                text: qsTr("Use your Di2 hood buttons to change gears on QZ. In E-TUBE Project, assign one button to D-FLY Ch1 (gear up) and one to D-FLY Ch2 (gear down), then close E-TUBE so the derailleur is free to connect.")
+                                font.bold: !window.ui.modern
+                                font.italic: !window.ui.modern
+                                font.pixelSize: window.fontHint
+                                bottomPadding: window.hintGap
+                                textFormat: Text.PlainText
+                                wrapMode: Text.WordWrap
+                                verticalAlignment: Text.AlignVCenter
+                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                                Layout.fillWidth: true
+                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                            }
+
+                            IndicatorOnlySwitch {
+                                text: qsTr("Swap Ch1 / Ch2")
+                                spacing: 0
+                                bottomPadding: 0
+                                topPadding: 0
+                                rightPadding: 0
+                                leftPadding: 0
+                                clip: false
+                                checked: settings.shimano_di2_swap
+                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                                Layout.fillWidth: true
+                                // Qt 5.15: a double tap of the screen reader does not reach onClicked
+                                Accessible.onPressAction: { toggle(); settings.shimano_di2_swap = checked; window.settings_restart_to_apply = true; }
+                                onClicked: { settings.shimano_di2_swap = checked; window.settings_restart_to_apply = true; }
+                            }
+
+                            Label {
+                                text: qsTr("Ch1 becomes gear down and Ch2 gear up.")
+                                font.bold: !window.ui.modern
+                                font.italic: !window.ui.modern
+                                font.pixelSize: window.fontHint
+                                bottomPadding: window.hintGap
+                                textFormat: Text.PlainText
+                                wrapMode: Text.WordWrap
+                                verticalAlignment: Text.AlignVCenter
+                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                                Layout.fillWidth: true
+                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                            }
+                        }
+                    }
 
                 AccordionElement {
                         title: qsTr("Thinkrider Options")

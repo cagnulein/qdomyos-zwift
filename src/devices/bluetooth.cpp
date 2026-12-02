@@ -435,6 +435,7 @@ void bluetooth::finished() {
         !settings.value(QZSettings::zwift_click, QZSettings::default_zwift_click).toBool() && !settings.value(QZSettings::zwift_play, QZSettings::default_zwift_play).toBool();
 
     bool sramDeviceFound = !settings.value(QZSettings::sram_axs_controller, QZSettings::default_sram_axs_controller).toBool();
+    bool shimanoDi2DeviceFound = !settings.value(QZSettings::shimano_di2_controller, QZSettings::default_shimano_di2_controller).toBool();
 
     bool cycplusBC2DeviceFound =
         !settings.value(QZSettings::cycplus_bc2_controller, QZSettings::default_cycplus_bc2_controller).toBool();
@@ -447,6 +448,7 @@ void bluetooth::finished() {
         (!fitmetriaFanfitFound && !fitmetriaFanfitAvaiable()) ||
         (!zwiftDeviceFound && !zwiftDeviceAvaiable()) ||
         (!sramDeviceFound && !sramDeviceAvaiable()) ||
+        (!shimanoDi2DeviceFound && !shimanoDi2DeviceAvaiable()) ||
         (!cycplusBC2DeviceFound && !cycplusBC2DeviceAvaiable()) ||
         (!thinkriderDeviceFound && !thinkriderDeviceAvaiable())) {
 
@@ -813,6 +815,16 @@ bool bluetooth::sramDeviceAvaiable() {
     return false;
 }
 
+bool bluetooth::shimanoDi2DeviceAvaiable() {
+
+    Q_FOREACH (QBluetoothDeviceInfo b, devices) {
+        if (shimanodi2controller::isDi2(b)) {
+           return true;
+        }
+    }
+    return false;
+}
+
 bool bluetooth::thinkriderDeviceAvaiable() {
 
     Q_FOREACH (QBluetoothDeviceInfo b, devices) {
@@ -957,6 +969,7 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
     bool heartRateBeltFound = heartRateBeltName.startsWith(QStringLiteral("Disabled"));
     bool ftmsAccessoryFound = ftmsAccessoryName.startsWith(QStringLiteral("Disabled"));
     bool sramDeviceFound = !settings.value(QZSettings::sram_axs_controller, QZSettings::default_sram_axs_controller).toBool();
+    bool shimanoDi2DeviceFound = !settings.value(QZSettings::shimano_di2_controller, QZSettings::default_shimano_di2_controller).toBool();
     bool zwiftDeviceFound =
         !settings.value(QZSettings::zwift_click, QZSettings::default_zwift_click).toBool() && !settings.value(QZSettings::zwift_play, QZSettings::default_zwift_play).toBool();
     bool cycplusBC2DeviceFound =
@@ -1089,6 +1102,10 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
     if(!sramDeviceFound) {
 
         sramDeviceFound = sramDeviceAvaiable();
+    }
+    if(!shimanoDi2DeviceFound) {
+
+        shimanoDi2DeviceFound = shimanoDi2DeviceAvaiable();
     }
     if(!cycplusBC2DeviceFound) {
 
@@ -1227,7 +1244,7 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
 #endif
 
     bool searchDevices = (heartRateBeltFound && ftmsAccessoryFound && cscFound && powerSensorFound && eliteRizerFound &&
-                          eliteSterzoSmartFound && fitmetriaFanfitFound && zwiftDeviceFound && sramDeviceFound &&
+                          eliteSterzoSmartFound && fitmetriaFanfitFound && zwiftDeviceFound && sramDeviceFound && shimanoDi2DeviceFound &&
                           cycplusBC2DeviceFound && thinkriderDeviceFound) ||
                          forceHeartBeltOffForTimeout;
 
@@ -4069,6 +4086,25 @@ void bluetooth::connectedAndDiscovered() {
                 sramAXSController->deviceDiscovered(b);
                 if(homeform::singleton())
                     homeform::singleton()->setToastRequested(QObject::tr("SRAM Connected!"));
+                break;
+            }
+        }
+    }
+
+    if(settings.value(QZSettings::shimano_di2_controller, QZSettings::default_shimano_di2_controller).toBool()) {
+        for (const QBluetoothDeviceInfo &b : qAsConst(devices)) {
+            if (shimanodi2controller::isDi2(b) && !shimanoDi2Controller && this->device() &&
+                    this->device()->deviceType() == BIKE) {
+
+                shimanoDi2Controller = new shimanodi2controller(
+                    settings.value(QZSettings::shimano_di2_swap, QZSettings::default_shimano_di2_swap).toBool());
+
+                connect(shimanoDi2Controller, &shimanodi2controller::debug, this, &bluetooth::debug);
+                connect(shimanoDi2Controller, &shimanodi2controller::plus, this, &bluetooth::controllerGearUp);
+                connect(shimanoDi2Controller, &shimanodi2controller::minus, this, &bluetooth::controllerGearDown);
+                shimanoDi2Controller->deviceDiscovered(b);
+                if(homeform::singleton())
+                    homeform::singleton()->setToastRequested(QObject::tr("Shimano Di2 Connected!"));
                 break;
             }
         }

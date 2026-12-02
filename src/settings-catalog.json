@@ -2,7 +2,7 @@
   "$schema": "https://qdomyos-zwift.local/settings-catalog.schema.json",
   "schemaVersion": 1,
   "format": "qdomyos-zwift-settings-catalog",
-  "settingCount": 1069,
+  "settingCount": 1071,
   "pages": [
     {
       "key": "page_custom_gear_table",
@@ -16919,6 +16919,34 @@
       "defaultExpression": "true",
       "options": null,
       "restartRequired": false
+    },
+    {
+      "key": "shimano_di2_controller",
+      "name": "Shimano Di2 (D-FLY)",
+      "description": "Use your Di2 hood buttons to change gears on QZ. In E-TUBE Project, assign one button to D-FLY Ch1 (gear up) and one to D-FLY Ch2 (gear down), then close E-TUBE so the derailleur is free to connect.",
+      "parent": "Shimano Di2 Options",
+      "type": "boolean",
+      "qmlType": "bool",
+      "control": "switch",
+      "visible": true,
+      "defaultValue": false,
+      "defaultExpression": "false",
+      "options": null,
+      "restartRequired": true
+    },
+    {
+      "key": "shimano_di2_swap",
+      "name": "Swap Ch1 / Ch2",
+      "description": "Ch1 becomes gear down and Ch2 gear up.",
+      "parent": "Shimano Di2 Options",
+      "type": "boolean",
+      "qmlType": "bool",
+      "control": "switch",
+      "visible": true,
+      "defaultValue": false,
+      "defaultExpression": "false",
+      "options": null,
+      "restartRequired": true
     }
   ],
   "legacyHierarchy": {
@@ -18648,6 +18676,8 @@
       "speed_power_based": "settings.qml",
       "sportstech_esx500": "settings.qml",
       "sportstech_sx600": "settings.qml",
+      "shimano_di2_controller": "settings.qml",
+      "shimano_di2_swap": "settings.qml",
       "sram_axs_controller": "settings.qml",
       "ss2k_max_resistance": "settings.qml",
       "ss2k_min_resistance": "settings.qml",
@@ -19682,6 +19712,8 @@
       "theme_tile_secondline_textsize": 7382,
       "theme_tile_shadow_color": 7316,
       "theme_tile_shadow_enabled": 7302,
+      "shimano_di2_controller": 15740,
+      "shimano_di2_swap": 15741,
       "thinkrider_controller": 15744,
       "tile_auto_virtual_shifting_climb_order": 5654,
       "tile_auto_virtual_shifting_cruise_order": 5611,
