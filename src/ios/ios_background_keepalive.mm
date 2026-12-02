@@ -212,10 +212,12 @@ NSData *QZSilentWavData() {
                  << "application state" << (int)UIApplication.sharedApplication.applicationState;
     }
 
-    // Don't repeatedly reactivate an audio session during an OS interruption.
-    // After an unsuccessful recovery, limit further attempts to once per 2 s.
-    if (self.interrupted || self.player.isPlaying ||
-        (self.lastRecoveryAttempt >= 0.0 && now - self.lastRecoveryAttempt < 2.0)) {
+    // Bound repeated recovery attempts. Keep the old 10 s retry cadence
+    // during interruptions: iOS does not always deliver an interruption-ended
+    // notification, so do not permanently disable watchdog recovery.
+    const NSTimeInterval retryInterval = self.interrupted ? 10.0 : 2.0;
+    if (self.player.isPlaying ||
+        (self.lastRecoveryAttempt >= 0.0 && now - self.lastRecoveryAttempt < retryInterval)) {
         return;
     }
     self.lastRecoveryAttempt = now;
@@ -241,6 +243,7 @@ NSData *QZSilentWavData() {
         }
     } else {
         self.interrupted = YES;
+        self.lastRecoveryAttempt = NSProcessInfo.processInfo.systemUptime;
         qDebug() << "QZ iOS keepalive: interruption began";
     }
 }
