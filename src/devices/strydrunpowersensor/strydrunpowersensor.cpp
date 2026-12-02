@@ -100,10 +100,12 @@ bool strydrunpowersensor::applyFixedInclination() {
         return false;
 
     // Set measured grade directly: no command rounding or calibration mapping.
-    if (Inclination.value() != grade) {
-        Inclination = grade;
+    const bool changed = Inclination.value() != grade;
+    // clearStats() preserves the current value but clears the accumulated samples.
+    // Feed the fixed grade even when it has not changed; metric handles pause.
+    Inclination.setValue(grade, false, true);
+    if (changed)
         emit inclinationChanged(grade, grade);
-    }
     requestInclination = -100;
     return true;
 }

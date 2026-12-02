@@ -7771,7 +7771,7 @@ void homeform::update() {
                 this->grade_adjusted_pace->setValue(QStringLiteral("N/A"));
             }
             this->grade_adjusted_pace->setSecondLine(tr("Incl: ") +
-                                                     QString::number(inclination, 'f', 1) + QStringLiteral("%"));
+                                                     QString::number(inclination, 'f', fixedGrade ? 2 : 1) + QStringLiteral("%"));
             this->target_power->setValue(
                 QString::number(((treadmill *)bluetoothManager->device())->lastRequestedPower().value(), 'f', 0));
             if (trainProgram && trainProgram->isStarted() && trainProgram->powerOffsetForTrainingProgram() != 0) {
@@ -9809,6 +9809,10 @@ void homeform::update() {
                 currentUpdateJitter = 0;
             }
 
+            // Capture the exact opt-in grade at recording time, without changing legacy integer inclination.
+            const auto *fixedGradeSensor = qobject_cast<strydrunpowersensor *>(bluetoothManager->device());
+            const double fixedGradeSample = fixedGradeSensor && fixedGradeSensor->fixedInclinationActive()
+                ? inclination : -1.0;
             // Check for timer jitter gaps and fill missing SessionLine records (same logic as trainprogram)
             if (!Session.empty() && qAbs(currentUpdateJitter) > 1000) {
                 if (currentUpdateJitter > 1000) {
@@ -9833,6 +9837,7 @@ void homeform::update() {
                             bluetoothManager->device()->CoreBodyTemperature.value(), bluetoothManager->device()->SkinTemperature.value(), bluetoothManager->device()->HeatStrainIndex.value(),
                             0.0, QList<double>());
                         
+                        gapFill.fixedInclinationPct = fixedGradeSample;
                         Session.append(gapFill);
                         qDebug() << "Added gap-filling SessionLine for elapsed time:" << (lastRecordedTime + i);
                     }
@@ -9871,6 +9876,7 @@ void homeform::update() {
                 bluetoothManager->device()->currentHRV().value(),
                 bluetoothManager->device()->getRRIntervalsAndClear());
 
+            s.fixedInclinationPct = fixedGradeSample;
             Session.append(s);
 
             if (lapTrigger) {

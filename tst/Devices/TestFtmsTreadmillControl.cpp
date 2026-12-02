@@ -157,6 +157,16 @@ TEST_F(FixedCadenceTreadmillInclinationTest, PreservesExactGradeAtStartupAndAfte
     EXPECT_DOUBLE_EQ(restarted.currentInclination().value(), 12.28);
 }
 
+TEST_F(FixedCadenceTreadmillInclinationTest, ResamplesUnchangedGradeAfterStatsReset) {
+    strydrunpowersensor sensor(false, false, false);
+    sensor.clearStats();
+    sensor.setPaused(false);
+    sensor.changeInclination(3.0, 3.0);
+    EXPECT_DOUBLE_EQ(sensor.currentInclination().value(), 12.28);
+    EXPECT_DOUBLE_EQ(sensor.currentInclination().average(), 12.28);
+    EXPECT_DOUBLE_EQ(sensor.currentInclination().max(), 12.28);
+}
+
 TEST_F(FixedCadenceTreadmillInclinationTest, LeavesOtherModesAndDisabledSettingUnchanged) {
     {
         strydrunpowersensor accessory(false, false, true);
