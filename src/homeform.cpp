@@ -94,6 +94,23 @@ void makeBundledCopyWritable(const QString &path) {
     }
 }
 
+// The text of a speed preset tile. The default labels ("5km/h" in qzsettings.cpp, "5 km/h" in settings.qml)
+// are English and in km/h: while the user keeps the default label, the tile shows its speed
+// value in the unit and language of the app. Any other label is shown as it is.
+QString speedPresetTileLabel(const QString &label, QString defaultLabel, double kmh, bool miles) {
+    if (QString(label).remove(QLatin1Char(' ')) != defaultLabel.remove(QLatin1Char(' '))) {
+        return label;
+    }
+    QString value = QString::number(miles ? kmh * 0.621371 : kmh, 'f', 1);
+    if (value.endsWith(QStringLiteral(".0"))) {
+        value.chop(2);
+    }
+    // the same strings as the speed fields of the tiles settings page, so no new strings
+    return value + QLatin1Char(' ') +
+           (miles ? QCoreApplication::translate("settings-tiles", "mph")
+                  : QCoreApplication::translate("settings-tiles", "km/h"));
+}
+
 QString uploadActivityLabelFromSport(FIT_SPORT sport) {
     switch (sport) {
     case FIT_SPORT_RUNNING:
@@ -530,15 +547,12 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
 #ifdef Q_OS_IOS
     const int labelFontSize = 14;
     const int valueElapsedFontSize = 36;
-    const int valueTimeFontSize = 26;
 #elif defined Q_OS_ANDROID
     const int labelFontSize = 16;
     const int valueElapsedFontSize = 36;
-    const int valueTimeFontSize = 26;
 #else
     const int labelFontSize = 10;
     const int valueElapsedFontSize = 30;
-    const int valueTimeFontSize = 22;
 #endif
 
     stravaAuthWebVisible = false;
@@ -648,7 +662,7 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
                        false, QStringLiteral("moving_time"), valueElapsedFontSize, labelFontSize);
     datetime = new DataObject(QString(), QStringLiteral("icons/icons/clock.png"),
                               QTime::currentTime().toString(QStringLiteral("hh:mm:ss")), false,
-                              QStringLiteral("datetime"), valueTimeFontSize, labelFontSize);
+                              QStringLiteral("datetime"), valueElapsedFontSize, labelFontSize);
     lapElapsed = new DataObject(QString(), QStringLiteral("icons/icons/clock.png"),
                                 QStringLiteral("0:00:00"), false, QStringLiteral("lapElapsed"), valueElapsedFontSize,
                                 labelFontSize);
@@ -687,7 +701,7 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
                                               QStringLiteral("0"), true, QStringLiteral("autoVirtualShiftingCruise"), 48, labelFontSize, QStringLiteral("white"), QLatin1String(""), 0, true, "Cruise", QStringLiteral("red"));
     autoVirtualShiftingClimb = new DataObject(QString(), QStringLiteral("icons/icons/inclination.png"),
                                              QStringLiteral("0"), true, QStringLiteral("autoVirtualShiftingClimb"), 48, labelFontSize, QStringLiteral("white"), QLatin1String(""), 0, true, "Climb", QStringLiteral("red"));
-    autoVirtualShiftingSprint = new DataObject(QStringLiteral("Sprint"), QStringLiteral("icons/icons/watt.png"),
+    autoVirtualShiftingSprint = new DataObject(QString(), QStringLiteral("icons/icons/watt.png"),
                                               QStringLiteral("0"), true, QStringLiteral("autoVirtualShiftingSprint"), 48, labelFontSize, QStringLiteral("white"), QLatin1String(""), 0, true, "Sprint", QStringLiteral("red"));
     powerAvg = new DataObject(QString(), QStringLiteral("icons/icons/watt.png"),
                              QStringLiteral("0"), true, QStringLiteral("powerAvg"), 48, labelFontSize, QStringLiteral("white"), QLatin1String(""), 0, true, tr("Off"), QStringLiteral("grey"));
@@ -709,8 +723,6 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
     stepCount =
         new DataObject(QString(), QStringLiteral("icons/icons/pace.png"),
                        QStringLiteral("0"), false, QStringLiteral("step_count"), 48, labelFontSize);
-
-    setTileNames();
 
     ergMode = new DataObject(
         "", "", "", false, QStringLiteral("erg_mode"), 48, labelFontSize, QStringLiteral("white"),
@@ -858,36 +870,37 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
         settings.value(QZSettings::tile_preset_powerzone_7_label, QZSettings::default_tile_preset_powerzone_7_label).toString(),
         settings.value(QZSettings::tile_preset_powerzone_7_color, QZSettings::default_tile_preset_powerzone_7_color).toString());
 
-    tile_hr_time_in_zone_1 = new DataObject(QStringLiteral("HR Zone 1+"), QStringLiteral("icons/icons/heart_red.png"),
+    tile_hr_time_in_zone_1 = new DataObject(QString(), QStringLiteral("icons/icons/heart_red.png"),
                                             QStringLiteral("0:00:00"), false, QStringLiteral("tile_hr_time_in_zone_1"), valueElapsedFontSize, labelFontSize);
 
-    tile_hr_time_in_zone_2 = new DataObject(QStringLiteral("HR Zone 2+"), QStringLiteral("icons/icons/heart_red.png"),
+    tile_hr_time_in_zone_2 = new DataObject(QString(), QStringLiteral("icons/icons/heart_red.png"),
                                             QStringLiteral("0:00:00"), false, QStringLiteral("tile_hr_time_in_zone_2"), valueElapsedFontSize, labelFontSize);
 
-    tile_hr_time_in_zone_3 = new DataObject(QStringLiteral("HR Zone 3+"), QStringLiteral("icons/icons/heart_red.png"),
+    tile_hr_time_in_zone_3 = new DataObject(QString(), QStringLiteral("icons/icons/heart_red.png"),
                                             QStringLiteral("0:00:00"), false, QStringLiteral("tile_hr_time_in_zone_3"), valueElapsedFontSize, labelFontSize);
 
-    tile_hr_time_in_zone_4 = new DataObject(QStringLiteral("HR Zone 4+"), QStringLiteral("icons/icons/heart_red.png"),
+    tile_hr_time_in_zone_4 = new DataObject(QString(), QStringLiteral("icons/icons/heart_red.png"),
                                             QStringLiteral("0:00:00"), false, QStringLiteral("tile_hr_time_in_zone_4"), valueElapsedFontSize, labelFontSize);
 
-    tile_hr_time_in_zone_5 = new DataObject(QStringLiteral("HR Zone 5"), QStringLiteral("icons/icons/heart_red.png"),
+    tile_hr_time_in_zone_5 = new DataObject(QString(), QStringLiteral("icons/icons/heart_red.png"),
                                             QStringLiteral("0:00:00"), false, QStringLiteral("tile_hr_time_in_zone_5"), valueElapsedFontSize, labelFontSize);
 
-    tile_heat_time_in_zone_1 = new DataObject(QStringLiteral("Heat Zone 1"), QStringLiteral("icons/icons/fan.png"),
+    tile_heat_time_in_zone_1 = new DataObject(QString(), QStringLiteral("icons/icons/fan.png"),
                                               QStringLiteral("0:00:00"), false, QStringLiteral("tile_heat_time_in_zone_1"), valueElapsedFontSize, labelFontSize);
 
-    tile_heat_time_in_zone_2 = new DataObject(QStringLiteral("Heat Zone 2"), QStringLiteral("icons/icons/fan.png"),
+    tile_heat_time_in_zone_2 = new DataObject(QString(), QStringLiteral("icons/icons/fan.png"),
                                               QStringLiteral("0:00:00"), false, QStringLiteral("tile_heat_time_in_zone_2"), valueElapsedFontSize, labelFontSize);
 
-    tile_heat_time_in_zone_3 = new DataObject(QStringLiteral("Heat Zone 3"), QStringLiteral("icons/icons/fan.png"),
+    tile_heat_time_in_zone_3 = new DataObject(QString(), QStringLiteral("icons/icons/fan.png"),
                                               QStringLiteral("0:00:00"), false, QStringLiteral("tile_heat_time_in_zone_3"), valueElapsedFontSize, labelFontSize);
 
-    tile_heat_time_in_zone_4 = new DataObject(QStringLiteral("Heat Zone 4"), QStringLiteral("icons/icons/fan.png"),
+    tile_heat_time_in_zone_4 = new DataObject(QString(), QStringLiteral("icons/icons/fan.png"),
                                               QStringLiteral("0:00:00"), false, QStringLiteral("tile_heat_time_in_zone_4"), valueElapsedFontSize, labelFontSize);
 
-    coreTemperature = new DataObject(QStringLiteral("Core Temp"), QStringLiteral("icons/icons/heart_red.png"),
+    coreTemperature = new DataObject(QString(), QStringLiteral("icons/icons/heart_red.png"),
                                   QStringLiteral("0"), false, QStringLiteral("coretemperature"), 48, labelFontSize, QStringLiteral("white"), QLatin1String(""));
 
+    setTileNames();
 
     if (!settings.value(QZSettings::top_bar_enabled, QZSettings::default_top_bar_enabled).toBool()) {
 
@@ -1215,8 +1228,6 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
                 setToastRequested(message);
             });
     fitProcessor->processDirectory(getWritableAppDir() + "fit");
-
-    m_speech.setLocale(QLocale::English);
 
 #if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     QBluetoothDeviceInfo b;
@@ -2641,8 +2652,68 @@ void homeform::onToastRequested(QString message) {
 
     // Use TTS if enabled
     if (settings.value(QZSettings::tts_enabled, QZSettings::default_tts_enabled).toBool()) {
-        m_speech.say(message);
+        m_toastSaidByTts = message;
+        speak(message);
     }
+}
+
+// The spoken texts are translated, so they are spoken with a voice of the language of the loaded
+// translation: each translation names its language in the string below, and without a translation
+// (or with an empty one) it stays "en". The voice is chosen once the engine is ready - on Android it
+// binds after the constructor and a language set before that is dropped - and again when the
+// translation changes. English when the engine has no voice for the language; then the language is
+// tried again on the next phrase, so a voice installed meanwhile is picked up without a restart.
+void homeform::speak(const QString &text) {
+    //: Text-to-speech: not a word to translate - the code of the language of this translation, such as "de", "pt_BR" or "zh_CN". The voice that reads the translated texts aloud is chosen by it.
+    QString language = tr("en", "TTS voice language").trimmed();
+
+    if (language != m_speechLanguage && m_speech.state() == QTextToSpeech::Ready) {
+        QLocale locale(language);
+        // English, or a code QLocale does not know (C), is spoken with the English voice.
+        bool wanted = locale.language() != QLocale::English && locale.language() != QLocale::C;
+        // setLocale() emits localeChanged only when the engine took the language. Since Qt 6 it also
+        // returns without the signal when the engine already has this language (qtexttospeech.cpp
+        // v6.8.0:1187-1188), so that case counts as taken too.
+        bool taken = wanted && m_speech.locale() == locale;
+        if (wanted) {
+            QMetaObject::Connection c =
+                connect(&m_speech, &QTextToSpeech::localeChanged, this, [&taken]() { taken = true; });
+            m_speech.setLocale(locale);
+            disconnect(c);
+        }
+        if (!taken) {
+            m_speech.setLocale(QLocale::English);
+        }
+        if (taken || !wanted) {
+            m_speechLanguage = language;
+        }
+        qDebug() << "tts language" << language << "voice of the language" << taken << "voice"
+                 << m_speech.voice().name();
+    }
+    m_speech.say(text);
+}
+
+// A toast is drawn by QML only, so a screen reader says nothing about it. Qt 5.15 cannot announce:
+// QAccessibleAnnouncementEvent and Accessible.announce() come with Qt 6.8, and Android and iOS get them
+// from Qt 6.9.2 (6.8.5 LTS) - as the same TYPE_ANNOUNCEMENT event and UIAccessibilityAnnouncementNotification
+// as here. Nothing without a screen reader.
+void homeform::announceForAccessibility(const QString &text) {
+    // only the next toast can be the one TTS has just said
+    const bool saidByTts = (text == m_toastSaidByTts);
+    m_toastSaidByTts.clear();
+    if (text.isEmpty() || saidByTts) {
+        return;
+    }
+#ifdef Q_OS_ANDROID
+    QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity",
+                                              "announceForAccessibility", "(Ljava/lang/String;)V",
+                                              QAndroidJniObject::fromString(text).object<jstring>());
+#endif
+#ifdef Q_OS_IOS
+#ifndef IO_UNDER_QT
+    lockscreen::announceForAccessibility(text.toUtf8().constData());
+#endif
+#endif
 }
 
 void homeform::onTrainingProgramIntervalTransition() {
@@ -2985,6 +3056,17 @@ void homeform::setTileNames() {
     biggearsMinus->setName(tr("GearsMinus"));
     autoVirtualShiftingCruise->setName(tr("Cruise"));
     autoVirtualShiftingClimb->setName(tr("Climb"));
+    autoVirtualShiftingSprint->setName(tr("Sprint"));
+    // the text on these button tiles: the name above is read by a screen reader only
+    //: Button tile on the home page: one virtual gear up
+    biggearsPlus->setLargeButtonLabel(tr("Gear +"));
+    //: Button tile on the home page: one virtual gear down
+    biggearsMinus->setLargeButtonLabel(tr("Gear -"));
+    autoVirtualShiftingCruise->setLargeButtonLabel(tr("Cruise"));
+    autoVirtualShiftingClimb->setLargeButtonLabel(tr("Climb"));
+    autoVirtualShiftingSprint->setLargeButtonLabel(tr("Sprint"));
+    //: Button tile on the home page: turns the ERG mode (the trainer holds the target power) on and off
+    ergMode->setLargeButtonLabel(tr("ERG MODE"));
     powerAvg->setName(tr("Power Avg"));
     hrv->setName(tr("HRV (ms)"));
     pidHR->setName(tr("PID Heart"));
@@ -2993,6 +3075,60 @@ void homeform::setTileNames() {
     groundContactMS->setName(tr("Ground C.(ms)"));
     verticalOscillationMM->setName(tr("Vert.Osc.(mm)"));
     stepCount->setName(tr("Step Count"));
+    setHrZoneTileNames(settings.value(QZSettings::tile_hr_time_in_zone_individual_mode,
+                                      QZSettings::default_tile_hr_time_in_zone_individual_mode)
+                           .toBool());
+    //: Tile title: time spent in heat zone %1, from a CORE body temperature sensor
+    const QString heatZone = tr("Heat Zone %1");
+    tile_heat_time_in_zone_1->setName(heatZone.arg(1));
+    tile_heat_time_in_zone_2->setName(heatZone.arg(2));
+    tile_heat_time_in_zone_3->setName(heatZone.arg(3));
+    tile_heat_time_in_zone_4->setName(heatZone.arg(4));
+    //: Tile title: core body temperature, from a CORE sensor
+    coreTemperature->setName(tr("Core Temp"));
+
+    // The speed preset buttons: the default label follows the unit and the language
+    preset_speed_1->setLargeButtonLabel(speedPresetTileLabel(
+        settings.value(QZSettings::tile_preset_speed_1_label, QZSettings::default_tile_preset_speed_1_label).toString(),
+        QZSettings::default_tile_preset_speed_1_label,
+        settings.value(QZSettings::tile_preset_speed_1_value, QZSettings::default_tile_preset_speed_1_value).toDouble(),
+        miles));
+    preset_speed_2->setLargeButtonLabel(speedPresetTileLabel(
+        settings.value(QZSettings::tile_preset_speed_2_label, QZSettings::default_tile_preset_speed_2_label).toString(),
+        QZSettings::default_tile_preset_speed_2_label,
+        settings.value(QZSettings::tile_preset_speed_2_value, QZSettings::default_tile_preset_speed_2_value).toDouble(),
+        miles));
+    preset_speed_3->setLargeButtonLabel(speedPresetTileLabel(
+        settings.value(QZSettings::tile_preset_speed_3_label, QZSettings::default_tile_preset_speed_3_label).toString(),
+        QZSettings::default_tile_preset_speed_3_label,
+        settings.value(QZSettings::tile_preset_speed_3_value, QZSettings::default_tile_preset_speed_3_value).toDouble(),
+        miles));
+    preset_speed_4->setLargeButtonLabel(speedPresetTileLabel(
+        settings.value(QZSettings::tile_preset_speed_4_label, QZSettings::default_tile_preset_speed_4_label).toString(),
+        QZSettings::default_tile_preset_speed_4_label,
+        settings.value(QZSettings::tile_preset_speed_4_value, QZSettings::default_tile_preset_speed_4_value).toDouble(),
+        miles));
+    preset_speed_5->setLargeButtonLabel(speedPresetTileLabel(
+        settings.value(QZSettings::tile_preset_speed_5_label, QZSettings::default_tile_preset_speed_5_label).toString(),
+        QZSettings::default_tile_preset_speed_5_label,
+        settings.value(QZSettings::tile_preset_speed_5_value, QZSettings::default_tile_preset_speed_5_value).toDouble(),
+        miles));
+}
+
+// The heart rate zone tiles show the time in zone N and above ("N+"), or in zone N only
+void homeform::setHrZoneTileNames(bool individualMode) {
+    DataObject *tiles[] = {tile_hr_time_in_zone_1, tile_hr_time_in_zone_2, tile_hr_time_in_zone_3,
+                           tile_hr_time_in_zone_4, tile_hr_time_in_zone_5};
+    for (int i = 0; i < 5; i++) {
+        // zone 5 is the last one, "5+" would be the same
+        if (individualMode || i == 4) {
+            //: Tile title: time spent in heart rate zone %1 only
+            tiles[i]->setName(tr("HR Zone %1").arg(i + 1));
+        } else {
+            //: Tile title: time spent in heart rate zone %1 and in the zones above it
+            tiles[i]->setName(tr("HR Zone %1+").arg(i + 1));
+        }
+    }
 }
 
 bool homeform::floatingMetricsSupported() {
@@ -4333,7 +4469,7 @@ void homeform::sortTiles() {
             if (settings.value(QZSettings::tile_cadence_enabled, true).toBool() &&
                 settings.value(QZSettings::tile_cadence_order, 0).toInt() == i) {
                 cadence->setGridId(i);
-                cadence->setName("Stroke Rate");
+                cadence->setName(tr("Stroke Rate"));
                 dataList.append(cadence);
             }
 
@@ -4736,7 +4872,8 @@ void homeform::sortTiles() {
             if (settings.value(QZSettings::tile_inclination_enabled, true).toBool() &&
                 settings.value(QZSettings::tile_inclination_order, 29).toInt() == i) {
                 inclination->setGridId(i);
-                inclination->setName("Sequence");
+                //: Tile title on a jump rope: jumps in a row without a miss
+                inclination->setName(tr("Sequence"));
                 dataList.append(inclination);
             }
 
@@ -4890,7 +5027,7 @@ void homeform::sortTiles() {
                         .toInt() == i) {
 
                 stepCount->setGridId(i);
-                stepCount->setName("Jumps Count");
+                stepCount->setName(tr("Jumps Count"));
                 dataList.append(stepCount);
             }
 
@@ -5461,7 +5598,10 @@ void homeform::moveTile(QString name, int newIndex, int oldIndex) {
 
         // Some DataObject m_ids don't match their QZSettings _order key (camelCase vs snake_case).
         // This lambda returns the correct settings key for a given DataObject.
-        auto orderKey = [](const DataObject *d) -> QString {
+        auto orderKey = [this](const DataObject *d) -> QString {
+            // These two tiles share the m_id "pace" with the pace tile, so the m_id can't tell them apart
+            if (d == pace_last500m) return QZSettings::tile_pace_last500m_order;
+            if (d == target_pace) return QZSettings::tile_target_pace_order;
             static const QHash<QString, QString> overrides = {
                 {QStringLiteral("avgWattLap"),          QStringLiteral("tile_avg_watt_lap_order")},
                 {QStringLiteral("joul"),                QStringLiteral("tile_jouls_order")},
@@ -5469,25 +5609,49 @@ void homeform::moveTile(QString name, int newIndex, int oldIndex) {
                 {QStringLiteral("stride_length"),       QStringLiteral("tile_instantaneous_stride_length_order")},
                 {QStringLiteral("external_inclination"),QStringLiteral("tile_ext_incline_order")},
                 {QStringLiteral("target_inclination"),  QStringLiteral("tile_target_incline_order")},
+                {QStringLiteral("nextrows"),            QStringLiteral("tile_nextrowstrainprogram_order")},
+                {QStringLiteral("powerAvg"),            QStringLiteral("tile_power_avg_order")},
+                {QStringLiteral("autoVirtualShiftingCruise"), QStringLiteral("tile_auto_virtual_shifting_cruise_order")},
+                {QStringLiteral("autoVirtualShiftingClimb"),  QStringLiteral("tile_auto_virtual_shifting_climb_order")},
+                {QStringLiteral("autoVirtualShiftingSprint"), QStringLiteral("tile_auto_virtual_shifting_sprint_order")},
+                // both gear tiles use one key: sortTiles() puts them on two places next to each other
+                {QStringLiteral("biggearsplus"),        QStringLiteral("tile_biggears_order")},
+                {QStringLiteral("biggearsminus"),       QStringLiteral("tile_biggears_order")},
             };
             auto it = overrides.constFind(d->m_id);
             if (it != overrides.constEnd()) return it.value();
+            // the time in zone tiles already have the "tile_" prefix in their m_id
+            if (d->m_id.startsWith(QStringLiteral("tile_")))
+                return d->m_id.toLower() + QStringLiteral("_order");
             return QStringLiteral("tile_") + d->m_id.toLower() + QStringLiteral("_order");
         };
 
-        int i = 0;
+        // The new order of the tiles: the moved tile at newIndex
+        QList<DataObject *> order;
         foreach (QObject *d, dataList) {
-            if (i == newIndex) {
-                settings.setValue(orderKey(current), i);
-                i++;
-            }
-            if (((DataObject *)d)->name().compare(name)) {
-                settings.setValue(orderKey((DataObject *)d), i);
-                i++;
+            if (d != current)
+                order.append((DataObject *)d);
+        }
+        order.insert(qBound(0, newIndex, order.size()), current);
+
+        // The two gear tiles share one key: sortTiles() shows them next to each other, on the
+        // places key - 1 and key. Keep the pair together, around the gear tile that was moved
+        bool swap = settings.value(QZSettings::tile_biggears_swap, QZSettings::default_tile_biggears_swap).toBool();
+        DataObject *firstGear = swap ? biggearsPlus : biggearsMinus;
+        DataObject *secondGear = swap ? biggearsMinus : biggearsPlus;
+        if (order.contains(firstGear) && order.contains(secondGear)) {
+            if (current == firstGear) {
+                order.removeOne(secondGear);
+                order.insert(order.indexOf(firstGear) + 1, secondGear);
+            } else {
+                order.removeOne(firstGear);
+                order.insert(order.indexOf(secondGear), firstGear);
             }
         }
-        if (i <= newIndex) {
-            settings.setValue(orderKey(current), newIndex);
+
+        // the second gear tile is written after the first one, so the shared key gets its place
+        for (int i = 0; i < order.size(); i++) {
+            settings.setValue(orderKey(order.at(i)), i);
         }
 
         // very dirty, but i needed a way to synchronize QML with C++
@@ -5554,6 +5718,10 @@ void homeform::deviceConnected(QBluetoothDeviceInfo b) {
         !settings.value(QZSettings::ant_heart, QZSettings::default_ant_heart).toBool()) {
         QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/WearableController", "start",
                                                   "(Landroid/content/Context;)V", QtAndroid::androidContext().object());
+        const bool firstWearHeartSetup = !wearHeartUsed;
+        wearHeartUsed = true;
+        if (firstWearHeartSetup && watchAutoSleep())
+            setWatchAwake(false); // the watch sleeps until a workout starts
     }
 #endif
 
@@ -6736,7 +6904,8 @@ void homeform::Start_inner(bool send_event_to_device) {
     clearTargetPowerOverride();
 
     if (settings.value(QZSettings::tts_enabled, QZSettings::default_tts_enabled).toBool())
-        m_speech.say("Start pressed");
+        //: Text-to-speech: spoken when the workout is started or resumed with the Start button.
+        speak(tr("Start pressed"));
 
     if (!paused && !stopped) {
         paused = true;
@@ -6765,6 +6934,11 @@ void homeform::Start_inner(bool send_event_to_device) {
         if (bluetoothManager->device() && send_event_to_device) {
             bluetoothManager->device()->start();
         }
+
+        if (watchLongBreak(QDateTime::currentDateTime()))
+            watchWorkoutStarted = false;
+        watchActiveAt = QDateTime::currentDateTime();
+        setWatchAwake(true, !watchWorkoutStarted);
 
         if (stopped) {
             trainProgram->restart();
@@ -6907,6 +7081,11 @@ void homeform::Stop() {
 
     qDebug() << QStringLiteral("Stop pressed - paused") << paused << QStringLiteral("stopped") << stopped;
 
+    watchActiveAt = QDateTime();
+    watchWorkoutStarted = false;
+    if (watchAwake && watchAutoSleep())
+        setWatchAwake(false);
+
     const auto device = bluetoothManager ? bluetoothManager->device() : nullptr;
     auto treadmillDevice = device && device->deviceType() == TREADMILL
         ? static_cast<treadmill *>(device) : nullptr;
@@ -6935,7 +7114,8 @@ void homeform::Stop() {
 #endif
 
     if (settings.value(QZSettings::tts_enabled, QZSettings::default_tts_enabled).toBool())
-        m_speech.say("Stop pressed");
+        //: Text-to-speech: spoken when the workout is stopped with the Stop button.
+        speak(tr("Stop pressed"));
 
     if (bluetoothManager->device()) {
         bluetoothManager->device()->stop(false);
@@ -7133,9 +7313,69 @@ void homeform::handleRestoreDefaultWheelDiameter() {
     }
 }
 
+// QZ for Wear OS sends heart rate only during a workout: awake from Start (or the equipment
+// moving) until Stop, or 5 minutes after it stopped moving. Wakes repeat every minute because
+// the watch falls asleep by itself 3 minutes after the last one (so a dead phone can't leave
+// it running). A watch app that doesn't know these messages ignores them.
+// start: the first Start or movement of a workout, not a resume after a pause or HR sleep.
+// Only a new workout (or one after a break of 30 minutes or more) overrides a manual STOP on the watch.
+void homeform::setWatchAwake(bool awake, bool start) {
+#ifdef Q_OS_ANDROID
+    if (!wearHeartUsed)
+        return;
+    start = awake && start;
+    if (start)
+        watchWorkoutStarted = true;
+    watchAwake = awake;
+    if (awake)
+        watchLastWake = QDateTime::currentDateTime();
+    qDebug() << "watch heart rate" << (awake ? (start ? "start" : "wake") : "sleep");
+    QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/WearableController", "setWatchAwake",
+                                              "(Landroid/content/Context;ZZ)V",
+                                              QtAndroid::androidContext().object(), (jboolean)awake,
+                                              (jboolean)start);
+#else
+    Q_UNUSED(awake);
+    Q_UNUSED(start);
+#endif
+}
+
+// Off: the watch stays awake whenever QZ runs on the phone (workouts without speed or cadence)
+bool homeform::watchAutoSleep() const {
+    return QSettings().value(QZSettings::wear_hr_auto_sleep, QZSettings::default_wear_hr_auto_sleep).toBool();
+}
+
+// A break of 30 minutes or more counts as a new workout even without Stop, so a STOP pressed on
+// the watch earlier doesn't keep it off when walking again later with QZ still open.
+bool homeform::watchLongBreak(const QDateTime &now) const {
+    return watchActiveAt.isValid() && watchActiveAt.secsTo(now) >= 30 * 60;
+}
+
+void homeform::watchHeartTick() {
+    if (!wearHeartUsed)
+        return;
+    const QDateTime now = QDateTime::currentDateTime();
+    bluetoothdevice *dev = bluetoothManager ? bluetoothManager->device() : nullptr;
+    // movement keeps it awake only during a workout: speed or cadence left over after Stop (or
+    // while paused) does not wake the watch again
+    const bool moving = dev && !stopped && !paused &&
+                        (dev->currentSpeed().value() > 0 || dev->currentCadence().value() > 0);
+    if (moving && watchLongBreak(now))
+        watchWorkoutStarted = false;
+    if (moving)
+        watchActiveAt = now;
+    const bool newWorkout = moving && !watchWorkoutStarted;
+    const bool wanted = !watchAutoSleep() || (watchActiveAt.isValid() && watchActiveAt.secsTo(now) < 5 * 60);
+    if (wanted && (newWorkout || !watchAwake || !watchLastWake.isValid() || watchLastWake.secsTo(now) >= 60))
+        setWatchAwake(true, newWorkout);
+    else if (!wanted && watchAwake)
+        setWatchAwake(false);
+}
+
 void homeform::update() {
 
     QSettings settings;
+    watchHeartTick();
     double currentHRZone = 1;
     double ftpZone = 1;
 
@@ -7277,21 +7517,7 @@ void homeform::update() {
         }
 
         // Update labels based on mode
-        if (individual_mode) {
-            // Individual mode: show specific zone labels
-            tile_hr_time_in_zone_1->setName(QStringLiteral("HR Zone 1"));
-            tile_hr_time_in_zone_2->setName(QStringLiteral("HR Zone 2"));
-            tile_hr_time_in_zone_3->setName(QStringLiteral("HR Zone 3"));
-            tile_hr_time_in_zone_4->setName(QStringLiteral("HR Zone 4"));
-            tile_hr_time_in_zone_5->setName(QStringLiteral("HR Zone 5"));
-        } else {
-            // Progressive mode: show cumulative zone labels
-            tile_hr_time_in_zone_1->setName(QStringLiteral("HR Zone 1+"));
-            tile_hr_time_in_zone_2->setName(QStringLiteral("HR Zone 2+"));
-            tile_hr_time_in_zone_3->setName(QStringLiteral("HR Zone 3+"));
-            tile_hr_time_in_zone_4->setName(QStringLiteral("HR Zone 4+"));
-            tile_hr_time_in_zone_5->setName(QStringLiteral("HR Zone 5"));
-        }
+        setHrZoneTileNames(individual_mode);
 
         // Update the UI for each tile
         tile_hr_time_in_zone_1->setValue(QTime(0, 0, 0).addSecs(display_zone1).toString("h:mm:ss"));
@@ -9623,7 +9849,7 @@ void homeform::update() {
                                      QString::number(bluetoothManager->device()->wattKg().max(), 'f', 1));
 
                         qDebug() << "tts" << s;
-                        m_speech.say(s);
+                        speak(s);
                     } else if (bluetoothManager->device()->deviceType() == TREADMILL &&
                                bluetoothManager->device()->currentSpeed().value() != tts_speed_played &&
                                settings.value(QZSettings::tts_act_speed, QZSettings::default_tts_act_speed).toBool()) {
@@ -9638,7 +9864,7 @@ void homeform::update() {
                                                            'f', 1)) +
                                  (description ? tr(" miles per hour") : ""));
                         qDebug() << "tts" << s;
-                        m_speech.say(s);
+                        speak(s);
                     }
                 }
             }
@@ -12788,6 +13014,8 @@ void homeform::loadSettings(const QUrl &filename) {
     // Emit signal when settings are loaded as they might contain user profile changes
     if (homeform::singleton()) {
         emit homeform::singleton()->userProfileChanged();
+        // the file has its own profile_name
+        emit homeform::singleton()->profileNameChanged();
     }
 }
 
@@ -12796,6 +13024,8 @@ void homeform::restoreSettings() {
     QZSettings::restoreAll(); 
     // Emit signal when settings are restored as this might affect user profiles
     emit userProfileChanged();
+    // restoreAll puts back the default profile_name
+    emit profileNameChanged();
 }
 
 QString homeform::getProfileDir() {
@@ -12810,6 +13040,7 @@ void homeform::saveProfile(QString profilename) {
 
     QSettings settings;
     settings.setValue(QZSettings::profile_name, profilename);
+    emit profileNameChanged();
     QSettings settings2Save(path + "/" + profilename + QStringLiteral(".qzs"), QSettings::IniFormat);
     auto settigsAllKeys = settings.allKeys();
     for (const QString &s : qAsConst(settigsAllKeys)) {

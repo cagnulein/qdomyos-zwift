@@ -35,9 +35,12 @@ In a confirmed support case, an older Play Store build did not appear in Health 
 
 ## QZ cannot find my Bluetooth fitness device on Android. Which permissions should I check?
 
-If the device is powered on, is not connected to another app, and still does not appear in QZ on Android, verify that Bluetooth and Location are enabled and that QZ has the requested Bluetooth and location permissions. If Android offers precise location access, allow it, then return to QZ and refresh the device list.
+If the device is powered on, is not connected to another app, and still does not appear in QZ on Android, check the permissions appropriate to your Android version:
 
-QZ's Android build requests Bluetooth discovery/connection and location permissions. In a confirmed support case, a bike that was otherwise ready to connect appeared immediately after precise location permission was granted.
+- **Android 12 and later:** enable Bluetooth and allow QZ's **Nearby devices** permission. The current Android manifest declares Bluetooth scanning with `neverForLocation` and limits location permissions to Android 11 and older.
+- **Android 11 and older:** enable Bluetooth, Location services and the required Location permission for Bluetooth LE scanning. If precise location is offered and required by the installed build, allow it and refresh the device list. In a confirmed support case, granting precise location permission restored discovery.
+
+**Contacts and photos permissions are not required for Bluetooth equipment discovery.** If the bike still does not appear, use an independent scanner such as nRF Connect with the bike awake and other fitness apps closed. Make sure the scanner has its own required Bluetooth permissions.
 
 ## How can I resize QZ's floating window on Android to show more metrics?
 

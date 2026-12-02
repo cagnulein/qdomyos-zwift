@@ -48,6 +48,7 @@ public class Usbserial {
     static boolean localSerialMode = false;
     static byte[] receiveData = new byte[4096];
     static int lastReadLen = 0;
+    static int usbPermissionAskedDeviceId = -1;
     static final String[] localSerialCandidates = {
         "/dev/ttyS4",
         "/dev/ttyS0",
@@ -73,7 +74,7 @@ public class Usbserial {
         open(context, 2400); // Default baud rate for Computrainer
     }
 
-    // Keep the original JNI void signatures for Daum, Computrainer and CSAFE.
+    // Keep the original JNI void open() signatures for Computrainer and Daum.
     public static void open(Context context, int baudRate) {
         openInternal(context, baudRate, "", false);
     }
@@ -86,7 +87,19 @@ public class Usbserial {
         return openInternal(context, baudRate, "", true);
     }
 
+    // CSAFE (Serialport.cpp) needs to know whether the port opened. Its thread tries again every 5 s, so the USB
+    // permission is asked only once for each plugging in of the adapter (Android gives the device a new id every
+    // time) and once per start of QZ: after a "deny" no sound and dialog every 5-10 s.
+    public static boolean openCsafe(Context context, int baudRate, String devicePath) {
+        return openInternal(context, baudRate, devicePath, false, true);
+    }
+
     private static boolean openInternal(Context context, int baudRate, String devicePath, boolean configureControlLines) {
+        return openInternal(context, baudRate, devicePath, configureControlLines, false);
+    }
+
+    private static boolean openInternal(Context context, int baudRate, String devicePath, boolean configureControlLines,
+                                        boolean askOncePerDevice) {
         close();
 
         if (devicePath != null && (devicePath.startsWith("/dev/") || devicePath.equalsIgnoreCase("auto"))) {
@@ -107,6 +120,14 @@ public class Usbserial {
         // Open a connection to the first available driver.
         UsbSerialDriver driver = availableDrivers.get(0);
         if (!manager.hasPermission(driver.getDevice())) {
+            if (askOncePerDevice) {
+                int deviceId = driver.getDevice().getDeviceId();
+                if (deviceId == usbPermissionAskedDeviceId) {
+                    QLog.d("QZ","UsbSerial no USB permission, already asked for this device");
+                    return false;
+                }
+                usbPermissionAskedDeviceId = deviceId;
+            }
             Uri notification = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
             RingtoneManager.getRingtone(context, notification).play();
 

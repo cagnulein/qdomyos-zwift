@@ -18,6 +18,19 @@ If speed is updating but distance is still not behaving correctly, check **QZ Se
 
 In a confirmed support case, the session/distance started working after correcting these settings. QZ's current treadmill implementation also calculates distance from speed when `Treadmill Direct Distance` is disabled.
 
+## BH Fitness LX90TFT: distance is too low or the workout timer stays at zero
+
+On a BH Fitness LX90TFT (Bluetooth name starting with `T01_`), a confirmed support case showed that the treadmill's direct distance counter could report roughly one tenth of the distance shown on the console. QZ could also enter automatic pause if the session was started before the belt began moving.
+
+1. Open **QZ Settings > Treadmill Options** and disable **Treadmill Direct Distance**.
+2. Fully close and restart QZ.
+3. Start the treadmill from its own console before pressing **Play** in QZ.
+4. Check that the QZ workout timer advances and compare the recorded distance with the treadmill console.
+
+With these steps, the user confirmed that QZ and the console reported the same distance. QZ calculates distance from speed over time instead of using the treadmill's direct counter.
+
+This workaround addresses workout recording, not remote speed control. On the tested LX90TFT firmware, FTMS Set Target Speed returned an unsupported-operation response; incline control was reported to work. Do not assume that other BH Fitness models or firmware versions have the same capabilities.
+
 ## My Horizon treadmill connects to QZ but behaves incorrectly or does not expose all expected data/control. What should I try?
 
 Some Horizon treadmills expose both Horizon's proprietary Bluetooth service and the standard FTMS service. If QZ connects but the treadmill behaves incorrectly, try forcing QZ to use FTMS instead of the proprietary Horizon protocol.
@@ -267,3 +280,17 @@ For Runna to connect to QZ as a treadmill, QZ's **Virtual Device Bluetooth** mus
 With Zwift and any other app that might connect to the treadmill **fully closed**, open **QZ Settings > Treadmill Options > FTMS Treadmill** and select the treadmill's advertised Bluetooth name. Scroll the device list if necessary, confirm the selection, then **fully close and restart QZ** while the treadmill is powered on and advertising. Check that live treadmill metrics appear in QZ before opening Zwift again.
 
 A Yesoul T5 Max owner confirmed that the treadmill was detected after applying the FTMS selection during the QZ restart procedure. This confirms discovery/connection for that setup, not automatic speed or incline control on every T5 Max firmware. Do not force the FTMS profile for unrelated treadmills without checking that they expose the FTMS service.
+
+## My treadmill speed buttons do nothing or immediately reduce the belt to its minimum speed. What should I check?
+
+If QZ displays the treadmill's actual speed correctly and incline control works, but Speed + / Speed - requests are ignored or send the belt straight to its minimum speed, check the configured speed limits before changing the Bluetooth profile.
+
+1. In **QZ Settings > Treadmill Options**, check the maximum treadmill speed (`treadmill_speed_max`). It must be a suitable non-zero value within the machine's rated speed range; a low limit is sufficient for an initial test.
+2. Check that the minimum speed is appropriate (normally 0), and save the settings. **Speed Step** controls the requested increment, not the maximum speed.
+3. Restart QZ and test the speed buttons with other training apps disconnected, at low speed while standing off the belt. Keep the physical Stop button and safety key accessible.
+
+**Confirmed result:** A FitShow treadmill user reported that QZ speed changes were ineffective or reduced the belt to 1 km/h. The debug log showed a maximum speed of 0. Setting a non-zero maximum restored manual speed control. QZ's treadmill code clamps requested speed to this configured maximum. This does not establish that Pause or Stop works; test those separately and always use the physical stop controls if the treadmill does not respond.
+
+## My NordicTrack Commercial LE shows metrics, but QZ cannot change the incline. What can I try?
+
+For the **Commercial LE with a non-touch LCD console**, disable the manually selected **FTMS Treadmill** option and select **Nordictrack Ultra LE** in QZ's NordicTrack treadmill options, then restart QZ and retest. This combination restored control in a confirmed Commercial LE support case. It is not a universal profile recommendation for other NordicTrack treadmills.

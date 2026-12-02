@@ -930,6 +930,9 @@ import AndroidStatusBar 1.0
             QT_TR_NOOP("Cadence Chart Position"),
             QT_TR_NOOP("Power Distribution Chart Position"),
             QT_TR_NOOP("Speed and Inclination Chart Position"),
+            QT_TR_NOOP("Heart Rate Distribution Chart Position"),
+            QT_TR_NOOP("Power Curve Chart Position"),
+            QT_TR_NOOP("Pace Chart Position"),
             QT_TR_NOOP("Numeric position of this chart in Workout History. Reorder using the up and down buttons in General UI Options.")
         ]
 
@@ -1363,9 +1366,9 @@ import AndroidStatusBar 1.0
         // The value of a result as text, read only. It is changed on its own page, where its
         // rules are (the range, the settings it depends on, the restart question); an editor
         // here would have to repeat them all. Empty when the value cannot be told for sure - a
-        // Bluetooth device, a stored value that is not one of the list, a secret, a text of
-        // several lines, a type not known here: then the result shows no value rather than a
-        // wrong one
+        // stored value that is not one of the list, a secret, a text of several lines, a type
+        // not known here: then the result shows no value rather than a wrong one. A Bluetooth
+        // device shows its saved name, as its page does (the list of devices found is not read)
         function searchValueText(entry) {
             try {
                 if (entry.catalogKind === "virtual") {
@@ -1374,11 +1377,17 @@ import AndroidStatusBar 1.0
                 }
                 if (entry.catalogKind !== "setting")
                     return ""
-                if (isPrivateSetting(entry) || isBluetoothDeviceSetting(entry))
+                if (isPrivateSetting(entry))
                     return ""
                 var value = settingValue(entry)
                 if (value === undefined || value === null)
                     return ""
+                // The name is saved without the signal of the list ("Name", not "Name (80%)");
+                // "Disabled" translated, as the labels of its field
+                if (isBluetoothDeviceSetting(entry)) {
+                    var name = String(value)
+                    return name === "Disabled" ? qsTr("Disabled") : name
+                }
                 if (entry.type === "boolean")
                     return value ? qsTr("On") : qsTr("Off")
                 // As its page: a saved language with no translation is loaded as Auto
@@ -3028,6 +3037,14 @@ import AndroidStatusBar 1.0
             property bool ui_modern_new_install_checked: false
             property bool ui_modern_offer_pending: false
             property int chart_smooth_lines: 0
+            property int history_chart_heart_distribution_order: 7
+            property int history_chart_power_curve_order: 8
+            property int history_chart_pace_order: 9
+            property bool wear_hr_auto_sleep: true
+
+            property bool shimano_di2_controller: false
+            property bool shimano_di2_swap: false
+            property bool zwift_right_controller_only: false
 
         }
 
@@ -4530,6 +4547,36 @@ import AndroidStatusBar 1.0
 
                     Label {
                         text: qsTr("Treadmills whose console does not report calories. Calories come from belt speed, incline and your weight, height, age and sex, using a walking model below your walk-to-run speed (set by your height) and a running model above it. Turn off to use the power-based value instead. A console that reports calories, an external power sensor (Stryd etc.), and Calculate Calories from Heart Rate when it is on, still take priority.")
+                        font.bold: !window.ui.modern
+                        font.italic: !window.ui.modern
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+
+                    IndicatorOnlySwitch {
+                        id: switchWearHrAutoSleepDelegate
+                        text: qsTr("Wear OS Watch Heart Rate Sleeps Between Workouts")
+                        spacing: 0
+                        bottomPadding: 0
+                        topPadding: 0
+                        rightPadding: 0
+                        leftPadding: 0
+                        clip: false
+                        checked: settings.wear_hr_auto_sleep
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        onClicked: settings.wear_hr_auto_sleep = checked
+                        Accessible.onPressAction: { toggle(); settings.wear_hr_auto_sleep = checked }
+                    }
+
+                    Label {
+                        text: qsTr("With the QZ app on a Wear OS watch, the watch measures heart rate only during a workout and sleeps in between, which saves its battery. Turn off to keep it measuring whenever QZ is open on the phone, for example for workouts where the equipment reports no speed or cadence.")
                         font.bold: !window.ui.modern
                         font.italic: !window.ui.modern
                         font.pixelSize: window.fontHint
@@ -9186,7 +9233,8 @@ import AndroidStatusBar 1.0
 
                             readonly property var defaultChartIds: [
                                 "power", "heart", "resistance", "pelotonResistance",
-                                "cadence", "powerDistribution", "speedInclination"
+                                "cadence", "powerDistribution", "speedInclination",
+                                "heartDistribution", "powerCurve", "pace"
                             ]
                             property var chartOrder: []
 
@@ -9198,7 +9246,10 @@ import AndroidStatusBar 1.0
                                     settings.history_chart_peloton_resistance_order,
                                     settings.history_chart_cadence_order,
                                     settings.history_chart_power_distribution_order,
-                                    settings.history_chart_speed_inclination_order
+                                    settings.history_chart_speed_inclination_order,
+                                    settings.history_chart_heart_distribution_order,
+                                    settings.history_chart_power_curve_order,
+                                    settings.history_chart_pace_order
                                 ]
                                 var order = defaultChartIds.slice()
                                 order.sort(function(a, b) {
@@ -9217,6 +9268,9 @@ import AndroidStatusBar 1.0
                                 settings.history_chart_cadence_order = chartOrder.indexOf("cadence")
                                 settings.history_chart_power_distribution_order = chartOrder.indexOf("powerDistribution")
                                 settings.history_chart_speed_inclination_order = chartOrder.indexOf("speedInclination")
+                                settings.history_chart_heart_distribution_order = chartOrder.indexOf("heartDistribution")
+                                settings.history_chart_power_curve_order = chartOrder.indexOf("powerCurve")
+                                settings.history_chart_pace_order = chartOrder.indexOf("pace")
                             }
 
                             function chartLabel(chartId) {
@@ -9228,6 +9282,9 @@ import AndroidStatusBar 1.0
                                 case "cadence": return qsTr("Cadence")
                                 case "powerDistribution": return qsTr("Power Distribution")
                                 case "speedInclination": return qsTr("Speed and Inclination")
+                                case "heartDistribution": return qsTr("Heart Rate Distribution")
+                                case "powerCurve": return qsTr("Power Curve")
+                                case "pace": return qsTr("Pace")
                                 default: return chartId
                                 }
                             }
@@ -19096,6 +19153,76 @@ import AndroidStatusBar 1.0
                     }*/
 
                 AccordionElement {
+                        title: qsTr("Shimano Di2 Options")
+                        indicatRectColor: Material.color(Material.Grey)
+                        textColor: Material.color(Material.Yellow)
+                        color: Material.backgroundColor
+
+                        accordionContent: ColumnLayout {
+                            spacing: 0
+                            IndicatorOnlySwitch {
+                                text: qsTr("Shimano Di2 (D-FLY)")
+                                spacing: 0
+                                bottomPadding: 0
+                                topPadding: 0
+                                rightPadding: 0
+                                leftPadding: 0
+                                clip: false
+                                checked: settings.shimano_di2_controller
+                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                                Layout.fillWidth: true
+                                // Qt 5.15: a double tap of the screen reader does not reach onClicked
+                                Accessible.onPressAction: { toggle(); settings.shimano_di2_controller = checked; window.settings_restart_to_apply = true; }
+                                onClicked: { settings.shimano_di2_controller = checked; window.settings_restart_to_apply = true; }
+                            }
+
+                            Label {
+                                text: qsTr("Use your Di2 hood buttons to change gears on QZ. In E-TUBE Project, assign one button to D-FLY Ch1 (gear up) and one to D-FLY Ch2 (gear down), then close E-TUBE so the derailleur is free to connect.")
+                                font.bold: !window.ui.modern
+                                font.italic: !window.ui.modern
+                                font.pixelSize: window.fontHint
+                                bottomPadding: window.hintGap
+                                textFormat: Text.PlainText
+                                wrapMode: Text.WordWrap
+                                verticalAlignment: Text.AlignVCenter
+                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                                Layout.fillWidth: true
+                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                            }
+
+                            IndicatorOnlySwitch {
+                                text: qsTr("Swap Ch1 / Ch2")
+                                spacing: 0
+                                bottomPadding: 0
+                                topPadding: 0
+                                rightPadding: 0
+                                leftPadding: 0
+                                clip: false
+                                checked: settings.shimano_di2_swap
+                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                                Layout.fillWidth: true
+                                // Qt 5.15: a double tap of the screen reader does not reach onClicked
+                                Accessible.onPressAction: { toggle(); settings.shimano_di2_swap = checked; window.settings_restart_to_apply = true; }
+                                onClicked: { settings.shimano_di2_swap = checked; window.settings_restart_to_apply = true; }
+                            }
+
+                            Label {
+                                text: qsTr("Ch1 becomes gear down and Ch2 gear up.")
+                                font.bold: !window.ui.modern
+                                font.italic: !window.ui.modern
+                                font.pixelSize: window.fontHint
+                                bottomPadding: window.hintGap
+                                textFormat: Text.PlainText
+                                wrapMode: Text.WordWrap
+                                verticalAlignment: Text.AlignVCenter
+                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                                Layout.fillWidth: true
+                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                            }
+                        }
+                    }
+
+                AccordionElement {
                         title: qsTr("Thinkrider Options")
                         indicatRectColor: Material.color(Material.Grey)
                         textColor: Material.color(Material.Yellow)
@@ -19195,6 +19322,35 @@ import AndroidStatusBar 1.0
 
                             Label {
                                 text: qsTr("Use it to change the gears on QZ!")
+                                font.bold: !window.ui.modern
+                                font.italic: !window.ui.modern
+                                font.pixelSize: window.fontHint
+                                bottomPadding: window.hintGap
+                                textFormat: Text.PlainText
+                                wrapMode: Text.WordWrap
+                                verticalAlignment: Text.AlignVCenter
+                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                                Layout.fillWidth: true
+                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                            }
+
+                            IndicatorOnlySwitch {
+                                text: qsTr("Use Zwift Right Controller Only")
+                                spacing: 0
+                                bottomPadding: 0
+                                topPadding: 0
+                                rightPadding: 0
+                                leftPadding: 0
+                                clip: false
+                                checked: settings.zwift_right_controller_only
+                                enabled: settings.zwift_click
+                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                                Layout.fillWidth: true
+                                onClicked: { settings.zwift_right_controller_only = checked; window.settings_restart_to_apply = true; }
+                            }
+
+                            Label {
+                                text: qsTr("Doesn't require a Zwift unlock.")
                                 font.bold: !window.ui.modern
                                 font.italic: !window.ui.modern
                                 font.pixelSize: window.fontHint

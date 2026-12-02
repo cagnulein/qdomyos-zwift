@@ -1464,7 +1464,7 @@ Vill du uppdatera QZ-inställningarna?</translation>
     </message>
     <message>
         <source>Training programs (*.xml *.zwo *.mrc *.erg *.json *.xsr)</source>
-        <translation>Träningsprogram (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
+        <translation type="vanished">Träningsprogram (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
     </message>
     <message>
         <source>All files (*)</source>
@@ -1490,6 +1490,10 @@ Vill du uppdatera QZ-inställningarna?</translation>
         <source>Other folders</source>
         <translation>Andra mappar</translation>
     </message>
+    <message>
+        <source>Training programs</source>
+        <translation>Träningsprogram</translation>
+    </message>
 </context>
 <context>
     <name>TrainingProgramsListJS</name>
@@ -1499,7 +1503,7 @@ Vill du uppdatera QZ-inställningarna?</translation>
     </message>
     <message>
         <source>Training programs (*.xml *.zwo *.mrc *.erg *.json *.xsr)</source>
-        <translation>Träningsprogram (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
+        <translation type="vanished">Träningsprogram (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
     </message>
     <message>
         <source>All files (*)</source>
@@ -1564,6 +1568,10 @@ Vill du uppdatera QZ-inställningarna?</translation>
     <message>
         <source>Start Workout</source>
         <translation>Starta träningspass</translation>
+    </message>
+    <message>
+        <source>Training programs</source>
+        <translation>Träningsprogram</translation>
     </message>
 </context>
 <context>
@@ -2211,6 +2219,25 @@ Vill du uppdatera QZ-inställningarna?</translation>
     <message>
         <source>Target Incline</source>
         <translation>Mållutning</translation>
+    </message>
+    <message>
+        <source>Heart Rate Distribution</source>
+        <translation>Pulsfördelning</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <extracomment>Chart title: the best average power the user held for 5 seconds, 1 minute, 20 minutes and so on.</extracomment>
+        <translation>Effektkurva</translation>
+    </message>
+    <message>
+        <source>{value} s</source>
+        <extracomment>Duration on the power curve axis, for example &quot;15 s&quot;. Keep {value}.</extracomment>
+        <translation>{value} s</translation>
+    </message>
+    <message>
+        <source>{value} min</source>
+        <extracomment>Duration on the power curve axis, for example &quot;20 min&quot;. Keep {value}.</extracomment>
+        <translation>{value} min</translation>
     </message>
     <message>
         <source>Peloton Workout in progress!</source>
@@ -3617,6 +3644,25 @@ Det kan ta en stund vid första starten.</translation>
         <translation>Klättring</translation>
     </message>
     <message>
+        <source>Sprint</source>
+        <translation>Spurt</translation>
+    </message>
+    <message>
+        <source>Gear +</source>
+        <extracomment>Button tile on the home page: one virtual gear up</extracomment>
+        <translation>Växel +</translation>
+    </message>
+    <message>
+        <source>Gear -</source>
+        <extracomment>Button tile on the home page: one virtual gear down</extracomment>
+        <translation>Växel -</translation>
+    </message>
+    <message>
+        <source>ERG MODE</source>
+        <extracomment>Button tile on the home page: turns the ERG mode (the trainer holds the target power) on and off</extracomment>
+        <translation>ERG-LÄGE</translation>
+    </message>
+    <message>
         <source>Power Avg</source>
         <translation>Medeleffekt</translation>
     </message>
@@ -3643,6 +3689,39 @@ Det kan ta en stund vid första starten.</translation>
     <message>
         <source>Step Count</source>
         <translation>Antal steg</translation>
+    </message>
+    <message>
+        <source>Heat Zone %1</source>
+        <extracomment>Tile title: time spent in heat zone %1, from a CORE body temperature sensor</extracomment>
+        <translation>Värmezon %1</translation>
+    </message>
+    <message>
+        <source>Core Temp</source>
+        <extracomment>Tile title: core body temperature, from a CORE sensor</extracomment>
+        <translation>Kärntemp.</translation>
+    </message>
+    <message>
+        <source>HR Zone %1</source>
+        <extracomment>Tile title: time spent in heart rate zone %1 only</extracomment>
+        <translation>Pulszon %1</translation>
+    </message>
+    <message>
+        <source>HR Zone %1+</source>
+        <extracomment>Tile title: time spent in heart rate zone %1 and in the zones above it</extracomment>
+        <translation>Pulszon %1+</translation>
+    </message>
+    <message>
+        <source>Stroke Rate</source>
+        <translation>Tagfrekvens</translation>
+    </message>
+    <message>
+        <source>Sequence</source>
+        <extracomment>Tile title on a jump rope: jumps in a row without a miss</extracomment>
+        <translation>Hopp i rad</translation>
+    </message>
+    <message>
+        <source>Jumps Count</source>
+        <translation>Antal hopp</translation>
     </message>
     <message>
         <source>Stop</source>
@@ -3878,6 +3957,22 @@ Det kan ta en stund vid första starten.</translation>
         <source>speed changed to</source>
         <extracomment>Text-to-speech: spoken before the new speed value, e.g. &quot;speed changed to&quot; + &quot;12.5&quot; + &quot; kilometers per hour&quot;. Must read naturally when the number follows.</extracomment>
         <translation>hastigheten ändrad till </translation>
+    </message>
+    <message>
+        <source>Start pressed</source>
+        <extracomment>Text-to-speech: spoken when the workout is started or resumed with the Start button.</extracomment>
+        <translation>Start tryckt</translation>
+    </message>
+    <message>
+        <source>Stop pressed</source>
+        <extracomment>Text-to-speech: spoken when the workout is stopped with the Stop button.</extracomment>
+        <translation>Stopp tryckt</translation>
+    </message>
+    <message>
+        <source>en</source>
+        <comment>TTS voice language</comment>
+        <extracomment>Text-to-speech: not a word to translate - the code of the language of this translation, such as &quot;de&quot;, &quot;pt_BR&quot; or &quot;zh_CN&quot;. The voice that reads the translated texts aloud is chosen by it.</extracomment>
+        <translation>sv</translation>
     </message>
     <message>
         <source>Files of a previous installation restored: %1.</source>
@@ -4358,6 +4453,14 @@ Det kan ta en stund vid första starten.</translation>
         <source>Bluetooth is off</source>
         <translation>Bluetooth är av</translation>
     </message>
+    <message>
+        <source>The workout was opened but could not be saved.</source>
+        <translation>Träningspasset öppnades men kunde inte sparas.</translation>
+    </message>
+    <message>
+        <source>This workout sport does not match the connected device.</source>
+        <translation>Träningspassets sport stämmer inte överens med den anslutna enheten.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -4413,7 +4516,7 @@ startar om appen.</translation>
     </message>
     <message>
         <source>The list refreshes automatically every 10 seconds.</source>
-        <translation>Listan uppdateras automatiskt var 10:e sekund.</translation>
+        <translation type="vanished">Listan uppdateras automatiskt var 10:e sekund.</translation>
     </message>
     <message>
         <source>Skip</source>
@@ -4709,7 +4812,7 @@ Tillåt åtkomst till QZ-mappen i nästa fönster.</translation>
     </message>
     <message>
         <source>Disabled</source>
-        <translation>Av</translation>
+        <translation type="vanished">Av</translation>
     </message>
     <message>
         <source>Camera Cutout</source>
@@ -5283,6 +5386,18 @@ Vill du tillåta att QZ ändrar värdet?
     <message>
         <source>Settings reset: %1</source>
         <translation>Återställda inställningar: %1</translation>
+    </message>
+    <message>
+        <source>Heart Rate Distribution Chart Position</source>
+        <translation>Placering av pulsfördelningsdiagram</translation>
+    </message>
+    <message>
+        <source>Power Curve Chart Position</source>
+        <translation>Placering av effektkurvediagram</translation>
+    </message>
+    <message>
+        <source>Pace Chart Position</source>
+        <translation>Placering av tempodiagram</translation>
     </message>
     <message>
         <source>Reset all</source>
@@ -6220,6 +6335,18 @@ Vill du tillåta att QZ ändrar värdet?
     <message>
         <source>On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.</source>
         <translation>På sidan Diagram, i livediagrammet på huvudskärmen och i diagrammen i träningsmejlet ritas linjerna för effekt, kadens och hastighet som ett glidande medelvärde över det valda fönstret i stället för de råa värdena sekund för sekund. I livediagrammet är det medelvärdet av de senaste sekunderna till och med varje punkt. Auto: 3 sekunder under träningen; efter Stopp 3 sekunder plus 2 för varje hel halvtimme av träningen, högst 15. Medelvärden, maxvärden, zoner, effektfördelningen och FIT-filen använder fortfarande de råa värdena. Standard är Av.</translation>
+    </message>
+    <message>
+        <source>Heart Rate Distribution</source>
+        <translation>Pulsfördelning</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <translation>Effektkurva</translation>
+    </message>
+    <message>
+        <source>Pace</source>
+        <translation>Tempo</translation>
     </message>
     <message>
         <source>iOS Live Activity Left Metric:</source>
@@ -8908,6 +9035,114 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Treadmills whose console does not report calories. Calories come from belt speed, incline and your weight, height, age and sex, using a walking model below your walk-to-run speed (set by your height) and a running model above it. Turn off to use the power-based value instead. A console that reports calories, an external power sensor (Stryd etc.), and Calculate Calories from Heart Rate when it is on, still take priority.</source>
         <translation>För löpband vars konsol inte skickar kalorier. Kalorierna beräknas från bandets hastighet, lutning och din vikt, längd, ålder och kön: en gångmodell under din övergångshastighet från gång till löpning (bestäms av din längd) och en löpmodell över den. Stäng av för att använda det effektbaserade värdet i stället. Kalorier från en konsol, en extern effektsensor (Stryd m.fl.) och Beräkna kalorier från puls (när den är på) har fortfarande företräde.</translation>
+    </message>
+    <message>
+        <source>Trixter X-Dream Bike Options (Windows/Linux only)</source>
+        <translation>Inställningar för Trixter X-Dream-cykel (endast Windows/Linux)</translation>
+    </message>
+    <message>
+        <source>Trixter X-Dream Bike Enabled</source>
+        <translation>Trixter X-Dream-cykel aktiverad</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable detection of the Trixter X-Dream Bike. Not supported in iOS.</source>
+        <translation>Aktiverar eller inaktiverar identifiering av Trixter X-Dream-cykeln. Stöds inte på iOS.</translation>
+    </message>
+    <message>
+        <source>Initial connection timeout (ms)</source>
+        <translation>Tidsgräns för första anslutning (ms)</translation>
+    </message>
+    <message>
+        <source>The number of milliseconds the app will wait for data from the bike when searching a port.</source>
+        <translation>Antal millisekunder som appen väntar på data från cykeln vid sökning efter en port.</translation>
+    </message>
+    <message>
+        <source>The number of milliseconds the app will wait for data from the bike when searching a port : </source>
+        <translation>Antal millisekunder som appen väntar på data från cykeln vid sökning efter en port : </translation>
+    </message>
+    <message>
+        <source>Heart Rate Signal Enabled</source>
+        <translation>Pulssignal aktiverad</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable the heart rate signal.</source>
+        <translation>Aktiverar eller inaktiverar pulssignalen.</translation>
+    </message>
+    <message>
+        <source>Steering Enabled</source>
+        <translation>Styrning aktiverad</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable steering.</source>
+        <translation>Aktiverar eller inaktiverar styrningen.</translation>
+    </message>
+    <message>
+        <source>Steering Calibration (Use values from Steering Tile with default calibration)</source>
+        <translation>Styrkalibrering (använd värdena från styrrutan med standardkalibrering)</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% left.</source>
+        <translation>Okalibrerad styrvinkel för 100% åt vänster.</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% left : </source>
+        <translation>Okalibrerad styrvinkel för 100% åt vänster : </translation>
+    </message>
+    <message>
+        <source>Leftmost unadjusted steering angle to be mapped to 0 degrees.</source>
+        <translation>Okalibrerad styrvinkel längst till vänster som ska motsvara 0 grader.</translation>
+    </message>
+    <message>
+        <source>Leftmost unadjusted steering angle to be mapped to 0 degrees : </source>
+        <translation>Okalibrerad styrvinkel längst till vänster som ska motsvara 0 grader : </translation>
+    </message>
+    <message>
+        <source>Rightmost unadjusted steering angle to be mapped to 0 degrees.</source>
+        <translation>Okalibrerad styrvinkel längst till höger som ska motsvara 0 grader.</translation>
+    </message>
+    <message>
+        <source>Rightmost unadjusted steering angle to be mapped to 0 degrees : </source>
+        <translation>Okalibrerad styrvinkel längst till höger som ska motsvara 0 grader : </translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% right.</source>
+        <translation>Okalibrerad styrvinkel för 100% åt höger.</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% right : </source>
+        <translation>Okalibrerad styrvinkel för 100% åt höger : </translation>
+    </message>
+    <message>
+        <source>Virtual Gearing Profile</source>
+        <translation>Virtuell växlingsprofil</translation>
+    </message>
+    <message>
+        <source>Mixed Terrain (1×24)</source>
+        <translation>Blandad terräng (1×24)</translation>
+    </message>
+    <message>
+        <source>Flat</source>
+        <translation>Plant</translation>
+    </message>
+    <message>
+        <source>All-Arounder</source>
+        <translation>Allround</translation>
+    </message>
+    <message>
+        <source>Climbing</source>
+        <translation>Klättring</translation>
+    </message>
+    <message>
+        <source>Select the same sequential gearing profile as in Rouvy.</source>
+        <translation>Välj samma sekventiella växlingsprofil som i Rouvy.</translation>
+    </message>
+    <message>
+        <source>Use Zwift Right Controller Only</source>
+        <translation>Använd endast höger Zwift-kontroll</translation>
+    </message>
+    <message>
+        <source>Doesn't require a Zwift unlock.</source>
+        <translation>Kräver ingen upplåsning av Zwift.</translation>
     </message>
 </context>
 <context>

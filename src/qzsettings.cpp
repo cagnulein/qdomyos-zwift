@@ -969,6 +969,8 @@ const QString QZSettings::proform_performance_300i = QStringLiteral("proform_per
 const QString QZSettings::proform_performance_400i = QStringLiteral("proform_performance_400i");
 const QString QZSettings::proform_treadmill_c700 = QStringLiteral("proform_treadmill_c700");
 const QString QZSettings::sram_axs_controller = QStringLiteral("sram_axs_controller");
+const QString QZSettings::shimano_di2_controller = QStringLiteral("shimano_di2_controller");
+const QString QZSettings::shimano_di2_swap = QStringLiteral("shimano_di2_swap");
 const QString QZSettings::proform_treadmill_c960i = QStringLiteral("proform_treadmill_c960i");
 const QString QZSettings::mqtt_host = QStringLiteral("mqtt_host");
 const QString QZSettings::default_mqtt_host = QStringLiteral("");
@@ -1185,6 +1187,8 @@ const QString QZSettings::applewatch_as_treadmill_speed = QStringLiteral("applew
 const QString QZSettings::horizon_treadmill_omega_z = QStringLiteral("horizon_treadmill_omega_z");
 const QString QZSettings::nordictrack_elliptical_s700 = QStringLiteral("nordictrack_elliptical_s700");
 
+const QString QZSettings::zwift_right_controller_only = QStringLiteral("zwift_right_controller_only");
+
 // Zwift Play/Ride per-button gear mapping
 const QString QZSettings::zwiftplay_gear_ls1 = QStringLiteral("zwiftplay_gear_ls1");
 const QString QZSettings::zwiftplay_gear_ls2 = QStringLiteral("zwiftplay_gear_ls2");
@@ -1385,12 +1389,14 @@ const QString QZSettings::treadmill_calories_model = QStringLiteral("treadmill_c
 
 const QString QZSettings::ui_modern_new_install_checked = QStringLiteral("ui_modern_new_install_checked");
 const QString QZSettings::ui_modern_offer_pending = QStringLiteral("ui_modern_offer_pending");
+const QString QZSettings::wear_hr_auto_sleep = QStringLiteral("wear_hr_auto_sleep");
 
 const QString QZSettings::chart_smooth_lines = QStringLiteral("chart_smooth_lines");
+const QString QZSettings::history_chart_heart_distribution_order = QStringLiteral("history_chart_heart_distribution_order");
+const QString QZSettings::history_chart_power_curve_order = QStringLiteral("history_chart_power_curve_order");
+const QString QZSettings::history_chart_pace_order = QStringLiteral("history_chart_pace_order");
 
-const uint32_t allSettingsCount = 1079;
-
-QVariant allSettings[allSettingsCount][2] = {
+QVariant allSettings[][2] = {
     {QZSettings::cryptoKeySettingsProfiles, QZSettings::default_cryptoKeySettingsProfiles},
     {QZSettings::bluetooth_no_reconnection, QZSettings::default_bluetooth_no_reconnection},
     {QZSettings::bike_wheel_revs, QZSettings::default_bike_wheel_revs},
@@ -2495,7 +2501,17 @@ QVariant allSettings[allSettingsCount][2] = {
     {QZSettings::wahoo_without_wheel_diameter, QZSettings::default_wahoo_without_wheel_diameter},
     {QZSettings::nordictrack_vr21, QZSettings::default_nordictrack_vr21},
     {QZSettings::chart_smooth_lines, QZSettings::default_chart_smooth_lines},
+    {QZSettings::history_chart_heart_distribution_order, QZSettings::default_history_chart_heart_distribution_order},
+    {QZSettings::history_chart_power_curve_order, QZSettings::default_history_chart_power_curve_order},
+    {QZSettings::history_chart_pace_order, QZSettings::default_history_chart_pace_order},
+    {QZSettings::wear_hr_auto_sleep, QZSettings::default_wear_hr_auto_sleep},
+    {QZSettings::shimano_di2_controller, QZSettings::default_shimano_di2_controller},
+    {QZSettings::shimano_di2_swap, QZSettings::default_shimano_di2_swap},
+    {QZSettings::zwift_right_controller_only, QZSettings::default_zwift_right_controller_only},
 };
+
+// Keep the count in sync with the actual array entries when new settings are added.
+const uint32_t allSettingsCount = sizeof(allSettings) / sizeof(allSettings[0]);
 
 void QZSettings::qDebugAllSettings(bool showDefaults) {
     QSettings settings;

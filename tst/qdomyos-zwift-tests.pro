@@ -46,6 +46,7 @@ SOURCES += \
         Devices/TestSchwinn411510EParser.cpp \
         Devices/TestKettlerUSBProtocol.cpp \
         Devices/TestZwiftRideController.cpp \
+        Devices/TestShimanoDi2Controller.cpp \
         Devices/TestApexBikeParser.cpp \
         Devices/TestEchelonUnlock.cpp \
         Devices/TestNautilusTreadmillParser.cpp \

@@ -212,6 +212,31 @@
 <div style="background-color:white; border: 0px solid #aaa; border-radius: 10px; overflow: hidden;">
            <canvas id="canvasSpeedInclination"></canvas>
               </div>
+               </br></br>
+    </section>
+    <section data-history-chart="heartDistribution">
+        <div id="heartDistributionBox" style="display: none;">
+        <div style="background-color:white; border: 0px solid #aaa; border-radius: 10px; overflow: hidden;">
+            <canvas id="canvasHeartDistribution"></canvas>
+               </div>
+               </br></br>
+        </div>
+    </section>
+    <section data-history-chart="powerCurve">
+        <div id="powerCurveBox" style="display: none;">
+        <div style="background-color:white; border: 0px solid #aaa; border-radius: 10px; overflow: hidden;">
+            <canvas id="canvasPowerCurve"></canvas>
+               </div>
+               </br></br>
+        </div>
+    </section>
+    <section data-history-chart="pace">
+        <div id="paceBox" style="display: none;">
+        <div style="background-color:white; border: 0px solid #aaa; border-radius: 10px; overflow: hidden;">
+            <canvas id="canvasPace"></canvas>
+               </div>
+               </br></br>
+        </div>
     </section>
     </div>
 
@@ -228,7 +253,10 @@
         { id: "pelotonResistance", key: "history_chart_peloton_resistance_order", fallback: 3 },
         { id: "cadence", key: "history_chart_cadence_order", fallback: 4 },
         { id: "powerDistribution", key: "history_chart_power_distribution_order", fallback: 5 },
-        { id: "speedInclination", key: "history_chart_speed_inclination_order", fallback: 6 }
+        { id: "speedInclination", key: "history_chart_speed_inclination_order", fallback: 6 },
+        { id: "heartDistribution", key: "history_chart_heart_distribution_order", fallback: 7 },
+        { id: "powerCurve", key: "history_chart_power_curve_order", fallback: 8 },
+        { id: "pace", key: "history_chart_pace_order", fallback: 9 }
     ];
     var container = document.getElementById("history-charts");
 
