@@ -125,6 +125,82 @@
 	let marker = new ol.Feature(new ol.geom.Point(ol.proj.fromLonLat([37.41, 8.82])));
 	markers.getSource().addFeature(marker);
   
+    // The GPX track of the workout with its start and finish, as the 3D map draws them (googlemaps/maps.htm):
+    // the same request, once when the page opens; QZ sends the whole file as "data:...;base64,<file>".
+    // The layer goes under the marker of the current place. One colour in both looks and themes: the tiles
+    // stay light in the dark theme too, where the light accent of the app would not show on them
+    const TRACK_COLOR = '#1565C0';
+    // The start and finish icons of the 3D map: a green circle with a tick and a red one with a square
+    const START_ICON = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMTYiIGN5PSIxNiIgcj0iMTYiIGZpbGw9IiMwMEZGMDAiLz4KPHN2ZyB4PSI4IiB5PSI4IiB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI0ZGRkZGRiI+CjxwYXRoIGQ9Im04IDEyIDQgNCA4LTgiLz4KPC9zdmc+Cjwvc3ZnPgo=';
+    const FINISH_ICON = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMTYiIGN5PSIxNiIgcj0iMTYiIGZpbGw9IiNGRjAwMDAiLz4KPHN2ZyB4PSI4IiB5PSI4IiB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI0ZGRkZGRiI+CjxwYXRoIGQ9Ik02IDZoMTJ2MTJINnoiLz4KPC9zdmc+Cjwvc3ZnPgo=';
+
+    function endStyle(src) {
+        return new ol.style.Style({
+            image: new ol.style.Icon({ anchor: [0.5, 0.5], scale: 0.75, src: src })
+        });
+    }
+
+    let track = new ol.layer.Vector({
+        source: new ol.source.Vector(),
+        // A white edge under the line keeps it apart from the roads of the same tone on the tiles
+        style: [
+            new ol.style.Style({ stroke: new ol.style.Stroke({ color: '#FFFFFF', width: 8, lineCap: 'round', lineJoin: 'round' }) }),
+            new ol.style.Style({ stroke: new ol.style.Stroke({ color: TRACK_COLOR, width: 5, lineCap: 'round', lineJoin: 'round' }) })
+        ]
+    });
+    map.getLayers().insertAt(map.getLayers().getLength() - 1, track);
+
+    // The lines of the track (trk) or the route (rte) of the file, in order
+    function trackLines(features) {
+        let lines = [];
+        features.forEach(function(feature) {
+            let geometry = feature.getGeometry();
+            if (!geometry)
+                return;
+            if (geometry.getType() === 'LineString')
+                lines.push(geometry.getCoordinates());
+            else if (geometry.getType() === 'MultiLineString')
+                lines = lines.concat(geometry.getCoordinates());
+        });
+        return lines.filter(function(line) { return line.length > 0; });
+    }
+
+    function process_gpxbase64(content) {
+        let comma = content.indexOf(',');
+        let bytes = atob(content.substring(comma + 1));
+        let text = bytes;
+        // atob gives the bytes of the file one per character; the names in it are UTF-8
+        try {
+            text = decodeURIComponent(escape(bytes));
+        } catch (e) {
+        }
+        let lines = trackLines(new ol.format.GPX().readFeatures(text, { featureProjection: map.getView().getProjection() }));
+        if (lines.length === 0)
+            return;
+        let source = track.getSource();
+        source.addFeature(new ol.Feature(new ol.geom.MultiLineString(lines)));
+        let last = lines[lines.length - 1];
+        let finish = new ol.Feature(new ol.geom.Point(last[last.length - 1]));
+        finish.setStyle(endStyle(FINISH_ICON));
+        // The start after the finish: on a loop they are at one place, and the start is on top
+        let start = new ol.Feature(new ol.geom.Point(lines[0][0]));
+        start.setStyle(endStyle(START_ICON));
+        source.addFeature(finish);
+        source.addFeature(start);
+    }
+
+    let gpx = new MainWSQueueElement({
+        msg: 'getgpxbase64'
+    }, function(msg) {
+        if (msg.msg === 'R_getgpxbase64') {
+            return msg.content;
+        }
+        return null;
+    }, 15000, 3);
+    gpx.enqueue().then(process_gpxbase64).catch(function(err) {
+        console.error('Error is ' + err);
+    });
+
       setTimeout(a,0);
     </script>
   </body>
