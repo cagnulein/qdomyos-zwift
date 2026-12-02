@@ -250,3 +250,7 @@ QZ alone can show and record workout metrics and control the trainer; a virtual-
 If you are currently using **Zwift** rather than MyWhoosh, check QZ's **Experimental Settings** for an enabled **MyWhoosh compatibility** option. Disable that option, save the settings, restart QZ and reconnect Zwift, then test automatic incline on a short route.
 
 A rider explicitly confirmed that **Zwift automatic inclination started working again after disabling the MyWhoosh option**. This is a targeted workaround for a setup where the MyWhoosh option was enabled; it does not imply that every Zwift incline problem is caused by that setting. Re-enable MyWhoosh-specific functionality when you switch back to a MyWhoosh workflow that requires it.
+
+## Both buttons on my right-hand Zwift Click V2 shift up in QZ. What should I check?
+
+If your build offers **Right Controller Only** mode and it is already enabled, keep it enabled and check the separate button mappings under **Settings > Accessories > Zwift Options**. Set **Right Shifter Up (RS1)** to **Gear Up** and **Right Shifter Down (RS2)** to **Gear Down**, then restart QZ. If both mappings are set to **Gear Up**, both actions increase the virtual gear. Correcting these mappings restored up/down shifting in a confirmed right-hand Click V2 setup.
