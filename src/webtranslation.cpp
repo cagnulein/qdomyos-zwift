@@ -180,6 +180,14 @@ const WebTranslationEntry entries[] = {
     {"chart.cadenceVsTarget", QT_TRANSLATE_NOOP("WebTranslations", "Cadence vs Target Cadence")},
     {"chart.powerDistribution", QT_TRANSLATE_NOOP("WebTranslations", "Power Distribution")},
     {"chart.speedAndInclination", QT_TRANSLATE_NOOP("WebTranslations", "Speed and Inclination")},
+    {"chart.heartDistribution", QT_TRANSLATE_NOOP("WebTranslations", "Heart Rate Distribution")},
+    //: Chart title: the best average power the user held for 5 seconds, 1 minute, 20 minutes and so on.
+    {"chart.powerCurve", QT_TRANSLATE_NOOP("WebTranslations", "Power Curve")},
+    {"chart.pace", QT_TRANSLATE_NOOP("WebTranslations", "Pace")},
+    //: Duration on the power curve axis, for example "15 s". Keep {value}.
+    {"chart.secondsValue", QT_TRANSLATE_NOOP("WebTranslations", "{value} s")},
+    //: Duration on the power curve axis, for example "20 min". Keep {value}.
+    {"chart.minutesValue", QT_TRANSLATE_NOOP("WebTranslations", "{value} min")},
     {"chart.wattAvgValue", QT_TRANSLATE_NOOP("WebTranslations", "Watt AVG: {value}")},
     {"chart.wattMaxValue", QT_TRANSLATE_NOOP("WebTranslations", "Watt MAX: {value}")},
     {"chart.heartRateAvgValue", QT_TRANSLATE_NOOP("WebTranslations", "Heart Rate AVG: {value}")},
@@ -207,6 +215,9 @@ const WebTranslationEntry entries[] = {
     {"chart.pace10k", QT_TRANSLATE_NOOP("WebTranslations", "10K")},
     {"chart.pace5k", QT_TRANSLATE_NOOP("WebTranslations", "5K")},
     {"chart.pace1Mile", QT_TRANSLATE_NOOP("WebTranslations", "1 Mile")},
+    {"chart.fullScreen", QT_TRANSLATE_NOOP("WebTranslations", "Full screen")},
+    {"chart.exitFullScreen", QT_TRANSLATE_NOOP("WebTranslations", "Exit full screen")},
+    {"chart.swipeHint", QT_TRANSLATE_NOOP("WebTranslations", "Swipe left or right to switch charts")},
     {"floating.pelotonWorkoutProgress", QT_TRANSLATE_NOOP("WebTranslations", "Peloton Workout in progress!")},
     {"floating.followResistanceQuestion", QT_TRANSLATE_NOOP("WebTranslations", "Do you want to follow the resistance?")},
     {"floating.avg", QT_TRANSLATE_NOOP("WebTranslations", "AVG")},

@@ -46,6 +46,8 @@
         <file>inner_templates/chartjs/qzcharttheme.js</file>
         <file>inner_templates/chartjs/qz-theme-bridge.js</file>
         <file>inner_templates/chartjs/qzmetriccharts.js</file>
+        <file>inner_templates/chartjs/chartfullscreen.js</file>
+        <file>inner_templates/chartjs/chartfullscreen.css</file>
         <file>inner_templates/chartjs/qz-modern.css</file>
         <file>inner_templates/chartjs/qz-modern-select.js</file>
         <file>inner_templates/chartjs/qz-modern-charts.css</file>
@@ -152,6 +154,7 @@
         <file>UiDrawerItem.qml</file>
         <file>UiSectionHeader.qml</file>
         <file>UiSettingFrames.qml</file>
+        <file>UiSettingsRow.qml</file>
         <file>UiStickyHeader.qml</file>
         <file>UiButton.qml</file>
         <file>UiFrame.qml</file>
@@ -173,6 +176,7 @@
         <file>fonts/MaterialSymbolsQZ.ttf</file>
         <file>StaticAccordionElement.qml</file>
         <file>inner_templates/chartjs/dotreadmillchartlive.js</file>
+        <file>inner_templates/chartjs/livesmooth.js</file>
         <file>inner_templates/chartjs/treadmillchartlive.htm</file>
         <file>PreviewChart.qml</file>
         <file>WebPelotonAuth.qml</file>

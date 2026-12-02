@@ -83,3 +83,18 @@ Yes, in QZ builds that support **Resistance** in the **Rower Workout Editor**, c
 5. Check live wattage in Zwift, not just the connected icon.
 
 **Confirmed result:** A PM5 user could see watts in QZ while Zwift showed zero power. Disabling **Virtual Rower** and restarting QZ restored the Zwift connection and power data. For MyWhoosh, EXR, or Kinomap rowing, use the app-specific Virtual Rower/PM5 guidance above instead.
+
+## Can QZ automatically adjust rowing resistance to keep me in a heart-rate zone without loading a workout?
+
+Yes, if the rower supports resistance control through QZ. First verify that the Resistance tile actually changes the physical resistance of the rower and that QZ receives live heart rate.
+
+1. Enable **PID HR Zone** under **QZ Settings > Tiles** to show the **PID Heart** tile.
+2. Check the configured heart-rate zones in **Heart Rate Options**.
+3. Select a comfortable target zone with the PID Heart tile's + / - buttons (or **PID on Heart Zone** in **Training Program Options**).
+4. Enable automatic resistance and start rowing. No separate workout file is required. Allow time for heart rate to respond, and reduce resistance or disable the PID if necessary.
+
+The current QZ code (`homeform.cpp`) evaluates heart-rate zone control during an active, unpaused session with valid heart rate and non-zero speed, and requests resistance changes on a rowing device when the current zone differs from the target zone. This is code-verified guidance; a support user confirmed manual resistance control on an Echelon rower, but had not yet confirmed the automatic heart-rate-controlled session.
+
+## Why can changing Speed Gain alter my rowing pace without changing QZ's distance?
+
+For FTMS rowers that supply total distance, QZ normally uses the rower's reported distance independently of the calibrated speed. **Speed Gain** can therefore change displayed speed and pace without rescaling the odometer. If total distance is not supplied, QZ calculates distance from speed over time; some device-specific implementations also use calculated distance. A speed calibration is not a universal distance-calibration control.

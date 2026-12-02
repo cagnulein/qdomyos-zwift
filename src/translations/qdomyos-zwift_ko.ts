@@ -2,6 +2,13 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="ko_KR">
 <context>
+    <name>ChartJsTest</name>
+    <message>
+        <source>Close</source>
+        <translation>닫기</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -163,6 +170,22 @@
         <translation>현재 운동을 중지하시겠습니까?</translation>
     </message>
     <message>
+        <source>Auto Resistance is off</source>
+        <translation>자동 저항이 꺼져 있습니다</translation>
+    </message>
+    <message>
+        <source>QZ is not changing the resistance now. Apply: levels from the Resistance, Target R. and preset tiles take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>지금은 QZ가 저항을 바꾸지 않습니다. &apos;적용&apos;: 저항, 목표 저항, 프리셋 타일의 레벨이 자동 저항이 꺼져 있는 동안 적용됩니다. 앱(예: Zwift)의 명령은 계속 무시됩니다.</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>적용</translation>
+    </message>
+    <message>
+        <source>Enable Auto Resistance</source>
+        <translation>자동 저항 켜기</translation>
+    </message>
+    <message>
         <source>Permissions Required</source>
         <translation>권한 필요</translation>
     </message>
@@ -195,6 +218,14 @@ GPS는 사용하지 않습니다.
 Would you like to do that now?</source>
         <translation>변경 사항을 적용하려면 앱을 다시 시작해야 합니다.
 지금 다시 시작하시겠습니까?</translation>
+    </message>
+    <message>
+        <source>Try the new interface?</source>
+        <translation>새 인터페이스를 사용해 보시겠습니까?</translation>
+    </message>
+    <message>
+        <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
+        <translation>QZ의 메인 화면, 사이드 메뉴, 설정, 마법사가 새로운 모습으로 바뀌었습니다. 설정 &gt; 일반 UI 옵션에서 언제든지 되돌릴 수 있습니다.</translation>
     </message>
     <message>
         <source>Adjustable. Current value: </source>
@@ -382,6 +413,14 @@ Would you like to enable the required services?</source>
     <message>
         <source>Not connecting?</source>
         <translation>연결되지 않나요?</translation>
+    </message>
+    <message>
+        <source>Equipment not found</source>
+        <translation>운동 기구를 찾을 수 없습니다</translation>
+    </message>
+    <message>
+        <source>Turn on your bike, treadmill or rower, then tap the Bluetooth icon at the top to search again.</source>
+        <translation>자전거, 트레드밀 또는 로잉 머신의 전원을 켠 다음 상단의 Bluetooth 아이콘을 눌러 다시 검색하세요.</translation>
     </message>
 </context>
 <context>
@@ -1145,6 +1184,10 @@ QZ 설정을 업데이트하시겠습니까?</translation>
         <source>YPOO M5 initialization failed; reconnect required</source>
         <translation>YPOO M5 초기화에 실패했습니다. 다시 연결해야 합니다</translation>
     </message>
+    <message>
+        <source>Coach S connected!</source>
+        <translation>Coach S 연결됨!</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -1366,6 +1409,21 @@ QZ 설정을 업데이트하시겠습니까?</translation>
     </message>
 </context>
 <context>
+    <name>SwagBagItem</name>
+    <message>
+        <source>Purchasing...</source>
+        <translation>구매 중...</translation>
+    </message>
+    <message>
+        <source>Purchase Succeeded</source>
+        <translation>구매 완료</translation>
+    </message>
+    <message>
+        <source>Purchase Failed</source>
+        <translation>구매 실패</translation>
+    </message>
+</context>
+<context>
     <name>SwagBagView</name>
     <message>
         <source>Hi! Do you know that QZ is just an Open Source Indie App?&lt;br&gt;&lt;br&gt;No Big Companies are running this!&lt;br&gt;The &quot;Swag Bag&quot; is a way to support the ongoing development, maintenance and support of QZ Fitness!</source>
@@ -1422,7 +1480,7 @@ QZ 설정을 업데이트하시겠습니까?</translation>
     </message>
     <message>
         <source>Training programs (*.xml *.zwo *.mrc *.erg *.json *.xsr)</source>
-        <translation>훈련 프로그램 (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
+        <translation type="vanished">훈련 프로그램 (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
     </message>
     <message>
         <source>All files (*)</source>
@@ -1448,6 +1506,10 @@ QZ 설정을 업데이트하시겠습니까?</translation>
         <source>Other folders</source>
         <translation>다른 폴더</translation>
     </message>
+    <message>
+        <source>Training programs</source>
+        <translation>훈련 프로그램</translation>
+    </message>
 </context>
 <context>
     <name>TrainingProgramsListJS</name>
@@ -1457,7 +1519,7 @@ QZ 설정을 업데이트하시겠습니까?</translation>
     </message>
     <message>
         <source>Training programs (*.xml *.zwo *.mrc *.erg *.json *.xsr)</source>
-        <translation>훈련 프로그램 (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
+        <translation type="vanished">훈련 프로그램 (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
     </message>
     <message>
         <source>All files (*)</source>
@@ -1522,6 +1584,10 @@ QZ 설정을 업데이트하시겠습니까?</translation>
     <message>
         <source>Start Workout</source>
         <translation>운동 시작</translation>
+    </message>
+    <message>
+        <source>Training programs</source>
+        <translation>훈련 프로그램</translation>
     </message>
 </context>
 <context>
@@ -2171,6 +2237,25 @@ QZ 설정을 업데이트하시겠습니까?</translation>
         <translation>목표 경사도</translation>
     </message>
     <message>
+        <source>Heart Rate Distribution</source>
+        <translation>심박수 분포</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <extracomment>Chart title: the best average power the user held for 5 seconds, 1 minute, 20 minutes and so on.</extracomment>
+        <translation>파워 곡선</translation>
+    </message>
+    <message>
+        <source>{value} s</source>
+        <extracomment>Duration on the power curve axis, for example &quot;15 s&quot;. Keep {value}.</extracomment>
+        <translation>{value}초</translation>
+    </message>
+    <message>
+        <source>{value} min</source>
+        <extracomment>Duration on the power curve axis, for example &quot;20 min&quot;. Keep {value}.</extracomment>
+        <translation>{value}분</translation>
+    </message>
+    <message>
         <source>Peloton Workout in progress!</source>
         <translation>Peloton 운동 진행 중!</translation>
     </message>
@@ -2373,6 +2458,18 @@ QZ 설정을 업데이트하시겠습니까?</translation>
     <message>
         <source>1 Mile</source>
         <translation>1마일</translation>
+    </message>
+    <message>
+        <source>Full screen</source>
+        <translation>전체 화면</translation>
+    </message>
+    <message>
+        <source>Exit full screen</source>
+        <translation>전체 화면 종료</translation>
+    </message>
+    <message>
+        <source>Swipe left or right to switch charts</source>
+        <translation>왼쪽이나 오른쪽으로 스와이프하여 그래프를 전환하세요</translation>
     </message>
     <message>
         <source>AVG</source>
@@ -3563,6 +3660,25 @@ This may take a few moments on first startup.</source>
         <translation>클라임</translation>
     </message>
     <message>
+        <source>Sprint</source>
+        <translation>스프린트</translation>
+    </message>
+    <message>
+        <source>Gear +</source>
+        <extracomment>Button tile on the home page: one virtual gear up</extracomment>
+        <translation>기어 +</translation>
+    </message>
+    <message>
+        <source>Gear -</source>
+        <extracomment>Button tile on the home page: one virtual gear down</extracomment>
+        <translation>기어 -</translation>
+    </message>
+    <message>
+        <source>ERG MODE</source>
+        <extracomment>Button tile on the home page: turns the ERG mode (the trainer holds the target power) on and off</extracomment>
+        <translation>ERG 모드</translation>
+    </message>
+    <message>
         <source>Power Avg</source>
         <translation>파워 평균화</translation>
     </message>
@@ -3589,6 +3705,39 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Step Count</source>
         <translation>걸음 수</translation>
+    </message>
+    <message>
+        <source>Heat Zone %1</source>
+        <extracomment>Tile title: time spent in heat zone %1, from a CORE body temperature sensor</extracomment>
+        <translation>열 존 %1</translation>
+    </message>
+    <message>
+        <source>Core Temp</source>
+        <extracomment>Tile title: core body temperature, from a CORE sensor</extracomment>
+        <translation>심부 체온</translation>
+    </message>
+    <message>
+        <source>HR Zone %1</source>
+        <extracomment>Tile title: time spent in heart rate zone %1 only</extracomment>
+        <translation>심박 존 %1</translation>
+    </message>
+    <message>
+        <source>HR Zone %1+</source>
+        <extracomment>Tile title: time spent in heart rate zone %1 and in the zones above it</extracomment>
+        <translation>심박 존 %1+</translation>
+    </message>
+    <message>
+        <source>Stroke Rate</source>
+        <translation>스트로크 속도</translation>
+    </message>
+    <message>
+        <source>Sequence</source>
+        <extracomment>Tile title on a jump rope: jumps in a row without a miss</extracomment>
+        <translation>연속 점프</translation>
+    </message>
+    <message>
+        <source>Jumps Count</source>
+        <translation>점프 수</translation>
     </message>
     <message>
         <source>Stop</source>
@@ -3826,6 +3975,22 @@ This may take a few moments on first startup.</source>
         <translation>속도 변경 </translation>
     </message>
     <message>
+        <source>Start pressed</source>
+        <extracomment>Text-to-speech: spoken when the workout is started or resumed with the Start button.</extracomment>
+        <translation>시작 버튼을 눌렀습니다</translation>
+    </message>
+    <message>
+        <source>Stop pressed</source>
+        <extracomment>Text-to-speech: spoken when the workout is stopped with the Stop button.</extracomment>
+        <translation>중지 버튼을 눌렀습니다</translation>
+    </message>
+    <message>
+        <source>en</source>
+        <comment>TTS voice language</comment>
+        <extracomment>Text-to-speech: not a word to translate - the code of the language of this translation, such as &quot;de&quot;, &quot;pt_BR&quot; or &quot;zh_CN&quot;. The voice that reads the translated texts aloud is chosen by it.</extracomment>
+        <translation>ko</translation>
+    </message>
+    <message>
         <source>Files of a previous installation restored: %1.</source>
         <translation>복원된 파일: %1.</translation>
     </message>
@@ -3942,6 +4107,10 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Searching for the device...</source>
         <translation>기기를 검색하는 중…</translation>
+    </message>
+    <message>
+        <source>Connecting to %1...</source>
+        <translation>%1에 연결하는 중…</translation>
     </message>
     <message>
         <source>%1 found</source>
@@ -4296,6 +4465,18 @@ This may take a few moments on first startup.</source>
         <source>Unable to open an email application</source>
         <translation>이메일 앱을 열 수 없습니다</translation>
     </message>
+    <message>
+        <source>Bluetooth is off</source>
+        <translation>Bluetooth가 꺼져 있습니다</translation>
+    </message>
+    <message>
+        <source>The workout was opened but could not be saved.</source>
+        <translation>운동을 열었지만 저장하지 못했습니다.</translation>
+    </message>
+    <message>
+        <source>This workout sport does not match the connected device.</source>
+        <translation>이 운동의 종목이 연결된 기기와 일치하지 않습니다.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -4351,7 +4532,7 @@ QZ Classifica를 켠 다음
     </message>
     <message>
         <source>The list refreshes automatically every 10 seconds.</source>
-        <translation>목록은 10초마다 자동으로 새로 고쳐집니다.</translation>
+        <translation type="vanished">목록은 10초마다 자동으로 새로 고쳐집니다.</translation>
     </message>
     <message>
         <source>Skip</source>
@@ -4538,6 +4719,10 @@ In the next window, allow access to the QZ folder.</source>
         <translation>설정</translation>
     </message>
     <message>
+        <source>Try the new interface</source>
+        <translation>새 인터페이스 사용해 보기</translation>
+    </message>
+    <message>
         <source>Workouts History</source>
         <translation>운동 기록</translation>
     </message>
@@ -4643,7 +4828,7 @@ In the next window, allow access to the QZ folder.</source>
     </message>
     <message>
         <source>Disabled</source>
-        <translation>사용 안 함</translation>
+        <translation type="vanished">사용 안 함</translation>
     </message>
     <message>
         <source>Camera Cutout</source>
@@ -5217,6 +5402,54 @@ QZ가 이 값을 변경하도록 허용하시겠습니까?
     <message>
         <source>Numeric position of this chart in Workout History. Reorder using the up and down buttons in General UI Options.</source>
         <translation>운동 기록에서 이 그래프의 순서입니다. 순서는 일반 UI 옵션의 위로/아래로 버튼으로 바꿉니다.</translation>
+    </message>
+    <message>
+        <source>Setting reset</source>
+        <translation>설정을 초기화했습니다</translation>
+    </message>
+    <message>
+        <source>Settings reset: %1</source>
+        <translation>초기화한 설정: %1</translation>
+    </message>
+    <message>
+        <source>Heart Rate Distribution Chart Position</source>
+        <translation>심박수 분포 그래프 위치</translation>
+    </message>
+    <message>
+        <source>Power Curve Chart Position</source>
+        <translation>파워 곡선 그래프 위치</translation>
+    </message>
+    <message>
+        <source>Pace Chart Position</source>
+        <translation>페이스 그래프 위치</translation>
+    </message>
+    <message>
+        <source>Reset all</source>
+        <translation>모두 초기화</translation>
+    </message>
+    <message>
+        <source>Reset changed settings?</source>
+        <translation>변경된 설정을 초기화하시겠습니까?</translation>
+    </message>
+    <message>
+        <source>Settings that go back to their default values: %1</source>
+        <translation>기본값으로 돌아갈 설정: %1</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>초기화</translation>
+    </message>
+    <message>
+        <source>Reset section?</source>
+        <translation>섹션을 초기화하시겠습니까?</translation>
+    </message>
+    <message>
+        <source>Settings in “%2” that go back to their default values: %1</source>
+        <translation>“%2”의 설정 %1개가 기본값으로 돌아갑니다.</translation>
+    </message>
+    <message>
+        <source>Reset section</source>
+        <translation>섹션 초기화</translation>
     </message>
     <message>
         <source>Choose Auto to follow your device language, or pick a specific language for QZ.</source>
@@ -6128,6 +6361,34 @@ QZ가 이 값을 변경하도록 허용하시겠습니까?
         <translation>화면 하단에 표시할 그래프를 선택하세요: 심박수와 파워 그래프 모두, 심박수 그래프만, 파워 그래프만.</translation>
     </message>
     <message>
+        <source>Smooth Chart Lines:</source>
+        <translation>그래프 선 부드럽게:</translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <translation>자동</translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation>%1초</translation>
+    </message>
+    <message>
+        <source>On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.</source>
+        <translation>그래프 페이지, 메인 화면의 실시간 그래프와 운동 이메일의 그래프에서 파워, 케이던스, 속도 선을 초 단위 원시 값 대신 선택한 구간의 이동 평균으로 그립니다. 실시간 그래프에서는 각 지점까지(해당 지점 포함) 최근 몇 초의 평균입니다. 자동: 운동 중에는 3초, 정지 후에는 3초에 운동 30분마다 2초를 더한 값(최대 15초). 평균, 최대값, 구간, 파워 분포와 FIT 파일은 계속 원시 값을 사용합니다. 기본값은 끔입니다.</translation>
+    </message>
+    <message>
+        <source>Heart Rate Distribution</source>
+        <translation>심박수 분포</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <translation>파워 곡선</translation>
+    </message>
+    <message>
+        <source>Pace</source>
+        <translation>페이스</translation>
+    </message>
+    <message>
         <source>iOS Live Activity Left Metric:</source>
         <translation>iOS 실시간 현황 왼쪽 지표:</translation>
     </message>
@@ -6432,8 +6693,8 @@ QZ가 이 값을 변경하도록 허용하시겠습니까?
         <translation>Garmin Bluetooth 센서</translation>
     </message>
     <message>
-        <source>If you want to send metrics to your Garmin device from your Mac, enable this. Otherwise leave it disabled.</source>
-        <translation>Mac에서 Garmin 기기로 측정값을 보내려면 이 설정을 켜세요. 그렇지 않으면 꺼 두세요.</translation>
+        <source>Lets your Garmin or another sports watch use QZ as a Bluetooth sensor: a foot pod with a treadmill, a power meter with a bike (on Android, also turn on Bike Power Sensor). The watch needs a Bluetooth pairing with the phone or tablet that runs QZ: if it does not find QZ, pair them once, then add the sensor on the watch and accept the pairing request. If Garmin Connect on the same phone is linked to the watch, force stop it two or three times while the watch is connecting; a separate phone or tablet without Garmin Connect is easier. While QZ works as a sensor for the watch, Zwift over Bluetooth sees it only as a foot pod or a power meter, not as a machine it can control.</source>
+        <translation>Garmin 또는 다른 스포츠 시계가 QZ를 Bluetooth 센서로 사용할 수 있습니다. 트레드밀에서는 풋팟, 자전거에서는 파워미터가 됩니다(Android에서는 &apos;자전거 파워 센서&apos;도 켜세요). 시계는 QZ가 실행 중인 휴대폰 또는 태블릿과 Bluetooth로 페어링되어 있어야 합니다. 시계가 QZ를 찾지 못하면 한 번 페어링한 다음 시계에서 센서를 추가하고 페어링 요청을 수락하세요. 같은 휴대폰에서 Garmin Connect가 시계와 연결되어 있으면 시계가 연결되는 동안 Garmin Connect를 두세 번 연속으로 강제 중지하세요. Garmin Connect가 없는 별도의 휴대폰이나 태블릿이 더 쉽습니다. QZ가 시계용 센서로 작동하는 동안 Bluetooth로 연결된 Zwift는 QZ를 풋팟이나 파워미터로만 인식하며, 제어할 수 있는 기기로는 인식하지 않습니다.</translation>
     </message>
     <message>
         <source>Enable Companion App</source>
@@ -8591,6 +8852,75 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
         <translation>실험적 기능: 트레드밀 드라이버가 기기 자체의 속도 측정값을 제공하는 경우, Runn/Stryd 피드백으로 QZ가 제어하는 트레드밀 속도를 점진적으로 보정합니다. [파워 센서의 속도 사용]이 필요합니다. 기본값: 꺼짐.</translation>
     </message>
     <message>
+        <source>Modern interface</source>
+        <translation>새 인터페이스</translation>
+    </message>
+    <message>
+        <source>New look of the main screen, the side menu, the settings and the wizard. Turn it off to get the classic look back.</source>
+        <translation>메인 화면, 사이드 메뉴, 설정, 마법사의 새로운 디자인입니다. 끄면 클래식 디자인으로 돌아갑니다.</translation>
+    </message>
+    <message>
+        <source>Appearance</source>
+        <translation>화면 모드</translation>
+    </message>
+    <message>
+        <source>As on the phone</source>
+        <translation>휴대폰 설정과 동일</translation>
+    </message>
+    <message>
+        <source>Dark</source>
+        <translation>다크</translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <extracomment>Colour theme: the light one (not &quot;easy&quot; as in the effort scale)</extracomment>
+        <translation>라이트</translation>
+    </message>
+    <message>
+        <source>Theme</source>
+        <translation>테마</translation>
+    </message>
+    <message>
+        <source>Graphite</source>
+        <translation>그래파이트</translation>
+    </message>
+    <message>
+        <source>Black / white</source>
+        <translation>검정 / 흰색</translation>
+    </message>
+    <message>
+        <source>Midnight blue</source>
+        <translation>미드나이트 블루</translation>
+    </message>
+    <message>
+        <source>Accent color</source>
+        <translation>강조 색상</translation>
+    </message>
+    <message>
+        <source>Violet</source>
+        <translation>보라</translation>
+    </message>
+    <message>
+        <source>Blue</source>
+        <translation>파랑</translation>
+    </message>
+    <message>
+        <source>Teal</source>
+        <translation>청록</translation>
+    </message>
+    <message>
+        <source>Green</source>
+        <translation>초록</translation>
+    </message>
+    <message>
+        <source>Orange</source>
+        <translation>주황</translation>
+    </message>
+    <message>
+        <source>Pink</source>
+        <translation>분홍</translation>
+    </message>
+    <message>
         <source>Tile size:</source>
         <translation>타일 크기:</translation>
     </message>
@@ -8721,6 +9051,122 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
     <message>
         <source>Use Console Gears</source>
         <translation>콘솔 기어 사용</translation>
+    </message>
+    <message>
+        <source>Treadmill Calories from Walking/Running Model</source>
+        <translation>걷기/달리기 모델로 트레드밀 칼로리 계산</translation>
+    </message>
+    <message>
+        <source>Treadmills whose console does not report calories. Calories come from belt speed, incline and your weight, height, age and sex, using a walking model below your walk-to-run speed (set by your height) and a running model above it. Turn off to use the power-based value instead. A console that reports calories, an external power sensor (Stryd etc.), and Calculate Calories from Heart Rate when it is on, still take priority.</source>
+        <translation>콘솔이 칼로리를 보내지 않는 트레드밀용입니다. 벨트 속도, 경사, 체중, 키, 나이, 성별로 칼로리를 계산하며, 키로 정해지는 걷기에서 달리기로 바뀌는 속도보다 느리면 걷기 모델, 빠르면 달리기 모델을 사용합니다. 끄면 대신 파워 기반 값을 사용합니다. 콘솔이 보내는 칼로리, 외부 파워 센서(Stryd 등), 켜져 있을 때의 심박수로 칼로리 계산이 계속 우선합니다.</translation>
+    </message>
+    <message>
+        <source>Trixter X-Dream Bike Options (Windows/Linux only)</source>
+        <translation>Trixter X-Dream 자전거 옵션 (Windows/Linux 전용)</translation>
+    </message>
+    <message>
+        <source>Trixter X-Dream Bike Enabled</source>
+        <translation>Trixter X-Dream 자전거 활성화</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable detection of the Trixter X-Dream Bike. Not supported in iOS.</source>
+        <translation>Trixter X-Dream 자전거 감지를 활성화하거나 비활성화합니다. iOS에서는 지원하지 않습니다.</translation>
+    </message>
+    <message>
+        <source>Initial connection timeout (ms)</source>
+        <translation>초기 연결 시간 제한 (ms)</translation>
+    </message>
+    <message>
+        <source>The number of milliseconds the app will wait for data from the bike when searching a port.</source>
+        <translation>포트를 검색할 때 앱이 자전거의 데이터를 기다리는 시간(밀리초)입니다.</translation>
+    </message>
+    <message>
+        <source>The number of milliseconds the app will wait for data from the bike when searching a port : </source>
+        <translation>포트를 검색할 때 앱이 자전거의 데이터를 기다리는 시간(밀리초)입니다 : </translation>
+    </message>
+    <message>
+        <source>Heart Rate Signal Enabled</source>
+        <translation>심박수 신호 활성화</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable the heart rate signal.</source>
+        <translation>심박수 신호를 활성화하거나 비활성화합니다.</translation>
+    </message>
+    <message>
+        <source>Steering Enabled</source>
+        <translation>조향 활성화</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable steering.</source>
+        <translation>조향을 활성화하거나 비활성화합니다.</translation>
+    </message>
+    <message>
+        <source>Steering Calibration (Use values from Steering Tile with default calibration)</source>
+        <translation>조향 보정 (기본 보정 상태의 조향 타일 값 사용)</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% left.</source>
+        <translation>왼쪽 100%에 해당하는 보정 전 조향 각도입니다.</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% left : </source>
+        <translation>왼쪽 100%에 해당하는 보정 전 조향 각도입니다 : </translation>
+    </message>
+    <message>
+        <source>Leftmost unadjusted steering angle to be mapped to 0 degrees.</source>
+        <translation>0도에 매핑할 가장 왼쪽의 보정 전 조향 각도입니다.</translation>
+    </message>
+    <message>
+        <source>Leftmost unadjusted steering angle to be mapped to 0 degrees : </source>
+        <translation>0도에 매핑할 가장 왼쪽의 보정 전 조향 각도입니다 : </translation>
+    </message>
+    <message>
+        <source>Rightmost unadjusted steering angle to be mapped to 0 degrees.</source>
+        <translation>0도에 매핑할 가장 오른쪽의 보정 전 조향 각도입니다.</translation>
+    </message>
+    <message>
+        <source>Rightmost unadjusted steering angle to be mapped to 0 degrees : </source>
+        <translation>0도에 매핑할 가장 오른쪽의 보정 전 조향 각도입니다 : </translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% right.</source>
+        <translation>오른쪽 100%에 해당하는 보정 전 조향 각도입니다.</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% right : </source>
+        <translation>오른쪽 100%에 해당하는 보정 전 조향 각도입니다 : </translation>
+    </message>
+    <message>
+        <source>Virtual Gearing Profile</source>
+        <translation>가상 기어 프로필</translation>
+    </message>
+    <message>
+        <source>Mixed Terrain (1×24)</source>
+        <translation>혼합 지형 (1×24)</translation>
+    </message>
+    <message>
+        <source>Flat</source>
+        <translation>평지</translation>
+    </message>
+    <message>
+        <source>All-Arounder</source>
+        <translation>올라운드</translation>
+    </message>
+    <message>
+        <source>Climbing</source>
+        <translation>오르막</translation>
+    </message>
+    <message>
+        <source>Select the same sequential gearing profile as in Rouvy.</source>
+        <translation>Rouvy와 동일한 순차 변속 프로필을 선택합니다.</translation>
+    </message>
+    <message>
+        <source>Use Zwift Right Controller Only</source>
+        <translation>Zwift 오른쪽 컨트롤러만 사용</translation>
+    </message>
+    <message>
+        <source>Doesn't require a Zwift unlock.</source>
+        <translation>Zwift 잠금 해제가 필요하지 않습니다.</translation>
     </message>
 </context>
 <context>

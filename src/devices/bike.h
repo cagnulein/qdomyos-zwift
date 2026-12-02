@@ -14,6 +14,10 @@ class bike : public bluetoothdevice {
     bike();
     static double powerZoneValueToFtpPercentage(double zoneValue);
     static int powerZoneValueToWatts(double zoneValue, double ftp);
+    // Shared ERG adjustment. FTMS uses the requested power as the reference (legacy behavior);
+    // trainers with a separate watt meter can use their measured power as the reference.
+    static int32_t powerTargetWithExternalSensorDelta(int32_t target, double referencePower,
+                                                       double externalPower, double maxDifference);
     static bool targetPowerOverridesExternalApp(qint64 lastAppFrame, qint64 now, bool appErgMode,
                                                 bool autoResistance);
 
@@ -52,6 +56,7 @@ class bike : public bluetoothdevice {
     // Virtual-shifting bikes add the gear modifier to resistance/power. A
     // device with a physical gearbox can opt out of that software offset.
     virtual bool applyGearModifier() const { return true; }
+    virtual bool replayResistanceOnGearChange() const { return true; }
     double gearsZwiftRatio();
     void setSpeedLimit(double speed) { m_speedLimit = speed; }
     double speedLimit() { return m_speedLimit; }
@@ -74,7 +79,7 @@ class bike : public bluetoothdevice {
     void setTargetPowerOverrideActive(bool active) { m_targetPowerOverrideActive = active; }
     bool targetPowerReleaseAvailable();
     // resistance from the app's grade or resistance level (FTMS, Wahoo, Zwift Hub, iOS bridge)
-    void changeResistanceFromApp(resistance_t resistance);
+    virtual void changeResistanceFromApp(resistance_t resistance);
     // target power sent by the app (ERG); the tile's own target doesn't come through here
     void rememberAppPower(int32_t power);
     // stops the override and re-applies the app's last command; false if the app sent none
