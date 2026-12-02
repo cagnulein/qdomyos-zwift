@@ -9188,6 +9188,14 @@ Predeterminado: A = -0.96, B = 1.33</translation>
         <source>Select the same sequential gearing profile as in Rouvy.</source>
         <translation>Selecciona el mismo perfil de cambio secuencial que en Rouvy.</translation>
     </message>
+    <message>
+        <source>Use Zwift Right Controller Only</source>
+        <translation>Usar solo el controlador derecho de Zwift</translation>
+    </message>
+    <message>
+        <source>Doesn't require a Zwift unlock.</source>
+        <translation>No requiere desbloqueo de Zwift.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>

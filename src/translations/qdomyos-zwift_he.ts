@@ -9006,6 +9006,14 @@ Default: A = -0.96, B = 1.33</source>
         <source>Select the same sequential gearing profile as in Rouvy.</source>
         <translation>בחרו את אותו פרופיל העברת הילוכים רציפה כמו ב-Rouvy.</translation>
     </message>
+    <message>
+        <source>Use Zwift Right Controller Only</source>
+        <translation>השתמש רק בבקר הימני של Zwift</translation>
+    </message>
+    <message>
+        <source>Doesn't require a Zwift unlock.</source>
+        <translation>אין צורך בביטול נעילה של Zwift.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>

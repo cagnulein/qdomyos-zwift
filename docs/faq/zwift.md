@@ -1,5 +1,19 @@
 # Zwift and virtual gearing
 
+## Can I shift up and down with only one Zwift Click V2 right controller?
+
+Yes. When QZ connects directly to a **right Zwift Click V2** controller, its **Shift Up** button follows the existing **Right Shift Up** gear mapping, and its **B** button follows the existing **Right Shift Down** gear mapping. You do not need a second controller.
+
+1. Enable **Zwift Click** and **Use Zwift Right Controller Only** under **Accessories > Zwift Devices Options**, then restart QZ. This mode connects only the right Click V2 without requiring a Zwift unlock.
+2. In QZ's **Zwift Play / Click** gear-button mappings, set **Right Shift Up** to **Gear Up** and **Right Shift Down** to **Gear Down**.
+3. Press **Shift Up** to increase the virtual gear and **B** to decrease it. Confirm the change on QZ's Gears tile.
+4. You can select **Disabled**, **Gear Up**, or **Gear Down** independently for either mapping. The existing **Swap** setting reverses the directions.
+
+**Right Shift Down** is reused for Click V2's **B** button. The right-only option is disabled by default, preserving the original discovery and button handling when off. It applies to the right Click V2 identified by its manufacturer data, not every Zwift Play/Ride controller. If **Get Gears from Zwift** is enabled, pair Click with Zwift instead of QZ; see the separate guidance below.
+
+When QZ connects directly to the **right Click V2**, it can reboot the controller proactively with a single reset command after about 55 seconds without an incoming controller notification. QZ then reconnects and restores the BLE subscriptions and handshake. This is a workaround for the controller's idle timeout, **not** a continuously maintained connection: a gear change during the short reboot may be missed. The idle reset and reconnect workaround only runs when **Use Zwift Right Controller Only** is enabled. The behavior is awaiting hardware validation; if it fails, send a debug log covering at least two minutes idle and the reconnect.
+
+
 ## Can I use keyboard shortcuts to change QZ virtual gears?
 
 Yes. When QZ is running on a computer with a keyboard, open **QZ Settings > Tiles > Keyboard Shortcuts**, enable keyboard shortcuts, and assign keys to **Gears +** and **Gears -**. Pressing those keys changes QZ's virtual gear in the same way as the on-screen gear controls.

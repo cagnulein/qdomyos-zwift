@@ -9160,6 +9160,14 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
         <source>Select the same sequential gearing profile as in Rouvy.</source>
         <translation>Rouvy와 동일한 순차 변속 프로필을 선택합니다.</translation>
     </message>
+    <message>
+        <source>Use Zwift Right Controller Only</source>
+        <translation>Zwift 오른쪽 컨트롤러만 사용</translation>
+    </message>
+    <message>
+        <source>Doesn't require a Zwift unlock.</source>
+        <translation>Zwift 잠금 해제가 필요하지 않습니다.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>

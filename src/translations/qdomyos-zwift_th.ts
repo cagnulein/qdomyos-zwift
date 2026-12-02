@@ -9006,6 +9006,14 @@ Default: A = -0.96, B = 1.33</source>
         <source>Select the same sequential gearing profile as in Rouvy.</source>
         <translation>เลือกโปรไฟล์เปลี่ยนเกียร์ตามลำดับแบบเดียวกับใน Rouvy</translation>
     </message>
+    <message>
+        <source>Use Zwift Right Controller Only</source>
+        <translation>ใช้ตัวควบคุม Zwift ด้านขวาเท่านั้น</translation>
+    </message>
+    <message>
+        <source>Doesn't require a Zwift unlock.</source>
+        <translation>ไม่จำเป็นต้องปลดล็อก Zwift</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>

@@ -9220,6 +9220,14 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
         <source>Select the same sequential gearing profile as in Rouvy.</source>
         <translation>Rouvy と同じシーケンシャルギアプロファイルを選択します。</translation>
     </message>
+    <message>
+        <source>Use Zwift Right Controller Only</source>
+        <translation>Zwiftの右コントローラーのみ使用</translation>
+    </message>
+    <message>
+        <source>Doesn't require a Zwift unlock.</source>
+        <translation>Zwiftのロック解除は不要です。</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>

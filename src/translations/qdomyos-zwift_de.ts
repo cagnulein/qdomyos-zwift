@@ -9180,6 +9180,14 @@ Standard: A = -0.96, B = 1.33</translation>
         <source>Select the same sequential gearing profile as in Rouvy.</source>
         <translation>Wähle dasselbe sequenzielle Schaltprofil wie in Rouvy.</translation>
     </message>
+    <message>
+        <source>Use Zwift Right Controller Only</source>
+        <translation>Nur rechten Zwift-Controller verwenden</translation>
+    </message>
+    <message>
+        <source>Doesn't require a Zwift unlock.</source>
+        <translation>Keine Zwift-Entsperrung erforderlich.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
