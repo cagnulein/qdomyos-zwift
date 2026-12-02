@@ -448,6 +448,9 @@ Page {
 
             Label {
                 id: statusLabel
+                // A Label of Qt Quick Controls 2 is accessible by itself (its text is its name): like the
+                // buttons of the page, the texts below leave the accessibility tree under the open side menu
+                Accessible.ignored: drawer.opened
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.verticalCenter: parent.verticalCenter
                 // the search status may have two lines ("<device> found" and the countdown): the line
@@ -518,6 +521,7 @@ Page {
                     layer.effect: ColorOverlay { color: window.ui.textMuted }
                 }
                 Label {
+                    Accessible.ignored: drawer.opened
                     anchors.verticalCenter: parent.verticalCenter
                     // "Connecting..." is the untranslated start value of homeform::m_info: before the
                     // first search it means the same as the search status
@@ -539,6 +543,7 @@ Page {
 
         Label {
             id: lblHelp
+            Accessible.ignored: drawer.opened
             width: parent.width
             leftPadding: window.contentSideMargin
             rightPadding: window.contentSideMargin
@@ -604,6 +609,7 @@ Page {
                     readonly property bool stopped: page.searchStopped && page.modernControlsShown
 
                     Label {
+                        Accessible.ignored: drawer.opened
                         width: parent.width
                         // At rest the heading letters are about 24 dp under the place of the two
                         // status lines (8 dp inside a group, 24 between sections): 8 dp from the
@@ -620,6 +626,7 @@ Page {
                     }
 
                     Label {
+                        Accessible.ignored: drawer.opened
                         width: parent.width
                         text: emptyColumn.stopped ? qsTranslate("HomeForm.ui", "Turn on your bike, treadmill or rower, then tap the Bluetooth icon at the top to search again.")
                                                  : qsTranslate("HomeForm.ui", "Turn on your bike, treadmill or rower: QZ connects to it automatically.")
@@ -689,6 +696,7 @@ Page {
                                     color: window.ui.textMuted
                                 }
                                 Label {
+                                    Accessible.ignored: drawer.opened
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: qsTr("Not connecting?")
                                     color: window.ui.textMain
@@ -698,6 +706,7 @@ Page {
                             }
 
                             Label {
+                                Accessible.ignored: drawer.opened
                                 width: parent.width
                                 text: helpColumn.parent.helpParts[0]
                                 textFormat: Text.StyledText
@@ -708,6 +717,7 @@ Page {
                             }
 
                             Label {
+                                Accessible.ignored: drawer.opened
                                 visible: text !== ""
                                 width: parent.width
                                 topPadding: 4
