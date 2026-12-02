@@ -4409,6 +4409,10 @@ Dette kan ta litt tid ved første oppstart.</translation>
         <source>This workout sport does not match the connected device.</source>
         <translation>Treningsøktens idrett samsvarer ikke med den tilkoblede enheten.</translation>
     </message>
+    <message>
+        <source>Roller revs: %1</source>
+        <translation>Rulleomdreininger: %1</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -7572,6 +7576,18 @@ VIKTIG:
         <translation>Alternativer for kadenssensor</translation>
     </message>
     <message>
+        <source>Fixed Treadmill Inclination</source>
+        <translation>Fast stigning på tredemølle</translation>
+    </message>
+    <message>
+        <source>Fixed Inclination (%)</source>
+        <translation>Fast stigning (%)</translation>
+    </message>
+    <message>
+        <source>Use the actual fixed incline of your manual treadmill. Restart QZ after changing this setting.</source>
+        <translation>Bruk den faktiske faste stigningen på den manuelle tredemøllen. Start QZ på nytt etter at du har endret denne innstillingen.</translation>
+    </message>
+    <message>
         <source>Don&apos;t touch these settings if your bike works properly!</source>
         <translation>Ikke endre disse innstillingene hvis sykkelen fungerer som den skal!</translation>
     </message>
@@ -9083,6 +9099,30 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Select the same sequential gearing profile as in Rouvy.</source>
         <translation>Velg samme sekvensielle girprofil som i Rouvy.</translation>
+    </message>
+    <message>
+        <source>Cadence Sensor Mounted on Treadmill Roller</source>
+        <translation>Kadenssensor montert på tredemøllens rulle</translation>
+    </message>
+    <message>
+        <source>Use the roller sensor for speed and distance, not running cadence. Show the revolution count in the Odometer tile. Restart QZ after changing this setting.</source>
+        <translation>Bruk rullesensoren til hastighet og distanse, ikke til løpskadens. Vis antall omdreininger i distansefeltet. Start QZ på nytt etter at du har endret denne innstillingen.</translation>
+    </message>
+    <message>
+        <source>Treadmill Odometer: 3 Decimal Places</source>
+        <translation>Tredemølledistanse: 3 desimaler</translation>
+    </message>
+    <message>
+        <source>Display treadmill distance with three decimal places.</source>
+        <translation>Vis tredemølledistansen med tre desimaler.</translation>
+    </message>
+    <message>
+        <source>Reset Dashboard Statistics After Saving</source>
+        <translation>Nullstill statistikken på dashbordet etter lagring</translation>
+    </message>
+    <message>
+        <source>Clear the dashboard after a workout is saved, while retaining the workout data for review and export.</source>
+        <translation>Nullstill dashbordet etter at en treningsøkt er lagret, men behold treningsdataene for gjennomgang og eksport.</translation>
     </message>
 </context>
 <context>

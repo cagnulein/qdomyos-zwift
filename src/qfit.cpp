@@ -42,10 +42,10 @@ static QString fromFitString(const std::wstring &w) { return QString::fromWCharA
 
 qfit::qfit(QObject *parent) : QObject(parent) {}
 
-void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_TYPE type,
+bool qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_TYPE type,
                 uint32_t processFlag, FIT_SPORT overrideSport, QString workoutName, QString bluetooth_device_name,
                 QString workoutSource, QString pelotonWorkoutId, QString pelotonUrl, QString trainingProgramFile,
-                int workoutRpe, int workoutFeel) {
+                int workoutRpe, int workoutFeel, bool omitUnknownCadence) {
     QSettings settings;
     bool strava_virtual_activity =
         settings.value(QZSettings::strava_virtual_activity, QZSettings::default_strava_virtual_activity).toBool();
@@ -71,7 +71,7 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
     std::list<fit::RecordMesg> records;
     fit::Encode encode(fit::ProtocolVersion::V20);
     if (session.isEmpty()) {
-        return;
+        return false;
     }
     std::fstream file;
     uint32_t firstRealIndex = 0;
@@ -95,7 +95,7 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
 
     if (!file.is_open()) {
         qDebug() << "Error opening file stream";
-        return;
+        return false;
     }
 
     bool fit_file_garmin_device_training_effect = settings.value(QZSettings::fit_file_garmin_device_training_effect, QZSettings::default_fit_file_garmin_device_training_effect).toBool();
@@ -1036,6 +1036,9 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
     double lapCoreTempMin = 0;
     double lapCoreTempMax = 0;
     int lapCoreTempCount = 0;
+    double fixedGradeSum = 0.0, fixedGradeMax = 0.0;
+    double lapFixedGradeSum = 0.0, lapFixedGradeMax = 0.0;
+    int fixedGradeCount = 0, lapFixedGradeCount = 0, lapRecordCount = 0;
     for (int i = firstRealIndex; i < session.length(); i++) {
 
         fit::RecordMesg newRecord;
@@ -1055,9 +1058,23 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
 
         // fit::DateTime date((time_t)session.at(i).time.toSecsSinceEpoch());
         newRecord.SetHeartRate(sl.heart);
-        newRecord.SetCadence(cadenceForFit(sl.cadence));
+        if (!omitUnknownCadence || sl.cadence > 0)
+            newRecord.SetCadence(cadenceForFit(sl.cadence));
         newRecord.SetDistance((sl.distance - startingDistanceOffset) * 1000.0); // meters
         newRecord.SetSpeed(sl.speed / 3.6);                                     // meter per second
+        ++lapRecordCount;
+        if (type == TREADMILL && std::isfinite(sl.fixedInclinationPct) &&
+            sl.fixedInclinationPct >= 0.0 && sl.fixedInclinationPct <= 100.0) {
+            newRecord.SetGrade(sl.fixedInclinationPct);
+            fixedGradeSum += sl.fixedInclinationPct;
+            if (sl.fixedInclinationPct > fixedGradeMax)
+                fixedGradeMax = sl.fixedInclinationPct;
+            ++fixedGradeCount;
+            lapFixedGradeSum += sl.fixedInclinationPct;
+            if (sl.fixedInclinationPct > lapFixedGradeMax)
+                lapFixedGradeMax = sl.fixedInclinationPct;
+            ++lapFixedGradeCount;
+        }
         newRecord.SetPower(sl.watt);
         newRecord.SetResistance(sl.resistance);
         newRecord.SetCalories(sl.calories);
@@ -1177,6 +1194,12 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
             lastLapOdometer = sl.distance;
 
             fit::LapMesg lapMesgToWrite(lapMesg);
+            if (lapFixedGradeCount > 0 && lapFixedGradeCount == lapRecordCount) {
+                lapMesgToWrite.SetAvgGrade(lapFixedGradeSum / lapFixedGradeCount);
+                lapMesgToWrite.SetMaxPosGrade(lapFixedGradeMax);
+            }
+            lapFixedGradeSum = lapFixedGradeMax = 0.0;
+            lapFixedGradeCount = lapRecordCount = 0;
             if (lapCoreTempCount > 0) {
                 addCoreTemperatureSummaryFields(lapMesgToWrite,
                                                 lapAvgCoreTemperatureFieldDesc,
@@ -1208,6 +1231,10 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
     lapMesg.SetLapTrigger(FIT_LAP_TRIGGER_SESSION_END);
     lapMesg.SetMessageIndex(lap_index++);
     fit::LapMesg lapMesgToWrite(lapMesg);
+    if (lapFixedGradeCount > 0 && lapFixedGradeCount == lapRecordCount) {
+        lapMesgToWrite.SetAvgGrade(lapFixedGradeSum / lapFixedGradeCount);
+        lapMesgToWrite.SetMaxPosGrade(lapFixedGradeMax);
+    }
     if (lapCoreTempCount > 0) {
         addCoreTemperatureSummaryFields(lapMesgToWrite,
                                         lapAvgCoreTemperatureFieldDesc,
@@ -1218,18 +1245,22 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
                                         lapCoreTempMax);
     }
     encode.Write(lapMesgToWrite);
+    if (fixedGradeCount > 0 && fixedGradeCount == session.length() - static_cast<int>(firstRealIndex)) {
+        sessionMesg.SetAvgGrade(fixedGradeSum / fixedGradeCount);
+        sessionMesg.SetMaxPosGrade(fixedGradeMax);
+    }
     encode.Write(sessionMesg);
     encode.Write(activityMesg);
 
     if (!encode.Close()) {
 
         printf("Error closing encode.\n");
-        return;
+        return false;
     }
     file.close();
 
     printf("Encoded FIT file ExampleActivity.fit.\n");
-    return;
+    return !file.fail();
 }
 
 class Listener : public fit::FileIdMesgListener,
@@ -1475,7 +1506,7 @@ class Listener : public fit::FileIdMesgListener,
         if (sessionOpening != nullptr) {
             SessionLine s;
             s.heart = record.GetHeartRate();
-            s.cadence = record.GetCadence();
+            s.cadence = record.IsCadenceValid() ? record.GetCadence() : 0;
             s.distance = record.GetDistance() / 1000;
             s.speed = record.GetSpeed() * 3.6;
             s.watt = record.GetPower();

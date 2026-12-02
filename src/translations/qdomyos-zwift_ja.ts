@@ -4437,6 +4437,10 @@ This may take a few moments on first startup.</source>
         <source>This workout sport does not match the connected device.</source>
         <translation>このワークアウトの種目は接続中の機器と一致しません。</translation>
     </message>
+    <message>
+        <source>Roller revs: %1</source>
+        <translation>ローラー回転数：%1</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -8149,6 +8153,18 @@ IMPORTANT NOTES:
         <translation>ケイデンスセンサー設定</translation>
     </message>
     <message>
+        <source>Fixed Treadmill Inclination</source>
+        <translation>トレッドミルの固定傾斜</translation>
+    </message>
+    <message>
+        <source>Fixed Inclination (%)</source>
+        <translation>固定傾斜（%）</translation>
+    </message>
+    <message>
+        <source>Use the actual fixed incline of your manual treadmill. Restart QZ after changing this setting.</source>
+        <translation>自走式トレッドミルの実際の固定傾斜を使用します。この設定を変更した後は QZ を再起動してください。</translation>
+    </message>
+    <message>
         <source>Don&apos;t touch these settings if your bike works properly!</source>
         <translation>自転車が正常に動作している場合は、これらの設定は変更しないでください。</translation>
     </message>
@@ -9171,6 +9187,30 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
     <message>
         <source>Select the same sequential gearing profile as in Rouvy.</source>
         <translation>Rouvy と同じシーケンシャルギアプロファイルを選択します。</translation>
+    </message>
+    <message>
+        <source>Cadence Sensor Mounted on Treadmill Roller</source>
+        <translation>トレッドミルのローラーに取り付けたケイデンスセンサー</translation>
+    </message>
+    <message>
+        <source>Use the roller sensor for speed and distance, not running cadence. Show the revolution count in the Odometer tile. Restart QZ after changing this setting.</source>
+        <translation>ローラーのセンサーを速度と距離の測定に使用し、ランニングのケイデンスには使用しません。距離タイルに回転数を表示します。この設定を変更したら QZ を再起動してください。</translation>
+    </message>
+    <message>
+        <source>Treadmill Odometer: 3 Decimal Places</source>
+        <translation>トレッドミルの距離：小数点以下3桁</translation>
+    </message>
+    <message>
+        <source>Display treadmill distance with three decimal places.</source>
+        <translation>トレッドミルの距離を小数点以下3桁で表示します。</translation>
+    </message>
+    <message>
+        <source>Reset Dashboard Statistics After Saving</source>
+        <translation>保存後にダッシュボードの統計をリセット</translation>
+    </message>
+    <message>
+        <source>Clear the dashboard after a workout is saved, while retaining the workout data for review and export.</source>
+        <translation>ワークアウトの保存後にダッシュボードをリセットし、確認やエクスポート用のワークアウトデータは保持します。</translation>
     </message>
 </context>
 <context>

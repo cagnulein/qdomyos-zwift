@@ -4364,6 +4364,10 @@ The following questions will customize QZ for your equipment and goals.</source>
         <source>This workout sport does not match the connected device.</source>
         <translation>ประเภทกีฬาของการออกกำลังกายนี้ไม่ตรงกับอุปกรณ์ที่เชื่อมต่อ</translation>
     </message>
+    <message>
+        <source>Roller revs: %1</source>
+        <translation>รอบลูกกลิ้ง: %1</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -7352,6 +7356,18 @@ IMPORTANT NOTES:
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Fixed Treadmill Inclination</source>
+        <translation>ความชันคงที่ของลู่วิ่ง</translation>
+    </message>
+    <message>
+        <source>Fixed Inclination (%)</source>
+        <translation>ความชันคงที่ (%)</translation>
+    </message>
+    <message>
+        <source>Use the actual fixed incline of your manual treadmill. Restart QZ after changing this setting.</source>
+        <translation>ใช้ความชันคงที่จริงของลู่วิ่งแบบไม่ใช้มอเตอร์ของคุณ เริ่ม QZ ใหม่หลังจากเปลี่ยนการตั้งค่านี้</translation>
+    </message>
+    <message>
         <source>Don&apos;t touch these settings if your bike works properly!</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8953,6 +8969,30 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Select the same sequential gearing profile as in Rouvy.</source>
         <translation>เลือกโปรไฟล์เปลี่ยนเกียร์ตามลำดับแบบเดียวกับใน Rouvy</translation>
+    </message>
+    <message>
+        <source>Cadence Sensor Mounted on Treadmill Roller</source>
+        <translation>เซ็นเซอร์รอบขาติดตั้งบนลูกกลิ้งลู่วิ่ง</translation>
+    </message>
+    <message>
+        <source>Use the roller sensor for speed and distance, not running cadence. Show the revolution count in the Odometer tile. Restart QZ after changing this setting.</source>
+        <translation>ใช้เซ็นเซอร์ลูกกลิ้งวัดความเร็วและระยะทาง ไม่ใช่ความถี่ก้าววิ่ง แสดงจำนวนรอบในช่องระยะทาง เริ่ม QZ ใหม่หลังเปลี่ยนการตั้งค่านี้</translation>
+    </message>
+    <message>
+        <source>Treadmill Odometer: 3 Decimal Places</source>
+        <translation>ระยะทางลู่วิ่ง: ทศนิยม 3 ตำแหน่ง</translation>
+    </message>
+    <message>
+        <source>Display treadmill distance with three decimal places.</source>
+        <translation>แสดงระยะทางลู่วิ่งด้วยทศนิยมสามตำแหน่ง</translation>
+    </message>
+    <message>
+        <source>Reset Dashboard Statistics After Saving</source>
+        <translation>รีเซ็ตสถิติแดชบอร์ดหลังบันทึก</translation>
+    </message>
+    <message>
+        <source>Clear the dashboard after a workout is saved, while retaining the workout data for review and export.</source>
+        <translation>ล้างสถิติบนแดชบอร์ดหลังบันทึกการออกกำลังกาย โดยเก็บข้อมูลการออกกำลังกายไว้สำหรับดูย้อนหลังและส่งออก</translation>
     </message>
 </context>
 <context>

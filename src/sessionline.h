@@ -14,6 +14,8 @@ class SessionLine {
   public:
     double speed;
     int8_t inclination;
+    // Only populated for validated, opt-in fixed cadence-treadmill grade.
+    double fixedInclinationPct = -1.0;
     double distance;
     uint16_t watt;
     resistance_t resistance;

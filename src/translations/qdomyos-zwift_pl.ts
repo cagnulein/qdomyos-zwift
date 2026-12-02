@@ -4425,6 +4425,10 @@ Przy pierwszym uruchomieniu może to chwilę potrwać.</translation>
         <source>This workout sport does not match the connected device.</source>
         <translation>Dyscyplina tego treningu nie odpowiada podłączonemu urządzeniu.</translation>
     </message>
+    <message>
+        <source>Roller revs: %1</source>
+        <translation>Obroty rolki: %1</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -7620,6 +7624,18 @@ WAŻNE UWAGI:
         <translation>Opcje czujnika kadencji</translation>
     </message>
     <message>
+        <source>Fixed Treadmill Inclination</source>
+        <translation>Stałe nachylenie bieżni</translation>
+    </message>
+    <message>
+        <source>Fixed Inclination (%)</source>
+        <translation>Stałe nachylenie (%)</translation>
+    </message>
+    <message>
+        <source>Use the actual fixed incline of your manual treadmill. Restart QZ after changing this setting.</source>
+        <translation>Użyj rzeczywistego stałego nachylenia bieżni manualnej. Uruchom ponownie QZ po zmianie tego ustawienia.</translation>
+    </message>
+    <message>
         <source>Don&apos;t touch these settings if your bike works properly!</source>
         <translation>Nie zmieniaj tych ustawień, jeśli rower działa prawidłowo!</translation>
     </message>
@@ -9107,6 +9123,30 @@ Domyślnie: A = -0.96, B = 1.33</translation>
     <message>
         <source>Select the same sequential gearing profile as in Rouvy.</source>
         <translation>Wybierz ten sam profil sekwencyjnej zmiany przełożeń co w Rouvy.</translation>
+    </message>
+    <message>
+        <source>Cadence Sensor Mounted on Treadmill Roller</source>
+        <translation>Czujnik kadencji zamontowany na rolce bieżni</translation>
+    </message>
+    <message>
+        <source>Use the roller sensor for speed and distance, not running cadence. Show the revolution count in the Odometer tile. Restart QZ after changing this setting.</source>
+        <translation>Używaj czujnika rolki do pomiaru prędkości i dystansu, a nie kadencji biegu. Wyświetlaj liczbę obrotów na kafelku dystansu. Uruchom ponownie QZ po zmianie tego ustawienia.</translation>
+    </message>
+    <message>
+        <source>Treadmill Odometer: 3 Decimal Places</source>
+        <translation>Dystans bieżni: 3 miejsca po przecinku</translation>
+    </message>
+    <message>
+        <source>Display treadmill distance with three decimal places.</source>
+        <translation>Wyświetlaj dystans bieżni z dokładnością do trzech miejsc po przecinku.</translation>
+    </message>
+    <message>
+        <source>Reset Dashboard Statistics After Saving</source>
+        <translation>Zeruj statystyki panelu po zapisaniu</translation>
+    </message>
+    <message>
+        <source>Clear the dashboard after a workout is saved, while retaining the workout data for review and export.</source>
+        <translation>Wyczyść panel po zapisaniu treningu, zachowując dane treningu do przeglądania i eksportu.</translation>
     </message>
 </context>
 <context>

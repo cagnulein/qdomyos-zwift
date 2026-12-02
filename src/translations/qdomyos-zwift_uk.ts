@@ -4425,6 +4425,10 @@ This may take a few moments on first startup.</source>
         <source>This workout sport does not match the connected device.</source>
         <translation>Вид спорту цього тренування не відповідає підключеному пристрою.</translation>
     </message>
+    <message>
+        <source>Roller revs: %1</source>
+        <translation>Оберти ролика: %1</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -8097,6 +8101,18 @@ IMPORTANT NOTES:
         <translation>Параметри датчика каденсу</translation>
     </message>
     <message>
+        <source>Fixed Treadmill Inclination</source>
+        <translation>Фіксований нахил бігової доріжки</translation>
+    </message>
+    <message>
+        <source>Fixed Inclination (%)</source>
+        <translation>Фіксований нахил (%)</translation>
+    </message>
+    <message>
+        <source>Use the actual fixed incline of your manual treadmill. Restart QZ after changing this setting.</source>
+        <translation>Використовуйте фактичний фіксований нахил механічної бігової доріжки. Перезапустіть QZ після зміни цього налаштування.</translation>
+    </message>
+    <message>
         <source>Don&apos;t touch these settings if your bike works properly!</source>
         <translation>Не змінюйте цих налаштувань, якщо велотренажер працює нормально!</translation>
     </message>
@@ -9111,6 +9127,30 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Select the same sequential gearing profile as in Rouvy.</source>
         <translation>Виберіть такий самий профіль послідовного перемикання передач, як у Rouvy.</translation>
+    </message>
+    <message>
+        <source>Cadence Sensor Mounted on Treadmill Roller</source>
+        <translation>Датчик каденсу встановлений на ролику бігової доріжки</translation>
+    </message>
+    <message>
+        <source>Use the roller sensor for speed and distance, not running cadence. Show the revolution count in the Odometer tile. Restart QZ after changing this setting.</source>
+        <translation>Використовуйте датчик ролика для вимірювання швидкості та відстані, а не частоти кроків. Показуйте кількість обертів на плитці відстані. Перезапустіть QZ після зміни цього налаштування.</translation>
+    </message>
+    <message>
+        <source>Treadmill Odometer: 3 Decimal Places</source>
+        <translation>Відстань бігової доріжки: 3 знаки після коми</translation>
+    </message>
+    <message>
+        <source>Display treadmill distance with three decimal places.</source>
+        <translation>Показувати відстань бігової доріжки з трьома знаками після коми.</translation>
+    </message>
+    <message>
+        <source>Reset Dashboard Statistics After Saving</source>
+        <translation>Скидати статистику панелі після збереження</translation>
+    </message>
+    <message>
+        <source>Clear the dashboard after a workout is saved, while retaining the workout data for review and export.</source>
+        <translation>Очищати панель після збереження тренування, зберігаючи дані тренування для перегляду й експорту.</translation>
     </message>
 </context>
 <context>

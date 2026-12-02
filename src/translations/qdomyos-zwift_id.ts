@@ -4364,6 +4364,10 @@ The following questions will customize QZ for your equipment and goals.</source>
         <source>This workout sport does not match the connected device.</source>
         <translation>Jenis olahraga latihan ini tidak sesuai dengan perangkat yang terhubung.</translation>
     </message>
+    <message>
+        <source>Roller revs: %1</source>
+        <translation>Putaran rol: %1</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -7352,6 +7356,18 @@ IMPORTANT NOTES:
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Fixed Treadmill Inclination</source>
+        <translation>Kemiringan tetap treadmill</translation>
+    </message>
+    <message>
+        <source>Fixed Inclination (%)</source>
+        <translation>Kemiringan tetap (%)</translation>
+    </message>
+    <message>
+        <source>Use the actual fixed incline of your manual treadmill. Restart QZ after changing this setting.</source>
+        <translation>Gunakan kemiringan tetap yang sebenarnya pada treadmill manual Anda. Mulai ulang QZ setelah mengubah pengaturan ini.</translation>
+    </message>
+    <message>
         <source>Don&apos;t touch these settings if your bike works properly!</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8953,6 +8969,30 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Select the same sequential gearing profile as in Rouvy.</source>
         <translation>Pilih profil perpindahan gigi berurutan yang sama dengan Rouvy.</translation>
+    </message>
+    <message>
+        <source>Cadence Sensor Mounted on Treadmill Roller</source>
+        <translation>Sensor kadensi terpasang pada rol treadmill</translation>
+    </message>
+    <message>
+        <source>Use the roller sensor for speed and distance, not running cadence. Show the revolution count in the Odometer tile. Restart QZ after changing this setting.</source>
+        <translation>Gunakan sensor rol untuk kecepatan dan jarak, bukan kadensi lari. Tampilkan jumlah putaran pada ubin jarak. Mulai ulang QZ setelah mengubah pengaturan ini.</translation>
+    </message>
+    <message>
+        <source>Treadmill Odometer: 3 Decimal Places</source>
+        <translation>Jarak treadmill: 3 angka desimal</translation>
+    </message>
+    <message>
+        <source>Display treadmill distance with three decimal places.</source>
+        <translation>Tampilkan jarak treadmill dengan tiga angka desimal.</translation>
+    </message>
+    <message>
+        <source>Reset Dashboard Statistics After Saving</source>
+        <translation>Atur ulang statistik dasbor setelah menyimpan</translation>
+    </message>
+    <message>
+        <source>Clear the dashboard after a workout is saved, while retaining the workout data for review and export.</source>
+        <translation>Bersihkan dasbor setelah latihan disimpan, sambil mempertahankan data latihan untuk ditinjau dan diekspor.</translation>
     </message>
 </context>
 <context>

@@ -3041,6 +3041,11 @@ import AndroidStatusBar 1.0
             property int history_chart_power_curve_order: 8
             property int history_chart_pace_order: 9
             property bool wear_hr_auto_sleep: true
+            property bool cadence_sensor_fixed_inclination_enabled: false
+            property real cadence_sensor_fixed_inclination: 0.0
+            property bool cadence_sensor_on_roller: false
+            property bool treadmill_odometer_three_decimals: false
+            property bool reset_dashboard_after_save: false
 
         }
 
@@ -9621,6 +9626,37 @@ import AndroidStatusBar 1.0
                                 }
                             }
                         }
+                    }
+
+                    IndicatorOnlySwitch {
+                        id: resetDashboardAfterSaveSwitch
+                        text: qsTr("Reset Dashboard Statistics After Saving")
+                        Accessible.onPressAction: { toggle(); clicked(); }
+                        spacing: 0
+                        bottomPadding: 0
+                        topPadding: 0
+                        rightPadding: 0
+                        leftPadding: 0
+                        clip: false
+                        checked: settings.reset_dashboard_after_save
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        onClicked: {
+                            settings.reset_dashboard_after_save = checked;
+                        }
+                    }
+                    Label {
+                        text: qsTr("Clear the dashboard after a workout is saved, while retaining the workout data for review and export.")
+                        font.bold: !window.ui.modern
+                        font.italic: !window.ui.modern
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
                     }
                 }
             }
@@ -17610,6 +17646,114 @@ import AndroidStatusBar 1.0
                                 color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
                             }
 
+                            IndicatorOnlySwitch {
+                                id: cadenceSensorOnRollerSwitch
+                                text: qsTr("Cadence Sensor Mounted on Treadmill Roller")
+                                Accessible.onPressAction: { toggle(); clicked(); }
+                                visible: settings.cadence_sensor_as_treadmill
+                                spacing: 0
+                                bottomPadding: 0
+                                topPadding: 0
+                                rightPadding: 0
+                                leftPadding: 0
+                                clip: false
+                                checked: settings.cadence_sensor_on_roller
+                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                                Layout.fillWidth: true
+                                onClicked: {
+                                    settings.cadence_sensor_on_roller = checked;
+                                    window.settings_restart_to_apply = true;
+                                }
+                            }
+                            Label {
+                                visible: settings.cadence_sensor_as_treadmill
+                                text: qsTr("Use the roller sensor for speed and distance, not running cadence. Show the revolution count in the Odometer tile. Restart QZ after changing this setting.")
+                                font.bold: !window.ui.modern
+                                font.italic: !window.ui.modern
+                                font.pixelSize: window.fontHint
+                                bottomPadding: window.hintGap
+                                textFormat: Text.PlainText
+                                wrapMode: Text.WordWrap
+                                verticalAlignment: Text.AlignVCenter
+                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                                Layout.fillWidth: true
+                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                            }
+
+                            IndicatorOnlySwitch {
+                                id: cadenceFixedInclinationSwitch
+                                text: qsTr("Fixed Treadmill Inclination")
+                                Accessible.onPressAction: { toggle(); clicked(); }
+                                visible: settings.cadence_sensor_as_treadmill
+                                spacing: 0
+                                bottomPadding: 0
+                                topPadding: 0
+                                rightPadding: 0
+                                leftPadding: 0
+                                clip: false
+                                checked: settings.cadence_sensor_fixed_inclination_enabled
+                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                                Layout.fillWidth: true
+                                onClicked: {
+                                    settings.cadence_sensor_fixed_inclination_enabled = checked;
+                                    window.settings_restart_to_apply = true;
+                                }
+                            }
+
+                            RowLayout {
+                                visible: settings.cadence_sensor_as_treadmill && settings.cadence_sensor_fixed_inclination_enabled
+                                spacing: 10
+                                Layout.fillWidth: true
+                                Label {
+                                    id: labelCadenceFixedInclination
+                                    text: qsTr("Fixed Inclination (%)")
+                                    wrapMode: window.labelWrap
+                                    Layout.fillWidth: true
+                                }
+                                SettingsNumberField {
+                                    id: cadenceFixedInclinationField
+                                    Accessible.name: labelCadenceFixedInclination.text + ": " + text
+                                    savedText: settings.cadence_sensor_fixed_inclination
+                                    decimals: 2
+                                    minimum: 0
+                                    maximum: 100
+                                    horizontalAlignment: Text.AlignRight
+                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                    onAccepted: {
+                                        if (valid) {
+                                            settings.cadence_sensor_fixed_inclination = value;
+                                            window.settings_restart_to_apply = true;
+                                        }
+                                    }
+                                    onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                }
+                                UiButton {
+                                    text: qsTr("OK")
+                                    enabled: cadenceFixedInclinationField.valid && cadenceFixedInclinationField.dirty
+                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                    onClicked: {
+                                        settings.cadence_sensor_fixed_inclination = cadenceFixedInclinationField.value;
+                                        window.settings_restart_to_apply = true;
+                                        toast.show(qsTr("Setting saved!"));
+                                    }
+                                }
+                            }
+
+                            Label {
+                                visible: settings.cadence_sensor_as_treadmill
+                                text: qsTr("Use the actual fixed incline of your manual treadmill. Restart QZ after changing this setting.")
+                                font.bold: !window.ui.modern
+                                font.italic: !window.ui.modern
+                                font.pixelSize: window.fontHint
+                                bottomPadding: window.hintGap
+                                textFormat: Text.PlainText
+                                wrapMode: Text.WordWrap
+                                verticalAlignment: Text.AlignVCenter
+                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                                Layout.fillWidth: true
+                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                            }
+
                             Label {
                                 id: labelCadenceSensorName
                                 text: qsTr("Cadence Sensor:")
@@ -17676,10 +17820,11 @@ import AndroidStatusBar 1.0
                                 SettingsNumberField {
                                     id: cadenceSpeedRatioTextField
                                     savedText: settings.cadence_sensor_speed_ratio
+                                    decimals: 6
+                                    Layout.preferredWidth: 120
                                     horizontalAlignment: Text.AlignRight
                                     Layout.fillHeight: false
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    inputMethodHints: Qt.ImhDigitsOnly
                                     onAccepted: settings.cadence_sensor_speed_ratio = value
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
                                 }

@@ -4364,6 +4364,10 @@ The following questions will customize QZ for your equipment and goals.</source>
         <source>This workout sport does not match the connected device.</source>
         <translation>L’esport d’aquest entrenament no coincideix amb el dispositiu connectat.</translation>
     </message>
+    <message>
+        <source>Roller revs: %1</source>
+        <translation>Voltes del corró: %1</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -7352,6 +7356,18 @@ IMPORTANT NOTES:
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Fixed Treadmill Inclination</source>
+        <translation>Inclinació fixa de la cinta de córrer</translation>
+    </message>
+    <message>
+        <source>Fixed Inclination (%)</source>
+        <translation>Inclinació fixa (%)</translation>
+    </message>
+    <message>
+        <source>Use the actual fixed incline of your manual treadmill. Restart QZ after changing this setting.</source>
+        <translation>Utilitza la inclinació fixa real de la cinta de córrer manual. Reinicia QZ després de canviar aquest ajust.</translation>
+    </message>
+    <message>
         <source>Don&apos;t touch these settings if your bike works properly!</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8953,6 +8969,30 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Select the same sequential gearing profile as in Rouvy.</source>
         <translation>Selecciona el mateix perfil de canvi seqüencial que a Rouvy.</translation>
+    </message>
+    <message>
+        <source>Cadence Sensor Mounted on Treadmill Roller</source>
+        <translation>Sensor de cadència muntat al corró de la cinta de córrer</translation>
+    </message>
+    <message>
+        <source>Use the roller sensor for speed and distance, not running cadence. Show the revolution count in the Odometer tile. Restart QZ after changing this setting.</source>
+        <translation>Utilitza el sensor del corró per mesurar la velocitat i la distància, no la cadència de cursa. Mostra el nombre de voltes a la rajola de distància. Reinicia QZ després de canviar aquest ajust.</translation>
+    </message>
+    <message>
+        <source>Treadmill Odometer: 3 Decimal Places</source>
+        <translation>Distància de la cinta de córrer: 3 decimals</translation>
+    </message>
+    <message>
+        <source>Display treadmill distance with three decimal places.</source>
+        <translation>Mostra la distància de la cinta de córrer amb tres decimals.</translation>
+    </message>
+    <message>
+        <source>Reset Dashboard Statistics After Saving</source>
+        <translation>Reinicia les estadístiques del tauler després de desar</translation>
+    </message>
+    <message>
+        <source>Clear the dashboard after a workout is saved, while retaining the workout data for review and export.</source>
+        <translation>Reinicia el tauler després de desar un entrenament, conservant les dades per consultar-les i exportar-les.</translation>
     </message>
 </context>
 <context>

@@ -4364,6 +4364,10 @@ The following questions will customize QZ for your equipment and goals.</source>
         <source>This workout sport does not match the connected device.</source>
         <translation>此訓練的運動類型與已連線的裝置不符。</translation>
     </message>
+    <message>
+        <source>Roller revs: %1</source>
+        <translation>滾輪轉數：%1</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -7352,6 +7356,18 @@ IMPORTANT NOTES:
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Fixed Treadmill Inclination</source>
+        <translation>跑步機固定坡度</translation>
+    </message>
+    <message>
+        <source>Fixed Inclination (%)</source>
+        <translation>固定坡度 (%)</translation>
+    </message>
+    <message>
+        <source>Use the actual fixed incline of your manual treadmill. Restart QZ after changing this setting.</source>
+        <translation>使用手動跑步機的實際固定坡度。變更此設定後，請重新啟動 QZ。</translation>
+    </message>
+    <message>
         <source>Don&apos;t touch these settings if your bike works properly!</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8953,6 +8969,30 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Select the same sequential gearing profile as in Rouvy.</source>
         <translation>選擇與 Rouvy 相同的循序變速設定檔。</translation>
+    </message>
+    <message>
+        <source>Cadence Sensor Mounted on Treadmill Roller</source>
+        <translation>踏頻感測器安裝在跑步機滾輪上</translation>
+    </message>
+    <message>
+        <source>Use the roller sensor for speed and distance, not running cadence. Show the revolution count in the Odometer tile. Restart QZ after changing this setting.</source>
+        <translation>使用滾輪感測器測量速度和距離，而非跑步步頻。在里程圖塊中顯示轉數。變更此設定後請重新啟動 QZ。</translation>
+    </message>
+    <message>
+        <source>Treadmill Odometer: 3 Decimal Places</source>
+        <translation>跑步機里程：保留 3 位小數</translation>
+    </message>
+    <message>
+        <source>Display treadmill distance with three decimal places.</source>
+        <translation>以三位小數顯示跑步機距離。</translation>
+    </message>
+    <message>
+        <source>Reset Dashboard Statistics After Saving</source>
+        <translation>儲存後重設儀表板統計資料</translation>
+    </message>
+    <message>
+        <source>Clear the dashboard after a workout is saved, while retaining the workout data for review and export.</source>
+        <translation>儲存運動後清空儀表板，同時保留運動資料供檢視及匯出。</translation>
     </message>
 </context>
 <context>

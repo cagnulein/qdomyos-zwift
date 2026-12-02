@@ -198,6 +198,7 @@ class homeform : public QObject {
     Q_PROPERTY(QList<double> workout_resistance_points READ workout_resistance_points)
     Q_PROPERTY(double wattMaxChart READ wattMaxChart)
     Q_PROPERTY(bool autoResistance READ autoResistance NOTIFY autoResistanceChanged WRITE setAutoResistance)
+    Q_PROPERTY(bool dashboardStatsReset READ dashboardStatsReset NOTIFY dashboardStatsResetChanged)
     Q_PROPERTY(bool stopRequested READ stopRequested NOTIFY stopRequestedChanged WRITE setStopRequestedChanged)
     Q_PROPERTY(bool startRequested READ startRequested NOTIFY startRequestedChanged WRITE setStartRequestedChanged)
     Q_PROPERTY(QString toastRequested READ toastRequested NOTIFY toastRequestedChanged WRITE setToastRequested)
@@ -579,6 +580,7 @@ class homeform : public QObject {
         return settings.value(QZSettings::confirm_stop_workout, QZSettings::default_confirm_stop_workout).toBool();
     }
 
+    bool dashboardStatsReset() const { return m_dashboardStatsReset; }
     Q_INVOKABLE bool rpeFeelPopupEnabled() {
         QSettings settings;
         return settings.value(QZSettings::rpe_feel_popup_enabled, QZSettings::default_rpe_feel_popup_enabled).toBool();
@@ -1260,6 +1262,7 @@ public:
 
     bool paused = false;
     bool stopped = false;
+    bool m_dashboardStatsReset = false;
     bool lapTrigger = false;
 
     // Automatic Virtual Shifting variables
@@ -1589,6 +1592,7 @@ public:
 
   signals:
 
+    void dashboardStatsResetChanged();
     void changeOfdevice();
     void changeOflap();
     void androidDocumentPicked(QString kind, QUrl localUrl);

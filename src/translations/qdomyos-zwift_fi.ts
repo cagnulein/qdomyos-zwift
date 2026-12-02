@@ -4364,6 +4364,10 @@ The following questions will customize QZ for your equipment and goals.</source>
         <source>This workout sport does not match the connected device.</source>
         <translation>Harjoituksen laji ei vastaa yhdistettyä laitetta.</translation>
     </message>
+    <message>
+        <source>Roller revs: %1</source>
+        <translation>Rullan kierrokset: %1</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -7352,6 +7356,18 @@ IMPORTANT NOTES:
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Fixed Treadmill Inclination</source>
+        <translation>Juoksumaton kiinteä kaltevuus</translation>
+    </message>
+    <message>
+        <source>Fixed Inclination (%)</source>
+        <translation>Kiinteä kaltevuus (%)</translation>
+    </message>
+    <message>
+        <source>Use the actual fixed incline of your manual treadmill. Restart QZ after changing this setting.</source>
+        <translation>Käytä manuaalisen juoksumattosi todellista kiinteää kaltevuutta. Käynnistä QZ uudelleen tämän asetuksen muuttamisen jälkeen.</translation>
+    </message>
+    <message>
         <source>Don&apos;t touch these settings if your bike works properly!</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8953,6 +8969,30 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Select the same sequential gearing profile as in Rouvy.</source>
         <translation>Valitse sama peräkkäinen vaihdeprofiili kuin Rouvyssa.</translation>
+    </message>
+    <message>
+        <source>Cadence Sensor Mounted on Treadmill Roller</source>
+        <translation>Juoksumaton rullaan asennettu kadenssianturi</translation>
+    </message>
+    <message>
+        <source>Use the roller sensor for speed and distance, not running cadence. Show the revolution count in the Odometer tile. Restart QZ after changing this setting.</source>
+        <translation>Käytä rullan anturia nopeuden ja matkan mittaamiseen, ei juoksun askeltiheyden mittaamiseen. Näytä kierrosmäärä matkaruudussa. Käynnistä QZ uudelleen tämän asetuksen muuttamisen jälkeen.</translation>
+    </message>
+    <message>
+        <source>Treadmill Odometer: 3 Decimal Places</source>
+        <translation>Juoksumaton matka: 3 desimaalia</translation>
+    </message>
+    <message>
+        <source>Display treadmill distance with three decimal places.</source>
+        <translation>Näytä juoksumaton matka kolmella desimaalilla.</translation>
+    </message>
+    <message>
+        <source>Reset Dashboard Statistics After Saving</source>
+        <translation>Nollaa mittariston tilastot tallennuksen jälkeen</translation>
+    </message>
+    <message>
+        <source>Clear the dashboard after a workout is saved, while retaining the workout data for review and export.</source>
+        <translation>Nollaa mittaristo harjoituksen tallentamisen jälkeen, mutta säilytä harjoitustiedot tarkastelua ja vientiä varten.</translation>
     </message>
 </context>
 <context>

@@ -4364,6 +4364,10 @@ The following questions will customize QZ for your equipment and goals.</source>
         <source>This workout sport does not match the connected device.</source>
         <translation>Sportul acestui antrenament nu corespunde dispozitivului conectat.</translation>
     </message>
+    <message>
+        <source>Roller revs: %1</source>
+        <translation>Rotații rolă: %1</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -7352,6 +7356,18 @@ IMPORTANT NOTES:
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Fixed Treadmill Inclination</source>
+        <translation>Înclinație fixă a benzii de alergare</translation>
+    </message>
+    <message>
+        <source>Fixed Inclination (%)</source>
+        <translation>Înclinație fixă (%)</translation>
+    </message>
+    <message>
+        <source>Use the actual fixed incline of your manual treadmill. Restart QZ after changing this setting.</source>
+        <translation>Utilizați înclinația fixă reală a benzii de alergare manuale. Reporniți QZ după modificarea acestei setări.</translation>
+    </message>
+    <message>
         <source>Don&apos;t touch these settings if your bike works properly!</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8953,6 +8969,30 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Select the same sequential gearing profile as in Rouvy.</source>
         <translation>Selectează același profil de schimbare secvențială a vitezelor ca în Rouvy.</translation>
+    </message>
+    <message>
+        <source>Cadence Sensor Mounted on Treadmill Roller</source>
+        <translation>Senzor de cadență montat pe rola benzii de alergare</translation>
+    </message>
+    <message>
+        <source>Use the roller sensor for speed and distance, not running cadence. Show the revolution count in the Odometer tile. Restart QZ after changing this setting.</source>
+        <translation>Utilizați senzorul rolei pentru viteză și distanță, nu pentru cadența de alergare. Afișați numărul de rotații în caseta Distanță. Reporniți QZ după modificarea acestei setări.</translation>
+    </message>
+    <message>
+        <source>Treadmill Odometer: 3 Decimal Places</source>
+        <translation>Distanța benzii de alergare: 3 zecimale</translation>
+    </message>
+    <message>
+        <source>Display treadmill distance with three decimal places.</source>
+        <translation>Afișați distanța pe banda de alergare cu trei zecimale.</translation>
+    </message>
+    <message>
+        <source>Reset Dashboard Statistics After Saving</source>
+        <translation>Resetați statisticile tabloului de bord după salvare</translation>
+    </message>
+    <message>
+        <source>Clear the dashboard after a workout is saved, while retaining the workout data for review and export.</source>
+        <translation>Goliți tabloul de bord după salvarea unui antrenament, păstrând datele pentru consultare și export.</translation>
     </message>
 </context>
 <context>

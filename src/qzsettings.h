@@ -1040,6 +1040,21 @@ class QZSettings {
     static const QString cadence_sensor_as_treadmill;
     static constexpr bool default_cadence_sensor_as_treadmill = false;
 
+    static const QString cadence_sensor_on_roller;
+    static constexpr bool default_cadence_sensor_on_roller = false;
+
+    static const QString treadmill_odometer_three_decimals;
+    static constexpr bool default_treadmill_odometer_three_decimals = false;
+
+    static const QString reset_dashboard_after_save;
+    static constexpr bool default_reset_dashboard_after_save = false;
+
+    static const QString cadence_sensor_fixed_inclination_enabled;
+    static constexpr bool default_cadence_sensor_fixed_inclination_enabled = false;
+    static const QString cadence_sensor_fixed_inclination;
+    static constexpr double default_cadence_sensor_fixed_inclination = 0.0;
+
+
     static const QString cadence_sensor_speed_ratio;
     static constexpr float default_cadence_sensor_speed_ratio = 0.33;
 

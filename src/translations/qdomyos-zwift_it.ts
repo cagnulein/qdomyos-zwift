@@ -4433,6 +4433,10 @@ Al primo avvio potrebbe richiedere qualche istante.</translation>
         <source>This workout sport does not match the connected device.</source>
         <translation>Lo sport di questo allenamento non corrisponde al dispositivo connesso.</translation>
     </message>
+    <message>
+        <source>Roller revs: %1</source>
+        <translation>Giri rullo: %1</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -8241,6 +8245,18 @@ NOTE IMPORTANTI:
         <translation>Opzioni sensore cadenza</translation>
     </message>
     <message>
+        <source>Fixed Treadmill Inclination</source>
+        <translation>Inclinazione fissa del tapis roulant</translation>
+    </message>
+    <message>
+        <source>Fixed Inclination (%)</source>
+        <translation>Inclinazione fissa (%)</translation>
+    </message>
+    <message>
+        <source>Use the actual fixed incline of your manual treadmill. Restart QZ after changing this setting.</source>
+        <translation>Usa l’inclinazione fissa effettiva del tuo tapis roulant manuale. Riavvia QZ dopo aver modificato questa impostazione.</translation>
+    </message>
+    <message>
         <source>Don&apos;t touch these settings if your bike works properly!</source>
         <translation>Non toccare queste impostazioni se la tua bici funziona correttamente!</translation>
     </message>
@@ -9123,6 +9139,30 @@ Predefinito: A = -0.96, B = 1.33</translation>
     <message>
         <source>Select the same sequential gearing profile as in Rouvy.</source>
         <translation>Seleziona lo stesso profilo di cambio sequenziale di Rouvy.</translation>
+    </message>
+    <message>
+        <source>Cadence Sensor Mounted on Treadmill Roller</source>
+        <translation>Sensore di cadenza montato sul rullo del tapis roulant</translation>
+    </message>
+    <message>
+        <source>Use the roller sensor for speed and distance, not running cadence. Show the revolution count in the Odometer tile. Restart QZ after changing this setting.</source>
+        <translation>Usa il sensore del rullo per velocità e distanza, non per la cadenza di corsa. Mostra il numero di giri nella tile Distanza. Riavvia QZ dopo aver modificato questa impostazione.</translation>
+    </message>
+    <message>
+        <source>Treadmill Odometer: 3 Decimal Places</source>
+        <translation>Distanza tapis roulant: 3 decimali</translation>
+    </message>
+    <message>
+        <source>Display treadmill distance with three decimal places.</source>
+        <translation>Mostra la distanza del tapis roulant con tre cifre decimali.</translation>
+    </message>
+    <message>
+        <source>Reset Dashboard Statistics After Saving</source>
+        <translation>Azzera le statistiche della dashboard dopo il salvataggio</translation>
+    </message>
+    <message>
+        <source>Clear the dashboard after a workout is saved, while retaining the workout data for review and export.</source>
+        <translation>Azzera la dashboard dopo aver salvato un allenamento, mantenendo i dati per la consultazione e l&apos;esportazione.</translation>
     </message>
 </context>
 <context>

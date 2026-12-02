@@ -4433,6 +4433,10 @@ Beim ersten Start kann dies einen Moment dauern.</translation>
         <source>This workout sport does not match the connected device.</source>
         <translation>Die Sportart dieses Trainings passt nicht zum verbundenen Gerät.</translation>
     </message>
+    <message>
+        <source>Roller revs: %1</source>
+        <translation>Rollenumdrehungen: %1</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -8089,6 +8093,18 @@ WICHTIGE HINWEISE:
         <translation>Kadenzsensor-Optionen</translation>
     </message>
     <message>
+        <source>Fixed Treadmill Inclination</source>
+        <translation>Feste Laufbandsteigung</translation>
+    </message>
+    <message>
+        <source>Fixed Inclination (%)</source>
+        <translation>Feste Steigung (%)</translation>
+    </message>
+    <message>
+        <source>Use the actual fixed incline of your manual treadmill. Restart QZ after changing this setting.</source>
+        <translation>Verwende die tatsächliche feste Steigung deines manuellen Laufbands. Starte QZ nach Änderung dieser Einstellung neu.</translation>
+    </message>
+    <message>
         <source>Don&apos;t touch these settings if your bike works properly!</source>
         <translation>Berühren Sie diese Einstellungen nicht, wenn Ihr Fahrrad einwandfrei funktioniert!</translation>
     </message>
@@ -9127,6 +9143,30 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Select the same sequential gearing profile as in Rouvy.</source>
         <translation>Wähle dasselbe sequenzielle Schaltprofil wie in Rouvy.</translation>
+    </message>
+    <message>
+        <source>Cadence Sensor Mounted on Treadmill Roller</source>
+        <translation>Trittfrequenzsensor an der Laufbandrolle</translation>
+    </message>
+    <message>
+        <source>Use the roller sensor for speed and distance, not running cadence. Show the revolution count in the Odometer tile. Restart QZ after changing this setting.</source>
+        <translation>Verwende den Rollensensor für Geschwindigkeit und Distanz, nicht für die Schrittfrequenz. Zeige die Umdrehungszahl in der Distanzkachel an. Starte QZ nach der Änderung dieser Einstellung neu.</translation>
+    </message>
+    <message>
+        <source>Treadmill Odometer: 3 Decimal Places</source>
+        <translation>Laufbanddistanz: 3 Dezimalstellen</translation>
+    </message>
+    <message>
+        <source>Display treadmill distance with three decimal places.</source>
+        <translation>Zeige die Laufbanddistanz mit drei Dezimalstellen an.</translation>
+    </message>
+    <message>
+        <source>Reset Dashboard Statistics After Saving</source>
+        <translation>Dashboard-Statistiken nach dem Speichern zurücksetzen</translation>
+    </message>
+    <message>
+        <source>Clear the dashboard after a workout is saved, while retaining the workout data for review and export.</source>
+        <translation>Setze das Dashboard nach dem Speichern eines Trainings zurück. Die Trainingsdaten bleiben zur Ansicht und zum Export erhalten.</translation>
     </message>
 </context>
 <context>

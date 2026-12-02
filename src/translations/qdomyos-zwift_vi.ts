@@ -4364,6 +4364,10 @@ The following questions will customize QZ for your equipment and goals.</source>
         <source>This workout sport does not match the connected device.</source>
         <translation>Môn thể thao của bài tập này không phù hợp với thiết bị đã kết nối.</translation>
     </message>
+    <message>
+        <source>Roller revs: %1</source>
+        <translation>Số vòng con lăn: %1</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -7352,6 +7356,18 @@ IMPORTANT NOTES:
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Fixed Treadmill Inclination</source>
+        <translation>Độ dốc cố định của máy chạy bộ</translation>
+    </message>
+    <message>
+        <source>Fixed Inclination (%)</source>
+        <translation>Độ dốc cố định (%)</translation>
+    </message>
+    <message>
+        <source>Use the actual fixed incline of your manual treadmill. Restart QZ after changing this setting.</source>
+        <translation>Sử dụng độ dốc cố định thực tế của máy chạy bộ cơ. Khởi động lại QZ sau khi thay đổi cài đặt này.</translation>
+    </message>
+    <message>
         <source>Don&apos;t touch these settings if your bike works properly!</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8953,6 +8969,30 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Select the same sequential gearing profile as in Rouvy.</source>
         <translation>Chọn cùng cấu hình chuyển số tuần tự như trong Rouvy.</translation>
+    </message>
+    <message>
+        <source>Cadence Sensor Mounted on Treadmill Roller</source>
+        <translation>Cảm biến guồng chân gắn trên con lăn máy chạy bộ</translation>
+    </message>
+    <message>
+        <source>Use the roller sensor for speed and distance, not running cadence. Show the revolution count in the Odometer tile. Restart QZ after changing this setting.</source>
+        <translation>Sử dụng cảm biến con lăn để đo tốc độ và quãng đường, không phải nhịp bước chạy. Hiển thị số vòng quay trong ô Quãng đường. Khởi động lại QZ sau khi thay đổi cài đặt này.</translation>
+    </message>
+    <message>
+        <source>Treadmill Odometer: 3 Decimal Places</source>
+        <translation>Quãng đường máy chạy bộ: 3 chữ số thập phân</translation>
+    </message>
+    <message>
+        <source>Display treadmill distance with three decimal places.</source>
+        <translation>Hiển thị quãng đường máy chạy bộ với ba chữ số thập phân.</translation>
+    </message>
+    <message>
+        <source>Reset Dashboard Statistics After Saving</source>
+        <translation>Đặt lại thống kê bảng điều khiển sau khi lưu</translation>
+    </message>
+    <message>
+        <source>Clear the dashboard after a workout is saved, while retaining the workout data for review and export.</source>
+        <translation>Xóa thống kê trên bảng điều khiển sau khi lưu buổi tập, đồng thời giữ lại dữ liệu buổi tập để xem lại và xuất.</translation>
     </message>
 </context>
 <context>

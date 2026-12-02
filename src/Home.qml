@@ -9,6 +9,9 @@ import QtMultimedia 5.15
 
 HomeForm {
     objectName: "home"
+    id: homePage
+    property bool capturingFinalStats: false
+    readonly property bool resetSavedStats: !capturingFinalStats && typeof rootItem !== "undefined" && rootItem && rootItem.dashboardStatsReset
     // Modern look: rootItem comes from C++ only after main.qml is loaded (main.cpp). Until
     // then every binding on it fails and leaves its default, visible, so the first frames
     // drew the classic help text and the unstyled buttons over the searching state. The
@@ -543,7 +546,9 @@ HomeForm {
     }
 
     function finish_stop() {
+        homePage.capturingFinalStats = true;
         rootItem.save_screenshot();
+        homePage.capturingFinalStats = false;
         if(CHARTJS)
             stackView.push("ChartJsTest.qml")
         else
@@ -753,8 +758,25 @@ HomeForm {
             // VoiceOver accessibility support. The search on the heart rate tile is its own button (heartTap): a press
             // action here would make every tile clickable for Android, also the ones that do nothing on a tap
             Accessible.role: largeButton ? Accessible.Button : (writable ? Accessible.Pane : Accessible.StaticText)
-            Accessible.name: name + (largeButton ? "" : (": " + value))
-            Accessible.description: largeButton ? largeButtonLabel : (secondLine !== "" ? secondLine : (writable ? qsTr("Adjustable. Current value: ") + value : qsTr("Current value: ") + value))
+            // Hide only completed-workout statistics, never live telemetry or control targets.
+            readonly property bool zeroTime: ["elapsed", "moving_time", "lapElapsed"].indexOf(identificator) >= 0 ||
+                                             String(identificator).indexOf("tile_hr_time_in_zone_") === 0 ||
+                                             String(identificator).indexOf("tile_heat_time_in_zone_") === 0
+            readonly property bool zeroNumber: ["odometer", "calories", "elevation", "negative_inclination", "joul",
+                "weight_loss", "avgWatt", "avgWattLap", "step_count", "strokes_count", "rss"].indexOf(identificator) >= 0
+            readonly property bool zeroPace: identificator === "avg_pace"
+            readonly property bool hideSummary: zeroTime || zeroNumber || zeroPace ||
+                ["speed", "heart", "cadence", "watt", "watt_kg", "pace", "grade_adjusted_pace", "inclination",
+                 "mets", "stride_length", "ground_contact", "vertical_oscillation", "hrv", "strokes_length"].indexOf(identificator) >= 0
+            function zeroFormatted() {
+                var decimals = String(value).match(/\.\d+$/)
+                return decimals ? "0" + decimals[0].replace(/[0-9]/g, "0") : "0"
+            }
+            readonly property string displayValue: homePage.resetSavedStats ?
+                (zeroTime ? "0:00:00" : zeroPace ? "0:00" : zeroNumber ? zeroFormatted() : value) : value
+            readonly property string displaySecondLine: homePage.resetSavedStats && hideSummary ? "" : secondLine
+            Accessible.name: name + (largeButton ? "" : (": " + displayValue))
+            Accessible.description: largeButton ? largeButtonLabel : (displaySecondLine !== "" ? displaySecondLine : (writable ? qsTr("Adjustable. Current value: ") + displayValue : qsTr("Current value: ") + displayValue))
             Accessible.focusable: true
 
 
@@ -883,7 +905,7 @@ HomeForm {
                     y: 34 * modernTile.zoom
                     width: Math.max(40, modernCard.width - (writable ? 100 : 20) * modernTile.zoom)
                     height: 50 * modernTile.zoom
-                    text: value
+                    text: id1.displayValue
                     color: modernTile.zoned ? window.ui.zoneInk(valueFontColor) : window.ui.textMain
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
@@ -900,7 +922,7 @@ HomeForm {
                     anchors.horizontalCenter: modernCard.horizontalCenter
                     width: modernCard.width - 16 * modernTile.zoom
                     height: 26 * modernTile.zoom
-                    text: secondLine
+                    text: id1.displaySecondLine
                     color: window.ui.textMuted
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
@@ -1129,7 +1151,7 @@ HomeForm {
                 anchors {
                     horizontalCenter: parent.horizontalCenter
                 }
-                text: value
+                text: id1.displayValue
                 horizontalAlignment: Text.AlignHCenter
                 width: Math.max(50, parent.width - (writable ? 100 * settings.ui_zoom / 100 : 12 * settings.ui_zoom / 100))
                 height: 58 * settings.ui_zoom / 100
@@ -1151,7 +1173,7 @@ HomeForm {
                     top: myValue.bottom
                     horizontalCenter: parent.horizontalCenter
                 }
-                text: secondLine
+                text: id1.displaySecondLine
                 horizontalAlignment: Text.AlignHCenter
                 width: Math.max(50, parent.width - 12 * settings.ui_zoom / 100)
                 height: 24 * settings.ui_zoom / 100

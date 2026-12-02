@@ -4409,6 +4409,10 @@ Det kan ta en stund vid första starten.</translation>
         <source>This workout sport does not match the connected device.</source>
         <translation>Träningspassets sport stämmer inte överens med den anslutna enheten.</translation>
     </message>
+    <message>
+        <source>Roller revs: %1</source>
+        <translation>Rullvarv: %1</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -7572,6 +7576,18 @@ VIKTIGT:
         <translation>Alternativ för kadenssensor</translation>
     </message>
     <message>
+        <source>Fixed Treadmill Inclination</source>
+        <translation>Fast lutning på löpband</translation>
+    </message>
+    <message>
+        <source>Fixed Inclination (%)</source>
+        <translation>Fast lutning (%)</translation>
+    </message>
+    <message>
+        <source>Use the actual fixed incline of your manual treadmill. Restart QZ after changing this setting.</source>
+        <translation>Använd den faktiska fasta lutningen på ditt manuella löpband. Starta om QZ efter att du har ändrat inställningen.</translation>
+    </message>
+    <message>
         <source>Don&apos;t touch these settings if your bike works properly!</source>
         <translation>Ändra inte de här inställningarna om cykeln fungerar som den ska!</translation>
     </message>
@@ -9083,6 +9099,30 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Select the same sequential gearing profile as in Rouvy.</source>
         <translation>Välj samma sekventiella växlingsprofil som i Rouvy.</translation>
+    </message>
+    <message>
+        <source>Cadence Sensor Mounted on Treadmill Roller</source>
+        <translation>Kadenssensor monterad på löpbandets rulle</translation>
+    </message>
+    <message>
+        <source>Use the roller sensor for speed and distance, not running cadence. Show the revolution count in the Odometer tile. Restart QZ after changing this setting.</source>
+        <translation>Använd rullsensorn för hastighet och distans, inte för löpkadens. Visa antalet varv på distansrutan. Starta om QZ när du har ändrat inställningen.</translation>
+    </message>
+    <message>
+        <source>Treadmill Odometer: 3 Decimal Places</source>
+        <translation>Löpbandets distans: 3 decimaler</translation>
+    </message>
+    <message>
+        <source>Display treadmill distance with three decimal places.</source>
+        <translation>Visa löpbandets distans med tre decimaler.</translation>
+    </message>
+    <message>
+        <source>Reset Dashboard Statistics After Saving</source>
+        <translation>Nollställ instrumentpanelens statistik efter sparande</translation>
+    </message>
+    <message>
+        <source>Clear the dashboard after a workout is saved, while retaining the workout data for review and export.</source>
+        <translation>Nollställ instrumentpanelen efter att ett träningspass har sparats, men behåll träningsdata för granskning och export.</translation>
     </message>
 </context>
 <context>
