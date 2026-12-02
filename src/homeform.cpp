@@ -94,7 +94,7 @@ void makeBundledCopyWritable(const QString &path) {
     }
 }
 
-// The text of a speed preset tile. The default labels ("5km/h" here, "5 km/h" in settings.qml)
+// The text of a speed preset tile. The default labels ("5km/h" in qzsettings.cpp, "5 km/h" in settings.qml)
 // are English and in km/h: while the user keeps the default label, the tile shows its speed
 // value in the unit and language of the app. Any other label is shown as it is.
 QString speedPresetTileLabel(const QString &label, QString defaultLabel, double kmh, bool miles) {
