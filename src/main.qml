@@ -2416,34 +2416,17 @@ ApplicationWindow {
             forceActiveFocus()
             drawerScrollView.forceActiveFocus()
             if (OS_VERSION === "iOS") {
-                // Delay slightly so Qt's accessibility tree updates (Accessible.ignored
-                // bindings flush) before we tell VoiceOver the screen changed.
-                // The delay also lets the drawer slide-in animation finish.
-                drawerAccessibilityTimer.restart()
+                // opened() comes after openedChanged (qquickpopup.cpp:476-477 of v5.15.2), so the
+                // Accessible.ignored bindings on drawer.opened are already up to date here, and the
+                // slide-in animation is over. Tell VoiceOver the screen changed (homeform ->
+                // ios_accessibility_helper: an accessibility event of Qt, so it re-reads the tree)
+                rootItem.setDrawerAccessibilityModal(true)
             }
         }
         onClosed: {
             console.log("[VoiceOver drawer] closed; stack enabled=" + stackView.enabled)
             if (OS_VERSION === "iOS") {
                 // Tell VoiceOver the content screen is back so it re-focuses the toolbar.
-                drawerCloseAccessibilityTimer.restart()
-            }
-        }
-
-        Timer {
-            id: drawerAccessibilityTimer
-            interval: 150
-            repeat: false
-            onTriggered: {
-                rootItem.setDrawerAccessibilityModal(true)
-            }
-        }
-
-        Timer {
-            id: drawerCloseAccessibilityTimer
-            interval: 100
-            repeat: false
-            onTriggered: {
                 rootItem.setDrawerAccessibilityModal(false)
             }
         }

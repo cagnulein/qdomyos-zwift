@@ -4,6 +4,10 @@
 #import <UIKit/UIKit.h>
 #import <WebKit/WebKit.h>
 
+#include <QAccessible>
+#include <QGuiApplication>
+#include <QWindow>
+
 static NSString *qzBool(BOOL value) {
     return value ? @"YES" : @"NO";
 }
@@ -174,12 +178,26 @@ void ios_accessibility_helper::setDrawerAccessibilityModal(bool modal) {
     // Qt 5.15 iOS uses virtual UIAccessibilityElement objects (not UIViews) for its
     // accessibility tree, so UIView-level accessibilityElementsHidden is ineffective.
     // The real work is done by the QML Accessible.ignored bindings on each element.
-    // This function simply posts UIAccessibilityScreenChangedNotification so VoiceOver
-    // re-reads the tree immediately after those bindings update (150 ms delay in QML).
-    dispatch_async(dispatch_get_main_queue(), ^{
-        NSLog(@"[QZ VO][%@] setDrawerAccessibilityModal=%d → posting ScreenChangedNotification", qzNow(), (int)modal);
-        UIAccessibilityPostNotification(UIAccessibilityScreenChangedNotification, nil);
-    });
+    //
+    // A change of Accessible.ignored sends no accessibility event in Qt 5 (QTBUG-122436, fixed in
+    // Qt 6.8.5 and 6.9.2 by qtdeclarative 685f2ef135, which sends ObjectCreated/ObjectDestroyed),
+    // and the iOS plugin keeps its list of elements until an event clears it
+    // (quiview_accessibility.mm, initAccessibility). The drawer item shows (ObjectShow) when the
+    // drawer starts to open, while opened is still false (qquickpopup.cpp:441 and 1957 of v5.15.2),
+    // so the list VoiceOver reads right then still holds the tiles, and opened turns their
+    // Accessible.ignored on later with no event: a bare ScreenChanged notification made VoiceOver
+    // read that same list again. An event of Qt clears it, and the plugin posts ScreenChanged for
+    // a window itself. Every change of Accessible.ignored that VoiceOver must see goes through such
+    // an event, until Qt sends it.
+    QWindow *window = QGuiApplication::focusWindow();
+    if (!window && !QGuiApplication::topLevelWindows().isEmpty())
+        window = QGuiApplication::topLevelWindows().constFirst();
+    NSLog(@"[QZ VO][%@] setDrawerAccessibilityModal=%d window=%d → accessibility event", qzNow(), (int)modal,
+          window != nullptr);
+    if (!window)
+        return;
+    QAccessibleEvent event(window, QAccessible::ObjectShow);
+    QAccessible::updateAccessibility(&event);
 }
 
 // Replace the QMacAccessibilityElement with zero frame (Qt's ghost element for the

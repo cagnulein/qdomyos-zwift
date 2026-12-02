@@ -961,7 +961,8 @@ HomeForm {
                     Accessible.role: Accessible.Button
                     Accessible.name: text
                     Accessible.description: qsTr("Give load control back to the app")
-                    Accessible.focusable: true
+                    Accessible.focusable: !drawer.opened
+                    Accessible.ignored: drawer.opened
                     Accessible.onPressAction: { rootItem.releaseTargetPower() }
                 }
 
