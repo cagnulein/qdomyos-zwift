@@ -94,6 +94,23 @@ void makeBundledCopyWritable(const QString &path) {
     }
 }
 
+// The text of a speed preset tile. The default labels ("5km/h" here, "5 km/h" in settings.qml)
+// are English and in km/h: while the user keeps the default label, the tile shows its speed
+// value in the unit and language of the app. A label typed by the user is shown as it is.
+QString speedPresetTileLabel(const QString &label, QString defaultLabel, double kmh, bool miles) {
+    if (QString(label).remove(QLatin1Char(' ')) != defaultLabel.remove(QLatin1Char(' '))) {
+        return label;
+    }
+    QString value = QString::number(miles ? kmh * 0.621371 : kmh, 'f', 1);
+    if (value.endsWith(QStringLiteral(".0"))) {
+        value.chop(2);
+    }
+    // the same strings as the speed fields of the tiles settings page, already translated
+    return value + QLatin1Char(' ') +
+           (miles ? QCoreApplication::translate("settings-tiles", "mph")
+                  : QCoreApplication::translate("settings-tiles", "km/h"));
+}
+
 QString uploadActivityLabelFromSport(FIT_SPORT sport) {
     switch (sport) {
     case FIT_SPORT_RUNNING:
@@ -3069,6 +3086,31 @@ void homeform::setTileNames() {
     tile_heat_time_in_zone_4->setName(heatZone.arg(4));
     //: Tile title: core body temperature, from a CORE sensor
     coreTemperature->setName(tr("Core Temp"));
+
+    // The speed preset buttons: the default label follows the unit and the language
+    const struct {
+        DataObject *tile;
+        const QString &labelKey;
+        const QString &defaultLabel;
+        const QString &valueKey;
+        double defaultValue;
+    } speedPresets[] = {
+        {preset_speed_1, QZSettings::tile_preset_speed_1_label, QZSettings::default_tile_preset_speed_1_label,
+         QZSettings::tile_preset_speed_1_value, QZSettings::default_tile_preset_speed_1_value},
+        {preset_speed_2, QZSettings::tile_preset_speed_2_label, QZSettings::default_tile_preset_speed_2_label,
+         QZSettings::tile_preset_speed_2_value, QZSettings::default_tile_preset_speed_2_value},
+        {preset_speed_3, QZSettings::tile_preset_speed_3_label, QZSettings::default_tile_preset_speed_3_label,
+         QZSettings::tile_preset_speed_3_value, QZSettings::default_tile_preset_speed_3_value},
+        {preset_speed_4, QZSettings::tile_preset_speed_4_label, QZSettings::default_tile_preset_speed_4_label,
+         QZSettings::tile_preset_speed_4_value, QZSettings::default_tile_preset_speed_4_value},
+        {preset_speed_5, QZSettings::tile_preset_speed_5_label, QZSettings::default_tile_preset_speed_5_label,
+         QZSettings::tile_preset_speed_5_value, QZSettings::default_tile_preset_speed_5_value},
+    };
+    for (const auto &preset : speedPresets) {
+        preset.tile->setLargeButtonLabel(
+            speedPresetTileLabel(settings.value(preset.labelKey, preset.defaultLabel).toString(), preset.defaultLabel,
+                                 settings.value(preset.valueKey, preset.defaultValue).toDouble(), miles));
+    }
 }
 
 // The heart rate zone tiles show the time in zone N and above ("N+"), or in zone N only
