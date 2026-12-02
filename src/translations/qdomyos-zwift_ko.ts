@@ -3660,6 +3660,25 @@ This may take a few moments on first startup.</source>
         <translation>클라임</translation>
     </message>
     <message>
+        <source>Sprint</source>
+        <translation>스프린트</translation>
+    </message>
+    <message>
+        <source>Gear +</source>
+        <extracomment>Button tile on the home page: one virtual gear up</extracomment>
+        <translation>기어 +</translation>
+    </message>
+    <message>
+        <source>Gear -</source>
+        <extracomment>Button tile on the home page: one virtual gear down</extracomment>
+        <translation>기어 -</translation>
+    </message>
+    <message>
+        <source>ERG MODE</source>
+        <extracomment>Button tile on the home page: turns the ERG mode (the trainer holds the target power) on and off</extracomment>
+        <translation>ERG 모드</translation>
+    </message>
+    <message>
         <source>Power Avg</source>
         <translation>파워 평균화</translation>
     </message>
@@ -3686,6 +3705,39 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Step Count</source>
         <translation>걸음 수</translation>
+    </message>
+    <message>
+        <source>Heat Zone %1</source>
+        <extracomment>Tile title: time spent in heat zone %1, from a CORE body temperature sensor</extracomment>
+        <translation>열 존 %1</translation>
+    </message>
+    <message>
+        <source>Core Temp</source>
+        <extracomment>Tile title: core body temperature, from a CORE sensor</extracomment>
+        <translation>심부 체온</translation>
+    </message>
+    <message>
+        <source>HR Zone %1</source>
+        <extracomment>Tile title: time spent in heart rate zone %1 only</extracomment>
+        <translation>심박 존 %1</translation>
+    </message>
+    <message>
+        <source>HR Zone %1+</source>
+        <extracomment>Tile title: time spent in heart rate zone %1 and in the zones above it</extracomment>
+        <translation>심박 존 %1+</translation>
+    </message>
+    <message>
+        <source>Stroke Rate</source>
+        <translation>스트로크 속도</translation>
+    </message>
+    <message>
+        <source>Sequence</source>
+        <extracomment>Tile title on a jump rope: jumps in a row without a miss</extracomment>
+        <translation>연속 점프</translation>
+    </message>
+    <message>
+        <source>Jumps Count</source>
+        <translation>점프 수</translation>
     </message>
     <message>
         <source>Stop</source>

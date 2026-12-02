@@ -684,7 +684,7 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
                                               QStringLiteral("0"), true, QStringLiteral("autoVirtualShiftingCruise"), 48, labelFontSize, QStringLiteral("white"), QLatin1String(""), 0, true, "Cruise", QStringLiteral("red"));
     autoVirtualShiftingClimb = new DataObject(QString(), QStringLiteral("icons/icons/inclination.png"),
                                              QStringLiteral("0"), true, QStringLiteral("autoVirtualShiftingClimb"), 48, labelFontSize, QStringLiteral("white"), QLatin1String(""), 0, true, "Climb", QStringLiteral("red"));
-    autoVirtualShiftingSprint = new DataObject(QStringLiteral("Sprint"), QStringLiteral("icons/icons/watt.png"),
+    autoVirtualShiftingSprint = new DataObject(QString(), QStringLiteral("icons/icons/watt.png"),
                                               QStringLiteral("0"), true, QStringLiteral("autoVirtualShiftingSprint"), 48, labelFontSize, QStringLiteral("white"), QLatin1String(""), 0, true, "Sprint", QStringLiteral("red"));
     powerAvg = new DataObject(QString(), QStringLiteral("icons/icons/watt.png"),
                              QStringLiteral("0"), true, QStringLiteral("powerAvg"), 48, labelFontSize, QStringLiteral("white"), QLatin1String(""), 0, true, tr("Off"), QStringLiteral("grey"));
@@ -706,8 +706,6 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
     stepCount =
         new DataObject(QString(), QStringLiteral("icons/icons/pace.png"),
                        QStringLiteral("0"), false, QStringLiteral("step_count"), 48, labelFontSize);
-
-    setTileNames();
 
     ergMode = new DataObject(
         "", "", "", false, QStringLiteral("erg_mode"), 48, labelFontSize, QStringLiteral("white"),
@@ -855,36 +853,37 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
         settings.value(QZSettings::tile_preset_powerzone_7_label, QZSettings::default_tile_preset_powerzone_7_label).toString(),
         settings.value(QZSettings::tile_preset_powerzone_7_color, QZSettings::default_tile_preset_powerzone_7_color).toString());
 
-    tile_hr_time_in_zone_1 = new DataObject(QStringLiteral("HR Zone 1+"), QStringLiteral("icons/icons/heart_red.png"),
+    tile_hr_time_in_zone_1 = new DataObject(QString(), QStringLiteral("icons/icons/heart_red.png"),
                                             QStringLiteral("0:00:00"), false, QStringLiteral("tile_hr_time_in_zone_1"), valueElapsedFontSize, labelFontSize);
 
-    tile_hr_time_in_zone_2 = new DataObject(QStringLiteral("HR Zone 2+"), QStringLiteral("icons/icons/heart_red.png"),
+    tile_hr_time_in_zone_2 = new DataObject(QString(), QStringLiteral("icons/icons/heart_red.png"),
                                             QStringLiteral("0:00:00"), false, QStringLiteral("tile_hr_time_in_zone_2"), valueElapsedFontSize, labelFontSize);
 
-    tile_hr_time_in_zone_3 = new DataObject(QStringLiteral("HR Zone 3+"), QStringLiteral("icons/icons/heart_red.png"),
+    tile_hr_time_in_zone_3 = new DataObject(QString(), QStringLiteral("icons/icons/heart_red.png"),
                                             QStringLiteral("0:00:00"), false, QStringLiteral("tile_hr_time_in_zone_3"), valueElapsedFontSize, labelFontSize);
 
-    tile_hr_time_in_zone_4 = new DataObject(QStringLiteral("HR Zone 4+"), QStringLiteral("icons/icons/heart_red.png"),
+    tile_hr_time_in_zone_4 = new DataObject(QString(), QStringLiteral("icons/icons/heart_red.png"),
                                             QStringLiteral("0:00:00"), false, QStringLiteral("tile_hr_time_in_zone_4"), valueElapsedFontSize, labelFontSize);
 
-    tile_hr_time_in_zone_5 = new DataObject(QStringLiteral("HR Zone 5"), QStringLiteral("icons/icons/heart_red.png"),
+    tile_hr_time_in_zone_5 = new DataObject(QString(), QStringLiteral("icons/icons/heart_red.png"),
                                             QStringLiteral("0:00:00"), false, QStringLiteral("tile_hr_time_in_zone_5"), valueElapsedFontSize, labelFontSize);
 
-    tile_heat_time_in_zone_1 = new DataObject(QStringLiteral("Heat Zone 1"), QStringLiteral("icons/icons/fan.png"),
+    tile_heat_time_in_zone_1 = new DataObject(QString(), QStringLiteral("icons/icons/fan.png"),
                                               QStringLiteral("0:00:00"), false, QStringLiteral("tile_heat_time_in_zone_1"), valueElapsedFontSize, labelFontSize);
 
-    tile_heat_time_in_zone_2 = new DataObject(QStringLiteral("Heat Zone 2"), QStringLiteral("icons/icons/fan.png"),
+    tile_heat_time_in_zone_2 = new DataObject(QString(), QStringLiteral("icons/icons/fan.png"),
                                               QStringLiteral("0:00:00"), false, QStringLiteral("tile_heat_time_in_zone_2"), valueElapsedFontSize, labelFontSize);
 
-    tile_heat_time_in_zone_3 = new DataObject(QStringLiteral("Heat Zone 3"), QStringLiteral("icons/icons/fan.png"),
+    tile_heat_time_in_zone_3 = new DataObject(QString(), QStringLiteral("icons/icons/fan.png"),
                                               QStringLiteral("0:00:00"), false, QStringLiteral("tile_heat_time_in_zone_3"), valueElapsedFontSize, labelFontSize);
 
-    tile_heat_time_in_zone_4 = new DataObject(QStringLiteral("Heat Zone 4"), QStringLiteral("icons/icons/fan.png"),
+    tile_heat_time_in_zone_4 = new DataObject(QString(), QStringLiteral("icons/icons/fan.png"),
                                               QStringLiteral("0:00:00"), false, QStringLiteral("tile_heat_time_in_zone_4"), valueElapsedFontSize, labelFontSize);
 
-    coreTemperature = new DataObject(QStringLiteral("Core Temp"), QStringLiteral("icons/icons/heart_red.png"),
+    coreTemperature = new DataObject(QString(), QStringLiteral("icons/icons/heart_red.png"),
                                   QStringLiteral("0"), false, QStringLiteral("coretemperature"), 48, labelFontSize, QStringLiteral("white"), QLatin1String(""));
 
+    setTileNames();
 
     if (!settings.value(QZSettings::top_bar_enabled, QZSettings::default_top_bar_enabled).toBool()) {
 
@@ -3040,6 +3039,17 @@ void homeform::setTileNames() {
     biggearsMinus->setName(tr("GearsMinus"));
     autoVirtualShiftingCruise->setName(tr("Cruise"));
     autoVirtualShiftingClimb->setName(tr("Climb"));
+    autoVirtualShiftingSprint->setName(tr("Sprint"));
+    // the text on these button tiles: the name above is read by a screen reader only
+    //: Button tile on the home page: one virtual gear up
+    biggearsPlus->setLargeButtonLabel(tr("Gear +"));
+    //: Button tile on the home page: one virtual gear down
+    biggearsMinus->setLargeButtonLabel(tr("Gear -"));
+    autoVirtualShiftingCruise->setLargeButtonLabel(tr("Cruise"));
+    autoVirtualShiftingClimb->setLargeButtonLabel(tr("Climb"));
+    autoVirtualShiftingSprint->setLargeButtonLabel(tr("Sprint"));
+    //: Button tile on the home page: turns the ERG mode (the trainer holds the target power) on and off
+    ergMode->setLargeButtonLabel(tr("ERG MODE"));
     powerAvg->setName(tr("Power Avg"));
     hrv->setName(tr("HRV (ms)"));
     pidHR->setName(tr("PID Heart"));
@@ -3048,6 +3058,33 @@ void homeform::setTileNames() {
     groundContactMS->setName(tr("Ground C.(ms)"));
     verticalOscillationMM->setName(tr("Vert.Osc.(mm)"));
     stepCount->setName(tr("Step Count"));
+    setHrZoneTileNames(settings.value(QZSettings::tile_hr_time_in_zone_individual_mode,
+                                      QZSettings::default_tile_hr_time_in_zone_individual_mode)
+                           .toBool());
+    //: Tile title: time spent in heat zone %1, from a CORE body temperature sensor
+    const QString heatZone = tr("Heat Zone %1");
+    tile_heat_time_in_zone_1->setName(heatZone.arg(1));
+    tile_heat_time_in_zone_2->setName(heatZone.arg(2));
+    tile_heat_time_in_zone_3->setName(heatZone.arg(3));
+    tile_heat_time_in_zone_4->setName(heatZone.arg(4));
+    //: Tile title: core body temperature, from a CORE sensor
+    coreTemperature->setName(tr("Core Temp"));
+}
+
+// The heart rate zone tiles show the time in zone N and above ("N+"), or in zone N only
+void homeform::setHrZoneTileNames(bool individualMode) {
+    DataObject *tiles[] = {tile_hr_time_in_zone_1, tile_hr_time_in_zone_2, tile_hr_time_in_zone_3,
+                           tile_hr_time_in_zone_4, tile_hr_time_in_zone_5};
+    for (int i = 0; i < 5; i++) {
+        // zone 5 is the last one, "5+" would be the same
+        if (individualMode || i == 4) {
+            //: Tile title: time spent in heart rate zone %1 only
+            tiles[i]->setName(tr("HR Zone %1").arg(i + 1));
+        } else {
+            //: Tile title: time spent in heart rate zone %1 and in the zones above it
+            tiles[i]->setName(tr("HR Zone %1+").arg(i + 1));
+        }
+    }
 }
 
 bool homeform::floatingMetricsSupported() {
@@ -4388,7 +4425,7 @@ void homeform::sortTiles() {
             if (settings.value(QZSettings::tile_cadence_enabled, true).toBool() &&
                 settings.value(QZSettings::tile_cadence_order, 0).toInt() == i) {
                 cadence->setGridId(i);
-                cadence->setName("Stroke Rate");
+                cadence->setName(tr("Stroke Rate"));
                 dataList.append(cadence);
             }
 
@@ -4791,7 +4828,8 @@ void homeform::sortTiles() {
             if (settings.value(QZSettings::tile_inclination_enabled, true).toBool() &&
                 settings.value(QZSettings::tile_inclination_order, 29).toInt() == i) {
                 inclination->setGridId(i);
-                inclination->setName("Sequence");
+                //: Tile title on a jump rope: jumps in a row without a miss
+                inclination->setName(tr("Sequence"));
                 dataList.append(inclination);
             }
 
@@ -4945,7 +4983,7 @@ void homeform::sortTiles() {
                         .toInt() == i) {
 
                 stepCount->setGridId(i);
-                stepCount->setName("Jumps Count");
+                stepCount->setName(tr("Jumps Count"));
                 dataList.append(stepCount);
             }
 
@@ -7435,21 +7473,7 @@ void homeform::update() {
         }
 
         // Update labels based on mode
-        if (individual_mode) {
-            // Individual mode: show specific zone labels
-            tile_hr_time_in_zone_1->setName(QStringLiteral("HR Zone 1"));
-            tile_hr_time_in_zone_2->setName(QStringLiteral("HR Zone 2"));
-            tile_hr_time_in_zone_3->setName(QStringLiteral("HR Zone 3"));
-            tile_hr_time_in_zone_4->setName(QStringLiteral("HR Zone 4"));
-            tile_hr_time_in_zone_5->setName(QStringLiteral("HR Zone 5"));
-        } else {
-            // Progressive mode: show cumulative zone labels
-            tile_hr_time_in_zone_1->setName(QStringLiteral("HR Zone 1+"));
-            tile_hr_time_in_zone_2->setName(QStringLiteral("HR Zone 2+"));
-            tile_hr_time_in_zone_3->setName(QStringLiteral("HR Zone 3+"));
-            tile_hr_time_in_zone_4->setName(QStringLiteral("HR Zone 4+"));
-            tile_hr_time_in_zone_5->setName(QStringLiteral("HR Zone 5"));
-        }
+        setHrZoneTileNames(individual_mode);
 
         // Update the UI for each tile
         tile_hr_time_in_zone_1->setValue(QTime(0, 0, 0).addSecs(display_zone1).toString("h:mm:ss"));

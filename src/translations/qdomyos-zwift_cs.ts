@@ -3660,6 +3660,25 @@ Při prvním spuštění to může chvíli trvat.</translation>
         <translation>Stoupání</translation>
     </message>
     <message>
+        <source>Sprint</source>
+        <translation>Sprint</translation>
+    </message>
+    <message>
+        <source>Gear +</source>
+        <extracomment>Button tile on the home page: one virtual gear up</extracomment>
+        <translation>Převod +</translation>
+    </message>
+    <message>
+        <source>Gear -</source>
+        <extracomment>Button tile on the home page: one virtual gear down</extracomment>
+        <translation>Převod -</translation>
+    </message>
+    <message>
+        <source>ERG MODE</source>
+        <extracomment>Button tile on the home page: turns the ERG mode (the trainer holds the target power) on and off</extracomment>
+        <translation>REŽIM ERG</translation>
+    </message>
+    <message>
         <source>Power Avg</source>
         <translation>Průměrování výkonu</translation>
     </message>
@@ -3686,6 +3705,39 @@ Při prvním spuštění to může chvíli trvat.</translation>
     <message>
         <source>Step Count</source>
         <translation>Počet kroků</translation>
+    </message>
+    <message>
+        <source>Heat Zone %1</source>
+        <extracomment>Tile title: time spent in heat zone %1, from a CORE body temperature sensor</extracomment>
+        <translation>Tepelná zóna %1</translation>
+    </message>
+    <message>
+        <source>Core Temp</source>
+        <extracomment>Tile title: core body temperature, from a CORE sensor</extracomment>
+        <translation>Teplota jádra</translation>
+    </message>
+    <message>
+        <source>HR Zone %1</source>
+        <extracomment>Tile title: time spent in heart rate zone %1 only</extracomment>
+        <translation>Tepová zóna %1</translation>
+    </message>
+    <message>
+        <source>HR Zone %1+</source>
+        <extracomment>Tile title: time spent in heart rate zone %1 and in the zones above it</extracomment>
+        <translation>Tepová zóna %1+</translation>
+    </message>
+    <message>
+        <source>Stroke Rate</source>
+        <translation>Frekvence záběrů</translation>
+    </message>
+    <message>
+        <source>Sequence</source>
+        <extracomment>Tile title on a jump rope: jumps in a row without a miss</extracomment>
+        <translation>Skoky v řadě</translation>
+    </message>
+    <message>
+        <source>Jumps Count</source>
+        <translation>Počet skoků</translation>
     </message>
     <message>
         <source>Stop</source>

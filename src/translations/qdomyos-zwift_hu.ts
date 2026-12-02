@@ -3644,6 +3644,25 @@ Az első indításkor ez eltarthat néhány pillanatig.</translation>
         <translation>Mászás</translation>
     </message>
     <message>
+        <source>Sprint</source>
+        <translation>Sprint</translation>
+    </message>
+    <message>
+        <source>Gear +</source>
+        <extracomment>Button tile on the home page: one virtual gear up</extracomment>
+        <translation>Fokozat +</translation>
+    </message>
+    <message>
+        <source>Gear -</source>
+        <extracomment>Button tile on the home page: one virtual gear down</extracomment>
+        <translation>Fokozat -</translation>
+    </message>
+    <message>
+        <source>ERG MODE</source>
+        <extracomment>Button tile on the home page: turns the ERG mode (the trainer holds the target power) on and off</extracomment>
+        <translation>ERG-MÓD</translation>
+    </message>
+    <message>
         <source>Power Avg</source>
         <translation>Átl. telj.</translation>
     </message>
@@ -3670,6 +3689,39 @@ Az első indításkor ez eltarthat néhány pillanatig.</translation>
     <message>
         <source>Step Count</source>
         <translation>Lépésszám</translation>
+    </message>
+    <message>
+        <source>Heat Zone %1</source>
+        <extracomment>Tile title: time spent in heat zone %1, from a CORE body temperature sensor</extracomment>
+        <translation>Hőzóna %1</translation>
+    </message>
+    <message>
+        <source>Core Temp</source>
+        <extracomment>Tile title: core body temperature, from a CORE sensor</extracomment>
+        <translation>Maghőmérséklet</translation>
+    </message>
+    <message>
+        <source>HR Zone %1</source>
+        <extracomment>Tile title: time spent in heart rate zone %1 only</extracomment>
+        <translation>Pulzuszóna %1</translation>
+    </message>
+    <message>
+        <source>HR Zone %1+</source>
+        <extracomment>Tile title: time spent in heart rate zone %1 and in the zones above it</extracomment>
+        <translation>Pulzuszóna %1+</translation>
+    </message>
+    <message>
+        <source>Stroke Rate</source>
+        <translation>Csapásszám</translation>
+    </message>
+    <message>
+        <source>Sequence</source>
+        <extracomment>Tile title on a jump rope: jumps in a row without a miss</extracomment>
+        <translation>Ugrássorozat</translation>
+    </message>
+    <message>
+        <source>Jumps Count</source>
+        <translation>Ugrásszám</translation>
     </message>
     <message>
         <source>Stop</source>
