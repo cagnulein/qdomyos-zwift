@@ -6,7 +6,7 @@ This directory contains reusable diagnostic intake guidance for QZ support. It f
 
 - [Connection and device discovery, including protocol selection](connection-and-discovery.md)
 - [Accessibility and screen-reader controls](accessibility.md)
-- [Third-party app integration](third-party-apps.md), including [video-class integration goals](third-party-apps.md#a-video-class-app-integration-request-does-not-specify-what-should-connect)
+- [Third-party app integration](third-party-apps.md), including [video-class integration goals](third-party-apps.md#a-video-class-app-integration-request-does-not-specify-what-should-connect) and [controller buttons shifting in the same direction](third-party-apps.md#two-controller-buttons-shift-in-the-same-direction)
 - [Crashes and unexpected exits](crashes.md), including [iOS floating-window and background comparisons](crashes.md#ios-floating-metrics-picture-in-picture-freezes-or-qz-exits-when-switching-apps)
 - [Heart rate source diagnostics](heart-rate.md)
 - [Android installation and embedded consoles](android-installation.md)

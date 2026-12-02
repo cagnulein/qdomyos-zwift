@@ -141,6 +141,26 @@ If a QZ option is suspected of changing the behavior, run separate short tests w
 - Gear display synchronization alone does not prove a control command reached the trainer.
 - Controllable pairing and drivetrain scaling can fail independently.
 
+## Two controller buttons shift in the same direction
+
+### Provide first
+
+- Identify the controller model, QZ build/platform, and whether one controller or a left/right pair is connected. State whether the controller is paired to QZ or directly to the training app.
+- Press and release each button separately and report its physical label, the QZ Gears value before and after, and whether the trainer's effort changes. Compare with QZ's on-screen gear up/down controls before changing trainer settings.
+- Report the assigned action for each affected button in QZ's controller settings, including any swap option. A setting named **Right Shifter Down (RS2)** identifies an input; it does not guarantee that its selected action is **Gear Down**.
+
+### If still unclear
+
+- Send a cropped screenshot of the affected button assignments. For a test build with a single-controller option, include that option's value and the exact installed build; do not assume the same button routing exists in every release.
+- Capture a short QZ debug log spanning controller connection and one separate press/release of each affected button, with approximate action times. Support should compare detected inputs, saved assignments, and resulting gear changes before investigating trainer resistance commands.
+- After an assignment change, restart QZ and repeat the same two-button test without other settings changes. If the problem occurs only after idle, report immediate behavior and behavior after waking the controller separately.
+
+### Why it matters
+
+- Distinct detected buttons can deliberately map to the same action. Current QZ shifter settings expose **Disabled**, **Gear Up**, and **Gear Down** independently; an input's name alone is not evidence of its configured direction.
+- In a confirmed support test, both inputs were detected but both assigned to Gear Up. Checking the assignments narrowed the issue before further pairing or trainer-control investigation. This does not establish that every controller model or release uses the same input mapping.
+- Correct gear direction in QZ and physical resistance response are separate checkpoints. If the gear number changes correctly but effort does not, continue with the [trainer resistance intake](#virtual-gear-numbers-update-but-trainer-resistance-does-not-follow).
+
 ## Gradient-controlled accessory does not follow route grade
 
 ### Provide first
