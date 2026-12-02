@@ -53,8 +53,7 @@ class kettlerracersbike : public bike {
     uint16_t watts() override;
     double bikeResistanceToPeloton(double resistance);
     void changeInclination(double grade, double percentage) override;
-    double computeSlopeTargetPower(double gradePercent, double speedKmh) const;
-    void updateSlopeTargetPower(bool force = false);
+    void updateSlopeTargetPower(bool force = false) override;
     bool gearAffectsErgMode() const;
     void ftmsCharacteristicChanged(const QLowEnergyCharacteristic &characteristic, const QByteArray &newValue);
     void sendSCommand(quint16 commandId, const QByteArray &payload = QByteArray());
@@ -93,7 +92,7 @@ class kettlerracersbike : public bike {
     uint32_t lastWheelRevolutions = 0;
     uint16_t lastWheelEventTime = 0;
     QByteArray sCommandBuffer;
-    QDateTime lastGoodCadence = QDateTime::currentDateTime();
+    QElapsedTimer cadenceSampleTimer;
     uint8_t firstStateChanged = 0;
 
     bool initDone = false;

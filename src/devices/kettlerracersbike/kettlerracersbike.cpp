@@ -1,6 +1,7 @@
 #include "kettlerracersbike.h"
 #include "kettlerhandshake.h"
 #include "kettlercsctelemetry.h"
+#include "kettlersimcontrol.h"
 #include "virtualdevices/virtualbike.h"
 #include <QBluetoothLocalDevice>
 #include <QDateTime>
@@ -295,6 +296,9 @@ void kettlerracersbike::changePower(int32_t power) {
              << "slopeEnabled" << slopeControlEnabled;
     if (!slopePowerChangeInProgress) {
         slopeControlEnabled = false;
+        requestInclination = -100;
+        slopePowerTimer.invalidate();
+        lastSlopeTargetPower = -1;
         lastControlMode = ControlMode::Power;
         qDebug() << "Slope control disabled due to external changePower";
     }
@@ -316,7 +320,6 @@ void kettlerracersbike::forceInclination(double inclination) {
     currentSlopePercent = inclination;
     slopeControlEnabled = true;
     lastControlMode = ControlMode::Simulation;
-    updateSlopeTargetPower();
 }
 
 void kettlerracersbike::changeInclination(double grade, double percentage) {
@@ -326,51 +329,6 @@ void kettlerracersbike::changeInclination(double grade, double percentage) {
     currentSlopePercent = grade;
     slopeControlEnabled = true;
     lastControlMode = ControlMode::Simulation;
-    updateSlopeTargetPower(true);
-}
-
-double kettlerracersbike::computeSlopeTargetPower(double gradePercent, double speedKmh) const {
-    QSettings settings;
-    const double riderWeight = settings.value(QZSettings::weight, QZSettings::default_weight).toDouble();
-    const double bikeWeight = settings.value(QZSettings::bike_weight, QZSettings::default_bike_weight).toDouble();
-    const double rollingCoeff = settings.value(QZSettings::rolling_resistance, QZSettings::default_rolling_resistance).toDouble();
-
-    double totalMass = riderWeight + bikeWeight;
-    if (!std::isfinite(totalMass) || totalMass < 1.0) {
-        totalMass = 75.0 + 10.0; // fallback to reasonable defaults
-    }
-
-    double speed = speedKmh / 3.6; // convert to m/s
-    if (!std::isfinite(speed) || speed < 0.0) {
-        speed = 0.0;
-    }
-
-    const double slope = gradePercent / 100.0;
-    const double denom = std::sqrt(1.0 + slope * slope);
-    const double sinTheta = (denom > 0.0) ? (slope / denom) : 0.0;
-    const double cosTheta = (denom > 0.0) ? (1.0 / denom) : 1.0;
-
-    const double g = 9.80665;
-    double powerGravity = totalMass * g * speed * sinTheta;
-    double powerRolling = totalMass * g * rollingCoeff * speed * cosTheta;
-
-    const double airDensity = 1.204; // kg/m^3
-    const double dragCoefficient = 0.4; // Cd
-    const double frontalArea = 1.0;     // m^2
-    double cda = dragCoefficient * frontalArea;
-    double powerAerodynamic = 0.5 * airDensity * cda * std::pow(std::max(0.0, speed), 3);
-
-    double totalPower = powerGravity + powerRolling + powerAerodynamic;
-    if (!std::isfinite(totalPower)) {
-        totalPower = 0.0;
-    }
-    if (totalPower < 0.0) {
-        totalPower = 0.0;
-    }
-    qDebug() << "computeSlopeTargetPower" << "grade%" << gradePercent << "speedKmh" << speedKmh
-             << "powerGravity" << powerGravity << "powerRolling" << powerRolling << "powerAero" << powerAerodynamic
-             << "total" << totalPower;
-    return totalPower;
 }
 
 bool kettlerracersbike::gearAffectsErgMode() const {
@@ -393,57 +351,34 @@ void kettlerracersbike::ftmsCharacteristicChanged(const QLowEnergyCharacteristic
 }
 
 void kettlerracersbike::updateSlopeTargetPower(bool force) {
-    qDebug() << "updateSlopeTargetPower called" << "force" << force << "autoRes" << autoResistance()
-             << "handshake" << handshakeDone << "slopeEnabled" << slopeControlEnabled
-             << "currentGrade" << currentSlopePercent;
     if (!autoResistance()) {
-        qDebug() << "updateSlopeTargetPower skipped: auto resistance disabled";
+        slopePowerTimer.invalidate();
+        lastSlopeTargetPower = -1;
+        return;
+    }
+    if (lastControlMode == ControlMode::Power || (!slopeControlEnabled && !force)) {
         return;
     }
     if (!handshakeDone || !gattKettlerService || !gattWriteCharKettlerId.isValid()) {
-        qDebug() << "updateSlopeTargetPower skipped: GATT not ready";
-        return;
-    }
-    if (!slopeControlEnabled && !force) {
-        qDebug() << "updateSlopeTargetPower skipped: slope control inactive";
         return;
     }
 
-    double grade = currentSlopePercent;
-    if (gearAffectsErgMode()) {
-        grade += (gearsModifier() / 2.0);
-    }
-
-    double speedKmh = Speed.value();
-    if (!std::isfinite(speedKmh) || speedKmh < 0.0) {
-        speedKmh = 0.0;
-    }
-    if (speedKmh < 5) {
-        double cadence = Cadence.value();
-        if (std::isfinite(cadence) && cadence > 0.0) {
-            speedKmh = std::max(0.5, cadence * 0.3); // approximate 90rpm -> 27 km/h
-        }
-    }
-
-    double targetPower = computeSlopeTargetPower(grade, speedKmh);
-    int powerValue = static_cast<int>(std::round(targetPower));
-    powerValue = qBound(0, powerValue, 2000);
-
-    if (!force) {
-        if (!slopePowerTimer.isValid()) {
-            slopePowerTimer.start();
-        }
-        if (slopePowerTimer.elapsed() < 500 && lastSlopeTargetPower >= 0 &&
-            std::abs(powerValue - lastSlopeTargetPower) < 3) {
-            qDebug() << "updateSlopeTargetPower skipped: within hysteresis" << powerValue << lastSlopeTargetPower;
-            return;
-        }
+    const double grade = currentSlopePercent + gearsModifier() / 2.0;
+    const qint64 cadenceAgeMs = cadenceSampleTimer.isValid() ? cadenceSampleTimer.elapsed() : -1;
+    const double simulatedSpeedKmh = kettler::simSpeedFromCadence(Cadence.value(), cadenceAgeMs);
+    const double targetPower = simulatedSpeedKmh > 0.0 ? computeSlopeTargetPower(grade, simulatedSpeedKmh) : 0.0;
+    const int requestedWatts = static_cast<int>(std::round(qBound(0.0, targetPower, 2000.0)));
+    const qint64 elapsedMs = slopePowerTimer.isValid() ? slopePowerTimer.elapsed() : 0;
+    const int powerValue = kettler::limitSimPowerIncrease(requestedWatts, lastSlopeTargetPower, elapsedMs);
+    if (powerValue == lastSlopeTargetPower && elapsedMs < 1000) {
+        return;
     }
 
     lastSlopeTargetPower = powerValue;
-    slopePowerTimer.restart();
+    slopePowerTimer.start();
     slopePowerChangeInProgress = true;
-    qDebug() << "updateSlopeTargetPower -> changePower" << powerValue;
+    qDebug() << "Racer S SIM" << "grade%" << grade << "speedKmh" << simulatedSpeedKmh
+             << "requestedWatts" << requestedWatts << "sentWatts" << powerValue;
     changePower(powerValue);
     slopePowerChangeInProgress = false;
 }
@@ -486,6 +421,7 @@ void kettlerracersbike::controllerStateChanged(QLowEnergyController::ControllerS
         wheelSampleValid = false;
         oldCrankRevs = 0;
         oldLastCrankEventTime = 0;
+        cadenceSampleTimer.invalidate();
         powerSpeedTimer.invalidate();
         m_control->connectToDevice();
     }
@@ -899,6 +835,7 @@ void kettlerracersbike::stateChanged(QLowEnergyService::ServiceState state) {
         sCommandBuffer.clear();
         pendingSCommandResponse = false;
         sCommandPollTimer.invalidate();
+        cadenceSampleTimer.invalidate();
         slopePowerTimer.invalidate();
         lastSlopeTargetPower = -1;
         slopePowerChangeInProgress = false;
@@ -1101,14 +1038,16 @@ void kettlerracersbike::cscPacketReceived(const QByteArray &packet) {
                 double cadence = (double(crankRevsDelta) * 1024.0 * 60.0) / double(crankTimeDelta);
                 if (cadence > 0 && cadence < 255) {
                     Cadence = cadence;
-                    lastGoodCadence = QDateTime::currentDateTime();
+                    cadenceSampleTimer.start();
                     qDebug() << QStringLiteral("Current Cadence: ") << Cadence.value();
 
                     // Send inclination 1.5 on first cadence value received
                     if (!firstCadenceSent) {
                         firstCadenceSent = true;
-                        emit debug(QStringLiteral("First cadence received, sending inclination 1.5"));
-                        forceInclination(1.5);
+                        if (lastControlMode == ControlMode::Unknown) {
+                            emit debug(QStringLiteral("First cadence received, sending inclination 1.5"));
+                            forceInclination(1.5);
+                        }
                     }
                 }
             }
@@ -1121,8 +1060,6 @@ void kettlerracersbike::cscPacketReceived(const QByteArray &packet) {
         qDebug() << QStringLiteral("Current CrankRevsRead: ") << CrankRevsRead;
         qDebug() << QStringLiteral("Last CrankEventTime: ") << crankEventTime;
     }
-
-    updateSlopeTargetPower();
 }
 
 void kettlerracersbike::kettlerPacketReceived(const QByteArray &packet)
@@ -1263,6 +1200,7 @@ void kettlerracersbike::update() {
 
         lastGearValue = gears();
         lastGearModifierValue = gearsModifier();
+        updateSlopeTargetPower();
     }
 }
 

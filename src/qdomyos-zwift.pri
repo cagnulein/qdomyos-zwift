@@ -929,6 +929,7 @@ webtranslation.h \
 devices/stagesbike/stagesbike.h \
 devices/kettlerracersbike/kettlerracersbike.h \
 devices/kettlerracersbike/kettlerhandshake.h \
+devices/kettlerracersbike/kettlersimcontrol.h \
 devices/kettlerc12bike/kettlerc12bike.h \
 devices/toorxtreadmill/toorxtreadmill.h \
 devices/iconsolebike/iconsolebike.h \

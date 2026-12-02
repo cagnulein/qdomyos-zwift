@@ -2,6 +2,7 @@
 
 #include "devices/kettlerracersbike/kettlerhandshake.h"
 #include "devices/kettlerracersbike/kettlercsctelemetry.h"
+#include "devices/kettlerracersbike/kettlersimcontrol.h"
 
 namespace {
 struct TestVector {
@@ -66,4 +67,25 @@ TEST(KettlerCscTest, ConvertsMetresPerSecondToKilometresPerHour)
     EXPECT_NEAR(kettler::wheelSpeedKmh(1, 0xffffffffu, 512, 65024), 15.12, 0.0001);
     EXPECT_DOUBLE_EQ(kettler::wheelSpeedKmh(10, 10, 1024, 0), 0.0);
     EXPECT_DOUBLE_EQ(kettler::wheelSpeedKmh(10, 9, 1024, 1024), 0.0);
+}
+
+TEST(KettlerSimControlTest, SimulatedSpeedFallsWithCadenceAndExpiresWhenCoasting)
+{
+    // Recorded while wheel speed rose from 9.8 to 43.5 km/h in the same gear.
+    EXPECT_NEAR(kettler::simSpeedFromCadence(76.0, 0), 22.8, 0.01);
+    EXPECT_NEAR(kettler::simSpeedFromCadence(24.4, 3200), 7.32, 0.01);
+    EXPECT_DOUBLE_EQ(kettler::simSpeedFromCadence(24.4, 4000), 0.0);
+    EXPECT_DOUBLE_EQ(kettler::simSpeedFromCadence(24.4, -1), 0.0);
+    EXPECT_DOUBLE_EQ(kettler::simSpeedFromCadence(0.0, 0), 0.0);
+}
+
+TEST(KettlerSimControlTest, LimitsIncreasingLoadAndReleasesFallingLoadImmediately)
+{
+    EXPECT_EQ(kettler::limitSimPowerIncrease(444, -1, 0), 25);
+    EXPECT_EQ(kettler::limitSimPowerIncrease(444, 170, 499), 170);
+    EXPECT_EQ(kettler::limitSimPowerIncrease(444, 170, 500), 182);
+    EXPECT_EQ(kettler::limitSimPowerIncrease(444, 170, 5000), 195);
+    EXPECT_EQ(kettler::limitSimPowerIncrease(180, 170, 1000), 180);
+    EXPECT_EQ(kettler::limitSimPowerIncrease(125, 170, 0), 125);
+    EXPECT_EQ(kettler::limitSimPowerIncrease(0, 170, 0), 0);
 }
