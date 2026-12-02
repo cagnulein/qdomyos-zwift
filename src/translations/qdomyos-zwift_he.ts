@@ -2,6 +2,13 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="he_IL">
 <context>
+    <name>ChartJsTest</name>
+    <message>
+        <source>Close</source>
+        <translation>סגירה</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -28,7 +35,7 @@
     <name>Classifica</name>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>סגירה</translation>
     </message>
 </context>
 <context>
@@ -123,6 +130,22 @@
         <source>Choose a heart rate sensor</source>
         <translation>בחר חיישן דופק</translation>
     </message>
+    <message>
+        <source>Strong signal</source>
+        <translation>אות חזק</translation>
+    </message>
+    <message>
+        <source>Good signal</source>
+        <translation>אות טוב</translation>
+    </message>
+    <message>
+        <source>Fair signal</source>
+        <translation>אות בינוני</translation>
+    </message>
+    <message>
+        <source>Weak signal</source>
+        <translation>אות חלש</translation>
+    </message>
 </context>
 <context>
     <name>Home</name>
@@ -197,7 +220,7 @@ Would you like to do that now?</source>
     </message>
     <message>
         <source>Light</source>
-        <translation type="unfinished"></translation>
+        <translation>בהיר</translation>
     </message>
     <message>
         <source>Moderate</source>
@@ -289,6 +312,38 @@ Would you like to enable the required services?</source>
         <source>Cancel</source>
         <translation>ביטול</translation>
     </message>
+    <message>
+        <source>Return to app</source>
+        <translation>חזרה לאפליקציה</translation>
+    </message>
+    <message>
+        <source>Give load control back to the app</source>
+        <translation>החזרת השליטה בעומס לאפליקציה</translation>
+    </message>
+    <message>
+        <source>Auto Resistance is off</source>
+        <translation>התנגדות אוטומטית כבויה</translation>
+    </message>
+    <message>
+        <source>QZ is not changing the resistance now. Apply: levels from the Resistance, Target R. and preset tiles take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>QZ אינו משנה כעת את ההתנגדות. החלה: הרמות מאריחי ההתנגדות, התנגדות היעד וההגדרות הקבועות יחולו בעוד ההתנגדות האוטומטית נשארת כבויה. פקודות מיישומים (למשל Zwift) עדיין יידחו.</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>החלה</translation>
+    </message>
+    <message>
+        <source>Enable Auto Resistance</source>
+        <translation>הפעלת התנגדות אוטומטית</translation>
+    </message>
+    <message>
+        <source>Try the new interface?</source>
+        <translation>לנסות את הממשק החדש?</translation>
+    </message>
+    <message>
+        <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
+        <translation>ל-QZ מראה חדש למסך הראשי, לתפריט הצד, להגדרות ולאשף. אפשר לחזור בכל עת דרך הגדרות &gt; אפשרויות ממשק כלליות.</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -339,6 +394,14 @@ Would you like to enable the required services?</source>
     <message>
         <source>Not connecting?</source>
         <translation>אין חיבור?</translation>
+    </message>
+    <message>
+        <source>Equipment not found</source>
+        <translation>הציוד לא נמצא</translation>
+    </message>
+    <message>
+        <source>Turn on your bike, treadmill or rower, then tap the Bluetooth icon at the top to search again.</source>
+        <translation>יש להפעיל את האופניים, ההליכון או מכשיר החתירה וללחוץ על סמל Bluetooth למעלה כדי לחפש שוב.</translation>
     </message>
 </context>
 <context>
@@ -542,7 +605,7 @@ Would you like to enable the required services?</source>
     <name>PreviewChart</name>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>סגירה</translation>
     </message>
 </context>
 <context>
@@ -1098,12 +1161,16 @@ Do you want to update QZ settings?</source>
         <source>No heart rate sensor found nearby. Make sure it is on and broadcasting heart rate.</source>
         <translation>לא נמצא חיישן דופק בקרבת מקום. ודא שהוא מופעל ומשדר נתוני דופק.</translation>
     </message>
+    <message>
+        <source>Coach S connected!</source>
+        <translation>Coach S מחובר!</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
     <message>
         <source>OK</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">אישור</translation>
     </message>
     <message>
         <source>Save</source>
@@ -1115,7 +1182,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Open</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">פתח</translation>
     </message>
     <message>
         <source>&amp;Yes</source>
@@ -1147,7 +1214,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>סגירה</translation>
     </message>
     <message>
         <source>Cancel</source>
@@ -1163,7 +1230,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Apply</source>
-        <translation type="unfinished"></translation>
+        <translation>החלה</translation>
     </message>
     <message>
         <source>Reset</source>
@@ -1319,6 +1386,21 @@ Do you want to update QZ settings?</source>
     </message>
 </context>
 <context>
+    <name>SwagBagItem</name>
+    <message>
+        <source>Purchasing...</source>
+        <translation>הרכישה מתבצעת...</translation>
+    </message>
+    <message>
+        <source>Purchase Failed</source>
+        <translation>הרכישה נכשלה</translation>
+    </message>
+    <message>
+        <source>Purchase Succeeded</source>
+        <translation>הרכישה הצליחה</translation>
+    </message>
+</context>
+<context>
     <name>SwagBagView</name>
     <message>
         <source>Hi! Do you know that QZ is just an Open Source Indie App?&lt;br&gt;&lt;br&gt;No Big Companies are running this!&lt;br&gt;The &quot;Swag Bag&quot; is a way to support the ongoing development, maintenance and support of QZ Fitness!</source>
@@ -1374,10 +1456,6 @@ Do you want to update QZ settings?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Training programs (*.xml *.zwo *.mrc *.erg *.json *.xsr)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>All files (*)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1401,15 +1479,15 @@ Do you want to update QZ settings?</source>
         <source>Other folders</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Training programs</source>
+        <translation>תוכניות אימון</translation>
+    </message>
 </context>
 <context>
     <name>TrainingProgramsListJS</name>
     <message>
         <source>Please choose a file</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Training programs (*.xml *.zwo *.mrc *.erg *.json *.xsr)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1446,7 +1524,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Delete</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">מחק</translation>
     </message>
     <message>
         <source>Start Workout</source>
@@ -1472,6 +1550,10 @@ Do you want to update QZ settings?</source>
         <source>Show more</source>
         <translation>הצג עוד</translation>
     </message>
+    <message>
+        <source>Training programs</source>
+        <translation>תוכניות אימון</translation>
+    </message>
 </context>
 <context>
     <name>UiMessageDialog</name>
@@ -1490,6 +1572,17 @@ Do you want to update QZ settings?</source>
     <message>
         <source>Cancel</source>
         <translation>ביטול</translation>
+    </message>
+</context>
+<context>
+    <name>UiProgress</name>
+    <message>
+        <source>Restoring files of the previous installation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restoring files of the previous installation: %1 of %2</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -1519,17 +1612,6 @@ Do you want to update QZ settings?</source>
     </message>
 </context>
 <context>
-    <name>UiProgress</name>
-    <message>
-        <source>Restoring files of the previous installation</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Restoring files of the previous installation: %1 of %2</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
     <name>WebIntervalsICUAuth</name>
     <message>
         <source>Your Intervals.icu account is now connected!&lt;br&gt;&lt;br&gt;When you will press STOP on QZ a file&lt;br&gt;will be automatically uploaded to Intervals.icu!</source>
@@ -1554,7 +1636,7 @@ Do you want to update QZ settings?</source>
     <name>WebTranslations</name>
     <message>
         <source>OK</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">אישור</translation>
     </message>
     <message>
         <source>Cancel</source>
@@ -1578,7 +1660,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Delete</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">מחק</translation>
     </message>
     <message>
         <source>Load</source>
@@ -1622,27 +1704,27 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Yes</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">כן</translation>
     </message>
     <message>
         <source>No</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">לא</translation>
     </message>
     <message>
         <source>Bike</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">אופניים</translation>
     </message>
     <message>
         <source>Treadmill</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">הליכון</translation>
     </message>
     <message>
         <source>Elliptical</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">אליפטיקל</translation>
     </message>
     <message>
         <source>Rower</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">מכשיר חתירה</translation>
     </message>
     <message>
         <source>Workout Editor</source>
@@ -2034,6 +2116,11 @@ Do you want to update QZ settings?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>On one chart:</source>
+        <extracomment>Workout charts: before the chips that put the selected metrics together on one chart.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Avg Output</source>
         <extracomment>Chart summary: average power during the workout, in watts.</extracomment>
         <translation type="unfinished"></translation>
@@ -2103,6 +2190,25 @@ Do you want to update QZ settings?</source>
     <message>
         <source>Target Incline</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Heart Rate Distribution</source>
+        <translation>התפלגות דופק</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <extracomment>Chart title: the best average power the user held for 5 seconds, 1 minute, 20 minutes and so on.</extracomment>
+        <translation>עקומת הספק</translation>
+    </message>
+    <message>
+        <source>{value} s</source>
+        <extracomment>Duration on the power curve axis, for example &quot;15 s&quot;. Keep {value}.</extracomment>
+        <translation>{value} ש׳</translation>
+    </message>
+    <message>
+        <source>{value} min</source>
+        <extracomment>Duration on the power curve axis, for example &quot;20 min&quot;. Keep {value}.</extracomment>
+        <translation>{value} דק׳</translation>
     </message>
     <message>
         <source>Peloton Workout in progress!</source>
@@ -2392,7 +2498,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>סגירה</translation>
     </message>
     <message>
         <source>Start/Pause</source>
@@ -2400,7 +2506,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Stop</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">עצור</translation>
     </message>
     <message>
         <source>Auto Resistance</source>
@@ -2504,6 +2610,18 @@ Do you want to update QZ settings?</source>
         <extracomment>Workout editor, &quot;HR PID actuator&quot; option: use the global &quot;PID HR actuator&quot; setting.</extracomment>
         <translation>ברירת מחדל</translation>
     </message>
+    <message>
+        <source>Full screen</source>
+        <translation>מסך מלא</translation>
+    </message>
+    <message>
+        <source>Exit full screen</source>
+        <translation>יציאה ממסך מלא</translation>
+    </message>
+    <message>
+        <source>Swipe left or right to switch charts</source>
+        <translation>החליקו שמאלה או ימינה כדי להחליף תרשים</translation>
+    </message>
 </context>
 <context>
     <name>Wizard</name>
@@ -2547,7 +2665,7 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Back</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">חזרה</translation>
     </message>
     <message>
         <source>Choose your preferred app</source>
@@ -2647,11 +2765,11 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Zwift Click</source>
-        <translation type="unfinished"></translation>
+        <translation>Zwift Click</translation>
     </message>
     <message>
         <source>Zwift Play</source>
-        <translation type="unfinished"></translation>
+        <translation>Zwift Play</translation>
     </message>
     <message>
         <source>Correct startup phase:
@@ -2681,7 +2799,7 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>סגירה</translation>
     </message>
     <message>
         <source>Select Your Fitness Device</source>
@@ -2737,19 +2855,19 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Bike</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">אופניים</translation>
     </message>
     <message>
         <source>Treadmill</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">הליכון</translation>
     </message>
     <message>
         <source>Rower</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">מכשיר חתירה</translation>
     </message>
     <message>
         <source>Elliptical</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">אליפטיקל</translation>
     </message>
     <message>
         <source>Other app</source>
@@ -2806,6 +2924,18 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>kg</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Your equipment, units and profile, step by step</source>
+        <translation>הציוד, היחידות והפרופיל שלך, שלב אחר שלב</translation>
+    </message>
+    <message>
+        <source>Pick a topic and go straight to its settings</source>
+        <translation>בחירת נושא ומעבר ישיר להגדרות שלו</translation>
+    </message>
+    <message>
+        <source>Close the wizard</source>
+        <translation>סגירת האשף</translation>
     </message>
 </context>
 <context>
@@ -2913,17 +3043,8 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Importing workouts...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Processing workout files...
-This may take a few moments on first startup.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Delete</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">מחק</translation>
     </message>
     <message>
         <source>Success</source>
@@ -3031,7 +3152,7 @@ This may take a few moments on first startup.</source>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>סגירה</translation>
     </message>
     <message>
         <source>Filter by date</source>
@@ -3093,6 +3214,22 @@ This may take a few moments on first startup.</source>
         <source>has a workout</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Calendar</source>
+        <translation>לוח שנה</translation>
+    </message>
+    <message>
+        <source>No workouts on this day</source>
+        <translation>אין אימונים ביום זה</translation>
+    </message>
+    <message>
+        <source>No workouts yet</source>
+        <translation>אין עדיין אימונים</translation>
+    </message>
+    <message>
+        <source>Finished workouts appear here: open one to see its charts.</source>
+        <translation>אימונים שהושלמו מופיעים כאן: אפשר לפתוח אימון כדי לראות את הגרפים שלו.</translation>
+    </message>
 </context>
 <context>
     <name>charts</name>
@@ -3151,6 +3288,14 @@ This may take a few moments on first startup.</source>
         <source>Offset</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Decrease the offset of gear %1</source>
+        <translation>הפחתת ההיסט של הילוך %1</translation>
+    </message>
+    <message>
+        <source>Increase the offset of gear %1</source>
+        <translation>הגדלת ההיסט של הילוך %1</translation>
+    </message>
 </context>
 <context>
     <name>custominclinationresistance</name>
@@ -3177,6 +3322,18 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Reset Example</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Decrease %1</source>
+        <translation>הפחתת %1</translation>
+    </message>
+    <message>
+        <source>Increase %1</source>
+        <translation>הגדלת %1</translation>
+    </message>
+    <message>
+        <source>Remove the point at inclination %1</source>
+        <translation>הסרת הנקודה בשיפוע %1</translation>
     </message>
 </context>
 <context>
@@ -3256,6 +3413,10 @@ This may take a few moments on first startup.</source>
 </context>
 <context>
     <name>homeform</name>
+    <message>
+        <source>No enabled metrics</source>
+        <translation>אין מדדים מופעלים</translation>
+    </message>
     <message>
         <source>Speed (%1/h)</source>
         <translation type="unfinished"></translation>
@@ -3439,11 +3600,30 @@ This may take a few moments on first startup.</source>
     </message>
     <message>
         <source>Cruise</source>
-        <translation type="unfinished"></translation>
+        <translation>שיוט</translation>
     </message>
     <message>
         <source>Climb</source>
-        <translation type="unfinished"></translation>
+        <translation>טיפוס</translation>
+    </message>
+    <message>
+        <source>Sprint</source>
+        <translation>ספרינט</translation>
+    </message>
+    <message>
+        <source>Gear +</source>
+        <extracomment>Button tile on the home page: one virtual gear up</extracomment>
+        <translation>הילוך +</translation>
+    </message>
+    <message>
+        <source>Gear -</source>
+        <extracomment>Button tile on the home page: one virtual gear down</extracomment>
+        <translation>הילוך -</translation>
+    </message>
+    <message>
+        <source>ERG MODE</source>
+        <extracomment>Button tile on the home page: turns the ERG mode (the trainer holds the target power) on and off</extracomment>
+        <translation>מצב ERG</translation>
     </message>
     <message>
         <source>Power Avg</source>
@@ -3474,8 +3654,41 @@ This may take a few moments on first startup.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Heat Zone %1</source>
+        <extracomment>Tile title: time spent in heat zone %1, from a CORE body temperature sensor</extracomment>
+        <translation>אזור חום %1</translation>
+    </message>
+    <message>
+        <source>Core Temp</source>
+        <extracomment>Tile title: core body temperature, from a CORE sensor</extracomment>
+        <translation>טמפ' גוף</translation>
+    </message>
+    <message>
+        <source>HR Zone %1</source>
+        <extracomment>Tile title: time spent in heart rate zone %1 only</extracomment>
+        <translation>אזור דופק %1</translation>
+    </message>
+    <message>
+        <source>HR Zone %1+</source>
+        <extracomment>Tile title: time spent in heart rate zone %1 and in the zones above it</extracomment>
+        <translation>אזור דופק %1+</translation>
+    </message>
+    <message>
+        <source>Stroke Rate</source>
+        <translation>קצב חתירה</translation>
+    </message>
+    <message>
+        <source>Sequence</source>
+        <extracomment>Tile title on a jump rope: jumps in a row without a miss</extracomment>
+        <translation>קפיצות ברצף</translation>
+    </message>
+    <message>
+        <source>Jumps Count</source>
+        <translation>קפיצות</translation>
+    </message>
+    <message>
         <source>Stop</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">עצור</translation>
     </message>
     <message>
         <source>Start</source>
@@ -3706,6 +3919,22 @@ This may take a few moments on first startup.</source>
     <message>
         <source>speed changed to</source>
         <extracomment>Text-to-speech: spoken before the new speed value, e.g. &quot;speed changed to&quot; + &quot;12.5&quot; + &quot; kilometers per hour&quot;. Must read naturally when the number follows.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start pressed</source>
+        <extracomment>Text-to-speech: spoken when the workout is started or resumed with the Start button.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop pressed</source>
+        <extracomment>Text-to-speech: spoken when the workout is stopped with the Stop button.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>en</source>
+        <comment>TTS voice language</comment>
+        <extracomment>Text-to-speech: not a word to translate - the code of the language of this translation, such as &quot;de&quot;, &quot;pt_BR&quot; or &quot;zh_CN&quot;. The voice that reads the translated texts aloud is chosen by it.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4171,9 +4400,29 @@ This may take a few moments on first startup.</source>
         <extracomment>Android notification: title shown while QZ works in the background.</extracomment>
         <translation>QZ פועל</translation>
     </message>
+    <message>
+        <source>Bluetooth is off</source>
+        <translation>Bluetooth כבוי</translation>
+    </message>
+    <message>
+        <source>Connecting to %1...</source>
+        <translation>מתחבר אל %1...</translation>
+    </message>
+    <message>
+        <source>The workout was opened but could not be saved.</source>
+        <translation>האימון נפתח אך לא ניתן היה לשמור אותו.</translation>
+    </message>
+    <message>
+        <source>This workout sport does not match the connected device.</source>
+        <translation>סוג הספורט של אימון זה אינו תואם למכשיר המחובר.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
+    <message>
+        <source>Floating Metrics (Picture in Picture)</source>
+        <translation>מדדים צפים (תמונה בתוך תמונה)</translation>
+    </message>
     <message>
         <source>qDomyos-Zwift</source>
         <translation type="unfinished"></translation>
@@ -4211,10 +4460,6 @@ restart the app.</source>
     </message>
     <message>
         <source>Select a device</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>The list refreshes automatically every 10 seconds.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4402,10 +4647,6 @@ In the next window, allow access to the QZ folder.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Disabled</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Camera Cutout</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4490,11 +4731,11 @@ Do you want to switch to the classic Bluetooth bridge for this session?</source>
     </message>
     <message>
         <source>Yes</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">כן</translation>
     </message>
     <message>
         <source>No</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">לא</translation>
     </message>
     <message>
         <source>Connection lost in the background</source>
@@ -4665,6 +4906,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Rower</source>
         <translation>מכשיר חתירה</translation>
+    </message>
+    <message>
+        <source>Try the new interface</source>
+        <translation>נסו את הממשק החדש</translation>
     </message>
 </context>
 <context>
@@ -4949,7 +5194,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     </message>
     <message>
         <source>OK</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">אישור</translation>
     </message>
     <message>
         <source>Setting saved!</source>
@@ -4957,6 +5202,42 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     </message>
     <message>
         <source>App Language:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Setting reset</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Settings reset: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Heart Rate Distribution Chart Position</source>
+        <translation>מיקום תרשים התפלגות דופק</translation>
+    </message>
+    <message>
+        <source>Power Curve Chart Position</source>
+        <translation>מיקום תרשים עקומת הספק</translation>
+    </message>
+    <message>
+        <source>Pace Chart Position</source>
+        <translation>מיקום תרשים קצב</translation>
+    </message>
+    <message>
+        <source>Reset all</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reset changed settings?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Settings that go back to their default values: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reset</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -5843,6 +6124,18 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Heart Rate Distribution</source>
+        <translation>התפלגות דופק</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <translation>עקומת הספק</translation>
+    </message>
+    <message>
+        <source>Pace</source>
+        <translation>קצב</translation>
+    </message>
+    <message>
         <source>iOS Live Activity Left Metric:</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6147,7 +6440,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>If you want to send metrics to your Garmin device from your Mac, enable this. Otherwise leave it disabled.</source>
+        <source>Lets your Garmin or another sports watch use QZ as a Bluetooth sensor: a foot pod with a treadmill, a power meter with a bike (on Android, also turn on Bike Power Sensor). The watch needs a Bluetooth pairing with the phone or tablet that runs QZ: if it does not find QZ, pair them once, then add the sensor on the watch and accept the pairing request. If Garmin Connect on the same phone is linked to the watch, force stop it two or three times while the watch is connecting; a separate phone or tablet without Garmin Connect is easier. While QZ works as a sensor for the watch, Zwift over Bluetooth sees it only as a foot pod or a power meter, not as a machine it can control.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -7398,7 +7691,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Zwift Click</source>
-        <translation type="unfinished"></translation>
+        <translation>Zwift Click</translation>
     </message>
     <message>
         <source>Use it to change the gears on QZ!</source>
@@ -7406,7 +7699,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Zwift Play</source>
-        <translation type="unfinished"></translation>
+        <translation>Zwift Play</translation>
     </message>
     <message>
         <source>Also for Elite Square. Use it to change the gears on QZ!</source>
@@ -8509,6 +8802,211 @@ Default: A = -0.96, B = 1.33</source>
         <translation>השתמש בהילוכים של הקונסולה</translation>
     </message>
     <message>
+        <source>Reset section?</source>
+        <translation>לאפס את המקטע?</translation>
+    </message>
+    <message>
+        <source>Settings in “%2” that go back to their default values: %1</source>
+        <translation>הגדרות ב-״%2״ שיוחזרו לערכי ברירת המחדל: %1</translation>
+    </message>
+    <message>
+        <source>Reset section</source>
+        <translation>איפוס מקטע</translation>
+    </message>
+    <message>
+        <source>Treadmill Calories from Walking/Running Model</source>
+        <translation>קלוריות הליכון לפי מודל הליכה/ריצה</translation>
+    </message>
+    <message>
+        <source>Treadmills whose console does not report calories. Calories come from belt speed, incline and your weight, height, age and sex, using a walking model below your walk-to-run speed (set by your height) and a running model above it. Turn off to use the power-based value instead. A console that reports calories, an external power sensor (Stryd etc.), and Calculate Calories from Heart Rate when it is on, still take priority.</source>
+        <translation>להליכונים שהקונסולה שלהם אינה מדווחת על קלוריות. הקלוריות מחושבות לפי מהירות המסילה, השיפוע, המשקל, הגובה, הגיל והמין, באמצעות מודל הליכה מתחת למהירות המעבר מהליכה לריצה (לפי הגובה) ומודל ריצה מעליה. כבו כדי להשתמש בערך המבוסס על הספק. קונסולה המדווחת על קלוריות, חיישן הספק חיצוני (Stryd וכדומה) וחישוב קלוריות לפי דופק כשהוא מופעל עדיין מקבלים עדיפות.</translation>
+    </message>
+    <message>
+        <source>Trixter X-Dream Bike Options (Windows/Linux only)</source>
+        <translation>אפשרויות אופני Trixter X-Dream (Windows/Linux בלבד)</translation>
+    </message>
+    <message>
+        <source>Trixter X-Dream Bike Enabled</source>
+        <translation>אופני Trixter X-Dream מופעלים</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable detection of the Trixter X-Dream Bike. Not supported in iOS.</source>
+        <translation>הפעלה או השבתה של זיהוי אופני Trixter X-Dream. לא נתמך ב-iOS.</translation>
+    </message>
+    <message>
+        <source>Initial connection timeout (ms)</source>
+        <translation>זמן קצוב לחיבור ראשוני (מ״ש)</translation>
+    </message>
+    <message>
+        <source>The number of milliseconds the app will wait for data from the bike when searching a port.</source>
+        <translation>מספר אלפיות השנייה שהיישום ימתין לנתונים מהאופניים בעת חיפוש יציאה.</translation>
+    </message>
+    <message>
+        <source>The number of milliseconds the app will wait for data from the bike when searching a port : </source>
+        <translation>מספר אלפיות השנייה שהיישום ימתין לנתונים מהאופניים בעת חיפוש יציאה : </translation>
+    </message>
+    <message>
+        <source>Heart Rate Signal Enabled</source>
+        <translation>אות דופק מופעל</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable the heart rate signal.</source>
+        <translation>הפעלה או השבתה של אות הדופק.</translation>
+    </message>
+    <message>
+        <source>Steering Enabled</source>
+        <translation>היגוי מופעל</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable steering.</source>
+        <translation>הפעלה או השבתה של ההיגוי.</translation>
+    </message>
+    <message>
+        <source>Steering Calibration (Use values from Steering Tile with default calibration)</source>
+        <translation>כיול היגוי (השתמשו בערכי אריח ההיגוי עם כיול ברירת המחדל)</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% left.</source>
+        <translation>זווית היגוי לא מכוילת המתאימה ל-100% שמאלה.</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% left : </source>
+        <translation>זווית היגוי לא מכוילת המתאימה ל-100% שמאלה : </translation>
+    </message>
+    <message>
+        <source>Leftmost unadjusted steering angle to be mapped to 0 degrees.</source>
+        <translation>זווית ההיגוי הלא מכוילת השמאלית ביותר שתמופה ל-0 מעלות.</translation>
+    </message>
+    <message>
+        <source>Leftmost unadjusted steering angle to be mapped to 0 degrees : </source>
+        <translation>זווית ההיגוי הלא מכוילת השמאלית ביותר שתמופה ל-0 מעלות : </translation>
+    </message>
+    <message>
+        <source>Rightmost unadjusted steering angle to be mapped to 0 degrees.</source>
+        <translation>זווית ההיגוי הלא מכוילת הימנית ביותר שתמופה ל-0 מעלות.</translation>
+    </message>
+    <message>
+        <source>Rightmost unadjusted steering angle to be mapped to 0 degrees : </source>
+        <translation>זווית ההיגוי הלא מכוילת הימנית ביותר שתמופה ל-0 מעלות : </translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% right.</source>
+        <translation>זווית היגוי לא מכוילת המתאימה ל-100% ימינה.</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% right : </source>
+        <translation>זווית היגוי לא מכוילת המתאימה ל-100% ימינה : </translation>
+    </message>
+    <message>
+        <source>Modern interface</source>
+        <translation>ממשק מודרני</translation>
+    </message>
+    <message>
+        <source>New look of the main screen, the side menu, the settings and the wizard. Turn it off to get the classic look back.</source>
+        <translation>מראה חדש למסך הראשי, לתפריט הצד, להגדרות ולאשף. כבו כדי לחזור למראה הקלאסי.</translation>
+    </message>
+    <message>
+        <source>Appearance</source>
+        <translation>מראה</translation>
+    </message>
+    <message>
+        <source>As on the phone</source>
+        <translation>כמו בטלפון</translation>
+    </message>
+    <message>
+        <source>Dark</source>
+        <translation>כהה</translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <extracomment>Colour theme: the light one (not &quot;easy&quot; as in the effort scale)</extracomment>
+        <translation>בהיר</translation>
+    </message>
+    <message>
+        <source>Theme</source>
+        <translation>ערכת נושא</translation>
+    </message>
+    <message>
+        <source>Graphite</source>
+        <translation>גרפיט</translation>
+    </message>
+    <message>
+        <source>Black / white</source>
+        <translation>שחור / לבן</translation>
+    </message>
+    <message>
+        <source>Midnight blue</source>
+        <translation>כחול חצות</translation>
+    </message>
+    <message>
+        <source>Accent color</source>
+        <translation>צבע הדגשה</translation>
+    </message>
+    <message>
+        <source>Violet</source>
+        <translation>סגול</translation>
+    </message>
+    <message>
+        <source>Blue</source>
+        <translation>כחול</translation>
+    </message>
+    <message>
+        <source>Teal</source>
+        <translation>כחול-ירקרק</translation>
+    </message>
+    <message>
+        <source>Green</source>
+        <translation>ירוק</translation>
+    </message>
+    <message>
+        <source>Orange</source>
+        <translation>כתום</translation>
+    </message>
+    <message>
+        <source>Pink</source>
+        <translation>ורוד</translation>
+    </message>
+    <message>
+        <source>Smooth Chart Lines:</source>
+        <translation>החלקת קווי תרשים:</translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <translation>אוטומטי</translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation>%1 שנ׳</translation>
+    </message>
+    <message>
+        <source>On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.</source>
+        <translation>בעמוד התרשימים, בתרשים החי במסך הראשי ובתרשימים בדוא״ל האימון, הציגו את קווי ההספק, קצב הדיווש והמהירות כממוצע נע בחלון הזמן שנבחר במקום ערכים גולמיים בכל שנייה. בתרשים החי זהו ממוצע השניות האחרונות עד כל נקודה. אוטומטי: 3 שניות במהלך האימון; לאחר עצירה, 3 שניות ועוד 2 לכל 30 דקות מלאות של אימון, עד 15. ממוצעים, ערכי מקסימום, אזורים, התפלגות ההספק וקובץ FIT עדיין משתמשים בערכים הגולמיים. ברירת המחדל היא כבוי.</translation>
+    </message>
+    <message>
+        <source>Virtual Gearing Profile</source>
+        <translation>פרופיל הילוכים וירטואליים</translation>
+    </message>
+    <message>
+        <source>Mixed Terrain (1×24)</source>
+        <translation>שטח מעורב (1×24)</translation>
+    </message>
+    <message>
+        <source>Flat</source>
+        <translation>מישור</translation>
+    </message>
+    <message>
+        <source>All-Arounder</source>
+        <translation>רב-תכליתי</translation>
+    </message>
+    <message>
+        <source>Climbing</source>
+        <translation>טיפוס</translation>
+    </message>
+    <message>
+        <source>Select the same sequential gearing profile as in Rouvy.</source>
+        <translation>בחרו את אותו פרופיל העברת הילוכים רציפה כמו ב-Rouvy.</translation>
+    </message>
+    <message>
         <source>Use Zwift Right Controller Only</source>
         <translation>השתמש רק בבקר הימני של Zwift</translation>
     </message>
@@ -8545,7 +9043,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Stop</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">עצור</translation>
     </message>
     <message>
         <source>Lap</source>
@@ -8680,7 +9178,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>OK</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">אישור</translation>
     </message>
     <message>
         <source>Setting saved!</source>
@@ -9346,7 +9844,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>OK</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">אישור</translation>
     </message>
     <message>
         <source>Setting saved!</source>
@@ -9528,7 +10026,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>OK</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">אישור</translation>
     </message>
     <message>
         <source>Setting saved!</source>

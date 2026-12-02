@@ -2,6 +2,13 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="ca_ES">
 <context>
+    <name>ChartJsTest</name>
+    <message>
+        <source>Close</source>
+        <translation>Tanca</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -28,7 +35,7 @@
     <name>Classifica</name>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Tanca</translation>
     </message>
 </context>
 <context>
@@ -123,6 +130,22 @@
         <source>Choose a heart rate sensor</source>
         <translation>Tria un sensor de freqüència cardíaca</translation>
     </message>
+    <message>
+        <source>Strong signal</source>
+        <translation>Senyal fort</translation>
+    </message>
+    <message>
+        <source>Good signal</source>
+        <translation>Bon senyal</translation>
+    </message>
+    <message>
+        <source>Fair signal</source>
+        <translation>Senyal acceptable</translation>
+    </message>
+    <message>
+        <source>Weak signal</source>
+        <translation>Senyal feble</translation>
+    </message>
 </context>
 <context>
     <name>Home</name>
@@ -197,7 +220,7 @@ Would you like to do that now?</source>
     </message>
     <message>
         <source>Light</source>
-        <translation type="unfinished"></translation>
+        <translation>Clar</translation>
     </message>
     <message>
         <source>Moderate</source>
@@ -253,7 +276,7 @@ Would you like to do that now?</source>
     </message>
     <message>
         <source>OK</source>
-        <translation>D'acord</translation>
+        <translation>D&apos;acord</translation>
     </message>
     <message>
         <source>Good</source>
@@ -288,6 +311,38 @@ Would you like to enable the required services?</source>
     <message>
         <source>Cancel</source>
         <translation>Cancel·la</translation>
+    </message>
+    <message>
+        <source>Return to app</source>
+        <translation>Torna a l’aplicació</translation>
+    </message>
+    <message>
+        <source>Give load control back to the app</source>
+        <translation>Torna el control de la càrrega a l’aplicació</translation>
+    </message>
+    <message>
+        <source>Auto Resistance is off</source>
+        <translation>La resistència automàtica està desactivada</translation>
+    </message>
+    <message>
+        <source>QZ is not changing the resistance now. Apply: levels from the Resistance, Target R. and preset tiles take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>QZ no està canviant la resistència ara. Aplica: els nivells de les caselles Resistència, R. objectiu i predefinides tenen efecte mentre la resistència automàtica continua desactivada. Les ordres d’altres aplicacions (per exemple, Zwift) continuen ignorant-se.</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>Aplica</translation>
+    </message>
+    <message>
+        <source>Enable Auto Resistance</source>
+        <translation>Activa la resistència automàtica</translation>
+    </message>
+    <message>
+        <source>Try the new interface?</source>
+        <translation>Vols provar la nova interfície?</translation>
+    </message>
+    <message>
+        <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
+        <translation>QZ té un nou aspecte per a la pantalla principal, el menú lateral, la configuració i l’assistent. Pots tornar enrere en qualsevol moment a Configuració &gt; Opcions generals de la interfície.</translation>
     </message>
 </context>
 <context>
@@ -334,11 +389,19 @@ Would you like to enable the required services?</source>
     </message>
     <message>
         <source>Turn on your bike, treadmill or rower: QZ connects to it automatically.</source>
-        <translation>Engega la bicicleta, la cinta de córrer o el rem: QZ s'hi connectarà automàticament.</translation>
+        <translation>Engega la bicicleta, la cinta de córrer o el rem: QZ s&apos;hi connectarà automàticament.</translation>
     </message>
     <message>
         <source>Not connecting?</source>
         <translation>No es connecta?</translation>
+    </message>
+    <message>
+        <source>Equipment not found</source>
+        <translation>No s’ha trobat cap aparell</translation>
+    </message>
+    <message>
+        <source>Turn on your bike, treadmill or rower, then tap the Bluetooth icon at the top to search again.</source>
+        <translation>Encén la bicicleta, la cinta de córrer o el rem i toca la icona de Bluetooth de la part superior per tornar a cercar.</translation>
     </message>
 </context>
 <context>
@@ -542,7 +605,7 @@ Would you like to enable the required services?</source>
     <name>PreviewChart</name>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Tanca</translation>
     </message>
 </context>
 <context>
@@ -1098,12 +1161,16 @@ Do you want to update QZ settings?</source>
         <source>No heart rate sensor found nearby. Make sure it is on and broadcasting heart rate.</source>
         <translation>No s&apos;ha trobat cap sensor de freqüència cardíaca a prop. Comprova que estigui encès i transmetent.</translation>
     </message>
+    <message>
+        <source>Coach S connected!</source>
+        <translation>Coach S connectat!</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
     <message>
         <source>OK</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">D&apos;acord</translation>
     </message>
     <message>
         <source>Save</source>
@@ -1115,7 +1182,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Open</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Obre</translation>
     </message>
     <message>
         <source>&amp;Yes</source>
@@ -1147,7 +1214,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Tanca</translation>
     </message>
     <message>
         <source>Cancel</source>
@@ -1163,7 +1230,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Apply</source>
-        <translation type="unfinished"></translation>
+        <translation>Aplica</translation>
     </message>
     <message>
         <source>Reset</source>
@@ -1319,6 +1386,21 @@ Do you want to update QZ settings?</source>
     </message>
 </context>
 <context>
+    <name>SwagBagItem</name>
+    <message>
+        <source>Purchasing...</source>
+        <translation>Compra en curs...</translation>
+    </message>
+    <message>
+        <source>Purchase Failed</source>
+        <translation>La compra ha fallat</translation>
+    </message>
+    <message>
+        <source>Purchase Succeeded</source>
+        <translation>Compra completada</translation>
+    </message>
+</context>
+<context>
     <name>SwagBagView</name>
     <message>
         <source>Hi! Do you know that QZ is just an Open Source Indie App?&lt;br&gt;&lt;br&gt;No Big Companies are running this!&lt;br&gt;The &quot;Swag Bag&quot; is a way to support the ongoing development, maintenance and support of QZ Fitness!</source>
@@ -1374,10 +1456,6 @@ Do you want to update QZ settings?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Training programs (*.xml *.zwo *.mrc *.erg *.json *.xsr)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>All files (*)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1401,15 +1479,15 @@ Do you want to update QZ settings?</source>
         <source>Other folders</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Training programs</source>
+        <translation>Programes d’entrenament</translation>
+    </message>
 </context>
 <context>
     <name>TrainingProgramsListJS</name>
     <message>
         <source>Please choose a file</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Training programs (*.xml *.zwo *.mrc *.erg *.json *.xsr)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1446,7 +1524,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Delete</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Suprimeix</translation>
     </message>
     <message>
         <source>Start Workout</source>
@@ -1458,7 +1536,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>No workouts found</source>
-        <translation>No s'han trobat entrenaments</translation>
+        <translation>No s&apos;han trobat entrenaments</translation>
     </message>
     <message>
         <source>No workouts here</source>
@@ -1471,6 +1549,10 @@ Do you want to update QZ settings?</source>
     <message>
         <source>Show more</source>
         <translation>Mostra més</translation>
+    </message>
+    <message>
+        <source>Training programs</source>
+        <translation>Programes d’entrenament</translation>
     </message>
 </context>
 <context>
@@ -1485,11 +1567,22 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>OK</source>
-        <translation>D'acord</translation>
+        <translation>D&apos;acord</translation>
     </message>
     <message>
         <source>Cancel</source>
         <translation>Cancel·la</translation>
+    </message>
+</context>
+<context>
+    <name>UiProgress</name>
+    <message>
+        <source>Restoring files of the previous installation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restoring files of the previous installation: %1 of %2</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -1519,17 +1612,6 @@ Do you want to update QZ settings?</source>
     </message>
 </context>
 <context>
-    <name>UiProgress</name>
-    <message>
-        <source>Restoring files of the previous installation</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Restoring files of the previous installation: %1 of %2</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
     <name>WebIntervalsICUAuth</name>
     <message>
         <source>Your Intervals.icu account is now connected!&lt;br&gt;&lt;br&gt;When you will press STOP on QZ a file&lt;br&gt;will be automatically uploaded to Intervals.icu!</source>
@@ -1554,7 +1636,7 @@ Do you want to update QZ settings?</source>
     <name>WebTranslations</name>
     <message>
         <source>OK</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">D&apos;acord</translation>
     </message>
     <message>
         <source>Cancel</source>
@@ -1578,7 +1660,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Delete</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Suprimeix</translation>
     </message>
     <message>
         <source>Load</source>
@@ -1622,27 +1704,27 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Yes</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Sí</translation>
     </message>
     <message>
         <source>No</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">No</translation>
     </message>
     <message>
         <source>Bike</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Bicicleta</translation>
     </message>
     <message>
         <source>Treadmill</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cinta de córrer</translation>
     </message>
     <message>
         <source>Elliptical</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">El·líptica</translation>
     </message>
     <message>
         <source>Rower</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Rem</translation>
     </message>
     <message>
         <source>Workout Editor</source>
@@ -2034,6 +2116,11 @@ Do you want to update QZ settings?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>On one chart:</source>
+        <extracomment>Workout charts: before the chips that put the selected metrics together on one chart.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Avg Output</source>
         <extracomment>Chart summary: average power during the workout, in watts.</extracomment>
         <translation type="unfinished"></translation>
@@ -2103,6 +2190,25 @@ Do you want to update QZ settings?</source>
     <message>
         <source>Target Incline</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Heart Rate Distribution</source>
+        <translation>Distribució de la freqüència cardíaca</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <extracomment>Chart title: the best average power the user held for 5 seconds, 1 minute, 20 minutes and so on.</extracomment>
+        <translation>Corba de potència</translation>
+    </message>
+    <message>
+        <source>{value} s</source>
+        <extracomment>Duration on the power curve axis, for example &quot;15 s&quot;. Keep {value}.</extracomment>
+        <translation>{value} s</translation>
+    </message>
+    <message>
+        <source>{value} min</source>
+        <extracomment>Duration on the power curve axis, for example &quot;20 min&quot;. Keep {value}.</extracomment>
+        <translation>{value} min</translation>
     </message>
     <message>
         <source>Peloton Workout in progress!</source>
@@ -2392,7 +2498,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Tanca</translation>
     </message>
     <message>
         <source>Start/Pause</source>
@@ -2400,7 +2506,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Stop</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Atura</translation>
     </message>
     <message>
         <source>Auto Resistance</source>
@@ -2504,6 +2610,18 @@ Do you want to update QZ settings?</source>
         <extracomment>Workout editor, &quot;HR PID actuator&quot; option: use the global &quot;PID HR actuator&quot; setting.</extracomment>
         <translation>Per defecte</translation>
     </message>
+    <message>
+        <source>Full screen</source>
+        <translation>Pantalla completa</translation>
+    </message>
+    <message>
+        <source>Exit full screen</source>
+        <translation>Surt de la pantalla completa</translation>
+    </message>
+    <message>
+        <source>Swipe left or right to switch charts</source>
+        <translation>Llisca a l’esquerra o a la dreta per canviar de gràfic</translation>
+    </message>
 </context>
 <context>
     <name>Wizard</name>
@@ -2547,7 +2665,7 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Back</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Enrere</translation>
     </message>
     <message>
         <source>Choose your preferred app</source>
@@ -2647,11 +2765,11 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Zwift Click</source>
-        <translation type="unfinished"></translation>
+        <translation>Zwift Click</translation>
     </message>
     <message>
         <source>Zwift Play</source>
-        <translation type="unfinished"></translation>
+        <translation>Zwift Play</translation>
     </message>
     <message>
         <source>Correct startup phase:
@@ -2681,7 +2799,7 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Tanca</translation>
     </message>
     <message>
         <source>Select Your Fitness Device</source>
@@ -2737,19 +2855,19 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Bike</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Bicicleta</translation>
     </message>
     <message>
         <source>Treadmill</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cinta de córrer</translation>
     </message>
     <message>
         <source>Rower</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Rem</translation>
     </message>
     <message>
         <source>Elliptical</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">El·líptica</translation>
     </message>
     <message>
         <source>Other app</source>
@@ -2806,6 +2924,18 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>kg</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Your equipment, units and profile, step by step</source>
+        <translation>El teu aparell, les unitats i el perfil, pas a pas</translation>
+    </message>
+    <message>
+        <source>Pick a topic and go straight to its settings</source>
+        <translation>Tria un tema i ves directament a la seva configuració</translation>
+    </message>
+    <message>
+        <source>Close the wizard</source>
+        <translation>Tanca l’assistent</translation>
     </message>
 </context>
 <context>
@@ -2913,17 +3043,8 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Importing workouts...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Processing workout files...
-This may take a few moments on first startup.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Delete</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Suprimeix</translation>
     </message>
     <message>
         <source>Success</source>
@@ -3031,7 +3152,7 @@ This may take a few moments on first startup.</source>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Tanca</translation>
     </message>
     <message>
         <source>Filter by date</source>
@@ -3093,6 +3214,22 @@ This may take a few moments on first startup.</source>
         <source>has a workout</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Calendar</source>
+        <translation>Calendari</translation>
+    </message>
+    <message>
+        <source>No workouts on this day</source>
+        <translation>Cap entrenament aquest dia</translation>
+    </message>
+    <message>
+        <source>No workouts yet</source>
+        <translation>Encara no hi ha entrenaments</translation>
+    </message>
+    <message>
+        <source>Finished workouts appear here: open one to see its charts.</source>
+        <translation>Els entrenaments acabats apareixen aquí: obre’n un per veure’n els gràfics.</translation>
+    </message>
 </context>
 <context>
     <name>charts</name>
@@ -3151,6 +3288,14 @@ This may take a few moments on first startup.</source>
         <source>Offset</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Decrease the offset of gear %1</source>
+        <translation>Redueix el desplaçament de la marxa %1</translation>
+    </message>
+    <message>
+        <source>Increase the offset of gear %1</source>
+        <translation>Augmenta el desplaçament de la marxa %1</translation>
+    </message>
 </context>
 <context>
     <name>custominclinationresistance</name>
@@ -3177,6 +3322,18 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Reset Example</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Decrease %1</source>
+        <translation>Redueix %1</translation>
+    </message>
+    <message>
+        <source>Increase %1</source>
+        <translation>Augmenta %1</translation>
+    </message>
+    <message>
+        <source>Remove the point at inclination %1</source>
+        <translation>Elimina el punt amb inclinació %1</translation>
     </message>
 </context>
 <context>
@@ -3256,6 +3413,10 @@ This may take a few moments on first startup.</source>
 </context>
 <context>
     <name>homeform</name>
+    <message>
+        <source>No enabled metrics</source>
+        <translation>Cap mètrica activada</translation>
+    </message>
     <message>
         <source>Speed (%1/h)</source>
         <translation type="unfinished"></translation>
@@ -3439,11 +3600,30 @@ This may take a few moments on first startup.</source>
     </message>
     <message>
         <source>Cruise</source>
-        <translation type="unfinished"></translation>
+        <translation>Creuer</translation>
     </message>
     <message>
         <source>Climb</source>
-        <translation type="unfinished"></translation>
+        <translation>Pujada</translation>
+    </message>
+    <message>
+        <source>Sprint</source>
+        <translation>Esprint</translation>
+    </message>
+    <message>
+        <source>Gear +</source>
+        <extracomment>Button tile on the home page: one virtual gear up</extracomment>
+        <translation>Marxa +</translation>
+    </message>
+    <message>
+        <source>Gear -</source>
+        <extracomment>Button tile on the home page: one virtual gear down</extracomment>
+        <translation>Marxa -</translation>
+    </message>
+    <message>
+        <source>ERG MODE</source>
+        <extracomment>Button tile on the home page: turns the ERG mode (the trainer holds the target power) on and off</extracomment>
+        <translation>MODE ERG</translation>
     </message>
     <message>
         <source>Power Avg</source>
@@ -3474,8 +3654,41 @@ This may take a few moments on first startup.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Heat Zone %1</source>
+        <extracomment>Tile title: time spent in heat zone %1, from a CORE body temperature sensor</extracomment>
+        <translation>Zona de calor %1</translation>
+    </message>
+    <message>
+        <source>Core Temp</source>
+        <extracomment>Tile title: core body temperature, from a CORE sensor</extracomment>
+        <translation>Temp. corporal</translation>
+    </message>
+    <message>
+        <source>HR Zone %1</source>
+        <extracomment>Tile title: time spent in heart rate zone %1 only</extracomment>
+        <translation>Zona FC %1</translation>
+    </message>
+    <message>
+        <source>HR Zone %1+</source>
+        <extracomment>Tile title: time spent in heart rate zone %1 and in the zones above it</extracomment>
+        <translation>Zona FC %1+</translation>
+    </message>
+    <message>
+        <source>Stroke Rate</source>
+        <translation>Palades/min</translation>
+    </message>
+    <message>
+        <source>Sequence</source>
+        <extracomment>Tile title on a jump rope: jumps in a row without a miss</extracomment>
+        <translation>Salts seguits</translation>
+    </message>
+    <message>
+        <source>Jumps Count</source>
+        <translation>Salts</translation>
+    </message>
+    <message>
         <source>Stop</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Atura</translation>
     </message>
     <message>
         <source>Start</source>
@@ -3706,6 +3919,22 @@ This may take a few moments on first startup.</source>
     <message>
         <source>speed changed to</source>
         <extracomment>Text-to-speech: spoken before the new speed value, e.g. &quot;speed changed to&quot; + &quot;12.5&quot; + &quot; kilometers per hour&quot;. Must read naturally when the number follows.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start pressed</source>
+        <extracomment>Text-to-speech: spoken when the workout is started or resumed with the Start button.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop pressed</source>
+        <extracomment>Text-to-speech: spoken when the workout is stopped with the Stop button.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>en</source>
+        <comment>TTS voice language</comment>
+        <extracomment>Text-to-speech: not a word to translate - the code of the language of this translation, such as &quot;de&quot;, &quot;pt_BR&quot; or &quot;zh_CN&quot;. The voice that reads the translated texts aloud is chosen by it.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4171,9 +4400,29 @@ This may take a few moments on first startup.</source>
         <extracomment>Android notification: title shown while QZ works in the background.</extracomment>
         <translation>QZ s&apos;està executant</translation>
     </message>
+    <message>
+        <source>Bluetooth is off</source>
+        <translation>El Bluetooth està desactivat</translation>
+    </message>
+    <message>
+        <source>Connecting to %1...</source>
+        <translation>S’està connectant a %1...</translation>
+    </message>
+    <message>
+        <source>The workout was opened but could not be saved.</source>
+        <translation>S’ha obert l’entrenament però no s’ha pogut desar.</translation>
+    </message>
+    <message>
+        <source>This workout sport does not match the connected device.</source>
+        <translation>L’esport d’aquest entrenament no coincideix amb el dispositiu connectat.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
+    <message>
+        <source>Floating Metrics (Picture in Picture)</source>
+        <translation>Mètriques flotants (imatge dins d’imatge)</translation>
+    </message>
     <message>
         <source>qDomyos-Zwift</source>
         <translation type="unfinished"></translation>
@@ -4211,10 +4460,6 @@ restart the app.</source>
     </message>
     <message>
         <source>Select a device</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>The list refreshes automatically every 10 seconds.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4402,10 +4647,6 @@ In the next window, allow access to the QZ folder.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Disabled</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Camera Cutout</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4490,11 +4731,11 @@ Do you want to switch to the classic Bluetooth bridge for this session?</source>
     </message>
     <message>
         <source>Yes</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Sí</translation>
     </message>
     <message>
         <source>No</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">No</translation>
     </message>
     <message>
         <source>Connection lost in the background</source>
@@ -4536,11 +4777,11 @@ Do you want to switch to the classic Bluetooth bridge for this session?</source>
     </message>
     <message>
         <source>Saved! Look in the Files app.</source>
-        <translation>Desat! Busca'l a l'app Fitxers.</translation>
+        <translation>Desat! Busca&apos;l a l&apos;app Fitxers.</translation>
     </message>
     <message>
         <source>Saved! Look in the app&apos;s private folder.</source>
-        <translation>Desat! Busca'l a la carpeta privada de l'app.</translation>
+        <translation>Desat! Busca&apos;l a la carpeta privada de l&apos;app.</translation>
     </message>
     <message>
         <source>Wahoo Virtual Gears</source>
@@ -4552,11 +4793,11 @@ Do you want to switch to the classic Bluetooth bridge for this session?</source>
 Allow QZ to change it?
 
 No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt; Wahoo Options), and virtual gears work through the grade. With Yes you can undo it later there: turn on that option and, with the trainer connected, tap Restore Default Setting to the Trainer.</source>
-        <translation>Per simular les marxes virtuals, QZ canvia la circumferència de la roda desada a l'entrenador. Aquest valor pot continuar desat després de tancar QZ i afectar altres aplicacions.
+        <translation>Per simular les marxes virtuals, QZ canvia la circumferència de la roda desada a l&apos;entrenador. Aquest valor pot continuar desat després de tancar QZ i afectar altres aplicacions.
 
 Permets que QZ el canviï?
 
-Si tries No, QZ activa Without Wheel Diameter Protocol (Configuració &gt; Opcions de bicicleta &gt; Opcions de Wahoo) i les marxes virtuals funcionen mitjançant el pendent. Si tries Sí, pots desfer-ho més endavant: activa aquella opció i, amb l'entrenador connectat, prem Restore Default Setting to the Trainer.</translation>
+Si tries No, QZ activa Without Wheel Diameter Protocol (Configuració &gt; Opcions de bicicleta &gt; Opcions de Wahoo) i les marxes virtuals funcionen mitjançant el pendent. Si tries Sí, pots desfer-ho més endavant: activa aquella opció i, amb l&apos;entrenador connectat, prem Restore Default Setting to the Trainer.</translation>
     </message>
     <message>
         <source>Back</source>
@@ -4628,7 +4869,7 @@ Si tries No, QZ activa Without Wheel Diameter Protocol (Configuració &gt; Opcio
     </message>
     <message>
         <source>Disconnect from Intervals.icu</source>
-        <translation>Desconnecta d'Intervals.icu</translation>
+        <translation>Desconnecta d&apos;Intervals.icu</translation>
     </message>
     <message>
         <source>Connect with Intervals.icu</source>
@@ -4648,7 +4889,7 @@ Si tries No, QZ activa Without Wheel Diameter Protocol (Configuració &gt; Opcio
     </message>
     <message>
         <source>Fake device (%1) is active. If this was unintentional, disable it in Settings.</source>
-        <translation>El dispositiu simulat (%1) està actiu. Si no era intencionat, desactiva'l a Configuració.</translation>
+        <translation>El dispositiu simulat (%1) està actiu. Si no era intencionat, desactiva&apos;l a Configuració.</translation>
     </message>
     <message>
         <source>Bike</source>
@@ -4665,6 +4906,10 @@ Si tries No, QZ activa Without Wheel Diameter Protocol (Configuració &gt; Opcio
     <message>
         <source>Rower</source>
         <translation>Rem</translation>
+    </message>
+    <message>
+        <source>Try the new interface</source>
+        <translation>Prova la nova interfície</translation>
     </message>
 </context>
 <context>
@@ -4949,7 +5194,7 @@ Si tries No, QZ activa Without Wheel Diameter Protocol (Configuració &gt; Opcio
     </message>
     <message>
         <source>OK</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">D&apos;acord</translation>
     </message>
     <message>
         <source>Setting saved!</source>
@@ -4957,6 +5202,42 @@ Si tries No, QZ activa Without Wheel Diameter Protocol (Configuració &gt; Opcio
     </message>
     <message>
         <source>App Language:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Setting reset</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Settings reset: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Heart Rate Distribution Chart Position</source>
+        <translation>Posició del gràfic de distribució de la freqüència cardíaca</translation>
+    </message>
+    <message>
+        <source>Power Curve Chart Position</source>
+        <translation>Posició del gràfic de corba de potència</translation>
+    </message>
+    <message>
+        <source>Pace Chart Position</source>
+        <translation>Posició del gràfic de ritme</translation>
+    </message>
+    <message>
+        <source>Reset all</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reset changed settings?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Settings that go back to their default values: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reset</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -5843,6 +6124,18 @@ Si tries No, QZ activa Without Wheel Diameter Protocol (Configuració &gt; Opcio
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Heart Rate Distribution</source>
+        <translation>Distribució de la freqüència cardíaca</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <translation>Corba de potència</translation>
+    </message>
+    <message>
+        <source>Pace</source>
+        <translation>Ritme</translation>
+    </message>
+    <message>
         <source>iOS Live Activity Left Metric:</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6147,7 +6440,7 @@ Si tries No, QZ activa Without Wheel Diameter Protocol (Configuració &gt; Opcio
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>If you want to send metrics to your Garmin device from your Mac, enable this. Otherwise leave it disabled.</source>
+        <source>Lets your Garmin or another sports watch use QZ as a Bluetooth sensor: a foot pod with a treadmill, a power meter with a bike (on Android, also turn on Bike Power Sensor). The watch needs a Bluetooth pairing with the phone or tablet that runs QZ: if it does not find QZ, pair them once, then add the sensor on the watch and accept the pairing request. If Garmin Connect on the same phone is linked to the watch, force stop it two or three times while the watch is connecting; a separate phone or tablet without Garmin Connect is easier. While QZ works as a sensor for the watch, Zwift over Bluetooth sees it only as a foot pod or a power meter, not as a machine it can control.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -7398,7 +7691,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Zwift Click</source>
-        <translation type="unfinished"></translation>
+        <translation>Zwift Click</translation>
     </message>
     <message>
         <source>Use it to change the gears on QZ!</source>
@@ -7406,7 +7699,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Zwift Play</source>
-        <translation type="unfinished"></translation>
+        <translation>Zwift Play</translation>
     </message>
     <message>
         <source>Also for Elite Square. Use it to change the gears on QZ!</source>
@@ -8502,11 +8795,216 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>This setting was not found on the settings pages</source>
-        <translation>No s'ha trobat aquest paràmetre a les pàgines de configuració</translation>
+        <translation>No s&apos;ha trobat aquest paràmetre a les pàgines de configuració</translation>
     </message>
     <message>
         <source>Use Console Gears</source>
         <translation>Utilitza les marxes de la consola</translation>
+    </message>
+    <message>
+        <source>Reset section?</source>
+        <translation>Vols restablir la secció?</translation>
+    </message>
+    <message>
+        <source>Settings in “%2” that go back to their default values: %1</source>
+        <translation>Opcions de «%2» que tornaran als valors predeterminats: %1</translation>
+    </message>
+    <message>
+        <source>Reset section</source>
+        <translation>Restableix la secció</translation>
+    </message>
+    <message>
+        <source>Treadmill Calories from Walking/Running Model</source>
+        <translation>Calories de la cinta amb el model de caminar/córrer</translation>
+    </message>
+    <message>
+        <source>Treadmills whose console does not report calories. Calories come from belt speed, incline and your weight, height, age and sex, using a walking model below your walk-to-run speed (set by your height) and a running model above it. Turn off to use the power-based value instead. A console that reports calories, an external power sensor (Stryd etc.), and Calculate Calories from Heart Rate when it is on, still take priority.</source>
+        <translation>Per a cintes de córrer que no informen de les calories. Es calculen a partir de la velocitat de la cinta, la inclinació, el pes, l’alçada, l’edat i el sexe, amb un model de caminar per sota de la velocitat de transició a córrer (determinada per l’alçada) i un de córrer per sobre. Desactiva-ho per utilitzar el valor basat en la potència. La consola que informa de calories, un sensor de potència extern (Stryd, etc.) i el càlcul de calories a partir de la freqüència cardíaca, si està activat, continuen tenint prioritat.</translation>
+    </message>
+    <message>
+        <source>Trixter X-Dream Bike Options (Windows/Linux only)</source>
+        <translation>Opcions de bicicleta Trixter X-Dream (només Windows/Linux)</translation>
+    </message>
+    <message>
+        <source>Trixter X-Dream Bike Enabled</source>
+        <translation>Bicicleta Trixter X-Dream activada</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable detection of the Trixter X-Dream Bike. Not supported in iOS.</source>
+        <translation>Activa o desactiva la detecció de la bicicleta Trixter X-Dream. No compatible amb iOS.</translation>
+    </message>
+    <message>
+        <source>Initial connection timeout (ms)</source>
+        <translation>Temps d’espera de connexió inicial (ms)</translation>
+    </message>
+    <message>
+        <source>The number of milliseconds the app will wait for data from the bike when searching a port.</source>
+        <translation>Nombre de mil·lisegons que l’aplicació espera dades de la bicicleta quan cerca un port.</translation>
+    </message>
+    <message>
+        <source>The number of milliseconds the app will wait for data from the bike when searching a port : </source>
+        <translation>Nombre de mil·lisegons que l’aplicació espera dades de la bicicleta quan cerca un port : </translation>
+    </message>
+    <message>
+        <source>Heart Rate Signal Enabled</source>
+        <translation>Senyal de freqüència cardíaca activat</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable the heart rate signal.</source>
+        <translation>Activa o desactiva el senyal de freqüència cardíaca.</translation>
+    </message>
+    <message>
+        <source>Steering Enabled</source>
+        <translation>Direcció activada</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable steering.</source>
+        <translation>Activa o desactiva la direcció.</translation>
+    </message>
+    <message>
+        <source>Steering Calibration (Use values from Steering Tile with default calibration)</source>
+        <translation>Calibratge de la direcció (utilitza els valors de la casella Direcció amb el calibratge predeterminat)</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% left.</source>
+        <translation>Angle de direcció sense calibrar que correspon al 100% a l’esquerra.</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% left : </source>
+        <translation>Angle de direcció sense calibrar que correspon al 100% a l’esquerra : </translation>
+    </message>
+    <message>
+        <source>Leftmost unadjusted steering angle to be mapped to 0 degrees.</source>
+        <translation>Angle de direcció sense calibrar més a l’esquerra que s’assigna a 0 graus.</translation>
+    </message>
+    <message>
+        <source>Leftmost unadjusted steering angle to be mapped to 0 degrees : </source>
+        <translation>Angle de direcció sense calibrar més a l’esquerra que s’assigna a 0 graus : </translation>
+    </message>
+    <message>
+        <source>Rightmost unadjusted steering angle to be mapped to 0 degrees.</source>
+        <translation>Angle de direcció sense calibrar més a la dreta que s’assigna a 0 graus.</translation>
+    </message>
+    <message>
+        <source>Rightmost unadjusted steering angle to be mapped to 0 degrees : </source>
+        <translation>Angle de direcció sense calibrar més a la dreta que s’assigna a 0 graus : </translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% right.</source>
+        <translation>Angle de direcció sense calibrar que correspon al 100% a la dreta.</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% right : </source>
+        <translation>Angle de direcció sense calibrar que correspon al 100% a la dreta : </translation>
+    </message>
+    <message>
+        <source>Modern interface</source>
+        <translation>Interfície moderna</translation>
+    </message>
+    <message>
+        <source>New look of the main screen, the side menu, the settings and the wizard. Turn it off to get the classic look back.</source>
+        <translation>Nou aspecte de la pantalla principal, el menú lateral, la configuració i l’assistent. Desactiva-ho per recuperar l’aspecte clàssic.</translation>
+    </message>
+    <message>
+        <source>Appearance</source>
+        <translation>Aspecte</translation>
+    </message>
+    <message>
+        <source>As on the phone</source>
+        <translation>Com al telèfon</translation>
+    </message>
+    <message>
+        <source>Dark</source>
+        <translation>Fosc</translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <extracomment>Colour theme: the light one (not &quot;easy&quot; as in the effort scale)</extracomment>
+        <translation>Clar</translation>
+    </message>
+    <message>
+        <source>Theme</source>
+        <translation>Tema</translation>
+    </message>
+    <message>
+        <source>Graphite</source>
+        <translation>Grafit</translation>
+    </message>
+    <message>
+        <source>Black / white</source>
+        <translation>Negre / blanc</translation>
+    </message>
+    <message>
+        <source>Midnight blue</source>
+        <translation>Blau mitjanit</translation>
+    </message>
+    <message>
+        <source>Accent color</source>
+        <translation>Color d’accent</translation>
+    </message>
+    <message>
+        <source>Violet</source>
+        <translation>Violeta</translation>
+    </message>
+    <message>
+        <source>Blue</source>
+        <translation>Blau</translation>
+    </message>
+    <message>
+        <source>Teal</source>
+        <translation>Blau verdós</translation>
+    </message>
+    <message>
+        <source>Green</source>
+        <translation>Verd</translation>
+    </message>
+    <message>
+        <source>Orange</source>
+        <translation>Taronja</translation>
+    </message>
+    <message>
+        <source>Pink</source>
+        <translation>Rosa</translation>
+    </message>
+    <message>
+        <source>Smooth Chart Lines:</source>
+        <translation>Suavitza les línies dels gràfics:</translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <translation>Automàtic</translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation>%1 s</translation>
+    </message>
+    <message>
+        <source>On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.</source>
+        <translation>A la pàgina de gràfics, al gràfic en directe de la pantalla principal i als gràfics del correu d’entrenament, mostra les línies de potència, cadència i velocitat com una mitjana mòbil de la finestra triada en lloc dels valors bruts de cada segon. Al gràfic en directe és la mitjana dels darrers segons fins a cada punt. Automàtic: 3 segons durant l’entrenament; després d’Atura, 3 segons més 2 per cada 30 minuts complets d’entrenament, fins a 15. Les mitjanes, màxims, zones, distribució de potència i fitxer FIT continuen utilitzant valors bruts. Desactivat per defecte.</translation>
+    </message>
+    <message>
+        <source>Virtual Gearing Profile</source>
+        <translation>Perfil de marxes virtuals</translation>
+    </message>
+    <message>
+        <source>Mixed Terrain (1×24)</source>
+        <translation>Terreny mixt (1×24)</translation>
+    </message>
+    <message>
+        <source>Flat</source>
+        <translation>Pla</translation>
+    </message>
+    <message>
+        <source>All-Arounder</source>
+        <translation>Polivalent</translation>
+    </message>
+    <message>
+        <source>Climbing</source>
+        <translation>Pujada</translation>
+    </message>
+    <message>
+        <source>Select the same sequential gearing profile as in Rouvy.</source>
+        <translation>Selecciona el mateix perfil de canvi seqüencial que a Rouvy.</translation>
     </message>
     <message>
         <source>Use Zwift Right Controller Only</source>
@@ -8545,7 +9043,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Stop</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Atura</translation>
     </message>
     <message>
         <source>Lap</source>
@@ -8680,7 +9178,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>OK</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">D&apos;acord</translation>
     </message>
     <message>
         <source>Setting saved!</source>
@@ -9346,7 +9844,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>OK</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">D&apos;acord</translation>
     </message>
     <message>
         <source>Setting saved!</source>
@@ -9528,7 +10026,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>OK</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">D&apos;acord</translation>
     </message>
     <message>
         <source>Setting saved!</source>
