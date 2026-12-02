@@ -3088,29 +3088,31 @@ void homeform::setTileNames() {
     coreTemperature->setName(tr("Core Temp"));
 
     // The speed preset buttons: the default label follows the unit and the language
-    const struct {
-        DataObject *tile;
-        const QString &labelKey;
-        const QString &defaultLabel;
-        const QString &valueKey;
-        double defaultValue;
-    } speedPresets[] = {
-        {preset_speed_1, QZSettings::tile_preset_speed_1_label, QZSettings::default_tile_preset_speed_1_label,
-         QZSettings::tile_preset_speed_1_value, QZSettings::default_tile_preset_speed_1_value},
-        {preset_speed_2, QZSettings::tile_preset_speed_2_label, QZSettings::default_tile_preset_speed_2_label,
-         QZSettings::tile_preset_speed_2_value, QZSettings::default_tile_preset_speed_2_value},
-        {preset_speed_3, QZSettings::tile_preset_speed_3_label, QZSettings::default_tile_preset_speed_3_label,
-         QZSettings::tile_preset_speed_3_value, QZSettings::default_tile_preset_speed_3_value},
-        {preset_speed_4, QZSettings::tile_preset_speed_4_label, QZSettings::default_tile_preset_speed_4_label,
-         QZSettings::tile_preset_speed_4_value, QZSettings::default_tile_preset_speed_4_value},
-        {preset_speed_5, QZSettings::tile_preset_speed_5_label, QZSettings::default_tile_preset_speed_5_label,
-         QZSettings::tile_preset_speed_5_value, QZSettings::default_tile_preset_speed_5_value},
-    };
-    for (const auto &preset : speedPresets) {
-        preset.tile->setLargeButtonLabel(
-            speedPresetTileLabel(settings.value(preset.labelKey, preset.defaultLabel).toString(), preset.defaultLabel,
-                                 settings.value(preset.valueKey, preset.defaultValue).toDouble(), miles));
-    }
+    preset_speed_1->setLargeButtonLabel(speedPresetTileLabel(
+        settings.value(QZSettings::tile_preset_speed_1_label, QZSettings::default_tile_preset_speed_1_label).toString(),
+        QZSettings::default_tile_preset_speed_1_label,
+        settings.value(QZSettings::tile_preset_speed_1_value, QZSettings::default_tile_preset_speed_1_value).toDouble(),
+        miles));
+    preset_speed_2->setLargeButtonLabel(speedPresetTileLabel(
+        settings.value(QZSettings::tile_preset_speed_2_label, QZSettings::default_tile_preset_speed_2_label).toString(),
+        QZSettings::default_tile_preset_speed_2_label,
+        settings.value(QZSettings::tile_preset_speed_2_value, QZSettings::default_tile_preset_speed_2_value).toDouble(),
+        miles));
+    preset_speed_3->setLargeButtonLabel(speedPresetTileLabel(
+        settings.value(QZSettings::tile_preset_speed_3_label, QZSettings::default_tile_preset_speed_3_label).toString(),
+        QZSettings::default_tile_preset_speed_3_label,
+        settings.value(QZSettings::tile_preset_speed_3_value, QZSettings::default_tile_preset_speed_3_value).toDouble(),
+        miles));
+    preset_speed_4->setLargeButtonLabel(speedPresetTileLabel(
+        settings.value(QZSettings::tile_preset_speed_4_label, QZSettings::default_tile_preset_speed_4_label).toString(),
+        QZSettings::default_tile_preset_speed_4_label,
+        settings.value(QZSettings::tile_preset_speed_4_value, QZSettings::default_tile_preset_speed_4_value).toDouble(),
+        miles));
+    preset_speed_5->setLargeButtonLabel(speedPresetTileLabel(
+        settings.value(QZSettings::tile_preset_speed_5_label, QZSettings::default_tile_preset_speed_5_label).toString(),
+        QZSettings::default_tile_preset_speed_5_label,
+        settings.value(QZSettings::tile_preset_speed_5_value, QZSettings::default_tile_preset_speed_5_value).toDouble(),
+        miles));
 }
 
 // The heart rate zone tiles show the time in zone N and above ("N+"), or in zone N only
