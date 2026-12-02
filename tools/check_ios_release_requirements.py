@@ -94,7 +94,7 @@ class IOSReleaseRequirementsTests(unittest.TestCase):
         verify = verifier["verify_ios_build_version"]
 
         def record(platform, sdk):
-            return f"Load command 9\\n      cmd LC_BUILD_VERSION\\n  cmdsize 32\\n platform {platform}\\n    minos 15.0\\n      sdk {sdk}\\n   ntools 1\\n"
+            return f"Load command 9\n      cmd LC_BUILD_VERSION\n  cmdsize 32\n platform {platform}\n    minos 15.0\n      sdk {sdk}\n   ntools 1\n"
 
         verify(record("IOS", "27.0"), "device executable")
         verify(record("2", "28.1"), "device executable")
