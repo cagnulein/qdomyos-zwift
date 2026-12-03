@@ -130,6 +130,7 @@ function process_arr(arr) {
     let wattsRow = [];
     let pace = [];
     let sport = '';
+    let totalAscent = null;
 
     for (let el of arr) {
         let wattel = {};
@@ -203,7 +204,9 @@ function process_arr(arr) {
         speedel.y = el.speed * miles; // Convert to user's preferred unit (km/h or mph)
         speed.push(speedel);
         inclinationel.x = time;
-        inclinationel.y = el.inclination;
+        inclinationel.y = Number.isFinite(el.inclination) ? el.inclination : null;
+        if (Number.isFinite(el.total_ascent))
+            totalAscent = el.total_ascent;
         inclination.push(inclinationel);
 
         // rows without a heart rate (no sensor yet) stay out of the heart zones
@@ -297,6 +300,10 @@ function process_arr(arr) {
     $('.summary_heart_max').text(Math.floor(heart_max) + ' ' + t('unit.bpm', 'bpm'));
     $('.summary_speed_avg').text((speed_avg * miles).toFixed(1) + ' ' + (miles === 1 ? t('unit.kmh', 'km/h') : t('unit.mph', 'mph')));
     $('.summary_speed_max').text((speed_max * miles).toFixed(1) + ' ' + (miles === 1 ? t('unit.kmh', 'km/h') : t('unit.mph', 'mph')));
+    const showAscent = sport === 'running' && totalAscent !== null;
+    $('.summary_elevation_row').toggle(showAscent);
+    $('.summary_elevation').text(showAscent ? Math.round(totalAscent * (miles === 1 ? 1 : 3.28084)) + ' ' + (miles === 1 ? t('unit.m', 'm') : t('unit.ft', 'ft')) : '');
+    const showGradeAxis = sport === 'running' && inclination.some(point => point.y !== null);
 
     const backgroundFill = {
       id: 'custom_canvas_background_color',
@@ -1043,7 +1050,8 @@ function process_arr(arr) {
                 {
                     backgroundColor: window.chartColors.green,
                     borderColor: window.chartColors.green,
-                    label: t('metric.inclinationTitle', 'Inclination'),
+                    label: t('metric.inclinationTitle', 'Inclination') + ' (%)',
+                    yAxisID: showGradeAxis ? 'grade' : 'y',
                     //cubicInterpolationMode: 'monotone',
                     data: inclination,
                     fill: false,
@@ -1101,6 +1109,13 @@ function process_arr(arr) {
                         align: "end",
                     },
                     max: maxEl,
+                },
+                grade: {
+                    type: 'linear',
+                    position: 'right',
+                    display: showGradeAxis,
+                    grid: { drawOnChartArea: false },
+                    ticks: { callback: value => value + '%' }
                 },
                 y: {
                     display: true,
