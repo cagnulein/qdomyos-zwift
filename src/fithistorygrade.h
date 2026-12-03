@@ -21,9 +21,25 @@ public:
             while (samples.size() > 1 && distance - samples[1].distance >= 10.0)
                 samples.pop_front();
             const double delta = distance - samples.front().distance;
-            if (delta >= 10.0)
-                estimated = 100.0 * (altitude - samples.front().altitude) / delta;
             samples.push_back({distance, altitude});
+            if (delta >= 10.0) {
+                // Least-squares slope of the whole distance window rather than its
+                // two endpoints: quantized altitude steps otherwise create a sawtooth
+                // even at a constant treadmill incline. Use local coordinates for stability.
+                double sx = 0, sy = 0, sxx = 0, sxy = 0;
+                for (const Sample &sample : samples) {
+                    const double x = sample.distance - samples.front().distance;
+                    const double y = sample.altitude - samples.front().altitude;
+                    sx += x;
+                    sy += y;
+                    sxx += x * x;
+                    sxy += x * y;
+                }
+                const double n = static_cast<double>(samples.size());
+                const double denominator = n * sxx - sx * sx;
+                if (denominator > 0)
+                    estimated = 100.0 * (n * sxy - sx * sy) / denominator;
+            }
         }
         // An explicitly recorded grade is valid even while stopped.
         return std::isfinite(explicitGrade) ? explicitGrade : estimated;
