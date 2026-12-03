@@ -385,3 +385,14 @@ Yes. If QZ is running on an **iPhone** and ROUVY on a computer detects its virtu
 In a confirmed BKOOL Smart Bike v1 / iPhone / Windows 11 ROUVY setup, switching off iPhone cellular data restored the Wi-Fi trainer connection after other troubleshooting had failed. This only confirms the **connection**: the rider separately reported abnormal cadence and power values that still needed investigation.
 
 In another confirmed Windows 11 setup, enabling **Wahoo DIRCON** in QZ's **Experimental Settings** and temporarily disabling the Windows firewall made ROUVY discover and connect to QZ's **ELITE AVANTI** virtual trainer. A 17 km route and a 10-minute ERG session both worked. Re-enable the firewall after testing and allow QZ/ROUVY on the private network if needed; do not leave the firewall disabled as the permanent setup. If the connection still fails, check the local network, firewall rules, and QZ DIRCON settings rather than assuming cellular data is always the cause.
+
+## Can QZ send only heart rate to ROUVY on Apple TV over Wi-Fi while my trainer and Click connect directly?
+
+**Yes, in a confirmed short Tacx NEO 3M / Zwift Click V2 setup.** QZ on an iPhone relayed a Bluetooth chest strap over Wi-Fi, leaving the trainer and Click paired directly to ROUVY for native virtual shifting.
+
+1. In QZ, enable **Fake Bike** under **Experimental Settings**. Set **FTMS Bike** to **Disabled**, select **Disabled** for the bike in the setup wizard, and clear any physical trainer selected under **Advanced Settings > Manual Device**. Keep the actual chest strap selected under **Heart Rate Options**.
+2. Enable **Enable Virtual Device**, **Wahoo Direct Connect (DIRCON)** and **ROUVY Compatibility**. Disable **Virtual Device Bluetooth** and **MyWhoosh Compatibility**, and leave **Virtual Heart Only** off. Fully restart QZ and confirm live heart rate on its dashboard.
+3. Keep the iPhone and Apple TV on the same local network and grant QZ **Local Network** permission. Enable **Wi-Fi Connectivity** in ROUVY.
+4. In ROUVY, pair the **physical trainer** directly for **Smart Trainer, Power and Cadence**, and the **Click** directly as the remote control. Select QZ's **ELITE AVANTI** Wi-Fi device **only for Heart Rate**.
+
+The rider confirmed power, cadence, heart rate and virtual shifting in a one-minute test; longer-session reliability was not yet confirmed. Fake Bike supplies QZ's virtual-device host here, not real trainer power: do not select it as ROUVY's power source or controllable trainer. This is different from bridging the trainer itself through QZ.

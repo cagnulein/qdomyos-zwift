@@ -268,3 +268,14 @@ A rider explicitly confirmed that **Zwift automatic inclination started working 
 ## Both buttons on my right-hand Zwift Click V2 shift up in QZ. What should I check?
 
 If your build offers **Right Controller Only** mode and it is already enabled, keep it enabled and check the separate button mappings under **Settings > Accessories > Zwift Options**. Set **Right Shifter Up (RS1)** to **Gear Up** and **Right Shifter Down (RS2)** to **Gear Down**, then restart QZ. If both mappings are set to **Gear Up**, both actions increase the virtual gear. Correcting these mappings restored up/down shifting in a confirmed right-hand Click V2 setup.
+
+## QZ detects my Click presses, but my Saris/CycleOps Hammer H2 does not change resistance. What setup worked?
+
+For this trainer, try the confirmed **Zwift-connected** setup rather than judging control only from a standalone QZ test:
+
+1. Keep QZ's **Saris/CycleOps Hammer trainer** option enabled.
+2. Under **Settings > Bike Options > Wahoo Options**, enable **Without Wheel Diameter Protocol**, then fully restart QZ.
+3. Connect the H2 and Click to QZ. In Zwift, select **QZ's virtual trainer** as both **Power Source** and **Controllable / Resistance**, not the physical H2 directly.
+4. Pedal in a free ride and check physical effort both when shifting QZ gears and when the route changes gradient.
+
+An H2 rider explicitly confirmed working virtual shifts and hill resistance with this setup after standalone QZ gear/resistance tests still failed. The current driver uses a different control path when a training app is connected; enabling the setting alone does not establish that standalone resistance control works. This is a confirmed H2 workaround, not a recommendation to change every Wahoo/Saris trainer's configuration.
