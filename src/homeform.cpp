@@ -8307,8 +8307,13 @@ void homeform::update() {
             this->avg_pace->setSecondLine(
                 QObject::tr("MAX: ") +
                 ((rower *)bluetoothManager->device())->maxPace().toString(QStringLiteral("m:ss")));
-            this->target_pace->setValue(
-                ((rower *)bluetoothManager->device())->lastRequestedPace().toString(QStringLiteral("m:ss")));
+            // nothing requested yet (speed 0) gives a 0:00 pace: a dash, like the treadmill target pace
+            if (((rower *)bluetoothManager->device())->lastRequestedSpeed().value() > 0) {
+                this->target_pace->setValue(
+                    ((rower *)bluetoothManager->device())->lastRequestedPace().toString(QStringLiteral("m:ss")));
+            } else {
+                this->target_pace->setValue(QString(QChar(0x2013)));
+            }
             // Power-zone watt ranges belong to bikes, not to Peloton rowing effort cues.
             if (!this->target_zone->secondLine().isEmpty()) {
                 this->target_zone->setSecondLine(QString());
