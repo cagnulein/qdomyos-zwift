@@ -1131,6 +1131,14 @@ HomeForm {
         // keeps its items alive until the delivery is over
         layer.enabled: window.ui.modern
         visible: tileInfoBadge !== null && tileInfoEntry !== null
+        // Its place is taken from the badge once (mapToItem is no binding): the page scrolled without a
+        // press (the scroll action of a screen reader) or resized (rotation) closes it
+        Connections {
+            target: gridView
+            function onContentYChanged() { tileInfoBadge = null }
+            function onWidthChanged() { tileInfoBadge = null }
+            function onHeightChanged() { tileInfoBadge = null }
+        }
         readonly property point badgeAt: tileInfoBadge ? tileInfoBadge.mapToItem(gridBox, tileInfoBadge.width / 2, 0)
                                                        : Qt.point(0, 0)
         width: Math.min(312, gridBox.width - 32,
