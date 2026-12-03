@@ -92,6 +92,7 @@
     let lon = parseFloat(msg.split(",")[1]);
     map.getView().animate({center: ol.proj.fromLonLat([lon, lat])});
 	markers.getSource().getFeatures()[0].getGeometry().setCoordinates(ol.proj.fromLonLat([lon, lat]));
+    trackProgress(ol.proj.fromLonLat([lon, lat]));
     setTimeout(a,2000);
     }
 
@@ -140,15 +141,87 @@
         });
     }
 
-    let track = new ol.layer.Vector({
-        source: new ol.source.Vector(),
-        // A white edge under the line keeps it apart from the roads of the same tone on the tiles
-        style: [
-            new ol.style.Style({ stroke: new ol.style.Stroke({ color: '#FFFFFF', width: 8, lineCap: 'round', lineJoin: 'round' }) }),
-            new ol.style.Style({ stroke: new ol.style.Stroke({ color: TRACK_COLOR, width: 5, lineCap: 'round', lineJoin: 'round' }) })
-        ]
-    });
+    // A line with a white edge under it, which keeps it apart from the roads of the same tone on the tiles
+    function lineStyle(color, edge) {
+        return [
+            new ol.style.Style({ stroke: new ol.style.Stroke({ color: edge, width: 8, lineCap: 'round', lineJoin: 'round' }) }),
+            new ol.style.Style({ stroke: new ol.style.Stroke({ color: color, width: 5, lineCap: 'round', lineJoin: 'round' }) })
+        ];
+    }
+    // The part already ridden is solid, the part ahead is the same line see-through. Not a dashed line:
+    // the tiles draw paths, tracks and borders dashed
+    const PASSED_STYLE = lineStyle(TRACK_COLOR, '#FFFFFF');
+    const AHEAD_STYLE = lineStyle('rgba(21, 101, 192, 0.4)', 'rgba(255, 255, 255, 0.5)');
+
+    let track = new ol.layer.Vector({ source: new ol.source.Vector() });
     map.getLayers().insertAt(map.getLayers().getLength() - 1, track);
+
+    // The track split at the current place: the part already ridden and the part ahead. The place is looked
+    // for on the pieces of the track just past the last one found, so that the start and the finish of a loop,
+    // or the two ways of an out-and-back route, are not mixed up; on the whole track only when it is not there
+    // (a jump: a part of the workout skipped)
+    let trackPoints = [];       // the points of all lines of the file, in order
+    let trackBreaks = {};       // i: there is no piece from point i to point i + 1 (the end of a line)
+    let trackIndex = 0;         // the piece where the current place was found last
+    let passedFeature = new ol.Feature(new ol.geom.MultiLineString([]));
+    let aheadFeature = new ol.Feature(new ol.geom.MultiLineString([]));
+    passedFeature.setStyle(PASSED_STYLE);
+    aheadFeature.setStyle(AHEAD_STYLE);
+    const TRACK_AHEAD = 200;    // pieces looked at past the last one
+    const TRACK_NEAR_M = 100;   // the current place is on the track when it is this near to it
+
+    // The lines of the points from..to, with the point head before them and tail after them
+    function trackPart(from, to, head, tail) {
+        let lines = [];
+        let line = head ? [head] : [];
+        for (let i = from; i <= to; i++) {
+            line.push(trackPoints[i]);
+            if (trackBreaks[i] && i < to) {
+                lines.push(line);
+                line = [];
+            }
+        }
+        if (tail)
+            line.push(tail);
+        lines.push(line);
+        return lines.filter(function(l) { return l.length > 1; });
+    }
+
+    // The nearest point to p on the pieces from..to - 1: { index, point, dist2 }, or null
+    function trackNearest(p, from, to) {
+        let best = null;
+        for (let i = from; i < to; i++) {
+            if (trackBreaks[i])
+                continue;
+            let a = trackPoints[i], b = trackPoints[i + 1];
+            let dx = b[0] - a[0], dy = b[1] - a[1];
+            let len2 = dx * dx + dy * dy;
+            let t = len2 > 0 ? ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / len2 : 0;
+            t = Math.max(0, Math.min(1, t));
+            let q = [a[0] + t * dx, a[1] + t * dy];
+            let d2 = (p[0] - q[0]) * (p[0] - q[0]) + (p[1] - q[1]) * (p[1] - q[1]);
+            if (!best || d2 < best.dist2)
+                best = { index: i, point: q, dist2: d2 };
+        }
+        return best;
+    }
+
+    function trackProgress(p) {
+        let n = trackPoints.length;
+        if (n < 2)
+            return;
+        // Web Mercator stretches a metre by 1 / cos(latitude) = cosh(y / R)
+        let near = TRACK_NEAR_M * Math.cosh(p[1] / 6378137);
+        let found = trackNearest(p, trackIndex, Math.min(trackIndex + TRACK_AHEAD, n - 1));
+        if (!found || found.dist2 > near * near) {
+            found = trackNearest(p, 0, n - 1);
+            if (!found || found.dist2 > near * near)
+                return;
+        }
+        trackIndex = found.index;
+        passedFeature.getGeometry().setCoordinates(trackPart(0, found.index, null, found.point));
+        aheadFeature.getGeometry().setCoordinates(trackPart(found.index + 1, n - 1, found.point, null));
+    }
 
     // The lines of the track (trk) or the route (rte) of the file, in order
     function trackLines(features) {
@@ -177,8 +250,15 @@
         let lines = trackLines(new ol.format.GPX().readFeatures(text, { featureProjection: map.getView().getProjection() }));
         if (lines.length === 0)
             return;
+        lines.forEach(function(line) {
+            trackPoints = trackPoints.concat(line);
+            trackBreaks[trackPoints.length - 1] = true;
+        });
+        // Nothing ridden yet: all of the track is ahead
+        aheadFeature.getGeometry().setCoordinates(lines);
         let source = track.getSource();
-        source.addFeature(new ol.Feature(new ol.geom.MultiLineString(lines)));
+        source.addFeature(passedFeature);
+        source.addFeature(aheadFeature);
         let last = lines[lines.length - 1];
         let finish = new ol.Feature(new ol.geom.Point(last[last.length - 1]));
         finish.setStyle(endStyle(FINISH_ICON));
