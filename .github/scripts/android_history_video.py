@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Compare the actual Android app on the exact same historical FIT."""
+from contextlib import closing
 import hashlib
 import json
 import re
@@ -136,7 +137,7 @@ def evaluate(ws, expression):
             return reply["result"]["result"].get("value")
 
 def inspect():
-    with cdp_connection() as ws:
+    with closing(cdp_connection()) as ws:
         wait_for(lambda: evaluate(ws, "!!(window.Chart && Chart.getChart('canvasSpeedInclination') && !document.documentElement.classList.contains('qz-loading'))"), "rendered real history chart")
         data = evaluate(ws, """(() => {
             const c=Chart.getChart('canvasSpeedInclination');

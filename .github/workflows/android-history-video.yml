@@ -7,6 +7,10 @@ on:
       - '.github/workflows/android-history-video.yml'
       - '.github/scripts/android_history_video.py'
 
+concurrency:
+  group: android-history-before-after
+  cancel-in-progress: true
+
 permissions:
   contents: read
   actions: read
@@ -49,13 +53,15 @@ jobs:
             adb shell settings put global hide_error_dialogs 1
             adb shell wm size 720x1280
             adb shell wm density 320
-            python .github/scripts/android_history_video.py before before-apk/android-debug.apk fit-fixtures/history_treadmill.fit
-            python .github/scripts/android_history_video.py after after-apk/android-debug.apk fit-fixtures/history_treadmill.fit
+            before_status=0; python .github/scripts/android_history_video.py before before-apk/android-debug.apk fit-fixtures/history_treadmill.fit || before_status=$?; echo $before_status > before-status.txt
+            after_status=0; python .github/scripts/android_history_video.py after after-apk/android-debug.apk fit-fixtures/history_treadmill.fit || after_status=$?; echo $after_status > after-status.txt
+            test "$(cat before-status.txt)" = 0 && test "$(cat after-status.txt)" = 0
       - name: Combine original recordings side by side
         if: always()
         run: |
           if [ -s android-history-evidence/before.mp4 ] && [ -s android-history-evidence/after.mp4 ]; then
-            ffmpeg -y -i android-history-evidence/before.mp4 -i android-history-evidence/after.mp4 -filter_complex "[0:v]setpts=PTS-STARTPTS,fps=24,scale=720:1280,drawbox=x=0:y=0:w=iw:h=60:color=black@0.8:t=fill,drawtext=text='BEFORE - master':fontcolor=white:fontsize=30:x=(w-tw)/2:y=15,tpad=stop_mode=clone:stop_duration=180[a];[1:v]setpts=PTS-STARTPTS,fps=24,scale=720:1280,drawbox=x=0:y=0:w=iw:h=60:color=black@0.8:t=fill,drawtext=text='AFTER - PR 6083':fontcolor=white:fontsize=30:x=(w-tw)/2:y=15,tpad=stop_mode=clone:stop_duration=180[b];[a][b]hstack=inputs=2[v]" -map '[v]' -t 45 -c:v libx264 -pix_fmt yuv420p -crf 22 android-history-evidence/before-after.mp4
+            duration=$(for video in android-history-evidence/{before,after}.mp4; do ffprobe -v error -show_entries format=duration -of csv=p=0 "$video"; done | sort -n | tail -1)
+            ffmpeg -y -i android-history-evidence/before.mp4 -i android-history-evidence/after.mp4 -filter_complex "[0:v]setpts=PTS-STARTPTS,fps=24,scale=720:1280,drawbox=x=0:y=0:w=iw:h=60:color=black@0.8:t=fill,drawtext=text='BEFORE - master':fontcolor=white:fontsize=30:x=(w-tw)/2:y=15,tpad=stop_mode=clone:stop_duration=180[a];[1:v]setpts=PTS-STARTPTS,fps=24,scale=720:1280,drawbox=x=0:y=0:w=iw:h=60:color=black@0.8:t=fill,drawtext=text='AFTER - PR 6083':fontcolor=white:fontsize=30:x=(w-tw)/2:y=15,tpad=stop_mode=clone:stop_duration=180[b];[a][b]hstack=inputs=2[v]" -map '[v]' -t "$duration" -c:v libx264 -pix_fmt yuv420p -crf 22 android-history-evidence/before-after.mp4
           fi
       - name: Upload videos, native screenshots and chart assertions
         if: always()
