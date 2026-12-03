@@ -1042,6 +1042,7 @@ function process_arr(arr) {
                     borderColor: window.chartColors.blue,
                     label: miles === 1 ? t('workoutEditor.speedKmh', 'Speed (km/h)') : t('workoutEditor.speedMph', 'Speed (mph)'),
                     //cubicInterpolationMode: 'monotone',
+                    yAxisID: 'y',
                     data: speed,
                     fill: false,
                     pointRadius: 0,
