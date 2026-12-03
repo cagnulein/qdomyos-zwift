@@ -692,12 +692,15 @@ HomeForm {
         tileInfoBadge = badge
     }
     // The action of a screen reader comes past loc (no press closes the tooltip): the same badge
-    // closes it, as a second tap does
+    // closes it, as a second tap does. Not through showTileInfo: tileInfoWasFor is of the presses
     function tileInfoAccessAction(badge, tile, entry) {
-        if (tileInfoBadge === badge)
+        if (tileInfoBadge === badge) {
             tileInfoBadge = null
-        else
-            showTileInfo(badge, tile, entry)
+        } else if (entry) {
+            tileInfoTile = tile
+            tileInfoEntry = entry
+            tileInfoBadge = badge
+        }
     }
     // A tile added or removed: sortTiles() sets a new appModel and the grid goes back to its top
     // (after "+" the page jumped up). The place of the page is kept
@@ -950,8 +953,8 @@ HomeForm {
             height: editAddSection.rows * gridView.cellHeight
             Repeater {
                 model: hiddenTileList
-                // The add button and the "i" side by side, not one in the other: iOS gives an element
-                // with an accessible child as a group, and VoiceOver would not press "Add tile"
+                // The add button and the "i" side by side, not one in the other: with the "i" inside,
+                // the iOS simulator gave every "Add tile" as a group (AXGroup), not a button
                 Item {
                     x: (index % gridView.tileColumns) * gridView.cellWidth
                     y: Math.floor(index / gridView.tileColumns) * gridView.cellHeight
@@ -1076,13 +1079,17 @@ HomeForm {
                         property bool editControl: true
                         function editAction() { showTileInfo(hiddenInfo, hiddenTile.tile, info) }
                         visible: info !== null
-                        // the centre of the circle 20 from the bottom left corner (smaller with the tile, s)
-                        x: 20 * s - width / 2
-                        y: hiddenCard.height - 20 * s - height / 2
+                        // the touch area in the corner of the card; the centre of the circle 20 from the bottom
+                        // left corner (smaller with the tile, s)
+                        readonly property real cx: 20 * s
+                        readonly property real cy: height - 20 * s
+                        x: 0
+                        y: hiddenCard.height - height
                         width: 40
                         height: 40
                         Rectangle {
-                            anchors.centerIn: parent
+                            x: hiddenInfo.cx - width / 2
+                            y: hiddenInfo.cy - height / 2
                             width: 28 * hiddenInfo.s
                             height: width
                             radius: width / 2
@@ -1141,20 +1148,19 @@ HomeForm {
             function onWidthChanged() { tileInfoBadge = null }
             function onHeightChanged() { tileInfoBadge = null }
         }
-        readonly property point badgeAt: tileInfoBadge ? tileInfoBadge.mapToItem(gridBox, tileInfoBadge.width / 2, 0)
+        // the centre of the circle of the badge (cx, cy of the badge; the circle is 28 by its size, s)
+        readonly property point badgeAt: tileInfoBadge ? tileInfoBadge.mapToItem(gridBox, tileInfoBadge.cx, tileInfoBadge.cy)
                                                        : Qt.point(0, 0)
+        readonly property real circleRadius: tileInfoBadge ? 14 * tileInfoBadge.s : 0
         width: Math.min(312, gridBox.width - 32,
                         Math.max(tileInfoTitle.implicitWidth, tileInfoText.visible ? tileInfoText.implicitWidth : 0) + 32)
         height: tileInfoColumn.height + 24
         x: Math.max(16, Math.min(gridBox.width - 16 - width, badgeAt.x - width / 2))
-        // the circle (28 by the size of the badge, s) in the middle of its badge of 40, 4 from it. A
-        // long description with a large text may fit neither above nor below: then kept inside the
-        // page, over the badge
-        readonly property real circleTop: tileInfoBadge ? 20 - 14 * tileInfoBadge.s : 0
-        readonly property real circleBottom: tileInfoBadge ? 20 + 14 * tileInfoBadge.s : 0
+        // 4 above the circle, or 4 below it when there is no room. A long description with a large
+        // text may fit neither above nor below: then kept inside the page, over the badge
         y: Math.max(0, Math.min(gridBox.height - height,
-                                badgeAt.y + circleTop - 4 - height >= 0 ? badgeAt.y + circleTop - 4 - height
-                                                                         : badgeAt.y + circleBottom + 4))
+                                badgeAt.y - circleRadius - 4 - height >= 0 ? badgeAt.y - circleRadius - 4 - height
+                                                                            : badgeAt.y + circleRadius + 4))
         Column {
             id: tileInfoColumn
             x: 16
@@ -1751,17 +1757,23 @@ HomeForm {
                 Item {
                     id: modernInfo
                     readonly property real s: modernTile.badgeScale
+                    // not on a button tile: its large button covers the card and takes the taps there
                     readonly property var info: editMode && !largeButton ? tileInfo(modelData) : null
                     property bool editControl: true
                     function editAction() { showTileInfo(modernInfo, modelData, info) }
                     visible: info !== null
-                    // the centre of the circle 20 from the bottom left corner, as the handle on the right
-                    x: 20 * s - width / 2
-                    y: modernCard.height - 20 * s - height / 2
+                    // the touch area in the corner of the card, not past its edges (smaller tiles: the remove
+                    // button of the tile on the left reaches into the gap); the centre of the circle 20 from
+                    // the bottom left corner, as the handle on the right (cx, cy: also for the tooltip)
+                    readonly property real cx: 20 * s
+                    readonly property real cy: height - 20 * s
+                    x: 0
+                    y: modernCard.height - height
                     width: 40
                     height: 40
                     Rectangle {
-                        anchors.centerIn: parent
+                        x: modernInfo.cx - width / 2
+                        y: modernInfo.cy - height / 2
                         width: 28 * modernInfo.s
                         height: width
                         radius: width / 2
@@ -2357,6 +2369,8 @@ HomeForm {
             tileName = ""
             isSwiping = false
             stoppedFlick = false
+            tileInfoWasFor = null
+            tileInfoPressedOn = false
         }
 
         onPositionChanged: {
