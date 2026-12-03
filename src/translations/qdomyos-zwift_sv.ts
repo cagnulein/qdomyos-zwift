@@ -347,6 +347,38 @@ Vill du aktivera de tjänster som krävs?</translation>
         <source>Give load control back to the app</source>
         <translation>Lämnar tillbaka styrningen av belastningen till appen</translation>
     </message>
+    <message>
+        <source>Tile size</source>
+        <translation>Panelstorlek</translation>
+    </message>
+    <message>
+        <source>Tiles per row: %1</source>
+        <translation>Paneler per rad: %1</translation>
+    </message>
+    <message>
+        <source>Larger tiles</source>
+        <translation>Större paneler</translation>
+    </message>
+    <message>
+        <source>Smaller tiles</source>
+        <translation>Mindre paneler</translation>
+    </message>
+    <message>
+        <source>Available tiles</source>
+        <translation>Tillgängliga paneler</translation>
+    </message>
+    <message>
+        <source>Tap a tile to add it at the end</source>
+        <translation>Tryck på en panel för att lägga till den sist</translation>
+    </message>
+    <message>
+        <source>Add tile: %1</source>
+        <translation>Lägg till panel: %1</translation>
+    </message>
+    <message>
+        <source>Remove tile: %1</source>
+        <translation>Ta bort panel: %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -5013,6 +5045,10 @@ Vill du tillåta att QZ ändrar värdet?
     <message>
         <source>Rower</source>
         <translation>Roddmaskin</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Klart</translation>
     </message>
 </context>
 <context>

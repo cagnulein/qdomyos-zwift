@@ -589,10 +589,13 @@ void myMessageOutput(QtMsgType type, const QMessageLogContext &context, const QS
 // Android scrolls its own lists to the item TalkBack moves to, Qt 5.15 does not: TalkBack would
 // stop on an item below the screen, draw its frame there and miss it with a double tap. Each
 // Flickable around the item (a ScrollView, a ListView in it) is scrolled just enough to show it.
+// One that is not interactive is left alone, unless the page scrolls it with a MouseArea of its own
+// and says so with scrolledByPage: true (the grid of the home page while its tiles are moved).
 static bool scrollItemIntoView(QQuickItem *item) {
     bool scrolled = false;
     for (QQuickItem *flickable = item->parentItem(); flickable; flickable = flickable->parentItem()) {
-        if (!flickable->inherits("QQuickFlickable") || !flickable->property("interactive").toBool())
+        if (!flickable->inherits("QQuickFlickable") ||
+            !(flickable->property("interactive").toBool() || flickable->property("scrolledByPage").toBool()))
             continue;
         const QRectF rect = item->mapRectToItem(flickable, QRectF(0, 0, item->width(), item->height()));
         const qreal height = flickable->height();

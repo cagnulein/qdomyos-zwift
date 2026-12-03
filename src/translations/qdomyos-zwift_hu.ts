@@ -347,6 +347,38 @@ Szeretné bekapcsolni a szükséges szolgáltatásokat?</translation>
         <source>Give load control back to the app</source>
         <translation>Visszaadja a terhelés vezérlését az alkalmazásnak</translation>
     </message>
+    <message>
+        <source>Tile size</source>
+        <translation>Csempeméret</translation>
+    </message>
+    <message>
+        <source>Tiles per row: %1</source>
+        <translation>Csempék soronként: %1</translation>
+    </message>
+    <message>
+        <source>Larger tiles</source>
+        <translation>Nagyobb csempék</translation>
+    </message>
+    <message>
+        <source>Smaller tiles</source>
+        <translation>Kisebb csempék</translation>
+    </message>
+    <message>
+        <source>Available tiles</source>
+        <translation>Elérhető csempék</translation>
+    </message>
+    <message>
+        <source>Tap a tile to add it at the end</source>
+        <translation>Koppintson egy csempére a végére való hozzáadáshoz</translation>
+    </message>
+    <message>
+        <source>Add tile: %1</source>
+        <translation>Csempe hozzáadása: %1</translation>
+    </message>
+    <message>
+        <source>Remove tile: %1</source>
+        <translation>Csempe eltávolítása: %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -5013,6 +5045,10 @@ Engedélyezi, hogy a QZ módosítsa ezt az értéket?
     <message>
         <source>Rower</source>
         <translation>Evezőpad</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Kész</translation>
     </message>
 </context>
 <context>

@@ -363,6 +363,38 @@ Would you like to enable the required services?</source>
         <source>Give load control back to the app</source>
         <translation>負荷の制御をアプリに戻します</translation>
     </message>
+    <message>
+        <source>Tile size</source>
+        <translation>タイルのサイズ</translation>
+    </message>
+    <message>
+        <source>Tiles per row: %1</source>
+        <translation>1行のタイル数: %1</translation>
+    </message>
+    <message>
+        <source>Larger tiles</source>
+        <translation>タイルを大きく</translation>
+    </message>
+    <message>
+        <source>Smaller tiles</source>
+        <translation>タイルを小さく</translation>
+    </message>
+    <message>
+        <source>Available tiles</source>
+        <translation>追加できるタイル</translation>
+    </message>
+    <message>
+        <source>Tap a tile to add it at the end</source>
+        <translation>タイルをタップすると末尾に追加されます</translation>
+    </message>
+    <message>
+        <source>Add tile: %1</source>
+        <translation>タイルを追加: %1</translation>
+    </message>
+    <message>
+        <source>Remove tile: %1</source>
+        <translation>タイルを削除: %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -5037,6 +5069,10 @@ QZ がこの値を変更することを許可しますか？
     <message>
         <source>Rower</source>
         <translation>ローイングマシン</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>完了</translation>
     </message>
 </context>
 <context>

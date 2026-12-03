@@ -344,6 +344,38 @@ Would you like to enable the required services?</source>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>Το QZ έχει νέα εμφάνιση για την κύρια οθόνη, το πλευρικό μενού, τις ρυθμίσεις και τον οδηγό. Μπορείτε να επιστρέψετε ανά πάσα στιγμή στις Ρυθμίσεις &gt; Γενικές επιλογές διεπαφής.</translation>
     </message>
+    <message>
+        <source>Tile size</source>
+        <translation>Μέγεθος πλακιδίων</translation>
+    </message>
+    <message>
+        <source>Tiles per row: %1</source>
+        <translation>Πλακίδια ανά σειρά: %1</translation>
+    </message>
+    <message>
+        <source>Larger tiles</source>
+        <translation>Μεγαλύτερα πλακίδια</translation>
+    </message>
+    <message>
+        <source>Smaller tiles</source>
+        <translation>Μικρότερα πλακίδια</translation>
+    </message>
+    <message>
+        <source>Available tiles</source>
+        <translation>Διαθέσιμα πλακίδια</translation>
+    </message>
+    <message>
+        <source>Tap a tile to add it at the end</source>
+        <translation>Πατήστε ένα πλακίδιο για να το προσθέσετε στο τέλος</translation>
+    </message>
+    <message>
+        <source>Add tile: %1</source>
+        <translation>Προσθήκη πλακιδίου: %1</translation>
+    </message>
+    <message>
+        <source>Remove tile: %1</source>
+        <translation>Αφαίρεση πλακιδίου: %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -4910,6 +4942,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Try the new interface</source>
         <translation>Δοκιμάστε τη νέα διεπαφή</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Τέλος</translation>
     </message>
 </context>
 <context>

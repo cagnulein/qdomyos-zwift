@@ -344,6 +344,38 @@ Would you like to enable the required services?</source>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>ל-QZ מראה חדש למסך הראשי, לתפריט הצד, להגדרות ולאשף. אפשר לחזור בכל עת דרך הגדרות &gt; אפשרויות ממשק כלליות.</translation>
     </message>
+    <message>
+        <source>Tile size</source>
+        <translation>גודל האריחים</translation>
+    </message>
+    <message>
+        <source>Tiles per row: %1</source>
+        <translation>אריחים בשורה: %1</translation>
+    </message>
+    <message>
+        <source>Larger tiles</source>
+        <translation>אריחים גדולים יותר</translation>
+    </message>
+    <message>
+        <source>Smaller tiles</source>
+        <translation>אריחים קטנים יותר</translation>
+    </message>
+    <message>
+        <source>Available tiles</source>
+        <translation>אריחים זמינים</translation>
+    </message>
+    <message>
+        <source>Tap a tile to add it at the end</source>
+        <translation>הקש על אריח כדי להוסיף אותו בסוף</translation>
+    </message>
+    <message>
+        <source>Add tile: %1</source>
+        <translation>הוסף אריח: %1</translation>
+    </message>
+    <message>
+        <source>Remove tile: %1</source>
+        <translation>הסר אריח: %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -4910,6 +4942,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Try the new interface</source>
         <translation>נסו את הממשק החדש</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>סיום</translation>
     </message>
 </context>
 <context>
