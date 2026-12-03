@@ -80,9 +80,29 @@ def match_checkpoints(checkpoints, frames, shots):
         limit = min(MAX_MATCH_ERROR, best + 0.25)
         index = min((i for i in range(previous, len(frames)) if scores[frames[i]] <= limit),
                     key=lambda i: (abs(i - target), i))
+        # Diagnostics only: exclude the contiguous matching moment around
+        # the selected frame, so adjacent duplicate frames are not reported
+        # as competing moments. Never change selection or acceptance.
+        span_start = span_end = index
+        while span_start > previous and scores[frames[span_start-1]] <= limit:
+            span_start -= 1
+        while span_end+1 < len(frames) and scores[frames[span_end+1]] <= limit:
+            span_end += 1
+        alternate = min((i for i in range(previous, len(frames))
+                         if not span_start <= i <= span_end),
+                        key=lambda i: (scores[frames[i]], abs(i-target), i), default=None)
+        alternative = None
+        if alternate is not None:
+            error = scores[frames[alternate]]
+            alternative = {"frame": alternate, "video_seconds": alternate / FPS,
+                           "pixel_error": round(error, 4),
+                           "error_delta": round(error - scores[frames[index]], 4),
+                           "within_match_tolerance": error <= limit}
         matches.append({"name": point["name"], "frame": index,
                         "host_seconds": point["seconds"], "video_seconds": index / FPS,
-                        "pixel_error": round(scores[frames[index]], 4)})
+                        "pixel_error": round(scores[frames[index]], 4),
+                        "matching_span": {"first_frame": span_start, "last_frame": span_end},
+                        "alternate_match": alternative})
         previous = index
     return matches
 
