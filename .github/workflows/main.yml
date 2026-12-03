@@ -1070,6 +1070,7 @@ jobs:
   window-msvc2022-build:
     runs-on: windows-latest
     strategy:
+      fail-fast: false
       matrix:
         config:
           - {python: true}
@@ -1100,20 +1101,36 @@ jobs:
 
       - uses: actions/setup-python@v4
         with:
-          python-version: 3.7
+          python-version: '3.10'
       - name: download python and paddleocr
         run: |
           python -VV
           python -m pip install --upgrade pip
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip install --upgrade setuptools
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip install "protobuf<=3.20.2,>=3.1.0"
-          python -m pip install paddlepaddle==2.5.1
-          python -m pip install paddleocr
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install paddlepaddle==2.6.2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install "paddleocr==2.7.3"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip install imutils
-          python -m pip install "Pillow<10.0.0"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install "Pillow>=10.1,<11"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip install opencv-python
-          python -m pip install numpy
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install "numpy<2"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip install pywin32
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install "opencv-python-headless<4.12"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -c "import paddle; import paddleocr; print(paddle.__version__, paddleocr.__version__)"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         if: matrix.config.python          
 
       - name: Install Qt
@@ -1121,13 +1138,33 @@ jobs:
         with:
           version: '6.8.2'
           host: 'windows'
-          modules: 'qtnetworkauth qtcharts qtconnectivity qtspeech qtpositioning qtwebsockets qtlocation qtmultimedia qtwebengine qtwebview qtwebchannel qthttpserver'
+          modules: 'qtnetworkauth qtcharts qtconnectivity qtspeech qtpositioning qtwebsockets qtlocation qtmultimedia qtwebengine qtwebview qtwebchannel qthttpserver qtserialport'
           target: "desktop"
           arch: win64_msvc2022_64
           dir: "${{github.workspace}}/qt/"
           install-deps: "true"
           cache: 'true'
           cache-key-prefix: 'install-qt-action-windows'          
+
+      - name: Generate Windows QML cache sources
+        shell: pwsh
+        run: |
+          $tool = Join-Path $env:Qt6_DIR 'bin/qmlcachegen.exe'
+          $sourceDir = Join-Path $env:GITHUB_WORKSPACE 'src'
+          $qrc = Join-Path $sourceDir 'settings-qmlcache.qrc'
+          $jobs = @(
+            @{ Arguments = @("--resource=$qrc", '-o', (Join-Path $sourceDir 'qmlcache_settings_qml.cpp'), (Join-Path $sourceDir 'settings.qml')); Output = 'qmlcache_settings_qml.cpp' },
+            @{ Arguments = @("--resource=$qrc", '-o', (Join-Path $sourceDir 'qmlcache_settings-tiles_qml.cpp'), (Join-Path $sourceDir 'settings-tiles.qml')); Output = 'qmlcache_settings-tiles_qml.cpp' },
+            @{ Arguments = @("--resource-file-mapping=$qrc", '-o', (Join-Path $sourceDir 'settings_qmlcache_loader.cpp'), $qrc); Output = 'settings_qmlcache_loader.cpp' }
+          )
+          if (-not (Test-Path -LiteralPath $tool -PathType Leaf)) { throw "qmlcachegen not found: $tool" }
+          foreach ($job in $jobs) {
+            $arguments = $job.Arguments
+            & $tool @arguments
+            if ($LASTEXITCODE -ne 0) { throw "qmlcachegen failed for $($job.Output) with $LASTEXITCODE" }
+            $output = Join-Path $sourceDir $job.Output
+            if (-not (Test-Path -LiteralPath $output -PathType Leaf)) { throw "qmlcachegen did not create $output" }
+          }
 
       - name: Install MSVC compiler
         uses: ilammy/msvc-dev-cmd@v1
@@ -1192,14 +1229,18 @@ jobs:
             Copy-Item -Path ${{ runner.workspace }}\vcpkg\installed\x64-windows\include\* -Destination src/ -Recurse -Verbose
         run: |
             lrelease src/qdomyos-zwift.pri
-            qmake
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            qmake -r qdomyos-zwift.pro CONFIG-=debug_and_release CONFIG+=debug
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             nmake
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             cd src/debug
             mkdir output
             mkdir appx
-            cp qdomyos-zwift.* output/
+            Copy-Item -Path ../qdomyos-zwift.exe -Destination output/ -ErrorAction Stop
             cd output
             windeployqt --qmldir ../../ qdomyos-zwift.exe
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             cp ../../../icons/iOS/iTunesArtwork@2x.png .
             cp ../../AppxManifest.xml .
             cp ../../windows/*.py .
@@ -1208,7 +1249,7 @@ jobs:
             Copy-Item -Path ${{ runner.workspace }}\vcpkg\installed\x64-windows\bin\*.* -Destination . -Verbose
             mkdir adb
             mkdir python
-            Copy-Item -Path C:\hostedtoolcache\windows\Python\3.7.9\x64 -Destination python -Recurse
+            Copy-Item -Path $env:pythonLocation\* -Destination python -Recurse
             cp ../../adb/* adb/
             cd ..
             cd appx
@@ -1222,14 +1263,18 @@ jobs:
 #            Copy-Item -Path ${{ runner.workspace }}\vcpkg\installed\x64-windows\include\* -Destination src/ -Recurse -Verbose
         run: |
             lrelease src/qdomyos-zwift.pri
-            qmake
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            qmake -r qdomyos-zwift.pro CONFIG-=debug_and_release CONFIG+=debug
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             nmake
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             cd src/debug
             mkdir output
             mkdir appx
-            cp qdomyos-zwift.* output/
+            Copy-Item -Path ../qdomyos-zwift.exe -Destination output/ -ErrorAction Stop
             cd output
             windeployqt --qmldir ../../ qdomyos-zwift.exe
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             cp "C:/mingw64/bin/libwinpthread-1.dll" .
             cp "C:/mingw64/bin/libgcc_s_seh-1.dll" .
             cp "C:/mingw64/bin/libstdc++-6.dll" .              
@@ -1246,6 +1291,58 @@ jobs:
 
       - name: patching qt for bluetooth
         run: cp qt-patches/windows/5.15.2/binary/msvc2019/*.* ${{ github.workspace }}/src/debug/output/
+
+      - name: Check Windows startup and capture screen
+        shell: pwsh
+        run: |
+          $exe = Join-Path $env:GITHUB_WORKSPACE 'src/debug/output/qdomyos-zwift.exe'
+          $stdout = Join-Path $env:RUNNER_TEMP 'qz-stdout.log'
+          $stderr = Join-Path $env:RUNNER_TEMP 'qz-stderr.log'
+          $env:QT_DEBUG_PLUGINS = '1'
+          # Simulate an existing installation so the startup screenshot exercises Home, not the wizard.
+          $settingsKey = 'HKCU:\Software\Roberto Viola\qDomyos-Zwift'
+          New-Item -Path $settingsKey -Force | Out-Null
+          New-ItemProperty -Path $settingsKey -Name 'bluetooth_lastdevice_name' -Value 'CI-home-check' -PropertyType String -Force | Out-Null
+          $proc = Start-Process -FilePath $exe -WorkingDirectory (Split-Path $exe) -RedirectStandardOutput $stdout -RedirectStandardError $stderr -PassThru
+          try {
+            $found = $false
+            for ($i = 0; $i -lt 60; $i++) {
+              Start-Sleep -Seconds 1
+              $proc.Refresh()
+              if ($proc.HasExited) { throw "QZ exited during startup: $($proc.ExitCode)" }
+              if ($proc.MainWindowHandle -ne 0) { $found = $true; break }
+            }
+            if (-not $found) { throw 'QZ did not show a window within 60 seconds' }
+            Start-Sleep -Seconds 5
+            $proc.Refresh()
+            if ($proc.HasExited) { throw "QZ exited after showing a window: $($proc.ExitCode)" }
+            if (Test-Path $stderr) {
+              $qmlFailures = @(Select-String -Path $stderr -Pattern 'initialItem:.*(is not a type|is not available|not installed|Error|failed)', 'QQmlApplicationEngine failed to load component', 'QQmlComponent: Component is not ready')
+              if ($qmlFailures.Count -gt 0) {
+                $qmlFailures | ForEach-Object { Write-Host $_.Line }
+                throw 'QML startup component failed to load'
+              }
+            }
+            Add-Type -AssemblyName System.Windows.Forms
+            Add-Type -AssemblyName System.Drawing
+            $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bitmap = [System.Drawing.Bitmap]::new($bounds.Width, $bounds.Height)
+            $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+            $graphics.CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
+            $bitmap.Save((Join-Path $env:GITHUB_WORKSPACE 'windows-startup.png'), [System.Drawing.Imaging.ImageFormat]::Png)
+            $graphics.Dispose()
+            $bitmap.Dispose()
+          } finally {
+            if (-not $proc.HasExited) { Stop-Process -Id $proc.Id -Force }
+            foreach ($log in @($stdout, $stderr)) { if (Test-Path $log) { Write-Host "--- $log ---"; Get-Content $log } }
+          }
+
+      - name: Archive startup screenshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-startup-python-${{ matrix.config.python }}
+          path: windows-startup.png
+          if-no-files-found: error
 
       - name: Zip artifact for deployment
         run: Compress-Archive src/debug/output windows-msvc2022-binary.zip
