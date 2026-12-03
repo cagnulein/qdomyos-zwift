@@ -76,6 +76,39 @@ The maintainer must be able to review the evidence before merging. If validation
 
 ## CI rollout
 
-Start with targeted, scenario-specific tests using existing APK artifacts, not a full extra build matrix for every PR. PR #6083 is an initial native Android before/after pilot. Once the pilot is verified, extract its shared APK retrieval, emulator setup, recording, composition and artifact-upload steps into a reusable workflow; individual UI PRs supply the scenario and assertions. A reusable harness cannot replace selecting and inspecting the correct scenario.
+Use the opt-in reusable [Android UI comparison workflow](../../.github/workflows/ui-comparison.yml) for same-repository CI APKs. It accepts both run IDs, the run head SHAs, the actual Android checkout SHAs, a scenario module name, an optional candidate fixture artifact name and the API level (36 by default). It does not rebuild either APK. The workflow downloads the exact artifacts, verifies the successful Android build job and its checkout log, records APK/fixture SHA256 hashes in builds.json, and fails closed if provenance is missing. For PR-triggered builds the actual checkout can be a synthetic merge commit, not the run head SHA. Use the actual target baseline for new comparisons; record any deliberate difference for historical reproductions.
 
-This policy and PR template establish the review requirement. They do not yet install a mandatory GitHub status check or change branch protection.
+Run it using workflow_dispatch from the workflow page after merge, or call it from an opt-in workflow in a temporary test branch:
+
+```yaml
+jobs:
+  compare:
+    uses: ./.github/workflows/ui-comparison.yml
+    with:
+      scenario: workout_history_6083
+      before_run: '47079050414'
+      before_sha: '734b4322500779ddcdbc2ef18b2833dcd6c5fd8e'
+      before_source_sha: '734b4322500779ddcdbc2ef18b2833dcd6c5fd8e'
+      after_run: '47150184948'
+      after_sha: 'ea5b7ed5070ad63af2e0d8ae0f92514b9d7e493e'
+      after_source_sha: 'c5fc2a8b18c6fa14855899fb2391d4283b9b081d'
+      fixture_artifact: test_fit_files_and_db
+      api_level: 36
+```
+
+This example reproduces the historical #6083 evidence ([original run](https://github.com/cagnulein/qdomyos-zwift/actions/runs/47150554200)), not a generic assertion about future master: the candidate APK was built from a synthetic merge into cc3cede13c66aff2c5fa0a041162567c1b67580d, while the before APK is from the earlier pinned master revision. The artifacts may expire; do not silently substitute different APKs. No personal data should be used.
+
+### Adding a scenario
+
+Create a module in `.github/scripts/ui_scenarios/` with four functions:
+
+- `cases(fixtures)`: yield unique (case_name, case_data) pairs, checking required fixtures exist.
+- `prepare(ui, case)`: configure the freshly installed app, load synthetic input files; do not launch the app here.
+- `run(ui, case)`: drive the real app and assert expected states for `ui.variant` (before/after); take named screenshots with `ui.shot(name)`. Use `ui.tap`, `ui.node_point`, `wait_for` and `ui.webview` as appropriate. Return only after asserting the actual result.
+- `compare(root)`: check invariants across variants using the captured results; do not omit meaningful regression checks.
+
+The harness resets the app only on a disposable Android emulator, launches it, captures original ADB recordings and diagnostic screenshots/logcat, and runs all cases even when one fails. The compositor retains full recordings, adds labels outside the app area, pads the shorter video, and creates paired screenshot images. It does not automatically synchronize different navigation timings; inspect the native output and the matching checkpoints before claiming validation. The workflow currently uses portrait 720x1280 and density 320; other orientations and iOS need separate validated coverage.
+
+The first scenario is the treadmill/cycling FIT history regression from #6083. Future PRs can add dashboard, settings and classic/modern scenarios without duplicating emulator setup or recording code. Do not copy the history-specific expectations into unrelated scenarios. The scenario and logs must contain only synthetic or sanitized data. This workflow is opt-in and has read-only GitHub permissions; no automatic native runs for unrelated PRs and no branch-protection changes. Use trusted same-repository branches to execute scenario code.
+
+Unit checks run when the infrastructure changes. A passing harness check or job alone is not a substitute for inspecting the real recordings. Keep the Testing section and review requirement described above.
