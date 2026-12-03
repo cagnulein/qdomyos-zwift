@@ -159,11 +159,11 @@
     // The track split at the current place: the part already ridden and the part ahead. The line is the one
     // QZ rides (gpx::open in gpx.cpp): the trkpt points of the file in order, one line through all its
     // segments, with what QZ adds itself - the way back with "gpx_loop", the piece from the finish to the start
-    // when they are less than 300 m apart (QZ does not add this piece with "treadmill_force_speed" on a
-    // treadmill: the page does not know the device, and the piece then stays see-through). The place is looked
-    // for on the pieces just past the last one found, so that the start and the finish of a loop, or the two
-    // ways of an out-and-back route, are not mixed up; on the whole line only when it is not there (a part of
-    // the workout skipped)
+    // when they are less than 300 m apart (QZ does not add this piece with "treadmill_force_speed" on any
+    // device but a bike: the page does not know the device, and the piece then stays see-through). The place
+    // is looked for on the pieces just past the last one found, so that the start and the finish of a loop, or
+    // the two ways of an out-and-back route, are not mixed up; on the whole line only when it is not there (a
+    // part of the workout skipped)
     const LOOP_LIMIT_M = 300;   // meter_limit_for_auto_loop of gpx.cpp
     const TRACK_AHEAD = 200;    // pieces looked at past the last one
     const TRACK_NEAR_M = 100;   // the current place is on the line when it is this near to it
