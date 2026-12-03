@@ -1,0 +1,23 @@
+name: Native UI harness pilot
+on:
+  push:
+    branches: ['test/reusable-ui-comparison-6087']
+    paths:
+      - '.github/workflows/ui-comparison*.yml'
+      - '.github/scripts/**'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    uses: ./.github/workflows/ui-comparison.yml
+    with:
+      scenario: workout_history_6083
+      before_run: '47079050414'
+      before_sha: '734b4322500779ddcdbc2ef18b2833dcd6c5fd8e'
+      before_source_sha: '734b4322500779ddcdbc2ef18b2833dcd6c5fd8e'
+      after_run: '47150184948'
+      after_sha: 'ea5b7ed5070ad63af2e0d8ae0f92514b9d7e493e'
+      after_source_sha: 'c5fc2a8b18c6fa14855899fb2391d4283b9b081d'
+      fixture_artifact: test_fit_files_and_db
+      api_level: 36
