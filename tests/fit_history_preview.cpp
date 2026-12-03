@@ -39,9 +39,9 @@ int main() {
         }
         const double quantizedAltitude = std::round(altitude * 5) / 5;
         const double value = history.add(distance, quantizedAltitude);
-        if (i == 55) near(value, 5, 2.01);
-        if (i == 110) near(value, 10, 2.01);
-        if (i == 150) near(value, -5, 2.01);
+        if (i >= 45 && i < 70) near(value, 5, 1.01);
+        if (i >= 105 && i < 120) near(value, 10, 1.01);
+        if (i >= 135 && i < 180) near(value, -5, 1.01);
         if (paused) assert(std::isnan(value));
         if (i) std::cout << ",";
         std::cout << "{\"distance\":" << distance / 1000 << ",\"speed\":" << (paused ? 0 : 7.2)
