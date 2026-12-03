@@ -69,6 +69,25 @@ If a trainer or smart roller suddenly applies unexpectedly high physical resista
 
 In another confirmed support case, QZ could see the physical trainer/power source but was not exposing the expected bike data path until **Power Sensor as a Bike** was enabled; after enabling it, the setup began working.
 
+## Can QZ send live cycling cadence and power to an Apple Fitness+ workout using an Apple Watch?
+
+Yes. QZ can expose a standard Bluetooth Cycling Power sensor to the Apple Watch so Fitness+ can receive cycling metrics during its own workout, rather than requiring a separate QZ-recorded Apple Health workout.
+
+A rider using an **Echelon Connect Sport** confirmed this setup with QZ on an iPad and Fitness+ on the iPhone paired with the Apple Watch. After pairing the iPad as a health device on the watch, a 10-minute Fitness+ cycling workout worked and **live cadence (RPM) was displayed directly on the Fitness+ workout screen**.
+
+1. Close the official bike app, connect the bike to QZ on the iPad, and verify that live cadence and power are updating.
+2. In QZ's **Experimental Settings**, enable **Enable Virtual Device** and **Virtual Device Bluetooth**.
+3. Under **Garmin Options**, enable **Garmin Bluetooth Sensor**. Despite its name, this mode exposes a standard Bluetooth Cycling Power sensor on iOS, including cadence. Leave **Bike Power Sensor** off for this setup.
+4. Fully close and restart QZ, reconnect the bike, start pedaling and keep QZ in the foreground.
+5. On the Apple Watch, open **Settings > Bluetooth > Health Devices** and pair the device running QZ (the iPad in the confirmed setup).
+6. Start the Fitness+ cycling workout on the iPhone. A separate workout in the QZ Apple Watch app is not needed.
+
+**Can I swap the iPhone and iPad?** The reversed arrangement (QZ on the iPhone paired with the watch, Fitness+ on the iPad) has not yet been confirmed. The Apple Watch may not discover its own paired iPhone as an external Bluetooth cycling sensor. You can try the same settings, but if the iPhone does not appear under Health Devices, use the confirmed two-device arrangement or run QZ on another compatible device separate from the watch's paired iPhone.
+
+Live cadence was explicitly confirmed in the 10-minute test. Power in the completed Fitness+ workout summary has not yet been separately confirmed. Resistance remains available on QZ's dashboard; do not assume that Fitness+ displays resistance.
+
+See also the [Apple Fitness Plus QZ Integration wiki](https://github.com/cagnulein/qdomyos-zwift/wiki/Apple-Fitness-Plus-QZ-Integration).
+
 ## Can I use an Apple Watch for treadmill cadence while taking heart rate from a chest strap?
 
 Yes. QZ can receive cadence from the QZ Apple Watch app while the watch supplies heart rate from a Bluetooth chest strap paired directly to the Apple Watch.
