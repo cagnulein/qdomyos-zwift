@@ -73,23 +73,46 @@ class HarnessTests(unittest.TestCase):
                 self.assertIn('"font_scale": 1.7',(Path(tmp)/"before-device.json").read_text())
 
     def test_checkpoint_plan_pads_each_segment(self):
-        before = [{"name":"history","seconds":2},{"name":"summary","seconds":5}]
-        after = [{"name":"history","seconds":4},{"name":"summary","seconds":6}]
-        segments = videos.plan_segments(before,after,8,9)
+        before = [{"name":"history","frame":47},{"name":"summary","frame":119}]
+        after = [{"name":"history","frame":95},{"name":"summary","frame":143}]
+        segments = videos.plan_segments(before,after,192,216)
         self.assertEqual([s["label"] for s in segments],["history","summary","end"])
-        self.assertEqual(segments[0]["padding"],[48,0])
-        self.assertEqual(segments[1]["padding"],[0,24])
+        self.assertEqual(segments[0]["padding"],[60,12])
+        self.assertEqual(segments[1]["padding"],[12,36])
         self.assertEqual(segments[2]["padding"],[0,0])
-        self.assertEqual(sum(s["frames"] for s in segments),240)
+        self.assertEqual(sum(s["frames"] for s in segments),264)
+
+    def test_content_matching_uses_actual_frames_not_host_duration(self):
+        frames = [bytes([20]*4)]*5 + [bytes([80]*4)]*5
+        points = [{"name":"history","seconds":8},{"name":"summary","seconds":15},
+                  {"name":"final","seconds":18}]
+        shots = [bytes([21]*4),bytes([80]*4),bytes([80]*4)]
+        matches = videos.match_checkpoints(points,frames,shots)
+        self.assertEqual([p["frame"] for p in matches],[4,9,9])
+        self.assertEqual(matches[0]["pixel_error"],1)
+        plan = videos.plan_segments(matches,matches,10,10)
+        self.assertEqual(plan[-1]["starts"],[9,9])
+        self.assertEqual(plan[-1]["ends"],[10,10])
+        self.assertEqual(plan[-1]["frames"],1+videos.FPS//2)
+
+    def test_content_matching_rejects_missing_or_out_of_order_states(self):
+        frames = [bytes([20]*4)]*3 + [bytes([80]*4)]*3
+        points = [{"name":"a","seconds":1},{"name":"b","seconds":2}]
+        for shots in ([bytes([80]*4),bytes([20]*4)], [bytes([20]*4),bytes([200]*4)]):
+            with self.assertRaises(ValueError):
+                videos.match_checkpoints(points,frames,shots)
 
     def test_invalid_checkpoints_fail_closed(self):
         valid = [{"name":"summary","seconds":2}]
-        for invalid in ([], [{"name":"other","seconds":2}],
-                        [{"name":"summary","seconds":9}],
-                        [{"name":"summary","seconds":float("nan")}],
-                        [{"name":"summary","seconds":2},{"name":"summary","seconds":3}]):
+        for invalid in ([], [{"name":"summary","seconds":float("nan")}],
+                        [{"name":"summary","seconds":2},{"name":"summary","seconds":3}],
+                        [{"name":"a","seconds":3},{"name":"b","seconds":2}]):
             with self.assertRaises(ValueError):
-                videos.plan_segments(valid,invalid,8,8)
+                videos.validate_checkpoints(invalid)
+        with self.assertRaises(ValueError):
+            videos.plan_segments([{"name":"summary","frame":5}],[{"name":"other","frame":5}],10,10)
+        with self.assertRaises(ValueError):
+            videos.plan_segments([{"name":"summary","frame":10}],[{"name":"summary","frame":5}],10,10)
 
     def test_checkpoint_recorded_by_screenshot(self):
         with tempfile.TemporaryDirectory() as tmp:
