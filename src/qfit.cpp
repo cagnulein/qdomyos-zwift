@@ -1477,6 +1477,14 @@ class Listener : public fit::FileIdMesgListener,
             s.heart = record.GetHeartRate();
             s.cadence = record.GetCadence();
             s.distance = record.GetDistance() / 1000;
+            if (record.IsDistanceValid())
+                s.fitPreviewDistance = record.GetDistance();
+            if (record.IsGradeValid())
+                s.fitPreviewGrade = record.GetGrade();
+            if (record.IsEnhancedAltitudeValid())
+                s.fitPreviewAltitude = record.GetEnhancedAltitude();
+            else if (record.IsAltitudeValid())
+                s.fitPreviewAltitude = record.GetAltitude();
             s.speed = record.GetSpeed() * 3.6;
             s.watt = record.GetPower();
             s.resistance = record.GetResistance();
@@ -1515,8 +1523,15 @@ class Listener : public fit::FileIdMesgListener,
         printf("   Field Number: %d\n", desc.GetFieldDefinitionNumber());
     }
 
+    double fitPreviewTotalAscent = std::numeric_limits<double>::quiet_NaN();
+
     void OnMesg(fit::SessionMesg &mesg) override {
         printf("Session Message:\n");
+        if (mesg.IsTotalAscentValid()) {
+            if (!std::isfinite(fitPreviewTotalAscent))
+                fitPreviewTotalAscent = 0.0;
+            fitPreviewTotalAscent += mesg.GetTotalAscent();
+        }
         
         // Extract sport type from SessionMesg
         if (sport != nullptr && mesg.IsSportValid()) {
@@ -1604,6 +1619,8 @@ void qfit::open(const QString &filename, QList<SessionLine> *output, FIT_SPORT *
     mesgBroadcaster.AddListener((fit::SessionMesgListener &)listener);
     mesgBroadcaster.AddListener((fit::MesgListener &)listener);
     decode.Read(&s, &mesgBroadcaster, &mesgBroadcaster, &listener);
+    if (output && !output->isEmpty())
+        output->last().fitPreviewTotalAscent = listener.fitPreviewTotalAscent;
 
     file.close();
 }
