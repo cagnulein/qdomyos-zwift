@@ -4,7 +4,6 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import re
 import subprocess
 import time
 
@@ -18,22 +17,41 @@ def sha256(path):
     with path.open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
+def is_sha(value):
+    return len(value) == 40 and all(c in "0123456789abcdef" for c in value)
+
+def strip_ansi(value):
+    # Skip CSI sequences, without interpreting or displaying control characters.
+    result = []
+    i = 0
+    while i < len(value):
+        if value.startswith("\x1b[", i):
+            i += 2
+            while i < len(value) and " " <= value[i] <= "?":
+                i += 1
+            if i < len(value) and "@" <= value[i] <= "~":
+                i += 1
+        else:
+            result.append(value[i])
+            i += 1
+    return "".join(result)
+
 def checkout_sha(log):
     # actions/checkout prints git log -1 --format='%H' then the checked-out SHA.
     # Limit to the first checkout, before any submodule/repository checkout.
-    log = re.sub(r"\x1b\[[0-?]*[ -/]*[@-~]", "", log)
-    for index, line in enumerate(log.splitlines()):
+    lines = strip_ansi(log).splitlines()
+    for index, line in enumerate(lines):
         if "git log -1 --format" in line and "%H" in line:
-            lines = log.splitlines()
             for following in lines[index+1:index+5]:
-                match = re.search(r"(?:^|[\s'])((?:[0-9a-f]{40}))(?:['\s]|$)", following)
-                if match:
-                    return match.group(1)
+                for token in following.split():
+                    candidate = token.strip("'")
+                    if is_sha(candidate):
+                        return candidate
             break
     raise RuntimeError("Cannot establish actual Android checkout SHA from build log")
 
 def validate(run_id, head, source):
-    if not re.fullmatch(r"[0-9]+", run_id) or not all(re.fullmatch(r"[0-9a-f]{40}", s) for s in (head, source)):
+    if not (run_id.isascii() and run_id.isdigit()) or not all(is_sha(s) for s in (head, source)):
         raise ValueError("Provide numeric run IDs and full lowercase commit SHAs")
 
 def download_variant(repo, variant, fixture_artifact=""):
