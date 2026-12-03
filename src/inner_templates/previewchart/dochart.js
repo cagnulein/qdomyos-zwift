@@ -284,7 +284,7 @@ function process_arr(arr) {
     $('.summary_cadence_max').text(Math.floor(cadence_max) + ' ' + t('unit.rpm', 'rpm'));
     $('.summary_resistance_avg').text(avgResistance + ' ' + t('unit.level', 'lvl'));
     // No resistance samples (e.g. a treadmill workout): hide the cell instead of "0 lvl"
-    $('.summary_resistance_avg, td[data-i18n="chart.avgResistance"]').css('visibility', validResistance > 0 ? '' : 'hidden');
+    $('.summary_resistance_avg, .summary_resistance_label').css('visibility', validResistance > 0 ? '' : 'hidden');
     // Same for the resistance charts: hide a chart without a single value above zero.
     // The saved workout carries no Peloton resistance, so that chart was always empty here.
     var hasPelotonResistance = false;
@@ -301,6 +301,8 @@ function process_arr(arr) {
     $('.summary_speed_avg').text((speed_avg * miles).toFixed(1) + ' ' + (miles === 1 ? t('unit.kmh', 'km/h') : t('unit.mph', 'mph')));
     $('.summary_speed_max').text((speed_max * miles).toFixed(1) + ' ' + (miles === 1 ? t('unit.kmh', 'km/h') : t('unit.mph', 'mph')));
     const showAscent = sport === 'running' && totalAscent !== null;
+    // Reuse the resistance slot directly below Distance, without adding table rows.
+    $('.summary_resistance_avg, .summary_resistance_label').toggle(!showAscent);
     $('.summary_elevation_row').toggle(showAscent);
     $('.summary_elevation').text(showAscent ? Math.round(totalAscent * (miles === 1 ? 1 : 3.28084)) + ' ' + (miles === 1 ? 'm' : 'ft') : '');
     const showGradeAxis = sport === 'running' && inclination.some(point => point.y !== null);
