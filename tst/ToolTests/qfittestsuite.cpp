@@ -175,10 +175,13 @@ void QFitTestSuite::test_recordAltitudeIncludesDescent() {
 
     ASSERT_EQ(decoded.size(), 4);
     const double expectedNetElevation[] = {0.0, 10.0, 5.0, 15.0};
+    EXPECT_NEAR(decoded.last().fitPreviewTotalAscent, 20.0, 0.1);
     for (int i = 0; i < 4; ++i) {
         EXPECT_FALSE(decoded.at(i).coordinate.isValid())
             << "A FIT record without GPS positions must not acquire a valid coordinate";
         EXPECT_NEAR(decoded.at(i).elevationGain, expectedNetElevation[i], 0.25);
+        EXPECT_NEAR(decoded.at(i).fitPreviewAltitude, expectedNetElevation[i], 0.25);
+        EXPECT_NEAR(decoded.at(i).fitPreviewDistance, i * 10.0, 0.1);
     }
 }
 
@@ -218,6 +221,7 @@ void QFitTestSuite::test_recordGpsCoordinatesRoundTrip() {
         EXPECT_NEAR(actual.latitude(), coordinates[i].latitude(), 0.00001);
         EXPECT_NEAR(actual.longitude(), coordinates[i].longitude(), 0.00001);
         EXPECT_NEAR(actual.altitude(), coordinates[i].altitude(), 0.25);
+        EXPECT_NEAR(decoded.at(i).fitPreviewAltitude, coordinates[i].altitude(), 0.25);
     }
 }
 
