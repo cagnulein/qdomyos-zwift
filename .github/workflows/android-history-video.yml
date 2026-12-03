@@ -18,7 +18,7 @@ permissions:
 jobs:
   compare:
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - name: Fetch exact master and PR builds and generated FIT
@@ -26,11 +26,28 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           test "$(gh api repos/${{ github.repository }}/actions/runs/47079050414 --jq .head_sha)" = 734b4322500779ddcdbc2ef18b2833dcd6c5fd8e
-          test "$(gh api repos/${{ github.repository }}/actions/runs/47087120793 --jq .head_sha)" = fffe681e6b6620efa8a253448880f46431b53fc6
+          after_run=47150184948
+          after_sha=ea5b7ed5070ad63af2e0d8ae0f92514b9d7e493e
+          test "$(gh api repos/${{ github.repository }}/actions/runs/$after_run --jq .head_sha)" = "$after_sha"
+          # The Android APK and native test fixture may become available before all CI jobs finish.
+          deadline=$((SECONDS+3600))
+          while :; do
+            names=$(gh api --paginate repos/${{ github.repository }}/actions/runs/$after_run/artifacts --jq '.artifacts[] | select(.expired == false) | .name')
+            if grep -Fxq fdroid-android-trial <<< "$names" && grep -Fxq test_fit_files_and_db <<< "$names"; then break; fi
+            status=$(gh api repos/${{ github.repository }}/actions/runs/$after_run --jq .status)
+            if [ "$status" = completed ] || [ "$SECONDS" -ge "$deadline" ]; then
+              echo "Exact PR build or native FIT artifacts unavailable" >&2; exit 1
+            fi
+            sleep 30
+          done
           gh run download 47079050414 -n fdroid-android-trial -D before-apk
-          gh run download 47087120793 -n fdroid-android-trial -D after-apk
-          gh run download 47087120793 -n test_fit_files_and_db -D fit-fixtures
+          gh run download "$after_run" -n fdroid-android-trial -D after-apk
+          gh run download "$after_run" -n test_fit_files_and_db -D fit-fixtures
           test -f fit-fixtures/history_treadmill.fit
+          test -f fit-fixtures/history_bike.fit
+          mkdir -p android-history-evidence
+          printf 'master_run=47079050414\nmaster_sha=734b4322500779ddcdbc2ef18b2833dcd6c5fd8e\npr_run=%s\npr_sha=%s\n' "$after_run" "$after_sha" > android-history-evidence/builds.txt
+          sha256sum fit-fixtures/history_{treadmill,bike}.fit >> android-history-evidence/builds.txt
           ls -l before-apk after-apk fit-fixtures
       - name: Enable KVM
         run: |
@@ -57,20 +74,32 @@ jobs:
             adb shell settings put global hide_error_dialogs 1
             adb shell wm size 720x1280
             adb shell wm density 320
-            before_status=0; python .github/scripts/android_history_video.py before before-apk/android-debug.apk fit-fixtures/history_treadmill.fit || before_status=$?; echo $before_status > before-status.txt
-            after_status=0; python .github/scripts/android_history_video.py after after-apk/android-debug.apk fit-fixtures/history_treadmill.fit || after_status=$?; echo $after_status > after-status.txt
-            test "$(cat before-status.txt)" = 0 && test "$(cat after-status.txt)" = 0
+            for sport in treadmill bike; do for variant in before after; do status=0; python .github/scripts/android_history_video.py "$variant" "$variant-apk/android-debug.apk" "fit-fixtures/history_$sport.fit" || status=$?; echo "$status" > "$sport-$variant-status.txt"; done; done
+            for sport in treadmill bike; do for variant in before after; do test "$(cat "$sport-$variant-status.txt")" = 0 || exit 1; done; done
+      - name: Assert cycling data unchanged between exact APKs
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("android-history-evidence/bike")
+          before, after = [json.loads((root / (v + "-chart.json")).read_text()) for v in ("before", "after")]
+          for key in ("summary", "bikeSeries", "speed", "grade", "rows", "resistanceVisible", "gradeAxis", "gradeVisible", "ascentVisible"):
+              assert before[key] == after[key], f"Cycling regression: {key}"
+          print("Cycling summary and chart data unchanged across APKs")
+          PY
       - name: Combine original recordings side by side
         if: always()
         run: |
-          if [ -s android-history-evidence/before.mp4 ] && [ -s android-history-evidence/after.mp4 ]; then
-            duration=$(for video in android-history-evidence/{before,after}.mp4; do ffprobe -v error -show_entries format=duration -of csv=p=0 "$video"; done | sort -n | tail -1)
-            ffmpeg -y -i android-history-evidence/before.mp4 -i android-history-evidence/after.mp4 -filter_complex "[0:v]setpts=PTS-STARTPTS,fps=24,scale=720:1280,drawbox=x=0:y=0:w=iw:h=60:color=black@0.8:t=fill,drawtext=text='BEFORE - master':fontcolor=white:fontsize=30:x=(w-tw)/2:y=15,tpad=stop_mode=clone:stop_duration=180[a];[1:v]setpts=PTS-STARTPTS,fps=24,scale=720:1280,drawbox=x=0:y=0:w=iw:h=60:color=black@0.8:t=fill,drawtext=text='AFTER - PR 6083':fontcolor=white:fontsize=30:x=(w-tw)/2:y=15,tpad=stop_mode=clone:stop_duration=180[b];[a][b]hstack=inputs=2[v]" -map '[v]' -t "$duration" -c:v libx264 -pix_fmt yuv420p -crf 22 android-history-evidence/before-after.mp4
-          fi
+          for sport in treadmill bike; do
+            dir="android-history-evidence/$sport"
+            if [ ! -s "$dir/before.mp4" ] || [ ! -s "$dir/after.mp4" ]; then echo "Missing native recording: $sport"; exit 1; fi
+            duration=$(for video in "$dir"/{before,after}.mp4; do ffprobe -v error -show_entries format=duration -of csv=p=0 "$video"; done | sort -n | tail -1)
+            ffmpeg -y -i "$dir/before.mp4" -i "$dir/after.mp4" -filter_complex "[0:v]setpts=PTS-STARTPTS,fps=24,scale=720:1280,drawbox=x=0:y=0:w=iw:h=60:color=black@0.8:t=fill,drawtext=text='BEFORE - master':fontcolor=white:fontsize=30:x=(w-tw)/2:y=15,tpad=stop_mode=clone:stop_duration=180[a];[1:v]setpts=PTS-STARTPTS,fps=24,scale=720:1280,drawbox=x=0:y=0:w=iw:h=60:color=black@0.8:t=fill,drawtext=text='AFTER - PR 6083':fontcolor=white:fontsize=30:x=(w-tw)/2:y=15,tpad=stop_mode=clone:stop_duration=180[b];[a][b]hstack=inputs=2[v]" -map '[v]' -t "$duration" -c:v libx264 -pix_fmt yuv420p -crf 22 "$dir/before-after.mp4"
+          done
       - name: Upload videos, native screenshots and chart assertions
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: android-history-before-after
+          name: android-history-treadmill-bike-before-after
           path: android-history-evidence/
           if-no-files-found: warn
