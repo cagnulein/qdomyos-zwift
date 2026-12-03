@@ -19,6 +19,7 @@
 #include <QQmlFile>
 #include <algorithm>
 #include <limits>
+#include <cmath>
 #ifdef Q_HTTPSERVER
 #include "webserverinfosender.h"
 #endif
@@ -2128,6 +2129,14 @@ void TemplateInfoSenderBuilder::previewSessionOnChart(QList<SessionLine> *sessio
     itemTemplate[QStringLiteral("cadence_max")] = maxCadence;
     itemTemplate[QStringLiteral("workoutStartDate")] = workoutStartDateFormatted;
     
+    // Only the history preview uses these FIT fields. Never modify SessionLine's live metrics.
+    const bool running = sport == FIT_SPORT_RUNNING || sport == FIT_SPORT_WALKING;
+    if (running && std::isfinite(session->last().fitPreviewTotalAscent))
+        itemTemplate[QStringLiteral("total_ascent")] = session->last().fitPreviewTotalAscent;
+    int gradeAnchor = 0;
+    int sampleIndex = 0;
+    constexpr double gradeWindowMetres = 10.0;
+
     // Simple optimized loop - no coordinates
     for (const SessionLine &s : *session) {
         QJsonObject item = itemTemplate; // Copy template (includes workoutStartDate)
@@ -2155,8 +2164,33 @@ void TemplateInfoSenderBuilder::previewSessionOnChart(QList<SessionLine> *sessio
             item[QStringLiteral("resistance")] = s.resistance;
             item[QStringLiteral("strokescount")] = static_cast<int>(s.totalStrokes);
             item[QStringLiteral("strokeslength")] = static_cast<double>(s.avgStrokesLength);
-        } else if (sport == FIT_SPORT_RUNNING || sport == FIT_SPORT_WALKING) {
-            item[QStringLiteral("inclination")] = s.inclination;
+        } else if (running) {
+            // FIT altitude has 0.2 m resolution: a distance window is more stable than
+            // differentiating adjacent one-second samples. Missing data, pauses and resets
+            // must not create artificial slopes. Prefer an actual grade when supplied.
+            const double distance = s.fitPreviewDistance;
+            const double altitude = s.fitPreviewAltitude;
+            const bool validSample = std::isfinite(distance) && std::isfinite(altitude);
+            bool moving = false;
+            if (sampleIndex > 0) {
+                const SessionLine &previous = session->at(sampleIndex - 1);
+                moving = validSample && std::isfinite(previous.fitPreviewDistance) &&
+                         distance > previous.fitPreviewDistance;
+                if (!validSample || !std::isfinite(previous.fitPreviewAltitude) ||
+                    !std::isfinite(previous.fitPreviewDistance) || distance < previous.fitPreviewDistance)
+                    gradeAnchor = sampleIndex;
+            }
+            if (std::isfinite(s.fitPreviewGrade)) {
+                item[QStringLiteral("inclination")] = s.fitPreviewGrade;
+            } else if (moving) {
+                while (gradeAnchor + 1 < sampleIndex &&
+                       distance - session->at(gradeAnchor + 1).fitPreviewDistance >= gradeWindowMetres)
+                    ++gradeAnchor;
+                const SessionLine &anchor = session->at(gradeAnchor);
+                const double delta = distance - anchor.fitPreviewDistance;
+                if (delta >= gradeWindowMetres && std::isfinite(anchor.fitPreviewAltitude))
+                    item[QStringLiteral("inclination")] = 100.0 * (altitude - anchor.fitPreviewAltitude) / delta;
+            }
             item[QStringLiteral("stridelength")] = s.instantaneousStrideLengthCM;
             item[QStringLiteral("groundcontact")] = s.groundContactMS;
             item[QStringLiteral("verticaloscillation")] = s.verticalOscillationMM;
@@ -2167,6 +2201,7 @@ void TemplateInfoSenderBuilder::previewSessionOnChart(QList<SessionLine> *sessio
         }
         
         previewSessionArray.append(item);
+        ++sampleIndex;
         processedItems++;
         
         // Log progress every 1000 items
