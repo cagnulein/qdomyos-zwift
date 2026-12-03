@@ -1068,14 +1068,12 @@ void horizontreadmill::update() {
         }
         if (requestInclination != -100) {
             // The generic override table only covers 0..15%. Do not clamp ZIPRO Shred's
-            // higher FTMS grades through the reverse lookup. FIT3000 also accepts
-            // signed whole-percent targets outside the calibration table.
+            // higher FTMS grades through the reverse lookup.
             const bool fit3000 = bluetoothDevice.name().compare(QStringLiteral("FIT3000"), Qt::CaseInsensitive) == 0;
             if (!adidas_treadmill && (!FS_TREADMILL || !areInclinationSettingsDefault()) &&
-                !(zipro_shred_treadmill && requestInclination > 15.0) &&
-                !(fit3000 && (requestInclination < 0.0 || requestInclination > 15.0 || areInclinationSettingsDefault()))) {
+                !(zipro_shred_treadmill && requestInclination > 15.0)) {
                 requestInclination = treadmillInclinationOverrideReverse(requestInclination,
-                                                                          ks_esp_treadmill ? maxInclination : 15.0);
+                                                                          (ks_esp_treadmill || fit3000) ? maxInclination : 15.0);
             }
 
             // this treadmill doesn't send the incline, so i'm forcing it manually
@@ -1088,7 +1086,7 @@ void horizontreadmill::update() {
                 requestInclination = minInclination;
             else {
                 // the treadmill accepts only .5 steps
-                requestInclination = fit3000 ? std::round(requestInclination) : std::llround(requestInclination * 2) / 2.0;
+                requestInclination = std::llround(requestInclination * 2) / 2.0;
                 if (moovio_lynx_konect_2_0) {
                     const double currentInclinationValue = currentInclination().value();
                     requestInclination = requestInclination > currentInclinationValue ? qCeil(requestInclination)
@@ -3007,6 +3005,7 @@ void horizontreadmill::deviceDiscovered(const QBluetoothDeviceInfo &device) {
             // Keep the generic FTMS request-control/start sequence unchanged.
             minInclination = -6.0;
             maxInclination = 48.0;
+            settings.setValue(QZSettings::treadmill_step_incline, 1.0);
             qDebug() << QStringLiteral("FIT3000 treadmill: -6..48 inclination enabled");
         } else if (device.name().startsWith(QStringLiteral("FS-"))) {
             qDebug() << QStringLiteral("FS- treadmill found");
