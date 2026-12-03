@@ -302,7 +302,7 @@ function process_arr(arr) {
     $('.summary_speed_max').text((speed_max * miles).toFixed(1) + ' ' + (miles === 1 ? t('unit.kmh', 'km/h') : t('unit.mph', 'mph')));
     const showAscent = sport === 'running' && totalAscent !== null;
     $('.summary_elevation_row').toggle(showAscent);
-    $('.summary_elevation').text(showAscent ? Math.round(totalAscent * (miles === 1 ? 1 : 3.28084)) + ' ' + (miles === 1 ? t('unit.m', 'm') : t('unit.ft', 'ft')) : '');
+    $('.summary_elevation').text(showAscent ? Math.round(totalAscent * (miles === 1 ? 1 : 3.28084)) + ' ' + (miles === 1 ? 'm' : 'ft') : '');
     const showGradeAxis = sport === 'running' && inclination.some(point => point.y !== null);
 
     const backgroundFill = {
@@ -1050,7 +1050,7 @@ function process_arr(arr) {
                 {
                     backgroundColor: window.chartColors.green,
                     borderColor: window.chartColors.green,
-                    label: t('metric.inclinationTitle', 'Inclination') + ' (%)',
+                    label: showGradeAxis ? t('chart.inclinationPercent', 'Inclination (%)') : t('metric.inclinationTitle', 'Inclination'),
                     yAxisID: showGradeAxis ? 'grade' : 'y',
                     //cubicInterpolationMode: 'monotone',
                     data: inclination,
