@@ -1,0 +1,66 @@
+name: Android history before-after video
+
+on:
+  push:
+    branches: ['test/workout-history-android-video-6083']
+    paths:
+      - '.github/workflows/android-history-video.yml'
+      - '.github/scripts/android_history_video.py'
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch exact master and PR builds and generated FIT
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh api repos/${{ github.repository }}/actions/runs/47079050414 --jq .head_sha)" = 734b4322500779ddcdbc2ef18b2833dcd6c5fd8e
+          test "$(gh api repos/${{ github.repository }}/actions/runs/47087120793 --jq .head_sha)" = fffe681e6b6620efa8a253448880f46431b53fc6
+          gh run download 47079050414 -n fdroid-android-trial -D before-apk
+          gh run download 47087120793 -n fdroid-android-trial -D after-apk
+          gh run download 47087120793 -n test_fit_files_and_db -D fit-fixtures
+          test -f fit-fixtures/history_treadmill.fit
+          ls -l before-apk after-apk fit-fixtures
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install websocket-client==1.8.0
+      - name: Record real Android app before and after (API 36)
+        uses: ReactiveCircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: Nexus 6
+          disable-animations: true
+          script: |
+            adb shell settings put global hide_error_dialogs 1
+            adb shell wm size 720x1280
+            adb shell wm density 320
+            python .github/scripts/android_history_video.py before before-apk/android-debug.apk fit-fixtures/history_treadmill.fit
+            python .github/scripts/android_history_video.py after after-apk/android-debug.apk fit-fixtures/history_treadmill.fit
+      - name: Combine original recordings side by side
+        if: always()
+        run: |
+          if [ -s android-history-evidence/before.mp4 ] && [ -s android-history-evidence/after.mp4 ]; then
+            ffmpeg -y -i android-history-evidence/before.mp4 -i android-history-evidence/after.mp4 -filter_complex "[0:v]setpts=PTS-STARTPTS,fps=24,scale=720:1280,drawbox=x=0:y=0:w=iw:h=60:color=black@0.8:t=fill,drawtext=text='BEFORE - master':fontcolor=white:fontsize=30:x=(w-tw)/2:y=15,tpad=stop_mode=clone:stop_duration=180[a];[1:v]setpts=PTS-STARTPTS,fps=24,scale=720:1280,drawbox=x=0:y=0:w=iw:h=60:color=black@0.8:t=fill,drawtext=text='AFTER - PR 6083':fontcolor=white:fontsize=30:x=(w-tw)/2:y=15,tpad=stop_mode=clone:stop_duration=180[b];[a][b]hstack=inputs=2[v]" -map '[v]' -t 45 -c:v libx264 -pix_fmt yuv420p -crf 22 android-history-evidence/before-after.mp4
+          fi
+      - name: Upload videos, native screenshots and chart assertions
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-history-before-after
+          path: android-history-evidence/
+          if-no-files-found: warn
