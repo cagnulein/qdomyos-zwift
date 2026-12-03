@@ -363,6 +363,38 @@ Vuoi attivare i servizi necessari?</translation>
         <source>Give load control back to the app</source>
         <translation>Restituisce il controllo del carico all&apos;app</translation>
     </message>
+    <message>
+        <source>Tile size</source>
+        <translation>Dimensione riquadri</translation>
+    </message>
+    <message>
+        <source>Tiles per row: %1</source>
+        <translation>Riquadri per riga: %1</translation>
+    </message>
+    <message>
+        <source>Larger tiles</source>
+        <translation>Riquadri più grandi</translation>
+    </message>
+    <message>
+        <source>Smaller tiles</source>
+        <translation>Riquadri più piccoli</translation>
+    </message>
+    <message>
+        <source>Available tiles</source>
+        <translation>Riquadri disponibili</translation>
+    </message>
+    <message>
+        <source>Tap a tile to add it at the end</source>
+        <translation>Tocca un riquadro per aggiungerlo alla fine</translation>
+    </message>
+    <message>
+        <source>Add tile: %1</source>
+        <translation>Aggiungi riquadro: %1</translation>
+    </message>
+    <message>
+        <source>Remove tile: %1</source>
+        <translation>Rimuovi riquadro: %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -5037,6 +5069,10 @@ Consentire a QZ di modificare questo valore?
     <message>
         <source>Rower</source>
         <translation>Vogatore</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Fatto</translation>
     </message>
 </context>
 <context>

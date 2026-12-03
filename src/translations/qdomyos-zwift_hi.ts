@@ -344,6 +344,38 @@ Would you like to enable the required services?</source>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>QZ की मुख्य स्क्रीन, साइड मेनू, सेटिंग्स और विज़ार्ड का नया रूप है। आप सेटिंग्स &gt; सामान्य UI विकल्प में कभी भी पुराने रूप पर लौट सकते हैं।</translation>
     </message>
+    <message>
+        <source>Tile size</source>
+        <translation>टाइल का आकार</translation>
+    </message>
+    <message>
+        <source>Tiles per row: %1</source>
+        <translation>प्रति पंक्ति टाइल: %1</translation>
+    </message>
+    <message>
+        <source>Larger tiles</source>
+        <translation>बड़ी टाइलें</translation>
+    </message>
+    <message>
+        <source>Smaller tiles</source>
+        <translation>छोटी टाइलें</translation>
+    </message>
+    <message>
+        <source>Available tiles</source>
+        <translation>उपलब्ध टाइलें</translation>
+    </message>
+    <message>
+        <source>Tap a tile to add it at the end</source>
+        <translation>टाइल को अंत में जोड़ने के लिए उस पर टैप करें</translation>
+    </message>
+    <message>
+        <source>Add tile: %1</source>
+        <translation>टाइल जोड़ें: %1</translation>
+    </message>
+    <message>
+        <source>Remove tile: %1</source>
+        <translation>टाइल हटाएँ: %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -4910,6 +4942,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Try the new interface</source>
         <translation>नया इंटरफ़ेस आज़माएँ</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>हो गया</translation>
     </message>
 </context>
 <context>

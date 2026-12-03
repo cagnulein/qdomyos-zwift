@@ -363,6 +363,38 @@ Would you like to enable the required services?</source>
         <source>Give load control back to the app</source>
         <translation>부하 제어를 앱에 돌려줍니다</translation>
     </message>
+    <message>
+        <source>Tile size</source>
+        <translation>타일 크기</translation>
+    </message>
+    <message>
+        <source>Tiles per row: %1</source>
+        <translation>한 줄 타일 수: %1</translation>
+    </message>
+    <message>
+        <source>Larger tiles</source>
+        <translation>타일 크게</translation>
+    </message>
+    <message>
+        <source>Smaller tiles</source>
+        <translation>타일 작게</translation>
+    </message>
+    <message>
+        <source>Available tiles</source>
+        <translation>추가할 수 있는 타일</translation>
+    </message>
+    <message>
+        <source>Tap a tile to add it at the end</source>
+        <translation>타일을 탭하면 끝에 추가됩니다</translation>
+    </message>
+    <message>
+        <source>Add tile: %1</source>
+        <translation>타일 추가: %1</translation>
+    </message>
+    <message>
+        <source>Remove tile: %1</source>
+        <translation>타일 제거: %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -5029,6 +5061,10 @@ QZ가 이 값을 변경하도록 허용하시겠습니까?
     <message>
         <source>Rower</source>
         <translation>로잉머신</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>완료</translation>
     </message>
 </context>
 <context>

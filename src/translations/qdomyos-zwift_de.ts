@@ -363,6 +363,38 @@ Möchten Sie die erforderlichen Dienste aktivieren?</translation>
         <source>Give load control back to the app</source>
         <translation>Gibt die Laststeuerung an die App zurück</translation>
     </message>
+    <message>
+        <source>Tile size</source>
+        <translation>Kachelgröße</translation>
+    </message>
+    <message>
+        <source>Tiles per row: %1</source>
+        <translation>Kacheln pro Reihe: %1</translation>
+    </message>
+    <message>
+        <source>Larger tiles</source>
+        <translation>Größere Kacheln</translation>
+    </message>
+    <message>
+        <source>Smaller tiles</source>
+        <translation>Kleinere Kacheln</translation>
+    </message>
+    <message>
+        <source>Available tiles</source>
+        <translation>Verfügbare Kacheln</translation>
+    </message>
+    <message>
+        <source>Tap a tile to add it at the end</source>
+        <translation>Tippe auf eine Kachel, um sie am Ende hinzuzufügen</translation>
+    </message>
+    <message>
+        <source>Add tile: %1</source>
+        <translation>Kachel hinzufügen: %1</translation>
+    </message>
+    <message>
+        <source>Remove tile: %1</source>
+        <translation>Kachel entfernen: %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -5037,6 +5069,10 @@ Darf QZ diesen Wert ändern?
     <message>
         <source>Rower</source>
         <translation>Rudergerät</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Fertig</translation>
     </message>
 </context>
 <context>

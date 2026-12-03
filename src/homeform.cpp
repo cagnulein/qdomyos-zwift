@@ -13,6 +13,7 @@
 #ifdef Q_OS_ANDROID
 #include "keepawakehelper.h"
 #include <jni.h>
+#include <QAccessible>
 #include <QAndroidJniObject>
 #endif
 #include "fitdatabaseprocessor.h"
@@ -2716,6 +2717,23 @@ void homeform::announceForAccessibility(const QString &text) {
 #endif
 }
 
+// The page puts TalkBack's focus back after it made its items again (the edit mode of the home page,
+// a tile added or removed: the focused button is gone, and TalkBack went back to the top of the
+// page)
+void homeform::accessibilityFocus(QObject *item) {
+#ifdef Q_OS_ANDROID
+    if (!item || !QAccessible::isActive())
+        return;
+    QAccessibleInterface *iface = QAccessible::queryAccessibleInterface(item);
+    if (!iface || !iface->isValid())
+        return;
+    QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity", "accessibilityFocus",
+                                              "(I)V", jint(QAccessible::uniqueId(iface)));
+#else
+    Q_UNUSED(item)
+#endif
+}
+
 void homeform::onTrainingProgramIntervalTransition() {
     QSettings settings;
     if (settings.value(QZSettings::trainprogram_sound_on_segment,
@@ -3166,1018 +3184,1087 @@ void homeform::updateFloatingMetrics() {
 }
 
 void homeform::sortTiles() {
+    // Language and units may have changed in the settings; a device renames some tiles below
+    setTileNames();
+
+    QList<QObject *> list;
+    if (!fillTiles(list, false))
+        return;
+    dataList = list;
+
+    engine->rootContext()->setContextProperty(QStringLiteral("appModel"), QVariant::fromValue(dataList));
+    emit tilesSorted();
+}
+
+void homeform::addTile(QList<QObject *> &list, DataObject *tile, const QString &enabledKey, const QString &orderKey) {
+    list.append(tile);
+    m_tileKeys.insert(tile, qMakePair(enabledKey, orderKey));
+}
+
+// Edit mode of the home page (modern look): the tiles of this device type that are off.
+// One entry per settings key: the two gear tiles share theirs and are shown as one
+QVariantList homeform::hiddenTiles() {
+    QList<QObject *> all;
+    QVariantList out;
+    if (!fillTiles(all, true))
+        return out;
+    QSet<QString> keys;
+    for (QObject *o : dataList)
+        keys.insert(m_tileKeys.value(o).first);
+    for (QObject *o : all) {
+        const QString key = m_tileKeys.value(o).first;
+        // a tile the device hides (visibleItem) would take an empty place once added
+        if (key.isEmpty() || keys.contains(key) || !static_cast<DataObject *>(o)->visibleItem())
+            continue;
+        keys.insert(key);
+        out.append(QVariant::fromValue(o));
+    }
+    return out;
+}
+
+QString homeform::tileEnabledKey(QObject *tile) const { return m_tileKeys.value(tile).first; }
+
+// A tile on (at the end of the tiles shown) or off, from the edit mode of the home page.
+// The grid is rebuilt once this call has returned (queued, not at once): the call comes from a
+// delegate of the model being replaced. Queued, not 100 ms later as after moveTile(): a second
+// tap a moment later counts the places the first one gave
+void homeform::setTileEnabled(QObject *tile, bool enabled) {
+    if (!tile || !m_tileKeys.contains(tile))
+        return;
+    const QPair<QString, QString> keys = m_tileKeys.value(tile);
+    QSettings settings;
+    qDebug() << "setTileEnabled" << static_cast<DataObject *>(tile)->name() << enabled << keys.first;
+    if (enabled) {
+        // after the last tile shown: one past the highest place of the enabled tiles (gridId is
+        // the place sortTiles() used, with the default order of this device type when the key
+        // is not stored), within the 100 places sortTiles() reads
+        int last = -1;
+        for (QObject *o : dataList)
+            last = qMax(last, static_cast<DataObject *>(o)->gridId());
+        // Tiles that share one order key take places one after another up to the key: Gears + and
+        // Gears - (tile_biggears_order) stand at key - 1 and key, so the key of the pair is one more
+        // past the last place, or one of them lands on the place of the last tile
+        int sharing = 0;
+        for (auto it = m_tileKeys.constBegin(); it != m_tileKeys.constEnd(); ++it)
+            if (it.value().second == keys.second)
+                sharing++;
+        settings.setValue(keys.second, qMin(last + qMax(1, sharing), 99));
+    }
+    settings.setValue(keys.first, enabled);
+    QMetaObject::invokeMethod(this, &homeform::sortTiles, Qt::QueuedConnection);
+}
+
+// The tiles of the current device type in their order: the enabled ones, or with all every tile
+// the type can show (the tiles to add in the edit mode of the home page). The keys of each
+// tile are kept for setTileEnabled(). False with no device yet
+bool homeform::fillTiles(QList<QObject *> &list, bool all) {
 
     QSettings settings;
     bool pelotoncadence =
         settings.value(QZSettings::bike_cadence_sensor, QZSettings::default_bike_cadence_sensor).toBool();
 
-    // Language and units may have changed in the settings; a device renames some tiles below
-    setTileNames();
-
     if (!bluetoothManager || !bluetoothManager->device())
-        return;
-
-    dataList.clear();
+        return false;
 
     if (bluetoothManager->device()->deviceType() == TREADMILL) {
         for (int i = 0; i < 100; i++) {
-            if (settings.value(QZSettings::tile_speed_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_speed_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_speed_order, 0).toInt() == i) {
 
                 speed->setGridId(i);
-                dataList.append(speed);
+                addTile(list, speed, QZSettings::tile_speed_enabled, QZSettings::tile_speed_order);
             }
 
-            if (settings.value(QZSettings::tile_inclination_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_inclination_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_inclination_order, 0).toInt() == i) {
                 inclination->setGridId(i);
-                dataList.append(inclination);
+                addTile(list, inclination, QZSettings::tile_inclination_enabled, QZSettings::tile_inclination_order);
             }
 
-            if (settings.value(QZSettings::tile_elevation_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_elevation_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_elevation_order, 0).toInt() == i) {
                 elevation->setGridId(i);
-                dataList.append(elevation);
+                addTile(list, elevation, QZSettings::tile_elevation_enabled, QZSettings::tile_elevation_order);
             }
 
-            if (settings.value(QZSettings::tile_elapsed_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_elapsed_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_elapsed_order, 0).toInt() == i) {
                 elapsed->setGridId(i);
-                dataList.append(elapsed);
+                addTile(list, elapsed, QZSettings::tile_elapsed_enabled, QZSettings::tile_elapsed_order);
             }
 
-            if (settings.value(QZSettings::tile_moving_time_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_moving_time_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_moving_time_order, 19).toInt() == i) {
                 moving_time->setGridId(i);
-                dataList.append(moving_time);
+                addTile(list, moving_time, QZSettings::tile_moving_time_enabled, QZSettings::tile_moving_time_order);
             }
 
-            if (settings.value(QZSettings::tile_peloton_offset_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_peloton_offset_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_peloton_offset_order, 20).toInt() == i) {
                 peloton_offset->setGridId(i);
-                dataList.append(peloton_offset);
+                addTile(list, peloton_offset, QZSettings::tile_peloton_offset_enabled, QZSettings::tile_peloton_offset_order);
             }
 
-            if (settings.value(QZSettings::tile_peloton_remaining_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_peloton_remaining_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_peloton_remaining_order, 20).toInt() == i) {
                 peloton_remaining->setGridId(i);
-                dataList.append(peloton_remaining);
+                addTile(list, peloton_remaining, QZSettings::tile_peloton_remaining_enabled, QZSettings::tile_peloton_remaining_order);
             }
 
-            if (settings.value(QZSettings::tile_calories_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_calories_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_calories_order, 0).toInt() == i) {
                 calories->setGridId(i);
-                dataList.append(calories);
+                addTile(list, calories, QZSettings::tile_calories_enabled, QZSettings::tile_calories_order);
             }
 
-            if (settings.value(QZSettings::tile_odometer_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_odometer_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_odometer_order, 0).toInt() == i) {
                 odometer->setGridId(i);
-                dataList.append(odometer);
+                addTile(list, odometer, QZSettings::tile_odometer_enabled, QZSettings::tile_odometer_order);
             }
 
-            if (settings.value(QZSettings::tile_pace_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_pace_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_pace_order, 0).toInt() == i) {
                 pace->setGridId(i);
-                dataList.append(pace);
+                addTile(list, pace, QZSettings::tile_pace_enabled, QZSettings::tile_pace_order);
             }
 
-            if (settings.value(QZSettings::tile_avg_pace_enabled, QZSettings::default_tile_avg_pace_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_avg_pace_enabled, QZSettings::default_tile_avg_pace_enabled).toBool()) &&
                 settings.value(QZSettings::tile_avg_pace_order, QZSettings::default_tile_avg_pace_order).toInt() == i) {
                 avg_pace->setGridId(i);
-                dataList.append(avg_pace);
+                addTile(list, avg_pace, QZSettings::tile_avg_pace_enabled, QZSettings::tile_avg_pace_order);
             }
 
-            if (settings.value(QZSettings::tile_grade_adjusted_pace_enabled,
+            if ((all || settings.value(QZSettings::tile_grade_adjusted_pace_enabled,
                                QZSettings::default_tile_grade_adjusted_pace_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_grade_adjusted_pace_order,
                                QZSettings::default_tile_grade_adjusted_pace_order)
                         .toInt() == i) {
                 grade_adjusted_pace->setGridId(i);
-                dataList.append(grade_adjusted_pace);
+                addTile(list, grade_adjusted_pace, QZSettings::tile_grade_adjusted_pace_enabled, QZSettings::tile_grade_adjusted_pace_order);
             }
 
-            if (settings.value(QZSettings::tile_watt_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_watt_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_watt_order, 0).toInt() == i) {
                 watt->setGridId(i);
-                dataList.append(watt);
+                addTile(list, watt, QZSettings::tile_watt_enabled, QZSettings::tile_watt_order);
             }
 
-            if (settings.value(QZSettings::tile_weight_loss_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_weight_loss_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_weight_loss_order, 24).toInt() == i) {
                 weightLoss->setGridId(i);
-                dataList.append(weightLoss);
+                addTile(list, weightLoss, QZSettings::tile_weight_loss_enabled, QZSettings::tile_weight_loss_order);
             }
 
-            if (settings.value(QZSettings::tile_avgwatt_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_avgwatt_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_avgwatt_order, 0).toInt() == i) {
                 avgWatt->setGridId(i);
-                dataList.append(avgWatt);
+                addTile(list, avgWatt, QZSettings::tile_avgwatt_enabled, QZSettings::tile_avgwatt_order);
             }
 
-            if (settings.value(QZSettings::tile_avg_watt_lap_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_avg_watt_lap_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_avg_watt_lap_order, 0).toInt() == i) {
                 avgWattLap->setGridId(i);
-                dataList.append(avgWattLap);
+                addTile(list, avgWattLap, QZSettings::tile_avg_watt_lap_enabled, QZSettings::tile_avg_watt_lap_order);
             }
 
-            if (settings.value(QZSettings::tile_ftp_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_ftp_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_ftp_order, 0).toInt() == i) {
                 ftp->setGridId(i);
-                dataList.append(ftp);
+                addTile(list, ftp, QZSettings::tile_ftp_enabled, QZSettings::tile_ftp_order);
             }
 
-            if (settings.value(QZSettings::tile_jouls_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_jouls_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_jouls_order, 0).toInt() == i) {
                 jouls->setGridId(i);
-                dataList.append(jouls);
+                addTile(list, jouls, QZSettings::tile_jouls_enabled, QZSettings::tile_jouls_order);
             }
 
-            if (settings.value(QZSettings::tile_heart_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heart_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_heart_order, 0).toInt() == i) {
                 heart->setGridId(i);
-                dataList.append(heart);
+                addTile(list, heart, QZSettings::tile_heart_enabled, QZSettings::tile_heart_order);
             }
 
-            if (settings.value(QZSettings::tile_hrv_enabled, QZSettings::default_tile_hrv_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hrv_enabled, QZSettings::default_tile_hrv_enabled).toBool()) &&
                 settings.value(QZSettings::tile_hrv_order, QZSettings::default_tile_hrv_order).toInt() == i) {
                 hrv->setGridId(i);
-                dataList.append(hrv);
+                addTile(list, hrv, QZSettings::tile_hrv_enabled, QZSettings::tile_hrv_order);
             }
 
-            if (settings.value(QZSettings::tile_fan_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_fan_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_fan_order, 0).toInt() == i) {
                 fan->setGridId(i);
-                dataList.append(fan);
+                addTile(list, fan, QZSettings::tile_fan_enabled, QZSettings::tile_fan_order);
             }
 
-            if (settings.value(QZSettings::tile_datetime_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_datetime_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_datetime_order, 0).toInt() == i) {
                 datetime->setGridId(i);
-                dataList.append(datetime);
+                addTile(list, datetime, QZSettings::tile_datetime_enabled, QZSettings::tile_datetime_order);
             }
 
-            if (settings.value(QZSettings::tile_lapelapsed_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_lapelapsed_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_lapelapsed_order, 18).toInt() == i) {
                 lapElapsed->setGridId(i);
-                dataList.append(lapElapsed);
+                addTile(list, lapElapsed, QZSettings::tile_lapelapsed_enabled, QZSettings::tile_lapelapsed_order);
             }
 
-            if (settings.value(QZSettings::tile_watt_kg_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_watt_kg_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_watt_kg_order, 24).toInt() == i) {
                 wattKg->setGridId(i);
-                dataList.append(wattKg);
+                addTile(list, wattKg, QZSettings::tile_watt_kg_enabled, QZSettings::tile_watt_kg_order);
             }
 
-            if (settings.value(QZSettings::tile_remainingtimetrainprogramrow_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_remainingtimetrainprogramrow_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_remainingtimetrainprogramrow_order, 27).toInt() == i) {
 
                 remaningTimeTrainingProgramCurrentRow->setGridId(i);
-                dataList.append(remaningTimeTrainingProgramCurrentRow);
+                addTile(list, remaningTimeTrainingProgramCurrentRow, QZSettings::tile_remainingtimetrainprogramrow_enabled, QZSettings::tile_remainingtimetrainprogramrow_order);
             }
 
-            if (settings.value(QZSettings::tile_nextrowstrainprogram_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_nextrowstrainprogram_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_nextrowstrainprogram_order, 31).toInt() == i) {
 
                 nextRows->setGridId(i);
-                dataList.append(nextRows);
+                addTile(list, nextRows, QZSettings::tile_nextrowstrainprogram_enabled, QZSettings::tile_nextrowstrainprogram_order);
             }
 
-            if (settings.value(QZSettings::tile_mets_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_mets_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_mets_order, 28).toInt() == i) {
 
                 mets->setGridId(i);
-                dataList.append(mets);
+                addTile(list, mets, QZSettings::tile_mets_enabled, QZSettings::tile_mets_order);
             }
-            if (settings.value(QZSettings::tile_targetmets_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_targetmets_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_targetmets_order, 29).toInt() == i) {
 
                 targetMets->setGridId(i);
-                dataList.append(targetMets);
+                addTile(list, targetMets, QZSettings::tile_targetmets_enabled, QZSettings::tile_targetmets_order);
             }
 
-            if (settings.value(QZSettings::tile_target_speed_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_speed_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_speed_order, 28).toInt() == i) {
                 target_speed->setGridId(i);
-                dataList.append(target_speed);
+                addTile(list, target_speed, QZSettings::tile_target_speed_enabled, QZSettings::tile_target_speed_order);
             }
 
-            if (settings.value(QZSettings::tile_target_incline_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_incline_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_incline_order, 29).toInt() == i) {
                 target_incline->setGridId(i);
-                dataList.append(target_incline);
+                addTile(list, target_incline, QZSettings::tile_target_incline_enabled, QZSettings::tile_target_incline_order);
             }
 
-            if (settings.value(QZSettings::tile_cadence_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_cadence_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_cadence_order, 30).toInt() == i) {
                 cadence->setGridId(i);
-                dataList.append(cadence);
+                addTile(list, cadence, QZSettings::tile_cadence_enabled, QZSettings::tile_cadence_order);
             }
 
-            if (settings.value(QZSettings::tile_pid_hr_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_pid_hr_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_pid_hr_order, 31).toInt() == i) {
                 pidHR->setGridId(i);
-                dataList.append(pidHR);
+                addTile(list, pidHR, QZSettings::tile_pid_hr_enabled, QZSettings::tile_pid_hr_order);
             }
 
-            if (settings.value(QZSettings::tile_instantaneous_stride_length_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_instantaneous_stride_length_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_instantaneous_stride_length_order, 32).toInt() == i) {
                 instantaneousStrideLengthCM->setGridId(i);
-                dataList.append(instantaneousStrideLengthCM);
+                addTile(list, instantaneousStrideLengthCM, QZSettings::tile_instantaneous_stride_length_enabled, QZSettings::tile_instantaneous_stride_length_order);
             }
 
-            if (settings.value(QZSettings::tile_ground_contact_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_ground_contact_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_ground_contact_order, 33).toInt() == i) {
                 groundContactMS->setGridId(i);
-                dataList.append(groundContactMS);
+                addTile(list, groundContactMS, QZSettings::tile_ground_contact_enabled, QZSettings::tile_ground_contact_order);
             }
 
-            if (settings.value(QZSettings::tile_vertical_oscillation_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_vertical_oscillation_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_vertical_oscillation_order, 34).toInt() == i) {
                 verticalOscillationMM->setGridId(i);
-                dataList.append(verticalOscillationMM);
+                addTile(list, verticalOscillationMM, QZSettings::tile_vertical_oscillation_enabled, QZSettings::tile_vertical_oscillation_order);
             }
 
-            if (settings.value(QZSettings::tile_preset_speed_1_enabled, QZSettings::default_tile_preset_speed_1_enabled)
-                    .toBool() &&
+            if ((all || settings.value(QZSettings::tile_preset_speed_1_enabled, QZSettings::default_tile_preset_speed_1_enabled)
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_speed_1_order, QZSettings::default_tile_preset_speed_1_order)
                         .toInt() == i) {
                 preset_speed_1->setGridId(i);
-                dataList.append(preset_speed_1);
+                addTile(list, preset_speed_1, QZSettings::tile_preset_speed_1_enabled, QZSettings::tile_preset_speed_1_order);
             }
-            if (settings.value(QZSettings::tile_preset_speed_2_enabled, QZSettings::default_tile_preset_speed_2_enabled)
-                    .toBool() &&
+            if ((all || settings.value(QZSettings::tile_preset_speed_2_enabled, QZSettings::default_tile_preset_speed_2_enabled)
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_speed_2_order, QZSettings::default_tile_preset_speed_2_order)
                         .toInt() == i) {
                 preset_speed_2->setGridId(i);
-                dataList.append(preset_speed_2);
+                addTile(list, preset_speed_2, QZSettings::tile_preset_speed_2_enabled, QZSettings::tile_preset_speed_2_order);
             }
-            if (settings.value(QZSettings::tile_preset_speed_3_enabled, QZSettings::default_tile_preset_speed_3_enabled)
-                    .toBool() &&
+            if ((all || settings.value(QZSettings::tile_preset_speed_3_enabled, QZSettings::default_tile_preset_speed_3_enabled)
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_speed_3_order, QZSettings::default_tile_preset_speed_3_order)
                         .toInt() == i) {
                 preset_speed_3->setGridId(i);
-                dataList.append(preset_speed_3);
+                addTile(list, preset_speed_3, QZSettings::tile_preset_speed_3_enabled, QZSettings::tile_preset_speed_3_order);
             }
-            if (settings.value(QZSettings::tile_preset_speed_4_enabled, QZSettings::default_tile_preset_speed_4_enabled)
-                    .toBool() &&
+            if ((all || settings.value(QZSettings::tile_preset_speed_4_enabled, QZSettings::default_tile_preset_speed_4_enabled)
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_speed_4_order, QZSettings::default_tile_preset_speed_4_order)
                         .toInt() == i) {
                 preset_speed_4->setGridId(i);
-                dataList.append(preset_speed_4);
+                addTile(list, preset_speed_4, QZSettings::tile_preset_speed_4_enabled, QZSettings::tile_preset_speed_4_order);
             }
-            if (settings.value(QZSettings::tile_preset_speed_5_enabled, QZSettings::default_tile_preset_speed_5_enabled)
-                    .toBool() &&
+            if ((all || settings.value(QZSettings::tile_preset_speed_5_enabled, QZSettings::default_tile_preset_speed_5_enabled)
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_speed_5_order, QZSettings::default_tile_preset_speed_5_order)
                         .toInt() == i) {
                 preset_speed_5->setGridId(i);
-                dataList.append(preset_speed_5);
+                addTile(list, preset_speed_5, QZSettings::tile_preset_speed_5_enabled, QZSettings::tile_preset_speed_5_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_inclination_1_enabled,
                            QZSettings::default_tile_preset_inclination_1_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_inclination_1_order,
                                QZSettings::default_tile_preset_inclination_1_order)
                         .toInt() == i) {
                 preset_inclination_1->setGridId(i);
-                dataList.append(preset_inclination_1);
+                addTile(list, preset_inclination_1, QZSettings::tile_preset_inclination_1_enabled, QZSettings::tile_preset_inclination_1_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_inclination_2_enabled,
                            QZSettings::default_tile_preset_inclination_2_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_inclination_2_order,
                                QZSettings::default_tile_preset_inclination_2_order)
                         .toInt() == i) {
                 preset_inclination_2->setGridId(i);
-                dataList.append(preset_inclination_2);
+                addTile(list, preset_inclination_2, QZSettings::tile_preset_inclination_2_enabled, QZSettings::tile_preset_inclination_2_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_inclination_3_enabled,
                            QZSettings::default_tile_preset_inclination_3_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_inclination_3_order,
                                QZSettings::default_tile_preset_inclination_3_order)
                         .toInt() == i) {
                 preset_inclination_3->setGridId(i);
-                dataList.append(preset_inclination_3);
+                addTile(list, preset_inclination_3, QZSettings::tile_preset_inclination_3_enabled, QZSettings::tile_preset_inclination_3_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_inclination_4_enabled,
                            QZSettings::default_tile_preset_inclination_4_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_inclination_4_order,
                                QZSettings::default_tile_preset_inclination_4_order)
                         .toInt() == i) {
                 preset_inclination_4->setGridId(i);
-                dataList.append(preset_inclination_4);
+                addTile(list, preset_inclination_4, QZSettings::tile_preset_inclination_4_enabled, QZSettings::tile_preset_inclination_4_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_inclination_5_enabled,
                            QZSettings::default_tile_preset_inclination_5_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_inclination_5_order,
                                QZSettings::default_tile_preset_inclination_5_order)
                         .toInt() == i) {
                 preset_inclination_5->setGridId(i);
-                dataList.append(preset_inclination_5);
+                addTile(list, preset_inclination_5, QZSettings::tile_preset_inclination_5_enabled, QZSettings::tile_preset_inclination_5_order);
             }
 
-            if (settings.value(QZSettings::tile_target_pace_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_pace_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_pace_order, 50).toInt() == i) {
                 target_pace->setGridId(i);
-                dataList.append(target_pace);
+                addTile(list, target_pace, QZSettings::tile_target_pace_enabled, QZSettings::tile_target_pace_order);
             }
 
-            if (settings.value(QZSettings::tile_step_count_enabled, QZSettings::default_tile_step_count_enabled)
-                    .toBool() &&
+            if ((all || settings.value(QZSettings::tile_step_count_enabled, QZSettings::default_tile_step_count_enabled)
+                    .toBool()) &&
                 settings.value(QZSettings::tile_step_count_order, QZSettings::default_tile_step_count_order)
                         .toInt() == i) {
 
                 stepCount->setGridId(i);
-                dataList.append(stepCount);
+                addTile(list, stepCount, QZSettings::tile_step_count_enabled, QZSettings::tile_step_count_order);
             }            
 
-            if (settings.value(QZSettings::tile_rss_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_rss_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_rss_order, 53).toInt() == i) {
                 rss->setGridId(i);
-                dataList.append(rss);
+                addTile(list, rss, QZSettings::tile_rss_enabled, QZSettings::tile_rss_order);
             }
 
-            if (settings.value(QZSettings::tile_target_power_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_power_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_power_order, 20).toInt() == i) {
                 target_power->setGridId(i);
-                dataList.append(target_power);
+                addTile(list, target_power, QZSettings::tile_target_power_enabled, QZSettings::tile_target_power_order);
             }
 
-            if (settings.value(QZSettings::tile_target_zone_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_zone_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_zone_order, 24).toInt() == i) {
                 target_zone->setGridId(i);
-                dataList.append(target_zone);
+                addTile(list, target_zone, QZSettings::tile_target_zone_enabled, QZSettings::tile_target_zone_order);
             }
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_1_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_1_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_1_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_1->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_1);
+                addTile(list, tile_hr_time_in_zone_1, QZSettings::tile_hr_time_in_zone_1_enabled, QZSettings::tile_hr_time_in_zone_1_order);
             }
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_2_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_2_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_2_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_2->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_2);
+                addTile(list, tile_hr_time_in_zone_2, QZSettings::tile_hr_time_in_zone_2_enabled, QZSettings::tile_hr_time_in_zone_2_order);
             }
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_3_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_3_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_3_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_3->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_3);
+                addTile(list, tile_hr_time_in_zone_3, QZSettings::tile_hr_time_in_zone_3_enabled, QZSettings::tile_hr_time_in_zone_3_order);
             }
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_4_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_4_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_4_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_4->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_4);
+                addTile(list, tile_hr_time_in_zone_4, QZSettings::tile_hr_time_in_zone_4_enabled, QZSettings::tile_hr_time_in_zone_4_order);
             }
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_5_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_5_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_5_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_5->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_5);
+                addTile(list, tile_hr_time_in_zone_5, QZSettings::tile_hr_time_in_zone_5_enabled, QZSettings::tile_hr_time_in_zone_5_order);
             }
 
-            if (settings.value(QZSettings::tile_heat_time_in_zone_1_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heat_time_in_zone_1_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_heat_time_in_zone_1_order, 0).toInt() == i) {
                 tile_heat_time_in_zone_1->setGridId(i);
-                dataList.append(tile_heat_time_in_zone_1);
+                addTile(list, tile_heat_time_in_zone_1, QZSettings::tile_heat_time_in_zone_1_enabled, QZSettings::tile_heat_time_in_zone_1_order);
             }
 
-            if (settings.value(QZSettings::tile_heat_time_in_zone_2_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heat_time_in_zone_2_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_heat_time_in_zone_2_order, 0).toInt() == i) {
                 tile_heat_time_in_zone_2->setGridId(i);
-                dataList.append(tile_heat_time_in_zone_2);
+                addTile(list, tile_heat_time_in_zone_2, QZSettings::tile_heat_time_in_zone_2_enabled, QZSettings::tile_heat_time_in_zone_2_order);
             }
 
-            if (settings.value(QZSettings::tile_heat_time_in_zone_3_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heat_time_in_zone_3_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_heat_time_in_zone_3_order, 0).toInt() == i) {
                 tile_heat_time_in_zone_3->setGridId(i);
-                dataList.append(tile_heat_time_in_zone_3);
+                addTile(list, tile_heat_time_in_zone_3, QZSettings::tile_heat_time_in_zone_3_enabled, QZSettings::tile_heat_time_in_zone_3_order);
             }
 
-            if (settings.value(QZSettings::tile_heat_time_in_zone_4_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heat_time_in_zone_4_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_heat_time_in_zone_4_order, 0).toInt() == i) {
                 tile_heat_time_in_zone_4->setGridId(i);
-                dataList.append(tile_heat_time_in_zone_4);
+                addTile(list, tile_heat_time_in_zone_4, QZSettings::tile_heat_time_in_zone_4_enabled, QZSettings::tile_heat_time_in_zone_4_order);
             }
 
-            if (settings.value(QZSettings::tile_coretemperature_enabled, QZSettings::default_tile_coretemperature_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_coretemperature_enabled, QZSettings::default_tile_coretemperature_enabled).toBool()) &&
                 settings.value(QZSettings::tile_coretemperature_order, QZSettings::default_tile_coretemperature_order).toInt() == i) {
                 coreTemperature->setGridId(i);
-                dataList.append(coreTemperature);
+                addTile(list, coreTemperature, QZSettings::tile_coretemperature_enabled, QZSettings::tile_coretemperature_order);
             }
 
-            if (settings.value(QZSettings::tile_negative_inclination_enabled, QZSettings::default_tile_negative_inclination_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_negative_inclination_enabled, QZSettings::default_tile_negative_inclination_enabled).toBool()) &&
                 settings.value(QZSettings::tile_negative_inclination_order, QZSettings::default_tile_negative_inclination_order).toInt() == i) {
                 negative_inclination->setGridId(i);
-                dataList.append(negative_inclination);
+                addTile(list, negative_inclination, QZSettings::tile_negative_inclination_enabled, QZSettings::tile_negative_inclination_order);
             }
         }
     } else     if (bluetoothManager->device()->deviceType() == STAIRCLIMBER) {
         for (int i = 0; i < 100; i++) {
-            if (settings.value(QZSettings::tile_speed_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_speed_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_speed_order, 0).toInt() == i) {
 
                 speed->setGridId(i);
-                dataList.append(speed);
+                addTile(list, speed, QZSettings::tile_speed_enabled, QZSettings::tile_speed_order);
             }
 
-            if (settings.value(QZSettings::tile_inclination_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_inclination_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_inclination_order, 0).toInt() == i) {
                 inclination->setGridId(i);
-                dataList.append(inclination);
+                addTile(list, inclination, QZSettings::tile_inclination_enabled, QZSettings::tile_inclination_order);
             }
 
-            if (settings.value(QZSettings::tile_elevation_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_elevation_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_elevation_order, 0).toInt() == i) {
                 elevation->setGridId(i);
-                dataList.append(elevation);
+                addTile(list, elevation, QZSettings::tile_elevation_enabled, QZSettings::tile_elevation_order);
             }
 
-            if (settings.value(QZSettings::tile_elapsed_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_elapsed_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_elapsed_order, 0).toInt() == i) {
                 elapsed->setGridId(i);
-                dataList.append(elapsed);
+                addTile(list, elapsed, QZSettings::tile_elapsed_enabled, QZSettings::tile_elapsed_order);
             }
 
-            if (settings.value(QZSettings::tile_moving_time_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_moving_time_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_moving_time_order, 19).toInt() == i) {
                 moving_time->setGridId(i);
-                dataList.append(moving_time);
+                addTile(list, moving_time, QZSettings::tile_moving_time_enabled, QZSettings::tile_moving_time_order);
             }
 
-            if (settings.value(QZSettings::tile_peloton_offset_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_peloton_offset_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_peloton_offset_order, 20).toInt() == i) {
                 peloton_offset->setGridId(i);
-                dataList.append(peloton_offset);
+                addTile(list, peloton_offset, QZSettings::tile_peloton_offset_enabled, QZSettings::tile_peloton_offset_order);
             }
 
-            if (settings.value(QZSettings::tile_peloton_remaining_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_peloton_remaining_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_peloton_remaining_order, 20).toInt() == i) {
                 peloton_remaining->setGridId(i);
-                dataList.append(peloton_remaining);
+                addTile(list, peloton_remaining, QZSettings::tile_peloton_remaining_enabled, QZSettings::tile_peloton_remaining_order);
             }
 
-            if (settings.value(QZSettings::tile_calories_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_calories_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_calories_order, 0).toInt() == i) {
                 calories->setGridId(i);
-                dataList.append(calories);
+                addTile(list, calories, QZSettings::tile_calories_enabled, QZSettings::tile_calories_order);
             }
 
-            if (settings.value(QZSettings::tile_odometer_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_odometer_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_odometer_order, 0).toInt() == i) {
                 odometer->setGridId(i);
-                dataList.append(odometer);
+                addTile(list, odometer, QZSettings::tile_odometer_enabled, QZSettings::tile_odometer_order);
             }
 
-            if (settings.value(QZSettings::tile_pace_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_pace_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_pace_order, 0).toInt() == i) {
                 pace->setGridId(i);
-                dataList.append(pace);
+                addTile(list, pace, QZSettings::tile_pace_enabled, QZSettings::tile_pace_order);
             }
 
-            if (settings.value(QZSettings::tile_avg_pace_enabled, QZSettings::default_tile_avg_pace_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_avg_pace_enabled, QZSettings::default_tile_avg_pace_enabled).toBool()) &&
                 settings.value(QZSettings::tile_avg_pace_order, QZSettings::default_tile_avg_pace_order).toInt() == i) {
                 avg_pace->setGridId(i);
-                dataList.append(avg_pace);
+                addTile(list, avg_pace, QZSettings::tile_avg_pace_enabled, QZSettings::tile_avg_pace_order);
             }
 
-            if (settings.value(QZSettings::tile_watt_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_watt_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_watt_order, 0).toInt() == i) {
                 watt->setGridId(i);
-                dataList.append(watt);
+                addTile(list, watt, QZSettings::tile_watt_enabled, QZSettings::tile_watt_order);
             }
 
-            if (settings.value(QZSettings::tile_weight_loss_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_weight_loss_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_weight_loss_order, 24).toInt() == i) {
                 weightLoss->setGridId(i);
-                dataList.append(weightLoss);
+                addTile(list, weightLoss, QZSettings::tile_weight_loss_enabled, QZSettings::tile_weight_loss_order);
             }
 
-            if (settings.value(QZSettings::tile_avgwatt_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_avgwatt_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_avgwatt_order, 0).toInt() == i) {
                 avgWatt->setGridId(i);
-                dataList.append(avgWatt);
+                addTile(list, avgWatt, QZSettings::tile_avgwatt_enabled, QZSettings::tile_avgwatt_order);
             }
 
-            if (settings.value(QZSettings::tile_avg_watt_lap_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_avg_watt_lap_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_avg_watt_lap_order, 0).toInt() == i) {
                 avgWattLap->setGridId(i);
-                dataList.append(avgWattLap);
+                addTile(list, avgWattLap, QZSettings::tile_avg_watt_lap_enabled, QZSettings::tile_avg_watt_lap_order);
             }
 
-            if (settings.value(QZSettings::tile_ftp_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_ftp_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_ftp_order, 0).toInt() == i) {
                 ftp->setGridId(i);
-                dataList.append(ftp);
+                addTile(list, ftp, QZSettings::tile_ftp_enabled, QZSettings::tile_ftp_order);
             }
 
-            if (settings.value(QZSettings::tile_jouls_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_jouls_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_jouls_order, 0).toInt() == i) {
                 jouls->setGridId(i);
-                dataList.append(jouls);
+                addTile(list, jouls, QZSettings::tile_jouls_enabled, QZSettings::tile_jouls_order);
             }
 
-            if (settings.value(QZSettings::tile_heart_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heart_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_heart_order, 0).toInt() == i) {
                 heart->setGridId(i);
-                dataList.append(heart);
+                addTile(list, heart, QZSettings::tile_heart_enabled, QZSettings::tile_heart_order);
             }
 
-            if (settings.value(QZSettings::tile_hrv_enabled, QZSettings::default_tile_hrv_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hrv_enabled, QZSettings::default_tile_hrv_enabled).toBool()) &&
                 settings.value(QZSettings::tile_hrv_order, QZSettings::default_tile_hrv_order).toInt() == i) {
                 hrv->setGridId(i);
-                dataList.append(hrv);
+                addTile(list, hrv, QZSettings::tile_hrv_enabled, QZSettings::tile_hrv_order);
             }
 
-            if (settings.value(QZSettings::tile_fan_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_fan_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_fan_order, 0).toInt() == i) {
                 fan->setGridId(i);
-                dataList.append(fan);
+                addTile(list, fan, QZSettings::tile_fan_enabled, QZSettings::tile_fan_order);
             }
 
-            if (settings.value(QZSettings::tile_datetime_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_datetime_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_datetime_order, 0).toInt() == i) {
                 datetime->setGridId(i);
-                dataList.append(datetime);
+                addTile(list, datetime, QZSettings::tile_datetime_enabled, QZSettings::tile_datetime_order);
             }
 
-            if (settings.value(QZSettings::tile_lapelapsed_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_lapelapsed_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_lapelapsed_order, 18).toInt() == i) {
                 lapElapsed->setGridId(i);
-                dataList.append(lapElapsed);
+                addTile(list, lapElapsed, QZSettings::tile_lapelapsed_enabled, QZSettings::tile_lapelapsed_order);
             }
 
-            if (settings.value(QZSettings::tile_watt_kg_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_watt_kg_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_watt_kg_order, 24).toInt() == i) {
                 wattKg->setGridId(i);
-                dataList.append(wattKg);
+                addTile(list, wattKg, QZSettings::tile_watt_kg_enabled, QZSettings::tile_watt_kg_order);
             }
 
-            if (settings.value(QZSettings::tile_remainingtimetrainprogramrow_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_remainingtimetrainprogramrow_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_remainingtimetrainprogramrow_order, 27).toInt() == i) {
 
                 remaningTimeTrainingProgramCurrentRow->setGridId(i);
-                dataList.append(remaningTimeTrainingProgramCurrentRow);
+                addTile(list, remaningTimeTrainingProgramCurrentRow, QZSettings::tile_remainingtimetrainprogramrow_enabled, QZSettings::tile_remainingtimetrainprogramrow_order);
             }
 
-            if (settings.value(QZSettings::tile_nextrowstrainprogram_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_nextrowstrainprogram_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_nextrowstrainprogram_order, 31).toInt() == i) {
 
                 nextRows->setGridId(i);
-                dataList.append(nextRows);
+                addTile(list, nextRows, QZSettings::tile_nextrowstrainprogram_enabled, QZSettings::tile_nextrowstrainprogram_order);
             }
 
-            if (settings.value(QZSettings::tile_mets_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_mets_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_mets_order, 28).toInt() == i) {
 
                 mets->setGridId(i);
-                dataList.append(mets);
+                addTile(list, mets, QZSettings::tile_mets_enabled, QZSettings::tile_mets_order);
             }
-            if (settings.value(QZSettings::tile_targetmets_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_targetmets_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_targetmets_order, 29).toInt() == i) {
 
                 targetMets->setGridId(i);
-                dataList.append(targetMets);
+                addTile(list, targetMets, QZSettings::tile_targetmets_enabled, QZSettings::tile_targetmets_order);
             }
 
-            if (settings.value(QZSettings::tile_target_speed_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_speed_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_speed_order, 28).toInt() == i) {
                 target_speed->setGridId(i);
-                dataList.append(target_speed);
+                addTile(list, target_speed, QZSettings::tile_target_speed_enabled, QZSettings::tile_target_speed_order);
             }
 
-            if (settings.value(QZSettings::tile_target_incline_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_incline_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_incline_order, 29).toInt() == i) {
                 target_incline->setGridId(i);
-                dataList.append(target_incline);
+                addTile(list, target_incline, QZSettings::tile_target_incline_enabled, QZSettings::tile_target_incline_order);
             }
 
-            if (settings.value(QZSettings::tile_cadence_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_cadence_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_cadence_order, 30).toInt() == i) {
                 cadence->setGridId(i);
-                dataList.append(cadence);
+                addTile(list, cadence, QZSettings::tile_cadence_enabled, QZSettings::tile_cadence_order);
             }
 
-            if (settings.value(QZSettings::tile_pid_hr_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_pid_hr_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_pid_hr_order, 31).toInt() == i) {
                 pidHR->setGridId(i);
-                dataList.append(pidHR);
+                addTile(list, pidHR, QZSettings::tile_pid_hr_enabled, QZSettings::tile_pid_hr_order);
             }
 
-            if (settings.value(QZSettings::tile_instantaneous_stride_length_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_instantaneous_stride_length_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_instantaneous_stride_length_order, 32).toInt() == i) {
                 instantaneousStrideLengthCM->setGridId(i);
-                dataList.append(instantaneousStrideLengthCM);
+                addTile(list, instantaneousStrideLengthCM, QZSettings::tile_instantaneous_stride_length_enabled, QZSettings::tile_instantaneous_stride_length_order);
             }
 
-            if (settings.value(QZSettings::tile_ground_contact_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_ground_contact_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_ground_contact_order, 33).toInt() == i) {
                 groundContactMS->setGridId(i);
-                dataList.append(groundContactMS);
+                addTile(list, groundContactMS, QZSettings::tile_ground_contact_enabled, QZSettings::tile_ground_contact_order);
             }
 
-            if (settings.value(QZSettings::tile_vertical_oscillation_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_vertical_oscillation_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_vertical_oscillation_order, 34).toInt() == i) {
                 verticalOscillationMM->setGridId(i);
-                dataList.append(verticalOscillationMM);
+                addTile(list, verticalOscillationMM, QZSettings::tile_vertical_oscillation_enabled, QZSettings::tile_vertical_oscillation_order);
             }
 
-            if (settings.value(QZSettings::tile_preset_speed_1_enabled, QZSettings::default_tile_preset_speed_1_enabled)
-                    .toBool() &&
+            if ((all || settings.value(QZSettings::tile_preset_speed_1_enabled, QZSettings::default_tile_preset_speed_1_enabled)
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_speed_1_order, QZSettings::default_tile_preset_speed_1_order)
                         .toInt() == i) {
                 preset_speed_1->setGridId(i);
-                dataList.append(preset_speed_1);
+                addTile(list, preset_speed_1, QZSettings::tile_preset_speed_1_enabled, QZSettings::tile_preset_speed_1_order);
             }
-            if (settings.value(QZSettings::tile_preset_speed_2_enabled, QZSettings::default_tile_preset_speed_2_enabled)
-                    .toBool() &&
+            if ((all || settings.value(QZSettings::tile_preset_speed_2_enabled, QZSettings::default_tile_preset_speed_2_enabled)
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_speed_2_order, QZSettings::default_tile_preset_speed_2_order)
                         .toInt() == i) {
                 preset_speed_2->setGridId(i);
-                dataList.append(preset_speed_2);
+                addTile(list, preset_speed_2, QZSettings::tile_preset_speed_2_enabled, QZSettings::tile_preset_speed_2_order);
             }
-            if (settings.value(QZSettings::tile_preset_speed_3_enabled, QZSettings::default_tile_preset_speed_3_enabled)
-                    .toBool() &&
+            if ((all || settings.value(QZSettings::tile_preset_speed_3_enabled, QZSettings::default_tile_preset_speed_3_enabled)
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_speed_3_order, QZSettings::default_tile_preset_speed_3_order)
                         .toInt() == i) {
                 preset_speed_3->setGridId(i);
-                dataList.append(preset_speed_3);
+                addTile(list, preset_speed_3, QZSettings::tile_preset_speed_3_enabled, QZSettings::tile_preset_speed_3_order);
             }
-            if (settings.value(QZSettings::tile_preset_speed_4_enabled, QZSettings::default_tile_preset_speed_4_enabled)
-                    .toBool() &&
+            if ((all || settings.value(QZSettings::tile_preset_speed_4_enabled, QZSettings::default_tile_preset_speed_4_enabled)
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_speed_4_order, QZSettings::default_tile_preset_speed_4_order)
                         .toInt() == i) {
                 preset_speed_4->setGridId(i);
-                dataList.append(preset_speed_4);
+                addTile(list, preset_speed_4, QZSettings::tile_preset_speed_4_enabled, QZSettings::tile_preset_speed_4_order);
             }
-            if (settings.value(QZSettings::tile_preset_speed_5_enabled, QZSettings::default_tile_preset_speed_5_enabled)
-                    .toBool() &&
+            if ((all || settings.value(QZSettings::tile_preset_speed_5_enabled, QZSettings::default_tile_preset_speed_5_enabled)
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_speed_5_order, QZSettings::default_tile_preset_speed_5_order)
                         .toInt() == i) {
                 preset_speed_5->setGridId(i);
-                dataList.append(preset_speed_5);
+                addTile(list, preset_speed_5, QZSettings::tile_preset_speed_5_enabled, QZSettings::tile_preset_speed_5_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_inclination_1_enabled,
                            QZSettings::default_tile_preset_inclination_1_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_inclination_1_order,
                                QZSettings::default_tile_preset_inclination_1_order)
                         .toInt() == i) {
                 preset_inclination_1->setGridId(i);
-                dataList.append(preset_inclination_1);
+                addTile(list, preset_inclination_1, QZSettings::tile_preset_inclination_1_enabled, QZSettings::tile_preset_inclination_1_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_inclination_2_enabled,
                            QZSettings::default_tile_preset_inclination_2_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_inclination_2_order,
                                QZSettings::default_tile_preset_inclination_2_order)
                         .toInt() == i) {
                 preset_inclination_2->setGridId(i);
-                dataList.append(preset_inclination_2);
+                addTile(list, preset_inclination_2, QZSettings::tile_preset_inclination_2_enabled, QZSettings::tile_preset_inclination_2_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_inclination_3_enabled,
                            QZSettings::default_tile_preset_inclination_3_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_inclination_3_order,
                                QZSettings::default_tile_preset_inclination_3_order)
                         .toInt() == i) {
                 preset_inclination_3->setGridId(i);
-                dataList.append(preset_inclination_3);
+                addTile(list, preset_inclination_3, QZSettings::tile_preset_inclination_3_enabled, QZSettings::tile_preset_inclination_3_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_inclination_4_enabled,
                            QZSettings::default_tile_preset_inclination_4_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_inclination_4_order,
                                QZSettings::default_tile_preset_inclination_4_order)
                         .toInt() == i) {
                 preset_inclination_4->setGridId(i);
-                dataList.append(preset_inclination_4);
+                addTile(list, preset_inclination_4, QZSettings::tile_preset_inclination_4_enabled, QZSettings::tile_preset_inclination_4_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_inclination_5_enabled,
                            QZSettings::default_tile_preset_inclination_5_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_inclination_5_order,
                                QZSettings::default_tile_preset_inclination_5_order)
                         .toInt() == i) {
                 preset_inclination_5->setGridId(i);
-                dataList.append(preset_inclination_5);
+                addTile(list, preset_inclination_5, QZSettings::tile_preset_inclination_5_enabled, QZSettings::tile_preset_inclination_5_order);
             }
 
-            if (settings.value(QZSettings::tile_target_pace_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_pace_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_pace_order, 50).toInt() == i) {
                 target_pace->setGridId(i);
-                dataList.append(target_pace);
+                addTile(list, target_pace, QZSettings::tile_target_pace_enabled, QZSettings::tile_target_pace_order);
             }
 
-            if (settings.value(QZSettings::tile_step_count_enabled, QZSettings::default_tile_step_count_enabled)
-                    .toBool() &&
+            if ((all || settings.value(QZSettings::tile_step_count_enabled, QZSettings::default_tile_step_count_enabled)
+                    .toBool()) &&
                 settings.value(QZSettings::tile_step_count_order, QZSettings::default_tile_step_count_order)
                         .toInt() == i) {
 
                 stepCount->setGridId(i);
-                dataList.append(stepCount);
+                addTile(list, stepCount, QZSettings::tile_step_count_enabled, QZSettings::tile_step_count_order);
             }
 
-            if (settings.value(QZSettings::tile_rss_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_rss_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_rss_order, 53).toInt() == i) {
                 rss->setGridId(i);
-                dataList.append(rss);
+                addTile(list, rss, QZSettings::tile_rss_enabled, QZSettings::tile_rss_order);
             }
 
-            if (settings.value(QZSettings::tile_target_power_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_power_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_power_order, 20).toInt() == i) {
                 target_power->setGridId(i);
-                dataList.append(target_power);
+                addTile(list, target_power, QZSettings::tile_target_power_enabled, QZSettings::tile_target_power_order);
             }
 
-            if (settings.value(QZSettings::tile_target_zone_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_zone_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_zone_order, 24).toInt() == i) {
                 target_zone->setGridId(i);
-                dataList.append(target_zone);
+                addTile(list, target_zone, QZSettings::tile_target_zone_enabled, QZSettings::tile_target_zone_order);
             }
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_1_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_1_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_1_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_1->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_1);
+                addTile(list, tile_hr_time_in_zone_1, QZSettings::tile_hr_time_in_zone_1_enabled, QZSettings::tile_hr_time_in_zone_1_order);
             }
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_2_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_2_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_2_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_2->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_2);
+                addTile(list, tile_hr_time_in_zone_2, QZSettings::tile_hr_time_in_zone_2_enabled, QZSettings::tile_hr_time_in_zone_2_order);
             }
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_3_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_3_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_3_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_3->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_3);
+                addTile(list, tile_hr_time_in_zone_3, QZSettings::tile_hr_time_in_zone_3_enabled, QZSettings::tile_hr_time_in_zone_3_order);
             }
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_4_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_4_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_4_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_4->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_4);
+                addTile(list, tile_hr_time_in_zone_4, QZSettings::tile_hr_time_in_zone_4_enabled, QZSettings::tile_hr_time_in_zone_4_order);
             }
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_5_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_5_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_5_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_5->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_5);
+                addTile(list, tile_hr_time_in_zone_5, QZSettings::tile_hr_time_in_zone_5_enabled, QZSettings::tile_hr_time_in_zone_5_order);
             }
 
-            if (settings.value(QZSettings::tile_heat_time_in_zone_1_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heat_time_in_zone_1_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_heat_time_in_zone_1_order, 0).toInt() == i) {
                 tile_heat_time_in_zone_1->setGridId(i);
-                dataList.append(tile_heat_time_in_zone_1);
+                addTile(list, tile_heat_time_in_zone_1, QZSettings::tile_heat_time_in_zone_1_enabled, QZSettings::tile_heat_time_in_zone_1_order);
             }
 
-            if (settings.value(QZSettings::tile_heat_time_in_zone_2_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heat_time_in_zone_2_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_heat_time_in_zone_2_order, 0).toInt() == i) {
                 tile_heat_time_in_zone_2->setGridId(i);
-                dataList.append(tile_heat_time_in_zone_2);
+                addTile(list, tile_heat_time_in_zone_2, QZSettings::tile_heat_time_in_zone_2_enabled, QZSettings::tile_heat_time_in_zone_2_order);
             }
 
-            if (settings.value(QZSettings::tile_heat_time_in_zone_3_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heat_time_in_zone_3_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_heat_time_in_zone_3_order, 0).toInt() == i) {
                 tile_heat_time_in_zone_3->setGridId(i);
-                dataList.append(tile_heat_time_in_zone_3);
+                addTile(list, tile_heat_time_in_zone_3, QZSettings::tile_heat_time_in_zone_3_enabled, QZSettings::tile_heat_time_in_zone_3_order);
             }
 
-            if (settings.value(QZSettings::tile_heat_time_in_zone_4_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heat_time_in_zone_4_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_heat_time_in_zone_4_order, 0).toInt() == i) {
                 tile_heat_time_in_zone_4->setGridId(i);
-                dataList.append(tile_heat_time_in_zone_4);
+                addTile(list, tile_heat_time_in_zone_4, QZSettings::tile_heat_time_in_zone_4_enabled, QZSettings::tile_heat_time_in_zone_4_order);
             }
 
-            if (settings.value(QZSettings::tile_coretemperature_enabled, QZSettings::default_tile_coretemperature_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_coretemperature_enabled, QZSettings::default_tile_coretemperature_enabled).toBool()) &&
                 settings.value(QZSettings::tile_coretemperature_order, QZSettings::default_tile_coretemperature_order).toInt() == i) {
                 coreTemperature->setGridId(i);
-                dataList.append(coreTemperature);
+                addTile(list, coreTemperature, QZSettings::tile_coretemperature_enabled, QZSettings::tile_coretemperature_order);
             }
 
-            if (settings.value(QZSettings::tile_negative_inclination_enabled, QZSettings::default_tile_negative_inclination_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_negative_inclination_enabled, QZSettings::default_tile_negative_inclination_enabled).toBool()) &&
                 settings.value(QZSettings::tile_negative_inclination_order, QZSettings::default_tile_negative_inclination_order).toInt() == i) {
                 negative_inclination->setGridId(i);
-                dataList.append(negative_inclination);
+                addTile(list, negative_inclination, QZSettings::tile_negative_inclination_enabled, QZSettings::tile_negative_inclination_order);
             }
         }
     } else if (bluetoothManager->device()->deviceType() == BIKE) {
         for (int i = 0; i < 100; i++) {
-            if (settings.value(QZSettings::tile_speed_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_speed_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_speed_order, 0).toInt() == i) {
 
                 speed->setGridId(i);
-                dataList.append(speed);
+                addTile(list, speed, QZSettings::tile_speed_enabled, QZSettings::tile_speed_order);
             }
 
-            if (settings.value(QZSettings::tile_cadence_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_cadence_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_cadence_order, 0).toInt() == i) {
                 cadence->setGridId(i);
-                dataList.append(cadence);
+                addTile(list, cadence, QZSettings::tile_cadence_enabled, QZSettings::tile_cadence_order);
             }
 
-            if (settings.value(QZSettings::tile_elevation_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_elevation_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_elevation_order, 0).toInt() == i) {
                 elevation->setGridId(i);
-                dataList.append(elevation);
+                addTile(list, elevation, QZSettings::tile_elevation_enabled, QZSettings::tile_elevation_order);
             }
 
-            if (settings.value(QZSettings::tile_elapsed_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_elapsed_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_elapsed_order, 0).toInt() == i) {
                 elapsed->setGridId(i);
-                dataList.append(elapsed);
+                addTile(list, elapsed, QZSettings::tile_elapsed_enabled, QZSettings::tile_elapsed_order);
             }
 
-            if (settings.value(QZSettings::tile_moving_time_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_moving_time_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_moving_time_order, 19).toInt() == i) {
                 moving_time->setGridId(i);
-                dataList.append(moving_time);
+                addTile(list, moving_time, QZSettings::tile_moving_time_enabled, QZSettings::tile_moving_time_order);
             }
 
-            if (settings.value(QZSettings::tile_peloton_offset_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_peloton_offset_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_peloton_offset_order, 20).toInt() == i) {
                 peloton_offset->setGridId(i);
-                dataList.append(peloton_offset);
+                addTile(list, peloton_offset, QZSettings::tile_peloton_offset_enabled, QZSettings::tile_peloton_offset_order);
             }
 
-            if (settings.value(QZSettings::tile_peloton_remaining_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_peloton_remaining_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_peloton_remaining_order, 20).toInt() == i) {
                 peloton_remaining->setGridId(i);
-                dataList.append(peloton_remaining);
+                addTile(list, peloton_remaining, QZSettings::tile_peloton_remaining_enabled, QZSettings::tile_peloton_remaining_order);
             }
 
-            if (settings.value(QZSettings::tile_calories_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_calories_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_calories_order, 0).toInt() == i) {
                 calories->setGridId(i);
-                dataList.append(calories);
+                addTile(list, calories, QZSettings::tile_calories_enabled, QZSettings::tile_calories_order);
             }
 
-            if (settings.value(QZSettings::tile_odometer_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_odometer_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_odometer_order, 0).toInt() == i) {
                 odometer->setGridId(i);
-                dataList.append(odometer);
+                addTile(list, odometer, QZSettings::tile_odometer_enabled, QZSettings::tile_odometer_order);
             }
 
-            if (settings.value(QZSettings::tile_resistance_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_resistance_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_resistance_order, 0).toInt() == i) {
                 resistance->setGridId(i);
-                dataList.append(resistance);
+                addTile(list, resistance, QZSettings::tile_resistance_enabled, QZSettings::tile_resistance_order);
             }
 
-            if (settings.value(QZSettings::tile_peloton_resistance_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_peloton_resistance_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_peloton_resistance_order, 0).toInt() == i) {
                 peloton_resistance->setGridId(i);
-                dataList.append(peloton_resistance);
+                addTile(list, peloton_resistance, QZSettings::tile_peloton_resistance_enabled, QZSettings::tile_peloton_resistance_order);
             }
 
-            if (settings.value(QZSettings::tile_watt_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_watt_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_watt_order, 0).toInt() == i) {
                 watt->setGridId(i);
-                dataList.append(watt);
+                addTile(list, watt, QZSettings::tile_watt_enabled, QZSettings::tile_watt_order);
             }
 
-            if (settings.value(QZSettings::tile_weight_loss_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_weight_loss_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_weight_loss_order, 24).toInt() == i) {
                 weightLoss->setGridId(i);
-                dataList.append(weightLoss);
+                addTile(list, weightLoss, QZSettings::tile_weight_loss_enabled, QZSettings::tile_weight_loss_order);
             }
 
-            if (settings.value(QZSettings::tile_avgwatt_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_avgwatt_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_avgwatt_order, 0).toInt() == i) {
                 avgWatt->setGridId(i);
-                dataList.append(avgWatt);
+                addTile(list, avgWatt, QZSettings::tile_avgwatt_enabled, QZSettings::tile_avgwatt_order);
             }
 
-            if (settings.value(QZSettings::tile_avg_watt_lap_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_avg_watt_lap_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_avg_watt_lap_order, 0).toInt() == i) {
                 avgWattLap->setGridId(i);
-                dataList.append(avgWattLap);
+                addTile(list, avgWattLap, QZSettings::tile_avg_watt_lap_enabled, QZSettings::tile_avg_watt_lap_order);
             }
 
-            if (settings.value(QZSettings::tile_ftp_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_ftp_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_ftp_order, 0).toInt() == i) {
                 ftp->setGridId(i);
-                dataList.append(ftp);
+                addTile(list, ftp, QZSettings::tile_ftp_enabled, QZSettings::tile_ftp_order);
             }
 
-            if (settings.value(QZSettings::tile_jouls_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_jouls_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_jouls_order, 0).toInt() == i) {
                 jouls->setGridId(i);
-                dataList.append(jouls);
+                addTile(list, jouls, QZSettings::tile_jouls_enabled, QZSettings::tile_jouls_order);
             }
 
-            if (settings.value(QZSettings::tile_heart_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heart_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_heart_order, 0).toInt() == i) {
                 heart->setGridId(i);
-                dataList.append(heart);
+                addTile(list, heart, QZSettings::tile_heart_enabled, QZSettings::tile_heart_order);
             }
 
-            if (settings.value(QZSettings::tile_hrv_enabled, QZSettings::default_tile_hrv_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hrv_enabled, QZSettings::default_tile_hrv_enabled).toBool()) &&
                 settings.value(QZSettings::tile_hrv_order, QZSettings::default_tile_hrv_order).toInt() == i) {
                 hrv->setGridId(i);
-                dataList.append(hrv);
+                addTile(list, hrv, QZSettings::tile_hrv_enabled, QZSettings::tile_hrv_order);
             }
 
-            if (settings.value(QZSettings::tile_fan_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_fan_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_fan_order, 0).toInt() == i) {
                 fan->setGridId(i);
-                dataList.append(fan);
+                addTile(list, fan, QZSettings::tile_fan_enabled, QZSettings::tile_fan_order);
             }
 
-            if (settings.value(QZSettings::tile_datetime_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_datetime_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_datetime_order, 0).toInt() == i) {
                 datetime->setGridId(i);
-                dataList.append(datetime);
+                addTile(list, datetime, QZSettings::tile_datetime_enabled, QZSettings::tile_datetime_order);
             }
 
-            if (settings.value(QZSettings::tile_target_resistance_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_resistance_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_target_resistance_order, 0).toInt() == i) {
                 target_resistance->setGridId(i);
-                dataList.append(target_resistance);
+                addTile(list, target_resistance, QZSettings::tile_target_resistance_enabled, QZSettings::tile_target_resistance_order);
             }
 
-            if (settings.value(QZSettings::tile_target_peloton_resistance_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_peloton_resistance_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_peloton_resistance_order, 21).toInt() == i) {
                 target_peloton_resistance->setGridId(i);
-                dataList.append(target_peloton_resistance);
+                addTile(list, target_peloton_resistance, QZSettings::tile_target_peloton_resistance_enabled, QZSettings::tile_target_peloton_resistance_order);
             }
 
-            if (settings.value(QZSettings::tile_target_cadence_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_cadence_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_cadence_order, 19).toInt() == i) {
                 target_cadence->setGridId(i);
-                dataList.append(target_cadence);
+                addTile(list, target_cadence, QZSettings::tile_target_cadence_enabled, QZSettings::tile_target_cadence_order);
             }
 
-            if (settings.value(QZSettings::tile_target_power_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_power_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_power_order, 20).toInt() == i) {
                 target_power->setGridId(i);
-                dataList.append(target_power);
+                addTile(list, target_power, QZSettings::tile_target_power_enabled, QZSettings::tile_target_power_order);
             }
 
-            if (settings.value(QZSettings::tile_target_zone_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_zone_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_zone_order, 24).toInt() == i) {
                 target_zone->setGridId(i);
-                dataList.append(target_zone);
+                addTile(list, target_zone, QZSettings::tile_target_zone_enabled, QZSettings::tile_target_zone_order);
             }
 
-            if (settings.value(QZSettings::tile_lapelapsed_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_lapelapsed_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_lapelapsed_order, 18).toInt() == i) {
                 lapElapsed->setGridId(i);
-                dataList.append(lapElapsed);
+                addTile(list, lapElapsed, QZSettings::tile_lapelapsed_enabled, QZSettings::tile_lapelapsed_order);
             }
 
-            if (settings.value(QZSettings::tile_watt_kg_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_watt_kg_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_watt_kg_order, 24).toInt() == i) {
                 wattKg->setGridId(i);
-                dataList.append(wattKg);
+                addTile(list, wattKg, QZSettings::tile_watt_kg_enabled, QZSettings::tile_watt_kg_order);
             }
-            if (settings.value(QZSettings::tile_gears_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_gears_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_gears_order, 25).toInt() == i) {
                 gears->setGridId(i);
-                dataList.append(gears);
+                addTile(list, gears, QZSettings::tile_gears_enabled, QZSettings::tile_gears_order);
             }
 
-            if (settings.value(QZSettings::tile_remainingtimetrainprogramrow_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_remainingtimetrainprogramrow_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_remainingtimetrainprogramrow_order, 27).toInt() == i) {
 
                 remaningTimeTrainingProgramCurrentRow->setGridId(i);
-                dataList.append(remaningTimeTrainingProgramCurrentRow);
+                addTile(list, remaningTimeTrainingProgramCurrentRow, QZSettings::tile_remainingtimetrainprogramrow_enabled, QZSettings::tile_remainingtimetrainprogramrow_order);
             }
 
-            if (settings.value(QZSettings::tile_nextrowstrainprogram_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_nextrowstrainprogram_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_nextrowstrainprogram_order, 31).toInt() == i) {
 
                 nextRows->setGridId(i);
-                dataList.append(nextRows);
+                addTile(list, nextRows, QZSettings::tile_nextrowstrainprogram_enabled, QZSettings::tile_nextrowstrainprogram_order);
             }
 
-            if (settings.value(QZSettings::tile_mets_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_mets_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_mets_order, 28).toInt() == i) {
                 mets->setGridId(i);
-                dataList.append(mets);
+                addTile(list, mets, QZSettings::tile_mets_enabled, QZSettings::tile_mets_order);
             }
-            if (settings.value(QZSettings::tile_targetmets_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_targetmets_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_targetmets_order, 29).toInt() == i) {
                 targetMets->setGridId(i);
-                dataList.append(targetMets);
+                addTile(list, targetMets, QZSettings::tile_targetmets_enabled, QZSettings::tile_targetmets_order);
             }
             // the proform studio is the only bike managed with an inclination properties.
             // In order to don't break the tiles layout to all the bikes users, i enable this
@@ -4186,1399 +4273,1399 @@ void homeform::sortTiles() {
             // layour for legacy users, i'm not showing this one if the peloton cadence sensor setting
             // is enabled (assuming that if someone has it, he doesn't want an inclination tile)
             if (!pelotoncadence) {
-                if (settings.value(QZSettings::tile_inclination_enabled, true).toBool() &&
+                if ((all || settings.value(QZSettings::tile_inclination_enabled, true).toBool()) &&
                     settings.value(QZSettings::tile_inclination_order, 29).toInt() == i) {
                     inclination->setGridId(i);
-                    dataList.append(inclination);
+                    addTile(list, inclination, QZSettings::tile_inclination_enabled, QZSettings::tile_inclination_order);
                 }
             }
-            if (settings.value(QZSettings::tile_steering_angle_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_steering_angle_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_steering_angle_order, 30).toInt() == i) {
 
                 steeringAngle->setGridId(i);
-                dataList.append(steeringAngle);
+                addTile(list, steeringAngle, QZSettings::tile_steering_angle_enabled, QZSettings::tile_steering_angle_order);
             }
 
-            if (settings.value(QZSettings::tile_pid_hr_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_pid_hr_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_pid_hr_order, 31).toInt() == i) {
                 pidHR->setGridId(i);
-                dataList.append(pidHR);
+                addTile(list, pidHR, QZSettings::tile_pid_hr_enabled, QZSettings::tile_pid_hr_order);
             }
 
-            if (settings.value(QZSettings::tile_ext_incline_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_ext_incline_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_ext_incline_order, 32).toInt() == i) {
                 extIncline->setGridId(i);
-                dataList.append(extIncline);
+                addTile(list, extIncline, QZSettings::tile_ext_incline_enabled, QZSettings::tile_ext_incline_order);
             }
 
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_inclination_1_enabled,
                            QZSettings::default_tile_preset_inclination_1_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_inclination_1_order,
                                QZSettings::default_tile_preset_inclination_1_order)
                         .toInt() == i) {
                 preset_inclination_1->setGridId(i);
-                dataList.append(preset_inclination_1);
+                addTile(list, preset_inclination_1, QZSettings::tile_preset_inclination_1_enabled, QZSettings::tile_preset_inclination_1_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_inclination_2_enabled,
                            QZSettings::default_tile_preset_inclination_2_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_inclination_2_order,
                                QZSettings::default_tile_preset_inclination_2_order)
                         .toInt() == i) {
                 preset_inclination_2->setGridId(i);
-                dataList.append(preset_inclination_2);
+                addTile(list, preset_inclination_2, QZSettings::tile_preset_inclination_2_enabled, QZSettings::tile_preset_inclination_2_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_inclination_3_enabled,
                            QZSettings::default_tile_preset_inclination_3_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_inclination_3_order,
                                QZSettings::default_tile_preset_inclination_3_order)
                         .toInt() == i) {
                 preset_inclination_3->setGridId(i);
-                dataList.append(preset_inclination_3);
+                addTile(list, preset_inclination_3, QZSettings::tile_preset_inclination_3_enabled, QZSettings::tile_preset_inclination_3_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_inclination_4_enabled,
                            QZSettings::default_tile_preset_inclination_4_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_inclination_4_order,
                                QZSettings::default_tile_preset_inclination_4_order)
                         .toInt() == i) {
                 preset_inclination_4->setGridId(i);
-                dataList.append(preset_inclination_4);
+                addTile(list, preset_inclination_4, QZSettings::tile_preset_inclination_4_enabled, QZSettings::tile_preset_inclination_4_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_inclination_5_enabled,
                            QZSettings::default_tile_preset_inclination_5_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_inclination_5_order,
                                QZSettings::default_tile_preset_inclination_5_order)
                         .toInt() == i) {
                 preset_inclination_5->setGridId(i);
-                dataList.append(preset_inclination_5);
+                addTile(list, preset_inclination_5, QZSettings::tile_preset_inclination_5_enabled, QZSettings::tile_preset_inclination_5_order);
             }
 
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_resistance_1_enabled,
                            QZSettings::default_tile_preset_resistance_1_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_resistance_1_order,
                                QZSettings::default_tile_preset_resistance_1_order)
                         .toInt() == i) {
                 preset_resistance_1->setGridId(i);
-                dataList.append(preset_resistance_1);
+                addTile(list, preset_resistance_1, QZSettings::tile_preset_resistance_1_enabled, QZSettings::tile_preset_resistance_1_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_resistance_2_enabled,
                            QZSettings::default_tile_preset_resistance_2_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_resistance_2_order,
                                QZSettings::default_tile_preset_resistance_2_order)
                         .toInt() == i) {
                 preset_resistance_2->setGridId(i);
-                dataList.append(preset_resistance_2);
+                addTile(list, preset_resistance_2, QZSettings::tile_preset_resistance_2_enabled, QZSettings::tile_preset_resistance_2_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_resistance_3_enabled,
                            QZSettings::default_tile_preset_resistance_3_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_resistance_3_order,
                                QZSettings::default_tile_preset_resistance_3_order)
                         .toInt() == i) {
                 preset_resistance_3->setGridId(i);
-                dataList.append(preset_resistance_3);
+                addTile(list, preset_resistance_3, QZSettings::tile_preset_resistance_3_enabled, QZSettings::tile_preset_resistance_3_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_resistance_4_enabled,
                            QZSettings::default_tile_preset_resistance_4_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_resistance_4_order,
                                QZSettings::default_tile_preset_resistance_4_order)
                         .toInt() == i) {
                 preset_resistance_4->setGridId(i);
-                dataList.append(preset_resistance_4);
+                addTile(list, preset_resistance_4, QZSettings::tile_preset_resistance_4_enabled, QZSettings::tile_preset_resistance_4_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_resistance_5_enabled,
                            QZSettings::default_tile_preset_resistance_5_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_resistance_5_order,
                                QZSettings::default_tile_preset_resistance_5_order)
                         .toInt() == i) {
                 preset_resistance_5->setGridId(i);
-                dataList.append(preset_resistance_5);
+                addTile(list, preset_resistance_5, QZSettings::tile_preset_resistance_5_enabled, QZSettings::tile_preset_resistance_5_order);
             }
-            if (settings.value(QZSettings::tile_erg_mode_enabled, QZSettings::default_tile_erg_mode_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_erg_mode_enabled, QZSettings::default_tile_erg_mode_enabled).toBool()) &&
                 settings.value(QZSettings::tile_erg_mode_order, QZSettings::default_tile_erg_mode_order).toInt() == i) {
                 ergMode->setGridId(i);
-                dataList.append(ergMode);
+                addTile(list, ergMode, QZSettings::tile_erg_mode_enabled, QZSettings::tile_erg_mode_order);
             }
 
-            if (settings.value(QZSettings::tile_biggears_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_biggears_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_biggears_order, 54).toInt() == i + (settings.value(QZSettings::tile_biggears_swap, QZSettings::default_tile_biggears_swap).toBool() ? 1 : 0)) {
                 biggearsPlus->setGridId(i);
-                dataList.append(biggearsPlus);
+                addTile(list, biggearsPlus, QZSettings::tile_biggears_enabled, QZSettings::tile_biggears_order);
             }
 
-            if (settings.value(QZSettings::tile_biggears_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_biggears_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_biggears_order, 54).toInt() == i + (settings.value(QZSettings::tile_biggears_swap, QZSettings::default_tile_biggears_swap).toBool() ? 0 : 1)) {
                 biggearsMinus->setGridId(i);
-                dataList.append(biggearsMinus);
+                addTile(list, biggearsMinus, QZSettings::tile_biggears_enabled, QZSettings::tile_biggears_order);
             }
 
             // Automatic Virtual Shifting tiles
-            if (settings.value(QZSettings::tile_auto_virtual_shifting_cruise_enabled, QZSettings::default_tile_auto_virtual_shifting_cruise_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_auto_virtual_shifting_cruise_enabled, QZSettings::default_tile_auto_virtual_shifting_cruise_enabled).toBool()) &&
                 settings.value(QZSettings::tile_auto_virtual_shifting_cruise_order, QZSettings::default_tile_auto_virtual_shifting_cruise_order).toInt() == i) {
                 autoVirtualShiftingCruise->setGridId(i);
-                dataList.append(autoVirtualShiftingCruise);
+                addTile(list, autoVirtualShiftingCruise, QZSettings::tile_auto_virtual_shifting_cruise_enabled, QZSettings::tile_auto_virtual_shifting_cruise_order);
             }
 
-            if (settings.value(QZSettings::tile_auto_virtual_shifting_climb_enabled, QZSettings::default_tile_auto_virtual_shifting_climb_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_auto_virtual_shifting_climb_enabled, QZSettings::default_tile_auto_virtual_shifting_climb_enabled).toBool()) &&
                 settings.value(QZSettings::tile_auto_virtual_shifting_climb_order, QZSettings::default_tile_auto_virtual_shifting_climb_order).toInt() == i) {
                 autoVirtualShiftingClimb->setGridId(i);
-                dataList.append(autoVirtualShiftingClimb);
+                addTile(list, autoVirtualShiftingClimb, QZSettings::tile_auto_virtual_shifting_climb_enabled, QZSettings::tile_auto_virtual_shifting_climb_order);
             }
 
-            if (settings.value(QZSettings::tile_auto_virtual_shifting_sprint_enabled, QZSettings::default_tile_auto_virtual_shifting_sprint_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_auto_virtual_shifting_sprint_enabled, QZSettings::default_tile_auto_virtual_shifting_sprint_enabled).toBool()) &&
                 settings.value(QZSettings::tile_auto_virtual_shifting_sprint_order, QZSettings::default_tile_auto_virtual_shifting_sprint_order).toInt() == i) {
                 autoVirtualShiftingSprint->setGridId(i);
-                dataList.append(autoVirtualShiftingSprint);
+                addTile(list, autoVirtualShiftingSprint, QZSettings::tile_auto_virtual_shifting_sprint_enabled, QZSettings::tile_auto_virtual_shifting_sprint_order);
             }
 
-            if (settings.value(QZSettings::tile_power_avg_enabled, QZSettings::default_tile_power_avg_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_power_avg_enabled, QZSettings::default_tile_power_avg_enabled).toBool()) &&
                 settings.value(QZSettings::tile_power_avg_order, QZSettings::default_tile_power_avg_order).toInt() == i) {
                 powerAvg->setGridId(i);
-                dataList.append(powerAvg);
+                addTile(list, powerAvg, QZSettings::tile_power_avg_enabled, QZSettings::tile_power_avg_order);
             }
 
-            if (settings.value(QZSettings::tile_preset_powerzone_1_enabled, QZSettings::default_tile_preset_powerzone_1_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_preset_powerzone_1_enabled, QZSettings::default_tile_preset_powerzone_1_enabled).toBool()) &&
                 settings.value(QZSettings::tile_preset_powerzone_1_order, QZSettings::default_tile_preset_powerzone_1_order).toInt() == i) {
                 preset_powerzone_1->setGridId(i);
-                dataList.append(preset_powerzone_1);
+                addTile(list, preset_powerzone_1, QZSettings::tile_preset_powerzone_1_enabled, QZSettings::tile_preset_powerzone_1_order);
             }
 
-            if (settings.value(QZSettings::tile_preset_powerzone_2_enabled, QZSettings::default_tile_preset_powerzone_2_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_preset_powerzone_2_enabled, QZSettings::default_tile_preset_powerzone_2_enabled).toBool()) &&
                 settings.value(QZSettings::tile_preset_powerzone_2_order, QZSettings::default_tile_preset_powerzone_2_order).toInt() == i) {
                 preset_powerzone_2->setGridId(i);
-                dataList.append(preset_powerzone_2);
+                addTile(list, preset_powerzone_2, QZSettings::tile_preset_powerzone_2_enabled, QZSettings::tile_preset_powerzone_2_order);
             }
 
-            if (settings.value(QZSettings::tile_preset_powerzone_3_enabled, QZSettings::default_tile_preset_powerzone_3_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_preset_powerzone_3_enabled, QZSettings::default_tile_preset_powerzone_3_enabled).toBool()) &&
                 settings.value(QZSettings::tile_preset_powerzone_3_order, QZSettings::default_tile_preset_powerzone_3_order).toInt() == i) {
                 preset_powerzone_3->setGridId(i);
-                dataList.append(preset_powerzone_3);
+                addTile(list, preset_powerzone_3, QZSettings::tile_preset_powerzone_3_enabled, QZSettings::tile_preset_powerzone_3_order);
             }
 
-            if (settings.value(QZSettings::tile_preset_powerzone_4_enabled, QZSettings::default_tile_preset_powerzone_4_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_preset_powerzone_4_enabled, QZSettings::default_tile_preset_powerzone_4_enabled).toBool()) &&
                 settings.value(QZSettings::tile_preset_powerzone_4_order, QZSettings::default_tile_preset_powerzone_4_order).toInt() == i) {
                 preset_powerzone_4->setGridId(i);
-                dataList.append(preset_powerzone_4);
+                addTile(list, preset_powerzone_4, QZSettings::tile_preset_powerzone_4_enabled, QZSettings::tile_preset_powerzone_4_order);
             }
 
-            if (settings.value(QZSettings::tile_preset_powerzone_5_enabled, QZSettings::default_tile_preset_powerzone_5_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_preset_powerzone_5_enabled, QZSettings::default_tile_preset_powerzone_5_enabled).toBool()) &&
                 settings.value(QZSettings::tile_preset_powerzone_5_order, QZSettings::default_tile_preset_powerzone_5_order).toInt() == i) {
                 preset_powerzone_5->setGridId(i);
-                dataList.append(preset_powerzone_5);
+                addTile(list, preset_powerzone_5, QZSettings::tile_preset_powerzone_5_enabled, QZSettings::tile_preset_powerzone_5_order);
             }
 
-            if (settings.value(QZSettings::tile_preset_powerzone_6_enabled, QZSettings::default_tile_preset_powerzone_6_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_preset_powerzone_6_enabled, QZSettings::default_tile_preset_powerzone_6_enabled).toBool()) &&
                 settings.value(QZSettings::tile_preset_powerzone_6_order, QZSettings::default_tile_preset_powerzone_6_order).toInt() == i) {
                 preset_powerzone_6->setGridId(i);
-                dataList.append(preset_powerzone_6);
+                addTile(list, preset_powerzone_6, QZSettings::tile_preset_powerzone_6_enabled, QZSettings::tile_preset_powerzone_6_order);
             }
 
-            if (settings.value(QZSettings::tile_preset_powerzone_7_enabled, QZSettings::default_tile_preset_powerzone_7_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_preset_powerzone_7_enabled, QZSettings::default_tile_preset_powerzone_7_enabled).toBool()) &&
                 settings.value(QZSettings::tile_preset_powerzone_7_order, QZSettings::default_tile_preset_powerzone_7_order).toInt() == i) {
                 preset_powerzone_7->setGridId(i);
-                dataList.append(preset_powerzone_7);
+                addTile(list, preset_powerzone_7, QZSettings::tile_preset_powerzone_7_enabled, QZSettings::tile_preset_powerzone_7_order);
             }
 
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_1_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_1_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_1_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_1->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_1);
+                addTile(list, tile_hr_time_in_zone_1, QZSettings::tile_hr_time_in_zone_1_enabled, QZSettings::tile_hr_time_in_zone_1_order);
             }
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_2_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_2_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_2_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_2->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_2);
+                addTile(list, tile_hr_time_in_zone_2, QZSettings::tile_hr_time_in_zone_2_enabled, QZSettings::tile_hr_time_in_zone_2_order);
             }
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_3_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_3_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_3_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_3->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_3);
+                addTile(list, tile_hr_time_in_zone_3, QZSettings::tile_hr_time_in_zone_3_enabled, QZSettings::tile_hr_time_in_zone_3_order);
             }
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_4_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_4_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_4_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_4->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_4);
+                addTile(list, tile_hr_time_in_zone_4, QZSettings::tile_hr_time_in_zone_4_enabled, QZSettings::tile_hr_time_in_zone_4_order);
             }
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_5_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_5_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_5_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_5->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_5);
+                addTile(list, tile_hr_time_in_zone_5, QZSettings::tile_hr_time_in_zone_5_enabled, QZSettings::tile_hr_time_in_zone_5_order);
             }
 
-            if (settings.value(QZSettings::tile_heat_time_in_zone_1_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heat_time_in_zone_1_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_heat_time_in_zone_1_order, 0).toInt() == i) {
                 tile_heat_time_in_zone_1->setGridId(i);
-                dataList.append(tile_heat_time_in_zone_1);
+                addTile(list, tile_heat_time_in_zone_1, QZSettings::tile_heat_time_in_zone_1_enabled, QZSettings::tile_heat_time_in_zone_1_order);
             }
 
-            if (settings.value(QZSettings::tile_heat_time_in_zone_2_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heat_time_in_zone_2_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_heat_time_in_zone_2_order, 0).toInt() == i) {
                 tile_heat_time_in_zone_2->setGridId(i);
-                dataList.append(tile_heat_time_in_zone_2);
+                addTile(list, tile_heat_time_in_zone_2, QZSettings::tile_heat_time_in_zone_2_enabled, QZSettings::tile_heat_time_in_zone_2_order);
             }
 
-            if (settings.value(QZSettings::tile_heat_time_in_zone_3_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heat_time_in_zone_3_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_heat_time_in_zone_3_order, 0).toInt() == i) {
                 tile_heat_time_in_zone_3->setGridId(i);
-                dataList.append(tile_heat_time_in_zone_3);
+                addTile(list, tile_heat_time_in_zone_3, QZSettings::tile_heat_time_in_zone_3_enabled, QZSettings::tile_heat_time_in_zone_3_order);
             }
 
-            if (settings.value(QZSettings::tile_heat_time_in_zone_4_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heat_time_in_zone_4_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_heat_time_in_zone_4_order, 0).toInt() == i) {
                 tile_heat_time_in_zone_4->setGridId(i);
-                dataList.append(tile_heat_time_in_zone_4);
+                addTile(list, tile_heat_time_in_zone_4, QZSettings::tile_heat_time_in_zone_4_enabled, QZSettings::tile_heat_time_in_zone_4_order);
             }
 
-            if (settings.value(QZSettings::tile_coretemperature_enabled, QZSettings::default_tile_coretemperature_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_coretemperature_enabled, QZSettings::default_tile_coretemperature_enabled).toBool()) &&
                 settings.value(QZSettings::tile_coretemperature_order, QZSettings::default_tile_coretemperature_order).toInt() == i) {
                 coreTemperature->setGridId(i);
-                dataList.append(coreTemperature);
+                addTile(list, coreTemperature, QZSettings::tile_coretemperature_enabled, QZSettings::tile_coretemperature_order);
             }
         }
     } else if (bluetoothManager->device()->deviceType() == ROWING) {
         for (int i = 0; i < 100; i++) {
-            if (settings.value(QZSettings::tile_speed_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_speed_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_speed_order, 0).toInt() == i) {
                 speed->setGridId(i);
-                dataList.append(speed);
+                addTile(list, speed, QZSettings::tile_speed_enabled, QZSettings::tile_speed_order);
             }
 
-            if (settings.value(QZSettings::tile_cadence_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_cadence_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_cadence_order, 0).toInt() == i) {
                 cadence->setGridId(i);
                 cadence->setName(tr("Stroke Rate"));
-                dataList.append(cadence);
+                addTile(list, cadence, QZSettings::tile_cadence_enabled, QZSettings::tile_cadence_order);
             }
 
-            if (settings.value(QZSettings::tile_elevation_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_elevation_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_elevation_order, 0).toInt() == i) {
                 elevation->setGridId(i);
-                dataList.append(elevation);
+                addTile(list, elevation, QZSettings::tile_elevation_enabled, QZSettings::tile_elevation_order);
             }
 
-            if (settings.value(QZSettings::tile_elapsed_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_elapsed_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_elapsed_order, 0).toInt() == i) {
                 elapsed->setGridId(i);
-                dataList.append(elapsed);
+                addTile(list, elapsed, QZSettings::tile_elapsed_enabled, QZSettings::tile_elapsed_order);
             }
 
-            if (settings.value(QZSettings::tile_moving_time_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_moving_time_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_moving_time_order, 19).toInt() == i) {
                 moving_time->setGridId(i);
-                dataList.append(moving_time);
+                addTile(list, moving_time, QZSettings::tile_moving_time_enabled, QZSettings::tile_moving_time_order);
             }
 
-            if (settings.value(QZSettings::tile_peloton_offset_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_peloton_offset_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_peloton_offset_order, 20).toInt() == i) {
                 peloton_offset->setGridId(i);
-                dataList.append(peloton_offset);
+                addTile(list, peloton_offset, QZSettings::tile_peloton_offset_enabled, QZSettings::tile_peloton_offset_order);
             }
 
-            if (settings.value(QZSettings::tile_peloton_remaining_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_peloton_remaining_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_peloton_remaining_order, 20).toInt() == i) {
                 peloton_remaining->setGridId(i);
-                dataList.append(peloton_remaining);
+                addTile(list, peloton_remaining, QZSettings::tile_peloton_remaining_enabled, QZSettings::tile_peloton_remaining_order);
             }
 
-            if (settings.value(QZSettings::tile_calories_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_calories_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_calories_order, 0).toInt() == i) {
                 calories->setGridId(i);
-                dataList.append(calories);
+                addTile(list, calories, QZSettings::tile_calories_enabled, QZSettings::tile_calories_order);
             }
 
-            if (settings.value(QZSettings::tile_odometer_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_odometer_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_odometer_order, 0).toInt() == i) {
                 odometer->setGridId(i);
                 odometer->setName(tr("Odometer (m)"));
-                dataList.append(odometer);
+                addTile(list, odometer, QZSettings::tile_odometer_enabled, QZSettings::tile_odometer_order);
             }
 
-            if (settings.value(QZSettings::tile_resistance_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_resistance_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_resistance_order, 0).toInt() == i) {
                 resistance->setGridId(i);
-                dataList.append(resistance);
+                addTile(list, resistance, QZSettings::tile_resistance_enabled, QZSettings::tile_resistance_order);
             }
 
-            if (settings.value(QZSettings::tile_peloton_resistance_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_peloton_resistance_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_peloton_resistance_order, 0).toInt() == i) {
                 peloton_resistance->setGridId(i);
-                dataList.append(peloton_resistance);
+                addTile(list, peloton_resistance, QZSettings::tile_peloton_resistance_enabled, QZSettings::tile_peloton_resistance_order);
             }
 
-            if (settings.value(QZSettings::tile_watt_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_watt_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_watt_order, 0).toInt() == i) {
                 watt->setGridId(i);
-                dataList.append(watt);
+                addTile(list, watt, QZSettings::tile_watt_enabled, QZSettings::tile_watt_order);
             }
 
-            if (settings.value(QZSettings::tile_weight_loss_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_weight_loss_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_weight_loss_order, 24).toInt() == i) {
                 weightLoss->setGridId(i);
-                dataList.append(weightLoss);
+                addTile(list, weightLoss, QZSettings::tile_weight_loss_enabled, QZSettings::tile_weight_loss_order);
             }
 
-            if (settings.value(QZSettings::tile_avgwatt_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_avgwatt_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_avgwatt_order, 0).toInt() == i) {
                 avgWatt->setGridId(i);
-                dataList.append(avgWatt);
+                addTile(list, avgWatt, QZSettings::tile_avgwatt_enabled, QZSettings::tile_avgwatt_order);
             }
 
-            if (settings.value(QZSettings::tile_avg_watt_lap_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_avg_watt_lap_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_avg_watt_lap_order, 0).toInt() == i) {
                 avgWattLap->setGridId(i);
-                dataList.append(avgWattLap);
+                addTile(list, avgWattLap, QZSettings::tile_avg_watt_lap_enabled, QZSettings::tile_avg_watt_lap_order);
             }
 
-            if (settings.value(QZSettings::tile_ftp_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_ftp_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_ftp_order, 0).toInt() == i) {
                 ftp->setGridId(i);
-                dataList.append(ftp);
+                addTile(list, ftp, QZSettings::tile_ftp_enabled, QZSettings::tile_ftp_order);
             }
 
-            if (settings.value(QZSettings::tile_jouls_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_jouls_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_jouls_order, 0).toInt() == i) {
                 jouls->setGridId(i);
-                dataList.append(jouls);
+                addTile(list, jouls, QZSettings::tile_jouls_enabled, QZSettings::tile_jouls_order);
             }
 
-            if (settings.value(QZSettings::tile_heart_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heart_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_heart_order, 0).toInt() == i) {
                 heart->setGridId(i);
-                dataList.append(heart);
+                addTile(list, heart, QZSettings::tile_heart_enabled, QZSettings::tile_heart_order);
             }
 
-            if (settings.value(QZSettings::tile_hrv_enabled, QZSettings::default_tile_hrv_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hrv_enabled, QZSettings::default_tile_hrv_enabled).toBool()) &&
                 settings.value(QZSettings::tile_hrv_order, QZSettings::default_tile_hrv_order).toInt() == i) {
                 hrv->setGridId(i);
-                dataList.append(hrv);
+                addTile(list, hrv, QZSettings::tile_hrv_enabled, QZSettings::tile_hrv_order);
             }
 
-            if (settings.value(QZSettings::tile_fan_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_fan_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_fan_order, 0).toInt() == i) {
                 fan->setGridId(i);
-                dataList.append(fan);
+                addTile(list, fan, QZSettings::tile_fan_enabled, QZSettings::tile_fan_order);
             }
 
-            if (settings.value(QZSettings::tile_datetime_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_datetime_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_datetime_order, 0).toInt() == i) {
                 datetime->setGridId(i);
-                dataList.append(datetime);
+                addTile(list, datetime, QZSettings::tile_datetime_enabled, QZSettings::tile_datetime_order);
             }
 
-            if (settings.value(QZSettings::tile_target_resistance_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_resistance_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_target_resistance_order, 0).toInt() == i) {
                 target_resistance->setGridId(i);
-                dataList.append(target_resistance);
+                addTile(list, target_resistance, QZSettings::tile_target_resistance_enabled, QZSettings::tile_target_resistance_order);
             }
 
-            if (settings.value(QZSettings::tile_target_peloton_resistance_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_peloton_resistance_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_peloton_resistance_order, 21).toInt() == i) {
                 target_peloton_resistance->setGridId(i);
-                dataList.append(target_peloton_resistance);
+                addTile(list, target_peloton_resistance, QZSettings::tile_target_peloton_resistance_enabled, QZSettings::tile_target_peloton_resistance_order);
             }
 
-            if (settings.value(QZSettings::tile_target_cadence_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_cadence_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_cadence_order, 19).toInt() == i) {
                 target_cadence->setGridId(i);
-                dataList.append(target_cadence);
+                addTile(list, target_cadence, QZSettings::tile_target_cadence_enabled, QZSettings::tile_target_cadence_order);
             }
 
-            if (settings.value(QZSettings::tile_target_power_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_power_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_power_order, 20).toInt() == i) {
                 target_power->setGridId(i);
-                dataList.append(target_power);
+                addTile(list, target_power, QZSettings::tile_target_power_enabled, QZSettings::tile_target_power_order);
             }
 
-            if (settings.value(QZSettings::tile_lapelapsed_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_lapelapsed_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_lapelapsed_order, 18).toInt() == i) {
                 lapElapsed->setGridId(i);
-                dataList.append(lapElapsed);
+                addTile(list, lapElapsed, QZSettings::tile_lapelapsed_enabled, QZSettings::tile_lapelapsed_order);
             }
 
-            if (settings.value(QZSettings::tile_strokes_length_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_strokes_length_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_strokes_length_order, 21).toInt() == i) {
                 strokesLength->setGridId(i);
-                dataList.append(strokesLength);
+                addTile(list, strokesLength, QZSettings::tile_strokes_length_enabled, QZSettings::tile_strokes_length_order);
             }
 
-            if (settings.value(QZSettings::tile_strokes_count_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_strokes_count_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_strokes_count_order, 22).toInt() == i) {
                 strokesCount->setGridId(i);
-                dataList.append(strokesCount);
+                addTile(list, strokesCount, QZSettings::tile_strokes_count_enabled, QZSettings::tile_strokes_count_order);
             }
 
-            if (settings.value(QZSettings::tile_pace_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_pace_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_pace_order, 0).toInt() == i) {
                 pace->setGridId(i);
                 pace->setName(tr("Pace (m/500m)"));
-                dataList.append(pace);
+                addTile(list, pace, QZSettings::tile_pace_enabled, QZSettings::tile_pace_order);
             }
 
-            if (settings.value(QZSettings::tile_avg_pace_enabled, QZSettings::default_tile_avg_pace_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_avg_pace_enabled, QZSettings::default_tile_avg_pace_enabled).toBool()) &&
                 settings.value(QZSettings::tile_avg_pace_order, QZSettings::default_tile_avg_pace_order).toInt() == i) {
                 avg_pace->setGridId(i);
                 avg_pace->setName(tr("Avg Pace (m/500m)"));
-                dataList.append(avg_pace);
+                addTile(list, avg_pace, QZSettings::tile_avg_pace_enabled, QZSettings::tile_avg_pace_order);
             }
 
-            if (settings.value(QZSettings::tile_watt_kg_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_watt_kg_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_watt_kg_order, 24).toInt() == i) {
                 wattKg->setGridId(i);
-                dataList.append(wattKg);
+                addTile(list, wattKg, QZSettings::tile_watt_kg_enabled, QZSettings::tile_watt_kg_order);
             }
 
-            if (settings.value(QZSettings::tile_remainingtimetrainprogramrow_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_remainingtimetrainprogramrow_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_remainingtimetrainprogramrow_order, 27).toInt() == i) {
                 remaningTimeTrainingProgramCurrentRow->setGridId(i);
-                dataList.append(remaningTimeTrainingProgramCurrentRow);
+                addTile(list, remaningTimeTrainingProgramCurrentRow, QZSettings::tile_remainingtimetrainprogramrow_enabled, QZSettings::tile_remainingtimetrainprogramrow_order);
             }
 
-            if (settings.value(QZSettings::tile_nextrowstrainprogram_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_nextrowstrainprogram_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_nextrowstrainprogram_order, 31).toInt() == i) {
 
                 nextRows->setGridId(i);
-                dataList.append(nextRows);
+                addTile(list, nextRows, QZSettings::tile_nextrowstrainprogram_enabled, QZSettings::tile_nextrowstrainprogram_order);
             }
 
-            if (settings.value(QZSettings::tile_mets_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_mets_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_mets_order, 28).toInt() == i) {
                 mets->setGridId(i);
-                dataList.append(mets);
+                addTile(list, mets, QZSettings::tile_mets_enabled, QZSettings::tile_mets_order);
             }
-            if (settings.value(QZSettings::tile_targetmets_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_targetmets_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_targetmets_order, 29).toInt() == i) {
                 targetMets->setGridId(i);
-                dataList.append(targetMets);
+                addTile(list, targetMets, QZSettings::tile_targetmets_enabled, QZSettings::tile_targetmets_order);
             }
 
-            if (settings.value(QZSettings::tile_pid_hr_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_pid_hr_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_pid_hr_order, 31).toInt() == i) {
                 pidHR->setGridId(i);
-                dataList.append(pidHR);
+                addTile(list, pidHR, QZSettings::tile_pid_hr_enabled, QZSettings::tile_pid_hr_order);
             }
 
-            if (settings.value(QZSettings::tile_target_zone_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_zone_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_zone_order, 24).toInt() == i) {
                 target_zone->setGridId(i);
-                dataList.append(target_zone);
+                addTile(list, target_zone, QZSettings::tile_target_zone_enabled, QZSettings::tile_target_zone_order);
             }
 
-            if (settings.value(QZSettings::tile_pace_last500m_enabled, QZSettings::default_tile_pace_last500m_enabled)
-                    .toBool() &&
+            if ((all || settings.value(QZSettings::tile_pace_last500m_enabled, QZSettings::default_tile_pace_last500m_enabled)
+                    .toBool()) &&
                 settings.value(QZSettings::tile_pace_last500m_order, QZSettings::default_tile_pace_last500m_order)
                         .toInt() == i) {
 
                 pace_last500m->setGridId(i);
-                dataList.append(pace_last500m);
+                addTile(list, pace_last500m, QZSettings::tile_pace_last500m_enabled, QZSettings::tile_pace_last500m_order);
             }
 
-            if (settings.value(QZSettings::tile_target_speed_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_speed_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_speed_order, 28).toInt() == i) {
                 target_speed->setGridId(i);
-                dataList.append(target_speed);
+                addTile(list, target_speed, QZSettings::tile_target_speed_enabled, QZSettings::tile_target_speed_order);
             }
 
-            if (settings.value(QZSettings::tile_target_pace_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_pace_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_pace_order, 50).toInt() == i) {
                 target_pace->setGridId(i);
                 target_pace->setName(tr("T.Pace(m/500m)"));
-                dataList.append(target_pace);
+                addTile(list, target_pace, QZSettings::tile_target_pace_enabled, QZSettings::tile_target_pace_order);
             }
 
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_resistance_1_enabled,
                            QZSettings::default_tile_preset_resistance_1_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_resistance_1_order,
                                QZSettings::default_tile_preset_resistance_1_order)
                         .toInt() == i) {
                 preset_resistance_1->setGridId(i);
-                dataList.append(preset_resistance_1);
+                addTile(list, preset_resistance_1, QZSettings::tile_preset_resistance_1_enabled, QZSettings::tile_preset_resistance_1_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_resistance_2_enabled,
                            QZSettings::default_tile_preset_resistance_2_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_resistance_2_order,
                                QZSettings::default_tile_preset_resistance_2_order)
                         .toInt() == i) {
                 preset_resistance_2->setGridId(i);
-                dataList.append(preset_resistance_2);
+                addTile(list, preset_resistance_2, QZSettings::tile_preset_resistance_2_enabled, QZSettings::tile_preset_resistance_2_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_resistance_3_enabled,
                            QZSettings::default_tile_preset_resistance_3_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_resistance_3_order,
                                QZSettings::default_tile_preset_resistance_3_order)
                         .toInt() == i) {
                 preset_resistance_3->setGridId(i);
-                dataList.append(preset_resistance_3);
+                addTile(list, preset_resistance_3, QZSettings::tile_preset_resistance_3_enabled, QZSettings::tile_preset_resistance_3_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_resistance_4_enabled,
                            QZSettings::default_tile_preset_resistance_4_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_resistance_4_order,
                                QZSettings::default_tile_preset_resistance_4_order)
                         .toInt() == i) {
                 preset_resistance_4->setGridId(i);
-                dataList.append(preset_resistance_4);
+                addTile(list, preset_resistance_4, QZSettings::tile_preset_resistance_4_enabled, QZSettings::tile_preset_resistance_4_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_resistance_5_enabled,
                            QZSettings::default_tile_preset_resistance_5_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_resistance_5_order,
                                QZSettings::default_tile_preset_resistance_5_order)
                         .toInt() == i) {
                 preset_resistance_5->setGridId(i);
-                dataList.append(preset_resistance_5);
+                addTile(list, preset_resistance_5, QZSettings::tile_preset_resistance_5_enabled, QZSettings::tile_preset_resistance_5_order);
             }
-            if (settings.value(QZSettings::tile_gears_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_gears_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_gears_order, 51).toInt() == i) {
                 gears->setGridId(i);
-                dataList.append(gears);
+                addTile(list, gears, QZSettings::tile_gears_enabled, QZSettings::tile_gears_order);
             }
 
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_1_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_1_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_1_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_1->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_1);
+                addTile(list, tile_hr_time_in_zone_1, QZSettings::tile_hr_time_in_zone_1_enabled, QZSettings::tile_hr_time_in_zone_1_order);
             }
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_2_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_2_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_2_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_2->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_2);
+                addTile(list, tile_hr_time_in_zone_2, QZSettings::tile_hr_time_in_zone_2_enabled, QZSettings::tile_hr_time_in_zone_2_order);
             }
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_3_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_3_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_3_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_3->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_3);
+                addTile(list, tile_hr_time_in_zone_3, QZSettings::tile_hr_time_in_zone_3_enabled, QZSettings::tile_hr_time_in_zone_3_order);
             }
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_4_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_4_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_4_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_4->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_4);
+                addTile(list, tile_hr_time_in_zone_4, QZSettings::tile_hr_time_in_zone_4_enabled, QZSettings::tile_hr_time_in_zone_4_order);
             }
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_5_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_5_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_5_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_5->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_5);
+                addTile(list, tile_hr_time_in_zone_5, QZSettings::tile_hr_time_in_zone_5_enabled, QZSettings::tile_hr_time_in_zone_5_order);
             }
 
-            if (settings.value(QZSettings::tile_heat_time_in_zone_1_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heat_time_in_zone_1_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_heat_time_in_zone_1_order, 0).toInt() == i) {
                 tile_heat_time_in_zone_1->setGridId(i);
-                dataList.append(tile_heat_time_in_zone_1);
+                addTile(list, tile_heat_time_in_zone_1, QZSettings::tile_heat_time_in_zone_1_enabled, QZSettings::tile_heat_time_in_zone_1_order);
             }
 
-            if (settings.value(QZSettings::tile_heat_time_in_zone_2_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heat_time_in_zone_2_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_heat_time_in_zone_2_order, 0).toInt() == i) {
                 tile_heat_time_in_zone_2->setGridId(i);
-                dataList.append(tile_heat_time_in_zone_2);
+                addTile(list, tile_heat_time_in_zone_2, QZSettings::tile_heat_time_in_zone_2_enabled, QZSettings::tile_heat_time_in_zone_2_order);
             }
 
-            if (settings.value(QZSettings::tile_heat_time_in_zone_3_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heat_time_in_zone_3_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_heat_time_in_zone_3_order, 0).toInt() == i) {
                 tile_heat_time_in_zone_3->setGridId(i);
-                dataList.append(tile_heat_time_in_zone_3);
+                addTile(list, tile_heat_time_in_zone_3, QZSettings::tile_heat_time_in_zone_3_enabled, QZSettings::tile_heat_time_in_zone_3_order);
             }
 
-            if (settings.value(QZSettings::tile_heat_time_in_zone_4_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heat_time_in_zone_4_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_heat_time_in_zone_4_order, 0).toInt() == i) {
                 tile_heat_time_in_zone_4->setGridId(i);
-                dataList.append(tile_heat_time_in_zone_4);
+                addTile(list, tile_heat_time_in_zone_4, QZSettings::tile_heat_time_in_zone_4_enabled, QZSettings::tile_heat_time_in_zone_4_order);
             }
 
-            if (settings.value(QZSettings::tile_coretemperature_enabled, QZSettings::default_tile_coretemperature_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_coretemperature_enabled, QZSettings::default_tile_coretemperature_enabled).toBool()) &&
                 settings.value(QZSettings::tile_coretemperature_order, QZSettings::default_tile_coretemperature_order).toInt() == i) {
                 coreTemperature->setGridId(i);
-                dataList.append(coreTemperature);
+                addTile(list, coreTemperature, QZSettings::tile_coretemperature_enabled, QZSettings::tile_coretemperature_order);
             }
         }
     } else if (bluetoothManager->device()->deviceType() == JUMPROPE) {
         for (int i = 0; i < 100; i++) {
-            if (settings.value(QZSettings::tile_speed_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_speed_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_speed_order, 0).toInt() == i) {
                 speed->setGridId(i);
-                dataList.append(speed);
+                addTile(list, speed, QZSettings::tile_speed_enabled, QZSettings::tile_speed_order);
             }
 
-            if (settings.value(QZSettings::tile_cadence_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_cadence_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_cadence_order, 0).toInt() == i) {
                 cadence->setGridId(i);
-                dataList.append(cadence);
+                addTile(list, cadence, QZSettings::tile_cadence_enabled, QZSettings::tile_cadence_order);
             }
 
-            if (settings.value(QZSettings::tile_elevation_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_elevation_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_elevation_order, 0).toInt() == i) {
                 elevation->setGridId(i);
-                dataList.append(elevation);
+                addTile(list, elevation, QZSettings::tile_elevation_enabled, QZSettings::tile_elevation_order);
             }
 
-            if (settings.value(QZSettings::tile_elapsed_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_elapsed_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_elapsed_order, 0).toInt() == i) {
                 elapsed->setGridId(i);
-                dataList.append(elapsed);
+                addTile(list, elapsed, QZSettings::tile_elapsed_enabled, QZSettings::tile_elapsed_order);
             }
 
-            if (settings.value(QZSettings::tile_moving_time_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_moving_time_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_moving_time_order, 19).toInt() == i) {
                 moving_time->setGridId(i);
-                dataList.append(moving_time);
+                addTile(list, moving_time, QZSettings::tile_moving_time_enabled, QZSettings::tile_moving_time_order);
             }
 
-            if (settings.value(QZSettings::tile_peloton_offset_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_peloton_offset_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_peloton_offset_order, 20).toInt() == i) {
                 peloton_offset->setGridId(i);
-                dataList.append(peloton_offset);
+                addTile(list, peloton_offset, QZSettings::tile_peloton_offset_enabled, QZSettings::tile_peloton_offset_order);
             }
 
-            if (settings.value(QZSettings::tile_peloton_remaining_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_peloton_remaining_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_peloton_remaining_order, 20).toInt() == i) {
                 peloton_remaining->setGridId(i);
-                dataList.append(peloton_remaining);
+                addTile(list, peloton_remaining, QZSettings::tile_peloton_remaining_enabled, QZSettings::tile_peloton_remaining_order);
             }
 
-            if (settings.value(QZSettings::tile_inclination_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_inclination_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_inclination_order, 29).toInt() == i) {
                 inclination->setGridId(i);
                 //: Tile title on a jump rope: jumps in a row without a miss
                 inclination->setName(tr("Sequence"));
-                dataList.append(inclination);
+                addTile(list, inclination, QZSettings::tile_inclination_enabled, QZSettings::tile_inclination_order);
             }
 
-            if (settings.value(QZSettings::tile_calories_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_calories_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_calories_order, 0).toInt() == i) {
                 calories->setGridId(i);
-                dataList.append(calories);
+                addTile(list, calories, QZSettings::tile_calories_enabled, QZSettings::tile_calories_order);
             }
 
-            if (settings.value(QZSettings::tile_odometer_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_odometer_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_odometer_order, 0).toInt() == i) {
                 odometer->setGridId(i);
-                dataList.append(odometer);
+                addTile(list, odometer, QZSettings::tile_odometer_enabled, QZSettings::tile_odometer_order);
             }
 
-            if (settings.value(QZSettings::tile_resistance_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_resistance_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_resistance_order, 0).toInt() == i) {
                 resistance->setGridId(i);
-                dataList.append(resistance);
+                addTile(list, resistance, QZSettings::tile_resistance_enabled, QZSettings::tile_resistance_order);
             }
 
-            if (settings.value(QZSettings::tile_peloton_resistance_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_peloton_resistance_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_peloton_resistance_order, 0).toInt() == i) {
                 peloton_resistance->setGridId(i);
-                dataList.append(peloton_resistance);
+                addTile(list, peloton_resistance, QZSettings::tile_peloton_resistance_enabled, QZSettings::tile_peloton_resistance_order);
             }
 
-            if (settings.value(QZSettings::tile_watt_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_watt_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_watt_order, 0).toInt() == i) {
                 watt->setGridId(i);
-                dataList.append(watt);
+                addTile(list, watt, QZSettings::tile_watt_enabled, QZSettings::tile_watt_order);
             }
 
-            if (settings.value(QZSettings::tile_weight_loss_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_weight_loss_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_weight_loss_order, 24).toInt() == i) {
                 weightLoss->setGridId(i);
-                dataList.append(weightLoss);
+                addTile(list, weightLoss, QZSettings::tile_weight_loss_enabled, QZSettings::tile_weight_loss_order);
             }
 
-            if (settings.value(QZSettings::tile_avgwatt_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_avgwatt_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_avgwatt_order, 0).toInt() == i) {
                 avgWatt->setGridId(i);
-                dataList.append(avgWatt);
+                addTile(list, avgWatt, QZSettings::tile_avgwatt_enabled, QZSettings::tile_avgwatt_order);
             }
 
-            if (settings.value(QZSettings::tile_avg_watt_lap_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_avg_watt_lap_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_avg_watt_lap_order, 0).toInt() == i) {
                 avgWattLap->setGridId(i);
-                dataList.append(avgWattLap);
+                addTile(list, avgWattLap, QZSettings::tile_avg_watt_lap_enabled, QZSettings::tile_avg_watt_lap_order);
             }
 
-            if (settings.value(QZSettings::tile_ftp_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_ftp_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_ftp_order, 0).toInt() == i) {
                 ftp->setGridId(i);
-                dataList.append(ftp);
+                addTile(list, ftp, QZSettings::tile_ftp_enabled, QZSettings::tile_ftp_order);
             }
 
-            if (settings.value(QZSettings::tile_jouls_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_jouls_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_jouls_order, 0).toInt() == i) {
                 jouls->setGridId(i);
-                dataList.append(jouls);
+                addTile(list, jouls, QZSettings::tile_jouls_enabled, QZSettings::tile_jouls_order);
             }
 
-            if (settings.value(QZSettings::tile_heart_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heart_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_heart_order, 0).toInt() == i) {
                 heart->setGridId(i);
-                dataList.append(heart);
+                addTile(list, heart, QZSettings::tile_heart_enabled, QZSettings::tile_heart_order);
             }
 
-            if (settings.value(QZSettings::tile_hrv_enabled, QZSettings::default_tile_hrv_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hrv_enabled, QZSettings::default_tile_hrv_enabled).toBool()) &&
                 settings.value(QZSettings::tile_hrv_order, QZSettings::default_tile_hrv_order).toInt() == i) {
                 hrv->setGridId(i);
-                dataList.append(hrv);
+                addTile(list, hrv, QZSettings::tile_hrv_enabled, QZSettings::tile_hrv_order);
             }
 
-            if (settings.value(QZSettings::tile_fan_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_fan_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_fan_order, 0).toInt() == i) {
                 fan->setGridId(i);
-                dataList.append(fan);
+                addTile(list, fan, QZSettings::tile_fan_enabled, QZSettings::tile_fan_order);
             }
 
-            if (settings.value(QZSettings::tile_datetime_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_datetime_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_datetime_order, 0).toInt() == i) {
                 datetime->setGridId(i);
-                dataList.append(datetime);
+                addTile(list, datetime, QZSettings::tile_datetime_enabled, QZSettings::tile_datetime_order);
             }
 
-            if (settings.value(QZSettings::tile_target_resistance_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_resistance_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_target_resistance_order, 0).toInt() == i) {
                 target_resistance->setGridId(i);
-                dataList.append(target_resistance);
+                addTile(list, target_resistance, QZSettings::tile_target_resistance_enabled, QZSettings::tile_target_resistance_order);
             }
 
-            if (settings.value(QZSettings::tile_target_peloton_resistance_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_peloton_resistance_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_peloton_resistance_order, 21).toInt() == i) {
                 target_peloton_resistance->setGridId(i);
-                dataList.append(target_peloton_resistance);
+                addTile(list, target_peloton_resistance, QZSettings::tile_target_peloton_resistance_enabled, QZSettings::tile_target_peloton_resistance_order);
             }
 
-            if (settings.value(QZSettings::tile_target_cadence_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_cadence_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_cadence_order, 19).toInt() == i) {
                 target_cadence->setGridId(i);
-                dataList.append(target_cadence);
+                addTile(list, target_cadence, QZSettings::tile_target_cadence_enabled, QZSettings::tile_target_cadence_order);
             }
 
-            if (settings.value(QZSettings::tile_target_power_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_power_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_power_order, 20).toInt() == i) {
                 target_power->setGridId(i);
-                dataList.append(target_power);
+                addTile(list, target_power, QZSettings::tile_target_power_enabled, QZSettings::tile_target_power_order);
             }
 
-            if (settings.value(QZSettings::tile_lapelapsed_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_lapelapsed_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_lapelapsed_order, 18).toInt() == i) {
                 lapElapsed->setGridId(i);
-                dataList.append(lapElapsed);
+                addTile(list, lapElapsed, QZSettings::tile_lapelapsed_enabled, QZSettings::tile_lapelapsed_order);
             }
 
-            if (settings.value(QZSettings::tile_strokes_length_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_strokes_length_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_strokes_length_order, 21).toInt() == i) {
                 strokesLength->setGridId(i);
-                dataList.append(strokesLength);
+                addTile(list, strokesLength, QZSettings::tile_strokes_length_enabled, QZSettings::tile_strokes_length_order);
             }
 
-            if (settings.value(QZSettings::tile_strokes_count_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_strokes_count_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_strokes_count_order, 22).toInt() == i) {
                 strokesCount->setGridId(i);
-                dataList.append(strokesCount);
+                addTile(list, strokesCount, QZSettings::tile_strokes_count_enabled, QZSettings::tile_strokes_count_order);
             }
 
-            if (settings.value(QZSettings::tile_pace_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_pace_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_pace_order, 0).toInt() == i) {
                 pace->setGridId(i);
-                dataList.append(pace);
+                addTile(list, pace, QZSettings::tile_pace_enabled, QZSettings::tile_pace_order);
             }
 
-            if (settings.value(QZSettings::tile_avg_pace_enabled, QZSettings::default_tile_avg_pace_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_avg_pace_enabled, QZSettings::default_tile_avg_pace_enabled).toBool()) &&
                 settings.value(QZSettings::tile_avg_pace_order, QZSettings::default_tile_avg_pace_order).toInt() == i) {
                 avg_pace->setGridId(i);
-                dataList.append(avg_pace);
+                addTile(list, avg_pace, QZSettings::tile_avg_pace_enabled, QZSettings::tile_avg_pace_order);
             }
 
-            if (settings.value(QZSettings::tile_watt_kg_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_watt_kg_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_watt_kg_order, 24).toInt() == i) {
                 wattKg->setGridId(i);
-                dataList.append(wattKg);
+                addTile(list, wattKg, QZSettings::tile_watt_kg_enabled, QZSettings::tile_watt_kg_order);
             }
 
-            if (settings.value(QZSettings::tile_step_count_enabled, QZSettings::default_tile_step_count_enabled)
-                    .toBool() &&
+            if ((all || settings.value(QZSettings::tile_step_count_enabled, QZSettings::default_tile_step_count_enabled)
+                    .toBool()) &&
                 settings.value(QZSettings::tile_step_count_order, QZSettings::default_tile_step_count_order)
                         .toInt() == i) {
 
                 stepCount->setGridId(i);
                 stepCount->setName(tr("Jumps Count"));
-                dataList.append(stepCount);
+                addTile(list, stepCount, QZSettings::tile_step_count_enabled, QZSettings::tile_step_count_order);
             }
 
-            if (settings.value(QZSettings::tile_remainingtimetrainprogramrow_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_remainingtimetrainprogramrow_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_remainingtimetrainprogramrow_order, 27).toInt() == i) {
                 remaningTimeTrainingProgramCurrentRow->setGridId(i);
-                dataList.append(remaningTimeTrainingProgramCurrentRow);
+                addTile(list, remaningTimeTrainingProgramCurrentRow, QZSettings::tile_remainingtimetrainprogramrow_enabled, QZSettings::tile_remainingtimetrainprogramrow_order);
             }
 
-            if (settings.value(QZSettings::tile_nextrowstrainprogram_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_nextrowstrainprogram_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_nextrowstrainprogram_order, 31).toInt() == i) {
 
                 nextRows->setGridId(i);
-                dataList.append(nextRows);
+                addTile(list, nextRows, QZSettings::tile_nextrowstrainprogram_enabled, QZSettings::tile_nextrowstrainprogram_order);
             }
 
-            if (settings.value(QZSettings::tile_mets_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_mets_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_mets_order, 28).toInt() == i) {
                 mets->setGridId(i);
-                dataList.append(mets);
+                addTile(list, mets, QZSettings::tile_mets_enabled, QZSettings::tile_mets_order);
             }
-            if (settings.value(QZSettings::tile_targetmets_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_targetmets_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_targetmets_order, 29).toInt() == i) {
                 targetMets->setGridId(i);
-                dataList.append(targetMets);
+                addTile(list, targetMets, QZSettings::tile_targetmets_enabled, QZSettings::tile_targetmets_order);
             }
 
-            if (settings.value(QZSettings::tile_pid_hr_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_pid_hr_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_pid_hr_order, 31).toInt() == i) {
                 pidHR->setGridId(i);
-                dataList.append(pidHR);
+                addTile(list, pidHR, QZSettings::tile_pid_hr_enabled, QZSettings::tile_pid_hr_order);
             }
 
-            if (settings.value(QZSettings::tile_target_zone_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_zone_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_zone_order, 24).toInt() == i) {
                 target_zone->setGridId(i);
-                dataList.append(target_zone);
+                addTile(list, target_zone, QZSettings::tile_target_zone_enabled, QZSettings::tile_target_zone_order);
             }
 
-            if (settings.value(QZSettings::tile_target_speed_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_speed_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_speed_order, 28).toInt() == i) {
                 target_speed->setGridId(i);
-                dataList.append(target_speed);
+                addTile(list, target_speed, QZSettings::tile_target_speed_enabled, QZSettings::tile_target_speed_order);
             }
 
-            if (settings.value(QZSettings::tile_target_pace_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_pace_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_pace_order, 50).toInt() == i) {
                 target_pace->setGridId(i);
-                dataList.append(target_pace);
+                addTile(list, target_pace, QZSettings::tile_target_pace_enabled, QZSettings::tile_target_pace_order);
             }
 
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_resistance_1_enabled,
                            QZSettings::default_tile_preset_resistance_1_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_resistance_1_order,
                                QZSettings::default_tile_preset_resistance_1_order)
                         .toInt() == i) {
                 preset_resistance_1->setGridId(i);
-                dataList.append(preset_resistance_1);
+                addTile(list, preset_resistance_1, QZSettings::tile_preset_resistance_1_enabled, QZSettings::tile_preset_resistance_1_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_resistance_2_enabled,
                            QZSettings::default_tile_preset_resistance_2_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_resistance_2_order,
                                QZSettings::default_tile_preset_resistance_2_order)
                         .toInt() == i) {
                 preset_resistance_2->setGridId(i);
-                dataList.append(preset_resistance_2);
+                addTile(list, preset_resistance_2, QZSettings::tile_preset_resistance_2_enabled, QZSettings::tile_preset_resistance_2_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_resistance_3_enabled,
                            QZSettings::default_tile_preset_resistance_3_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_resistance_3_order,
                                QZSettings::default_tile_preset_resistance_3_order)
                         .toInt() == i) {
                 preset_resistance_3->setGridId(i);
-                dataList.append(preset_resistance_3);
+                addTile(list, preset_resistance_3, QZSettings::tile_preset_resistance_3_enabled, QZSettings::tile_preset_resistance_3_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_resistance_4_enabled,
                            QZSettings::default_tile_preset_resistance_4_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_resistance_4_order,
                                QZSettings::default_tile_preset_resistance_4_order)
                         .toInt() == i) {
                 preset_resistance_4->setGridId(i);
-                dataList.append(preset_resistance_4);
+                addTile(list, preset_resistance_4, QZSettings::tile_preset_resistance_4_enabled, QZSettings::tile_preset_resistance_4_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_resistance_5_enabled,
                            QZSettings::default_tile_preset_resistance_5_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_resistance_5_order,
                                QZSettings::default_tile_preset_resistance_5_order)
                         .toInt() == i) {
                 preset_resistance_5->setGridId(i);
-                dataList.append(preset_resistance_5);
+                addTile(list, preset_resistance_5, QZSettings::tile_preset_resistance_5_enabled, QZSettings::tile_preset_resistance_5_order);
             }
-            if (settings.value(QZSettings::tile_gears_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_gears_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_gears_order, 51).toInt() == i) {
                 gears->setGridId(i);
-                dataList.append(gears);
+                addTile(list, gears, QZSettings::tile_gears_enabled, QZSettings::tile_gears_order);
             }
 
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_1_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_1_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_1_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_1->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_1);
+                addTile(list, tile_hr_time_in_zone_1, QZSettings::tile_hr_time_in_zone_1_enabled, QZSettings::tile_hr_time_in_zone_1_order);
             }
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_2_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_2_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_2_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_2->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_2);
+                addTile(list, tile_hr_time_in_zone_2, QZSettings::tile_hr_time_in_zone_2_enabled, QZSettings::tile_hr_time_in_zone_2_order);
             }
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_3_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_3_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_3_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_3->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_3);
+                addTile(list, tile_hr_time_in_zone_3, QZSettings::tile_hr_time_in_zone_3_enabled, QZSettings::tile_hr_time_in_zone_3_order);
             }
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_4_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_4_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_4_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_4->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_4);
+                addTile(list, tile_hr_time_in_zone_4, QZSettings::tile_hr_time_in_zone_4_enabled, QZSettings::tile_hr_time_in_zone_4_order);
             }
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_5_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_5_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_5_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_5->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_5);
+                addTile(list, tile_hr_time_in_zone_5, QZSettings::tile_hr_time_in_zone_5_enabled, QZSettings::tile_hr_time_in_zone_5_order);
             }
 
-            if (settings.value(QZSettings::tile_heat_time_in_zone_1_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heat_time_in_zone_1_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_heat_time_in_zone_1_order, 0).toInt() == i) {
                 tile_heat_time_in_zone_1->setGridId(i);
-                dataList.append(tile_heat_time_in_zone_1);
+                addTile(list, tile_heat_time_in_zone_1, QZSettings::tile_heat_time_in_zone_1_enabled, QZSettings::tile_heat_time_in_zone_1_order);
             }
 
-            if (settings.value(QZSettings::tile_heat_time_in_zone_2_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heat_time_in_zone_2_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_heat_time_in_zone_2_order, 0).toInt() == i) {
                 tile_heat_time_in_zone_2->setGridId(i);
-                dataList.append(tile_heat_time_in_zone_2);
+                addTile(list, tile_heat_time_in_zone_2, QZSettings::tile_heat_time_in_zone_2_enabled, QZSettings::tile_heat_time_in_zone_2_order);
             }
 
-            if (settings.value(QZSettings::tile_heat_time_in_zone_3_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heat_time_in_zone_3_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_heat_time_in_zone_3_order, 0).toInt() == i) {
                 tile_heat_time_in_zone_3->setGridId(i);
-                dataList.append(tile_heat_time_in_zone_3);
+                addTile(list, tile_heat_time_in_zone_3, QZSettings::tile_heat_time_in_zone_3_enabled, QZSettings::tile_heat_time_in_zone_3_order);
             }
 
-            if (settings.value(QZSettings::tile_heat_time_in_zone_4_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heat_time_in_zone_4_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_heat_time_in_zone_4_order, 0).toInt() == i) {
                 tile_heat_time_in_zone_4->setGridId(i);
-                dataList.append(tile_heat_time_in_zone_4);
+                addTile(list, tile_heat_time_in_zone_4, QZSettings::tile_heat_time_in_zone_4_enabled, QZSettings::tile_heat_time_in_zone_4_order);
             }
 
-            if (settings.value(QZSettings::tile_coretemperature_enabled, QZSettings::default_tile_coretemperature_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_coretemperature_enabled, QZSettings::default_tile_coretemperature_enabled).toBool()) &&
                 settings.value(QZSettings::tile_coretemperature_order, QZSettings::default_tile_coretemperature_order).toInt() == i) {
                 coreTemperature->setGridId(i);
-                dataList.append(coreTemperature);
+                addTile(list, coreTemperature, QZSettings::tile_coretemperature_enabled, QZSettings::tile_coretemperature_order);
             }
         }
     } else if (bluetoothManager->device()->deviceType() == ELLIPTICAL) {
         for (int i = 0; i < 100; i++) {
-            if (settings.value(QZSettings::tile_speed_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_speed_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_speed_order, 0).toInt() == i) {
                 speed->setGridId(i);
-                dataList.append(speed);
+                addTile(list, speed, QZSettings::tile_speed_enabled, QZSettings::tile_speed_order);
             }
 
-            if (settings.value(QZSettings::tile_cadence_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_cadence_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_cadence_order, 0).toInt() == i) {
                 cadence->setGridId(i);
-                dataList.append(cadence);
+                addTile(list, cadence, QZSettings::tile_cadence_enabled, QZSettings::tile_cadence_order);
             }
 
-            if (settings.value(QZSettings::tile_inclination_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_inclination_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_inclination_order, 0).toInt() == i) {
                 inclination->setGridId(i);
-                dataList.append(inclination);
+                addTile(list, inclination, QZSettings::tile_inclination_enabled, QZSettings::tile_inclination_order);
             }
 
-            if (settings.value(QZSettings::tile_elevation_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_elevation_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_elevation_order, 0).toInt() == i) {
                 elevation->setGridId(i);
-                dataList.append(elevation);
+                addTile(list, elevation, QZSettings::tile_elevation_enabled, QZSettings::tile_elevation_order);
             }
 
-            if (settings.value(QZSettings::tile_elapsed_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_elapsed_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_elapsed_order, 0).toInt() == i) {
                 elapsed->setGridId(i);
-                dataList.append(elapsed);
+                addTile(list, elapsed, QZSettings::tile_elapsed_enabled, QZSettings::tile_elapsed_order);
             }
 
-            if (settings.value(QZSettings::tile_moving_time_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_moving_time_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_moving_time_order, 19).toInt() == i) {
                 moving_time->setGridId(i);
-                dataList.append(moving_time);
+                addTile(list, moving_time, QZSettings::tile_moving_time_enabled, QZSettings::tile_moving_time_order);
             }
 
-            if (settings.value(QZSettings::tile_peloton_offset_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_peloton_offset_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_peloton_offset_order, 20).toInt() == i) {
                 peloton_offset->setGridId(i);
-                dataList.append(peloton_offset);
+                addTile(list, peloton_offset, QZSettings::tile_peloton_offset_enabled, QZSettings::tile_peloton_offset_order);
             }
 
-            if (settings.value(QZSettings::tile_peloton_remaining_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_peloton_remaining_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_peloton_remaining_order, 20).toInt() == i) {
                 peloton_remaining->setGridId(i);
-                dataList.append(peloton_remaining);
+                addTile(list, peloton_remaining, QZSettings::tile_peloton_remaining_enabled, QZSettings::tile_peloton_remaining_order);
             }
 
-            if (settings.value(QZSettings::tile_calories_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_calories_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_calories_order, 0).toInt() == i) {
                 calories->setGridId(i);
-                dataList.append(calories);
+                addTile(list, calories, QZSettings::tile_calories_enabled, QZSettings::tile_calories_order);
             }
 
-            if (settings.value(QZSettings::tile_odometer_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_odometer_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_odometer_order, 0).toInt() == i) {
                 odometer->setGridId(i);
-                dataList.append(odometer);
+                addTile(list, odometer, QZSettings::tile_odometer_enabled, QZSettings::tile_odometer_order);
             }
 
-            if (settings.value(QZSettings::tile_resistance_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_resistance_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_resistance_order, 0).toInt() == i) {
                 resistance->setGridId(i);
-                dataList.append(resistance);
+                addTile(list, resistance, QZSettings::tile_resistance_enabled, QZSettings::tile_resistance_order);
             }
 
-            if (settings.value(QZSettings::tile_peloton_resistance_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_peloton_resistance_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_peloton_resistance_order, 0).toInt() == i) {
                 peloton_resistance->setGridId(i);
-                dataList.append(peloton_resistance);
+                addTile(list, peloton_resistance, QZSettings::tile_peloton_resistance_enabled, QZSettings::tile_peloton_resistance_order);
             }
 
-            if (settings.value(QZSettings::tile_watt_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_watt_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_watt_order, 0).toInt() == i) {
                 watt->setGridId(i);
-                dataList.append(watt);
+                addTile(list, watt, QZSettings::tile_watt_enabled, QZSettings::tile_watt_order);
             }
 
-            if (settings.value(QZSettings::tile_weight_loss_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_weight_loss_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_weight_loss_order, 24).toInt() == i) {
                 weightLoss->setGridId(i);
-                dataList.append(weightLoss);
+                addTile(list, weightLoss, QZSettings::tile_weight_loss_enabled, QZSettings::tile_weight_loss_order);
             }
 
-            if (settings.value(QZSettings::tile_avgwatt_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_avgwatt_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_avgwatt_order, 0).toInt() == i) {
                 avgWatt->setGridId(i);
-                dataList.append(avgWatt);
+                addTile(list, avgWatt, QZSettings::tile_avgwatt_enabled, QZSettings::tile_avgwatt_order);
             }
 
-            if (settings.value(QZSettings::tile_avg_watt_lap_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_avg_watt_lap_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_avg_watt_lap_order, 0).toInt() == i) {
                 avgWattLap->setGridId(i);
-                dataList.append(avgWattLap);
+                addTile(list, avgWattLap, QZSettings::tile_avg_watt_lap_enabled, QZSettings::tile_avg_watt_lap_order);
             }
 
-            if (settings.value(QZSettings::tile_ftp_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_ftp_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_ftp_order, 0).toInt() == i) {
                 ftp->setGridId(i);
-                dataList.append(ftp);
+                addTile(list, ftp, QZSettings::tile_ftp_enabled, QZSettings::tile_ftp_order);
             }
 
-            if (settings.value(QZSettings::tile_jouls_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_jouls_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_jouls_order, 0).toInt() == i) {
                 jouls->setGridId(i);
-                dataList.append(jouls);
+                addTile(list, jouls, QZSettings::tile_jouls_enabled, QZSettings::tile_jouls_order);
             }
 
-            if (settings.value(QZSettings::tile_heart_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heart_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_heart_order, 0).toInt() == i) {
                 heart->setGridId(i);
-                dataList.append(heart);
+                addTile(list, heart, QZSettings::tile_heart_enabled, QZSettings::tile_heart_order);
             }
 
-            if (settings.value(QZSettings::tile_hrv_enabled, QZSettings::default_tile_hrv_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hrv_enabled, QZSettings::default_tile_hrv_enabled).toBool()) &&
                 settings.value(QZSettings::tile_hrv_order, QZSettings::default_tile_hrv_order).toInt() == i) {
                 hrv->setGridId(i);
-                dataList.append(hrv);
+                addTile(list, hrv, QZSettings::tile_hrv_enabled, QZSettings::tile_hrv_order);
             }
 
-            if (settings.value(QZSettings::tile_fan_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_fan_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_fan_order, 0).toInt() == i) {
                 fan->setGridId(i);
-                dataList.append(fan);
+                addTile(list, fan, QZSettings::tile_fan_enabled, QZSettings::tile_fan_order);
             }
 
-            if (settings.value(QZSettings::tile_datetime_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_datetime_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_datetime_order, 0).toInt() == i) {
                 datetime->setGridId(i);
-                dataList.append(datetime);
+                addTile(list, datetime, QZSettings::tile_datetime_enabled, QZSettings::tile_datetime_order);
             }
 
-            if (settings.value(QZSettings::tile_target_resistance_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_resistance_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_target_resistance_order, 0).toInt() == i) {
                 target_resistance->setGridId(i);
-                dataList.append(target_resistance);
+                addTile(list, target_resistance, QZSettings::tile_target_resistance_enabled, QZSettings::tile_target_resistance_order);
             }
 
-            if (settings.value(QZSettings::tile_lapelapsed_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_lapelapsed_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_lapelapsed_order, 18).toInt() == i) {
                 lapElapsed->setGridId(i);
-                dataList.append(lapElapsed);
+                addTile(list, lapElapsed, QZSettings::tile_lapelapsed_enabled, QZSettings::tile_lapelapsed_order);
             }
 
-            if (settings.value(QZSettings::tile_watt_kg_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_watt_kg_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_watt_kg_order, 24).toInt() == i) {
                 wattKg->setGridId(i);
-                dataList.append(wattKg);
+                addTile(list, wattKg, QZSettings::tile_watt_kg_enabled, QZSettings::tile_watt_kg_order);
             }
 
-            if (settings.value(QZSettings::tile_remainingtimetrainprogramrow_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_remainingtimetrainprogramrow_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_remainingtimetrainprogramrow_order, 27).toInt() == i) {
                 remaningTimeTrainingProgramCurrentRow->setGridId(i);
-                dataList.append(remaningTimeTrainingProgramCurrentRow);
+                addTile(list, remaningTimeTrainingProgramCurrentRow, QZSettings::tile_remainingtimetrainprogramrow_enabled, QZSettings::tile_remainingtimetrainprogramrow_order);
             }
 
-            if (settings.value(QZSettings::tile_nextrowstrainprogram_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_nextrowstrainprogram_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_nextrowstrainprogram_order, 31).toInt() == i) {
 
                 nextRows->setGridId(i);
-                dataList.append(nextRows);
+                addTile(list, nextRows, QZSettings::tile_nextrowstrainprogram_enabled, QZSettings::tile_nextrowstrainprogram_order);
             }
 
-            if (settings.value(QZSettings::tile_mets_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_mets_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_mets_order, 28).toInt() == i) {
                 mets->setGridId(i);
-                dataList.append(mets);
+                addTile(list, mets, QZSettings::tile_mets_enabled, QZSettings::tile_mets_order);
             }
-            if (settings.value(QZSettings::tile_targetmets_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_targetmets_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_targetmets_order, 29).toInt() == i) {
                 targetMets->setGridId(i);
-                dataList.append(targetMets);
+                addTile(list, targetMets, QZSettings::tile_targetmets_enabled, QZSettings::tile_targetmets_order);
             }
 
-            if (settings.value(QZSettings::tile_pid_hr_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_pid_hr_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_pid_hr_order, 31).toInt() == i) {
                 pidHR->setGridId(i);
-                dataList.append(pidHR);
+                addTile(list, pidHR, QZSettings::tile_pid_hr_enabled, QZSettings::tile_pid_hr_order);
             }
 
-            if (settings.value(QZSettings::tile_target_cadence_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_cadence_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_cadence_order, 19).toInt() == i) {
                 target_cadence->setGridId(i);
-                dataList.append(target_cadence);
+                addTile(list, target_cadence, QZSettings::tile_target_cadence_enabled, QZSettings::tile_target_cadence_order);
             }
 
-            if (settings.value(QZSettings::tile_target_speed_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_speed_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_speed_order, 28).toInt() == i) {
                 target_speed->setGridId(i);
-                dataList.append(target_speed);
+                addTile(list, target_speed, QZSettings::tile_target_speed_enabled, QZSettings::tile_target_speed_order);
             }
 
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_inclination_1_enabled,
                            QZSettings::default_tile_preset_inclination_1_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_inclination_1_order,
                                QZSettings::default_tile_preset_inclination_1_order)
                         .toInt() == i) {
                 preset_inclination_1->setGridId(i);
-                dataList.append(preset_inclination_1);
+                addTile(list, preset_inclination_1, QZSettings::tile_preset_inclination_1_enabled, QZSettings::tile_preset_inclination_1_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_inclination_2_enabled,
                            QZSettings::default_tile_preset_inclination_2_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_inclination_2_order,
                                QZSettings::default_tile_preset_inclination_2_order)
                         .toInt() == i) {
                 preset_inclination_2->setGridId(i);
-                dataList.append(preset_inclination_2);
+                addTile(list, preset_inclination_2, QZSettings::tile_preset_inclination_2_enabled, QZSettings::tile_preset_inclination_2_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_inclination_3_enabled,
                            QZSettings::default_tile_preset_inclination_3_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_inclination_3_order,
                                QZSettings::default_tile_preset_inclination_3_order)
                         .toInt() == i) {
                 preset_inclination_3->setGridId(i);
-                dataList.append(preset_inclination_3);
+                addTile(list, preset_inclination_3, QZSettings::tile_preset_inclination_3_enabled, QZSettings::tile_preset_inclination_3_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_inclination_4_enabled,
                            QZSettings::default_tile_preset_inclination_4_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_inclination_4_order,
                                QZSettings::default_tile_preset_inclination_4_order)
                         .toInt() == i) {
                 preset_inclination_4->setGridId(i);
-                dataList.append(preset_inclination_4);
+                addTile(list, preset_inclination_4, QZSettings::tile_preset_inclination_4_enabled, QZSettings::tile_preset_inclination_4_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_inclination_5_enabled,
                            QZSettings::default_tile_preset_inclination_5_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_inclination_5_order,
                                QZSettings::default_tile_preset_inclination_5_order)
                         .toInt() == i) {
                 preset_inclination_5->setGridId(i);
-                dataList.append(preset_inclination_5);
+                addTile(list, preset_inclination_5, QZSettings::tile_preset_inclination_5_enabled, QZSettings::tile_preset_inclination_5_order);
             }
 
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_resistance_1_enabled,
                            QZSettings::default_tile_preset_resistance_1_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_resistance_1_order,
                                QZSettings::default_tile_preset_resistance_1_order)
                         .toInt() == i) {
                 preset_resistance_1->setGridId(i);
-                dataList.append(preset_resistance_1);
+                addTile(list, preset_resistance_1, QZSettings::tile_preset_resistance_1_enabled, QZSettings::tile_preset_resistance_1_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_resistance_2_enabled,
                            QZSettings::default_tile_preset_resistance_2_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_resistance_2_order,
                                QZSettings::default_tile_preset_resistance_2_order)
                         .toInt() == i) {
                 preset_resistance_2->setGridId(i);
-                dataList.append(preset_resistance_2);
+                addTile(list, preset_resistance_2, QZSettings::tile_preset_resistance_2_enabled, QZSettings::tile_preset_resistance_2_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_resistance_3_enabled,
                            QZSettings::default_tile_preset_resistance_3_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_resistance_3_order,
                                QZSettings::default_tile_preset_resistance_3_order)
                         .toInt() == i) {
                 preset_resistance_3->setGridId(i);
-                dataList.append(preset_resistance_3);
+                addTile(list, preset_resistance_3, QZSettings::tile_preset_resistance_3_enabled, QZSettings::tile_preset_resistance_3_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_resistance_4_enabled,
                            QZSettings::default_tile_preset_resistance_4_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_resistance_4_order,
                                QZSettings::default_tile_preset_resistance_4_order)
                         .toInt() == i) {
                 preset_resistance_4->setGridId(i);
-                dataList.append(preset_resistance_4);
+                addTile(list, preset_resistance_4, QZSettings::tile_preset_resistance_4_enabled, QZSettings::tile_preset_resistance_4_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_resistance_5_enabled,
                            QZSettings::default_tile_preset_resistance_5_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_resistance_5_order,
                                QZSettings::default_tile_preset_resistance_5_order)
                         .toInt() == i) {
                 preset_resistance_5->setGridId(i);
-                dataList.append(preset_resistance_5);
+                addTile(list, preset_resistance_5, QZSettings::tile_preset_resistance_5_enabled, QZSettings::tile_preset_resistance_5_order);
             }
-            if (settings.value(QZSettings::tile_gears_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_gears_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_gears_order, 25).toInt() == i) {
                 gears->setGridId(i);
-                dataList.append(gears);
+                addTile(list, gears, QZSettings::tile_gears_enabled, QZSettings::tile_gears_order);
             }
 
-            if (settings.value(QZSettings::tile_target_pace_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_pace_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_pace_order, 50).toInt() == i) {
                 target_pace->setGridId(i);
-                dataList.append(target_pace);
+                addTile(list, target_pace, QZSettings::tile_target_pace_enabled, QZSettings::tile_target_pace_order);
             }
 
-            if (settings.value(QZSettings::tile_pace_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_pace_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_pace_order, 51).toInt() == i) {
                 pace->setGridId(i);
-                dataList.append(pace);
+                addTile(list, pace, QZSettings::tile_pace_enabled, QZSettings::tile_pace_order);
             }
 
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_1_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_1_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_1_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_1->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_1);
+                addTile(list, tile_hr_time_in_zone_1, QZSettings::tile_hr_time_in_zone_1_enabled, QZSettings::tile_hr_time_in_zone_1_order);
             }
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_2_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_2_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_2_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_2->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_2);
+                addTile(list, tile_hr_time_in_zone_2, QZSettings::tile_hr_time_in_zone_2_enabled, QZSettings::tile_hr_time_in_zone_2_order);
             }
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_3_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_3_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_3_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_3->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_3);
+                addTile(list, tile_hr_time_in_zone_3, QZSettings::tile_hr_time_in_zone_3_enabled, QZSettings::tile_hr_time_in_zone_3_order);
             }
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_4_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_4_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_4_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_4->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_4);
+                addTile(list, tile_hr_time_in_zone_4, QZSettings::tile_hr_time_in_zone_4_enabled, QZSettings::tile_hr_time_in_zone_4_order);
             }
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_5_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_5_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_5_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_5->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_5);
+                addTile(list, tile_hr_time_in_zone_5, QZSettings::tile_hr_time_in_zone_5_enabled, QZSettings::tile_hr_time_in_zone_5_order);
             }
 
-            if (settings.value(QZSettings::tile_heat_time_in_zone_1_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heat_time_in_zone_1_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_heat_time_in_zone_1_order, 0).toInt() == i) {
                 tile_heat_time_in_zone_1->setGridId(i);
-                dataList.append(tile_heat_time_in_zone_1);
+                addTile(list, tile_heat_time_in_zone_1, QZSettings::tile_heat_time_in_zone_1_enabled, QZSettings::tile_heat_time_in_zone_1_order);
             }
 
-            if (settings.value(QZSettings::tile_heat_time_in_zone_2_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heat_time_in_zone_2_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_heat_time_in_zone_2_order, 0).toInt() == i) {
                 tile_heat_time_in_zone_2->setGridId(i);
-                dataList.append(tile_heat_time_in_zone_2);
+                addTile(list, tile_heat_time_in_zone_2, QZSettings::tile_heat_time_in_zone_2_enabled, QZSettings::tile_heat_time_in_zone_2_order);
             }
 
-            if (settings.value(QZSettings::tile_heat_time_in_zone_3_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heat_time_in_zone_3_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_heat_time_in_zone_3_order, 0).toInt() == i) {
                 tile_heat_time_in_zone_3->setGridId(i);
-                dataList.append(tile_heat_time_in_zone_3);
+                addTile(list, tile_heat_time_in_zone_3, QZSettings::tile_heat_time_in_zone_3_enabled, QZSettings::tile_heat_time_in_zone_3_order);
             }
 
-            if (settings.value(QZSettings::tile_heat_time_in_zone_4_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heat_time_in_zone_4_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_heat_time_in_zone_4_order, 0).toInt() == i) {
                 tile_heat_time_in_zone_4->setGridId(i);
-                dataList.append(tile_heat_time_in_zone_4);
+                addTile(list, tile_heat_time_in_zone_4, QZSettings::tile_heat_time_in_zone_4_enabled, QZSettings::tile_heat_time_in_zone_4_order);
             }
 
-            if (settings.value(QZSettings::tile_coretemperature_enabled, QZSettings::default_tile_coretemperature_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_coretemperature_enabled, QZSettings::default_tile_coretemperature_enabled).toBool()) &&
                 settings.value(QZSettings::tile_coretemperature_order, QZSettings::default_tile_coretemperature_order).toInt() == i) {
                 coreTemperature->setGridId(i);
-                dataList.append(coreTemperature);
+                addTile(list, coreTemperature, QZSettings::tile_coretemperature_enabled, QZSettings::tile_coretemperature_order);
             }
 
-            if (settings.value(QZSettings::tile_negative_inclination_enabled, QZSettings::default_tile_negative_inclination_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_negative_inclination_enabled, QZSettings::default_tile_negative_inclination_enabled).toBool()) &&
                 settings.value(QZSettings::tile_negative_inclination_order, QZSettings::default_tile_negative_inclination_order).toInt() == i) {
                 negative_inclination->setGridId(i);
-                dataList.append(negative_inclination);
+                addTile(list, negative_inclination, QZSettings::tile_negative_inclination_enabled, QZSettings::tile_negative_inclination_order);
             }
         }
     }
 
-    engine->rootContext()->setContextProperty(QStringLiteral("appModel"), QVariant::fromValue(dataList));
+    return true;
 }
 
 void homeform::moveTile(QString name, int newIndex, int oldIndex) {

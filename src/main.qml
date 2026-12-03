@@ -404,6 +404,8 @@ ApplicationWindow {
         readonly property color accentInk: dark ? "#12101A" : "#FFFFFF"
         readonly property color danger: dark ? "#FF8A80" : "#C62828"
         readonly property color ok: dark ? "#7EDC8A" : "#2E7D32"
+        // Mark drawn on a danger-coloured badge ("!")
+        readonly property color dangerInk: dark ? "#000000" : "#FFFFFF"
         // Notes that ask for attention but are not errors: the orange pair of the accents above
         readonly property color warning: dark ? "#FFB36B" : "#984200"
         // Mark drawn on a warning-coloured badge ("!")
@@ -1690,8 +1692,8 @@ ApplicationWindow {
         opacity: window.rootReady ? 1 : 0
         property bool settingsPageActive: stackView.currentItem && typeof stackView.currentItem.showSettingsSearch === "function"
         // The map, video and chart buttons: everywhere in the classic look, on the home page only
-        // in the modern one
-        readonly property bool workoutButtonsShown: !window.ui.modern || stackView.depth === 1
+        // in the modern one, and not in its edit mode of the tiles (Done only)
+        readonly property bool workoutButtonsShown: !window.ui.modern || (stackView.depth === 1 && !window.lockTiles)
         // Modern look: load and save belong to the settings page itself. The pages opened from
         // it (the settings files of the load button among them) kept both, and load could open
         // the list again and again. The profiles page has its own buttons and none of these.
@@ -2030,20 +2032,63 @@ ApplicationWindow {
 
         ToolButton {
             id: toolButtonLockTiles
+            // Modern look, edit mode of the home page: the lock is a small filled "Done"
+            // button (Material 3, 32 high), the only one on the right, so the way out is in sight
+            readonly property bool editDone: window.ui.modern && window.lockTiles
             // the name says what a tap does, like auto resistance: lockTiles is the move mode
             // ("You can move the tiles!"), so the fixed tiles of the default get "Unlock tiles"
-            Accessible.name: window.ui.modern ? (window.lockTiles ? qsTr("Lock tiles") : qsTr("Unlock tiles")) : text
+            Accessible.name: window.ui.modern ? (window.lockTiles ? qsTr("Done") : qsTr("Unlock tiles")) : text
             icon.source: window.ui.modern ? "" : ( window.lockTiles ? "icons/icons/unlock.png" : "icons/icons/lock.png")
-            UiIcon { anchors.centerIn: parent; width: 24; height: 24; name: (window.lockTiles ? "lock_open" : "lock"); color: window.ui.textMain; visible: window.ui.modern }
-            onClicked: { window.lockTiles = !window.lockTiles; console.log("lock tiles toggled " + window.lockTiles); popuplockTiles.open(); popuplockTilesAutoClose.running = true; }
+            UiIcon { anchors.centerIn: parent; width: 24; height: 24; name: (window.lockTiles ? "lock_open" : "lock"); color: window.ui.textMain; visible: window.ui.modern && !toolButtonLockTiles.editDone }
+            // the ripple circle of the tool button does not fit the pill: the pill shows the press
+            Binding { target: toolButtonLockTiles.background; property: "visible"; value: !toolButtonLockTiles.editDone }
+            Rectangle {
+                id: lockDonePill
+                visible: toolButtonLockTiles.editDone
+                anchors.verticalCenter: parent.verticalCenter
+                // 12 + icon 18 + 8 + text + 16, as the small button of Material 3; it grows with
+                // the text size, the bar stays 48
+                width: 12 + 18 + 8 + lockDoneText.implicitWidth + 16
+                height: Math.max(32, lockDoneText.implicitHeight + 6)
+                radius: height / 2
+                color: toolButtonLockTiles.down ? Qt.tint(window.ui.accent, window.ui.alpha(window.ui.accentInk, 0.10)) : window.ui.accent
+                UiIcon {
+                    x: 12
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 18
+                    height: 18
+                    name: "check"
+                    color: window.ui.accentInk
+                }
+                Text {
+                    id: lockDoneText
+                    x: 12 + 18 + 8
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: qsTr("Done")
+                    color: window.ui.accentInk
+                    font: Qt.font({ family: headerToolbar.font.family, pixelSize: window.ui.fontLabelLarge, weight: Font.Medium,
+                                    hintingPreference: headerToolbar.font.hintingPreference })
+                    Accessible.ignored: true
+                }
+            }
+            onClicked: {
+                window.lockTiles = !window.lockTiles
+                console.log("lock tiles toggled " + window.lockTiles)
+                // Modern look: the edit mode explains itself (the Done button, the size row)
+                if (!window.ui.modern) {
+                    popuplockTiles.open()
+                    popuplockTilesAutoClose.running = true
+                }
+            }
             anchors.right: toolButtonAutoResistance.left
             anchors.verticalCenter: parent.verticalCenter
             // Modern look: the tiles are on the home page only, so is their lock; while the
             // equipment is being searched (rootItem.labelHelp) there are no tiles yet
             visible: window.ui.modern ? stackView.depth === 1 && typeof rootItem !== "undefined" && !rootItem.labelHelp : !toolButtonSaveSettings.visible
             // Modern look: hidden, it leaves no gap. The classic bar keeps the gap: the chart,
-            // maps and video buttons are anchored to it and stay where they always were
-            width: window.ui.modern && !visible ? 0 : implicitWidth
+            // maps and video buttons are anchored to it and stay where they always were.
+            // Done: the pill and 12 to the screen edge
+            width: editDone ? lockDonePill.width + 12 : window.ui.modern && !visible ? 0 : implicitWidth
         }
 
         ToolButton {
@@ -2056,7 +2101,9 @@ ApplicationWindow {
             anchors.verticalCenter: parent.verticalCenter
             // Modern look: a workout control, on the home page only and while the equipment is
             // connected (before that there is no resistance to follow)
+            // Not in the edit mode of the home page: Done is the only button there
             visible: window.ui.modern ? stackView.depth === 1 && typeof rootItem !== "undefined" && !rootItem.labelHelp && window.equipmentConnected
+                                        && !window.lockTiles
                                       : !headerToolbar.settingsPageActive
             width: visible ? implicitWidth : 0
         }

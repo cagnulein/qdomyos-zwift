@@ -363,6 +363,38 @@ Wil je de vereiste voorzieningen inschakelen?</translation>
         <source>Give load control back to the app</source>
         <translation>Geeft de besturing van de belasting terug aan de app</translation>
     </message>
+    <message>
+        <source>Tile size</source>
+        <translation>Tegelgrootte</translation>
+    </message>
+    <message>
+        <source>Tiles per row: %1</source>
+        <translation>Tegels per rij: %1</translation>
+    </message>
+    <message>
+        <source>Larger tiles</source>
+        <translation>Grotere tegels</translation>
+    </message>
+    <message>
+        <source>Smaller tiles</source>
+        <translation>Kleinere tegels</translation>
+    </message>
+    <message>
+        <source>Available tiles</source>
+        <translation>Beschikbare tegels</translation>
+    </message>
+    <message>
+        <source>Tap a tile to add it at the end</source>
+        <translation>Tik op een tegel om hem achteraan toe te voegen</translation>
+    </message>
+    <message>
+        <source>Add tile: %1</source>
+        <translation>Tegel toevoegen: %1</translation>
+    </message>
+    <message>
+        <source>Remove tile: %1</source>
+        <translation>Tegel verwijderen: %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -5029,6 +5061,10 @@ Mag QZ deze waarde wijzigen?
     <message>
         <source>Rower</source>
         <translation>Roeimachine</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Gereed</translation>
     </message>
 </context>
 <context>
