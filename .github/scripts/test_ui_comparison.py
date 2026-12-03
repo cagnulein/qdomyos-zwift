@@ -18,6 +18,11 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(fetch.checkout_sha(log),actual)
         with self.assertRaises(RuntimeError):
             fetch.checkout_sha("no checkout provenance")
+    def test_checkout_sha_accepts_ansi_colored_output(self):
+        actual = "a"*40
+        log = "[command]git log -1 --format='%H'\n2026-01-01T00:00:00Z \x1b[32m'"+actual+"'\x1b[0m\n"
+        self.assertEqual(fetch.checkout_sha(log),actual)
+
     def test_validate_rejects_bad_inputs(self):
         fetch.validate("123","a"*40,"b"*40)
         with self.assertRaises(ValueError):
