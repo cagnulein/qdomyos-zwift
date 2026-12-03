@@ -95,6 +95,42 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(plan[-1]["ends"],[10,10])
         self.assertEqual(plan[-1]["frames"],1+videos.FPS//2)
 
+    def test_alternate_match_reports_distinct_moment_without_changing_selection(self):
+        same = bytes([20]*4)
+        almost = bytes([20,20,20,21])
+        different = bytes([80]*4)
+        frames = [same]*5 + [different]*3 + [almost]*5
+        points = [{"name":"history","seconds":2/videos.FPS}]
+        match = videos.match_checkpoints(points,frames,[same])[0]
+        self.assertEqual(match["frame"],2)
+        self.assertEqual(match["matching_span"],{"first_frame":0,"last_frame":4})
+        self.assertEqual(match["alternate_match"],{
+            "frame":8,"video_seconds":8/videos.FPS,"pixel_error":0.25,
+            "error_delta":0.25,"within_match_tolerance":True})
+
+    def test_alternate_match_distinguishes_unambiguous_or_static_recordings(self):
+        same = bytes([20]*4)
+        frames = [same]*4 + [bytes([80]*4)]*3
+        points = [{"name":"summary","seconds":2/videos.FPS}]
+        match = videos.match_checkpoints(points,frames,[same])[0]
+        self.assertEqual(match["frame"],2)
+        self.assertEqual(match["alternate_match"]["frame"],4)
+        self.assertFalse(match["alternate_match"]["within_match_tolerance"])
+        static = videos.match_checkpoints(points,[same]*5,[same])[0]
+        self.assertIsNone(static["alternate_match"])
+
+    def test_alternate_match_respects_checkpoint_order(self):
+        same = bytes([20]*4)
+        different = bytes([80]*4)
+        frames = [same]*3 + [different]*3 + [same]*4
+        points = [{"name":"first","seconds":4/videos.FPS},
+                  {"name":"second","seconds":8/videos.FPS}]
+        matches = videos.match_checkpoints(points,frames,[different,same])
+        self.assertEqual([p["frame"] for p in matches],[4,8])
+        self.assertEqual(matches[1]["matching_span"]["first_frame"],6)
+        self.assertEqual(matches[1]["alternate_match"]["frame"],5)
+        self.assertFalse(matches[1]["alternate_match"]["within_match_tolerance"])
+
     def test_content_matching_rejects_missing_or_out_of_order_states(self):
         frames = [bytes([20]*4)]*3 + [bytes([80]*4)]*3
         points = [{"name":"a","seconds":1},{"name":"b","seconds":2}]
