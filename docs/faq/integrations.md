@@ -161,6 +161,21 @@ These are the **settings used in the successful test** (not a claim that every t
 
 For **virtual shifting** while ROUVY sends gradients, see [Can I use QZ virtual gears with ROUVY?](#can-i-use-qz-virtual-gears-with-rouvy). This successful report confirms the Wi-Fi bridge and moving rider; it does not separately document a full virtual-gearing or gradient-resistance test.
 
+## ROUVY on Mac cannot discover QZ's ELITE AVANTI Wi-Fi trainer. What should I try?
+
+If QZ on an iPhone connects to the physical trainer but ROUVY on macOS does not list the virtual **ELITE AVANTI** trainer over Wi-Fi/DIRCON, temporarily **turn off Bluetooth on the Mac (not the iPhone)** and refresh ROUVY's device list.
+
+1. Connect the physical trainer to QZ on the iPhone over Bluetooth and confirm live metrics are updating.
+2. Enable **Enable Virtual Device**, **ROUVY Compatibility**, and **Wahoo DIRCON** in QZ. Keep QZ in the foreground.
+3. Connect the iPhone and Mac to the same local Wi-Fi network. Verify that ROUVY has **Local Network** permission in macOS and that **Wi-Fi Connectivity** is enabled in ROUVY itself.
+4. Turn off Bluetooth on the Mac, leaving Wi-Fi enabled. Keep Bluetooth enabled on the iPhone so QZ can communicate with the physical trainer.
+5. Refresh the device list in ROUVY and select QZ's **ELITE AVANTI (Wi-Fi)** virtual trainer under both **Smart Trainer** and **Power**. The advertised name may include a numeric suffix (for example, `ELITE AVANTI 01234 W`).
+6. Start a test ride and check the response to virtual gear changes and resistance.
+
+This workaround was confirmed with a **Saris H3**, QZ **2.21.6** on iPhone, and ROUVY **4.8.4.253** on a MacBook Air. After Mac Bluetooth was turned off and ROUVY refreshed, the virtual trainer appeared and connected; both a hill climb and a flat ride worked, including virtual shifting and resistance changes through QZ. No trainer-driver change or newer QZ build was required.
+
+The exact reason for the discovery failure is unconfirmed; successful Bonjour discovery or a TCP test on port 36866 does not by itself prove that ROUVY has paired with QZ. If the workaround fails, see [DIRCON/Wi-Fi diagnostic intake](../support-diagnostics/virtual-device-settings.md). You can re-enable Mac Bluetooth after the ride; discovery with Bluetooth restored was not tested in this case.
+
 ## ROUVY sees QZ's Wahoo KICKR virtual trainer but never finishes connecting. What should I check?
 
 If ROUVY on a computer detects **Wahoo KICKR 0000** from QZ but remains on the connecting spinner, check whether a **VPN is enabled on the phone running QZ**. Temporarily disable the VPN and retry the connection, keeping QZ and ROUVY on the same local network. A VPN can interfere with local-network discovery or communication even when the virtual trainer is listed.
