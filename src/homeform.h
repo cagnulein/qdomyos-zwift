@@ -960,7 +960,6 @@ public:
     Q_INVOKABLE void setAppLanguage(const QString &language);
     static void loadAppTranslation(const QString &language);
     Q_INVOKABLE void moveTile(QString name, int newIndex, int oldIndex);
-    DataObject *tileFromName(QString name);
 
     QList<double> workout_watt_points() {
         QList<double> l;
