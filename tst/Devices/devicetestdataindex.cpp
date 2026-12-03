@@ -760,6 +760,8 @@ void DeviceTestDataIndex::Initialize() {
     RegisterNewDeviceTestData(DeviceIndex::HorizonTreadmill)
         ->expectDevice<horizontreadmill>()        
         ->acceptDeviceNames({"HORIZON","AFG SPORT","WLT2541"}, DeviceNameComparison::StartsWithIgnoreCase)
+        ->acceptDeviceName("FIT3000", DeviceNameComparison::IgnoreCase)
+        ->rejectDeviceName("FIT3000X", DeviceNameComparison::IgnoreCase)
         ->acceptDeviceNames(
             // FTMS
             {"T318_", "T218_", "TRX3500", "JFTMPARAGON", "PARAGON X", "JFTM", "CT800",
