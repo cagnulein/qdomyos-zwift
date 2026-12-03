@@ -1,0 +1,61 @@
+Subject: [PATCH] Android: check the clipboard content type without reading the clip
+
+Backport of qtbase 1936f948d2 (5.15 branch, cherry-pick of 5a7f4c1f49, no QTBUG):
+hasClipboardText/Html/Uri ask getPrimaryClipDescription() for the MIME type instead of
+reading the clip with getPrimaryClip(). Android shows the toast "<app> pasted from your
+clipboard" on every getPrimaryClip() of a clip that another app copied, and
+QtActivityDelegate.updateHandles() calls hasClipboardText() on every update of the text
+handles (focus change included) to decide on the Paste button, so the toast showed at every
+start of the app. hasClipboardHtml in 1936f948d2 also drops Objects.requireNonNull, which
+came with 44d2b6eb4c and is not in v5.15.0. Applied to qtbase v5.15.0; jar/QtAndroid.jar
+is built with build_qtandroid_jar.sh.
+---
+--- a/src/android/jar/src/org/qtproject/qt5/android/QtNative.java
++++ b/src/android/jar/src/org/qtproject/qt5/android/QtNative.java
+@@ -63,6 +63,7 @@ import android.os.Looper;
+ import android.content.ClipboardManager;
+ import android.content.ClipboardManager.OnPrimaryClipChangedListener;
+ import android.content.ClipData;
++import android.content.ClipDescription;
+ import android.os.ParcelFileDescriptor;
+ import android.util.Log;
+ import android.view.ContextMenu;
+@@ -851,10 +852,8 @@ public class QtNative
+     {
+         try {
+             if (m_clipboardManager != null && m_clipboardManager.hasPrimaryClip()) {
+-                ClipData primaryClip = m_clipboardManager.getPrimaryClip();
+-                for (int i = 0; i < primaryClip.getItemCount(); ++i)
+-                    if (primaryClip.getItemAt(i).getText() != null)
+-                        return true;
++                ClipDescription primaryClipDescription = m_clipboardManager.getPrimaryClipDescription();
++                return primaryClipDescription.hasMimeType("text/*");
+             }
+         } catch (Exception e) {
+             Log.e(QtTAG, "Failed to get clipboard data", e);
+@@ -924,10 +923,8 @@ public class QtNative
+     {
+         try {
+             if (m_clipboardManager != null && m_clipboardManager.hasPrimaryClip()) {
+-                ClipData primaryClip = m_clipboardManager.getPrimaryClip();
+-                for (int i = 0; i < primaryClip.getItemCount(); ++i)
+-                    if (primaryClip.getItemAt(i).getHtmlText() != null)
+-                        return true;
++                ClipDescription primaryClipDescription = m_clipboardManager.getPrimaryClipDescription();
++                return primaryClipDescription.hasMimeType("text/html");
+             }
+         } catch (Exception e) {
+             Log.e(QtTAG, "Failed to get clipboard data", e);
+@@ -963,10 +960,8 @@ public class QtNative
+     {
+         try {
+             if (m_clipboardManager != null && m_clipboardManager.hasPrimaryClip()) {
+-                ClipData primaryClip = m_clipboardManager.getPrimaryClip();
+-                for (int i = 0; i < primaryClip.getItemCount(); ++i)
+-                    if (primaryClip.getItemAt(i).getUri() != null)
+-                        return true;
++                ClipDescription primaryClipDescription = m_clipboardManager.getPrimaryClipDescription();
++                return primaryClipDescription.hasMimeType("text/uri-list");
+             }
+         } catch (Exception e) {
+             Log.e(QtTAG, "Failed to get clipboard data", e);

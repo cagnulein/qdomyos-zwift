@@ -5668,18 +5668,15 @@ bool homeform::fillTiles(QList<QObject *> &list, bool all) {
     return true;
 }
 
-DataObject *homeform::tileFromName(QString name) {
-    foreach (QObject *d, dataList) {
-        if (!((DataObject *)d)->name().compare(name)) {
-            return (DataObject *)d;
-        }
-    }
-    return nullptr;
-}
-
 void homeform::moveTile(QString name, int newIndex, int oldIndex) {
     QSettings settings;
-    DataObject *current = tileFromName(name);
+    // The tile is taken by its place in the grid (appModel is dataList), not by its name: the button
+    // tiles (ERG mode, the presets) have no name, and a lookup by name found the first of them,
+    // whichever one was dragged. The name only confirms the place.
+    DataObject *current = nullptr;
+    if (oldIndex >= 0 && oldIndex < dataList.size() &&
+        !((DataObject *)dataList.at(oldIndex))->name().compare(name))
+        current = (DataObject *)dataList.at(oldIndex);
     if (current) {
         qDebug() << "moveTile" << name << newIndex << oldIndex;
 
