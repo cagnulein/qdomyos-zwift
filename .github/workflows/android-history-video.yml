@@ -40,7 +40,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install websocket-client==1.8.0
+      - name: Install recording and WebView test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          pip install websocket-client==1.8.0
       - name: Record real Android app before and after (API 36)
         uses: ReactiveCircus/android-emulator-runner@v2
         with:

@@ -80,8 +80,11 @@ def setup():
     shell("settings", "put", "system", "user_rotation", "0")
     # Same settings and FIT for both installations; only the APK changes.
     shell("rm", "-rf", "/sdcard/Documents/QZ")
-    shell("mkdir", "-p", "/sdcard/Documents/QZ/fit")
-    adb("push", fixture, DEVICE_FIT)
+    # Android scoped storage can hide files copied directly by adb into QZ's folder.
+    # Put the fixture in Downloads and import it through the real Storage Access Framework.
+    shell("mkdir", "-p", "/sdcard/Download")
+    shell("rm", "-f", "/sdcard/Download/history_treadmill.fit")
+    adb("push", fixture, "/sdcard/Download/history_treadmill.fit")
     config = OUT / f"{variant}.conf"
     config.write_text("[General]\nskipLocationServicesDialog=true\nui_modern=false\n"
                       "ui_modern_new_install_checked=true\nandroid_documents_folder=true\n"
@@ -114,7 +117,19 @@ def open_history():
     else:
         raise RuntimeError("Could not open Workouts History")
     shot("history")
-    tap(lambda t: t.startswith("2 minutes Run"), "imported FIT workout", 90)
+    tap(lambda t: t == "Import workouts", "import workouts")
+    tap(lambda t: t.startswith("Import FIT File"), "import FIT file")
+    # DocumentsUI grants access to the selected source. Do not rely on adb-owned
+    # files appearing in QZ's scoped-storage directory on Android 14+.
+    try:
+        tap(lambda t: t in ("history_treadmill.fit", "history_treadmill"), "FIT in picker", 10)
+    except RuntimeError:
+        tap(lambda t: t == "Show roots" or t == "Open navigation drawer", "file picker locations")
+        tap(lambda t: t == "Downloads", "Downloads")
+        tap(lambda t: t in ("history_treadmill.fit", "history_treadmill"), "FIT in Downloads")
+    wait_for(lambda: node_point(lambda t: t.startswith("2 minutes Run")), "imported FIT workout", 90)
+    shot("imported-history")
+    tap(lambda t: t.startswith("2 minutes Run"), "imported FIT workout")
 
 def cdp_connection():
     pid = shell("pidof", PKG).split()[0]
