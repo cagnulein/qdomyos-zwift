@@ -13,11 +13,14 @@ from pathlib import Path
 import websocket
 
 PKG = "org.cagnulen.qdomyoszwift"
-DEVICE_FIT = "/sdcard/Documents/QZ/fit/history_treadmill.fit"
-OUT = Path("android-history-evidence")
-OUT.mkdir(exist_ok=True)
 variant, apk, fixture = sys.argv[1:]
 before = variant == "before"
+filename = Path(fixture).name
+bike = filename == "history_bike.fit"
+DEVICE_FIT = "/sdcard/Documents/QZ/fit/" + filename
+DOWNLOAD_FIT = "/sdcard/Download/" + filename
+OUT = Path("android-history-evidence") / ("bike" if bike else "treadmill")
+OUT.mkdir(parents=True, exist_ok=True)
 expected_hash = hashlib.sha256(Path(fixture).read_bytes()).hexdigest()
 
 def adb(*args, check=True, timeout=30):
@@ -83,8 +86,9 @@ def setup():
     # Android scoped storage can hide files copied directly by adb into QZ's folder.
     # Put the fixture in Downloads and import it through the real Storage Access Framework.
     shell("mkdir", "-p", "/sdcard/Download")
-    shell("rm", "-f", "/sdcard/Download/history_treadmill.fit")
-    adb("push", fixture, "/sdcard/Download/history_treadmill.fit")
+    shell("rm", "-f", "/sdcard/Download/history_treadmill.fit", "/sdcard/Download/history_bike.fit")
+    adb("push", fixture, DOWNLOAD_FIT)
+    assert shell("sha256sum", DOWNLOAD_FIT).split()[0] == expected_hash
     config = OUT / f"{variant}.conf"
     config.write_text("[General]\nskipLocationServicesDialog=true\nui_modern=false\n"
                       "ui_modern_new_install_checked=true\nandroid_documents_folder=true\n"
@@ -122,14 +126,14 @@ def open_history():
     # DocumentsUI grants access to the selected source. Do not rely on adb-owned
     # files appearing in QZ's scoped-storage directory on Android 14+.
     try:
-        tap(lambda t: t in ("history_treadmill.fit", "history_treadmill"), "FIT in picker", 10)
+        tap(lambda t: t in (filename, Path(filename).stem), "FIT in picker", 10)
     except RuntimeError:
         tap(lambda t: t == "Show roots" or t == "Open navigation drawer", "file picker locations")
         tap(lambda t: t == "Downloads", "Downloads")
-        tap(lambda t: t in ("history_treadmill.fit", "history_treadmill"), "FIT in Downloads")
-    wait_for(lambda: node_point(lambda t: t.startswith("2 minutes Run")), "imported FIT workout", 90)
+        tap(lambda t: t in (filename, Path(filename).stem), "FIT in Downloads")
+    wait_for(lambda: node_point(lambda t: t.startswith("2 minutes " + ("Ride" if bike else "Run"))), "imported FIT workout", 90)
     shot("imported-history")
-    tap(lambda t: t.startswith("2 minutes Run"), "imported FIT workout")
+    tap(lambda t: t.startswith("2 minutes " + ("Ride" if bike else "Run")), "imported FIT workout")
 
 def cdp_connection():
     pid = shell("pidof", PKG).split()[0]
@@ -158,7 +162,15 @@ def inspect():
             const c=Chart.getChart('canvasSpeedInclination');
             const s=document.querySelector('.summary_elevation');
             return {url:location.href, title:document.querySelector('.workoutName').textContent,
-                ascent:s ? s.textContent : null, gradeAxis:c.getDatasetMeta(1).yAxisID,
+                ascent:s ? s.textContent : null,
+                ascentVisible:!!(s && s.getClientRects().length && getComputedStyle(s).visibility !== 'hidden'),
+                ascentBelowDistance:!!(s && s.closest('td').cellIndex === document.querySelector('.summary_distance').cellIndex && s.closest('tr').rowIndex === document.querySelector('.summary_distance').closest('tr').rowIndex + 2),
+                rows:document.querySelector('table[background]').rows.length,
+                summary:Object.fromEntries(Array.from(document.querySelectorAll('table[background] [class*="summary_"]')).filter(e=>e.classList.length===1 && !e.className.includes('label') && !e.className.includes('elevation')).map(e=>[e.className,e.textContent.trim()])),
+                resistanceVisible:!!(document.querySelector('.summary_resistance_avg').getClientRects().length && getComputedStyle(document.querySelector('.summary_resistance_avg')).visibility !== 'hidden'),
+                gradeVisible:!!(c.scales.grade && c.scales.grade.options.display),
+                bikeSeries:Object.fromEntries(['canvas','canvasHeart','canvasCadence','canvasResistance','canvasPowerCurve'].map(id=>[id,Chart.getChart(id)?.data.datasets.map(d=>d.data) || null])),
+                gradeAxis:c.getDatasetMeta(1).yAxisID,
                 speedAxis:c.getDatasetMeta(0).yAxisID,
                 grade:c.data.datasets[1].data.map(p=>p.y),
                 speed:c.data.datasets[0].data.map(p=>p.y)};
@@ -166,10 +178,21 @@ def inspect():
         (OUT / f"{variant}-chart.json").write_text(json.dumps(data, indent=2))
         assert data["speedAxis"] == "y", data
         assert len(data["grade"]) == 180, data
-        if before:
+        assert data["rows"] == 8, data
+        if bike:
+            assert not data["ascentVisible"] and not data["gradeVisible"] and data["gradeAxis"] == "y", data
+            assert all(x is None for x in data["grade"]), data
+            assert data["resistanceVisible"] and data["summary"]["summary_resistance_avg"] == "15 lvl", data
+            assert abs(data["speed"][90] - 28.8) < 0.02, data
+            for chart, expected in [("canvas", 170), ("canvasHeart", 140), ("canvasCadence", 85), ("canvasResistance", 15)]:
+                values = data["bikeSeries"][chart][0]
+                assert len(values) == 180 and abs(values[90]["y"] - expected) < 0.02, (chart, values)
+            assert data["bikeSeries"]["canvasPowerCurve"], data
+        elif before:
             assert data["ascent"] is None and data["gradeAxis"] == "y", data
         else:
             assert data["ascent"].strip() == "12 m" and data["gradeAxis"] == "grade", data
+            assert data["ascentVisible"] and data["ascentBelowDistance"] and not data["resistanceVisible"], data
             for index, expected in [(20, 0), (55, 5), (110, 10), (150, -5), (155, -4.5)]:
                 assert abs(data["grade"][index] - expected) <= 1.01, (index, data["grade"][index])
             assert all(data["grade"][i] is None for i in range(85, 95)), data
@@ -181,7 +204,13 @@ def inspect():
         time.sleep(4)
         shot("speed-incline")
         time.sleep(3)
+        if bike:
+            for section in ("power", "resistance", "cadence"):
+                evaluate(ws, "document.querySelector('[data-history-chart=" + section + "]'" + ").scrollIntoView({behavior:'smooth',block:'center'})")
+                time.sleep(4)
+                shot(section)
     assert shell("sha256sum", DEVICE_FIT).split()[0] == expected_hash
+    assert shell("sha256sum", DOWNLOAD_FIT).split()[0] == expected_hash
     print(variant + " verified; FIT SHA256 unchanged: " + expected_hash)
 
 recording = None
