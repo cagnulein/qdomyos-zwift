@@ -21,6 +21,7 @@ def sha256(path):
 def checkout_sha(log):
     # actions/checkout prints git log -1 --format='%H' then the checked-out SHA.
     # Limit to the first checkout, before any submodule/repository checkout.
+    log = re.sub(r"\x1b\[[0-?]*[ -/]*[@-~]", "", log)
     for index, line in enumerate(log.splitlines()):
         if "git log -1 --format" in line and "%H" in line:
             lines = log.splitlines()
@@ -57,7 +58,8 @@ def download_variant(repo, variant, fixture_artifact=""):
         if run["status"]=="completed" or time.monotonic() >= deadline:
             raise RuntimeError(f"{variant}: required artifacts or successful Android job unavailable")
         time.sleep(30)
-    log = gh("api",f"repos/{repo}/actions/jobs/{job['id']}/logs")
+    # Build logs contain ANSI escapes; capture them without writing to the terminal.
+    log = gh("api", "--allow-escape-sequences", f"repos/{repo}/actions/jobs/{job['id']}/logs")
     actual = checkout_sha(log)
     if actual != source:
         raise RuntimeError(f"{variant}: actual Android checkout {actual}, expected {source}")
