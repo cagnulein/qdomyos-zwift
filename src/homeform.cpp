@@ -670,7 +670,7 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
         QString(), QStringLiteral("icons/icons/clock.png"), QStringLiteral("0:00:00"), true,
         QStringLiteral("remainingtimetrainprogramrow"), valueElapsedFontSize, labelFontSize);
 
-    nextRows = new DataObject(QString(), QStringLiteral("icons/icons/clock.png"), QStringLiteral("N/A"),
+    nextRows = new DataObject(QString(), QStringLiteral("icons/icons/clock.png"), QString(QChar(0x2013)),
                        false, QStringLiteral("nextrows"), valueElapsedFontSize, labelFontSize);
 
     mets = new DataObject(QString(), QStringLiteral("icons/icons/watt.png"), QStringLiteral("0"), false,
@@ -7372,6 +7372,14 @@ void homeform::watchHeartTick() {
         setWatchAwake(false);
 }
 
+// The devices return a 0:00 pace when the speed is 0 (no movement yet, standing still) and an invalid time for
+// a negative speed or a pace of an hour or more: all mean "no pace", shown as a dash
+static QString paceOrDash(const QTime &pace) {
+    if (!pace.isValid() || pace == QTime(0, 0))
+        return QString(QChar(0x2013));
+    return pace.toString(QStringLiteral("m:ss"));
+}
+
 void homeform::update() {
 
     QSettings settings;
@@ -7620,18 +7628,38 @@ void homeform::update() {
                 }
             }
 
+            // Without a loaded workout (free ride, an app driving the bike) these tiles show a dash
+            // instead of placeholders like 0:00:00 (0/0) or -1.0
+            const QString noValue = QString(QChar(0x2013));
+            const bool noProgramRows = trainProgram->rows.isEmpty();
+
             peloton_offset->setValue(QString::number(trainProgram->offsetElapsedTime()) + tr(" sec."));
-            peloton_remaining->setValue(trainProgram->remainingTime().toString("h:mm:ss"));
+            if (noProgramRows) {
+                peloton_remaining->setValue(noValue);
+            } else {
+                peloton_remaining->setValue(trainProgram->remainingTime().toString("h:mm:ss"));
+            }
             peloton_remaining->setSecondLine(QString::number(trainProgram->offsetElapsedTime()) +
                                              tr(" sec."));
-            remaningTimeTrainingProgramCurrentRow->setValue(
-                trainProgram->currentRowRemainingTime().toString(QStringLiteral("h:mm:ss")));
-            remaningTimeTrainingProgramCurrentRow->setSecondLine(
-                trainProgram->currentRowElapsedTime().toString(QStringLiteral("h:mm:ss")) +
-                QStringLiteral(" (") + QString::number(trainProgram->currentLogicalStep()) +
-                QStringLiteral("/") + QString::number(trainProgram->totalLogicalSteps()) +
-                QStringLiteral(")"));
-            targetMets->setValue(QString::number(trainProgram->currentTargetMets(), 'f', 1));
+            if (noProgramRows) {
+                remaningTimeTrainingProgramCurrentRow->setValue(noValue);
+                remaningTimeTrainingProgramCurrentRow->setSecondLine(QString());
+            } else {
+                remaningTimeTrainingProgramCurrentRow->setValue(
+                    trainProgram->currentRowRemainingTime().toString(QStringLiteral("h:mm:ss")));
+                remaningTimeTrainingProgramCurrentRow->setSecondLine(
+                    trainProgram->currentRowElapsedTime().toString(QStringLiteral("h:mm:ss")) +
+                    QStringLiteral(" (") + QString::number(trainProgram->currentLogicalStep()) +
+                    QStringLiteral("/") + QString::number(trainProgram->totalLogicalSteps()) +
+                    QStringLiteral(")"));
+            }
+            // a row without a METS target keeps the default -1
+            const double targetMetsValue = trainProgram->currentTargetMets();
+            if (targetMetsValue > 0) {
+                targetMets->setValue(QString::number(targetMetsValue, 'f', 1));
+            } else {
+                targetMets->setValue(noValue);
+            }
             trainrow next = trainProgram->getRowFromCurrent(1);
             trainrow next_1 = trainProgram->getRowFromCurrent(2);
             if (next.duration.second() != 0 || next.duration.minute() != 0 || next.duration.hour() != 0 ||
@@ -7725,11 +7753,12 @@ void homeform::update() {
                                                     duration_1);
                         }
                     } else {
-                        nextRows->setSecondLine(QStringLiteral("N/A"));
+                        nextRows->setSecondLine(noValue);
                     }
                 }
             } else {
-                nextRows->setValue(QStringLiteral("N/A"));
+                nextRows->setValue(noValue);
+                nextRows->setSecondLine(QString());
             }
         }
         mets->setValue(QString::number(bluetoothManager->device()->currentMETS().value(), 'f', 1));
@@ -7832,17 +7861,13 @@ void homeform::update() {
                 this->pace->setValue(
                     ((treadmill *)bluetoothManager->device())->currentPace().toString(QStringLiteral("m:ss")));
             else
-                this->pace->setValue("N/A");
+                this->pace->setValue(QString(QChar(0x2013)));
             this->pace->setSecondLine(
-                QObject::tr("AVG: ") +
-                ((treadmill *)bluetoothManager->device())->averagePace().toString(QStringLiteral("m:ss")) +
-                QObject::tr(" MAX: ") +
-                ((treadmill *)bluetoothManager->device())->maxPace().toString(QStringLiteral("m:ss")));
-            this->avg_pace->setValue(
-                ((treadmill *)bluetoothManager->device())->averagePace().toString(QStringLiteral("m:ss")));
-            this->avg_pace->setSecondLine(
-                QObject::tr("MAX: ") +
-                ((treadmill *)bluetoothManager->device())->maxPace().toString(QStringLiteral("m:ss")));
+                QObject::tr("AVG: ") + paceOrDash(((treadmill *)bluetoothManager->device())->averagePace()) +
+                QObject::tr(" MAX: ") + paceOrDash(((treadmill *)bluetoothManager->device())->maxPace()));
+            this->avg_pace->setValue(paceOrDash(((treadmill *)bluetoothManager->device())->averagePace()));
+            this->avg_pace->setSecondLine(QObject::tr("MAX: ") +
+                                          paceOrDash(((treadmill *)bluetoothManager->device())->maxPace()));
             const double adjustedSpeed =
                 ((treadmill *)bluetoothManager->device())->gradeAdjustedSpeed(
                     ((treadmill *)bluetoothManager->device())->currentSpeed().value(), inclination);
@@ -7850,7 +7875,7 @@ void homeform::update() {
                 this->grade_adjusted_pace->setValue(
                     ((treadmill *)bluetoothManager->device())->speedToPace(adjustedSpeed).toString(QStringLiteral("m:ss")));
             } else {
-                this->grade_adjusted_pace->setValue(QStringLiteral("N/A"));
+                this->grade_adjusted_pace->setValue(QString(QChar(0x2013)));
             }
             this->grade_adjusted_pace->setSecondLine(tr("Incl: ") +
                                                      QString::number(inclination, 'f', 1) + QStringLiteral("%"));
@@ -7989,21 +8014,32 @@ void homeform::update() {
                 this->target_zone->setValue(tr("Max"));
                 break;
             default:
-                this->target_zone->setValue(tr("N/A"));
+                // no pace zone in this row (or no workout loaded): a dash, like the other workout tiles
+                this->target_zone->setValue(QString(QChar(0x2013)));
                 break;
             }
 
             if (trainProgram) {
                 // in order to see the target pace of a peloton workout even if the speed force for treadmill is disabled
-                this->target_pace->setValue(
-                            ((treadmill *)bluetoothManager->device())->speedToPace(trainProgram->currentRow().speed).toString(QStringLiteral("m:ss")));
-                this->target_pace->setSecondLine(((treadmill *)bluetoothManager->device())
-                                                     ->speedToPace(trainProgram->currentRow().lower_speed)
-                                                     .toString(QStringLiteral("m:ss")) +
-                                                 " - " +
-                                                 ((treadmill *)bluetoothManager->device())
-                                                     ->speedToPace(trainProgram->currentRow().upper_speed)
-                                                     .toString(QStringLiteral("m:ss")));
+                // a row without a speed target keeps the default -1: a dash instead of an empty value and " - "
+                const trainrow paceRow = trainProgram->currentRow();
+                if (paceRow.speed > 0) {
+                    this->target_pace->setValue(
+                        ((treadmill *)bluetoothManager->device())->speedToPace(paceRow.speed).toString(QStringLiteral("m:ss")));
+                } else {
+                    this->target_pace->setValue(QString(QChar(0x2013)));
+                }
+                if (paceRow.lower_speed > 0 && paceRow.upper_speed > 0) {
+                    this->target_pace->setSecondLine(((treadmill *)bluetoothManager->device())
+                                                         ->speedToPace(paceRow.lower_speed)
+                                                         .toString(QStringLiteral("m:ss")) +
+                                                     " - " +
+                                                     ((treadmill *)bluetoothManager->device())
+                                                         ->speedToPace(paceRow.upper_speed)
+                                                         .toString(QStringLiteral("m:ss")));
+                } else {
+                    this->target_pace->setSecondLine(QString());
+                }
             } else {
                 this->target_pace->setValue(
                     ((treadmill *)bluetoothManager->device())->lastRequestedPace().toString(QStringLiteral("m:ss")));
@@ -8038,17 +8074,15 @@ void homeform::update() {
                 this->pace->setValue(
                     ((stairclimber *)bluetoothManager->device())->currentPace().toString(QStringLiteral("m:ss")));
             else
-                this->pace->setValue("N/A");
+                this->pace->setValue(QString(QChar(0x2013)));
             this->pace->setSecondLine(
-                QObject::tr("AVG: ") +
-                ((stairclimber *)bluetoothManager->device())->averagePace().toString(QStringLiteral("m:ss")) +
-                QObject::tr(" MAX: ") +
-                ((stairclimber *)bluetoothManager->device())->maxPace().toString(QStringLiteral("m:ss")));
-            this->avg_pace->setValue(
-                ((stairclimber *)bluetoothManager->device())->averagePace().toString(QStringLiteral("m:ss")));
-            this->avg_pace->setSecondLine(
-                QObject::tr("MAX: ") +
-                ((stairclimber *)bluetoothManager->device())->maxPace().toString(QStringLiteral("m:ss")));
+                QObject::tr("AVG: ") + paceOrDash(((stairclimber *)bluetoothManager->device())->averagePace()) +
+                QObject::tr(" MAX: ") + paceOrDash(((stairclimber *)bluetoothManager->device())->maxPace()));
+            this->avg_pace->setValue(paceOrDash(((stairclimber *)bluetoothManager->device())->averagePace()));
+            this->avg_pace->setSecondLine(QObject::tr("MAX: ") +
+                                          paceOrDash(((stairclimber *)bluetoothManager->device())->maxPace()));
+            // the stair climber has no target pace: without this the tile kept its initial 0:00
+            this->target_pace->setValue(QString(QChar(0x2013)));
             this->inclination->setValue(QString::number(inclination, 'f', 1));
             this->inclination->setSecondLine(
                 QObject::tr("AVG: ") +
@@ -8129,7 +8163,8 @@ void homeform::update() {
                 this->target_zone->setValue(tr("Max"));
                 break;
             default:
-                this->target_zone->setValue(tr("N/A"));
+                // no pace zone in this row (or no workout loaded)
+                this->target_zone->setValue(QString(QChar(0x2013)));
                 break;
             }
         } else if (bluetoothManager->device()->deviceType() == BIKE) {
@@ -8260,34 +8295,39 @@ void homeform::update() {
             }
 
             this->gears->setValue(QString::number(((rower *)bluetoothManager->device())->gears()));
-            this->pace_last500m->setValue(
-                ((rower *)bluetoothManager->device())->lastPace500m().toString(QStringLiteral("m:ss")));
+            this->pace_last500m->setValue(paceOrDash(((rower *)bluetoothManager->device())->lastPace500m()));
 
-            this->pace->setValue(((rower *)bluetoothManager->device())->currentPace().toString(QStringLiteral("m:ss")));
+            this->pace->setValue(paceOrDash(((rower *)bluetoothManager->device())->currentPace()));
             this->pace->setSecondLine(
-                QObject::tr("AVG: ") +
-                ((rower *)bluetoothManager->device())->averagePace().toString(QStringLiteral("m:ss")) +
-                QObject::tr(" MAX: ") +
-                ((rower *)bluetoothManager->device())->maxPace().toString(QStringLiteral("m:ss")));
-            this->avg_pace->setValue(
-                ((rower *)bluetoothManager->device())->averagePace().toString(QStringLiteral("m:ss")));
-            this->avg_pace->setSecondLine(
-                QObject::tr("MAX: ") +
-                ((rower *)bluetoothManager->device())->maxPace().toString(QStringLiteral("m:ss")));
-            this->target_pace->setValue(
-                ((rower *)bluetoothManager->device())->lastRequestedPace().toString(QStringLiteral("m:ss")));
+                QObject::tr("AVG: ") + paceOrDash(((rower *)bluetoothManager->device())->averagePace()) +
+                QObject::tr(" MAX: ") + paceOrDash(((rower *)bluetoothManager->device())->maxPace()));
+            this->avg_pace->setValue(paceOrDash(((rower *)bluetoothManager->device())->averagePace()));
+            this->avg_pace->setSecondLine(QObject::tr("MAX: ") +
+                                          paceOrDash(((rower *)bluetoothManager->device())->maxPace()));
+            // nothing requested yet (speed 0) gives a 0:00 pace: a dash, like the treadmill target pace
+            if (((rower *)bluetoothManager->device())->lastRequestedSpeed().value() > 0) {
+                this->target_pace->setValue(
+                    ((rower *)bluetoothManager->device())->lastRequestedPace().toString(QStringLiteral("m:ss")));
+            } else {
+                this->target_pace->setValue(QString(QChar(0x2013)));
+            }
             // Power-zone watt ranges belong to bikes, not to Peloton rowing effort cues.
             if (!this->target_zone->secondLine().isEmpty()) {
                 this->target_zone->setSecondLine(QString());
             }
             if (trainProgram) {
-                this->target_pace->setSecondLine(((rower *)bluetoothManager->device())
-                                                     ->speedToPace(trainProgram->currentRow().lower_speed)
-                                                     .toString(QStringLiteral("m:ss")) +
-                                                 " - " +
-                                                 ((rower *)bluetoothManager->device())
-                                                     ->speedToPace(trainProgram->currentRow().upper_speed)
-                                                     .toString(QStringLiteral("m:ss")));
+                // a row without a pace range keeps the default -1: no " - " under the value
+                if (trainProgram->currentRow().lower_speed > 0 && trainProgram->currentRow().upper_speed > 0) {
+                    this->target_pace->setSecondLine(((rower *)bluetoothManager->device())
+                                                         ->speedToPace(trainProgram->currentRow().lower_speed)
+                                                         .toString(QStringLiteral("m:ss")) +
+                                                     " - " +
+                                                     ((rower *)bluetoothManager->device())
+                                                         ->speedToPace(trainProgram->currentRow().upper_speed)
+                                                         .toString(QStringLiteral("m:ss")));
+                } else {
+                    this->target_pace->setSecondLine(QString());
+                }
 
                 if (((rower *)bluetoothManager->device())->lastRequestedCadence().value() > 0) {
                     if (bluetoothManager->device()->currentSpeed().value() <= trainProgram->currentRow().upper_speed &&
@@ -8325,12 +8365,13 @@ void homeform::update() {
                     this->target_zone->setValue(tr("Max"));
                     break;
                 default:
-                    this->target_zone->setValue(tr("N/A"));
+                    // no pace zone in this row (or no workout loaded)
+                    this->target_zone->setValue(QString(QChar(0x2013)));
                     break;
                 }
             } else {
                 // Don't keep showing the previous Peloton cue after its workout ends.
-                this->target_zone->setValue(tr("N/A"));
+                this->target_zone->setValue(QString(QChar(0x2013)));
                 this->target_zone->setValueFontColor(QStringLiteral("white"));
             }
             odometer->setValue(QString::number(bluetoothManager->device()->odometer() * 1000.0, 'f', 0));
@@ -8437,17 +8478,16 @@ void homeform::update() {
                     this->pace->setValue(
                         ((jumprope *)bluetoothManager->device())->currentPace().toString(QStringLiteral("m:ss")));
                 else
-                    this->pace->setValue("N/A");
+                    this->pace->setValue(QString(QChar(0x2013)));
                 this->pace->setSecondLine(
-                    QObject::tr("AVG: ") +
-                    ((jumprope *)bluetoothManager->device())->averagePace().toString(QStringLiteral("m:ss")) +
-                    QObject::tr(" MAX: ") +
-                    ((jumprope *)bluetoothManager->device())->maxPace().toString(QStringLiteral("m:ss")));
-                this->avg_pace->setValue(
-                    ((jumprope *)bluetoothManager->device())->averagePace().toString(QStringLiteral("m:ss")));
-                this->avg_pace->setSecondLine(
-                    QObject::tr("MAX: ") +
-                    ((jumprope *)bluetoothManager->device())->maxPace().toString(QStringLiteral("m:ss")));
+                    QObject::tr("AVG: ") + paceOrDash(((jumprope *)bluetoothManager->device())->averagePace()) +
+                    QObject::tr(" MAX: ") + paceOrDash(((jumprope *)bluetoothManager->device())->maxPace()));
+                this->avg_pace->setValue(paceOrDash(((jumprope *)bluetoothManager->device())->averagePace()));
+                this->avg_pace->setSecondLine(QObject::tr("MAX: ") +
+                                              paceOrDash(((jumprope *)bluetoothManager->device())->maxPace()));
+                // the jump rope has no target pace or zone: without this the tiles kept their initial 0:00 and 1
+                this->target_pace->setValue(QString(QChar(0x2013)));
+                this->target_zone->setValue(QString(QChar(0x2013)));
                 this->inclination->setValue(QString::number(inclination, 'f', 0));
                 this->inclination->setSecondLine("");
                 this->stepCount->setValue(QString::number(stepCount, 'f', 0));
@@ -8462,17 +8502,15 @@ void homeform::update() {
                 this->pace->setValue(
                     ((elliptical *)bluetoothManager->device())->currentPace().toString(QStringLiteral("m:ss")));
             else
-                this->pace->setValue("N/A");
+                this->pace->setValue(QString(QChar(0x2013)));
             this->pace->setSecondLine(
-                QObject::tr("AVG: ") +
-                ((elliptical *)bluetoothManager->device())->averagePace().toString(QStringLiteral("m:ss")) +
-                QObject::tr(" MAX: ") +
-                ((elliptical *)bluetoothManager->device())->maxPace().toString(QStringLiteral("m:ss")));
-            this->avg_pace->setValue(
-                ((elliptical *)bluetoothManager->device())->averagePace().toString(QStringLiteral("m:ss")));
-            this->avg_pace->setSecondLine(
-                QObject::tr("MAX: ") +
-                ((elliptical *)bluetoothManager->device())->maxPace().toString(QStringLiteral("m:ss")));
+                QObject::tr("AVG: ") + paceOrDash(((elliptical *)bluetoothManager->device())->averagePace()) +
+                QObject::tr(" MAX: ") + paceOrDash(((elliptical *)bluetoothManager->device())->maxPace()));
+            this->avg_pace->setValue(paceOrDash(((elliptical *)bluetoothManager->device())->averagePace()));
+            this->avg_pace->setSecondLine(QObject::tr("MAX: ") +
+                                          paceOrDash(((elliptical *)bluetoothManager->device())->maxPace()));
+            // the elliptical has no target pace: without this the tile kept its initial 0:00
+            this->target_pace->setValue(QString(QChar(0x2013)));
             odometer->setValue(QString::number(bluetoothManager->device()->odometer() * unit_conversion, 'f', 2));
             resistance = ((elliptical *)bluetoothManager->device())->currentResistance().value();
             peloton_resistance = ((elliptical *)bluetoothManager->device())->pelotonResistance().value();
