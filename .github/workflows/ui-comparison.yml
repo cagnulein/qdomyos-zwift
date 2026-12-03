@@ -40,6 +40,11 @@ on:
         required: false
         type: number
         default: 36
+      font_scale:
+        description: 'Android system font scale (1.0 = 100%, 1.7 = 170%)'
+        required: false
+        type: number
+        default: 1.0
   workflow_dispatch:
     inputs:
       scenario:
@@ -79,13 +84,18 @@ on:
         required: false
         type: number
         default: 36
+      font_scale:
+        description: 'Android system font scale (1.0 = 100%, 1.7 = 170%)'
+        required: false
+        type: number
+        default: 1.0
 
 permissions:
   contents: read
   actions: read
 
 concurrency:
-  group: ui-comparison-${{ github.workflow }}-${{ github.ref }}-${{ inputs.scenario }}
+  group: ui-comparison-${{ github.workflow }}-${{ github.ref }}-${{ inputs.scenario }}-${{ inputs.before_run }}-${{ inputs.after_run }}-${{ inputs.api_level }}-${{ inputs.font_scale }}
   cancel-in-progress: true
 
 jobs:
@@ -124,13 +134,14 @@ jobs:
         uses: ReactiveCircus/android-emulator-runner@v2
         env:
           SCENARIO: ${{ inputs.scenario }}
+          FONT_SCALE: ${{ inputs.font_scale }}
         with:
           api-level: ${{ inputs.api_level }}
           target: google_apis
           arch: x86_64
           profile: Nexus 6
           disable-animations: true
-          script: python .github/scripts/android_ui_test.py --scenario "$SCENARIO" --before before-apk/android-debug.apk --after after-apk/android-debug.apk --fixtures fit-fixtures --out ui-evidence
+          script: python .github/scripts/android_ui_test.py --scenario "$SCENARIO" --before before-apk/android-debug.apk --after after-apk/android-debug.apk --fixtures fit-fixtures --out ui-evidence --font-scale "$FONT_SCALE"
       - name: Compose original recordings and matching screenshots
         if: always()
         run: |
