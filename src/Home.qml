@@ -778,11 +778,8 @@ HomeForm {
                 continue
             if (c.editControl === true) {
                 var p = loc.mapToItem(c, x, y)
-                if (p.x >= 0 && p.y >= 0 && p.x < c.width && p.y < c.height) {
-                    // a control inside a control takes the tap first: the "i" on a tile to add
-                    var inner = editControlAt(c, x, y)
-                    return inner ? inner : c
-                }
+                if (p.x >= 0 && p.y >= 0 && p.x < c.width && p.y < c.height)
+                    return c
             }
             var r = editControlAt(c, x, y)
             if (r)
@@ -953,113 +950,122 @@ HomeForm {
             height: editAddSection.rows * gridView.cellHeight
             Repeater {
                 model: hiddenTileList
+                // The add button and the "i" side by side, not one in the other: iOS gives an element
+                // with an accessible child as a group, and VoiceOver would not press "Add tile"
                 Item {
-                    id: hiddenTile
-                    readonly property real zoom: settings.ui_zoom / 100
-                    readonly property var tile: modelData
-                    property bool editControl: true
-                    readonly property bool editAdds: true
-                    readonly property int editIndex: index
-                    function editAction() { setTileEnabled(tile, true, index) }
                     x: (index % gridView.tileColumns) * gridView.cellWidth
                     y: Math.floor(index / gridView.tileColumns) * gridView.cellHeight
                     width: gridView.cellWidth - gridView.tileGap
-                    height: 125 * zoom
-
-                    // The tile as it will look once added: its icon, name and the value of this ride.
-                    // An outlined card of Material 3 (the surface of the section, a 1 dp
-                    // outline, no shadow) next to the white cards of the tiles above, and not dimmed:
-                    // dimming says "disabled" in Material 3, and these cards take a tap. The value is
-                    // in the secondary colour – a sample, not the data of the ride
+                    height: 125 * hiddenTile.zoom
                     Item {
+                        id: hiddenTile
+                        readonly property real zoom: settings.ui_zoom / 100
+                        readonly property var tile: modelData
+                        property bool editControl: true
+                        readonly property bool editAdds: true
+                        readonly property int editIndex: index
+                        function editAction() { setTileEnabled(tile, true, index) }
                         anchors.fill: parent
-                        UiFrame {
-                            id: hiddenCard
-                            width: parent.width - 2 * hiddenTile.zoom
-                            height: 123 * hiddenTile.zoom
-                            radius: 16 * hiddenTile.zoom
-                            fill: window.ui.surfaceHigh
-                            stroke: window.ui.outline
-                            strokeWidth: 1
-                            Accessible.ignored: true
+
+                        // The tile as it will look once added: its icon, name and the value of this ride.
+                        // An outlined card of Material 3 (the surface of the section, a 1 dp
+                        // outline, no shadow) next to the white cards of the tiles above, and not dimmed:
+                        // dimming says "disabled" in Material 3, and these cards take a tap. The value is
+                        // in the secondary colour – a sample, not the data of the ride
+                        Item {
+                            anchors.fill: parent
+                            UiFrame {
+                                id: hiddenCard
+                                width: parent.width - 2 * hiddenTile.zoom
+                                height: 123 * hiddenTile.zoom
+                                radius: 16 * hiddenTile.zoom
+                                fill: window.ui.surfaceHigh
+                                stroke: window.ui.outline
+                                strokeWidth: 1
+                                Accessible.ignored: true
+                            }
+                            Image {
+                                id: hiddenIcon
+                                x: 12 * hiddenTile.zoom
+                                y: 10 * hiddenTile.zoom
+                                width: 20 * hiddenTile.zoom
+                                height: 20 * hiddenTile.zoom
+                                source: hiddenTile.tile ? hiddenTile.tile.icon : ""
+                                fillMode: Image.PreserveAspectFit
+                                smooth: true
+                                visible: settings.theme_tile_icon_enabled
+                                Accessible.ignored: true
+                                readonly property bool mono: monoTileIcon(source)
+                                layer.enabled: mono
+                                layer.effect: ColorOverlay { color: window.ui.textMuted }
+                            }
+                            Text {
+                                anchors.left: hiddenIcon.visible ? hiddenIcon.right : hiddenCard.left
+                                anchors.leftMargin: (hiddenIcon.visible ? 6 : 12) * hiddenTile.zoom
+                                anchors.right: hiddenCard.right
+                                anchors.rightMargin: 8 + 28 + 4
+                                anchors.verticalCenter: hiddenIcon.verticalCenter
+                                text: hiddenTile.tile ? hiddenTile.tile.name : ""
+                                color: window.ui.textMuted
+                                font.pixelSize: 13 * hiddenTile.zoom
+                                font.weight: Font.Medium
+                                elide: Text.ElideRight
+                                Accessible.ignored: true
+                            }
+                            Text {
+                                id: hiddenValue
+                                anchors.horizontalCenter: hiddenCard.horizontalCenter
+                                y: 34 * hiddenTile.zoom
+                                width: Math.max(40, hiddenCard.width - 20 * hiddenTile.zoom)
+                                height: 50 * hiddenTile.zoom
+                                text: !hiddenTile.tile ? "" : hiddenTile.tile.largeButton ? hiddenTile.tile.largeButtonLabel : hiddenTile.tile.value
+                                color: window.ui.textMuted
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                                font.pointSize: (hiddenTile.tile && hiddenTile.tile.valueFontSize > 0 ? hiddenTile.tile.valueFontSize : 36) * hiddenTile.zoom
+                                fontSizeMode: Text.Fit
+                                minimumPointSize: 10
+                                font.bold: true
+                                Accessible.ignored: true
+                            }
+                            Text {
+                                anchors.top: hiddenValue.bottom
+                                anchors.horizontalCenter: hiddenCard.horizontalCenter
+                                width: hiddenCard.width - 16 * hiddenTile.zoom
+                                height: 26 * hiddenTile.zoom
+                                text: hiddenTile.tile && !hiddenTile.tile.largeButton ? hiddenTile.tile.secondLine : ""
+                                color: window.ui.textMuted
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                                font.pointSize: settings.theme_tile_secondline_textsize * hiddenTile.zoom
+                                fontSizeMode: Text.Fit
+                                minimumPointSize: 7
+                                Accessible.ignored: true
+                            }
                         }
-                        Image {
-                            id: hiddenIcon
-                            x: 12 * hiddenTile.zoom
-                            y: 10 * hiddenTile.zoom
-                            width: 20 * hiddenTile.zoom
-                            height: 20 * hiddenTile.zoom
-                            source: hiddenTile.tile ? hiddenTile.tile.icon : ""
-                            fillMode: Image.PreserveAspectFit
-                            smooth: true
-                            visible: settings.theme_tile_icon_enabled
-                            Accessible.ignored: true
-                            readonly property bool mono: monoTileIcon(source)
-                            layer.enabled: mono
-                            layer.effect: ColorOverlay { color: window.ui.textMuted }
-                        }
-                        Text {
-                            anchors.left: hiddenIcon.visible ? hiddenIcon.right : hiddenCard.left
-                            anchors.leftMargin: (hiddenIcon.visible ? 6 : 12) * hiddenTile.zoom
-                            anchors.right: hiddenCard.right
-                            anchors.rightMargin: 8 + 28 + 4
-                            anchors.verticalCenter: hiddenIcon.verticalCenter
-                            text: hiddenTile.tile ? hiddenTile.tile.name : ""
-                            color: window.ui.textMuted
-                            font.pixelSize: 13 * hiddenTile.zoom
-                            font.weight: Font.Medium
-                            elide: Text.ElideRight
-                            Accessible.ignored: true
-                        }
-                        Text {
-                            id: hiddenValue
-                            anchors.horizontalCenter: hiddenCard.horizontalCenter
-                            y: 34 * hiddenTile.zoom
-                            width: Math.max(40, hiddenCard.width - 20 * hiddenTile.zoom)
-                            height: 50 * hiddenTile.zoom
-                            text: !hiddenTile.tile ? "" : hiddenTile.tile.largeButton ? hiddenTile.tile.largeButtonLabel : hiddenTile.tile.value
-                            color: window.ui.textMuted
-                            horizontalAlignment: Text.AlignHCenter
-                            verticalAlignment: Text.AlignVCenter
-                            font.pointSize: (hiddenTile.tile && hiddenTile.tile.valueFontSize > 0 ? hiddenTile.tile.valueFontSize : 36) * hiddenTile.zoom
-                            fontSizeMode: Text.Fit
-                            minimumPointSize: 10
-                            font.bold: true
-                            Accessible.ignored: true
-                        }
-                        Text {
-                            anchors.top: hiddenValue.bottom
-                            anchors.horizontalCenter: hiddenCard.horizontalCenter
-                            width: hiddenCard.width - 16 * hiddenTile.zoom
-                            height: 26 * hiddenTile.zoom
-                            text: hiddenTile.tile && !hiddenTile.tile.largeButton ? hiddenTile.tile.secondLine : ""
-                            color: window.ui.textMuted
-                            horizontalAlignment: Text.AlignHCenter
-                            verticalAlignment: Text.AlignVCenter
-                            font.pointSize: settings.theme_tile_secondline_textsize * hiddenTile.zoom
-                            fontSizeMode: Text.Fit
-                            minimumPointSize: 7
-                            Accessible.ignored: true
-                        }
-                    }
-                    // "+" where the remove button of the tiles above is, of its size: one place for both
-                    Rectangle {
-                        readonly property real s: Math.min(1, Math.max(hiddenTile.zoom, 0.75))
-                        x: hiddenCard.width - 22 * s - width / 2
-                        y: 22 * s - height / 2
-                        width: 28 * s
-                        height: width
-                        radius: width / 2
-                        color: window.ui.ok
-                        UiIcon {
-                            anchors.centerIn: parent
-                            width: 18 * parent.s
+                        // "+" where the remove button of the tiles above is, of its size: one place for both
+                        Rectangle {
+                            readonly property real s: Math.min(1, Math.max(hiddenTile.zoom, 0.75))
+                            x: hiddenCard.width - 22 * s - width / 2
+                            y: 22 * s - height / 2
+                            width: 28 * s
                             height: width
-                            name: "add"
-                            // the mark of a filled ok/danger badge (there is no okInk)
-                            color: window.ui.dangerInk
+                            radius: width / 2
+                            color: window.ui.ok
+                            UiIcon {
+                                anchors.centerIn: parent
+                                width: 18 * parent.s
+                                height: width
+                                name: "add"
+                                // the mark of a filled ok/danger badge (there is no okInk)
+                                color: window.ui.dangerInk
+                            }
+                            Accessible.ignored: true
                         }
-                        Accessible.ignored: true
+                        Accessible.role: Accessible.Button
+                        Accessible.name: qsTr("Add tile: %1").arg(tileEditName(hiddenTile.tile))
+                        Accessible.focusable: true
+                        Accessible.onPressAction: editAction()
                     }
                     // The "i" with the label of the tile in the settings, not dimmed, where the tiles
                     // above have it (bottom left corner, the mirror of their drag handle), of its size
@@ -1106,10 +1112,6 @@ HomeForm {
                         Accessible.ignored: !visible
                         Accessible.onPressAction: tileInfoAccessAction(hiddenInfo, hiddenTile.tile, info)
                     }
-                    Accessible.role: Accessible.Button
-                    Accessible.name: qsTr("Add tile: %1").arg(tileEditName(hiddenTile.tile))
-                    Accessible.focusable: true
-                    Accessible.onPressAction: editAction()
                 }
             }
         }
