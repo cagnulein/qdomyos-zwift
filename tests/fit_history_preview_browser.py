@@ -100,11 +100,18 @@ def check(browser, url, kind, imperial=False, modern=False):
         if kind == "running":
             expected = "187 ft" if imperial else "57 m"
             assert summary.is_visible() and summary.inner_text() == expected
+            assert not page.locator(".summary_resistance_avg").is_visible()
+            assert summary.evaluate("(el) => el.closest(\"td\").cellIndex === document.querySelector(\".summary_distance\").cellIndex && el.closest(\"tr\").rowIndex === document.querySelector(\".summary_distance\").closest(\"tr\").rowIndex + 2")
+            assert page.locator("table[background] tr").count() == 8
             assert chart["gradeAxis"] == "grade" and chart["gradeVisible"], chart
             assert chart["values"] == [x["inclination"] for x in samples]
             assert chart["min"] <= -5 and chart["max"] >= 10, chart
         else:
             assert not summary.is_visible()
+            assert page.locator("table[background] tr").count() == 8
+            if kind in ("cycling", "rowing"):
+                assert page.locator(".summary_resistance_avg").is_visible()
+                assert page.locator(".summary_resistance_avg").inner_text() == "10 lvl"
             assert not chart["gradeVisible"], chart
             assert all(x is None for x in chart["values"])
         expected_speed = 7.2 * (0.621371 if imperial else 1)
