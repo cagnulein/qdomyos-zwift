@@ -5,13 +5,36 @@ from contextlib import contextmanager
 import importlib
 import json
 from pathlib import Path
-import re
+import math
 import subprocess
 import time
 import urllib.request
 import xml.etree.ElementTree as ET
 
 PKG = "org.cagnulen.qdomyoszwift"
+LOWER = "abcdefghijklmnopqrstuvwxyz"
+DIGITS = "0123456789"
+SAFE_NAME = LOWER + LOWER.upper() + DIGITS + "_-"
+
+def valid_name(value):
+    return isinstance(value, str) and 0 < len(value) <= 64 and all(c in SAFE_NAME for c in value)
+
+def valid_scenario(value):
+    return valid_name(value) and value[0] in LOWER and all(c in LOWER + DIGITS + "_" for c in value)
+
+def bounds_coordinates(value):
+    if not value.startswith("[") or not value.endswith("]") or value.count("][") != 1:
+        return []
+    parts = value[1:-1].replace("][", ",").split(",")
+    if len(parts) != 4 or not all(p.isascii() and p.lstrip("-").isdigit() and p.count("-") <= 1 for p in parts):
+        return []
+    return [int(p) for p in parts]
+
+def checked_font_scale(value):
+    scale = float(value)
+    if not math.isfinite(scale) or not 0.5 <= scale <= 3.0:
+        raise ValueError("Font scale must be between 0.5 and 3.0")
+    return scale
 
 def adb(*args, check=True, timeout=30):
     p = subprocess.run(["adb", *map(str, args)], capture_output=True, timeout=timeout)
@@ -44,12 +67,21 @@ class AndroidUI:
     def __init__(self, variant, out, size):
         self.variant, self.out, self.size = variant, out, size
         out.mkdir(parents=True, exist_ok=True)
+        self.record_started = None
+        self.checkpoints = []
 
     def shot(self, name):
+        if not valid_name(name):
+            raise ValueError("Invalid screenshot/checkpoint name")
+        if self.record_started is not None and any(p["name"] == name for p in self.checkpoints):
+            raise ValueError(f"Duplicate recording checkpoint: {name}")
+        captured = time.monotonic()
         data = adb("exec-out", "screencap", "-p")
         if not data.startswith(b"\x89PNG\r\n\x1a\n"):
             raise RuntimeError("Invalid native screenshot")
         (self.out / f"{self.variant}-{name}.png").write_bytes(data)
+        if self.record_started is not None:
+            self.checkpoints.append({"name": name, "seconds": (captured + time.monotonic()) / 2 - self.record_started})
 
     def tree(self):
         shell("uiautomator", "dump", "/sdcard/qz-ui.xml", timeout=15)
@@ -61,7 +93,7 @@ class AndroidUI:
         for node in self.tree().iter("node"):
             if not any(match(node.get(k, "")) for k in ("text", "content-desc")):
                 continue
-            c = list(map(int, re.findall(r"\d+", node.get("bounds", ""))))
+            c = bounds_coordinates(node.get("bounds", ""))
             if len(c) == 4 and c[2] > c[0] and c[3] > c[1]:
                 return (c[0]+c[2])//2, (c[1]+c[3])//2
         return None
@@ -71,7 +103,7 @@ class AndroidUI:
         shell("input", "tap", x, y)
         time.sleep(1)
 
-    def install(self, apk, density):
+    def install(self, apk, density, font_scale=1.0):
         require_emulator()
         adb("uninstall", PKG, check=False)
         adb("install", "--no-streaming", apk, timeout=120)
@@ -87,8 +119,20 @@ class AndroidUI:
         shell("settings", "put", "system", "user_rotation", 0)
         shell("wm", "size", self.size)
         shell("wm", "density", density)
+        self.set_font_scale(font_scale)
         shell("rm", "-rf", "/sdcard/Documents/QZ")
         adb("logcat", "-c", check=False)
+
+    def set_font_scale(self, value):
+        scale = checked_font_scale(value)
+        shell("settings", "put", "system", "font_scale", scale)
+        actual = float(shell("settings", "get", "system", "font_scale"))
+        if abs(actual - scale) > 0.001:
+            raise RuntimeError(f"Android font scale {actual}, expected {scale}")
+        (self.out / f"{self.variant}-device.json").write_text(json.dumps({
+            "font_scale": actual, "api": shell("getprop", "ro.build.version.sdk"),
+            "size": shell("wm", "size"), "density": shell("wm", "density")
+        }, indent=2))
 
     def configure(self, config_text):
         config = self.out / f"{self.variant}.conf"
@@ -113,6 +157,8 @@ class AndroidUI:
     def record(self):
         remote = "/sdcard/qz-ui-comparison.mp4"
         shell("rm", "-f", remote)
+        self.checkpoints = []
+        self.record_started = time.monotonic()
         proc = subprocess.Popen(["adb", "shell", "screenrecord", "--size", self.size,
                                  "--time-limit", "180", remote], stdout=subprocess.DEVNULL,
                                 stderr=subprocess.DEVNULL)
@@ -122,6 +168,8 @@ class AndroidUI:
                 raise RuntimeError("screenrecord failed to start")
             yield
         finally:
+            self.record_started = None
+            (self.out / f"{self.variant}-checkpoints.json").write_text(json.dumps(self.checkpoints, indent=2))
             expired = proc.poll() is not None
             shell("pkill", "-INT", "screenrecord", check=False)
             try:
@@ -173,8 +221,9 @@ def main():
     parser.add_argument("--out", type=Path, default=Path("ui-evidence"))
     parser.add_argument("--size", default="720x1280")
     parser.add_argument("--density", type=int, default=320)
+    parser.add_argument("--font-scale", type=checked_font_scale, default=1.0)
     args = parser.parse_args()
-    if not re.fullmatch(r"[a-z][a-z0-9_]*", args.scenario):
+    if not valid_scenario(args.scenario):
         parser.error("Invalid scenario module name")
     require_emulator()
     scenario = importlib.import_module("ui_scenarios."+args.scenario)
@@ -183,18 +232,19 @@ def main():
     if not cases:
         raise RuntimeError("Scenario did not define any cases")
     names = [name for name, _ in cases]
-    if len(set(names)) != len(names) or not all(re.fullmatch(r"[a-zA-Z0-9_-]+", n) for n in names):
+    if len(set(names)) != len(names) or not all(valid_name(n) for n in names):
         raise RuntimeError("Invalid or duplicate case name")
     for name, case in cases:
         for variant, apk in (("before", args.before), ("after", args.after)):
             ui = AndroidUI(variant, args.out / name, args.size)
             try:
-                ui.install(apk, args.density)
+                ui.install(apk, args.density, args.font_scale)
                 scenario.prepare(ui, case)
                 ui.launch()
                 with ui.record():
                     scenario.run(ui, case)
-                ui.shot("final")
+                    ui.shot("final")
+                    time.sleep(2)
             except Exception as exc:
                 failures.append(f"{name}/{variant}: {exc}")
                 try:
@@ -208,7 +258,7 @@ def main():
             scenario.compare(args.out)
         except Exception as exc:
             failures.append(f"comparison: {exc}")
-    (args.out / "results.json").write_text(json.dumps({"scenario":args.scenario,"cases":names,"failures":failures},indent=2))
+    (args.out / "results.json").write_text(json.dumps({"scenario":args.scenario,"cases":names,"font_scale":args.font_scale,"failures":failures},indent=2))
     if failures:
         raise RuntimeError("\n".join(failures))
 
