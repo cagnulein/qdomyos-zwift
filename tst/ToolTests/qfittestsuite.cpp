@@ -304,6 +304,63 @@ void QFitTestSuite::test_workoutHistoryTreadmillGrade() {
     const QString artifact = "test-artifacts/history_treadmill.fit";
     QFile::remove(artifact);
     EXPECT_TRUE(QFile::copy(filename, artifact));
+
+    // Real indoor cycling FIT for the Android before/after regression comparison.
+    // Include altitude and ascent deliberately: cycling must retain resistance,
+    // power and cadence without exposing the treadmill-only summary or grade axis.
+    const QString bikeFilename = tempDir->filePath("history_bike.fit");
+    std::fstream bikeFile(bikeFilename.toStdString(), std::ios::in | std::ios::out | std::ios::trunc | std::ios::binary);
+    ASSERT_TRUE(bikeFile.is_open());
+    fit::Encode bikeEncoder(fit::ProtocolVersion::V20);
+    bikeEncoder.Open(bikeFile);
+    fit::FileIdMesg bikeId;
+    bikeId.SetType(FIT_FILE_ACTIVITY);
+    bikeId.SetTimeCreated(timestamp);
+    bikeEncoder.Write(bikeId);
+    for (int i = 0; i < 180; ++i) {
+        const int phase = i / 60;
+        fit::RecordMesg record;
+        record.SetTimestamp(timestamp + i);
+        record.SetDistance(i * 8);
+        record.SetAltitude(i * 0.2);
+        record.SetSpeed(8);
+        record.SetHeartRate(130 + phase * 10);
+        record.SetCadence(80 + phase * 5);
+        record.SetPower(140 + phase * 30);
+        record.SetResistance(10 + phase * 5);
+        record.SetCalories(i / 10);
+        record.SetGrade(2.5);
+        bikeEncoder.Write(record);
+    }
+    fit::SessionMesg bikeSummary;
+    bikeSummary.SetTimestamp(timestamp + 179);
+    bikeSummary.SetStartTime(timestamp);
+    bikeSummary.SetSport(FIT_SPORT_CYCLING);
+    bikeSummary.SetTotalAscent(36);
+    bikeEncoder.Write(bikeSummary);
+    ASSERT_TRUE(bikeEncoder.Close());
+    bikeFile.close();
+
+    QFile bikeSource(bikeFilename);
+    ASSERT_TRUE(bikeSource.open(QIODevice::ReadOnly));
+    const QByteArray bikeBefore = bikeSource.readAll();
+    bikeSource.close();
+    QList<SessionLine> bikeDecoded;
+    FIT_SPORT bikeSport = FIT_SPORT_INVALID;
+    qfit::open(bikeFilename, &bikeDecoded, &bikeSport);
+    ASSERT_EQ(bikeDecoded.size(), 180);
+    EXPECT_EQ(bikeSport, FIT_SPORT_CYCLING);
+    EXPECT_NEAR(bikeDecoded.last().fitPreviewTotalAscent, 36, 0.01);
+    EXPECT_NEAR(bikeDecoded.at(90).speed, 28.8, 0.01);
+    EXPECT_EQ(bikeDecoded.at(90).watt, 170);
+    EXPECT_EQ(bikeDecoded.at(90).cadence, 85);
+    EXPECT_EQ(bikeDecoded.at(90).resistance, 15);
+    ASSERT_TRUE(bikeSource.open(QIODevice::ReadOnly));
+    EXPECT_TRUE(bikeSource.readAll() == bikeBefore);
+    bikeSource.close();
+    const QString bikeArtifact = "test-artifacts/history_bike.fit";
+    QFile::remove(bikeArtifact);
+    EXPECT_TRUE(QFile::copy(bikeFilename, bikeArtifact));
 }
 
 void QFitTestSuite::test_databaseReadability() {
