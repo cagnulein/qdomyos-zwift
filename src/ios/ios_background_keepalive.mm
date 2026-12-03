@@ -154,9 +154,8 @@ NSData *QZSilentWavData() {
         const uint64_t interval = 500 * NSEC_PER_MSEC;
         dispatch_source_set_timer(timer, dispatch_time(DISPATCH_TIME_NOW, interval),
                                   interval, 50 * NSEC_PER_MSEC);
-        __weak QZBackgroundKeepAlive *weakSelf = self;
         dispatch_source_set_event_handler(timer, ^{
-            [weakSelf checkPlayback];
+            [[QZBackgroundKeepAlive shared] checkPlayback];
         });
         dispatch_resume(timer);
     } else {
