@@ -6,7 +6,7 @@
 #include <limits>
 
 // History-only grade estimate. Distance and altitude are metres, grade is percent.
-// A distance window reduces FIT altitude quantization noise; no interpolation across
+// A 20 m rolling window (10 m minimum) reduces FIT altitude quantization noise; no interpolation across
 // missing records or a reset of the distance counter.
 class FitHistoryGrade {
 public:
@@ -18,7 +18,7 @@ public:
             samples.clear();
             samples.push_back({distance, altitude});
         } else if (distance > samples.back().distance) {
-            while (samples.size() > 1 && distance - samples[1].distance >= 10.0)
+            while (samples.size() > 1 && distance - samples[1].distance >= 20.0)
                 samples.pop_front();
             const double delta = distance - samples.front().distance;
             samples.push_back({distance, altitude});
