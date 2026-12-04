@@ -344,6 +344,38 @@ Would you like to enable the required services?</source>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>O QZ tem um novo visual para a tela principal, o menu lateral, as configurações e o assistente. Você pode voltar a qualquer momento em Configurações &gt; Opções gerais da interface.</translation>
     </message>
+    <message>
+        <source>Tile size</source>
+        <translation>Tamanho dos blocos</translation>
+    </message>
+    <message>
+        <source>Tiles per row: %1</source>
+        <translation>Blocos por linha: %1</translation>
+    </message>
+    <message>
+        <source>Larger tiles</source>
+        <translation>Blocos maiores</translation>
+    </message>
+    <message>
+        <source>Smaller tiles</source>
+        <translation>Blocos menores</translation>
+    </message>
+    <message>
+        <source>Available tiles</source>
+        <translation>Blocos disponíveis</translation>
+    </message>
+    <message>
+        <source>Tap a tile to add it at the end</source>
+        <translation>Toque em um bloco para adicioná-lo ao final</translation>
+    </message>
+    <message>
+        <source>Add tile: %1</source>
+        <translation>Adicionar bloco: %1</translation>
+    </message>
+    <message>
+        <source>Remove tile: %1</source>
+        <translation>Remover bloco: %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -4910,6 +4942,10 @@ Não: o QZ ativa Without Wheel Diameter Protocol (Configurações &gt; Opções 
     <message>
         <source>Try the new interface</source>
         <translation>Experimentar a nova interface</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Concluído</translation>
     </message>
 </context>
 <context>

@@ -363,6 +363,38 @@ Chcete zapnout požadované služby?</translation>
         <source>Give load control back to the app</source>
         <translation>Vrátí řízení zátěže aplikaci</translation>
     </message>
+    <message>
+        <source>Tile size</source>
+        <translation>Velikost dlaždic</translation>
+    </message>
+    <message>
+        <source>Tiles per row: %1</source>
+        <translation>Dlaždic v řadě: %1</translation>
+    </message>
+    <message>
+        <source>Larger tiles</source>
+        <translation>Větší dlaždice</translation>
+    </message>
+    <message>
+        <source>Smaller tiles</source>
+        <translation>Menší dlaždice</translation>
+    </message>
+    <message>
+        <source>Available tiles</source>
+        <translation>Dostupné dlaždice</translation>
+    </message>
+    <message>
+        <source>Tap a tile to add it at the end</source>
+        <translation>Klepnutím na dlaždici ji přidáte na konec</translation>
+    </message>
+    <message>
+        <source>Add tile: %1</source>
+        <translation>Přidat dlaždici: %1</translation>
+    </message>
+    <message>
+        <source>Remove tile: %1</source>
+        <translation>Odebrat dlaždici: %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -5029,6 +5061,10 @@ Povolit QZ tuto hodnotu měnit?
     <message>
         <source>Rower</source>
         <translation>Veslovací trenažér</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Hotovo</translation>
     </message>
 </context>
 <context>

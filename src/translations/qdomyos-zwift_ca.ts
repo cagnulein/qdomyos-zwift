@@ -344,6 +344,38 @@ Would you like to enable the required services?</source>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>QZ té un nou aspecte per a la pantalla principal, el menú lateral, la configuració i l’assistent. Pots tornar enrere en qualsevol moment a Configuració &gt; Opcions generals de la interfície.</translation>
     </message>
+    <message>
+        <source>Tile size</source>
+        <translation>Mida de les rajoles</translation>
+    </message>
+    <message>
+        <source>Tiles per row: %1</source>
+        <translation>Rajoles per fila: %1</translation>
+    </message>
+    <message>
+        <source>Larger tiles</source>
+        <translation>Rajoles més grans</translation>
+    </message>
+    <message>
+        <source>Smaller tiles</source>
+        <translation>Rajoles més petites</translation>
+    </message>
+    <message>
+        <source>Available tiles</source>
+        <translation>Rajoles disponibles</translation>
+    </message>
+    <message>
+        <source>Tap a tile to add it at the end</source>
+        <translation>Toca una rajola per afegir-la al final</translation>
+    </message>
+    <message>
+        <source>Add tile: %1</source>
+        <translation>Afegeix la rajola: %1</translation>
+    </message>
+    <message>
+        <source>Remove tile: %1</source>
+        <translation>Treu la rajola: %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -4910,6 +4942,10 @@ Si tries No, QZ activa Without Wheel Diameter Protocol (Configuració &gt; Opcio
     <message>
         <source>Try the new interface</source>
         <translation>Prova la nova interfície</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Fet</translation>
     </message>
 </context>
 <context>

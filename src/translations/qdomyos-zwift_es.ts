@@ -363,6 +363,38 @@ Would you like to enable the required services?</source>
         <source>Give load control back to the app</source>
         <translation>Devuelve el control de la carga a la app</translation>
     </message>
+    <message>
+        <source>Tile size</source>
+        <translation>Tamaño de los mosaicos</translation>
+    </message>
+    <message>
+        <source>Tiles per row: %1</source>
+        <translation>Mosaicos por fila: %1</translation>
+    </message>
+    <message>
+        <source>Larger tiles</source>
+        <translation>Mosaicos más grandes</translation>
+    </message>
+    <message>
+        <source>Smaller tiles</source>
+        <translation>Mosaicos más pequeños</translation>
+    </message>
+    <message>
+        <source>Available tiles</source>
+        <translation>Mosaicos disponibles</translation>
+    </message>
+    <message>
+        <source>Tap a tile to add it at the end</source>
+        <translation>Toca un mosaico para añadirlo al final</translation>
+    </message>
+    <message>
+        <source>Add tile: %1</source>
+        <translation>Añadir mosaico: %1</translation>
+    </message>
+    <message>
+        <source>Remove tile: %1</source>
+        <translation>Quitar mosaico: %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -5037,6 +5069,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Rower</source>
         <translation>Máquina de remo</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Listo</translation>
     </message>
 </context>
 <context>

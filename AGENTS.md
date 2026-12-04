@@ -218,6 +218,17 @@ tst/Devices/
 └── TestBluetooth.cpp    # Main device detection test suite
 ```
 
+### Required visual validation for UI changes
+
+For every pull request that changes user-visible UI or interaction (including QML, native views, HTML/JS charts, styling, layout, navigation, accessibility, translations, or C++ code that changes displayed values), follow [Visual PR validation](docs/android-testing/visual-pr-validation.md). This is an acceptance requirement for human and AI contributors, not an optional suggestion.
+
+- Test the real application built from the PR's target-branch baseline and candidate revision, on the same Android emulator/device with the same settings, fixture and interactions. For iOS-only UI changes, use the iOS simulator/device instead. Exercise both looks, units, locales or accessibility modes when affected.
+- Record genuine before/after videos, preferably side by side, plus screenshots of the changed state. Add meaningful assertions and regression checks; a green build or a browser-only mock is not sufficient proof of native UI behavior.
+- Put the exact tested revisions, device/API, scenario, results and CI/artifact links in the PR Testing section. Inspect the recordings before claiming visual validation passed. Do not expose private user data, ship test-only instrumentation or weaken assertions to pass.
+- If native visual validation cannot be completed, mark it blocked or pending and state the reason. Only an explicit maintainer-approved exception can waive the requirement. Do not mark the PR ready to merge on the basis of missing evidence.
+
+Prefer reusing exact APK artifacts from existing CI runs and a separate temporary test branch for scenario-specific automation; do not trigger extra builds for unrelated PRs. Do not merge a PR on the agent's own initiative.
+
 ## Testing Framework
 
 - Uses Google Test (gtest) with Google Mock

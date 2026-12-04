@@ -347,6 +347,38 @@ Vil du slå på de nødvendige tjenestene?</translation>
         <source>Give load control back to the app</source>
         <translation>Gir kontrollen over belastningen tilbake til appen</translation>
     </message>
+    <message>
+        <source>Tile size</source>
+        <translation>Flisstørrelse</translation>
+    </message>
+    <message>
+        <source>Tiles per row: %1</source>
+        <translation>Fliser per rad: %1</translation>
+    </message>
+    <message>
+        <source>Larger tiles</source>
+        <translation>Større fliser</translation>
+    </message>
+    <message>
+        <source>Smaller tiles</source>
+        <translation>Mindre fliser</translation>
+    </message>
+    <message>
+        <source>Available tiles</source>
+        <translation>Tilgjengelige fliser</translation>
+    </message>
+    <message>
+        <source>Tap a tile to add it at the end</source>
+        <translation>Trykk på en flis for å legge den til til slutt</translation>
+    </message>
+    <message>
+        <source>Add tile: %1</source>
+        <translation>Legg til flis: %1</translation>
+    </message>
+    <message>
+        <source>Remove tile: %1</source>
+        <translation>Fjern flis: %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -5013,6 +5045,10 @@ Skal QZ få endre denne verdien?
     <message>
         <source>Rower</source>
         <translation>Romaskin</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Ferdig</translation>
     </message>
 </context>
 <context>

@@ -363,6 +363,38 @@ Czy chcesz włączyć wymagane usługi?</translation>
         <source>Give load control back to the app</source>
         <translation>Oddaje sterowanie obciążeniem aplikacji</translation>
     </message>
+    <message>
+        <source>Tile size</source>
+        <translation>Rozmiar kafelków</translation>
+    </message>
+    <message>
+        <source>Tiles per row: %1</source>
+        <translation>Kafelków w rzędzie: %1</translation>
+    </message>
+    <message>
+        <source>Larger tiles</source>
+        <translation>Większe kafelki</translation>
+    </message>
+    <message>
+        <source>Smaller tiles</source>
+        <translation>Mniejsze kafelki</translation>
+    </message>
+    <message>
+        <source>Available tiles</source>
+        <translation>Dostępne kafelki</translation>
+    </message>
+    <message>
+        <source>Tap a tile to add it at the end</source>
+        <translation>Dotknij kafelka, aby dodać go na końcu</translation>
+    </message>
+    <message>
+        <source>Add tile: %1</source>
+        <translation>Dodaj kafelek: %1</translation>
+    </message>
+    <message>
+        <source>Remove tile: %1</source>
+        <translation>Usuń kafelek: %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -5029,6 +5061,10 @@ Zezwolić QZ na zmianę tej wartości?
     <message>
         <source>Rower</source>
         <translation>Wioślarz</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Gotowe</translation>
     </message>
 </context>
 <context>

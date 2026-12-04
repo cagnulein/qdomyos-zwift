@@ -363,6 +363,38 @@ Souhaitez-vous activer les services nécessaires ?</translation>
         <source>Give load control back to the app</source>
         <translation>Rend le contrôle de la charge à l&apos;application</translation>
     </message>
+    <message>
+        <source>Tile size</source>
+        <translation>Taille des tuiles</translation>
+    </message>
+    <message>
+        <source>Tiles per row: %1</source>
+        <translation>Tuiles par rangée : %1</translation>
+    </message>
+    <message>
+        <source>Larger tiles</source>
+        <translation>Tuiles plus grandes</translation>
+    </message>
+    <message>
+        <source>Smaller tiles</source>
+        <translation>Tuiles plus petites</translation>
+    </message>
+    <message>
+        <source>Available tiles</source>
+        <translation>Tuiles disponibles</translation>
+    </message>
+    <message>
+        <source>Tap a tile to add it at the end</source>
+        <translation>Touchez une tuile pour l’ajouter à la fin</translation>
+    </message>
+    <message>
+        <source>Add tile: %1</source>
+        <translation>Ajouter la tuile : %1</translation>
+    </message>
+    <message>
+        <source>Remove tile: %1</source>
+        <translation>Retirer la tuile : %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -5037,6 +5069,10 @@ Autoriser QZ à modifier cette valeur ?
     <message>
         <source>Rower</source>
         <translation>Rameur</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Terminé</translation>
     </message>
 </context>
 <context>

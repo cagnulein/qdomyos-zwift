@@ -1069,10 +1069,11 @@ void horizontreadmill::update() {
         if (requestInclination != -100) {
             // The generic override table only covers 0..15%. Do not clamp ZIPRO Shred's
             // higher FTMS grades through the reverse lookup.
+            const bool fit3000 = bluetoothDevice.name().compare(QStringLiteral("FIT3000"), Qt::CaseInsensitive) == 0;
             if (!adidas_treadmill && (!FS_TREADMILL || !areInclinationSettingsDefault()) &&
                 !(zipro_shred_treadmill && requestInclination > 15.0)) {
                 requestInclination = treadmillInclinationOverrideReverse(requestInclination,
-                                                                          ks_esp_treadmill ? maxInclination : 15.0);
+                                                                          (ks_esp_treadmill || fit3000) ? maxInclination : 15.0);
             }
 
             // this treadmill doesn't send the incline, so i'm forcing it manually
@@ -2999,6 +3000,13 @@ void horizontreadmill::deviceDiscovered(const QBluetoothDeviceInfo &device) {
         } else if (device.name().toUpper().startsWith(QStringLiteral("THERUN  T15"))) {
             qDebug() << QStringLiteral("THERUN T15 treadmill found");
             THERUN_T15 = true;
+        } else if (device.name().compare(QStringLiteral("FIT3000"), Qt::CaseInsensitive) == 0) {
+            // Go4Fit FIT3000: console range -6..48; whole-percent FTMS targets.
+            // Keep the generic FTMS request-control/start sequence unchanged.
+            minInclination = -6.0;
+            maxInclination = 48.0;
+            settings.setValue(QZSettings::treadmill_step_incline, 1.0);
+            qDebug() << QStringLiteral("FIT3000 treadmill: -6..48 inclination enabled");
         } else if (device.name().startsWith(QStringLiteral("FS-"))) {
             qDebug() << QStringLiteral("FS- treadmill found");
             FS_TREADMILL = true;
@@ -3759,6 +3767,8 @@ void horizontreadmill::testProfileCRC() {
 }
 
 double horizontreadmill::minStepInclination() {
+    if (bluetoothDevice.name().compare(QStringLiteral("FIT3000"), Qt::CaseInsensitive) == 0)
+        return 1.0;
     QSettings settings;
     bool toorx_ftms_treadmill = settings.value(QZSettings::toorx_ftms_treadmill, QZSettings::default_toorx_ftms_treadmill).toBool();
     if (kettler_treadmill || T01 || trx3500_treadmill || toorx_ftms_treadmill || sole_tt8_treadmill || ICONCEPT_FTMS_treadmill || SW_TREADMILL || sole_s77_treadmill || FIT || T3G_PRO || T3G_ELITE || run_bt_treadmill)

@@ -294,3 +294,16 @@ If QZ displays the treadmill's actual speed correctly and incline control works,
 ## My NordicTrack Commercial LE shows metrics, but QZ cannot change the incline. What can I try?
 
 For the **Commercial LE with a non-touch LCD console**, disable the manually selected **FTMS Treadmill** option and select **Nordictrack Ultra LE** in QZ's NordicTrack treadmill options, then restart QZ and retest. This combination restored control in a confirmed Commercial LE support case. It is not a universal profile recommendation for other NordicTrack treadmills.
+
+## My Capital Sports Infinity Track connects to QZ but shows no metrics or stops unexpectedly. What should I try?
+
+The tested Capital Sports Infinity Track uses a FitShow Bluetooth protocol variant. Forcing the generic FTMS treadmill profile may result in a connection without live metrics; disabling FTMS alone may still leave the treadmill stopping unexpectedly.
+
+1. Open **QZ Settings > Treadmill Options** and set **FTMS Treadmill** to **Disabled**.
+2. Enable **AnyRun** in the treadmill options. This selects an alternative FitShow protocol initialization.
+3. Fully close QZ. Start the treadmill from its console, then reopen QZ and check that live metrics update.
+4. If using MyWhoosh, open it after QZ has connected and pair it with QZ.
+
+**Confirmed result:** In a short support test, this configuration restored live treadmill data in both QZ and MyWhoosh. Longer-session stability, including whether unexpected stops are fully resolved, and remote speed/incline control have not yet been confirmed.
+
+Test at the lowest speed while standing clear of the belt, with the physical stop controls accessible. If metrics remain missing or unexpected stops recur, share a fresh QZ debug log. Do not enable AnyRun indiscriminately for unrelated treadmill models. See [issue #6030](https://github.com/cagnulein/qdomyos-zwift/issues/6030).
