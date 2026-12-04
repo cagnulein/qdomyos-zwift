@@ -3,7 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import time
-from android_ui_test import adb, shell, wait_for
+from android_ui_test import adb, bounds_coordinates, shell, wait_for
 
 def cases(fixtures):
     for name in ("treadmill", "bike"):
@@ -22,6 +22,16 @@ def prepare(ui, fixture):
                  "applewatch_fakedevice=true\nbluetooth_lastdevice_name=Fake\n"
                  "template_inner_QZWS_port=6666\nmiles_unit=false\n")
 
+def history_page_ready(ui):
+    # Inspect one accessibility snapshot so the drawer and page checks
+    # refer to the same UI state, not two successive frames.
+    labels = set()
+    for node in ui.tree().iter("node"):
+        bounds = bounds_coordinates(node.get("bounds", ""))
+        if len(bounds) == 4 and bounds[2] > bounds[0] and bounds[3] > bounds[1]:
+            labels.update((node.get("text", ""), node.get("content-desc", "")))
+    return "Import workouts" in labels and "Workouts History" not in labels
+
 def open_history(ui, filename, bike):
     # The classic toolbar button is named with the left triangle. Close an initial
     # wizard (if any) before trying the real menu; never invoke a private preview API.
@@ -34,6 +44,7 @@ def open_history(ui, filename, bike):
             pass
     else:
         raise RuntimeError("Could not open Workouts History")
+    wait_for(lambda: history_page_ready(ui), "history page with the drawer closed", 20)
     ui.shot("history")
     ui.tap(lambda t: t == "Import workouts", "import workouts")
     ui.tap(lambda t: t.startswith("Import FIT File"), "import FIT file")
