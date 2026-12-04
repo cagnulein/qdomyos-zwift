@@ -50,13 +50,16 @@ def rows(kind):
             row["stridelength"] = 75
             if kind == "missing":
                 row.pop("inclination")
+            elif kind == "short":
+                row["inclination"] = 1.4 + (i % 7) * 0.2
+                row["total_ascent"] = 0
             else:
                 row["total_ascent"] = 57
         output.append(row)
     return output
 
-def check(browser, url, kind, imperial=False, modern=False):
-    name = kind + ("-imperial" if imperial else "") + ("-modern" if modern else "")
+def check(browser, url, kind, imperial=False, modern=False, light=False):
+    name = kind + ("-imperial" if imperial else "") + ("-light" if light else "-modern" if modern else "")
     page = browser.new_page(viewport={"width": 412, "height": 915}, device_scale_factor=2,
                             is_mobile=True, has_touch=True)
     errors = []
@@ -83,7 +86,7 @@ def check(browser, url, kind, imperial=False, modern=False):
 
     page.route_web_socket("**/previewchart-ws", ws_handler)
     try:
-        page.goto(url + ("#modern=1&dark=1" if modern else ""))
+        page.goto(url + ("#modern=1&dark=0" if light else "#modern=1&dark=1" if modern else ""))
         page.wait_for_function("!document.documentElement.classList.contains('qz-loading') && !!Chart.getChart('canvasSpeedInclination')", timeout=25000)
         chart = page.evaluate("""() => {
             const c = Chart.getChart('canvasSpeedInclination');
@@ -93,25 +96,39 @@ def check(browser, url, kind, imperial=False, modern=False):
                     values:c.data.datasets[1].data.map(p => p.y),
                     speed:c.data.datasets[0].data.map(p => p.y),
                     min:c.scales.grade && c.scales.grade.min,
-                    max:c.scales.grade && c.scales.grade.max};
+                    max:c.scales.grade && c.scales.grade.max,
+                    ticks:c.scales.grade && c.scales.grade.ticks.map(t => t.label)};
         }""")
         assert chart["speedAxis"] == "y", chart
         summary = page.locator(".summary_elevation")
-        if kind == "running":
-            expected = "187 ft" if imperial else "57 m"
+        if kind in ("running", "short", "missing"):
+            expected = "—" if kind == "missing" else "0 m" if kind == "short" else "187 ft" if imperial else "57 m"
             assert summary.is_visible() and summary.inner_text() == expected
             assert not page.locator(".summary_resistance_avg").is_visible()
             assert summary.evaluate("(el) => el.closest(\"td\").cellIndex === document.querySelector(\".summary_distance\").cellIndex && el.closest(\"tr\").rowIndex === document.querySelector(\".summary_distance\").closest(\"tr\").rowIndex + 2")
             assert page.locator("table[background] tr").count() == 8
-            assert chart["gradeAxis"] == "grade" and chart["gradeVisible"], chart
-            assert chart["values"] == [x["inclination"] for x in samples]
-            assert chart["min"] <= -5 and chart["max"] >= 10, chart
+            assert summary.evaluate("""el => {
+                const expected = getComputedStyle(document.querySelector('.summary_watts_avg'));
+                const actual = getComputedStyle(el);
+                return actual.color === expected.color && actual.fontSize === expected.fontSize &&
+                       actual.fontWeight === expected.fontWeight;
+            }"""), "Elevation must use the same readable theme style as other summary values"
+            if kind == "missing":
+                assert not chart["gradeVisible"] and all(x is None for x in chart["values"]), chart
+            else:
+                assert chart["gradeAxis"] == "grade" and chart["gradeVisible"], chart
+                assert chart["values"] == [x.get("inclination") for x in data]
+                import re
+                assert chart["ticks"] and all(re.fullmatch(r"-?\d+\.\d%", x) for x in chart["ticks"]), chart
+                if kind == "running":
+                    assert chart["min"] <= -5 and chart["max"] >= 10, chart
         else:
             assert not summary.is_visible()
             assert page.locator("table[background] tr").count() == 8
             if kind in ("cycling", "rowing"):
                 assert page.locator(".summary_resistance_avg").is_visible()
                 assert page.locator(".summary_resistance_avg").inner_text() == "10 lvl"
+                assert page.locator(".summary_resistance_avg").evaluate("""el => getComputedStyle(el).color === getComputedStyle(document.querySelector('.summary_watts_avg')).color""")
             assert not chart["gradeVisible"], chart
             assert all(x is None for x in chart["values"])
         expected_speed = 7.2 * (0.621371 if imperial else 1)
@@ -130,10 +147,12 @@ try:
     with sync_playwright() as p:
         browser = p.chromium.launch()
         url = f"http://127.0.0.1:{server.server_port}/previewchart/chart.htm"
-        for kind, imperial, modern in [("running", False, False), ("running", True, False),
-                                        ("running", False, True), ("missing", False, False),
-                                        ("cycling", False, False), ("rowing", False, False)]:
-            check(browser, url, kind, imperial, modern)
+        for kind, imperial, modern, light in [("running", False, False, False), ("running", True, False, False),
+                                        ("running", False, True, False), ("running", False, True, True),
+                                        ("short", False, True, True), ("missing", False, True, True),
+                                        ("cycling", False, False, False), ("cycling", False, True, True),
+                                        ("rowing", False, True, True)]:
+            check(browser, url, kind, imperial, modern, light)
         browser.close()
 finally:
     server.shutdown()
