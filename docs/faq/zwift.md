@@ -72,6 +72,17 @@ When QZ is connected to the physical trainer but Zwift on Windows lists only the
 
 **The root cause is unproven.** Stale discovery or cached state is a possibility, but the result does **not** establish that `dns-sd` flushes a cache or that toggling Bluetooth alone fixes every case. See [DIRCON/Wi-Fi diagnostic intake](../support-diagnostics/virtual-device-settings.md) if discovery, TCP reachability, or pairing still fails.
 
+## Zwift says my trainer does not support virtual shifting, but Zwift Click V2 steering and navigation work. What should I try?
+
+If Zwift Click V2 is paired to Zwift and its steering and menu buttons work, but shifting triggers a message that the trainer does not support virtual shifting, check the virtual trainer connection before resetting or reinstalling QZ.
+
+1. Connect the physical trainer to QZ and confirm live metrics.
+2. Enable **Experimental Settings > Wahoo DIRCON** and **Zwift Options > Get Gears from Zwift** in QZ, then restart QZ if needed. Keep the Click V2 controllers paired directly to Zwift, not QZ (disable QZ's direct Click/Play controller options).
+3. Keep the QZ device and the Zwift computer on the same local network. In Zwift's pairing screen, unpair the existing Power Source and Controllable entries, select **All**, and choose **Wahoo KICKR 0000** over Wi-Fi/DIRCON for both roles, rather than the phone's Bluetooth entry or the physical trainer.
+4. Test virtual shifting in a free ride. If the Wi-Fi trainer is missing, follow the [Windows DIRCON discovery troubleshooting](#zwift-on-windows-cannot-find-qz-as-wahoo-kickr-0000-over-wi-fi-what-should-i-try) above.
+
+**Confirmed fix (December 2026):** A rider using a Wahoo KICKR v5, QZ 2.22.0 on Samsung Android, Zwift 1.126.0 on Windows and Zwift Click V2 reported that enabling both settings and selecting Wahoo KICKR 0000 over Wi-Fi restored virtual shifting completely. No QZ reinstall, settings reset or new build was reported as necessary. This confirms the combined configuration, not which individual setting or connection caused the original failure.
+
 ## QZ and Zwift show different virtual gear numbers. How can I keep them aligned?
 
 When QZ is handling a custom virtual gear table and Zwift is also showing its virtual gear UI, enable QZ's **Align Gear** option so QZ can follow the gear number reported by the virtual bike connection instead of letting the two displays drift apart.
