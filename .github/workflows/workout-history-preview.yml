@@ -31,7 +31,7 @@ jobs:
         run: |
           python -m pip install playwright==1.52.0
           python -m playwright install --with-deps chromium
-      - name: Render and verify actual history charts
+      - name: Render and verify history and post-workout charts
         run: python tests/fit_history_preview_browser.py history-preview-evidence/fixture.json history-preview-evidence
       - name: Upload history screenshots and fixture
         if: always()
