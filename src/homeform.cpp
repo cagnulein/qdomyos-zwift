@@ -7489,6 +7489,8 @@ void homeform::update() {
         qDebug() << "!!!!QSETTINGS ERROR!" << settings.status();
     }
 
+    updateAndroidNotification(settings);
+
     if ((paused || stopped) &&
         settings.value(QZSettings::top_bar_enabled, QZSettings::default_top_bar_enabled).toBool()) {
 
@@ -12245,11 +12247,103 @@ void homeform::android_notification_apply(bool enabled) {
         QAndroidJniObject::callStaticMethod<void>(
             "org/cagnulen/qdomyoszwift/NotificationClient", "notify", "(Landroid/content/Context;Ljava/lang/String;)V",
             QtAndroid::androidContext().object(), javaNotification.object<jstring>());
+        // the restarted service shows "QZ is running" again: the next update must post the live line even unchanged
+        androidNotificationLastTitle.clear();
     } else {
         QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/NotificationClient", "hide", "()V");
     }
 #else
     Q_UNUSED(enabled);
+#endif
+}
+
+void homeform::updateAndroidNotification(QSettings &settings) {
+#ifdef Q_OS_ANDROID
+    // the live line replaces "QZ is running" only while the notification is on and a machine is known
+    bluetoothdevice *device = bluetoothManager ? bluetoothManager->device() : nullptr;
+    if (!device ||
+        !settings.value(QZSettings::android_notification_v2, QZSettings::default_android_notification_v2).toBool())
+        return;
+
+    // called every second by update(); the values are enough every other second
+    const QDateTime now = QDateTime::currentDateTime();
+    if (androidNotificationLastPost.isValid() && androidNotificationLastPost.msecsTo(now) < 1900)
+        return;
+
+    const bool running = !paused && !stopped;
+    const QTime elapsedTime = device->elapsedTime();
+    const QString separator = QStringLiteral(" ") + QChar(0x00B7) + QStringLiteral(" ");
+    QString name = device->bluetoothDevice.name().trimmed();
+    if (name.isEmpty())
+        name = QStringLiteral("QZ");
+    QString title = name + separator;
+    if (paused) {
+        //: Android notification: the workout is paused (title: machine name, state, time)
+        title += tr("paused");
+    } else if (stopped) {
+        //: Android notification: the workout is stopped (title: machine name, state, time)
+        title += tr("stopped");
+    } else {
+        //: Android notification: the workout is going on (title: machine name, state; the system shows the time)
+        title += tr("in progress");
+    }
+    // while running the system stopwatch of the notification shows the time
+    if (!running)
+        title += separator + elapsedTime.toString(elapsedTime.hour() > 0 ? QStringLiteral("h:mm:ss")
+                                                                          : QStringLiteral("mm:ss"));
+
+    const bool miles = settings.value(QZSettings::miles_unit, QZSettings::default_miles_unit).toBool();
+    const double unitConversion = miles ? 0.621371 : 1.0;
+    QStringList values;
+    const BLUETOOTH_TYPE type = device->deviceType();
+    const double watts = device->wattsMetric().value();
+    // machines that measure power show it also at 0 (paused); a treadmill only when it reports power
+    if (type == BIKE || type == ROWING || type == ELLIPTICAL || watts > 0) {
+        //: Android notification: power, %1 is the number
+        values << tr("%1 W").arg(QString::number(watts, 'f', 0));
+    }
+    const double heart = device->currentHeart().value();
+    if (heart > 0) {
+        //: Android notification: heart rate, %1 is the number
+        values << tr("%1 bpm").arg(QString::number(heart, 'f', 0));
+    }
+    const double speed = device->currentSpeed().value() * unitConversion;
+    if (speed > 0) {
+        const QString speedText = QString::number(speed, 'f', 1);
+        if (miles) {
+            //: Android notification: speed in miles per hour, %1 is the number
+            values << tr("%1 mph").arg(speedText);
+        } else {
+            //: Android notification: speed in kilometers per hour, %1 is the number
+            values << tr("%1 km/h").arg(speedText);
+        }
+    }
+    const QString distanceText = QString::number(device->odometer() * unitConversion, 'f', 2);
+    if (miles) {
+        //: Android notification: distance in miles, %1 is the number
+        values << tr("%1 mi").arg(distanceText);
+    } else {
+        //: Android notification: distance in kilometers, %1 is the number
+        values << tr("%1 km").arg(distanceText);
+    }
+    const QString text = values.join(separator);
+
+    // the stopwatch counts by itself, and a paused line does not change: post only when the text changes
+    if (title == androidNotificationLastTitle && text == androidNotificationLastText)
+        return;
+    androidNotificationLastPost = now;
+    androidNotificationLastTitle = title;
+    androidNotificationLastText = text;
+
+    QAndroidJniObject javaTitle = QAndroidJniObject::fromString(title);
+    QAndroidJniObject javaText = QAndroidJniObject::fromString(text);
+    QAndroidJniObject::callStaticMethod<void>(
+        "org/cagnulen/qdomyoszwift/NotificationClient", "update",
+        "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;JZ)V", QtAndroid::androidContext().object(),
+        javaTitle.object<jstring>(), javaText.object<jstring>(),
+        static_cast<jlong>(QTime(0, 0).msecsTo(elapsedTime)), static_cast<jboolean>(running));
+#else
+    Q_UNUSED(settings);
 #endif
 }
 

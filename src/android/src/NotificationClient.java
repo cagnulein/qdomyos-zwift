@@ -21,8 +21,14 @@ public class NotificationClient
 
 	 public NotificationClient() {}
 
+         // set by the notification's delete intent; until the service is started again, live updates would
+         // only bring back what the user swiped away
+         private static volatile boolean dismissed = false;
+         private static long chronometerBase = 0;
+
 	 public static void notify(Context context, String message) {
                   _context = context;
+                  dismissed = false;
                   serviceIntent = new Intent(context, ForegroundService.class);
 		  serviceIntent.putExtra("inputExtra", message);
                   serviceIntent.putExtra(EXTRA_FOREGROUND_SERVICE_TYPE,
@@ -36,7 +42,36 @@ public class NotificationClient
 	 }
 
          public static void hide() {
-             if(serviceIntent != null)
+             if(serviceIntent != null) {
                 _context.stopService(serviceIntent);
+                serviceIntent = null;
+             }
+         }
+
+         static void onDismissed() {
+             dismissed = true;
+         }
+
+         /**
+          * Replaces the text of the running notification (same id, no sound: setOnlyAlertOnce).
+          * Does nothing while the service is not started or after the user swiped the notification away.
+          *
+          * @param elapsedMs workout time; while running the system stopwatch counts on from it
+          * @param running   false on pause or stop: no stopwatch, the caller puts the time in the title
+          */
+         public static void update(Context context, String title, String text, long elapsedMs, boolean running) {
+             if (serviceIntent == null || dismissed)
+                 return;
+             long base = -1;
+             if (running) {
+                 // elapsed comes in whole seconds and the call is not exactly periodic: keep the previous base
+                 // unless it drifted, otherwise the stopwatch would jump back and forth by a second
+                 long candidate = System.currentTimeMillis() - elapsedMs;
+                 base = (chronometerBase > 0 && Math.abs(candidate - chronometerBase) < 2000) ? chronometerBase : candidate;
+             }
+             chronometerBase = base;
+             NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+             if (manager != null)
+                 manager.notify(ForegroundService.NOTIFICATION_ID, ForegroundService.build(context, title, text, base));
          }
 }

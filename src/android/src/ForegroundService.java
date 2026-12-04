@@ -5,6 +5,7 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
+import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
 import android.os.IBinder;
@@ -17,35 +18,64 @@ public class ForegroundService extends Service {
          private static final String EXTRA_FOREGROUND_SERVICE_TYPE = "FOREGROUND_SERVICE_TYPE";
          private static final int FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE = 0x10;
 
+         public static final int NOTIFICATION_ID = 1;
+         static final String ACTION_DISMISSED = "org.cagnulen.qdomyoszwift.NOTIFICATION_DISMISSED";
+
+         /**
+          * Builds the QZ notification; the service and the live updates share it, so both look the same.
+          *
+          * @param chronometerBase wall-clock time (ms) the workout started from: above 0 the system shows
+          *                        a running stopwatch from it, 0 keeps the default time of posting, below 0
+          *                        shows no time (the paused time is in the title then)
+          */
+         static Notification build(Context context, String title, String text, long chronometerBase) {
+                  // the same launch as the app icon: brings the running task to the front, no second activity
+                  Intent notificationIntent = new Intent(context, CustomQtActivity.class)
+                          .setAction(Intent.ACTION_MAIN)
+                          .addCategory(Intent.CATEGORY_LAUNCHER)
+                          .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                  PendingIntent pendingIntent = PendingIntent.getActivity(context,
+                          0, notificationIntent, PendingIntent.FLAG_IMMUTABLE);
+                  Intent dismissIntent = new Intent(context, ForegroundService.class).setAction(ACTION_DISMISSED);
+                  PendingIntent deleteIntent = PendingIntent.getService(context,
+                          1, dismissIntent, PendingIntent.FLAG_IMMUTABLE);
+                  NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL_ID)
+                          .setContentTitle(title)
+                          .setContentText(text)
+                          .setSmallIcon(R.drawable.ic_stat_qz)
+                          .setContentIntent(pendingIntent)
+                          .setDeleteIntent(deleteIntent)
+                          .setOnlyAlertOnce(true);
+                  if (chronometerBase > 0) {
+                      builder.setWhen(chronometerBase).setUsesChronometer(true).setShowWhen(true);
+                  } else if (chronometerBase < 0) {
+                      builder.setShowWhen(false);
+                  }
+                  return builder.build();
+         }
+
 	 @Override
 	 public void onCreate() {
 		  super.onCreate();
 		}
 	 @Override
 	 public int onStartCommand(Intent intent, int flags, int startId) {
+                  if (intent != null && ACTION_DISMISSED.equals(intent.getAction())) {
+                      // the user swiped the notification away (possible from Android 14): stop the live updates,
+                      // otherwise the next one would bring it back
+                      NotificationClient.onDismissed();
+                      return START_NOT_STICKY;
+                  }
 		  String input = intent.getStringExtra("inputExtra");
 		  createNotificationChannel();
-                  // the same launch as the app icon: brings the running task to the front, no second activity
-                  Intent notificationIntent = new Intent(this, CustomQtActivity.class)
-                          .setAction(Intent.ACTION_MAIN)
-                          .addCategory(Intent.CATEGORY_LAUNCHER)
-                          .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-		  PendingIntent pendingIntent = PendingIntent.getActivity(this,
-		          0, notificationIntent, PendingIntent.FLAG_IMMUTABLE);
-					Notification notification = new NotificationCompat.Builder(this, CHANNEL_ID)
-					 .setContentTitle(input)
-					 .setContentText(input)
-					 .setSmallIcon(R.drawable.ic_stat_qz)
-					 .setContentIntent(pendingIntent)
-					 .setOnlyAlertOnce(true)
-					 .build();
+					Notification notification = build(this, input, input, 0);
 
                                         try {
                                              int serviceType = intent.getIntExtra(EXTRA_FOREGROUND_SERVICE_TYPE, FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE);
                                              if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                                                startForeground(1, notification, serviceType);
+                                                startForeground(NOTIFICATION_ID, notification, serviceType);
                                              } else {
-                                                startForeground(1, notification);
+                                                startForeground(NOTIFICATION_ID, notification);
                                              }
                                          } catch (Exception e) {
                                              QLog.e("ForegroundService", "Failed to start foreground service", e);
