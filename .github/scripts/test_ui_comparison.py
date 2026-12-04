@@ -2,7 +2,8 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
+import xml.etree.ElementTree as ET
+from unittest.mock import Mock, patch
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 import android_ui_test as ui
@@ -33,6 +34,27 @@ class HarnessTests(unittest.TestCase):
     def test_allow_one_emulator(self):
         with patch.object(ui,"adb",return_value=b"List of devices attached\nemulator-5554\tdevice\n"), patch.object(ui,"shell",return_value="1"):
             ui.require_emulator()
+    def test_history_page_ready_requires_import_button_and_closed_drawer(self):
+        instance = Mock()
+        button = '<node content-desc="Import workouts" bounds="[10,10][100,50]"/>'
+        drawer = '<node text="Workouts History" bounds="[0,0][100,200]"/>'
+        hidden_drawer = '<node text="Workouts History" bounds="[0,0][0,0]"/>'
+        for nodes, expected in (("",False),(drawer,False),(button+drawer,False),
+                                (button,True),(button+hidden_drawer,True)):
+            with self.subTest(nodes=nodes):
+                instance.tree.reset_mock()
+                instance.tree.return_value = ET.fromstring("<hierarchy>"+nodes+"</hierarchy>")
+                self.assertEqual(history.history_page_ready(instance),expected)
+                instance.tree.assert_called_once_with()
+
+    def test_history_screenshot_waits_for_page(self):
+        instance = Mock()
+        with patch.object(history,"wait_for",side_effect=RuntimeError("history page not ready")) as wait:
+            with self.assertRaises(RuntimeError):
+                history.open_history(instance,"history_bike.fit",True)
+            self.assertEqual(wait.call_args.args[1:],("history page with the drawer closed",20))
+            instance.shot.assert_not_called()
+
     def test_fixture_missing_fails(self):
         with tempfile.TemporaryDirectory() as path:
             with self.assertRaises(FileNotFoundError):
