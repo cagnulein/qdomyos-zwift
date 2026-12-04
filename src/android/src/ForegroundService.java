@@ -18,7 +18,8 @@ public class ForegroundService extends Service {
          private static final String EXTRA_FOREGROUND_SERVICE_TYPE = "FOREGROUND_SERVICE_TYPE";
          private static final int FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE = 0x10;
 
-         public static final int NOTIFICATION_ID = 1;
+         // own id: ShellService (iFit over adb) puts its placeholder on 1, and the live updates repost often
+         public static final int NOTIFICATION_ID = 1338;
          static final String ACTION_DISMISSED = "org.cagnulen.qdomyoszwift.NOTIFICATION_DISMISSED";
 
          /**
@@ -68,7 +69,10 @@ public class ForegroundService extends Service {
                   }
 		  String input = intent.getStringExtra("inputExtra");
 		  createNotificationChannel();
-					Notification notification = build(this, input, input, 0);
+                  String liveTitle = NotificationClient.liveTitle;
+                  Notification notification = liveTitle != null
+                          ? build(this, liveTitle, NotificationClient.liveText, NotificationClient.liveChronometerBase())
+                          : build(this, input, input, 0);
 
                                         try {
                                              int serviceType = intent.getIntExtra(EXTRA_FOREGROUND_SERVICE_TYPE, FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE);

@@ -25,6 +25,14 @@ public class NotificationClient
          // only bring back what the user swiped away
          private static volatile boolean dismissed = false;
          private static long chronometerBase = 0;
+         // the last live line: a service (re)started after it shows it instead of the plain title, because
+         // the caller posts only when the line changes and a paused line does not
+         static volatile String liveTitle = null;
+         static volatile String liveText = null;
+
+         static long liveChronometerBase() {
+             return chronometerBase;
+         }
 
 	 public static void notify(Context context, String message) {
                   _context = context;
@@ -54,14 +62,13 @@ public class NotificationClient
 
          /**
           * Replaces the text of the running notification (same id, no sound: setOnlyAlertOnce).
-          * Does nothing while the service is not started or after the user swiped the notification away.
+          * Posts nothing while the service is not started or after the user swiped the notification away,
+          * but always remembers the line for the next start of the service.
           *
           * @param elapsedMs workout time; while running the system stopwatch counts on from it
           * @param running   false on pause or stop: no stopwatch, the caller puts the time in the title
           */
          public static void update(Context context, String title, String text, long elapsedMs, boolean running) {
-             if (serviceIntent == null || dismissed)
-                 return;
              long base = -1;
              if (running) {
                  // elapsed comes in whole seconds and the call is not exactly periodic: keep the previous base
@@ -70,6 +77,10 @@ public class NotificationClient
                  base = (chronometerBase > 0 && Math.abs(candidate - chronometerBase) < 2000) ? chronometerBase : candidate;
              }
              chronometerBase = base;
+             liveTitle = title;
+             liveText = text;
+             if (serviceIntent == null || dismissed)
+                 return;
              NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
              if (manager != null)
                  manager.notify(ForegroundService.NOTIFICATION_ID, ForegroundService.build(context, title, text, base));

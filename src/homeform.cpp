@@ -12246,10 +12246,7 @@ void homeform::android_notification_apply(bool enabled) {
         QAndroidJniObject javaNotification = QAndroidJniObject::fromString(tr("QZ is running"));
         QAndroidJniObject::callStaticMethod<void>(
             "org/cagnulen/qdomyoszwift/NotificationClient", "notify", "(Landroid/content/Context;Ljava/lang/String;)V",
-            QtAndroid::androidContext().object(), javaNotification.object<jstring>());
-        // the restarted service shows "QZ is running" again: the next update must post the live line even unchanged
-        androidNotificationLastTitle.clear();
-    } else {
+            QtAndroid::androidContext().object(), javaNotification.object<jstring>());    } else {
         QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/NotificationClient", "hide", "()V");
     }
 #else
