@@ -2,6 +2,7 @@
 #import <AVFoundation/AVFoundation.h>
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
+#import <dispatch/dispatch.h>
 
 #include <QDebug>
 
@@ -45,11 +46,17 @@ NSData *QZSilentWavData() {
 
 @interface QZBackgroundKeepAlive : NSObject <AVAudioPlayerDelegate>
 @property(nonatomic, strong) AVAudioPlayer *player;
-@property(nonatomic, strong) NSTimer *watchdog;
+@property(nonatomic, strong) dispatch_source_t watchdog;
+@property(nonatomic, assign) NSTimeInterval lastWatchdogTick;
+@property(nonatomic, assign) NSTimeInterval lastWatchdogLog;
+@property(nonatomic, assign) NSTimeInterval lastRecoveryAttempt;
+@property(nonatomic, assign) BOOL interrupted;
 @property(nonatomic, assign) BOOL running;
 + (instancetype)shared;
 - (void)start;
 - (void)stop;
+- (void)stopWatchdog;
+- (void)checkPlayback;
 @end
 
 @implementation QZBackgroundKeepAlive
@@ -107,6 +114,8 @@ NSData *QZSilentWavData() {
         return;
     }
 
+    qDebug() << "QZ iOS keepalive: start requested, application state"
+             << (int)UIApplication.sharedApplication.applicationState;
     if (![self activateSession]) {
         return;
     }
@@ -135,13 +144,33 @@ NSData *QZSilentWavData() {
     // iOS can stop the playback behind our back (interruptions, route changes,
     // media services restart).  If that happens while we are in background the
     // app gets suspended a few seconds later, so keep an eye on it.
-    self.watchdog = [NSTimer scheduledTimerWithTimeInterval:10.0
-                                                     target:self
-                                                   selector:@selector(checkPlayback)
-                                                   userInfo:nil
-                                                    repeats:YES];
+    self.interrupted = NO;
+    self.lastWatchdogTick = NSProcessInfo.processInfo.systemUptime;
+    self.lastWatchdogLog = self.lastWatchdogTick;
+    self.lastRecoveryAttempt = -1.0;
+    dispatch_source_t timer = dispatch_source_create(DISPATCH_SOURCE_TYPE_TIMER, 0, 0, dispatch_get_main_queue());
+    if (timer) {
+        self.watchdog = timer;
+        const uint64_t interval = 500 * NSEC_PER_MSEC;
+        dispatch_source_set_timer(timer, dispatch_time(DISPATCH_TIME_NOW, interval),
+                                  interval, 50 * NSEC_PER_MSEC);
+        dispatch_source_set_event_handler(timer, ^{
+            [[QZBackgroundKeepAlive shared] checkPlayback];
+        });
+        dispatch_resume(timer);
+    } else {
+        qWarning() << "QZ iOS keepalive: dispatch watchdog creation failed";
+    }
 
-    qDebug() << "QZ iOS keepalive: started";
+    qDebug() << "QZ iOS keepalive: started, watchdog 500 ms, playing"
+             << self.player.isPlaying << "position" << self.player.currentTime;
+}
+
+- (void)stopWatchdog {
+    if (self.watchdog) {
+        dispatch_source_cancel(self.watchdog);
+        self.watchdog = nil;
+    }
 }
 
 - (void)stop {
@@ -151,8 +180,8 @@ NSData *QZSilentWavData() {
 
     self.running = NO;
 
-    [self.watchdog invalidate];
-    self.watchdog = nil;
+    [self stopWatchdog];
+    self.interrupted = NO;
 
     [self.player stop];
     self.player = nil;
@@ -167,13 +196,34 @@ NSData *QZSilentWavData() {
 }
 
 - (void)checkPlayback {
-    if (!self.running || self.player.isPlaying) {
+    if (!self.running) {
         return;
     }
 
+    const NSTimeInterval now = NSProcessInfo.processInfo.systemUptime;
+    const NSTimeInterval elapsed = now - self.lastWatchdogTick;
+    self.lastWatchdogTick = now;
+    if (elapsed > 1.5 || now - self.lastWatchdogLog >= 10.0) {
+        self.lastWatchdogLog = now;
+        qDebug() << "QZ iOS keepalive: watchdog tick, interval ms" << elapsed * 1000.0
+                 << "playing" << self.player.isPlaying << "position" << self.player.currentTime
+                 << "interrupted" << self.interrupted
+                 << "application state" << (int)UIApplication.sharedApplication.applicationState;
+    }
+
+    // Bound repeated recovery attempts. Keep the old 10 s retry cadence
+    // during interruptions: iOS does not always deliver an interruption-ended
+    // notification, so do not permanently disable watchdog recovery.
+    const NSTimeInterval retryInterval = self.interrupted ? 10.0 : 2.0;
+    if (self.player.isPlaying ||
+        (self.lastRecoveryAttempt >= 0.0 && now - self.lastRecoveryAttempt < retryInterval)) {
+        return;
+    }
+    self.lastRecoveryAttempt = now;
     qDebug() << "QZ iOS keepalive: playback stopped unexpectedly, restarting";
     if ([self activateSession]) {
-        [self.player play];
+        const BOOL resumed = [self.player play];
+        qDebug() << "QZ iOS keepalive: watchdog recovery result" << resumed;
     }
 }
 
@@ -184,11 +234,15 @@ NSData *QZSilentWavData() {
 
     NSNumber *type = notification.userInfo[AVAudioSessionInterruptionTypeKey];
     if (type.unsignedIntegerValue == AVAudioSessionInterruptionTypeEnded) {
+        self.interrupted = NO;
+        self.lastRecoveryAttempt = -1.0;
         qDebug() << "QZ iOS keepalive: interruption ended, resuming";
         if ([self activateSession]) {
             [self.player play];
         }
     } else {
+        self.interrupted = YES;
+        self.lastRecoveryAttempt = NSProcessInfo.processInfo.systemUptime;
         qDebug() << "QZ iOS keepalive: interruption began";
     }
 }
@@ -201,8 +255,8 @@ NSData *QZSilentWavData() {
 
     qDebug() << "QZ iOS keepalive: media services were reset, rebuilding the player";
     self.running = NO;
-    [self.watchdog invalidate];
-    self.watchdog = nil;
+    [self stopWatchdog];
+    self.interrupted = NO;
     self.player = nil;
     [self start];
 }
