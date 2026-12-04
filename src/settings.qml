@@ -2959,7 +2959,6 @@ import AndroidStatusBar 1.0
             property int mywhoosh_link_camera_value: 1
             property int mywhoosh_link_emote_value: 1
             property bool waterrower_usb: false
-            property bool fitshow_rower: false
             property string freebeat_serialport: ""
             property bool nordictrack_elliptical_s700: false
             property bool virtual_device_tacx: false
@@ -3046,6 +3045,7 @@ import AndroidStatusBar 1.0
             property bool shimano_di2_controller: false
             property bool shimano_di2_swap: false
             property bool zwift_right_controller_only: false
+            property bool fitshow_rower: false
 
         }
 
