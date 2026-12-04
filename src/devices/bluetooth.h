@@ -137,6 +137,7 @@
 #include "devices/sportstechelliptical/sportstechelliptical.h"
 #include "devices/sportstechrower/sportstechrower.h"
 #include "devices/sramAXSController/sramAXSController.h"
+#include "devices/shimanoDi2Controller/shimanoDi2Controller.h"
 #include "devices/stagesbike/stagesbike.h"
 #include "devices/kettlerc12bike/kettlerc12bike.h"
 
@@ -151,10 +152,14 @@
 #include "technogymbike/technogymbike.h"
 #include "devices/toorxtreadmill/toorxtreadmill.h"
 #include "devices/kettlerclassicbike/kettlerclassicbike.h"
+#include "devices/kettlerrun7treadmill/kettlerrun7treadmill.h"
 #include "devices/kettlercoachrower/kettlercoachrower.h"
 #include "devices/iconsolebike/iconsolebike.h"
 #include "devices/treadmill.h"
 #include "devices/truetreadmill/truetreadmill.h"
+#ifndef Q_OS_IOS
+#include "devices/trixterxdreambike/trixterxdreambike.h"
+#endif
 #include "devices/trxappgateusbbike/trxappgateusbbike.h"
 #include "devices/trxappgateusbelliptical/trxappgateusbelliptical.h"
 #include "devices/trxappgateusbrower/trxappgateusbrower.h"
@@ -297,6 +302,7 @@ class bluetooth : public QObject, public SignalHandler {
     iconsolebike *iconsole = nullptr;
     iconceptbike *iConceptBike = nullptr;
     kettlerclassicbike *kettlerClassicBike = nullptr;
+    kettlerrun7treadmill *kettlerRun7Treadmill = nullptr;
     kettlercoachrower *kettlerCoachRower = nullptr;
     iconceptelliptical *iConceptElliptical = nullptr;
     trxappgateusbtreadmill *trxappgateusb = nullptr;
@@ -414,9 +420,13 @@ class bluetooth : public QObject, public SignalHandler {
     cycplusbc2controller* cycplusBC2Controller = nullptr;
     thinkridercontroller* thinkriderController = nullptr;
     sramaxscontroller* sramAXSController = nullptr;
+    shimanodi2controller* shimanoDi2Controller = nullptr;
     elitesquarecontroller* eliteSquareController = nullptr;
     QString filterDevice = QLatin1String("");
     QString gymModeSessionDevice = QLatin1String("");
+#ifndef Q_OS_IOS
+    trixterxdreambike * trixterXDreambike = nullptr;
+#endif
 
     bool testResistance = false;
     bool noWriteResistance = false;
@@ -454,6 +464,7 @@ class bluetooth : public QObject, public SignalHandler {
     bool fitmetriaFanfitAvaiable();
     bool zwiftDeviceAvaiable();
     bool sramDeviceAvaiable();
+    bool shimanoDi2DeviceAvaiable();
     bool cycplusBC2DeviceAvaiable();
     bool thinkriderDeviceAvaiable();
     bool tryConnectSelectedDirconDevice();
@@ -480,6 +491,7 @@ class bluetooth : public QObject, public SignalHandler {
     // (heartRateSensorSearch()), and how many sensors it offered
     bool hrmDiscoveryOnTap = false;
     int hrmDiscoveryOffered = 0;
+
 
     QTimer discoveryTimeout;
     bool discoveryFinishedHandled = false;

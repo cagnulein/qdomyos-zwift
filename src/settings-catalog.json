@@ -2,7 +2,7 @@
   "$schema": "https://qdomyos-zwift.local/settings-catalog.schema.json",
   "schemaVersion": 1,
   "format": "qdomyos-zwift-settings-catalog",
-  "settingCount": 1053,
+  "settingCount": 1073,
   "pages": [
     {
       "key": "page_custom_gear_table",
@@ -481,6 +481,31 @@
         }
       ],
       "restartRequired": true
+    },
+    {
+      "key": "power_avg_mode",
+      "name": "Power Averaging Mode",
+      "description": "If the power output/watts your equipment sends to QZ is quite variable, this setting will result in smoother Power Zone graphs. This is also helpful for use with Power Meter Pedals. Uses harmonic averaging which smooths power spikes better than arithmetic averaging. If any reading is 0, power immediately becomes 0. Default is Off.\n\nIMPORTANT NOTES:\n- No Average/smooth in Hometrainer config for standard home trainers which work at 1hz (No race mode available)\n- Disable Average on 3rd party apps (Rouvy/Zwift/MyWhoosh etc) or select 1sec in the app!\n- Need to use QZ in bridge mode!\n- For Elite home trainers or those who have a race mode (10hz), if it's not sufficient for some users, using Elite/Hometrainer smoothing in addition to QZ smoothing will improve it.",
+      "parent": "Advanced Settings",
+      "type": "integer",
+      "control": "select",
+      "visible": true,
+      "defaultValue": 0,
+      "defaultExpression": "0",
+      "options": [
+        {
+          "label": "Off"
+        },
+        {
+          "label": "3 seconds",
+          "sets": "power_avg_3s"
+        },
+        {
+          "label": "5 seconds",
+          "sets": "power_avg_5s"
+        }
+      ],
+      "restartRequired": false
     }
   ],
   "settings": [
@@ -3461,18 +3486,12 @@
       "parent": "Advanced Settings",
       "type": "boolean",
       "qmlType": "bool",
-      "control": "switch",
+      "control": "virtualOption",
       "visible": true,
       "defaultValue": false,
       "defaultExpression": "false",
-      "options": {
-        "source": "inline",
-        "values": [
-          "Off",
-          "3 seconds",
-          "5 seconds"
-        ]
-      },
+      "options": null,
+      "virtualParent": "power_avg_mode",
       "restartRequired": false
     },
     {
@@ -8866,7 +8885,7 @@
     {
       "key": "garmin_bluetooth_compatibility",
       "name": "Garmin Bluetooth Sensor",
-      "description": "If you want to send metrics to your Garmin device from your Mac, enable this. Otherwise leave it disabled.",
+      "description": "Lets your Garmin or another sports watch use QZ as a Bluetooth sensor: a foot pod with a treadmill, a power meter with a bike (on Android, also turn on Bike Power Sensor). The watch needs a Bluetooth pairing with the phone or tablet that runs QZ: if it does not find QZ, pair them once, then add the sensor on the watch and accept the pairing request. If Garmin Connect on the same phone is linked to the watch, force stop it two or three times while the watch is connecting; a separate phone or tablet without Garmin Connect is easier. While QZ works as a sensor for the watch, Zwift over Bluetooth sees it only as a foot pod or a power meter, not as a machine it can control.",
       "parent": "Garmin Options",
       "type": "boolean",
       "qmlType": "bool",
@@ -12350,6 +12369,20 @@
       "restartRequired": false
     },
     {
+      "key": "treadmill_calories_model",
+      "name": "Treadmill Calories from Walking/Running Model",
+      "description": "Treadmills whose console does not report calories. Calories come from belt speed, incline and your weight, height, age and sex, using a walking model below your walk-to-run speed (set by your height) and a running model above it. Turn off to use the power-based value instead. A console that reports calories, an external power sensor (Stryd etc.), and Calculate Calories from Heart Rate when it is on, still take priority.",
+      "parent": "Heart Rate Options",
+      "type": "boolean",
+      "qmlType": "bool",
+      "control": "switch",
+      "visible": true,
+      "defaultValue": false,
+      "defaultExpression": "false",
+      "options": null,
+      "restartRequired": false
+    },
+    {
       "key": "bike_power_offset",
       "name": "Zwift Power Offset (W)",
       "description": "Add an offset in watts to the requested power from apps like Zwift. Positive values increase power, negative values decrease it. Default is 0.",
@@ -13047,18 +13080,12 @@
       "parent": "Advanced Settings",
       "type": "boolean",
       "qmlType": "bool",
-      "control": "switch",
+      "control": "virtualOption",
       "visible": true,
       "defaultValue": false,
       "defaultExpression": "false",
-      "options": {
-        "source": "inline",
-        "values": [
-          "Off",
-          "3 seconds",
-          "5 seconds"
-        ]
-      },
+      "options": null,
+      "virtualParent": "power_avg_mode",
       "restartRequired": false
     },
     {
@@ -16583,7 +16610,133 @@
         ]
       },
       "restartRequired": false
-    },
+       },
+	{
+	  "key": "trixter_xdream_bike_enabled",
+      "name": "Trixter X-Dream Enabled",
+      "description": null,
+      "parent": "Trixter X-Dream Bike Options (Windows/Linux only)",
+      "type": "boolean",
+      "qmlType": "bool",
+      "control": "switch",
+      "visible": true,
+      "defaultValue": false,
+      "defaultExpression": "false",
+      "options": null,
+      "restartRequired": false
+	},
+	{
+      "key": "trixter_xdream_bike_connection_timeout_ms",
+      "name": "Initial connection timeout (ms)",
+      "description": null,
+      "parent": "Trixter X-Dream Bike Options (Windows/Linux only)",
+      "type": "integer",
+      "qmlType": "int",
+      "control": "spinbox",
+      "visible": true,
+      "defaultValue": 500,
+      "defaultExpression": "500",
+      "options": null,
+      "restartRequired": false	
+	},
+	{
+      "key": "trixter_xdream_bike_heartrate_enabled",
+      "name": "Heart Rate Signal Enabled",
+      "description": null,
+      "parent": "Trixter X-Dream Bike Options (Windows/Linux only)",
+      "type": "boolean",
+      "qmlType": "bool",
+      "control": "switch",
+      "visible": true,
+      "defaultValue": true,
+      "defaultExpression": "true",
+      "options": null,
+      "restartRequired": false	
+	},
+	{
+      "key": "trixter_xdream_bike_steering_enabled",
+      "name": "Steering Enabled",
+      "description": null,
+      "parent": "Trixter X-Dream Bike Options (Windows/Linux only)",
+      "type": "boolean",
+      "qmlType": "bool",
+      "control": "switch",
+      "visible": true,
+      "defaultValue": true,
+      "defaultExpression": "true",
+      "options": null,
+      "restartRequired": false	
+	},
+	{
+      "key": "trixter_xdream_bike_steering_l",
+      "name": "Unadjusted steering angle that is 100% left.",
+      "description": null,
+      "parent": "Trixter X-Dream Bike Options (Windows/Linux only)",
+      "type": "integer",
+      "qmlType": "int",
+      "control": "spinbox",
+      "visible": true,
+      "defaultValue": -45,
+      "defaultExpression": "-45",
+      "options": null,
+      "restartRequired": false	
+	},
+	{
+      "key": "trixter_xdream_bike_steering_cl",
+      "name": "Leftmost unadjusted steering angle to be mapped to 0 degrees.",
+      "description": null,
+      "parent": "Trixter X-Dream Bike Options (Windows/Linux only)",
+      "type": "integer",
+      "qmlType": "int",
+      "control": "spinbox",
+      "visible": true,
+      "defaultValue": -2,
+      "defaultExpression": "-2",
+      "options": null,
+      "restartRequired": false	
+	},
+	{
+      "key": "trixter_xdream_bike_steering_cr",
+      "name": "Rightmost unadjusted steering angle to be mapped to 0 degrees.",
+      "description": null,
+      "parent": "Trixter X-Dream Bike Options (Windows/Linux only)",
+      "type": "integer",
+      "qmlType": "int",
+      "control": "spinbox",
+      "visible": true,
+      "defaultValue": 2,
+      "defaultExpression": "2",
+      "options": null,
+      "restartRequired": false	
+	},
+	{
+      "key": "trixter_xdream_bike_steering_r",
+      "name": "Unadjusted steering angle that is 100% right.",
+      "description": null,
+      "parent": "Trixter X-Dream Bike Options (Windows/Linux only)",
+      "type": "integer",
+      "qmlType": "int",
+      "control": "spinbox",
+      "visible": true,
+      "defaultValue": 45,
+      "defaultExpression": "45",
+      "options": null,
+      "restartRequired": false	
+	},
+	{
+      "key": "trixter_xdream_bike_steering_max",
+      "name": "Maximum steering value.",
+      "description": null,
+      "parent": "Trixter X-Dream Bike Options (Windows/Linux only)",
+      "type": "integer",
+      "qmlType": "int",
+      "control": "text",
+      "visible": false,
+      "defaultValue": 45,
+      "defaultExpression": "45",
+      "options": null,
+      "restartRequired": false	
+	},
     {
       "key": "proform_treadmill_cst_505_pftl59420_2026",
       "name": "ProForm 505 CST PFTL59420 (iFIT 2026)",
@@ -16653,6 +16806,165 @@
         ]
       },
       "restartRequired": false
+    },
+    {
+      "key": "ui_modern_new_install_checked",
+      "name": "Modern look for a new install decided",
+      "description": "Internal: set at the first start of a QZ with this code, after it decided whether this is a new install (modern look) or a user who used QZ before (one question).",
+      "parent": "General UI Options",
+      "type": "boolean",
+      "qmlType": "bool",
+      "control": "internal",
+      "visible": false,
+      "defaultValue": false,
+      "defaultExpression": "false",
+      "options": null,
+      "restartRequired": false
+    },
+    {
+      "key": "ui_modern_offer_pending",
+      "name": "Modern look question pending",
+      "description": "Internal: the question \"Try the new interface?\" on the home page is still to be asked; cleared by the answer.",
+      "parent": "General UI Options",
+      "type": "boolean",
+      "qmlType": "bool",
+      "control": "internal",
+      "visible": false,
+      "defaultValue": false,
+      "defaultExpression": "false",
+      "options": null,
+      "restartRequired": false
+    },
+    {
+      "key": "chart_smooth_lines",
+      "name": "Smooth Chart Lines",
+      "description": "On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.",
+      "parent": "General UI Options",
+      "type": "integer",
+      "qmlType": "int",
+      "control": "select",
+      "visible": true,
+      "defaultValue": 0,
+      "defaultExpression": "0",
+      "options": {
+        "values": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "labels": [
+          "Off",
+          "Auto",
+          "3 s",
+          "5 s",
+          "10 s",
+          "15 s",
+          "30 s"
+        ]
+      },
+      "restartRequired": false
+    },
+    {
+      "key": "history_chart_heart_distribution_order",
+      "name": "Heart Rate Distribution Chart Position",
+      "description": "Numeric position of this chart in Workout History. Reorder using the up and down buttons in General UI Options.",
+      "parent": "Workout History Charts",
+      "type": "integer",
+      "qmlType": "int",
+      "control": "button",
+      "visible": true,
+      "defaultValue": 7,
+      "defaultExpression": "7",
+      "options": null,
+      "restartRequired": false
+    },
+    {
+      "key": "history_chart_power_curve_order",
+      "name": "Power Curve Chart Position",
+      "description": "Numeric position of this chart in Workout History. Reorder using the up and down buttons in General UI Options.",
+      "parent": "Workout History Charts",
+      "type": "integer",
+      "qmlType": "int",
+      "control": "button",
+      "visible": true,
+      "defaultValue": 8,
+      "defaultExpression": "8",
+      "options": null,
+      "restartRequired": false
+    },
+    {
+      "key": "history_chart_pace_order",
+      "name": "Pace Chart Position",
+      "description": "Numeric position of this chart in Workout History. Reorder using the up and down buttons in General UI Options.",
+      "parent": "Workout History Charts",
+      "type": "integer",
+      "qmlType": "int",
+      "control": "button",
+      "visible": true,
+      "defaultValue": 9,
+      "defaultExpression": "9",
+      "options": null,
+      "restartRequired": false
+    },
+    {
+      "key": "wear_hr_auto_sleep",
+      "name": "Wear OS Watch Heart Rate Sleeps Between Workouts",
+      "description": "With the QZ app on a Wear OS watch, the watch measures heart rate only during a workout and sleeps in between, which saves its battery. Turn off to keep it measuring whenever QZ is open on the phone, for example for workouts where the equipment reports no speed or cadence.",
+      "parent": "Heart Rate Options",
+      "type": "boolean",
+      "qmlType": "bool",
+      "control": "switch",
+      "visible": true,
+      "defaultValue": true,
+      "defaultExpression": "true",
+      "options": null,
+      "restartRequired": false
+    },
+    {
+      "key": "shimano_di2_controller",
+      "name": "Shimano Di2 (D-FLY)",
+      "description": "Use your Di2 hood buttons to change gears on QZ. In E-TUBE Project, assign one button to D-FLY Ch1 (gear up) and one to D-FLY Ch2 (gear down), then close E-TUBE so the derailleur is free to connect.",
+      "parent": "Shimano Di2 Options",
+      "type": "boolean",
+      "qmlType": "bool",
+      "control": "switch",
+      "visible": true,
+      "defaultValue": false,
+      "defaultExpression": "false",
+      "options": null,
+      "restartRequired": true
+    },
+    {
+      "key": "shimano_di2_swap",
+      "name": "Swap Ch1 / Ch2",
+      "description": "Ch1 becomes gear down and Ch2 gear up.",
+      "parent": "Shimano Di2 Options",
+      "type": "boolean",
+      "qmlType": "bool",
+      "control": "switch",
+      "visible": true,
+      "defaultValue": false,
+      "defaultExpression": "false",
+      "options": null,
+      "restartRequired": true
+    },
+    {
+      "key": "zwift_right_controller_only",
+      "name": "Use Zwift Right Controller Only",
+      "description": "Doesn't require a Zwift unlock.",
+      "parent": "Zwift Devices Options",
+      "type": "boolean",
+      "qmlType": "bool",
+      "control": "switch",
+      "visible": true,
+      "defaultValue": false,
+      "defaultExpression": "false",
+      "options": null,
+      "restartRequired": true
     },
     {
       "key": "proform_treadmill_generic",
@@ -17297,6 +17609,7 @@
       "cadence_sensor_speed_ratio": "cadenceSensorOptionsAccordion",
       "calories_active_only": "heartRateOptionsAccordion",
       "calories_from_hr": "heartRateOptionsAccordion",
+      "treadmill_calories_model": "heartRateOptionsAccordion",
       "chart_display_mode": "uiGeneralOptionsAccordion",
       "computrainer_serialport": "computrainerBikeAccordion",
       "confirm_stop_workout": "advancedSettingsAccordion",
@@ -17795,6 +18108,7 @@
       "zwift_api_autoinclination": "zwiftUsernameTextField",
       "zwift_api_poll": "zwiftUsernameTextField",
       "zwift_click": "zwiftDevPollTimeTextField",
+      "zwift_right_controller_only": "zwiftDevPollTimeTextField",
       "zwift_erg": "bikeOptionsAccordion",
       "zwift_erg_filter": "bikeOptionsAccordion",
       "zwift_erg_filter_down": "bikeOptionsAccordion",
@@ -17828,11 +18142,16 @@
       "history_chart_cadence_order": "historyChartsAccordion",
       "history_chart_power_distribution_order": "historyChartsAccordion",
       "history_chart_speed_inclination_order": "historyChartsAccordion",
-      "daum_serialport": "daumBikeAccordion"
+      "daum_serialport": "daumBikeAccordion",
+      "chart_smooth_lines": "uiGeneralOptionsAccordion",
+      "history_chart_heart_distribution_order": "historyChartsAccordion",
+      "history_chart_power_curve_order": "historyChartsAccordion",
+      "history_chart_pace_order": "historyChartsAccordion"
     },
     "virtualNodeByKey": {
       "nordictrack_bike_model": "proformBikeAccordion",
-      "nordictrack_treadmill_model": "proformTreadmillAccordion"
+      "nordictrack_treadmill_model": "proformTreadmillAccordion",
+      "power_avg_mode": "advancedSettingsAccordion"
     },
     "pageNodeByKey": {
       "page_custom_gear_table": "bikeOptionsAccordion",
@@ -17900,6 +18219,7 @@
       "cadence_sensor_speed_ratio": "settings.qml",
       "calories_active_only": "settings.qml",
       "calories_from_hr": "settings.qml",
+      "treadmill_calories_model": "settings.qml",
       "chart_display_mode": "settings.qml",
       "computrainer_serialport": "settings.qml",
       "confirm_stop_workout": "settings.qml",
@@ -18392,6 +18712,8 @@
       "speed_power_based": "settings.qml",
       "sportstech_esx500": "settings.qml",
       "sportstech_sx600": "settings.qml",
+      "shimano_di2_controller": "settings.qml",
+      "shimano_di2_swap": "settings.qml",
       "sram_axs_controller": "settings.qml",
       "ss2k_max_resistance": "settings.qml",
       "ss2k_min_resistance": "settings.qml",
@@ -18849,6 +19171,7 @@
       "zwift_api_autoinclination": "settings.qml",
       "zwift_api_poll": "settings.qml",
       "zwift_click": "settings.qml",
+      "zwift_right_controller_only": "settings.qml",
       "zwift_erg": "settings.qml",
       "zwift_erg_filter": "settings.qml",
       "zwift_erg_filter_down": "settings.qml",
@@ -18882,7 +19205,11 @@
       "history_chart_cadence_order": "settings.qml",
       "history_chart_power_distribution_order": "settings.qml",
       "history_chart_speed_inclination_order": "settings.qml",
-      "daum_serialport": "settings.qml"
+      "daum_serialport": "settings.qml",
+      "chart_smooth_lines": "settings.qml",
+      "history_chart_heart_distribution_order": "settings.qml",
+      "history_chart_power_curve_order": "settings.qml",
+      "history_chart_pace_order": "settings.qml"
     },
     "itemOrderByKey": {
       "age": 3044,
@@ -19423,6 +19750,8 @@
       "theme_tile_secondline_textsize": 7382,
       "theme_tile_shadow_color": 7316,
       "theme_tile_shadow_enabled": 7302,
+      "shimano_di2_controller": 15740,
+      "shimano_di2_swap": 15741,
       "thinkrider_controller": 15744,
       "tile_auto_virtual_shifting_climb_order": 5654,
       "tile_auto_virtual_shifting_cruise_order": 5611,
@@ -19743,6 +20072,7 @@
       "zwift_api_autoinclination": 8466,
       "zwift_api_poll": 8430,
       "zwift_click": 763,
+      "zwift_right_controller_only": 763,
       "zwift_erg": 4203,
       "zwift_erg_filter": 4568,
       "zwift_erg_filter_down": 4606,
@@ -19776,7 +20106,11 @@
       "history_chart_cadence_order": 7152,
       "history_chart_power_distribution_order": 7153,
       "history_chart_speed_inclination_order": 7154,
-      "daum_serialport": 6413
+      "daum_serialport": 6413,
+      "chart_smooth_lines": 7135,
+      "history_chart_heart_distribution_order": 7155,
+      "history_chart_power_curve_order": 7156,
+      "history_chart_pace_order": 7157
     },
     "externalEntryOrderByKey": {
       "miles_unit": 20,

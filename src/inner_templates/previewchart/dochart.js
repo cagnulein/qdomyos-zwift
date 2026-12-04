@@ -33,8 +33,53 @@ var maxHeartRate = 190;
 var heartZones = [];
 var miles = 1;
 
+function ensurePowerZones() {
+    ftp = Number(ftp);
+    if (!Number.isFinite(ftp) || ftp <= 0) {
+        ftp = 200;
+    }
+
+    const zoneRatios = [0.55, 0.75, 0.90, 1.05, 1.20, 1.50];
+    for (let i = 0; i < zoneRatios.length; i++) {
+        ftpZones[i] = Number(ftpZones[i]);
+        if (!Number.isFinite(ftpZones[i]) || ftpZones[i] <= 0) {
+            ftpZones[i] = Math.round(ftp * zoneRatios[i]);
+        }
+    }
+}
+
+function ensureHeartZones() {
+    maxHeartRate = Number(maxHeartRate);
+    if (!Number.isFinite(maxHeartRate) || maxHeartRate <= 0) {
+        maxHeartRate = 190;
+    }
+
+    const defaultZoneRatios = [0.70, 0.80, 0.90, 1.00];
+    for (let i = 0; i < defaultZoneRatios.length; i++) {
+        heartZones[i] = Number(heartZones[i]);
+        if (!Number.isFinite(heartZones[i]) || heartZones[i] <= 0) {
+            heartZones[i] = Math.round(maxHeartRate * defaultZoneRatios[i]);
+        }
+    }
+}
+
 function t(key, fallback) {
     return window.qzTranslate ? window.qzTranslate(key, fallback) : fallback;
+}
+
+// The tooltip under a finger or the mouse: the time of the point (the x axis of the line charts
+// counts seconds, and so do the values of the zone bars) instead of the raw number
+function tooltipTime(seconds) {
+    let s = Math.round(seconds), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
+    return (h > 0 ? h + ":" + m.toString().padStart(2, "0") : m) + ":" + (s % 60).toString().padStart(2, "0");
+}
+
+function tooltipTimeTitle(items) {
+    return items.length ? tooltipTime(items[0].parsed.x) : "";
+}
+
+function tooltipTimeLabel(item) {
+    return tooltipTime(item.parsed.y);
 }
 
 function zoneLabel(number) {
@@ -81,6 +126,10 @@ function process_arr(arr) {
     distributionPowerZones[4] = 0;
     distributionPowerZones[5] = 0;
     distributionPowerZones[6] = 0;
+    let distributionHeartZones = [0, 0, 0, 0, 0];
+    let wattsRow = [];
+    let pace = [];
+    let sport = '';
 
     for (let el of arr) {
         let wattel = {};
@@ -156,6 +205,40 @@ function process_arr(arr) {
         inclinationel.x = time;
         inclinationel.y = el.inclination;
         inclination.push(inclinationel);
+
+        // rows without a heart rate (no sensor yet) stay out of the heart zones
+        if (el.heart > 0) {
+            let zone = 4;
+            for (let z = 0; z < 4; z++) {
+                if (el.heart < heartZones[z]) {
+                    zone = z;
+                    break;
+                }
+            }
+            distributionHeartZones[zone]++;
+        }
+        wattsRow.push(Number(el.watts) || 0);
+        // pace in minutes per km or mile; below 3 km/h (standing, slow walking) gives no point, in any unit
+        let speedUnit = el.speed * miles;
+        pace.push({x: time, y: el.speed >= 3 ? 60 / speedUnit : null});
+        // the preview has no device type: the fields depend on the sport of the file
+        if (el.strokescount !== undefined)
+            sport = 'rowing';
+        else if (el.stridelength !== undefined)
+            sport = 'running';
+        else if (el.cadence !== undefined && el.inclination === undefined)
+            sport = 'cycling';
+    }
+
+    // With the animation off Chart.js 3.4.1 updates only the points up to the first one at the x
+    // axis max (the time of the last point): when the session ends with points of one second, the
+    // ones after the first kept their old place on a resize (full screen, a turn of the phone).
+    // The lines keep the first point of that second
+    let lines = [watts, reqpower, reqcadence, heart, cadence, resistance, reqresistance,
+                 pelotonresistance, pelotonreqresistance, speed, inclination, pace];
+    while (watts.length > 1 && watts[watts.length - 2].x === maxEl) {
+        for (let line of lines)
+            line.pop();
     }
 
     $('.workoutName').text(workoutName);
@@ -262,11 +345,10 @@ function process_arr(arr) {
             ]
         },
         options: {
-            animation: {
-              onComplete: function() {
-                  // Preview mode - no chart saving
-              }
-            },
+            // A finished workout has no live updates to animate, and Chart.js resolves the animation
+            // of every point of every line (thousands on a long workout) before it draws: no
+            // animation on any chart of the preview, so the page shows the charts at once
+            animation: false,
             responsive: true,
             aspectRatio: 1.5,
             grid: {
@@ -277,9 +359,10 @@ function process_arr(arr) {
                     display:true,
                     text:t('metric.watt', 'Watt')
                 },
-                tooltips: {
-                    mode: 'index',
-                    intersect: false,
+                tooltip: {
+                    callbacks: {
+                        title: tooltipTimeTitle,
+                    },
                 },
                 legend: {
                     display: false
@@ -351,6 +434,11 @@ function process_arr(arr) {
                             },
                         }
                       }
+            },
+            // Chart.js 3: the values of all lines at the time under the finger, not only on a point
+            interaction: {
+                mode: 'index',
+                intersect: false,
             },
             hover: {
                 mode: 'nearest',
@@ -439,11 +527,7 @@ function process_arr(arr) {
             }]
         },
         options: {
-            animation: {
-              onComplete: function() {
-                  // Preview mode - no chart saving
-              }
-            },
+            animation: false,
             responsive: true,
             aspectRatio: 1.5,
             grid: {
@@ -454,9 +538,10 @@ function process_arr(arr) {
                     display:true,
                     text:t('chart.heartRate', 'Heart Rate')
                 },
-                tooltips: {
-                    mode: 'index',
-                    intersect: false,
+                tooltip: {
+                    callbacks: {
+                        title: tooltipTimeTitle,
+                    },
                 },
                 legend: {
                     display: false
@@ -510,6 +595,11 @@ function process_arr(arr) {
                             },
                     }
                 },
+            },
+            // Chart.js 3: the values of all lines at the time under the finger, not only on a point
+            interaction: {
+                mode: 'index',
+                intersect: false,
             },
             hover: {
                 mode: 'nearest',
@@ -592,11 +682,7 @@ function process_arr(arr) {
             ]
         },
         options: {
-            animation: {
-              onComplete: function() {
-                  // Preview mode - no chart saving
-              }
-            },
+            animation: false,
             responsive: true,
             aspectRatio: 1.5,
             grid: {
@@ -607,14 +693,20 @@ function process_arr(arr) {
                     display:true,
                     text:t('chart.resistanceVsTarget', 'Resistance vs Target Resistance')
                 },
-                tooltips: {
-                    mode: 'index',
-                    intersect: false,
+                tooltip: {
+                    callbacks: {
+                        title: tooltipTimeTitle,
+                    },
                 },
                 legend: {
                     display: false,
                     position: 'bottom',
                 },
+            },
+            // Chart.js 3: the values of all lines at the time under the finger, not only on a point
+            interaction: {
+                mode: 'index',
+                intersect: false,
             },
             hover: {
                 mode: 'nearest',
@@ -692,11 +784,7 @@ function process_arr(arr) {
             ]
         },
         options: {
-            animation: {
-              onComplete: function() {
-                  // Preview mode - no chart saving
-              }
-            },
+            animation: false,
             responsive: true,
             aspectRatio: 1.5,
             grid: {
@@ -707,14 +795,20 @@ function process_arr(arr) {
                     display:true,
                     text:t('chart.pelotonResistanceVsTarget', 'Peloton Resistance vs Target Peloton Resistance')
                 },
-                tooltips: {
-                    mode: 'index',
-                    intersect: false,
+                tooltip: {
+                    callbacks: {
+                        title: tooltipTimeTitle,
+                    },
                 },
                 legend: {
                     display: false,
                     position: 'bottom',
                 },
+            },
+            // Chart.js 3: the values of all lines at the time under the finger, not only on a point
+            interaction: {
+                mode: 'index',
+                intersect: false,
             },
             hover: {
                 mode: 'nearest',
@@ -792,11 +886,7 @@ function process_arr(arr) {
             ]
         },
         options: {
-            animation: {
-              onComplete: function() {
-                  // Preview mode - no chart saving
-              }
-            },
+            animation: false,
             responsive: true,
             aspectRatio: 1.5,
             grid: {
@@ -807,14 +897,20 @@ function process_arr(arr) {
                     display:true,
                     text:t('chart.cadenceVsTarget', 'Cadence vs Target Cadence')
                 },
-                tooltips: {
-                    mode: 'index',
-                    intersect: false,
+                tooltip: {
+                    callbacks: {
+                        title: tooltipTimeTitle,
+                    },
                 },
                 legend: {
                     display: false,
                     position: 'bottom',
                 },
+            },
+            // Chart.js 3: the values of all lines at the time under the finger, not only on a point
+            interaction: {
+                mode: 'index',
+                intersect: false,
             },
             hover: {
                 mode: 'nearest',
@@ -879,11 +975,7 @@ function process_arr(arr) {
             ]
         },
         options: {
-            animation: {
-              onComplete: function() {
-                  // Preview mode - no chart saving
-              }
-            },
+            animation: false,
             responsive: true,
             aspectRatio: 1.5,
             plugins: {
@@ -891,14 +983,20 @@ function process_arr(arr) {
                     display:true,
                     text:t('chart.powerDistribution', 'Power Distribution')
                 },
-                tooltips: {
-                    mode: 'index',
-                    intersect: false,
+                tooltip: {
+                    callbacks: {
+                        label: tooltipTimeLabel,
+                    },
                 },
                 legend: {
                     display: false,
                     position: 'right',
                 },
+            },
+            // Chart.js 3: the bar of the zone under the finger anywhere in its column, not only on the bar
+            interaction: {
+                mode: 'index',
+                intersect: false,
             },
             hover: {
                 mode: 'nearest',
@@ -955,11 +1053,7 @@ function process_arr(arr) {
             ]
         },
         options: {
-            animation: {
-              onComplete: function() {
-                  // Preview mode - no chart saving
-              }
-            },
+            animation: false,
             responsive: true,
             aspectRatio: 1.5,
             grid: {
@@ -970,14 +1064,20 @@ function process_arr(arr) {
                     display:true,
                     text:t('chart.speedAndInclination', 'Speed and Inclination')
                 },
-                tooltips: {
-                    mode: 'index',
-                    intersect: false,
+                tooltip: {
+                    callbacks: {
+                        title: tooltipTimeTitle,
+                    },
                 },
                 legend: {
                     display: false,
                     position: 'bottom',
                 },
+            },
+            // Chart.js 3: the values of all lines at the time under the finger, not only on a point
+            interaction: {
+                mode: 'index',
+                intersect: false,
             },
             hover: {
                 mode: 'nearest',
@@ -1026,6 +1126,268 @@ function process_arr(arr) {
 
     ctx = document.getElementById('canvasSpeedInclination').getContext('2d');
     var speedInclinationChart = qzChartTheme.create(ctx, config);
+
+    drawHeartDistribution(distributionHeartZones, backgroundFill);
+    // power curve only for bikes and rowers: elsewhere the watts are mostly estimated
+    let anyWatts = wattsRow.some(function(w) { return w > 0; });
+    drawPowerCurve((sport === 'cycling' || sport === 'rowing') && anyWatts ? wattsRow : [], backgroundFill);
+    drawPace(sport === 'running' ? pace : [], maxEl, backgroundFill);
+}
+
+// time spent in each of the 5 heart rate zones; hidden while there is no heart rate at all
+function drawHeartDistribution(distribution, backgroundFill) {
+    let total = distribution.reduce(function(a, b) { return a + b; }, 0);
+    if (total > 0) $('#heartDistributionBox').show(); else $('#heartDistributionBox').hide();
+    if (total === 0)
+        return;
+    let labels = [
+        [zoneLabel(1), '<' + heartZones[0]],
+        [zoneLabel(2), heartZones[0] + '-' + heartZones[1]],
+        [zoneLabel(3), heartZones[1] + '-' + heartZones[2]],
+        [zoneLabel(4), heartZones[2] + '-' + heartZones[3]],
+        [zoneLabel(5), '>' + heartZones[3]],
+    ];
+    let config = {
+        type: 'bar',
+        plugins: [backgroundFill],
+        data: {
+            labels: labels,
+            datasets: [{
+                data: distribution,
+                backgroundColor: [
+                    window.chartColors.lightsteelbluet, window.chartColors.limegreent, window.chartColors.goldt, window.chartColors.oranget, window.chartColors.redt
+                ],
+            }]
+        },
+        options: {
+            animation: false,
+            responsive: true,
+            aspectRatio: 1.5,
+            // the top y label stands on the top edge of the plot area, half of it above: room for it
+            // below the full screen button, which is in the title row (chartfullscreen.js)
+            layout: {
+                padding: {
+                    top: 10,
+                },
+            },
+            plugins: {
+                title: {
+                    display: true,
+                    text: t('chart.heartDistribution', 'Heart Rate Distribution')
+                },
+                tooltip: {
+                    callbacks: {
+                        title: function(items) {
+                            return items.length ? labels[items[0].dataIndex].join(' ') : '';
+                        },
+                        label: function(item) {
+                            return tooltipTime(item.parsed.y) + ' (' + Math.round(100 * item.parsed.y / total) + '%)';
+                        }
+                    }
+                },
+                legend: {
+                    display: false,
+                },
+            },
+            // the bar of the zone under the finger anywhere in its column, as in the power distribution
+            interaction: {
+                mode: 'index',
+                intersect: false,
+            },
+            scales: {
+                y: {
+                    type: 'linear',
+                    display: true,
+                    ticks: {
+                        callback: function(value, index, values) {
+                            return value !== 0 ? Math.floor(value / 60).toString().padStart(2, "0") + ":" + Math.floor(value % 60).toString().padStart(2, "0") : "";
+                        },
+                    },
+                },
+            }
+        }
+    };
+    qzChartTheme.create(document.getElementById('canvasHeartDistribution').getContext('2d'), config);
+}
+
+// best average power over 5 s ... 60 min; the session array has one row per second
+var POWER_CURVE_DURATIONS = [5, 15, 30, 60, 120, 300, 600, 1200, 2400, 3600];
+
+function bestAverages(values, durations) {
+    let best = [];
+    for (let d of durations) {
+        if (d > values.length)
+            break;
+        let sum = 0;
+        let max = 0;
+        for (let i = 0; i < values.length; i++) {
+            sum += values[i];
+            if (i >= d)
+                sum -= values[i - d];
+            if (i >= d - 1 && sum > max)
+                max = sum;
+        }
+        best.push(Math.round(max / d));
+    }
+    return best;
+}
+
+function drawPowerCurve(wattsRow, backgroundFill) {
+    let best = bestAverages(wattsRow, POWER_CURVE_DURATIONS);
+    if (best.length > 0) $('#powerCurveBox').show(); else $('#powerCurveBox').hide();
+    if (best.length === 0)
+        return;
+    let labels = POWER_CURVE_DURATIONS.slice(0, best.length).map(function(d) {
+        return d < 60 ? t('chart.secondsValue', '{value} s').replace('{value}', d)
+                      : t('chart.minutesValue', '{value} min').replace('{value}', d / 60);
+    });
+    let config = {
+        type: 'line',
+        plugins: [backgroundFill],
+        data: {
+            labels: labels,
+            datasets: [{
+                label: t('chart.watts', 'Watts'),
+                backgroundColor: window.chartColors.darkoranget,
+                borderColor: window.chartColors.darkorange,
+                data: best,
+                fill: true,
+                pointRadius: 3,
+                borderWidth: 2,
+                tension: 0.3,
+            }, {
+                label: 'FTP',
+                borderColor: window.chartColors.grey,
+                data: labels.map(function() { return ftp; }),
+                fill: false,
+                pointRadius: 0,
+                borderWidth: 1,
+                borderDash: [5, 4],
+            }]
+        },
+        options: {
+            animation: false,
+            responsive: true,
+            aspectRatio: 1.5,
+            // room for the top y label below the full screen button, as in the heart rate distribution
+            layout: {
+                padding: {
+                    top: 10,
+                },
+            },
+            plugins: {
+                title: {
+                    display: true,
+                    text: t('chart.powerCurve', 'Power Curve')
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(item) {
+                            return item.dataset.label + ': ' + item.parsed.y + ' ' + t('unit.w', 'W');
+                        }
+                    }
+                },
+                legend: {
+                    display: false,
+                },
+            },
+            // both values (best power and FTP) of the duration under the finger
+            interaction: {
+                mode: 'index',
+                intersect: false,
+            },
+            scales: {
+                y: {
+                    display: true,
+                    min: 0,
+                },
+            }
+        }
+    };
+    qzChartTheme.create(document.getElementById('canvasPowerCurve').getContext('2d'), config);
+}
+
+// treadmill pace, minutes per km or mile; the axis is reversed so faster is higher
+function drawPace(pace, maxEl, backgroundFill) {
+    let any = pace.some(function(p) { return p.y !== null; });
+    if (any) $('#paceBox').show(); else $('#paceBox').hide();
+    if (!any)
+        return;
+    let unit = miles === 1 ? t('unit.minPerKm', 'min/km') : t('unit.minPerMi', 'min/mi');
+    let config = {
+        type: 'line',
+        plugins: [backgroundFill],
+        data: {
+            datasets: [{
+                label: unit,
+                backgroundColor: window.chartColors.blue,
+                borderColor: window.chartColors.blue,
+                data: pace,
+                fill: false,
+                pointRadius: 0,
+                borderWidth: 2,
+                spanGaps: false,
+            }]
+        },
+        options: {
+            animation: false,
+            responsive: true,
+            aspectRatio: 1.5,
+            // room for the top y label below the full screen button, as in the heart rate distribution
+            layout: {
+                padding: {
+                    top: 10,
+                },
+            },
+            plugins: {
+                title: {
+                    display: true,
+                    text: t('chart.pace', 'Pace') + ' (' + unit + ')'
+                },
+                tooltip: {
+                    callbacks: {
+                        title: tooltipTimeTitle,
+                        label: function(item) {
+                            return tooltipTime(item.parsed.y * 60) + ' ' + unit;
+                        }
+                    }
+                },
+                legend: {
+                    display: false,
+                },
+            },
+            // the pace at the time under the finger, not only on a point
+            interaction: {
+                mode: 'index',
+                intersect: false,
+            },
+            scales: {
+                x: {
+                    type: 'linear',
+                    display: true,
+                    ticks: {
+                        callback: function(value, index, values) {
+                            return value !== 0 ? Math.floor(value / 3600).toString().padStart(2, "0") + ":" + Math.floor((value / 60) - (Math.floor(value / 3600) * 60)).toString().padStart(2, "0") : "";
+                        },
+                        align: "end",
+                    },
+                    max: maxEl,
+                },
+                y: {
+                    display: true,
+                    reverse: true,
+                    ticks: {
+                        callback: function(value, index, values) {
+                            // whole seconds first: 4.1 * 60 is 245.99..., a floor of it lost a second
+                            var s = Math.round(value * 60);
+                            return Math.floor(s / 60).toString() + ":" + (s % 60).toString().padStart(2, "0");
+                        },
+                    }
+                }
+            }
+        }
+    };
+    qzChartTheme.create(document.getElementById('canvasPace').getContext('2d'), config);
 }
 
 function dochart_init() {
@@ -1091,19 +1453,37 @@ function dochart_init() {
             }
             return null;
         }, 5000, 3);
-    el.enqueue().then(onSettingsOK).catch(function(err) {
+    // The workout is loaded only after the settings: the zones and the units are needed to draw
+    // it, and with both requests sent at once a workout that arrived first was drawn without
+    // zones (all the time in the last power zone and in the last heart rate zone)
+    function load_workout_data() {
+        let el = new MainWSQueueElement({
+            msg: 'getpreviewsessionarray'
+        }, function(msg) {
+            if (msg.msg === 'R_getpreviewsessionarray') {
+                return msg.content;
+            }
+            return null;
+        }, 15000, 3);
+        el.enqueue().then(process_arr).catch(function(err) {
             console.error('Error is ' + err);
-    })
-    el = new MainWSQueueElement({
-        msg: 'getpreviewsessionarray'
-    }, function(msg) {
-        if (msg.msg === 'R_getpreviewsessionarray') {
-            return msg.content;
-        }
-        return null;
-    }, 15000, 3);
-    el.enqueue().then(process_arr).catch(function(err) {
+        }).then(function() {
+            // The summary and the charts show now, with their numbers (chart.htm, qz-loading).
+            // After a request that failed or timed out, or a failed drawing, too
+            document.documentElement.classList.remove('qz-loading');
+        });
+    }
+
+    el.enqueue().then(function() {
+        ensurePowerZones();
+        ensureHeartZones();
+        load_workout_data();
+    }).catch(function(err) {
         console.error('Error is ' + err);
+        // without the settings the default zones still split the workout
+        ensurePowerZones();
+        ensureHeartZones();
+        load_workout_data();
     });
 }
 
@@ -1146,8 +1526,4 @@ $(window).on('load', function () {
            {'watts': 257, 'req_power': 130, 'elapsed_s':7,'elapsed_m':19,'elapsed_h':0, 'heart':120, 'resistance': 10, 'req_resistance': 23, 'cadence': 80, 'req_cadence': 97, 'speed': 10, 'inclination': 1, 'workoutName': '45min Power Zone Ride', 'workoutStartDate': '20/12/2021', 'instructorName': "Roberto Viola", 'watts_avg': 200, 'watts_max' : 250, 'heart_avg': 120, 'heart_max' : 150},
             ]
     process_arr(arr);
-});
-
-$(document).ready(function () {
-    $('#loading').hide();
 });

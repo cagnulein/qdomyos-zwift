@@ -1,5 +1,25 @@
 # Zwift and virtual gearing
 
+## Can I shift up and down with only one Zwift Click V2 right controller?
+
+Yes. When QZ connects directly to a **right Zwift Click V2** controller, its **Shift Up** button follows the existing **Right Shift Up** gear mapping, and its **B** button follows the existing **Right Shift Down** gear mapping. You do not need a second controller.
+
+1. Enable **Zwift Click** and **Use Zwift Right Controller Only** under **Accessories > Zwift Devices Options**, then restart QZ. This mode connects only the right Click V2 without requiring a Zwift unlock.
+2. In QZ's **Zwift Play / Click** gear-button mappings, set **Right Shift Up** to **Gear Up** and **Right Shift Down** to **Gear Down**.
+3. Press **Shift Up** to increase the virtual gear and **B** to decrease it. Confirm the change on QZ's Gears tile.
+4. You can select **Disabled**, **Gear Up**, or **Gear Down** independently for either mapping. The existing **Swap** setting reverses the directions.
+
+**Right Shift Down** is reused for Click V2's **B** button. The right-only option is disabled by default, preserving the original discovery and button handling when off. It applies to the right Click V2 identified by its manufacturer data, not every Zwift Play/Ride controller. If **Get Gears from Zwift** is enabled, pair Click with Zwift instead of QZ; see the separate guidance below.
+
+When QZ connects directly to the **right Click V2**, it can reboot the controller proactively with a single reset command after about 55 seconds without an incoming controller notification. QZ then reconnects and restores the BLE subscriptions and handshake. This is a workaround for the controller's idle timeout, **not** a continuously maintained connection: a gear change during the short reboot may be missed. The idle reset and reconnect workaround only runs when **Use Zwift Right Controller Only** is enabled. The behavior is awaiting hardware validation; if it fails, send a debug log covering at least two minutes idle and the reconnect.
+
+
+## Can I use keyboard shortcuts to change QZ virtual gears?
+
+Yes. When QZ is running on a computer with a keyboard, open **QZ Settings > Tiles > Keyboard Shortcuts**, enable keyboard shortcuts, and assign keys to **Gears +** and **Gears -**. Pressing those keys changes QZ's virtual gear in the same way as the on-screen gear controls.
+
+The shortcut fields are available in QZ's current settings UI, and the assigned keys invoke QZ's gear-increase and gear-decrease actions. This controls QZ's virtual gearing; it does not send a gear command directly to ROUVY.
+
 ## Zwift Click v2 disconnects or freezes about one minute after QZ connects on iOS. What should I try?
 
 When using the Zwift Click v2 handshake workaround on iOS, do not leave the official Zwift app as soon as the controllers first appear connected.
@@ -64,6 +84,8 @@ When QZ is handling a custom virtual gear table and Zwift is also showing its vi
 The alignment logic is active when both the custom gear table and the Zwift gear-alignment setting are enabled. QZ then reads the current gear from its virtual bike and synchronizes the local gear to it.
 
 If QZ stops at a smaller number of gears while Zwift continues higher, check the selected custom gear profile as well as **Align Gear**. In a confirmed support case, gear alignment made QZ and Zwift shift together, and selecting the 24-step Reality Bender profile resolved the remaining mismatch in available gear range.
+
+If climbing feels unexpectedly hard even in Zwift's lowest gear, enable the **Gears** tile in QZ and compare both gear numbers before changing resistance gains. In a confirmed Wahoo KICKR case, Zwift showed gear 1 while QZ was actually using gear 14; matching the 24-gear configuration and synchronizing the gears restored normal shifting. If Zwift starts a ride in gear 8 but QZ starts in gear 1, set **Default Gear** in QZ's **Bike Options** to match the starting gear (8 in this setup). Check the two displays again at the beginning of the next ride.
 
 ## Zwift auto-incline works for one rider account but not another. Can QZ support multiple Zwift accounts?
 
@@ -242,3 +264,18 @@ QZ alone can show and record workout metrics and control the trainer; a virtual-
 If you are currently using **Zwift** rather than MyWhoosh, check QZ's **Experimental Settings** for an enabled **MyWhoosh compatibility** option. Disable that option, save the settings, restart QZ and reconnect Zwift, then test automatic incline on a short route.
 
 A rider explicitly confirmed that **Zwift automatic inclination started working again after disabling the MyWhoosh option**. This is a targeted workaround for a setup where the MyWhoosh option was enabled; it does not imply that every Zwift incline problem is caused by that setting. Re-enable MyWhoosh-specific functionality when you switch back to a MyWhoosh workflow that requires it.
+
+## Both buttons on my right-hand Zwift Click V2 shift up in QZ. What should I check?
+
+If your build offers **Right Controller Only** mode and it is already enabled, keep it enabled and check the separate button mappings under **Settings > Accessories > Zwift Options**. Set **Right Shifter Up (RS1)** to **Gear Up** and **Right Shifter Down (RS2)** to **Gear Down**, then restart QZ. If both mappings are set to **Gear Up**, both actions increase the virtual gear. Correcting these mappings restored up/down shifting in a confirmed right-hand Click V2 setup.
+
+## QZ detects my Click presses, but my Saris/CycleOps Hammer H2 does not change resistance. What setup worked?
+
+For this trainer, try the confirmed **Zwift-connected** setup rather than judging control only from a standalone QZ test:
+
+1. Keep QZ's **Saris/CycleOps Hammer trainer** option enabled.
+2. Under **Settings > Bike Options > Wahoo Options**, enable **Without Wheel Diameter Protocol**, then fully restart QZ.
+3. Connect the H2 and Click to QZ. In Zwift, select **QZ's virtual trainer** as both **Power Source** and **Controllable / Resistance**, not the physical H2 directly.
+4. Pedal in a free ride and check physical effort both when shifting QZ gears and when the route changes gradient.
+
+An H2 rider explicitly confirmed working virtual shifts and hill resistance with this setup after standalone QZ gear/resistance tests still failed. The current driver uses a different control path when a training app is connected; enabling the setting alone does not establish that standalone resistance control works. This is a confirmed H2 workaround, not a recommendation to change every Wahoo/Saris trainer's configuration.

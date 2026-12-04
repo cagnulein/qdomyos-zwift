@@ -108,6 +108,7 @@ class lockscreen {
     // Zwift Click Remote
     void zwiftClickRemote(const char* Name, const char* UUID, void* deviceClass);
     void zwiftClickRemote_WriteCharacteristic(unsigned char* qdata, unsigned char length, void* deviceClass);
+    void zwiftClickRemote_ForceReconnect(void* deviceClass);
     
     // Zwift API
     void zwift_api_decodemessage_player(const char* data, int len);
@@ -159,6 +160,9 @@ class lockscreen {
 
     // the share sheet with a file (a saved workout)
     static void shareFile(const char* path);
+
+    // says a short text (a toast) with VoiceOver, when it is on
+    static void announceForAccessibility(const char* text);
 };
 
 #endif // LOCKSCREEN_H

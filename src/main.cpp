@@ -589,10 +589,13 @@ void myMessageOutput(QtMsgType type, const QMessageLogContext &context, const QS
 // Android scrolls its own lists to the item TalkBack moves to, Qt 5.15 does not: TalkBack would
 // stop on an item below the screen, draw its frame there and miss it with a double tap. Each
 // Flickable around the item (a ScrollView, a ListView in it) is scrolled just enough to show it.
+// One that is not interactive is left alone, unless the page scrolls it with a MouseArea of its own
+// and says so with scrolledByPage: true (the grid of the home page while its tiles are moved).
 static bool scrollItemIntoView(QQuickItem *item) {
     bool scrolled = false;
     for (QQuickItem *flickable = item->parentItem(); flickable; flickable = flickable->parentItem()) {
-        if (!flickable->inherits("QQuickFlickable") || !flickable->property("interactive").toBool())
+        if (!flickable->inherits("QQuickFlickable") ||
+            !(flickable->property("interactive").toBool() || flickable->property("scrolledByPage").toBool()))
             continue;
         const QRectF rect = item->mapRectToItem(flickable, QRectF(0, 0, item->width(), item->height()));
         const qreal height = flickable->height();
@@ -925,6 +928,7 @@ struct NodeData {
     bool clickable = false;
     bool increase = false;
     bool decrease = false;
+    bool editableText = false;
 };
 
 // Whether an ancestor of this accessible object is a stop of TalkBack's own: focusable, or pressed by a
@@ -1010,6 +1014,9 @@ static NodeData nodeData(jint objectId) {
                                          !insideActionable(iface) && !coveredByActionable(iface, data.description));
     data.focused = state.focused;
     data.visible = !state.invisible;
+    QQuickItem *item = qobject_cast<QQuickItem *>(iface->object());
+    data.editableText = iface->role() == QAccessible::EditableText && state.editable && !state.readOnly &&
+                        (!item || item->isEnabled());
     return data;
 }
 
@@ -1040,6 +1047,8 @@ static jmethodID setFocusedMethod = nullptr;
 static jmethodID setScrollableMethod = nullptr;
 static jmethodID setTextSelectionMethod = nullptr;
 static jmethodID setVisibleToUserMethod = nullptr;
+static jmethodID setClassNameMethod = nullptr;
+static jmethodID setEditableMethod = nullptr;
 
 // Not waited for (Qt 6.8.10); on the Qt thread (restoreLostAccessibility()) it applies at once
 static void setActive(JNIEnv *, jclass, jboolean active) {
@@ -1176,6 +1185,25 @@ static jboolean populateNode(JNIEnv *env, jclass, jint objectId, jobject node) {
         env->CallVoidMethod(node, addActionMethod, jint(4096)); // ACTION_SCROLL_FORWARD
     if (data.decrease)
         env->CallVoidMethod(node, addActionMethod, jint(8192)); // ACTION_SCROLL_BACKWARD
+    // A text field (TextField, TextArea: EditableText) is an android.widget.EditText that can be edited,
+    // as in Qt since 6.8.4 LTS/6.9.2 (qtbase fd1915aba4, QTBUG-137806: the class by role) and 5.15.3 LTS
+    // (fd20bc2277, QTBUG-79611: setEditable): else TalkBack neither says "edit box" nor that a double
+    // tap edits it. Qt's Java part has set its own class name before this call
+    // (QtAccessibilityDelegate.getNodeForVirtualViewId()), which every other role keeps here.
+    // Accessible sets editable for EditableText itself (qquickaccessibleattached.cpp:399-401, 5.15.0),
+    // but keeps it on a read-only field (only readOnly is set, qquicktextarea.cpp:483-488) and 5.15.0
+    // never reports a disabled item (QAccessibleQuickItem::state()): such a field stays a plain node, not
+    // an edit box it would not let you edit. Unlike Qt 6, editable only for a text field: a SpinBox
+    // (editable too, qquickspinbox.cpp:578) stays the slider it is (CustomQtActivity, SeekBar).
+    if (data.editableText) {
+        if (setClassNameMethod) {
+            jstring className = env->NewStringUTF("android.widget.EditText");
+            env->CallVoidMethod(node, setClassNameMethod, className);
+            env->DeleteLocalRef(className);
+        }
+        if (setEditableMethod)
+            env->CallVoidMethod(node, setEditableMethod, jboolean(true));
+    }
     jstring description =
         env->NewString(reinterpret_cast<const jchar *>(data.description.constData()), jsize(data.description.size()));
     env->CallVoidMethod(node, setContentDescriptionMethod, description);
@@ -1226,6 +1254,9 @@ static void registerOverQt() {
     setScrollableMethod = findMethod(nodeClass, "setScrollable", "(Z)V");
     setTextSelectionMethod = findMethod(nodeClass, "setTextSelection", "(II)V");
     setVisibleToUserMethod = findMethod(nodeClass, "setVisibleToUser", "(Z)V");
+    // not required: without them a text field only stays the plain node of Qt 5.15.0
+    setClassNameMethod = findMethod(nodeClass, "setClassName", "(Ljava/lang/CharSequence;)V");
+    setEditableMethod = findMethod(nodeClass, "setEditable", "(Z)V");
     env->DeleteLocalRef(nodeClass);
     env->DeleteLocalRef(rect);
     if (!rectConstructor || !addActionMethod || !setCheckableMethod || !setCheckedMethod || !setClickableMethod ||
@@ -1658,6 +1689,10 @@ int main(int argc, char *argv[]) {
         // the signal only reports changes: log the state QZ starts in (background when Android restarts it)
         qDebug() << "applicationState at start" << guiApp->applicationState();
     }
+
+    // Before the QML is loaded, so a new install opens in the modern look at once; after the message handler, so
+    // the decision is in the debug log
+    homeform::startModernForNewInstall();
 
     // myMessageOutput() drops every message when the log is off (same condition as there), so don't
     // build the messages nobody reads: the dump of all the settings and the Qt Bluetooth debug output,

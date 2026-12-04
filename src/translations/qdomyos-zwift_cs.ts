@@ -170,6 +170,22 @@
         <translation>Ukončit aktuální trénink?</translation>
     </message>
     <message>
+        <source>Auto Resistance is off</source>
+        <translation>Automatický odpor je vypnutý</translation>
+    </message>
+    <message>
+        <source>QZ is not changing the resistance now. Apply: levels from the Resistance, Target R. and preset tiles take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>QZ teď nemění odpor. „Použít“: úrovně z dlaždic Odpor, Cíl odp. a předvoleb platí, dokud zůstane automatický odpor vypnutý. Příkazy aplikací (např. Zwift) se dál ignorují.</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>Použít</translation>
+    </message>
+    <message>
+        <source>Enable Auto Resistance</source>
+        <translation>Zapnout automatický odpor</translation>
+    </message>
+    <message>
         <source>Permissions Required</source>
         <translation>Vyžadována oprávnění</translation>
     </message>
@@ -202,6 +218,14 @@ Chcete je zapnout?</translation>
 Would you like to do that now?</source>
         <translation>Změny se projeví po restartu aplikace.
 Restartovat nyní?</translation>
+    </message>
+    <message>
+        <source>Try the new interface?</source>
+        <translation>Vyzkoušet nové rozhraní?</translation>
+    </message>
+    <message>
+        <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
+        <translation>QZ má nový vzhled hlavní obrazovky, bočního menu, nastavení a průvodce. Kdykoli se můžete vrátit v Nastavení &gt; Obecné možnosti rozhraní.</translation>
     </message>
     <message>
         <source>Adjustable. Current value: </source>
@@ -338,6 +362,38 @@ Chcete zapnout požadované služby?</translation>
     <message>
         <source>Give load control back to the app</source>
         <translation>Vrátí řízení zátěže aplikaci</translation>
+    </message>
+    <message>
+        <source>Tile size</source>
+        <translation>Velikost dlaždic</translation>
+    </message>
+    <message>
+        <source>Tiles per row: %1</source>
+        <translation>Dlaždic v řadě: %1</translation>
+    </message>
+    <message>
+        <source>Larger tiles</source>
+        <translation>Větší dlaždice</translation>
+    </message>
+    <message>
+        <source>Smaller tiles</source>
+        <translation>Menší dlaždice</translation>
+    </message>
+    <message>
+        <source>Available tiles</source>
+        <translation>Dostupné dlaždice</translation>
+    </message>
+    <message>
+        <source>Tap a tile to add it at the end</source>
+        <translation>Klepnutím na dlaždici ji přidáte na konec</translation>
+    </message>
+    <message>
+        <source>Add tile: %1</source>
+        <translation>Přidat dlaždici: %1</translation>
+    </message>
+    <message>
+        <source>Remove tile: %1</source>
+        <translation>Odebrat dlaždici: %1</translation>
     </message>
 </context>
 <context>
@@ -1456,7 +1512,7 @@ Aktualizovat nastavení QZ?</translation>
     </message>
     <message>
         <source>Training programs (*.xml *.zwo *.mrc *.erg *.json *.xsr)</source>
-        <translation>Tréninkové programy (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
+        <translation type="vanished">Tréninkové programy (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
     </message>
     <message>
         <source>All files (*)</source>
@@ -1482,6 +1538,10 @@ Aktualizovat nastavení QZ?</translation>
         <source>Other folders</source>
         <translation>Další složky</translation>
     </message>
+    <message>
+        <source>Training programs</source>
+        <translation>Tréninkové programy</translation>
+    </message>
 </context>
 <context>
     <name>TrainingProgramsListJS</name>
@@ -1491,7 +1551,7 @@ Aktualizovat nastavení QZ?</translation>
     </message>
     <message>
         <source>Training programs (*.xml *.zwo *.mrc *.erg *.json *.xsr)</source>
-        <translation>Tréninkové programy (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
+        <translation type="vanished">Tréninkové programy (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
     </message>
     <message>
         <source>All files (*)</source>
@@ -1556,6 +1616,10 @@ Aktualizovat nastavení QZ?</translation>
     <message>
         <source>Start Workout</source>
         <translation>Spustit trénink</translation>
+    </message>
+    <message>
+        <source>Training programs</source>
+        <translation>Tréninkové programy</translation>
     </message>
 </context>
 <context>
@@ -2205,6 +2269,25 @@ Aktualizovat nastavení QZ?</translation>
         <translation>Cílový sklon</translation>
     </message>
     <message>
+        <source>Heart Rate Distribution</source>
+        <translation>Rozložení tepové frekvence</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <extracomment>Chart title: the best average power the user held for 5 seconds, 1 minute, 20 minutes and so on.</extracomment>
+        <translation>Výkonová křivka</translation>
+    </message>
+    <message>
+        <source>{value} s</source>
+        <extracomment>Duration on the power curve axis, for example &quot;15 s&quot;. Keep {value}.</extracomment>
+        <translation>{value} s</translation>
+    </message>
+    <message>
+        <source>{value} min</source>
+        <extracomment>Duration on the power curve axis, for example &quot;20 min&quot;. Keep {value}.</extracomment>
+        <translation>{value} min</translation>
+    </message>
+    <message>
         <source>Peloton Workout in progress!</source>
         <translation>Probíhá trénink Peloton!</translation>
     </message>
@@ -2407,6 +2490,18 @@ Aktualizovat nastavení QZ?</translation>
     <message>
         <source>1 Mile</source>
         <translation>1 míle</translation>
+    </message>
+    <message>
+        <source>Full screen</source>
+        <translation>Celá obrazovka</translation>
+    </message>
+    <message>
+        <source>Exit full screen</source>
+        <translation>Ukončit celou obrazovku</translation>
+    </message>
+    <message>
+        <source>Swipe left or right to switch charts</source>
+        <translation>Grafy přepnete přejetím doleva nebo doprava</translation>
     </message>
     <message>
         <source>AVG</source>
@@ -3597,6 +3692,25 @@ Při prvním spuštění to může chvíli trvat.</translation>
         <translation>Stoupání</translation>
     </message>
     <message>
+        <source>Sprint</source>
+        <translation>Sprint</translation>
+    </message>
+    <message>
+        <source>Gear +</source>
+        <extracomment>Button tile on the home page: one virtual gear up</extracomment>
+        <translation>Převod +</translation>
+    </message>
+    <message>
+        <source>Gear -</source>
+        <extracomment>Button tile on the home page: one virtual gear down</extracomment>
+        <translation>Převod -</translation>
+    </message>
+    <message>
+        <source>ERG MODE</source>
+        <extracomment>Button tile on the home page: turns the ERG mode (the trainer holds the target power) on and off</extracomment>
+        <translation>REŽIM ERG</translation>
+    </message>
+    <message>
         <source>Power Avg</source>
         <translation>Průměrování výkonu</translation>
     </message>
@@ -3623,6 +3737,39 @@ Při prvním spuštění to může chvíli trvat.</translation>
     <message>
         <source>Step Count</source>
         <translation>Počet kroků</translation>
+    </message>
+    <message>
+        <source>Heat Zone %1</source>
+        <extracomment>Tile title: time spent in heat zone %1, from a CORE body temperature sensor</extracomment>
+        <translation>Tepelná zóna %1</translation>
+    </message>
+    <message>
+        <source>Core Temp</source>
+        <extracomment>Tile title: core body temperature, from a CORE sensor</extracomment>
+        <translation>Teplota jádra</translation>
+    </message>
+    <message>
+        <source>HR Zone %1</source>
+        <extracomment>Tile title: time spent in heart rate zone %1 only</extracomment>
+        <translation>Tepová zóna %1</translation>
+    </message>
+    <message>
+        <source>HR Zone %1+</source>
+        <extracomment>Tile title: time spent in heart rate zone %1 and in the zones above it</extracomment>
+        <translation>Tepová zóna %1+</translation>
+    </message>
+    <message>
+        <source>Stroke Rate</source>
+        <translation>Frekvence záběrů</translation>
+    </message>
+    <message>
+        <source>Sequence</source>
+        <extracomment>Tile title on a jump rope: jumps in a row without a miss</extracomment>
+        <translation>Skoky v řadě</translation>
+    </message>
+    <message>
+        <source>Jumps Count</source>
+        <translation>Počet skoků</translation>
     </message>
     <message>
         <source>Stop</source>
@@ -3858,6 +4005,22 @@ Při prvním spuštění to může chvíli trvat.</translation>
         <source>speed changed to</source>
         <extracomment>Text-to-speech: spoken before the new speed value, e.g. &quot;speed changed to&quot; + &quot;12.5&quot; + &quot; kilometers per hour&quot;. Must read naturally when the number follows.</extracomment>
         <translation>rychlost změněna na </translation>
+    </message>
+    <message>
+        <source>Start pressed</source>
+        <extracomment>Text-to-speech: spoken when the workout is started or resumed with the Start button.</extracomment>
+        <translation>Stisknuto tlačítko Start</translation>
+    </message>
+    <message>
+        <source>Stop pressed</source>
+        <extracomment>Text-to-speech: spoken when the workout is stopped with the Stop button.</extracomment>
+        <translation>Stisknuto tlačítko Stop</translation>
+    </message>
+    <message>
+        <source>en</source>
+        <comment>TTS voice language</comment>
+        <extracomment>Text-to-speech: not a word to translate - the code of the language of this translation, such as &quot;de&quot;, &quot;pt_BR&quot; or &quot;zh_CN&quot;. The voice that reads the translated texts aloud is chosen by it.</extracomment>
+        <translation>cs</translation>
     </message>
     <message>
         <source>Files of a previous installation restored: %1.</source>
@@ -4338,6 +4501,14 @@ Při prvním spuštění to může chvíli trvat.</translation>
         <source>Bluetooth is off</source>
         <translation>Bluetooth je vypnuté</translation>
     </message>
+    <message>
+        <source>The workout was opened but could not be saved.</source>
+        <translation>Trénink byl otevřen, ale nepodařilo se jej uložit.</translation>
+    </message>
+    <message>
+        <source>This workout sport does not match the connected device.</source>
+        <translation>Sport tohoto tréninku neodpovídá připojenému zařízení.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -4393,7 +4564,7 @@ restartujte aplikaci.</translation>
     </message>
     <message>
         <source>The list refreshes automatically every 10 seconds.</source>
-        <translation>Seznam se automaticky obnovuje každých 10 sekund.</translation>
+        <translation type="vanished">Seznam se automaticky obnovuje každých 10 sekund.</translation>
     </message>
     <message>
         <source>Skip</source>
@@ -4580,6 +4751,10 @@ V dalším okně povolte přístup ke složce QZ.</translation>
         <translation>Nastavení</translation>
     </message>
     <message>
+        <source>Try the new interface</source>
+        <translation>Vyzkoušet nové rozhraní</translation>
+    </message>
+    <message>
         <source>Workouts History</source>
         <translation>Historie tréninků</translation>
     </message>
@@ -4685,7 +4860,7 @@ V dalším okně povolte přístup ke složce QZ.</translation>
     </message>
     <message>
         <source>Disabled</source>
-        <translation>Vypnuto</translation>
+        <translation type="vanished">Vypnuto</translation>
     </message>
     <message>
         <source>Camera Cutout</source>
@@ -4886,6 +5061,10 @@ Povolit QZ tuto hodnotu měnit?
     <message>
         <source>Rower</source>
         <translation>Veslovací trenažér</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Hotovo</translation>
     </message>
 </context>
 <context>
@@ -5267,6 +5446,18 @@ Povolit QZ tuto hodnotu měnit?
     <message>
         <source>Settings reset: %1</source>
         <translation>Obnovená nastavení: %1</translation>
+    </message>
+    <message>
+        <source>Heart Rate Distribution Chart Position</source>
+        <translation>Pozice grafu rozložení tepové frekvence</translation>
+    </message>
+    <message>
+        <source>Power Curve Chart Position</source>
+        <translation>Pozice grafu výkonové křivky</translation>
+    </message>
+    <message>
+        <source>Pace Chart Position</source>
+        <translation>Pozice grafu tempa</translation>
     </message>
     <message>
         <source>Reset all</source>
@@ -6206,6 +6397,34 @@ Povolit QZ tuto hodnotu měnit?
         <translation>Vyberte, které grafy se zobrazí v dolní části obrazovky: tep i výkon, jen tep, nebo jen výkon.</translation>
     </message>
     <message>
+        <source>Smooth Chart Lines:</source>
+        <translation>Vyhladit čáry grafů:</translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <translation>Auto</translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation>%1 s</translation>
+    </message>
+    <message>
+        <source>On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.</source>
+        <translation>Na stránce Grafy, v živém grafu na hlavní obrazovce a v grafech e-mailu o tréninku kreslí čáry výkonu, kadence a rychlosti jako klouzavý průměr za zvolené okno místo surových hodnot po sekundách. V živém grafu je to průměr posledních sekund do každého bodu včetně. Auto: 3 sekundy během tréninku; po Stop 3 sekundy plus 2 za každých celých 30 minut tréninku, nejvýše 15. Průměry, maxima, zóny, rozložení výkonu a soubor FIT dál používají surové hodnoty. Výchozí je Vypnuto.</translation>
+    </message>
+    <message>
+        <source>Heart Rate Distribution</source>
+        <translation>Rozložení tepové frekvence</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <translation>Výkonová křivka</translation>
+    </message>
+    <message>
+        <source>Pace</source>
+        <translation>Tempo</translation>
+    </message>
+    <message>
         <source>iOS Live Activity Left Metric:</source>
         <translation>Levý údaj Live Activity (iOS):</translation>
     </message>
@@ -6510,8 +6729,8 @@ Povolit QZ tuto hodnotu měnit?
         <translation>Bluetooth snímač Garmin</translation>
     </message>
     <message>
-        <source>If you want to send metrics to your Garmin device from your Mac, enable this. Otherwise leave it disabled.</source>
-        <translation>Zapněte, pokud chcete posílat údaje z Macu do zařízení Garmin. Jinak ponechte vypnuté.</translation>
+        <source>Lets your Garmin or another sports watch use QZ as a Bluetooth sensor: a foot pod with a treadmill, a power meter with a bike (on Android, also turn on Bike Power Sensor). The watch needs a Bluetooth pairing with the phone or tablet that runs QZ: if it does not find QZ, pair them once, then add the sensor on the watch and accept the pairing request. If Garmin Connect on the same phone is linked to the watch, force stop it two or three times while the watch is connecting; a separate phone or tablet without Garmin Connect is easier. While QZ works as a sensor for the watch, Zwift over Bluetooth sees it only as a foot pod or a power meter, not as a machine it can control.</source>
+        <translation>Hodinky Garmin i jiné sportovní hodinky mohou používat QZ jako snímač Bluetooth: krokoměr s běžeckým pásem, snímač výkonu s kolem (na Androidu zapněte také „Snímač výkonu kola“). Hodinky musí být spárované s telefonem nebo tabletem, na kterém běží QZ: pokud QZ nenajdou, jednou je spárujte, pak přidejte snímač v hodinkách a potvrďte žádost o spárování. Pokud je na stejném telefonu Garmin Connect propojený s hodinkami, vynuceně ho zastavte dvakrát až třikrát po sobě, zatímco se hodinky připojují; jednodušší je samostatný telefon nebo tablet bez Garmin Connect. Dokud QZ funguje jako snímač pro hodinky, Zwift přes Bluetooth ho vidí jen jako krokoměr nebo snímač výkonu, ne jako trenažér, který může ovládat.</translation>
     </message>
     <message>
         <source>Enable Companion App</source>
@@ -8868,6 +9087,122 @@ Výchozí: A = -0.96, B = 1.33</translation>
     <message>
         <source>Use Console Gears</source>
         <translation>Použít převody z konzole</translation>
+    </message>
+    <message>
+        <source>Treadmill Calories from Walking/Running Model</source>
+        <translation>Kalorie běžeckého pásu z modelu chůze/běhu</translation>
+    </message>
+    <message>
+        <source>Treadmills whose console does not report calories. Calories come from belt speed, incline and your weight, height, age and sex, using a walking model below your walk-to-run speed (set by your height) and a running model above it. Turn off to use the power-based value instead. A console that reports calories, an external power sensor (Stryd etc.), and Calculate Calories from Heart Rate when it is on, still take priority.</source>
+        <translation>Pro běžecké pásy, jejichž konzole neposílá kalorie. Kalorie se počítají z rychlosti pásu, sklonu a z vaší hmotnosti, výšky, věku a pohlaví: pod rychlostí přechodu z chůze do běhu (určenou vaší výškou) model chůze, nad ní model běhu. Vypnutím se použije hodnota podle výkonu. Kalorie z konzole, externí snímač výkonu (Stryd apod.) a Počítat kalorie z tepu (když je zapnuto) mají stále přednost.</translation>
+    </message>
+    <message>
+        <source>Trixter X-Dream Bike Options (Windows/Linux only)</source>
+        <translation>Nastavení kola Trixter X-Dream (pouze Windows/Linux)</translation>
+    </message>
+    <message>
+        <source>Trixter X-Dream Bike Enabled</source>
+        <translation>Kolo Trixter X-Dream povoleno</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable detection of the Trixter X-Dream Bike. Not supported in iOS.</source>
+        <translation>Povolí nebo zakáže detekci kola Trixter X-Dream. V iOS není podporováno.</translation>
+    </message>
+    <message>
+        <source>Initial connection timeout (ms)</source>
+        <translation>Časový limit prvního připojení (ms)</translation>
+    </message>
+    <message>
+        <source>The number of milliseconds the app will wait for data from the bike when searching a port.</source>
+        <translation>Počet milisekund, po které aplikace čeká na data z kola při hledání portu.</translation>
+    </message>
+    <message>
+        <source>The number of milliseconds the app will wait for data from the bike when searching a port : </source>
+        <translation>Počet milisekund, po které aplikace čeká na data z kola při hledání portu : </translation>
+    </message>
+    <message>
+        <source>Heart Rate Signal Enabled</source>
+        <translation>Signál tepové frekvence povolen</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable the heart rate signal.</source>
+        <translation>Povolí nebo zakáže signál tepové frekvence.</translation>
+    </message>
+    <message>
+        <source>Steering Enabled</source>
+        <translation>Řízení povoleno</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable steering.</source>
+        <translation>Povolí nebo zakáže řízení.</translation>
+    </message>
+    <message>
+        <source>Steering Calibration (Use values from Steering Tile with default calibration)</source>
+        <translation>Kalibrace řízení (použijte hodnoty z dlaždice Řízení s výchozí kalibrací)</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% left.</source>
+        <translation>Nekalibrovaný úhel řízení odpovídající 100 % vlevo.</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% left : </source>
+        <translation>Nekalibrovaný úhel řízení odpovídající 100 % vlevo : </translation>
+    </message>
+    <message>
+        <source>Leftmost unadjusted steering angle to be mapped to 0 degrees.</source>
+        <translation>Nejlevější nekalibrovaný úhel řízení, který má odpovídat 0 stupňům.</translation>
+    </message>
+    <message>
+        <source>Leftmost unadjusted steering angle to be mapped to 0 degrees : </source>
+        <translation>Nejlevější nekalibrovaný úhel řízení, který má odpovídat 0 stupňům : </translation>
+    </message>
+    <message>
+        <source>Rightmost unadjusted steering angle to be mapped to 0 degrees.</source>
+        <translation>Nejpravější nekalibrovaný úhel řízení, který má odpovídat 0 stupňům.</translation>
+    </message>
+    <message>
+        <source>Rightmost unadjusted steering angle to be mapped to 0 degrees : </source>
+        <translation>Nejpravější nekalibrovaný úhel řízení, který má odpovídat 0 stupňům : </translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% right.</source>
+        <translation>Nekalibrovaný úhel řízení odpovídající 100 % vpravo.</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% right : </source>
+        <translation>Nekalibrovaný úhel řízení odpovídající 100 % vpravo : </translation>
+    </message>
+    <message>
+        <source>Virtual Gearing Profile</source>
+        <translation>Profil virtuálního řazení</translation>
+    </message>
+    <message>
+        <source>Mixed Terrain (1×24)</source>
+        <translation>Smíšený terén (1×24)</translation>
+    </message>
+    <message>
+        <source>Flat</source>
+        <translation>Rovina</translation>
+    </message>
+    <message>
+        <source>All-Arounder</source>
+        <translation>Univerzální</translation>
+    </message>
+    <message>
+        <source>Climbing</source>
+        <translation>Stoupání</translation>
+    </message>
+    <message>
+        <source>Select the same sequential gearing profile as in Rouvy.</source>
+        <translation>Vyberte stejný profil sekvenčního řazení jako v Rouvy.</translation>
+    </message>
+    <message>
+        <source>Use Zwift Right Controller Only</source>
+        <translation>Používat pouze pravý ovladač Zwift</translation>
+    </message>
+    <message>
+        <source>Doesn't require a Zwift unlock.</source>
+        <translation>Nevyžaduje odemknutí Zwift.</translation>
     </message>
 </context>
 <context>
