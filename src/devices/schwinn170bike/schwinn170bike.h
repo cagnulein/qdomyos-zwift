@@ -25,6 +25,8 @@
 #include <QtCore/qtimer.h>
 
 #include <QDateTime>
+#include <QElapsedTimer>
+#include "schwinn170protocol.h"
 #include <QObject>
 #include <QString>
 
@@ -58,11 +60,13 @@ class schwinn170bike : public bike {
 
     uint8_t sec1Update = 0;
     QByteArray lastPacket;
-    QDateTime lastRefreshCharacteristicChanged = QDateTime::currentDateTime();
+    QDateTime lastRefreshCharacteristicChanged;
     uint8_t firstStateChanged = 0;
     
-    double lastCadenceValue = 0;
-    QDateTime lastCadenceChanged = QDateTime::currentDateTime();
+    Schwinn170Protocol::CadenceTracker cadenceTracker;
+    QElapsedTimer lastWorkoutPacket;
+    bool initCommandSent = false;
+    void resetWorkout();
 
     bool initDone = false;
     bool initRequest = false;
