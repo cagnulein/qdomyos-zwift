@@ -590,6 +590,7 @@ HomeForm {
         hiddenTileList = editMode && typeof rootItem !== "undefined" && rootItem ? rootItem.hiddenTiles() : []
     }
     onEditModeChanged: {
+        if (editMode && typeof rootItem !== "undefined" && rootItem) rootItem.releaseSteeringButtons()
         refreshHiddenTiles()
         tileInfoBadge = null
         // a place kept for a sort that has not come (the tile was not found) is not for a later one
@@ -1424,6 +1425,39 @@ HomeForm {
 
             visible: visibleItem
             Component.onCompleted: console.log("completed " + objectName)
+            readonly property bool steeringButton: identificator === "steerleft" || identificator === "steerright"
+            property bool steeringHeld: false
+            function setSteeringHeld(held) {
+                if (!steeringButton || steeringHeld === held)
+                    return
+                if (held && (editMode || !visible))
+                    return
+                steeringHeld = held
+                if (typeof rootItem !== "undefined" && rootItem)
+                    rootItem.steeringButtonPressed(identificator, held)
+            }
+            function accessibleSteeringTap() {
+                if (editMode || steeringHeld)
+                    return
+                setSteeringHeld(true)
+                steeringTapTimer.restart()
+            }
+            Timer {
+                id: steeringTapTimer
+                interval: 250
+                repeat: false
+                onTriggered: id1.setSteeringHeld(false)
+            }
+            onVisibleChanged: { if (!visible) setSteeringHeld(false) }
+            Component.onDestruction: setSteeringHeld(false)
+            Connections {
+                target: Qt.application
+                function onStateChanged() {
+                    if (Qt.application.state !== Qt.ApplicationActive)
+                        id1.setSteeringHeld(false)
+                }
+            }
+
 
             // VoiceOver accessibility support. The search on the heart rate tile is its own button (heartTap): a press
             // action here would make every tile clickable for Android, also the ones that do nothing on a tap
@@ -1715,13 +1749,18 @@ HomeForm {
                 RoundButton {
                     id: modernLargeButton
                     objectName: identificator
-                    autoRepeat: true
+                    autoRepeat: !id1.steeringButton
                     visible: largeButton
                     // edit mode: does nothing (tileButtonPressed); a screen reader says so
                     enabled: !editMode
                     width: modernTile.width - 2 * modernTile.zoom
                     height: 123 * modernTile.zoom
-                    onClicked: tileButtonPressed("large", objectName)
+                    onClicked: { if (!id1.steeringButton) tileButtonPressed("large", objectName) }
+                    onPressed: { if (id1.steeringButton) id1.setSteeringHeld(true) }
+                    onReleased: { if (id1.steeringButton) id1.setSteeringHeld(false) }
+                    onCanceled: { if (id1.steeringButton) id1.setSteeringHeld(false) }
+                    onEnabledChanged: { if (!enabled && id1.steeringButton) id1.setSteeringHeld(false) }
+                    onVisibleChanged: { if (!visible && id1.steeringButton) id1.setSteeringHeld(false) }
                     background: Rectangle {
                         radius: 16 * modernTile.zoom
                         color: largeButtonColor
@@ -1738,10 +1777,10 @@ HomeForm {
                     }
 
                     Accessible.role: Accessible.Button
-                    Accessible.name: largeButtonLabel
+                    Accessible.name: id1.steeringButton ? name : largeButtonLabel
                     Accessible.description: name + ": " + largeButtonLabel
                     Accessible.focusable: true
-                    Accessible.onPressAction: { tileButtonPressed("large", objectName) }
+                    Accessible.onPressAction: { if (id1.steeringButton) id1.accessibleSteeringTap(); else tileButtonPressed("large", objectName) }
                 }
 
                 // Edit mode: the drag handle in the bottom right corner, over the second
@@ -2040,10 +2079,14 @@ HomeForm {
                 Accessible.onPressAction: { tileButtonPressed("plus", objectName) }
             }
             RoundButton {
-                autoRepeat: true
+                autoRepeat: !id1.steeringButton
                 objectName: identificator
                 text: largeButtonLabel
-                onClicked: tileButtonPressed("large", objectName)
+                onClicked: { if (!id1.steeringButton) tileButtonPressed("large", objectName) }
+                onPressed: { if (id1.steeringButton) id1.setSteeringHeld(true) }
+                onReleased: { if (id1.steeringButton) id1.setSteeringHeld(false) }
+                onCanceled: { if (id1.steeringButton) id1.setSteeringHeld(false) }
+                onVisibleChanged: { if (!visible && id1.steeringButton) id1.setSteeringHeld(false) }
                 visible: largeButton
                 anchors.fill: rect
                       background: Rectangle {
@@ -2054,10 +2097,10 @@ HomeForm {
 
                 // VoiceOver accessibility
                 Accessible.role: Accessible.Button
-                Accessible.name: largeButtonLabel
+                Accessible.name: id1.steeringButton ? name : largeButtonLabel
                 Accessible.description: name + ": " + largeButtonLabel
                 Accessible.focusable: true
-                Accessible.onPressAction: { tileButtonPressed("large", objectName) }
+                Accessible.onPressAction: { if (id1.steeringButton) id1.accessibleSteeringTap(); else tileButtonPressed("large", objectName) }
             }
             }
             }
