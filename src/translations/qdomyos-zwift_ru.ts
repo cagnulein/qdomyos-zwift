@@ -4232,12 +4232,12 @@ This may take a few moments on first startup.</source>
     <message>
         <source>stopped</source>
         <extracomment>Android notification: the workout is stopped (title: machine name, state, time)</extracomment>
-        <translation>остановлена</translation>
+        <translation>остановлено</translation>
     </message>
     <message>
         <source>in progress</source>
         <extracomment>Android notification: the workout is going on (title: machine name, state; the system shows the time)</extracomment>
-        <translation>идёт</translation>
+        <translation>в процессе</translation>
     </message>
     <message>
         <source>%1 W</source>

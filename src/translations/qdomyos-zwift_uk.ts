@@ -4237,7 +4237,7 @@ This may take a few moments on first startup.</source>
     <message>
         <source>in progress</source>
         <extracomment>Android notification: the workout is going on (title: machine name, state; the system shows the time)</extracomment>
-        <translation>триває</translation>
+        <translation>у процесі</translation>
     </message>
     <message>
         <source>%1 W</source>
