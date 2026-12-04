@@ -1,4 +1,5 @@
 #include "templateinfosenderbuilder.h"
+#include "fithistorygrade.h"
 #include "localipaddress.h"
 #include "webtranslation.h"
 #include "devices/bike.h"
@@ -19,6 +20,7 @@
 #include <QQmlFile>
 #include <algorithm>
 #include <limits>
+#include <cmath>
 #ifdef Q_HTTPSERVER
 #include "webserverinfosender.h"
 #endif
@@ -2128,6 +2130,12 @@ void TemplateInfoSenderBuilder::previewSessionOnChart(QList<SessionLine> *sessio
     itemTemplate[QStringLiteral("cadence_max")] = maxCadence;
     itemTemplate[QStringLiteral("workoutStartDate")] = workoutStartDateFormatted;
     
+    // Only the history preview uses these FIT fields. Never modify SessionLine's live metrics.
+    const bool running = sport == FIT_SPORT_RUNNING || sport == FIT_SPORT_WALKING;
+    if (running && std::isfinite(session->last().fitPreviewTotalAscent))
+        itemTemplate[QStringLiteral("total_ascent")] = session->last().fitPreviewTotalAscent;
+    FitHistoryGrade historyGrade;
+
     // Simple optimized loop - no coordinates
     for (const SessionLine &s : *session) {
         QJsonObject item = itemTemplate; // Copy template (includes workoutStartDate)
@@ -2155,8 +2163,10 @@ void TemplateInfoSenderBuilder::previewSessionOnChart(QList<SessionLine> *sessio
             item[QStringLiteral("resistance")] = s.resistance;
             item[QStringLiteral("strokescount")] = static_cast<int>(s.totalStrokes);
             item[QStringLiteral("strokeslength")] = static_cast<double>(s.avgStrokesLength);
-        } else if (sport == FIT_SPORT_RUNNING || sport == FIT_SPORT_WALKING) {
-            item[QStringLiteral("inclination")] = s.inclination;
+        } else if (running) {
+            const double grade = historyGrade.add(s.fitPreviewDistance, s.fitPreviewAltitude, s.fitPreviewGrade);
+            if (std::isfinite(grade))
+                item[QStringLiteral("inclination")] = grade;
             item[QStringLiteral("stridelength")] = s.instantaneousStrideLengthCM;
             item[QStringLiteral("groundcontact")] = s.groundContactMS;
             item[QStringLiteral("verticaloscillation")] = s.verticalOscillationMM;
