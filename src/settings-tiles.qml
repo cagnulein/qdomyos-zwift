@@ -1630,7 +1630,7 @@ ScrollView {
             linkedBoolSetting: "tile_steering_buttons_enabled"
             settings: settingsTilesPane.settings
             card: true
-            description: qsTr("Shows left and right steering buttons on the dashboard for connected apps.")
+            description: qsTr("Shows left and right steering buttons on the dashboard for connected apps. Restart QZ to enable the virtual Bluetooth steering service for Zwift.")
             accordionContent: ColumnLayout {
                 RowLayout {
                     spacing: 10
