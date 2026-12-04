@@ -1692,6 +1692,21 @@ void horizontreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
     emit debug(QStringLiteral(" << ") + characteristic.uuid().toString() + " " + QString::number(newValue.length()) +
                " " + newValue.toHex(' '));
 
+    // FIT3000 can occasionally report a corrupt instantaneous speed (e.g. 76.83 km/h).
+    // Its physical maximum is 22 km/h; allow a margin and discard the whole notification
+    // before it can affect speed, distance, cadence or power. More Data packets have no speed.
+    if (characteristic.uuid() == QBluetoothUuid((quint16)0x2ACD) &&
+        bluetoothDevice.name().compare(QStringLiteral("FIT3000"), Qt::CaseInsensitive) == 0 &&
+        newValue.size() >= 4 && !(static_cast<quint8>(newValue.at(0)) & 0x01)) {
+        const quint16 speedHundredths = (static_cast<quint8>(newValue.at(3)) << 8) |
+                                       static_cast<quint8>(newValue.at(2));
+        if (speedHundredths > 2500) {
+            emit debug(QStringLiteral("FIT3000: discarding invalid treadmill data, speed ") +
+                       QString::number(speedHundredths / 100.0) + QStringLiteral(" km/h"));
+            return;
+        }
+    }
+
     // Run BT-* treadmills report physical console actions through the FTMS
     // Fitness Machine Status characteristic. These existing treadmill signals
     // are connected to HomeForm's Start/Pause/StopFromDevice slots.
