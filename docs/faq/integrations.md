@@ -331,6 +331,12 @@ A useful two-device setup is:
 
 In a confirmed support case, Kinomap had retained old connections and was interfering with the intended QZ bridge. Cleaning up those saved connections and using the FTMS path restored the expected connection and resistance behavior.
 
+## Can I use power-meter pedals instead of my connected bike's reported watts?
+
+Yes, with a supported bike and compatible Bluetooth power meter. Keep the bike connected as QZ's main machine, select the pedals under **Settings > Accessories > Power Sensor**, confirm the selection, and fully restart QZ. Leave **Power Sensor as a Bike** disabled when the bike itself remains the main machine. Use **Watt Gain = 1** and **Watt Offset = 0** unless you intentionally need a correction.
+
+This selects measured pedal power instead of the bike's power estimate; it does not recalibrate the bike's console. This is source-verified setup guidance, not a confirmed customer-specific calibration fix.
+
 ## Can a Garmin watch record QZ cycling power and cadence live from an iPhone over Bluetooth?
 
 **Yes, with a compatible Garmin watch and QZ's Garmin Bluetooth Sensor mode.** This was confirmed with a Garmin Forerunner 265, an iPhone 15 Pro (iOS 26.6.1), QZ 2.21.6, and a Domyos Training Bike 900. The watch recorded power and cadence directly in its **Bike Indoor** activity.
@@ -345,6 +351,8 @@ In a confirmed support case, Kinomap had retained old connections and was interf
 This is a **Bluetooth Cycling Power** connection, **not ANT+**: an iPhone cannot broadcast ANT+. QZ's Garmin Bluetooth Sensor mode advertises its cycling power service to the watch and may appear as **PWR - QZ** instead of the ordinary **HR - QZ** virtual heart-rate device. Success depends on Garmin model, firmware and pairing behavior, so the confirmed Forerunner 265 result is not a guarantee for every watch.
 
 **Garmin Forerunner 965: pair the watch with the device running QZ first.** In [issue #5932](https://github.com/cagnulein/qdomyos-zwift/issues/5932#issuecomment-7140587837), a contributor found that the watch could not discover QZ's Cycling Power sensor even though QZ advertised service `0x1818` correctly and nRF Connect could see it. On a separate Android phone running QZ, pairing the watch with that phone over Bluetooth first made **PWR - QZ** discoverable. The watch then requested an additional Bluetooth pairing confirmation when adding the power sensor; accepting it allowed live power to reach the watch. When using QZ on an iPad, follow the same sequence: pair the Garmin with the iPad over Bluetooth first, then search **Sensors & Accessories > Add New > Power** and accept any pairing prompt on the iPad. This is a troubleshooting sequence for devices that do not discover QZ, not a prerequisite for every Garmin model.
+
+**Android cycling-power setup differs from iOS:** Enable **Virtual Device**, **Virtual Device Bluetooth**, **Garmin Bluetooth Sensor**, and **Bike Power Sensor**. Disable **Virtual Device Tacx**, **Virtual Device iFit**, heart-rate-only mode and **Virtual Echelon**, then fully restart QZ. Android's Garmin power-meter advertising path requires Bike Power Sensor to be **on**, unlike the iOS setup above. With live bike data updating in QZ, add QZ as a **Power** sensor on the watch and record an **Indoor Bike** activity. Live power was confirmed on a Forerunner 965; cadence and Garmin Training Effect still need separate verification. Do not assume that a working power connection proves either of those results.
 
 **Garmin Connect and phone-link caution:** On the phone already linked to Garmin Connect, the contributor observed Garmin Connect reclaiming the Bluetooth connection and interfering with QZ sensor pairing. A separate phone or tablet running QZ without Garmin Connect can avoid this contention. Disabling the watch's phone link can also unlink it from Garmin Connect and require setting it up again; do not assume this step is reversible without reconfiguration.
 
