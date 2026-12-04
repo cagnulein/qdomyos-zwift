@@ -639,23 +639,33 @@ HomeForm {
         xhr.send()
     }
     // The label of the tile in the settings and its description, or null when the name on the tile
-    // already says it: the same words before the units in brackets
+    // already says it: the same words before the brackets, and the label has no brackets or the same
+    // words in them ("Speed (km/h)" and "Speed": no badge; "HRV (ms)" and "HRV (Heart Rate Variability)": a badge)
     function tileInfo(tile) {
         if (!tile || typeof rootItem === "undefined" || !rootItem)
             return null
         var entry = tileLabels[rootItem.tileEnabledKey(tile)]
         if (!entry)
             return null
-        // the units: "(" or the full-width "（" of the Japanese labels (settings.qml cuts at both too)
-        var bare = function(s) {
+        // [the words before the first "(" or full-width "（" (the Japanese labels), the words inside it]
+        var parts = function(s) {
             var cut = s.indexOf("(")
             var wide = s.indexOf("（")
             if (wide >= 0 && (cut < 0 || wide < cut))
                 cut = wide
-            return (cut >= 0 ? s.slice(0, cut) : s).trim().toLowerCase()
+            if (cut < 0)
+                return [s.trim().toLowerCase(), ""]
+            var rest = s.slice(cut + 1)
+            var end = rest.indexOf(")")
+            var wideEnd = rest.indexOf("）")
+            if (wideEnd >= 0 && (end < 0 || wideEnd < end))
+                end = wideEnd
+            return [s.slice(0, cut).trim().toLowerCase(), (end >= 0 ? rest.slice(0, end) : rest).trim().toLowerCase()]
         }
         // only where the name on the tile differs from the label: a description alone gives no badge
-        if (bare(entry.label) === bare(tile.name || ""))
+        var label = parts(entry.label)
+        var name = parts(tile.name || "")
+        if (label[0] === name[0] && (label[1] === "" || label[1] === name[1]))
             return null
         return entry
     }
