@@ -65,3 +65,34 @@ TEST(FitshowRowerDetection, ClaimsFitshowNamesWhenSelected) {
   EXPECT_FALSE(
       fitshowrower::isFitshowRowerDeviceName(QStringLiteral("MRK-123456")));
 }
+
+TEST(FitshowRowerDistance, HoldsSpeedBetweenCoarseUpdatesAndExpires) {
+    fitshowrower::DistanceTracker tracker;
+    EXPECT_EQ(tracker.update(0, 0, true), 0u);
+    EXPECT_EQ(tracker.update(10, 5000, true), 10u);
+    EXPECT_DOUBLE_EQ(tracker.speed(5000), 7.2);
+    EXPECT_EQ(tracker.update(10, 6000, true), 0u);
+    EXPECT_DOUBLE_EQ(tracker.speed(6000), 7.2);
+    EXPECT_EQ(tracker.update(20, 10000, true), 10u);
+    EXPECT_DOUBLE_EQ(tracker.speed(10000), 7.2);
+    EXPECT_DOUBLE_EQ(tracker.speed(20001), 0.0);
+}
+
+TEST(FitshowRowerDistance, ConsecutiveSessionsPauseResetAndReconnect) {
+    fitshowrower::DistanceTracker tracker;
+    EXPECT_EQ(tracker.update(0, 0, true), 0u);
+    EXPECT_EQ(tracker.update(500, 300000, true), 500u);
+    tracker.resetSpeed(); // Stop
+    EXPECT_EQ(tracker.update(520, 310000, false), 0u);
+    tracker.resetSpeed(); // Start, QZ separately resets the metric offset
+    EXPECT_EQ(tracker.update(820, 500000, true), 300u);
+    tracker.resetSpeed(); // Pause
+    EXPECT_EQ(tracker.update(840, 510000, false), 0u);
+    tracker.resetSpeed(); // Resume
+    EXPECT_EQ(tracker.update(850, 515000, true), 10u);
+    EXPECT_EQ(tracker.update(0, 520000, true), 0u);
+    EXPECT_EQ(tracker.update(10, 525000, true), 10u);
+    tracker.reconnect();
+    EXPECT_EQ(tracker.update(500, 530000, true), 0u);
+    EXPECT_EQ(tracker.update(510, 535000, true), 10u);
+}

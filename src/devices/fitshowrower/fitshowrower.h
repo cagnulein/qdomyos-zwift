@@ -5,6 +5,7 @@
 
 #include <QBluetoothDeviceInfo>
 #include <QDateTime>
+#include <QElapsedTimer>
 #include <QLowEnergyCharacteristic>
 #include <QLowEnergyController>
 #include <QLowEnergyService>
@@ -20,7 +21,7 @@ class fitshowrower : public rower {
         quint8 subcommand = 0;
         quint8 status = 0;
         quint16 elapsedSeconds = 0;
-        quint16 distanceMeters = 0;
+        quint32 distanceMeters = 0;
         double calories = 0;
         quint16 strokeCount = 0;
         quint16 cadence = 0;
@@ -30,7 +31,46 @@ class fitshowrower : public rower {
         quint8 maxIncline = 0;
     };
 
+    // Track hardware deltas separately from QZ's session-relative metric offset.
+    struct DistanceTracker {
+        qint64 previousMeters = -1;
+        qint64 changeMs = -1;
+        qint64 validUntilMs = -1;
+        double kmh = 0;
+        void resetSpeed() { changeMs = -1; validUntilMs = -1; kmh = 0; }
+        void reconnect() { previousMeters = -1; resetSpeed(); }
+        double speed(qint64 now) const { return now <= validUntilMs ? kmh : 0; }
+        quint32 update(quint32 meters, qint64 now, bool active) {
+            const qint64 old = previousMeters;
+            previousMeters = meters;
+            if (old < 0 || meters < old || !active) {
+                resetSpeed();
+                if (active) changeMs = now;
+                return 0;
+            }
+            if (changeMs < 0) changeMs = now;
+            if (meters == old) return 0;
+            const quint32 delta = quint32(meters - old);
+            const qint64 interval = now - changeMs;
+            if (interval > 0) {
+                const double estimate = delta * 3600.0 / interval;
+                // Reject implausibly short intervals and stale samples, including counter jumps.
+                if (estimate <= 30.0 && interval <= 30000) {
+                    kmh = speed(now) > 0 ? 0.5 * kmh + 0.5 * estimate : estimate;
+                    validUntilMs = now + qBound(qint64(3000), interval * 2, qint64(20000));
+                } else {
+                    kmh = 0;
+                    validUntilMs = -1;
+                }
+            }
+            changeMs = now;
+            return delta;
+        }
+    };
+
     fitshowrower(bool noWriteResistance, bool noHeartService);
+    void clearStats() override;
+    void setPaused(bool p) override;
     bool connected() override;
     resistance_t maxResistance() override { return 0; }
     static Packet parsePacket(const QByteArray &frame);
@@ -60,6 +100,9 @@ class fitshowrower : public rower {
     void createVirtualDevice();
 
     QTimer refresh;
+    QElapsedTimer distanceClock;
+    DistanceTracker distanceTracker;
+    bool rowingActive = false;
     QLowEnergyService *communicationService = nullptr;
     QLowEnergyCharacteristic writeCharacteristic;
     QLowEnergyCharacteristic notifyCharacteristic;

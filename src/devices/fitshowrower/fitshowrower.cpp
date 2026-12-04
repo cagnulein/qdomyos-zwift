@@ -21,6 +21,7 @@ fitshowrower::fitshowrower(bool noWriteResistance, bool noHeartService)
     m_watt.setType(metric::METRIC_WATT, deviceType());
     Speed.setType(metric::METRIC_SPEED);
     connect(&refresh, &QTimer::timeout, this, &fitshowrower::update);
+    distanceClock.start();
     refresh.start(500);
 
     initializationFrames << QByteArray::fromHex("0241024303") << QByteArray::fromHex("0241024303")
@@ -88,7 +89,9 @@ void fitshowrower::applyPacket(const Packet &packet) {
         const bool running = packet.status == 0x02;
         Cadence = running ? packet.cadence : 0;
         m_watt = running ? packet.power : 0;
-        Speed = 0; // The Topiom speed field has no verified unit; distance comes from command 0x43.
+        if (!running && rowingActive) distanceTracker.resetSpeed();
+        rowingActive = running;
+        Speed = running && !paused ? distanceTracker.speed(distanceClock.elapsed()) : 0;
 
         QSettings settings;
 #ifdef Q_OS_ANDROID
@@ -112,7 +115,10 @@ void fitshowrower::applyPacket(const Packet &packet) {
             lastStroke = QDateTime::currentDateTime();
         }
         elapsed = packet.elapsedSeconds;
-        Distance = packet.distanceMeters / 1000.0;
+        const quint32 delta = distanceTracker.update(packet.distanceMeters, distanceClock.elapsed(), !paused);
+        // Keep a monotonic raw total; rower::clearStats() establishes the next workout's offset.
+        Distance += delta / 1000.0;
+        Speed = rowingActive && !paused ? distanceTracker.speed(distanceClock.elapsed()) : 0;
         KCal = packet.calories;
         StrokesCount = packet.strokeCount;
         emit debug(QStringLiteral("FitShow cumulative: elapsed %1 s, distance %2 m, calories %3, strokes %4")
@@ -161,6 +167,7 @@ void fitshowrower::update() {
         writeFrame(pollStatus ? QByteArray::fromHex("02424203") : QByteArray::fromHex("0243014203"),
                    pollStatus ? QStringLiteral("live status poll") : QStringLiteral("cumulative data poll"));
         pollStatus = !pollStatus;
+        Speed = rowingActive && !paused ? distanceTracker.speed(distanceClock.elapsed()) : 0;
         update_metrics(false, 0);
     }
 }
@@ -228,7 +235,24 @@ void fitshowrower::serviceDiscovered(const QBluetoothUuid &service) {
     emit debug(QStringLiteral("serviceDiscovered ") + service.toString());
 }
 
+void fitshowrower::clearStats() {
+    rower::clearStats();
+    distanceTracker.resetSpeed();
+    Speed = 0;
+}
+
+void fitshowrower::setPaused(bool p) {
+    if (paused != p) {
+        distanceTracker.resetSpeed();
+        Speed = 0;
+    }
+    rower::setPaused(p);
+}
+
 void fitshowrower::deviceDiscovered(const QBluetoothDeviceInfo &device) {
+    distanceTracker.reconnect();
+    rowingActive = false;
+    Speed = 0;
     bluetoothDevice = device;
     emit debug(QStringLiteral("Found FitShow rower: ") + device.name());
     m_control = QLowEnergyController::createCentral(device, this);
@@ -238,7 +262,12 @@ void fitshowrower::deviceDiscovered(const QBluetoothDeviceInfo &device) {
             static_cast<void (QLowEnergyController::*)(QLowEnergyController::Error)>(&QLowEnergyController::error),
             this, &fitshowrower::controllerError);
     connect(m_control, &QLowEnergyController::connected, m_control, &QLowEnergyController::discoverServices);
-    connect(m_control, &QLowEnergyController::disconnected, this, &fitshowrower::disconnected);
+    connect(m_control, &QLowEnergyController::disconnected, this, [this]() {
+        distanceTracker.reconnect();
+        rowingActive = false;
+        Speed = 0;
+        emit disconnected();
+    });
     m_control->connectToDevice();
 }
 
