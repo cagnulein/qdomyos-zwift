@@ -230,7 +230,7 @@ void fitshowrower::serviceDiscovered(const QBluetoothUuid &service) {
 
 void fitshowrower::deviceDiscovered(const QBluetoothDeviceInfo &device) {
     bluetoothDevice = device;
-    emit debug(QStringLiteral("Found Topiom rower: ") + device.name());
+    emit debug(QStringLiteral("Found FitShow rower: ") + device.name());
     m_control = QLowEnergyController::createCentral(device, this);
     connect(m_control, &QLowEnergyController::serviceDiscovered, this, &fitshowrower::serviceDiscovered);
     connect(m_control, &QLowEnergyController::discoveryFinished, this, &fitshowrower::serviceScanDone);

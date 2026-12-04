@@ -9,16 +9,46 @@ import QtMultimedia 5.15
 
 HomeForm {
     objectName: "home"
+    // Modern look: rootItem comes from C++ only after main.qml is loaded (main.cpp). Until
+    // then every binding on it fails and leaves its default, visible, so the first frames
+    // drew the classic help text and the unstyled buttons over the searching state. The
+    // content waits for it, the background is drawn at once
+    contentItem.visible: !window.ui.modern || typeof rootItem !== "undefined"
+    // Modern look: the line under Start/Stop only while it names a loaded workout or the search.
+    // "<device> found" (homeform.cpp) is in the drawer header already; the signal bars go with
+    // the line
+    modernInfoShown: {
+        // The search for the equipment ("Next search in 12 s") is not in the drawer
+        if (searchStatus !== "")
+            return true
+        if (typeof rootItem === "undefined" || !rootItem || !rootItem.info)
+            return false
+        // "Connecting..." is the start value of homeform::m_info, kept by equipment that does not
+        // write its own status (the fake devices): connected, the drawer header says "Device
+        // connected", and the line would read "Searching for the device..." beside the green card
+        if (rootItem.info === "Connecting..." && window.equipmentConnected)
+            return false
+        // info is "<device> found" (translated) once the device is found, or the name of a loaded
+        // workout: homeform says which, the translated text cannot be matched
+        return !rootItem.infoDeviceFound
+    }
     background: Rectangle {
         anchors.fill: parent
         width: parent.fill
         height: parent.fill
-        color: settings.theme_background_color
+        color: window.ui.modern ? window.ui.bg : settings.theme_background_color
 
         // VoiceOver accessibility - ignore decorative background
         Accessible.role: Accessible.Pane
         Accessible.ignored: true
     }
+    // The Start/Stop row is the header of the grid (see GridView.header below), so it scrolls with
+    // the tiles as one page. It spans the page, not just the grid, so its buttons stay centred
+    topBar.x: -gridView.x
+    topBar.width: gridBox.width
+    // Below the room for the toolbar, which hangs over the top of the grid
+    topBar.y: gridView.barRoom
+
     signal start_clicked;
     signal stop_clicked;
     signal lap_clicked;
@@ -28,8 +58,38 @@ HomeForm {
     signal minus_clicked(string name)
     signal largeButton_clicked(string name)
 
+    // Tile buttons. With Auto Resistance off the Resistance and Target R. tiles and the resistance presets
+    // would do nothing on a bike or a rower: the rider is asked until Apply, then not again until Auto Resistance
+    // is toggled (homeform::resistanceTilePressed)
+    function tileButtonPressed(kind, name) {
+        // Modern look, edit mode: the buttons of the tiles are dimmed and do nothing. A finger never
+        // reaches them (loc takes the presses), but a screen reader calls Accessible.onPressAction,
+        // which does not look at enabled
+        if (editMode)
+            return
+        var result = rootItem.resistanceTilePressed(kind, name)
+        if (result === 2) {
+            autoResistanceOffDialog.kind = kind
+            autoResistanceOffDialog.name = name
+            // the modern look asks with its own question card, the classic look with the popup below
+            autoResistanceOffDialog.answered = false
+            if (window.ui.modern)
+                autoResistanceOffCard.open()
+            else
+                autoResistanceOffDialog.open()
+        } else if (result === 0) {
+            if (kind === "plus")
+                plus_clicked(name)
+            else if (kind === "minus")
+                minus_clicked(name)
+            else
+                largeButton_clicked(name)
+        }
+    }
+
     Settings {
         id: settings
+        Component.onCompleted: window.retakeSettingsSnapshot(settings)
         property real ui_zoom: 100.0
         property bool theme_tile_icon_enabled: true
         property string theme_tile_background_color: "#303030"
@@ -39,6 +99,26 @@ HomeForm {
         property int theme_tile_secondline_textsize: 12
         property bool skipLocationServicesDialog: false
         property bool trainprogram_sound_on_segment: false
+    }
+
+    // The settings page writes through its own Settings copy, and a copy reads the stored values
+    // only when it is created, so the tile size and the tile colors waited for a restart (#466).
+    // The settings page sends each new value here (settings.qml), and it is set in both copies.
+    // Assigning one key makes Qt.labs.settings write the whole copy back, so every key of these
+    // copies that the settings page can change is sent, and none of them is left stale.
+    Connections {
+        target: window
+        function onTileSettingChanged(key, value) {
+            if (settings[key] !== undefined && settings[key] !== value) {
+                // skipLocationServicesDialog is written back too. homeform.cpp resets it when the
+                // GPS is on (Android), after this copy has read it: apply the same rule here
+                if (Qt.platform.os === "android" && typeof rootItem !== "undefined" && rootItem.locationServices())
+                    settings.skipLocationServicesDialog = false
+                settings[key] = value
+            }
+            if (homeFormSettings[key] !== undefined && homeFormSettings[key] !== value)
+                homeFormSettings[key] = value
+        }
     }
 
     SoundEffect {
@@ -52,7 +132,7 @@ HomeForm {
         onTrainingProgramIntervalSoundRequested: trainingProgramSegmentSound.play()
     }
 
-    MessageDialog {
+    UiMessageDialog {
         id: messagePelotonAskStart
         text: qsTr("Peloton Workout in progress")
         informativeText: qsTr("Do you want to follow the resistance? ") + rootItem.pelotonProvider
@@ -62,40 +142,19 @@ HomeForm {
         visible: rootItem.pelotonAskStart
     }
 
-    Popup {
+    UiNotice {
         id: popupLap
-         parent: Overlay.overlay
-
-         x: Math.round((parent.width - width) / 2)
-         y: Math.round((parent.height - height) / 2)
-         width: 380
-         height: 60
-         modal: true
-         focus: true
-         palette.text: "white"
-         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
-         enter: Transition
-         {
-             NumberAnimation { property: "opacity"; from: 0.0; to: 1.0 }
-         }
-         exit: Transition
-         {
-             NumberAnimation { property: "opacity"; from: 1.0; to: 0.0 }
-         }
-         Column {
-             anchors.horizontalCenter: parent.horizontalCenter
-         Label {
-             anchors.horizontalCenter: parent.horizontalCenter
-             text: qsTr("New lap started!")
-            }
-        }
+        text: qsTr("New lap started!")
     }
 
-    MessageDialog {
+    UiMessageDialog {
         id: stopConfirmationDialog
         text: qsTr("Stop Workout")
         informativeText: qsTr("Do you really want to stop the current workout?")
         buttons: (MessageDialog.Yes | MessageDialog.No)
+        yesText: qsTr("Stop")
+        noText: qsTr("Cancel")
+        destructive: true
         onYesClicked: {
             close();
             inner_stop();
@@ -103,17 +162,160 @@ HomeForm {
         onNoClicked: close()
     }
 
+    // The same question in the modern look: its standard question card, the answers go to the popup below
+    UiMessageDialog {
+        id: autoResistanceOffCard
+        title: qsTr("Auto Resistance is off")
+        text: qsTr("QZ is not changing the resistance now. Apply: levels from the Resistance, Target R. and preset tiles take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.")
+        buttons: (MessageDialog.Yes | MessageDialog.No | MessageDialog.Cancel)
+        yesText: qsTr("Apply")
+        noText: qsTr("Enable Auto Resistance")
+        cancelText: qsTr("Cancel")
+        onYesClicked: autoResistanceOffDialog.answer("apply")
+        onNoClicked: autoResistanceOffDialog.answer("enable")
+        onCancelClicked: autoResistanceOffDialog.answer("cancel")
+    }
+
+    // Asked on the first Resistance / Target R. / resistance preset press with Auto Resistance off.
+    // The platform MessageDialog only has standard button texts, so this is a Popup that looks like it.
+    Popup {
+        id: autoResistanceOffDialog
+        property string kind: ""
+        property string name: ""
+        parent: Overlay.overlay
+        // the overlay also covers the system bars (edge to edge): keep the dialog clear of them
+        readonly property real roomLeft: window.getLeftPadding()
+        readonly property real roomRight: window.getRightPadding()
+        readonly property real roomTop: 12 + window.getTopPadding()
+        readonly property real roomBottom: 12 + window.getBottomPadding()
+        x: Math.round(roomLeft + (parent.width - roomLeft - roomRight - width) / 2)
+        y: Math.round(roomTop + (parent.height - roomTop - roomBottom - height) / 2)
+        width: Math.min(Math.round((parent.width - roomLeft - roomRight) * 0.87), 560)
+        modal: true
+        focus: true
+        padding: 0
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+        // opened only in the classic look (the modern look asks with autoResistanceOffCard)
+        background: Rectangle {
+            visible: !window.ui.modern
+            color: "#f5f5f5"
+        }
+
+        // the buttons stay tappable during the closing animation: one answer per opening
+        property bool answered: false
+        onAboutToShow: answered = false
+
+        function answer(action) {
+            if (answered)
+                return
+            answered = true
+            close()
+            console.log("auto resistance off question: " + action + " " + kind + " " + name)
+            if (action === "apply") {
+                rootItem.applyResistanceTileWithAutoResistanceOff(kind, name)
+            } else if (action === "enable") {
+                rootItem.autoResistance = true
+                tileButtonPressed(kind, name)
+            }
+        }
+
+        // a big text size or a low landscape screen: the content scrolls instead of leaving the screen
+        height: Math.min(implicitHeight, parent.height - roomTop - roomBottom)
+        contentItem: Flickable {
+            visible: !window.ui.modern
+            implicitHeight: autoResistanceOffColumn.implicitHeight
+            contentHeight: autoResistanceOffColumn.implicitHeight
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            ScrollIndicator.vertical: ScrollIndicator {}
+
+            Column {
+                id: autoResistanceOffColumn
+                width: autoResistanceOffDialog.availableWidth
+                Label {
+                    width: parent.width
+                    leftPadding: 6
+                    rightPadding: 6
+                    topPadding: 8
+                    text: qsTr("Auto Resistance is off")
+                    color: "black"
+                    font.pixelSize: window.fontPx(18)
+                    wrapMode: Text.Wrap
+                    Accessible.role: Accessible.Heading
+                    Accessible.name: text
+                }
+                Label {
+                    width: parent.width
+                    leftPadding: 6
+                    rightPadding: 6
+                    topPadding: 10
+                    bottomPadding: 10
+                    text: qsTr("QZ is not changing the resistance now. Apply: levels from the Resistance, Target R. and preset tiles take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.")
+                    color: "black"
+                    font.pixelSize: window.fontPx(18)
+                    wrapMode: Text.Wrap
+                    Accessible.role: Accessible.StaticText
+                    Accessible.name: text
+                }
+                Repeater {
+                    model: [
+                        { "action": "apply", "label": qsTr("Apply") },
+                        { "action": "enable", "label": qsTr("Enable Auto Resistance") },
+                        { "action": "cancel", "label": qsTr("Cancel") }
+                    ]
+                    delegate: Button {
+                        id: answerButton
+                        width: parent.width
+                        height: window.fontPx(48)
+                        // Material keeps a band above and below the background: no gap to the separator
+                        topInset: 0
+                        bottomInset: 0
+                        flat: true
+                        text: modelData.label
+                        background: Rectangle {
+                            color: answerButton.down ? "#dcdcdc" : "#f1f1f1"
+                            Rectangle {
+                                width: parent.width
+                                height: 1
+                                color: "#dcdcdc"
+                            }
+                        }
+                        contentItem: Text {
+                            text: answerButton.text
+                            color: "black"
+                            font.pixelSize: window.fontPx(18)
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                            elide: Text.ElideRight
+                        }
+                        onClicked: autoResistanceOffDialog.answer(modelData.action)
+                        Accessible.role: Accessible.Button
+                        Accessible.name: text
+                        Accessible.onPressAction: autoResistanceOffDialog.answer(modelData.action)
+                    }
+                }
+            }
+        }
+    }
+
     // Optional post-workout popup (settings.rpe_feel_popup_enabled) asking for perceived exertion
     // and how the user felt. Saving the FIT file (rootItem.finalizeFitSave) is suspended until this
     // popup is answered, so the values can be embedded in the FIT file before it's written/uploaded.
-    Popup {
+    UiPopup {
         id: rpeFeelPopup
         parent: Overlay.overlay
 
         x: Math.round((parent.width - width) / 2)
         y: Math.round((parent.height - height) / 2)
-        width: 420
-        height: 340
+        // Modern: a card that fits a phone in portrait (420 is wider than most of them) and as
+        // tall as its content; classic: the fixed size as before, and with a bigger text as wide
+        // as the screen allows, as tall as the content (Skip/Save fell out)
+        width: modern ? Math.min(parent.width - 48, 440)
+            : window.textScale !== 1 ? Math.min(420, parent.width - 32) : 420
+        height: modern ? rpeColumn.implicitHeight + 2 * 16 + topPadding + bottomPadding
+            : window.textScale !== 1
+            ? Math.min(parent.height - 40, Math.max(340, rpeColumn.implicitHeight + 32 + topPadding + bottomPadding))
+            : 340
         modal: true
         focus: true
         palette.text: "white"
@@ -128,14 +330,17 @@ HomeForm {
         ]
 
         Column {
+            id: rpeColumn
             anchors.fill: parent
             anchors.margins: 16
             spacing: 14
 
             Label {
                 text: qsTr("How was this workout?")
-                font.bold: true
-                font.pixelSize: 18
+                // Modern: the title of UiMessageDialog
+                font.weight: rpeFeelPopup.modern ? Font.DemiBold : Font.Bold
+                font.pixelSize: rpeFeelPopup.modern ? window.ui.fontTitle : window.fontPx(18)
+                color: window.ui.ink(Material.foreground)
                 width: parent.width
                 wrapMode: Text.WordWrap
             }
@@ -144,6 +349,7 @@ HomeForm {
                 text: qsTr("Perceived Exertion (RPE): ") + rpeFeelPopup.selectedRpe + " - " + rpeFeelPopup.rpeLabels[rpeFeelPopup.selectedRpe]
                 width: parent.width
                 wrapMode: Text.WordWrap
+                color: window.ui.ink(Material.foreground)
             }
 
             Slider {
@@ -160,13 +366,16 @@ HomeForm {
                 text: qsTr("How did you feel?")
                 width: parent.width
                 wrapMode: Text.WordWrap
+                color: window.ui.ink(Material.foreground)
             }
 
-            ComboBox {
+            UiComboBox {
                 id: feelCombo
                 width: parent.width
                 model: [qsTr("Very Bad"), qsTr("Bad"), qsTr("OK"), qsTr("Good"), qsTr("Very Good")]
                 currentIndex: 2
+                // Modern: the popup is surfaceHigh, the list one tone below it
+                menuColor: window.ui.surface
                 onCurrentIndexChanged: rpeFeelPopup.selectedFeel = currentIndex * 25
             }
 
@@ -174,8 +383,9 @@ HomeForm {
                 spacing: 12
                 anchors.horizontalCenter: parent.horizontalCenter
 
-                Button {
+                UiButton {
                     text: qsTr("Skip")
+                    cardSurface: true
                     onClicked: {
                         rpeFeelPopup.close();
                         rootItem.finalizeFitSave(-1, -1);
@@ -183,7 +393,7 @@ HomeForm {
                     }
                 }
 
-                Button {
+                UiButton {
                     text: qsTr("Save")
                     highlighted: true
                     onClicked: {
@@ -203,43 +413,114 @@ HomeForm {
     }
 
     Timer {
+        id: searchStatusTimer
+        // Always running: rootItem.device blinks while no device is connected (it drives the icon),
+        // and bluetoothSearchStatus() is empty once a device is connected
+        interval: 1000; repeat: true; triggeredOnStart: true; running: true
+        onTriggered: {
+            searchStatus = rootItem.bluetoothSearchStatus()
+            searchStopped = rootItem.bluetoothSearchStopped()
+            bluetoothOff = rootItem.bluetoothSearchOff()
+            window.bluetoothSearchPolled()
+        }
+    }
+
+    Timer {
         id: checkStartStopFromWeb
         interval: 200; running: true; repeat: true
         onTriggered: {if(rootItem.stopRequested) {rootItem.stopRequested = false; inner_stop(); }}
     }
 
     property bool locationServiceRequsted: false
+    // Bluetooth and Location as Android reports them now, not only at app start: switched on from
+    // the quick settings, the questions about them go away.
+    // Home.qml is created before homeform sets rootItem: until then assume "on", so the question
+    // doesn't flash at start; setting rootItem re-evaluates the binding with the real value
+    property bool locationServicesOn: typeof rootItem === "undefined" || rootItem.locationServices()
+    // "No" answered: not asked again until the next start
+    property bool locationServicesDeclined: false
 
-    MessageDialog {
+    Timer {
+        interval: 2000; repeat: true
+        // only while a question about them is open: devices without GPS never report Location on
+        running: !locationServicesOn && (locationServicesDialog.visible || locationServiceRequsted)
+        onTriggered: locationServicesOn = rootItem.refreshLocationServices()
+    }
+
+    UiMessageDialog {
         id: locationServicesDialog
         text: qsTr("Permissions Required")
-        informativeText: qsTr("QZ requires both Bluetooth and Location Services to be enabled.\nLocation Services are necessary on Android to allow the app to find Bluetooth devices.\nThe GPS will not be used.\n\nWould you like to enable them?")
+        informativeText: qsTr("QZ needs Bluetooth enabled to discover fitness equipment. On Android 11 and earlier, Android also requires Location permission and Location Services for Bluetooth discovery. QZ does not use your location data. On Android 12 and later, Nearby devices permission allows Bluetooth discovery without Location.\n\nWould you like to enable the required services?")
         buttons: (MessageDialog.Yes | MessageDialog.No)
         onYesClicked: {
             locationServiceRequsted = true
             rootItem.enableLocationServices()
         }
-        onNoClicked: remindLocationServicesDialog.visible = true
-        visible: !rootItem.locationServices() && !locationServiceRequsted && !settings.skipLocationServicesDialog
+        onNoClicked: {
+            // the reminder first: locationQuestions below stays true from this question to the reminder
+            remindLocationServicesDialog.visible = true
+            locationServicesDeclined = true
+        }
+        visible: !locationServicesOn && !locationServiceRequsted && !locationServicesDeclined && !settings.skipLocationServicesDialog
     }
 
-    MessageDialog {
+    UiMessageDialog {
         id: remindLocationServicesDialog
         text: qsTr("Reminder Preference")
-        informativeText: qsTr("Would you like to be reminded about enabling Location Services next time?")
+        informativeText: qsTr("Would you like to be reminded about enabling Bluetooth or Location Services next time?")
         buttons: (MessageDialog.Yes | MessageDialog.No)
         onYesClicked: settings.skipLocationServicesDialog = false
         onNoClicked: settings.skipLocationServicesDialog = true
         visible: false
     }
 
-    MessageDialog {
+    UiMessageDialog {
         text: qsTr("Restart the app")
         informativeText: qsTr("To apply the changes, you need to restart the app.\nWould you like to do that now?")
         buttons: (MessageDialog.Yes | MessageDialog.No)
         onYesClicked: Qt.callLater(Qt.quit)
-        onNoClicked: this.visible = false;
-        visible: locationServiceRequsted
+        onNoClicked: {
+            this.visible = false;
+            // Location stays off for this run: the questions after it (locationQuestions) go on
+            locationServicesDeclined = true
+        }
+        visible: locationServiceRequsted && !locationServicesOn
+    }
+
+    // A Bluetooth/Location question is open or still to come: the permission question, "Restart the
+    // app" after its Yes (both while Location stays off), the reminder after its No. By the state the
+    // questions follow, not by their visible: one answer hides one and shows the next, and a
+    // binding on both could see neither for a moment
+    readonly property bool locationQuestions: (!locationServicesOn && !locationServicesDeclined
+                                               && !settings.skipLocationServicesDialog)
+                                              || remindLocationServicesDialog.visible
+
+    // Users who used QZ before the modern look became the look of a new install are asked once
+    // (homeform::startModernForNewInstall()); the classic side menu offers it again (main.qml).
+    // After the Bluetooth and Location questions, not over them
+    UiMessageDialog {
+        id: modernOfferDialog
+        // Yes switches the look once this popup has closed: switched while it closes, the popup
+        // takes the size and the card of the modern look for the rest of its exit
+        property bool switchWhenClosed: false
+        text: qsTr("Try the new interface?")
+        informativeText: qsTr("QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings > General UI Options.")
+        buttons: (MessageDialog.Yes | MessageDialog.No)
+        onYesClicked: {
+            switchWhenClosed = true
+            rootItem.answerModernOffer()
+        }
+        onNoClicked: rootItem.answerModernOffer()
+        // opened again during the exit (the menu entry), closed never came: a No then must not switch
+        onAboutToShow: switchWhenClosed = false
+        onClosed: {
+            if (switchWhenClosed) {
+                switchWhenClosed = false
+                window.ui.setOption("ui_modern", true)
+            }
+        }
+        visible: typeof rootItem !== "undefined" && rootItem.modernOfferRequested && !window.ui.modern
+                 && !locationQuestions
     }
 
     Timer {
@@ -247,6 +528,8 @@ HomeForm {
         onTriggered: {
             if(rootItem.firstRun()) {
                 stackView.push("Wizard.qml")
+            } else {
+                rootItem.requestModernOffer()
             }
         }
     }
@@ -256,6 +539,8 @@ HomeForm {
         if (rootItem.rpeFeelPopupEnabled()) {
             rpeFeelPopup.selectedRpe = 5;
             rpeFeelPopup.selectedFeel = 50;
+            // A change of language rebuilds the list and moves it to the first item
+            feelCombo.currentIndex = 2;
             rpeFeelPopup.open();
         } else {
             finish_stop();
@@ -284,38 +569,665 @@ HomeForm {
         console.log("home.qml completed");
     }
 
-    GridView {
-        anchors.horizontalCenter: parent.horizontalCenter
+    // Modern look: some tile icons are plain black and some plain white, so either kind gets
+    // lost on one of the themes: those are painted in the text colour (the tiles and the tiles
+    // to add). Coloured icons (heart, watt, kcal, resistance) stay as they are
+    readonly property var monoIcons: ["cadence", "clock", "elevationgain", "fan", "inclination",
+                                      "joul", "odometer", "pace", "speed"]
+    function monoTileIcon(source) {
+        // the file name of the icon without the folder and ".png"
+        var s = String(source)
+        var name = s.substring(s.lastIndexOf("/") + 1)
+        return name.endsWith(".png") && monoIcons.indexOf(name.substring(0, name.length - 4)) >= 0
+    }
+
+    // Modern look, edit mode of the home page: the lock of the toolbar turns into Done,
+    // the tile size row is above the tiles, each tile has a remove button and a drag handle, and
+    // the tiles that are off come below them, in a section of their own, to add at the end with a tap
+    readonly property bool editMode: window.ui.modern && window.lockTiles
+    property var hiddenTileList: []
+    function refreshHiddenTiles() {
+        hiddenTileList = editMode && typeof rootItem !== "undefined" && rootItem ? rootItem.hiddenTiles() : []
+    }
+    onEditModeChanged: {
+        refreshHiddenTiles()
+        // a place kept for a sort that has not come (the tile was not found) is not for a later one
+        keptContentY = NaN
+        keptFocus = null
+        if (editMode)
+            loadTileLabels()
+    }
+    // The label of each tile in the tile settings (tile_*_enabled -> its translated label), from the
+    // settings catalog as the settings search reads it: the add and remove buttons name the button
+    // tiles by it (tileEditName)
+    property var tileLabels: ({})
+    property bool tileLabelsAsked: false
+    function loadTileLabels() {
+        if (tileLabelsAsked)
+            return
+        tileLabelsAsked = true
+        var xhr = new XMLHttpRequest()
+        xhr.onreadystatechange = function() {
+            if (xhr.readyState !== XMLHttpRequest.DONE)
+                return
+            var map = {}
+            try {
+                var list = JSON.parse(xhr.responseText).settings || []
+                for (var i = 0; i < list.length; i++) {
+                    var s = list[i]
+                    if (s.key.indexOf("tile_") !== 0 || s.key.slice(-8) !== "_enabled" || !s.name)
+                        continue
+                    map[s.key] = { label: qsTranslate("settings-tiles", s.name) }
+                }
+            } catch (e) {
+                console.log("tile labels: unable to read the settings catalog: " + e)
+            }
+            tileLabels = map
+        }
+        xhr.open("GET", "qrc:/settings-catalog.json")
+        xhr.send()
+    }
+    // The name of a tile for the add and remove buttons of the edit mode. The button tiles (ERG, the
+    // presets) have no name, only the text on the button, often a bare number ("4%", "Zone 3"):
+    // their label in the tile settings, then that text when it says something else
+    function tileEditName(tile) {
+        if (!tile)
+            return ""
+        if (tile.name)
+            return tile.name
+        var button = tile.largeButtonLabel || ""
+        var entry = typeof rootItem !== "undefined" && rootItem ? tileLabels[rootItem.tileEnabledKey(tile)] : null
+        if (!entry)
+            return button
+        if (button === "" || button.toLowerCase() === entry.label.toLowerCase())
+            return entry.label
+        return entry.label + ", " + button
+    }
+    // A tile added or removed: sortTiles() sets a new appModel and the grid goes back to its top
+    // (after "+" the page jumped up). The place of the page is kept
+    property real keptContentY: NaN
+    // The add or remove button that was pressed is gone with the old model, and TalkBack went back
+    // to the top of the page: the focus goes to the button now in its place - the next tile to add,
+    // the next tile to remove - or to the last of its list (focusAfterSort)
+    property var keptFocus: null
+    function setTileEnabled(tile, enabled, index) {
+        keptContentY = gridView.contentY
+        keptFocus = { adds: enabled, index: index }
+        rootItem.setTileEnabled(tile, enabled)
+    }
+    // the add or remove button (editAdds, editIndex) in item, or null
+    function findEditButton(item, adds, index) {
+        for (var i = 0; i < item.children.length; i++) {
+            var c = item.children[i]
+            if (c.editControl === true && c.visible && c.editAdds === adds && c.editIndex === index)
+                return c
+            var r = findEditButton(c, adds, index)
+            if (r)
+                return r
+        }
+        return null
+    }
+    function focusAfterSort() {
+        var f = keptFocus
+        keptFocus = null
+        if (!f || !editMode)
+            return
+        var tiles = appModel && appModel.length !== undefined ? appModel.length : 0
+        var adds = f.adds
+        var count = adds ? hiddenTileList.length : tiles
+        var index = Math.min(f.index, count - 1)
+        if (count === 0) {
+            // the last tile to add was added: the remove button of that tile, the last one; the last tile
+            // of the page was removed: the add button of that tile, the first one
+            adds = !adds
+            count = adds ? hiddenTileList.length : tiles
+            index = adds ? 0 : count - 1
+        }
+        if (count === 0)
+            return
+        var b = findEditButton(gridView.contentItem, adds, index)
+        if (b)
+            rootItem.accessibilityFocus(b)
+    }
+    Connections {
+        target: typeof rootItem !== "undefined" ? rootItem : null
+        ignoreUnknownSignals: true
+        function onTilesSorted() {
+            refreshHiddenTiles()
+            if (!isNaN(keptContentY)) {
+                var y = keptContentY
+                keptContentY = NaN
+                // the new model and the new height of the footer are in the grid already (both set
+                // before this signal); forceLayout() makes sure nothing is left to lay out before
+                // clampContentY() reads the bounds of the new list
+                gridView.forceLayout()
+                gridView.contentY = gridView.clampContentY(y)
+            }
+            focusAfterSort()
+        }
+    }
+    // The tile size of the settings (ui_zoom), in steps of 5 %: through the same path as the
+    // settings page, so both Settings copies of the home page take it (Connections above)
+    function setTileSize(v) {
+        window.tileSettingChanged("ui_zoom", Math.max(50, Math.min(200, Math.round(v / 5) * 5)))
+    }
+    // The control of the edit mode under the point (x, y of loc): presses there are taken by loc
+    // (it moves and scrolls the tiles), so a tap that did not move is handed to the control.
+    // A control has editControl: true and editAction()
+    function editControlAt(item, x, y) {
+        for (var i = item.children.length - 1; i >= 0; i--) {
+            var c = item.children[i]
+            if (!c.visible)
+                continue
+            if (c.editControl === true) {
+                var p = loc.mapToItem(c, x, y)
+                if (p.x >= 0 && p.y >= 0 && p.x < c.width && p.y < c.height)
+                    return c
+            }
+            var r = editControlAt(c, x, y)
+            if (r)
+                return r
+        }
+        return null
+    }
+
+    // The tile size row: in the header of the grid while editing, at the page side margins
+    Item {
+        id: editSizeCard
+        visible: editMode
+        x: window.contentSideMargin - gridView.x
+        y: 8
+        width: gridBox.width - 2 * window.contentSideMargin
+        height: Math.max(72, editSizeTexts.height + 16)
+        Rectangle {
+            anchors.fill: parent
+            radius: 16
+            color: window.ui.surface
+            Accessible.ignored: true
+        }
+        Column {
+            id: editSizeTexts
+            anchors.left: parent.left
+            anchors.leftMargin: 16
+            // the minus button is left of the value: 4 + 48 + 8
+            anchors.right: editSizeValue.left
+            anchors.rightMargin: 4 + 48 + 8
+            anchors.verticalCenter: parent.verticalCenter
+            Text {
+                width: parent.width
+                text: qsTr("Tile size")
+                color: window.ui.textMain
+                font.pixelSize: window.ui.fontBody
+                elide: Text.ElideRight
+            }
+            Text {
+                width: parent.width
+                text: qsTr("Tiles per row: %1").arg(gridView.tileColumns)
+                color: window.ui.textMuted
+                font.pixelSize: window.ui.fontCaption
+                elide: Text.ElideRight
+            }
+        }
+        Repeater {
+            model: 2
+            Item {
+                id: editSizeButton
+                readonly property bool plus: index === 1
+                property bool editControl: true
+                // dimmed at the end of the range: nothing then (a size set outside 50..200 in the
+                // settings would jump to the other side)
+                function editAction() {
+                    if (plus ? settings.ui_zoom >= 200 : settings.ui_zoom <= 50)
+                        return
+                    setTileSize(settings.ui_zoom + (plus ? 5 : -5))
+                }
+                // 48 of touch around a circle of 40
+                width: 48
+                height: 48
+                x: plus ? editSizeCard.width - 4 - width : editSizeValue.x - 4 - width
+                anchors.verticalCenter: parent.verticalCenter
+                opacity: (plus ? settings.ui_zoom < 200 : settings.ui_zoom > 50) ? 1 : 0.38
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: 40
+                    height: 40
+                    radius: 20
+                    color: Qt.tint(window.ui.surface, window.ui.alpha(window.ui.accent, 0.16))
+                    UiIcon {
+                        anchors.centerIn: parent
+                        width: 24
+                        height: 24
+                        name: editSizeButton.plus ? "add" : "remove"
+                        color: window.ui.accent
+                    }
+                }
+                Accessible.role: Accessible.Button
+                Accessible.name: plus ? qsTr("Larger tiles") : qsTr("Smaller tiles")
+                Accessible.focusable: true
+                Accessible.onPressAction: editAction()
+            }
+        }
+        Text {
+            id: editSizeValue
+            // as wide as the widest value, so the buttons stay where they are
+            width: editSizeValueMetrics.advanceWidth
+            x: editSizeCard.width - 4 - 48 - 4 - width
+            anchors.verticalCenter: parent.verticalCenter
+            horizontalAlignment: Text.AlignHCenter
+            text: Math.round(settings.ui_zoom) + " %"
+            color: window.ui.textMain
+            font.pixelSize: window.ui.fontLabelLarge
+            font.weight: Font.Medium
+            Accessible.role: Accessible.StaticText
+            Accessible.name: qsTr("Tile size") + ": " + text
+            TextMetrics {
+                id: editSizeValueMetrics
+                font: editSizeValue.font
+                text: "200 %"
+            }
+        }
+    }
+
+    // The tiles that are off: in the footer of the grid while editing
+    Item {
+        id: editAddSection
+        visible: editMode && hiddenTileList.length > 0
+        width: gridView.width
+        readonly property int rows: Math.ceil(hiddenTileList.length / gridView.tileColumns)
+        height: editAddTiles.y + rows * gridView.cellHeight + 16
+        // The section lies on its own surface, the whole width of the page with the corners of a
+        // Material 3 bottom sheet (28): "here they stand" and "take them from here" are told apart
+        // by the surface. It goes on below the section to the bottom
+        // of the page (gridBox clips it), so a short list does not end in mid screen
+        Rectangle {
+            id: editAddBand
+            x: -gridView.x
+            y: editAddDivider.y - 4
+            width: gridBox.width
+            height: editAddSection.height - y + gridBox.height
+            radius: 28
+            color: window.ui.surfaceHigh
+            Rectangle {
+                y: 28
+                width: parent.width
+                height: parent.height - 28
+                color: parent.color
+            }
+            Accessible.ignored: true
+        }
+        // The top line of the section: the title and the hint are placed from it
+        Item {
+            id: editAddDivider
+            x: window.contentSideMargin - gridView.x
+            y: 12
+            width: gridBox.width - 2 * window.contentSideMargin
+            height: 1
+        }
+        Text {
+            id: editAddTitle
+            x: editAddDivider.x + 4
+            y: editAddDivider.y + 1 + 16
+            width: editAddDivider.width - 8
+            text: qsTr("Available tiles")
+            color: window.ui.accent
+            font.pixelSize: window.ui.fontLabelLarge
+            font.weight: Font.Medium
+            Accessible.role: Accessible.Heading
+            Accessible.name: text
+        }
+        Text {
+            id: editAddHint
+            x: editAddTitle.x
+            anchors.top: editAddTitle.bottom
+            anchors.topMargin: 2
+            width: editAddTitle.width
+            text: qsTr("Tap a tile to add it at the end")
+            color: window.ui.textMuted
+            font.pixelSize: window.ui.fontCaption
+            wrapMode: Text.WordWrap
+        }
+        Item {
+            id: editAddTiles
+            y: editAddHint.y + editAddHint.height + 12
+            width: parent.width
+            height: editAddSection.rows * gridView.cellHeight
+            Repeater {
+                model: hiddenTileList
+                Item {
+                    id: hiddenTile
+                    readonly property real zoom: settings.ui_zoom / 100
+                    readonly property var tile: modelData
+                    property bool editControl: true
+                    readonly property bool editAdds: true
+                    readonly property int editIndex: index
+                    function editAction() { setTileEnabled(tile, true, index) }
+                    x: (index % gridView.tileColumns) * gridView.cellWidth
+                    y: Math.floor(index / gridView.tileColumns) * gridView.cellHeight
+                    width: gridView.cellWidth - gridView.tileGap
+                    height: 125 * zoom
+
+                    // The tile as it will look once added: its icon, name and the value of this ride.
+                    // An outlined card of Material 3 (the surface of the section, a 1 dp
+                    // outline, no shadow) next to the white cards of the tiles above, and not dimmed:
+                    // dimming says "disabled" in Material 3, and these cards take a tap. The value is
+                    // in the secondary colour – a sample, not the data of the ride
+                    Item {
+                        anchors.fill: parent
+                        UiFrame {
+                            id: hiddenCard
+                            width: parent.width - 2 * hiddenTile.zoom
+                            height: 123 * hiddenTile.zoom
+                            radius: 16 * hiddenTile.zoom
+                            fill: window.ui.surfaceHigh
+                            stroke: window.ui.outline
+                            strokeWidth: 1
+                            Accessible.ignored: true
+                        }
+                        Image {
+                            id: hiddenIcon
+                            x: 12 * hiddenTile.zoom
+                            y: 10 * hiddenTile.zoom
+                            width: 20 * hiddenTile.zoom
+                            height: 20 * hiddenTile.zoom
+                            source: hiddenTile.tile ? hiddenTile.tile.icon : ""
+                            fillMode: Image.PreserveAspectFit
+                            smooth: true
+                            visible: settings.theme_tile_icon_enabled
+                            Accessible.ignored: true
+                            readonly property bool mono: monoTileIcon(source)
+                            layer.enabled: mono
+                            layer.effect: ColorOverlay { color: window.ui.textMuted }
+                        }
+                        Text {
+                            anchors.left: hiddenIcon.visible ? hiddenIcon.right : hiddenCard.left
+                            anchors.leftMargin: (hiddenIcon.visible ? 6 : 12) * hiddenTile.zoom
+                            anchors.right: hiddenCard.right
+                            anchors.rightMargin: 8 + 28 + 4
+                            anchors.verticalCenter: hiddenIcon.verticalCenter
+                            text: hiddenTile.tile ? hiddenTile.tile.name : ""
+                            color: window.ui.textMuted
+                            font.pixelSize: 13 * hiddenTile.zoom
+                            font.weight: Font.Medium
+                            elide: Text.ElideRight
+                            Accessible.ignored: true
+                        }
+                        Text {
+                            id: hiddenValue
+                            anchors.horizontalCenter: hiddenCard.horizontalCenter
+                            y: 34 * hiddenTile.zoom
+                            width: Math.max(40, hiddenCard.width - 20 * hiddenTile.zoom)
+                            height: 50 * hiddenTile.zoom
+                            text: !hiddenTile.tile ? "" : hiddenTile.tile.largeButton ? hiddenTile.tile.largeButtonLabel : hiddenTile.tile.value
+                            color: window.ui.textMuted
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                            font.pointSize: (hiddenTile.tile && hiddenTile.tile.valueFontSize > 0 ? hiddenTile.tile.valueFontSize : 36) * hiddenTile.zoom
+                            fontSizeMode: Text.Fit
+                            minimumPointSize: 10
+                            font.bold: true
+                            Accessible.ignored: true
+                        }
+                        Text {
+                            anchors.top: hiddenValue.bottom
+                            anchors.horizontalCenter: hiddenCard.horizontalCenter
+                            width: hiddenCard.width - 16 * hiddenTile.zoom
+                            height: 26 * hiddenTile.zoom
+                            text: hiddenTile.tile && !hiddenTile.tile.largeButton ? hiddenTile.tile.secondLine : ""
+                            color: window.ui.textMuted
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                            font.pointSize: settings.theme_tile_secondline_textsize * hiddenTile.zoom
+                            fontSizeMode: Text.Fit
+                            minimumPointSize: 7
+                            Accessible.ignored: true
+                        }
+                    }
+                    // "+" where the remove button of the tiles above is, of its size: one place for both
+                    Rectangle {
+                        readonly property real s: Math.min(1, Math.max(hiddenTile.zoom, 0.75))
+                        x: hiddenCard.width - 22 * s - width / 2
+                        y: 22 * s - height / 2
+                        width: 28 * s
+                        height: width
+                        radius: width / 2
+                        color: window.ui.ok
+                        UiIcon {
+                            anchors.centerIn: parent
+                            width: 18 * parent.s
+                            height: width
+                            name: "add"
+                            // the mark of a filled ok/danger badge (there is no okInk)
+                            color: window.ui.dangerInk
+                        }
+                        Accessible.ignored: true
+                    }
+                    Accessible.role: Accessible.Button
+                    Accessible.name: qsTr("Add tile: %1").arg(tileEditName(hiddenTile.tile))
+                    Accessible.focusable: true
+                    Accessible.onPressAction: editAction()
+                }
+            }
+        }
+    }
+
+    // The scrolled area: the page, cut off at its edges. It is as wide as the page, so the shadows
+    // of the outer columns stay. It reaches up under the toolbar, which hangs over the page
+    // (main.qml), so the tiles can take its place once it has slid away. Not while the tiles are
+    // being moved: the toolbar stays then, and moving them needs the grid where the page is
+    Item {
+        id: gridBox
         anchors.fill: parent
-        cellWidth: 175 * settings.ui_zoom / 100
+        anchors.topMargin: window.lockTiles ? 0 : -headerToolbar.contentHeight
+        clip: true
+        // The page background reaches up with it: behind the tiles there the window colour would
+        // show, not the theme one
+        Rectangle {
+            width: parent.width
+            height: gridView.barRoom
+            color: window.ui.modern ? window.ui.bg : settings.theme_background_color
+        }
+    }
+
+    GridView {
+        parent: gridBox
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        // The tiles stretch to fill the row: the space left over by a whole number of columns
+        // is shared between the columns, up to a quarter of the tile width, and what remains
+        // centres the grid. Measured on the page, so the Android insets are excluded.
+        // The grid is exactly as wide as its columns and centred by the anchor above, not
+        // by leftMargin: Qt 5.15 does not recount the columns when leftMargin changes, so
+        // after a resize a row could come out one column short
+        readonly property real tileBaseWidth: 175 * settings.ui_zoom / 100
+        // Every tile is narrower than its cell by tileGap and sits at the cell's left edge, so the
+        // last column ends with the gap: the grid is shifted by half the gap, so the outer margins
+        // are equal. The modern look also adds the page side margin of its other screens (the
+        // "Not connecting?" card, the header): the outer tile edges line up with the card
+        readonly property real tileGap: 5 * settings.ui_zoom / 100
+        readonly property real tileSideMargin: window.ui.modern ? window.contentSideMargin : 0
+        readonly property real tileRowWidth: parent.width - (window.ui.modern ? 2 * tileSideMargin - tileGap : 0)
+        // Columns counted on the whole page, as before the margins: on a 360 dp phone the margins
+        // would leave one column instead of two. The tiles get narrower there instead (165 dp)
+        readonly property int tileColumns: Math.max(1, Math.floor(parent.width / tileBaseWidth))
+        cellWidth: Math.floor(Math.min(tileRowWidth / tileColumns, tileBaseWidth * 1.25))
+        width: tileColumns * cellWidth
+        anchors.horizontalCenterOffset: tileGap / 2
         cellHeight: 130 * settings.ui_zoom / 100
         focus: true
         model: appModel
-        leftMargin: { if(OS_VERSION === "Android") (Screen.width % cellWidth) / 2; else (parent.width % cellWidth) / 2; }
-        anchors.topMargin: (!window.lockTiles ? rootItem.topBarHeight + 30 : 0)
-        interactive: !window.lockTiles
+        // While the tiles are being moved the gap above the first row is part of the content,
+        // so it scrolls away with the tiles instead of staying as an empty band. Modern look: the
+        // tile size row takes its place in the header (editRoom)
+        topMargin: window.lockTiles && !window.ui.modern ? 30 : 0
+        // Modern look: while the support button "?" is in the corner the list goes on under the
+        // last row by the button and its 16 dp margin (main.qml), so at the end it covers no tile
+        bottomMargin: window.ui.modern && window.supportHelpShown ? 56 + 16 : 0
+        // Eased: when the button goes with the list at its end, the tiles glide down by the room
+        // instead of jumping (Flickable fixes contentY at once on a smaller margin)
+        Behavior on bottomMargin { NumberAnimation { duration: 150; easing.type: Easing.OutQuad } }
+        // The room for the toolbar above the Start/Stop row, so at the top it covers nothing, then
+        // the row and the gap under it, part of the content; none while the tiles are being moved
+        // (the row is hidden then and the grid starts below the toolbar).
+        // Modern look: the status line is part of the row, the first row starts under it
+        // (HomeForm modernTilesTop); with the top bar off a smaller gap when the status line is
+        // not shown
+        readonly property real barRoom: window.lockTiles ? 0 : headerToolbar.contentHeight
+        // Modern look, edit mode: the tile size row with 8 above and below it
+        readonly property real editRoom: editSizeCard.height + 16
+        readonly property real rowsRoom: window.lockTiles ? (window.ui.modern ? editRoom : 0)
+                                         : barRoom + (modernControlsShown ? modernTilesTop
+                                                      : rootItem.topBarHeight + (window.ui.modern && !modernInfoShown ? 12 : 30))
+        header: Item {
+            width: gridView.width
+            height: gridView.rowsRoom
+            // Under the tiles, as in the page before: the help text below the row (shown while
+            // searching) reaches down over the tiles. GridView would put the header at z 1, over them
+            z: -1
+            Component.onCompleted: {
+                topBar.parent = this
+                editSizeCard.parent = this
+            }
+        }
+        // Modern look, edit mode: the tiles that are off, below the tiles
+        footer: Item {
+            width: gridView.width
+            height: editAddSection.visible ? editAddSection.height : 0
+            Component.onCompleted: editAddSection.parent = this
+        }
+        // Modern look, edit mode: deep in the tiles to add the page lies more than two rows
+        // below the last tile, and Qt 5.15 GridView loops then: such a jump drops the delegates and
+        // makes the last row again (qquickgridview.cpp v5.15.0:495-510), the cleanup keeps one of
+        // them (588-610), and a new delegate asks for another fill a frame later
+        // (qquickitemview.cpp v5.15.0:1801-1808) - delegates made and dropped for ever, the window never idles.
+        // The same in 6.8.2 (qquickgridview.cpp:481-496). A cache as tall as the section keeps the
+        // tiles within reach, so the jump never comes. Any other room under the tiles in the edit
+        // mode needs to be in here too. 320 - the default of Qt
+        cacheBuffer: editMode && editAddSection.visible
+                     ? Math.max(320, Math.ceil(editAddSection.height + cellHeight)) : 320
+        // The bounds of contentY: the header lies above the first row (originY)
+        function clampContentY(y) {
+            var top = originY - topMargin
+            return Math.max(top, Math.min(originY + contentHeight + bottomMargin - height, y))
+        }
+        // At the top when the tiles get locked or unlocked: stay at the top, with the row or the gap
+        function keepAtTop() {
+            if (contentY <= 0)
+                contentY = -topMargin - rowsRoom
+        }
+        onTopMarginChanged: keepAtTop()
+        // Modern look: the status line comes and goes with a loaded workout, and the room above
+        // the first row with it. Only a list at the top goes to the new top; a scrolled one keeps
+        // its tiles where they are (the first row at the edge of the shown area has contentY <= 0
+        // as well)
+        property real lastRowsRoom: 0
+        onRowsRoomChanged: {
+            if (!window.ui.modern)
+                keepAtTop()
+            else if (contentY <= -topMargin - lastRowsRoom + 1)
+                contentY = -topMargin - rowsRoom
+            lastRowsRoom = rowsRoom
+        }
+        // Modern look before connection: the grid is still empty and the "searching" state
+        // (HomeForm modernEmpty) is in its header: the grid does not scroll then, the state does
+        interactive: !window.lockTiles && !(window.ui.modern && rootItem.labelHelp)
+        // Modern look, edit mode: loc scrolls the grid, which is not interactive; main.cpp (Android)
+        // scrolls it to the item TalkBack moves to, as an interactive one
+        readonly property bool scrolledByPage: editMode
         id: gridView
         objectName: "gridview"
-        onMovementEnded: { headerToolbar.visible = (contentY == 0) || window.lockTiles; }
-        Screen.orientationUpdateMask:  Qt.LandscapeOrientation | Qt.PortraitOrientation
-        Screen.onPrimaryOrientationChanged:{
-            if(OS_VERSION === "Android")
-                gridView.leftMargin = (Screen.width % cellWidth) / 2;
+
+        // Modern look: a thin bar while the tiles move, at the screen edge (the grid is as wide as
+        // its columns and centred: on it the bar would lie over the last column). Qt places the bar
+        // only when its parent is the grid, so x, y and height are set here. Classic look: no bar,
+        // as before
+        ScrollIndicator.vertical: ScrollIndicator {
+            visible: window.ui.modern
+            parent: gridBox
+            x: mirrored ? 0 : gridBox.width - width
+            y: gridView.y
+            height: gridView.height
+        }
+
+        // The app toolbar slides away while the tiles scroll down and comes back as soon as they
+        // scroll up, 1:1 with them (Material "scroll|enterAlways"): it hangs over the grid
+        // (main.qml), so the tiles never move under the finger. scrolledNow, not contentY: at
+        // start originY follows contentY later. Past the top or the end the view only springs
+        // back, which does not move the toolbar, and at the top it is always shown
+        readonly property real scrolledNow: contentY - originY
+        property real lastBarScroll: 0
+        onScrolledNowChanged: {
+            var s = Math.min(Math.max(scrolledNow, 0), Math.max(contentHeight + bottomMargin - height, 0))
+            var d = s - lastBarScroll
+            lastBarScroll = s
+            if (window.lockTiles || barSnap.running)
+                return
+            // Only the user's scrolling (a drag or its flick) moves it: the grid also moves on a
+            // rotation or a resize, with no snap to follow, and left it half shown
+            if (moving)
+                headerToolbar.barShift = Math.max(0, Math.min(headerToolbar.contentHeight, headerToolbar.barShift + d, s))
             else
-                gridView.leftMargin = (parent.width % cellWidth) / 2;
+                headerToolbar.barShift = Math.min(headerToolbar.barShift, s)
+        }
+        // Snap: once the finger is off, a half-shown toolbar goes on to the nearer end (Material
+        // "snap"). Within its room above the Start/Stop row the list goes with it, so the toolbar
+        // never comes to rest over the row: to the top, or to the row under the status bar
+        NumberAnimation { id: barSnap; target: headerToolbar; property: "barShift"; duration: 150; easing.type: Easing.OutQuad }
+        NumberAnimation { id: listSnap; target: gridView; property: "contentY"; duration: 150; easing.type: Easing.OutQuad }
+        onMovementStarted: {
+            barSnap.stop()
+            listSnap.stop()
+        }
+        onMovementEnded: {
+            if (window.lockTiles)
+                return
+            var b = headerToolbar.barShift, h = headerToolbar.contentHeight
+            // the end of the list: with the room under the last row (bottomMargin) while the
+            // support button is shown, or the toolbar snap pulled that row back under the button
+            var maxS = Math.max(contentHeight + bottomMargin - height, 0)
+            var s = Math.min(Math.max(scrolledNow, 0), maxS)
+            if (s > 0 && s < h) {
+                // The toolbar follows the list back to the top by itself (barShift <= s). A list
+                // longer than the page by less than the toolbar ends first: then the toolbar goes
+                // only as far as the list, so the last row stays in view
+                var end = Math.min(h, maxS)
+                var hide = b >= end / 2
+                listSnap.to = originY + (hide ? end : 0)
+                listSnap.start()
+                if (hide) {
+                    barSnap.to = end
+                    barSnap.start()
+                }
+            } else if (b > 0 && b < h) {
+                barSnap.to = b < h / 2 ? 0 : h
+                barSnap.start()
+            }
+        }
+        // Moving the tiles shows the toolbar (main.qml); after it the toolbar starts shown again
+        Connections {
+            target: window
+            function onLockTilesChanged() {
+                listSnap.stop()
+                headerToolbar.barShift = 0
+            }
+        }
+        Screen.orientationUpdateMask:  Qt.LandscapeOrientation | Qt.PortraitOrientation | Qt.InvertedLandscapeOrientation | Qt.InvertedPortraitOrientation
+        Screen.onPrimaryOrientationChanged:{
+            // Nothing to recompute: cellWidth and the grid width follow the page width
         }
 
         Accessible.ignored: true
 
         delegate: Item {
             id: id1
-            width: 170 * settings.ui_zoom / 100
+            width: gridView.cellWidth - gridView.tileGap
             height: 125 * settings.ui_zoom / 100
 
             visible: visibleItem
             Component.onCompleted: console.log("completed " + objectName)
 
-            // VoiceOver accessibility support
+            // VoiceOver accessibility support. The search on the heart rate tile is its own button (heartTap): a press
+            // action here would make every tile clickable for Android, also the ones that do nothing on a tap
             Accessible.role: largeButton ? Accessible.Button : (writable ? Accessible.Pane : Accessible.StaticText)
             Accessible.name: name + (largeButton ? "" : (": " + value))
             Accessible.description: largeButton ? largeButtonLabel : (secondLine !== "" ? secondLine : (writable ? qsTr("Adjustable. Current value: ") + value : qsTr("Current value: ") + value))
@@ -337,8 +1249,370 @@ HomeForm {
 
             transitions: Transition { NumberAnimation { property: "opacity"; duration: 200} }
 
+            // Only the tile of the current look is created: hidden, the other one still kept
+            // its elements and bindings, and its texts took every new value. Switching the
+            // look with the page open replaces the tile
+            Loader {
+                anchors.fill: parent
+                sourceComponent: window.ui.modern ? modernTileComponent : classicTileComponent
+            }
+
+            // The heart rate tile: a tap does what a tap on the Bluetooth icon does – with no machine yet it searches
+            // for it (bluetoothSearchNow(), nothing with one connected), and it looks for the heart rate sensor
+            // (homeform::reconnectHeartRateBelt()): the chosen one again or, with none chosen, one nearby to offer.
+            // Not while the tiles are being moved (loc takes the presses then). Here and not in a tile component:
+            // the same in both looks, over the card of either (rect, modernCard: this size).
+            // For TalkBack and VoiceOver a button after the tile, named by the tile only: its value changes on its own,
+            // and on the other tiles there is no such node
+            MouseArea {
+                id: heartTap
+                width: id1.width - 2 * settings.ui_zoom / 100
+                height: 123 * settings.ui_zoom / 100
+                enabled: identificator === "heart" && !window.lockTiles
+                onClicked: { rootItem.bluetoothSearchNow(); rootItem.reconnectHeartRateBelt(); }
+                Accessible.role: Accessible.Button
+                Accessible.name: name
+                Accessible.focusable: true
+                Accessible.ignored: !enabled
+                Accessible.onPressAction: { if (enabled) { rootItem.bluetoothSearchNow(); rootItem.reconnectHeartRateBelt(); } }
+            }
+
+            // Modern tile: a card with the label and a small icon on top, the value in the
+            // middle, the zone colour as a bar on the left edge and as the value colour
+            Component {
+                id: modernTileComponent
+            Item {
+                id: modernTile
+                anchors.fill: parent
+                readonly property real zoom: settings.ui_zoom / 100
+                // Edit mode: the remove circle and the drag handle get smaller with a tile below 100 %, to
+                // 75 % at most - at a fixed size they covered each other and the value at 50-55 %
+                readonly property real badgeScale: Math.min(1, Math.max(zoom, 0.75))
+                readonly property bool zoned: !largeButton && valueFontColor !== "white"
+
+                // UiFrame, not Rectangle.border: a thin border breaks up on Android
+                UiFrame {
+                    id: modernCard
+                    width: modernTile.width - 2 * modernTile.zoom
+                    height: 123 * modernTile.zoom
+                    radius: 16 * modernTile.zoom
+                    fill: window.ui.surface
+                    stroke: window.ui.alpha(window.ui.textMain, 0.06)
+                    strokeWidth: 1
+                    visible: !largeButton
+                    Accessible.ignored: true
+                }
+
+                Rectangle {
+                    visible: modernTile.zoned
+                    x: 5 * modernTile.zoom
+                    width: 4 * modernTile.zoom
+                    height: modernCard.height - 36 * modernTile.zoom
+                    anchors.verticalCenter: modernCard.verticalCenter
+                    radius: width / 2
+                    color: valueFontColor
+                    Accessible.ignored: true
+                }
+
+                Image {
+                    id: modernIcon
+                    x: 12 * modernTile.zoom
+                    y: 10 * modernTile.zoom
+                    width: 20 * modernTile.zoom
+                    height: 20 * modernTile.zoom
+                    source: icon
+                    fillMode: Image.PreserveAspectFit
+                    smooth: true
+                    visible: settings.theme_tile_icon_enabled && !largeButton
+                    Accessible.ignored: true
+                    readonly property bool mono: monoTileIcon(source)
+                    layer.enabled: mono
+                    layer.effect: ColorOverlay { color: window.ui.textMuted }
+                }
+
+                Text {
+                    anchors.left: modernIcon.visible ? modernIcon.right : modernCard.left
+                    anchors.leftMargin: (modernIcon.visible ? 6 : 12) * modernTile.zoom
+                    anchors.right: modernCard.right
+                    // edit mode: ends before the remove button (8 + 28 + 4)
+                    anchors.rightMargin: editMode ? 8 + 28 + 4 : 10 * modernTile.zoom
+                    anchors.verticalCenter: modernIcon.verticalCenter
+                    text: name
+                    color: window.ui.textMuted
+                    font.pixelSize: 13 * modernTile.zoom
+                    font.weight: Font.Medium
+                    elide: Text.ElideRight
+                    visible: !largeButton
+                    Accessible.ignored: true
+                }
+
+                Text {
+                    id: modernValue
+                    anchors.horizontalCenter: modernCard.horizontalCenter
+                    y: 34 * modernTile.zoom
+                    width: Math.max(40, modernCard.width - (writable ? 100 : 20) * modernTile.zoom)
+                    height: 50 * modernTile.zoom
+                    text: value
+                    color: modernTile.zoned ? window.ui.zoneInk(valueFontColor) : window.ui.textMain
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                    font.pointSize: valueFontSize * modernTile.zoom
+                    fontSizeMode: Text.Fit
+                    minimumPointSize: 10
+                    font.bold: true
+                    visible: !largeButton
+                    Accessible.ignored: true
+                }
+
+                Text {
+                    anchors.top: modernValue.bottom
+                    anchors.horizontalCenter: modernCard.horizontalCenter
+                    width: modernCard.width - 16 * modernTile.zoom
+                    height: 26 * modernTile.zoom
+                    text: secondLine
+                    color: window.ui.textMuted
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                    font.pointSize: settings.theme_tile_secondline_textsize * modernTile.zoom
+                    fontSizeMode: Text.Fit
+                    minimumPointSize: 7
+                    visible: !largeButton
+                    Accessible.ignored: true
+                }
+
+                // "Return to app" in the empty second line of T.Power(W), as on the classic tile
+                RoundButton {
+                    id: modernRelease
+                    objectName: "target_power_release"
+                    text: qsTr("Return to app")
+                    onClicked: rootItem.releaseTargetPower()
+                    visible: identificator === "target_power" && rootItem.targetPowerReleaseVisible && !largeButton
+                    anchors.top: modernValue.bottom
+                    anchors.horizontalCenter: modernCard.horizontalCenter
+                    // over the touch areas of -/+ below (64 x 80 around their circles, down to
+                    // the middle of this button): a tap on its edge returns control, not a step
+                    z: 1
+                    // 32, not 48: the line between the value and the bottom of the card is 39
+                    height: 32 * modernTile.zoom
+                    width: Math.min(implicitWidth, modernCard.width - 16 * modernTile.zoom)
+                    topInset: 0
+                    bottomInset: 0
+                    leftInset: 0
+                    rightInset: 0
+                    font.pointSize: settings.theme_tile_secondline_textsize * modernTile.zoom
+                    background: Rectangle {
+                        radius: height / 2
+                        color: modernRelease.down ? window.ui.alpha(window.ui.accent, 0.35) : window.ui.surfaceHighest
+                    }
+                    contentItem: Text {
+                        text: modernRelease.text
+                        font: modernRelease.font
+                        color: window.ui.textMain
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                        elide: Text.ElideRight
+                    }
+
+                    Accessible.role: Accessible.Button
+                    Accessible.name: text
+                    Accessible.description: qsTr("Give load control back to the app")
+                    Accessible.focusable: true
+                    // edit mode: as the value buttons, nothing (see tileButtonPressed)
+                    Accessible.onPressAction: { if (!editMode) rootItem.releaseTargetPower() }
+                }
+
+                RoundButton {
+                    id: modernMinus
+                    objectName: minusName
+                    autoRepeat: true
+                    visible: writable && !largeButton
+                    // edit mode: loc takes the presses, the value buttons do nothing
+                    // then: dimmed as a disabled control of Material 3
+                    opacity: editMode ? 0.38 : 1
+                    enabled: !editMode
+                    // A touch area of 64 x 80, easier to hit while riding, around the circle as it
+                    // always looked: 32 (a 44 button less the 6 insets of Material), 12 from the
+                    // edge, on the value's centre
+                    x: (6 - 8) * modernTile.zoom
+                    y: modernValue.y + modernValue.height / 2 + 3 * modernTile.zoom - height / 2
+                    width: 64 * modernTile.zoom
+                    height: 80 * modernTile.zoom
+                    topInset: 0
+                    bottomInset: 0
+                    leftInset: 0
+                    rightInset: 0
+                    onClicked: tileButtonPressed("minus", objectName)
+                    background: Item {
+                        Rectangle {
+                            x: 14 * modernTile.zoom
+                            y: parent.height / 2 - 19 * modernTile.zoom
+                            width: 32 * modernTile.zoom
+                            height: 32 * modernTile.zoom
+                            radius: width / 2
+                            color: modernMinus.down ? window.ui.alpha(window.ui.accent, 0.35) : window.ui.surfaceHighest
+                            UiIcon {
+                                anchors.centerIn: parent
+                                width: 22 * modernTile.zoom
+                                height: 22 * modernTile.zoom
+                                name: "remove"
+                                color: window.ui.textMain
+                            }
+                        }
+                    }
+                    contentItem: Item {}
+
+                    Accessible.role: Accessible.Button
+                    Accessible.name: qsTr("Decrease ") + name
+                    Accessible.description: qsTr("Decrease the value of ") + name
+                    Accessible.focusable: true
+                    Accessible.onPressAction: { tileButtonPressed("minus", objectName) }
+                }
+
+                RoundButton {
+                    id: modernPlus
+                    objectName: plusName
+                    autoRepeat: true
+                    visible: writable && !largeButton
+                    opacity: editMode ? 0.38 : 1
+                    enabled: !editMode
+                    // A touch area of 64 x 80, easier to hit while riding, around the circle as it
+                    // always looked: 32 (a 44 button less the 6 insets of Material), 12 from the
+                    // edge, on the value's centre
+                    x: modernCard.width - width + (8 - 6) * modernTile.zoom
+                    y: modernValue.y + modernValue.height / 2 + 3 * modernTile.zoom - height / 2
+                    width: 64 * modernTile.zoom
+                    height: 80 * modernTile.zoom
+                    topInset: 0
+                    bottomInset: 0
+                    leftInset: 0
+                    rightInset: 0
+                    onClicked: tileButtonPressed("plus", objectName)
+                    background: Item {
+                        Rectangle {
+                            x: 18 * modernTile.zoom
+                            y: parent.height / 2 - 19 * modernTile.zoom
+                            width: 32 * modernTile.zoom
+                            height: 32 * modernTile.zoom
+                            radius: width / 2
+                            color: modernPlus.down ? window.ui.alpha(window.ui.accent, 0.35) : window.ui.surfaceHighest
+                            UiIcon {
+                                anchors.centerIn: parent
+                                width: 22 * modernTile.zoom
+                                height: 22 * modernTile.zoom
+                                name: "add"
+                                color: window.ui.textMain
+                            }
+                        }
+                    }
+                    contentItem: Item {}
+
+                    Accessible.role: Accessible.Button
+                    Accessible.name: qsTr("Increase ") + name
+                    Accessible.description: qsTr("Increase the value of ") + name
+                    Accessible.focusable: true
+                    Accessible.onPressAction: { tileButtonPressed("plus", objectName) }
+                }
+
+                RoundButton {
+                    id: modernLargeButton
+                    objectName: identificator
+                    autoRepeat: true
+                    visible: largeButton
+                    // edit mode: does nothing (tileButtonPressed); a screen reader says so
+                    enabled: !editMode
+                    width: modernTile.width - 2 * modernTile.zoom
+                    height: 123 * modernTile.zoom
+                    onClicked: tileButtonPressed("large", objectName)
+                    background: Rectangle {
+                        radius: 16 * modernTile.zoom
+                        color: largeButtonColor
+                        opacity: modernLargeButton.down ? 0.75 : 1
+                    }
+                    contentItem: Text {
+                        text: largeButtonLabel
+                        color: "white"
+                        font.pixelSize: 20 * modernTile.zoom
+                        font.bold: true
+                        wrapMode: Text.WordWrap
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                    }
+
+                    Accessible.role: Accessible.Button
+                    Accessible.name: largeButtonLabel
+                    Accessible.description: name + ": " + largeButtonLabel
+                    Accessible.focusable: true
+                    Accessible.onPressAction: { tileButtonPressed("large", objectName) }
+                }
+
+                // Edit mode: the drag handle in the bottom right corner, over the second
+                // line if it is long (the handle matters more), on a disc of the card colour
+                Rectangle {
+                    visible: editMode
+                    x: modernCard.width - 20 * modernTile.badgeScale - width / 2
+                    y: modernCard.height - 20 * modernTile.badgeScale - height / 2
+                    width: 32 * modernTile.badgeScale
+                    height: width
+                    radius: width / 2
+                    color: largeButton ? "transparent" : window.ui.surface
+                    UiIcon {
+                        anchors.centerIn: parent
+                        width: 24 * modernTile.badgeScale
+                        height: width
+                        name: "drag_indicator"
+                        // "white" as the label of the large button (largeButtonLabel)
+                        color: largeButton ? "white" : window.ui.textMuted
+                    }
+                    Accessible.ignored: true
+                }
+
+                // Edit mode: remove the tile from the page (it goes to the tiles to add).
+                // 48 of touch around a circle of 28, 8 from the top right corner of the card
+                Item {
+                    id: modernRemove
+                    property bool editControl: true
+                    readonly property bool editAdds: false
+                    readonly property int editIndex: index
+                    function editAction() { setTileEnabled(modelData, false, index) }
+                    visible: editMode
+                    // the centre of the circle 22 from the top right corner (smaller with the tile, badgeScale)
+                    x: modernCard.width - 22 * modernTile.badgeScale - width / 2
+                    y: 22 * modernTile.badgeScale - height / 2
+                    width: 48
+                    height: 48
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: 28 * modernTile.badgeScale
+                        height: width
+                        radius: width / 2
+                        // a delete action: the tile leaves the page
+                        color: window.ui.danger
+                        UiIcon {
+                            anchors.centerIn: parent
+                            width: 18 * modernTile.badgeScale
+                            height: width
+                            name: "remove"
+                            // the mark of the delete badge
+                            color: window.ui.dangerInk
+                        }
+                    }
+                    Accessible.role: Accessible.Button
+                    Accessible.name: qsTr("Remove tile: %1").arg(tileEditName(modelData))
+                    Accessible.focusable: true
+                    Accessible.ignored: !visible
+                    Accessible.onPressAction: editAction()
+                }
+            }
+            }
+
+            // Classic tile
+            Component {
+                id: classicTileComponent
+            Item {
+                anchors.fill: parent
+
             Rectangle {
-                width: 168 * settings.ui_zoom / 100
+                width: id1.width - 2 * settings.ui_zoom / 100
                 height: 123 * settings.ui_zoom / 100
                 radius: 3
                 border.width: 1
@@ -372,7 +1646,8 @@ HomeForm {
                 id: myIcon
                 x: 5
                 anchors {
-                         bottom: id1.bottom
+                         // parent, not id1: the classic tile sits in a wrapper filling id1
+                         bottom: parent.bottom
                 }
                 width: 48 * settings.ui_zoom / 100
                 height: 48 * settings.ui_zoom / 100
@@ -425,6 +1700,26 @@ HomeForm {
                 // Ignore for VoiceOver - parent Item handles accessibility
                 Accessible.ignored: true
             }
+            // shown in the empty second line of T.Power(W) while the tile overrides the app's resistance
+            RoundButton {
+                objectName: "target_power_release"
+                text: qsTr("Return to app")
+                onClicked: rootItem.releaseTargetPower()
+                visible: identificator === "target_power" && rootItem.targetPowerReleaseVisible && !largeButton
+                anchors.verticalCenter: secondLineText.verticalCenter
+                anchors.horizontalCenter: parent.horizontalCenter
+                height: 42 * settings.ui_zoom / 100
+                width: Math.min(implicitWidth, parent.width - 12 * settings.ui_zoom / 100)
+                radius: height / 2
+                font.pointSize: settings.theme_tile_secondline_textsize * settings.ui_zoom / 100
+
+                // VoiceOver accessibility
+                Accessible.role: Accessible.Button
+                Accessible.name: text
+                Accessible.description: qsTr("Give load control back to the app")
+                Accessible.focusable: true
+                Accessible.onPressAction: { rootItem.releaseTargetPower() }
+            }
             Text {
                 id: myText
                 anchors {
@@ -451,8 +1746,11 @@ HomeForm {
             RoundButton {
                 objectName: minusName
                 autoRepeat: true
-                text: "-"
-                onClicked: minus_clicked(objectName)
+                // the minus sign, not a hyphen: as wide as the "+" and on the same line
+                text: "−"
+                // the sign is a share of the button, so it grows with Tile size
+                font.pixelSize: Math.round(height * 0.45)
+                onClicked: tileButtonPressed("minus", objectName)
                 visible: writable && !largeButton
                 anchors.top: myValue.top
                 anchors.left: parent.left
@@ -465,13 +1763,14 @@ HomeForm {
                 Accessible.name: qsTr("Decrease ") + name
                 Accessible.description: qsTr("Decrease the value of ") + name
                 Accessible.focusable: true
-                Accessible.onPressAction: { minus_clicked(objectName) }
+                Accessible.onPressAction: { tileButtonPressed("minus", objectName) }
             }
             RoundButton {
                 autoRepeat: true
                 objectName: plusName
                 text: "+"
-                onClicked: plus_clicked(objectName)
+                font.pixelSize: Math.round(height * 0.45)
+                onClicked: tileButtonPressed("plus", objectName)
                 visible: writable && !largeButton
                 anchors.top: myValue.top
                 anchors.right: parent.right
@@ -484,13 +1783,13 @@ HomeForm {
                 Accessible.name: qsTr("Increase ") + name
                 Accessible.description: qsTr("Increase the value of ") + name
                 Accessible.focusable: true
-                Accessible.onPressAction: { plus_clicked(objectName) }
+                Accessible.onPressAction: { tileButtonPressed("plus", objectName) }
             }
             RoundButton {
                 autoRepeat: true
                 objectName: identificator
                 text: largeButtonLabel
-                onClicked: largeButton_clicked(objectName)
+                onClicked: tileButtonPressed("large", objectName)
                 visible: largeButton
                 anchors.fill: rect
                       background: Rectangle {
@@ -504,7 +1803,9 @@ HomeForm {
                 Accessible.name: largeButtonLabel
                 Accessible.description: name + ": " + largeButtonLabel
                 Accessible.focusable: true
-                Accessible.onPressAction: { largeButton_clicked(objectName) }
+                Accessible.onPressAction: { tileButtonPressed("large", objectName) }
+            }
+            }
             }
         }
     }
@@ -517,19 +1818,54 @@ HomeForm {
         property real minHeight: parent.height / 4
         property real maxHeight: parent.height * 3 / 4
         anchors.bottom: parent.bottom
-        clip: true
+        // Modern look: the shadow of the strip falls above the footer, so the chart and the
+        // video clip themselves instead
+        clip: !window.ui.modern
         visible: rootItem.chartFooterVisible || rootItem.videoVisible
 
+        // Modern look: the strip is the top of a bottom sheet holding the chart (T-441) –
+        // surfaceHigh with rounded top corners and a soft shadow above, a pill in the middle;
+        // the whole strip is the touch area. Classic: the purple bar with three lines, as in master
         Rectangle {
             id: dragHandle
-            width: parent.width / 5
-            height: 10
-            color: "#9C27B0"
+            width: window.ui.modern ? parent.width : parent.width / 5
+            height: window.ui.modern ? 16 : 10
+            color: window.ui.modern ? "transparent" : "#9C27B0"
             anchors.top: parent.top
             anchors.horizontalCenter: parent.horizontalCenter
             visible: rootItem.chartFooterVisible || rootItem.videoVisible
 
+            // Rounded at the top only: the lower corners reach under the chart, which covers them
+            Rectangle {
+                visible: window.ui.modern
+                anchors.top: parent.top
+                anchors.left: parent.left
+                anchors.right: parent.right
+                height: parent.height + radius
+                radius: 16
+                color: window.ui.surfaceHigh
+                layer.enabled: visible
+                layer.effect: DropShadow {
+                    transparentBorder: true
+                    horizontalOffset: 0
+                    verticalOffset: -1
+                    radius: 6
+                    samples: 13
+                    color: Qt.rgba(0, 0, 0, window.ui.dark ? 0.45 : 0.10)
+                }
+            }
+
+            Rectangle {
+                visible: window.ui.modern
+                width: 48
+                height: 5
+                radius: height / 2
+                anchors.centerIn: parent
+                color: Qt.rgba(window.ui.textMuted.r, window.ui.textMuted.g, window.ui.textMuted.b, 0.55)
+            }
+
             Canvas {
+                visible: !window.ui.modern
                 anchors.fill: parent
                 onPaint: {
                     var ctx = getContext("2d");
@@ -570,6 +1906,7 @@ HomeForm {
         Rectangle {
             id: chartFooterRectangle
             visible: rootItem.chartFooterVisible
+            clip: window.ui.modern
             anchors.top: dragHandle.bottom
             anchors.left: parent.left
             anchors.right: parent.right
@@ -583,6 +1920,7 @@ HomeForm {
         Rectangle {
             objectName: "footerrectangle"
             visible: rootItem.videoVisible
+            clip: window.ui.modern
             anchors.top: dragHandle.bottom
             anchors.left: parent.left
             anchors.right: parent.right
@@ -631,17 +1969,18 @@ HomeForm {
         height: 63 * settings.ui_zoom / 100
         z: 200
 
-        Rectangle {
+        // UiFrame: in the modern look a thin border breaks up on Android
+        UiFrame {
             anchors.fill: parent
-            radius: 3
-            color: settings.theme_tile_background_color
+            radius: window.ui.modern ? 12 : 3
+            fill: window.ui.modern ? window.ui.surfaceHighest : settings.theme_tile_background_color
             opacity: 0.9
-            border.width: 2
-            border.color: settings.theme_tile_shadow_color
+            strokeWidth: 2
+            stroke: window.ui.modern ? window.ui.accent : settings.theme_tile_shadow_color
 
             Text {
                 anchors.centerIn: parent
-                color: "white"
+                color: window.ui.ink("white")
                 text: loc.tileName
                 font.pointSize: 10 * settings.ui_zoom / 100
                 font.bold: true
@@ -663,13 +2002,10 @@ HomeForm {
             var edgeZone = 80
             if (loc.mouseY > gridView.height - edgeZone) {
                 var factor = (loc.mouseY - (gridView.height - edgeZone)) / edgeZone
-                gridView.contentY = Math.min(
-                    gridView.contentHeight - gridView.height,
-                    gridView.contentY + scrollSpeed * (1 + factor * 2)
-                )
+                gridView.contentY = gridView.clampContentY(gridView.contentY + scrollSpeed * (1 + factor * 2))
             } else if (loc.mouseY < edgeZone) {
                 var factor2 = (edgeZone - loc.mouseY) / edgeZone
-                gridView.contentY = Math.max(0, gridView.contentY - scrollSpeed * (1 + factor2 * 2))
+                gridView.contentY = gridView.clampContentY(gridView.contentY - scrollSpeed * (1 + factor2 * 2))
             } else {
                 running = false
             }
@@ -684,13 +2020,24 @@ HomeForm {
         property real lastScrollY: 0
         property bool isSwiping: false
 
-        function indexAtMouse(mx, my) {
-            var cols = Math.max(1, Math.floor(gridView.width / gridView.cellWidth))
-            var adjustedY = my + gridView.contentY
-            var col = Math.floor(mx / gridView.cellWidth)
+        // forDrop: a drop after the last tile moves it to the end (moveTile() takes an index past
+        // the end); a press there takes no tile
+        function indexAtMouse(mx, my, forDrop) {
+            var cols = gridView.tileColumns
+            // Modern look, edit mode: the header is the tile size row, not a tile
+            if (editMode && my + gridView.contentY < 0) return -1
+            // The gap above the first row counts as the first row
+            var adjustedY = Math.max(0, my + gridView.contentY)
+            var col = Math.floor((mx - gridView.x) / gridView.cellWidth)
+            if (col < 0 || col >= cols) return -1
             var row = Math.floor(adjustedY / gridView.cellHeight)
             var idx = row * cols + col
-            if (idx < 0 || idx >= appModel.count) return -1
+            // appModel is a list of tiles (a JS array in QML): it has length, not count. With
+            // count the check never held, and a press below the last tile (the tiles to add of
+            // the edit mode) read past the end
+            var n = appModel.length !== undefined ? appModel.length : appModel.count
+            if (idx < 0) return -1
+            if (idx >= n) return forDrop ? n : -1
             return idx
         }
 
@@ -699,13 +2046,32 @@ HomeForm {
         anchors.fill: parent
 
         onPressed: {
+            // Modern look, edit mode: a finger on a flicking page stops it, as a Flickable does, and
+            // that tap only stops it: no control under the finger is pressed on release
+            stoppedFlick = editMode && gridView.flicking
+            if (editMode)
+                gridView.cancelFlick()
             lastScrollY = mouseY
+            pressY = mouseY
             isSwiping = false
+            fingerVelocity = 0
+            lastMoveTime = Date.now()
         }
+        // Modern look, edit mode: the speed of the finger in px/s (down > 0), for the flick
+        // on release - the grid is not interactive while the tiles are unlocked, loc scrolls it
+        property real fingerVelocity: 0
+        property real lastMoveTime: 0
+        // where the finger came down: a slow scroll moves less than 5 px between two events
+        property real pressY: 0
+        // where the long press took the tile: the edge scroll starts from there
+        property real holdY: 0
+        // the press stopped a flick of the page (edit mode)
+        property bool stoppedFlick: false
 
         onPressAndHold: {
             if (isSwiping) return
             var idx = indexAtMouse(mouseX, mouseY)
+            holdY = mouseY
             if (idx !== -1) {
                 startIndex = idx
                 newIndex = idx
@@ -719,10 +2085,27 @@ HomeForm {
 
         onReleased: {
             autoScrollTimer.running = false
+            // Modern look, edit mode: a tap that neither moved a tile nor scrolled goes
+            // to the control under it (remove, add, tile size)
+            if (currentId === -1 && !isSwiping && !stoppedFlick && editMode) {
+                var c = editControlAt(gridView.contentItem, mouseX, mouseY)
+                if (c)
+                    c.editAction()
+            }
             if (currentId !== -1) {
-                var idx = indexAtMouse(mouseX, mouseY)
-                if (idx !== -1 && idx !== startIndex)
+                var idx = indexAtMouse(mouseX, mouseY, true)
+                if (idx !== -1 && idx !== startIndex) {
+                    // moveTile() sorts the tiles again and the new appModel puts the grid back at
+                    // its top: the place of the page is kept, as after + and -
+                    if (editMode)
+                        keptContentY = gridView.contentY
                     rootItem.moveTile(tileName, idx, startIndex)
+                }
+            } else if (editMode && isSwiping && Date.now() - lastMoveTime < 100
+                       && Math.abs(fingerVelocity) > 300) {
+                // the page goes on by the speed of the finger (Flickable.flick works on a grid that
+                // is not interactive: qquickflickable.cpp v5.15.0:1843, the same in 6.8.2)
+                gridView.flick(0, fingerVelocity)
             }
             currentId = -1
             startIndex = -1
@@ -730,19 +2113,45 @@ HomeForm {
             isSwiping = false
         }
 
+        // The press taken away (a popup, the app sent to the background): no release comes, so the
+        // edge scroll would run on and the next tap would still carry the held tile
+        onCanceled: {
+            autoScrollTimer.running = false
+            currentId = -1
+            startIndex = -1
+            tileName = ""
+            isSwiping = false
+            stoppedFlick = false
+        }
+
         onPositionChanged: {
             if (currentId === -1) {
                 // No drag in progress: scroll the grid like a normal flick
                 var dy = mouseY - lastScrollY
-                if (Math.abs(dy) > 5) isSwiping = true
-                gridView.contentY = Math.max(0,
-                    Math.min(gridView.contentHeight - gridView.height,
-                             gridView.contentY - dy))
+                if (Math.abs(dy) > 5 || (editMode && Math.abs(mouseY - pressY) > 10)) isSwiping = true
+                gridView.contentY = gridView.clampContentY(gridView.contentY - dy)
+                var now = Date.now()
+                var dt = now - lastMoveTime
+                if (dt > 0) {
+                    // smoothed: one late event must not make or kill a flick
+                    var v = dy * 1000 / dt
+                    fingerVelocity = dt > 100 ? v : 0.6 * v + 0.4 * fingerVelocity
+                }
+                lastMoveTime = now
                 lastScrollY = mouseY
                 return
             }
             var edgeZone = 80
-            if (mouseY > gridView.height - edgeZone || mouseY < edgeZone)
+            var nearBottom = mouseY > gridView.height - edgeZone
+            var nearTop = mouseY < edgeZone
+            // Modern look, edit mode: a tile held by the edge scrolls the page only once the
+            // finger goes on to that edge. A tile of the top row taken by a long press lies in the zone
+            // already, and the timer took the page up to its top while the finger stood still
+            if (editMode) {
+                nearBottom = nearBottom && mouseY > holdY + 16
+                nearTop = nearTop && mouseY < holdY - 16
+            }
+            if (nearBottom || nearTop)
                 autoScrollTimer.running = true
             else
                 autoScrollTimer.running = false
