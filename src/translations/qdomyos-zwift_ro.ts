@@ -2,6 +2,13 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="ro_RO">
 <context>
+    <name>ChartJsTest</name>
+    <message>
+        <source>Close</source>
+        <translation>Închide</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -28,7 +35,7 @@
     <name>Classifica</name>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Închide</translation>
     </message>
 </context>
 <context>
@@ -123,6 +130,22 @@
         <source>Choose a heart rate sensor</source>
         <translation>Alege un senzor de puls</translation>
     </message>
+    <message>
+        <source>Strong signal</source>
+        <translation>Semnal puternic</translation>
+    </message>
+    <message>
+        <source>Good signal</source>
+        <translation>Semnal bun</translation>
+    </message>
+    <message>
+        <source>Fair signal</source>
+        <translation>Semnal acceptabil</translation>
+    </message>
+    <message>
+        <source>Weak signal</source>
+        <translation>Semnal slab</translation>
+    </message>
 </context>
 <context>
     <name>Home</name>
@@ -197,7 +220,7 @@ Would you like to do that now?</source>
     </message>
     <message>
         <source>Light</source>
-        <translation type="unfinished"></translation>
+        <translation>Deschis</translation>
     </message>
     <message>
         <source>Moderate</source>
@@ -289,6 +312,70 @@ Would you like to enable the required services?</source>
         <source>Cancel</source>
         <translation>Anulează</translation>
     </message>
+    <message>
+        <source>Return to app</source>
+        <translation>Înapoi la aplicație</translation>
+    </message>
+    <message>
+        <source>Give load control back to the app</source>
+        <translation>Redă aplicației controlul sarcinii</translation>
+    </message>
+    <message>
+        <source>Auto Resistance is off</source>
+        <translation>Rezistența automată este dezactivată</translation>
+    </message>
+    <message>
+        <source>QZ is not changing the resistance now. Apply: levels from the Resistance, Target R. and preset tiles take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>QZ nu modifică acum rezistența. Aplică: nivelurile din dalele Rezistență, R. țintă și presetări intră în vigoare, iar rezistența automată rămâne dezactivată. Comenzile de la aplicații (de exemplu Zwift) sunt în continuare ignorate.</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>Aplică</translation>
+    </message>
+    <message>
+        <source>Enable Auto Resistance</source>
+        <translation>Activează rezistența automată</translation>
+    </message>
+    <message>
+        <source>Try the new interface?</source>
+        <translation>Încerci noua interfață?</translation>
+    </message>
+    <message>
+        <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
+        <translation>QZ are un aspect nou pentru ecranul principal, meniul lateral, setări și asistent. Poți reveni oricând din Setări &gt; Opțiuni generale ale interfeței.</translation>
+    </message>
+    <message>
+        <source>Tile size</source>
+        <translation>Dimensiunea panourilor</translation>
+    </message>
+    <message>
+        <source>Tiles per row: %1</source>
+        <translation>Panouri pe rând: %1</translation>
+    </message>
+    <message>
+        <source>Larger tiles</source>
+        <translation>Panouri mai mari</translation>
+    </message>
+    <message>
+        <source>Smaller tiles</source>
+        <translation>Panouri mai mici</translation>
+    </message>
+    <message>
+        <source>Available tiles</source>
+        <translation>Panouri disponibile</translation>
+    </message>
+    <message>
+        <source>Tap a tile to add it at the end</source>
+        <translation>Atingeți un panou pentru a-l adăuga la sfârșit</translation>
+    </message>
+    <message>
+        <source>Add tile: %1</source>
+        <translation>Adaugă panoul: %1</translation>
+    </message>
+    <message>
+        <source>Remove tile: %1</source>
+        <translation>Elimină panoul: %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -339,6 +426,14 @@ Would you like to enable the required services?</source>
     <message>
         <source>Not connecting?</source>
         <translation>Nu se conectează?</translation>
+    </message>
+    <message>
+        <source>Equipment not found</source>
+        <translation>Echipamentul nu a fost găsit</translation>
+    </message>
+    <message>
+        <source>Turn on your bike, treadmill or rower, then tap the Bluetooth icon at the top to search again.</source>
+        <translation>Pornește bicicleta, banda de alergare sau aparatul de vâslit, apoi apasă pictograma Bluetooth de sus pentru a căuta din nou.</translation>
     </message>
 </context>
 <context>
@@ -542,7 +637,7 @@ Would you like to enable the required services?</source>
     <name>PreviewChart</name>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Închide</translation>
     </message>
 </context>
 <context>
@@ -1099,6 +1194,10 @@ Do you want to update QZ settings?</source>
         <translation>Nu s-a găsit niciun senzor de puls în apropiere. Asigură-te că este pornit și transmite ritmul cardiac.</translation>
     </message>
     <message>
+        <source>Coach S connected!</source>
+        <translation>Coach S conectat!</translation>
+    </message>
+    <message>
         <source>DirCon port %1 is already in use. Check Fake Device settings or other apps, then restart QZ.</source>
         <translation>Portul DirCon %1 este deja utilizat. Verificați setările dispozitivelor simulate sau alte aplicații, apoi reporniți QZ.</translation>
     </message>
@@ -1111,7 +1210,7 @@ Do you want to update QZ settings?</source>
     <name>QPlatformTheme</name>
     <message>
         <source>OK</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">OK</translation>
     </message>
     <message>
         <source>Save</source>
@@ -1123,7 +1222,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Open</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Deschide</translation>
     </message>
     <message>
         <source>&amp;Yes</source>
@@ -1155,7 +1254,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Închide</translation>
     </message>
     <message>
         <source>Cancel</source>
@@ -1171,7 +1270,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Apply</source>
-        <translation type="unfinished"></translation>
+        <translation>Aplică</translation>
     </message>
     <message>
         <source>Reset</source>
@@ -1327,6 +1426,21 @@ Do you want to update QZ settings?</source>
     </message>
 </context>
 <context>
+    <name>SwagBagItem</name>
+    <message>
+        <source>Purchasing...</source>
+        <translation>Se cumpără...</translation>
+    </message>
+    <message>
+        <source>Purchase Failed</source>
+        <translation>Achiziția a eșuat</translation>
+    </message>
+    <message>
+        <source>Purchase Succeeded</source>
+        <translation>Achiziție reușită</translation>
+    </message>
+</context>
+<context>
     <name>SwagBagView</name>
     <message>
         <source>Hi! Do you know that QZ is just an Open Source Indie App?&lt;br&gt;&lt;br&gt;No Big Companies are running this!&lt;br&gt;The &quot;Swag Bag&quot; is a way to support the ongoing development, maintenance and support of QZ Fitness!</source>
@@ -1382,10 +1496,6 @@ Do you want to update QZ settings?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Training programs (*.xml *.zwo *.mrc *.erg *.json *.xsr)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>All files (*)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1409,15 +1519,15 @@ Do you want to update QZ settings?</source>
         <source>Other folders</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Training programs</source>
+        <translation>Programe de antrenament</translation>
+    </message>
 </context>
 <context>
     <name>TrainingProgramsListJS</name>
     <message>
         <source>Please choose a file</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Training programs (*.xml *.zwo *.mrc *.erg *.json *.xsr)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1454,7 +1564,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Delete</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Șterge</translation>
     </message>
     <message>
         <source>Start Workout</source>
@@ -1480,6 +1590,10 @@ Do you want to update QZ settings?</source>
         <source>Show more</source>
         <translation>Afișează mai mult</translation>
     </message>
+    <message>
+        <source>Training programs</source>
+        <translation>Programe de antrenament</translation>
+    </message>
 </context>
 <context>
     <name>UiMessageDialog</name>
@@ -1498,6 +1612,17 @@ Do you want to update QZ settings?</source>
     <message>
         <source>Cancel</source>
         <translation>Anulează</translation>
+    </message>
+</context>
+<context>
+    <name>UiProgress</name>
+    <message>
+        <source>Restoring files of the previous installation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restoring files of the previous installation: %1 of %2</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -1527,17 +1652,6 @@ Do you want to update QZ settings?</source>
     </message>
 </context>
 <context>
-    <name>UiProgress</name>
-    <message>
-        <source>Restoring files of the previous installation</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Restoring files of the previous installation: %1 of %2</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
     <name>WebIntervalsICUAuth</name>
     <message>
         <source>Your Intervals.icu account is now connected!&lt;br&gt;&lt;br&gt;When you will press STOP on QZ a file&lt;br&gt;will be automatically uploaded to Intervals.icu!</source>
@@ -1562,7 +1676,7 @@ Do you want to update QZ settings?</source>
     <name>WebTranslations</name>
     <message>
         <source>OK</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">OK</translation>
     </message>
     <message>
         <source>Cancel</source>
@@ -1586,7 +1700,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Delete</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Șterge</translation>
     </message>
     <message>
         <source>Load</source>
@@ -1630,27 +1744,27 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Yes</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Da</translation>
     </message>
     <message>
         <source>No</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Nu</translation>
     </message>
     <message>
         <source>Bike</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Bicicletă</translation>
     </message>
     <message>
         <source>Treadmill</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Bandă de alergare</translation>
     </message>
     <message>
         <source>Elliptical</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Eliptică</translation>
     </message>
     <message>
         <source>Rower</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Aparat de vâslit</translation>
     </message>
     <message>
         <source>Workout Editor</source>
@@ -2042,6 +2156,11 @@ Do you want to update QZ settings?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>On one chart:</source>
+        <extracomment>Workout charts: before the chips that put the selected metrics together on one chart.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Avg Output</source>
         <extracomment>Chart summary: average power during the workout, in watts.</extracomment>
         <translation type="unfinished"></translation>
@@ -2111,6 +2230,25 @@ Do you want to update QZ settings?</source>
     <message>
         <source>Target Incline</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Heart Rate Distribution</source>
+        <translation>Distribuția pulsului</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <extracomment>Chart title: the best average power the user held for 5 seconds, 1 minute, 20 minutes and so on.</extracomment>
+        <translation>Curba de putere</translation>
+    </message>
+    <message>
+        <source>{value} s</source>
+        <extracomment>Duration on the power curve axis, for example &quot;15 s&quot;. Keep {value}.</extracomment>
+        <translation>{value} s</translation>
+    </message>
+    <message>
+        <source>{value} min</source>
+        <extracomment>Duration on the power curve axis, for example &quot;20 min&quot;. Keep {value}.</extracomment>
+        <translation>{value} min</translation>
     </message>
     <message>
         <source>Peloton Workout in progress!</source>
@@ -2400,7 +2538,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Închide</translation>
     </message>
     <message>
         <source>Start/Pause</source>
@@ -2408,7 +2546,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Stop</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Oprește</translation>
     </message>
     <message>
         <source>Auto Resistance</source>
@@ -2512,6 +2650,18 @@ Do you want to update QZ settings?</source>
         <extracomment>Workout editor, &quot;HR PID actuator&quot; option: use the global &quot;PID HR actuator&quot; setting.</extracomment>
         <translation>Implicit</translation>
     </message>
+    <message>
+        <source>Full screen</source>
+        <translation>Ecran complet</translation>
+    </message>
+    <message>
+        <source>Exit full screen</source>
+        <translation>Ieși din ecranul complet</translation>
+    </message>
+    <message>
+        <source>Swipe left or right to switch charts</source>
+        <translation>Glisează la stânga sau la dreapta pentru a schimba graficele</translation>
+    </message>
 </context>
 <context>
     <name>Wizard</name>
@@ -2555,7 +2705,7 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Back</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Înapoi</translation>
     </message>
     <message>
         <source>Choose your preferred app</source>
@@ -2655,11 +2805,11 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Zwift Click</source>
-        <translation type="unfinished"></translation>
+        <translation>Zwift Click</translation>
     </message>
     <message>
         <source>Zwift Play</source>
-        <translation type="unfinished"></translation>
+        <translation>Zwift Play</translation>
     </message>
     <message>
         <source>Correct startup phase:
@@ -2689,7 +2839,7 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Închide</translation>
     </message>
     <message>
         <source>Select Your Fitness Device</source>
@@ -2745,19 +2895,19 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Bike</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Bicicletă</translation>
     </message>
     <message>
         <source>Treadmill</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Bandă de alergare</translation>
     </message>
     <message>
         <source>Rower</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Aparat de vâslit</translation>
     </message>
     <message>
         <source>Elliptical</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Eliptică</translation>
     </message>
     <message>
         <source>Other app</source>
@@ -2814,6 +2964,18 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>kg</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Your equipment, units and profile, step by step</source>
+        <translation>Echipamentul, unitățile și profilul tău, pas cu pas</translation>
+    </message>
+    <message>
+        <source>Pick a topic and go straight to its settings</source>
+        <translation>Alege un subiect și accesează direct setările sale</translation>
+    </message>
+    <message>
+        <source>Close the wizard</source>
+        <translation>Închide asistentul</translation>
     </message>
 </context>
 <context>
@@ -2921,17 +3083,8 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Importing workouts...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Processing workout files...
-This may take a few moments on first startup.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Delete</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Șterge</translation>
     </message>
     <message>
         <source>Success</source>
@@ -3039,7 +3192,7 @@ This may take a few moments on first startup.</source>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Închide</translation>
     </message>
     <message>
         <source>Filter by date</source>
@@ -3101,6 +3254,22 @@ This may take a few moments on first startup.</source>
         <source>has a workout</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Calendar</source>
+        <translation>Calendar</translation>
+    </message>
+    <message>
+        <source>No workouts on this day</source>
+        <translation>Niciun antrenament în această zi</translation>
+    </message>
+    <message>
+        <source>No workouts yet</source>
+        <translation>Încă nu există antrenamente</translation>
+    </message>
+    <message>
+        <source>Finished workouts appear here: open one to see its charts.</source>
+        <translation>Antrenamentele finalizate apar aici: deschide unul pentru a vedea graficele.</translation>
+    </message>
 </context>
 <context>
     <name>charts</name>
@@ -3159,6 +3328,14 @@ This may take a few moments on first startup.</source>
         <source>Offset</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Decrease the offset of gear %1</source>
+        <translation>Micșorează decalajul treptei %1</translation>
+    </message>
+    <message>
+        <source>Increase the offset of gear %1</source>
+        <translation>Mărește decalajul treptei %1</translation>
+    </message>
 </context>
 <context>
     <name>custominclinationresistance</name>
@@ -3185,6 +3362,18 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Reset Example</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Decrease %1</source>
+        <translation>Micșorează %1</translation>
+    </message>
+    <message>
+        <source>Increase %1</source>
+        <translation>Mărește %1</translation>
+    </message>
+    <message>
+        <source>Remove the point at inclination %1</source>
+        <translation>Elimină punctul de la înclinația %1</translation>
     </message>
 </context>
 <context>
@@ -3264,6 +3453,10 @@ This may take a few moments on first startup.</source>
 </context>
 <context>
     <name>homeform</name>
+    <message>
+        <source>No enabled metrics</source>
+        <translation>Niciun indicator activat</translation>
+    </message>
     <message>
         <source>Speed (%1/h)</source>
         <translation type="unfinished"></translation>
@@ -3447,11 +3640,30 @@ This may take a few moments on first startup.</source>
     </message>
     <message>
         <source>Cruise</source>
-        <translation type="unfinished"></translation>
+        <translation>Croazieră</translation>
     </message>
     <message>
         <source>Climb</source>
-        <translation type="unfinished"></translation>
+        <translation>Urcare</translation>
+    </message>
+    <message>
+        <source>Sprint</source>
+        <translation>Sprint</translation>
+    </message>
+    <message>
+        <source>Gear +</source>
+        <extracomment>Button tile on the home page: one virtual gear up</extracomment>
+        <translation>Treaptă +</translation>
+    </message>
+    <message>
+        <source>Gear -</source>
+        <extracomment>Button tile on the home page: one virtual gear down</extracomment>
+        <translation>Treaptă -</translation>
+    </message>
+    <message>
+        <source>ERG MODE</source>
+        <extracomment>Button tile on the home page: turns the ERG mode (the trainer holds the target power) on and off</extracomment>
+        <translation>MOD ERG</translation>
     </message>
     <message>
         <source>Power Avg</source>
@@ -3482,8 +3694,41 @@ This may take a few moments on first startup.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Heat Zone %1</source>
+        <extracomment>Tile title: time spent in heat zone %1, from a CORE body temperature sensor</extracomment>
+        <translation>Zonă termică %1</translation>
+    </message>
+    <message>
+        <source>Core Temp</source>
+        <extracomment>Tile title: core body temperature, from a CORE sensor</extracomment>
+        <translation>Temp. corp</translation>
+    </message>
+    <message>
+        <source>HR Zone %1</source>
+        <extracomment>Tile title: time spent in heart rate zone %1 only</extracomment>
+        <translation>Zonă puls %1</translation>
+    </message>
+    <message>
+        <source>HR Zone %1+</source>
+        <extracomment>Tile title: time spent in heart rate zone %1 and in the zones above it</extracomment>
+        <translation>Zonă puls %1+</translation>
+    </message>
+    <message>
+        <source>Stroke Rate</source>
+        <translation>Ritm vâslire</translation>
+    </message>
+    <message>
+        <source>Sequence</source>
+        <extracomment>Tile title on a jump rope: jumps in a row without a miss</extracomment>
+        <translation>Sărituri la rând</translation>
+    </message>
+    <message>
+        <source>Jumps Count</source>
+        <translation>Sărituri</translation>
+    </message>
+    <message>
         <source>Stop</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Oprește</translation>
     </message>
     <message>
         <source>Start</source>
@@ -3714,6 +3959,22 @@ This may take a few moments on first startup.</source>
     <message>
         <source>speed changed to</source>
         <extracomment>Text-to-speech: spoken before the new speed value, e.g. &quot;speed changed to&quot; + &quot;12.5&quot; + &quot; kilometers per hour&quot;. Must read naturally when the number follows.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start pressed</source>
+        <extracomment>Text-to-speech: spoken when the workout is started or resumed with the Start button.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop pressed</source>
+        <extracomment>Text-to-speech: spoken when the workout is stopped with the Stop button.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>en</source>
+        <comment>TTS voice language</comment>
+        <extracomment>Text-to-speech: not a word to translate - the code of the language of this translation, such as &quot;de&quot;, &quot;pt_BR&quot; or &quot;zh_CN&quot;. The voice that reads the translated texts aloud is chosen by it.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4179,9 +4440,29 @@ This may take a few moments on first startup.</source>
         <extracomment>Android notification: title shown while QZ works in the background.</extracomment>
         <translation>QZ rulează</translation>
     </message>
+    <message>
+        <source>Bluetooth is off</source>
+        <translation>Bluetooth este dezactivat</translation>
+    </message>
+    <message>
+        <source>Connecting to %1...</source>
+        <translation>Conectare la %1...</translation>
+    </message>
+    <message>
+        <source>The workout was opened but could not be saved.</source>
+        <translation>Antrenamentul a fost deschis, dar nu a putut fi salvat.</translation>
+    </message>
+    <message>
+        <source>This workout sport does not match the connected device.</source>
+        <translation>Sportul acestui antrenament nu corespunde dispozitivului conectat.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
+    <message>
+        <source>Floating Metrics (Picture in Picture)</source>
+        <translation>Indicatori flotanți (imagine în imagine)</translation>
+    </message>
     <message>
         <source>qDomyos-Zwift</source>
         <translation type="unfinished"></translation>
@@ -4219,10 +4500,6 @@ restart the app.</source>
     </message>
     <message>
         <source>Select a device</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>The list refreshes automatically every 10 seconds.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4410,10 +4687,6 @@ In the next window, allow access to the QZ folder.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Disabled</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Camera Cutout</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4498,11 +4771,11 @@ Do you want to switch to the classic Bluetooth bridge for this session?</source>
     </message>
     <message>
         <source>Yes</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Da</translation>
     </message>
     <message>
         <source>No</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Nu</translation>
     </message>
     <message>
         <source>Connection lost in the background</source>
@@ -4653,6 +4926,34 @@ Dacă alegi Nu, QZ activează Without Wheel Diameter Protocol (Setări &gt; Opț
     <message>
         <source>Services</source>
         <translation>Servicii</translation>
+    </message>
+    <message>
+        <source>Fake device (%1) is active. If this was unintentional, disable it in Settings.</source>
+        <translation>Dispozitivul simulat (%1) este activ. Dacă acest lucru nu a fost intenționat, dezactivează-l din Setări.</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Bicicletă</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Bandă de alergare</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Eliptică</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Aparat de vâslit</translation>
+    </message>
+    <message>
+        <source>Try the new interface</source>
+        <translation>Încearcă noua interfață</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Gata</translation>
     </message>
 </context>
 <context>
@@ -4937,7 +5238,7 @@ Dacă alegi Nu, QZ activează Without Wheel Diameter Protocol (Setări &gt; Opț
     </message>
     <message>
         <source>OK</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">OK</translation>
     </message>
     <message>
         <source>Setting saved!</source>
@@ -4945,6 +5246,42 @@ Dacă alegi Nu, QZ activează Without Wheel Diameter Protocol (Setări &gt; Opț
     </message>
     <message>
         <source>App Language:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Setting reset</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Settings reset: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Heart Rate Distribution Chart Position</source>
+        <translation>Poziția graficului distribuției pulsului</translation>
+    </message>
+    <message>
+        <source>Power Curve Chart Position</source>
+        <translation>Poziția graficului curbei de putere</translation>
+    </message>
+    <message>
+        <source>Pace Chart Position</source>
+        <translation>Poziția graficului ritmului</translation>
+    </message>
+    <message>
+        <source>Reset all</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reset changed settings?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Settings that go back to their default values: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reset</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -5831,6 +6168,18 @@ Dacă alegi Nu, QZ activează Without Wheel Diameter Protocol (Setări &gt; Opț
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Heart Rate Distribution</source>
+        <translation>Distribuția pulsului</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <translation>Curba de putere</translation>
+    </message>
+    <message>
+        <source>Pace</source>
+        <translation>Ritm</translation>
+    </message>
+    <message>
         <source>iOS Live Activity Left Metric:</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6135,7 +6484,7 @@ Dacă alegi Nu, QZ activează Without Wheel Diameter Protocol (Setări &gt; Opț
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>If you want to send metrics to your Garmin device from your Mac, enable this. Otherwise leave it disabled.</source>
+        <source>Lets your Garmin or another sports watch use QZ as a Bluetooth sensor: a foot pod with a treadmill, a power meter with a bike (on Android, also turn on Bike Power Sensor). The watch needs a Bluetooth pairing with the phone or tablet that runs QZ: if it does not find QZ, pair them once, then add the sensor on the watch and accept the pairing request. If Garmin Connect on the same phone is linked to the watch, force stop it two or three times while the watch is connecting; a separate phone or tablet without Garmin Connect is easier. While QZ works as a sensor for the watch, Zwift over Bluetooth sees it only as a foot pod or a power meter, not as a machine it can control.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -6941,6 +7290,14 @@ Please enter it below:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Strava Synthetic GPS Track</source>
+        <translation>Traseu GPS sintetic Strava</translation>
+    </message>
+    <message>
+        <source>Write a synthetic GPS track to virtual activities without GPS. Strava may then show elevation, but the route is not real.</source>
+        <translation>Adaugă un traseu GPS sintetic activităților virtuale fără GPS. Strava poate afișa diferența de nivel, dar traseul nu este real.</translation>
+    </message>
+    <message>
         <source>Append the Virtual Tag to the Strava Activity</source>
         <translation type="unfinished"></translation>
     </message>
@@ -7378,7 +7735,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Zwift Click</source>
-        <translation type="unfinished"></translation>
+        <translation>Zwift Click</translation>
     </message>
     <message>
         <source>Use it to change the gears on QZ!</source>
@@ -7386,7 +7743,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Zwift Play</source>
-        <translation type="unfinished"></translation>
+        <translation>Zwift Play</translation>
     </message>
     <message>
         <source>Also for Elite Square. Use it to change the gears on QZ!</source>
@@ -8488,6 +8845,219 @@ Default: A = -0.96, B = 1.33</source>
         <source>Use Console Gears</source>
         <translation>Folosește treptele consolei</translation>
     </message>
+    <message>
+        <source>Reset section?</source>
+        <translation>Resetezi secțiunea?</translation>
+    </message>
+    <message>
+        <source>Settings in “%2” that go back to their default values: %1</source>
+        <translation>Setările din „%2” care vor reveni la valorile implicite: %1</translation>
+    </message>
+    <message>
+        <source>Reset section</source>
+        <translation>Resetează secțiunea</translation>
+    </message>
+    <message>
+        <source>Treadmill Calories from Walking/Running Model</source>
+        <translation>Caloriile benzii de alergare din modelul mers/alergare</translation>
+    </message>
+    <message>
+        <source>Treadmills whose console does not report calories. Calories come from belt speed, incline and your weight, height, age and sex, using a walking model below your walk-to-run speed (set by your height) and a running model above it. Turn off to use the power-based value instead. A console that reports calories, an external power sensor (Stryd etc.), and Calculate Calories from Heart Rate when it is on, still take priority.</source>
+        <translation>Pentru benzi a căror consolă nu raportează caloriile. Caloriile sunt calculate din viteza benzii, înclinație, greutate, înălțime, vârstă și sex, folosind un model de mers sub viteza de trecere de la mers la alergare (stabilită de înălțime) și un model de alergare peste aceasta. Dezactivează pentru a folosi valoarea bazată pe putere. Consola care raportează calorii, un senzor de putere extern (Stryd etc.) și calculul caloriilor din puls, dacă este activat, au în continuare prioritate.</translation>
+    </message>
+    <message>
+        <source>Trixter X-Dream Bike Options (Windows/Linux only)</source>
+        <translation>Opțiuni bicicletă Trixter X-Dream (doar Windows/Linux)</translation>
+    </message>
+    <message>
+        <source>Trixter X-Dream Bike Enabled</source>
+        <translation>Bicicletă Trixter X-Dream activată</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable detection of the Trixter X-Dream Bike. Not supported in iOS.</source>
+        <translation>Activează sau dezactivează detectarea bicicletei Trixter X-Dream. Nu este acceptată pe iOS.</translation>
+    </message>
+    <message>
+        <source>Initial connection timeout (ms)</source>
+        <translation>Timp limită pentru conexiunea inițială (ms)</translation>
+    </message>
+    <message>
+        <source>The number of milliseconds the app will wait for data from the bike when searching a port.</source>
+        <translation>Numărul de milisecunde în care aplicația așteaptă date de la bicicletă când caută un port.</translation>
+    </message>
+    <message>
+        <source>The number of milliseconds the app will wait for data from the bike when searching a port : </source>
+        <translation>Numărul de milisecunde în care aplicația așteaptă date de la bicicletă când caută un port : </translation>
+    </message>
+    <message>
+        <source>Heart Rate Signal Enabled</source>
+        <translation>Semnal de ritm cardiac activat</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable the heart rate signal.</source>
+        <translation>Activează sau dezactivează semnalul de ritm cardiac.</translation>
+    </message>
+    <message>
+        <source>Steering Enabled</source>
+        <translation>Direcție activată</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable steering.</source>
+        <translation>Activează sau dezactivează direcția.</translation>
+    </message>
+    <message>
+        <source>Steering Calibration (Use values from Steering Tile with default calibration)</source>
+        <translation>Calibrarea direcției (folosește valorile din dala Direcție cu calibrarea implicită)</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% left.</source>
+        <translation>Unghiul necalibrat al direcției corespunzător poziției 100% la stânga.</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% left : </source>
+        <translation>Unghiul necalibrat al direcției corespunzător poziției 100% la stânga : </translation>
+    </message>
+    <message>
+        <source>Leftmost unadjusted steering angle to be mapped to 0 degrees.</source>
+        <translation>Unghiul necalibrat din extrema stângă care va corespunde valorii de 0 grade.</translation>
+    </message>
+    <message>
+        <source>Leftmost unadjusted steering angle to be mapped to 0 degrees : </source>
+        <translation>Unghiul necalibrat din extrema stângă care va corespunde valorii de 0 grade : </translation>
+    </message>
+    <message>
+        <source>Rightmost unadjusted steering angle to be mapped to 0 degrees.</source>
+        <translation>Unghiul necalibrat din extrema dreaptă care va corespunde valorii de 0 grade.</translation>
+    </message>
+    <message>
+        <source>Rightmost unadjusted steering angle to be mapped to 0 degrees : </source>
+        <translation>Unghiul necalibrat din extrema dreaptă care va corespunde valorii de 0 grade : </translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% right.</source>
+        <translation>Unghiul necalibrat al direcției corespunzător poziției 100% la dreapta.</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% right : </source>
+        <translation>Unghiul necalibrat al direcției corespunzător poziției 100% la dreapta : </translation>
+    </message>
+    <message>
+        <source>Modern interface</source>
+        <translation>Interfață modernă</translation>
+    </message>
+    <message>
+        <source>New look of the main screen, the side menu, the settings and the wizard. Turn it off to get the classic look back.</source>
+        <translation>Aspect nou pentru ecranul principal, meniul lateral, setări și asistent. Dezactivează pentru a reveni la aspectul clasic.</translation>
+    </message>
+    <message>
+        <source>Appearance</source>
+        <translation>Aspect</translation>
+    </message>
+    <message>
+        <source>As on the phone</source>
+        <translation>Ca pe telefon</translation>
+    </message>
+    <message>
+        <source>Dark</source>
+        <translation>Întunecat</translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <extracomment>Colour theme: the light one (not &quot;easy&quot; as in the effort scale)</extracomment>
+        <translation>Deschis</translation>
+    </message>
+    <message>
+        <source>Theme</source>
+        <translation>Temă</translation>
+    </message>
+    <message>
+        <source>Graphite</source>
+        <translation>Grafit</translation>
+    </message>
+    <message>
+        <source>Black / white</source>
+        <translation>Negru / alb</translation>
+    </message>
+    <message>
+        <source>Midnight blue</source>
+        <translation>Albastru de noapte</translation>
+    </message>
+    <message>
+        <source>Accent color</source>
+        <translation>Culoare de accent</translation>
+    </message>
+    <message>
+        <source>Violet</source>
+        <translation>Violet</translation>
+    </message>
+    <message>
+        <source>Blue</source>
+        <translation>Albastru</translation>
+    </message>
+    <message>
+        <source>Teal</source>
+        <translation>Turcoaz</translation>
+    </message>
+    <message>
+        <source>Green</source>
+        <translation>Verde</translation>
+    </message>
+    <message>
+        <source>Orange</source>
+        <translation>Portocaliu</translation>
+    </message>
+    <message>
+        <source>Pink</source>
+        <translation>Roz</translation>
+    </message>
+    <message>
+        <source>Smooth Chart Lines:</source>
+        <translation>Netezirea liniilor graficelor:</translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <translation>Automat</translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation>%1 s</translation>
+    </message>
+    <message>
+        <source>On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.</source>
+        <translation>Pe pagina Grafice, în graficul live de pe ecranul principal și în graficele din e-mailul antrenamentului, afișează puterea, cadența și viteza ca medie mobilă în intervalul ales, în locul valorilor brute pe secundă. În graficul live se folosește media ultimelor secunde până la fiecare punct. Automat: 3 secunde în timpul antrenamentului; după Oprire, 3 secunde plus 2 pentru fiecare 30 de minute complete de antrenament, până la 15. Mediile, maximele, zonele, distribuția puterii și fișierul FIT folosesc în continuare valorile brute. Implicit este dezactivat.</translation>
+    </message>
+    <message>
+        <source>Virtual Gearing Profile</source>
+        <translation>Profil de viteze virtuale</translation>
+    </message>
+    <message>
+        <source>Mixed Terrain (1×24)</source>
+        <translation>Teren mixt (1×24)</translation>
+    </message>
+    <message>
+        <source>Flat</source>
+        <translation>Plat</translation>
+    </message>
+    <message>
+        <source>All-Arounder</source>
+        <translation>Universal</translation>
+    </message>
+    <message>
+        <source>Climbing</source>
+        <translation>Urcare</translation>
+    </message>
+    <message>
+        <source>Select the same sequential gearing profile as in Rouvy.</source>
+        <translation>Selectează același profil de schimbare secvențială a vitezelor ca în Rouvy.</translation>
+    </message>
+    <message>
+        <source>Use Zwift Right Controller Only</source>
+        <translation>Folosește doar controlerul Zwift din dreapta</translation>
+    </message>
+    <message>
+        <source>Doesn't require a Zwift unlock.</source>
+        <translation>Nu necesită deblocarea Zwift.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -8517,7 +9087,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Stop</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Oprește</translation>
     </message>
     <message>
         <source>Lap</source>
@@ -8652,7 +9222,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>OK</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">OK</translation>
     </message>
     <message>
         <source>Setting saved!</source>
@@ -9318,7 +9888,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>OK</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">OK</translation>
     </message>
     <message>
         <source>Setting saved!</source>
@@ -9500,7 +10070,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>OK</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">OK</translation>
     </message>
     <message>
         <source>Setting saved!</source>

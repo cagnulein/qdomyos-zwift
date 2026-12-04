@@ -136,6 +136,8 @@
 		870C72652E91565E00DC8A84 /* ios_liveactivity.mm in Compile Sources */ = {isa = PBXBuildFile; fileRef = 870C72632E91565E00DC8A84 /* ios_liveactivity.mm */; };
 		87CA0A012F11000000C0FF01 /* support_email.mm in Compile Sources */ = {isa = PBXBuildFile; fileRef = 87CA0A022F11000000C0FF01 /* support_email.mm */; };
 		87BA10032F0000010000BA03 /* ios_background_keepalive.mm in Compile Sources */ = {isa = PBXBuildFile; fileRef = 87BA10022F0000010000BA02 /* ios_background_keepalive.mm */; };
+		87BA10132F0000010000BA03 /* ios_floating_metrics.mm in Compile Sources */ = {isa = PBXBuildFile; fileRef = 87BA10122F0000010000BA02 /* ios_floating_metrics.mm */; };
+		87BA10142F0000010000BA04 /* AVKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 87BA10152F0000010000BA05 /* AVKit.framework */; };
 		870F72D62FDEC0FD00181280 /* webtranslation.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 870F72D52FDEC0FD00181280 /* webtranslation.cpp */; };
 		8710706C29C48AEA0094D0F3 /* handleurl.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 8710706B29C48AEA0094D0F3 /* handleurl.cpp */; };
 		8710706E29C48AF30094D0F3 /* moc_handleurl.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 8710706D29C48AF30094D0F3 /* moc_handleurl.cpp */; };
@@ -494,6 +496,8 @@
 		87A4B76125AF27CB0027EF3C /* metric.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 87A4B75F25AF27CB0027EF3C /* metric.cpp */; };
 		87A6825A2CE3AB3100586A2A /* moc_sramAXSController.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 87A682592CE3AB3100586A2A /* moc_sramAXSController.cpp */; };
 		87A6825D2CE3AB4000586A2A /* sramAXSController.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 87A6825C2CE3AB4000586A2A /* sramAXSController.cpp */; };
+		9A8AF662C671294195464512 /* shimanoDi2Controller.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 7B22CB337E22862300B67CB9 /* shimanoDi2Controller.cpp */; };
+		368DCB491DE78DEB75A657E8 /* moc_shimanoDi2Controller.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = C1F2641EAC56BDE1781B0B18 /* moc_shimanoDi2Controller.cpp */; };
 		87A892562F0C12EB00811D95 /* deerruntreadmill.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 87A892552F0C12EB00811D95 /* deerruntreadmill.cpp */; };
 		87A892582F0C173600811D95 /* sportsplusrower.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 87A892572F0C173600811D95 /* sportsplusrower.cpp */; };
 		87ACBE9E2E250F7D00F1B6EA /* moc_androidstatusbar.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 87ACBE9D2E250F7D00F1B6EA /* moc_androidstatusbar.cpp */; };
@@ -538,6 +542,8 @@
 		E5147F000000000000000006 /* kettlerclassicbike.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = E5147F000000000000000001 /* kettlerclassicbike.cpp */; };
 		E5147F000000000000000007 /* kettlerclassicprotocol.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = E5147F000000000000000003 /* kettlerclassicprotocol.cpp */; };
 		E5147F000000000000000008 /* moc_kettlerclassicbike.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = E5147F000000000000000005 /* moc_kettlerclassicbike.cpp */; };
+		E5147F00000000000000000C /* kettlerrun7treadmill.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = E5147F000000000000000009 /* kettlerrun7treadmill.cpp */; };
+		E5147F00000000000000000D /* moc_kettlerrun7treadmill.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = E5147F00000000000000000B /* moc_kettlerrun7treadmill.cpp */; };
 		87C5F0B926285E5F0067A1B5 /* mimehtml.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 87C5F0A026285E5C0067A1B5 /* mimehtml.cpp */; };
 		87C5F0BA26285E5F0067A1B5 /* mimefile.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 87C5F0A126285E5C0067A1B5 /* mimefile.cpp */; };
 		87C5F0BB26285E5F0067A1B5 /* mimetext.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 87C5F0A426285E5C0067A1B5 /* mimetext.cpp */; };
@@ -1066,6 +1072,9 @@
 		87CA0A022F11000000C0FF01 /* support_email.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; name = support_email.mm; path = ../src/ios/support_email.mm; sourceTree = SOURCE_ROOT; };
 		87BA10012F0000010000BA01 /* ios_background_keepalive.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = ios_background_keepalive.h; path = ../src/ios/ios_background_keepalive.h; sourceTree = SOURCE_ROOT; };
 		87BA10022F0000010000BA02 /* ios_background_keepalive.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; name = ios_background_keepalive.mm; path = ../src/ios/ios_background_keepalive.mm; sourceTree = SOURCE_ROOT; };
+		87BA10112F0000010000BA01 /* ios_floating_metrics.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = ios_floating_metrics.h; path = ../src/ios/ios_floating_metrics.h; sourceTree = SOURCE_ROOT; };
+		87BA10122F0000010000BA02 /* ios_floating_metrics.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; name = ios_floating_metrics.mm; path = ../src/ios/ios_floating_metrics.mm; sourceTree = SOURCE_ROOT; };
+		87BA10152F0000010000BA05 /* AVKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVKit.framework; path = System/Library/Frameworks/AVKit.framework; sourceTree = SDKROOT; };
 		870F72D52FDEC0FD00181280 /* webtranslation.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = webtranslation.cpp; path = ../src/webtranslation.cpp; sourceTree = SOURCE_ROOT; };
 		8710706A29C48AE90094D0F3 /* handleurl.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = handleurl.h; path = ../src/handleurl.h; sourceTree = "<group>"; };
 		8710706B29C48AEA0094D0F3 /* handleurl.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = handleurl.cpp; path = ../src/handleurl.cpp; sourceTree = "<group>"; };
@@ -1628,6 +1637,9 @@
 		87A682592CE3AB3100586A2A /* moc_sramAXSController.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = moc_sramAXSController.cpp; sourceTree = "<group>"; };
 		87A6825B2CE3AB4000586A2A /* sramAXSController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = sramAXSController.h; path = ../src/devices/sramAXSController/sramAXSController.h; sourceTree = SOURCE_ROOT; };
 		87A6825C2CE3AB4000586A2A /* sramAXSController.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = sramAXSController.cpp; path = ../src/devices/sramAXSController/sramAXSController.cpp; sourceTree = SOURCE_ROOT; };
+		CCCDA2A909201DFC162D0AE0 /* shimanoDi2Controller.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = shimanoDi2Controller.h; path = ../src/devices/shimanoDi2Controller/shimanoDi2Controller.h; sourceTree = SOURCE_ROOT; };
+		7B22CB337E22862300B67CB9 /* shimanoDi2Controller.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = shimanoDi2Controller.cpp; path = ../src/devices/shimanoDi2Controller/shimanoDi2Controller.cpp; sourceTree = SOURCE_ROOT; };
+		C1F2641EAC56BDE1781B0B18 /* moc_shimanoDi2Controller.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = moc_shimanoDi2Controller.cpp; sourceTree = "<group>"; };
 		87A892552F0C12EB00811D95 /* deerruntreadmill.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = deerruntreadmill.cpp; path = ../src/devices/deeruntreadmill/deerruntreadmill.cpp; sourceTree = SOURCE_ROOT; };
 		87A892572F0C173600811D95 /* sportsplusrower.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = sportsplusrower.cpp; path = ../src/devices/sportsplusrower/sportsplusrower.cpp; sourceTree = SOURCE_ROOT; };
 		87ACBE9B2E250F7D00F1B6EA /* androidstatusbar.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = androidstatusbar.h; path = ../src/androidstatusbar.h; sourceTree = SOURCE_ROOT; };
@@ -1717,6 +1729,9 @@
 		E5147F000000000000000003 /* kettlerclassicprotocol.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = kettlerclassicprotocol.cpp; path = ../src/devices/kettlerclassicbike/kettlerclassicprotocol.cpp; sourceTree = SOURCE_ROOT; };
 		E5147F000000000000000004 /* kettlerclassicprotocol.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = kettlerclassicprotocol.h; path = ../src/devices/kettlerclassicbike/kettlerclassicprotocol.h; sourceTree = SOURCE_ROOT; };
 		E5147F000000000000000005 /* moc_kettlerclassicbike.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = moc_kettlerclassicbike.cpp; sourceTree = "<group>"; };
+		E5147F000000000000000009 /* kettlerrun7treadmill.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = kettlerrun7treadmill.cpp; path = ../src/devices/kettlerrun7treadmill/kettlerrun7treadmill.cpp; sourceTree = SOURCE_ROOT; };
+		E5147F00000000000000000A /* kettlerrun7treadmill.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = kettlerrun7treadmill.h; path = ../src/devices/kettlerrun7treadmill/kettlerrun7treadmill.h; sourceTree = SOURCE_ROOT; };
+		E5147F00000000000000000B /* moc_kettlerrun7treadmill.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = moc_kettlerrun7treadmill.cpp; sourceTree = "<group>"; };
 		87C5F0C726285E7D0067A1B5 /* moc_mimemultipart.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = moc_mimemultipart.cpp; sourceTree = "<group>"; };
 		87C5F0C826285E7D0067A1B5 /* moc_mimecontentformatter.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = moc_mimecontentformatter.cpp; sourceTree = "<group>"; };
 		87C5F0C926285E7D0067A1B5 /* moc_chronobike.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = moc_chronobike.cpp; sourceTree = "<group>"; };
@@ -2174,6 +2189,7 @@
 				87540FAD2848FD70005E0D44 /* libqtexttospeech_speechios.a in Link Binary With Libraries */,
 				87DA76502848F98200A71B64 /* libQt5TextToSpeech.a in Link Binary With Libraries */,
 				877FE4EC27368F7D006FAB7B /* AVFoundation.framework in Link Binary With Libraries */,
+				87BA10142F0000010000BA04 /* AVKit.framework in Frameworks */,
 				87CA0A032F11000000C0FF01 /* MessageUI.framework in Link Binary With Libraries */,
 				87BB1776269E987100F46A1C /* libQt5HttpServer.a in Link Binary With Libraries */,
 				87420DF6269D770F000C5EC6 /* libQt5WebView.a in Link Binary With Libraries */,
@@ -2441,6 +2457,7 @@
 				87C5F0C626285E7D0067A1B5 /* moc_stagesbike.cpp */,
 				877486F12FA8E80000A02AFD /* moc_kettlerc12bike.cpp */,
 				E5147F000000000000000005 /* moc_kettlerclassicbike.cpp */,
+				E5147F00000000000000000B /* moc_kettlerrun7treadmill.cpp */,
 				87A0C4BD262329B500121A76 /* moc_cscbike.cpp */,
 				87A0C4BE262329B500121A76 /* moc_npecablebike.cpp */,
 				8781907F261508B10085E656 /* moc_peloton.cpp */,
@@ -2535,6 +2552,8 @@
 				87CA0A022F11000000C0FF01 /* support_email.mm */,
 				87BA10012F0000010000BA01 /* ios_background_keepalive.h */,
 				87BA10022F0000010000BA02 /* ios_background_keepalive.mm */,
+				87BA10112F0000010000BA01 /* ios_floating_metrics.h */,
+				87BA10122F0000010000BA02 /* ios_floating_metrics.mm */,
 				876C646E2E74139F00F1BEC0 /* fitbackupwriter.h */,
 				876C646F2E74139F00F1BEC0 /* fitbackupwriter.cpp */,
 				876C64702E74139F00F1BEC0 /* moc_fitbackupwriter.cpp */,
@@ -2649,6 +2668,9 @@
 				87A6825B2CE3AB4000586A2A /* sramAXSController.h */,
 				87A6825C2CE3AB4000586A2A /* sramAXSController.cpp */,
 				87A682592CE3AB3100586A2A /* moc_sramAXSController.cpp */,
+				CCCDA2A909201DFC162D0AE0 /* shimanoDi2Controller.h */,
+				7B22CB337E22862300B67CB9 /* shimanoDi2Controller.cpp */,
+				C1F2641EAC56BDE1781B0B18 /* moc_shimanoDi2Controller.cpp */,
 				87A083062C73361C00567A4E /* characteristicnotifier2ad9.h */,
 				8772B7F92CB5603A004AB8E9 /* deerruntreadmill.h */,
 				8772B7F32CB55E80004AB8E9 /* moc_deerruntreadmill.cpp */,
@@ -2991,6 +3013,8 @@
 				E5147F000000000000000002 /* kettlerclassicbike.h */,
 				E5147F000000000000000003 /* kettlerclassicprotocol.cpp */,
 				E5147F000000000000000004 /* kettlerclassicprotocol.h */,
+				E5147F000000000000000009 /* kettlerrun7treadmill.cpp */,
+				E5147F00000000000000000A /* kettlerrun7treadmill.h */,
 				87C5F09D26285E5B0067A1B5 /* stagesbike.h */,
 				87A0C4B9262329A600121A76 /* cscbike.cpp */,
 				87A0C4B8262329A600121A76 /* cscbike.h */,
@@ -3331,6 +3355,7 @@
 				87DA764F2848F8F200A71B64 /* libQt5TextToSpeech.a */,
 				873CD22E27EF8EC1000131BC /* StoreKit.framework */,
 				877FE4EB27368F7D006FAB7B /* AVFoundation.framework */,
+				87BA10152F0000010000BA05 /* AVKit.framework */,
 				87CA0A042F11000000C0FF01 /* MessageUI.framework */,
 				87BB1775269E987000F46A1C /* libQt5HttpServer.a */,
 				877A7608269D8E9F0024DD2C /* WebKit.framework */,
@@ -3939,6 +3964,7 @@
 				870C72652E91565E00DC8A84 /* ios_liveactivity.mm in Compile Sources */,
 				87CA0A012F11000000C0FF01 /* support_email.mm in Compile Sources */,
 				87BA10032F0000010000BA03 /* ios_background_keepalive.mm in Compile Sources */,
+				87BA10132F0000010000BA03 /* ios_floating_metrics.mm in Compile Sources */,
 				8738249627E646E3004F1B46 /* characteristicnotifier2acd.cpp in Compile Sources */,
 				8738249127E646E3004F1B46 /* dirconpacket.cpp in Compile Sources */,
 				870A5DB52CEF8FD200839641 /* technogymbike.cpp in Compile Sources */,
@@ -4173,6 +4199,7 @@
 				FE77C778768741F1A161682E /* fit_mesg_definition.cpp in Compile Sources */,
 				875F69B926342E8D0009FD78 /* spirittreadmill.cpp in Compile Sources */,
 				87A6825D2CE3AB4000586A2A /* sramAXSController.cpp in Compile Sources */,
+				9A8AF662C671294195464512 /* shimanoDi2Controller.cpp in Compile Sources */,
 				87DF68B825E2673B00FCDA46 /* eslinkertreadmill.cpp in Compile Sources */,
 				8720890E2CE65451008C2C17 /* qmqttsubscriptionproperties.cpp in Compile Sources */,
 				8720890F2CE65451008C2C17 /* qmqttconnectionproperties.cpp in Compile Sources */,
@@ -4455,6 +4482,7 @@
 				874D272229AFA13B0007C079 /* moc_apexbike.cpp in Compile Sources */,
 				8738248127E646C1004F1B46 /* characteristicnotifier2ad2.cpp in Compile Sources */,
 				87A6825A2CE3AB3100586A2A /* moc_sramAXSController.cpp in Compile Sources */,
+				368DCB491DE78DEB75A657E8 /* moc_shimanoDi2Controller.cpp in Compile Sources */,
 				87A0771029B641D600A368BF /* wahookickrheadwind.cpp in Compile Sources */,
 				87EAC3D32D1D8D1D004FE975 /* moc_pitpatbike.cpp in Compile Sources */,
 				8791A8AB25C861BD003B50B2 /* inspirebike.cpp in Compile Sources */,
@@ -4505,6 +4533,8 @@
 				E5147F000000000000000006 /* kettlerclassicbike.cpp in Compile Sources */,
 				E5147F000000000000000007 /* kettlerclassicprotocol.cpp in Compile Sources */,
 				E5147F000000000000000008 /* moc_kettlerclassicbike.cpp in Compile Sources */,
+				E5147F00000000000000000C /* kettlerrun7treadmill.cpp in Compile Sources */,
+				E5147F00000000000000000D /* moc_kettlerrun7treadmill.cpp in Compile Sources */,
 				87FC40BC2D2E74F9008BA736 /* cycleopsphantombike.cpp in Compile Sources */,
 				87FC40BD2D2E74F9008BA736 /* moc_cycleopsphantombike.cpp in Compile Sources */,
 				87C5F0D526285E7E0067A1B5 /* moc_mimehtml.cpp in Compile Sources */,
@@ -4584,7 +4614,7 @@
 					"../../Qt/5.15.2/ios/mkspecs/macx-ios-clang",
 				);
 				INFOPLIST_FILE = ../src/ios/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LDPLUSPLUS = "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang++";
 				LIBRARY_SEARCH_PATHS = (
 					/Users/cagnulein/Qt/5.15.2/ios/plugins/platforms,
@@ -4741,7 +4771,7 @@
 					"../../Qt/5.15.2/ios/mkspecs/macx-ios-clang",
 				);
 				INFOPLIST_FILE = ../src/ios/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LDPLUSPLUS = "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang++";
 				LIBRARY_SEARCH_PATHS = (
 					/Users/cagnulein/Qt/5.15.2/ios/plugins/platforms,

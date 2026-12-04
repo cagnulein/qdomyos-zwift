@@ -8,14 +8,40 @@
 #include <QHostInfo>
 #include <QTimer>
 #include <QCoreApplication>
-#include <QSet>
 
 int DirconProcessor::networkLostGeneration = 0;
 
 namespace {
-// Suppress repeated UI warnings from retries and competing virtual devices on the same port.
-// A successful bind resets the warning for a future failure episode.
-QSet<quint16> warnedBindPorts;
+DirconBindWarnings bindWarnings;
+bool bindWarningFlushScheduled = false;
+
+void scheduleBindWarningFlush(int delay = 0) {
+    auto *app = QCoreApplication::instance();
+    if (!qobject_cast<QGuiApplication *>(app) || QCoreApplication::closingDown() ||
+        bindWarningFlushScheduled)
+        return;
+    bindWarningFlushScheduled = true;
+    QTimer::singleShot(delay, app, [] {
+        bindWarningFlushScheduled = false;
+        DirconProcessor::flushBindWarnings();
+    });
+}
+}
+
+void DirconProcessor::flushBindWarnings() {
+    if (QCoreApplication::closingDown() || !bindWarnings.hasPending())
+        return;
+    auto *home = homeform::singleton();
+    // main() explicitly flushes after constructing homeform, so no polling
+    // or lost warnings when the UI has not yet been created.
+    if (!home)
+        return;
+    const QString message = bindWarnings.takeNext(home->toastRequested().isEmpty());
+    if (!message.isEmpty())
+        home->setToastRequested(message);
+    // Let QML consume the previous toast before submitting another.
+    if (bindWarnings.hasPending())
+        scheduleBindWarningFlush(100);
 }
 
 DirconProcessor::DirconProcessor(const QList<DirconProcessorService *> &my_services, const QString &serv_name,
@@ -164,31 +190,20 @@ bool DirconProcessor::init() {
     const bool rv = initServer();
     qDebug() << "Dircon TCP Server RV" << rv;
     if (rv) {
-        warnedBindPorts.remove(serverPort);
+        bindWarnings.recovered(serverPort);
         initAdvertising();
     } else {
-        const QAbstractSocket::SocketError socketError = server->serverError();
+        const auto socketError = server->serverError();
         const QString reason = server->errorString();
         qWarning().noquote() << "DirCon TCP bind failed for" << serverName << "port" << serverPort
                              << "socket error" << static_cast<int>(socketError) << "reason:" << reason
                              << "IPv4 only:" << rouvy_compatibility;
         emit bindFailed(serverPort, socketError, reason);
-
-        if (!warnedBindPorts.contains(serverPort)) {
-            warnedBindPorts.insert(serverPort);
-            // Defer until the event loop runs: a virtual device can start before the QML
-            // homeform exists. This changes only diagnostics, never the server lifecycle.
-            QTimer::singleShot(0, QCoreApplication::instance(), [port = serverPort, socketError]() {
-                if (homeform *home = homeform::singleton()) {
-                    home->setToastRequested(
-                        socketError == QAbstractSocket::AddressInUseError
-                            ? QObject::tr("DirCon port %1 is already in use. Check Fake Device settings or other apps, then restart QZ.")
-                                  .arg(port)
-                            : QObject::tr("DirCon could not start on port %1. Check the QZ Debug Log for details.")
-                                  .arg(port));
-                }
-            });
-        }
+        bindWarnings.failed(serverPort,
+            socketError == QAbstractSocket::AddressInUseError
+                ? QObject::tr("DirCon port %1 is already in use. Check Fake Device settings or other apps, then restart QZ.").arg(serverPort)
+                : QObject::tr("DirCon could not start on port %1. Check the QZ Debug Log for details.").arg(serverPort));
+        scheduleBindWarningFlush();
     }
     return rv;
 }

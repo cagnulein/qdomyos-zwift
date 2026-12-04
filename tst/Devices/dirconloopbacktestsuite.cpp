@@ -277,3 +277,31 @@ void DirconLoopbackTestSuite::test_dircon_bind_failure_diagnostics_and_recovery(
     EXPECT_EQ(failures, 2);
     testSettings.deactivate();
 }
+
+TEST(DirconBindWarningsTest, DefersUntilUiReadyAndDeduplicatesPerFailureEpisode) {
+    DirconBindWarnings warnings;
+    warnings.failed(36866, QStringLiteral("port 36866 busy"));
+    warnings.failed(36866, QStringLiteral("duplicate"));
+    EXPECT_TRUE(warnings.hasPending());
+    EXPECT_TRUE(warnings.takeNext(false).isEmpty());
+    EXPECT_TRUE(warnings.hasPending());
+    EXPECT_EQ(warnings.takeNext(true), QStringLiteral("port 36866 busy"));
+    warnings.failed(36866, QStringLiteral("duplicate"));
+    EXPECT_FALSE(warnings.hasPending());
+
+    warnings.recovered(36866);
+    warnings.failed(36866, QStringLiteral("new failure"));
+    EXPECT_EQ(warnings.takeNext(true), QStringLiteral("new failure"));
+    EXPECT_FALSE(warnings.hasPending());
+}
+
+TEST(DirconBindWarningsTest, RecoveryCancelsPendingAndPortsRemainIndependent) {
+    DirconBindWarnings warnings;
+    warnings.failed(36866, QStringLiteral("recovered"));
+    warnings.failed(36869, QStringLiteral("still busy"));
+    warnings.recovered(36866);
+    EXPECT_TRUE(warnings.takeNext(false).isEmpty());
+    EXPECT_EQ(warnings.takeNext(true), QStringLiteral("still busy"));
+    EXPECT_FALSE(warnings.hasPending());
+    EXPECT_TRUE(warnings.takeNext(true).isEmpty());
+}
