@@ -24,6 +24,26 @@
 - A stale or different **Manual Device** selection can conflict with the accessory selection and is easy to miss when only the normal sensor page is checked.
 - Verifying that the sensor works directly in another app separates a basic sensor/Bluetooth problem from a QZ device-selection or startup problem.
 
+## Garmin watch records zero running cadence while QZ broadcasts treadmill speed over ANT+
+
+### Provide first
+
+- Android device, QZ build, treadmill model, Garmin watch model and activity type. Confirm that the watch is recording live from QZ's ANT+ footpod, rather than viewing a completed FIT upload.
+- While walking or running safely, compare **speed and cadence separately** in QZ and on the watch at the same time. State which source supplies QZ cadence; do not assume the treadmill supplies it because speed works.
+- Identify the QZ sensor paired on the watch and whether the intended cadence source is the watch itself or an external sensor. Describe the observed result separately from the expectation that pairing a footpod should preserve wrist cadence.
+
+### If still unclear
+
+- Provide the watch's paired-sensor and activity source-selection screens, plus the relevant QZ ANT+ and cadence-source settings. Keep sensor identifiers private.
+- Compare two short otherwise identical recordings: one with the QZ footpod connected and one with that sensor temporarily disconnected on the watch. Record whether wrist cadence returns and which speed source is used; do not change QZ cadence calibration during this comparison.
+- If needed, collect a QZ debug log spanning the connected test and the original watch-recorded FIT from that same session, with approximate timestamps. The FIT establishes what the watch recorded; it does not establish the exact ANT+ payload or the watch's source-selection policy.
+
+### Why it matters
+
+- Live ANT+ transmission, QZ's own cadence input and a completed Garmin Connect upload are different paths. Working cycling transmission does not validate the treadmill footpod path.
+- QZ's Android treadmill ANT+ path uses `SDMChannelController`, whose current broadcast constructs speed and a stride counter independently of its stored cadence value. A zero cadence on the watch is therefore not sufficient evidence that the treadmill sent zero cadence or that QZ simply forwarded it unchanged.
+- The connected/disconnected comparison distinguishes a watch-side source-selection effect from cadence already missing in QZ. It is diagnostic intake, not a confirmed speed-only broadcast workaround or a guarantee that a particular watch will fall back to wrist cadence.
+
 ## Cadence intermittently drops to zero while power keeps updating
 
 ### Provide first
