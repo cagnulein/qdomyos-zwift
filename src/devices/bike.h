@@ -76,6 +76,8 @@ class bike : public bluetoothdevice {
     void setDashboardSteering(bool left, bool right) {
         m_dashboardSteeringLeft = left;
         m_dashboardSteeringRight = right;
+        if (auto *virtualDevice = VirtualBike())
+            virtualDevice->publishSteeringAngle();
     }
     virtual bool inclinationAvailableByHardware();
     virtual bool inclinationAvailableBySoftware();

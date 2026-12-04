@@ -11,11 +11,15 @@ let TrainingStatusUuid = CBUUID(string: "0x2AD3");
 @objc public class virtualbike_zwift: NSObject {
     private var peripheralManager: BLEPeripheralManagerZwift!
     
-    @objc public init(disable_hr: Bool, garmin_bluetooth_compatibility: Bool, zwift_play_emulator: Bool, watt_bike_emulator: Bool, tacx: Bool) {
+    @objc public init(disable_hr: Bool, garmin_bluetooth_compatibility: Bool, zwift_play_emulator: Bool, watt_bike_emulator: Bool, tacx: Bool, steering: Bool) {
       super.init()
-      peripheralManager = BLEPeripheralManagerZwift(disable_hr: disable_hr, garmin_bluetooth_compatibility: garmin_bluetooth_compatibility, zwift_play_emulator: zwift_play_emulator, watt_bike_emulator: watt_bike_emulator, tacx: tacx)
+      peripheralManager = BLEPeripheralManagerZwift(disable_hr: disable_hr, garmin_bluetooth_compatibility: garmin_bluetooth_compatibility, zwift_play_emulator: zwift_play_emulator, watt_bike_emulator: watt_bike_emulator, tacx: tacx, steering: steering)
     }
     
+    @objc public func updateSteeringAngle(_ angle: Float) {
+        peripheralManager.updateSteeringAngle(angle)
+    }
+
     @objc public func updateHeartRate(HeartRate: UInt8)
     {
         peripheralManager.heartRate = HeartRate
@@ -117,6 +121,18 @@ class BLEPeripheralManagerZwift: NSObject, CBPeripheralManagerDelegate {
     private var WattBikeWriteCharacteristic: CBMutableCharacteristic!
 
   private var ZwiftPlayService: CBMutableService!
+    private let steeringServiceUUID = CBUUID(string: "347b0001-7635-408b-8918-8ff3949ce592")
+    private let steeringRxUUID = CBUUID(string: "347b0031-7635-408b-8918-8ff3949ce592")
+    private let steeringConfigUUID = CBUUID(string: "347b0012-7635-408b-8918-8ff3949ce592")
+    private var steeringEnabled = false
+    private var steeringService: CBMutableService?
+    private var steeringAngleCharacteristic: CBMutableCharacteristic?
+    private var steeringTxCharacteristic: CBMutableCharacteristic?
+    private var steeringSubscribers: [UUID: CBCentral] = [:]
+    private var steeringAngle: Float = 0
+    private var steeringAnglePending = false
+    private var steeringReplies: [(Data, CBCentral)] = []
+
     private var ZwiftPlayReadCharacteristic: CBMutableCharacteristic!
     private var ZwiftPlayWriteCharacteristic: CBMutableCharacteristic!
     private var ZwiftPlayIndicateCharacteristic: CBMutableCharacteristic!
@@ -140,9 +156,10 @@ class BLEPeripheralManagerZwift: NSObject, CBPeripheralManagerDelegate {
   //var delegate: BLEPeripheralManagerDelegate?
 
 
-  init(disable_hr: Bool, garmin_bluetooth_compatibility: Bool, zwift_play_emulator: Bool, watt_bike_emulator: Bool, tacx: Bool) {
+  init(disable_hr: Bool, garmin_bluetooth_compatibility: Bool, zwift_play_emulator: Bool, watt_bike_emulator: Bool, tacx: Bool, steering: Bool) {
     super.init()
     self.disable_hr = disable_hr
+    self.steeringEnabled = steering
     self.tacx = tacx
     self.garmin_bluetooth_compatibility = garmin_bluetooth_compatibility
     self.zwift_play_emulator = zwift_play_emulator
@@ -340,11 +357,80 @@ class BLEPeripheralManagerZwift: NSObject, CBPeripheralManagerDelegate {
             self.peripheralManager.add(WattBikeService)          
         }
         
+        if steeringEnabled {
+            addSteeringService()
+        }
     default:
+      steeringSubscribers.removeAll()
+      steeringReplies.removeAll()
+      steeringAnglePending = false
       print("Peripheral manager is down")
     }
   }
     
+    // Public protocol reference: FortiusANT node/steering-service.
+    private func addSteeringService() {
+        let service = CBMutableService(type: steeringServiceUUID, primary: true)
+        func characteristic(_ id: String, _ properties: CBCharacteristicProperties,
+                            _ permissions: CBAttributePermissions, _ value: Data? = nil) -> CBMutableCharacteristic {
+            return CBMutableCharacteristic(type: CBUUID(string: "347b" + id + "-7635-408b-8918-8ff3949ce592"),
+                                           properties: properties, value: value, permissions: permissions)
+        }
+        let angle = characteristic("0030", [.notify], [.readable])
+        let tx = characteristic("0032", [.indicate], [.readable])
+        steeringAngleCharacteristic = angle
+        steeringTxCharacteristic = tx
+        service.characteristics = [
+            characteristic("0012", [.write], [.writeable]),
+            characteristic("0013", [.read], [.readable], Data([0xff])),
+            characteristic("0014", [.notify], [.readable]),
+            characteristic("0019", [.read], [.readable], Data([0xff])),
+            angle,
+            characteristic("0031", [.write], [.writeable]),
+            tx
+        ]
+        steeringService = service
+        peripheralManager.add(service)
+    }
+
+    private func steeringReply(_ data: Data) -> Data? {
+        let bytes = [UInt8](data)
+        guard bytes.count >= 2 && bytes[0] == 0x03 else { return nil }
+        if bytes[1] == 0x13 { return Data([0x03, 0x13, 0xff]) }
+        guard bytes[1] == 0x12 && bytes.count >= 6 else { return nil }
+        let x = UInt32(bytes[2]) | (UInt32(bytes[3]) << 8) | (UInt32(bytes[4]) << 16) | (UInt32(bytes[5]) << 24)
+        let shift = x % 11
+        let rotated = shift == 0 ? x : (x << shift) | (x >> (32 - shift))
+        var response = (rotated ^ (x &+ 0x16fa5717)).littleEndian
+        var result = Data([0x03, 0x12])
+        withUnsafeBytes(of: &response) { result.append(contentsOf: $0) }
+        return result
+    }
+
+    func updateSteeringAngle(_ angle: Float) {
+        guard steeringEnabled else { return }
+        steeringAngle = angle
+        steeringAnglePending = true
+        flushSteering()
+    }
+
+    private func flushSteering() {
+        guard peripheralManager.state == .poweredOn else { return }
+        if let tx = steeringTxCharacteristic {
+            while let next = steeringReplies.first {
+                if !peripheralManager.updateValue(next.0, for: tx, onSubscribedCentrals: [next.1]) { return }
+                steeringReplies.removeFirst()
+            }
+        }
+        if steeringAnglePending, let characteristic = steeringAngleCharacteristic, !steeringSubscribers.isEmpty {
+            var bits = steeringAngle.bitPattern.littleEndian
+            let data = withUnsafeBytes(of: &bits) { Data($0) }
+            if peripheralManager.updateValue(data, for: characteristic, onSubscribedCentrals: Array(steeringSubscribers.values)) {
+                steeringAnglePending = false
+            }
+        }
+    }
+
     func sendUpdates() -> Bool {
         guard !updateQueue.isEmpty else { return false }
         
@@ -363,7 +449,14 @@ class BLEPeripheralManagerZwift: NSObject, CBPeripheralManagerDelegate {
     }
             
       
-      if(garmin_bluetooth_compatibility) {
+      if steeringEnabled {
+          // Advertise the steering service together with FTMS. Keep the existing
+          // services registered; CoreBluetooth handles the advertising size limit.
+          let uuids: [CBUUID] = disable_hr ? [steeringServiceUUID, FitnessMachineServiceUuid, CSCServiceUUID, PowerServiceUUID] :
+              [steeringServiceUUID, FitnessMachineServiceUuid, heartRateServiceUUID, CSCServiceUUID, PowerServiceUUID]
+          peripheralManager.startAdvertising([CBAdvertisementDataLocalNameKey: "QZ",
+                                               CBAdvertisementDataServiceUUIDsKey: uuids])
+      } else if(garmin_bluetooth_compatibility) {
           let advertisementData = [CBAdvertisementDataLocalNameKey: "QZ",
                                 CBAdvertisementDataServiceUUIDsKey: [PowerServiceUUID]] as [String : Any]
           peripheralManager.startAdvertising(advertisementData)
@@ -417,6 +510,20 @@ class BLEPeripheralManagerZwift: NSObject, CBPeripheralManagerDelegate {
     }
     
     func peripheralManager(_ peripheral: CBPeripheralManager, didReceiveWrite requests: [CBATTRequest]) {
+        // Steering has a separate GATT command channel; never send these writes into FTMS.
+        if let request = requests.first, request.characteristic.uuid == steeringRxUUID || request.characteristic.uuid == steeringConfigUUID {
+            if request.offset != 0 {
+                peripheral.respond(to: request, withResult: .invalidOffset)
+                return
+            }
+            if request.characteristic.uuid == steeringRxUUID, let value = request.value, let reply = steeringReply(value) {
+                steeringReplies.append((reply, request.central))
+            }
+            peripheral.respond(to: request, withResult: .success)
+            flushSteering()
+            return
+        }
+
     if let value = requests.first?.value {
           let hexString = value.map { String(format: "%02x", $0) }.joined(separator: " ")
         let debugMessage = "virtualbike_zwift didReceiveWrite: " + String(describing: requests.first!.characteristic) + " " + hexString + " " + ((requests.first!.characteristic == self.FitnessMachineControlPointCharacteristic) ? "FTMS" : "NOFTMS") + " " + String(describing: self.FitnessMachineControlPointCharacteristic) + " " + self.FitnessMachineControlPointCharacteristic.uuid.uuidString + " " + requests.first!.characteristic.uuid.uuidString
@@ -750,6 +857,15 @@ class BLEPeripheralManagerZwift: NSObject, CBPeripheralManagerDelegate {
   }
   
   func peripheralManager(_ peripheral: CBPeripheralManager, central: CBCentral, didSubscribeTo characteristic: CBCharacteristic) {
+    if characteristic.service?.uuid == steeringServiceUUID {
+        if characteristic.uuid == steeringAngleCharacteristic?.uuid {
+            steeringSubscribers[central.identifier] = central
+            steeringAnglePending = true
+            flushSteering()
+        }
+        return
+    }
+
     print("Successfully subscribed")
 	 self.connected = true
     updateSubscribers();
@@ -757,6 +873,14 @@ class BLEPeripheralManagerZwift: NSObject, CBPeripheralManagerDelegate {
   }
   
   func peripheralManager(_ peripheral: CBPeripheralManager, central: CBCentral, didUnsubscribeFrom characteristic: CBCharacteristic) {
+    if characteristic.service?.uuid == steeringServiceUUID {
+        if characteristic.uuid == steeringAngleCharacteristic?.uuid {
+            steeringSubscribers.removeValue(forKey: central.identifier)
+        }
+        steeringReplies.removeAll { $0.1.identifier == central.identifier }
+        return
+    }
+
     //self.notificationTimer.invalidate()
 	 self.connected = false
     print("Successfully unsubscribed")
@@ -773,6 +897,7 @@ class BLEPeripheralManagerZwift: NSObject, CBPeripheralManagerDelegate {
   }
 
   func peripheralManagerIsReady(toUpdateSubscribers peripheral: CBPeripheralManager) {
+    flushSteering()
     print("Peripheral manager is ready to update subscribers")
     updateSubscribers();
     self.startSendingDataToSubscribers()
