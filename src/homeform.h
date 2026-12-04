@@ -1286,6 +1286,8 @@ public:
     QDateTime androidNotificationLastPost;
     QString androidNotificationLastTitle;
     QString androidNotificationLastText;
+    int androidNotificationElapsedSeen = -1;
+    QDateTime androidNotificationElapsedChanged; // when the workout time last moved
 
     // Watch heart-rate wake/sleep (Android, QZ watch app)
     bool wearHeartUsed = false;

@@ -12246,7 +12246,8 @@ void homeform::android_notification_apply(bool enabled) {
         QAndroidJniObject javaNotification = QAndroidJniObject::fromString(tr("QZ is running"));
         QAndroidJniObject::callStaticMethod<void>(
             "org/cagnulen/qdomyoszwift/NotificationClient", "notify", "(Landroid/content/Context;Ljava/lang/String;)V",
-            QtAndroid::androidContext().object(), javaNotification.object<jstring>());    } else {
+            QtAndroid::androidContext().object(), javaNotification.object<jstring>());
+    } else {
         QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/NotificationClient", "hide", "()V");
     }
 #else
@@ -12256,36 +12257,59 @@ void homeform::android_notification_apply(bool enabled) {
 
 void homeform::updateAndroidNotification(QSettings &settings) {
 #ifdef Q_OS_ANDROID
-    // the live line replaces "QZ is running" only while the notification is on and a machine is known
-    bluetoothdevice *device = bluetoothManager ? bluetoothManager->device() : nullptr;
-    if (!device ||
-        !settings.value(QZSettings::android_notification_v2, QZSettings::default_android_notification_v2).toBool())
+    if (!settings.value(QZSettings::android_notification_v2, QZSettings::default_android_notification_v2).toBool())
         return;
+    // the live line replaces "QZ is running" only while a machine is known; when it goes away, the plain title
+    // comes back instead of the last values
+    bluetoothdevice *device = bluetoothManager ? bluetoothManager->device() : nullptr;
+    if (!device) {
+        if (!androidNotificationLastTitle.isEmpty()) {
+            androidNotificationLastTitle.clear();
+            androidNotificationLastText.clear();
+            //: Android notification: title shown while QZ works in the background.
+            QAndroidJniObject javaTitle = QAndroidJniObject::fromString(tr("QZ is running"));
+            QAndroidJniObject::callStaticMethod<void>(
+                "org/cagnulen/qdomyoszwift/NotificationClient", "update",
+                "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;JZ)V",
+                QtAndroid::androidContext().object(), javaTitle.object<jstring>(), javaTitle.object<jstring>(),
+                static_cast<jlong>(0), static_cast<jboolean>(false));
+        }
+        return;
+    }
+
+    const QDateTime now = QDateTime::currentDateTime();
+    const QTime elapsedTime = device->elapsedTime();
+    const int elapsedSeconds = QTime(0, 0).secsTo(elapsedTime);
+    if (elapsedSeconds != androidNotificationElapsedSeen) {
+        androidNotificationElapsedSeen = elapsedSeconds;
+        androidNotificationElapsedChanged = now;
+    }
 
     // called every second by update(); the values are enough every other second
-    const QDateTime now = QDateTime::currentDateTime();
     if (androidNotificationLastPost.isValid() && androidNotificationLastPost.msecsTo(now) < 1900)
         return;
 
-    const bool running = !paused && !stopped;
-    const QTime elapsedTime = device->elapsedTime();
+    // the workout time can stand still while the workout goes on (speed 0 without continuous_moving, the
+    // machine went silent): the system stopwatch would run on, so then the title shows the time instead
+    const bool clockRuns = !paused && !stopped && androidNotificationElapsedChanged.isValid() &&
+                           androidNotificationElapsedChanged.msecsTo(now) < 3000;
     const QString separator = QStringLiteral(" ") + QChar(0x00B7) + QStringLiteral(" ");
     QString name = device->bluetoothDevice.name().trimmed();
     if (name.isEmpty())
         name = QStringLiteral("QZ");
     QString title = name + separator;
-    if (paused) {
-        //: Android notification: the workout is paused (title: machine name, state, time)
-        title += tr("paused");
-    } else if (stopped) {
+    // stopped first: pause_on_start sets both paused and stopped before the first Start
+    if (stopped) {
         //: Android notification: the workout is stopped (title: machine name, state, time)
         title += tr("stopped");
+    } else if (paused) {
+        //: Android notification: the workout is paused (title: machine name, state, time)
+        title += tr("paused");
     } else {
         //: Android notification: the workout is going on (title: machine name, state; the system shows the time)
         title += tr("in progress");
     }
-    // while running the system stopwatch of the notification shows the time
-    if (!running)
+    if (!clockRuns)
         title += separator + elapsedTime.toString(elapsedTime.hour() > 0 ? QStringLiteral("h:mm:ss")
                                                                           : QStringLiteral("mm:ss"));
 
@@ -12338,7 +12362,7 @@ void homeform::updateAndroidNotification(QSettings &settings) {
         "org/cagnulen/qdomyoszwift/NotificationClient", "update",
         "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;JZ)V", QtAndroid::androidContext().object(),
         javaTitle.object<jstring>(), javaText.object<jstring>(),
-        static_cast<jlong>(QTime(0, 0).msecsTo(elapsedTime)), static_cast<jboolean>(running));
+        static_cast<jlong>(QTime(0, 0).msecsTo(elapsedTime)), static_cast<jboolean>(clockRuns));
 #else
     Q_UNUSED(settings);
 #endif
