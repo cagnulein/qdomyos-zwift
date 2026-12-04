@@ -2508,6 +2508,8 @@ import AndroidStatusBar 1.0
             property bool gears_volume_debouncing: false
             property bool tile_biggears_enabled: false
             property int  tile_biggears_order: 54
+            property bool tile_steering_buttons_enabled: false
+            property int  tile_steering_buttons_order: 98
             property bool domyostreadmill_notfmts: false
             property bool zwiftplay_swap: false
             property bool gears_zwift_ratio: false

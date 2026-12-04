@@ -1626,6 +1626,42 @@ ScrollView {
         }
 
         AccordionCheckElement {
+            title: qsTr("Steering Big Buttons")
+            linkedBoolSetting: "tile_steering_buttons_enabled"
+            settings: settingsTilesPane.settings
+            card: true
+            description: qsTr("Shows left and right steering buttons on the dashboard for connected apps.")
+            accordionContent: ColumnLayout {
+                RowLayout {
+                    spacing: 10
+                    Label {
+                        text: qsTr("order index:")
+                        wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                        Layout.fillWidth: true
+                        horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+                    }
+                    UiComboBox {
+                        id: steeringButtonsOrderTextField
+                        Accessible.name: qsTr("Steering Big Buttons") + ", " + qsTr("order index:") + " " + displayText
+                        model: rootItem.tile_order
+                        savedText: settings.tile_steering_buttons_order
+                        Layout.fillHeight: false
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onActivated: {
+                            displayText = steeringButtonsOrderTextField.currentValue
+                         }
+                    }
+                    UiButton {
+                        text: qsTr("OK")
+                        enabled: steeringButtonsOrderTextField.dirty
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onClicked: {settings.tile_steering_buttons_order = steeringButtonsOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                    }
+                }
+            }
+        }
+
+        AccordionCheckElement {
             id: remainingTimeTrainingProgramRowEnabledAccordion
             //: Tile title: time left in the current step (row) of the workout program, not rowing and not a lap.
             title: qsTr("Remaining Time/Row")
