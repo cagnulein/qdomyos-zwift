@@ -602,7 +602,7 @@ HomeForm {
     // description of its section there, from the settings catalog as the settings search reads it
     // (its English text, translated by the context of the tile settings page). The add and remove
     // buttons name the button tiles by the label (tileEditName); the "i" of the edit mode shows both
-    // on the tiles whose name says less (tileInfo)
+    // on the tiles whose name differs from the label (tileInfo)
     property var tileLabels: ({})
     property bool tileLabelsAsked: false
     function loadTileLabels() {
@@ -654,7 +654,7 @@ HomeForm {
                 cut = wide
             return (cut >= 0 ? s.slice(0, cut) : s).trim().toLowerCase()
         }
-        // only where the name on the tile says less: a description alone gives no badge
+        // only where the name on the tile differs from the label: a description alone gives no badge
         if (bare(entry.label) === bare(tile.name || ""))
             return null
         return entry
@@ -1141,12 +1141,15 @@ HomeForm {
         layer.enabled: window.ui.modern
         visible: tileInfoBadge !== null && tileInfoEntry !== null
         // Its place is taken from the badge once (mapToItem is no binding): the page scrolled without a
-        // press (the scroll action of a screen reader) or resized (rotation) closes it
+        // press (the scroll action of a screen reader), resized (rotation) or its tiles resized (the size
+        // buttons pressed by a screen reader: at 100 % and above the badge keeps its size) closes it
         Connections {
             target: gridView
             function onContentYChanged() { tileInfoBadge = null }
             function onWidthChanged() { tileInfoBadge = null }
             function onHeightChanged() { tileInfoBadge = null }
+            function onCellWidthChanged() { tileInfoBadge = null }
+            function onCellHeightChanged() { tileInfoBadge = null }
         }
         // the centre of the circle of the badge (cx, cy of the badge; the circle is 28 by its size, s)
         readonly property point badgeAt: tileInfoBadge ? tileInfoBadge.mapToItem(gridBox, tileInfoBadge.cx, tileInfoBadge.cy)
@@ -1751,14 +1754,15 @@ HomeForm {
                 }
 
                 // Edit mode: "i" in the bottom left corner, the mirror of the drag handle, on the
-                // tiles whose name says less than their label in the tile settings; a tap shows that
+                // tiles whose name differs from their label in the tile settings; a tap shows that
                 // label and the description there. 40 of touch around a circle of 28 (smaller with
                 // the tile, badgeScale), the tonal colour of the size buttons
                 Item {
                     id: modernInfo
                     readonly property real s: modernTile.badgeScale
-                    // not on a button tile: its large button covers the card and takes the taps there
-                    readonly property var info: editMode && !largeButton ? tileInfo(modelData) : null
+                    // a button tile too (a preset: its button says only "Zone 1" or "3%"): declared after its
+                    // large button, so above it, and that button is off in the edit mode (enabled: !editMode)
+                    readonly property var info: editMode ? tileInfo(modelData) : null
                     property bool editControl: true
                     function editAction() { showTileInfo(modernInfo, modelData, info) }
                     visible: info !== null
