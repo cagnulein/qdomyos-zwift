@@ -7,8 +7,42 @@
 #include <QSettings>
 #include <QHostInfo>
 #include <QTimer>
+#include <QCoreApplication>
 
 int DirconProcessor::networkLostGeneration = 0;
+
+namespace {
+DirconBindWarnings bindWarnings;
+bool bindWarningFlushScheduled = false;
+
+void scheduleBindWarningFlush(int delay = 0) {
+    auto *app = QCoreApplication::instance();
+    if (!qobject_cast<QGuiApplication *>(app) || QCoreApplication::closingDown() ||
+        bindWarningFlushScheduled)
+        return;
+    bindWarningFlushScheduled = true;
+    QTimer::singleShot(delay, app, [] {
+        bindWarningFlushScheduled = false;
+        DirconProcessor::flushBindWarnings();
+    });
+}
+}
+
+void DirconProcessor::flushBindWarnings() {
+    if (QCoreApplication::closingDown() || !bindWarnings.hasPending())
+        return;
+    auto *home = homeform::singleton();
+    // main() explicitly flushes after constructing homeform, so no polling
+    // or lost warnings when the UI has not yet been created.
+    if (!home)
+        return;
+    const QString message = bindWarnings.takeNext(home->toastRequested().isEmpty());
+    if (!message.isEmpty())
+        home->setToastRequested(message);
+    // Let QML consume the previous toast before submitting another.
+    if (bindWarnings.hasPending())
+        scheduleBindWarningFlush(100);
+}
 
 DirconProcessor::DirconProcessor(const QList<DirconProcessorService *> &my_services, const QString &serv_name,
                                  quint16 serv_port, const QString &serv_sn, const QString &my_mac, QObject *parent)
@@ -153,12 +187,24 @@ void DirconProcessor::initAdvertising() {
 
 bool DirconProcessor::init() {
     qDebug() << "Dircon Processor init for" << serverName;
-    bool rv = initServer();
+    const bool rv = initServer();
     qDebug() << "Dircon TCP Server RV" << rv;
-    if (rv)
+    if (rv) {
+        bindWarnings.recovered(serverPort);
         initAdvertising();
-    else
-        qDebug() << "Cannot init dircon TCP server at port" << serverPort;
+    } else {
+        const auto socketError = server->serverError();
+        const QString reason = server->errorString();
+        qWarning().noquote() << "DirCon TCP bind failed for" << serverName << "port" << serverPort
+                             << "socket error" << static_cast<int>(socketError) << "reason:" << reason
+                             << "IPv4 only:" << rouvy_compatibility;
+        emit bindFailed(serverPort, socketError, reason);
+        bindWarnings.failed(serverPort,
+            socketError == QAbstractSocket::AddressInUseError
+                ? QObject::tr("DirCon port %1 is already in use. Check Fake Device settings or other apps, then restart QZ.").arg(serverPort)
+                : QObject::tr("DirCon could not start on port %1. Check the QZ Debug Log for details.").arg(serverPort));
+        scheduleBindWarningFlush();
+    }
     return rv;
 }
 

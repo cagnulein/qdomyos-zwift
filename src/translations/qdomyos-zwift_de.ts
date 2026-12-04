@@ -1220,6 +1220,14 @@ Möchten Sie die QZ-Einstellungen aktualisieren?</translation>
         <source>Coach S connected!</source>
         <translation>Coach S verbunden!</translation>
     </message>
+    <message>
+        <source>DirCon port %1 is already in use. Check Fake Device settings or other apps, then restart QZ.</source>
+        <translation>DirCon-Port %1 wird bereits verwendet. Prüfe die Einstellungen für simulierte Geräte oder andere Apps und starte QZ neu.</translation>
+    </message>
+    <message>
+        <source>DirCon could not start on port %1. Check the QZ Debug Log for details.</source>
+        <translation>DirCon konnte auf Port %1 nicht gestartet werden. Details findest du im QZ-Debugprotokoll.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>

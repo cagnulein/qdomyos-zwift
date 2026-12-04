@@ -18,6 +18,7 @@
 #include "bluetooth.h"
 #include "devices/domyostreadmill/domyostreadmill.h"
 #include "homeform.h"
+#include "devices/dircon/dirconprocessor.h"
 #include "mainwindow.h"
 #include "qfit.h"
 #include "virtualdevices/virtualtreadmill.h"
@@ -2023,6 +2024,7 @@ int main(int argc, char *argv[]) {
 #endif
 #endif
         homeform *h = new homeform(&engine, &bl);
+        QTimer::singleShot(0, h, [] { DirconProcessor::flushBindWarnings(); });
         QObject::connect(app.data(), &QCoreApplication::aboutToQuit, h,
                          &homeform::aboutToQuit); // NOTE: clazy-unneeded-cast
 #ifdef Q_OS_ANDROID

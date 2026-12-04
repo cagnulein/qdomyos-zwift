@@ -8,6 +8,8 @@
 #include "qmdnsengine/server.h"
 #include "qmdnsengine/service.h"
 #include <QHash>
+#include <QMap>
+#include <QSet>
 #include <QObject>
 #include <QTcpServer>
 #include <QTcpSocket>
@@ -70,6 +72,33 @@ class DirconProcessorClient : public QObject {
     qint64 lastDataMs = 0; // last packet from the client, for the disconnection log
 };
 
+// A failed port is only marked as warned once the UI can accept the message.
+// Successful binds cancel pending messages and start a new failure episode.
+class DirconBindWarnings {
+    QMap<quint16, QString> pending;
+    QSet<quint16> delivered;
+  public:
+    void failed(quint16 port, const QString &message) {
+        if (!delivered.contains(port) && !pending.contains(port))
+            pending.insert(port, message);
+    }
+    void recovered(quint16 port) {
+        pending.remove(port);
+        delivered.remove(port);
+    }
+    bool hasPending() const { return !pending.isEmpty(); }
+    QString takeNext(bool uiReady) {
+        if (!uiReady || pending.isEmpty())
+            return {};
+        const auto it = pending.constBegin();
+        const quint16 port = it.key();
+        const QString message = it.value();
+        pending.remove(port);
+        delivered.insert(port);
+        return message;
+    }
+};
+
 class DirconProcessor : public QObject {
     Q_OBJECT
     QList<DirconProcessorService *> services;
@@ -112,6 +141,7 @@ class DirconProcessor : public QObject {
                              quint16 serv_port, const QString &serv_sn, const QString &mac, QObject *parent = nullptr);
     bool sendCharacteristicNotification(quint16 uuid, const QByteArray &data);
     bool init();
+    static void flushBindWarnings();
     bool hasClients() const { return !clientsMap.isEmpty(); }
   private slots:
     void tcpDataAvailable();
@@ -123,6 +153,7 @@ class DirconProcessor : public QObject {
     void onCharacteristicWrite(quint16 uuid, QByteArray data);
     void onCharacteristicNotificationSwitch(quint16 uuid, char switchval);
     void clientDisconnected();
+    void bindFailed(quint16 port, QAbstractSocket::SocketError error, const QString &reason);
 };
 
 #endif // DIRCONPROCESSOR_H
