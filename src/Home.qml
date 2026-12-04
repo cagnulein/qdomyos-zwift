@@ -1146,13 +1146,15 @@ HomeForm {
         // it inside the delivery of that press, and in Qt 5 the shadow items are targets of the touch
         // too (they accept touch by default): "layer.enabled: visible" of UiMenuBackground deleted them
         // there and the next step of the delivery called into a deleted item - QZ crashed. QTBUG-91272,
-        // fixed in Qt 6.5.5/6.6.3/6.7 (qtdeclarative 10536ea750). Anything here that hides on a press
+        // fixed in Qt 6.5.6/6.6.3/6.7 (qtdeclarative 10536ea750). Anything here that hides on a press
         // keeps its items alive until the delivery is over
         layer.enabled: window.ui.modern
         visible: tileInfoBadge !== null && tileInfoEntry !== null
         // Its place is taken from the badge once (mapToItem is no binding): the page scrolled without a
-        // press (the scroll action of a screen reader), resized (rotation) or its tiles resized (the size
-        // buttons pressed by a screen reader: at 100 % and above the badge keeps its size) closes it
+        // press (to the tile a screen reader moves to - scrolledByPage, scrollItemIntoView() of main.cpp;
+        // the status line of a workout coming or going - onRowsRoomChanged), resized (rotation) or its
+        // tiles resized (the size buttons pressed by a screen reader: at 100 % and above the badge keeps
+        // its size) closes it
         Connections {
             target: gridView
             function onContentYChanged() { tileInfoBadge = null }
