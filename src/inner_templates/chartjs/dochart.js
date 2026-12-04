@@ -312,6 +312,48 @@ function smoothRow(row, seconds, digits) {
     return smoothed;
 }
 
+function treadmillSummaryMetrics(arr, seconds, distanceKm, unitFactor) {
+    // Match treadmill::gradeAdjustedSpeed() (Minetti cost model).
+    const cost = grade => {
+        const i = grade / 100;
+        return 155.4 * i ** 5 - 30.4 * i ** 4 - 43.3 * i ** 3 + 46.3 * i ** 2 + 19.5 * i + 3.6;
+    };
+    let covered = 0, weightedGrade = 0, equivalentKm = 0, validGapKm = 0, travelled = 0;
+    for (let i = 1; i < arr.length; ++i) {
+        const a = arr[i - 1], b = arr[i];
+        if (!Number.isFinite(a.distance) || !Number.isFinite(b.distance)) continue;
+        const delta = b.distance - a.distance;
+        if (!(delta > 0)) continue;
+        travelled += delta;
+        if (!Number.isFinite(a.inclination) || !Number.isFinite(b.inclination)) continue;
+        const grade = (a.inclination + b.inclination) / 2;
+        covered += delta;
+        weightedGrade += grade * delta;
+        const gradeCost = cost(grade);
+        if (Number.isFinite(gradeCost) && gradeCost > 0) {
+            equivalentKm += delta * gradeCost / cost(0);
+            validGapKm += delta;
+        }
+    }
+    const pace = km => seconds > 0 && km > 0 && unitFactor > 0 ? seconds / (km * unitFactor) : null;
+    // Do not present a misleading full-session GAP for partial grade coverage
+    // or a session whose cumulative distance has reset.
+    const complete = Number.isFinite(distanceKm) && distanceKm > 0 &&
+        Math.abs(travelled - distanceKm) < Math.max(0.00001, distanceKm * 0.0001) &&
+        Math.abs(validGapKm - travelled) < 0.00001;
+    return {
+        pace: pace(distanceKm),
+        incline: covered > 0 ? weightedGrade / covered : null,
+        gap: complete ? pace(equivalentKm) : null
+    };
+}
+
+function formatTreadmillSummaryPace(seconds, unit) {
+    if (!Number.isFinite(seconds) || seconds <= 0) return '—';
+    const rounded = Math.round(seconds);
+    return Math.floor(rounded / 60) + ':' + String(rounded % 60).padStart(2, '0') + ' ' + unit;
+}
+
 function process_arr(arr) {
     let watts = [];
     let reqpower = [];
@@ -489,7 +531,16 @@ function process_arr(arr) {
     const isTreadmill = deviceType === 1;
     $('.summary_resistance_avg, .summary_resistance_label').css('display', isTreadmill ? 'none' : '');
     $('.summary_elevation, .summary_elevation_label').css('display', isTreadmill ? '' : 'none');
+    $('.summary_cycle_label, .summary_cycle_value').toggle(!isTreadmill);
+    $('.summary_run_label, .summary_run_value, .summary_run_row').toggle(isTreadmill);
     if (isTreadmill) {
+        const summary = treadmillSummaryMetrics(arr, maxEl, distance, miles);
+        const paceUnit = miles === 1 ? t('unit.minPerKm', 'min/km') : t('unit.minPerMi', 'min/mi');
+        $('.summary_run_pace').text(formatTreadmillSummaryPace(summary.pace, paceUnit));
+        $('.summary_run_incline').text(summary.incline === null ? '—' : summary.incline.toFixed(1) + ' %');
+        $('.summary_run_heart').text(Number.isFinite(heart_avg) && heart_avg > 0 ?
+            Math.round(heart_avg) + ' ' + t('unit.bpm', 'bpm') : '—');
+        $('.summary_run_gap').text(formatTreadmillSummaryPace(summary.gap, paceUnit));
         $('.summary_elevation').text(totalAscent === null ? '—' :
             Math.round(totalAscent * (miles === 1 ? 1 : 3.28084)) + ' ' + (miles === 1 ? 'm' : 'ft'));
     } else {
