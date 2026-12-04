@@ -1,0 +1,41 @@
+name: Qt6 Windows baseline 5991
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  windows-msvc:
+    runs-on: windows-2022
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkout Qt 6 SMTP client
+        uses: actions/checkout@v4
+        with:
+          repository: bluetiger9/SmtpClient-for-Qt
+          ref: 72cf2e6a70a16e5224db546d96147446aa1f3feb
+          path: src/smtpclient
+      - name: Checkout Google Test
+        uses: actions/checkout@v4
+        with:
+          repository: google/googletest
+          ref: release-1.12.1
+          path: tst/googletest
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+      - name: Install Qt 6
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.2'
+          host: windows
+          target: desktop
+          arch: win64_msvc2022_64
+          modules: 'qtnetworkauth qtcharts qtconnectivity qtpositioning qtwebsockets qtlocation qtmultimedia qtwebview qtwebengine qtwebchannel qtspeech qthttpserver qtserialport'
+          cache: true
+      - name: Build and run tests
+        shell: cmd
+        run: |
+          lrelease src/qdomyos-zwift.pri
+          qmake -r qdomyos-zwift.pro CONFIG-=debug_and_release CONFIG+=debug
+          nmake
+          if errorlevel 1 exit /b %errorlevel%
+          tst\qdomyos-zwift-tests.exe
+
