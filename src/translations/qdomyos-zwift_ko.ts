@@ -4206,6 +4206,11 @@ This may take a few moments on first startup.</source>
         <translation>%1 km</translation>
     </message>
     <message>
+        <source>Paused</source>
+        <extracomment>Android 16 Live Update: the status bar chip while the workout is paused. At most 7 characters, else the chip shows only the icon</extracomment>
+        <translation>일시정지</translation>
+    </message>
+    <message>
         <source>Odometer (m)</source>
         <translation>총 거리 (m)</translation>
     </message>

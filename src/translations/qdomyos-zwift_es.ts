@@ -4278,6 +4278,11 @@ Esto puede tardar un poco en el primer inicio.</translation>
         <translation>%1 km</translation>
     </message>
     <message>
+        <source>Paused</source>
+        <extracomment>Android 16 Live Update: the status bar chip while the workout is paused. At most 7 characters, else the chip shows only the icon</extracomment>
+        <translation>Pausa</translation>
+    </message>
+    <message>
         <source>Great workout!</source>
         <translation>¡Buen entrenamiento!</translation>
     </message>

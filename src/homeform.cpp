@@ -12299,12 +12299,57 @@ QString homeform::androidLiveUpdateChipText(bluetoothdevice *device, const QStri
             const QTime pace = device->currentPace();
             number = pace.toString(pace.hour() > 0 ? QStringLiteral("h:mm:ss") : QStringLiteral("m:ss"));
         }
-    } else if (metric != QLatin1String("Elapsed") && metric != QLatin1String("Moving Time") &&
-               metric != QLatin1String("Lap Elapsed") && metric != QLatin1String("Date Time")) {
-        // the rest as the iOS Live Activity shows them: a whole number from the machine
-        const int value = device->metricValueForSetting(metric);
-        if (value > 0)
-            number = QString::number(value);
+    } else {
+        // the rest as their tiles show them (filled for each kind of machine by update(), a second behind): the
+        // machine's own value (metricValueForSetting() is 0 for most of them on a treadmill or a rower). The time
+        // metrics are not here: the chip shows the stopwatch
+        DataObject *tile = nullptr;
+        if (metric == QLatin1String("Inclination"))
+            tile = inclination;
+        else if (metric == QLatin1String("Cadence"))
+            tile = cadence;
+        else if (metric == QLatin1String("Elevation"))
+            tile = elevation;
+        else if (metric == QLatin1String("Calories"))
+            tile = calories;
+        else if (metric == QLatin1String("Resistance"))
+            tile = resistance;
+        else if (metric == QLatin1String("Weight Loss"))
+            tile = weightLoss;
+        else if (metric == QLatin1String("FTP"))
+            tile = ftp;
+        else if (metric == QLatin1String("Fan"))
+            tile = fan;
+        else if (metric == QLatin1String("Jouls"))
+            tile = jouls;
+        else if (metric == QLatin1String("Peloton Offset"))
+            tile = peloton_offset;
+        else if (metric == QLatin1String("Peloton Resistance"))
+            tile = peloton_resistance;
+        else if (metric == QLatin1String("Target Resistance"))
+            tile = target_resistance;
+        else if (metric == QLatin1String("Target Peloton Resistance"))
+            tile = target_peloton_resistance;
+        else if (metric == QLatin1String("Target Cadence"))
+            tile = target_cadence;
+        else if (metric == QLatin1String("Target Power"))
+            tile = target_power;
+        else if (metric == QLatin1String("Gear"))
+            tile = gears;
+        else if (metric == QLatin1String("Watt/Kg"))
+            tile = wattKg;
+        if (tile) {
+            // the tile text, its number the part before the first space ("12 sec."); 0 or no number - no value
+            const QString text = tile->value().trimmed();
+            const int space = text.indexOf(QLatin1Char(' '));
+            const QString first = space > 0 ? text.left(space) : text;
+            bool isNumber = false;
+            const double value = first.toDouble(&isNumber);
+            if (isNumber && value != 0) {
+                number = first;
+                withUnit = text;
+            }
+        }
     }
     if (!withUnit.isEmpty() && withUnit.length() <= chipLength)
         return withUnit;
@@ -12411,8 +12456,14 @@ void homeform::updateAndroidNotification(QSettings &settings) {
     // Its text: on pause the word, else the chosen metric; empty - the system shows the stopwatch
     const bool liveUpdate = !stopped;
     QString chip;
-    if (paused) {
-        chip = tr("Pause");
+    if (stopped) {
+        // no chip: nothing to compare, or a changing metric would repost the same notification
+    } else if (paused) {
+        //: Android 16 Live Update: the status bar chip while the workout is paused. At most 7 characters, else the
+        //: chip shows only the icon
+        chip = tr("Paused");
+        if (chip.length() > 7)
+            chip.clear();
     } else {
         chip = androidLiveUpdateChipText(
             device,
