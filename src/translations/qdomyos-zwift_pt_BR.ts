@@ -8442,6 +8442,14 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>FitShow Rower</source>
+        <translation>Remo ergométrico FitShow</translation>
+    </message>
+    <message>
+        <source>Use the proprietary FitShow rower protocol for devices whose name starts with FS-. This takes precedence over other FS- device options.</source>
+        <translation>Usa o protocolo proprietário dos remos ergométricos FitShow para dispositivos cujo nome começa com FS-. Essa opção tem prioridade sobre as outras opções para dispositivos FS-.</translation>
+    </message>
+    <message>
         <source>WaterRower USB</source>
         <translation type="unfinished"></translation>
     </message>

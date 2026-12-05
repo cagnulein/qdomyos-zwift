@@ -7216,6 +7216,14 @@ Inseriscilo qui sotto:</translation>
         <translation>Flow Fitness Runner DTM2000i</translation>
     </message>
     <message>
+        <source>FitShow Rower</source>
+        <translation>Vogatore FitShow</translation>
+    </message>
+    <message>
+        <source>Use the proprietary FitShow rower protocol for devices whose name starts with FS-. This takes precedence over other FS- device options.</source>
+        <translation>Usa il protocollo proprietario dei vogatori FitShow per i dispositivi il cui nome inizia con FS-. Questa opzione ha la precedenza sulle altre impostazioni dei dispositivi FS-.</translation>
+    </message>
+    <message>
         <source>WaterRower USB</source>
         <translation>WaterRower USB</translation>
     </message>

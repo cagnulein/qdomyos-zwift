@@ -8442,6 +8442,14 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>FitShow Rower</source>
+        <translation>FitShow-soutulaite</translation>
+    </message>
+    <message>
+        <source>Use the proprietary FitShow rower protocol for devices whose name starts with FS-. This takes precedence over other FS- device options.</source>
+        <translation>Käytä FitShown omaa soutulaiteprotokollaa laitteille, joiden nimi alkaa tunnuksella FS-. Tämä asetus ohittaa muut FS-laitteiden asetukset.</translation>
+    </message>
+    <message>
         <source>WaterRower USB</source>
         <translation type="unfinished"></translation>
     </message>

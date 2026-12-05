@@ -8,6 +8,7 @@ QDomyos-Zwift is a Qt-based application that bridges fitness equipment (treadmil
 3. Dont touch unrelated code and if a file isnt part of the current task, leave it.
 4. Flag uncertainty explicitly or if you're not confident, say so before proceeding as confidence without certainty causes more damage than admitting a gap.
 5. Avoid regular expressions, they are hard for a human to read. Use plain string operations (split, startswith, find, a short loop) instead.
+6. Whenever adding files to the build that are also needed on iOS, update the checked-in [iOS Xcode project](build-qdomyos-zwift-Qt_5_15_2_for_iOS-Debug/qdomyoszwift.xcodeproj/project.pbxproj) in the same change. Add the file references and include compilable sources, generated Qt MOC sources, and bundled resources in the appropriate build phases of the iOS app target.
 
 ## Architecture Overview
 

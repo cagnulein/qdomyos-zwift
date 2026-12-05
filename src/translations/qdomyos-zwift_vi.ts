@@ -8442,6 +8442,14 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>FitShow Rower</source>
+        <translation>Máy chèo thuyền FitShow</translation>
+    </message>
+    <message>
+        <source>Use the proprietary FitShow rower protocol for devices whose name starts with FS-. This takes precedence over other FS- device options.</source>
+        <translation>Sử dụng giao thức độc quyền của máy chèo thuyền FitShow cho các thiết bị có tên bắt đầu bằng FS-. Tùy chọn này được ưu tiên hơn các tùy chọn khác dành cho thiết bị FS-.</translation>
+    </message>
+    <message>
         <source>WaterRower USB</source>
         <translation type="unfinished"></translation>
     </message>

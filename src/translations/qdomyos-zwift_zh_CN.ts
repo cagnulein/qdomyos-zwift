@@ -7789,6 +7789,14 @@ Please enter it below:</source>
         <translation>允许您强制 QZ 连接到您的 FTMS 划船机。如果您不确定，请保持此项禁用，并发送电子邮件给 QZ 支持。默认值是“禁用”。</translation>
     </message>
     <message>
+        <source>FitShow Rower</source>
+        <translation>FitShow 划船机</translation>
+    </message>
+    <message>
+        <source>Use the proprietary FitShow rower protocol for devices whose name starts with FS-. This takes precedence over other FS- device options.</source>
+        <translation>对名称以 FS- 开头的设备使用 FitShow 专有划船机协议。此设置优先于其他 FS- 设备选项。</translation>
+    </message>
+    <message>
         <source>WaterRower USB</source>
         <translation>WaterRower USB</translation>
     </message>

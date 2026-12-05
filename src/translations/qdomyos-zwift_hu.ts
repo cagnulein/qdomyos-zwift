@@ -8676,6 +8676,14 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
         <translation>Flow Fitness Runner DTM2000i</translation>
     </message>
     <message>
+        <source>FitShow Rower</source>
+        <translation>FitShow evezőgép</translation>
+    </message>
+    <message>
+        <source>Use the proprietary FitShow rower protocol for devices whose name starts with FS-. This takes precedence over other FS- device options.</source>
+        <translation>Az FS- kezdetű nevű eszközökhöz a FitShow saját evezőgép-protokollját használja. Ez a beállítás elsőbbséget élvez az FS- eszközök többi beállításával szemben.</translation>
+    </message>
+    <message>
         <source>WaterRower USB</source>
         <translation>WaterRower USB</translation>
     </message>

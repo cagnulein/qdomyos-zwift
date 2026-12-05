@@ -8724,6 +8724,14 @@ Standaard: A = -0.96, B = 1.33</translation>
         <translation>Flow Fitness Runner DTM2000i</translation>
     </message>
     <message>
+        <source>FitShow Rower</source>
+        <translation>FitShow-roeitrainer</translation>
+    </message>
+    <message>
+        <source>Use the proprietary FitShow rower protocol for devices whose name starts with FS-. This takes precedence over other FS- device options.</source>
+        <translation>Gebruik het bedrijfseigen FitShow-protocol voor roeitrainers voor apparaten waarvan de naam met FS- begint. Deze instelling heeft voorrang op andere opties voor FS-apparaten.</translation>
+    </message>
+    <message>
         <source>WaterRower USB</source>
         <translation>WaterRower USB</translation>
     </message>
