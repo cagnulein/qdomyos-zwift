@@ -12469,8 +12469,9 @@ void homeform::updateAndroidNotification(QSettings &settings) {
     // Its text: on pause the word, else the chosen metric, or the workout time without a value
     const bool liveUpdate = !stopped;
     QString chip;
-    if (stopped) {
-        // no chip: nothing to compare, or a changing metric would repost the same notification
+    if (stopped || QtAndroid::androidSdkVersion() < 36) {
+        // no chip text: nothing to compare - before Android 16 the chip does not exist, and a changing metric (the
+        // workout time without a value) would repost the same notification every update
     } else if (paused) {
         //: Android 16 Live Update: the status bar chip while the workout is paused. At most 7 characters, else the
         //: chip shows only the icon
