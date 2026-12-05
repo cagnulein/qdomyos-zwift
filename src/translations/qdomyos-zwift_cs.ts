@@ -6482,6 +6482,14 @@ Povolit QZ tuto hodnotu měnit?
         <translation>Jen iOS: vyberte dva údaje pro kompaktní lištu Dynamic Island v Live Activities. Výchozí: tep vlevo a výkon vpravo.</translation>
     </message>
     <message>
+        <source>Android Live Update Metric:</source>
+        <translation>Metrika Live Update (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: the metric shown in the status bar chip of the QZ notification during a workout. Without a value (for example no heart rate sensor) the chip shows the workout time. Default is Heart Rate.</source>
+        <translation>Android 16 a novější: metrika zobrazená v čipu oznámení QZ na stavovém řádku během tréninku. Bez hodnoty (například bez snímače tepové frekvence) čip zobrazuje čas tréninku. Výchozí je tepová frekvence.</translation>
+    </message>
+    <message>
         <source>UI Themes</source>
         <translation>Motivy rozhraní</translation>
     </message>

@@ -6614,6 +6614,14 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation>Только iOS: выберите два показателя для компактной панели Dynamic Island в Live Activities. По умолчанию – пульс слева и мощность справа.</translation>
     </message>
     <message>
+        <source>Android Live Update Metric:</source>
+        <translation>Показатель Live Update (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: the metric shown in the status bar chip of the QZ notification during a workout. Without a value (for example no heart rate sensor) the chip shows the workout time. Default is Heart Rate.</source>
+        <translation>Android 16 и новее: показатель в значке уведомления QZ в строке состояния во время тренировки. Если значения нет (например, нет пульсометра), значок показывает время тренировки. По умолчанию – пульс.</translation>
+    </message>
+    <message>
         <source>UI Themes</source>
         <translation>Темы интерфейса</translation>
     </message>

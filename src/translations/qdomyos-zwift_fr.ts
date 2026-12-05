@@ -6742,6 +6742,14 @@ Autoriser QZ à modifier cette valeur ?
         <translation>Uniquement sur iOS : choisissez les deux métriques affichées dans la barre compacte de la Dynamic Island pour les activités en direct. Par défaut, c&apos;est la fréquence cardiaque à gauche et la puissance (Watt) à droite.</translation>
     </message>
     <message>
+        <source>Android Live Update Metric:</source>
+        <translation>Métrique Live Update (Android) :</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: the metric shown in the status bar chip of the QZ notification during a workout. Without a value (for example no heart rate sensor) the chip shows the workout time. Default is Heart Rate.</source>
+        <translation>Android 16 et versions ultérieures : la métrique affichée dans la puce de la notification QZ de la barre d'état pendant un entraînement. Sans valeur (par exemple sans capteur de fréquence cardiaque), la puce affiche la durée de l'entraînement. Par défaut : fréquence cardiaque.</translation>
+    </message>
+    <message>
         <source>Please choose a color</source>
         <translation>Veuillez choisir une couleur</translation>
     </message>

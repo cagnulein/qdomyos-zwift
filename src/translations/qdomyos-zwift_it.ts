@@ -7898,6 +7898,14 @@ NOTE IMPORTANTI:
         <translation>Solo iOS: scegli quali due metriche vengono mostrate nella barra compatta Dynamic Island per le Attività in diretta. Di default è la Frequenza Cardiaca a sinistra e i Watt a destra.</translation>
     </message>
     <message>
+        <source>Android Live Update Metric:</source>
+        <translation>Metrica Live Update (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: the metric shown in the status bar chip of the QZ notification during a workout. Without a value (for example no heart rate sensor) the chip shows the workout time. Default is Heart Rate.</source>
+        <translation>Android 16 e successivi: la metrica mostrata nel chip della notifica di QZ nella barra di stato durante un allenamento. Senza valore (ad esempio senza sensore di frequenza cardiaca) il chip mostra il tempo dell'allenamento. Predefinito: frequenza cardiaca.</translation>
+    </message>
+    <message>
         <source>Tiles Shadow</source>
         <translation>Ombra Mattonelle</translation>
     </message>

@@ -2,7 +2,7 @@
   "$schema": "https://qdomyos-zwift.local/settings-catalog.schema.json",
   "schemaVersion": 1,
   "format": "qdomyos-zwift-settings-catalog",
-  "settingCount": 1073,
+  "settingCount": 1074,
   "pages": [
     {
       "key": "page_custom_gear_table",
@@ -16975,6 +16975,23 @@
       "defaultExpression": "false",
       "options": null,
       "restartRequired": true
+    },
+    {
+      "key": "android_live_update_chip_metric",
+      "name": "Android Live Update Metric",
+      "description": "Android 16 and newer: the metric shown in the status bar chip of the QZ notification during a workout. Without a value (for example no heart rate sensor) the chip shows the workout time. Default is Heart Rate.",
+      "parent": "General UI Options",
+      "type": "string",
+      "qmlType": "string",
+      "control": "select",
+      "visible": true,
+      "defaultValue": "Heart Rate",
+      "defaultExpression": "\"Heart Rate\"",
+      "options": {
+        "source": "expression",
+        "expression": "rootItem.metrics"
+      },
+      "restartRequired": false
     }
   ],
   "legacyHierarchy": {
@@ -17552,6 +17569,7 @@
       "age": "generalOptionsAccordion",
       "android_antbike": "uiAntOptionsAccordion",
       "android_documents_folder": "experimentalFeatureAccordion",
+      "android_live_update_chip_metric": "uiGeneralOptionsAccordion",
       "android_notification_v2": "zwiftUsernameTextField",
       "android_wakelock": "experimentalFeatureAccordion",
       "moovio_lynx_konect_2_0": "moovioTreadmillAccordion",
@@ -18161,6 +18179,7 @@
       "age": "settings.qml",
       "android_antbike": "settings.qml",
       "android_documents_folder": "settings.qml",
+      "android_live_update_chip_metric": "settings.qml",
       "android_notification_v2": "settings.qml",
       "android_wakelock": "settings.qml",
       "moovio_lynx_konect_2_0": "settings.qml",
@@ -19210,6 +19229,7 @@
       "age": 3044,
       "android_antbike": 6586,
       "android_documents_folder": 17371,
+      "android_live_update_chip_metric": 7200,
       "android_notification_v2": 756,
       "android_wakelock": 17094,
       "moovio_lynx_konect_2_0": 13449,

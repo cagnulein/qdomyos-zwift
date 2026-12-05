@@ -6442,6 +6442,14 @@ Skal QZ få endre denne verdien?
         <translation>Bare iOS: Velg hvilke to måleverdier som skal vises i den kompakte Dynamic Island-linjen for Live Activities. Standard: puls til venstre og watt til høyre.</translation>
     </message>
     <message>
+        <source>Android Live Update Metric:</source>
+        <translation>Live Update-måling (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: the metric shown in the status bar chip of the QZ notification during a workout. Without a value (for example no heart rate sensor) the chip shows the workout time. Default is Heart Rate.</source>
+        <translation>Android 16 og nyere: målingen som vises i brikken for QZ-varselet i statuslinjen under en økt. Uten verdi (for eksempel uten pulssensor) viser brikken treningstiden. Standard er puls.</translation>
+    </message>
+    <message>
         <source>UI Themes</source>
         <translation>Temaer for brukergrensesnitt</translation>
     </message>

@@ -6229,6 +6229,14 @@ Nếu chọn Không, QZ sẽ bật Without Wheel Diameter Protocol (Cài đặt 
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Android Live Update Metric:</source>
+        <translation>Chỉ số Live Update (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: the metric shown in the status bar chip of the QZ notification during a workout. Without a value (for example no heart rate sensor) the chip shows the workout time. Default is Heart Rate.</source>
+        <translation>Android 16 trở lên: chỉ số hiển thị trong chip thông báo QZ trên thanh trạng thái trong khi tập. Không có giá trị (ví dụ không có cảm biến nhịp tim) thì chip hiển thị thời gian tập. Mặc định là nhịp tim.</translation>
+    </message>
+    <message>
         <source>UI Themes</source>
         <translation type="unfinished"></translation>
     </message>

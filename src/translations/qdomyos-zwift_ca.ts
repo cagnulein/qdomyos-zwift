@@ -6229,6 +6229,14 @@ Si tries No, QZ activa Without Wheel Diameter Protocol (Configuració &gt; Opcio
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Android Live Update Metric:</source>
+        <translation>Mètrica del Live Update (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: the metric shown in the status bar chip of the QZ notification during a workout. Without a value (for example no heart rate sensor) the chip shows the workout time. Default is Heart Rate.</source>
+        <translation>Android 16 i posteriors: la mètrica que es mostra al xip de la notificació de QZ a la barra d'estat durant un entrenament. Sense valor (per exemple, sense sensor de freqüència cardíaca) el xip mostra el temps de l'entrenament. Per defecte, la freqüència cardíaca.</translation>
+    </message>
+    <message>
         <source>UI Themes</source>
         <translation type="unfinished"></translation>
     </message>

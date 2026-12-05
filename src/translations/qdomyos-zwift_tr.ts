@@ -6482,6 +6482,14 @@ QZ&apos;nin bu değeri değiştirmesine izin verilsin mi?
         <translation>Yalnızca iOS: Canlı Etkinlikler için kompakt Dynamic Island çubuğunda hangi iki değerin gösterileceğini seçin. Varsayılan: solda nabız, sağda güç.</translation>
     </message>
     <message>
+        <source>Android Live Update Metric:</source>
+        <translation>Live Update ölçümü (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: the metric shown in the status bar chip of the QZ notification during a workout. Without a value (for example no heart rate sensor) the chip shows the workout time. Default is Heart Rate.</source>
+        <translation>Android 16 ve sonrası: antrenman sırasında durum çubuğundaki QZ bildirim çipinde gösterilen ölçüm. Değer yoksa (örneğin nabız sensörü yoksa) çip antrenman süresini gösterir. Varsayılan: nabız.</translation>
+    </message>
+    <message>
         <source>UI Themes</source>
         <translation>Arayüz temaları</translation>
     </message>

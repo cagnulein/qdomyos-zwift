@@ -6229,6 +6229,14 @@ Jos valitset Ei, QZ ottaa käyttöön asetuksen Without Wheel Diameter Protocol 
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Android Live Update Metric:</source>
+        <translation>Live Update -mittari (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: the metric shown in the status bar chip of the QZ notification during a workout. Without a value (for example no heart rate sensor) the chip shows the workout time. Default is Heart Rate.</source>
+        <translation>Android 16 ja uudemmat: mittari, joka näkyy QZ-ilmoituksen sirussa tilapalkissa harjoituksen aikana. Ilman arvoa (esimerkiksi ilman sykeanturia) siru näyttää harjoitusajan. Oletus on syke.</translation>
+    </message>
+    <message>
         <source>UI Themes</source>
         <translation type="unfinished"></translation>
     </message>

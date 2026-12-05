@@ -12261,6 +12261,56 @@ void homeform::android_notification_apply(bool enabled) {
 #endif
 }
 
+// Android 16 and newer: the text of the Live Update chip for a metric of bluetoothdevice::metrics() - the number
+// and a short unit, only the number when both do not fit in the ~7 characters the chip shows. Empty when there is
+// no value (no heart rate sensor, speed 0) and for the time metrics: the chip shows the stopwatch then
+QString homeform::androidLiveUpdateChipText(bluetoothdevice *device, const QString &metric, bool miles) {
+    const int chipLength = 7;
+    const double unitConversion = miles ? 0.621371 : 1.0;
+    QString number;
+    QString withUnit;
+    if (metric == QLatin1String("Heart Rate")) {
+        const double heart = device->currentHeart().value();
+        if (heart > 0) {
+            number = QString::number(heart, 'f', 0);
+            withUnit = tr("%1 bpm").arg(number);
+        }
+    } else if (metric == QLatin1String("Watt") || metric == QLatin1String("AVG Watt")) {
+        const double watts =
+            metric == QLatin1String("Watt") ? device->wattsMetric().value() : device->wattsMetric().average();
+        if (watts > 0) {
+            number = QString::number(watts, 'f', 0);
+            withUnit = tr("%1 W").arg(number);
+        }
+    } else if (metric == QLatin1String("Speed")) {
+        const double speed = device->currentSpeed().value() * unitConversion;
+        if (speed > 0) {
+            number = QString::number(speed, 'f', 1);
+            withUnit = miles ? tr("%1 mph").arg(number) : tr("%1 km/h").arg(number);
+        }
+    } else if (metric == QLatin1String("Odometer")) {
+        const double distance = device->odometer() * unitConversion;
+        if (distance > 0) {
+            number = QString::number(distance, 'f', 2);
+            withUnit = miles ? tr("%1 mi").arg(number) : tr("%1 km").arg(number);
+        }
+    } else if (metric == QLatin1String("Pace")) {
+        if (device->currentSpeed().value() > 0) {
+            const QTime pace = device->currentPace();
+            number = pace.toString(pace.hour() > 0 ? QStringLiteral("h:mm:ss") : QStringLiteral("m:ss"));
+        }
+    } else if (metric != QLatin1String("Elapsed") && metric != QLatin1String("Moving Time") &&
+               metric != QLatin1String("Lap Elapsed") && metric != QLatin1String("Date Time")) {
+        // the rest as the iOS Live Activity shows them: a whole number from the machine
+        const int value = device->metricValueForSetting(metric);
+        if (value > 0)
+            number = QString::number(value);
+    }
+    if (!withUnit.isEmpty() && withUnit.length() <= chipLength)
+        return withUnit;
+    return number;
+}
+
 void homeform::updateAndroidNotification(QSettings &settings) {
 #ifdef Q_OS_ANDROID
     if (!settings.value(QZSettings::android_notification_v2, QZSettings::default_android_notification_v2).toBool())
@@ -12272,13 +12322,15 @@ void homeform::updateAndroidNotification(QSettings &settings) {
         if (!androidNotificationLastTitle.isEmpty()) {
             androidNotificationLastTitle.clear();
             androidNotificationLastText.clear();
+            androidNotificationLastChip.clear();
             //: Android notification: title shown while QZ works in the background.
             QAndroidJniObject javaTitle = QAndroidJniObject::fromString(tr("QZ is running"));
+            // no machine, no workout: no Live Update chip (null)
             QAndroidJniObject::callStaticMethod<void>(
                 "org/cagnulen/qdomyoszwift/NotificationClient", "update",
-                "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;JZ)V",
+                "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;JZLjava/lang/String;)V",
                 QtAndroid::androidContext().object(), javaTitle.object<jstring>(), javaTitle.object<jstring>(),
-                static_cast<jlong>(0), static_cast<jboolean>(false));
+                static_cast<jlong>(0), static_cast<jboolean>(false), static_cast<jstring>(nullptr));
         }
         return;
     }
@@ -12355,20 +12407,40 @@ void homeform::updateAndroidNotification(QSettings &settings) {
     }
     const QString text = values.join(separator);
 
-    // the stopwatch counts by itself, and a paused line does not change: post only when the text changes
-    if (title == androidNotificationLastTitle && text == androidNotificationLastText)
+    // Android 16 and newer: a Live Update chip in the status bar during a workout, not before Start or after Stop.
+    // Its text: on pause the word, else the chosen metric; empty - the system shows the stopwatch
+    const bool liveUpdate = !stopped;
+    QString chip;
+    if (paused) {
+        chip = tr("Pause");
+    } else {
+        chip = androidLiveUpdateChipText(
+            device,
+            settings
+                .value(QZSettings::android_live_update_chip_metric, QZSettings::default_android_live_update_chip_metric)
+                .toString(),
+            miles);
+    }
+
+    // the stopwatch counts by itself, and a paused line does not change: post only when the text changes (the title
+    // tells stopped from the workout, so it covers the chip coming and going)
+    if (title == androidNotificationLastTitle && text == androidNotificationLastText &&
+        chip == androidNotificationLastChip)
         return;
     androidNotificationLastPost = now;
     androidNotificationLastTitle = title;
     androidNotificationLastText = text;
+    androidNotificationLastChip = chip;
 
     QAndroidJniObject javaTitle = QAndroidJniObject::fromString(title);
     QAndroidJniObject javaText = QAndroidJniObject::fromString(text);
+    QAndroidJniObject javaChip = QAndroidJniObject::fromString(chip);
     QAndroidJniObject::callStaticMethod<void>(
         "org/cagnulen/qdomyoszwift/NotificationClient", "update",
-        "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;JZ)V", QtAndroid::androidContext().object(),
-        javaTitle.object<jstring>(), javaText.object<jstring>(),
-        static_cast<jlong>(QTime(0, 0).msecsTo(elapsedTime)), static_cast<jboolean>(clockRuns));
+        "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;JZLjava/lang/String;)V",
+        QtAndroid::androidContext().object(), javaTitle.object<jstring>(), javaText.object<jstring>(),
+        static_cast<jlong>(QTime(0, 0).msecsTo(elapsedTime)), static_cast<jboolean>(clockRuns),
+        liveUpdate ? javaChip.object<jstring>() : static_cast<jstring>(nullptr));
 #else
     Q_UNUSED(settings);
 #endif
