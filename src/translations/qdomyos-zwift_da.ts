@@ -5486,6 +5486,90 @@ Må QZ ændre værdien?
         <translation>Placering af tempograf</translation>
     </message>
     <message>
+        <source>Elevation</source>
+        <translation>Højdemeter</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>Kalorier</translation>
+    </message>
+    <message>
+        <source>Odometer</source>
+        <translation>Samlet distance</translation>
+    </message>
+    <message>
+        <source>Resistance</source>
+        <translation>Modstand</translation>
+    </message>
+    <message>
+        <source>Watt</source>
+        <translation>Effekt</translation>
+    </message>
+    <message>
+        <source>Weight Loss</source>
+        <translation>Vægttab</translation>
+    </message>
+    <message>
+        <source>AVG Watt</source>
+        <translation>Gns. effekt</translation>
+    </message>
+    <message>
+        <source>FTP</source>
+        <translation>FTP</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Blæser</translation>
+    </message>
+    <message>
+        <source>Jouls</source>
+        <translation>Arbejde (kJ)</translation>
+    </message>
+    <message>
+        <source>Lap Elapsed</source>
+        <translation>Omgangstid</translation>
+    </message>
+    <message>
+        <source>Elapsed</source>
+        <translation>Forløbet tid</translation>
+    </message>
+    <message>
+        <source>Moving Time</source>
+        <translation>Bevægelsestid</translation>
+    </message>
+    <message>
+        <source>Peloton Offset</source>
+        <translation>Peloton-forskydning</translation>
+    </message>
+    <message>
+        <source>Date Time</source>
+        <translation>Klokken</translation>
+    </message>
+    <message>
+        <source>Target Resistance</source>
+        <translation>Målmodstand</translation>
+    </message>
+    <message>
+        <source>Target Peloton Resistance</source>
+        <translation>Peloton-målmodstand</translation>
+    </message>
+    <message>
+        <source>Target Cadence</source>
+        <translation>Målkadence</translation>
+    </message>
+    <message>
+        <source>Target Power</source>
+        <translation>Måleffekt</translation>
+    </message>
+    <message>
+        <source>Gear</source>
+        <translation>Gear</translation>
+    </message>
+    <message>
+        <source>Watt/Kg</source>
+        <translation>Watt/kg</translation>
+    </message>
+    <message>
         <source>Reset all</source>
         <translation>Nulstil alle</translation>
     </message>

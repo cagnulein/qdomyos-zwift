@@ -5510,6 +5510,90 @@ Mag QZ deze waarde wijzigen?
         <translation>Positie van tempografiek</translation>
     </message>
     <message>
+        <source>Elevation</source>
+        <translation>Hoogtemeters</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>Calorieën</translation>
+    </message>
+    <message>
+        <source>Odometer</source>
+        <translation>Totale afstand</translation>
+    </message>
+    <message>
+        <source>Resistance</source>
+        <translation>Weerstand</translation>
+    </message>
+    <message>
+        <source>Watt</source>
+        <translation>Vermogen</translation>
+    </message>
+    <message>
+        <source>Weight Loss</source>
+        <translation>Gewichtsverlies</translation>
+    </message>
+    <message>
+        <source>AVG Watt</source>
+        <translation>Gem. vermogen</translation>
+    </message>
+    <message>
+        <source>FTP</source>
+        <translation>FTP</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Ventilator</translation>
+    </message>
+    <message>
+        <source>Jouls</source>
+        <translation>Arbeid (kJ)</translation>
+    </message>
+    <message>
+        <source>Lap Elapsed</source>
+        <translation>Rondetijd</translation>
+    </message>
+    <message>
+        <source>Elapsed</source>
+        <translation>Verstreken</translation>
+    </message>
+    <message>
+        <source>Moving Time</source>
+        <translation>Bewegingstijd</translation>
+    </message>
+    <message>
+        <source>Peloton Offset</source>
+        <translation>Peloton-tijdcorrectie</translation>
+    </message>
+    <message>
+        <source>Date Time</source>
+        <translation>Tijd</translation>
+    </message>
+    <message>
+        <source>Target Resistance</source>
+        <translation>Doelweerstand</translation>
+    </message>
+    <message>
+        <source>Target Peloton Resistance</source>
+        <translation>Peloton-doelweerstand</translation>
+    </message>
+    <message>
+        <source>Target Cadence</source>
+        <translation>Doelcadans</translation>
+    </message>
+    <message>
+        <source>Target Power</source>
+        <translation>Doelvermogen</translation>
+    </message>
+    <message>
+        <source>Gear</source>
+        <translation>Versnelling</translation>
+    </message>
+    <message>
+        <source>Watt/Kg</source>
+        <translation>Watt/kg</translation>
+    </message>
+    <message>
         <source>Reset all</source>
         <translation>Alles resetten</translation>
     </message>

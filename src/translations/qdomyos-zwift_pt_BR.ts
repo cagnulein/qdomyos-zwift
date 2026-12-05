@@ -5311,6 +5311,90 @@ Não: o QZ ativa Without Wheel Diameter Protocol (Configurações &gt; Opções 
         <translation>Posição do gráfico de ritmo</translation>
     </message>
     <message>
+        <source>Elevation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Odometer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Resistance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Watt</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Weight Loss</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>AVG Watt</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>FTP</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Jouls</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lap Elapsed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Elapsed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Moving Time</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Peloton Offset</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Date Time</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Target Resistance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Target Peloton Resistance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Target Cadence</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Target Power</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Gear</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Watt/Kg</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Reset all</source>
         <translation type="unfinished"></translation>
     </message>

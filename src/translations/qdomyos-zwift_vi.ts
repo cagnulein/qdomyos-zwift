@@ -5311,6 +5311,90 @@ Nếu chọn Không, QZ sẽ bật Without Wheel Diameter Protocol (Cài đặt 
         <translation>Vị trí biểu đồ nhịp độ</translation>
     </message>
     <message>
+        <source>Elevation</source>
+        <translation>Độ cao tích lũy</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>Calo</translation>
+    </message>
+    <message>
+        <source>Odometer</source>
+        <translation>Tổng quãng đường</translation>
+    </message>
+    <message>
+        <source>Resistance</source>
+        <translation>Lực cản</translation>
+    </message>
+    <message>
+        <source>Watt</source>
+        <translation>Công suất</translation>
+    </message>
+    <message>
+        <source>Weight Loss</source>
+        <translation>Giảm cân</translation>
+    </message>
+    <message>
+        <source>AVG Watt</source>
+        <translation>Công suất trung bình</translation>
+    </message>
+    <message>
+        <source>FTP</source>
+        <translation>FTP</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Quạt</translation>
+    </message>
+    <message>
+        <source>Jouls</source>
+        <translation>Công (kJ)</translation>
+    </message>
+    <message>
+        <source>Lap Elapsed</source>
+        <translation>Thời gian vòng</translation>
+    </message>
+    <message>
+        <source>Elapsed</source>
+        <translation>Thời gian đã trôi qua</translation>
+    </message>
+    <message>
+        <source>Moving Time</source>
+        <translation>Thời gian di chuyển</translation>
+    </message>
+    <message>
+        <source>Peloton Offset</source>
+        <translation>Độ lệch thời gian Peloton</translation>
+    </message>
+    <message>
+        <source>Date Time</source>
+        <translation>Đồng hồ</translation>
+    </message>
+    <message>
+        <source>Target Resistance</source>
+        <translation>Lực cản mục tiêu</translation>
+    </message>
+    <message>
+        <source>Target Peloton Resistance</source>
+        <translation>Lực cản Peloton mục tiêu</translation>
+    </message>
+    <message>
+        <source>Target Cadence</source>
+        <translation>Tần suất mục tiêu</translation>
+    </message>
+    <message>
+        <source>Target Power</source>
+        <translation>Công suất mục tiêu</translation>
+    </message>
+    <message>
+        <source>Gear</source>
+        <translation>Số</translation>
+    </message>
+    <message>
+        <source>Watt/Kg</source>
+        <translation>W/kg</translation>
+    </message>
+    <message>
         <source>Reset all</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6933,7 +7017,7 @@ Please enter it below:</source>
     </message>
     <message>
         <source>Inclination</source>
-        <translation type="unfinished"></translation>
+        <translation>Độ dốc</translation>
     </message>
     <message>
         <source>Echelon Options</source>
@@ -8641,7 +8725,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Speed</source>
-        <translation type="unfinished"></translation>
+        <translation>Tốc độ</translation>
     </message>
     <message>
         <source>QZ controls your treadmill or bike to keep you within a chosen Heart Rate Zone. The global PID HR actuator setting selects speed or inclination for treadmills; a workout interval can override it in the Workout Editor. The PID HR tile changes only the target HR zone.</source>
@@ -8721,7 +8805,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Heart Rate</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhịp tim</translation>
     </message>
     <message>
         <source>Resistance vs Target Resistance</source>
@@ -8729,11 +8813,11 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Peloton Resistance</source>
-        <translation type="unfinished"></translation>
+        <translation>Lực cản Peloton</translation>
     </message>
     <message>
         <source>Cadence</source>
-        <translation type="unfinished"></translation>
+        <translation>Tần suất</translation>
     </message>
     <message>
         <source>Power Distribution</source>

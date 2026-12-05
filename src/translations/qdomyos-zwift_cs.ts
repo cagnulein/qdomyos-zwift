@@ -5510,6 +5510,90 @@ Povolit QZ tuto hodnotu měnit?
         <translation>Pozice grafu tempa</translation>
     </message>
     <message>
+        <source>Elevation</source>
+        <translation>Převýšení</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>Kalorie</translation>
+    </message>
+    <message>
+        <source>Odometer</source>
+        <translation>Celková vzdálenost</translation>
+    </message>
+    <message>
+        <source>Resistance</source>
+        <translation>Odpor</translation>
+    </message>
+    <message>
+        <source>Watt</source>
+        <translation>Výkon</translation>
+    </message>
+    <message>
+        <source>Weight Loss</source>
+        <translation>Úbytek hmotnosti</translation>
+    </message>
+    <message>
+        <source>AVG Watt</source>
+        <translation>Prům. výkon</translation>
+    </message>
+    <message>
+        <source>FTP</source>
+        <translation>FTP</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Ventilátor</translation>
+    </message>
+    <message>
+        <source>Jouls</source>
+        <translation>Práce (kJ)</translation>
+    </message>
+    <message>
+        <source>Lap Elapsed</source>
+        <translation>Čas okruhu</translation>
+    </message>
+    <message>
+        <source>Elapsed</source>
+        <translation>Uplynulý čas</translation>
+    </message>
+    <message>
+        <source>Moving Time</source>
+        <translation>Čas v pohybu</translation>
+    </message>
+    <message>
+        <source>Peloton Offset</source>
+        <translation>Časový posun Peloton</translation>
+    </message>
+    <message>
+        <source>Date Time</source>
+        <translation>Hodiny</translation>
+    </message>
+    <message>
+        <source>Target Resistance</source>
+        <translation>Cílový odpor</translation>
+    </message>
+    <message>
+        <source>Target Peloton Resistance</source>
+        <translation>Cílový odpor Peloton</translation>
+    </message>
+    <message>
+        <source>Target Cadence</source>
+        <translation>Cílová kadence</translation>
+    </message>
+    <message>
+        <source>Target Power</source>
+        <translation>Cílový výkon</translation>
+    </message>
+    <message>
+        <source>Gear</source>
+        <translation>Převod</translation>
+    </message>
+    <message>
+        <source>Watt/Kg</source>
+        <translation>W/kg</translation>
+    </message>
+    <message>
         <source>Reset all</source>
         <translation>Obnovit vše</translation>
     </message>

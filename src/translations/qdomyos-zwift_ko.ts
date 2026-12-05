@@ -5510,6 +5510,90 @@ QZ가 이 값을 변경하도록 허용하시겠습니까?
         <translation>페이스 그래프 위치</translation>
     </message>
     <message>
+        <source>Elevation</source>
+        <translation>상승 고도</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>칼로리</translation>
+    </message>
+    <message>
+        <source>Odometer</source>
+        <translation>총 거리</translation>
+    </message>
+    <message>
+        <source>Resistance</source>
+        <translation>저항</translation>
+    </message>
+    <message>
+        <source>Watt</source>
+        <translation>파워</translation>
+    </message>
+    <message>
+        <source>Weight Loss</source>
+        <translation>체중 감소</translation>
+    </message>
+    <message>
+        <source>AVG Watt</source>
+        <translation>평균 파워</translation>
+    </message>
+    <message>
+        <source>FTP</source>
+        <translation>FTP</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>선풍기</translation>
+    </message>
+    <message>
+        <source>Jouls</source>
+        <translation>킬로줄</translation>
+    </message>
+    <message>
+        <source>Lap Elapsed</source>
+        <translation>랩 경과 시간</translation>
+    </message>
+    <message>
+        <source>Elapsed</source>
+        <translation>경과 시간</translation>
+    </message>
+    <message>
+        <source>Moving Time</source>
+        <translation>이동 시간</translation>
+    </message>
+    <message>
+        <source>Peloton Offset</source>
+        <translation>Peloton 시간 보정</translation>
+    </message>
+    <message>
+        <source>Date Time</source>
+        <translation>시간</translation>
+    </message>
+    <message>
+        <source>Target Resistance</source>
+        <translation>목표 저항</translation>
+    </message>
+    <message>
+        <source>Target Peloton Resistance</source>
+        <translation>목표 Peloton 저항</translation>
+    </message>
+    <message>
+        <source>Target Cadence</source>
+        <translation>목표 케이던스</translation>
+    </message>
+    <message>
+        <source>Target Power</source>
+        <translation>목표 파워</translation>
+    </message>
+    <message>
+        <source>Gear</source>
+        <translation>기어</translation>
+    </message>
+    <message>
+        <source>Watt/Kg</source>
+        <translation>W/kg</translation>
+    </message>
+    <message>
         <source>Reset all</source>
         <translation>모두 초기화</translation>
     </message>

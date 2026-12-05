@@ -5510,6 +5510,90 @@ Zezwolić QZ na zmianę tej wartości?
         <translation>Pozycja wykresu tempa</translation>
     </message>
     <message>
+        <source>Elevation</source>
+        <translation>Przewyższenie</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>Kalorie</translation>
+    </message>
+    <message>
+        <source>Odometer</source>
+        <translation>Przebieg</translation>
+    </message>
+    <message>
+        <source>Resistance</source>
+        <translation>Opór</translation>
+    </message>
+    <message>
+        <source>Watt</source>
+        <translation>Moc</translation>
+    </message>
+    <message>
+        <source>Weight Loss</source>
+        <translation>Utrata masy ciała</translation>
+    </message>
+    <message>
+        <source>AVG Watt</source>
+        <translation>Śr. moc</translation>
+    </message>
+    <message>
+        <source>FTP</source>
+        <translation>FTP</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Wentylator</translation>
+    </message>
+    <message>
+        <source>Jouls</source>
+        <translation>Energia (J)</translation>
+    </message>
+    <message>
+        <source>Lap Elapsed</source>
+        <translation>Czas okrążenia</translation>
+    </message>
+    <message>
+        <source>Elapsed</source>
+        <translation>Czas</translation>
+    </message>
+    <message>
+        <source>Moving Time</source>
+        <translation>Czas w ruchu</translation>
+    </message>
+    <message>
+        <source>Peloton Offset</source>
+        <translation>Przesunięcie Peloton</translation>
+    </message>
+    <message>
+        <source>Date Time</source>
+        <translation>Zegar</translation>
+    </message>
+    <message>
+        <source>Target Resistance</source>
+        <translation>Docelowy opór</translation>
+    </message>
+    <message>
+        <source>Target Peloton Resistance</source>
+        <translation>Docelowy opór Peloton</translation>
+    </message>
+    <message>
+        <source>Target Cadence</source>
+        <translation>Docelowa kadencja</translation>
+    </message>
+    <message>
+        <source>Target Power</source>
+        <translation>Docelowa moc</translation>
+    </message>
+    <message>
+        <source>Gear</source>
+        <translation>Bieg</translation>
+    </message>
+    <message>
+        <source>Watt/Kg</source>
+        <translation>W/kg</translation>
+    </message>
+    <message>
         <source>Reset all</source>
         <translation>Resetuj wszystko</translation>
     </message>

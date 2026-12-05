@@ -8539,6 +8539,90 @@ Padrão: A = -0.96, B = 1.33</translation>
         <translation>Posição do gráfico de ritmo</translation>
     </message>
     <message>
+        <source>Elevation</source>
+        <translation>Ganho de Elevação</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>Calorias</translation>
+    </message>
+    <message>
+        <source>Odometer</source>
+        <translation>Odômetro</translation>
+    </message>
+    <message>
+        <source>Resistance</source>
+        <translation>Resistência</translation>
+    </message>
+    <message>
+        <source>Watt</source>
+        <translation>Watt</translation>
+    </message>
+    <message>
+        <source>Weight Loss</source>
+        <translation>Perda de peso</translation>
+    </message>
+    <message>
+        <source>AVG Watt</source>
+        <translation>Potência média</translation>
+    </message>
+    <message>
+        <source>FTP</source>
+        <translation>FTP</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Ventilador</translation>
+    </message>
+    <message>
+        <source>Jouls</source>
+        <translation>Joules</translation>
+    </message>
+    <message>
+        <source>Lap Elapsed</source>
+        <translation>Tempo da volta</translation>
+    </message>
+    <message>
+        <source>Elapsed</source>
+        <translation>Tempo decorrido</translation>
+    </message>
+    <message>
+        <source>Moving Time</source>
+        <translation>Tempo de Movimento</translation>
+    </message>
+    <message>
+        <source>Peloton Offset</source>
+        <translation>Atraso Peloton</translation>
+    </message>
+    <message>
+        <source>Date Time</source>
+        <translation>Relógio</translation>
+    </message>
+    <message>
+        <source>Target Resistance</source>
+        <translation>Resistência Alvo</translation>
+    </message>
+    <message>
+        <source>Target Peloton Resistance</source>
+        <translation>Resistência alvo do Peloton</translation>
+    </message>
+    <message>
+        <source>Target Cadence</source>
+        <translation>Cadência Alvo</translation>
+    </message>
+    <message>
+        <source>Target Power</source>
+        <translation>Potência Alvo</translation>
+    </message>
+    <message>
+        <source>Gear</source>
+        <translation>Marcha</translation>
+    </message>
+    <message>
+        <source>Watt/Kg</source>
+        <translation>Watt/kg</translation>
+    </message>
+    <message>
         <source>Reset section?</source>
         <translation>Redefinir seção?</translation>
     </message>

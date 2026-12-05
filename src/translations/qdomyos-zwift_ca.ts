@@ -5311,6 +5311,90 @@ Si tries No, QZ activa Without Wheel Diameter Protocol (Configuració &gt; Opcio
         <translation>Posició del gràfic de ritme</translation>
     </message>
     <message>
+        <source>Elevation</source>
+        <translation>Desnivell positiu</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>Calories</translation>
+    </message>
+    <message>
+        <source>Odometer</source>
+        <translation>Distància total</translation>
+    </message>
+    <message>
+        <source>Resistance</source>
+        <translation>Resistència</translation>
+    </message>
+    <message>
+        <source>Watt</source>
+        <translation>Potència</translation>
+    </message>
+    <message>
+        <source>Weight Loss</source>
+        <translation>Pèrdua de pes</translation>
+    </message>
+    <message>
+        <source>AVG Watt</source>
+        <translation>Potència mitjana</translation>
+    </message>
+    <message>
+        <source>FTP</source>
+        <translation>FTP</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Ventilador</translation>
+    </message>
+    <message>
+        <source>Jouls</source>
+        <translation>Treball (kJ)</translation>
+    </message>
+    <message>
+        <source>Lap Elapsed</source>
+        <translation>Temps de volta</translation>
+    </message>
+    <message>
+        <source>Elapsed</source>
+        <translation>Temps transcorregut</translation>
+    </message>
+    <message>
+        <source>Moving Time</source>
+        <translation>Temps en moviment</translation>
+    </message>
+    <message>
+        <source>Peloton Offset</source>
+        <translation>Desfasament de Peloton</translation>
+    </message>
+    <message>
+        <source>Date Time</source>
+        <translation>Rellotge</translation>
+    </message>
+    <message>
+        <source>Target Resistance</source>
+        <translation>Resistència objectiu</translation>
+    </message>
+    <message>
+        <source>Target Peloton Resistance</source>
+        <translation>Resistència Peloton objectiu</translation>
+    </message>
+    <message>
+        <source>Target Cadence</source>
+        <translation>Cadència objectiu</translation>
+    </message>
+    <message>
+        <source>Target Power</source>
+        <translation>Potència objectiu</translation>
+    </message>
+    <message>
+        <source>Gear</source>
+        <translation>Marxa</translation>
+    </message>
+    <message>
+        <source>Watt/Kg</source>
+        <translation>W/kg</translation>
+    </message>
+    <message>
         <source>Reset all</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6933,7 +7017,7 @@ Please enter it below:</source>
     </message>
     <message>
         <source>Inclination</source>
-        <translation type="unfinished"></translation>
+        <translation>Inclinació</translation>
     </message>
     <message>
         <source>Echelon Options</source>
@@ -8641,7 +8725,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Speed</source>
-        <translation type="unfinished"></translation>
+        <translation>Velocitat</translation>
     </message>
     <message>
         <source>QZ controls your treadmill or bike to keep you within a chosen Heart Rate Zone. The global PID HR actuator setting selects speed or inclination for treadmills; a workout interval can override it in the Workout Editor. The PID HR tile changes only the target HR zone.</source>
@@ -8721,7 +8805,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Heart Rate</source>
-        <translation type="unfinished"></translation>
+        <translation>Freqüència cardíaca</translation>
     </message>
     <message>
         <source>Resistance vs Target Resistance</source>
@@ -8729,11 +8813,11 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Peloton Resistance</source>
-        <translation type="unfinished"></translation>
+        <translation>Resistència Peloton</translation>
     </message>
     <message>
         <source>Cadence</source>
-        <translation type="unfinished"></translation>
+        <translation>Cadència</translation>
     </message>
     <message>
         <source>Power Distribution</source>

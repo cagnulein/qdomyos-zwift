@@ -5510,6 +5510,90 @@ QZ&apos;nin bu değeri değiştirmesine izin verilsin mi?
         <translation>Tempo grafiğinin konumu</translation>
     </message>
     <message>
+        <source>Elevation</source>
+        <translation>Toplam tırmanış</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>Kalori</translation>
+    </message>
+    <message>
+        <source>Odometer</source>
+        <translation>Toplam mesafe</translation>
+    </message>
+    <message>
+        <source>Resistance</source>
+        <translation>Direnç</translation>
+    </message>
+    <message>
+        <source>Watt</source>
+        <translation>Güç</translation>
+    </message>
+    <message>
+        <source>Weight Loss</source>
+        <translation>Kilo kaybı</translation>
+    </message>
+    <message>
+        <source>AVG Watt</source>
+        <translation>Ort. güç</translation>
+    </message>
+    <message>
+        <source>FTP</source>
+        <translation>FTP</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Fan</translation>
+    </message>
+    <message>
+        <source>Jouls</source>
+        <translation>Enerji (kJ)</translation>
+    </message>
+    <message>
+        <source>Lap Elapsed</source>
+        <translation>Tur süresi</translation>
+    </message>
+    <message>
+        <source>Elapsed</source>
+        <translation>Geçen süre</translation>
+    </message>
+    <message>
+        <source>Moving Time</source>
+        <translation>Hareket süresi</translation>
+    </message>
+    <message>
+        <source>Peloton Offset</source>
+        <translation>Peloton kaydırması</translation>
+    </message>
+    <message>
+        <source>Date Time</source>
+        <translation>Saat</translation>
+    </message>
+    <message>
+        <source>Target Resistance</source>
+        <translation>Hedef direnç</translation>
+    </message>
+    <message>
+        <source>Target Peloton Resistance</source>
+        <translation>Hedef Peloton direnci</translation>
+    </message>
+    <message>
+        <source>Target Cadence</source>
+        <translation>Hedef kadans</translation>
+    </message>
+    <message>
+        <source>Target Power</source>
+        <translation>Hedef güç</translation>
+    </message>
+    <message>
+        <source>Gear</source>
+        <translation>Vites</translation>
+    </message>
+    <message>
+        <source>Watt/Kg</source>
+        <translation>Watt/kg</translation>
+    </message>
+    <message>
         <source>Reset all</source>
         <translation>Tümünü sıfırla</translation>
     </message>

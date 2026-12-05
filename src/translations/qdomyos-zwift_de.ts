@@ -8535,6 +8535,90 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Position des Tempodiagramms</translation>
     </message>
     <message>
+        <source>Elevation</source>
+        <translation>Höhenmetergewinn</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>Kalorien</translation>
+    </message>
+    <message>
+        <source>Odometer</source>
+        <translation>Kilometerzähler</translation>
+    </message>
+    <message>
+        <source>Resistance</source>
+        <translation>Widerstand</translation>
+    </message>
+    <message>
+        <source>Watt</source>
+        <translation>Watt</translation>
+    </message>
+    <message>
+        <source>Weight Loss</source>
+        <translation>Gewichtsverlust</translation>
+    </message>
+    <message>
+        <source>AVG Watt</source>
+        <translation>Durchschnittliche Watt</translation>
+    </message>
+    <message>
+        <source>FTP</source>
+        <translation>FTP</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Ventilator</translation>
+    </message>
+    <message>
+        <source>Jouls</source>
+        <translation>Joule</translation>
+    </message>
+    <message>
+        <source>Lap Elapsed</source>
+        <translation>Rundenzeit</translation>
+    </message>
+    <message>
+        <source>Elapsed</source>
+        <translation>Vergangen</translation>
+    </message>
+    <message>
+        <source>Moving Time</source>
+        <translation>Bewegungszeit</translation>
+    </message>
+    <message>
+        <source>Peloton Offset</source>
+        <translation>Peloton Verschiebung</translation>
+    </message>
+    <message>
+        <source>Date Time</source>
+        <translation>Uhrzeit</translation>
+    </message>
+    <message>
+        <source>Target Resistance</source>
+        <translation>Zielwiderstand</translation>
+    </message>
+    <message>
+        <source>Target Peloton Resistance</source>
+        <translation>Peloton-Zielwiderstand</translation>
+    </message>
+    <message>
+        <source>Target Cadence</source>
+        <translation>Zielkadenz</translation>
+    </message>
+    <message>
+        <source>Target Power</source>
+        <translation>Zielleistung</translation>
+    </message>
+    <message>
+        <source>Gear</source>
+        <translation>Gang</translation>
+    </message>
+    <message>
+        <source>Watt/Kg</source>
+        <translation>Watt/kg</translation>
+    </message>
+    <message>
         <source>Reset section?</source>
         <translation>Abschnitt zurücksetzen?</translation>
     </message>
