@@ -2,7 +2,7 @@
   "$schema": "https://qdomyos-zwift.local/settings-catalog.schema.json",
   "schemaVersion": 1,
   "format": "qdomyos-zwift-settings-catalog",
-  "settingCount": 1072,
+  "settingCount": 1073,
   "pages": [
     {
       "key": "page_custom_gear_table",
@@ -15055,6 +15055,20 @@
       "restartRequired": true
     },
     {
+      "key": "fitshow_rower",
+      "name": "FitShow Rower",
+      "description": "Use the proprietary FitShow rower protocol for devices whose name starts with FS-. This takes precedence over other FS- device options.",
+      "parent": "Rower Options",
+      "type": "boolean",
+      "qmlType": "bool",
+      "control": "switch",
+      "visible": true,
+      "defaultValue": false,
+      "defaultExpression": "false",
+      "options": null,
+      "restartRequired": true
+    },
+    {
       "key": "waterrower_usb",
       "name": "WaterRower USB",
       "description": null,
@@ -18075,6 +18089,7 @@
       "virtufit_etappe": "fitplusBikeAccordion",
       "volume_change_gears": "advancedSettingsAccordion",
       "wahoo_rgt_dircon": "dirconAccordion",
+      "fitshow_rower": "ftmsRowerTextField",
       "waterrower_usb": "ftmsRowerTextField",
       "watt_bike_emulator": "zwiftUsernameTextField",
       "watt_gain": "advancedSettingsAccordion",
@@ -19137,6 +19152,7 @@
       "volume_change_gears": "settings.qml",
       "wahoo_rgt_dircon": "settings.qml",
       "wahoo_without_wheel_diameter": "settings.qml",
+      "fitshow_rower": "settings.qml",
       "waterrower_usb": "settings.qml",
       "watt_bike_emulator": "settings.qml",
       "watt_gain": "settings.qml",
@@ -20037,6 +20053,7 @@
       "virtufit_etappe": 5758,
       "volume_change_gears": 13831,
       "wahoo_rgt_dircon": 16653,
+      "fitshow_rower": 12939,
       "waterrower_usb": 12940,
       "watt_bike_emulator": 765,
       "watt_gain": 13461,

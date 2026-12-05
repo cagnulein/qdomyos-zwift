@@ -60,6 +60,7 @@ SOURCES += \
         Devices/TestTrxAppGateUsTreadmillParser.cpp \
         Devices/TestTrxAppGateUsRowerParser.cpp \
         Devices/TestKeepBikeParser.cpp \
+        Devices/TestFitshowRowerParser.cpp \
         Devices/TestSportsPlusBikeParser.cpp \
         Devices/TestWahooKickrRunParser.cpp \
         Devices/TestLifeFitness95TParser.cpp \
@@ -123,6 +124,7 @@ HEADERS += \
     Devices/TestTrxAppGateUsBellipticalParser.h \
     Devices/TestTrxAppGateUsTreadmillParser.h \
     Devices/TestKeepBikeParser.h \
+    Devices/TestFitshowRowerParser.h \
     Devices/TestSportsPlusBikeParser.h \
     Devices/TestWahooKickrRunParser.h \
     Devices/TestLifeFitness95TParser.h \

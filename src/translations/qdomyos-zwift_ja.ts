@@ -7914,6 +7914,14 @@ Please enter it below:</source>
         <translation>QZをFTMSローイングマシンに強制接続できます。不明な場合は、これを無効のままにして、QZサポートにメールしてください。初期設定は「無効」です。</translation>
     </message>
     <message>
+        <source>FitShow Rower</source>
+        <translation>FitShow ローイングマシン</translation>
+    </message>
+    <message>
+        <source>Use the proprietary FitShow rower protocol for devices whose name starts with FS-. This takes precedence over other FS- device options.</source>
+        <translation>名前が FS- で始まる機器に FitShow 独自のローイングマシン用プロトコルを使用します。この設定は、FS- 機器の他の設定より優先されます。</translation>
+    </message>
+    <message>
         <source>WaterRower USB</source>
         <translation>WaterRower USB</translation>
     </message>

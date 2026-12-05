@@ -7858,6 +7858,14 @@ Bitte geben Sie ihn unten ein:</translation>
         <translation>Ermöglicht QZ, eine Verbindung mit Ihrem FTMS-Rudergerät zu erzwingen. Lassen Sie die Einstellung im Zweifel deaktiviert und wenden Sie sich per E-Mail an den QZ-Support. Standardmäßig ist die Einstellung deaktiviert.</translation>
     </message>
     <message>
+        <source>FitShow Rower</source>
+        <translation>FitShow-Rudergerät</translation>
+    </message>
+    <message>
+        <source>Use the proprietary FitShow rower protocol for devices whose name starts with FS-. This takes precedence over other FS- device options.</source>
+        <translation>Verwendet für Geräte mit einem Namen, der mit FS- beginnt, das proprietäre FitShow-Protokoll für Rudergeräte. Diese Einstellung hat Vorrang vor anderen Optionen für FS-Geräte.</translation>
+    </message>
+    <message>
         <source>WaterRower USB</source>
         <translation>WaterRower USB</translation>
     </message>

@@ -7886,6 +7886,14 @@ Por favor, ingrésalo a continuación:</translation>
         <translation>Permite forzar la conexión de QZ a tu remo FTMS. Si tienes dudas, déjalo Desactivado y envía un correo electrónico al soporte de QZ. El valor predeterminado es “Desactivado.”</translation>
     </message>
     <message>
+        <source>FitShow Rower</source>
+        <translation>Máquina de remo FitShow</translation>
+    </message>
+    <message>
+        <source>Use the proprietary FitShow rower protocol for devices whose name starts with FS-. This takes precedence over other FS- device options.</source>
+        <translation>Usa el protocolo propietario de remo FitShow para los dispositivos cuyo nombre empieza por FS-. Esta opción tiene prioridad sobre las demás opciones para dispositivos FS-.</translation>
+    </message>
+    <message>
         <source>WaterRower USB</source>
         <translation>WaterRower USB</translation>
     </message>

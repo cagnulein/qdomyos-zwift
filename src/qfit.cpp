@@ -83,7 +83,7 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
         }
     }
     double startingDistanceOffset = 0.0;
-    if (!session.isEmpty()) {
+    if (!session.isEmpty() && !(processFlag & QFIT_PROCESS_SESSION_DISTANCE)) {
         startingDistanceOffset = session.at(firstRealIndex).distance;
     }
 

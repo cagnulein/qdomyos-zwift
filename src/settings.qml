@@ -3045,6 +3045,7 @@ import AndroidStatusBar 1.0
             property bool shimano_di2_controller: false
             property bool shimano_di2_swap: false
             property bool zwift_right_controller_only: false
+            property bool fitshow_rower: false
 
         }
 
@@ -15958,6 +15959,35 @@ import AndroidStatusBar 1.0
                         font.italic: !window.ui.modern
                         font.pixelSize: window.fontHint
                         bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+
+                    IndicatorOnlySwitch {
+                        id: fitshowRowerDelegate
+                        text: qsTr("FitShow Rower")
+                        spacing: 0
+                        bottomPadding: 0
+                        topPadding: 0
+                        rightPadding: 0
+                        leftPadding: 0
+                        clip: false
+                        checked: settings.fitshow_rower
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        Accessible.onPressAction: { toggle(); clicked(); }
+                        onClicked: { settings.fitshow_rower = checked; window.settings_restart_to_apply = true; }
+                    }
+
+                    Label {
+                        text: qsTr("Use the proprietary FitShow rower protocol for devices whose name starts with FS-. This takes precedence over other FS- device options.")
+                        font.bold: true
+                        font.italic: true
+                        font.pixelSize: Qt.application.font.pixelSize - 2
                         textFormat: Text.PlainText
                         wrapMode: Text.WordWrap
                         verticalAlignment: Text.AlignVCenter

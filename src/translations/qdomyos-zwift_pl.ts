@@ -8769,6 +8769,14 @@ Domyślnie: A = -0.96, B = 1.33</translation>
         <translation>Flow Fitness Runner DTM2000i</translation>
     </message>
     <message>
+        <source>FitShow Rower</source>
+        <translation>Wioślarz FitShow</translation>
+    </message>
+    <message>
+        <source>Use the proprietary FitShow rower protocol for devices whose name starts with FS-. This takes precedence over other FS- device options.</source>
+        <translation>Używa własnościowego protokołu wioślarzy FitShow dla urządzeń, których nazwa zaczyna się od FS-. To ustawienie ma pierwszeństwo przed innymi opcjami dla urządzeń FS-.</translation>
+    </message>
+    <message>
         <source>WaterRower USB</source>
         <translation>WaterRower USB</translation>
     </message>

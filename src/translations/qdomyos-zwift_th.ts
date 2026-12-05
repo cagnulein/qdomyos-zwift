@@ -8487,6 +8487,14 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>FitShow Rower</source>
+        <translation>เครื่องกรรเชียงบก FitShow</translation>
+    </message>
+    <message>
+        <source>Use the proprietary FitShow rower protocol for devices whose name starts with FS-. This takes precedence over other FS- device options.</source>
+        <translation>ใช้โปรโตคอลเฉพาะของเครื่องกรรเชียงบก FitShow กับอุปกรณ์ที่ชื่อขึ้นต้นด้วย FS- การตั้งค่านี้มีลำดับความสำคัญสูงกว่าตัวเลือกอื่นสำหรับอุปกรณ์ FS-</translation>
+    </message>
+    <message>
         <source>WaterRower USB</source>
         <translation type="unfinished"></translation>
     </message>

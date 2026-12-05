@@ -8487,6 +8487,14 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>FitShow Rower</source>
+        <translation>מכשיר חתירה FitShow</translation>
+    </message>
+    <message>
+        <source>Use the proprietary FitShow rower protocol for devices whose name starts with FS-. This takes precedence over other FS- device options.</source>
+        <translation>שימוש בפרוטוקול הקנייני של מכשירי החתירה של FitShow עבור מכשירים ששמם מתחיל ב־FS-. הגדרה זו מקבלת עדיפות על פני אפשרויות אחרות למכשירי FS-.</translation>
+    </message>
+    <message>
         <source>WaterRower USB</source>
         <translation type="unfinished"></translation>
     </message>

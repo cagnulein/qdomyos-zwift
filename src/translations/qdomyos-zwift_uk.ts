@@ -7866,6 +7866,14 @@ Please enter it below:</source>
         <translation>Дає змогу примусово під’єднати QZ до вашого гребного тренажера FTMS. Якщо сумніваєтеся, залиште «Вимкнено» й напишіть до підтримки QZ. Типово – «Вимкнено».</translation>
     </message>
     <message>
+        <source>FitShow Rower</source>
+        <translation>Гребний тренажер FitShow</translation>
+    </message>
+    <message>
+        <source>Use the proprietary FitShow rower protocol for devices whose name starts with FS-. This takes precedence over other FS- device options.</source>
+        <translation>Використовує пропрієтарний протокол гребних тренажерів FitShow для пристроїв, назва яких починається з FS-. Це налаштування має пріоритет над іншими параметрами пристроїв FS-.</translation>
+    </message>
+    <message>
         <source>WaterRower USB</source>
         <translation>WaterRower USB</translation>
     </message>
