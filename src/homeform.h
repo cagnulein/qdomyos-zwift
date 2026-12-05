@@ -1281,6 +1281,14 @@ public:
     // Timer jitter detection variables (same logic as trainprogram::scheduler)
     QDateTime lastUpdateCall = QDateTime::currentDateTime();
 
+    // Android notification: live line instead of "QZ is running" (machine, state, time, values)
+    void updateAndroidNotification(QSettings &settings);
+    QDateTime androidNotificationLastPost;
+    QString androidNotificationLastTitle;
+    QString androidNotificationLastText;
+    int androidNotificationElapsedSeen = -1;
+    QDateTime androidNotificationElapsedChanged; // when the workout time last moved
+
     // Watch heart-rate wake/sleep (Android, QZ watch app)
     bool wearHeartUsed = false;
     bool watchAwake = false;
