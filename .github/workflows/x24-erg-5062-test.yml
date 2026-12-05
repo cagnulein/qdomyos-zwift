@@ -75,6 +75,9 @@ jobs:
           export ANDROID_NDK="${ANDROID_SDK_ROOT}/ndk-bundle"
           export ANDROID_NDK_ROOT="${ANDROID_NDK}"
           cd src
+          # Match the installed gRPC nightly versionCode; retain the actual source versionName.
+          grep -Fq 'android:versionCode="1403"' android/AndroidManifest.xml
+          sed -i 's/android:versionCode="1403"/android:versionCode="1404"/' android/AndroidManifest.xml
           echo "#define STRAVA_SECRET_KEY " > secret.h
           echo "#define PELOTON_SECRET_KEY " >> secret.h
           echo "#define SMTP_USERNAME " >> secret.h
@@ -135,6 +138,52 @@ jobs:
       - name: Archive nordictrack binary
         uses: actions/upload-artifact@v4
         with:
-          name: x24-erg-5062-grpc-bike-android-trial
+          name: x24-erg-5062-grpc-bike-intermediate
           path: ${{ github.workspace }}/output/android/build/outputs/apk/debug/android-debug-nordictrack-${{ matrix.variant.name }}.apk
 
+  sign-x24-apk:
+    name: Sign X24 test APK with stable QZ certificate
+    needs: nordictrack-build
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+    steps:
+      - name: Download intermediate APK
+        uses: actions/download-artifact@v4
+        with:
+          name: x24-erg-5062-grpc-bike-intermediate
+          path: input
+      - name: Sign and validate APK
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          SIGNING_ALIAS: ${{ secrets.ALIAS }}
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for name in SIGNING_KEY SIGNING_ALIAS KEY_STORE_PASSWORD KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "Required Android signing secret is missing: $name"
+              exit 1
+            fi
+          done
+          umask 077
+          keystore=$(mktemp)
+          trap 'rm -f "$keystore"' EXIT
+          printf '%s' "$SIGNING_KEY" | base64 --decode > "$keystore"
+          test -s "$keystore"
+          tools=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)
+          test -x "$tools"
+          mkdir -p signed
+          apk=android-debug-nordictrack-bike.apk
+          "$tools" sign --ks "$keystore" --ks-key-alias "$SIGNING_ALIAS" --ks-pass env:KEY_STORE_PASSWORD --key-pass env:KEY_PASSWORD --out "signed/$apk" "input/$apk"
+          "$tools" verify --verbose --print-certs "signed/$apk"
+          badging=$("$(dirname "$tools")/aapt" dump badging "signed/$apk")
+          printf '%s\n' "$badging" | head -n 1
+          grep -Fq "name='org.cagnulen.qdomyoszwift' versionCode='1404'" <<< "$badging"
+      - name: Publish verified signed APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: x24-erg-5062-grpc-bike-android-stable-signed
+          path: signed/android-debug-nordictrack-bike.apk
+          if-no-files-found: error
