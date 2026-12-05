@@ -4206,6 +4206,11 @@ This may take a few moments on first startup.</source>
         <translation>%1 km</translation>
     </message>
     <message>
+        <source>Paused</source>
+        <extracomment>Android 16 Live Update: the status bar chip while the workout is paused. At most 7 characters, else the chip shows only the icon</extracomment>
+        <translation>일시정지</translation>
+    </message>
+    <message>
         <source>Odometer (m)</source>
         <translation>총 거리 (m)</translation>
     </message>
@@ -6480,6 +6485,14 @@ QZ가 이 값을 변경하도록 허용하시겠습니까?
     <message>
         <source>iOS only: choose which two metrics are shown in the compact Dynamic Island bar for Live Activities. Default is Heart Rate on the left and Watt on the right.</source>
         <translation>iOS 전용: 실시간 현황의 간략한 Dynamic Island 막대에 표시할 지표 두 개를 선택하세요. 기본값: 왼쪽 심박수, 오른쪽 파워.</translation>
+    </message>
+    <message>
+        <source>Android Live Update Metric:</source>
+        <translation>Live Update 지표 (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: the metric shown in the status bar chip of the QZ notification during a workout. Without a value (for example no heart rate sensor) the chip shows the workout time. Default is Heart Rate.</source>
+        <translation>Android 16 이상: 운동 중 상태 표시줄의 QZ 알림 칩에 표시되는 지표입니다. 값이 없으면(예: 심박 센서 없음) 칩에 운동 시간이 표시됩니다. 기본값은 심박수입니다.</translation>
     </message>
     <message>
         <source>UI Themes</source>

@@ -3046,6 +3046,7 @@ import AndroidStatusBar 1.0
             property bool shimano_di2_swap: false
             property bool zwift_right_controller_only: false
             property bool fitshow_rower: false
+            property string android_live_update_chip_metric: "Heart Rate"
 
         }
 
@@ -9409,6 +9410,46 @@ import AndroidStatusBar 1.0
 
                     Label {
                         text: qsTr("iOS only: choose which two metrics are shown in the compact Dynamic Island bar for Live Activities. Default is Heart Rate on the left and Watt on the right.")
+                        font.bold: !window.ui.modern
+                        font.italic: !window.ui.modern
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+
+                    UiSettingsRow {
+                        spacing: 10
+                        Label {
+                            Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+                            text: qsTr("Android Live Update Metric:")
+                            wrapMode: window.labelWrap
+                            Layout.fillWidth: true
+                        }
+                        UiComboBox {
+                            id: androidLiveUpdateChipMetricComboBox
+                            model: rootItem.metrics
+                            savedText: settings.android_live_update_chip_metric
+                            // the label already ends with ":" - its translation is reused for the screen reader
+                            Accessible.name: qsTr("Android Live Update Metric:") + " " + displayText
+                            Layout.fillHeight: false
+                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                            onActivated: displayText = currentValue
+                        }
+                        UiButton {
+                            text: qsTr("OK")
+                            enabled: androidLiveUpdateChipMetricComboBox.dirty
+                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                            onClicked: { settings.android_live_update_chip_metric = androidLiveUpdateChipMetricComboBox.displayText; toast.show(qsTr("Setting saved!")); }
+                        }
+                    }
+
+                    Label {
+                        text: qsTr("Android 16 and newer: the metric shown in the status bar chip of the QZ notification during a workout. Without a value (for example no heart rate sensor) the chip shows the workout time. Default is Heart Rate.")
                         font.bold: !window.ui.modern
                         font.italic: !window.ui.modern
                         font.pixelSize: window.fontHint

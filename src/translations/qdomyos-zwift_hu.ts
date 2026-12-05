@@ -4190,6 +4190,11 @@ Az első indításkor ez eltarthat néhány pillanatig.</translation>
         <translation>%1 km</translation>
     </message>
     <message>
+        <source>Paused</source>
+        <extracomment>Android 16 Live Update: the status bar chip while the workout is paused. At most 7 characters, else the chip shows only the icon</extracomment>
+        <translation>Szünet</translation>
+    </message>
+    <message>
         <source>Odometer (m)</source>
         <translation>Össztáv (m)</translation>
     </message>
@@ -6440,6 +6445,14 @@ Engedélyezi, hogy a QZ módosítsa ezt az értéket?
     <message>
         <source>iOS only: choose which two metrics are shown in the compact Dynamic Island bar for Live Activities. Default is Heart Rate on the left and Watt on the right.</source>
         <translation>Csak iOS: válassza ki, melyik két mérőszám jelenjen meg az Élő tevékenységek kompakt Dynamic Island sávján. Alapértelmezett: bal oldalon Pulzus, jobb oldalon Watt.</translation>
+    </message>
+    <message>
+        <source>Android Live Update Metric:</source>
+        <translation>Live Update mérőszám (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: the metric shown in the status bar chip of the QZ notification during a workout. Without a value (for example no heart rate sensor) the chip shows the workout time. Default is Heart Rate.</source>
+        <translation>Android 16 és újabb: az edzés közben a QZ-értesítés állapotsori chipjében megjelenő mérőszám. Érték nélkül (például pulzusmérő nélkül) a chip az edzésidőt mutatja. Alapértelmezés: pulzus.</translation>
     </message>
     <message>
         <source>UI Themes</source>

@@ -4190,6 +4190,11 @@ Det kan ta en stund vid första starten.</translation>
         <translation>%1 km</translation>
     </message>
     <message>
+        <source>Paused</source>
+        <extracomment>Android 16 Live Update: the status bar chip while the workout is paused. At most 7 characters, else the chip shows only the icon</extracomment>
+        <translation>Paus</translation>
+    </message>
+    <message>
         <source>Odometer (m)</source>
         <translation>Vägmätare (m)</translation>
     </message>
@@ -6440,6 +6445,14 @@ Vill du tillåta att QZ ändrar värdet?
     <message>
         <source>iOS only: choose which two metrics are shown in the compact Dynamic Island bar for Live Activities. Default is Heart Rate on the left and Watt on the right.</source>
         <translation>Endast iOS: välj vilka två mätvärden som ska visas i det kompakta Dynamic Island-fältet för liveaktiviteter. Standard: puls till vänster och watt till höger.</translation>
+    </message>
+    <message>
+        <source>Android Live Update Metric:</source>
+        <translation>Live Update-mätvärde (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: the metric shown in the status bar chip of the QZ notification during a workout. Without a value (for example no heart rate sensor) the chip shows the workout time. Default is Heart Rate.</source>
+        <translation>Android 16 och senare: mätvärdet som visas i chippet för QZ-aviseringen i statusfältet under ett träningspass. Utan värde (till exempel utan pulssensor) visar chippet träningstiden. Standard är puls.</translation>
     </message>
     <message>
         <source>UI Themes</source>

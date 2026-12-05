@@ -4149,6 +4149,11 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>%1 كم</translation>
     </message>
     <message>
+        <source>Paused</source>
+        <extracomment>Android 16 Live Update: the status bar chip while the workout is paused. At most 7 characters, else the chip shows only the icon</extracomment>
+        <translation>متوقف</translation>
+    </message>
+    <message>
         <source>Odometer (m)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6227,6 +6232,14 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>iOS only: choose which two metrics are shown in the compact Dynamic Island bar for Live Activities. Default is Heart Rate on the left and Watt on the right.</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Android Live Update Metric:</source>
+        <translation>مقياس Live Update (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: the metric shown in the status bar chip of the QZ notification during a workout. Without a value (for example no heart rate sensor) the chip shows the workout time. Default is Heart Rate.</source>
+        <translation>Android 16 والإصدارات الأحدث: المقياس المعروض في شريحة إشعار QZ في شريط الحالة أثناء التمرين. عند عدم وجود قيمة (مثلاً دون مستشعر نبض القلب) تعرض الشريحة وقت التمرين. الافتراضي: نبض القلب.</translation>
     </message>
     <message>
         <source>UI Themes</source>
