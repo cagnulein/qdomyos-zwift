@@ -86,3 +86,9 @@ A user confirmed that the switches became usable after changing the Android syst
 If **Workout History** no longer loads after uninstalling a nightly/test build and installing the Google Play version, first **back up the QZ folder and any workouts or settings you want to retain** to another location. Then close QZ, remove the old **QZ folder** from the phone's file storage, and reopen QZ to let it recreate its local data. Deleting this folder may permanently remove locally stored workout files, settings, or history, so do not do it without a backup.
 
 In a confirmed Android support case, clearing the old QZ folder restored the Workout History screen after a switch from a nightly build to the Play Store release. This is a workaround for that particular stale-data situation, not a general recommendation to delete QZ data for every history problem.
+
+## How do I exit QZ on Android so it stops reconnecting to a shared treadmill?
+
+Save your workout and return to QZ's main dashboard, then press **Android Back twice within two seconds**. With gesture navigation, use the Back gesture by swiping inward from a screen edge twice. The first Back action displays **Press back again to exit**; the second exits QZ.
+
+A user explicitly confirmed that this procedure prevented QZ from waking up and reconnecting to the treadmill. Swiping Home or removing QZ from Recents is not necessarily equivalent to exiting its background service.

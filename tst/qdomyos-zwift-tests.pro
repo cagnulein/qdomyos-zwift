@@ -52,6 +52,7 @@ SOURCES += \
         Devices/TestEchelonUnlock.cpp \
         Devices/TestNautilusTreadmillParser.cpp \
         Devices/TestFtmsBikeResistance.cpp \
+        Devices/TestBkoolBikeCadence.cpp \
         Devices/TestYpooM5Control.cpp \
         Devices/TestYpooTreadmill.cpp \
         Devices/TestYpooM5Distance.cpp \
@@ -61,6 +62,7 @@ SOURCES += \
         Devices/TestTrxAppGateUsTreadmillParser.cpp \
         Devices/TestTrxAppGateUsRowerParser.cpp \
         Devices/TestKeepBikeParser.cpp \
+        Devices/TestFitshowRowerParser.cpp \
         Devices/TestSportsPlusBikeParser.cpp \
         Devices/TestWahooKickrRunParser.cpp \
         Devices/TestLifeFitness95TParser.cpp \
@@ -124,6 +126,7 @@ HEADERS += \
     Devices/TestTrxAppGateUsBellipticalParser.h \
     Devices/TestTrxAppGateUsTreadmillParser.h \
     Devices/TestKeepBikeParser.h \
+    Devices/TestFitshowRowerParser.h \
     Devices/TestSportsPlusBikeParser.h \
     Devices/TestWahooKickrRunParser.h \
     Devices/TestLifeFitness95TParser.h \

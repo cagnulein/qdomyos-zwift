@@ -344,6 +344,38 @@ Would you like to enable the required services?</source>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>Το QZ έχει νέα εμφάνιση για την κύρια οθόνη, το πλευρικό μενού, τις ρυθμίσεις και τον οδηγό. Μπορείτε να επιστρέψετε ανά πάσα στιγμή στις Ρυθμίσεις &gt; Γενικές επιλογές διεπαφής.</translation>
     </message>
+    <message>
+        <source>Tile size</source>
+        <translation>Μέγεθος πλακιδίων</translation>
+    </message>
+    <message>
+        <source>Tiles per row: %1</source>
+        <translation>Πλακίδια ανά σειρά: %1</translation>
+    </message>
+    <message>
+        <source>Larger tiles</source>
+        <translation>Μεγαλύτερα πλακίδια</translation>
+    </message>
+    <message>
+        <source>Smaller tiles</source>
+        <translation>Μικρότερα πλακίδια</translation>
+    </message>
+    <message>
+        <source>Available tiles</source>
+        <translation>Διαθέσιμα πλακίδια</translation>
+    </message>
+    <message>
+        <source>Tap a tile to add it at the end</source>
+        <translation>Πατήστε ένα πλακίδιο για να το προσθέσετε στο τέλος</translation>
+    </message>
+    <message>
+        <source>Add tile: %1</source>
+        <translation>Προσθήκη πλακιδίου: %1</translation>
+    </message>
+    <message>
+        <source>Remove tile: %1</source>
+        <translation>Αφαίρεση πλακιδίου: %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -4072,6 +4104,56 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>paused</source>
+        <extracomment>Android notification: the workout is paused (title: machine name, state, time)</extracomment>
+        <translation>σε παύση</translation>
+    </message>
+    <message>
+        <source>stopped</source>
+        <extracomment>Android notification: the workout is stopped (title: machine name, state, time)</extracomment>
+        <translation>σταματημένη</translation>
+    </message>
+    <message>
+        <source>in progress</source>
+        <extracomment>Android notification: the workout is going on (title: machine name, state; the system shows the time)</extracomment>
+        <translation>σε εξέλιξη</translation>
+    </message>
+    <message>
+        <source>%1 W</source>
+        <extracomment>Android notification: power, %1 is the number</extracomment>
+        <translation>%1 W</translation>
+    </message>
+    <message>
+        <source>%1 bpm</source>
+        <extracomment>Android notification: heart rate, %1 is the number</extracomment>
+        <translation>%1 bpm</translation>
+    </message>
+    <message>
+        <source>%1 mph</source>
+        <extracomment>Android notification: speed in miles per hour, %1 is the number</extracomment>
+        <translation>%1 mph</translation>
+    </message>
+    <message>
+        <source>%1 km/h</source>
+        <extracomment>Android notification: speed in kilometers per hour, %1 is the number</extracomment>
+        <translation>%1 km/h</translation>
+    </message>
+    <message>
+        <source>%1 mi</source>
+        <extracomment>Android notification: distance in miles, %1 is the number</extracomment>
+        <translation>%1 mi</translation>
+    </message>
+    <message>
+        <source>%1 km</source>
+        <extracomment>Android notification: distance in kilometers, %1 is the number</extracomment>
+        <translation>%1 χλμ.</translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <extracomment>Android 16 Live Update: the status bar chip while the workout is paused. At most 7 characters, else the chip shows only the icon</extracomment>
+        <translation>Παύση</translation>
+    </message>
+    <message>
         <source>Odometer (m)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4910,6 +4992,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Try the new interface</source>
         <translation>Δοκιμάστε τη νέα διεπαφή</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Τέλος</translation>
     </message>
 </context>
 <context>
@@ -6146,6 +6232,14 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>iOS only: choose which two metrics are shown in the compact Dynamic Island bar for Live Activities. Default is Heart Rate on the left and Watt on the right.</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Android Live Update Metric:</source>
+        <translation>Μέτρηση Live Update (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: the metric shown in the status bar chip of the QZ notification during a workout. Without a value (for example no heart rate sensor) the chip shows the workout time. Default is Heart Rate.</source>
+        <translation>Android 16 και νεότερα: η μέτρηση που εμφανίζεται στο chip της ειδοποίησης του QZ στη γραμμή κατάστασης κατά τη διάρκεια μιας προπόνησης. Χωρίς τιμή (για παράδειγμα χωρίς αισθητήρα καρδιακών παλμών) το chip δείχνει τον χρόνο της προπόνησης. Προεπιλογή: καρδιακοί παλμοί.</translation>
     </message>
     <message>
         <source>UI Themes</source>
@@ -8404,6 +8498,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Flow Fitness Runner DTM2000i</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>FitShow Rower</source>
+        <translation>Κωπηλατικό FitShow</translation>
+    </message>
+    <message>
+        <source>Use the proprietary FitShow rower protocol for devices whose name starts with FS-. This takes precedence over other FS- device options.</source>
+        <translation>Χρησιμοποιεί το ιδιόκτητο πρωτόκολλο κωπηλατικών FitShow για συσκευές των οποίων το όνομα αρχίζει με FS-. Αυτή η ρύθμιση έχει προτεραιότητα έναντι των άλλων επιλογών για συσκευές FS-.</translation>
     </message>
     <message>
         <source>WaterRower USB</source>

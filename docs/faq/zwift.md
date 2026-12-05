@@ -72,6 +72,17 @@ When QZ is connected to the physical trainer but Zwift on Windows lists only the
 
 **The root cause is unproven.** Stale discovery or cached state is a possibility, but the result does **not** establish that `dns-sd` flushes a cache or that toggling Bluetooth alone fixes every case. See [DIRCON/Wi-Fi diagnostic intake](../support-diagnostics/virtual-device-settings.md) if discovery, TCP reachability, or pairing still fails.
 
+## Zwift says my trainer does not support virtual shifting, but Zwift Click V2 steering and navigation work. What should I try?
+
+If Zwift Click V2 is paired to Zwift and its steering and menu buttons work, but shifting triggers a message that the trainer does not support virtual shifting, check the virtual trainer connection before resetting or reinstalling QZ.
+
+1. Connect the physical trainer to QZ and confirm live metrics.
+2. Enable **Experimental Settings > Wahoo DIRCON** and **Zwift Options > Get Gears from Zwift** in QZ, then restart QZ if needed. Keep the Click V2 controllers paired directly to Zwift, not QZ (disable QZ's direct Click/Play controller options).
+3. Keep the QZ device and the Zwift computer on the same local network. In Zwift's pairing screen, unpair the existing Power Source and Controllable entries, select **All**, and choose **Wahoo KICKR 0000** over Wi-Fi/DIRCON for both roles, rather than the phone's Bluetooth entry or the physical trainer.
+4. Test virtual shifting in a free ride. If the Wi-Fi trainer is missing, follow the [Windows DIRCON discovery troubleshooting](#zwift-on-windows-cannot-find-qz-as-wahoo-kickr-0000-over-wi-fi-what-should-i-try) above.
+
+**Confirmed fix (December 2026):** A rider using a Wahoo KICKR v5, QZ 2.22.0 on Samsung Android, Zwift 1.126.0 on Windows and Zwift Click V2 reported that enabling both settings and selecting Wahoo KICKR 0000 over Wi-Fi restored virtual shifting completely. No QZ reinstall, settings reset or new build was reported as necessary. This confirms the combined configuration, not which individual setting or connection caused the original failure.
+
 ## QZ and Zwift show different virtual gear numbers. How can I keep them aligned?
 
 When QZ is handling a custom virtual gear table and Zwift is also showing its virtual gear UI, enable QZ's **Align Gear** option so QZ can follow the gear number reported by the virtual bike connection instead of letting the two displays drift apart.
@@ -268,3 +279,14 @@ A rider explicitly confirmed that **Zwift automatic inclination started working 
 ## Both buttons on my right-hand Zwift Click V2 shift up in QZ. What should I check?
 
 If your build offers **Right Controller Only** mode and it is already enabled, keep it enabled and check the separate button mappings under **Settings > Accessories > Zwift Options**. Set **Right Shifter Up (RS1)** to **Gear Up** and **Right Shifter Down (RS2)** to **Gear Down**, then restart QZ. If both mappings are set to **Gear Up**, both actions increase the virtual gear. Correcting these mappings restored up/down shifting in a confirmed right-hand Click V2 setup.
+
+## QZ detects my Click presses, but my Saris/CycleOps Hammer H2 does not change resistance. What setup worked?
+
+For this trainer, try the confirmed **Zwift-connected** setup rather than judging control only from a standalone QZ test:
+
+1. Keep QZ's **Saris/CycleOps Hammer trainer** option enabled.
+2. Under **Settings > Bike Options > Wahoo Options**, enable **Without Wheel Diameter Protocol**, then fully restart QZ.
+3. Connect the H2 and Click to QZ. In Zwift, select **QZ's virtual trainer** as both **Power Source** and **Controllable / Resistance**, not the physical H2 directly.
+4. Pedal in a free ride and check physical effort both when shifting QZ gears and when the route changes gradient.
+
+An H2 rider explicitly confirmed working virtual shifts and hill resistance with this setup after standalone QZ gear/resistance tests still failed. The current driver uses a different control path when a training app is connected; enabling the setting alone does not establish that standalone resistance control works. This is a confirmed H2 workaround, not a recommendation to change every Wahoo/Saris trainer's configuration.

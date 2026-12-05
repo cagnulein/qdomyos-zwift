@@ -363,6 +363,38 @@ Möchten Sie die erforderlichen Dienste aktivieren?</translation>
         <source>Give load control back to the app</source>
         <translation>Gibt die Laststeuerung an die App zurück</translation>
     </message>
+    <message>
+        <source>Tile size</source>
+        <translation>Kachelgröße</translation>
+    </message>
+    <message>
+        <source>Tiles per row: %1</source>
+        <translation>Kacheln pro Reihe: %1</translation>
+    </message>
+    <message>
+        <source>Larger tiles</source>
+        <translation>Größere Kacheln</translation>
+    </message>
+    <message>
+        <source>Smaller tiles</source>
+        <translation>Kleinere Kacheln</translation>
+    </message>
+    <message>
+        <source>Available tiles</source>
+        <translation>Verfügbare Kacheln</translation>
+    </message>
+    <message>
+        <source>Tap a tile to add it at the end</source>
+        <translation>Tippe auf eine Kachel, um sie am Ende hinzuzufügen</translation>
+    </message>
+    <message>
+        <source>Add tile: %1</source>
+        <translation>Kachel hinzufügen: %1</translation>
+    </message>
+    <message>
+        <source>Remove tile: %1</source>
+        <translation>Kachel entfernen: %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -4201,6 +4233,56 @@ Beim ersten Start kann dies einen Moment dauern.</translation>
         <translation>Android erlaubt 5 Bluetooth-Suchen in 30 s, die nächste beginnt in %1 s</translation>
     </message>
     <message>
+        <source>paused</source>
+        <extracomment>Android notification: the workout is paused (title: machine name, state, time)</extracomment>
+        <translation>pausiert</translation>
+    </message>
+    <message>
+        <source>stopped</source>
+        <extracomment>Android notification: the workout is stopped (title: machine name, state, time)</extracomment>
+        <translation>gestoppt</translation>
+    </message>
+    <message>
+        <source>in progress</source>
+        <extracomment>Android notification: the workout is going on (title: machine name, state; the system shows the time)</extracomment>
+        <translation>läuft</translation>
+    </message>
+    <message>
+        <source>%1 W</source>
+        <extracomment>Android notification: power, %1 is the number</extracomment>
+        <translation>%1 W</translation>
+    </message>
+    <message>
+        <source>%1 bpm</source>
+        <extracomment>Android notification: heart rate, %1 is the number</extracomment>
+        <translation>%1 bpm</translation>
+    </message>
+    <message>
+        <source>%1 mph</source>
+        <extracomment>Android notification: speed in miles per hour, %1 is the number</extracomment>
+        <translation>%1 mph</translation>
+    </message>
+    <message>
+        <source>%1 km/h</source>
+        <extracomment>Android notification: speed in kilometers per hour, %1 is the number</extracomment>
+        <translation>%1 km/h</translation>
+    </message>
+    <message>
+        <source>%1 mi</source>
+        <extracomment>Android notification: distance in miles, %1 is the number</extracomment>
+        <translation>%1 mi</translation>
+    </message>
+    <message>
+        <source>%1 km</source>
+        <extracomment>Android notification: distance in kilometers, %1 is the number</extracomment>
+        <translation>%1 km</translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <extracomment>Android 16 Live Update: the status bar chip while the workout is paused. At most 7 characters, else the chip shows only the icon</extracomment>
+        <translation>Pause</translation>
+    </message>
+    <message>
         <source>Great workout!</source>
         <translation>Tolles Training!</translation>
     </message>
@@ -5037,6 +5119,10 @@ Darf QZ diesen Wert ändern?
     <message>
         <source>Rower</source>
         <translation>Rudergerät</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Fertig</translation>
     </message>
 </context>
 <context>
@@ -6725,6 +6811,14 @@ Darf QZ diesen Wert ändern?
         <translation>Nur iOS: Wählen Sie aus, welche zwei Metriken in der kompakten Dynamic Island Leiste für Live Activities angezeigt werden sollen. Standardmäßig ist links die Herzfrequenz und rechts die Wattzahl.</translation>
     </message>
     <message>
+        <source>Android Live Update Metric:</source>
+        <translation>Android Live Update-Metrik:</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: the metric shown in the status bar chip of the QZ notification during a workout. Without a value (for example no heart rate sensor) the chip shows the workout time. Default is Heart Rate.</source>
+        <translation>Android 16 und neuer: die Metrik, die während eines Trainings im Chip der QZ-Benachrichtigung in der Statusleiste angezeigt wird. Ohne Wert (zum Beispiel ohne Herzfrequenzsensor) zeigt der Chip die Trainingszeit. Standard ist die Herzfrequenz.</translation>
+    </message>
+    <message>
         <source>Please choose a color</source>
         <translation>Bitte wählen Sie eine Farbe</translation>
     </message>
@@ -7775,6 +7869,14 @@ Bitte geben Sie ihn unten ein:</translation>
     <message>
         <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
         <translation>Ermöglicht QZ, eine Verbindung mit Ihrem FTMS-Rudergerät zu erzwingen. Lassen Sie die Einstellung im Zweifel deaktiviert und wenden Sie sich per E-Mail an den QZ-Support. Standardmäßig ist die Einstellung deaktiviert.</translation>
+    </message>
+    <message>
+        <source>FitShow Rower</source>
+        <translation>FitShow-Rudergerät</translation>
+    </message>
+    <message>
+        <source>Use the proprietary FitShow rower protocol for devices whose name starts with FS-. This takes precedence over other FS- device options.</source>
+        <translation>Verwendet für Geräte mit einem Namen, der mit FS- beginnt, das proprietäre FitShow-Protokoll für Rudergeräte. Diese Einstellung hat Vorrang vor anderen Optionen für FS-Geräte.</translation>
     </message>
     <message>
         <source>WaterRower USB</source>

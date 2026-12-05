@@ -244,6 +244,18 @@ If the **BKOOL Smart Bike v1** is the primary bike connected to QZ, check that y
 
 A BKOOL Smart Bike v1 rider reported that ROUVY began working after clearing these duplicate/manual sensor selections. Both selections were changed in the confirmed test, so their individual effects were not isolated. Do not remove a legitimate external power meter or a required FTMS selection on an unrelated trainer.
 
+## My Echelon EX3 becomes much too hard during a MyWhoosh ERG workout. What configuration should I check?
+
+Under **Settings > Bike Options > Echelon Bike Options**, disable **Change gears using knob (Experimental)**. Set QZ's **Gears** tile to **0**, restart QZ and verify that it remains at 0. Keep **Auto Resistance enabled**, then test a short ERG interval at an easy target and comfortable cadence without adjusting the knob.
+
+An EX3 rider explicitly confirmed working ERG mode with this configuration. The knob-to-gears option can convert resistance changes reported by the bike into virtual gear changes; disabling it and clearing the current gear removes that additional control input. This is a confirmed configuration workaround, not a universal fix for every ERG problem.
+
+## Why can QZ speed fall slowly after I stop pedalling with a cadence sensor?
+
+When **Speed calculates on Power** is enabled, QZ's cadence-sensor bike driver uses a power-based cycling simulation that carries the previous speed into the next calculation. Virtual coasting can therefore continue after cadence reaches zero. To use cadence-linked speed instead, disable that option in QZ Settings: this driver then calculates speed as cadence multiplied by **Cadence Sensor Speed Ratio**.
+
+Check QZ with the downstream training app closed first. A training app can calculate its own virtual speed, so its avatar continuing to coast is a separate observation from QZ's speed tile. This explains the verified calculation modes; it is not a confirmed fix for Bluetooth reconnection problems.
+
 ## What serial-port setting should I use for a classic Daum ergometer connected to Android by USB?
 
 Under **Settings > Bike Options > Daum Bike Options**, set **Serial Port** to `usb`, press **OK**, and restart QZ with the USB-to-RS232 adapter connected. Accept Android's USB access permission if prompted. This is the USB serial setup supported by the current Android implementation; pairing a Bluetooth Classic serial adapter in Android settings does not configure this USB connection. It does not guarantee compatibility with every adapter or Daum model.

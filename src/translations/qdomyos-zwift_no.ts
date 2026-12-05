@@ -347,6 +347,38 @@ Vil du slå på de nødvendige tjenestene?</translation>
         <source>Give load control back to the app</source>
         <translation>Gir kontrollen over belastningen tilbake til appen</translation>
     </message>
+    <message>
+        <source>Tile size</source>
+        <translation>Flisstørrelse</translation>
+    </message>
+    <message>
+        <source>Tiles per row: %1</source>
+        <translation>Fliser per rad: %1</translation>
+    </message>
+    <message>
+        <source>Larger tiles</source>
+        <translation>Større fliser</translation>
+    </message>
+    <message>
+        <source>Smaller tiles</source>
+        <translation>Mindre fliser</translation>
+    </message>
+    <message>
+        <source>Available tiles</source>
+        <translation>Tilgjengelige fliser</translation>
+    </message>
+    <message>
+        <source>Tap a tile to add it at the end</source>
+        <translation>Trykk på en flis for å legge den til til slutt</translation>
+    </message>
+    <message>
+        <source>Add tile: %1</source>
+        <translation>Legg til flis: %1</translation>
+    </message>
+    <message>
+        <source>Remove tile: %1</source>
+        <translation>Fjern flis: %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -4113,6 +4145,56 @@ Dette kan ta litt tid ved første oppstart.</translation>
         <translation>Android tillater 5 Bluetooth-søk på 30 s, neste starter om %1 s</translation>
     </message>
     <message>
+        <source>paused</source>
+        <extracomment>Android notification: the workout is paused (title: machine name, state, time)</extracomment>
+        <translation>på pause</translation>
+    </message>
+    <message>
+        <source>stopped</source>
+        <extracomment>Android notification: the workout is stopped (title: machine name, state, time)</extracomment>
+        <translation>stoppet</translation>
+    </message>
+    <message>
+        <source>in progress</source>
+        <extracomment>Android notification: the workout is going on (title: machine name, state; the system shows the time)</extracomment>
+        <translation>pågår</translation>
+    </message>
+    <message>
+        <source>%1 W</source>
+        <extracomment>Android notification: power, %1 is the number</extracomment>
+        <translation>%1 W</translation>
+    </message>
+    <message>
+        <source>%1 bpm</source>
+        <extracomment>Android notification: heart rate, %1 is the number</extracomment>
+        <translation>%1 bpm</translation>
+    </message>
+    <message>
+        <source>%1 mph</source>
+        <extracomment>Android notification: speed in miles per hour, %1 is the number</extracomment>
+        <translation>%1 mph</translation>
+    </message>
+    <message>
+        <source>%1 km/h</source>
+        <extracomment>Android notification: speed in kilometers per hour, %1 is the number</extracomment>
+        <translation>%1 km/t</translation>
+    </message>
+    <message>
+        <source>%1 mi</source>
+        <extracomment>Android notification: distance in miles, %1 is the number</extracomment>
+        <translation>%1 mi</translation>
+    </message>
+    <message>
+        <source>%1 km</source>
+        <extracomment>Android notification: distance in kilometers, %1 is the number</extracomment>
+        <translation>%1 km</translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <extracomment>Android 16 Live Update: the status bar chip while the workout is paused. At most 7 characters, else the chip shows only the icon</extracomment>
+        <translation>Pause</translation>
+    </message>
+    <message>
         <source>Odometer (m)</source>
         <translation>Total distanse (m)</translation>
     </message>
@@ -5013,6 +5095,10 @@ Skal QZ få endre denne verdien?
     <message>
         <source>Rower</source>
         <translation>Romaskin</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Ferdig</translation>
     </message>
 </context>
 <context>
@@ -6359,6 +6445,14 @@ Skal QZ få endre denne verdien?
     <message>
         <source>iOS only: choose which two metrics are shown in the compact Dynamic Island bar for Live Activities. Default is Heart Rate on the left and Watt on the right.</source>
         <translation>Bare iOS: Velg hvilke to måleverdier som skal vises i den kompakte Dynamic Island-linjen for Live Activities. Standard: puls til venstre og watt til høyre.</translation>
+    </message>
+    <message>
+        <source>Android Live Update Metric:</source>
+        <translation>Live Update-måling (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: the metric shown in the status bar chip of the QZ notification during a workout. Without a value (for example no heart rate sensor) the chip shows the workout time. Default is Heart Rate.</source>
+        <translation>Android 16 og nyere: målingen som vises i brikken for QZ-varselet i statuslinjen under en økt. Uten verdi (for eksempel uten pulssensor) viser brikken treningstiden. Standard er puls.</translation>
     </message>
     <message>
         <source>UI Themes</source>
@@ -8638,6 +8732,14 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Flow Fitness Runner DTM2000i</source>
         <translation>Flow Fitness Runner DTM2000i</translation>
+    </message>
+    <message>
+        <source>FitShow Rower</source>
+        <translation>FitShow-romaskin</translation>
+    </message>
+    <message>
+        <source>Use the proprietary FitShow rower protocol for devices whose name starts with FS-. This takes precedence over other FS- device options.</source>
+        <translation>Bruk den proprietære FitShow-protokollen for romaskiner på enheter med navn som starter med FS-. Denne innstillingen har forrang over andre valg for FS-enheter.</translation>
     </message>
     <message>
         <source>WaterRower USB</source>

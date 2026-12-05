@@ -363,6 +363,38 @@ Would you like to enable the required services?</source>
         <source>Give load control back to the app</source>
         <translation>Возвращает управление нагрузкой приложению</translation>
     </message>
+    <message>
+        <source>Tile size</source>
+        <translation>Размер плиток</translation>
+    </message>
+    <message>
+        <source>Tiles per row: %1</source>
+        <translation>Плиток в ряду: %1</translation>
+    </message>
+    <message>
+        <source>Larger tiles</source>
+        <translation>Крупнее плитки</translation>
+    </message>
+    <message>
+        <source>Smaller tiles</source>
+        <translation>Мельче плитки</translation>
+    </message>
+    <message>
+        <source>Available tiles</source>
+        <translation>Доступные плитки</translation>
+    </message>
+    <message>
+        <source>Tap a tile to add it at the end</source>
+        <translation>Нажмите на плитку, чтобы добавить её в конец</translation>
+    </message>
+    <message>
+        <source>Add tile: %1</source>
+        <translation>Добавить плитку: %1</translation>
+    </message>
+    <message>
+        <source>Remove tile: %1</source>
+        <translation>Убрать плитку: %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -4193,6 +4225,56 @@ This may take a few moments on first startup.</source>
         <translation>Android разрешает 5 поисков Bluetooth за 30 с, следующий начнётся через %1 с</translation>
     </message>
     <message>
+        <source>paused</source>
+        <extracomment>Android notification: the workout is paused (title: machine name, state, time)</extracomment>
+        <translation>на паузе</translation>
+    </message>
+    <message>
+        <source>stopped</source>
+        <extracomment>Android notification: the workout is stopped (title: machine name, state, time)</extracomment>
+        <translation>остановлено</translation>
+    </message>
+    <message>
+        <source>in progress</source>
+        <extracomment>Android notification: the workout is going on (title: machine name, state; the system shows the time)</extracomment>
+        <translation>в процессе</translation>
+    </message>
+    <message>
+        <source>%1 W</source>
+        <extracomment>Android notification: power, %1 is the number</extracomment>
+        <translation>%1 Вт</translation>
+    </message>
+    <message>
+        <source>%1 bpm</source>
+        <extracomment>Android notification: heart rate, %1 is the number</extracomment>
+        <translation>%1 уд/мин</translation>
+    </message>
+    <message>
+        <source>%1 mph</source>
+        <extracomment>Android notification: speed in miles per hour, %1 is the number</extracomment>
+        <translation>%1 миль/ч</translation>
+    </message>
+    <message>
+        <source>%1 km/h</source>
+        <extracomment>Android notification: speed in kilometers per hour, %1 is the number</extracomment>
+        <translation>%1 км/ч</translation>
+    </message>
+    <message>
+        <source>%1 mi</source>
+        <extracomment>Android notification: distance in miles, %1 is the number</extracomment>
+        <translation>%1 миль</translation>
+    </message>
+    <message>
+        <source>%1 km</source>
+        <extracomment>Android notification: distance in kilometers, %1 is the number</extracomment>
+        <translation>%1 км</translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <extracomment>Android 16 Live Update: the status bar chip while the workout is paused. At most 7 characters, else the chip shows only the icon</extracomment>
+        <translation>Пауза</translation>
+    </message>
+    <message>
         <source>Great workout!</source>
         <translation>Отличная тренировка!</translation>
     </message>
@@ -5029,6 +5111,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Rower</source>
         <translation>Гребной тренажёр</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Готово</translation>
     </message>
 </context>
 <context>
@@ -6533,6 +6619,14 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation>Только iOS: выберите два показателя для компактной панели Dynamic Island в Live Activities. По умолчанию – пульс слева и мощность справа.</translation>
     </message>
     <message>
+        <source>Android Live Update Metric:</source>
+        <translation>Показатель Live Update (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: the metric shown in the status bar chip of the QZ notification during a workout. Without a value (for example no heart rate sensor) the chip shows the workout time. Default is Heart Rate.</source>
+        <translation>Android 16 и новее: показатель в значке уведомления QZ в строке состояния во время тренировки. Если значения нет (например, нет пульсометра), значок показывает время тренировки. По умолчанию – пульс.</translation>
+    </message>
+    <message>
         <source>UI Themes</source>
         <translation>Темы интерфейса</translation>
     </message>
@@ -7783,6 +7877,14 @@ Please enter it below:</source>
     <message>
         <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
         <translation>Позволяет принудительно подключить QZ к вашему гребному тренажёру FTMS. Если сомневаетесь, оставьте «Отключено» и напишите в поддержку QZ. По умолчанию – «Отключено».</translation>
+    </message>
+    <message>
+        <source>FitShow Rower</source>
+        <translation>Гребной тренажёр FitShow</translation>
+    </message>
+    <message>
+        <source>Use the proprietary FitShow rower protocol for devices whose name starts with FS-. This takes precedence over other FS- device options.</source>
+        <translation>Использует проприетарный протокол гребных тренажёров FitShow для устройств, название которых начинается с FS-. Эта настройка имеет приоритет над другими параметрами устройств FS-.</translation>
     </message>
     <message>
         <source>WaterRower USB</source>

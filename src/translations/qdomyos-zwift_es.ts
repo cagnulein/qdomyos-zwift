@@ -363,6 +363,38 @@ Would you like to enable the required services?</source>
         <source>Give load control back to the app</source>
         <translation>Devuelve el control de la carga a la app</translation>
     </message>
+    <message>
+        <source>Tile size</source>
+        <translation>Tamaño de los mosaicos</translation>
+    </message>
+    <message>
+        <source>Tiles per row: %1</source>
+        <translation>Mosaicos por fila: %1</translation>
+    </message>
+    <message>
+        <source>Larger tiles</source>
+        <translation>Mosaicos más grandes</translation>
+    </message>
+    <message>
+        <source>Smaller tiles</source>
+        <translation>Mosaicos más pequeños</translation>
+    </message>
+    <message>
+        <source>Available tiles</source>
+        <translation>Mosaicos disponibles</translation>
+    </message>
+    <message>
+        <source>Tap a tile to add it at the end</source>
+        <translation>Toca un mosaico para añadirlo al final</translation>
+    </message>
+    <message>
+        <source>Add tile: %1</source>
+        <translation>Añadir mosaico: %1</translation>
+    </message>
+    <message>
+        <source>Remove tile: %1</source>
+        <translation>Quitar mosaico: %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -4201,6 +4233,56 @@ Esto puede tardar un poco en el primer inicio.</translation>
         <translation>Android permite 5 búsquedas Bluetooth en 30 s, la siguiente empieza en %1 s</translation>
     </message>
     <message>
+        <source>paused</source>
+        <extracomment>Android notification: the workout is paused (title: machine name, state, time)</extracomment>
+        <translation>en pausa</translation>
+    </message>
+    <message>
+        <source>stopped</source>
+        <extracomment>Android notification: the workout is stopped (title: machine name, state, time)</extracomment>
+        <translation>detenido</translation>
+    </message>
+    <message>
+        <source>in progress</source>
+        <extracomment>Android notification: the workout is going on (title: machine name, state; the system shows the time)</extracomment>
+        <translation>en curso</translation>
+    </message>
+    <message>
+        <source>%1 W</source>
+        <extracomment>Android notification: power, %1 is the number</extracomment>
+        <translation>%1 W</translation>
+    </message>
+    <message>
+        <source>%1 bpm</source>
+        <extracomment>Android notification: heart rate, %1 is the number</extracomment>
+        <translation>%1 ppm</translation>
+    </message>
+    <message>
+        <source>%1 mph</source>
+        <extracomment>Android notification: speed in miles per hour, %1 is the number</extracomment>
+        <translation>%1 mph</translation>
+    </message>
+    <message>
+        <source>%1 km/h</source>
+        <extracomment>Android notification: speed in kilometers per hour, %1 is the number</extracomment>
+        <translation>%1 km/h</translation>
+    </message>
+    <message>
+        <source>%1 mi</source>
+        <extracomment>Android notification: distance in miles, %1 is the number</extracomment>
+        <translation>%1 mi</translation>
+    </message>
+    <message>
+        <source>%1 km</source>
+        <extracomment>Android notification: distance in kilometers, %1 is the number</extracomment>
+        <translation>%1 km</translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <extracomment>Android 16 Live Update: the status bar chip while the workout is paused. At most 7 characters, else the chip shows only the icon</extracomment>
+        <translation>Pausa</translation>
+    </message>
+    <message>
         <source>Great workout!</source>
         <translation>¡Buen entrenamiento!</translation>
     </message>
@@ -5037,6 +5119,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Rower</source>
         <translation>Máquina de remo</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Listo</translation>
     </message>
 </context>
 <context>
@@ -6661,6 +6747,14 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation>Solo iOS: elige qué dos métricas se muestran en la barra compacta de la Isla Dinámica para Actividades en Vivo. Por defecto es Frecuencia Cardíaca a la izquierda y Vatios a la derecha.</translation>
     </message>
     <message>
+        <source>Android Live Update Metric:</source>
+        <translation>Métrica de Live Update (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: the metric shown in the status bar chip of the QZ notification during a workout. Without a value (for example no heart rate sensor) the chip shows the workout time. Default is Heart Rate.</source>
+        <translation>Android 16 y posteriores: la métrica que se muestra en el chip de la notificación de QZ en la barra de estado durante un entrenamiento. Sin valor (por ejemplo, sin sensor de frecuencia cardíaca) el chip muestra el tiempo del entrenamiento. Por defecto, la frecuencia cardíaca.</translation>
+    </message>
+    <message>
         <source>Please choose a color</source>
         <translation>Por favor, elige un color</translation>
     </message>
@@ -7803,6 +7897,14 @@ Por favor, ingrésalo a continuación:</translation>
     <message>
         <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
         <translation>Permite forzar la conexión de QZ a tu remo FTMS. Si tienes dudas, déjalo Desactivado y envía un correo electrónico al soporte de QZ. El valor predeterminado es “Desactivado.”</translation>
+    </message>
+    <message>
+        <source>FitShow Rower</source>
+        <translation>Máquina de remo FitShow</translation>
+    </message>
+    <message>
+        <source>Use the proprietary FitShow rower protocol for devices whose name starts with FS-. This takes precedence over other FS- device options.</source>
+        <translation>Usa el protocolo propietario de remo FitShow para los dispositivos cuyo nombre empieza por FS-. Esta opción tiene prioridad sobre las demás opciones para dispositivos FS-.</translation>
     </message>
     <message>
         <source>WaterRower USB</source>

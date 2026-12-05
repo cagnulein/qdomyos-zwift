@@ -363,6 +363,38 @@ Gerekli hizmetleri açmak ister misiniz?</translation>
         <source>Give load control back to the app</source>
         <translation>Yük kontrolünü uygulamaya geri verir</translation>
     </message>
+    <message>
+        <source>Tile size</source>
+        <translation>Kutucuk boyutu</translation>
+    </message>
+    <message>
+        <source>Tiles per row: %1</source>
+        <translation>Satır başına kutucuk: %1</translation>
+    </message>
+    <message>
+        <source>Larger tiles</source>
+        <translation>Daha büyük kutucuklar</translation>
+    </message>
+    <message>
+        <source>Smaller tiles</source>
+        <translation>Daha küçük kutucuklar</translation>
+    </message>
+    <message>
+        <source>Available tiles</source>
+        <translation>Eklenebilecek kutucuklar</translation>
+    </message>
+    <message>
+        <source>Tap a tile to add it at the end</source>
+        <translation>Sona eklemek için bir kutucuğa dokunun</translation>
+    </message>
+    <message>
+        <source>Add tile: %1</source>
+        <translation>Kutucuk ekle: %1</translation>
+    </message>
+    <message>
+        <source>Remove tile: %1</source>
+        <translation>Kutucuğu kaldır: %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -4129,6 +4161,56 @@ This may take a few moments on first startup.</source>
         <translation>Android 30 s içinde 5 Bluetooth aramasına izin verir, sonraki arama %1 s sonra başlar</translation>
     </message>
     <message>
+        <source>paused</source>
+        <extracomment>Android notification: the workout is paused (title: machine name, state, time)</extracomment>
+        <translation>duraklatıldı</translation>
+    </message>
+    <message>
+        <source>stopped</source>
+        <extracomment>Android notification: the workout is stopped (title: machine name, state, time)</extracomment>
+        <translation>durduruldu</translation>
+    </message>
+    <message>
+        <source>in progress</source>
+        <extracomment>Android notification: the workout is going on (title: machine name, state; the system shows the time)</extracomment>
+        <translation>devam ediyor</translation>
+    </message>
+    <message>
+        <source>%1 W</source>
+        <extracomment>Android notification: power, %1 is the number</extracomment>
+        <translation>%1 W</translation>
+    </message>
+    <message>
+        <source>%1 bpm</source>
+        <extracomment>Android notification: heart rate, %1 is the number</extracomment>
+        <translation>%1 bpm</translation>
+    </message>
+    <message>
+        <source>%1 mph</source>
+        <extracomment>Android notification: speed in miles per hour, %1 is the number</extracomment>
+        <translation>%1 mph</translation>
+    </message>
+    <message>
+        <source>%1 km/h</source>
+        <extracomment>Android notification: speed in kilometers per hour, %1 is the number</extracomment>
+        <translation>%1 km/sa</translation>
+    </message>
+    <message>
+        <source>%1 mi</source>
+        <extracomment>Android notification: distance in miles, %1 is the number</extracomment>
+        <translation>%1 mi</translation>
+    </message>
+    <message>
+        <source>%1 km</source>
+        <extracomment>Android notification: distance in kilometers, %1 is the number</extracomment>
+        <translation>%1 km</translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <extracomment>Android 16 Live Update: the status bar chip while the workout is paused. At most 7 characters, else the chip shows only the icon</extracomment>
+        <translation>Mola</translation>
+    </message>
+    <message>
         <source>Odometer (m)</source>
         <translation>Toplam mesafe (m)</translation>
     </message>
@@ -5029,6 +5111,10 @@ QZ&apos;nin bu değeri değiştirmesine izin verilsin mi?
     <message>
         <source>Rower</source>
         <translation>Kürek makinesi</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Bitti</translation>
     </message>
 </context>
 <context>
@@ -6399,6 +6485,14 @@ QZ&apos;nin bu değeri değiştirmesine izin verilsin mi?
     <message>
         <source>iOS only: choose which two metrics are shown in the compact Dynamic Island bar for Live Activities. Default is Heart Rate on the left and Watt on the right.</source>
         <translation>Yalnızca iOS: Canlı Etkinlikler için kompakt Dynamic Island çubuğunda hangi iki değerin gösterileceğini seçin. Varsayılan: solda nabız, sağda güç.</translation>
+    </message>
+    <message>
+        <source>Android Live Update Metric:</source>
+        <translation>Live Update ölçümü (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: the metric shown in the status bar chip of the QZ notification during a workout. Without a value (for example no heart rate sensor) the chip shows the workout time. Default is Heart Rate.</source>
+        <translation>Android 16 ve sonrası: antrenman sırasında durum çubuğundaki QZ bildirim çipinde gösterilen ölçüm. Değer yoksa (örneğin nabız sensörü yoksa) çip antrenman süresini gösterir. Varsayılan: nabız.</translation>
     </message>
     <message>
         <source>UI Themes</source>
@@ -8686,6 +8780,14 @@ Varsayılan: A = -0.96, B = 1.33</translation>
     <message>
         <source>Flow Fitness Runner DTM2000i</source>
         <translation>Flow Fitness Runner DTM2000i</translation>
+    </message>
+    <message>
+        <source>FitShow Rower</source>
+        <translation>FitShow kürek makinesi</translation>
+    </message>
+    <message>
+        <source>Use the proprietary FitShow rower protocol for devices whose name starts with FS-. This takes precedence over other FS- device options.</source>
+        <translation>Adı FS- ile başlayan cihazlarda FitShow’un tescilli kürek makinesi protokolünü kullanır. Bu ayar, FS- cihazları için diğer seçeneklerden önceliklidir.</translation>
     </message>
     <message>
         <source>WaterRower USB</source>

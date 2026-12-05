@@ -363,6 +363,38 @@ Would you like to enable the required services?</source>
         <source>Give load control back to the app</source>
         <translation>将负载控制权交还给应用</translation>
     </message>
+    <message>
+        <source>Tile size</source>
+        <translation>卡片大小</translation>
+    </message>
+    <message>
+        <source>Tiles per row: %1</source>
+        <translation>每行卡片数：%1</translation>
+    </message>
+    <message>
+        <source>Larger tiles</source>
+        <translation>放大卡片</translation>
+    </message>
+    <message>
+        <source>Smaller tiles</source>
+        <translation>缩小卡片</translation>
+    </message>
+    <message>
+        <source>Available tiles</source>
+        <translation>可添加的卡片</translation>
+    </message>
+    <message>
+        <source>Tap a tile to add it at the end</source>
+        <translation>点按卡片即可添加到末尾</translation>
+    </message>
+    <message>
+        <source>Add tile: %1</source>
+        <translation>添加卡片：%1</translation>
+    </message>
+    <message>
+        <source>Remove tile: %1</source>
+        <translation>移除卡片：%1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -4205,6 +4237,56 @@ This may take a few moments on first startup.</source>
         <translation>Android 允许 30 秒内进行 5 次蓝牙搜索，下一次将在 %1 秒后开始</translation>
     </message>
     <message>
+        <source>paused</source>
+        <extracomment>Android notification: the workout is paused (title: machine name, state, time)</extracomment>
+        <translation>已暂停</translation>
+    </message>
+    <message>
+        <source>stopped</source>
+        <extracomment>Android notification: the workout is stopped (title: machine name, state, time)</extracomment>
+        <translation>已停止</translation>
+    </message>
+    <message>
+        <source>in progress</source>
+        <extracomment>Android notification: the workout is going on (title: machine name, state; the system shows the time)</extracomment>
+        <translation>进行中</translation>
+    </message>
+    <message>
+        <source>%1 W</source>
+        <extracomment>Android notification: power, %1 is the number</extracomment>
+        <translation>%1 W</translation>
+    </message>
+    <message>
+        <source>%1 bpm</source>
+        <extracomment>Android notification: heart rate, %1 is the number</extracomment>
+        <translation>%1 bpm</translation>
+    </message>
+    <message>
+        <source>%1 mph</source>
+        <extracomment>Android notification: speed in miles per hour, %1 is the number</extracomment>
+        <translation>%1 mph</translation>
+    </message>
+    <message>
+        <source>%1 km/h</source>
+        <extracomment>Android notification: speed in kilometers per hour, %1 is the number</extracomment>
+        <translation>%1 km/h</translation>
+    </message>
+    <message>
+        <source>%1 mi</source>
+        <extracomment>Android notification: distance in miles, %1 is the number</extracomment>
+        <translation>%1 英里</translation>
+    </message>
+    <message>
+        <source>%1 km</source>
+        <extracomment>Android notification: distance in kilometers, %1 is the number</extracomment>
+        <translation>%1 公里</translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <extracomment>Android 16 Live Update: the status bar chip while the workout is paused. At most 7 characters, else the chip shows only the icon</extracomment>
+        <translation>已暂停</translation>
+    </message>
+    <message>
         <source>Great workout!</source>
         <translation>训练很棒！</translation>
     </message>
@@ -5041,6 +5123,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Rower</source>
         <translation>划船机</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>完成</translation>
     </message>
 </context>
 <context>
@@ -6778,6 +6864,14 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation>仅限 iOS：选择在“实时活动”的紧凑型灵动岛栏中显示哪两个指标。默认是左侧心率，右侧瓦特。</translation>
     </message>
     <message>
+        <source>Android Live Update Metric:</source>
+        <translation>Live Update 指标 (Android)：</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: the metric shown in the status bar chip of the QZ notification during a workout. Without a value (for example no heart rate sensor) the chip shows the workout time. Default is Heart Rate.</source>
+        <translation>Android 16 及更高版本：训练期间在状态栏 QZ 通知胶囊中显示的指标。没有数值时（例如没有心率传感器），胶囊显示训练时间。默认为心率。</translation>
+    </message>
+    <message>
         <source>Please choose a color</source>
         <translation>请选择一个颜色</translation>
     </message>
@@ -7751,6 +7845,14 @@ Please enter it below:</source>
     <message>
         <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
         <translation>允许您强制 QZ 连接到您的 FTMS 划船机。如果您不确定，请保持此项禁用，并发送电子邮件给 QZ 支持。默认值是“禁用”。</translation>
+    </message>
+    <message>
+        <source>FitShow Rower</source>
+        <translation>FitShow 划船机</translation>
+    </message>
+    <message>
+        <source>Use the proprietary FitShow rower protocol for devices whose name starts with FS-. This takes precedence over other FS- device options.</source>
+        <translation>对名称以 FS- 开头的设备使用 FitShow 专有划船机协议。此设置优先于其他 FS- 设备选项。</translation>
     </message>
     <message>
         <source>WaterRower USB</source>

@@ -344,6 +344,38 @@ Would you like to enable the required services?</source>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>لدى QZ مظهر جديد للشاشة الرئيسية والقائمة الجانبية والإعدادات والمعالج. يمكنك العودة في أي وقت من الإعدادات &gt; خيارات الواجهة العامة.</translation>
     </message>
+    <message>
+        <source>Tile size</source>
+        <translation>حجم المربعات</translation>
+    </message>
+    <message>
+        <source>Tiles per row: %1</source>
+        <translation>المربعات في كل صف: %1</translation>
+    </message>
+    <message>
+        <source>Larger tiles</source>
+        <translation>مربعات أكبر</translation>
+    </message>
+    <message>
+        <source>Smaller tiles</source>
+        <translation>مربعات أصغر</translation>
+    </message>
+    <message>
+        <source>Available tiles</source>
+        <translation>المربعات المتاحة</translation>
+    </message>
+    <message>
+        <source>Tap a tile to add it at the end</source>
+        <translation>اضغط على مربع لإضافته في النهاية</translation>
+    </message>
+    <message>
+        <source>Add tile: %1</source>
+        <translation>إضافة مربع: %1</translation>
+    </message>
+    <message>
+        <source>Remove tile: %1</source>
+        <translation>إزالة مربع: %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -4072,6 +4104,56 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>paused</source>
+        <extracomment>Android notification: the workout is paused (title: machine name, state, time)</extracomment>
+        <translation>متوقفة مؤقتًا</translation>
+    </message>
+    <message>
+        <source>stopped</source>
+        <extracomment>Android notification: the workout is stopped (title: machine name, state, time)</extracomment>
+        <translation>متوقفة</translation>
+    </message>
+    <message>
+        <source>in progress</source>
+        <extracomment>Android notification: the workout is going on (title: machine name, state; the system shows the time)</extracomment>
+        <translation>جارية</translation>
+    </message>
+    <message>
+        <source>%1 W</source>
+        <extracomment>Android notification: power, %1 is the number</extracomment>
+        <translation>%1 واط</translation>
+    </message>
+    <message>
+        <source>%1 bpm</source>
+        <extracomment>Android notification: heart rate, %1 is the number</extracomment>
+        <translation>%1 نبضة/د</translation>
+    </message>
+    <message>
+        <source>%1 mph</source>
+        <extracomment>Android notification: speed in miles per hour, %1 is the number</extracomment>
+        <translation>%1 ميل/س</translation>
+    </message>
+    <message>
+        <source>%1 km/h</source>
+        <extracomment>Android notification: speed in kilometers per hour, %1 is the number</extracomment>
+        <translation>%1 كم/س</translation>
+    </message>
+    <message>
+        <source>%1 mi</source>
+        <extracomment>Android notification: distance in miles, %1 is the number</extracomment>
+        <translation>%1 ميل</translation>
+    </message>
+    <message>
+        <source>%1 km</source>
+        <extracomment>Android notification: distance in kilometers, %1 is the number</extracomment>
+        <translation>%1 كم</translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <extracomment>Android 16 Live Update: the status bar chip while the workout is paused. At most 7 characters, else the chip shows only the icon</extracomment>
+        <translation>متوقف</translation>
+    </message>
+    <message>
         <source>Odometer (m)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4910,6 +4992,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Try the new interface</source>
         <translation>جرّب الواجهة الجديدة</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>تم</translation>
     </message>
 </context>
 <context>
@@ -6146,6 +6232,14 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>iOS only: choose which two metrics are shown in the compact Dynamic Island bar for Live Activities. Default is Heart Rate on the left and Watt on the right.</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Android Live Update Metric:</source>
+        <translation>مقياس Live Update (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: the metric shown in the status bar chip of the QZ notification during a workout. Without a value (for example no heart rate sensor) the chip shows the workout time. Default is Heart Rate.</source>
+        <translation>Android 16 والإصدارات الأحدث: المقياس المعروض في شريحة إشعار QZ في شريط الحالة أثناء التمرين. عند عدم وجود قيمة (مثلاً دون مستشعر نبض القلب) تعرض الشريحة وقت التمرين. الافتراضي: نبض القلب.</translation>
     </message>
     <message>
         <source>UI Themes</source>
@@ -8404,6 +8498,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Flow Fitness Runner DTM2000i</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>FitShow Rower</source>
+        <translation>جهاز التجديف FitShow</translation>
+    </message>
+    <message>
+        <source>Use the proprietary FitShow rower protocol for devices whose name starts with FS-. This takes precedence over other FS- device options.</source>
+        <translation>استخدم بروتوكول FitShow الخاص بأجهزة التجديف التي تبدأ أسماؤها بـ FS-. يتجاوز هذا الخيار إعدادات أجهزة FS- الأخرى.</translation>
     </message>
     <message>
         <source>WaterRower USB</source>

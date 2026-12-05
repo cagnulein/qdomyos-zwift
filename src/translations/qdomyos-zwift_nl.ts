@@ -363,6 +363,38 @@ Wil je de vereiste voorzieningen inschakelen?</translation>
         <source>Give load control back to the app</source>
         <translation>Geeft de besturing van de belasting terug aan de app</translation>
     </message>
+    <message>
+        <source>Tile size</source>
+        <translation>Tegelgrootte</translation>
+    </message>
+    <message>
+        <source>Tiles per row: %1</source>
+        <translation>Tegels per rij: %1</translation>
+    </message>
+    <message>
+        <source>Larger tiles</source>
+        <translation>Grotere tegels</translation>
+    </message>
+    <message>
+        <source>Smaller tiles</source>
+        <translation>Kleinere tegels</translation>
+    </message>
+    <message>
+        <source>Available tiles</source>
+        <translation>Beschikbare tegels</translation>
+    </message>
+    <message>
+        <source>Tap a tile to add it at the end</source>
+        <translation>Tik op een tegel om hem achteraan toe te voegen</translation>
+    </message>
+    <message>
+        <source>Add tile: %1</source>
+        <translation>Tegel toevoegen: %1</translation>
+    </message>
+    <message>
+        <source>Remove tile: %1</source>
+        <translation>Tegel verwijderen: %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -4129,6 +4161,56 @@ Bij de eerste start kan dit even duren.</translation>
         <translation>Android staat 5 Bluetooth-zoekacties per 30 s toe, de volgende start over %1 s</translation>
     </message>
     <message>
+        <source>paused</source>
+        <extracomment>Android notification: the workout is paused (title: machine name, state, time)</extracomment>
+        <translation>gepauzeerd</translation>
+    </message>
+    <message>
+        <source>stopped</source>
+        <extracomment>Android notification: the workout is stopped (title: machine name, state, time)</extracomment>
+        <translation>gestopt</translation>
+    </message>
+    <message>
+        <source>in progress</source>
+        <extracomment>Android notification: the workout is going on (title: machine name, state; the system shows the time)</extracomment>
+        <translation>bezig</translation>
+    </message>
+    <message>
+        <source>%1 W</source>
+        <extracomment>Android notification: power, %1 is the number</extracomment>
+        <translation>%1 W</translation>
+    </message>
+    <message>
+        <source>%1 bpm</source>
+        <extracomment>Android notification: heart rate, %1 is the number</extracomment>
+        <translation>%1 bpm</translation>
+    </message>
+    <message>
+        <source>%1 mph</source>
+        <extracomment>Android notification: speed in miles per hour, %1 is the number</extracomment>
+        <translation>%1 mph</translation>
+    </message>
+    <message>
+        <source>%1 km/h</source>
+        <extracomment>Android notification: speed in kilometers per hour, %1 is the number</extracomment>
+        <translation>%1 km/u</translation>
+    </message>
+    <message>
+        <source>%1 mi</source>
+        <extracomment>Android notification: distance in miles, %1 is the number</extracomment>
+        <translation>%1 mi</translation>
+    </message>
+    <message>
+        <source>%1 km</source>
+        <extracomment>Android notification: distance in kilometers, %1 is the number</extracomment>
+        <translation>%1 km</translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <extracomment>Android 16 Live Update: the status bar chip while the workout is paused. At most 7 characters, else the chip shows only the icon</extracomment>
+        <translation>Pauze</translation>
+    </message>
+    <message>
         <source>Odometer (m)</source>
         <translation>Totale afstand (m)</translation>
     </message>
@@ -5029,6 +5111,10 @@ Mag QZ deze waarde wijzigen?
     <message>
         <source>Rower</source>
         <translation>Roeimachine</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Gereed</translation>
     </message>
 </context>
 <context>
@@ -6399,6 +6485,14 @@ Mag QZ deze waarde wijzigen?
     <message>
         <source>iOS only: choose which two metrics are shown in the compact Dynamic Island bar for Live Activities. Default is Heart Rate on the left and Watt on the right.</source>
         <translation>Alleen iOS: kies welke twee waarden in de compacte Dynamic Island-balk voor Live Activities worden getoond. Standaard: hartslag links en vermogen rechts.</translation>
+    </message>
+    <message>
+        <source>Android Live Update Metric:</source>
+        <translation>Live Update-meetwaarde (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: the metric shown in the status bar chip of the QZ notification during a workout. Without a value (for example no heart rate sensor) the chip shows the workout time. Default is Heart Rate.</source>
+        <translation>Android 16 en nieuwer: de meetwaarde in de chip van de QZ-melding in de statusbalk tijdens een training. Zonder waarde (bijvoorbeeld zonder hartslagsensor) toont de chip de trainingstijd. Standaard is hartslag.</translation>
     </message>
     <message>
         <source>UI Themes</source>
@@ -8686,6 +8780,14 @@ Standaard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Flow Fitness Runner DTM2000i</source>
         <translation>Flow Fitness Runner DTM2000i</translation>
+    </message>
+    <message>
+        <source>FitShow Rower</source>
+        <translation>FitShow-roeitrainer</translation>
+    </message>
+    <message>
+        <source>Use the proprietary FitShow rower protocol for devices whose name starts with FS-. This takes precedence over other FS- device options.</source>
+        <translation>Gebruik het bedrijfseigen FitShow-protocol voor roeitrainers voor apparaten waarvan de naam met FS- begint. Deze instelling heeft voorrang op andere opties voor FS-apparaten.</translation>
     </message>
     <message>
         <source>WaterRower USB</source>

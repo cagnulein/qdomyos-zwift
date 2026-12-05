@@ -6,6 +6,7 @@
 #include <QTimer>
 #include <QMetaType>
 #include <QList>
+#include <limits>
 
 #include "definitions.h"
 
@@ -46,6 +47,12 @@ class SessionLine {
     double heatStrainIndex;
     double hrv;
     QList<double> rrIntervals;  // RR-intervals in milliseconds for HRV
+
+    // Read-only FIT history metadata; never used by FIT export or live recording.
+    double fitPreviewAltitude = std::numeric_limits<double>::quiet_NaN(); // metres
+    double fitPreviewDistance = std::numeric_limits<double>::quiet_NaN(); // metres
+    double fitPreviewGrade = std::numeric_limits<double>::quiet_NaN(); // percent
+    double fitPreviewTotalAscent = std::numeric_limits<double>::quiet_NaN(); // metres, final record only
 
     SessionLine();
     SessionLine(double speed, int8_t inclination, double distance, uint16_t watt, resistance_t resistance,

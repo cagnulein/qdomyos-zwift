@@ -258,6 +258,7 @@ filedownloader.cpp \
 devices/fitmetria_fanfit/fitmetria_fanfit.cpp \
 devices/fitplusbike/fitplusbike.cpp \
 devices/fitplusrower/fitplusrower.cpp \
+devices/fitshowrower/fitshowrower.cpp \
 devices/fitshowtreadmill/fitshowtreadmill.cpp \
 fit-sdk/fit.cpp \
 fit-sdk/fit_accumulated_field.cpp \
@@ -620,6 +621,7 @@ filedownloader.h \
 devices/fitmetria_fanfit/fitmetria_fanfit.h \
 devices/fitplusbike/fitplusbike.h \
 devices/fitplusrower/fitplusrower.h \
+devices/fitshowrower/fitshowrower.h \
 devices/ftmsrower/ftmsrower.h \
 homefitnessbuddy.h \
 devices/horizongr7bike/horizongr7bike.h \
@@ -929,6 +931,7 @@ webtranslation.h \
 devices/stagesbike/stagesbike.h \
 devices/kettlerracersbike/kettlerracersbike.h \
 devices/kettlerracersbike/kettlerhandshake.h \
+devices/kettlerracersbike/kettlercsctelemetry.h \
 devices/kettlerracersbike/kettlersimcontrol.h \
 devices/kettlerc12bike/kettlerc12bike.h \
 devices/toorxtreadmill/toorxtreadmill.h \

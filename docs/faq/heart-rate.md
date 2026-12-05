@@ -87,3 +87,14 @@ In a confirmed treadmill setup, QZ already displayed the chest-strap heart rate 
 First check that the chest strap is awake and not connected exclusively to another app. If QZ still cannot find the Polar H10, reset the iPad's Bluetooth connection and pair the strap again, then confirm the **Heart** tile updates in QZ before starting ROUVY or another training app.
 
 A rider confirmed that resetting Bluetooth on the iPad and reconnecting the Polar H10 restored heart rate in QZ. This does not establish a fix for unrelated virtual trainer, gearing, or ROUVY connection problems.
+
+## Can QZ automatically adjust my bike's resistance using Apple Watch heart rate, without another training app?
+
+**Yes, with a bike whose resistance QZ can control.** QZ's heart-rate controller can use live heart rate from the QZ Apple Watch app; a separate chest strap or external training app is not required.
+
+1. Connect the bike to QZ on the iPhone and first verify that the **Resistance + / -** controls physically change its resistance.
+2. Start a workout in the **QZ Apple Watch app**, grant the requested Health permissions and confirm that the iPhone's **Heart** tile updates. Leave **Heart Rate Belt Name** set to **Disabled** when using the watch. If the bike's own HR reading takes precedence, enable **Disable HRM from the machinery**.
+3. In **Settings > Training Program Options**, set **PID on Heart Zone** to the desired zone. Check your age/maximum heart rate and zone boundaries in QZ before choosing the target.
+4. Optionally enable the **PID HR Zone** tile under **Tile Options**. Start the iPhone QZ session and pedal; the controller requires an active, unpaused session, valid heart rate and nonzero speed.
+
+Depending on the bike's capabilities, QZ adjusts a power target, simulated incline or resistance to change effort. This is **code-verified capability guidance**, not a guarantee of control on every bike or an exact medical heart-rate limit. Watch and iPhone Start/Stop remain separate; see the [Apple Watch workflow](ios.md).

@@ -344,6 +344,38 @@ Would you like to enable the required services?</source>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>ל-QZ מראה חדש למסך הראשי, לתפריט הצד, להגדרות ולאשף. אפשר לחזור בכל עת דרך הגדרות &gt; אפשרויות ממשק כלליות.</translation>
     </message>
+    <message>
+        <source>Tile size</source>
+        <translation>גודל האריחים</translation>
+    </message>
+    <message>
+        <source>Tiles per row: %1</source>
+        <translation>אריחים בשורה: %1</translation>
+    </message>
+    <message>
+        <source>Larger tiles</source>
+        <translation>אריחים גדולים יותר</translation>
+    </message>
+    <message>
+        <source>Smaller tiles</source>
+        <translation>אריחים קטנים יותר</translation>
+    </message>
+    <message>
+        <source>Available tiles</source>
+        <translation>אריחים זמינים</translation>
+    </message>
+    <message>
+        <source>Tap a tile to add it at the end</source>
+        <translation>הקש על אריח כדי להוסיף אותו בסוף</translation>
+    </message>
+    <message>
+        <source>Add tile: %1</source>
+        <translation>הוסף אריח: %1</translation>
+    </message>
+    <message>
+        <source>Remove tile: %1</source>
+        <translation>הסר אריח: %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -4072,6 +4104,56 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>paused</source>
+        <extracomment>Android notification: the workout is paused (title: machine name, state, time)</extracomment>
+        <translation>מושהה</translation>
+    </message>
+    <message>
+        <source>stopped</source>
+        <extracomment>Android notification: the workout is stopped (title: machine name, state, time)</extracomment>
+        <translation>נעצר</translation>
+    </message>
+    <message>
+        <source>in progress</source>
+        <extracomment>Android notification: the workout is going on (title: machine name, state; the system shows the time)</extracomment>
+        <translation>פעיל</translation>
+    </message>
+    <message>
+        <source>%1 W</source>
+        <extracomment>Android notification: power, %1 is the number</extracomment>
+        <translation>%1 W</translation>
+    </message>
+    <message>
+        <source>%1 bpm</source>
+        <extracomment>Android notification: heart rate, %1 is the number</extracomment>
+        <translation>%1 פעימות/דקה</translation>
+    </message>
+    <message>
+        <source>%1 mph</source>
+        <extracomment>Android notification: speed in miles per hour, %1 is the number</extracomment>
+        <translation>%1 מייל/שעה</translation>
+    </message>
+    <message>
+        <source>%1 km/h</source>
+        <extracomment>Android notification: speed in kilometers per hour, %1 is the number</extracomment>
+        <translation>%1 קמ״ש</translation>
+    </message>
+    <message>
+        <source>%1 mi</source>
+        <extracomment>Android notification: distance in miles, %1 is the number</extracomment>
+        <translation>%1 מייל</translation>
+    </message>
+    <message>
+        <source>%1 km</source>
+        <extracomment>Android notification: distance in kilometers, %1 is the number</extracomment>
+        <translation>%1 ק״מ</translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <extracomment>Android 16 Live Update: the status bar chip while the workout is paused. At most 7 characters, else the chip shows only the icon</extracomment>
+        <translation>מושהה</translation>
+    </message>
+    <message>
         <source>Odometer (m)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4910,6 +4992,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Try the new interface</source>
         <translation>נסו את הממשק החדש</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>סיום</translation>
     </message>
 </context>
 <context>
@@ -6146,6 +6232,14 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>iOS only: choose which two metrics are shown in the compact Dynamic Island bar for Live Activities. Default is Heart Rate on the left and Watt on the right.</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Android Live Update Metric:</source>
+        <translation>מדד Live Update (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: the metric shown in the status bar chip of the QZ notification during a workout. Without a value (for example no heart rate sensor) the chip shows the workout time. Default is Heart Rate.</source>
+        <translation>Android 16 ומעלה: המדד שמוצג בשבב ההתראה של QZ בשורת המצב במהלך אימון. ללא ערך (למשל ללא חיישן דופק) השבב מציג את זמן האימון. ברירת המחדל: דופק.</translation>
     </message>
     <message>
         <source>UI Themes</source>
@@ -8404,6 +8498,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Flow Fitness Runner DTM2000i</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>FitShow Rower</source>
+        <translation>מכשיר חתירה FitShow</translation>
+    </message>
+    <message>
+        <source>Use the proprietary FitShow rower protocol for devices whose name starts with FS-. This takes precedence over other FS- device options.</source>
+        <translation>שימוש בפרוטוקול הקנייני של מכשירי החתירה של FitShow עבור מכשירים ששמם מתחיל ב־FS-. הגדרה זו מקבלת עדיפות על פני אפשרויות אחרות למכשירי FS-.</translation>
     </message>
     <message>
         <source>WaterRower USB</source>

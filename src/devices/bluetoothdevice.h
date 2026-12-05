@@ -509,6 +509,7 @@ class bluetoothdevice : public QObject {
     metric CoreBodyTemperature;  // Core body temperature in °C or °F
     metric SkinTemperature;      // Skin temperature in °C or °F
     metric HeatStrainIndex;      // Heat Strain Index (0-25.4, scaled by 10)
+    bool CoreTemperatureCelsius = true; // Unit of the two temperatures above, as the CORE sensor reports it
 
     /**
      * @brief HRV Heart Rate Variability metric (RMSSD). Unit: milliseconds
@@ -536,6 +537,7 @@ class bluetoothdevice : public QObject {
     virtual void coreBodyTemperature(double coreBodyTemperature);
     virtual void skinTemperature(double skinTemperature);
     virtual void heatStrainIndex(double heatStrainIndex);
+    virtual void coreTemperatureCelsius(bool celsius);
     virtual void inclinationSensor(double grade, double inclination);
     virtual void changeResistance(resistance_t res);
     virtual void changePower(int32_t power);

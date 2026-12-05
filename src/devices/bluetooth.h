@@ -67,6 +67,7 @@
 #include "devices/fitmetria_fanfit/fitmetria_fanfit.h"
 #include "devices/fitplusbike/fitplusbike.h"
 #include "devices/fitplusrower/fitplusrower.h"
+#include "devices/fitshowrower/fitshowrower.h"
 
 #include "devices/fitshowtreadmill/fitshowtreadmill.h"
 #include "devices/flywheelbike/flywheelbike.h"
@@ -370,6 +371,7 @@ class bluetooth : public QObject, public SignalHandler {
     chronobike *chronoBike = nullptr;
     fitplusbike *fitPlusBike = nullptr;
     fitplusrower *fitPlusRower = nullptr;
+    fitshowrower *fitShowRower = nullptr;
     echelonrower *echelonRower = nullptr;
     ftmsrower *ftmsRower = nullptr;
     smartrowrower *smartrowRower = nullptr;
