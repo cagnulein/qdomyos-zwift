@@ -1503,7 +1503,8 @@ HomeForm {
                 // The default grey of a preset reads as a disabled control in Material 3: a tonal fill
                 // (the accent over the card colour) with the accent as ink. A colour the user chose stays,
                 // its ink is the one readable on it
-                readonly property bool tonalButton: largeButton && largeButtonColor === "grey"
+                // Presets only: on Power Avg grey is one of its three states (grey, green, blue)
+                readonly property bool tonalButton: presetType !== "" && largeButtonColor === "grey"
                 readonly property color buttonFill: tonalButton
                                                     ? Qt.tint(window.ui.surface, window.ui.alpha(window.ui.accent, 0.16))
                                                     : (largeButtonColor || "transparent")
@@ -1779,7 +1780,9 @@ HomeForm {
                             fillMode: Image.PreserveAspectFit
                             smooth: true
                             visible: modernTile.presetName !== "" && settings.theme_tile_icon_enabled
-                            layer.enabled: visible
+                            // the ink of the button; on the type, not on visible (QTBUG-91272: a layer
+                            // dropped while a press is delivered crashes Qt 5)
+                            layer.enabled: modernTile.presetName !== ""
                             layer.effect: ColorOverlay { color: modernTile.buttonInk }
                         }
                         Text {
