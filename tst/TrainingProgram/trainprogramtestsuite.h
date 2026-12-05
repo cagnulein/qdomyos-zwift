@@ -16,6 +16,9 @@ public:
     void test_pidHrModeWorkoutOverrideTakesPrecedence();
     void test_pidHrModeAndMaxInclinationRoundTripThroughXml();
     void test_ziproShredHighInclineXmlValuesArePreserved();
+    void test_elevationTargetProgressAndCarry();
+    void test_elevationTargetRoundTripThroughXml();
+    void test_vamCalculations();
 };
 
 TEST_F(TrainProgramTestSuite, LapButtonBarrierBlocksSkippedZeroDurationRow) {
@@ -60,6 +63,18 @@ TEST_F(TrainProgramTestSuite, PidHrModeAndMaxInclinationRoundTripThroughXml) {
 
 TEST_F(TrainProgramTestSuite, ZiproShredHighInclineXmlValuesArePreserved) {
     this->test_ziproShredHighInclineXmlValuesArePreserved();
+}
+
+TEST_F(TrainProgramTestSuite, ElevationTargetProgressAndCarry) {
+    this->test_elevationTargetProgressAndCarry();
+}
+
+TEST_F(TrainProgramTestSuite, ElevationTargetRoundTripThroughXml) {
+    this->test_elevationTargetRoundTripThroughXml();
+}
+
+TEST_F(TrainProgramTestSuite, VamCalculations) {
+    this->test_vamCalculations();
 }
 
 #endif // TRAINPROGRAMTESTSUITE_H

@@ -3045,6 +3045,10 @@ import AndroidStatusBar 1.0
             property bool shimano_di2_controller: false
             property bool shimano_di2_swap: false
             property bool zwift_right_controller_only: false
+            property bool tile_vam_enabled: false
+            property int tile_vam_order: 80
+            property bool tile_elevation_remaining_enabled: false
+            property int tile_elevation_remaining_order: 81
 
         }
 

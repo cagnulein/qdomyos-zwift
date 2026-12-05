@@ -238,6 +238,80 @@ ScrollView {
         }
 
         AccordionCheckElement {
+            id: vamEnabledAccordion
+            title: qsTr("VAM (m/h)")
+            linkedBoolSetting: "tile_vam_enabled"
+            settings: settingsTilesPane.settings
+            card: true
+            description: qsTr("Vertical ascent speed in meters per hour, with the moving-time session average.")
+            accordionContent: RowLayout {
+                spacing: 10
+                Label {
+                    id: labelvamOrder
+                    text: qsTr("order index:")
+                    wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                    Layout.fillWidth: true
+                    horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+                }
+                UiComboBox {
+                    id: vamOrderTextField
+                    Accessible.name: vamEnabledAccordion.title + ", " + labelvamOrder.text + " " + displayText
+                    model: rootItem.tile_order
+                    savedText: settings.tile_vam_order
+                    Layout.fillHeight: false
+                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                    onActivated: {
+                        displayText = vamOrderTextField.currentValue
+                     }
+                }
+                UiButton {
+                    id: okvamOrderButton
+                    text: qsTr("OK")
+                    enabled: vamOrderTextField.dirty
+                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                    onClicked: {settings.tile_vam_order = vamOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                }
+            }
+        }            
+
+        AccordionCheckElement {
+            id: elevationRemainingEnabledAccordion
+            title: qsTr("Elevation Left in Interval (m)")
+            linkedBoolSetting: "tile_elevation_remaining_enabled"
+            settings: settingsTilesPane.settings
+            card: true
+            description: qsTr("Shows remaining elevation gain in meters for the current workout interval with a D+ target. Shows -- otherwise.")
+            accordionContent: RowLayout {
+                spacing: 10
+                Label {
+                    id: labelelevationRemainingOrder
+                    text: qsTr("order index:")
+                    wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                    Layout.fillWidth: true
+                    horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+                }
+                UiComboBox {
+                    id: elevationRemainingOrderTextField
+                    Accessible.name: elevationRemainingEnabledAccordion.title + ", " + labelelevationRemainingOrder.text + " " + displayText
+                    model: rootItem.tile_order
+                    savedText: settings.tile_elevation_remaining_order
+                    Layout.fillHeight: false
+                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                    onActivated: {
+                        displayText = elevationRemainingOrderTextField.currentValue
+                     }
+                }
+                UiButton {
+                    id: okelevationRemainingOrderButton
+                    text: qsTr("OK")
+                    enabled: elevationRemainingOrderTextField.dirty
+                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                    onClicked: {settings.tile_elevation_remaining_order = elevationRemainingOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                }
+            }
+        }            
+
+        AccordionCheckElement {
             id: elevationEnabledAccordion
             title: qsTr("Elevation Gain")
             linkedBoolSetting: "tile_elevation_enabled"
