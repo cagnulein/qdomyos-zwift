@@ -373,7 +373,7 @@ void bkoolbike::characteristicChanged(const QLowEnergyCharacteristic &characteri
         emit debug(QStringLiteral("Current Distance: ") + QString::number(Distance.value()));
         emit debug(QStringLiteral("Current KCal: ") + QString::number(KCal.value()));
     } else if (characteristic.uuid() == QBluetoothUuid(QStringLiteral("f03ee006-4910-473c-be46-960948c2f59c"))) {
-        const double customCadence = BkoolCadence::parseCustomCadence(newValue, bkool_fitness_bike);
+        const double customCadence = BkoolCadence::parseCustomCadence(newValue, bkool_prefer_custom_cadence);
         if (!hasExternalCadenceSensor(settings)) {
             if (customCadence >= 0.0) {
                 Cadence = customCadence;
@@ -423,7 +423,8 @@ void bkoolbike::characteristicChanged(const QLowEnergyCharacteristic &characteri
 
         if (cadence_present) {
             const BkoolCadence::PowerSample sample =
-                BkoolCadence::parsePowerSample(newValue, flags, index, bkool_fitness_bike);
+                BkoolCadence::parsePowerSample(newValue, flags, index, bkool_prefer_custom_cadence,
+                                               !bkool_fitness_bike);
             // Retain the existing revolution/timestamp publication for virtual
             // CSC/DirCon clients, even when the advertised crank data is empty.
             if (sample.hasPublicationCounter) {
@@ -443,7 +444,7 @@ void bkoolbike::characteristicChanged(const QLowEnergyCharacteristic &characteri
                         powerCadencePrevious.isWheel == sample.cadenceCounter.isWheel) {
                         const double cadence = BkoolCadence::cadenceFromCounters(
                             powerCadencePrevious, sample.cadenceCounter,
-                            bkool_fitness_bike ? BkoolCadence::kMaxCadenceRpm : 0.0);
+                            bkool_prefer_custom_cadence ? BkoolCadence::kMaxCadenceRpm : 0.0);
                         if (cadence > 0.0) {
                             Cadence = cadence;
                             lastGoodCadence = now;
@@ -452,7 +453,10 @@ void bkoolbike::characteristicChanged(const QLowEnergyCharacteristic &characteri
                     powerCadencePrevious = sample.cadenceCounter;
                     powerCadenceBaselineValid = true;
                 }
-                if (lastGoodCadence.msecsTo(now) > 2000) {
+                // Smart Pro notifications can be more than 2 seconds apart.
+                // Keep the existing Smart Bike v1 timeout; allow jitter on Smart Pro.
+                const int cadenceTimeoutMs = bkool_prefer_custom_cadence && !bkool_fitness_bike ? 3000 : 2000;
+                if (lastGoodCadence.msecsTo(now) > cadenceTimeoutMs) {
                     Cadence = 0;
                 }
             }
@@ -741,9 +745,10 @@ void bkoolbike::deviceDiscovered(const QBluetoothDeviceInfo &device) {
     {
         bluetoothDevice = device;
 
-        // Check if this is BKOOLFITNESSBIKE model
-        if (device.name().toUpper().startsWith(QStringLiteral("BKOOLFITNESSBIKE"))) {
-            bkool_fitness_bike = true;
+        // Keep the model-specific initialization independent of cadence policy.
+        bkool_fitness_bike = device.name().startsWith(QStringLiteral("BKOOLFITNESSBIKE"), Qt::CaseInsensitive);
+        bkool_prefer_custom_cadence = BkoolCadence::prefersCustomCadence(device.name());
+        if (bkool_fitness_bike) {
             emit debug(QStringLiteral("BKOOLFITNESSBIKE model detected"));
         }
 
