@@ -380,6 +380,12 @@ QZ's existing virtual-device path can expose elliptical metrics using a virtual 
 
 This is a **pairing/profile workaround**, not a claim that Sole+ receives every elliptical-specific metric. A native virtual elliptical profile is a separate feature and is not required for this workaround.
 
+## Can QZ download planned workouts from Intervals.icu, or only upload completed activities?
+
+The current QZ source supports both completed-activity uploads and downloading **today's planned workouts**. With Intervals.icu authenticated, an athlete ID configured and the integration enabled, QZ requests today's workout events shortly after startup and downloads their ZWO files into `training/intervals-icu` in QZ's writable app directory. "Today" follows the date on the device running QZ; this is not a download of the entire training calendar.
+
+This describes the current implementation, not a guarantee that an older installed build contains it or that every exported workout is supported. Downloading a file is separate from loading and running a training program; verify the imported targets and your equipment's control support before an automated session.
+
 ## How can I avoid duplicate workouts in Intervals.icu when using Garmin Connect?
 
 If QZ uploads a completed workout directly to **Intervals.icu** and also uploads it to **Garmin Connect**, while Garmin Connect is configured to forward activities to Intervals.icu, the same workout can reach Intervals.icu by two different routes and may appear twice.
