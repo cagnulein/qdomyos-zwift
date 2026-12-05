@@ -73,6 +73,7 @@ class bkoolbike : public bike {
     bool noWriteResistance = false;
     bool noHeartService = false;
     bool bkool_fitness_bike = false;
+    bool bkool_prefer_custom_cadence = false;
     uint16_t pollCounter = 0;
 
     uint16_t oldLastCrankEventTime = 0;
