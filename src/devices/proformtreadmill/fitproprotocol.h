@@ -209,6 +209,12 @@ inline bool decodeFields(const Bytes &frame, const FieldIds &ids, Fields &fields
     if (offset != frame.size()-1) return false;
     fields.swap(result); return true;
 }
+// Match the console setpoint while it is running, so relative speed controls
+// are based on the commanded speed rather than noisy/lagging belt feedback.
+// Outside running modes preserve actual motion during deceleration.
+inline double dashboardSpeed(int mode, double target, double actual) {
+    return (mode==2 || mode==10 || mode==11 || mode==13) ? target : actual;
+}
 inline double signedHundredths(uint32_t v) { return (v<0x8000u ? double(v) : double(v)-65536.0)/100.0; }
 inline uint32_t wireHundredths(double v) { return static_cast<uint16_t>(static_cast<int>(std::round(v*100.0))); }
 inline bool within(double v, double low, double high) {

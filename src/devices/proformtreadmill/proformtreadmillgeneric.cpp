@@ -136,13 +136,15 @@ void proformtreadmill::genericHandleReply(GenericStep step,const Bytes &frame) {
             genericFail(QStringLiteral("telemetry outside machine limits")); return;
         }
         genericWorkoutMode=mode;
-        // Target fallback is display only, never independent Runn motor feedback.
+        // Keep the previous belt-speed estimate for distance/cadence.
+        // Dashboard and relative speed buttons must instead follow the console
+        // setpoint while running. Actual feedback remains independent for safety.
         const double speed=genericActualSpeed>0 ? genericActualSpeed : ((mode==2||mode==10||mode==11||mode==13)?target:0);
         QSettings settings;
         const double weight=settings.value(QZSettings::weight,QZSettings::default_weight).toDouble();
         const QDateTime now=QDateTime::currentDateTime();
         const qint64 dt=lastRefreshCharacteristicChanged.msecsTo(now);
-        Speed=speed; Inclination=incline;
+        Speed=dashboardSpeed(mode,target,genericActualSpeed); Inclination=incline;
         if (genericReady && dt>0 && dt<=5000) {
             Distance+=speed*dt/3600000.0;
             if (watts(weight)) KCal+=((0.048*watts(weight)+1.19)*weight*3.5/200.0)*dt/60000.0;

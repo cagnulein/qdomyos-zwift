@@ -137,4 +137,37 @@ TEST(FitProProtocolTest, RunningCaptureAndSignedIncline) {
     EXPECT_EQ(0u, fields.at(16)); // actual speed can be zero despite target
     EXPECT_EQ(hex("040902020010040025"), command(4, 2, writeFields({{12, 4}})));
 }
+TEST(FitProProtocolTest, Sport50ConsoleSetpointNotActualBeltSpeed) {
+    // PETL59716.0, issue #6104, verified telemetry frames from 2026-12-05.
+    struct Sample { const char *frame; unsigned target; unsigned actual; };
+    const Sample samples[] = {
+        {"043102029001000000001000000000000000021b0094011b0000004acf01002c0100000000b400000000000000000000a2", 400, 404},
+        {"0431020258020000000030000000000000000231006502310000001d5c04002c0100000000b400000000000000000000ec", 600, 613},
+        {"043102022003320032006000000000000000024a0038034a000000553d09002c0100000000b400320000003200000000d1", 800, 824},
+        {"043102028b03c800c800a400000000000000026800a30368000000d7a412002c0132003200b400182e0000182e000000d1", 907, 931},
+        {"043102022c01c800c800c500000000000000027600a403760000009d6c17002c0143004300b400e0470000e04700000025", 300, 932}
+    };
+    for (const auto &sample : samples) {
+        Fields fields;
+        ASSERT_TRUE(decodeFields(hex(sample.frame), telemetryFields(), fields));
+        ASSERT_EQ(2u, fields.at(12));
+        ASSERT_EQ(sample.target, fields.at(0));
+        ASSERT_EQ(sample.actual, fields.at(16));
+        const double target=fields.at(0)/100.0;
+        const double actual=fields.at(16)/100.0;
+        const double display=dashboardSpeed(fields.at(12),target,actual);
+        EXPECT_DOUBLE_EQ(target,display);
+        // A 0.2 km/h relative decrement must not become an increase.
+        EXPECT_LT(wireHundredths(display-0.2),sample.target);
+        EXPECT_GT(wireHundredths(display+0.2),sample.target);
+    }
+    EXPECT_DOUBLE_EQ(1.0,dashboardSpeed(2,1.0,0.0));
+    EXPECT_DOUBLE_EQ(0.0,dashboardSpeed(2,0.0,0.5));
+    for (int mode : {10,11,13})
+        EXPECT_DOUBLE_EQ(4.0,dashboardSpeed(mode,4.0,4.3));
+    EXPECT_DOUBLE_EQ(0.0,dashboardSpeed(1,4.0,0.0));
+    EXPECT_DOUBLE_EQ(0.0,dashboardSpeed(3,4.0,0.0));
+    EXPECT_DOUBLE_EQ(0.5,dashboardSpeed(3,4.0,0.5));
+    EXPECT_DOUBLE_EQ(0.0,dashboardSpeed(4,4.0,0.0));
+}
 } // namespace
