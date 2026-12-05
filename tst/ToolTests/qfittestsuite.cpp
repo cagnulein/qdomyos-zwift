@@ -1,5 +1,8 @@
 #include "qfittestsuite.h"
 #include "../../src/qfit.h"
+#include "../../src/fithistorygrade.h"
+#include "../../src/fit-sdk/fit_encode.hpp"
+#include "../../src/fit-sdk/fit_file_id_mesg.hpp"
 #include "../../src/fitdatabaseprocessor.h"
 #include <QDateTime>
 #include <QFile>
@@ -175,9 +178,189 @@ void QFitTestSuite::test_recordAltitudeIncludesDescent() {
 
     ASSERT_EQ(decoded.size(), 4);
     const double expectedNetElevation[] = {0.0, 10.0, 5.0, 15.0};
+    EXPECT_NEAR(decoded.last().fitPreviewTotalAscent, 20.0, 0.1);
     for (int i = 0; i < 4; ++i) {
+        EXPECT_FALSE(decoded.at(i).coordinate.isValid())
+            << "A FIT record without GPS positions must not acquire a valid coordinate";
         EXPECT_NEAR(decoded.at(i).elevationGain, expectedNetElevation[i], 0.25);
+        EXPECT_NEAR(decoded.at(i).fitPreviewAltitude, expectedNetElevation[i], 0.25);
+        EXPECT_NEAR(decoded.at(i).fitPreviewDistance, i * 10.0, 0.1);
     }
+}
+
+void QFitTestSuite::test_recordGpsCoordinatesRoundTrip() {
+    const QString filename = tempDir->filePath("test_gps_coordinates.fit");
+    QList<SessionLine> session;
+    const QDateTime startTime = QDateTime::currentDateTime();
+    const QGeoCoordinate coordinates[] = {
+        QGeoCoordinate(44.529, 10.866, 275.5),
+        QGeoCoordinate(-33.865, 151.209, 21.25)
+    };
+
+    for (int i = 0; i < 2; ++i) {
+        SessionLine line;
+        line.time = startTime.addSecs(i);
+        line.elapsedTime = i;
+        line.distance = i * 0.01;
+        line.speed = 10.0;
+        line.cadence = 60;
+        line.elevationGain = 0.0;
+        line.negativeElevationGain = 0.0;
+        line.coordinate = coordinates[i];
+        session.append(line);
+    }
+
+    qfit::save(filename, session, BIKE, QFIT_PROCESS_NONE, FIT_SPORT_CYCLING);
+    ASSERT_TRUE(QFile::exists(filename));
+
+    QList<SessionLine> decoded;
+    FIT_SPORT sport = FIT_SPORT_INVALID;
+    qfit::open(filename, &decoded, &sport);
+
+    ASSERT_EQ(decoded.size(), 2);
+    for (int i = 0; i < 2; ++i) {
+        const QGeoCoordinate &actual = decoded.at(i).coordinate;
+        EXPECT_TRUE(actual.isValid());
+        EXPECT_NEAR(actual.latitude(), coordinates[i].latitude(), 0.00001);
+        EXPECT_NEAR(actual.longitude(), coordinates[i].longitude(), 0.00001);
+        EXPECT_NEAR(actual.altitude(), coordinates[i].altitude(), 0.25);
+        EXPECT_NEAR(decoded.at(i).fitPreviewAltitude, coordinates[i].altitude(), 0.25);
+    }
+}
+
+void QFitTestSuite::test_workoutHistoryTreadmillGrade() {
+    // A real FIT activity, created with the SDK rather than QZ's exporter. No grade
+    // field, like existing QZ treadmill workouts. The history must recover it.
+    const QString filename = tempDir->filePath("history_treadmill.fit");
+    std::fstream file(filename.toStdString(), std::ios::in | std::ios::out | std::ios::trunc | std::ios::binary);
+    ASSERT_TRUE(file.is_open());
+    fit::Encode encoder(fit::ProtocolVersion::V20);
+    encoder.Open(file);
+    const FIT_DATE_TIME timestamp = 1100000000;
+    fit::FileIdMesg id;
+    id.SetType(FIT_FILE_ACTIVITY);
+    id.SetTimeCreated(timestamp);
+    encoder.Write(id);
+    double altitude = 0.0, ascent = 0.0, distance = 0.0;
+    for (int i = 0; i < 180; ++i) {
+        const bool paused = i >= 85 && i < 95;
+        const double slope = i < 30 ? 0.0 : i < 70 ? 5.0 : i < 120 ? 10.0 : -5.0;
+        if (i && !paused) {
+            distance += 2;
+            altitude += slope * 2 / 100;
+            ascent += qMax(0.0, slope * 2 / 100);
+        }
+        fit::RecordMesg record;
+        record.SetTimestamp(timestamp + i);
+        record.SetDistance(distance);
+        record.SetAltitude(altitude);
+        record.SetSpeed(paused ? 0 : 2);
+        record.SetHeartRate(130);
+        record.SetCadence(80);
+        record.SetPower(110);
+        record.SetResistance(0);
+        record.SetCalories(i / 10);
+        if (i == 155)
+            record.SetGrade(-4.5); // if explicitly available, prefer it
+        encoder.Write(record);
+    }
+    fit::SessionMesg summary;
+    summary.SetTimestamp(timestamp + 179);
+    summary.SetStartTime(timestamp);
+    summary.SetSport(FIT_SPORT_RUNNING);
+    summary.SetSubSport(FIT_SUB_SPORT_TREADMILL);
+    summary.SetTotalAscent(qRound(ascent));
+    encoder.Write(summary);
+    ASSERT_TRUE(encoder.Close());
+    file.close();
+
+    QFile source(filename);
+    ASSERT_TRUE(source.open(QIODevice::ReadOnly));
+    const QByteArray before = source.readAll();
+    source.close();
+
+    QList<SessionLine> decoded;
+    FIT_SPORT sport = FIT_SPORT_INVALID;
+    qfit::open(filename, &decoded, &sport);
+    ASSERT_EQ(decoded.size(), 180);
+    EXPECT_EQ(sport, FIT_SPORT_RUNNING);
+    EXPECT_NEAR(decoded.last().fitPreviewTotalAscent, qRound(ascent), 0.01);
+    FitHistoryGrade history;
+    for (int i = 0; i < decoded.size(); ++i) {
+        const SessionLine &sample = decoded.at(i);
+        const double grade = history.add(sample.fitPreviewDistance, sample.fitPreviewAltitude, sample.fitPreviewGrade);
+        if (i == 20) EXPECT_NEAR(grade, 0.0, 0.01);
+        if (i == 55) EXPECT_NEAR(grade, 5.0, 2.01);
+        if (i >= 85 && i < 95) EXPECT_TRUE(std::isnan(grade));
+        if (i == 110) EXPECT_NEAR(grade, 10.0, 2.01);
+        if (i == 150) EXPECT_NEAR(grade, -5.0, 2.01);
+        if (i == 155) EXPECT_NEAR(grade, -4.5, 0.01);
+    }
+    ASSERT_TRUE(source.open(QIODevice::ReadOnly));
+    EXPECT_TRUE(source.readAll() == before) << "Opening history must not modify the FIT";
+    source.close();
+
+    QDir().mkpath("test-artifacts");
+    const QString artifact = "test-artifacts/history_treadmill.fit";
+    QFile::remove(artifact);
+    EXPECT_TRUE(QFile::copy(filename, artifact));
+
+    // Real indoor cycling FIT for the Android before/after regression comparison.
+    // Include altitude and ascent deliberately: cycling must retain resistance,
+    // power and cadence without exposing the treadmill-only summary or grade axis.
+    const QString bikeFilename = tempDir->filePath("history_bike.fit");
+    std::fstream bikeFile(bikeFilename.toStdString(), std::ios::in | std::ios::out | std::ios::trunc | std::ios::binary);
+    ASSERT_TRUE(bikeFile.is_open());
+    fit::Encode bikeEncoder(fit::ProtocolVersion::V20);
+    bikeEncoder.Open(bikeFile);
+    fit::FileIdMesg bikeId;
+    bikeId.SetType(FIT_FILE_ACTIVITY);
+    bikeId.SetTimeCreated(timestamp);
+    bikeEncoder.Write(bikeId);
+    for (int i = 0; i < 180; ++i) {
+        const int phase = i / 60;
+        fit::RecordMesg record;
+        record.SetTimestamp(timestamp + i);
+        record.SetDistance(i * 8);
+        record.SetAltitude(i * 0.2);
+        record.SetSpeed(8);
+        record.SetHeartRate(130 + phase * 10);
+        record.SetCadence(80 + phase * 5);
+        record.SetPower(140 + phase * 30);
+        record.SetResistance(10 + phase * 5);
+        record.SetCalories(i / 10);
+        record.SetGrade(2.5);
+        bikeEncoder.Write(record);
+    }
+    fit::SessionMesg bikeSummary;
+    bikeSummary.SetTimestamp(timestamp + 179);
+    bikeSummary.SetStartTime(timestamp);
+    bikeSummary.SetSport(FIT_SPORT_CYCLING);
+    bikeSummary.SetTotalAscent(36);
+    bikeEncoder.Write(bikeSummary);
+    ASSERT_TRUE(bikeEncoder.Close());
+    bikeFile.close();
+
+    QFile bikeSource(bikeFilename);
+    ASSERT_TRUE(bikeSource.open(QIODevice::ReadOnly));
+    const QByteArray bikeBefore = bikeSource.readAll();
+    bikeSource.close();
+    QList<SessionLine> bikeDecoded;
+    FIT_SPORT bikeSport = FIT_SPORT_INVALID;
+    qfit::open(bikeFilename, &bikeDecoded, &bikeSport);
+    ASSERT_EQ(bikeDecoded.size(), 180);
+    EXPECT_EQ(bikeSport, FIT_SPORT_CYCLING);
+    EXPECT_NEAR(bikeDecoded.last().fitPreviewTotalAscent, 36, 0.01);
+    EXPECT_NEAR(bikeDecoded.at(90).speed, 28.8, 0.01);
+    EXPECT_EQ(bikeDecoded.at(90).watt, 170);
+    EXPECT_EQ(bikeDecoded.at(90).cadence, 85);
+    EXPECT_EQ(bikeDecoded.at(90).resistance, 15);
+    ASSERT_TRUE(bikeSource.open(QIODevice::ReadOnly));
+    EXPECT_TRUE(bikeSource.readAll() == bikeBefore);
+    bikeSource.close();
+    const QString bikeArtifact = "test-artifacts/history_bike.fit";
+    QFile::remove(bikeArtifact);
+    EXPECT_TRUE(QFile::copy(bikeFilename, bikeArtifact));
 }
 
 void QFitTestSuite::test_databaseReadability() {

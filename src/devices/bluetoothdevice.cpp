@@ -194,6 +194,7 @@ void bluetoothdevice::heartRate(uint8_t heart) {
 void bluetoothdevice::coreBodyTemperature(double coreBodyTemperature) { CoreBodyTemperature.setValue(coreBodyTemperature); }
 void bluetoothdevice::skinTemperature(double skinTemperature) { SkinTemperature.setValue(skinTemperature); }
 void bluetoothdevice::heatStrainIndex(double heatStrainIndex) { HeatStrainIndex.setValue(heatStrainIndex); }
+void bluetoothdevice::coreTemperatureCelsius(bool celsius) { CoreTemperatureCelsius = celsius; }
 void bluetoothdevice::rrIntervalReceived(double rrInterval) {
     // RR-interval is in milliseconds
     // Add to buffer for RMSSD calculation (keep max 30 samples for real-time HRV display)
@@ -455,6 +456,8 @@ void bluetoothdevice::clearStats() {
     activeKCal.clear(true);
     Distance.clear(true);
     Distance1s.clear(true);
+    // StepCount, like Distance, is a workout total and must start at zero for a new session.
+    StepCount.clear(true);
     Heart.clear(false);
     m_jouls.clear(true);
     elevationAcc = 0;

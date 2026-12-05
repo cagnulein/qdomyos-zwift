@@ -15,6 +15,7 @@ public:
     void test_pidHrModeRoundTripsKnownValues();
     void test_pidHrModeWorkoutOverrideTakesPrecedence();
     void test_pidHrModeAndMaxInclinationRoundTripThroughXml();
+    void test_ziproShredHighInclineXmlValuesArePreserved();
     void test_elevationTargetProgressAndCarry();
     void test_elevationTargetRoundTripThroughXml();
     void test_vamCalculations();
@@ -58,6 +59,10 @@ TEST_F(TrainProgramTestSuite, PidHrModeWorkoutOverrideTakesPrecedence) {
 
 TEST_F(TrainProgramTestSuite, PidHrModeAndMaxInclinationRoundTripThroughXml) {
     this->test_pidHrModeAndMaxInclinationRoundTripThroughXml();
+}
+
+TEST_F(TrainProgramTestSuite, ZiproShredHighInclineXmlValuesArePreserved) {
+    this->test_ziproShredHighInclineXmlValuesArePreserved();
 }
 
 TEST_F(TrainProgramTestSuite, ElevationTargetProgressAndCarry) {

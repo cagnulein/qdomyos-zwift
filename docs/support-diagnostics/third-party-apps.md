@@ -23,6 +23,25 @@
 - A machine connected both directly and through QZ can create competing control paths or make it unclear which device is producing the observed behavior.
 - Testing manual control in QZ separates machine-control problems from commands originating in the third-party application.
 
+## A video-class app integration request does not specify what should connect
+
+### Provide first
+
+- Name the class app and class type, the machine, QZ build/platform, and the device playing the video. Distinguish playback on the QZ phone from playback on a TV, streaming box, or second device.
+- Ask which outcome is wanted: **record metrics in QZ while watching**, **show live metrics inside the class app**, or **automatically follow the class's resistance instructions**. These are separate requests, not interchangeable meanings of "sync."
+- For live metrics or automatic control, ask whether the class app actually offers a fitness-device pairing screen and which sensor/control roles it lists. If there is no such screen, record that before asking for Bluetooth diagnostics.
+
+### If still unclear
+
+- Request a cropped screenshot of the class app's equipment-pairing screen only if one exists. Verify support for that app, platform, and requested data/control direction before treating it as a failed existing integration.
+- For QZ-only recording or manual effort changes alongside video, first verify live metrics and QZ's own controls with the class app closed. Compare on-screen gear controls with physical controller buttons separately; note both tile changes and physical effort, not just a changing gear number.
+- Request a short debug log only for the specific QZ connection or control action that fails in that baseline. A missing class-app integration is not itself evidence of a Bluetooth failure.
+
+### Why it matters
+
+- A video player, a receiver of live fitness metrics, and a source of workout control commands have different prerequisites. QZ's local recording and gear controls do not establish that a class app can receive those metrics or send class-synchronized commands.
+- QZ supports local gear controls without a receiving training app; see the [local virtual-gearing FAQ](../faq/zwift.md#can-i-use-qzs-on-screen-virtual-gear-buttons-without-zwift-click-or-running-zwift). Establishing the intended outcome avoids unnecessary pairing instructions, subscriptions, or deep captures when the request is simply to watch a class while using QZ independently.
+
 ## Resistance or incline behaves unexpectedly only when a third-party app controls the machine
 
 ### Provide first
@@ -122,6 +141,26 @@ If a QZ option is suspected of changing the behavior, run separate short tests w
 - Gear display synchronization alone does not prove a control command reached the trainer.
 - Controllable pairing and drivetrain scaling can fail independently.
 
+## Two controller buttons shift in the same direction
+
+### Provide first
+
+- Identify the controller model, QZ build/platform, and whether one controller or a left/right pair is connected. State whether the controller is paired to QZ or directly to the training app.
+- Press and release each button separately and report its physical label, the QZ Gears value before and after, and whether the trainer's effort changes. Compare with QZ's on-screen gear up/down controls before changing trainer settings.
+- Report the assigned action for each affected button in QZ's controller settings, including any swap option. A setting named **Right Shifter Down (RS2)** identifies an input; it does not guarantee that its selected action is **Gear Down**.
+
+### If still unclear
+
+- Send a cropped screenshot of the affected button assignments. For a test build with a single-controller option, include that option's value and the exact installed build; do not assume the same button routing exists in every release.
+- Capture a short QZ debug log spanning controller connection and one separate press/release of each affected button, with approximate action times. Support should compare detected inputs, saved assignments, and resulting gear changes before investigating trainer resistance commands.
+- After an assignment change, restart QZ and repeat the same two-button test without other settings changes. If the problem occurs only after idle, report immediate behavior and behavior after waking the controller separately.
+
+### Why it matters
+
+- Distinct detected buttons can deliberately map to the same action. Current QZ shifter settings expose **Disabled**, **Gear Up**, and **Gear Down** independently; an input's name alone is not evidence of its configured direction.
+- In a confirmed support test, both inputs were detected but both assigned to Gear Up. Checking the assignments narrowed the issue before further pairing or trainer-control investigation. This does not establish that every controller model or release uses the same input mapping.
+- Correct gear direction in QZ and physical resistance response are separate checkpoints. If the gear number changes correctly but effort does not, continue with the [trainer resistance intake](#virtual-gear-numbers-update-but-trainer-resistance-does-not-follow).
+
 ## Gradient-controlled accessory does not follow route grade
 
 ### Provide first
@@ -185,6 +224,28 @@ If a QZ option is suspected of changing the behavior, run separate short tests w
 - Cached trainer pairings and early gear changes can produce similar symptoms but should be tested independently.
 
 
+## Trainer resistance buttons work, but a separate controller does not update QZ gears
+
+### Provide first
+
+- Identify the **trainer model**, **controller model** (for example, ThinkRider VS200), QZ platform, and **exact installed QZ version/build**. Include a screenshot showing the controller option enabled under **Accessories**.
+- Ask whether the controller is currently paired or connected to the manufacturer's utility or another app. For one QZ-only test, disconnect it there, power on the trainer, wake the controller with a button press, and launch QZ **before** opening the receiving training app. Record whether the Gears tile now follows +/− presses.
+- Explain the connection topology: is the controller paired **directly with the trainer**, with **QZ**, or with another app? State whether the controller was awake **before QZ started**.
+- With QZ showing live trainer power/cadence, press **+** and **−** once each. Report separately whether the trainer's **physical resistance** changes and whether QZ's **Gears** tile changes.
+
+### If still unclear
+
+- Fully close QZ, wake the controller and trainer, then restart QZ. Repeat two deliberate button presses and note their approximate times. Do not change other settings during this test.
+- Provide a **QZ debug log from startup through both button presses**, not only a log showing the trainer connected. If the controller is absent from the log, supply an **nRF Connect scan screenshot** showing its advertised name while awake; if visible, include the advertised services (for the VS200 handler, service **0xFEA0**).
+- If QZ connects to the controller but does not update gears, preserve the log around its notification subscription and button presses; for the VS200, QZ expects notifications on characteristic **0xFEA1**. Avoid collecting unrelated trainer resistance logs until controller input is established.
+
+### Why it matters
+
+- A trainer may react to buttons through its **own controller link** even when QZ never discovers that controller. A trainer connection and working resistance do not prove that QZ receives button events.
+- In a confirmed VS200 case, the controller was occupied by the manufacturer's utility and absent from QZ discovery logs; disconnecting it from that utility, waking it before QZ startup, and opening the training app afterward restored gear updates. This is a discovery/topology check, not a trainer-resistance calibration.
+- QZ handles VS200 button notifications through a **separate Bluetooth controller path**. Its debug output distinguishes device discovery, connection, service subscription, and actual shift-up/shift-down events. In a support capture, the trainer appeared but neither the controller nor its button events did; confirming the controller's wake/startup state was the next useful check.
+- The installed build and the precise point at which the signal disappears distinguish unsupported/older behavior, discovery timing, and notification parsing without guessing at a resistance-scaling problem.
+
 ## Zwift Click buttons appear connected but do not change gears or the local ERG target
 
 ### Provide first
@@ -212,11 +273,11 @@ If a QZ option is suspected of changing the behavior, run separate short tests w
 ### Provide first
 
 - Fitness machine model, QZ version and platform, receiving app and version, and which device runs each app.
-- At the moment of disconnection, do QZ's live speed/power/cadence tiles also freeze or fall to zero, or do they continue updating while only the receiving app loses the connection?
+- At the moment of disconnection, do QZ's live speed/power/cadence tiles also freeze or fall to zero, or do they continue updating while only the receiving app loses the connection? If the receiving app later reports less distance or time than QZ, record whether its values stop advancing during the gap.
 - Record the receiving app's **exact error message and time to failure** (for example, an incompatibility warning after about 30 seconds). For treadmill integrations such as Runna, state separately whether **speed** commands and **incline** commands work during the initial connected period.
 - Does the connection recover on its own, after re-pairing in the receiving app, or only after fully restarting QZ?
 - Was QZ in the foreground with the screen awake, or in the background or with the screen locked?
-- On Android, provide the phone model and OS, background/battery restrictions, and whether headphones or a watch were also connected over Bluetooth.
+- Provide the phone/tablet models and OS versions, whether headphones or a watch/HR monitor were connected, and whether screen casting or AirPlay was in use. On Android, also report background/battery restrictions. These are observations, not evidence by themselves of radio interference.
 
 ### If still unclear
 
@@ -224,6 +285,7 @@ If a QZ option is suspected of changing the behavior, run separate short tests w
 - Confirm that no manufacturer app or second phone is also connected directly to the physical machine. Record whether the receiving app uses QZ's virtual Bluetooth device or a network connection.
 - Capture one QZ debug log that includes a disconnection, and provide the approximate elapsed time of the failure and whether the QZ metrics stopped. Keep the test configuration unchanged.
 - If QZ continues to receive live metrics, capture the receiving app's pairing/disconnection screen and retry its virtual-device connection separately before changing machine-specific settings.
+- For a session with missing distance or time in the receiving app, also provide QZ's original FIT recording and the receiving app's workout summary from that **same session**, including units and approximate interruption/recovery times. Compare the QZ recording against the external summary and the QZ debug log's virtual link/subscription events before changing sensor settings. Share files privately. A FIT file supplements, but does not replace, the debug log.
 - If the receiving app initially controls speed but later rejects the virtual treadmill, record the QZ build source and version, the FTMS treadmill selection, and whether QZ's **own** speed/incline buttons still control the machine after the warning. Capture one timed debug log spanning the warning.
 
 ### Why it matters
@@ -232,6 +294,7 @@ If a QZ option is suspected of changing the behavior, run separate short tests w
 - Foreground state, competing connections, recovery behavior, and a timestamped log distinguish intermittent Bluetooth loss from downstream virtual-device or app lifecycle problems.
 - A QZ-only baseline isolates incoming machine telemetry from the receiving-app connection; testing accessories separately avoids assuming they cause Bluetooth interference.
 - In a reported multi-minute session, resistance and incline worked until intermittent disconnects; checking QZ's own tiles established that the physical machine connection, not just the receiving app's pairing, had dropped.
+- In a separate treadmill-to-training-app case, the virtual Bluetooth subscriptions were interrupted while QZ continued to receive speed/distance and record a complete FIT workout. Comparing the two recordings isolated the loss to the downstream link; it did not establish why that link disconnected.
 
 ## Virtual gears repeatedly shift down while pedaling despite manual gear changes
 
@@ -271,3 +334,44 @@ If a QZ option is suspected of changing the behavior, run separate short tests w
 
 - A moving belt and successful speed commands do not prove that QZ's workout session is running. A paused/zero-time QZ session can coexist with live distance and control traffic.
 - In a reproduced Runna investigation, QZ received speed/incline commands while its workout timer stayed at zero; a subsequent test starting QZ's workout first produced advancing elapsed time and working Runna control. Capturing the workout transition and session state narrows the failure without requesting unrelated settings.
+
+## ROUVY or another virtual ride continues moving when the rider stops pedaling
+
+### Provide first
+
+- Exact bike/trainer model, QZ build and platform, and the receiving app/version. State whether both apps run on one device or on separate devices.
+- While **not pedaling**, report the simultaneous **Cadence, Power, and Speed** values shown in QZ and whether the receiving app's avatar/video continues moving. Repeat briefly while pedaling normally; report which values change.
+- Screenshot the receiving app's paired **Power**, **Cadence**, **Speed**, and **Controllable** sources, and whether any source points directly to the physical bike rather than QZ.
+- Clarify whether the issue is motion at zero **cadence**, zero **power**, or both; these are not interchangeable observations.
+
+### If still unclear
+
+- With the receiving app closed, repeat a short QZ-only test alternating stationary and gentle pedaling, noting the times and whether any metrics remain nonzero after stopping.
+- Reopen the receiving app with only the intended QZ virtual trainer paired and repeat the same stop/start sequence. Record whether the virtual ride moves despite QZ showing zero power, or whether QZ itself continues reporting nonzero telemetry.
+- If the behavior remains unexplained, provide a QZ debug log covering both transitions and the pairing screen; include approximate timestamps. Avoid changing several sensor or simulation settings at once.
+
+### Why it matters
+
+- A video that advances while stationary does not by itself prove a QZ control or Bluetooth failure. The source of the speed/power signal must be identified before choosing a remedy.
+- Comparing QZ's live values with the receiving app's pairing roles separates stale or unexpected physical-machine telemetry from an independently selected sensor or receiving-app motion behavior.
+- A stop/start comparison is more informative than an average-speed screenshot, especially when QZ and the receiving app run on the same Android device.
+
+## Another app controls the machine correctly, but QZ cannot reproduce the same behavior
+
+### Provide first
+
+- Identify the exact equipment model, advertised Bluetooth name, firmware if known, QZ build and the reference app that works. Distinguish working telemetry from actual physical control.
+- Report the operation that works in the reference app but fails in QZ (increase and decrease resistance, incline, or a target-power interval). For cycling, specify whether it was a normal free ride, virtual shifting or a structured ERG workout; do not infer the wire protocol from the mode name.
+- With only one app connected at a time, report a short comparable test in each app, including expected and actual physical response in both directions and whether metrics remain live.
+
+### If still unclear
+
+- Send a QZ debug log of the failed operation with the approximate times of the actions.
+- Only when support needs protocol-level evidence, provide a short Bluetooth capture of the **working** app, starting before pairing and covering the same actions in both directions. On Android, see the Bluetooth HCI snoop log instructions in the [supported devices guide](../20_supported_devices_and_applications.md). If only iOS is available, report that before attempting a capture so support can request an appropriate Bluetooth diagnostic. Share captures privately and limit the recording to the necessary test.
+- Label the app, version, ride mode, action order and approximate timestamps of the capture. Use comfortable resistance or safe small adjustments; stop if the equipment behaves unexpectedly.
+
+### Why it matters
+
+- A successful connection or an acknowledged command does not establish that physical control works. A reference capture can distinguish an unsupported command format from incorrect scaling or a different control path.
+- In a reviewed comparison, a reference app used target-power commands even during a normal free ride and the machine responded in both directions, while the other control path could not reliably decrease resistance. Asking the actual ride mode was necessary to interpret the trace.
+- A working-app capture also helped investigate a proprietary device without Android access. Neither example implies that all machines use the same commands or that a new driver is already validated.

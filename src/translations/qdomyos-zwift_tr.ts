@@ -2,6 +2,13 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="tr_TR">
 <context>
+    <name>ChartJsTest</name>
+    <message>
+        <source>Close</source>
+        <translation>Kapat</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -61,12 +68,83 @@
         <translation>Filtre</translation>
     </message>
     <message>
+        <source>Parent folder</source>
+        <translation>Üst klasör</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>Aç</translation>
+    </message>
+    <message>
+        <source>No GPX files here</source>
+        <translation>Burada GPX dosyası yok</translation>
+    </message>
+    <message>
+        <source>%1 km</source>
+        <translation>%1 km</translation>
+    </message>
+    <message>
+        <source>%1 m</source>
+        <translation>%1 m</translation>
+    </message>
+    <message>
         <source>Distance %1 km Elevation Gain: %2 meters</source>
         <translation>Mesafe: %1 km, toplam tırmanış: %2 metre</translation>
     </message>
     <message>
         <source>Other folders</source>
         <translation>Diğer klasörler</translation>
+    </message>
+    <message>
+        <source>Restore files</source>
+        <translation>Dosyaları geri yükle</translation>
+    </message>
+</context>
+<context>
+    <name>HeartRateSuggestion</name>
+    <message>
+        <source>Heart rate sensor found: %1</source>
+        <translation>Nabız sensörü bulundu: %1</translation>
+    </message>
+    <message>
+        <source>Heart rate sensors found: %1</source>
+        <translation>Bulunan nabız sensörleri: %1</translation>
+    </message>
+    <message>
+        <source>Connect</source>
+        <translation>Bağlan</translation>
+    </message>
+    <message>
+        <source>Choose</source>
+        <translation>Seç</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>Şimdi değil</translation>
+    </message>
+    <message>
+        <source>Don&apos;t ask again</source>
+        <translation>Bir daha sorma</translation>
+    </message>
+    <message>
+        <source>Strong signal</source>
+        <translation>Güçlü sinyal</translation>
+    </message>
+    <message>
+        <source>Good signal</source>
+        <translation>İyi sinyal</translation>
+    </message>
+    <message>
+        <source>Fair signal</source>
+        <translation>Orta sinyal</translation>
+    </message>
+    <message>
+        <source>Weak signal</source>
+        <translation>Zayıf sinyal</translation>
+    </message>
+    <message>
+        <source>Choose a heart rate sensor</source>
+        <translation>Bir nabız sensörü seçin</translation>
     </message>
 </context>
 <context>
@@ -90,6 +168,22 @@
     <message>
         <source>Do you really want to stop the current workout?</source>
         <translation>Mevcut antrenman durdurulsun mu?</translation>
+    </message>
+    <message>
+        <source>Auto Resistance is off</source>
+        <translation>Otomatik direnç kapalı</translation>
+    </message>
+    <message>
+        <source>QZ is not changing the resistance now. Apply: levels from the Resistance, Target R. and preset tiles take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>QZ şu anda direnci değiştirmiyor. “Uygula”: Direnç, Hedef dir. ve ön ayar kutucuklarındaki seviyeler otomatik direnç kapalı kaldığı sürece geçerli olur. Uygulamalardan gelen komutlar (örneğin Zwift) yine yok sayılır.</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>Uygula</translation>
+    </message>
+    <message>
+        <source>Enable Auto Resistance</source>
+        <translation>Otomatik direnci aç</translation>
     </message>
     <message>
         <source>Permissions Required</source>
@@ -126,6 +220,14 @@ Would you like to do that now?</source>
 Şimdi yeniden başlatılsın mı?</translation>
     </message>
     <message>
+        <source>Try the new interface?</source>
+        <translation>Yeni arayüzü denemek ister misiniz?</translation>
+    </message>
+    <message>
+        <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
+        <translation>QZ&apos;nin ana ekranı, yan menüsü, ayarları ve sihirbazı yeni bir görünüme kavuştu. İstediğiniz zaman Ayarlar &gt; Genel arayüz seçenekleri bölümünden eskisine dönebilirsiniz.</translation>
+    </message>
+    <message>
         <source>Adjustable. Current value: </source>
         <translation>Ayarlanabilir. Geçerli değer: </translation>
     </message>
@@ -152,6 +254,14 @@ Would you like to do that now?</source>
     <message>
         <source>Rest</source>
         <translation>Dinlenme</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Durdur</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>İptal</translation>
     </message>
     <message>
         <source>Very Light</source>
@@ -245,6 +355,46 @@ Gerekli hizmetleri açmak ister misiniz?</translation>
         <source>Would you like to be reminded about enabling Bluetooth or Location Services next time?</source>
         <translation>Bir dahaki sefere Bluetooth&apos;u veya konum hizmetlerini açmanız hatırlatılsın mı?</translation>
     </message>
+    <message>
+        <source>Return to app</source>
+        <translation>Uygulamaya geri ver</translation>
+    </message>
+    <message>
+        <source>Give load control back to the app</source>
+        <translation>Yük kontrolünü uygulamaya geri verir</translation>
+    </message>
+    <message>
+        <source>Tile size</source>
+        <translation>Kutucuk boyutu</translation>
+    </message>
+    <message>
+        <source>Tiles per row: %1</source>
+        <translation>Satır başına kutucuk: %1</translation>
+    </message>
+    <message>
+        <source>Larger tiles</source>
+        <translation>Daha büyük kutucuklar</translation>
+    </message>
+    <message>
+        <source>Smaller tiles</source>
+        <translation>Daha küçük kutucuklar</translation>
+    </message>
+    <message>
+        <source>Available tiles</source>
+        <translation>Eklenebilecek kutucuklar</translation>
+    </message>
+    <message>
+        <source>Tap a tile to add it at the end</source>
+        <translation>Sona eklemek için bir kutucuğa dokunun</translation>
+    </message>
+    <message>
+        <source>Add tile: %1</source>
+        <translation>Kutucuk ekle: %1</translation>
+    </message>
+    <message>
+        <source>Remove tile: %1</source>
+        <translation>Kutucuğu kaldır: %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -283,6 +433,26 @@ Gerekli hizmetleri açmak ister misiniz?</translation>
     <message>
         <source>This app should automatically connect to your bike/treadmill/rower. &lt;b&gt;If it doesn&apos;t, please check&lt;/b&gt;:&lt;br&gt;1) your Echelon/Domyos App MUST be closed while qdomyos-zwift is running;&lt;br&gt;2) both Bluetooth and Bluetooth permissions MUST be enabled&lt;br&gt;3) your bike/treadmill/rower should be turned on BEFORE starting this app&lt;br&gt;4) try to restart your device&lt;br&gt;&lt;br&gt;If your bike/treadmill disconnects every 30 seconds try to disable the &apos;virtual device&apos; setting on the left bar.&lt;br&gt;&lt;br&gt;In case of issues, please feel free to contact me at roberto.viola83@gmail.com.&lt;br&gt;&lt;br&gt;&lt;b&gt;Have a nice ride!&lt;/b&gt;&lt;br/ &gt;&lt;i&gt;QZ specifically disclaims liability for&lt;br&gt;incidental or consequential damages and assumes&lt;br&gt;no responsibility or liability for any loss&lt;br&gt;or damage suffered by any person as a result of&lt;br&gt;the use or misuse of the app.&lt;/i&gt;&lt;br&gt;&lt;br&gt;Roberto Viola</source>
         <translation>Bu uygulama bisikletinize/koşu bandınıza/kürek makinenize otomatik olarak bağlanmalıdır. &lt;b&gt;Bağlanmazsa şunları kontrol edin&lt;/b&gt;:&lt;br&gt;1) qdomyos-zwift çalışırken Echelon/Domyos uygulamanız MUTLAKA kapalı olmalıdır;&lt;br&gt;2) Bluetooth ve Bluetooth izinleri MUTLAKA açık olmalıdır&lt;br&gt;3) bisikletiniz/koşu bandınız/kürek makineniz bu uygulamayı başlatmadan ÖNCE açılmış olmalıdır&lt;br&gt;4) cihazınızı yeniden başlatmayı deneyin&lt;br&gt;&lt;br&gt;Bisikletinizin/koşu bandınızın bağlantısı her 30 saniyede bir kopuyorsa sol çubuktaki &quot;Sanal cihazı etkinleştir&quot; ayarını kapatmayı deneyin.&lt;br&gt;&lt;br&gt;Sorun yaşarsanız roberto.viola83@gmail.com adresinden bana çekinmeden ulaşabilirsiniz.&lt;br&gt;&lt;br&gt;&lt;b&gt;İyi sürüşler!&lt;/b&gt;&lt;br/ &gt;&lt;i&gt;QZ, arızi veya dolaylı zararlara ilişkin&lt;br&gt;sorumluluğu açıkça reddeder ve uygulamanın&lt;br&gt;kullanımı veya kötüye kullanımı sonucunda&lt;br&gt;herhangi bir kişinin uğradığı kayıp&lt;br&gt;veya zarardan hiçbir sorumluluk kabul etmez.&lt;/i&gt;&lt;br&gt;&lt;br&gt;Roberto Viola</translation>
+    </message>
+    <message>
+        <source>Looking for your equipment…</source>
+        <translation>Cihazınız aranıyor…</translation>
+    </message>
+    <message>
+        <source>Turn on your bike, treadmill or rower: QZ connects to it automatically.</source>
+        <translation>Bisikletinizi, koşu bandınızı veya kürek makinenizi açın: QZ ona otomatik olarak bağlanır.</translation>
+    </message>
+    <message>
+        <source>Not connecting?</source>
+        <translation>Bağlanmıyor mu?</translation>
+    </message>
+    <message>
+        <source>Equipment not found</source>
+        <translation>Cihaz bulunamadı</translation>
+    </message>
+    <message>
+        <source>Turn on your bike, treadmill or rower, then tap the Bluetooth icon at the top to search again.</source>
+        <translation>Bisikletinizi, koşu bandınızı veya kürek makinenizi açın, ardından yeniden aramak için üstteki Bluetooth simgesine dokunun.</translation>
     </message>
 </context>
 <context>
@@ -515,6 +685,10 @@ Gerekli hizmetleri açmak ister misiniz?</translation>
         <translation>Bağlandı: %1 (nabız sensörü)</translation>
     </message>
     <message>
+        <source>Searching for heart rate sensors...</source>
+        <translation>Nabız sensörleri aranıyor…</translation>
+    </message>
+    <message>
         <source>Searching for %1 (HR sensor)...</source>
         <translation>Aranıyor: %1 (nabız sensörü)…</translation>
     </message>
@@ -561,6 +735,10 @@ Gerekli hizmetleri açmak ister misiniz?</translation>
     <message>
         <source>Zwift Play/Ride Connected!</source>
         <translation>Zwift Play/Ride bağlandı</translation>
+    </message>
+    <message>
+        <source>No heart rate sensor found nearby. Make sure it is on and broadcasting heart rate.</source>
+        <translation>Yakınlarda nabız sensörü bulunamadı. Açık olduğunu ve nabız yayınladığını kontrol edin.</translation>
     </message>
     <message>
         <source>%1 connected!</source>
@@ -1038,6 +1216,10 @@ QZ ayarları güncellensin mi?</translation>
         <source>YPOO M5 initialization failed; reconnect required</source>
         <translation>YPOO M5 başlatılamadı; yeniden bağlanmak gerekiyor</translation>
     </message>
+    <message>
+        <source>Coach S connected!</source>
+        <translation>Coach S bağlandı!</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -1148,8 +1330,24 @@ QZ ayarları güncellensin mi?</translation>
         <translation>Bir dosya seçin</translation>
     </message>
     <message>
+        <source>Tap a file to select it, then Load.</source>
+        <translation>Seçmek için bir dosyaya dokunun, ardından Yükle&apos;ye basın.</translation>
+    </message>
+    <message>
+        <source>Load</source>
+        <translation>Yükle</translation>
+    </message>
+    <message>
+        <source>No saved settings</source>
+        <translation>Kayıtlı ayar yok</translation>
+    </message>
+    <message>
         <source>Other folders</source>
         <translation>Diğer klasörler</translation>
+    </message>
+    <message>
+        <source>Restore files</source>
+        <translation>Dosyaları geri yükle</translation>
     </message>
 </context>
 <context>
@@ -1177,6 +1375,84 @@ QZ ayarları güncellensin mi?</translation>
     <message>
         <source>Maximum: %1</source>
         <translation>En fazla: %1</translation>
+    </message>
+</context>
+<context>
+    <name>SupportHelpButton</name>
+    <message>
+        <source>Contact QZ support</source>
+        <translation>QZ desteğiyle iletişime geç</translation>
+    </message>
+    <message>
+        <source>Prepare a support email with diagnostics</source>
+        <translation>Tanılama bilgileriyle destek e-postası hazırla</translation>
+    </message>
+    <message>
+        <source>No device connected</source>
+        <translation>Bağlı cihaz yok</translation>
+    </message>
+    <message>
+        <source>Speed and power at zero</source>
+        <translation>Hız ve güç sıfır</translation>
+    </message>
+    <message>
+        <source>QZ Support</source>
+        <translation>QZ Desteği</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Bitti</translation>
+    </message>
+    <message>
+        <source>Hide keyboard</source>
+        <translation>Klavyeyi gizle</translation>
+    </message>
+    <message>
+        <source>Close support request</source>
+        <translation>Destek talebini kapat</translation>
+    </message>
+    <message>
+        <source>Tell us what is not working. QZ will add your device and app information.</source>
+        <translation>Neyin çalışmadığını bize anlat. QZ cihaz ve uygulama bilgilerini ekleyecek.</translation>
+    </message>
+    <message>
+        <source>Describe the problem...</source>
+        <translation>Sorunu açıklayın...</translation>
+    </message>
+    <message>
+        <source>Describe the problem</source>
+        <translation>Sorunu açıklayın</translation>
+    </message>
+    <message>
+        <source>Attach debug log if available</source>
+        <translation>Varsa hata ayıklama günlüğünü ekle</translation>
+    </message>
+    <message>
+        <source>You can review or edit the email before sending it. Nothing is sent automatically.</source>
+        <translation>E-postayı göndermeden önce inceleyebilir veya düzenleyebilirsiniz. Hiçbir şey otomatik gönderilmez.</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>İptal</translation>
+    </message>
+    <message>
+        <source>Open email</source>
+        <translation>E-postayı aç</translation>
+    </message>
+</context>
+<context>
+    <name>SwagBagItem</name>
+    <message>
+        <source>Purchasing...</source>
+        <translation>Satın alınıyor...</translation>
+    </message>
+    <message>
+        <source>Purchase Succeeded</source>
+        <translation>Satın alma başarılı</translation>
+    </message>
+    <message>
+        <source>Purchase Failed</source>
+        <translation>Satın alma başarısız</translation>
     </message>
 </context>
 <context>
@@ -1236,7 +1512,7 @@ QZ ayarları güncellensin mi?</translation>
     </message>
     <message>
         <source>Training programs (*.xml *.zwo *.mrc *.erg *.json *.xsr)</source>
-        <translation>Antrenman programları (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
+        <translation type="vanished">Antrenman programları (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
     </message>
     <message>
         <source>All files (*)</source>
@@ -1262,6 +1538,10 @@ QZ ayarları güncellensin mi?</translation>
         <source>Other folders</source>
         <translation>Diğer klasörler</translation>
     </message>
+    <message>
+        <source>Training programs</source>
+        <translation>Antrenman programları</translation>
+    </message>
 </context>
 <context>
     <name>TrainingProgramsListJS</name>
@@ -1271,7 +1551,7 @@ QZ ayarları güncellensin mi?</translation>
     </message>
     <message>
         <source>Training programs (*.xml *.zwo *.mrc *.erg *.json *.xsr)</source>
-        <translation>Antrenman programları (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
+        <translation type="vanished">Antrenman programları (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
     </message>
     <message>
         <source>All files (*)</source>
@@ -1294,12 +1574,40 @@ QZ ayarları güncellensin mi?</translation>
         <translation>Ara (alt klasörler dahil)…</translation>
     </message>
     <message>
+        <source>Parent folder</source>
+        <translation>Üst klasör</translation>
+    </message>
+    <message>
+        <source>No workouts found</source>
+        <translation>Antrenman bulunamadı</translation>
+    </message>
+    <message>
+        <source>No workouts here</source>
+        <translation>Burada antrenman yok</translation>
+    </message>
+    <message>
         <source>Other folders</source>
         <translation>Diğer klasörler</translation>
     </message>
     <message>
+        <source>Restore files</source>
+        <translation>Dosyaları geri yükle</translation>
+    </message>
+    <message>
+        <source>Restore programs</source>
+        <translation type="vanished">Programları geri yükle</translation>
+    </message>
+    <message>
         <source>← Back</source>
         <translation>← Geri</translation>
+    </message>
+    <message>
+        <source>Show less</source>
+        <translation>Daha az</translation>
+    </message>
+    <message>
+        <source>Show more</source>
+        <translation>Daha fazla</translation>
     </message>
     <message>
         <source>Delete</source>
@@ -1308,6 +1616,66 @@ QZ ayarları güncellensin mi?</translation>
     <message>
         <source>Start Workout</source>
         <translation>Antrenmanı başlat</translation>
+    </message>
+    <message>
+        <source>Training programs</source>
+        <translation>Antrenman programları</translation>
+    </message>
+</context>
+<context>
+    <name>UiMessageDialog</name>
+    <message>
+        <source>Yes</source>
+        <translation>Evet</translation>
+    </message>
+    <message>
+        <source>No</source>
+        <translation>Hayır</translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation>Tamam</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>İptal</translation>
+    </message>
+</context>
+<context>
+    <name>UiProgress</name>
+    <message>
+        <source>Restoring files of the previous installation</source>
+        <translation>Önceki kurulumun dosyaları geri yükleniyor</translation>
+    </message>
+    <message>
+        <source>Restoring files of the previous installation: %1 of %2</source>
+        <translation>Önceki kurulumun dosyaları geri yükleniyor: %1 / %2</translation>
+    </message>
+</context>
+<context>
+    <name>UiSectionHeader</name>
+    <message>
+        <source>Expanded</source>
+        <translation>Genişletildi</translation>
+    </message>
+    <message>
+        <source>Collapsed</source>
+        <translation>Daraltıldı</translation>
+    </message>
+</context>
+<context>
+    <name>UiTextField</name>
+    <message>
+        <source>hours</source>
+        <translation>saat</translation>
+    </message>
+    <message>
+        <source>min</source>
+        <translation>dakika</translation>
+    </message>
+    <message>
+        <source>sec</source>
+        <translation>saniye</translation>
     </message>
 </context>
 <context>
@@ -1528,6 +1896,16 @@ QZ ayarları güncellensin mi?</translation>
     <message>
         <source>Force Speed</source>
         <translation>Hızı ayarla</translation>
+    </message>
+    <message>
+        <source>HR PID actuator</source>
+        <extracomment>Workout editor field (treadmill): what the machine changes to keep the heart rate in the target zone during this interval.</extracomment>
+        <translation>Nabız sabitleme (PID) ile ayarlanan</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <extracomment>Workout editor, &quot;HR PID actuator&quot; option: use the global &quot;PID HR actuator&quot; setting.</extracomment>
+        <translation>Ayarlardan</translation>
     </message>
     <message>
         <source>Fan</source>
@@ -1815,6 +2193,11 @@ QZ ayarları güncellensin mi?</translation>
         <translation>Eğim (%)</translation>
     </message>
     <message>
+        <source>On one chart:</source>
+        <extracomment>Workout charts: before the chips that put the selected metrics together on one chart.</extracomment>
+        <translation>Tek grafikte:</translation>
+    </message>
+    <message>
         <source>Avg Output</source>
         <extracomment>Chart summary: average power during the workout, in watts.</extracomment>
         <translation>Ort. güç</translation>
@@ -1884,6 +2267,25 @@ QZ ayarları güncellensin mi?</translation>
     <message>
         <source>Target Incline</source>
         <translation>Hedef eğim</translation>
+    </message>
+    <message>
+        <source>Heart Rate Distribution</source>
+        <translation>Nabız dağılımı</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <extracomment>Chart title: the best average power the user held for 5 seconds, 1 minute, 20 minutes and so on.</extracomment>
+        <translation>Güç eğrisi</translation>
+    </message>
+    <message>
+        <source>{value} s</source>
+        <extracomment>Duration on the power curve axis, for example &quot;15 s&quot;. Keep {value}.</extracomment>
+        <translation>{value} sn</translation>
+    </message>
+    <message>
+        <source>{value} min</source>
+        <extracomment>Duration on the power curve axis, for example &quot;20 min&quot;. Keep {value}.</extracomment>
+        <translation>{value} dk</translation>
     </message>
     <message>
         <source>Peloton Workout in progress!</source>
@@ -2088,6 +2490,18 @@ QZ ayarları güncellensin mi?</translation>
     <message>
         <source>1 Mile</source>
         <translation>1 mil</translation>
+    </message>
+    <message>
+        <source>Full screen</source>
+        <translation>Tam ekran</translation>
+    </message>
+    <message>
+        <source>Exit full screen</source>
+        <translation>Tam ekrandan çık</translation>
+    </message>
+    <message>
+        <source>Swipe left or right to switch charts</source>
+        <translation>Grafikler arasında geçiş için sola veya sağa kaydırın</translation>
     </message>
     <message>
         <source>AVG</source>
@@ -2365,6 +2779,18 @@ Aşağıdaki sorular QZ&apos;yi ekipmanınıza ve hedeflerinize göre özelleşt
     <message>
         <source>Next</source>
         <translation>İleri</translation>
+    </message>
+    <message>
+        <source>Your equipment, units and profile, step by step</source>
+        <translation>Cihazınız, birimleriniz ve profiliniz, adım adım</translation>
+    </message>
+    <message>
+        <source>Pick a topic and go straight to its settings</source>
+        <translation>Bir konu seçin ve doğrudan ayarlarına gidin</translation>
+    </message>
+    <message>
+        <source>Close the wizard</source>
+        <translation>Sihirbazı kapat</translation>
     </message>
     <message>
         <source>Custom Configurations</source>
@@ -2693,12 +3119,12 @@ Aşağıdaki sorular QZ&apos;yi ekipmanınıza ve hedeflerinize göre özelleşt
     </message>
     <message>
         <source>Importing workouts...</source>
-        <translation>Antrenmanlar içe aktarılıyor…</translation>
+        <translation type="vanished">Antrenmanlar içe aktarılıyor…</translation>
     </message>
     <message>
         <source>Processing workout files...
 This may take a few moments on first startup.</source>
-        <translation>Antrenman dosyaları işleniyor…
+        <translation type="vanished">Antrenman dosyaları işleniyor…
 İlk açılışta bu biraz zaman alabilir.</translation>
     </message>
     <message>
@@ -2740,6 +3166,10 @@ This may take a few moments on first startup.</source>
     <message>
         <source>All files (*)</source>
         <translation>Tüm dosyalar (*)</translation>
+    </message>
+    <message>
+        <source>Share FIT file</source>
+        <translation>FIT dosyasını paylaş</translation>
     </message>
     <message>
         <source>Upload to Strava</source>
@@ -2818,8 +3248,40 @@ This may take a few moments on first startup.</source>
         <translation>Tarihe göre filtrele</translation>
     </message>
     <message>
+        <source>Calendar</source>
+        <translation>Takvim</translation>
+    </message>
+    <message>
         <source>Import workouts</source>
         <translation>Antrenmanları içe aktar</translation>
+    </message>
+    <message>
+        <source>Adding workouts to the history</source>
+        <translation>Antrenmanlar geçmişe ekleniyor</translation>
+    </message>
+    <message>
+        <source>Copying workout files</source>
+        <translation>Antrenman dosyaları kopyalanıyor</translation>
+    </message>
+    <message>
+        <source>Adding workouts to the history: %1 of %2</source>
+        <translation>Antrenmanlar geçmişe ekleniyor: %1 / %2</translation>
+    </message>
+    <message>
+        <source>Copying workout files: %1 of %2</source>
+        <translation>Antrenman dosyaları kopyalanıyor: %1 / %2</translation>
+    </message>
+    <message>
+        <source>No workouts on this day</source>
+        <translation>Bu gün antrenman yok</translation>
+    </message>
+    <message>
+        <source>No workouts yet</source>
+        <translation>Henüz antrenman yok</translation>
+    </message>
+    <message>
+        <source>Finished workouts appear here: open one to see its charts.</source>
+        <translation>Tamamlanan antrenmanlar burada görünür: grafiklerini görmek için birini açın.</translation>
     </message>
     <message>
         <source>Open on Peloton</source>
@@ -2911,9 +3373,25 @@ This may take a few moments on first startup.</source>
         <source>Offset</source>
         <translation>Ofset</translation>
     </message>
+    <message>
+        <source>Decrease the offset of gear %1</source>
+        <translation>%1. vitesin ofsetini azalt</translation>
+    </message>
+    <message>
+        <source>Increase the offset of gear %1</source>
+        <translation>%1. vitesin ofsetini artır</translation>
+    </message>
 </context>
 <context>
     <name>custominclinationresistance</name>
+    <message>
+        <source>Decrease %1</source>
+        <translation>Azalt: %1</translation>
+    </message>
+    <message>
+        <source>Increase %1</source>
+        <translation>Artır: %1</translation>
+    </message>
     <message>
         <source>Enable Custom Inclination to Resistance Table</source>
         <translation>Özel eğim/direnç tablosunu etkinleştir</translation>
@@ -2929,6 +3407,10 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Resistance</source>
         <translation>Direnç</translation>
+    </message>
+    <message>
+        <source>Remove the point at inclination %1</source>
+        <translation>Eğimi %1 olan noktayı sil</translation>
     </message>
     <message>
         <source>Add Point</source>
@@ -3016,6 +3498,10 @@ This may take a few moments on first startup.</source>
 </context>
 <context>
     <name>homeform</name>
+    <message>
+        <source>No enabled metrics</source>
+        <translation>Etkin ölçüm yok</translation>
+    </message>
     <message>
         <source>Speed (%1/h)</source>
         <translation>Hız (%1/h)</translation>
@@ -3206,6 +3692,25 @@ This may take a few moments on first startup.</source>
         <translation>Tırmanış</translation>
     </message>
     <message>
+        <source>Sprint</source>
+        <translation>Sprint</translation>
+    </message>
+    <message>
+        <source>Gear +</source>
+        <extracomment>Button tile on the home page: one virtual gear up</extracomment>
+        <translation>Vites +</translation>
+    </message>
+    <message>
+        <source>Gear -</source>
+        <extracomment>Button tile on the home page: one virtual gear down</extracomment>
+        <translation>Vites -</translation>
+    </message>
+    <message>
+        <source>ERG MODE</source>
+        <extracomment>Button tile on the home page: turns the ERG mode (the trainer holds the target power) on and off</extracomment>
+        <translation>ERG MODU</translation>
+    </message>
+    <message>
         <source>Power Avg</source>
         <translation>Güç ortalaması</translation>
     </message>
@@ -3232,6 +3737,39 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Step Count</source>
         <translation>Adım sayısı</translation>
+    </message>
+    <message>
+        <source>Heat Zone %1</source>
+        <extracomment>Tile title: time spent in heat zone %1, from a CORE body temperature sensor</extracomment>
+        <translation>Isı bölgesi %1</translation>
+    </message>
+    <message>
+        <source>Core Temp</source>
+        <extracomment>Tile title: core body temperature, from a CORE sensor</extracomment>
+        <translation>İç sıcaklık</translation>
+    </message>
+    <message>
+        <source>HR Zone %1</source>
+        <extracomment>Tile title: time spent in heart rate zone %1 only</extracomment>
+        <translation>Nabız bölgesi %1</translation>
+    </message>
+    <message>
+        <source>HR Zone %1+</source>
+        <extracomment>Tile title: time spent in heart rate zone %1 and in the zones above it</extracomment>
+        <translation>Nabız bölgesi %1+</translation>
+    </message>
+    <message>
+        <source>Stroke Rate</source>
+        <translation>Kürek temposu</translation>
+    </message>
+    <message>
+        <source>Sequence</source>
+        <extracomment>Tile title on a jump rope: jumps in a row without a miss</extracomment>
+        <translation>Ardışık atlama</translation>
+    </message>
+    <message>
+        <source>Jumps Count</source>
+        <translation>Atlama sayısı</translation>
     </message>
     <message>
         <source>Stop</source>
@@ -3469,6 +4007,30 @@ This may take a few moments on first startup.</source>
         <translation>yeni hız </translation>
     </message>
     <message>
+        <source>Start pressed</source>
+        <extracomment>Text-to-speech: spoken when the workout is started or resumed with the Start button.</extracomment>
+        <translation>Başlat düğmesine basıldı</translation>
+    </message>
+    <message>
+        <source>Stop pressed</source>
+        <extracomment>Text-to-speech: spoken when the workout is stopped with the Stop button.</extracomment>
+        <translation>Durdur düğmesine basıldı</translation>
+    </message>
+    <message>
+        <source>en</source>
+        <comment>TTS voice language</comment>
+        <extracomment>Text-to-speech: not a word to translate - the code of the language of this translation, such as &quot;de&quot;, &quot;pt_BR&quot; or &quot;zh_CN&quot;. The voice that reads the translated texts aloud is chosen by it.</extracomment>
+        <translation>tr</translation>
+    </message>
+    <message>
+        <source>Files of a previous installation restored: %1.</source>
+        <translation>Geri yüklenen dosya: %1.</translation>
+    </message>
+    <message>
+        <source>No files of a previous installation were found.</source>
+        <translation>Önceki bir kurulumdan kalan dosya bulunamadı.</translation>
+    </message>
+    <message>
         <source>JSON parser error</source>
         <translation>JSON ayrıştırma hatası</translation>
     </message>
@@ -3491,6 +4053,18 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Workouts imported: %1.</source>
         <translation>İçe aktarılan antrenman: %1.</translation>
+    </message>
+    <message>
+        <source>The file could not be copied to the QZ folder.</source>
+        <translation>Dosya QZ klasörüne kopyalanamadı.</translation>
+    </message>
+    <message>
+        <source>Training programs restored: %1.</source>
+        <translation type="vanished">Geri yüklenen antrenman programı: %1.</translation>
+    </message>
+    <message>
+        <source>No training programs of a previous installation were found.</source>
+        <translation type="vanished">Önceki bir kurulumdan kalan antrenman programı bulunamadı.</translation>
     </message>
     <message>
         <source>Already in the history: %1.</source>
@@ -3567,6 +4141,10 @@ This may take a few moments on first startup.</source>
         <translation>Cihaz aranıyor…</translation>
     </message>
     <message>
+        <source>Connecting to %1...</source>
+        <translation>%1 cihazına bağlanılıyor…</translation>
+    </message>
+    <message>
         <source>%1 found</source>
         <translation>Bulundu: %1</translation>
     </message>
@@ -3581,6 +4159,51 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Android allows 5 Bluetooth searches in 30 s, the next one starts in %1 s</source>
         <translation>Android 30 s içinde 5 Bluetooth aramasına izin verir, sonraki arama %1 s sonra başlar</translation>
+    </message>
+    <message>
+        <source>paused</source>
+        <extracomment>Android notification: the workout is paused (title: machine name, state, time)</extracomment>
+        <translation>duraklatıldı</translation>
+    </message>
+    <message>
+        <source>stopped</source>
+        <extracomment>Android notification: the workout is stopped (title: machine name, state, time)</extracomment>
+        <translation>durduruldu</translation>
+    </message>
+    <message>
+        <source>in progress</source>
+        <extracomment>Android notification: the workout is going on (title: machine name, state; the system shows the time)</extracomment>
+        <translation>devam ediyor</translation>
+    </message>
+    <message>
+        <source>%1 W</source>
+        <extracomment>Android notification: power, %1 is the number</extracomment>
+        <translation>%1 W</translation>
+    </message>
+    <message>
+        <source>%1 bpm</source>
+        <extracomment>Android notification: heart rate, %1 is the number</extracomment>
+        <translation>%1 bpm</translation>
+    </message>
+    <message>
+        <source>%1 mph</source>
+        <extracomment>Android notification: speed in miles per hour, %1 is the number</extracomment>
+        <translation>%1 mph</translation>
+    </message>
+    <message>
+        <source>%1 km/h</source>
+        <extracomment>Android notification: speed in kilometers per hour, %1 is the number</extracomment>
+        <translation>%1 km/sa</translation>
+    </message>
+    <message>
+        <source>%1 mi</source>
+        <extracomment>Android notification: distance in miles, %1 is the number</extracomment>
+        <translation>%1 mi</translation>
+    </message>
+    <message>
+        <source>%1 km</source>
+        <extracomment>Android notification: distance in kilometers, %1 is the number</extracomment>
+        <translation>%1 km</translation>
     </message>
     <message>
         <source>Odometer (m)</source>
@@ -3637,6 +4260,14 @@ This may take a few moments on first startup.</source>
     <message>
         <source>W </source>
         <translation>W </translation>
+    </message>
+    <message>
+        <source>Share FIT file</source>
+        <translation>FIT dosyasını paylaş</translation>
+    </message>
+    <message>
+        <source>The FIT file of this workout could not be shared</source>
+        <translation>Bu antrenmanın FIT dosyası paylaşılamadı</translation>
     </message>
     <message>
         <source>meters</source>
@@ -3791,9 +4422,145 @@ This may take a few moments on first startup.</source>
         <extracomment>Android notification: title shown while QZ works in the background.</extracomment>
         <translation>QZ çalışıyor</translation>
     </message>
+    <message>
+        <source>Support request</source>
+        <translation>Destek talebi</translation>
+    </message>
+    <message>
+        <source>QZ issue | %1 | %2 | %3</source>
+        <translation>QZ sorunu | %1 | %2 | %3</translation>
+    </message>
+    <message>
+        <source>Hi Roberto,</source>
+        <translation>Merhaba Roberto,</translation>
+    </message>
+    <message>
+        <source>I need help with QZ.</source>
+        <translation>QZ hakkında yardıma ihtiyacım var.</translation>
+    </message>
+    <message>
+        <source>Problem:</source>
+        <translation>Sorun:</translation>
+    </message>
+    <message>
+        <source>[Please describe the issue]</source>
+        <translation>[Lütfen sorunu açıklayın]</translation>
+    </message>
+    <message>
+        <source>Expected behavior:</source>
+        <translation>Beklenen davranış:</translation>
+    </message>
+    <message>
+        <source>[Please describe what should happen]</source>
+        <translation>[Ne olması gerektiğini açıklayın]</translation>
+    </message>
+    <message>
+        <source>--- QZ diagnostics ---</source>
+        <translation>--- QZ tanılama bilgileri ---</translation>
+    </message>
+    <message>
+        <source>QZ version: %1</source>
+        <translation>QZ sürümü: %1</translation>
+    </message>
+    <message>
+        <source>Platform: %1 (%2)</source>
+        <translation>Platform: %1 (%2)</translation>
+    </message>
+    <message>
+        <source>Profile: %1</source>
+        <translation>Profil: %1</translation>
+    </message>
+    <message>
+        <source>Device: %1</source>
+        <translation>Cihaz: %1</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>Bağlı</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>Bağlı değil</translation>
+    </message>
+    <message>
+        <source>Connection: %1</source>
+        <translation>Bağlantı: %1</translation>
+    </message>
+    <message>
+        <source>Speed: %1 km/h</source>
+        <translation>Hız: %1 km/sa</translation>
+    </message>
+    <message>
+        <source>Not available</source>
+        <translation>Kullanılamıyor</translation>
+    </message>
+    <message>
+        <source>Power: %1 W</source>
+        <translation>Güç: %1 W</translation>
+    </message>
+    <message>
+        <source>Detected situation: %1</source>
+        <translation>Algılanan durum: %1</translation>
+    </message>
+    <message>
+        <source>Debug log not requested.</source>
+        <translation>Hata ayıklama günlüğü istenmedi.</translation>
+    </message>
+    <message>
+        <source>Debug log disabled. Enable debug logging and restart QZ before reproducing.</source>
+        <translation>Hata ayıklama günlüğü devre dışı. Sorunu yeniden oluşturmadan önce günlük kaydını etkinleştirip QZ&apos;yi yeniden başlatın.</translation>
+    </message>
+    <message>
+        <source>Debug log not found.</source>
+        <translation>Hata ayıklama günlüğü bulunamadı.</translation>
+    </message>
+    <message>
+        <source>Debug log unavailable or too large to prepare.</source>
+        <translation>Hata ayıklama günlüğü kullanılamıyor veya hazırlanamayacak kadar büyük.</translation>
+    </message>
+    <message>
+        <source>Debug log attached (gzip).</source>
+        <translation>Hata ayıklama günlüğü eklendi (gzip).</translation>
+    </message>
+    <message>
+        <source>Could not write debug log attachment.</source>
+        <translation>Hata ayıklama günlüğü eki yazılamadı.</translation>
+    </message>
+    <message>
+        <source>Could not compress debug log or attachment exceeds 10 MB.</source>
+        <translation>Günlük sıkıştırılamadı veya ek 10 MB sınırını aşıyor.</translation>
+    </message>
+    <message>
+        <source>Please attach the generated debug log manually</source>
+        <translation>Oluşturulan hata ayıklama günlüğünü manuel olarak ekleyin</translation>
+    </message>
+    <message>
+        <source>No device detected</source>
+        <translation>Cihaz algılanmadı</translation>
+    </message>
+    <message>
+        <source>Unable to open an email application</source>
+        <translation>Bir e-posta uygulaması açılamadı</translation>
+    </message>
+    <message>
+        <source>Bluetooth is off</source>
+        <translation>Bluetooth kapalı</translation>
+    </message>
+    <message>
+        <source>The workout was opened but could not be saved.</source>
+        <translation>Antrenman açıldı ancak kaydedilemedi.</translation>
+    </message>
+    <message>
+        <source>This workout sport does not match the connected device.</source>
+        <translation>Bu antrenmanın spor türü bağlı cihazla eşleşmiyor.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
+    <message>
+        <source>Floating Metrics (Picture in Picture)</source>
+        <translation>Yüzen ölçümler (resim içinde resim)</translation>
+    </message>
     <message>
         <source>qDomyos-Zwift</source>
         <translation>qDomyos-Zwift</translation>
@@ -3842,7 +4609,7 @@ uygulamayı yeniden başlatın.</translation>
     </message>
     <message>
         <source>The list refreshes automatically every 10 seconds.</source>
-        <translation>Liste her 10 saniyede bir otomatik olarak yenilenir.</translation>
+        <translation type="vanished">Liste her 10 saniyede bir otomatik olarak yenilenir.</translation>
     </message>
     <message>
         <source>Skip</source>
@@ -3923,6 +4690,28 @@ Do you want to start it now?</source>
         <translation>Peloton</translation>
     </message>
     <message>
+        <source>Saved! Look in the Files app.</source>
+        <translation>Kaydedildi! Dosyalar uygulamasına bakın.</translation>
+    </message>
+    <message>
+        <source>Saved! Look in the app&apos;s private folder.</source>
+        <translation>Kaydedildi! Uygulamanın özel klasörüne bakın.</translation>
+    </message>
+    <message>
+        <source>Restore files</source>
+        <translation>Dosyaları geri yükle</translation>
+    </message>
+    <message>
+        <source>Training programs, GPX routes, settings files and profiles of a previous installation may still be in the QZ folder.
+Do you want to look for them?
+
+In the next window, allow access to the QZ folder.</source>
+        <translation>Önceki bir kurulumdan kalan antrenman programları, GPX rotaları, ayar dosyaları ve profiller QZ klasöründe olabilir.
+Bunlar aransın mı?
+
+Sonraki pencerede QZ klasörüne erişime izin verin.</translation>
+    </message>
+    <message>
         <source>You are already connected to Peloton. Do you want to log out?</source>
         <translation>Peloton&apos;a zaten bağlısınız. Çıkış yapılsın mı?</translation>
     </message>
@@ -3935,6 +4724,18 @@ Do you want to start it now?</source>
         <translation>Intervals.icu&apos;ya zaten bağlısınız. Çıkış yapılsın mı?</translation>
     </message>
     <message>
+        <source>Back</source>
+        <translation>Geri</translation>
+    </message>
+    <message>
+        <source>Main menu</source>
+        <translation>Ana menü</translation>
+    </message>
+    <message>
+        <source>Floating window</source>
+        <translation>Kayan pencere</translation>
+    </message>
+    <message>
         <source>You can move the tiles!</source>
         <translation>Kutucukları taşıyabilirsiniz!</translation>
     </message>
@@ -3943,8 +4744,48 @@ Do you want to start it now?</source>
         <translation>Kutucuklar artık kilitli</translation>
     </message>
     <message>
+        <source>Load settings</source>
+        <translation>Ayarları yükle</translation>
+    </message>
+    <message>
         <source>Search settings</source>
         <translation>Ayarlarda ara</translation>
+    </message>
+    <message>
+        <source>Save settings</source>
+        <translation>Ayarları kaydet</translation>
+    </message>
+    <message>
+        <source>Map</source>
+        <translation>Harita</translation>
+    </message>
+    <message>
+        <source>Video</source>
+        <translation>Video</translation>
+    </message>
+    <message>
+        <source>Chart</source>
+        <translation>Grafik</translation>
+    </message>
+    <message>
+        <source>Share FIT file</source>
+        <translation>FIT dosyasını paylaş</translation>
+    </message>
+    <message>
+        <source>Unlock tiles</source>
+        <translation>Kutucukların kilidini aç</translation>
+    </message>
+    <message>
+        <source>Lock tiles</source>
+        <translation>Kutucukları kilitle</translation>
+    </message>
+    <message>
+        <source>Disable auto resistance</source>
+        <translation>Otomatik direnci kapat</translation>
+    </message>
+    <message>
+        <source>Enable auto resistance</source>
+        <translation>Otomatik direnci aç</translation>
     </message>
     <message>
         <source>Profile: </source>
@@ -3953,6 +4794,10 @@ Do you want to start it now?</source>
     <message>
         <source>Settings</source>
         <translation>Ayarlar</translation>
+    </message>
+    <message>
+        <source>Try the new interface</source>
+        <translation>Yeni arayüzü deneyin</translation>
     </message>
     <message>
         <source>Workouts History</source>
@@ -4007,6 +4852,46 @@ Do you want to start it now?</source>
         <translation>Çıkış</translation>
     </message>
     <message>
+        <source>Disconnect from Strava</source>
+        <translation>Strava bağlantısını kes</translation>
+    </message>
+    <message>
+        <source>Connect with Strava</source>
+        <translation>Strava&apos;ya bağlan</translation>
+    </message>
+    <message>
+        <source>Disconnect from Peloton</source>
+        <translation>Peloton bağlantısını kes</translation>
+    </message>
+    <message>
+        <source>Connect with Peloton</source>
+        <translation>Peloton&apos;a bağlan</translation>
+    </message>
+    <message>
+        <source>Garmin Connect settings</source>
+        <translation>Garmin Connect ayarları</translation>
+    </message>
+    <message>
+        <source>Disconnect from Intervals.icu</source>
+        <translation>Intervals.icu bağlantısını kes</translation>
+    </message>
+    <message>
+        <source>Connect with Intervals.icu</source>
+        <translation>Intervals.icu&apos;ya bağlan</translation>
+    </message>
+    <message>
+        <source>Workout</source>
+        <translation>Antrenman</translation>
+    </message>
+    <message>
+        <source>App</source>
+        <translation>Uygulama</translation>
+    </message>
+    <message>
+        <source>Services</source>
+        <translation>Servisler</translation>
+    </message>
+    <message>
         <source>QDomyos-Zwift - Fitness Equipment Bridge</source>
         <translation>QDomyos-Zwift – Fitness cihazı köprüsü</translation>
     </message>
@@ -4020,7 +4905,7 @@ Do you want to start it now?</source>
     </message>
     <message>
         <source>Disabled</source>
-        <translation>Devre dışı</translation>
+        <translation type="vanished">Devre dışı</translation>
     </message>
     <message>
         <source>Camera Cutout</source>
@@ -4046,6 +4931,20 @@ Do you want to look for them?
 
 In the next window, allow access to the QZ folder.</source>
         <translation>Önceki bir kurulumdan kalan antrenmanlar QZ klasöründe olabilir.
+Bunlar aransın mı?
+
+Sonraki pencerede QZ klasörüne erişime izin verin.</translation>
+    </message>
+    <message>
+        <source>Training Programs</source>
+        <translation type="vanished">Antrenman programları</translation>
+    </message>
+    <message>
+        <source>Training programs of a previous installation may still be in the QZ folder.
+Do you want to look for them?
+
+In the next window, allow access to the QZ folder.</source>
+        <translation type="vanished">Önceki bir kurulumdan kalan antrenman programları QZ klasöründe olabilir.
 Bunlar aransın mı?
 
 Sonraki pencerede QZ klasörüne erişime izin verin.</translation>
@@ -4172,6 +5071,46 @@ Bu seans için klasik Bluetooth sanal cihazına geçilsin mi?</translation>
         <source>Please choose a file</source>
         <translation>Bir dosya seçin</translation>
     </message>
+    <message>
+        <source>Wahoo Virtual Gears</source>
+        <translation>Wahoo sanal vitesleri</translation>
+    </message>
+    <message>
+        <source>To simulate virtual gears, QZ changes the wheel circumference stored in your trainer. This value may stay in the trainer after you close QZ and affect it in other apps.
+
+Allow QZ to change it?
+
+No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt; Wahoo Options), and virtual gears work through the grade. With Yes you can undo it later there: turn on that option and, with the trainer connected, tap Restore Default Setting to the Trainer.</source>
+        <translation>Sanal vitesleri simüle etmek için QZ, antrenman cihazınızda kayıtlı tekerlek çevresini değiştirir. Bu değer QZ kapatıldıktan sonra cihazda kalabilir ve cihazın diğer uygulamalardaki davranışını etkileyebilir.
+
+QZ&apos;nin bu değeri değiştirmesine izin verilsin mi?
+
+“Hayır”: QZ, “Tekerlek çapı protokolü olmadan” seçeneğini açar (Ayarlar &gt; Bisiklet seçenekleri &gt; Wahoo seçenekleri) ve sanal vitesler eğim üzerinden çalışır. “Evet” derseniz bunu daha sonra aynı yerden geri alabilirsiniz: bu seçeneği açın ve cihaz bağlıyken “Antrenman cihazının varsayılan ayarını geri yükle” düğmesine dokunun.</translation>
+    </message>
+    <message>
+        <source>Fake device (%1) is active. If this was unintentional, disable it in Settings.</source>
+        <translation>Sanal cihaz (%1) etkin. Bunu istemediyseniz Ayarlar&apos;dan devre dışı bırakın.</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Bisiklet</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Koşu bandı</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Eliptik bisiklet</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Kürek makinesi</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Bitti</translation>
+    </message>
 </context>
 <context>
     <name>peloton</name>
@@ -4211,6 +5150,10 @@ Bu seans için klasik Bluetooth sanal cihazına geçilsin mi?</translation>
         <translation>Bu profil silinsin mi?</translation>
     </message>
     <message>
+        <source>Delete</source>
+        <translation>Sil</translation>
+    </message>
+    <message>
         <source>Profile Saved</source>
         <translation>Profil kaydedildi</translation>
     </message>
@@ -4243,8 +5186,32 @@ Bu seans için klasik Bluetooth sanal cihazına geçilsin mi?</translation>
         <translation>Profil adı</translation>
     </message>
     <message>
+        <source>New profile</source>
+        <translation>Yeni profil</translation>
+    </message>
+    <message>
+        <source>Saved profiles</source>
+        <translation>Kayıtlı profiller</translation>
+    </message>
+    <message>
+        <source>Tap a profile to select it, then Load. Long press to delete it.</source>
+        <translation>Seçmek için bir profile dokunun, ardından Yükle&apos;ye basın. Silmek için uzun basın.</translation>
+    </message>
+    <message>
+        <source>Active</source>
+        <translation>Etkin</translation>
+    </message>
+    <message>
+        <source>Load</source>
+        <translation>Yükle</translation>
+    </message>
+    <message>
         <source>Profiles</source>
         <translation>Profiller</translation>
+    </message>
+    <message>
+        <source>Restore files</source>
+        <translation>Dosyaları geri yükle</translation>
     </message>
     <message>
         <source>Save</source>
@@ -4423,7 +5390,7 @@ Bu seans için klasik Bluetooth sanal cihazına geçilsin mi?</translation>
     </message>
     <message>
         <source>Open</source>
-        <translation>Aç</translation>
+        <translation type="vanished">Aç</translation>
     </message>
     <message>
         <source>General Options</source>
@@ -4448,6 +5415,122 @@ Bu seans için klasik Bluetooth sanal cihazına geçilsin mi?</translation>
     <message>
         <source>App Language:</source>
         <translation>Uygulama dili:</translation>
+    </message>
+    <message>
+        <source>This setting was not found on the settings pages</source>
+        <translation>Bu ayar, ayar sayfalarında bulunamadı</translation>
+    </message>
+    <message>
+        <source>Configure how virtual-app inclination maps to bike resistance.</source>
+        <translation>Sanal uygulamadaki eğimin bisiklet direncine nasıl dönüştürüleceğini ayarlar.</translation>
+    </message>
+    <message>
+        <source>Use a custom mapping when QZ converts virtual-app inclination into resistance.</source>
+        <translation>QZ sanal uygulamadaki eğimi dirence dönüştürürken özel bir eşleme kullanır.</translation>
+    </message>
+    <message>
+        <source>One inclination|resistance pair per line. QZ interpolates between points and clamps outside the configured range.</source>
+        <translation>Satır başına bir eğim|direnç çifti. QZ noktalar arasındaki değerleri hesaplar, ayarlanan aralığın dışında uç noktayı kullanır.</translation>
+    </message>
+    <message>
+        <source>Life Fitness account username used for the service sign-in. Stored locally and never written to debug logs.</source>
+        <translation>Hizmette oturum açmak için kullanılan Life Fitness hesabının kullanıcı adı. Yalnızca cihazda saklanır ve hata ayıklama günlüklerine asla yazılmaz.</translation>
+    </message>
+    <message>
+        <source>Life Fitness account password used for the service sign-in. Stored locally and never written to debug logs.</source>
+        <translation>Hizmette oturum açmak için kullanılan Life Fitness hesabının şifresi. Yalnızca cihazda saklanır ve hata ayıklama günlüklerine asla yazılmaz.</translation>
+    </message>
+    <message>
+        <source>Camera Action</source>
+        <translation>Geçerli kamera açısı</translation>
+    </message>
+    <message>
+        <source>Emote Action</source>
+        <translation>Geçerli ifade</translation>
+    </message>
+    <message>
+        <source>Wattbike Emulator</source>
+        <translation>Wattbike emülatörü</translation>
+    </message>
+    <message>
+        <source>Power Chart Position</source>
+        <translation>Güç grafiğinin konumu</translation>
+    </message>
+    <message>
+        <source>Heart Rate Chart Position</source>
+        <translation>Nabız grafiğinin konumu</translation>
+    </message>
+    <message>
+        <source>Resistance vs Target Resistance Chart Position</source>
+        <translation>Direnç ve hedef direnç grafiğinin konumu</translation>
+    </message>
+    <message>
+        <source>Peloton Resistance Chart Position</source>
+        <translation>Peloton direnci grafiğinin konumu</translation>
+    </message>
+    <message>
+        <source>Cadence Chart Position</source>
+        <translation>Kadans grafiğinin konumu</translation>
+    </message>
+    <message>
+        <source>Power Distribution Chart Position</source>
+        <translation>Güç dağılımı grafiğinin konumu</translation>
+    </message>
+    <message>
+        <source>Speed and Inclination Chart Position</source>
+        <translation>Hız ve eğim grafiğinin konumu</translation>
+    </message>
+    <message>
+        <source>Numeric position of this chart in Workout History. Reorder using the up and down buttons in General UI Options.</source>
+        <translation>Bu grafiğin antrenman geçmişindeki sırası. Sıra, Genel arayüz seçeneklerindeki yukarı ve aşağı düğmeleriyle değiştirilir.</translation>
+    </message>
+    <message>
+        <source>Setting reset</source>
+        <translation>Ayar sıfırlandı</translation>
+    </message>
+    <message>
+        <source>Settings reset: %1</source>
+        <translation>Sıfırlanan ayarlar: %1</translation>
+    </message>
+    <message>
+        <source>Heart Rate Distribution Chart Position</source>
+        <translation>Nabız dağılımı grafiğinin konumu</translation>
+    </message>
+    <message>
+        <source>Power Curve Chart Position</source>
+        <translation>Güç eğrisi grafiğinin konumu</translation>
+    </message>
+    <message>
+        <source>Pace Chart Position</source>
+        <translation>Tempo grafiğinin konumu</translation>
+    </message>
+    <message>
+        <source>Reset all</source>
+        <translation>Tümünü sıfırla</translation>
+    </message>
+    <message>
+        <source>Reset changed settings?</source>
+        <translation>Değiştirilmiş ayarlar sıfırlansın mı?</translation>
+    </message>
+    <message>
+        <source>Settings that go back to their default values: %1</source>
+        <translation>Varsayılan değerlerine dönecek ayarlar: %1</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>Sıfırla</translation>
+    </message>
+    <message>
+        <source>Reset section?</source>
+        <translation>Bölüm sıfırlansın mı?</translation>
+    </message>
+    <message>
+        <source>Settings in “%2” that go back to their default values: %1</source>
+        <translation>&quot;%2&quot; bölümündeki %1 ayar varsayılan değerlerine döner.</translation>
+    </message>
+    <message>
+        <source>Reset section</source>
+        <translation>Bölümü sıfırla</translation>
     </message>
     <message>
         <source>Choose Auto to follow your device language, or pick a specific language for QZ.</source>
@@ -4608,6 +5691,14 @@ Bu seans için klasik Bluetooth sanal cihazına geçilsin mi?</translation>
     <message>
         <source>Refresh Devices List</source>
         <translation>Cihaz listesini yenile</translation>
+    </message>
+    <message>
+        <source>Search for a Heart Rate Sensor at Start</source>
+        <translation>Başlangıçta nabız sensörü ara</translation>
+    </message>
+    <message>
+        <source>During the first 5 minutes after the fitness machine connects, while no heart rate comes, QZ searches for a heart rate sensor once a minute: it connects the chosen heart belt as soon as it is found or, with none chosen, offers one found nearby. A tap on the heart rate tile or the Bluetooth icon on the home page searches at any time.</source>
+        <translation>Egzersiz aleti bağlandıktan sonraki ilk 5 dakika boyunca, nabız gelmediği sürece QZ dakikada bir nabız sensörü arar: seçilen nabız sensörünü bulur bulmaz bağlar, seçilmiş bir sensör yoksa yakında bulunan birini önerir. Ana sayfadaki nabız kutucuğuna veya Bluetooth simgesine dokunmak her zaman arama başlatır.</translation>
     </message>
     <message>
         <source>Heart Rate Zone Options</source>
@@ -5351,6 +6442,34 @@ Bu seans için klasik Bluetooth sanal cihazına geçilsin mi?</translation>
         <translation>Ekranın altında hangi grafiklerin gösterileceğini seçin: nabız ve güç grafikleri, yalnızca nabız grafiği veya yalnızca güç grafiği.</translation>
     </message>
     <message>
+        <source>Smooth Chart Lines:</source>
+        <translation>Grafik çizgilerini yumuşat:</translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <translation>Otomatik</translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation>%1 sn</translation>
+    </message>
+    <message>
+        <source>On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.</source>
+        <translation>Grafikler sayfasında, ana ekrandaki canlı grafikte ve antrenman e-postasının grafiklerinde güç, kadans ve hız çizgileri saniye saniye ham değerler yerine seçilen pencere üzerinden hareketli ortalama olarak çizilir. Canlı grafikte bu, her noktaya kadar (nokta dahil) son saniyelerin ortalamasıdır. Otomatik: antrenman sırasında 3 saniye; Durdur&apos;dan sonra 3 saniye ve antrenmanın her tam 30 dakikası için 2 saniye daha, en fazla 15. Ortalamalar, maksimumlar, bölgeler, güç dağılımı ve FIT dosyası yine ham değerleri kullanır. Varsayılan: Kapalı.</translation>
+    </message>
+    <message>
+        <source>Heart Rate Distribution</source>
+        <translation>Nabız dağılımı</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <translation>Güç eğrisi</translation>
+    </message>
+    <message>
+        <source>Pace</source>
+        <translation>Tempo</translation>
+    </message>
+    <message>
         <source>iOS Live Activity Left Metric:</source>
         <translation>Canlı Etkinlik sol değeri (iOS):</translation>
     </message>
@@ -5655,8 +6774,8 @@ Bu seans için klasik Bluetooth sanal cihazına geçilsin mi?</translation>
         <translation>Garmin Bluetooth sensörü</translation>
     </message>
     <message>
-        <source>If you want to send metrics to your Garmin device from your Mac, enable this. Otherwise leave it disabled.</source>
-        <translation>Mac&apos;inizden Garmin cihazınıza veri göndermek istiyorsanız bunu açın. Aksi hâlde kapalı bırakın.</translation>
+        <source>Lets your Garmin or another sports watch use QZ as a Bluetooth sensor: a foot pod with a treadmill, a power meter with a bike (on Android, also turn on Bike Power Sensor). The watch needs a Bluetooth pairing with the phone or tablet that runs QZ: if it does not find QZ, pair them once, then add the sensor on the watch and accept the pairing request. If Garmin Connect on the same phone is linked to the watch, force stop it two or three times while the watch is connecting; a separate phone or tablet without Garmin Connect is easier. While QZ works as a sensor for the watch, Zwift over Bluetooth sees it only as a foot pod or a power meter, not as a machine it can control.</source>
+        <translation>Garmin veya başka bir spor saatinizin QZ&apos;yi Bluetooth sensörü olarak kullanmasını sağlar: koşu bandıyla adım sensörü, bisikletle güç ölçer (Android&apos;de ayrıca &quot;Bisiklet güç sensörü&quot;nü açın). Saatin, QZ&apos;nin çalıştığı telefon veya tabletle Bluetooth üzerinden eşlenmiş olması gerekir: saat QZ&apos;yi bulamazsa bir kez eşleyin, ardından saatte sensörü ekleyin ve eşleme isteğini kabul edin. Aynı telefonda Garmin Connect saate bağlıysa, saat bağlanırken onu art arda iki üç kez zorla durdurun; Garmin Connect olmayan ayrı bir telefon veya tablet daha kolaydır. QZ saat için sensör olarak çalışırken Bluetooth üzerinden bağlı Zwift onu yalnızca adım sensörü veya güç ölçer olarak görür, kontrol edebileceği bir cihaz olarak görmez.</translation>
     </message>
     <message>
         <source>Enable Companion App</source>
@@ -6470,6 +7589,14 @@ Kodu aşağıya girin:</translation>
         <translation>Strava sanal aktivite etiketi</translation>
     </message>
     <message>
+        <source>Strava Synthetic GPS Track</source>
+        <translation>Strava Sentetik GPS Rotası</translation>
+    </message>
+    <message>
+        <source>Write a synthetic GPS track to virtual activities without GPS. Strava may then show elevation, but the route is not real.</source>
+        <translation>GPS verisi olmayan sanal etkinliklere sentetik bir GPS rotası ekler. Strava irtifa kazanımını gösterebilir, ancak rota gerçek değildir.</translation>
+    </message>
+    <message>
         <source>Append the Virtual Tag to the Strava Activity</source>
         <translation>Strava aktivitesine sanal aktivite etiketi eklenir</translation>
     </message>
@@ -6596,6 +7723,14 @@ IMPORTANT NOTES:
     <message>
         <source>For the smart trainers, use resistance instead of inclination. This should help if you don&apos;t want to have the Wahoo Climb or similar to change inclination when you change gears. Default: disabled</source>
         <translation>Akıllı antrenman cihazlarında eğim yerine direnç kullanılır. Vites değiştirdiğinizde Wahoo Climb veya benzeri bir cihazın eğimi değiştirmesini istemiyorsanız bu işe yarar. Varsayılan: kapalı</translation>
+    </message>
+    <message>
+        <source>Resistance Compatibility</source>
+        <translation>Direnç Uyumluluğu</translation>
+    </message>
+    <message>
+        <source>Enable this if changing resistance in QZ only sets the bike to level 1 or maximum. Sends FTMS resistance multiplied by 10. Default: disabled.</source>
+        <translation>QZ&apos;de direnç değiştirildiğinde bisiklet yalnızca 1. seviyeye veya en yüksek seviyeye geçiyorsa etkinleştirin. FTMS direnç değerini 10 ile çarparak gönderir. Varsayılan: kapalı.</translation>
     </message>
     <message>
         <source>AutoLap on Distance:</source>
@@ -7291,7 +8426,15 @@ Varsayılan: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Hidden on its page right now: change it here</source>
-        <translation>Şu anda kendi sayfasında gizli: buradan değiştirin</translation>
+        <translation type="vanished">Şu anda kendi sayfasında gizli: buradan değiştirin</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>Açık</translation>
+    </message>
+    <message>
+        <source>Hidden on its page with the current settings</source>
+        <translation>Mevcut ayarlarla kendi sayfasında gizli</translation>
     </message>
     <message>
         <source>Turn on “%1” to change this setting</source>
@@ -7790,6 +8933,75 @@ Varsayılan: A = -0.96, B = 1.33</translation>
         <translation>Deneysel: QZ&apos;deki koşu bandı sürücüsü cihazın kendi hız ölçümlerini veriyorsa, QZ&apos;nin kontrol ettiği koşu bandı hızı Runn/Stryd verilerine göre kademeli olarak düzeltilir. &quot;Hızı güç sensöründen al&quot; ayarı gerekir. Varsayılan: kapalı.</translation>
     </message>
     <message>
+        <source>Modern interface</source>
+        <translation>Modern arayüz</translation>
+    </message>
+    <message>
+        <source>New look of the main screen, the side menu, the settings and the wizard. Turn it off to get the classic look back.</source>
+        <translation>Ana ekranın, yan menünün, ayarların ve sihirbazın yeni görünümü. Klasik görünüme dönmek için kapatın.</translation>
+    </message>
+    <message>
+        <source>Appearance</source>
+        <translation>Görünüm</translation>
+    </message>
+    <message>
+        <source>As on the phone</source>
+        <translation>Telefondaki gibi</translation>
+    </message>
+    <message>
+        <source>Dark</source>
+        <translation>Koyu</translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <extracomment>Colour theme: the light one (not &quot;easy&quot; as in the effort scale)</extracomment>
+        <translation>Açık</translation>
+    </message>
+    <message>
+        <source>Theme</source>
+        <translation>Tema</translation>
+    </message>
+    <message>
+        <source>Graphite</source>
+        <translation>Grafit</translation>
+    </message>
+    <message>
+        <source>Black / white</source>
+        <translation>Siyah / beyaz</translation>
+    </message>
+    <message>
+        <source>Midnight blue</source>
+        <translation>Gece mavisi</translation>
+    </message>
+    <message>
+        <source>Accent color</source>
+        <translation>Vurgu rengi</translation>
+    </message>
+    <message>
+        <source>Violet</source>
+        <translation>Mor</translation>
+    </message>
+    <message>
+        <source>Blue</source>
+        <translation>Mavi</translation>
+    </message>
+    <message>
+        <source>Teal</source>
+        <translation>Turkuaz</translation>
+    </message>
+    <message>
+        <source>Green</source>
+        <translation>Yeşil</translation>
+    </message>
+    <message>
+        <source>Orange</source>
+        <translation>Turuncu</translation>
+    </message>
+    <message>
+        <source>Pink</source>
+        <translation>Pembe</translation>
+    </message>
+    <message>
         <source>Tile size:</source>
         <translation>Kutucuk boyutu:</translation>
     </message>
@@ -7892,6 +9104,150 @@ Varsayılan: A = -0.96, B = 1.33</translation>
     <message>
         <source>iOS only. Keeps QZ running when the screen is off or QZ is in background, so that the Bluetooth connections and the session timers don&apos;t freeze. It uses a silent audio track mixed with your music, so nothing you&apos;re listening to is interrupted. Enable it if you need to train with the screen locked or with QZ in background. Default is off.</source>
         <translation>Yalnızca iOS. Ekran kapalıyken veya QZ arka plandayken QZ&apos;nin çalışmaya devam etmesini sağlar; böylece Bluetooth bağlantıları ve oturum zamanlayıcıları donmaz. Müziğinizle karıştırılan sessiz bir ses parçası kullanır, bu yüzden dinlediğiniz hiçbir şey kesilmez. Ekran kilitliyken veya QZ arka plandayken antrenman yapmanız gerekiyorsa açın. Varsayılan: kapalı.</translation>
+    </message>
+    <message>
+        <source>Daum Bike Options</source>
+        <translation>Daum Bisiklet Seçenekleri</translation>
+    </message>
+    <message>
+        <source>Serial port used by classic Daum ergometers such as the 8008 TRS 3. On Android with a USB-to-serial adapter use &apos;usb&apos;. COM1, COM2, etc. are accepted on Android as aliases for the USB-adapter scan, but they are not Android port names. On Windows use COM1 or COM3; on Linux/macOS use the serial device path, for example /dev/ttyUSB0.</source>
+        <translation>8008 TRS 3 gibi klasik Daum ergometreleri için kullanılan seri bağlantı noktası. Android&apos;de USB-seri adaptörü ile &apos;usb&apos; kullanın. COM1, COM2 vb. Android&apos;de USB adaptörünü taramak için takma ad olarak kabul edilir ancak Android bağlantı noktası adları değildir. Windows&apos;ta COM1 veya COM3; Linux/macOS&apos;te /dev/ttyUSB0 gibi seri aygıt yolu kullanın.</translation>
+    </message>
+    <message>
+        <source>Resistance Polling Delay:</source>
+        <translation>Direnç sorgulama gecikmesi:</translation>
+    </message>
+    <message>
+        <source>Uses the Inclination Delay setting to limit how often QZ sends Daum resistance and power updates. Default: 0 seconds.</source>
+        <translation>QZ&apos;nin Daum&apos;a direnç ve güç güncellemelerini gönderme sıklığını sınırlamak için Eğim Gecikmesi ayarını kullanır. Varsayılan: 0 saniye.</translation>
+    </message>
+    <message>
+        <source>Inclination Filter (%):</source>
+        <translation>Eğim Filtresi (%):</translation>
+    </message>
+    <message>
+        <source>For GPX workouts, ignore inclination changes smaller than this value and send a new inclination command only when the change from the last sent value reaches the configured threshold. Default: 0 (disabled).</source>
+        <translation>GPX antrenmanlarında bu değerden küçük eğim değişikliklerini yok sayar ve yalnızca son gönderilen değere göre fark ayarlanan eşiğe ulaştığında yeni eğim komutu gönderir. Varsayılan: 0 (devre dışı).</translation>
+    </message>
+    <message>
+        <source>Use Console Gears</source>
+        <translation>Konsol viteslerini kullan</translation>
+    </message>
+    <message>
+        <source>Treadmill Calories from Walking/Running Model</source>
+        <translation>Yürüme/koşu modeliyle koşu bandı kalorisi</translation>
+    </message>
+    <message>
+        <source>Treadmills whose console does not report calories. Calories come from belt speed, incline and your weight, height, age and sex, using a walking model below your walk-to-run speed (set by your height) and a running model above it. Turn off to use the power-based value instead. A console that reports calories, an external power sensor (Stryd etc.), and Calculate Calories from Heart Rate when it is on, still take priority.</source>
+        <translation>Konsolu kalori göndermeyen koşu bantları için. Kalori; bant hızı, eğim ve kilonuz, boyunuz, yaşınız ve cinsiyetinizden hesaplanır: boyunuza göre belirlenen yürümeden koşuya geçiş hızınızın altında yürüme modeli, üstünde koşu modeli kullanılır. Bunun yerine güce dayalı değeri kullanmak için kapatın. Konsolun gönderdiği kalori, harici bir güç sensörü (Stryd vb.) ve açıksa Kaloriyi nabıza göre hesapla yine önceliklidir.</translation>
+    </message>
+    <message>
+        <source>Trixter X-Dream Bike Options (Windows/Linux only)</source>
+        <translation>Trixter X-Dream Bisiklet Seçenekleri (yalnızca Windows/Linux)</translation>
+    </message>
+    <message>
+        <source>Trixter X-Dream Bike Enabled</source>
+        <translation>Trixter X-Dream bisiklet etkin</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable detection of the Trixter X-Dream Bike. Not supported in iOS.</source>
+        <translation>Trixter X-Dream bisiklet algılamasını etkinleştirir veya devre dışı bırakır. iOS'ta desteklenmez.</translation>
+    </message>
+    <message>
+        <source>Initial connection timeout (ms)</source>
+        <translation>İlk bağlantı zaman aşımı (ms)</translation>
+    </message>
+    <message>
+        <source>The number of milliseconds the app will wait for data from the bike when searching a port.</source>
+        <translation>Uygulamanın bağlantı noktası ararken bisikletten veri bekleyeceği milisaniye sayısı.</translation>
+    </message>
+    <message>
+        <source>The number of milliseconds the app will wait for data from the bike when searching a port : </source>
+        <translation>Uygulamanın bağlantı noktası ararken bisikletten veri bekleyeceği milisaniye sayısı : </translation>
+    </message>
+    <message>
+        <source>Heart Rate Signal Enabled</source>
+        <translation>Kalp atış hızı sinyali etkin</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable the heart rate signal.</source>
+        <translation>Kalp atış hızı sinyalini etkinleştirir veya devre dışı bırakır.</translation>
+    </message>
+    <message>
+        <source>Steering Enabled</source>
+        <translation>Yönlendirme etkin</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable steering.</source>
+        <translation>Yönlendirmeyi etkinleştirir veya devre dışı bırakır.</translation>
+    </message>
+    <message>
+        <source>Steering Calibration (Use values from Steering Tile with default calibration)</source>
+        <translation>Yönlendirme kalibrasyonu (varsayılan kalibrasyonla yönlendirme kutucuğundaki değerleri kullanın)</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% left.</source>
+        <translation>100% sola karşılık gelen kalibre edilmemiş yönlendirme açısı.</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% left : </source>
+        <translation>100% sola karşılık gelen kalibre edilmemiş yönlendirme açısı : </translation>
+    </message>
+    <message>
+        <source>Leftmost unadjusted steering angle to be mapped to 0 degrees.</source>
+        <translation>0 dereceye eşlenecek en soldaki kalibre edilmemiş yönlendirme açısı.</translation>
+    </message>
+    <message>
+        <source>Leftmost unadjusted steering angle to be mapped to 0 degrees : </source>
+        <translation>0 dereceye eşlenecek en soldaki kalibre edilmemiş yönlendirme açısı : </translation>
+    </message>
+    <message>
+        <source>Rightmost unadjusted steering angle to be mapped to 0 degrees.</source>
+        <translation>0 dereceye eşlenecek en sağdaki kalibre edilmemiş yönlendirme açısı.</translation>
+    </message>
+    <message>
+        <source>Rightmost unadjusted steering angle to be mapped to 0 degrees : </source>
+        <translation>0 dereceye eşlenecek en sağdaki kalibre edilmemiş yönlendirme açısı : </translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% right.</source>
+        <translation>100% sağa karşılık gelen kalibre edilmemiş yönlendirme açısı.</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% right : </source>
+        <translation>100% sağa karşılık gelen kalibre edilmemiş yönlendirme açısı : </translation>
+    </message>
+    <message>
+        <source>Virtual Gearing Profile</source>
+        <translation>Sanal vites profili</translation>
+    </message>
+    <message>
+        <source>Mixed Terrain (1×24)</source>
+        <translation>Karma arazi (1×24)</translation>
+    </message>
+    <message>
+        <source>Flat</source>
+        <translation>Düz</translation>
+    </message>
+    <message>
+        <source>All-Arounder</source>
+        <translation>Çok yönlü</translation>
+    </message>
+    <message>
+        <source>Climbing</source>
+        <translation>Tırmanış</translation>
+    </message>
+    <message>
+        <source>Select the same sequential gearing profile as in Rouvy.</source>
+        <translation>Rouvy'dekiyle aynı sıralı vites profilini seçin.</translation>
+    </message>
+    <message>
+        <source>Use Zwift Right Controller Only</source>
+        <translation>Yalnızca sağ Zwift kontrolcüsünü kullan</translation>
+    </message>
+    <message>
+        <source>Doesn't require a Zwift unlock.</source>
+        <translation>Zwift kilidini açmak gerekmez.</translation>
     </message>
 </context>
 <context>
@@ -8326,6 +9682,10 @@ Varsayılan: A = -0.96, B = 1.33</translation>
     <message>
         <source>It shows 2 big gear buttons on the UI</source>
         <translation>Arayüzde 2 büyük vites düğmesi gösterir</translation>
+    </message>
+    <message>
+        <source>Tiles Options</source>
+        <translation>Kutucuk seçenekleri</translation>
     </message>
     <message>
         <source>Remaining Time/Row</source>

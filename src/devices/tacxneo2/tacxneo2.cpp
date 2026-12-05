@@ -64,20 +64,63 @@ void tacxneo2::writeCharacteristic(uint8_t *data, uint8_t data_len, const QStrin
     loop.exec();
 }
 
+int32_t tacxneo2::calibratedErgTrainerPower(int32_t target, double wattGain, double wattOffset,
+                                                  double bikePowerOffset, bool thinkX,
+                                                  bool externalPowerSensor, double trainerWatts,
+                                                  double externalWatts) {
+    // The Tacx protocol encodes the target in unsigned quarter-watts.
+    // Keep the original gain/offset conversion for all devices on this driver.
+    if (target <= 0)
+        return 0;
+
+    const double validGain = (wattGain > 0.0 && wattGain <= 2.0) ? wattGain : 1.0;
+    const double calibrated = ((target - wattOffset) / validGain) + bikePowerOffset;
+    int32_t trainerTarget = qRound(qBound(0.0, calibrated, 16383.0));
+
+    // ThinkRider's proprietary Tacx-style protocol can report its own power separately
+    // from an external power meter. Match their 5-second averages to maintain a stable
+    // correction when the requested power is resent. Never change native Tacx bikes.
+    if (thinkX && externalPowerSensor) {
+        trainerTarget = qBound(0, bike::powerTargetWithExternalSensorDelta(
+            trainerTarget, trainerWatts, externalWatts, 30.0), 16383);
+    }
+    return trainerTarget;
+}
+
 void tacxneo2::changePower(int32_t power) {
+    // Keep the QZ tile on the original target, not the physical trainer correction.
     RequestedPower = power;
 
-    if (power < 0)
-        power = 0;
+    QSettings settings;
+    const double wattGain =
+        settings.value(QZSettings::watt_gain, QZSettings::default_watt_gain).toDouble();
+    const double wattOffset =
+        settings.value(QZSettings::watt_offset, QZSettings::default_watt_offset).toDouble();
+    const double bikePowerOffset =
+        settings.value(QZSettings::bike_power_offset, QZSettings::default_bike_power_offset).toDouble();
+    const bool externalPowerSensor =
+        !settings.value(QZSettings::power_sensor_name, QZSettings::default_power_sensor_name)
+             .toString().startsWith(QStringLiteral("Disabled"));
+
+    // m_rawWatt: trainer only; m_watt: QZ-selected sensor (Assioma, etc.).
+    // Missing or invalid readings do not enable correction.
+    const int32_t trainerPower = calibratedErgTrainerPower(
+        power, wattGain, wattOffset, bikePowerOffset, THINK_X, externalPowerSensor,
+        m_rawWatt.average5s(), m_watt.average5s());
+    if (trainerPower != power) {
+        emit debug(QStringLiteral("ERG target calibrated: ") + QString::number(power) +
+                   QStringLiteral(" W -> ") + QString::number(trainerPower) + QStringLiteral(" W"));
+    }
+
     uint8_t p[] = {0xa4, 0x09, 0x4e, 0x05, 0x31, 0xff, 0xff, 0xff, 0xff, 0xff, 0x14, 0x02, 0x00};
-    p[10] = (uint8_t)((power * 4) & 0xFF);
-    p[11] = (uint8_t)((power * 4) >> 8);
+    p[10] = (uint8_t)((trainerPower * 4) & 0xFF);
+    p[11] = (uint8_t)((trainerPower * 4) >> 8);
     for (uint8_t i = 0; i < sizeof(p) - 1; i++) {
         p[12] ^= p[i]; // the last byte is a sort of a checksum
     }
 
     writeCharacteristic(p, sizeof(p), QStringLiteral("changePower"), false, false);
-    lastCommandErgMode = power > 0;
+    lastCommandErgMode = trainerPower > 0;
 }
 
 void tacxneo2::forceInclination(double inclination) {
@@ -953,15 +996,21 @@ void tacxneo2::serviceScanDone(void) {
 }
 
 void tacxneo2::errorService(QLowEnergyService::ServiceError err) {
-    QMetaEnum metaEnum = QMetaEnum::fromType<QLowEnergyService::ServiceError>();
-    emit debug(QStringLiteral("tacxneo2::errorService") + QString::fromLocal8Bit(metaEnum.valueToKey(err)) +
-               m_control->errorString());
+    const QMetaEnum metaEnum = QMetaEnum::fromType<QLowEnergyService::ServiceError>();
+    const char *key = metaEnum.valueToKey(err);
+    const QString errorName = key ? QString::fromLatin1(key)
+                                  : QStringLiteral("UnknownError(%1)").arg(static_cast<int>(err));
+    emit debug(QStringLiteral("tacxneo2::errorService") + errorName +
+               (m_control ? m_control->errorString() : QString()));
 }
 
 void tacxneo2::error(QLowEnergyController::Error err) {
-    QMetaEnum metaEnum = QMetaEnum::fromType<QLowEnergyController::Error>();
-    emit debug(QStringLiteral("tacxneo2::error") + QString::fromLocal8Bit(metaEnum.valueToKey(err)) +
-               m_control->errorString());
+    const QMetaEnum metaEnum = QMetaEnum::fromType<QLowEnergyController::Error>();
+    const char *key = metaEnum.valueToKey(err);
+    const QString errorName = key ? QString::fromLatin1(key)
+                                  : QStringLiteral("UnknownError(%1)").arg(static_cast<int>(err));
+    emit debug(QStringLiteral("tacxneo2::error") + errorName +
+               (m_control ? m_control->errorString() : QString()));
 }
 
 void tacxneo2::deviceDiscovered(const QBluetoothDeviceInfo &device) {

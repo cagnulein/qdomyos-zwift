@@ -1,5 +1,25 @@
 # Zwift and virtual gearing
 
+## Can I shift up and down with only one Zwift Click V2 right controller?
+
+Yes. When QZ connects directly to a **right Zwift Click V2** controller, its **Shift Up** button follows the existing **Right Shift Up** gear mapping, and its **B** button follows the existing **Right Shift Down** gear mapping. You do not need a second controller.
+
+1. Enable **Zwift Click** and **Use Zwift Right Controller Only** under **Accessories > Zwift Devices Options**, then restart QZ. This mode connects only the right Click V2 without requiring a Zwift unlock.
+2. In QZ's **Zwift Play / Click** gear-button mappings, set **Right Shift Up** to **Gear Up** and **Right Shift Down** to **Gear Down**.
+3. Press **Shift Up** to increase the virtual gear and **B** to decrease it. Confirm the change on QZ's Gears tile.
+4. You can select **Disabled**, **Gear Up**, or **Gear Down** independently for either mapping. The existing **Swap** setting reverses the directions.
+
+**Right Shift Down** is reused for Click V2's **B** button. The right-only option is disabled by default, preserving the original discovery and button handling when off. It applies to the right Click V2 identified by its manufacturer data, not every Zwift Play/Ride controller. If **Get Gears from Zwift** is enabled, pair Click with Zwift instead of QZ; see the separate guidance below.
+
+When QZ connects directly to the **right Click V2**, it can reboot the controller proactively with a single reset command after about 55 seconds without an incoming controller notification. QZ then reconnects and restores the BLE subscriptions and handshake. This is a workaround for the controller's idle timeout, **not** a continuously maintained connection: a gear change during the short reboot may be missed. The idle reset and reconnect workaround only runs when **Use Zwift Right Controller Only** is enabled. The behavior is awaiting hardware validation; if it fails, send a debug log covering at least two minutes idle and the reconnect.
+
+
+## Can I use keyboard shortcuts to change QZ virtual gears?
+
+Yes. When QZ is running on a computer with a keyboard, open **QZ Settings > Tiles > Keyboard Shortcuts**, enable keyboard shortcuts, and assign keys to **Gears +** and **Gears -**. Pressing those keys changes QZ's virtual gear in the same way as the on-screen gear controls.
+
+The shortcut fields are available in QZ's current settings UI, and the assigned keys invoke QZ's gear-increase and gear-decrease actions. This controls QZ's virtual gearing; it does not send a gear command directly to ROUVY.
+
 ## Zwift Click v2 disconnects or freezes about one minute after QZ connects on iOS. What should I try?
 
 When using the Zwift Click v2 handshake workaround on iOS, do not leave the official Zwift app as soon as the controllers first appear connected.
@@ -11,6 +31,57 @@ When using the Zwift Click v2 handshake workaround on iOS, do not leave the offi
 In confirmed support cases, waiting about three minutes in Zwift before continuing prevented the Click v2 controllers from freezing or disconnecting after roughly 60 seconds in QZ. In a separate confirmed case, performing the pairing/unlock step in the full Zwift app worked after using Zwift Companion had not resolved the issue.
 
 An active Zwift subscription is not required for this handshake procedure; a Zwift account that can reach the pairing flow is sufficient.
+
+## Why can't Zwift find QZ or Wahoo KICKR 0000 when QZ is in the background on iOS?
+
+On iPhone, **initial discovery** of QZ's virtual trainer can behave differently from keeping an **already-paired** connection alive. If Zwift's pairing screen does not list **QZ** (Bluetooth) or **Wahoo KICKR 0000** (Wahoo Direct Connect / Wi-Fi), try this confirmed workaround:
+
+1. Open QZ on the iPhone and make sure it has connected to the physical trainer. Enable the virtual-device transport you want to use.
+2. For a **two-device setup**, **leave QZ in the foreground** while opening Zwift's pairing screen on the receiving device.
+3. When QZ / Wahoo KICKR 0000 appears, pair it to Zwift as the appropriate **Power Source** and **Controllable** device (and cadence if offered).
+4. Only after pairing succeeds, put QZ in the background. With **iOS Background Keep Alive** enabled under **Experimental Settings**, check that power, resistance control and any virtual shifting still work during a short test.
+
+**Why:** iOS does not advertise a Bluetooth peripheral's local name when its app is in the background, and background service UUID discovery is restricted. Wahoo Direct Connect uses **Bonjour/mDNS over Wi-Fi**, not BLE advertising, but its discovery responses also depend on QZ being allowed to execute and access the local network. **iOS Background Keep Alive may help keep an established session running; it is not a guarantee that Zwift can discover a new virtual trainer in the background.** In a confirmed support report, existing Zwift pairing worked with QZ backgrounded, but first-time discovery required returning QZ to the foreground, even with Keep Alive enabled.
+
+This concerns the **virtual trainer's discovery**, not the separate Zwift Click v2 controller keepalive/handshake.
+
+For the **newer QZ iOS beta**, QZ and Zwift can also run **on the same iPhone or iPad** by enabling **Experimental Settings > iOS Background Keep Alive**. See the [iOS same-device FAQ](ios.md); the initial-discovery caution above still applies.
+
+## Zwift on Windows cannot find QZ as Wahoo KICKR 0000 over Wi-Fi. What should I try?
+
+When QZ is connected to the physical trainer but Zwift on Windows lists only the phone's Bluetooth device name, or cannot connect to that entry, check the **Wahoo Direct Connect (DIRCON) Wi-Fi** path separately. The phone's Bluetooth name and **Wahoo KICKR 0000** are different virtual-trainer transports.
+
+1. Keep QZ connected to the physical trainer with live power/cadence, enable **Experimental Settings > Wahoo DIRCON**, and leave QZ running in the foreground. Put the phone and Windows PC on the same local Wi-Fi/LAN; temporarily disable a phone VPN if present.
+2. On Windows, open Command Prompt and run the following command. If `dns-sd` is unavailable, install Apple's **Bonjour Print Services for Windows** and retry:
+
+   ```cmd
+   dns-sd -B _wahoo-fitness-tnp._tcp local.
+   ```
+
+3. Allow roughly 30 seconds for discovery. If a Wahoo KICKR service appears, note its **exact instance name**, press Ctrl+C, and resolve it (replace the example with the name actually listed):
+
+   ```cmd
+   dns-sd -L "Wahoo KICKR 0000" _wahoo-fitness-tnp._tcp local.
+   ```
+
+   This displays the advertised host and TCP port. If no service appears, investigate the local network's Bonjour/mDNS discovery (including Wi-Fi isolation and local security software) rather than assuming the Bluetooth entry is the Wi-Fi trainer.
+4. If Bonjour discovers the service but **Zwift does not show Wahoo KICKR 0000**, fully close Zwift, temporarily **turn off Bluetooth on the Windows PC**, reopen Zwift, and allow up to a couple of minutes for its pairing search. On Zwift's full device list, look for **Wahoo KICKR 0000** and pair it as **Power Source** and **Controllable**, then test live power and resistance.
+5. **Turn Windows Bluetooth back on** and restart Zwift to verify that the Wi-Fi pairing still works, especially if you use Bluetooth accessories. This is a temporary comparison, not a recommendation to ride with Bluetooth permanently disabled.
+
+**Confirmed support result:** On a QZ Android-phone-to-Windows setup, Zwift initially saw only the phone's Bluetooth name despite DIRCON being enabled; reinstalling Zwift had not helped. After the `dns-sd` checks and one Zwift restart with Windows Bluetooth off, Wahoo KICKR 0000 appeared after about two minutes and worked in a ride. A subsequent restart with Bluetooth restored found the trainer almost immediately.
+
+**The root cause is unproven.** Stale discovery or cached state is a possibility, but the result does **not** establish that `dns-sd` flushes a cache or that toggling Bluetooth alone fixes every case. See [DIRCON/Wi-Fi diagnostic intake](../support-diagnostics/virtual-device-settings.md) if discovery, TCP reachability, or pairing still fails.
+
+## Zwift says my trainer does not support virtual shifting, but Zwift Click V2 steering and navigation work. What should I try?
+
+If Zwift Click V2 is paired to Zwift and its steering and menu buttons work, but shifting triggers a message that the trainer does not support virtual shifting, check the virtual trainer connection before resetting or reinstalling QZ.
+
+1. Connect the physical trainer to QZ and confirm live metrics.
+2. Enable **Experimental Settings > Wahoo DIRCON** and **Zwift Options > Get Gears from Zwift** in QZ, then restart QZ if needed. Keep the Click V2 controllers paired directly to Zwift, not QZ (disable QZ's direct Click/Play controller options).
+3. Keep the QZ device and the Zwift computer on the same local network. In Zwift's pairing screen, unpair the existing Power Source and Controllable entries, select **All**, and choose **Wahoo KICKR 0000** over Wi-Fi/DIRCON for both roles, rather than the phone's Bluetooth entry or the physical trainer.
+4. Test virtual shifting in a free ride. If the Wi-Fi trainer is missing, follow the [Windows DIRCON discovery troubleshooting](#zwift-on-windows-cannot-find-qz-as-wahoo-kickr-0000-over-wi-fi-what-should-i-try) above.
+
+**Confirmed fix (December 2026):** A rider using a Wahoo KICKR v5, QZ 2.22.0 on Samsung Android, Zwift 1.126.0 on Windows and Zwift Click V2 reported that enabling both settings and selecting Wahoo KICKR 0000 over Wi-Fi restored virtual shifting completely. No QZ reinstall, settings reset or new build was reported as necessary. This confirms the combined configuration, not which individual setting or connection caused the original failure.
 
 ## QZ and Zwift show different virtual gear numbers. How can I keep them aligned?
 
@@ -24,6 +95,8 @@ When QZ is handling a custom virtual gear table and Zwift is also showing its vi
 The alignment logic is active when both the custom gear table and the Zwift gear-alignment setting are enabled. QZ then reads the current gear from its virtual bike and synchronizes the local gear to it.
 
 If QZ stops at a smaller number of gears while Zwift continues higher, check the selected custom gear profile as well as **Align Gear**. In a confirmed support case, gear alignment made QZ and Zwift shift together, and selecting the 24-step Reality Bender profile resolved the remaining mismatch in available gear range.
+
+If climbing feels unexpectedly hard even in Zwift's lowest gear, enable the **Gears** tile in QZ and compare both gear numbers before changing resistance gains. In a confirmed Wahoo KICKR case, Zwift showed gear 1 while QZ was actually using gear 14; matching the 24-gear configuration and synchronizing the gears restored normal shifting. If Zwift starts a ride in gear 8 but QZ starts in gear 1, set **Default Gear** in QZ's **Bike Options** to match the starting gear (8 in this setup). Check the two displays again at the beginning of the next ride.
 
 ## Zwift auto-incline works for one rider account but not another. Can QZ support multiple Zwift accounts?
 
@@ -59,6 +132,21 @@ For a KICKR setup where the goal is to reproduce real chainring/cassette ratios,
 **Virtual Wheel Size** is the base circumference used in the calculation. Start by configuring the correct physical reference gear and virtual gear table first; use Virtual Wheel Size only if you intentionally want to scale the overall gearing feel.
 
 This physical reference does not need to change when switching between training apps such as Zwift and ROUVY, as long as the bike remains in the same mechanical gear.
+
+## My Wahoo KICKR gearing feels different in other apps after using QZ. How can I restore it?
+
+With **Without Wheel Diameter Protocol** disabled, QZ writes a calculated wheel circumference to a compatible Wahoo KICKR when connecting and can update it when virtual gears change. The trainer can retain that value after QZ closes, which may change the gearing feel in other apps.
+
+To stop QZ changing the stored circumference and reset it:
+
+1. In **QZ Settings > Bike Options > Wahoo Options**, enable **Without Wheel Diameter Protocol**. QZ then handles virtual shifting through grade-based control rather than wheel-circumference writes.
+2. **Connect the trainer to QZ** and confirm it is connected.
+3. In the Wahoo virtual-gearing settings, tap **Restore Default Setting to the Trainer**. This writes a fixed **2070 mm** circumference to the trainer; it **does not recover your previously stored value**.
+4. Check the gearing again in the other training app.
+
+**Important:** The restore button only sends a command while a compatible Wahoo trainer is connected to QZ. If it is disconnected, the button silently does nothing. If you want to set a particular circumference instead, some riders report adjusting wheel size in the **Wahoo app's trainer settings**.
+
+On newer QZ versions, the first connection can ask whether QZ may change the trainer's wheel circumference. Choosing **No** enables **Without Wheel Diameter Protocol**; choosing **Yes** allows the usual circumference-based virtual gears. Selecting No does *not* itself reset any value left on the trainer from an earlier session.
 
 ## Zwift Ride or Play shifts more than one virtual gear per press. What can I try?
 
@@ -187,3 +275,18 @@ QZ alone can show and record workout metrics and control the trainer; a virtual-
 If you are currently using **Zwift** rather than MyWhoosh, check QZ's **Experimental Settings** for an enabled **MyWhoosh compatibility** option. Disable that option, save the settings, restart QZ and reconnect Zwift, then test automatic incline on a short route.
 
 A rider explicitly confirmed that **Zwift automatic inclination started working again after disabling the MyWhoosh option**. This is a targeted workaround for a setup where the MyWhoosh option was enabled; it does not imply that every Zwift incline problem is caused by that setting. Re-enable MyWhoosh-specific functionality when you switch back to a MyWhoosh workflow that requires it.
+
+## Both buttons on my right-hand Zwift Click V2 shift up in QZ. What should I check?
+
+If your build offers **Right Controller Only** mode and it is already enabled, keep it enabled and check the separate button mappings under **Settings > Accessories > Zwift Options**. Set **Right Shifter Up (RS1)** to **Gear Up** and **Right Shifter Down (RS2)** to **Gear Down**, then restart QZ. If both mappings are set to **Gear Up**, both actions increase the virtual gear. Correcting these mappings restored up/down shifting in a confirmed right-hand Click V2 setup.
+
+## QZ detects my Click presses, but my Saris/CycleOps Hammer H2 does not change resistance. What setup worked?
+
+For this trainer, try the confirmed **Zwift-connected** setup rather than judging control only from a standalone QZ test:
+
+1. Keep QZ's **Saris/CycleOps Hammer trainer** option enabled.
+2. Under **Settings > Bike Options > Wahoo Options**, enable **Without Wheel Diameter Protocol**, then fully restart QZ.
+3. Connect the H2 and Click to QZ. In Zwift, select **QZ's virtual trainer** as both **Power Source** and **Controllable / Resistance**, not the physical H2 directly.
+4. Pedal in a free ride and check physical effort both when shifting QZ gears and when the route changes gradient.
+
+An H2 rider explicitly confirmed working virtual shifts and hill resistance with this setup after standalone QZ gear/resistance tests still failed. The current driver uses a different control path when a training app is connected; enabling the setting alone does not establish that standalone resistance control works. This is a confirmed H2 workaround, not a recommendation to change every Wahoo/Saris trainer's configuration.
