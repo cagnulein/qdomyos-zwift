@@ -105,7 +105,7 @@ TEST(BkoolCadence, SmartProFamilyUsesCorrectedCadencePolicy) {
 
 TEST(BkoolCadence, SmartPro3RealWheelSequenceDoesNotOverrideCustomCadence) {
     // Physical BkoolSmartPro3 (Zycle ZPro), QZ debug trace 2026-08-31:
-    // received 0x2A63 and f03ee006, lines 1556/1566, 4820/4832,
+    // received 0x2A63 and f03ee006, lines 1556/1574, 4820/4832,
     // 4871/4884, 7386/7398 and 7428/7445. No virtual-bike packets.
     const bool corrected = prefersCustomCadence(QStringLiteral("BkoolSmartPro3"));
     ASSERT_TRUE(corrected);
