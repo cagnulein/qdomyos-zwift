@@ -59,13 +59,21 @@ wahookickrsnapbike::wahookickrsnapbike(bool noWriteResistance, bool noHeartServi
             return;
         }
 
+        if (currentWriteIsFastGrade) {
+            // A local timeout does not cancel the underlying BLE write. Never
+            // release the gate and enqueue more writes on a stalled connection.
+            emit debug(QStringLiteral("KICKR fast grade BLE write completion timeout; reconnecting"));
+            fastGradeTimer->stop();
+            writeQueue.clear();
+            // Keep the gate closed until controllerStateChanged resets it.
+            if (m_control && m_control->state() != QLowEnergyController::UnconnectedState)
+                m_control->disconnectFromDevice();
+            return;
+        }
+
         isWriting = false;
         currentWriteWaitingForResponse = false;
         currentWriteInfo.clear();
-        if (currentWriteIsFastGrade) {
-            emit debug(QStringLiteral("KICKR fast grade BLE write completion timeout"));
-            currentWriteIsFastGrade = false;
-        }
         processWriteQueue();
     });
 
@@ -148,6 +156,11 @@ void wahookickrsnapbike::processWriteQueue() {
         return;
     }
 
+    // Do not submit a write on the old connection during experimental recovery.
+    if (experimentalFastGradeEnabled && WAHOO_KICKR && !KICKR_BIKE && !KICKR_SNAP &&
+        (!m_control || m_control->state() != QLowEnergyController::DiscoveredState))
+        return;
+
     // Rate-limit actual sends, not requests. The queue continues coalescing grades while waiting.
     if (writeQueue.head().experimentalFastGrade && lastFastGradeSent.isValid()) {
         const qint64 remaining = 250 - lastFastGradeSent.elapsed();
@@ -179,6 +192,11 @@ void wahookickrsnapbike::processWriteQueue() {
         emit debug(QStringLiteral("KICKR fast grade TX ") + writeBuffer->toHex(' ') +
                    QStringLiteral(" (4 Hz max; no device ACK gate)"));
     }
+    // Arm the experimental timer before submitting the BLE write, so even a
+    // synchronous completion cannot leave a stale timeout behind.
+    if (currentWriteIsFastGrade)
+        writeTimeoutTimer->start(3000);
+
     // Write the characteristic
     gattPowerChannelService->writeCharacteristic(gattWriteCharacteristic, *writeBuffer);
 
@@ -186,8 +204,9 @@ void wahookickrsnapbike::processWriteQueue() {
         debug(" >> " + writeBuffer->toHex(' ') + " // " + request.info);
     }
 
-    // Start timeout timer (1000ms as before, longer than domyostreadmill)
-    writeTimeoutTimer->start(1000);
+    // Preserve the existing timeout for every non-experimental command.
+    if (!request.experimentalFastGrade)
+        writeTimeoutTimer->start(1000);
 
     // Note: The actual completion will be signaled by:
     // - characteristicWritten (if wait_for_response = false)
@@ -984,7 +1003,9 @@ void wahookickrsnapbike::characteristicWritten(const QLowEnergyCharacteristic &c
 
     // Ignore unrelated or late BLE write completions in the experiment.
     if (experimentalFastGradeEnabled && (!isWriting || !writeBuffer || newValue != *writeBuffer ||
-        characteristic.uuid() != gattWriteCharacteristic.uuid()))
+        characteristic.uuid() != gattWriteCharacteristic.uuid() ||
+        (currentWriteIsFastGrade && (!m_control || m_control->state() != QLowEnergyController::DiscoveredState ||
+                                    sender() != gattPowerChannelService))))
         return;
     // If the current write is NOT waiting for a response, we can process the next one
     if (!currentWriteWaitingForResponse) {
