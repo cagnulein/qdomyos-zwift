@@ -15,7 +15,7 @@ This directory contains reusable diagnostic intake guidance for QZ support. It f
 - [Rower telemetry and protocol intake](rower-telemetry.md)
 - [Test and beta build verification](test-builds.md)
 - [Profiles and settings storage](profiles.md)
-- [GPX and training program control](training-programs.md)
+- [GPX and training program control](training-programs.md), including [Garmin planned-workout download intake](training-programs.md#garmin-connect-login-succeeds-but-a-planned-workout-does-not-appear)
 - [Treadmill control diagnostics](treadmill-controls.md)
 - [Virtual device settings diagnostics](virtual-device-settings.md)
 - [Virtual profile diagnostic intake](virtual-profile-intake.md)
