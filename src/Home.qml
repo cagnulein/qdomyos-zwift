@@ -1780,9 +1780,12 @@ HomeForm {
                             fillMode: Image.PreserveAspectFit
                             smooth: true
                             visible: modernTile.presetName !== "" && settings.theme_tile_icon_enabled
-                            // the ink of the button; on the type, not on visible (QTBUG-91272: a layer
-                            // dropped while a press is delivered crashes Qt 5)
-                            layer.enabled: modernTile.presetName !== ""
+                            Accessible.ignored: true
+                            // a one-colour icon in the ink of the button, a coloured one (watt, resistance)
+                            // as it is, as on a card - filled, the watt would be a blank triangle; on the
+                            // type, not on visible (QTBUG-91272: a layer dropped while a press is delivered
+                            // crashes Qt 5)
+                            layer.enabled: modernTile.presetName !== "" && monoTileIcon(source)
                             layer.effect: ColorOverlay { color: modernTile.buttonInk }
                         }
                         Text {
@@ -1797,6 +1800,8 @@ HomeForm {
                             font.pixelSize: 13 * modernTile.zoom
                             font.weight: Font.Medium
                             elide: Text.ElideRight
+                            // the type is in the description of the button
+                            Accessible.ignored: true
                         }
                         // the label: large under the header of a preset (the place of the value of a card,
                         // 34 from the top, to 10 above the bottom); on the other buttons as before - 20 in
@@ -1813,7 +1818,12 @@ HomeForm {
                             fontSizeMode: headed ? Text.Fit : Text.FixedSize
                             minimumPixelSize: 12
                             font.bold: true
-                            wrapMode: Text.WordWrap
+                            // a preset label in one line, smaller on a narrow tile ("12 km/h" broke in two
+                            // with WordWrap and Fit); the other buttons wrap as before
+                            wrapMode: headed ? Text.NoWrap : Text.WordWrap
+                            elide: headed ? Text.ElideRight : Text.ElideNone
+                            // the name of the button is its label (Accessible.name)
+                            Accessible.ignored: true
                             horizontalAlignment: Text.AlignHCenter
                             verticalAlignment: Text.AlignVCenter
                         }
@@ -1875,7 +1885,10 @@ HomeForm {
                         width: 28 * modernInfo.s
                         height: width
                         radius: width / 2
-                        color: Qt.tint(window.ui.surface, window.ui.alpha(window.ui.accent, 0.16))
+                        // on a preset with the tonal fill of the same colour: a stronger tone, or only
+                        // the "i" would be seen
+                        color: Qt.tint(window.ui.surface, window.ui.alpha(window.ui.accent,
+                                                                          modernTile.tonalButton ? 0.32 : 0.16))
                         // "i" of a dot and a bar: the icon font has the info sign only in a circle
                         Rectangle {
                             anchors.horizontalCenter: parent.horizontalCenter
