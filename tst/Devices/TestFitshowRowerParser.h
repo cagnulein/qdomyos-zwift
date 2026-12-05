@@ -96,3 +96,25 @@ TEST(FitshowRowerDistance, ConsecutiveSessionsPauseResetAndReconnect) {
     EXPECT_EQ(tracker.update(500, 530000, true), 0u);
     EXPECT_EQ(tracker.update(510, 535000, true), 10u);
 }
+
+
+TEST(FitshowRowerPower, EstimatesOnlyKnownUnreliableModel) {
+    EXPECT_TRUE(fitshowrower::usesEstimatedPower(QStringLiteral("FS-4B6400")));
+    EXPECT_TRUE(fitshowrower::usesEstimatedPower(QStringLiteral("fs-4b6400")));
+    EXPECT_FALSE(fitshowrower::usesEstimatedPower(QStringLiteral("FS-442900")));
+    EXPECT_FALSE(fitshowrower::usesEstimatedPower(QStringLiteral("FS-123456")));
+    // 500m in 120 seconds (15 km/h): approximately 202.55 W.
+    EXPECT_NEAR(fitshowrower::estimatedPower(15.0, true), 202.5463, 0.001);
+    EXPECT_NEAR(fitshowrower::estimatedPower(7.5, true), 25.3183, 0.001);
+    EXPECT_DOUBLE_EQ(fitshowrower::estimatedPower(0, true), 0);
+    EXPECT_DOUBLE_EQ(fitshowrower::estimatedPower(-1, true), 0);
+    EXPECT_DOUBLE_EQ(fitshowrower::estimatedPower(31, true), 0);
+    EXPECT_DOUBLE_EQ(fitshowrower::estimatedPower(15, false), 0);
+    fitshowrower::DistanceTracker tracker;
+    tracker.update(0, 0, true);
+    tracker.update(10, 5000, true);
+    EXPECT_NEAR(fitshowrower::estimatedPower(tracker.speed(5000), true), 22.4, 0.001);
+    EXPECT_DOUBLE_EQ(fitshowrower::estimatedPower(tracker.speed(15001), true), 0);
+    tracker.resetSpeed();
+    EXPECT_DOUBLE_EQ(fitshowrower::estimatedPower(tracker.speed(5000), true), 0);
+}

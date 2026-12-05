@@ -65,8 +65,8 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
                    QZSettings::default_powr_sensor_running_cadence_half_on_strava)
             .toBool();
     // Apply the same cadence conversion to FIT records and session summaries.
-    const auto cadenceForFit = [powr_sensor_running_cadence_half_on_strava](uint8_t cadence) -> uint8_t {
-        return powr_sensor_running_cadence_half_on_strava ? cadence / 2 : cadence;
+    const auto cadenceForFit = [powr_sensor_running_cadence_half_on_strava, type](uint8_t cadence) -> uint8_t {
+        return powr_sensor_running_cadence_half_on_strava && type != ROWING ? cadence / 2 : cadence;
     };
     std::list<fit::RecordMesg> records;
     fit::Encode encode(fit::ProtocolVersion::V20);
@@ -680,7 +680,7 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
         sessionMesg.SetMaxHeartRate(max_hr);
         sessionMesg.SetMinHeartRate(min_hr);
     }
-    if (cadence_count > 0 && type != ROWING) {
+    if (cadence_count > 0) {
         sessionMesg.SetAvgCadence((uint8_t)(cadence_sum / cadence_count));
         sessionMesg.SetMaxCadence(max_cadence);
     }
@@ -1030,6 +1030,25 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
         }
     }
 
+    const bool hasRowingStrokes = type == ROWING && session.last().totalStrokes > 0;
+    uint32_t lastLapStrokes = 0;
+    double lapCadenceSum = 0;
+    uint32_t lapCadenceCount = 0;
+    uint8_t lapMaxCadence = 0;
+    const auto setRowingLapFields = [&](fit::LapMesg &lap, uint32_t strokes) {
+        if (type != ROWING) return;
+        lap.SetSubSport(FIT_SUB_SPORT_INDOOR_ROWING);
+        if (hasRowingStrokes)
+            lap.SetTotalCycles(strokes >= lastLapStrokes ? strokes - lastLapStrokes : strokes);
+        if (lapCadenceCount) {
+            lap.SetAvgCadence(static_cast<uint8_t>(lapCadenceSum / lapCadenceCount));
+            lap.SetMaxCadence(lapMaxCadence);
+        }
+        lastLapStrokes = strokes;
+        lapCadenceSum = 0;
+        lapCadenceCount = 0;
+        lapMaxCadence = 0;
+    };
     uint32_t lastLapTimer = 0;
     double lastLapOdometer = startingDistanceOffset;
     double lapCoreTempSum = 0;
@@ -1056,6 +1075,14 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
         // fit::DateTime date((time_t)session.at(i).time.toSecsSinceEpoch());
         newRecord.SetHeartRate(sl.heart);
         newRecord.SetCadence(cadenceForFit(sl.cadence));
+        if (type == ROWING) {
+            if (hasRowingStrokes) newRecord.SetTotalCycles(sl.totalStrokes);
+            if (sl.cadence > 0) {
+                lapCadenceSum += sl.cadence;
+                ++lapCadenceCount;
+                lapMaxCadence = qMax(lapMaxCadence, sl.cadence);
+            }
+        }
         newRecord.SetDistance((sl.distance - startingDistanceOffset) * 1000.0); // meters
         newRecord.SetSpeed(sl.speed / 3.6);                                     // meter per second
         newRecord.SetPower(sl.watt);
@@ -1177,6 +1204,7 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
             lastLapOdometer = sl.distance;
 
             fit::LapMesg lapMesgToWrite(lapMesg);
+            setRowingLapFields(lapMesgToWrite, sl.totalStrokes);
             if (lapCoreTempCount > 0) {
                 addCoreTemperatureSummaryFields(lapMesgToWrite,
                                                 lapAvgCoreTemperatureFieldDesc,
@@ -1208,6 +1236,7 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
     lapMesg.SetLapTrigger(FIT_LAP_TRIGGER_SESSION_END);
     lapMesg.SetMessageIndex(lap_index++);
     fit::LapMesg lapMesgToWrite(lapMesg);
+    setRowingLapFields(lapMesgToWrite, session.last().totalStrokes);
     if (lapCoreTempCount > 0) {
         addCoreTemperatureSummaryFields(lapMesgToWrite,
                                         lapAvgCoreTemperatureFieldDesc,
