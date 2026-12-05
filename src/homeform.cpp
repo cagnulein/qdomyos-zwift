@@ -12262,14 +12262,26 @@ void homeform::android_notification_apply(bool enabled) {
 }
 
 // Android 16 and newer: the text of the Live Update chip for a metric of bluetoothdevice::metrics() - the number
-// and a short unit, only the number when both do not fit in the ~7 characters the chip shows. Empty when there is
-// no value (no heart rate sensor, speed 0) and for the time metrics: the chip shows the stopwatch then
+// and a short unit, only the number when both do not fit in the 7 characters suggested for the chip text. The time
+// metrics as "mm:ss" or "h:mm:ss"; no value (no heart rate sensor, speed 0) - the workout time. Never empty: without a
+// text AOSP shows the stopwatch, but OxygenOS (Live Alerts) shows the notification title, cut
 QString homeform::androidLiveUpdateChipText(bluetoothdevice *device, const QString &metric, bool miles) {
     const int chipLength = 7;
     const double unitConversion = miles ? 0.621371 : 1.0;
+    auto timeText = [](const QTime &time) {
+        return time.toString(time.hour() > 0 ? QStringLiteral("h:mm:ss") : QStringLiteral("mm:ss"));
+    };
     QString number;
     QString withUnit;
-    if (metric == QLatin1String("Heart Rate")) {
+    if (metric == QLatin1String("Elapsed")) {
+        number = timeText(device->elapsedTime());
+    } else if (metric == QLatin1String("Moving Time")) {
+        number = timeText(device->movingTime());
+    } else if (metric == QLatin1String("Lap Elapsed")) {
+        number = timeText(device->lapElapsedTime());
+    } else if (metric == QLatin1String("Date Time")) {
+        number = QTime::currentTime().toString(QStringLiteral("HH:mm"));
+    } else if (metric == QLatin1String("Heart Rate")) {
         const double heart = device->currentHeart().value();
         if (heart > 0) {
             number = QString::number(heart, 'f', 0);
@@ -12301,8 +12313,7 @@ QString homeform::androidLiveUpdateChipText(bluetoothdevice *device, const QStri
         }
     } else {
         // the rest as their tiles show them (filled for each kind of machine by update(), a second behind): the
-        // machine's own value (metricValueForSetting() is 0 for most of them on a treadmill or a rower). The time
-        // metrics are not here: the chip shows the stopwatch
+        // machine's own value (metricValueForSetting() is 0 for most of them on a treadmill or a rower)
         DataObject *tile = nullptr;
         if (metric == QLatin1String("Inclination"))
             tile = inclination;
@@ -12353,6 +12364,8 @@ QString homeform::androidLiveUpdateChipText(bluetoothdevice *device, const QStri
     }
     if (!withUnit.isEmpty() && withUnit.length() <= chipLength)
         return withUnit;
+    if (number.isEmpty())
+        return timeText(device->elapsedTime());
     return number;
 }
 
@@ -12453,7 +12466,7 @@ void homeform::updateAndroidNotification(QSettings &settings) {
     const QString text = values.join(separator);
 
     // Android 16 and newer: a Live Update chip in the status bar during a workout, not before Start or after Stop.
-    // Its text: on pause the word, else the chosen metric; empty - the system shows the stopwatch
+    // Its text: on pause the word, else the chosen metric, or the workout time without a value
     const bool liveUpdate = !stopped;
     QString chip;
     if (stopped) {
