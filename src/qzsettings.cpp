@@ -1396,6 +1396,8 @@ const QString QZSettings::history_chart_heart_distribution_order = QStringLitera
 const QString QZSettings::history_chart_power_curve_order = QStringLiteral("history_chart_power_curve_order");
 const QString QZSettings::history_chart_pace_order = QStringLiteral("history_chart_pace_order");
 
+const QString QZSettings::proform_treadmill_generic = QStringLiteral("proform_treadmill_generic");
+
 QVariant allSettings[][2] = {
     {QZSettings::cryptoKeySettingsProfiles, QZSettings::default_cryptoKeySettingsProfiles},
     {QZSettings::bluetooth_no_reconnection, QZSettings::default_bluetooth_no_reconnection},
@@ -2508,6 +2510,7 @@ QVariant allSettings[][2] = {
     {QZSettings::shimano_di2_controller, QZSettings::default_shimano_di2_controller},
     {QZSettings::shimano_di2_swap, QZSettings::default_shimano_di2_swap},
     {QZSettings::zwift_right_controller_only, QZSettings::default_zwift_right_controller_only},
+    {QZSettings::proform_treadmill_generic, QZSettings::default_proform_treadmill_generic},
 };
 
 // Keep the count in sync with the actual array entries when new settings are added.

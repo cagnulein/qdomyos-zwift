@@ -3583,6 +3583,9 @@ class QZSettings {
     static const QString zwift_right_controller_only;
     static constexpr bool default_zwift_right_controller_only = false;
 
+    static const QString proform_treadmill_generic;
+    static constexpr bool default_proform_treadmill_generic = false;
+
     /**
      * @brief Write the QSettings values using the constants from this namespace.
      * @param showDefaults Optionally indicates if the default should be shown with the key.
