@@ -86,50 +86,73 @@ TEST(BkoolCadence, NonFitnessBikeRetainsLegacyWheelAndCustomCadenceBehavior) {
     EXPECT_EQ(legacy.cadenceCounter.revolutions, 35u);
     EXPECT_FALSE(legacy.emptyCrankFields);
 
-    // Legacy devices may report 200+ rpm; do not silently change their
-    // existing 255rpm upper bound while fixing the BKOOLFITNESSBIKE.
+    // Other devices retain their legacy acceptance; do not silently change their
+    // existing 255rpm upper bound while fixing Smart Bike v1 and Smart Pro.
     EXPECT_NEAR(parseCustomCadence(QByteArray::fromHex("0400701d13"), false),
                 0x1d70 / 36.0, 0.0001);
 }
 
 
-TEST(BkoolCadence, SmartPro3RealWheelSequencePreservesLegacyPublication) {
-    // Received 0x2A63 frames from a Zycle ZPro advertising BkoolSmartPro3
-    // (2026-08-31 QZ debug trace, lines 1556, 1606, 1648, 4820, 4871).
-    // These are wheel-derived values, NOT measured pedal cadence.
-    const PowerSample a = parsePowerSample(
-        QByteArray::fromHex("3000050006000000001000000000"), 0x30, 4, false);
-    const PowerSample b = parsePowerSample(
-        QByteArray::fromHex("300005000e000000002000000000"), 0x30, 4, false);
-    const PowerSample c = parsePowerSample(
-        QByteArray::fromHex("3000030012000000003000000000"), 0x30, 4, false);
-    ASSERT_TRUE(a.hasCadenceCounter);
-    ASSERT_TRUE(b.hasCadenceCounter);
-    ASSERT_TRUE(c.hasCadenceCounter);
-    EXPECT_TRUE(b.cadenceCounter.isWheel);
-    EXPECT_TRUE(b.hasPublicationCounter);
-    EXPECT_EQ(b.publicationCounter.revolutions, 14u);
-    EXPECT_EQ(b.publicationCounter.eventTime, 0x2000);
-    EXPECT_DOUBLE_EQ(cadenceFromCounters(a.cadenceCounter, b.cadenceCounter, 0.0), 240.0);
-    EXPECT_DOUBLE_EQ(cadenceFromCounters(b.cadenceCounter, c.cadenceCounter, 0.0), 120.0);
-
-    const PowerSample before = parsePowerSample(
-        QByteArray::fromHex("3000230061030000fef700000000"), 0x30, 4, false);
-    const PowerSample after = parsePowerSample(
-        QByteArray::fromHex("300023009d030000fe0700000000"), 0x30, 4, false);
-    ASSERT_TRUE(before.hasCadenceCounter);
-    ASSERT_TRUE(after.hasCadenceCounter);
-    // Timer wraps while the wheel count advances normally.
-    EXPECT_DOUBLE_EQ(cadenceFromCounters(before.cadenceCounter, after.cadenceCounter, 0.0), 1800.0);
-    EXPECT_NEAR(parseCustomCadence(QByteArray::fromHex("05004d0200"), false),
-                589.0 / 36.0, 0.0001);
-    EXPECT_DOUBLE_EQ(parseCustomCadence(QByteArray::fromHex("0000000000"), false), 0.0);
+TEST(BkoolCadence, SmartProFamilyUsesCorrectedCadencePolicy) {
+    EXPECT_TRUE(prefersCustomCadence(QStringLiteral("BKOOLSMARTPRO")));
+    EXPECT_TRUE(prefersCustomCadence(QStringLiteral("BkoolSmartPro2")));
+    EXPECT_TRUE(prefersCustomCadence(QStringLiteral("BkoolSmartPro3")));
+    EXPECT_TRUE(prefersCustomCadence(QStringLiteral("BKOOLFITNESSBIKE")));
+    EXPECT_FALSE(prefersCustomCadence(QStringLiteral("OTHERBIKE")));
+    EXPECT_LT(parseCustomCadence(QByteArray::fromHex("0400701d13"),
+                                  prefersCustomCadence(QStringLiteral("BkoolSmartPro2"))), 0.0);
 }
 
-TEST(BkoolCadence, SmartPro3RealWheelResetMustNotProduceUnsignedSpike) {
-    // Same physical trace, lines 7386 and 7428: wheel count resets from
-    // 3068 to zero while event time advances by 2048 ticks and power stops.
-    // Legacy signed/double subtraction rejected a negative cadence.
+TEST(BkoolCadence, SmartPro3RealWheelSequenceDoesNotOverrideCustomCadence) {
+    // Physical BkoolSmartPro3 (Zycle ZPro), QZ debug trace 2026-08-31:
+    // received 0x2A63 and f03ee006, lines 1556/1566, 4820/4832,
+    // 4871/4884, 7386/7398 and 7428/7445. No virtual-bike packets.
+    const bool corrected = prefersCustomCadence(QStringLiteral("BkoolSmartPro3"));
+    ASSERT_TRUE(corrected);
+    struct Sample {
+        const char *power;
+        quint32 wheel;
+        quint16 eventTime;
+        const char *custom;
+        double expectedCadence;
+    };
+    const Sample samples[] = {
+        {"3000050006000000001000000000", 6u, 0x1000, "05004d0200", 589.0 / 36.0},
+        {"3000230061030000fef700000000", 865u, 0xf7fe, "2300411233", 4673.0 / 36.0},
+        {"300023009d030000fe0700000000", 925u, 0x07fe, "2300411234", 4673.0 / 36.0},
+        {"30000800fc0b0000f87700000000", 3068u, 0x77f8, "0800c30200", 707.0 / 36.0},
+        {"3000000000000000f87f00000000", 0u, 0x7ff8, "0000000000", 0.0},
+    };
+    for (const Sample &input : samples) {
+        const PowerSample power = parsePowerSample(QByteArray::fromHex(input.power), 0x30, 4,
+                                                   corrected, true);
+        ASSERT_TRUE(power.hasPublicationCounter);
+        EXPECT_TRUE(power.publicationCounter.isWheel);
+        EXPECT_EQ(power.publicationCounter.revolutions, input.wheel);
+        EXPECT_EQ(power.publicationCounter.eventTime, input.eventTime);
+        EXPECT_TRUE(power.emptyCrankFields);
+        EXPECT_FALSE(power.hasCadenceCounter);
+        EXPECT_DOUBLE_EQ(parseCustomCadence(QByteArray::fromHex(input.custom), corrected),
+                         input.expectedCadence);
+    }
+}
+
+TEST(BkoolCadence, SmartProPreservesWheelPublicationWithValidCrankData) {
+    // Synthetic packet for a Smart Pro firmware that supplies real crank data.
+    const PowerSample sample =
+        parsePowerSample(QByteArray::fromHex("3000100023000000fe1f64000010"),
+                         0x30, 4, true, true);
+    ASSERT_TRUE(sample.hasPublicationCounter);
+    ASSERT_TRUE(sample.hasCadenceCounter);
+    EXPECT_TRUE(sample.publicationCounter.isWheel);
+    EXPECT_EQ(sample.publicationCounter.revolutions, 35u);
+    EXPECT_FALSE(sample.cadenceCounter.isWheel);
+    EXPECT_EQ(sample.cadenceCounter.revolutions, 100u);
+}
+
+TEST(BkoolCadence, CounterResetMustNotProduceUnsignedSpike) {
+    // Physical SmartPro3 trace (2026-08-31, lines 7386/7428), used
+    // with legacy wheel parsing to test the generic reset guard.
     const PowerSample before = parsePowerSample(
         QByteArray::fromHex("30000800fc0b0000f87700000000"), 0x30, 4, false);
     const PowerSample after = parsePowerSample(
@@ -138,6 +161,26 @@ TEST(BkoolCadence, SmartPro3RealWheelResetMustNotProduceUnsignedSpike) {
     ASSERT_TRUE(after.hasCadenceCounter);
     EXPECT_EQ(before.cadenceCounter.revolutions, 3068u);
     EXPECT_EQ(after.cadenceCounter.revolutions, 0u);
-    // Do not turn a device counter reset into a 32-bit forward wrap.
     EXPECT_LT(cadenceFromCounters(before.cadenceCounter, after.cadenceCounter, 0.0), 0.0);
+}
+
+TEST(BkoolCadence, RevolutionAndTimestampRolloverRemainSupported) {
+    // Synthetic wrap cases: forward by two revolutions across the boundary.
+    Counter before;
+    before.isWheel = true;
+    before.revolutions = 0xfffffffeu;
+    before.eventTime = 0xff00u;
+    Counter after;
+    after.isWheel = true;
+    after.revolutions = 0;
+    after.eventTime = 0x0700u;
+    EXPECT_DOUBLE_EQ(cadenceFromCounters(before, after), 120.0);
+    before.isWheel = false;
+    after.isWheel = false;
+    before.revolutions = 0xffffu;
+    after.revolutions = 1u;
+    EXPECT_DOUBLE_EQ(cadenceFromCounters(before, after), 60.0);
+    before.revolutions = 3068u;
+    after.revolutions = 0u;
+    EXPECT_LT(cadenceFromCounters(before, after, 0.0), 0.0);
 }
