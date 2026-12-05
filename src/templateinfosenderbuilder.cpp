@@ -2017,6 +2017,8 @@ void TemplateInfoSenderBuilder::buildContext(bool forceReinit) {
             obj.setProperty(QStringLiteral("target_inclination"),
                             ((treadmill *)device)->lastRequestedInclination().value());
             obj.setProperty(QStringLiteral("cadence"), (dep = ((treadmill *)device)->currentCadence()).value());
+            obj.setProperty(QStringLiteral("stepCount"), ((treadmill *)device)->currentStepCount().value());
+            obj.setProperty(QStringLiteral("stepCountLabel"), QCoreApplication::translate("homeform", "Step Count"));
             obj.setProperty(QStringLiteral("cadence_color"), homeform::singleton()->cadence->valueFontColor());
             obj.setProperty(QStringLiteral("cadence_avg"), dep.average());
             obj.setProperty(QStringLiteral("cadence_lapavg"), dep.lapAverage());
@@ -2128,6 +2130,10 @@ void TemplateInfoSenderBuilder::previewSessionOnChart(QList<SessionLine> *sessio
     itemTemplate[QStringLiteral("nickName")] = displayNickName;
     itemTemplate[QStringLiteral("cadence_avg")] = avgCadence;
     itemTemplate[QStringLiteral("cadence_max")] = maxCadence;
+    if (!session->isEmpty() && (sport == FIT_SPORT_RUNNING || sport == FIT_SPORT_WALKING)) {
+        itemTemplate[QStringLiteral("stepCount")] = session->last().stepCount;
+        itemTemplate[QStringLiteral("stepCountLabel")] = QCoreApplication::translate("homeform", "Step Count");
+    }
     itemTemplate[QStringLiteral("workoutStartDate")] = workoutStartDateFormatted;
     
     // Only the history preview uses these FIT fields. Never modify SessionLine's live metrics.

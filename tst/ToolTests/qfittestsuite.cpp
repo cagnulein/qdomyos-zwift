@@ -15,6 +15,7 @@
 #include "../../src/fit-sdk/fit_decode.hpp"
 #include "../../src/fit-sdk/fit_record_mesg.hpp"
 #include "../../src/fit-sdk/fit_session_mesg.hpp"
+#include "../../src/fit-sdk/fit_lap_mesg.hpp"
 #include <fstream>
 #include <vector>
 
@@ -505,4 +506,81 @@ TEST(QFitExport, HalfCadenceSessionStatistics) {
     else
         settings.remove(key);
     settings.sync();
+}
+
+
+TEST(QFitExport, TreadmillNativeStepsInSessionAndLaps) {
+    QTemporaryDir tempDir;
+    ASSERT_TRUE(tempDir.isValid());
+    QList<SessionLine> workout;
+    const QDateTime start = QDateTime::currentDateTime();
+    const std::vector<FIT_UINT32> steps = {0, 31, 83, 120, 193};
+    for (int i = 0; i < static_cast<int>(steps.size()); ++i) {
+        SessionLine line(4.5, 0, i * 0.001, 100, 0, 0, 100, 0, 90, 0,
+                         0, 0, i, i == 2, 0, 0, 0, 0, QGeoCoordinate(),
+                         0, 0, 0, steps[i], 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                         QList<double>(), start.addSecs(i));
+        workout.append(line);
+    }
+    struct StepReader : fit::MesgListener {
+        FIT_UINT32 total = FIT_UINT32_INVALID;
+        std::vector<FIT_UINT32> laps;
+        void OnMesg(fit::Mesg &mesg) override {
+            if (mesg.GetNum() == FIT_MESG_NUM_SESSION)
+                total = fit::SessionMesg(mesg).GetTotalCycles();
+            else if (mesg.GetNum() == FIT_MESG_NUM_LAP)
+                laps.push_back(fit::LapMesg(mesg).GetTotalCycles());
+        }
+    };
+    QSettings settings;
+    const QString key = QZSettings::powr_sensor_running_cadence_half_on_strava;
+    struct RestoreSetting {
+        QSettings &settings;
+        QString key;
+        bool existed;
+        QVariant previous;
+        ~RestoreSetting() {
+            if (existed)
+                settings.setValue(key, previous);
+            else
+                settings.remove(key);
+            settings.sync();
+        }
+    } restore{settings, key, settings.contains(key), settings.value(key)};
+
+    const auto verify = [&](FIT_SPORT sport, bool half, FIT_UINT32 total,
+                            FIT_UINT32 expectedCycles, std::vector<FIT_UINT32> expectedLaps) {
+        settings.setValue(key, half);
+        settings.sync();
+        workout.last().stepCount = total;
+        const QString path = tempDir.filePath(QString::number(sport) + ".fit");
+        qfit::save(path, workout, TREADMILL, QFIT_PROCESS_NONE, sport);
+        std::ifstream file(path.toStdString(), std::ios::binary);
+        ASSERT_TRUE(file.is_open());
+        fit::Decode decoder;
+        StepReader reader;
+        ASSERT_TRUE(decoder.Read(file, reader));
+        EXPECT_EQ(expectedCycles, reader.total);
+        EXPECT_EQ(expectedLaps, reader.laps);
+        file.close();
+        // Reopening must be independent of the current half-cadence preference.
+        settings.setValue(key, !half);
+        settings.sync();
+        QList<SessionLine> reopened;
+        FIT_SPORT reopenedSport = FIT_SPORT_INVALID;
+        qfit::open(path, &reopened, &reopenedSport);
+        ASSERT_FALSE(reopened.isEmpty());
+        EXPECT_EQ(sport, reopenedSport);
+        if (sport == FIT_SPORT_RUNNING || sport == FIT_SPORT_WALKING)
+            EXPECT_DOUBLE_EQ(static_cast<double>(total), reopened.last().stepCount);
+    };
+    for (FIT_SPORT sport : {FIT_SPORT_RUNNING, FIT_SPORT_WALKING}) {
+        verify(sport, false, 193, 193, {83, 110});
+        verify(sport, true, 193, 96, {41, 55});
+        verify(sport, true, 194, 97, {41, 56});
+        // An odd single step remains available to QZ even with zero full cycles.
+        verify(sport, true, 1, 0, {0, 0});
+    }
+    // A non-running/walking sport override retains the existing export behavior.
+    verify(FIT_SPORT_CYCLING, true, 193, 193, {83, 110});
 }
