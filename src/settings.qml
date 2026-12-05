@@ -3046,6 +3046,7 @@ import AndroidStatusBar 1.0
             property bool shimano_di2_swap: false
             property bool zwift_right_controller_only: false
             property bool fitshow_rower: false
+            property bool android_launch_on_boot: false
 
         }
 
@@ -20830,6 +20831,36 @@ import AndroidStatusBar 1.0
                                 });
                             }
                         }
+                    }
+
+                    IndicatorOnlySwitch {
+                        id: androidLaunchOnBootDelegate
+                        visible: Qt.platform.os === "android"
+                        text: qsTr("Launch QZ on boot (Android)")
+                        spacing: 0
+                        bottomPadding: 0
+                        topPadding: 0
+                        rightPadding: 0
+                        leftPadding: 0
+                        checked: settings.android_launch_on_boot
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        onClicked: settings.android_launch_on_boot = checked
+                    }
+
+                    Label {
+                        visible: Qt.platform.os === "android"
+                        text: qsTr("Experimental: opens QZ after Android starts, allowing time for iFIT to initialize. Does not start a workout. Default is off.")
+                        font.bold: !window.ui.modern
+                        font.italic: !window.ui.modern
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
                     }
 
                     IndicatorOnlySwitch {

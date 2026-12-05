@@ -416,6 +416,7 @@ const QString QZSettings::virtual_device_enabled = QStringLiteral("virtual_devic
 const QString QZSettings::virtual_device_bluetooth = QStringLiteral("virtual_device_bluetooth");
 const QString QZSettings::ios_peloton_workaround = QStringLiteral("ios_peloton_workaround");
 const QString QZSettings::android_wakelock = QStringLiteral("android_wakelock");
+const QString QZSettings::android_launch_on_boot = QStringLiteral("android_launch_on_boot");
 const QString QZSettings::log_debug = QStringLiteral("log_debug");
 const QString QZSettings::virtual_device_onlyheart = QStringLiteral("virtual_device_onlyheart");
 const QString QZSettings::virtual_device_echelon = QStringLiteral("virtual_device_echelon");
@@ -2510,6 +2511,7 @@ QVariant allSettings[][2] = {
     {QZSettings::shimano_di2_controller, QZSettings::default_shimano_di2_controller},
     {QZSettings::shimano_di2_swap, QZSettings::default_shimano_di2_swap},
     {QZSettings::zwift_right_controller_only, QZSettings::default_zwift_right_controller_only},
+    {QZSettings::android_launch_on_boot, QZSettings::default_android_launch_on_boot},
 };
 
 // Keep the count in sync with the actual array entries when new settings are added.
