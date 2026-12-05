@@ -85,6 +85,7 @@ class wahookickrsnapbike : public bike {
         bool wait_for_response;
         uint8_t response_opcode = 0;
         uint8_t coalesce_key = _noCommandGroup;
+        bool experimentalFastGrade = false;
     };
     QByteArray unlockCommand();
     QByteArray setResistanceMode(double resistance);
@@ -126,6 +127,11 @@ class wahookickrsnapbike : public bike {
     quint64 commandAckCount = 0;
     quint64 commandAckTotalMs = 0;
     QTimer *writeTimeoutTimer = nullptr;
+    // Opt-in experiment: keep BLE write completion, not device ACK, as the gate for grade only.
+    bool experimentalFastGradeEnabled = false;
+    bool currentWriteIsFastGrade = false;
+    QTimer *fastGradeTimer = nullptr;
+    QElapsedTimer lastFastGradeSent;
 
     uint8_t sec1Update = 0;
     QByteArray lastPacket;
