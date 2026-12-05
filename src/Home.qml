@@ -1488,6 +1488,34 @@ HomeForm {
                 // 75 % at most - at a fixed size they covered each other and the value at 50-55 %
                 readonly property real badgeScale: Math.min(1, Math.max(zoom, 0.75))
                 readonly property bool zoned: !largeButton && valueFontColor !== "white"
+                // A preset button (preset_speed_3 -> "speed"): it has no name, only the label of its button
+                // ("4%"), so its card says the type above the label, as the other cards say their name
+                readonly property string presetType: largeButton && identificator.indexOf("preset_") === 0
+                                                     ? identificator.substring(7, identificator.lastIndexOf("_")) : ""
+                // the names of these tiles on the tile settings page (and Power of the home page for the
+                // power zones, whose label already says "Zone 3"): translated there, no new strings
+                readonly property string presetName: presetType === "speed" ? qsTranslate("settings-tiles", "Speed")
+                                                     : presetType === "inclination" ? qsTranslate("settings-tiles", "Inclination")
+                                                     : presetType === "resistance" ? qsTranslate("settings-tiles", "Resistance")
+                                                     : presetType === "powerzone" ? qsTranslate("homeform", "Power") : ""
+                readonly property string presetIcon: presetType === "powerzone" ? "icons/icons/watt.png"
+                                                     : presetType !== "" ? "icons/icons/" + presetType + ".png" : ""
+                // The default grey of a preset reads as a disabled control in Material 3: a tonal fill
+                // (the accent over the card colour) with the accent as ink. A colour the user chose stays,
+                // its ink is the one readable on it
+                // Presets only: on Power Avg grey is one of its three states (grey, green, blue)
+                readonly property bool tonalButton: presetType !== "" && largeButtonColor === "grey"
+                readonly property color buttonFill: tonalButton
+                                                    ? Qt.tint(window.ui.surface, window.ui.alpha(window.ui.accent, 0.16))
+                                                    : (largeButtonColor || "transparent")
+                readonly property color buttonInk: tonalButton ? window.ui.accent : buttonInkOn(buttonFill)
+                // White unless it is below 3:1 on the fill (the label is large and bold: 3:1 is enough),
+                // then dark: the white label of "white", "gold" or "limegreen" was not readable
+                function buttonInkOn(c) {
+                    function lin(v) { return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4) }
+                    var l = 0.2126 * lin(c.r) + 0.7152 * lin(c.g) + 0.0722 * lin(c.b)
+                    return 1.05 / (l + 0.05) >= 3 ? "white" : "#1A1C20"
+                }
 
                 // UiFrame, not Rectangle.border: a thin border breaks up on Android
                 UiFrame {
@@ -1721,25 +1749,105 @@ HomeForm {
                     enabled: !editMode
                     width: modernTile.width - 2 * modernTile.zoom
                     height: 123 * modernTile.zoom
+                    // the size of the card: Material draws the background 6 inside on every side;
+                    // no padding either - the content below is placed in the coordinates of the card
+                    topInset: 0
+                    bottomInset: 0
+                    leftInset: 0
+                    rightInset: 0
+                    padding: 0
                     onClicked: tileButtonPressed("large", objectName)
                     background: Rectangle {
                         radius: 16 * modernTile.zoom
-                        color: largeButtonColor
-                        opacity: modernLargeButton.down ? 0.75 : 1
+                        color: modernTile.buttonFill
+                        // pressed: the state layer of Material 3, the ink at 10 % over the fill
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: parent.radius
+                            color: modernTile.buttonInk
+                            opacity: modernLargeButton.down ? 0.10 : 0
+                        }
                     }
-                    contentItem: Text {
-                        text: largeButtonLabel
-                        color: "white"
-                        font.pixelSize: 20 * modernTile.zoom
-                        font.bold: true
-                        wrapMode: Text.WordWrap
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
+                    contentItem: Item {
+                        // the header of a card: icon and type, as the name of the other tiles
+                        Image {
+                            id: modernPresetIcon
+                            x: 12 * modernTile.zoom
+                            y: 10 * modernTile.zoom
+                            width: 20 * modernTile.zoom
+                            height: 20 * modernTile.zoom
+                            source: modernTile.presetIcon
+                            fillMode: Image.PreserveAspectFit
+                            smooth: true
+                            visible: modernTile.presetName !== "" && settings.theme_tile_icon_enabled
+                            Accessible.ignored: true
+                            // a one-colour icon in the ink of the button, a coloured one (watt, resistance)
+                            // as it is, as on a card - filled, the watt would be a blank triangle; on the
+                            // type, not on visible (QTBUG-91272: a layer dropped while a press is delivered
+                            // crashes Qt 5)
+                            layer.enabled: modernTile.presetName !== "" && monoTileIcon(source)
+                            layer.effect: ColorOverlay { color: modernTile.buttonInk }
+                        }
+                        Text {
+                            id: modernPresetName
+                            x: (modernPresetIcon.visible ? 38 : 12) * modernTile.zoom
+                            // edit mode: ends before the remove button, as the name of a card
+                            width: parent.width - x - (editMode ? 8 + 28 + 4 : 10 * modernTile.zoom)
+                            anchors.verticalCenter: modernPresetIcon.verticalCenter
+                            text: modernTile.presetName
+                            visible: text !== ""
+                            color: modernTile.buttonInk
+                            font.pixelSize: 13 * modernTile.zoom
+                            font.weight: Font.Medium
+                            elide: Text.ElideRight
+                            // the type is in the description of the button
+                            Accessible.ignored: true
+                        }
+                        // the label of a preset: as the value of a card (modernValue) - the same band, 34
+                        // from the top and 50 high, the same font, so it stands on the line of the values
+                        // next to it; in one line, smaller on a narrow tile ("12 km/h" broke in two with
+                        // WordWrap and Fit)
+                        Text {
+                            visible: modernTile.presetName !== ""
+                            x: 10 * modernTile.zoom
+                            y: 34 * modernTile.zoom
+                            width: parent.width - 2 * x
+                            height: 50 * modernTile.zoom
+                            text: largeButtonLabel
+                            color: modernTile.buttonInk
+                            font.pointSize: valueFontSize * modernTile.zoom
+                            fontSizeMode: Text.Fit
+                            minimumPointSize: 10
+                            font.bold: true
+                            wrapMode: Text.NoWrap
+                            elide: Text.ElideRight
+                            // the name of the button is its label (Accessible.name)
+                            Accessible.ignored: true
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                        }
+                        // the label of the other large buttons, as before: 20 in the middle, 12 from the
+                        // edges (the padding of Material they had)
+                        Text {
+                            visible: modernTile.presetName === ""
+                            x: 12 * modernTile.zoom
+                            y: 12 * modernTile.zoom
+                            width: parent.width - 2 * x
+                            height: parent.height - 2 * y
+                            text: largeButtonLabel
+                            color: modernTile.buttonInk
+                            font.pixelSize: 20 * modernTile.zoom
+                            font.bold: true
+                            wrapMode: Text.WordWrap
+                            Accessible.ignored: true
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                        }
                     }
 
                     Accessible.role: Accessible.Button
                     Accessible.name: largeButtonLabel
-                    Accessible.description: name + ": " + largeButtonLabel
+                    Accessible.description: (name || modernTile.presetName) + ": " + largeButtonLabel
                     Accessible.focusable: true
                     Accessible.onPressAction: { tileButtonPressed("large", objectName) }
                 }
@@ -1759,8 +1867,8 @@ HomeForm {
                         width: 24 * modernTile.badgeScale
                         height: width
                         name: "drag_indicator"
-                        // "white" as the label of the large button (largeButtonLabel)
-                        color: largeButton ? "white" : window.ui.textMuted
+                        // the ink of the label of the large button (largeButtonLabel)
+                        color: largeButton ? modernTile.buttonInk : window.ui.textMuted
                     }
                     Accessible.ignored: true
                 }
@@ -1793,7 +1901,10 @@ HomeForm {
                         width: 28 * modernInfo.s
                         height: width
                         radius: width / 2
-                        color: Qt.tint(window.ui.surface, window.ui.alpha(window.ui.accent, 0.16))
+                        // on a preset with the tonal fill of the same colour: a stronger tone, or only
+                        // the "i" would be seen
+                        color: Qt.tint(window.ui.surface, window.ui.alpha(window.ui.accent,
+                                                                          modernTile.tonalButton ? 0.32 : 0.16))
                         // "i" of a dot and a bar: the icon font has the info sign only in a circle
                         Rectangle {
                             anchors.horizontalCenter: parent.horizontalCenter
