@@ -76,6 +76,8 @@ class fitshowrower : public rower {
     static Packet parsePacket(const QByteArray &frame);
     static bool validFrame(const QByteArray &frame);
     static bool isFitshowRowerDeviceName(const QString &name);
+    static bool usesEstimatedPower(const QString &name);
+    static double estimatedPower(double speedKmh, bool active);
 
   public slots:
     void deviceDiscovered(const QBluetoothDeviceInfo &device);
@@ -103,6 +105,7 @@ class fitshowrower : public rower {
     QElapsedTimer distanceClock;
     DistanceTracker distanceTracker;
     bool rowingActive = false;
+    bool estimatePower = false;
     QLowEnergyService *communicationService = nullptr;
     QLowEnergyCharacteristic writeCharacteristic;
     QLowEnergyCharacteristic notifyCharacteristic;
