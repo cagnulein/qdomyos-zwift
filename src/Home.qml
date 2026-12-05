@@ -1492,10 +1492,12 @@ HomeForm {
                 // ("4%"), so its card says the type above the label, as the other cards say their name
                 readonly property string presetType: largeButton && identificator.indexOf("preset_") === 0
                                                      ? identificator.substring(7, identificator.lastIndexOf("_")) : ""
-                readonly property string presetName: presetType === "speed" ? qsTr("Speed")
-                                                     : presetType === "inclination" ? qsTr("Inclination")
-                                                     : presetType === "resistance" ? qsTr("Resistance")
-                                                     : presetType === "powerzone" ? qsTr("Power zone") : ""
+                // the names of these tiles on the tile settings page (and Power of the home page for the
+                // power zones, whose label already says "Zone 3"): translated there, no new strings
+                readonly property string presetName: presetType === "speed" ? qsTranslate("settings-tiles", "Speed")
+                                                     : presetType === "inclination" ? qsTranslate("settings-tiles", "Inclination")
+                                                     : presetType === "resistance" ? qsTranslate("settings-tiles", "Resistance")
+                                                     : presetType === "powerzone" ? qsTranslate("homeform", "Power") : ""
                 readonly property string presetIcon: presetType === "powerzone" ? "icons/icons/watt.png"
                                                      : presetType !== "" ? "icons/icons/" + presetType + ".png" : ""
                 // The default grey of a preset reads as a disabled control in Material 3: a tonal fill
