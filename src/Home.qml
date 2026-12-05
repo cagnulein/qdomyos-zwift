@@ -1803,26 +1803,42 @@ HomeForm {
                             // the type is in the description of the button
                             Accessible.ignored: true
                         }
-                        // the label: large under the header of a preset (the place of the value of a card,
-                        // 34 from the top, to 10 above the bottom); on the other buttons as before - 20 in
-                        // the middle, 12 from the edges (the padding of Material they had)
+                        // the label of a preset: as the value of a card (modernValue) - the same band, 34
+                        // from the top and 50 high, the same font, so it stands on the line of the values
+                        // next to it; in one line, smaller on a narrow tile ("12 km/h" broke in two with
+                        // WordWrap and Fit)
                         Text {
-                            readonly property bool headed: modernTile.presetName !== ""
-                            x: (headed ? 10 : 12) * modernTile.zoom
-                            y: (headed ? 34 : 12) * modernTile.zoom
+                            visible: modernTile.presetName !== ""
+                            x: 10 * modernTile.zoom
+                            y: 34 * modernTile.zoom
                             width: parent.width - 2 * x
-                            height: parent.height - y - (headed ? 10 : 12) * modernTile.zoom
+                            height: 50 * modernTile.zoom
                             text: largeButtonLabel
                             color: modernTile.buttonInk
-                            font.pixelSize: (headed ? 36 : 20) * modernTile.zoom
-                            fontSizeMode: headed ? Text.Fit : Text.FixedSize
-                            minimumPixelSize: 12
+                            font.pointSize: valueFontSize * modernTile.zoom
+                            fontSizeMode: Text.Fit
+                            minimumPointSize: 10
                             font.bold: true
-                            // a preset label in one line, smaller on a narrow tile ("12 km/h" broke in two
-                            // with WordWrap and Fit); the other buttons wrap as before
-                            wrapMode: headed ? Text.NoWrap : Text.WordWrap
-                            elide: headed ? Text.ElideRight : Text.ElideNone
+                            wrapMode: Text.NoWrap
+                            elide: Text.ElideRight
                             // the name of the button is its label (Accessible.name)
+                            Accessible.ignored: true
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                        }
+                        // the label of the other large buttons, as before: 20 in the middle, 12 from the
+                        // edges (the padding of Material they had)
+                        Text {
+                            visible: modernTile.presetName === ""
+                            x: 12 * modernTile.zoom
+                            y: 12 * modernTile.zoom
+                            width: parent.width - 2 * x
+                            height: parent.height - 2 * y
+                            text: largeButtonLabel
+                            color: modernTile.buttonInk
+                            font.pixelSize: 20 * modernTile.zoom
+                            font.bold: true
+                            wrapMode: Text.WordWrap
                             Accessible.ignored: true
                             horizontalAlignment: Text.AlignHCenter
                             verticalAlignment: Text.AlignVCenter
