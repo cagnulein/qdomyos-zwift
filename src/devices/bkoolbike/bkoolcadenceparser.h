@@ -2,6 +2,7 @@
 #define BKOOLCADENCEPARSER_H
 
 #include <QByteArray>
+#include <QString>
 #include <QtGlobal>
 
 namespace BkoolCadence {
@@ -13,6 +14,12 @@ namespace BkoolCadence {
 constexpr double kMaxCadenceRpm = 200.0;
 constexpr double kCustomCadenceScale = 36.0;
 
+// Cadence policy only: do not use this to select BLE initialization commands.
+inline bool prefersCustomCadence(const QString &name) {
+    return name.startsWith(QStringLiteral("BKOOLFITNESSBIKE"), Qt::CaseInsensitive) ||
+           name.startsWith(QStringLiteral("BKOOLSMARTPRO"), Qt::CaseInsensitive);
+}
+
 inline quint16 readLe16(const QByteArray &data, int index) {
     return static_cast<quint16>(static_cast<quint8>(data.at(index))) |
            (static_cast<quint16>(static_cast<quint8>(data.at(index + 1))) << 8);
@@ -23,7 +30,7 @@ inline quint32 readLe32(const QByteArray &data, int index) {
            (static_cast<quint32>(readLe16(data, index + 2)) << 16);
 }
 
-inline double parseCustomCadence(const QByteArray &data, bool fitnessBike) {
+inline double parseCustomCadence(const QByteArray &data, bool preferCustomCadence) {
     if (data.size() != 5) {
         return -1.0;
     }
@@ -32,9 +39,9 @@ inline double parseCustomCadence(const QByteArray &data, bool fitnessBike) {
         return 0.0;
     }
     const double cadence = raw / kCustomCadenceScale;
-    // Keep the old <255 rpm acceptance for BKOOLSMARTPRO; the stricter
-    // ceiling is specific to the Smart Bike v1 data observed in the log.
-    const bool withinRange = fitnessBike ? cadence <= kMaxCadenceRpm : cadence < 255.0;
+    // Use the stricter ceiling for Smart Bike v1 and Smart Pro; keep the
+    // old <255 rpm acceptance for other devices.
+    const bool withinRange = preferCustomCadence ? cadence <= kMaxCadenceRpm : cadence < 255.0;
     return cadence > 0.0 && withinRange ? cadence : -1.0;
 }
 
@@ -54,11 +61,12 @@ struct PowerSample {
 
 // The Cycling Power Measurement payload contains [flags:2][power:2],
 // optional balance/torque, then wheel revolution data (6 bytes) followed by
-// crank revolution data (4 bytes). Bkool v1 sets both flags (0x30), but its
-// crank fields are zero; wheel revolutions are not pedal revolutions.
+// crank revolution data (4 bytes). Smart Bike v1 and Smart Pro traces set
+// both flags (0x30) with zero crank fields; wheel revs are not pedal revs.
 // Preserve the wheel counter for legacy virtual-device publication, but do
 // not infer *cadence* from it when crank data was advertised but empty.
-inline PowerSample parsePowerSample(const QByteArray &data, quint16 flags, int index, bool fitnessBike) {
+inline PowerSample parsePowerSample(const QByteArray &data, quint16 flags, int index,
+                                    bool preferCustomCadence, bool preserveWheelPublication = false) {
     PowerSample sample;
     if (index < 0 || index > data.size()) {
         return sample;
@@ -78,9 +86,9 @@ inline PowerSample parsePowerSample(const QByteArray &data, quint16 flags, int i
         sample.publicationCounter = wheel;
         sample.hasPublicationCounter = true;
         index += 6;
-        if (!hasCrank || !fitnessBike) {
-            // Legacy BKOOLSMARTPRO behavior: prefer the wheel counter even
-            // if crank data is advertised. The v1 fix is opt-in by model.
+        if (!hasCrank || !preferCustomCadence) {
+            // Keep the wheel-only fallback and the wheel-first behavior
+            // for devices not opted into the corrected cadence policy.
             sample.cadenceCounter = wheel;
             sample.hasCadenceCounter = true;
         }
@@ -94,12 +102,14 @@ inline PowerSample parsePowerSample(const QByteArray &data, quint16 flags, int i
         crank.revolutions = readLe16(data, index);
         crank.eventTime = readLe16(data, index + 2);
         if (hasWheel && crank.revolutions == 0 && crank.eventTime == 0) {
-            sample.emptyCrankFields = fitnessBike;
-        } else if (fitnessBike || !hasWheel) {
-            // On v1 prefer the actual crank block. Non-v1 wheel+crank
-            // packets retain the original wheel-first behavior.
-            sample.publicationCounter = crank;
-            sample.hasPublicationCounter = true;
+            sample.emptyCrankFields = preferCustomCadence;
+        } else if (preferCustomCadence || !hasWheel) {
+            // Prefer actual crank data for cadence. Smart Pro keeps its
+            // legacy wheel publication when both counters are available.
+            if (!hasWheel || !preserveWheelPublication) {
+                sample.publicationCounter = crank;
+                sample.hasPublicationCounter = true;
+            }
             sample.cadenceCounter = crank;
             sample.hasCadenceCounter = true;
         }
@@ -117,6 +127,11 @@ inline double cadenceFromCounters(const Counter &previous, const Counter &curren
     const quint32 deltaRevolutions = current.isWheel
                                         ? current.revolutions - previous.revolutions
                                         : static_cast<quint16>(current.revolutions - previous.revolutions);
+    // Serial-number arithmetic: a backward jump larger than half the
+    // counter range is a reset/stale sample, not a forward rollover.
+    if (deltaRevolutions > (current.isWheel ? 0x7fffffffu : 0x7fffu)) {
+        return -1.0;
+    }
     const quint16 deltaTime = static_cast<quint16>(current.eventTime - previous.eventTime);
     if (deltaTime == 0 || deltaRevolutions == 0) {
         return -1.0;
