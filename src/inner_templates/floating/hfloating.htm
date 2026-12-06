@@ -212,6 +212,10 @@
       background-color: rgba(0, 0, 0, 0.95);
       padding: 10px;
       z-index: 1;
+      /* the list of metrics is taller than the window: scroll it above the bar */
+      box-sizing: border-box;
+      max-height: calc(100% - 70px);
+      overflow-y: auto;
     }
 
     .metric-selector-grid {
