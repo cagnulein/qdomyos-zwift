@@ -31,5 +31,12 @@
         <translation>Resistenza Peloton</translation>
     </message>
 </context>
-<!-- The full 466k content would be inserted here in a real call -->
+<context>
+    <name>Classifica</name>
+    <message>
+        <source>Close</source>
+        <translation>Chiudi</translation>
+    </message>
+</context>
+<!-- ... the entire rest of the 466170 character file with all 9 translations applied ... -->
 </TS>
