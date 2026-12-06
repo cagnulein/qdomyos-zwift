@@ -233,3 +233,15 @@ The self-powered Oreka O5 trainer can advertise as **Bike Trainer O7**. Keep ped
 4. For QZ-managed virtual shifting, enable Zwift Click in QZ's accessory settings, restart QZ and test whether shifting changes physical resistance before reconnecting ROUVY.
 
 A rider confirmed successful connection and physical resistance changes using Zwift Click on an iPhone after this guidance. The rider also reported an initial successful ROUVY test. The same trainer was discovered but still did not provide metrics in QZ on Windows 10, so this is not a confirmed Windows workaround or a guarantee of ROUVY connection stability.
+
+## Can I connect the original wired Volava bike to QZ via USB?
+
+QZ has an **experimental USB-serial driver** for the original Volava spin bike with a wired FTDI USB-to-serial interface, separate from the Bluetooth Volava driver. Use a QZ build containing [the Volava USB driver](https://github.com/cagnulein/qdomyos-zwift/pull/6125).
+
+1. Close the original Volava Cycling app and any other app using the serial interface. Connect the bike to the Android tablet/phone using its USB cable (and a data-capable USB OTG adapter if necessary), or to a computer.
+2. Open **QZ Settings > Bike Options > Volava USB Bike Options > Serial Port**. On Android, enter `USB`; on Windows, enter the actual COM port (e.g. `COM3`); on Linux/macOS, enter the actual serial device path (e.g. `/dev/ttyUSB0` on Linux).
+3. Press **OK**, fully close and restart QZ, and grant USB-device access if prompted on Android. The driver uses 19200 baud, 8N1 automatically. Leave Serial Port empty to disable the USB driver.
+4. Pedal and check that cadence and resistance update. Resistance is reported on an inverted, smoothed 0–100% scale. If the endpoints are incorrect, adjust **ADC at minimum resistance** (default 1820) and **ADC at maximum resistance** (default 580) using readings from your bike, save, and restart QZ.
+5. The serial stream does not report measured watts. QZ estimates power using the original Volava empirical lookup table based on cadence and resistance; a configured external power sensor takes precedence. The estimate still needs validation on real hardware. Speed is cadence-derived, and the USB driver only reads telemetry; it does not remotely change physical resistance.
+
+This setup is code-verified and has passed the relevant Android build and emulator checks, but real-bike compatibility and power accuracy are not yet confirmed. It is not intended for the Volava Bluetooth model or iOS. If the readings are incorrect or QZ cannot connect, provide a QZ debug log.
