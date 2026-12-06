@@ -240,11 +240,16 @@ class bluetoothdevice : public QObject {
 
     /**
      * @brief wattsMetricforUi Show the wattage applying averaging in case the user requested this.  Units: watts
+     * While paused it returns 0 unless instant_power_on_pause is enabled: update_metrics() zeroes m_watt on pause,
+     * but drivers that read the power from the device packets write it back on every packet, so the raw value
+     * alternates between 0 and the real power.
      */
     double wattsMetricforUI() {
         QSettings settings;
-        if (paused && settings.value(QZSettings::instant_power_on_pause, QZSettings::default_instant_power_on_pause).toBool()) {
-            return wattsMetric().value();
+        if (paused) {
+            if (settings.value(QZSettings::instant_power_on_pause, QZSettings::default_instant_power_on_pause).toBool())
+                return wattsMetric().value();
+            return 0;
         }
         bool power3s = settings.value(QZSettings::power_avg_3s, QZSettings::default_power_avg_3s).toBool();
         bool power5s = settings.value(QZSettings::power_avg_5s, QZSettings::default_power_avg_5s).toBool();
@@ -504,6 +509,7 @@ class bluetoothdevice : public QObject {
     metric CoreBodyTemperature;  // Core body temperature in °C or °F
     metric SkinTemperature;      // Skin temperature in °C or °F
     metric HeatStrainIndex;      // Heat Strain Index (0-25.4, scaled by 10)
+    bool CoreTemperatureCelsius = true; // Unit of the two temperatures above, as the CORE sensor reports it
 
     /**
      * @brief HRV Heart Rate Variability metric (RMSSD). Unit: milliseconds
@@ -531,6 +537,7 @@ class bluetoothdevice : public QObject {
     virtual void coreBodyTemperature(double coreBodyTemperature);
     virtual void skinTemperature(double skinTemperature);
     virtual void heatStrainIndex(double heatStrainIndex);
+    virtual void coreTemperatureCelsius(bool celsius);
     virtual void inclinationSensor(double grade, double inclination);
     virtual void changeResistance(resistance_t res);
     virtual void changePower(int32_t power);

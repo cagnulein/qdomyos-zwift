@@ -395,6 +395,9 @@ Page {
                     font.bold: true
                     fontSizeMode: Text.HorizontalFit
                     minimumPixelSize: 14
+                    // the fitted (smaller) line keeps the height of the full font size (QTBUG-55873):
+                    // centred, so a long translation or a bigger text stays in the middle of the header
+                    verticalAlignment: Text.AlignVCenter
                     elide: Text.ElideRight
                 }
 
@@ -588,7 +591,9 @@ Page {
                 swipe.right: Rectangle {
                     width: parent.width
                     height: parent.height
-                    color: "#FF4444"
+                    // Modern look: the danger colour of the theme; the ink on it is accentInk, white on
+                    // the light danger and dark on the dark one (white on #FF8A80 is about 2.3 : 1)
+                    color: workoutHistoryPage.modern ? window.ui.danger : "#FF4444"
                     clip: true
 
                     Row {
@@ -601,14 +606,14 @@ Page {
                             visible: Qt.platform.os === "android"
                             name: "delete"
                             size: 18
-                            color: "white"
+                            color: workoutHistoryPage.modern ? window.ui.accentInk : "white"
                             anchors.verticalCenter: parent.verticalCenter
                         }
 
                         Text {
                             text: Qt.platform.os === "android" ? qsTr("Delete") : "🗑️ " + qsTr("Delete")
-                            color: "white"
-                            font.pixelSize: window.fontPx(16)
+                            color: workoutHistoryPage.modern ? window.ui.accentInk : "white"
+                            font.pixelSize: workoutHistoryPage.modern ? window.ui.fontBody : window.fontPx(16)
                             anchors.verticalCenter: parent.verticalCenter
                         }
                     }
@@ -625,6 +630,7 @@ Page {
                     // Show confirmation dialog
                     confirmDialog.workoutId = model.id
                     confirmDialog.workoutTitle = model.title
+                    confirmDialog.swipeItem = swipeDelegate
                     confirmDialog.open()
                 }
 
@@ -632,14 +638,27 @@ Page {
                 readonly property Item cardItem: rowCard
                 readonly property string workoutDate: date
 
-                // Card-like container
-                Rectangle {
+                // The margins of the card. Modern look: the page margin of the header, so the column
+                // has one edge
+                topPadding: workoutHistoryPage.modern ? 4 : 8
+                bottomPadding: workoutHistoryPage.modern ? 4 : 8
+                leftPadding: workoutHistoryPage.modern ? Math.max(16, window.contentSideMargin) : window.contentSideMargin
+                rightPadding: workoutHistoryPage.modern ? Math.max(16, window.contentSideMargin) : window.contentSideMargin
+
+                // The background covers swipe.right when the row is closed (Qt does not hide it). Qt 5.15.0
+                // does not resize the background while the row is swiped open either: after a rotation
+                // with the delete dialog up, the strip showed at the side of the closed row (QTBUG-85770)
+                background.width: swipeDelegate.width
+
+                // Card-like container. It is the contentItem: a swipe moves only the contentItem and
+                // the background, so a plain child stayed in place and covered swipe.right with the
+                // Delete label. Placed by the paddings above, not by horizontal anchors, which keep it
+                // from moving (QTBUG-55040).
+                contentItem: Rectangle {
                     id: rowCard
-                    anchors.fill: parent
-                    anchors.margins: workoutHistoryPage.modern ? 4 : 8
-                    // Modern look: the page margin of the header, so the column has one edge
-                    anchors.leftMargin: workoutHistoryPage.modern ? Math.max(16, window.contentSideMargin) : window.contentSideMargin
-                    anchors.rightMargin: workoutHistoryPage.modern ? Math.max(16, window.contentSideMargin) : window.contentSideMargin
+                    // Qt 5.15.0 does not resize the contentItem horizontally while the row is swiped
+                    // open (the delete dialog is up): keep the width on a rotation (QTBUG-85770, 5.15.3)
+                    width: swipeDelegate.availableWidth
                     radius: workoutHistoryPage.modern ? 16 : 10
                     // Modern look: the workout of the open long press card is tinted with the accent
                     color: !workoutHistoryPage.modern ? "white"
@@ -1459,12 +1478,17 @@ Page {
             text: qsTr("Are you sure you want to delete '%1'?").arg(confirmDialog.workoutTitle)
         }
 
-        onAccepted: {
-            workoutModel.deleteWorkout(confirmDialog.workoutId)
-            swipeDelegate.swipe.close()
-        }
-        onRejected: {
-            swipeDelegate.swipe.close()
+        // the swiped row: the id swipeDelegate lives in the delegate and is not seen from here (the close
+        // gave a ReferenceError, and the row stayed open after Cancel)
+        property var swipeItem: null
+
+        onAccepted: workoutModel.deleteWorkout(confirmDialog.workoutId)
+        // any way out (OK, Cancel, the back key, a tap outside) closes the swiped row again, as in the
+        // modern dialog below
+        onClosed: {
+            if (swipeItem)
+                swipeItem.swipe.close()
+            swipeItem = null
         }
     }
 
@@ -1822,7 +1846,14 @@ Page {
                     text: workoutHistoryPage.modern
                           ? workoutHistoryPage.monthTitle(calendar.selectedDate)
                           : calendar.selectedDate.toLocaleDateString(Qt.locale(), "MMMM yyyy")
-                    font.pixelSize: window.fontPx(18)
+                    font.pixelSize: workoutHistoryPage.modern ? window.ui.fontTitle : window.fontPx(18)
+                    // Modern look: with a bigger text size a long month may not fit between the
+                    // buttons; it then shrinks to the width, down to the caption size. The item
+                    // keeps the height of the full size and Text puts the line at its top, so the
+                    // shrunk month is centred in it to stay level with the buttons
+                    fontSizeMode: workoutHistoryPage.modern ? Text.HorizontalFit : Text.FixedSize
+                    minimumPixelSize: window.ui.fontCaption
+                    verticalAlignment: workoutHistoryPage.modern ? Text.AlignVCenter : Text.AlignTop
                     font.bold: true
                     color: window.ui.ink("black")
                     horizontalAlignment: Text.AlignHCenter
@@ -1869,6 +1900,29 @@ Page {
                 // the narrowest cell, which is at most 1 dp below the mean
                 readonly property real dayCircle: Math.min(40, Math.floor((width - 6 * columnSpacing) / 7) - 2)
 
+                // Modern look: one size for the whole row of day names. With a bigger text size
+                // the widest name may not fit its column ("Wed" at 170 %); then the row shrinks
+                // toward its width, but not below the caption size (at 170 % on a 411 dp wide
+                // screen the row stops there, the names still apart). Shrinking each name to its own
+                // column left "Fri" and "Sat" bigger than the rest
+                FontMetrics {
+                    id: dayNameMetrics
+                    font.pixelSize: window.ui.fontBody
+                }
+                readonly property int dayNamePx: {
+                    // the size of the metrics, not ui.fontBody: so this is computed again after
+                    // the metrics took a new text size, not before
+                    var full = dayNameMetrics.font.pixelSize
+                    var room = Math.floor((width - 6 * columnSpacing) / 7) - 2
+                    var names = workoutHistoryPage.weekDayNames()
+                    var widest = 0
+                    for (var i = 0; i < names.length; i++)
+                        widest = Math.max(widest, dayNameMetrics.advanceWidth(names[i]))
+                    if (room <= 0 || widest <= room)
+                        return full
+                    return Math.max(window.ui.fontCaption, Math.floor(full * room / widest))
+                }
+
                 property date selectedDate: new Date()
                 property var workoutDates: workoutModel ? workoutModel.getWorkoutDates() : []
                 
@@ -1883,7 +1937,10 @@ Page {
                     model: workoutHistoryPage.modern ? workoutHistoryPage.weekDayNames()
                          : [qsTr("Sun"), qsTr("Mon"), qsTr("Tue"), qsTr("Wed"), qsTr("Thu"), qsTr("Fri"), qsTr("Sat")]
                     Text {
-                        Binding on font.pixelSize { when: window.scaledFontPx > 0; value: window.plainFontPx; restoreMode: Binding.RestoreBindingOrValue }
+                        // Modern look: the day names of the Material 3 date picker, Body Large regular
+                        // (fontBody, as the days below); classic: the app font, bold
+                        // (dayNamePx: fontBody, smaller only when the widest name does not fit)
+                        Binding on font.pixelSize { when: workoutHistoryPage.modern || window.scaledFontPx > 0; value: workoutHistoryPage.modern ? calendar.dayNamePx : window.plainFontPx; restoreMode: Binding.RestoreBindingOrValue }
                         Layout.fillWidth: true
                         // Modern look: seven equal columns. A GridLayout grows each column from its
                         // preferred width (the width of the day name), so "Fri" and "Sat" stayed narrower
@@ -1893,7 +1950,7 @@ Page {
                         Layout.preferredWidth: workoutHistoryPage.modern ? 1 : -1
                         Layout.preferredHeight: 30
                         text: modelData
-                        font.bold: true
+                        font.bold: !workoutHistoryPage.modern
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
                         color: workoutHistoryPage.modern ? window.ui.textMuted : "#666666"
@@ -1974,7 +2031,8 @@ Page {
                                 color: workoutHistoryPage.modern ? (isCurrentMonth ? window.ui.textMain : window.ui.textMuted)
                                                                  : (isCurrentMonth ? "black" : "#cccccc")
                                 opacity: workoutHistoryPage.modern && !isCurrentMonth ? 0.6 : 1
-                                font.pixelSize: window.fontPx(14)
+                                // Modern look: Body Large of the Material 3 date picker (fontBody)
+                                font.pixelSize: workoutHistoryPage.modern ? window.ui.fontBody : window.fontPx(14)
                                 font.weight: workoutHistoryPage.modern && (hasWorkout || isToday) ? Font.DemiBold : Font.Normal
                             }
                             

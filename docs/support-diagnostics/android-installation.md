@@ -29,17 +29,18 @@
 
 - Device model and Android version.
 - Installed QZ version and the source of both the installed version and the attempted test APK.
-- Exact installer error text or screenshot, and available storage.
+- Exact installer error text or screenshot, and available **internal storage**, the APK filename and its size (not just the ZIP size). Record whether Android identifies it as an update and whether the failure occurs during extraction or installation.
 
 ### If still unclear
 
-- Back up QZ settings before considering uninstalling a working installation.
-- If ADB is available, collect the Android package manager's full install error code with the same APK.
+- If the error says insufficient memory/storage on an embedded console, check whether a smaller device-specific APK exists for the **same required driver and fix revision** before deleting apps or data. See the [console build variants](../faq/nordictrack-ifit.md). Compare the actual APK sizes and confirm that the replacement contains the requested fix.
+- If ADB is already available, collect the Android package manager's full install error code with the same APK. For an invalid-package or update conflict, support can compare the installed and candidate APK package IDs and signing-certificate fingerprints; the generic installer message alone does not establish a signature mismatch.
+- Before any necessary clean installation, export QZ settings to a .qzs file and verify that it is readable outside app storage. Back up workout history and separate profiles, and retain the working installer if available. Do not remove iFIT or other console software to resolve a QZ package conflict. See the [Android FAQ](../faq/android.md) for installation guidance.
 
 ### Why it matters
 
 - Package installation errors occur before QZ starts and cannot be explained by QZ runtime logs.
-- Build source and installer error help distinguish signing, compatibility, and storage problems.
+- Build source and installer error help distinguish signing, compatibility, and storage problems. A confirmed console case installed a smaller dedicated APK after a larger generic APK failed for insufficient memory. In a separate case, an invalid-package update was traced to differing signing certificates; neither symptom alone proves the same cause on another device.
 
 ## QZ runs on an embedded Android treadmill console but receives no telemetry
 
@@ -76,3 +77,21 @@
 ### Why it matters
 
 - Android system logs may expose serial-port access or process conflicts when QZ's own logging is unavailable.
+
+## QZ on a console shows live metrics, but a second QZ instance cannot connect
+
+### Provide first
+
+- Identify the console hardware, exact console APK variant and build, and the platform/build of the second QZ instance. Describe which instance connects to the physical machine and which is expected to connect to a published virtual device.
+- Confirm that cadence/power (bike) or speed/incline (treadmill) are already live on the console before attempting the second connection.
+- For NordicTrack/ProForm bike installations, report **TDF Companion IP** separately on the console and the receiving phone/computer; distinguish a local `localhost` value used by the FitPro console from a saved legacy Companion IP on the receiver. Screenshot the receiver's **Manual Device** selection and the actual virtual-device name it discovers.
+
+### If still unclear
+
+- If the receiver is intended to connect to the console's QZ virtual device rather than legacy Companion, compare a receiver-only restart with the old Companion IP cleared and the intended advertised virtual device selected. Leave the working console settings unchanged; do not clear a Companion IP that is required by an intentionally different setup.
+- Record whether the receiver obtains live metrics before opening any other training app. If it still fails, collect a receiver debug log from startup through discovery and pairing, and a corresponding console log if its publishing stage is uncertain.
+
+### Why it matters
+
+- The legacy Companion IP can select a different connection path before discovery of the intended virtual device. In a confirmed console-to-Mac case, clearing the receiver's old IP and selecting the virtual device restored cadence and power without changing the console.
+- A working direct-console hardware link does not establish that its virtual-device client works; resolving those stages independently avoids changing a healthy USB connection. See the [NordicTrack/ProForm console FAQ](../faq/nordictrack-ifit.md) for the separate console setup requirements.
