@@ -57,7 +57,8 @@ int main() {
     assert(multi.size() == 3);
     const auto read = parse(request({},readIds));
     assert(read.reads == readIds);
-    assert(s.compose(read.reads,t,1000).size() == 31);
+    assert(s.compose(read.reads,t,1000).size() == 32);
+    assert(multi.back()[8] == 0x95); // checksum, NOT the serial-number command
     assert(s.compose({7,22,100,116},t,1000).size() == 29);
     assert(s.compose({117},t,1000).empty());
 
