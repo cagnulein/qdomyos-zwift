@@ -47,7 +47,16 @@ volavausbbike::~volavausbbike() {
 void volavausbbike::deviceDiscovered(const QBluetoothDeviceInfo &device) {
     Q_UNUSED(device);
     if (!reader) {
-        reader = QThread::create([this] { readSerial(); });
+        // QThread::create is not available in the Android Qt build.
+        class SerialReaderThread final : public QThread {
+        public:
+            explicit SerialReaderThread(volavausbbike *bike) : bike(bike) {}
+        protected:
+            void run() override { bike->readSerial(); }
+        private:
+            volavausbbike *bike;
+        };
+        reader = new SerialReaderThread(this);
         reader->start();
     }
 }
