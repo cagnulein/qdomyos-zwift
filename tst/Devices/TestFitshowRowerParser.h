@@ -96,3 +96,60 @@ TEST(FitshowRowerDistance, ConsecutiveSessionsPauseResetAndReconnect) {
     EXPECT_EQ(tracker.update(500, 530000, true), 0u);
     EXPECT_EQ(tracker.update(510, 535000, true), 10u);
 }
+
+
+TEST(FitshowRowerPower, EstimatesOnlyKnownUnreliableModel) {
+    EXPECT_TRUE(fitshowrower::usesEstimatedPower(QStringLiteral("FS-4B6400")));
+    EXPECT_TRUE(fitshowrower::usesEstimatedPower(QStringLiteral("fs-4b6400")));
+    EXPECT_FALSE(fitshowrower::usesEstimatedPower(QStringLiteral("FS-442900")));
+    EXPECT_FALSE(fitshowrower::usesEstimatedPower(QStringLiteral("FS-123456")));
+    // 500m in 120 seconds (15 km/h): approximately 202.55 W.
+    EXPECT_NEAR(fitshowrower::estimatedPower(15.0, true), 202.5463, 0.001);
+    EXPECT_NEAR(fitshowrower::estimatedPower(7.5, true), 25.3183, 0.001);
+    EXPECT_DOUBLE_EQ(fitshowrower::estimatedPower(0, true), 0);
+    EXPECT_DOUBLE_EQ(fitshowrower::estimatedPower(-1, true), 0);
+    EXPECT_DOUBLE_EQ(fitshowrower::estimatedPower(31, true), 0);
+    EXPECT_DOUBLE_EQ(fitshowrower::estimatedPower(15, false), 0);
+    fitshowrower::DistanceTracker tracker;
+    tracker.update(0, 0, true);
+    tracker.update(10, 5000, true);
+    EXPECT_NEAR(fitshowrower::estimatedPower(tracker.speed(5000), true), 22.4, 0.001);
+    EXPECT_DOUBLE_EQ(fitshowrower::estimatedPower(tracker.speed(15001), true), 0);
+    tracker.resetSpeed();
+    EXPECT_DOUBLE_EQ(fitshowrower::estimatedPower(tracker.speed(5000), true), 0);
+}
+
+TEST(FitshowRowerStrokeTracker, CounterOnlyCadenceExpiresAndResumes) {
+    fitshowrower::StrokeTracker tracker;
+    EXPECT_EQ(tracker.update(0, 0, true), 0u);
+    EXPECT_EQ(tracker.update(1, 20000, true), 1u);
+    EXPECT_TRUE(tracker.active(20000));
+    EXPECT_DOUBLE_EQ(tracker.cadence(20000), 0);
+    EXPECT_EQ(tracker.update(1, 21000, true), 0u);
+    EXPECT_EQ(tracker.update(2, 23000, true), 1u);
+    EXPECT_DOUBLE_EQ(tracker.cadence(23000), 20);
+    EXPECT_DOUBLE_EQ(tracker.cadence(30000), 20);
+    EXPECT_FALSE(tracker.active(31001));
+    EXPECT_DOUBLE_EQ(tracker.cadence(31001), 0);
+    EXPECT_EQ(tracker.update(3, 40000, true), 1u);
+    EXPECT_DOUBLE_EQ(tracker.cadence(40000), 0);
+    EXPECT_EQ(tracker.update(4, 43000, true), 1u);
+    EXPECT_DOUBLE_EQ(tracker.cadence(43000), 20);
+}
+
+TEST(FitshowRowerStrokeTracker, WorkoutPauseCounterResetAndReconnect) {
+    fitshowrower::StrokeTracker tracker;
+    EXPECT_EQ(tracker.update(22, 1000, true), 0u);
+    EXPECT_EQ(tracker.update(23, 4000, true), 1u);
+    tracker.resetRate(); // clearStats preserves the hardware baseline
+    EXPECT_EQ(tracker.update(23, 5000, true), 0u);
+    EXPECT_EQ(tracker.update(24, 7000, true), 1u);
+    EXPECT_EQ(tracker.update(26, 9000, false), 0u);
+    EXPECT_FALSE(tracker.active(9000));
+    EXPECT_EQ(tracker.update(27, 12000, true), 1u);
+    EXPECT_EQ(tracker.update(0, 13000, true), 0u);
+    EXPECT_EQ(tracker.update(1, 16000, true), 1u);
+    tracker.reconnect();
+    EXPECT_EQ(tracker.update(100, 20000, true), 0u);
+    EXPECT_EQ(tracker.update(101, 23000, true), 1u);
+}
