@@ -550,9 +550,10 @@
                     }
                   } else {
                     controlsPanel.style.display = "block";
-                    // Expand window height when panel is shown (controls-panel height is approximately 150px)
+                    // Expand window height when panel is shown: its real height, the labels wrap in a narrow window
+                    // (about 150px when they do not)
                     if (typeof Android !== 'undefined' && Android.expandFloatingWindow) {
-                      Android.expandFloatingWindow(150);
+                      Android.expandFloatingWindow(Math.ceil(controlsPanel.getBoundingClientRect().height) || 150);
                     }
                     // Hide other panels
                     metricSelector.style.display = "none";
