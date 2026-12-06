@@ -1523,11 +1523,66 @@ jobs:
           path: ios-test/
           if-no-files-found: warn
 
+  qt-ios-simulator-arm64:
+    # Build once per Qt source/patch/SDK revision, independently of release builds.
+    if: github.event_name != 'pull_request' || github.event.pull_request.base.ref == 'master'
+    permissions:
+      contents: read
+    runs-on: xcode-27
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Select Xcode 27.1 and identify SDK
+        id: sdk
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.1.app/Contents/Developer
+          xcodebuild -version
+          echo "version=$(xcrun --sdk iphonesimulator --show-sdk-build-version)" >> "$GITHUB_OUTPUT"
+          echo "httpserver=$(git rev-parse HEAD:src/qthttpserver)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore native simulator Qt
+        id: qt-cache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/Qt-5.15.2/ios-simulator-arm64
+          key: qt-5.15.2-duo-arm64-${{ steps.sdk.outputs.version }}-${{ steps.sdk.outputs.httpserver }}-${{ hashFiles('.github/scripts/build_qt_ios_simulator_arm64.sh', '.github/scripts/verify_qt_ios_simulator_arm64.sh', 'qt-patches/ios/5.15.2/*.patch') }}
+
+      - name: Build Qt 5.15.2 from source
+        if: steps.qt-cache.outputs.cache-hit != 'true'
+        run: bash .github/scripts/build_qt_ios_simulator_arm64.sh
+
+      - name: Verify native simulator SDK
+        run: bash .github/scripts/verify_qt_ios_simulator_arm64.sh
+
+      - name: Package native Qt SDK (preserve symlinks and executable permissions)
+        run: tar -C /tmp/Qt-5.15.2 -czf "$RUNNER_TEMP/qt-ios-simulator-arm64.tar.gz" ios-simulator-arm64
+
+      - name: Upload native Qt SDK
+        uses: actions/upload-artifact@v4
+        with:
+          name: qt-ios-simulator-arm64
+          path: ${{ runner.temp }}/qt-ios-simulator-arm64.tar.gz
+          compression-level: 0
+          if-no-files-found: error
+
+      - name: Upload Qt source build logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qt-ios-simulator-arm64-logs
+          path: ios-test/qt-arm64/
+          if-no-files-found: ignore
+
   iphone-duo:
     # Separate from the normal iOS smoke test: this runner provides the Duo runtime.
     if: github.event_name != 'pull_request' || github.event.pull_request.base.ref == 'master'
     permissions:
       contents: read
+    needs: qt-ios-simulator-arm64
     runs-on: xcode-27
     timeout-minutes: 120
     steps:
@@ -1559,12 +1614,25 @@ jobs:
           bash ci_post_clone.sh
           bash ci_pre_xcodebuild.sh
 
-      - name: Build once for the simulator
-        run: bash .github/scripts/build_ios_simulator.sh ios-test/xcodebuild.log
+      - name: Download native simulator Qt
+        uses: actions/download-artifact@v4
+        with:
+          name: qt-ios-simulator-arm64
+          path: ${{ runner.temp }}/duo-qt
+
+      - name: Install and verify native simulator Qt
+        run: |
+          mkdir -p /tmp/Qt-5.15.2
+          rm -rf /tmp/Qt-5.15.2/ios-simulator-arm64
+          tar -C /tmp/Qt-5.15.2 -xzf "$RUNNER_TEMP/duo-qt/qt-ios-simulator-arm64.tar.gz"
+          bash .github/scripts/verify_qt_ios_simulator_arm64.sh
+
+      - name: Build once for the native simulator
+        run: |
+          QZ_IOS_SIMULATOR_ARCH=arm64 bash .github/scripts/build_ios_simulator.sh ios-test/xcodebuild.log
 
       - name: Test both looks across both postures and four orientations
         run: |
-          softwareupdate --install-rosetta --agree-to-license || true
           python3 .github/scripts/ios_duo_smoke.py dd "$RUNNER_TEMP/duoctl/bin/duoctl"
 
       - name: Upload screenshots, state and logs
@@ -1574,6 +1642,7 @@ jobs:
           name: iphone-duo-test-evidence
           path: |
             ios-test/xcodebuild.log
+            ios-test/duo-binary-platform.txt
             ios-test/duo/
             !ios-test/duo/check-screenshot
           if-no-files-found: warn

@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# Build the Qt 5.15.2 iOS SDK for the *native simulator*, never for iphoneos.
+# This SDK is isolated from the device/TestFlight and x86_64 simulator builds.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+PREFIX=/tmp/Qt-5.15.2/ios-simulator-arm64
+WORK="$RUNNER_TEMP/qt-5.15.2-duo-source"
+LOG="$ROOT/ios-test/qt-arm64"
+JOBS="$(sysctl -n hw.ncpu)"
+mkdir -p "$LOG" "$(dirname "$PREFIX")"
+test "$(uname -m)" = arm64
+xcodebuild -version
+xcrun --sdk iphonesimulator --show-sdk-version
+
+# The supermodule pins the individual Qt module revisions (including QtLocation's
+# vendored Mapbox sources). Do not build unrelated modules such as QtWebEngine.
+git clone --depth 1 --branch v5.15.2 https://github.com/qt/qt5.git "$WORK"
+git -C "$WORK" submodule update --init --recursive --depth 1 --jobs 4 \
+  qtbase qtdeclarative qtsvg qtimageformats qtgraphicaleffects \
+  qtquickcontrols qtquickcontrols2 qtcharts qtconnectivity qtlocation \
+  qtmultimedia qtnetworkauth qtwebsockets qtwebview qtspeech qtwebchannel
+
+# Use the same source backports as the device QPA, not its precompiled archive.
+PATCHES="$ROOT/qt-patches/ios/5.15.2"
+git -C "$WORK/qtbase" apply --check "$PATCHES/qios-uiscene.patch"
+git -C "$WORK/qtbase" apply "$PATCHES/qios-uiscene.patch"
+# These are present on the VoiceOver branch; apply only if present in this checkout.
+for patch in qtbase-743f4c7ca3-a11y-editable-text-traits.patch \
+             qtbase-c5d381a592-a11y-text-last-character.patch \
+             qtbase-b006d6d9de-a11y-layout-changed.patch \
+             qtbase-qz-a11y-no-role-on-show.patch; do
+  if [[ -f "$PATCHES/$patch" ]]; then
+    git -C "$WORK/qtbase" apply "$PATCHES/$patch"
+  fi
+done
+
+# Qt 5.15.2 defaults to x86_64 for the simulator. Set the simulator architecture
+# in the mkspec before configure so the config tests and all submodules agree.
+SPEC="$WORK/qtbase/mkspecs/macx-ios-clang/qmake.conf"
+grep -q '^QMAKE_APPLE_SIMULATOR_ARCHS = x86_64$' "$SPEC"
+sed -i '' -e 's/^QMAKE_APPLE_SIMULATOR_ARCHS = x86_64$/QMAKE_APPLE_SIMULATOR_ARCHS = arm64/' \
+          -e 's/^QMAKE_IOS_DEPLOYMENT_TARGET = 12.0$/QMAKE_IOS_DEPLOYMENT_TARGET = 15.0/' "$SPEC"
+
+# A fixed prefix lets the two CI jobs transfer/cache the SDK without relocating
+# qmake's generated metadata. A single SDK avoids the device/simulator arm64 collision.
+rm -rf "$PREFIX"
+mkdir -p "$WORK/build"
+cd "$WORK/build"
+"$WORK/configure" -opensource -confirm-license -release -static \
+  -xplatform macx-ios-clang -sdk iphonesimulator -prefix "$PREFIX" \
+  -nomake examples -nomake tests -no-icu \
+  QMAKE_APPLE_SIMULATOR_ARCHS=arm64 QMAKE_IOS_DEPLOYMENT_TARGET=15.0 \
+  2>&1 | tee "$LOG/configure.log"
+make -j"$JOBS" 2>&1 | tee "$LOG/build.log"
+make install 2>&1 | tee "$LOG/install.log"
+
+# QZ links the Qt Labs HTTP Server submodule, not a Qt 6 HTTP Server.
+# Build exactly the source revision checked out by QZ, using the new qmake.
+mkdir -p "$WORK/httpserver-build"
+cd "$WORK/httpserver-build"
+"$PREFIX/bin/qmake" "$ROOT/src/qthttpserver/qthttpserver.pro" \
+  -spec macx-ios-clang CONFIG+=release CONFIG+=simulator CONFIG-=device \
+  QMAKE_MAC_SDK=iphonesimulator QMAKE_APPLE_SIMULATOR_ARCHS=arm64 \
+  2>&1 | tee "$LOG/httpserver-configure.log"
+make -j"$JOBS" 2>&1 | tee "$LOG/httpserver-build.log"
+make install 2>&1 | tee "$LOG/httpserver-install.log"
