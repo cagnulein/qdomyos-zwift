@@ -24,6 +24,7 @@ import android.os.PowerManager;
 import android.os.PowerManager.WakeLock;
 import androidx.core.app.NotificationCompat;
 import org.cagnulen.qdomyoszwift.QLog;
+import org.cagnulen.qdomyoszwift.R;
 
 public class ShellService extends Service implements DeviceConnectionListener {
 
@@ -195,6 +196,7 @@ public class ShellService extends Service implements DeviceConnectionListener {
 
 	private Notification createForegroundPlaceholderNotification() {
 		return new NotificationCompat.Builder(getApplicationContext(), CHANNEL_ID)
+				.setSmallIcon(R.drawable.ic_stat_qz)
 				.setOngoing(true)
 				.setSilent(true)
 				.setContentTitle("Remote ADB Shell")
@@ -217,6 +219,7 @@ public class ShellService extends Service implements DeviceConnectionListener {
 		}
 
 		return new NotificationCompat.Builder(getApplicationContext(), CHANNEL_ID)
+				.setSmallIcon(R.drawable.ic_stat_qz)
 				.setTicker("Remote ADB Shell - "+ticker)
 				.setOnlyAlertOnce(true)
 				.setOngoing(connected)

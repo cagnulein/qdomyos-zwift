@@ -64,3 +64,12 @@ TEST(HorizonInitResponseTest, RejectsTruncatedOrUnrelatedPackets) {
     EXPECT_FALSE(horizontreadmill::isExpectedInitPacket(
         QByteArray::fromHex("55aa0000030002007c1e1000"), 0));
 }
+
+TEST(HorizonInitResponseTest, StrictValidationRequiresExplicitOptInAndSupportedProfile) {
+    for (int custom = 0; custom <= 1; ++custom)
+        for (int workaround = 0; workaround <= 1; ++workaround)
+            for (int strict = 0; strict <= 1; ++strict)
+                for (int paragon = 0; paragon <= 1; ++paragon)
+                    EXPECT_EQ(custom && workaround && strict && !paragon,
+                              horizontreadmill::shouldValidateInitResponse(custom, workaround, strict, paragon));
+}
