@@ -14,6 +14,7 @@
 #include <QtCore/qtimer.h>
 
 #include <QDateTime>
+#include <QElapsedTimer>
 #include <QObject>
 #include <QString>
 #include <QUdpSocket>
@@ -53,6 +54,9 @@ class pelotonbike : public bike {
     bool isPelotonSensorConnected();
 
     QTimer *refresh;
+    QElapsedTimer crankClock;
+    qint64 lastCrankUpdateMs = 0;
+    double crankPhase = 0.0;
 
     uint8_t sec1Update = 0;
     QDateTime lastRefreshCharacteristicChanged = QDateTime::currentDateTime();
