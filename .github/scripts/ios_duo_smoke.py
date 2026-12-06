@@ -179,7 +179,8 @@ def main():
 import AppKit
 import Foundation
 guard CommandLine.arguments.count == 2,
-      let image = NSBitmapImageRep(contentsOfFile: CommandLine.arguments[1]),
+      let data = try? Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1])),
+      let image = NSBitmapImageRep(data: data),
       image.pixelsWide > 0, image.pixelsHigh > 0 else { exit(1) }
 var minimum = 1.0, maximum = 0.0
 for y in stride(from: 0, to: image.pixelsHigh, by: max(1, image.pixelsHigh / 64)) {
