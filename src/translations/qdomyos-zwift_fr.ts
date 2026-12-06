@@ -1224,6 +1224,10 @@ Voulez-vous mettre à jour les paramètres de QZ ?</translation>
         <source>Shimano Di2 Connected!</source>
         <translation>Shimano Di2 connecté !</translation>
     </message>
+    <message>
+        <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
+        <translation>Le service Bluetooth du tapis de course Kingsmith est indisponible. Nouvelle tentative de connexion en cours ; si le problème persiste, redémarrez le tapis de course.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>

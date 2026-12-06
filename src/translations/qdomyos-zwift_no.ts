@@ -1208,6 +1208,10 @@ Vil du oppdatere QZ-innstillingene?</translation>
         <source>Shimano Di2 Connected!</source>
         <translation>Shimano Di2 er tilkoblet!</translation>
     </message>
+    <message>
+        <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
+        <translation>Bluetooth-tjenesten til Kingsmith-tredemøllen er utilgjengelig. Prøver å koble til på nytt; start tredemøllen på nytt hvis problemet vedvarer.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
