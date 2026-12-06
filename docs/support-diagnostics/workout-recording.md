@@ -130,6 +130,8 @@
 - During one short walk, report which QZ live metrics update and whether the **Step Count** tile is absent, stays at zero, or changes. Compare the step total from the treadmill's manufacturer app for that same session; if the concern is Apple Health, say separately whether QZ shows steps and whether Apple Health records them.
 - State how the session was started and stopped (QZ controls, treadmill controls, or both), its approximate duration, and when each step total was checked.
 - If live Step Count is correct, report the final value immediately before Stop, whether QZ's workout summary/history includes it, and whether the matching Garmin Connect or Apple Health activity shows it. Distinguish activity-level steps from the platform's daily step total.
+- If exported steps are missing or doubled, compare **total steps and cadence separately** for the same workout. Give the QZ final step total, the receiving activity's step total, and its cadence graph/summary values with units; correct cadence does not establish a correct total step count.
+- Record whether the receiving activity is classified as **Walking, Running, or Virtual Run**, how it was imported, and the values of **Strava Virtual Activity Tag**, **Force Running Activity**, and **Half Cadence on Strava** used when the new workout was recorded. Do not change all three again merely because one exported metric remains wrong.
 - Provide screenshots of the relevant QZ dashboard tiles and the manufacturer app's workout summary/details for that same session. Mask names, account identifiers, and unrelated health information.
 
 ### If still unclear
@@ -146,3 +148,4 @@
 - Comparing the same session across the treadmill app, QZ, and Apple Health separates device telemetry from QZ display/session recording and downstream HealthKit export.
 - In a reviewed WalkingPad report, a test build subsequently restored the live count, but the completed workout summary and Garmin Connect display still needed investigation. This separates the live telemetry fix from session recording and downstream export.
 - QZ's FIT exporter (`src/qfit.cpp`) writes a positive final treadmill step count to the session's total-strides field. A decoded device value or live tile does not prove that the final FIT field was populated or that a receiving service will use it for its daily step total.
+- FIT cadence conversion and the session's total-strides field are separate export paths. A reviewed follow-up reported corrected cadence but a doubled activity step total; the cause of the remaining discrepancy was not confirmed. Inspect both fields and the activity classification in the original FIT before proposing another cadence adjustment or assuming a sensor fault.

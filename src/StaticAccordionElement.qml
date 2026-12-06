@@ -5,6 +5,8 @@ ColumnLayout {
     id: rootElement
     property bool isOpen: false
     property string title: ""
+    // Modern look: icon before the title of a top-level section (a key of UiIcons.codes)
+    property string iconName: ""
     property alias color: accordionHeader.color
     property alias textColor: accordionText.color
     property alias textFont: accordionText.font.family
@@ -43,6 +45,7 @@ ColumnLayout {
             isOpen: rootElement.isOpen
             nested: rootElement.nested
             depth: rootElement.depth
+            iconName: rootElement.iconName
             chevron: "expand_more"
             onClicked: rootElement.isOpen = !rootElement.isOpen
 

@@ -352,6 +352,38 @@ Would you like to enable the required services?</source>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>QZ có diện mạo mới cho màn hình chính, menu bên, cài đặt và trình hướng dẫn. Bạn có thể chuyển lại bất cứ lúc nào trong Cài đặt &gt; Tùy chọn giao diện chung.</translation>
     </message>
+    <message>
+        <source>Tile size</source>
+        <translation>Kích thước ô</translation>
+    </message>
+    <message>
+        <source>Tiles per row: %1</source>
+        <translation>Số ô mỗi hàng: %1</translation>
+    </message>
+    <message>
+        <source>Larger tiles</source>
+        <translation>Ô lớn hơn</translation>
+    </message>
+    <message>
+        <source>Smaller tiles</source>
+        <translation>Ô nhỏ hơn</translation>
+    </message>
+    <message>
+        <source>Available tiles</source>
+        <translation>Các ô có sẵn</translation>
+    </message>
+    <message>
+        <source>Tap a tile to add it at the end</source>
+        <translation>Chạm vào một ô để thêm vào cuối</translation>
+    </message>
+    <message>
+        <source>Add tile: %1</source>
+        <translation>Thêm ô: %1</translation>
+    </message>
+    <message>
+        <source>Remove tile: %1</source>
+        <translation>Xóa ô: %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -3838,11 +3870,30 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Cruise</source>
-        <translation type="unfinished"></translation>
+        <translation>Đi đều</translation>
     </message>
     <message>
         <source>Climb</source>
-        <translation type="unfinished"></translation>
+        <translation>Leo dốc</translation>
+    </message>
+    <message>
+        <source>Sprint</source>
+        <translation>Nước rút</translation>
+    </message>
+    <message>
+        <source>Gear +</source>
+        <extracomment>Button tile on the home page: one virtual gear up</extracomment>
+        <translation>Số +</translation>
+    </message>
+    <message>
+        <source>Gear -</source>
+        <extracomment>Button tile on the home page: one virtual gear down</extracomment>
+        <translation>Số -</translation>
+    </message>
+    <message>
+        <source>ERG MODE</source>
+        <extracomment>Button tile on the home page: turns the ERG mode (the trainer holds the target power) on and off</extracomment>
+        <translation>CHẾ ĐỘ ERG</translation>
     </message>
     <message>
         <source>Power Avg</source>
@@ -3871,6 +3922,39 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Step Count</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Heat Zone %1</source>
+        <extracomment>Tile title: time spent in heat zone %1, from a CORE body temperature sensor</extracomment>
+        <translation>Vùng nhiệt %1</translation>
+    </message>
+    <message>
+        <source>Core Temp</source>
+        <extracomment>Tile title: core body temperature, from a CORE sensor</extracomment>
+        <translation>Nhiệt độ lõi</translation>
+    </message>
+    <message>
+        <source>HR Zone %1</source>
+        <extracomment>Tile title: time spent in heart rate zone %1 only</extracomment>
+        <translation>Vùng nhịp tim %1</translation>
+    </message>
+    <message>
+        <source>HR Zone %1+</source>
+        <extracomment>Tile title: time spent in heart rate zone %1 and in the zones above it</extracomment>
+        <translation>Vùng nhịp tim %1+</translation>
+    </message>
+    <message>
+        <source>Stroke Rate</source>
+        <translation>Nhịp chèo</translation>
+    </message>
+    <message>
+        <source>Sequence</source>
+        <extracomment>Tile title on a jump rope: jumps in a row without a miss</extracomment>
+        <translation>Nhảy liên tiếp</translation>
+    </message>
+    <message>
+        <source>Jumps Count</source>
+        <translation>Số lần nhảy</translation>
     </message>
     <message>
         <source>Speed %1 kilometers per hour</source>
@@ -4272,6 +4356,56 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Android allows 5 Bluetooth searches in 30 s, the next one starts in %1 s</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>paused</source>
+        <extracomment>Android notification: the workout is paused (title: machine name, state, time)</extracomment>
+        <translation>tạm dừng</translation>
+    </message>
+    <message>
+        <source>stopped</source>
+        <extracomment>Android notification: the workout is stopped (title: machine name, state, time)</extracomment>
+        <translation>đã dừng</translation>
+    </message>
+    <message>
+        <source>in progress</source>
+        <extracomment>Android notification: the workout is going on (title: machine name, state; the system shows the time)</extracomment>
+        <translation>đang diễn ra</translation>
+    </message>
+    <message>
+        <source>%1 W</source>
+        <extracomment>Android notification: power, %1 is the number</extracomment>
+        <translation>%1 W</translation>
+    </message>
+    <message>
+        <source>%1 bpm</source>
+        <extracomment>Android notification: heart rate, %1 is the number</extracomment>
+        <translation>%1 bpm</translation>
+    </message>
+    <message>
+        <source>%1 mph</source>
+        <extracomment>Android notification: speed in miles per hour, %1 is the number</extracomment>
+        <translation>%1 mph</translation>
+    </message>
+    <message>
+        <source>%1 km/h</source>
+        <extracomment>Android notification: speed in kilometers per hour, %1 is the number</extracomment>
+        <translation>%1 km/h</translation>
+    </message>
+    <message>
+        <source>%1 mi</source>
+        <extracomment>Android notification: distance in miles, %1 is the number</extracomment>
+        <translation>%1 mi</translation>
+    </message>
+    <message>
+        <source>%1 km</source>
+        <extracomment>Android notification: distance in kilometers, %1 is the number</extracomment>
+        <translation>%1 km</translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <extracomment>Android 16 Live Update: the status bar chip while the workout is paused. At most 7 characters, else the chip shows only the icon</extracomment>
+        <translation>Nghỉ</translation>
     </message>
     <message>
         <source>Odometer (m)</source>
@@ -5185,6 +5319,10 @@ Nếu chọn Không, QZ sẽ bật Without Wheel Diameter Protocol (Cài đặt 
         <source>Try the new interface</source>
         <translation>Thử giao diện mới</translation>
     </message>
+    <message>
+        <source>Done</source>
+        <translation>Xong</translation>
+    </message>
 </context>
 <context>
     <name>peloton</name>
@@ -5497,6 +5635,90 @@ Nếu chọn Không, QZ sẽ bật Without Wheel Diameter Protocol (Cài đặt 
     <message>
         <source>Pace Chart Position</source>
         <translation>Vị trí biểu đồ nhịp độ</translation>
+    </message>
+    <message>
+        <source>Elevation</source>
+        <translation>Độ cao tích lũy</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>Calo</translation>
+    </message>
+    <message>
+        <source>Odometer</source>
+        <translation>Tổng quãng đường</translation>
+    </message>
+    <message>
+        <source>Resistance</source>
+        <translation>Lực cản</translation>
+    </message>
+    <message>
+        <source>Watt</source>
+        <translation>Công suất</translation>
+    </message>
+    <message>
+        <source>Weight Loss</source>
+        <translation>Giảm cân</translation>
+    </message>
+    <message>
+        <source>AVG Watt</source>
+        <translation>Công suất trung bình</translation>
+    </message>
+    <message>
+        <source>FTP</source>
+        <translation>FTP</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Quạt</translation>
+    </message>
+    <message>
+        <source>Jouls</source>
+        <translation>Công (kJ)</translation>
+    </message>
+    <message>
+        <source>Lap Elapsed</source>
+        <translation>Thời gian vòng</translation>
+    </message>
+    <message>
+        <source>Elapsed</source>
+        <translation>Thời gian đã trôi qua</translation>
+    </message>
+    <message>
+        <source>Moving Time</source>
+        <translation>Thời gian di chuyển</translation>
+    </message>
+    <message>
+        <source>Peloton Offset</source>
+        <translation>Độ lệch thời gian Peloton</translation>
+    </message>
+    <message>
+        <source>Date Time</source>
+        <translation>Đồng hồ</translation>
+    </message>
+    <message>
+        <source>Target Resistance</source>
+        <translation>Lực cản mục tiêu</translation>
+    </message>
+    <message>
+        <source>Target Peloton Resistance</source>
+        <translation>Lực cản Peloton mục tiêu</translation>
+    </message>
+    <message>
+        <source>Target Cadence</source>
+        <translation>Tần suất mục tiêu</translation>
+    </message>
+    <message>
+        <source>Target Power</source>
+        <translation>Công suất mục tiêu</translation>
+    </message>
+    <message>
+        <source>Gear</source>
+        <translation>Số</translation>
+    </message>
+    <message>
+        <source>Watt/Kg</source>
+        <translation>W/kg</translation>
     </message>
     <message>
         <source>Reset all</source>
@@ -6966,6 +7188,14 @@ Nếu chọn Không, QZ sẽ bật Without Wheel Diameter Protocol (Cài đặt 
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Android Live Update Metric:</source>
+        <translation>Chỉ số Live Update (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: the metric shown in the status bar chip of the QZ notification during a workout. Without a value (for example no heart rate sensor) the chip shows the workout time. Default is Heart Rate.</source>
+        <translation>Android 16 trở lên: chỉ số hiển thị trong chip thông báo QZ trên thanh trạng thái trong khi tập. Không có giá trị (ví dụ không có cảm biến nhịp tim) thì chip hiển thị thời gian tập. Mặc định là nhịp tim.</translation>
+    </message>
+    <message>
         <source>UI Themes</source>
         <translation type="unfinished"></translation>
     </message>
@@ -7853,7 +8083,7 @@ Please enter it below:</source>
     </message>
     <message>
         <source>Inclination</source>
-        <translation type="unfinished"></translation>
+        <translation>Độ dốc</translation>
     </message>
     <message>
         <source>PID on Heart Zone</source>
@@ -10040,6 +10270,14 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>FitShow Rower</source>
+        <translation>Máy chèo thuyền FitShow</translation>
+    </message>
+    <message>
+        <source>Use the proprietary FitShow rower protocol for devices whose name starts with FS-. This takes precedence over other FS- device options.</source>
+        <translation>Sử dụng giao thức độc quyền của máy chèo thuyền FitShow cho các thiết bị có tên bắt đầu bằng FS-. Tùy chọn này được ưu tiên hơn các tùy chọn khác dành cho thiết bị FS-.</translation>
+    </message>
+    <message>
         <source>WaterRower USB</source>
         <translation type="unfinished"></translation>
     </message>
@@ -10173,7 +10411,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Speed</source>
-        <translation type="unfinished"></translation>
+        <translation>Tốc độ</translation>
     </message>
     <message>
         <source>QZ controls your treadmill or bike to keep you within a chosen Heart Rate Zone. The global PID HR actuator setting selects speed or inclination for treadmills; a workout interval can override it in the Workout Editor. The PID HR tile changes only the target HR zone.</source>
@@ -10253,7 +10491,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Heart Rate</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhịp tim</translation>
     </message>
     <message>
         <source>Resistance vs Target Resistance</source>
@@ -10261,11 +10499,11 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Peloton Resistance</source>
-        <translation type="unfinished"></translation>
+        <translation>Lực cản Peloton</translation>
     </message>
     <message>
         <source>Cadence</source>
-        <translation type="unfinished"></translation>
+        <translation>Tần suất</translation>
     </message>
     <message>
         <source>Power Distribution</source>
@@ -10639,6 +10877,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Select the same sequential gearing profile as in Rouvy.</source>
         <translation>Chọn cùng cấu hình chuyển số tuần tự như trong Rouvy.</translation>
+    </message>
+    <message>
+        <source>Use Zwift Right Controller Only</source>
+        <translation>Chỉ sử dụng bộ điều khiển Zwift bên phải</translation>
+    </message>
+    <message>
+        <source>Doesn't require a Zwift unlock.</source>
+        <translation>Không cần mở khóa Zwift.</translation>
     </message>
 </context>
 <context>

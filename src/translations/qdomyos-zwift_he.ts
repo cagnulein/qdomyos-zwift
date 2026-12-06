@@ -352,6 +352,38 @@ Would you like to enable the required services?</source>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>ל-QZ מראה חדש למסך הראשי, לתפריט הצד, להגדרות ולאשף. אפשר לחזור בכל עת דרך הגדרות &gt; אפשרויות ממשק כלליות.</translation>
     </message>
+    <message>
+        <source>Tile size</source>
+        <translation>גודל האריחים</translation>
+    </message>
+    <message>
+        <source>Tiles per row: %1</source>
+        <translation>אריחים בשורה: %1</translation>
+    </message>
+    <message>
+        <source>Larger tiles</source>
+        <translation>אריחים גדולים יותר</translation>
+    </message>
+    <message>
+        <source>Smaller tiles</source>
+        <translation>אריחים קטנים יותר</translation>
+    </message>
+    <message>
+        <source>Available tiles</source>
+        <translation>אריחים זמינים</translation>
+    </message>
+    <message>
+        <source>Tap a tile to add it at the end</source>
+        <translation>הקש על אריח כדי להוסיף אותו בסוף</translation>
+    </message>
+    <message>
+        <source>Add tile: %1</source>
+        <translation>הוסף אריח: %1</translation>
+    </message>
+    <message>
+        <source>Remove tile: %1</source>
+        <translation>הסר אריח: %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -3838,11 +3870,30 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Cruise</source>
-        <translation type="unfinished"></translation>
+        <translation>שיוט</translation>
     </message>
     <message>
         <source>Climb</source>
-        <translation type="unfinished"></translation>
+        <translation>טיפוס</translation>
+    </message>
+    <message>
+        <source>Sprint</source>
+        <translation>ספרינט</translation>
+    </message>
+    <message>
+        <source>Gear +</source>
+        <extracomment>Button tile on the home page: one virtual gear up</extracomment>
+        <translation>הילוך +</translation>
+    </message>
+    <message>
+        <source>Gear -</source>
+        <extracomment>Button tile on the home page: one virtual gear down</extracomment>
+        <translation>הילוך -</translation>
+    </message>
+    <message>
+        <source>ERG MODE</source>
+        <extracomment>Button tile on the home page: turns the ERG mode (the trainer holds the target power) on and off</extracomment>
+        <translation>מצב ERG</translation>
     </message>
     <message>
         <source>Power Avg</source>
@@ -3871,6 +3922,39 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Step Count</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Heat Zone %1</source>
+        <extracomment>Tile title: time spent in heat zone %1, from a CORE body temperature sensor</extracomment>
+        <translation>אזור חום %1</translation>
+    </message>
+    <message>
+        <source>Core Temp</source>
+        <extracomment>Tile title: core body temperature, from a CORE sensor</extracomment>
+        <translation>טמפ' גוף</translation>
+    </message>
+    <message>
+        <source>HR Zone %1</source>
+        <extracomment>Tile title: time spent in heart rate zone %1 only</extracomment>
+        <translation>אזור דופק %1</translation>
+    </message>
+    <message>
+        <source>HR Zone %1+</source>
+        <extracomment>Tile title: time spent in heart rate zone %1 and in the zones above it</extracomment>
+        <translation>אזור דופק %1+</translation>
+    </message>
+    <message>
+        <source>Stroke Rate</source>
+        <translation>קצב חתירה</translation>
+    </message>
+    <message>
+        <source>Sequence</source>
+        <extracomment>Tile title on a jump rope: jumps in a row without a miss</extracomment>
+        <translation>קפיצות ברצף</translation>
+    </message>
+    <message>
+        <source>Jumps Count</source>
+        <translation>קפיצות</translation>
     </message>
     <message>
         <source>Speed %1 kilometers per hour</source>
@@ -4272,6 +4356,56 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Android allows 5 Bluetooth searches in 30 s, the next one starts in %1 s</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>paused</source>
+        <extracomment>Android notification: the workout is paused (title: machine name, state, time)</extracomment>
+        <translation>מושהה</translation>
+    </message>
+    <message>
+        <source>stopped</source>
+        <extracomment>Android notification: the workout is stopped (title: machine name, state, time)</extracomment>
+        <translation>נעצר</translation>
+    </message>
+    <message>
+        <source>in progress</source>
+        <extracomment>Android notification: the workout is going on (title: machine name, state; the system shows the time)</extracomment>
+        <translation>פעיל</translation>
+    </message>
+    <message>
+        <source>%1 W</source>
+        <extracomment>Android notification: power, %1 is the number</extracomment>
+        <translation>%1 W</translation>
+    </message>
+    <message>
+        <source>%1 bpm</source>
+        <extracomment>Android notification: heart rate, %1 is the number</extracomment>
+        <translation>%1 פעימות/דקה</translation>
+    </message>
+    <message>
+        <source>%1 mph</source>
+        <extracomment>Android notification: speed in miles per hour, %1 is the number</extracomment>
+        <translation>%1 מייל/שעה</translation>
+    </message>
+    <message>
+        <source>%1 km/h</source>
+        <extracomment>Android notification: speed in kilometers per hour, %1 is the number</extracomment>
+        <translation>%1 קמ״ש</translation>
+    </message>
+    <message>
+        <source>%1 mi</source>
+        <extracomment>Android notification: distance in miles, %1 is the number</extracomment>
+        <translation>%1 מייל</translation>
+    </message>
+    <message>
+        <source>%1 km</source>
+        <extracomment>Android notification: distance in kilometers, %1 is the number</extracomment>
+        <translation>%1 ק״מ</translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <extracomment>Android 16 Live Update: the status bar chip while the workout is paused. At most 7 characters, else the chip shows only the icon</extracomment>
+        <translation>מושהה</translation>
     </message>
     <message>
         <source>Odometer (m)</source>
@@ -5185,6 +5319,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <source>Try the new interface</source>
         <translation>נסו את הממשק החדש</translation>
     </message>
+    <message>
+        <source>Done</source>
+        <translation>סיום</translation>
+    </message>
 </context>
 <context>
     <name>peloton</name>
@@ -5497,6 +5635,90 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Pace Chart Position</source>
         <translation>מיקום תרשים קצב</translation>
+    </message>
+    <message>
+        <source>Elevation</source>
+        <translation>עלייה מצטברת</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>קלוריות</translation>
+    </message>
+    <message>
+        <source>Odometer</source>
+        <translation>מרחק כולל</translation>
+    </message>
+    <message>
+        <source>Resistance</source>
+        <translation>התנגדות</translation>
+    </message>
+    <message>
+        <source>Watt</source>
+        <translation>הספק</translation>
+    </message>
+    <message>
+        <source>Weight Loss</source>
+        <translation>ירידה במשקל</translation>
+    </message>
+    <message>
+        <source>AVG Watt</source>
+        <translation>הספק ממוצע</translation>
+    </message>
+    <message>
+        <source>FTP</source>
+        <translation>FTP</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>מאוורר</translation>
+    </message>
+    <message>
+        <source>Jouls</source>
+        <translation>עבודה (kJ)</translation>
+    </message>
+    <message>
+        <source>Lap Elapsed</source>
+        <translation>זמן הקפה</translation>
+    </message>
+    <message>
+        <source>Elapsed</source>
+        <translation>זמן שחלף</translation>
+    </message>
+    <message>
+        <source>Moving Time</source>
+        <translation>זמן בתנועה</translation>
+    </message>
+    <message>
+        <source>Peloton Offset</source>
+        <translation>היסט זמן Peloton</translation>
+    </message>
+    <message>
+        <source>Date Time</source>
+        <translation>שעון</translation>
+    </message>
+    <message>
+        <source>Target Resistance</source>
+        <translation>התנגדות יעד</translation>
+    </message>
+    <message>
+        <source>Target Peloton Resistance</source>
+        <translation>התנגדות Peloton יעד</translation>
+    </message>
+    <message>
+        <source>Target Cadence</source>
+        <translation>קדנס יעד</translation>
+    </message>
+    <message>
+        <source>Target Power</source>
+        <translation>הספק יעד</translation>
+    </message>
+    <message>
+        <source>Gear</source>
+        <translation>הילוך</translation>
+    </message>
+    <message>
+        <source>Watt/Kg</source>
+        <translation>W/kg</translation>
     </message>
     <message>
         <source>Reset all</source>
@@ -6966,6 +7188,14 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Android Live Update Metric:</source>
+        <translation>מדד Live Update (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: the metric shown in the status bar chip of the QZ notification during a workout. Without a value (for example no heart rate sensor) the chip shows the workout time. Default is Heart Rate.</source>
+        <translation>Android 16 ומעלה: המדד שמוצג בשבב ההתראה של QZ בשורת המצב במהלך אימון. ללא ערך (למשל ללא חיישן דופק) השבב מציג את זמן האימון. ברירת המחדל: דופק.</translation>
+    </message>
+    <message>
         <source>UI Themes</source>
         <translation type="unfinished"></translation>
     </message>
@@ -7853,7 +8083,7 @@ Please enter it below:</source>
     </message>
     <message>
         <source>Inclination</source>
-        <translation type="unfinished"></translation>
+        <translation>שיפוע</translation>
     </message>
     <message>
         <source>PID on Heart Zone</source>
@@ -10040,6 +10270,14 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>FitShow Rower</source>
+        <translation>מכשיר חתירה FitShow</translation>
+    </message>
+    <message>
+        <source>Use the proprietary FitShow rower protocol for devices whose name starts with FS-. This takes precedence over other FS- device options.</source>
+        <translation>שימוש בפרוטוקול הקנייני של מכשירי החתירה של FitShow עבור מכשירים ששמם מתחיל ב־FS-. הגדרה זו מקבלת עדיפות על פני אפשרויות אחרות למכשירי FS-.</translation>
+    </message>
+    <message>
         <source>WaterRower USB</source>
         <translation type="unfinished"></translation>
     </message>
@@ -10173,7 +10411,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Speed</source>
-        <translation type="unfinished"></translation>
+        <translation>מהירות</translation>
     </message>
     <message>
         <source>QZ controls your treadmill or bike to keep you within a chosen Heart Rate Zone. The global PID HR actuator setting selects speed or inclination for treadmills; a workout interval can override it in the Workout Editor. The PID HR tile changes only the target HR zone.</source>
@@ -10253,7 +10491,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Heart Rate</source>
-        <translation type="unfinished"></translation>
+        <translation>דופק</translation>
     </message>
     <message>
         <source>Resistance vs Target Resistance</source>
@@ -10261,11 +10499,11 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Peloton Resistance</source>
-        <translation type="unfinished"></translation>
+        <translation>התנגדות Peloton</translation>
     </message>
     <message>
         <source>Cadence</source>
-        <translation type="unfinished"></translation>
+        <translation>קדנס</translation>
     </message>
     <message>
         <source>Power Distribution</source>
@@ -10639,6 +10877,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Select the same sequential gearing profile as in Rouvy.</source>
         <translation>בחרו את אותו פרופיל העברת הילוכים רציפה כמו ב-Rouvy.</translation>
+    </message>
+    <message>
+        <source>Use Zwift Right Controller Only</source>
+        <translation>השתמש רק בבקר הימני של Zwift</translation>
+    </message>
+    <message>
+        <source>Doesn't require a Zwift unlock.</source>
+        <translation>אין צורך בביטול נעילה של Zwift.</translation>
     </message>
 </context>
 <context>

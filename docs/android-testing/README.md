@@ -7,6 +7,7 @@ This directory contains procedures for testing QZ (qdomyos-zwift) with Android e
 - [qz.md](qz.md) - Installing and testing QZ on an emulator or device
 - [zwift.md](zwift.md) - Testing the QZ <-> Zwift integration through Android notifications, without Bluetooth
 - [automation.md](automation.md) - UI Automator and adb scripts for automated tests
+- [visual-pr-validation.md](visual-pr-validation.md) - Required native before/after video, screenshots and functional checks for UI pull requests
 
 ## Current Status (2026-06-21)
 

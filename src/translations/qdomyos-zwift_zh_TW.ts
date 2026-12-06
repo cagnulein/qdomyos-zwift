@@ -352,6 +352,38 @@ Would you like to enable the required services?</source>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>QZ 的主畫面、側邊選單、設定與精靈有全新外觀。您可隨時在設定 &gt; 一般介面選項中切換回去。</translation>
     </message>
+    <message>
+        <source>Tile size</source>
+        <translation>資訊磚大小</translation>
+    </message>
+    <message>
+        <source>Tiles per row: %1</source>
+        <translation>每列資訊磚數：%1</translation>
+    </message>
+    <message>
+        <source>Larger tiles</source>
+        <translation>放大資訊磚</translation>
+    </message>
+    <message>
+        <source>Smaller tiles</source>
+        <translation>縮小資訊磚</translation>
+    </message>
+    <message>
+        <source>Available tiles</source>
+        <translation>可用的資訊磚</translation>
+    </message>
+    <message>
+        <source>Tap a tile to add it at the end</source>
+        <translation>點按資訊磚即可加到最後</translation>
+    </message>
+    <message>
+        <source>Add tile: %1</source>
+        <translation>新增資訊磚：%1</translation>
+    </message>
+    <message>
+        <source>Remove tile: %1</source>
+        <translation>移除資訊磚：%1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -3838,11 +3870,30 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Cruise</source>
-        <translation type="unfinished"></translation>
+        <translation>巡航</translation>
     </message>
     <message>
         <source>Climb</source>
-        <translation type="unfinished"></translation>
+        <translation>爬坡</translation>
+    </message>
+    <message>
+        <source>Sprint</source>
+        <translation>衝刺</translation>
+    </message>
+    <message>
+        <source>Gear +</source>
+        <extracomment>Button tile on the home page: one virtual gear up</extracomment>
+        <translation>檔位 +</translation>
+    </message>
+    <message>
+        <source>Gear -</source>
+        <extracomment>Button tile on the home page: one virtual gear down</extracomment>
+        <translation>檔位 -</translation>
+    </message>
+    <message>
+        <source>ERG MODE</source>
+        <extracomment>Button tile on the home page: turns the ERG mode (the trainer holds the target power) on and off</extracomment>
+        <translation>ERG 模式</translation>
     </message>
     <message>
         <source>Power Avg</source>
@@ -3871,6 +3922,39 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Step Count</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Heat Zone %1</source>
+        <extracomment>Tile title: time spent in heat zone %1, from a CORE body temperature sensor</extracomment>
+        <translation>熱區 %1</translation>
+    </message>
+    <message>
+        <source>Core Temp</source>
+        <extracomment>Tile title: core body temperature, from a CORE sensor</extracomment>
+        <translation>核心體溫</translation>
+    </message>
+    <message>
+        <source>HR Zone %1</source>
+        <extracomment>Tile title: time spent in heart rate zone %1 only</extracomment>
+        <translation>心率區間 %1</translation>
+    </message>
+    <message>
+        <source>HR Zone %1+</source>
+        <extracomment>Tile title: time spent in heart rate zone %1 and in the zones above it</extracomment>
+        <translation>心率區間 %1+</translation>
+    </message>
+    <message>
+        <source>Stroke Rate</source>
+        <translation>槳頻</translation>
+    </message>
+    <message>
+        <source>Sequence</source>
+        <extracomment>Tile title on a jump rope: jumps in a row without a miss</extracomment>
+        <translation>連續跳</translation>
+    </message>
+    <message>
+        <source>Jumps Count</source>
+        <translation>跳躍次數</translation>
     </message>
     <message>
         <source>Speed %1 kilometers per hour</source>
@@ -4272,6 +4356,56 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Android allows 5 Bluetooth searches in 30 s, the next one starts in %1 s</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>paused</source>
+        <extracomment>Android notification: the workout is paused (title: machine name, state, time)</extracomment>
+        <translation>已暫停</translation>
+    </message>
+    <message>
+        <source>stopped</source>
+        <extracomment>Android notification: the workout is stopped (title: machine name, state, time)</extracomment>
+        <translation>已停止</translation>
+    </message>
+    <message>
+        <source>in progress</source>
+        <extracomment>Android notification: the workout is going on (title: machine name, state; the system shows the time)</extracomment>
+        <translation>進行中</translation>
+    </message>
+    <message>
+        <source>%1 W</source>
+        <extracomment>Android notification: power, %1 is the number</extracomment>
+        <translation>%1 W</translation>
+    </message>
+    <message>
+        <source>%1 bpm</source>
+        <extracomment>Android notification: heart rate, %1 is the number</extracomment>
+        <translation>%1 bpm</translation>
+    </message>
+    <message>
+        <source>%1 mph</source>
+        <extracomment>Android notification: speed in miles per hour, %1 is the number</extracomment>
+        <translation>%1 mph</translation>
+    </message>
+    <message>
+        <source>%1 km/h</source>
+        <extracomment>Android notification: speed in kilometers per hour, %1 is the number</extracomment>
+        <translation>%1 km/h</translation>
+    </message>
+    <message>
+        <source>%1 mi</source>
+        <extracomment>Android notification: distance in miles, %1 is the number</extracomment>
+        <translation>%1 英里</translation>
+    </message>
+    <message>
+        <source>%1 km</source>
+        <extracomment>Android notification: distance in kilometers, %1 is the number</extracomment>
+        <translation>%1 公里</translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <extracomment>Android 16 Live Update: the status bar chip while the workout is paused. At most 7 characters, else the chip shows only the icon</extracomment>
+        <translation>已暫停</translation>
     </message>
     <message>
         <source>Odometer (m)</source>
@@ -5185,6 +5319,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <source>Try the new interface</source>
         <translation>試用新版介面</translation>
     </message>
+    <message>
+        <source>Done</source>
+        <translation>完成</translation>
+    </message>
 </context>
 <context>
     <name>peloton</name>
@@ -5497,6 +5635,90 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Pace Chart Position</source>
         <translation>配速圖表位置</translation>
+    </message>
+    <message>
+        <source>Elevation</source>
+        <translation>爬升高度</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>卡路里</translation>
+    </message>
+    <message>
+        <source>Odometer</source>
+        <translation>總里程</translation>
+    </message>
+    <message>
+        <source>Resistance</source>
+        <translation>阻力</translation>
+    </message>
+    <message>
+        <source>Watt</source>
+        <translation>功率</translation>
+    </message>
+    <message>
+        <source>Weight Loss</source>
+        <translation>減重</translation>
+    </message>
+    <message>
+        <source>AVG Watt</source>
+        <translation>平均功率</translation>
+    </message>
+    <message>
+        <source>FTP</source>
+        <translation>FTP</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>風扇</translation>
+    </message>
+    <message>
+        <source>Jouls</source>
+        <translation>總功</translation>
+    </message>
+    <message>
+        <source>Lap Elapsed</source>
+        <translation>本圈用時</translation>
+    </message>
+    <message>
+        <source>Elapsed</source>
+        <translation>已用時間</translation>
+    </message>
+    <message>
+        <source>Moving Time</source>
+        <translation>運動時間</translation>
+    </message>
+    <message>
+        <source>Peloton Offset</source>
+        <translation>Peloton 時間偏移</translation>
+    </message>
+    <message>
+        <source>Date Time</source>
+        <translation>時鐘</translation>
+    </message>
+    <message>
+        <source>Target Resistance</source>
+        <translation>目標阻力</translation>
+    </message>
+    <message>
+        <source>Target Peloton Resistance</source>
+        <translation>目標 Peloton 阻力</translation>
+    </message>
+    <message>
+        <source>Target Cadence</source>
+        <translation>目標踏頻</translation>
+    </message>
+    <message>
+        <source>Target Power</source>
+        <translation>目標功率</translation>
+    </message>
+    <message>
+        <source>Gear</source>
+        <translation>檔位</translation>
+    </message>
+    <message>
+        <source>Watt/Kg</source>
+        <translation>W/kg</translation>
     </message>
     <message>
         <source>Reset all</source>
@@ -6966,6 +7188,14 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Android Live Update Metric:</source>
+        <translation>Live Update 指標 (Android)：</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: the metric shown in the status bar chip of the QZ notification during a workout. Without a value (for example no heart rate sensor) the chip shows the workout time. Default is Heart Rate.</source>
+        <translation>Android 16 及更新版本：訓練期間在狀態列 QZ 通知膠囊中顯示的指標。沒有數值時（例如沒有心率感測器），膠囊顯示訓練時間。預設為心率。</translation>
+    </message>
+    <message>
         <source>UI Themes</source>
         <translation type="unfinished"></translation>
     </message>
@@ -7853,7 +8083,7 @@ Please enter it below:</source>
     </message>
     <message>
         <source>Inclination</source>
-        <translation type="unfinished"></translation>
+        <translation>坡度</translation>
     </message>
     <message>
         <source>PID on Heart Zone</source>
@@ -10040,6 +10270,14 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>FitShow Rower</source>
+        <translation>FitShow 划船機</translation>
+    </message>
+    <message>
+        <source>Use the proprietary FitShow rower protocol for devices whose name starts with FS-. This takes precedence over other FS- device options.</source>
+        <translation>對名稱以 FS- 開頭的裝置使用 FitShow 專有划船機通訊協定。此設定優先於其他 FS- 裝置選項。</translation>
+    </message>
+    <message>
         <source>WaterRower USB</source>
         <translation type="unfinished"></translation>
     </message>
@@ -10173,7 +10411,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Speed</source>
-        <translation type="unfinished"></translation>
+        <translation>速度</translation>
     </message>
     <message>
         <source>QZ controls your treadmill or bike to keep you within a chosen Heart Rate Zone. The global PID HR actuator setting selects speed or inclination for treadmills; a workout interval can override it in the Workout Editor. The PID HR tile changes only the target HR zone.</source>
@@ -10253,7 +10491,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Heart Rate</source>
-        <translation type="unfinished"></translation>
+        <translation>心率</translation>
     </message>
     <message>
         <source>Resistance vs Target Resistance</source>
@@ -10261,11 +10499,11 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Peloton Resistance</source>
-        <translation type="unfinished"></translation>
+        <translation>Peloton 阻力</translation>
     </message>
     <message>
         <source>Cadence</source>
-        <translation type="unfinished"></translation>
+        <translation>踏頻</translation>
     </message>
     <message>
         <source>Power Distribution</source>
@@ -10639,6 +10877,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Select the same sequential gearing profile as in Rouvy.</source>
         <translation>選擇與 Rouvy 相同的循序變速設定檔。</translation>
+    </message>
+    <message>
+        <source>Use Zwift Right Controller Only</source>
+        <translation>僅使用 Zwift 右側控制器</translation>
+    </message>
+    <message>
+        <source>Doesn't require a Zwift unlock.</source>
+        <translation>無需解鎖 Zwift。</translation>
     </message>
 </context>
 <context>

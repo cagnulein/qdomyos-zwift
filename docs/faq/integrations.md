@@ -1,5 +1,17 @@
 # Integrations and authentication
 
+## Where do I connect QZ to Strava if I cannot find the option in Settings?
+
+Open QZ's **left sidebar** and **scroll down to the Strava banner** near the bottom of the menu. Tap it to start connecting your Strava account. The banner may be below the visible portion of the menu; it is not necessary to look for a separate Settings toggle.
+
+This location is verified in QZ's sidebar implementation and was confirmed in support when scrolling down revealed the missing option.
+
+## QZ Companion's floating window stopped working on my TV. What should I check first?
+
+Check that the TV running **QZ Companion** and the device running the main **QZ app** are on the same local network. Temporarily disable any active **VPN**, then retry the floating window. Also check the floating-window icon at the top left of the main QZ app.
+
+In a confirmed NVIDIA Shield setup, a VPN left enabled prevented both floating-window layouts from working; removing that interference resolved the problem. Check this before changing window layouts or reinstalling the apps. For a similar network check affecting ROUVY rather than QZ Companion, see the VPN guidance below.
+
 ## Can I use QZ to get treadmill data into Garmin without Zwift or another training app?
 
 Yes. There are two different approaches depending on whether you want the Garmin watch to receive the treadmill metrics live or you only want the completed activity in Garmin Connect.
@@ -56,6 +68,25 @@ The `power_sensor_as_bike` option is part of QZ's current device-discovery confi
 If a trainer or smart roller suddenly applies unexpectedly high physical resistance as soon as QZ connects, check this configuration before changing resistance mappings. Do not configure the same device simultaneously as an FTMS Bike and as a Power Sensor used as a bike. Keep it selected as the **Power Sensor**, enable **Power Sensor as a Bike**, disable **FTMS Bike**, and restart QZ. In a confirmed support case with smart rollers, this removed the unexpected resistance applied at connection time.
 
 In another confirmed support case, QZ could see the physical trainer/power source but was not exposing the expected bike data path until **Power Sensor as a Bike** was enabled; after enabling it, the setup began working.
+
+## Can QZ send live cycling cadence and power to an Apple Fitness+ workout using an Apple Watch?
+
+Yes. QZ can expose a standard Bluetooth Cycling Power sensor to the Apple Watch so Fitness+ can receive cycling metrics during its own workout, rather than requiring a separate QZ-recorded Apple Health workout.
+
+A rider using an **Echelon Connect Sport** confirmed this setup with QZ on an iPad and Fitness+ on the iPhone paired with the Apple Watch. After pairing the iPad as a health device on the watch, a 10-minute Fitness+ cycling workout worked and **live cadence (RPM) was displayed directly on the Fitness+ workout screen**.
+
+1. Close the official bike app, connect the bike to QZ on the iPad, and verify that live cadence and power are updating.
+2. In QZ's **Experimental Settings**, enable **Enable Virtual Device** and **Virtual Device Bluetooth**.
+3. Under **Garmin Options**, enable **Garmin Bluetooth Sensor**. Despite its name, this mode exposes a standard Bluetooth Cycling Power sensor on iOS, including cadence. Leave **Bike Power Sensor** off for this setup.
+4. Fully close and restart QZ, reconnect the bike, start pedaling and keep QZ in the foreground.
+5. On the Apple Watch, open **Settings > Bluetooth > Health Devices** and pair the device running QZ (the iPad in the confirmed setup).
+6. Start the Fitness+ cycling workout on the iPhone. A separate workout in the QZ Apple Watch app is not needed.
+
+**Can I swap the iPhone and iPad?** The reversed arrangement (QZ on the iPhone paired with the watch, Fitness+ on the iPad) has not yet been confirmed. The Apple Watch may not discover its own paired iPhone as an external Bluetooth cycling sensor. You can try the same settings, but if the iPhone does not appear under Health Devices, use the confirmed two-device arrangement or run QZ on another compatible device separate from the watch's paired iPhone.
+
+Live cadence was explicitly confirmed in the 10-minute test. Power in the completed Fitness+ workout summary has not yet been separately confirmed. Resistance remains available on QZ's dashboard; do not assume that Fitness+ displays resistance.
+
+See also the [Apple Fitness Plus QZ Integration wiki](https://github.com/cagnulein/qdomyos-zwift/wiki/Apple-Fitness-Plus-QZ-Integration).
 
 ## Can I use an Apple Watch for treadmill cadence while taking heart rate from a chest strap?
 
@@ -148,6 +179,21 @@ These are the **settings used in the successful test** (not a claim that every t
 5. Start the ride.
 
 For **virtual shifting** while ROUVY sends gradients, see [Can I use QZ virtual gears with ROUVY?](#can-i-use-qz-virtual-gears-with-rouvy). This successful report confirms the Wi-Fi bridge and moving rider; it does not separately document a full virtual-gearing or gradient-resistance test.
+
+## ROUVY on Mac cannot discover QZ's ELITE AVANTI Wi-Fi trainer. What should I try?
+
+If QZ on an iPhone connects to the physical trainer but ROUVY on macOS does not list the virtual **ELITE AVANTI** trainer over Wi-Fi/DIRCON, temporarily **turn off Bluetooth on the Mac (not the iPhone)** and refresh ROUVY's device list.
+
+1. Connect the physical trainer to QZ on the iPhone over Bluetooth and confirm live metrics are updating.
+2. Enable **Enable Virtual Device**, **ROUVY Compatibility**, and **Wahoo DIRCON** in QZ. Keep QZ in the foreground.
+3. Connect the iPhone and Mac to the same local Wi-Fi network. Verify that ROUVY has **Local Network** permission in macOS and that **Wi-Fi Connectivity** is enabled in ROUVY itself.
+4. Turn off Bluetooth on the Mac, leaving Wi-Fi enabled. Keep Bluetooth enabled on the iPhone so QZ can communicate with the physical trainer.
+5. Refresh the device list in ROUVY and select QZ's **ELITE AVANTI (Wi-Fi)** virtual trainer under both **Smart Trainer** and **Power**. The advertised name may include a numeric suffix (for example, `ELITE AVANTI 01234 W`).
+6. Start a test ride and check the response to virtual gear changes and resistance.
+
+This workaround was confirmed with a **Saris H3**, QZ **2.21.6** on iPhone, and ROUVY **4.8.4.253** on a MacBook Air. After Mac Bluetooth was turned off and ROUVY refreshed, the virtual trainer appeared and connected; both a hill climb and a flat ride worked, including virtual shifting and resistance changes through QZ. No trainer-driver change or newer QZ build was required.
+
+The exact reason for the discovery failure is unconfirmed; successful Bonjour discovery or a TCP test on port 36866 does not by itself prove that ROUVY has paired with QZ. If the workaround fails, see [DIRCON/Wi-Fi diagnostic intake](../support-diagnostics/virtual-device-settings.md). You can re-enable Mac Bluetooth after the ride; discovery with Bluetooth restored was not tested in this case.
 
 ## ROUVY sees QZ's Wahoo KICKR virtual trainer but never finishes connecting. What should I check?
 
@@ -285,6 +331,12 @@ A useful two-device setup is:
 
 In a confirmed support case, Kinomap had retained old connections and was interfering with the intended QZ bridge. Cleaning up those saved connections and using the FTMS path restored the expected connection and resistance behavior.
 
+## Can I use power-meter pedals instead of my connected bike's reported watts?
+
+Yes, with a supported bike and compatible Bluetooth power meter. Keep the bike connected as QZ's main machine, select the pedals under **Settings > Accessories > Power Sensor**, confirm the selection, and fully restart QZ. Leave **Power Sensor as a Bike** disabled when the bike itself remains the main machine. Use **Watt Gain = 1** and **Watt Offset = 0** unless you intentionally need a correction.
+
+This selects measured pedal power instead of the bike's power estimate; it does not recalibrate the bike's console. This is source-verified setup guidance, not a confirmed customer-specific calibration fix.
+
 ## Can a Garmin watch record QZ cycling power and cadence live from an iPhone over Bluetooth?
 
 **Yes, with a compatible Garmin watch and QZ's Garmin Bluetooth Sensor mode.** This was confirmed with a Garmin Forerunner 265, an iPhone 15 Pro (iOS 26.6.1), QZ 2.21.6, and a Domyos Training Bike 900. The watch recorded power and cadence directly in its **Bike Indoor** activity.
@@ -328,6 +380,12 @@ QZ's existing virtual-device path can expose elliptical metrics using a virtual 
 
 This is a **pairing/profile workaround**, not a claim that Sole+ receives every elliptical-specific metric. A native virtual elliptical profile is a separate feature and is not required for this workaround.
 
+## Can QZ download planned workouts from Intervals.icu, or only upload completed activities?
+
+The current QZ source supports both completed-activity uploads and downloading **today's planned workouts**. With Intervals.icu authenticated, an athlete ID configured and the integration enabled, QZ requests today's workout events shortly after startup and downloads their ZWO files into `training/intervals-icu` in QZ's writable app directory. "Today" follows the date on the device running QZ; this is not a download of the entire training calendar.
+
+This describes the current implementation, not a guarantee that an older installed build contains it or that every exported workout is supported. Downloading a file is separate from loading and running a training program; verify the imported targets and your equipment's control support before an automated session.
+
 ## How can I avoid duplicate workouts in Intervals.icu when using Garmin Connect?
 
 If QZ uploads a completed workout directly to **Intervals.icu** and also uploads it to **Garmin Connect**, while Garmin Connect is configured to forward activities to Intervals.icu, the same workout can reach Intervals.icu by two different routes and may appear twice.
@@ -358,3 +416,29 @@ Yes. If QZ is running on an **iPhone** and ROUVY on a computer detects its virtu
 In a confirmed BKOOL Smart Bike v1 / iPhone / Windows 11 ROUVY setup, switching off iPhone cellular data restored the Wi-Fi trainer connection after other troubleshooting had failed. This only confirms the **connection**: the rider separately reported abnormal cadence and power values that still needed investigation.
 
 In another confirmed Windows 11 setup, enabling **Wahoo DIRCON** in QZ's **Experimental Settings** and temporarily disabling the Windows firewall made ROUVY discover and connect to QZ's **ELITE AVANTI** virtual trainer. A 17 km route and a 10-minute ERG session both worked. Re-enable the firewall after testing and allow QZ/ROUVY on the private network if needed; do not leave the firewall disabled as the permanent setup. If the connection still fails, check the local network, firewall rules, and QZ DIRCON settings rather than assuming cellular data is always the cause.
+
+## Can QZ send only heart rate to ROUVY on Apple TV over Wi-Fi while my trainer and Click connect directly?
+
+**Yes, in a confirmed short Tacx NEO 3M / Zwift Click V2 setup.** QZ on an iPhone relayed a Bluetooth chest strap over Wi-Fi, leaving the trainer and Click paired directly to ROUVY for native virtual shifting.
+
+1. In QZ, enable **Fake Bike** under **Experimental Settings**. Set **FTMS Bike** to **Disabled**, select **Disabled** for the bike in the setup wizard, and clear any physical trainer selected under **Advanced Settings > Manual Device**. Keep the actual chest strap selected under **Heart Rate Options**.
+2. Enable **Enable Virtual Device**, **Wahoo Direct Connect (DIRCON)** and **ROUVY Compatibility**. Disable **Virtual Device Bluetooth** and **MyWhoosh Compatibility**, and leave **Virtual Heart Only** off. Fully restart QZ and confirm live heart rate on its dashboard.
+3. Keep the iPhone and Apple TV on the same local network and grant QZ **Local Network** permission. Enable **Wi-Fi Connectivity** in ROUVY.
+4. In ROUVY, pair the **physical trainer** directly for **Smart Trainer, Power and Cadence**, and the **Click** directly as the remote control. Select QZ's **ELITE AVANTI** Wi-Fi device **only for Heart Rate**.
+
+The rider confirmed power, cadence, heart rate and virtual shifting in a one-minute test; longer-session reliability was not yet confirmed. Fake Bike supplies QZ's virtual-device host here, not real trainer power: do not select it as ROUVY's power source or controllable trainer. This is different from bridging the trainer itself through QZ.
+
+## How do I download today's Garmin Connect workout into QZ, or upload a completed QZ workout without pairing my Garmin watch?
+
+For completed workouts, QZ can upload the activity directly to Garmin Connect; no Garmin watch pairing or Garmin Companion installation is required.
+
+1. In **QZ Settings > Garmin Options**, enable **Enable Garmin Upload**, enter your Garmin Connect credentials and save them.
+2. Press **Test Garmin Login** and complete any authentication or verification prompt.
+3. If you only want completed activity uploads, **Garmin Bluetooth Sensor**, **Ant+ Bike Over Garmin Watch** and **Enable Companion App** are not required. These settings serve different live-sensor or companion workflows.
+4. Restart QZ, record a short session and press Stop in QZ. Check the completed activity in Garmin Connect.
+
+To run a scheduled Garmin workout in QZ itself, also enable **Fetch Garmin Workouts on Startup** under Garmin Options. Schedule a compatible workout for **today** in the Garmin Connect calendar and restart QZ with Internet access. The current QZ implementation checks shortly after startup that Garmin Upload is enabled, startup fetching is enabled and Garmin authentication has succeeded before requesting today's workout. The date comes from the device running QZ, not the entire Garmin training calendar.
+
+If QZ retrieves and converts the workout successfully, it saves the training program and offers to start it. Check the imported targets and enable automatic resistance if the connected equipment supports the requested control. Successful login alone does not establish that a workout was downloaded or that the machine can execute its targets.
+
+This is verified against the current QZ settings and Garmin download/upload implementation; the specific cycling support reports prompting this guidance had not yet confirmed a successful download or upload. For missing workouts, see the [Garmin planned-workout diagnostic intake](../support-diagnostics/training-programs.md#garmin-connect-login-succeeds-but-a-planned-workout-does-not-appear).

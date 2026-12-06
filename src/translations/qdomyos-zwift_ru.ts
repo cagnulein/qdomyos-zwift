@@ -371,6 +371,38 @@ Would you like to enable the required services?</source>
         <source>Give load control back to the app</source>
         <translation>Возвращает управление нагрузкой приложению</translation>
     </message>
+    <message>
+        <source>Tile size</source>
+        <translation>Размер плиток</translation>
+    </message>
+    <message>
+        <source>Tiles per row: %1</source>
+        <translation>Плиток в ряду: %1</translation>
+    </message>
+    <message>
+        <source>Larger tiles</source>
+        <translation>Крупнее плитки</translation>
+    </message>
+    <message>
+        <source>Smaller tiles</source>
+        <translation>Мельче плитки</translation>
+    </message>
+    <message>
+        <source>Available tiles</source>
+        <translation>Доступные плитки</translation>
+    </message>
+    <message>
+        <source>Tap a tile to add it at the end</source>
+        <translation>Нажмите на плитку, чтобы добавить её в конец</translation>
+    </message>
+    <message>
+        <source>Add tile: %1</source>
+        <translation>Добавить плитку: %1</translation>
+    </message>
+    <message>
+        <source>Remove tile: %1</source>
+        <translation>Убрать плитку: %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -1387,17 +1419,6 @@ Do you want to update QZ settings?</source>
     <message>
         <source>Maximum: %1</source>
         <translation>Максимум: %1</translation>
-    </message>
-</context>
-<context>
-    <name>StaticAccordionElement</name>
-    <message>
-        <source>Expanded</source>
-        <translation>Развёрнуто</translation>
-    </message>
-    <message>
-        <source>Collapsed</source>
-        <translation>Свёрнуто</translation>
     </message>
 </context>
 <context>
@@ -3975,6 +3996,25 @@ This may take a few moments on first startup.</source>
         <translation>Выкл.</translation>
     </message>
     <message>
+        <source>Sprint</source>
+        <translation>Спринт</translation>
+    </message>
+    <message>
+        <source>Gear +</source>
+        <extracomment>Button tile on the home page: one virtual gear up</extracomment>
+        <translation>Передача +</translation>
+    </message>
+    <message>
+        <source>Gear -</source>
+        <extracomment>Button tile on the home page: one virtual gear down</extracomment>
+        <translation>Передача -</translation>
+    </message>
+    <message>
+        <source>ERG MODE</source>
+        <extracomment>Button tile on the home page: turns the ERG mode (the trainer holds the target power) on and off</extracomment>
+        <translation>РЕЖИМ ERG</translation>
+    </message>
+    <message>
         <source>HRV (ms)</source>
         <translation>ВСР (мс)</translation>
     </message>
@@ -4003,6 +4043,30 @@ This may take a few moments on first startup.</source>
         <translation>Шаги</translation>
     </message>
     <message>
+        <source>Heat Zone %1</source>
+        <extracomment>Tile title: time spent in heat zone %1, from a CORE body temperature sensor</extracomment>
+        <translation>Тепловая зона %1</translation>
+    </message>
+    <message>
+        <source>Core Temp</source>
+        <extracomment>Tile title: core body temperature, from a CORE sensor</extracomment>
+        <translation>Темп. тела</translation>
+    </message>
+    <message>
+        <source>HR Zone %1</source>
+        <extracomment>Tile title: time spent in heart rate zone %1 only</extracomment>
+        <translation>Зона пульса %1</translation>
+    </message>
+    <message>
+        <source>HR Zone %1+</source>
+        <extracomment>Tile title: time spent in heart rate zone %1 and in the zones above it</extracomment>
+        <translation>Зона пульса %1+</translation>
+    </message>
+    <message>
+        <source>Stroke Rate</source>
+        <translation>Темп гребли</translation>
+    </message>
+    <message>
         <source>Odometer (m)</source>
         <translation>Пробег (м)</translation>
     </message>
@@ -4017,6 +4081,15 @@ This may take a few moments on first startup.</source>
     <message>
         <source>T.Pace(m/500m)</source>
         <translation>Ц.темп (мин/500 м)</translation>
+    </message>
+    <message>
+        <source>Sequence</source>
+        <extracomment>Tile title on a jump rope: jumps in a row without a miss</extracomment>
+        <translation>Прыжков подряд</translation>
+    </message>
+    <message>
+        <source>Jumps Count</source>
+        <translation>Прыжки</translation>
     </message>
     <message>
         <source>Speed %1 kilometers per hour</source>
@@ -4420,6 +4493,56 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Android allows 5 Bluetooth searches in 30 s, the next one starts in %1 s</source>
         <translation>Android разрешает 5 поисков Bluetooth за 30 с, следующий начнётся через %1 с</translation>
+    </message>
+    <message>
+        <source>paused</source>
+        <extracomment>Android notification: the workout is paused (title: machine name, state, time)</extracomment>
+        <translation>на паузе</translation>
+    </message>
+    <message>
+        <source>stopped</source>
+        <extracomment>Android notification: the workout is stopped (title: machine name, state, time)</extracomment>
+        <translation>остановлено</translation>
+    </message>
+    <message>
+        <source>in progress</source>
+        <extracomment>Android notification: the workout is going on (title: machine name, state; the system shows the time)</extracomment>
+        <translation>в процессе</translation>
+    </message>
+    <message>
+        <source>%1 W</source>
+        <extracomment>Android notification: power, %1 is the number</extracomment>
+        <translation>%1 Вт</translation>
+    </message>
+    <message>
+        <source>%1 bpm</source>
+        <extracomment>Android notification: heart rate, %1 is the number</extracomment>
+        <translation>%1 уд/мин</translation>
+    </message>
+    <message>
+        <source>%1 mph</source>
+        <extracomment>Android notification: speed in miles per hour, %1 is the number</extracomment>
+        <translation>%1 миль/ч</translation>
+    </message>
+    <message>
+        <source>%1 km/h</source>
+        <extracomment>Android notification: speed in kilometers per hour, %1 is the number</extracomment>
+        <translation>%1 км/ч</translation>
+    </message>
+    <message>
+        <source>%1 mi</source>
+        <extracomment>Android notification: distance in miles, %1 is the number</extracomment>
+        <translation>%1 миль</translation>
+    </message>
+    <message>
+        <source>%1 km</source>
+        <extracomment>Android notification: distance in kilometers, %1 is the number</extracomment>
+        <translation>%1 км</translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <extracomment>Android 16 Live Update: the status bar chip while the workout is paused. At most 7 characters, else the chip shows only the icon</extracomment>
+        <translation>Пауза</translation>
     </message>
     <message>
         <source>Great workout!</source>
@@ -5331,6 +5454,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <source>Rower</source>
         <translation>Гребной тренажёр</translation>
     </message>
+    <message>
+        <source>Done</source>
+        <translation>Готово</translation>
+    </message>
 </context>
 <context>
     <name>peloton</name>
@@ -5903,6 +6030,90 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Disabled</source>
         <translation>Отключено</translation>
+    </message>
+    <message>
+        <source>Elevation</source>
+        <translation>Набор высоты</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>Калории</translation>
+    </message>
+    <message>
+        <source>Odometer</source>
+        <translation>Пробег</translation>
+    </message>
+    <message>
+        <source>Resistance</source>
+        <translation>Сопротивление</translation>
+    </message>
+    <message>
+        <source>Watt</source>
+        <translation>Мощность</translation>
+    </message>
+    <message>
+        <source>Weight Loss</source>
+        <translation>Потеря веса</translation>
+    </message>
+    <message>
+        <source>AVG Watt</source>
+        <translation>Ср. мощность</translation>
+    </message>
+    <message>
+        <source>FTP</source>
+        <translation>FTP</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Вентилятор</translation>
+    </message>
+    <message>
+        <source>Jouls</source>
+        <translation>Работа (кДж)</translation>
+    </message>
+    <message>
+        <source>Lap Elapsed</source>
+        <translation>Время круга</translation>
+    </message>
+    <message>
+        <source>Elapsed</source>
+        <translation>Время</translation>
+    </message>
+    <message>
+        <source>Moving Time</source>
+        <translation>Время в движении</translation>
+    </message>
+    <message>
+        <source>Peloton Offset</source>
+        <translation>Сдвиг времени Peloton</translation>
+    </message>
+    <message>
+        <source>Date Time</source>
+        <translation>Часы</translation>
+    </message>
+    <message>
+        <source>Target Resistance</source>
+        <translation>Целевое сопротивление</translation>
+    </message>
+    <message>
+        <source>Target Peloton Resistance</source>
+        <translation>Целевое сопротивление Peloton</translation>
+    </message>
+    <message>
+        <source>Target Cadence</source>
+        <translation>Целевой каденс</translation>
+    </message>
+    <message>
+        <source>Target Power</source>
+        <translation>Целевая мощность</translation>
+    </message>
+    <message>
+        <source>Gear</source>
+        <translation>Передача</translation>
+    </message>
+    <message>
+        <source>Watt/Kg</source>
+        <translation>Вт/кг</translation>
     </message>
     <message>
         <source>Apple Watch users: leave it disabled! Just open the app on your watch</source>
@@ -7288,6 +7499,14 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>iOS only: choose which two metrics are shown in the compact Dynamic Island bar for Live Activities. Default is Heart Rate on the left and Watt on the right.</source>
         <translation>Только iOS: выберите два показателя для компактной панели Dynamic Island в Live Activities. По умолчанию – пульс слева и мощность справа.</translation>
+    </message>
+    <message>
+        <source>Android Live Update Metric:</source>
+        <translation>Показатель Live Update (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: the metric shown in the status bar chip of the QZ notification during a workout. Without a value (for example no heart rate sensor) the chip shows the workout time. Default is Heart Rate.</source>
+        <translation>Android 16 и новее: показатель в значке уведомления QZ в строке состояния во время тренировки. Если значения нет (например, нет пульсометра), значок показывает время тренировки. По умолчанию – пульс.</translation>
     </message>
     <message>
         <source>UI Themes</source>
@@ -9142,6 +9361,14 @@ Please enter it below:</source>
         <translation>Позволяет принудительно подключить QZ к вашему гребному тренажёру FTMS. Если сомневаетесь, оставьте «Отключено» и напишите в поддержку QZ. По умолчанию – «Отключено».</translation>
     </message>
     <message>
+        <source>FitShow Rower</source>
+        <translation>Гребной тренажёр FitShow</translation>
+    </message>
+    <message>
+        <source>Use the proprietary FitShow rower protocol for devices whose name starts with FS-. This takes precedence over other FS- device options.</source>
+        <translation>Использует проприетарный протокол гребных тренажёров FitShow для устройств, название которых начинается с FS-. Эта настройка имеет приоритет над другими параметрами устройств FS-.</translation>
+    </message>
+    <message>
         <source>WaterRower USB</source>
         <translation>WaterRower USB</translation>
     </message>
@@ -10825,6 +11052,14 @@ Default: A = -0.96, B = 1.33</source>
         <source>Select the same sequential gearing profile as in Rouvy.</source>
         <translation>Выберите тот же профиль последовательного переключения передач, что и в Rouvy.</translation>
     </message>
+    <message>
+        <source>Use Zwift Right Controller Only</source>
+        <translation>Использовать только правый контроллер Zwift</translation>
+    </message>
+    <message>
+        <source>Doesn't require a Zwift unlock.</source>
+        <translation>Не требует разблокировки Zwift.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -12010,6 +12245,17 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Max Watt/KG</source>
         <translation>Макс. Вт/кг</translation>
+    </message>
+</context>
+<context>
+    <name>StaticAccordionElement</name>
+    <message>
+        <source>Expanded</source>
+        <translation>Развёрнуто</translation>
+    </message>
+    <message>
+        <source>Collapsed</source>
+        <translation>Свёрнуто</translation>
     </message>
 </context>
 </TS>

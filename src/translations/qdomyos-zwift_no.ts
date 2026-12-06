@@ -355,6 +355,38 @@ Vil du slå på de nødvendige tjenestene?</translation>
         <source>Give load control back to the app</source>
         <translation>Gir kontrollen over belastningen tilbake til appen</translation>
     </message>
+    <message>
+        <source>Tile size</source>
+        <translation>Flisstørrelse</translation>
+    </message>
+    <message>
+        <source>Tiles per row: %1</source>
+        <translation>Fliser per rad: %1</translation>
+    </message>
+    <message>
+        <source>Larger tiles</source>
+        <translation>Større fliser</translation>
+    </message>
+    <message>
+        <source>Smaller tiles</source>
+        <translation>Mindre fliser</translation>
+    </message>
+    <message>
+        <source>Available tiles</source>
+        <translation>Tilgjengelige fliser</translation>
+    </message>
+    <message>
+        <source>Tap a tile to add it at the end</source>
+        <translation>Trykk på en flis for å legge den til til slutt</translation>
+    </message>
+    <message>
+        <source>Add tile: %1</source>
+        <translation>Legg til flis: %1</translation>
+    </message>
+    <message>
+        <source>Remove tile: %1</source>
+        <translation>Fjern flis: %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -1371,17 +1403,6 @@ Vil du oppdatere QZ-innstillingene?</translation>
     <message>
         <source>Maximum: %1</source>
         <translation>Maksimum: %1</translation>
-    </message>
-</context>
-<context>
-    <name>StaticAccordionElement</name>
-    <message>
-        <source>Expanded</source>
-        <translation>Utvidet</translation>
-    </message>
-    <message>
-        <source>Collapsed</source>
-        <translation>Skjult</translation>
     </message>
 </context>
 <context>
@@ -3909,6 +3930,25 @@ Dette kan ta litt tid ved første oppstart.</translation>
         <translation>Klatring</translation>
     </message>
     <message>
+        <source>Sprint</source>
+        <translation>Spurt</translation>
+    </message>
+    <message>
+        <source>Gear +</source>
+        <extracomment>Button tile on the home page: one virtual gear up</extracomment>
+        <translation>Gir +</translation>
+    </message>
+    <message>
+        <source>Gear -</source>
+        <extracomment>Button tile on the home page: one virtual gear down</extracomment>
+        <translation>Gir -</translation>
+    </message>
+    <message>
+        <source>ERG MODE</source>
+        <extracomment>Button tile on the home page: turns the ERG mode (the trainer holds the target power) on and off</extracomment>
+        <translation>ERG-MODUS</translation>
+    </message>
+    <message>
         <source>Power Avg</source>
         <translation>Effektsnitt</translation>
     </message>
@@ -3935,6 +3975,39 @@ Dette kan ta litt tid ved første oppstart.</translation>
     <message>
         <source>Step Count</source>
         <translation>Antall skritt</translation>
+    </message>
+    <message>
+        <source>Heat Zone %1</source>
+        <extracomment>Tile title: time spent in heat zone %1, from a CORE body temperature sensor</extracomment>
+        <translation>Varmesone %1</translation>
+    </message>
+    <message>
+        <source>Core Temp</source>
+        <extracomment>Tile title: core body temperature, from a CORE sensor</extracomment>
+        <translation>Kjernetemp.</translation>
+    </message>
+    <message>
+        <source>HR Zone %1</source>
+        <extracomment>Tile title: time spent in heart rate zone %1 only</extracomment>
+        <translation>Pulssone %1</translation>
+    </message>
+    <message>
+        <source>HR Zone %1+</source>
+        <extracomment>Tile title: time spent in heart rate zone %1 and in the zones above it</extracomment>
+        <translation>Pulssone %1+</translation>
+    </message>
+    <message>
+        <source>Stroke Rate</source>
+        <translation>Takfrekvens</translation>
+    </message>
+    <message>
+        <source>Sequence</source>
+        <extracomment>Tile title on a jump rope: jumps in a row without a miss</extracomment>
+        <translation>Hopp på rad</translation>
+    </message>
+    <message>
+        <source>Jumps Count</source>
+        <translation>Antall hopp</translation>
     </message>
     <message>
         <source>Speed %1 kilometers per hour</source>
@@ -4340,6 +4413,56 @@ Dette kan ta litt tid ved første oppstart.</translation>
     <message>
         <source>Android allows 5 Bluetooth searches in 30 s, the next one starts in %1 s</source>
         <translation>Android tillater 5 Bluetooth-søk på 30 s, neste starter om %1 s</translation>
+    </message>
+    <message>
+        <source>paused</source>
+        <extracomment>Android notification: the workout is paused (title: machine name, state, time)</extracomment>
+        <translation>på pause</translation>
+    </message>
+    <message>
+        <source>stopped</source>
+        <extracomment>Android notification: the workout is stopped (title: machine name, state, time)</extracomment>
+        <translation>stoppet</translation>
+    </message>
+    <message>
+        <source>in progress</source>
+        <extracomment>Android notification: the workout is going on (title: machine name, state; the system shows the time)</extracomment>
+        <translation>pågår</translation>
+    </message>
+    <message>
+        <source>%1 W</source>
+        <extracomment>Android notification: power, %1 is the number</extracomment>
+        <translation>%1 W</translation>
+    </message>
+    <message>
+        <source>%1 bpm</source>
+        <extracomment>Android notification: heart rate, %1 is the number</extracomment>
+        <translation>%1 bpm</translation>
+    </message>
+    <message>
+        <source>%1 mph</source>
+        <extracomment>Android notification: speed in miles per hour, %1 is the number</extracomment>
+        <translation>%1 mph</translation>
+    </message>
+    <message>
+        <source>%1 km/h</source>
+        <extracomment>Android notification: speed in kilometers per hour, %1 is the number</extracomment>
+        <translation>%1 km/t</translation>
+    </message>
+    <message>
+        <source>%1 mi</source>
+        <extracomment>Android notification: distance in miles, %1 is the number</extracomment>
+        <translation>%1 mi</translation>
+    </message>
+    <message>
+        <source>%1 km</source>
+        <extracomment>Android notification: distance in kilometers, %1 is the number</extracomment>
+        <translation>%1 km</translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <extracomment>Android 16 Live Update: the status bar chip while the workout is paused. At most 7 characters, else the chip shows only the icon</extracomment>
+        <translation>Pause</translation>
     </message>
     <message>
         <source>Odometer (m)</source>
@@ -5315,6 +5438,10 @@ Skal QZ få endre denne verdien?
         <source>Rower</source>
         <translation>Romaskin</translation>
     </message>
+    <message>
+        <source>Done</source>
+        <translation>Ferdig</translation>
+    </message>
 </context>
 <context>
     <name>peloton</name>
@@ -5699,6 +5826,90 @@ Skal QZ få endre denne verdien?
     <message>
         <source>Pace Chart Position</source>
         <translation>Plassering av tempodiagram</translation>
+    </message>
+    <message>
+        <source>Elevation</source>
+        <translation>Høydemeter</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>Kalorier</translation>
+    </message>
+    <message>
+        <source>Odometer</source>
+        <translation>Total distanse</translation>
+    </message>
+    <message>
+        <source>Resistance</source>
+        <translation>Motstand</translation>
+    </message>
+    <message>
+        <source>Watt</source>
+        <translation>Watt</translation>
+    </message>
+    <message>
+        <source>Weight Loss</source>
+        <translation>Vekttap</translation>
+    </message>
+    <message>
+        <source>AVG Watt</source>
+        <translation>Snittwatt</translation>
+    </message>
+    <message>
+        <source>FTP</source>
+        <translation>FTP</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Vifte</translation>
+    </message>
+    <message>
+        <source>Jouls</source>
+        <translation>Arbeid (kJ)</translation>
+    </message>
+    <message>
+        <source>Lap Elapsed</source>
+        <translation>Rundetid</translation>
+    </message>
+    <message>
+        <source>Elapsed</source>
+        <translation>Medgått tid</translation>
+    </message>
+    <message>
+        <source>Moving Time</source>
+        <translation>Tid i bevegelse</translation>
+    </message>
+    <message>
+        <source>Peloton Offset</source>
+        <translation>Peloton-justering</translation>
+    </message>
+    <message>
+        <source>Date Time</source>
+        <translation>Klokkeslett</translation>
+    </message>
+    <message>
+        <source>Target Resistance</source>
+        <translation>Målmotstand</translation>
+    </message>
+    <message>
+        <source>Target Peloton Resistance</source>
+        <translation>Peloton-målmotstand</translation>
+    </message>
+    <message>
+        <source>Target Cadence</source>
+        <translation>Målkadens</translation>
+    </message>
+    <message>
+        <source>Target Power</source>
+        <translation>Måleffekt</translation>
+    </message>
+    <message>
+        <source>Gear</source>
+        <translation>Gir</translation>
+    </message>
+    <message>
+        <source>Watt/Kg</source>
+        <translation>Watt/kg</translation>
     </message>
     <message>
         <source>Reset all</source>
@@ -7204,6 +7415,14 @@ Skal QZ få endre denne verdien?
     <message>
         <source>iOS only: choose which two metrics are shown in the compact Dynamic Island bar for Live Activities. Default is Heart Rate on the left and Watt on the right.</source>
         <translation>Bare iOS: Velg hvilke to måleverdier som skal vises i den kompakte Dynamic Island-linjen for Live Activities. Standard: puls til venstre og watt til høyre.</translation>
+    </message>
+    <message>
+        <source>Android Live Update Metric:</source>
+        <translation>Live Update-måling (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: the metric shown in the status bar chip of the QZ notification during a workout. Without a value (for example no heart rate sensor) the chip shows the workout time. Default is Heart Rate.</source>
+        <translation>Android 16 og nyere: målingen som vises i brikken for QZ-varselet i statuslinjen under en økt. Uten verdi (for eksempel uten pulssensor) viser brikken treningstiden. Standard er puls.</translation>
     </message>
     <message>
         <source>UI Themes</source>
@@ -10301,6 +10520,14 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Flow Fitness Runner DTM2000i</translation>
     </message>
     <message>
+        <source>FitShow Rower</source>
+        <translation>FitShow-romaskin</translation>
+    </message>
+    <message>
+        <source>Use the proprietary FitShow rower protocol for devices whose name starts with FS-. This takes precedence over other FS- device options.</source>
+        <translation>Bruk den proprietære FitShow-protokollen for romaskiner på enheter med navn som starter med FS-. Denne innstillingen har forrang over andre valg for FS-enheter.</translation>
+    </message>
+    <message>
         <source>WaterRower USB</source>
         <translation>WaterRower USB</translation>
     </message>
@@ -10796,6 +11023,14 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Select the same sequential gearing profile as in Rouvy.</source>
         <translation>Velg samme sekvensielle girprofil som i Rouvy.</translation>
+    </message>
+    <message>
+        <source>Use Zwift Right Controller Only</source>
+        <translation>Bruk bare høyre Zwift-kontroller</translation>
+    </message>
+    <message>
+        <source>Doesn't require a Zwift unlock.</source>
+        <translation>Krever ikke opplåsing av Zwift.</translation>
     </message>
 </context>
 <context>
@@ -11982,6 +12217,17 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Max Watt/KG</source>
         <translation>Maks. watt/kg</translation>
+    </message>
+</context>
+<context>
+    <name>StaticAccordionElement</name>
+    <message>
+        <source>Expanded</source>
+        <translation>Utvidet</translation>
+    </message>
+    <message>
+        <source>Collapsed</source>
+        <translation>Skjult</translation>
     </message>
 </context>
 </TS>

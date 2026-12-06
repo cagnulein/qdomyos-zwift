@@ -280,6 +280,10 @@ class homeform : public QObject {
     Q_INVOKABLE bool bluetoothSearchStopped();
     // Android: Bluetooth is off, the status line says so; false once connected
     Q_INVOKABLE bool bluetoothSearchOff();
+    // says a toast to the screen reader (TalkBack, VoiceOver), when one is on
+    Q_INVOKABLE void announceForAccessibility(const QString &text);
+    // TalkBack's focus to an item of the page, when TalkBack is on (Android only)
+    Q_INVOKABLE void accessibilityFocus(QObject *item);
     // Tap on the Bluetooth icon: search right away, or when Android allows it again (with a toast saying when)
     Q_INVOKABLE void bluetoothSearchNow();
     // Seconds to the next automatic search, the countdown of the status line; 0 while a search runs
@@ -973,7 +977,12 @@ public:
     Q_INVOKABLE void setAppLanguage(const QString &language);
     static void loadAppTranslation(const QString &language);
     Q_INVOKABLE void moveTile(QString name, int newIndex, int oldIndex);
-    DataObject *tileFromName(QString name);
+    // Edit mode of the home page: the tiles of this device type that are off, and a tile
+    // (modelData of the grid or of hiddenTiles()) on, at the end, or off
+    Q_INVOKABLE QVariantList hiddenTiles();
+    Q_INVOKABLE void setTileEnabled(QObject *tile, bool enabled);
+    // The settings key that turns the tile on (tile_*_enabled), empty for a tile without one
+    Q_INVOKABLE QString tileEnabledKey(QObject *tile) const;
 
     QList<double> workout_watt_points() {
         QList<double> l;
@@ -1228,6 +1237,11 @@ public:
     // the wheel circumference question was shown in this session (it stays pending until answered)
     bool m_wahooWheelQuestionShown = false;
     void setTileNames();
+    void setHrZoneTileNames(bool individualMode);
+    bool fillTiles(QList<QObject *> &list, bool all);
+    void addTile(QList<QObject *> &list, DataObject *tile, const QString &enabledKey, const QString &orderKey);
+    // the enabled and order keys of each tile sortTiles() has met
+    QHash<QObject *, QPair<QString, QString>> m_tileKeys;
     TemplateInfoSenderBuilder *userTemplateManager = nullptr;
     TemplateInfoSenderBuilder *innerTemplateManager = nullptr;
     QList<QObject *> dataList;
@@ -1281,12 +1295,35 @@ public:
 
     // Timer jitter detection variables (same logic as trainprogram::scheduler)
     QDateTime lastUpdateCall = QDateTime::currentDateTime();
+
+    // Android notification: live line instead of "QZ is running" (machine, state, time, values)
+    void updateAndroidNotification(QSettings &settings);
+    QDateTime androidNotificationLastPost;
+    QString androidNotificationLastTitle;
+    QString androidNotificationLastText;
+    QString androidNotificationLastChip; // the Live Update chip text last posted, empty without one
+    QString androidLiveUpdateChipText(bluetoothdevice *device, const QString &metric, bool miles);
+    int androidNotificationElapsedSeen = -1;
+    QDateTime androidNotificationElapsedChanged; // when the workout time last moved
+
+    // Watch heart-rate wake/sleep (Android, QZ watch app)
+    bool wearHeartUsed = false;
+    bool watchAwake = false;
+    bool watchWorkoutStarted = false; // independent of the HR sleep state
+    QDateTime watchLastWake;
+    QDateTime watchActiveAt; // last time the equipment moved or Start was pressed
+    void setWatchAwake(bool awake, bool start = false);
+    bool watchAutoSleep() const;
+    bool watchLongBreak(const QDateTime &now) const;
+    void watchHeartTick();
     qint64 currentUpdateJitter = 0;
 
     peloton *pelotonHandler = nullptr;
     bool m_pelotonAskStart = false;
     QString m_pelotonProvider = "";
     QString m_toastRequested = "";
+    // the last toast the voice of TTS already said (onToastRequested): not announced a second time
+    QString m_toastSaidByTts;
     bool m_stravaUploadRequested = false;
     bool m_garminMfaRequested = false;
     bool m_garminWorkoutPromptRequested = false;
@@ -1592,6 +1629,8 @@ public:
     // Emitted (main thread) when the user closes the native modal workout editor.
     void nativeWorkoutEditorClosed();
     void changeOfdevice();
+    // sortTiles() set a new list of tiles (appModel)
+    void tilesSorted();
     void changeOflap();
     void androidDocumentPicked(QString kind, QUrl localUrl);
     // setAppLanguage() applied a new language

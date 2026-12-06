@@ -2154,6 +2154,9 @@ class QZSettings {
     static const QString ftms_rower;
     static const QString default_ftms_rower;
 
+    static const QString fitshow_rower;
+    static constexpr bool default_fitshow_rower = false;
+
     static const QString ftms_elliptical;
     static const QString default_ftms_elliptical;
 
@@ -2592,6 +2595,12 @@ class QZSettings {
 
     static const QString sram_axs_controller;
     static constexpr bool default_sram_axs_controller = false;
+
+    static const QString shimano_di2_controller;
+    static constexpr bool default_shimano_di2_controller = false;
+
+    static const QString shimano_di2_swap;
+    static constexpr bool default_shimano_di2_swap = false;
 
     static const QString proform_treadmill_c960i;
     static constexpr bool default_proform_treadmill_c960i = false;
@@ -3552,6 +3561,10 @@ class QZSettings {
     // The question "Try the new interface?" on the home page is still to be asked: cleared by the answer
     static const QString ui_modern_offer_pending;
     static constexpr bool default_ui_modern_offer_pending = false;
+    // QZ on a Wear OS watch measures heart rate only during a workout (homeform::watchHeartTick);
+    // off keeps it awake whenever QZ runs on the phone
+    static const QString wear_hr_auto_sleep;
+    static constexpr bool default_wear_hr_auto_sleep = true;
 
     // Smooth Chart Lines: the Charts page (chartjs/dochart.js, also the charts of the workout email) draws
     // the power, cadence and speed lines as a moving average; the live charts of a workout
@@ -3569,6 +3582,14 @@ class QZSettings {
     static constexpr int default_history_chart_power_curve_order = 8;
     static const QString history_chart_pace_order;
     static constexpr int default_history_chart_pace_order = 9;
+
+    static const QString zwift_right_controller_only;
+    static constexpr bool default_zwift_right_controller_only = false;
+
+    // Android 16 and newer: the value in the status bar chip of the QZ notification during a workout (one of
+    // bluetoothdevice::metrics()); with no value (0, e.g. no heart rate sensor) the chip shows the workout time
+    static const QString android_live_update_chip_metric;
+    static const QString default_android_live_update_chip_metric;
 
     /**
      * @brief Write the QSettings values using the constants from this namespace.

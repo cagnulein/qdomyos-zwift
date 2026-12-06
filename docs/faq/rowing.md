@@ -1,5 +1,13 @@
 # Rowing
 
+## How do I connect a Topiom V2 (FS-442900) FitShow rower to QZ?
+
+1. In QZ, open **Settings > Rower Options** and enable **FitShow Rower**.
+2. Fully close and reopen QZ. Wake up the rower and let QZ connect to it over Bluetooth.
+3. Start rowing and check the stroke rate, stroke count, distance, and power on the QZ dashboard.
+
+The option is off by default. Enable it for compatible FitShow rowers with an `FS-` Bluetooth name, such as the Topiom V2. Leave it off when using an `FS-` bike, treadmill, or elliptical so QZ can use the appropriate device profile. Adjust the Topiom's resistance on the rower itself.
+
 ## Can I use QZ as a virtual rower when my rowing machine cannot broadcast usable data?
 
 Yes. QZ can act as a virtual FTMS rower and provide generated rowing data to a training app such as Kinomap even when the original rowing machine cannot expose usable fitness data.
@@ -94,3 +102,7 @@ Yes, if the rower supports resistance control through QZ. First verify that the 
 4. Enable automatic resistance and start rowing. No separate workout file is required. Allow time for heart rate to respond, and reduce resistance or disable the PID if necessary.
 
 The current QZ code (`homeform.cpp`) evaluates heart-rate zone control during an active, unpaused session with valid heart rate and non-zero speed, and requests resistance changes on a rowing device when the current zone differs from the target zone. This is code-verified guidance; a support user confirmed manual resistance control on an Echelon rower, but had not yet confirmed the automatic heart-rate-controlled session.
+
+## Why can changing Speed Gain alter my rowing pace without changing QZ's distance?
+
+For FTMS rowers that supply total distance, QZ normally uses the rower's reported distance independently of the calibrated speed. **Speed Gain** can therefore change displayed speed and pace without rescaling the odometer. If total distance is not supplied, QZ calculates distance from speed over time; some device-specific implementations also use calculated distance. A speed calibration is not a universal distance-calibration control.

@@ -460,6 +460,23 @@ public class CustomQtActivity extends QtActivity {
             });
         }
 
+        // The focus to a node the page asked for (homeform::accessibilityFocus): the node TalkBack was on
+        // is gone, as a list made its rows again. After the clicked event of the press, as for a popup; a
+        // node off the screen is scrolled to by the focus itself (nativeScrollToAccessibleObject)
+        void focusNode(final int virtualViewId) {
+            afterTheClicks(new Runnable() {
+                @Override
+                public void run() {
+                    AccessibilityNodeInfo node = delayedNode(virtualViewId);
+                    if (node == null) {
+                        return;
+                    }
+                    node.recycle();
+                    performAction(virtualViewId, AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null);
+                }
+            });
+        }
+
         private boolean onScreen(int virtualViewId) {
             AccessibilityNodeInfo node = delayedNode(virtualViewId);
             if (node == null) {
@@ -535,6 +552,39 @@ public class CustomQtActivity extends QtActivity {
             @Override
             public void run(ScrollToFocusProvider provider) {
                 provider.popupHidden(popup);
+            }
+        });
+    }
+
+    // Called by Qt from its own thread (homeform::accessibilityFocus): TalkBack's focus to this node
+    public static void accessibilityFocus(final int id) {
+        onAccessibilityProvider(new ProviderCall() {
+            @Override
+            public void run(ScrollToFocusProvider provider) {
+                provider.focusNode(id);
+            }
+        });
+    }
+
+    // Called by Qt from its own thread (homeform::announceForAccessibility) for a toast, which QML draws and
+    // TalkBack does not see. The same TYPE_ANNOUNCEMENT event Qt 6.9.2 sends for QAccessibleAnnouncementEvent;
+    // only with a screen reader on
+    public static void announceForAccessibility(final String text) {
+        final CustomQtActivity activity = accessibilityActivity;
+        if (activity == null || text == null || text.isEmpty()) {
+            return;
+        }
+        activity.accessibilityHandler.post(new Runnable() {
+            @Override
+            public void run() {
+                if (!activity.screenReaderOn()) {
+                    return;
+                }
+                View view = activity.qtAccessibilityView();
+                if (view == null) {
+                    view = activity.getWindow().getDecorView();
+                }
+                view.announceForAccessibility(text);
             }
         });
     }

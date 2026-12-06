@@ -3237,10 +3237,19 @@ jobs:
           path: macos-clean-test-evidence/
           if-no-files-found: ignore
 
+  sportstech-f75-build:
+    if: github.event_name == 'schedule'
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: ./.github/workflows/build-sportstech-f75-apk.yml
+
   upload_to_release:
     permissions: write-all
     runs-on: ubuntu-22.04 
     if: github.event_name == 'schedule'
+    outputs:
+      tag: nightly-${{ steps.date.outputs.date }}
     needs: [window-msvc2022-build, window-build, android-build, raspberry-pi-build, nordictrack-build, fitpro-build, peloton-bike-plus-build, peloton-bike-build, raspberry-pi-build-and-image-64bit, macos-intel-build, macos-apple-silicon-build, macos-dmg-clean-smoke]
     steps:
       - name: Checkout code
@@ -3296,6 +3305,9 @@ jobs:
             - **fitpro-elliptical-android-trial**: Elliptical (direct USB-HID FitPro, iFIT must be closed, all iFIT versions)
             - **fitpro-rower-android-trial**: Rower (direct USB-HID FitPro, iFIT must be closed, all iFIT versions)
 
+            ### Sportstech F75
+            - **android-debug-sportstech-f75.apk** (when available): experimental standalone Android-console build from [PR #5324](https://github.com/cagnulein/qdomyos-zwift/pull/5324). Enable **Sportstech F75 Android serial** in Treadmill Options.
+
             ### Peloton / Raspberry Pi
             - **peloton-bike-plus-android-trial**: Peloton Bike Plus build with Grupetto backend
             - **peloton-bike-android-trial**: Peloton Bike build with Grupetto backend
@@ -3325,6 +3337,25 @@ jobs:
             peloton-bike-android-trial/android-debug-peloton-bike.apk
             raspberry-pi-binary-armv6hf/qdomyos-zwift-armv6hf
             raspberry-pi-binary-aarch64/qdomyos-zwift-aar
+
+  publish-sportstech-f75-apk:
+    if: github.event_name == 'schedule'
+    needs: [sportstech-f75-build, upload_to_release]
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Sportstech F75 APK
+        uses: actions/download-artifact@v4
+        with:
+          name: sportstech-f75-android-debug
+      - name: Attach APK to the nightly release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.upload_to_release.outputs.tag }}
+        run: |
+          gh release upload "$RELEASE_TAG" android-debug-sportstech-f75.apk --repo "$GITHUB_REPOSITORY" --clobber
+
   # Experimental, non-blocking until installation + real-gesture assertions pass
   # on the PR head. It is NOT evidence that the fix is ready for a blind user.
   android-real-talkback-experimental:
