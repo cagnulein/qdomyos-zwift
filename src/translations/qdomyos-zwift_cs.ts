@@ -1220,6 +1220,10 @@ Aktualizovat nastavení QZ?</translation>
         <source>Coach S connected!</source>
         <translation>Coach S připojen!</translation>
     </message>
+    <message>
+        <source>Shimano Di2 Connected!</source>
+        <translation>Shimano Di2 připojeno!</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -2689,6 +2693,10 @@ Aktualizovat nastavení QZ?</translation>
         <source>Interval {number}, {field}: {error}</source>
         <translation>Interval {number}, {field}: {error}</translation>
     </message>
+    <message>
+        <source>Total Elevation Gain</source>
+        <translation>Celkové převýšení</translation>
+    </message>
 </context>
 <context>
     <name>Wizard</name>
@@ -3827,7 +3835,7 @@ Při prvním spuštění to může chvíli trvat.</translation>
     </message>
     <message>
         <source>N/A</source>
-        <translation>N/A</translation>
+        <translation type="vanished">N/A</translation>
     </message>
     <message>
         <source>, speed </source>
@@ -4782,7 +4790,7 @@ V dalším okně povolte přístup ke složce QZ.</translation>
     </message>
     <message>
         <source>Lock tiles</source>
-        <translation>Zamknout dlaždice</translation>
+        <translation type="vanished">Zamknout dlaždice</translation>
     </message>
     <message>
         <source>Disable auto resistance</source>
@@ -9351,8 +9359,36 @@ Výchozí: A = -0.96, B = 1.33</translation>
         <translation>Používat pouze pravý ovladač Zwift</translation>
     </message>
     <message>
-        <source>Doesn't require a Zwift unlock.</source>
+        <source>Doesn&apos;t require a Zwift unlock.</source>
         <translation>Nevyžaduje odemknutí Zwift.</translation>
+    </message>
+    <message>
+        <source>Wear OS Watch Heart Rate Sleeps Between Workouts</source>
+        <translation>Pozastavit měření tepu na hodinkách Wear OS mezi tréninky</translation>
+    </message>
+    <message>
+        <source>With the QZ app on a Wear OS watch, the watch measures heart rate only during a workout and sleeps in between, which saves its battery. Turn off to keep it measuring whenever QZ is open on the phone, for example for workouts where the equipment reports no speed or cadence.</source>
+        <translation>S aplikací QZ na hodinkách Wear OS hodinky měří tep jen během tréninku a mezi tréninky měření pozastaví, aby šetřily baterii. Vypnutím této možnosti ponecháte měření aktivní, kdykoli je QZ otevřené v telefonu, například při tréninku na zařízení, které neposílá údaje o rychlosti ani kadenci.</translation>
+    </message>
+    <message>
+        <source>Shimano Di2 Options</source>
+        <translation>Možnosti Shimano Di2</translation>
+    </message>
+    <message>
+        <source>Shimano Di2 (D-FLY)</source>
+        <translation>Shimano Di2 (D-FLY)</translation>
+    </message>
+    <message>
+        <source>Use your Di2 hood buttons to change gears on QZ. In E-TUBE Project, assign one button to D-FLY Ch1 (gear up) and one to D-FLY Ch2 (gear down), then close E-TUBE so the derailleur is free to connect.</source>
+        <translation>K řazení v QZ použijte tlačítka Di2 na brzdových pákách. V E-TUBE Project přiřaďte jedno tlačítko k D-FLY Ch1 (vyšší převod) a druhé k D-FLY Ch2 (nižší převod). Pak zavřete E-TUBE, aby se přehazovačka mohla připojit.</translation>
+    </message>
+    <message>
+        <source>Swap Ch1 / Ch2</source>
+        <translation>Prohodit Ch1 a Ch2</translation>
+    </message>
+    <message>
+        <source>Ch1 becomes gear down and Ch2 gear up.</source>
+        <translation>Ch1 pak řadí na nižší převod a Ch2 na vyšší.</translation>
     </message>
 </context>
 <context>

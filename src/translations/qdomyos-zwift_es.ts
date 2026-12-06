@@ -1220,6 +1220,10 @@ Do you want to update QZ settings?</source>
         <source>Coach S connected!</source>
         <translation>¡Coach S conectado!</translation>
     </message>
+    <message>
+        <source>Shimano Di2 Connected!</source>
+        <translation>¡Shimano Di2 conectado!</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -2689,6 +2693,10 @@ Do you want to update QZ settings?</source>
         <source>Interval {number}, {field}: {error}</source>
         <translation>Intervalo {number}, {field}: {error}</translation>
     </message>
+    <message>
+        <source>Total Elevation Gain</source>
+        <translation>Desnivel positivo acumulado</translation>
+    </message>
 </context>
 <context>
     <name>Wizard</name>
@@ -3879,7 +3887,7 @@ Esto puede tardar un poco en el primer inicio.</translation>
     </message>
     <message>
         <source>N/A</source>
-        <translation>N/D</translation>
+        <translation type="vanished">N/D</translation>
     </message>
     <message>
         <source>3s avg</source>
@@ -4892,7 +4900,7 @@ En la siguiente ventana, permite el acceso a la carpeta QZ.</translation>
     </message>
     <message>
         <source>Lock tiles</source>
-        <translation>Bloquear mosaicos</translation>
+        <translation type="vanished">Bloquear mosaicos</translation>
     </message>
     <message>
         <source>Disable auto resistance</source>
@@ -9379,8 +9387,36 @@ Predeterminado: A = -0.96, B = 1.33</translation>
         <translation>Usar solo el controlador derecho de Zwift</translation>
     </message>
     <message>
-        <source>Doesn't require a Zwift unlock.</source>
+        <source>Doesn&apos;t require a Zwift unlock.</source>
         <translation>No requiere desbloqueo de Zwift.</translation>
+    </message>
+    <message>
+        <source>Wear OS Watch Heart Rate Sleeps Between Workouts</source>
+        <translation>Pausar la medición del pulso del reloj Wear OS entre entrenamientos</translation>
+    </message>
+    <message>
+        <source>With the QZ app on a Wear OS watch, the watch measures heart rate only during a workout and sleeps in between, which saves its battery. Turn off to keep it measuring whenever QZ is open on the phone, for example for workouts where the equipment reports no speed or cadence.</source>
+        <translation>Con la aplicación QZ en un reloj Wear OS, el reloj mide la frecuencia cardíaca solo durante el entrenamiento y pausa la medición entre sesiones para ahorrar batería. Desactiva esta opción para que siga midiendo mientras QZ esté abierto en el teléfono, por ejemplo, si el equipo no envía datos de velocidad ni de cadencia.</translation>
+    </message>
+    <message>
+        <source>Shimano Di2 Options</source>
+        <translation>Opciones de Shimano Di2</translation>
+    </message>
+    <message>
+        <source>Shimano Di2 (D-FLY)</source>
+        <translation>Shimano Di2 (D-FLY)</translation>
+    </message>
+    <message>
+        <source>Use your Di2 hood buttons to change gears on QZ. In E-TUBE Project, assign one button to D-FLY Ch1 (gear up) and one to D-FLY Ch2 (gear down), then close E-TUBE so the derailleur is free to connect.</source>
+        <translation>Usa los botones Di2 de las manetas de freno para cambiar de marcha en QZ. En E-TUBE Project, asigna un botón a D-FLY Ch1 (subir de marcha) y otro a D-FLY Ch2 (bajar de marcha). Después, cierra E-TUBE para que el desviador trasero pueda conectarse.</translation>
+    </message>
+    <message>
+        <source>Swap Ch1 / Ch2</source>
+        <translation>Intercambiar Ch1 y Ch2</translation>
+    </message>
+    <message>
+        <source>Ch1 becomes gear down and Ch2 gear up.</source>
+        <translation>Ch1 pasa a bajar de marcha y Ch2 a subir de marcha.</translation>
     </message>
 </context>
 <context>

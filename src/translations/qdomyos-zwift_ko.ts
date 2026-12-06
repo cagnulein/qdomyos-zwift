@@ -1220,6 +1220,10 @@ QZ 설정을 업데이트하시겠습니까?</translation>
         <source>Coach S connected!</source>
         <translation>Coach S 연결됨!</translation>
     </message>
+    <message>
+        <source>Shimano Di2 Connected!</source>
+        <translation>Shimano Di2에 연결되었습니다!</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -2689,6 +2693,10 @@ QZ 설정을 업데이트하시겠습니까?</translation>
         <source>Interval {number}, {field}: {error}</source>
         <translation>인터벌 {number}, {field}: {error}</translation>
     </message>
+    <message>
+        <source>Total Elevation Gain</source>
+        <translation>누적 상승 고도</translation>
+    </message>
 </context>
 <context>
     <name>Wizard</name>
@@ -3827,7 +3835,7 @@ This may take a few moments on first startup.</source>
     </message>
     <message>
         <source>N/A</source>
-        <translation>없음</translation>
+        <translation type="vanished">없음</translation>
     </message>
     <message>
         <source>, speed </source>
@@ -4782,7 +4790,7 @@ In the next window, allow access to the QZ folder.</source>
     </message>
     <message>
         <source>Lock tiles</source>
-        <translation>타일 고정</translation>
+        <translation type="vanished">타일 고정</translation>
     </message>
     <message>
         <source>Disable auto resistance</source>
@@ -9351,8 +9359,36 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
         <translation>Zwift 오른쪽 컨트롤러만 사용</translation>
     </message>
     <message>
-        <source>Doesn't require a Zwift unlock.</source>
+        <source>Doesn&apos;t require a Zwift unlock.</source>
         <translation>Zwift 잠금 해제가 필요하지 않습니다.</translation>
+    </message>
+    <message>
+        <source>Wear OS Watch Heart Rate Sleeps Between Workouts</source>
+        <translation>운동 사이에 Wear OS 워치의 심박수 측정 일시 중지</translation>
+    </message>
+    <message>
+        <source>With the QZ app on a Wear OS watch, the watch measures heart rate only during a workout and sleeps in between, which saves its battery. Turn off to keep it measuring whenever QZ is open on the phone, for example for workouts where the equipment reports no speed or cadence.</source>
+        <translation>Wear OS 워치에서 QZ 앱을 사용하면 운동 중에만 심박수를 측정하고, 배터리를 절약하기 위해 운동 사이에는 측정을 일시 중지합니다. 운동 기기에서 속도나 케이던스 데이터를 보내지 않는 경우처럼 휴대전화에서 QZ를 열어 둔 동안 계속 측정하려면 이 옵션을 끄세요.</translation>
+    </message>
+    <message>
+        <source>Shimano Di2 Options</source>
+        <translation>Shimano Di2 옵션</translation>
+    </message>
+    <message>
+        <source>Shimano Di2 (D-FLY)</source>
+        <translation>Shimano Di2 (D-FLY)</translation>
+    </message>
+    <message>
+        <source>Use your Di2 hood buttons to change gears on QZ. In E-TUBE Project, assign one button to D-FLY Ch1 (gear up) and one to D-FLY Ch2 (gear down), then close E-TUBE so the derailleur is free to connect.</source>
+        <translation>브레이크 레버에 있는 Di2 버튼으로 QZ에서 기어를 변경하세요. E-TUBE Project에서 한 버튼을 D-FLY Ch1(기어 올리기)에, 다른 버튼을 D-FLY Ch2(기어 내리기)에 할당하세요. 그런 다음 디레일러를 연결할 수 있도록 E-TUBE를 닫으세요.</translation>
+    </message>
+    <message>
+        <source>Swap Ch1 / Ch2</source>
+        <translation>Ch1과 Ch2 바꾸기</translation>
+    </message>
+    <message>
+        <source>Ch1 becomes gear down and Ch2 gear up.</source>
+        <translation>Ch1은 기어를 내리고 Ch2는 기어를 올립니다.</translation>
     </message>
 </context>
 <context>

@@ -16,19 +16,19 @@
     </message>
     <message>
         <source>Heart Rate</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">อัตราการเต้นของหัวใจ</translation>
     </message>
     <message>
         <source>Cadence</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">แคเดนซ์</translation>
     </message>
     <message>
         <source>Resistance</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">แรงต้าน</translation>
     </message>
     <message>
         <source>Peloton Resistance</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">แรงต้าน Peloton</translation>
     </message>
 </context>
 <context>
@@ -1197,6 +1197,10 @@ Do you want to update QZ settings?</source>
         <source>Coach S connected!</source>
         <translation>เชื่อมต่อ Coach S แล้ว!</translation>
     </message>
+    <message>
+        <source>Shimano Di2 Connected!</source>
+        <translation>เชื่อมต่อ Shimano Di2 แล้ว!</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -1836,11 +1840,11 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Speed</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">ความเร็ว</translation>
     </message>
     <message>
         <source>Pace</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">เพซ</translation>
     </message>
     <message>
         <source>Incline</source>
@@ -1848,11 +1852,11 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Resistance</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">แรงต้าน</translation>
     </message>
     <message>
         <source>Cadence</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">แคเดนซ์</translation>
     </message>
     <message>
         <source>Power</source>
@@ -1864,7 +1868,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Fan</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">พัดลม</translation>
     </message>
     <message>
         <source>Peloton Res.</source>
@@ -1905,7 +1909,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Stroke Rate</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">อัตราการพาย</translation>
     </message>
     <message>
         <source>Strokes/min</source>
@@ -2169,7 +2173,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Calories</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">แคลอรี่</translation>
     </message>
     <message>
         <source>AVG Cadence</source>
@@ -2296,19 +2300,19 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Odometer</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">ระยะทางรวม</translation>
     </message>
     <message>
         <source>Watt</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">กำลัง</translation>
     </message>
     <message>
         <source>Elapsed</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">เวลาที่ผ่านไป</translation>
     </message>
     <message>
         <source>Inclination</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">ความชัน</translation>
     </message>
     <message>
         <source>Altitude</source>
@@ -2316,7 +2320,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Elevation</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">ความสูงสะสม</translation>
     </message>
     <message>
         <source>Jump Rope</source>
@@ -2368,7 +2372,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Heart Rate</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">อัตราการเต้นของหัวใจ</translation>
     </message>
     <message>
         <source>Resistance vs Target Resistance</source>
@@ -2653,6 +2657,10 @@ Do you want to update QZ settings?</source>
     <message>
         <source>Swipe left or right to switch charts</source>
         <translation>ปัดไปทางซ้ายหรือขวาเพื่อสลับกราฟ</translation>
+    </message>
+    <message>
+        <source>Total Elevation Gain</source>
+        <translation>ความสูงสะสมที่ไต่ขึ้น</translation>
     </message>
 </context>
 <context>
@@ -3271,19 +3279,19 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Speed</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">ความเร็ว</translation>
     </message>
     <message>
         <source>Inclination</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">ความชัน</translation>
     </message>
     <message>
         <source>Watt</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">กำลัง</translation>
     </message>
     <message>
         <source>Resistance</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">แรงต้าน</translation>
     </message>
     <message>
         <source>Heart</source>
@@ -3291,7 +3299,7 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Pace</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">เพซ</translation>
     </message>
     <message>
         <source>Value on Chart</source>
@@ -3314,7 +3322,7 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Gear</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">เกียร์</translation>
     </message>
     <message>
         <source>Offset</source>
@@ -3345,7 +3353,7 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Resistance</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">แรงต้าน</translation>
     </message>
     <message>
         <source>Add Point</source>
@@ -3432,7 +3440,7 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Gear</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">เกียร์</translation>
     </message>
     <message>
         <source>Chainring</source>
@@ -3499,7 +3507,7 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Resistance</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">แรงต้าน</translation>
     </message>
     <message>
         <source>Peloton R(%)</source>
@@ -3543,7 +3551,7 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Watt/Kg</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">W/kg</translation>
     </message>
     <message>
         <source>FTP Zone</source>
@@ -3563,7 +3571,7 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Elapsed</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">เวลาที่ผ่านไป</translation>
     </message>
     <message>
         <source>Moving T.</source>
@@ -3575,7 +3583,7 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Lap Elapsed</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">เวลารอบ</translation>
     </message>
     <message>
         <source>Time to Next</source>
@@ -3604,7 +3612,7 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Peloton Offset</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">การเลื่อนเวลา Peloton</translation>
     </message>
     <message>
         <source>Peloton Rem.</source>
@@ -3770,10 +3778,6 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>V.Hard</source>
         <extracomment>Short tile value: Peloton running/walking pace target zone (Recovery, Easy, Brisk, Moderate, Challenging, Very Hard, Max). Keep it short; abbreviations with a dot.</extracomment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>N/A</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4915,7 +4919,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     </message>
     <message>
         <source>Lock tiles</source>
-        <translation>ล็อกไทล์</translation>
+        <translation type="vanished">ล็อกไทล์</translation>
     </message>
     <message>
         <source>Unlock tiles</source>
@@ -8425,15 +8429,15 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Cruise</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">ครูซ</translation>
     </message>
     <message>
         <source>Climb</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">ไต่ขึ้น</translation>
     </message>
     <message>
         <source>Sprint</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">สปรินต์</translation>
     </message>
     <message>
         <source>Physical resistance knob controls QZ gears</source>
@@ -9197,8 +9201,36 @@ Default: A = -0.96, B = 1.33</source>
         <translation>ใช้ตัวควบคุม Zwift ด้านขวาเท่านั้น</translation>
     </message>
     <message>
-        <source>Doesn't require a Zwift unlock.</source>
+        <source>Doesn&apos;t require a Zwift unlock.</source>
         <translation>ไม่จำเป็นต้องปลดล็อก Zwift</translation>
+    </message>
+    <message>
+        <source>Wear OS Watch Heart Rate Sleeps Between Workouts</source>
+        <translation>พักการวัดอัตราการเต้นหัวใจบนนาฬิกา Wear OS ระหว่างช่วงที่ไม่ได้ออกกำลังกาย</translation>
+    </message>
+    <message>
+        <source>With the QZ app on a Wear OS watch, the watch measures heart rate only during a workout and sleeps in between, which saves its battery. Turn off to keep it measuring whenever QZ is open on the phone, for example for workouts where the equipment reports no speed or cadence.</source>
+        <translation>เมื่อใช้แอป QZ บนนาฬิกา Wear OS นาฬิกาจะวัดอัตราการเต้นหัวใจเฉพาะขณะออกกำลังกายและพักการวัดเมื่อไม่ได้ออกกำลังกายเพื่อประหยัดแบตเตอรี่ ปิดตัวเลือกนี้เพื่อให้วัดต่อเนื่องตราบใดที่ QZ ยังเปิดอยู่บนโทรศัพท์ เช่น เมื่ออุปกรณ์ออกกำลังกายไม่ส่งข้อมูลความเร็วหรือรอบขา</translation>
+    </message>
+    <message>
+        <source>Shimano Di2 Options</source>
+        <translation>ตัวเลือก Shimano Di2</translation>
+    </message>
+    <message>
+        <source>Shimano Di2 (D-FLY)</source>
+        <translation>Shimano Di2 (D-FLY)</translation>
+    </message>
+    <message>
+        <source>Use your Di2 hood buttons to change gears on QZ. In E-TUBE Project, assign one button to D-FLY Ch1 (gear up) and one to D-FLY Ch2 (gear down), then close E-TUBE so the derailleur is free to connect.</source>
+        <translation>ใช้ปุ่ม Di2 ที่มือเบรกเพื่อเปลี่ยนเกียร์ใน QZ ใน E-TUBE Project ให้กำหนดปุ่มหนึ่งเป็น D-FLY Ch1 (เพิ่มเกียร์) และอีกปุ่มเป็น D-FLY Ch2 (ลดเกียร์) จากนั้นปิด E-TUBE เพื่อให้ตีนผีเชื่อมต่อได้</translation>
+    </message>
+    <message>
+        <source>Swap Ch1 / Ch2</source>
+        <translation>สลับ Ch1 กับ Ch2</translation>
+    </message>
+    <message>
+        <source>Ch1 becomes gear down and Ch2 gear up.</source>
+        <translation>Ch1 จะใช้ลดเกียร์ และ Ch2 จะใช้เพิ่มเกียร์</translation>
     </message>
 </context>
 <context>
@@ -9356,7 +9388,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Speed</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">ความเร็ว</translation>
     </message>
     <message>
         <source>order index:</source>
@@ -9376,11 +9408,11 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Inclination</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">ความชัน</translation>
     </message>
     <message>
         <source>Cadence</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">แคเดนซ์</translation>
     </message>
     <message>
         <source>Enable Cadence color</source>
@@ -9408,7 +9440,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Calories</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">แคลอรี่</translation>
     </message>
     <message>
         <source>Estimated calories burned during session, calculated on weight, age, and watts.</source>
@@ -9416,7 +9448,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Odometer</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">ระยะทางรวม</translation>
     </message>
     <message>
         <source>Estimated distance traveled during the session.</source>
@@ -9424,7 +9456,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Pace</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">เพซ</translation>
     </message>
     <message>
         <source>Average Pace</source>
@@ -9444,7 +9476,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Resistance</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">แรงต้าน</translation>
     </message>
     <message>
         <source>Displays your bike’s resistance. The +/- buttons can be used to change resistance, if your bike is compatible.</source>
@@ -9452,7 +9484,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Watt</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">กำลัง</translation>
     </message>
     <message>
         <source>Displays the watts generated by your current effort. Watt is also referred to as output (for example, in Peloton). If your equipment does not communicate watts, QZ will calculate watts using resistance and cadence.</source>
@@ -9468,7 +9500,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>AVG Watt</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">กำลังเฉลี่ย</translation>
     </message>
     <message>
         <source>Average watts produced for the session.</source>
@@ -9496,7 +9528,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Fan</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">พัดลม</translation>
     </message>
     <message>
         <source>Built-in treadmill fan speed (Treadmill only)</source>
@@ -9504,7 +9536,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Jouls</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">งาน (kJ)</translation>
     </message>
     <message>
         <source>Cumulative power produced during the session in kilojoules.</source>
@@ -9512,7 +9544,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Elapsed</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">เวลาที่ผ่านไป</translation>
     </message>
     <message>
         <source>Total time from start of the session.</source>
@@ -9520,7 +9552,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Moving Time</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">เวลาเคลื่อนที่</translation>
     </message>
     <message>
         <source>Total time moving during the session.</source>
@@ -9528,7 +9560,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Peloton Offset</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">การเลื่อนเวลา Peloton</translation>
     </message>
     <message>
         <source>Allows you to sync resistance and cadence target changes with the Peloton coach’s callouts. If the targets are changing in QZ after the coach’s callouts, use the ‘+’ button to add seconds (essentially speeding QZ up). Use the ‘-’ button to slow QZ down. Use this tile in conjunction with the Remaining Time/Row tile (see below).</source>
@@ -9544,11 +9576,11 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Lap Elapsed</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">เวลารอบ</translation>
     </message>
     <message>
         <source>Peloton Resistance</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">แรงต้าน Peloton</translation>
     </message>
     <message>
         <source>Enable Peloton Resistance color</source>
@@ -9560,11 +9592,11 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Target Resistance</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">แรงต้านเป้าหมาย</translation>
     </message>
     <message>
         <source>Target Peloton Resistance</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">แรงต้าน Peloton เป้าหมาย</translation>
     </message>
     <message>
         <source>Displays target resistance converted to the Peloton bike scale of 1 to 100. For example, during a Peloton class, you want the resistance displayed in this tile to match the Peloton Resistance Tile.</source>
@@ -9572,7 +9604,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Target Cadence</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">แคเดนซ์เป้าหมาย</translation>
     </message>
     <message>
         <source>Displays target cadence.</source>
@@ -9580,7 +9612,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Target Power</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">กำลังเป้าหมาย</translation>
     </message>
     <message>
         <source>Displays target output (watts) when this information is provided by third-party apps.</source>
@@ -9608,7 +9640,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Watt/Kg</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">W/kg</translation>
     </message>
     <message>
         <source>Calculates your output (watts) divided by your weight. This is the primary metric used by Zwift and similar apps to calculate your virtual speed. NOTE: This is a much better metric to use than Output/Watts when comparing your effort to other users. This is why Peloton’s leaderboard, which uses only Output, is flawed.</source>

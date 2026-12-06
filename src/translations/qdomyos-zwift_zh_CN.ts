@@ -1220,6 +1220,10 @@ Do you want to update QZ settings?</source>
         <source>Coach S connected!</source>
         <translation>Coach S 已连接！</translation>
     </message>
+    <message>
+        <source>Shimano Di2 Connected!</source>
+        <translation>Shimano Di2 已连接！</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -2689,6 +2693,10 @@ Do you want to update QZ settings?</source>
         <source>Interval {number}, {field}: {error}</source>
         <translation>间隔 {number}，{field}：{error}</translation>
     </message>
+    <message>
+        <source>Total Elevation Gain</source>
+        <translation>累计爬升</translation>
+    </message>
 </context>
 <context>
     <name>Wizard</name>
@@ -3879,7 +3887,7 @@ This may take a few moments on first startup.</source>
     </message>
     <message>
         <source>N/A</source>
-        <translation>无</translation>
+        <translation type="vanished">无</translation>
     </message>
     <message>
         <source>3s avg</source>
@@ -4896,7 +4904,7 @@ In the next window, allow access to the QZ folder.</source>
     </message>
     <message>
         <source>Lock tiles</source>
-        <translation>锁定卡片</translation>
+        <translation type="vanished">锁定卡片</translation>
     </message>
     <message>
         <source>Disable auto resistance</source>
@@ -9407,8 +9415,36 @@ Default: A = -0.96, B = 1.33</source>
         <translation>仅使用 Zwift 右侧控制器</translation>
     </message>
     <message>
-        <source>Doesn't require a Zwift unlock.</source>
+        <source>Doesn&apos;t require a Zwift unlock.</source>
         <translation>无需解锁 Zwift。</translation>
+    </message>
+    <message>
+        <source>Wear OS Watch Heart Rate Sleeps Between Workouts</source>
+        <translation>两次锻炼之间暂停 Wear OS 手表心率测量</translation>
+    </message>
+    <message>
+        <source>With the QZ app on a Wear OS watch, the watch measures heart rate only during a workout and sleeps in between, which saves its battery. Turn off to keep it measuring whenever QZ is open on the phone, for example for workouts where the equipment reports no speed or cadence.</source>
+        <translation>在 Wear OS 手表上使用 QZ 应用时，手表仅在锻炼期间测量心率，并在两次锻炼之间暂停测量以节省电量。关闭此选项后，只要手机上的 QZ 处于打开状态，手表就会继续测量，例如健身设备不提供速度或踏频数据时。</translation>
+    </message>
+    <message>
+        <source>Shimano Di2 Options</source>
+        <translation>Shimano Di2 选项</translation>
+    </message>
+    <message>
+        <source>Shimano Di2 (D-FLY)</source>
+        <translation>Shimano Di2 (D-FLY)</translation>
+    </message>
+    <message>
+        <source>Use your Di2 hood buttons to change gears on QZ. In E-TUBE Project, assign one button to D-FLY Ch1 (gear up) and one to D-FLY Ch2 (gear down), then close E-TUBE so the derailleur is free to connect.</source>
+        <translation>使用手变上的 Di2 按钮在 QZ 中换挡。在 E-TUBE Project 中，将一个按钮分配给 D-FLY Ch1（升挡），另一个分配给 D-FLY Ch2（降挡），然后关闭 E-TUBE，以便后拨可以连接。</translation>
+    </message>
+    <message>
+        <source>Swap Ch1 / Ch2</source>
+        <translation>交换 Ch1 和 Ch2</translation>
+    </message>
+    <message>
+        <source>Ch1 becomes gear down and Ch2 gear up.</source>
+        <translation>Ch1 改为降挡，Ch2 改为升挡。</translation>
     </message>
 </context>
 <context>
