@@ -427,3 +427,18 @@ In another confirmed Windows 11 setup, enabling **Wahoo DIRCON** in QZ's **Exper
 4. In ROUVY, pair the **physical trainer** directly for **Smart Trainer, Power and Cadence**, and the **Click** directly as the remote control. Select QZ's **ELITE AVANTI** Wi-Fi device **only for Heart Rate**.
 
 The rider confirmed power, cadence, heart rate and virtual shifting in a one-minute test; longer-session reliability was not yet confirmed. Fake Bike supplies QZ's virtual-device host here, not real trainer power: do not select it as ROUVY's power source or controllable trainer. This is different from bridging the trainer itself through QZ.
+
+## How do I download today's Garmin Connect workout into QZ, or upload a completed QZ workout without pairing my Garmin watch?
+
+For completed workouts, QZ can upload the activity directly to Garmin Connect; no Garmin watch pairing or Garmin Companion installation is required.
+
+1. In **QZ Settings > Garmin Options**, enable **Enable Garmin Upload**, enter your Garmin Connect credentials and save them.
+2. Press **Test Garmin Login** and complete any authentication or verification prompt.
+3. If you only want completed activity uploads, **Garmin Bluetooth Sensor**, **Ant+ Bike Over Garmin Watch** and **Enable Companion App** are not required. These settings serve different live-sensor or companion workflows.
+4. Restart QZ, record a short session and press Stop in QZ. Check the completed activity in Garmin Connect.
+
+To run a scheduled Garmin workout in QZ itself, also enable **Fetch Garmin Workouts on Startup** under Garmin Options. Schedule a compatible workout for **today** in the Garmin Connect calendar and restart QZ with Internet access. The current QZ implementation checks shortly after startup that Garmin Upload is enabled, startup fetching is enabled and Garmin authentication has succeeded before requesting today's workout. The date comes from the device running QZ, not the entire Garmin training calendar.
+
+If QZ retrieves and converts the workout successfully, it saves the training program and offers to start it. Check the imported targets and enable automatic resistance if the connected equipment supports the requested control. Successful login alone does not establish that a workout was downloaded or that the machine can execute its targets.
+
+This is verified against the current QZ settings and Garmin download/upload implementation; the specific cycling support reports prompting this guidance had not yet confirmed a successful download or upload. For missing workouts, see the [Garmin planned-workout diagnostic intake](../support-diagnostics/training-programs.md#garmin-connect-login-succeeds-but-a-planned-workout-does-not-appear).
