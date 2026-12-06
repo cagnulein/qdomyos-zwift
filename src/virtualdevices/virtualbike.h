@@ -27,6 +27,7 @@
 #endif
 #include "devices/dircon/dirconmanager.h"
 #include "virtualdevices/virtualdevice.h"
+#include "ifitvirtualbikeprotocol.h"
 
 class virtualbike : public virtualdevice {
 
@@ -103,6 +104,8 @@ class virtualbike : public virtualdevice {
     QByteArray iFit_LastFrameReceived;
     resistance_t iFit_LastResistanceRequested = 0;
     bool iFit_Stop = false;
+    ifitbike::Session iFitSession;
+    void applyIFitResistance(int legacyCode);
 
     bool echelonInitDone = false;
     bool forceClassicMode = false;
