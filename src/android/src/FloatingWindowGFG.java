@@ -331,6 +331,27 @@ public class FloatingWindowGFG extends Service {
 	         QLog.d("QZ", "Window restored to height: " + floatWindowLayoutParam.height);
 	     }
 	 }
+
+	 // The horizontal page measures its open panel again when its width changes (the drag margins narrow it
+	 // and the labels wrap): keep the window as high as the panel. Another panel opened from this one keeps
+	 // the height, as before (expandWindow does nothing while expanded).
+	 private void resizeExpandedWindow(int additionalHeight) {
+	     if (!horizontalLayout || !isExpanded || additionalHeight == expandedExtra
+	             || floatView == null || !floatView.isAttachedToWindow()) {
+	         return;
+	     }
+	     expandedExtra = additionalHeight;
+	     // keep the bottom of the window, so the bar under the panel stays in place
+	     int oldHeight = floatWindowLayoutParam.height;
+	     floatWindowLayoutParam.height = currentHeight();
+	     floatWindowLayoutParam.y += oldHeight - floatWindowLayoutParam.height;
+	     if (floatWindowLayoutParam.y < 0) {
+	         floatWindowLayoutParam.y = 0;
+	     }
+	     keepInsideScreen();
+	     windowManager.updateViewLayout(floatView, floatWindowLayoutParam);
+	     QLog.d("QZ", "Expanded window resized to height: " + floatWindowLayoutParam.height);
+	 }
 	 
 	 // Window height in pixels. The classic layout uses floating_height (pixels) and adds the panel height
 	 // asked by the page as pixels. The horizontal layout is the bar plus the WebView margins plus the panel
@@ -355,7 +376,8 @@ public class FloatingWindowGFG extends Service {
 	 // Adjust Y position to keep window within screen bounds
 	 private void keepInsideScreen() {
 	     DisplayMetrics displayMetrics = getResources().getDisplayMetrics();
-	     // the bottom drag margin of the horizontal window may go below the screen, its bar may not
+	     // the horizontal window at rest, without its extra drag margins, fits the screen (while the margins
+	     // show at the bottom edge Android keeps the bigger window on the screen and the bar goes up)
 	     int screenHeight = displayMetrics.heightPixels + marginShiftPx;
 
 	     if (floatWindowLayoutParam.y + floatWindowLayoutParam.height > screenHeight) {
@@ -405,6 +427,16 @@ public class FloatingWindowGFG extends Service {
 	         });
 	     }
 	     
+	     @JavascriptInterface
+	     public void resizeExpandedFloatingWindow(int additionalHeight) {
+	         handler.post(new Runnable() {
+	             @Override
+	             public void run() {
+	                 resizeExpandedWindow(additionalHeight);
+	             }
+	         });
+	     }
+
 	     @JavascriptInterface
 	     public void restoreFloatingWindow() {
 	         handler.post(new Runnable() {
