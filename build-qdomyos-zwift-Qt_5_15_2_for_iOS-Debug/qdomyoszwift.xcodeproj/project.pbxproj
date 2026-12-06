@@ -544,6 +544,9 @@
 		E5147F000000000000000006 /* kettlerclassicbike.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = E5147F000000000000000001 /* kettlerclassicbike.cpp */; };
 		E5147F000000000000000007 /* kettlerclassicprotocol.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = E5147F000000000000000003 /* kettlerclassicprotocol.cpp */; };
 		E5147F000000000000000008 /* moc_kettlerclassicbike.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = E5147F000000000000000005 /* moc_kettlerclassicbike.cpp */; };
+		BCB507EDDA85499E8BE291EA /* kettlerracersbike.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 3E55E08FF8C8476DA5EE5B98 /* kettlerracersbike.cpp */; };
+		25B2E0C256F24F84BA002C8D /* kettlerhandshake.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = B5C9033630DD4AB485D8930D /* kettlerhandshake.cpp */; };
+		BFF414302C2C415193769132 /* moc_kettlerracersbike.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 992281380EAA41528FF4D230 /* moc_kettlerracersbike.cpp */; };
 		E5147F00000000000000000C /* kettlerrun7treadmill.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = E5147F000000000000000009 /* kettlerrun7treadmill.cpp */; };
 		E5147F00000000000000000D /* moc_kettlerrun7treadmill.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = E5147F00000000000000000B /* moc_kettlerrun7treadmill.cpp */; };
 		87C5F0B926285E5F0067A1B5 /* mimehtml.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 87C5F0A026285E5C0067A1B5 /* mimehtml.cpp */; };
@@ -1734,6 +1737,13 @@
 		E5147F000000000000000003 /* kettlerclassicprotocol.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = kettlerclassicprotocol.cpp; path = ../src/devices/kettlerclassicbike/kettlerclassicprotocol.cpp; sourceTree = SOURCE_ROOT; };
 		E5147F000000000000000004 /* kettlerclassicprotocol.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = kettlerclassicprotocol.h; path = ../src/devices/kettlerclassicbike/kettlerclassicprotocol.h; sourceTree = SOURCE_ROOT; };
 		E5147F000000000000000005 /* moc_kettlerclassicbike.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = moc_kettlerclassicbike.cpp; sourceTree = "<group>"; };
+		3E55E08FF8C8476DA5EE5B98 /* kettlerracersbike.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = kettlerracersbike.cpp; path = ../src/devices/kettlerracersbike/kettlerracersbike.cpp; sourceTree = SOURCE_ROOT; };
+		01A4FBB4188D410783EB7B64 /* kettlerracersbike.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = kettlerracersbike.h; path = ../src/devices/kettlerracersbike/kettlerracersbike.h; sourceTree = SOURCE_ROOT; };
+		B5C9033630DD4AB485D8930D /* kettlerhandshake.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = kettlerhandshake.cpp; path = ../src/devices/kettlerracersbike/kettlerhandshake.cpp; sourceTree = SOURCE_ROOT; };
+		53E107D9BA88424582167FCF /* kettlerhandshake.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = kettlerhandshake.h; path = ../src/devices/kettlerracersbike/kettlerhandshake.h; sourceTree = SOURCE_ROOT; };
+		0546A9836CA2455D90DD58F6 /* kettlercsctelemetry.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = kettlercsctelemetry.h; path = ../src/devices/kettlerracersbike/kettlercsctelemetry.h; sourceTree = SOURCE_ROOT; };
+		3F561B01994947AF8DAF2273 /* kettlersimcontrol.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = kettlersimcontrol.h; path = ../src/devices/kettlerracersbike/kettlersimcontrol.h; sourceTree = SOURCE_ROOT; };
+		992281380EAA41528FF4D230 /* moc_kettlerracersbike.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = moc_kettlerracersbike.cpp; sourceTree = "<group>"; };
 		E5147F000000000000000009 /* kettlerrun7treadmill.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = kettlerrun7treadmill.cpp; path = ../src/devices/kettlerrun7treadmill/kettlerrun7treadmill.cpp; sourceTree = SOURCE_ROOT; };
 		E5147F00000000000000000A /* kettlerrun7treadmill.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = kettlerrun7treadmill.h; path = ../src/devices/kettlerrun7treadmill/kettlerrun7treadmill.h; sourceTree = SOURCE_ROOT; };
 		E5147F00000000000000000B /* moc_kettlerrun7treadmill.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = moc_kettlerrun7treadmill.cpp; sourceTree = "<group>"; };
@@ -2463,6 +2473,7 @@
 				87C5F0C626285E7D0067A1B5 /* moc_stagesbike.cpp */,
 				877486F12FA8E80000A02AFD /* moc_kettlerc12bike.cpp */,
 				E5147F000000000000000005 /* moc_kettlerclassicbike.cpp */,
+				992281380EAA41528FF4D230 /* moc_kettlerracersbike.cpp */,
 				E5147F00000000000000000B /* moc_kettlerrun7treadmill.cpp */,
 				87A0C4BD262329B500121A76 /* moc_cscbike.cpp */,
 				87A0C4BE262329B500121A76 /* moc_npecablebike.cpp */,
@@ -3021,6 +3032,12 @@
 				E5147F000000000000000002 /* kettlerclassicbike.h */,
 				E5147F000000000000000003 /* kettlerclassicprotocol.cpp */,
 				E5147F000000000000000004 /* kettlerclassicprotocol.h */,
+				3E55E08FF8C8476DA5EE5B98 /* kettlerracersbike.cpp */,
+				01A4FBB4188D410783EB7B64 /* kettlerracersbike.h */,
+				B5C9033630DD4AB485D8930D /* kettlerhandshake.cpp */,
+				53E107D9BA88424582167FCF /* kettlerhandshake.h */,
+				0546A9836CA2455D90DD58F6 /* kettlercsctelemetry.h */,
+				3F561B01994947AF8DAF2273 /* kettlersimcontrol.h */,
 				E5147F000000000000000009 /* kettlerrun7treadmill.cpp */,
 				E5147F00000000000000000A /* kettlerrun7treadmill.h */,
 				87C5F09D26285E5B0067A1B5 /* stagesbike.h */,
@@ -4543,6 +4560,9 @@
 				E5147F000000000000000006 /* kettlerclassicbike.cpp in Compile Sources */,
 				E5147F000000000000000007 /* kettlerclassicprotocol.cpp in Compile Sources */,
 				E5147F000000000000000008 /* moc_kettlerclassicbike.cpp in Compile Sources */,
+				BCB507EDDA85499E8BE291EA /* kettlerracersbike.cpp in Compile Sources */,
+				25B2E0C256F24F84BA002C8D /* kettlerhandshake.cpp in Compile Sources */,
+				BFF414302C2C415193769132 /* moc_kettlerracersbike.cpp in Compile Sources */,
 				E5147F00000000000000000C /* kettlerrun7treadmill.cpp in Compile Sources */,
 				E5147F00000000000000000D /* moc_kettlerrun7treadmill.cpp in Compile Sources */,
 				87FC40BC2D2E74F9008BA736 /* cycleopsphantombike.cpp in Compile Sources */,
