@@ -1455,6 +1455,7 @@ public:
     bool getDevice();
     bool getLap();
     void Start_inner(bool send_event_to_device);
+    void stopWorkout(bool fromTrainProgram);
 
     void speak(const QString &text);
     QTextToSpeech m_speech;

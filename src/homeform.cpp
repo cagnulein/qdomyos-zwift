@@ -3,6 +3,7 @@
 #include "devices/lifefitnesstreadmill/lifefitnessworkout.h"
 #include "devices/echelonconnectsport/echelonconnectsport.h"
 #include "devices/fakebike/fakebike.h"
+#include "devices/horizontreadmill/horizontreadmill.h"
 #ifdef Q_OS_IOS
 #include "ios/lockscreen.h"
 #include "ios/ios_liveactivity.h"
@@ -7143,10 +7144,14 @@ void homeform::StopRequested() {
 }
 
 void homeform::StopFromTrainProgram(bool paused) {
-    Stop();
+    stopWorkout(true);
 }
 
 void homeform::Stop() {
+    stopWorkout(false);
+}
+
+void homeform::stopWorkout(bool fromTrainProgram) {
     QSettings settings;
 
     m_startRequested = false;
@@ -7201,8 +7206,12 @@ void homeform::Stop() {
         //: Text-to-speech: spoken when the workout is stopped with the Stop button.
         speak(tr("Stop pressed"));
 
-    if (bluetoothManager->device()) {
-        bluetoothManager->device()->stop(false);
+    if (device) {
+        device->stop(false);
+        if (fromTrainProgram) {
+            if (auto *horizonTreadmill = qobject_cast<horizontreadmill *>(device))
+                horizonTreadmill->dispatchFit3000ProgramStop();
+        }
     }
 
     paused = false;

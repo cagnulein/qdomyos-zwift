@@ -952,6 +952,30 @@ void horizontreadmill::btinit() {
 
 float horizontreadmill::float_one_point_round(float value) { return ((float)((int)(value * 10))) / 10; }
 
+void horizontreadmill::dispatchFit3000ProgramStop() {
+    if (bluetoothDevice.name().compare(QStringLiteral("FIT3000"), Qt::CaseInsensitive) != 0 ||
+        requestStop == -1 || requestPause != -1 || !initDone || !connected() ||
+        gattCustomService || !gattFTMSService ||
+        gattFTMSService->state() != QLowEnergyService::ServiceDiscovered ||
+        !gattWriteCharControlPointId.isValid() ||
+        !(gattWriteCharControlPointId.properties() & QLowEnergyCharacteristic::Write)) {
+        return;
+    }
+
+    // The FIT export blocks the event loop, including the timer that normally sends Stop.
+    // Submit the GATT write now without running a nested event loop during workout teardown.
+    const char stopCommand[] = {static_cast<char>(FTMS_STOP_PAUSE), 0x01};
+    requestStart = -1;
+    requestSpeed = -1;
+    requestInclination = -100;
+    requestStop = -1;
+    lastStop = QDateTime::currentMSecsSinceEpoch();
+    gattFTMSService->writeCharacteristic(gattWriteCharControlPointId,
+                                         QByteArray(stopCommand, sizeof(stopCommand)),
+                                         QLowEnergyService::WriteWithResponse);
+    emit debug(QStringLiteral("FIT3000: sent FTMS Stop before workout export (08 01)"));
+}
+
 void horizontreadmill::update() {
     if (m_control->state() == QLowEnergyController::UnconnectedState) {
 
