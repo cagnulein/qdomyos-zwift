@@ -10,6 +10,7 @@
 #include <QThread>
 #include <chrono>
 #include <math.h>
+#include <cmath>
 #include "localipaddress.h"
 
 #ifdef Q_OS_ANDROID
@@ -28,6 +29,7 @@ pelotonbike::pelotonbike(bool noWriteResistance, bool noHeartService) {
     this->noHeartService = noHeartService;
     initDone = false;
     connect(refresh, &QTimer::timeout, this, &pelotonbike::update);
+    crankClock.start();
     refresh->start(200ms);    
 
     pelotonOCRsocket = new QUdpSocket(this);
@@ -142,6 +144,25 @@ void pelotonbike::update() {
     }
 #endif
     
+    // Cycling Power/CSC consumers derive cadence from crank revolutions and event time.
+    // The Peloton backend only supplies RPM, so integrate it using monotonic elapsed time.
+    const qint64 nowMs = crankClock.elapsed();
+    const qint64 deltaMs = nowMs - lastCrankUpdateMs;
+    lastCrankUpdateMs = nowMs;
+    const double rpm = Cadence.value();
+    if (std::isfinite(rpm) && rpm > 0.0 && deltaMs > 0 && deltaMs <= 2000) {
+        crankPhase += rpm * deltaMs / 60000.0;
+        const double revolutions = std::floor(crankPhase);
+        if (revolutions >= 1.0) {
+            CrankRevs += revolutions;
+            crankPhase -= revolutions;
+            const double eventMs = nowMs - crankPhase * 60000.0 / rpm;
+            LastCrankEventTime = static_cast<uint16_t>(qRound64(eventMs * 1024.0 / 1000.0) & 0xffff);
+        }
+    } else {
+        crankPhase = 0.0;
+    }
+
     update_metrics(false, 0);
 
     QString heartRateBeltName =
