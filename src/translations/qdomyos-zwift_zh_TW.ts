@@ -1199,7 +1199,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Shimano Di2 Connected!</source>
-        <translation type="unfinished"></translation>
+        <translation>Shimano Di2 已連線！</translation>
     </message>
 </context>
 <context>
@@ -2660,7 +2660,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Total Elevation Gain</source>
-        <translation type="unfinished"></translation>
+        <translation>累積爬升</translation>
     </message>
 </context>
 <context>
@@ -9206,31 +9206,31 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Wear OS Watch Heart Rate Sleeps Between Workouts</source>
-        <translation type="unfinished"></translation>
+        <translation>在兩次訓練之間暫停 Wear OS 手錶的心率測量</translation>
     </message>
     <message>
         <source>With the QZ app on a Wear OS watch, the watch measures heart rate only during a workout and sleeps in between, which saves its battery. Turn off to keep it measuring whenever QZ is open on the phone, for example for workouts where the equipment reports no speed or cadence.</source>
-        <translation type="unfinished"></translation>
+        <translation>在 Wear OS 手錶上使用 QZ 應用程式時，手錶只會在訓練期間測量心率，並在兩次訓練之間暫停測量以節省電力。關閉此選項後，只要手機上的 QZ 保持開啟，手錶就會繼續測量，例如訓練器材未回報速度或踏頻時。</translation>
     </message>
     <message>
         <source>Shimano Di2 Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Shimano Di2 選項</translation>
     </message>
     <message>
         <source>Shimano Di2 (D-FLY)</source>
-        <translation type="unfinished"></translation>
+        <translation>Shimano Di2 (D-FLY)</translation>
     </message>
     <message>
         <source>Use your Di2 hood buttons to change gears on QZ. In E-TUBE Project, assign one button to D-FLY Ch1 (gear up) and one to D-FLY Ch2 (gear down), then close E-TUBE so the derailleur is free to connect.</source>
-        <translation type="unfinished"></translation>
+        <translation>使用煞變把上的 Di2 按鈕在 QZ 中換檔。在 E-TUBE Project 中，將一個按鈕指派給 D-FLY Ch1（升檔），另一個指派給 D-FLY Ch2（降檔），然後關閉 E-TUBE，讓後變速器可以連線。</translation>
     </message>
     <message>
         <source>Swap Ch1 / Ch2</source>
-        <translation type="unfinished"></translation>
+        <translation>對調 Ch1 和 Ch2</translation>
     </message>
     <message>
         <source>Ch1 becomes gear down and Ch2 gear up.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ch1 改為降檔，Ch2 改為升檔。</translation>
     </message>
 </context>
 <context>

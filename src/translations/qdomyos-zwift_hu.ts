@@ -1206,7 +1206,7 @@ Szeretné frissíteni a QZ beállításait?</translation>
     </message>
     <message>
         <source>Shimano Di2 Connected!</source>
-        <translation type="unfinished"></translation>
+        <translation>A Shimano Di2 csatlakozott!</translation>
     </message>
 </context>
 <context>
@@ -2679,7 +2679,7 @@ Szeretné frissíteni a QZ beállításait?</translation>
     </message>
     <message>
         <source>Total Elevation Gain</source>
-        <translation type="unfinished"></translation>
+        <translation>Összes szintemelkedés</translation>
     </message>
 </context>
 <context>
@@ -9340,31 +9340,31 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Wear OS Watch Heart Rate Sleeps Between Workouts</source>
-        <translation type="unfinished"></translation>
+        <translation>Pulzusmérés szüneteltetése a Wear OS órán az edzések között</translation>
     </message>
     <message>
         <source>With the QZ app on a Wear OS watch, the watch measures heart rate only during a workout and sleeps in between, which saves its battery. Turn off to keep it measuring whenever QZ is open on the phone, for example for workouts where the equipment reports no speed or cadence.</source>
-        <translation type="unfinished"></translation>
+        <translation>A Wear OS órán futó QZ alkalmazással az óra csak edzés közben méri a pulzust, az edzések között pedig az akkumulátor kímélése érdekében szünetelteti a mérést. Kapcsold ki ezt a beállítást, ha azt szeretnéd, hogy a mérés addig folytatódjon, amíg a QZ meg van nyitva a telefonon, például ha az edzőeszköz nem küld sebesség- vagy pedálfordulatszám-adatot.</translation>
     </message>
     <message>
         <source>Shimano Di2 Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Shimano Di2 beállítások</translation>
     </message>
     <message>
         <source>Shimano Di2 (D-FLY)</source>
-        <translation type="unfinished"></translation>
+        <translation>Shimano Di2 (D-FLY)</translation>
     </message>
     <message>
         <source>Use your Di2 hood buttons to change gears on QZ. In E-TUBE Project, assign one button to D-FLY Ch1 (gear up) and one to D-FLY Ch2 (gear down), then close E-TUBE so the derailleur is free to connect.</source>
-        <translation type="unfinished"></translation>
+        <translation>A QZ-ben a fékváltókarokon található Di2 gombokkal válthatsz. Az E-TUBE Project alkalmazásban rendeld az egyik gombot a D-FLY Ch1 (felváltás), a másikat a D-FLY Ch2 (leváltás) funkcióhoz. Ezután zárd be az E-TUBE alkalmazást, hogy a hátsó váltó csatlakozhasson.</translation>
     </message>
     <message>
         <source>Swap Ch1 / Ch2</source>
-        <translation type="unfinished"></translation>
+        <translation>Ch1 és Ch2 felcserélése</translation>
     </message>
     <message>
         <source>Ch1 becomes gear down and Ch2 gear up.</source>
-        <translation type="unfinished"></translation>
+        <translation>A Ch1 lefelé, a Ch2 felfelé vált.</translation>
     </message>
 </context>
 <context>

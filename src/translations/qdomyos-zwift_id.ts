@@ -1199,7 +1199,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Shimano Di2 Connected!</source>
-        <translation type="unfinished"></translation>
+        <translation>Shimano Di2 terhubung!</translation>
     </message>
 </context>
 <context>
@@ -2660,7 +2660,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Total Elevation Gain</source>
-        <translation type="unfinished"></translation>
+        <translation>Total kenaikan elevasi</translation>
     </message>
 </context>
 <context>
@@ -9206,31 +9206,31 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Wear OS Watch Heart Rate Sleeps Between Workouts</source>
-        <translation type="unfinished"></translation>
+        <translation>Jeda pengukuran detak jantung jam Wear OS di antara sesi latihan</translation>
     </message>
     <message>
         <source>With the QZ app on a Wear OS watch, the watch measures heart rate only during a workout and sleeps in between, which saves its battery. Turn off to keep it measuring whenever QZ is open on the phone, for example for workouts where the equipment reports no speed or cadence.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dengan aplikasi QZ di jam Wear OS, jam hanya mengukur detak jantung selama latihan dan menjeda pengukuran di antara sesi untuk menghemat baterai. Nonaktifkan opsi ini agar pengukuran berlanjut selama QZ terbuka di ponsel, misalnya saat peralatan latihan tidak mengirimkan data kecepatan atau kadens.</translation>
     </message>
     <message>
         <source>Shimano Di2 Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Opsi Shimano Di2</translation>
     </message>
     <message>
         <source>Shimano Di2 (D-FLY)</source>
-        <translation type="unfinished"></translation>
+        <translation>Shimano Di2 (D-FLY)</translation>
     </message>
     <message>
         <source>Use your Di2 hood buttons to change gears on QZ. In E-TUBE Project, assign one button to D-FLY Ch1 (gear up) and one to D-FLY Ch2 (gear down), then close E-TUBE so the derailleur is free to connect.</source>
-        <translation type="unfinished"></translation>
+        <translation>Gunakan tombol Di2 pada tuas rem untuk mengganti gigi di QZ. Di E-TUBE Project, tetapkan satu tombol ke D-FLY Ch1 (naik gigi) dan satu tombol ke D-FLY Ch2 (turun gigi). Lalu tutup E-TUBE agar derailleur dapat terhubung.</translation>
     </message>
     <message>
         <source>Swap Ch1 / Ch2</source>
-        <translation type="unfinished"></translation>
+        <translation>Tukar Ch1 dan Ch2</translation>
     </message>
     <message>
         <source>Ch1 becomes gear down and Ch2 gear up.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ch1 menurunkan gigi dan Ch2 menaikkan gigi.</translation>
     </message>
 </context>
 <context>

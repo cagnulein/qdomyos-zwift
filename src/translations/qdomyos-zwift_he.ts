@@ -1199,7 +1199,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Shimano Di2 Connected!</source>
-        <translation type="unfinished"></translation>
+        <translation>Shimano Di2 מחובר!</translation>
     </message>
 </context>
 <context>
@@ -2660,7 +2660,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Total Elevation Gain</source>
-        <translation type="unfinished"></translation>
+        <translation>סה״כ עלייה מצטברת</translation>
     </message>
 </context>
 <context>
@@ -9206,31 +9206,31 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Wear OS Watch Heart Rate Sleeps Between Workouts</source>
-        <translation type="unfinished"></translation>
+        <translation>השהיית מדידת הדופק בשעון Wear OS בין אימונים</translation>
     </message>
     <message>
         <source>With the QZ app on a Wear OS watch, the watch measures heart rate only during a workout and sleeps in between, which saves its battery. Turn off to keep it measuring whenever QZ is open on the phone, for example for workouts where the equipment reports no speed or cadence.</source>
-        <translation type="unfinished"></translation>
+        <translation>עם אפליקציית QZ בשעון Wear OS, השעון מודד דופק רק במהלך האימון ומשהה את המדידה בין אימונים כדי לחסוך בסוללה. כבו אפשרות זו כדי להמשיך למדוד כל עוד QZ פתוחה בטלפון, למשל באימונים שבהם המכשיר אינו שולח נתוני מהירות או קצב דיווש.</translation>
     </message>
     <message>
         <source>Shimano Di2 Options</source>
-        <translation type="unfinished"></translation>
+        <translation>אפשרויות Shimano Di2</translation>
     </message>
     <message>
         <source>Shimano Di2 (D-FLY)</source>
-        <translation type="unfinished"></translation>
+        <translation>Shimano Di2 (D-FLY)</translation>
     </message>
     <message>
         <source>Use your Di2 hood buttons to change gears on QZ. In E-TUBE Project, assign one button to D-FLY Ch1 (gear up) and one to D-FLY Ch2 (gear down), then close E-TUBE so the derailleur is free to connect.</source>
-        <translation type="unfinished"></translation>
+        <translation>השתמשו בכפתורי Di2 שעל ידיות הבלם כדי להחליף הילוכים ב-QZ. ב-E-TUBE Project, הקצו כפתור אחד ל-D-FLY Ch1 (העלאת הילוך) ואחד ל-D-FLY Ch2 (הורדת הילוך). לאחר מכן סגרו את E-TUBE כדי לאפשר למעביר האחורי להתחבר.</translation>
     </message>
     <message>
         <source>Swap Ch1 / Ch2</source>
-        <translation type="unfinished"></translation>
+        <translation>החלפה בין Ch1 ל-Ch2</translation>
     </message>
     <message>
         <source>Ch1 becomes gear down and Ch2 gear up.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ch1 יוריד הילוך ו-Ch2 יעלה הילוך.</translation>
     </message>
 </context>
 <context>

@@ -1199,7 +1199,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Shimano Di2 Connected!</source>
-        <translation type="unfinished"></translation>
+        <translation>Το Shimano Di2 συνδέθηκε!</translation>
     </message>
 </context>
 <context>
@@ -2660,7 +2660,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Total Elevation Gain</source>
-        <translation type="unfinished"></translation>
+        <translation>Συνολική θετική υψομετρική διαφορά</translation>
     </message>
 </context>
 <context>
@@ -9206,31 +9206,31 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Wear OS Watch Heart Rate Sleeps Between Workouts</source>
-        <translation type="unfinished"></translation>
+        <translation>Παύση μέτρησης καρδιακών παλμών στο ρολόι Wear OS μεταξύ προπονήσεων</translation>
     </message>
     <message>
         <source>With the QZ app on a Wear OS watch, the watch measures heart rate only during a workout and sleeps in between, which saves its battery. Turn off to keep it measuring whenever QZ is open on the phone, for example for workouts where the equipment reports no speed or cadence.</source>
-        <translation type="unfinished"></translation>
+        <translation>Με την εφαρμογή QZ σε ρολόι Wear OS, το ρολόι μετρά τους καρδιακούς παλμούς μόνο κατά την προπόνηση και διακόπτει τη μέτρηση ενδιάμεσα για εξοικονόμηση μπαταρίας. Απενεργοποίησε αυτή τη ρύθμιση για να συνεχίζεται η μέτρηση όσο το QZ είναι ανοιχτό στο τηλέφωνο, π.χ. όταν ο εξοπλισμός δεν στέλνει δεδομένα ταχύτητας ή ρυθμού περιστροφής.</translation>
     </message>
     <message>
         <source>Shimano Di2 Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Επιλογές Shimano Di2</translation>
     </message>
     <message>
         <source>Shimano Di2 (D-FLY)</source>
-        <translation type="unfinished"></translation>
+        <translation>Shimano Di2 (D-FLY)</translation>
     </message>
     <message>
         <source>Use your Di2 hood buttons to change gears on QZ. In E-TUBE Project, assign one button to D-FLY Ch1 (gear up) and one to D-FLY Ch2 (gear down), then close E-TUBE so the derailleur is free to connect.</source>
-        <translation type="unfinished"></translation>
+        <translation>Χρησιμοποίησε τα κουμπιά Di2 στις μανέτες των φρένων για να αλλάζεις ταχύτητα στο QZ. Στο E-TUBE Project, αντιστοίχισε ένα κουμπί στο D-FLY Ch1 (ανέβασμα ταχύτητας) και ένα στο D-FLY Ch2 (κατέβασμα ταχύτητας). Έπειτα κλείσε το E-TUBE ώστε να μπορεί να συνδεθεί ο πίσω εκτροχιαστής.</translation>
     </message>
     <message>
         <source>Swap Ch1 / Ch2</source>
-        <translation type="unfinished"></translation>
+        <translation>Εναλλαγή Ch1 / Ch2</translation>
     </message>
     <message>
         <source>Ch1 becomes gear down and Ch2 gear up.</source>
-        <translation type="unfinished"></translation>
+        <translation>Το Ch1 κατεβάζει ταχύτητα και το Ch2 ανεβάζει.</translation>
     </message>
 </context>
 <context>

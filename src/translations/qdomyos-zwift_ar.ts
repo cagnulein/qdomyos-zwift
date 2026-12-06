@@ -1199,7 +1199,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Shimano Di2 Connected!</source>
-        <translation type="unfinished"></translation>
+        <translation>تم توصيل Shimano Di2!</translation>
     </message>
 </context>
 <context>
@@ -2660,7 +2660,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Total Elevation Gain</source>
-        <translation type="unfinished"></translation>
+        <translation>إجمالي الارتفاع المكتسب</translation>
     </message>
 </context>
 <context>
@@ -9206,31 +9206,31 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Wear OS Watch Heart Rate Sleeps Between Workouts</source>
-        <translation type="unfinished"></translation>
+        <translation>إيقاف قياس نبض القلب على ساعة Wear OS بين التمارين</translation>
     </message>
     <message>
         <source>With the QZ app on a Wear OS watch, the watch measures heart rate only during a workout and sleeps in between, which saves its battery. Turn off to keep it measuring whenever QZ is open on the phone, for example for workouts where the equipment reports no speed or cadence.</source>
-        <translation type="unfinished"></translation>
+        <translation>عند استخدام تطبيق QZ على ساعة Wear OS، تقيس الساعة معدل ضربات القلب أثناء التمرين فقط وتتوقف بين التمارين لتوفير البطارية. عطّل هذا الخيار لمواصلة القياس كلما كان QZ مفتوحًا على الهاتف، مثل التمارين التي لا يرسل فيها الجهاز بيانات السرعة أو معدل الدوران.</translation>
     </message>
     <message>
         <source>Shimano Di2 Options</source>
-        <translation type="unfinished"></translation>
+        <translation>خيارات Shimano Di2</translation>
     </message>
     <message>
         <source>Shimano Di2 (D-FLY)</source>
-        <translation type="unfinished"></translation>
+        <translation>Shimano Di2 (D-FLY)</translation>
     </message>
     <message>
         <source>Use your Di2 hood buttons to change gears on QZ. In E-TUBE Project, assign one button to D-FLY Ch1 (gear up) and one to D-FLY Ch2 (gear down), then close E-TUBE so the derailleur is free to connect.</source>
-        <translation type="unfinished"></translation>
+        <translation>استخدم أزرار Di2 الموجودة على مقابض الفرامل لتغيير التروس في QZ. في E-TUBE Project، خصّص زرًا لـ D-FLY Ch1 (ترس أعلى) وآخر لـ D-FLY Ch2 (ترس أدنى)، ثم أغلق E-TUBE لإتاحة اتصال ناقل الحركة.</translation>
     </message>
     <message>
         <source>Swap Ch1 / Ch2</source>
-        <translation type="unfinished"></translation>
+        <translation>تبديل Ch1 / Ch2</translation>
     </message>
     <message>
         <source>Ch1 becomes gear down and Ch2 gear up.</source>
-        <translation type="unfinished"></translation>
+        <translation>يصبح Ch1 للانتقال إلى ترس أدنى وCh2 للانتقال إلى ترس أعلى.</translation>
     </message>
 </context>
 <context>

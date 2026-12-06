@@ -1199,7 +1199,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Shimano Di2 Connected!</source>
-        <translation type="unfinished"></translation>
+        <translation>Đã kết nối Shimano Di2!</translation>
     </message>
 </context>
 <context>
@@ -2660,7 +2660,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Total Elevation Gain</source>
-        <translation type="unfinished"></translation>
+        <translation>Tổng độ cao leo được</translation>
     </message>
 </context>
 <context>
@@ -9206,31 +9206,31 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Wear OS Watch Heart Rate Sleeps Between Workouts</source>
-        <translation type="unfinished"></translation>
+        <translation>Tạm dừng đo nhịp tim trên đồng hồ Wear OS giữa các buổi tập</translation>
     </message>
     <message>
         <source>With the QZ app on a Wear OS watch, the watch measures heart rate only during a workout and sleeps in between, which saves its battery. Turn off to keep it measuring whenever QZ is open on the phone, for example for workouts where the equipment reports no speed or cadence.</source>
-        <translation type="unfinished"></translation>
+        <translation>Khi dùng ứng dụng QZ trên đồng hồ Wear OS, đồng hồ chỉ đo nhịp tim trong lúc tập và tạm dừng đo giữa các buổi tập để tiết kiệm pin. Tắt tùy chọn này để tiếp tục đo khi QZ đang mở trên điện thoại, chẳng hạn khi thiết bị tập không gửi dữ liệu tốc độ hoặc nhịp đạp.</translation>
     </message>
     <message>
         <source>Shimano Di2 Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Tùy chọn Shimano Di2</translation>
     </message>
     <message>
         <source>Shimano Di2 (D-FLY)</source>
-        <translation type="unfinished"></translation>
+        <translation>Shimano Di2 (D-FLY)</translation>
     </message>
     <message>
         <source>Use your Di2 hood buttons to change gears on QZ. In E-TUBE Project, assign one button to D-FLY Ch1 (gear up) and one to D-FLY Ch2 (gear down), then close E-TUBE so the derailleur is free to connect.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dùng các nút Di2 trên tay phanh để chuyển số trong QZ. Trong E-TUBE Project, gán một nút cho D-FLY Ch1 (lên số) và nút còn lại cho D-FLY Ch2 (xuống số). Sau đó đóng E-TUBE để bộ đề sau có thể kết nối.</translation>
     </message>
     <message>
         <source>Swap Ch1 / Ch2</source>
-        <translation type="unfinished"></translation>
+        <translation>Đổi chỗ Ch1 và Ch2</translation>
     </message>
     <message>
         <source>Ch1 becomes gear down and Ch2 gear up.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ch1 dùng để xuống số và Ch2 dùng để lên số.</translation>
     </message>
 </context>
 <context>

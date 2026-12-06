@@ -1222,7 +1222,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Shimano Di2 Connected!</source>
-        <translation type="unfinished"></translation>
+        <translation>Shimano Di2 підключено!</translation>
     </message>
 </context>
 <context>
@@ -2695,7 +2695,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Total Elevation Gain</source>
-        <translation type="unfinished"></translation>
+        <translation>Сумарний набір висоти</translation>
     </message>
 </context>
 <context>
@@ -9368,31 +9368,31 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Wear OS Watch Heart Rate Sleeps Between Workouts</source>
-        <translation type="unfinished"></translation>
+        <translation>Призупиняти вимірювання пульсу на годиннику Wear OS між тренуваннями</translation>
     </message>
     <message>
         <source>With the QZ app on a Wear OS watch, the watch measures heart rate only during a workout and sleeps in between, which saves its battery. Turn off to keep it measuring whenever QZ is open on the phone, for example for workouts where the equipment reports no speed or cadence.</source>
-        <translation type="unfinished"></translation>
+        <translation>Якщо на годиннику Wear OS встановлено застосунок QZ, годинник вимірює пульс лише під час тренування. Між тренуваннями вимірювання призупиняється для економії заряду. Вимкніть цю опцію, щоб годинник продовжував вимірювання, поки QZ відкритий на телефоні, наприклад якщо тренажер не передає дані про швидкість або каденс.</translation>
     </message>
     <message>
         <source>Shimano Di2 Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Параметри Shimano Di2</translation>
     </message>
     <message>
         <source>Shimano Di2 (D-FLY)</source>
-        <translation type="unfinished"></translation>
+        <translation>Shimano Di2 (D-FLY)</translation>
     </message>
     <message>
         <source>Use your Di2 hood buttons to change gears on QZ. In E-TUBE Project, assign one button to D-FLY Ch1 (gear up) and one to D-FLY Ch2 (gear down), then close E-TUBE so the derailleur is free to connect.</source>
-        <translation type="unfinished"></translation>
+        <translation>Використовуйте кнопки Di2 на гальмівних ручках для перемикання передач у QZ. У E-TUBE Project призначте одну кнопку для D-FLY Ch1 (підвищення передачі), а іншу для D-FLY Ch2 (пониження передачі). Потім закрийте E-TUBE, щоб перемикач міг підключитися.</translation>
     </message>
     <message>
         <source>Swap Ch1 / Ch2</source>
-        <translation type="unfinished"></translation>
+        <translation>Поміняти місцями Ch1 і Ch2</translation>
     </message>
     <message>
         <source>Ch1 becomes gear down and Ch2 gear up.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ch1 перемикає на нижчу передачу, а Ch2 — на вищу.</translation>
     </message>
 </context>
 <context>
