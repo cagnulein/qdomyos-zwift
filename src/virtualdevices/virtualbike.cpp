@@ -1176,8 +1176,13 @@ void virtualbike::characteristicChanged(const QLowEnergyCharacteristic &characte
         ifitbike::Bytes message;
         const auto status = iFitSession.assembler.feed(chunk, message);
 
+        if (!chunk.empty() && chunk[0] == 0xfe) iFitSession.enableArmed = false;
+        if (status == ifitbike::Assembler::Invalid) {
+            iFitSession.enableArmed = false;
+            return;
+        }
         // Preserve the existing ENABLE handshake; it has its own legacy canned reply.
-        if (newValue == QByteArray::fromHex("0112b472461cf0be92403ceacea488764a2804e2")) {
+        if (status == ifitbike::Assembler::Incomplete && newValue == QByteArray::fromHex("0112b472461cf0be92403ceacea488764a2804e2")) {
             iFitSession.enableArmed = true;
             return;
         }
