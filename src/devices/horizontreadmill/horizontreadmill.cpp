@@ -981,10 +981,17 @@ void horizontreadmill::updateFit3000Targets() {
     const qint64 now = QDateTime::currentMSecsSinceEpoch();
     const double speed = rawSpeed.value();
     const double incline = rawInclination.value();
+    const bool freshSpeed = fit3000LastSpeedTelemetry > 0 && now - fit3000LastSpeedTelemetry <= 3000;
+    const bool freshIncline = fit3000LastInclineTelemetry > 0 && now - fit3000LastInclineTelemetry <= 3000;
+    if (fit3000PhysicalStop || (fit3000Deadline &&
+        (fit3000ExpectedSpeed >= 0 || fit3000ExpectedIncline != -100) && freshSpeed && speed <= 0)) {
+        clearFit3000Targets();
+        return;
+    }
     if (fit3000Deadline) {
-        const bool reached = speed > 0 &&
+        const bool reached = freshSpeed && speed > 0 &&
             (fit3000ExpectedSpeed < 0 || qAbs(speed - fit3000ExpectedSpeed) < 0.15) &&
-            (fit3000ExpectedIncline == -100 || qAbs(incline - fit3000ExpectedIncline) < 0.25);
+            (fit3000ExpectedIncline == -100 || (freshIncline && qAbs(incline - fit3000ExpectedIncline) < 0.25));
         if (now >= fit3000Deadline) {
             emit debug(QStringLiteral("FIT3000: target confirmation timed out; dropping queued movement"));
             clearFit3000Targets();
@@ -998,7 +1005,7 @@ void horizontreadmill::updateFit3000Targets() {
     }
 
     // Do not start a stopped belt via a delayed speed or incline command.
-    if (speed <= 0) {
+    if (!freshSpeed || speed <= 0) {
         clearFit3000Targets();
         return;
     }
@@ -1007,6 +1014,10 @@ void horizontreadmill::updateFit3000Targets() {
     // Send grade first and wait for measured completion; 10 s separation
     // worked in the customer's test. Retain the newest pending speed target.
     if (requestInclination != -100) {
+        if (!freshIncline) {
+            clearFit3000Targets();
+            return;
+        }
         const double target = qBound(minInclination,
             static_cast<double>(std::llround(treadmillInclinationOverrideReverse(requestInclination, maxInclination))),
             maxInclination);
@@ -1061,8 +1072,12 @@ void horizontreadmill::dispatchFit3000ProgramStop() {
 
 void horizontreadmill::update() {
     if (m_control->state() == QLowEnergyController::UnconnectedState) {
-        if (isFit3000())
+        if (isFit3000()) {
             clearFit3000Targets();
+            fit3000LastSpeedTelemetry = 0;
+            fit3000LastInclineTelemetry = 0;
+            fit3000PhysicalStop = true;
+        }
 
         emit disconnected();
         return;
@@ -1303,6 +1318,9 @@ void horizontreadmill::update() {
             horizonPaused = false;
             lastStart = QDateTime::currentMSecsSinceEpoch();
             if (fit3000Control) {
+                fit3000PhysicalStop = false;
+                fit3000LastSpeedTelemetry = 0;
+                fit3000LastInclineTelemetry = 0;
                 fit3000NotBefore = lastStart + 2000;
                 fit3000Deadline = lastStart + 15000;
                 fit3000ExpectedSpeed = -1;
@@ -1834,6 +1852,17 @@ void horizontreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
         }
     }
 
+    // Cancel pending FIT3000 movement on the console's definitive Stop/Pause.
+    // A later explicit Start/Resume or fresh 04 status permits new requests only.
+    if (isFit3000() && characteristic.uuid() == QBluetoothUuid((quint16)0x2ADA)) {
+        if (newValue.size() == 2 && static_cast<quint8>(newValue.at(0)) == 0x02) {
+            fit3000PhysicalStop = true;
+            clearFit3000Targets();
+        } else if (newValue.size() == 1 && static_cast<quint8>(newValue.at(0)) == 0x04) {
+            fit3000PhysicalStop = false;
+        }
+    }
+
     // Run BT-* treadmills report physical console actions through the FTMS
     // Fitness Machine Status characteristic. These existing treadmill signals
     // are connected to HomeForm's Start/Pause/StopFromDevice slots.
@@ -2239,6 +2268,8 @@ void horizontreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
             }
             if(!mobvoi_tmp_treadmill || (mobvoi_tmp_treadmill && !horizonPaused))
                 parseSpeed(speed);
+            if (isFit3000())
+                fit3000LastSpeedTelemetry = now.toMSecsSinceEpoch();
             index += 2;
             emit debug(QStringLiteral("Current Speed: ") + QString::number(Speed.value()));
         }
@@ -2272,6 +2303,8 @@ void horizontreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
         emit debug(QStringLiteral("Current Distance: ") + QString::number(Distance.value()));
 
         if (Flags.inclination) {
+            if (isFit3000())
+                fit3000LastInclineTelemetry = now.toMSecsSinceEpoch();
             if(domyos_treadmill_ts100) {
                 // Domyos TS100 has a fixed 15° inclination
                 Inclination = 15;
