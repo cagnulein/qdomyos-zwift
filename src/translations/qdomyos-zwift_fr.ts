@@ -6775,6 +6775,90 @@ Autoriser QZ à modifier cette valeur ?
         <translation>km/h</translation>
     </message>
     <message>
+        <source>Elevation</source>
+        <translation>Dénivelé positif</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>Calories</translation>
+    </message>
+    <message>
+        <source>Odometer</source>
+        <translation>Odomètre</translation>
+    </message>
+    <message>
+        <source>Resistance</source>
+        <translation>Résistance</translation>
+    </message>
+    <message>
+        <source>Watt</source>
+        <translation>Watt</translation>
+    </message>
+    <message>
+        <source>Weight Loss</source>
+        <translation>Perte de poids</translation>
+    </message>
+    <message>
+        <source>AVG Watt</source>
+        <translation>Moy Watt</translation>
+    </message>
+    <message>
+        <source>FTP</source>
+        <translation>FTP</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Ventilateur</translation>
+    </message>
+    <message>
+        <source>Jouls</source>
+        <translation>Joules</translation>
+    </message>
+    <message>
+        <source>Lap Elapsed</source>
+        <translation>Temps du tour</translation>
+    </message>
+    <message>
+        <source>Elapsed</source>
+        <translation>Temps écoulé</translation>
+    </message>
+    <message>
+        <source>Moving Time</source>
+        <translation>Temps de déplacement</translation>
+    </message>
+    <message>
+        <source>Peloton Offset</source>
+        <translation>Décalage temporel Peloton</translation>
+    </message>
+    <message>
+        <source>Date Time</source>
+        <translation>Horloge</translation>
+    </message>
+    <message>
+        <source>Target Resistance</source>
+        <translation>Résistance cible</translation>
+    </message>
+    <message>
+        <source>Target Peloton Resistance</source>
+        <translation>Résistance cible Peloton</translation>
+    </message>
+    <message>
+        <source>Target Cadence</source>
+        <translation>Fréquence cible</translation>
+    </message>
+    <message>
+        <source>Target Power</source>
+        <translation>Puissance cible</translation>
+    </message>
+    <message>
+        <source>Gear</source>
+        <translation>Rapport</translation>
+    </message>
+    <message>
+        <source>Watt/Kg</source>
+        <translation>W/kg</translation>
+    </message>
+    <message>
         <source>Reset section?</source>
         <translation>Réinitialiser la section ?</translation>
     </message>

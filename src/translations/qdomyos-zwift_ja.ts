@@ -6799,6 +6799,90 @@ QZ がこの値を変更することを許可しますか？
         <translation>km/h</translation>
     </message>
     <message>
+        <source>Elevation</source>
+        <translation>獲得標高（上り）</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>カロリー</translation>
+    </message>
+    <message>
+        <source>Odometer</source>
+        <translation>総走行距離（オドメーター）</translation>
+    </message>
+    <message>
+        <source>Resistance</source>
+        <translation>負荷レベル</translation>
+    </message>
+    <message>
+        <source>Watt</source>
+        <translation>ワット</translation>
+    </message>
+    <message>
+        <source>Weight Loss</source>
+        <translation>減量</translation>
+    </message>
+    <message>
+        <source>AVG Watt</source>
+        <translation>平均ワット</translation>
+    </message>
+    <message>
+        <source>FTP</source>
+        <translation>FTP</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>ファン</translation>
+    </message>
+    <message>
+        <source>Jouls</source>
+        <translation>キロジュール</translation>
+    </message>
+    <message>
+        <source>Lap Elapsed</source>
+        <translation>ラップ経過時間</translation>
+    </message>
+    <message>
+        <source>Elapsed</source>
+        <translation>経過時間</translation>
+    </message>
+    <message>
+        <source>Moving Time</source>
+        <translation>移動時間</translation>
+    </message>
+    <message>
+        <source>Peloton Offset</source>
+        <translation>Pelotonの時間のずれ</translation>
+    </message>
+    <message>
+        <source>Date Time</source>
+        <translation>現在時刻</translation>
+    </message>
+    <message>
+        <source>Target Resistance</source>
+        <translation>目標負荷</translation>
+    </message>
+    <message>
+        <source>Target Peloton Resistance</source>
+        <translation>目標Peloton負荷</translation>
+    </message>
+    <message>
+        <source>Target Cadence</source>
+        <translation>目標ケイデンス</translation>
+    </message>
+    <message>
+        <source>Target Power</source>
+        <translation>目標パワー（W）</translation>
+    </message>
+    <message>
+        <source>Gear</source>
+        <translation>ギア</translation>
+    </message>
+    <message>
+        <source>Watt/Kg</source>
+        <translation>ワット/kg</translation>
+    </message>
+    <message>
         <source>Reset section?</source>
         <translation>セクションをリセットしますか？</translation>
     </message>

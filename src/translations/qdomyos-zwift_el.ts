@@ -5311,6 +5311,90 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation>Θέση γραφήματος ρυθμού</translation>
     </message>
     <message>
+        <source>Elevation</source>
+        <translation>Υψομετρική άνοδος</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>Θερμίδες</translation>
+    </message>
+    <message>
+        <source>Odometer</source>
+        <translation>Συνολική απόσταση</translation>
+    </message>
+    <message>
+        <source>Resistance</source>
+        <translation>Αντίσταση</translation>
+    </message>
+    <message>
+        <source>Watt</source>
+        <translation>Ισχύς</translation>
+    </message>
+    <message>
+        <source>Weight Loss</source>
+        <translation>Απώλεια βάρους</translation>
+    </message>
+    <message>
+        <source>AVG Watt</source>
+        <translation>Μέση ισχύς</translation>
+    </message>
+    <message>
+        <source>FTP</source>
+        <translation>FTP</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Ανεμιστήρας</translation>
+    </message>
+    <message>
+        <source>Jouls</source>
+        <translation>Έργο (kJ)</translation>
+    </message>
+    <message>
+        <source>Lap Elapsed</source>
+        <translation>Χρόνος γύρου</translation>
+    </message>
+    <message>
+        <source>Elapsed</source>
+        <translation>Χρόνος που πέρασε</translation>
+    </message>
+    <message>
+        <source>Moving Time</source>
+        <translation>Χρόνος κίνησης</translation>
+    </message>
+    <message>
+        <source>Peloton Offset</source>
+        <translation>Μετατόπιση χρόνου Peloton</translation>
+    </message>
+    <message>
+        <source>Date Time</source>
+        <translation>Ρολόι</translation>
+    </message>
+    <message>
+        <source>Target Resistance</source>
+        <translation>Στόχος αντίστασης</translation>
+    </message>
+    <message>
+        <source>Target Peloton Resistance</source>
+        <translation>Στόχος αντίστασης Peloton</translation>
+    </message>
+    <message>
+        <source>Target Cadence</source>
+        <translation>Στόχος συχνότητας</translation>
+    </message>
+    <message>
+        <source>Target Power</source>
+        <translation>Στόχος ισχύος</translation>
+    </message>
+    <message>
+        <source>Gear</source>
+        <translation>Σχέση</translation>
+    </message>
+    <message>
+        <source>Watt/Kg</source>
+        <translation>W/kg</translation>
+    </message>
+    <message>
         <source>Reset all</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6933,7 +7017,7 @@ Please enter it below:</source>
     </message>
     <message>
         <source>Inclination</source>
-        <translation type="unfinished"></translation>
+        <translation>Κλίση</translation>
     </message>
     <message>
         <source>Echelon Options</source>
@@ -8641,7 +8725,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Speed</source>
-        <translation type="unfinished"></translation>
+        <translation>Ταχύτητα</translation>
     </message>
     <message>
         <source>QZ controls your treadmill or bike to keep you within a chosen Heart Rate Zone. The global PID HR actuator setting selects speed or inclination for treadmills; a workout interval can override it in the Workout Editor. The PID HR tile changes only the target HR zone.</source>
@@ -8721,7 +8805,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Heart Rate</source>
-        <translation type="unfinished"></translation>
+        <translation>Καρδιακοί παλμοί</translation>
     </message>
     <message>
         <source>Resistance vs Target Resistance</source>
@@ -8729,11 +8813,11 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Peloton Resistance</source>
-        <translation type="unfinished"></translation>
+        <translation>Αντίσταση Peloton</translation>
     </message>
     <message>
         <source>Cadence</source>
-        <translation type="unfinished"></translation>
+        <translation>Συχνότητα</translation>
     </message>
     <message>
         <source>Power Distribution</source>

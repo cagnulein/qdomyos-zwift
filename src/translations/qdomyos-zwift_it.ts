@@ -8379,6 +8379,90 @@ NOTE IMPORTANTI:
         <translation>KM</translation>
     </message>
     <message>
+        <source>Elevation</source>
+        <translation>Dislivello accumulato</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>Calorie</translation>
+    </message>
+    <message>
+        <source>Odometer</source>
+        <translation>Distanza</translation>
+    </message>
+    <message>
+        <source>Resistance</source>
+        <translation>Resistenza</translation>
+    </message>
+    <message>
+        <source>Watt</source>
+        <translation>Watt</translation>
+    </message>
+    <message>
+        <source>Weight Loss</source>
+        <translation>Perdita di peso</translation>
+    </message>
+    <message>
+        <source>AVG Watt</source>
+        <translation>Media Watt</translation>
+    </message>
+    <message>
+        <source>FTP</source>
+        <translation>FTP</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Ventola</translation>
+    </message>
+    <message>
+        <source>Jouls</source>
+        <translation>Joule</translation>
+    </message>
+    <message>
+        <source>Lap Elapsed</source>
+        <translation>Giro trascorso</translation>
+    </message>
+    <message>
+        <source>Elapsed</source>
+        <translation>Tempo trascorso</translation>
+    </message>
+    <message>
+        <source>Moving Time</source>
+        <translation>Tempo di movimento</translation>
+    </message>
+    <message>
+        <source>Peloton Offset</source>
+        <translation>Peloton Spostamento</translation>
+    </message>
+    <message>
+        <source>Date Time</source>
+        <translation>Orologio</translation>
+    </message>
+    <message>
+        <source>Target Resistance</source>
+        <translation>Resistenza Target</translation>
+    </message>
+    <message>
+        <source>Target Peloton Resistance</source>
+        <translation>Obiettivo Resistenza Peloton</translation>
+    </message>
+    <message>
+        <source>Target Cadence</source>
+        <translation>Cadenza target</translation>
+    </message>
+    <message>
+        <source>Target Power</source>
+        <translation>Potenza target</translation>
+    </message>
+    <message>
+        <source>Gear</source>
+        <translation>Rapporto</translation>
+    </message>
+    <message>
+        <source>Watt/Kg</source>
+        <translation>Watt/kg</translation>
+    </message>
+    <message>
         <source>Inclination Delay:</source>
         <translation>Inclinazione Ritardo:</translation>
     </message>

@@ -5311,6 +5311,90 @@ Jos valitset Ei, QZ ottaa käyttöön asetuksen Without Wheel Diameter Protocol 
         <translation>Vauhtikaavion sijainti</translation>
     </message>
     <message>
+        <source>Elevation</source>
+        <translation>Nousumetrit</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>Kalorit</translation>
+    </message>
+    <message>
+        <source>Odometer</source>
+        <translation>Kokonaismatka</translation>
+    </message>
+    <message>
+        <source>Resistance</source>
+        <translation>Vastus</translation>
+    </message>
+    <message>
+        <source>Watt</source>
+        <translation>Teho</translation>
+    </message>
+    <message>
+        <source>Weight Loss</source>
+        <translation>Painonpudotus</translation>
+    </message>
+    <message>
+        <source>AVG Watt</source>
+        <translation>Keskiteho</translation>
+    </message>
+    <message>
+        <source>FTP</source>
+        <translation>FTP</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Tuuletin</translation>
+    </message>
+    <message>
+        <source>Jouls</source>
+        <translation>Työ (kJ)</translation>
+    </message>
+    <message>
+        <source>Lap Elapsed</source>
+        <translation>Kierrosaika</translation>
+    </message>
+    <message>
+        <source>Elapsed</source>
+        <translation>Kulunut aika</translation>
+    </message>
+    <message>
+        <source>Moving Time</source>
+        <translation>Liikkumisaika</translation>
+    </message>
+    <message>
+        <source>Peloton Offset</source>
+        <translation>Peloton-aikasiirto</translation>
+    </message>
+    <message>
+        <source>Date Time</source>
+        <translation>Kello</translation>
+    </message>
+    <message>
+        <source>Target Resistance</source>
+        <translation>Tavoitevastus</translation>
+    </message>
+    <message>
+        <source>Target Peloton Resistance</source>
+        <translation>Peloton-tavoitevastus</translation>
+    </message>
+    <message>
+        <source>Target Cadence</source>
+        <translation>Tavoitekadenssi</translation>
+    </message>
+    <message>
+        <source>Target Power</source>
+        <translation>Tavoiteteho</translation>
+    </message>
+    <message>
+        <source>Gear</source>
+        <translation>Vaihde</translation>
+    </message>
+    <message>
+        <source>Watt/Kg</source>
+        <translation>W/kg</translation>
+    </message>
+    <message>
         <source>Reset all</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6933,7 +7017,7 @@ Please enter it below:</source>
     </message>
     <message>
         <source>Inclination</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaltevuus</translation>
     </message>
     <message>
         <source>Echelon Options</source>
@@ -8641,7 +8725,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Speed</source>
-        <translation type="unfinished"></translation>
+        <translation>Nopeus</translation>
     </message>
     <message>
         <source>QZ controls your treadmill or bike to keep you within a chosen Heart Rate Zone. The global PID HR actuator setting selects speed or inclination for treadmills; a workout interval can override it in the Workout Editor. The PID HR tile changes only the target HR zone.</source>
@@ -8721,7 +8805,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Heart Rate</source>
-        <translation type="unfinished"></translation>
+        <translation>Syke</translation>
     </message>
     <message>
         <source>Resistance vs Target Resistance</source>
@@ -8729,11 +8813,11 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Peloton Resistance</source>
-        <translation type="unfinished"></translation>
+        <translation>Peloton-vastus</translation>
     </message>
     <message>
         <source>Cadence</source>
-        <translation type="unfinished"></translation>
+        <translation>Kadenssi</translation>
     </message>
     <message>
         <source>Power Distribution</source>

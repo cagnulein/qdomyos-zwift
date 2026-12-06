@@ -5634,6 +5634,90 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation>Отключено</translation>
     </message>
     <message>
+        <source>Elevation</source>
+        <translation>Набор высоты</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>Калории</translation>
+    </message>
+    <message>
+        <source>Odometer</source>
+        <translation>Пробег</translation>
+    </message>
+    <message>
+        <source>Resistance</source>
+        <translation>Сопротивление</translation>
+    </message>
+    <message>
+        <source>Watt</source>
+        <translation>Мощность</translation>
+    </message>
+    <message>
+        <source>Weight Loss</source>
+        <translation>Потеря веса</translation>
+    </message>
+    <message>
+        <source>AVG Watt</source>
+        <translation>Ср. мощность</translation>
+    </message>
+    <message>
+        <source>FTP</source>
+        <translation>FTP</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Вентилятор</translation>
+    </message>
+    <message>
+        <source>Jouls</source>
+        <translation>Работа (кДж)</translation>
+    </message>
+    <message>
+        <source>Lap Elapsed</source>
+        <translation>Время круга</translation>
+    </message>
+    <message>
+        <source>Elapsed</source>
+        <translation>Время</translation>
+    </message>
+    <message>
+        <source>Moving Time</source>
+        <translation>Время в движении</translation>
+    </message>
+    <message>
+        <source>Peloton Offset</source>
+        <translation>Сдвиг времени Peloton</translation>
+    </message>
+    <message>
+        <source>Date Time</source>
+        <translation>Часы</translation>
+    </message>
+    <message>
+        <source>Target Resistance</source>
+        <translation>Целевое сопротивление</translation>
+    </message>
+    <message>
+        <source>Target Peloton Resistance</source>
+        <translation>Целевое сопротивление Peloton</translation>
+    </message>
+    <message>
+        <source>Target Cadence</source>
+        <translation>Целевой каденс</translation>
+    </message>
+    <message>
+        <source>Target Power</source>
+        <translation>Целевая мощность</translation>
+    </message>
+    <message>
+        <source>Gear</source>
+        <translation>Передача</translation>
+    </message>
+    <message>
+        <source>Watt/Kg</source>
+        <translation>Вт/кг</translation>
+    </message>
+    <message>
         <source>Apple Watch users: leave it disabled! Just open the app on your watch</source>
         <translation>Владельцам Apple Watch: оставьте «Отключено»! Просто откройте приложение на часах</translation>
     </message>

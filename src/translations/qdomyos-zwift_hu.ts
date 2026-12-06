@@ -5486,6 +5486,90 @@ Engedélyezi, hogy a QZ módosítsa ezt az értéket?
         <translation>Tempódiagram helye</translation>
     </message>
     <message>
+        <source>Elevation</source>
+        <translation>Szintemelkedés</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>Kalória</translation>
+    </message>
+    <message>
+        <source>Odometer</source>
+        <translation>Össztáv</translation>
+    </message>
+    <message>
+        <source>Resistance</source>
+        <translation>Ellenállás</translation>
+    </message>
+    <message>
+        <source>Watt</source>
+        <translation>Watt</translation>
+    </message>
+    <message>
+        <source>Weight Loss</source>
+        <translation>Fogyás</translation>
+    </message>
+    <message>
+        <source>AVG Watt</source>
+        <translation>Átlagos watt</translation>
+    </message>
+    <message>
+        <source>FTP</source>
+        <translation>FTP</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Ventilátor</translation>
+    </message>
+    <message>
+        <source>Jouls</source>
+        <translation>Összes munka (kJ)</translation>
+    </message>
+    <message>
+        <source>Lap Elapsed</source>
+        <translation>Köridő</translation>
+    </message>
+    <message>
+        <source>Elapsed</source>
+        <translation>Eltelt idő</translation>
+    </message>
+    <message>
+        <source>Moving Time</source>
+        <translation>Mozgásidő</translation>
+    </message>
+    <message>
+        <source>Peloton Offset</source>
+        <translation>Peloton-eltolás</translation>
+    </message>
+    <message>
+        <source>Date Time</source>
+        <translation>Óra</translation>
+    </message>
+    <message>
+        <source>Target Resistance</source>
+        <translation>Célellenállás</translation>
+    </message>
+    <message>
+        <source>Target Peloton Resistance</source>
+        <translation>Peloton-célellenállás</translation>
+    </message>
+    <message>
+        <source>Target Cadence</source>
+        <translation>Célkadencia</translation>
+    </message>
+    <message>
+        <source>Target Power</source>
+        <translation>Célteljesítmény</translation>
+    </message>
+    <message>
+        <source>Gear</source>
+        <translation>Fokozat</translation>
+    </message>
+    <message>
+        <source>Watt/Kg</source>
+        <translation>Watt/kg</translation>
+    </message>
+    <message>
         <source>Reset all</source>
         <translation>Összes visszaállítása</translation>
     </message>

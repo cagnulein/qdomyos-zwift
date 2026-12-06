@@ -5311,6 +5311,90 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation>موضع مخطط الوتيرة</translation>
     </message>
     <message>
+        <source>Elevation</source>
+        <translation>الارتفاع المكتسب</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>السعرات الحرارية</translation>
+    </message>
+    <message>
+        <source>Odometer</source>
+        <translation>المسافة الإجمالية</translation>
+    </message>
+    <message>
+        <source>Resistance</source>
+        <translation>المقاومة</translation>
+    </message>
+    <message>
+        <source>Watt</source>
+        <translation>القدرة</translation>
+    </message>
+    <message>
+        <source>Weight Loss</source>
+        <translation>فقدان الوزن</translation>
+    </message>
+    <message>
+        <source>AVG Watt</source>
+        <translation>متوسط القدرة</translation>
+    </message>
+    <message>
+        <source>FTP</source>
+        <translation>FTP</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>المروحة</translation>
+    </message>
+    <message>
+        <source>Jouls</source>
+        <translation>الشغل (kJ)</translation>
+    </message>
+    <message>
+        <source>Lap Elapsed</source>
+        <translation>زمن اللفة</translation>
+    </message>
+    <message>
+        <source>Elapsed</source>
+        <translation>الوقت المنقضي</translation>
+    </message>
+    <message>
+        <source>Moving Time</source>
+        <translation>زمن الحركة</translation>
+    </message>
+    <message>
+        <source>Peloton Offset</source>
+        <translation>إزاحة وقت Peloton</translation>
+    </message>
+    <message>
+        <source>Date Time</source>
+        <translation>الساعة</translation>
+    </message>
+    <message>
+        <source>Target Resistance</source>
+        <translation>المقاومة المستهدفة</translation>
+    </message>
+    <message>
+        <source>Target Peloton Resistance</source>
+        <translation>مقاومة Peloton المستهدفة</translation>
+    </message>
+    <message>
+        <source>Target Cadence</source>
+        <translation>الإيقاع المستهدف</translation>
+    </message>
+    <message>
+        <source>Target Power</source>
+        <translation>القدرة المستهدفة</translation>
+    </message>
+    <message>
+        <source>Gear</source>
+        <translation>الترس</translation>
+    </message>
+    <message>
+        <source>Watt/Kg</source>
+        <translation>W/kg</translation>
+    </message>
+    <message>
         <source>Reset all</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6933,7 +7017,7 @@ Please enter it below:</source>
     </message>
     <message>
         <source>Inclination</source>
-        <translation type="unfinished"></translation>
+        <translation>الميل</translation>
     </message>
     <message>
         <source>Echelon Options</source>
@@ -8641,7 +8725,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Speed</source>
-        <translation type="unfinished"></translation>
+        <translation>السرعة</translation>
     </message>
     <message>
         <source>QZ controls your treadmill or bike to keep you within a chosen Heart Rate Zone. The global PID HR actuator setting selects speed or inclination for treadmills; a workout interval can override it in the Workout Editor. The PID HR tile changes only the target HR zone.</source>
@@ -8721,7 +8805,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Heart Rate</source>
-        <translation type="unfinished"></translation>
+        <translation>معدل ضربات القلب</translation>
     </message>
     <message>
         <source>Resistance vs Target Resistance</source>
@@ -8729,11 +8813,11 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Peloton Resistance</source>
-        <translation type="unfinished"></translation>
+        <translation>مقاومة Peloton</translation>
     </message>
     <message>
         <source>Cadence</source>
-        <translation type="unfinished"></translation>
+        <translation>الإيقاع</translation>
     </message>
     <message>
         <source>Power Distribution</source>

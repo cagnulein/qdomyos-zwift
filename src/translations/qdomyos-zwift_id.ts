@@ -5311,6 +5311,90 @@ Jika memilih Tidak, QZ mengaktifkan Without Wheel Diameter Protocol (Pengaturan 
         <translation>Posisi Grafik Laju</translation>
     </message>
     <message>
+        <source>Elevation</source>
+        <translation>Total tanjakan</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>Kalori</translation>
+    </message>
+    <message>
+        <source>Odometer</source>
+        <translation>Jarak total</translation>
+    </message>
+    <message>
+        <source>Resistance</source>
+        <translation>Resistansi</translation>
+    </message>
+    <message>
+        <source>Watt</source>
+        <translation>Daya</translation>
+    </message>
+    <message>
+        <source>Weight Loss</source>
+        <translation>Penurunan berat badan</translation>
+    </message>
+    <message>
+        <source>AVG Watt</source>
+        <translation>Daya rata-rata</translation>
+    </message>
+    <message>
+        <source>FTP</source>
+        <translation>FTP</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Kipas</translation>
+    </message>
+    <message>
+        <source>Jouls</source>
+        <translation>Kerja (kJ)</translation>
+    </message>
+    <message>
+        <source>Lap Elapsed</source>
+        <translation>Waktu lap</translation>
+    </message>
+    <message>
+        <source>Elapsed</source>
+        <translation>Waktu berlalu</translation>
+    </message>
+    <message>
+        <source>Moving Time</source>
+        <translation>Waktu bergerak</translation>
+    </message>
+    <message>
+        <source>Peloton Offset</source>
+        <translation>Selisih waktu Peloton</translation>
+    </message>
+    <message>
+        <source>Date Time</source>
+        <translation>Jam</translation>
+    </message>
+    <message>
+        <source>Target Resistance</source>
+        <translation>Target resistansi</translation>
+    </message>
+    <message>
+        <source>Target Peloton Resistance</source>
+        <translation>Target resistansi Peloton</translation>
+    </message>
+    <message>
+        <source>Target Cadence</source>
+        <translation>Target kadens</translation>
+    </message>
+    <message>
+        <source>Target Power</source>
+        <translation>Target daya</translation>
+    </message>
+    <message>
+        <source>Gear</source>
+        <translation>Gigi</translation>
+    </message>
+    <message>
+        <source>Watt/Kg</source>
+        <translation>W/kg</translation>
+    </message>
+    <message>
         <source>Reset all</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6933,7 +7017,7 @@ Please enter it below:</source>
     </message>
     <message>
         <source>Inclination</source>
-        <translation type="unfinished"></translation>
+        <translation>Kemiringan</translation>
     </message>
     <message>
         <source>Echelon Options</source>
@@ -8641,7 +8725,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Speed</source>
-        <translation type="unfinished"></translation>
+        <translation>Kecepatan</translation>
     </message>
     <message>
         <source>QZ controls your treadmill or bike to keep you within a chosen Heart Rate Zone. The global PID HR actuator setting selects speed or inclination for treadmills; a workout interval can override it in the Workout Editor. The PID HR tile changes only the target HR zone.</source>
@@ -8721,7 +8805,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Heart Rate</source>
-        <translation type="unfinished"></translation>
+        <translation>Detak jantung</translation>
     </message>
     <message>
         <source>Resistance vs Target Resistance</source>
@@ -8729,11 +8813,11 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Peloton Resistance</source>
-        <translation type="unfinished"></translation>
+        <translation>Resistansi Peloton</translation>
     </message>
     <message>
         <source>Cadence</source>
-        <translation type="unfinished"></translation>
+        <translation>Kadens</translation>
     </message>
     <message>
         <source>Power Distribution</source>

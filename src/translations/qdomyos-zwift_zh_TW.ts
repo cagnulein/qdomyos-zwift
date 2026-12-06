@@ -5311,6 +5311,90 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation>配速圖表位置</translation>
     </message>
     <message>
+        <source>Elevation</source>
+        <translation>爬升高度</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>卡路里</translation>
+    </message>
+    <message>
+        <source>Odometer</source>
+        <translation>總里程</translation>
+    </message>
+    <message>
+        <source>Resistance</source>
+        <translation>阻力</translation>
+    </message>
+    <message>
+        <source>Watt</source>
+        <translation>功率</translation>
+    </message>
+    <message>
+        <source>Weight Loss</source>
+        <translation>減重</translation>
+    </message>
+    <message>
+        <source>AVG Watt</source>
+        <translation>平均功率</translation>
+    </message>
+    <message>
+        <source>FTP</source>
+        <translation>FTP</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>風扇</translation>
+    </message>
+    <message>
+        <source>Jouls</source>
+        <translation>總功</translation>
+    </message>
+    <message>
+        <source>Lap Elapsed</source>
+        <translation>本圈用時</translation>
+    </message>
+    <message>
+        <source>Elapsed</source>
+        <translation>已用時間</translation>
+    </message>
+    <message>
+        <source>Moving Time</source>
+        <translation>運動時間</translation>
+    </message>
+    <message>
+        <source>Peloton Offset</source>
+        <translation>Peloton 時間偏移</translation>
+    </message>
+    <message>
+        <source>Date Time</source>
+        <translation>時鐘</translation>
+    </message>
+    <message>
+        <source>Target Resistance</source>
+        <translation>目標阻力</translation>
+    </message>
+    <message>
+        <source>Target Peloton Resistance</source>
+        <translation>目標 Peloton 阻力</translation>
+    </message>
+    <message>
+        <source>Target Cadence</source>
+        <translation>目標踏頻</translation>
+    </message>
+    <message>
+        <source>Target Power</source>
+        <translation>目標功率</translation>
+    </message>
+    <message>
+        <source>Gear</source>
+        <translation>檔位</translation>
+    </message>
+    <message>
+        <source>Watt/Kg</source>
+        <translation>W/kg</translation>
+    </message>
+    <message>
         <source>Reset all</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6933,7 +7017,7 @@ Please enter it below:</source>
     </message>
     <message>
         <source>Inclination</source>
-        <translation type="unfinished"></translation>
+        <translation>坡度</translation>
     </message>
     <message>
         <source>Echelon Options</source>
@@ -8641,7 +8725,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Speed</source>
-        <translation type="unfinished"></translation>
+        <translation>速度</translation>
     </message>
     <message>
         <source>QZ controls your treadmill or bike to keep you within a chosen Heart Rate Zone. The global PID HR actuator setting selects speed or inclination for treadmills; a workout interval can override it in the Workout Editor. The PID HR tile changes only the target HR zone.</source>
@@ -8721,7 +8805,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Heart Rate</source>
-        <translation type="unfinished"></translation>
+        <translation>心率</translation>
     </message>
     <message>
         <source>Resistance vs Target Resistance</source>
@@ -8729,11 +8813,11 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Peloton Resistance</source>
-        <translation type="unfinished"></translation>
+        <translation>Peloton 阻力</translation>
     </message>
     <message>
         <source>Cadence</source>
-        <translation type="unfinished"></translation>
+        <translation>踏頻</translation>
     </message>
     <message>
         <source>Power Distribution</source>

@@ -8207,6 +8207,90 @@ IMPORTANT NOTES:
         <translation>KM</translation>
     </message>
     <message>
+        <source>Elevation</source>
+        <translation>爬升高度</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>卡路里</translation>
+    </message>
+    <message>
+        <source>Odometer</source>
+        <translation>里程表</translation>
+    </message>
+    <message>
+        <source>Resistance</source>
+        <translation>阻力</translation>
+    </message>
+    <message>
+        <source>Watt</source>
+        <translation>功率</translation>
+    </message>
+    <message>
+        <source>Weight Loss</source>
+        <translation>减重</translation>
+    </message>
+    <message>
+        <source>AVG Watt</source>
+        <translation>平均功率</translation>
+    </message>
+    <message>
+        <source>FTP</source>
+        <translation>FTP</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>风扇</translation>
+    </message>
+    <message>
+        <source>Jouls</source>
+        <translation>总功</translation>
+    </message>
+    <message>
+        <source>Lap Elapsed</source>
+        <translation>本圈用时</translation>
+    </message>
+    <message>
+        <source>Elapsed</source>
+        <translation>已用时间</translation>
+    </message>
+    <message>
+        <source>Moving Time</source>
+        <translation>运动时间</translation>
+    </message>
+    <message>
+        <source>Peloton Offset</source>
+        <translation>Peloton 时间偏移</translation>
+    </message>
+    <message>
+        <source>Date Time</source>
+        <translation>时钟</translation>
+    </message>
+    <message>
+        <source>Target Resistance</source>
+        <translation>目标阻力</translation>
+    </message>
+    <message>
+        <source>Target Peloton Resistance</source>
+        <translation>目标：Peloton 阻力</translation>
+    </message>
+    <message>
+        <source>Target Cadence</source>
+        <translation>目标踏频</translation>
+    </message>
+    <message>
+        <source>Target Power</source>
+        <translation>目标功率</translation>
+    </message>
+    <message>
+        <source>Gear</source>
+        <translation>档位</translation>
+    </message>
+    <message>
+        <source>Watt/Kg</source>
+        <translation>瓦特/公斤</translation>
+    </message>
+    <message>
         <source>Inclination Delay:</source>
         <translation>坡度延迟：</translation>
     </message>
