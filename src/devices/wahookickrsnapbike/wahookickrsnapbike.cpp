@@ -17,6 +17,10 @@
 
 using namespace std::chrono_literals;
 
+namespace {
+constexpr double fastGradeTerrainDeadband = 0.05; // Percentage points of simulated grade.
+}
+
 wahookickrsnapbike::wahookickrsnapbike(bool noWriteResistance, bool noHeartService, int8_t bikeResistanceOffset,
                                        double bikeResistanceGain) {
     ergModeSupported = true; // IMPORTANT, only for this bike
@@ -91,14 +95,15 @@ void wahookickrsnapbike::restoreDefaultWheelDiameter() {
 }
 
 bool wahookickrsnapbike::writeCharacteristic(uint8_t *data, uint8_t data_len, QString info, bool disable_log,
-                                             bool wait_for_response, uint8_t response_opcode, uint8_t coalesce_key) {
+                                             bool wait_for_response, uint8_t response_opcode, uint8_t coalesce_key,
+                                             const double *fastGradeTerrain) {
     const bool fastGrade = experimentalFastGradeEnabled && WAHOO_KICKR && !KICKR_BIKE && !KICKR_SNAP &&
-        response_opcode == _setSimGrade &&
-        QSettings().value(QZSettings::wahoo_without_wheel_diameter, QZSettings::default_wahoo_without_wheel_diameter).toBool();
+        fastGradeTerrain;
 
     // Do not let a pending experimental grade delay a change out of SIM mode.
     if (experimentalFastGradeEnabled && data_len &&
         (data[0] == _setResistanceMode || data[0] == _setStandardMode || data[0] == _setErgMode)) {
+        hasLastFastGradeTarget = false;
         for (auto it = writeQueue.begin(); it != writeQueue.end();) {
             if (it->experimentalFastGrade)
                 it = writeQueue.erase(it);
@@ -123,6 +128,8 @@ bool wahookickrsnapbike::writeCharacteristic(uint8_t *data, uint8_t data_len, QS
     request.wait_for_response = fastGrade ? false : wait_for_response;
     request.response_opcode = fastGrade ? 0 : response_opcode;
     request.experimentalFastGrade = fastGrade;
+    if (fastGrade)
+        request.terrainGrade = *fastGradeTerrain;
     request.coalesce_key = coalesce_key;
 
     writeQueue.enqueue(request);
@@ -170,6 +177,19 @@ void wahookickrsnapbike::processWriteQueue() {
         }
     }
     fastGradeTimer->stop();
+
+    double fastGradeGearModifier = 0.0;
+    if (writeQueue.head().experimentalFastGrade) {
+        // Resolve the gear at send time so a shift takes precedence over any queued terrain update.
+        fastGradeGearModifier = gearsModifier();
+        if (hasLastFastGradeTarget && fastGradeGearModifier == lastFastGradeGearModifierSent &&
+            qAbs(writeQueue.head().terrainGrade - lastFastGradeTerrainSent) < fastGradeTerrainDeadband - 1e-9) {
+            writeQueue.dequeue();
+            if (writeQueue.isEmpty())
+                return;
+        }
+    }
+
     // Get next request from queue
     WriteRequest request = writeQueue.dequeue();
     isWriting = true;
@@ -177,6 +197,13 @@ void wahookickrsnapbike::processWriteQueue() {
     currentWriteResponseOpcode = request.response_opcode;
     currentWriteIsFastGrade = request.experimentalFastGrade;
     currentWriteInfo = request.info;
+
+    if (request.experimentalFastGrade) {
+        request.data = setSimGrade(request.terrainGrade + fastGradeGearModifier);
+        lastFastGradeTerrainSent = request.terrainGrade;
+        lastFastGradeGearModifierSent = fastGradeGearModifier;
+        hasLastFastGradeTarget = true;
+    }
 
     // Update write buffer
     if (writeBuffer) {
@@ -1161,6 +1188,7 @@ void wahookickrsnapbike::controllerStateChanged(QLowEnergyController::Controller
             currentWriteIsFastGrade = false;
             currentWriteInfo.clear();
             lastFastGradeSent.invalidate();
+            hasLastFastGradeTarget = false;
         }
         initDone = false;
         connectBackLater();
@@ -1210,7 +1238,7 @@ void wahookickrsnapbike::inclinationChanged(double grade, double percentage) {
         QByteArray a = setSimGrade(g);
         uint8_t b[20];
         memcpy(b, a.constData(), a.length());
-        writeCharacteristic(b, a.length(), "setSimGrade", false, true, _setSimGrade, _inclinationCommandGroup);
+        writeCharacteristic(b, a.length(), "setSimGrade", false, true, _setSimGrade, _inclinationCommandGroup, &grade);
     } else {
         if(lastCommandErgMode) {
             lastGrade = grade + 1; // to force a refresh
