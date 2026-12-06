@@ -40,6 +40,7 @@ class horizontreadmill : public treadmill {
   public:
     horizontreadmill(bool noWriteResistance, bool noHeartService);
     bool connected() override;
+    bool isFit3000() const;
     void dispatchFit3000ProgramStop();
     void forceSpeed(double requestSpeed);
     void forceIncline(double requestIncline);
@@ -53,6 +54,12 @@ class horizontreadmill : public treadmill {
     void writeCharacteristic(QLowEnergyService *service, QLowEnergyCharacteristic characteristic, uint8_t *data,
                              uint8_t data_len, QString info, bool disable_log = false, bool wait_for_response = false);
     void waitForAPacket();
+    void updateFit3000Targets();
+    void clearFit3000Targets();
+    qint64 fit3000NotBefore = 0;
+    qint64 fit3000Deadline = 0;
+    double fit3000ExpectedSpeed = -1;
+    double fit3000ExpectedIncline = -100;
     void startDiscover();
     void btinit();
     void setDirectDistance(double treadmillDistance, bool increment);

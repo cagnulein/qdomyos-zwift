@@ -7063,6 +7063,11 @@ void homeform::Start_inner(bool send_event_to_device) {
                 trainProgram->restart();
             }
             emit workoutEventStateChanged(bluetoothdevice::RESUMED);
+            if (send_event_to_device && bluetoothManager->device() && trainProgram->isStarted()) {
+                auto *horizon = qobject_cast<horizontreadmill *>(bluetoothManager->device());
+                if (horizon && horizon->isFit3000())
+                    trainProgram->applyCurrentStepSettings();
+            }
             // Resume Video if visible
             if ((trainProgram) && (videoVisible() == true)) {
                 QObject *rootObject = engine->rootObjects().constFirst();
@@ -7145,7 +7150,18 @@ void homeform::StopRequested() {
 }
 
 void homeform::StopFromTrainProgram(bool paused) {
+    auto *horizon = bluetoothManager ? qobject_cast<horizontreadmill *>(bluetoothManager->device()) : nullptr;
+    const bool showFit3000Summary = horizon && horizon->isFit3000() && !stopped;
     stopWorkout(true);
+    if (showFit3000Summary && stopped) {
+        QObject *home = engine && !engine->rootObjects().isEmpty()
+                            ? engine->rootObjects().constFirst()->findChild<QObject *>(QStringLiteral("home"))
+                            : nullptr;
+        // The workout has already been saved/stopped. Reuse the UI-only portion
+        // of the normal Stop path, including the optional RPE/feel dialog.
+        if (home)
+            QMetaObject::invokeMethod(home, "show_stop_summary", Qt::QueuedConnection);
+    }
 }
 
 void homeform::Stop() {
