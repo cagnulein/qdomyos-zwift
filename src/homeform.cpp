@@ -3,6 +3,7 @@
 #include "devices/lifefitnesstreadmill/lifefitnessworkout.h"
 #include "devices/echelonconnectsport/echelonconnectsport.h"
 #include "devices/fakebike/fakebike.h"
+#include "devices/horizontreadmill/horizontreadmill.h"
 #include "devices/fitshowrower/fitshowrower.h"
 #ifdef Q_OS_IOS
 #include "ios/lockscreen.h"
@@ -2736,6 +2737,12 @@ void homeform::accessibilityFocus(QObject *item) {
 }
 
 void homeform::onTrainingProgramIntervalTransition() {
+    // The interval signal precedes the row's speed/incline requests.
+    // Only FIT3000 needs to discard superseded queued movement targets.
+    auto *horizon = bluetoothManager ? qobject_cast<horizontreadmill *>(bluetoothManager->device()) : nullptr;
+    if (horizon && horizon->isFit3000())
+        horizon->beginFit3000ProgramRow();
+
     QSettings settings;
     if (settings.value(QZSettings::trainprogram_sound_on_segment,
                        QZSettings::default_trainprogram_sound_on_segment)
@@ -7062,6 +7069,11 @@ void homeform::Start_inner(bool send_event_to_device) {
                 trainProgram->restart();
             }
             emit workoutEventStateChanged(bluetoothdevice::RESUMED);
+            if (send_event_to_device && bluetoothManager->device() && trainProgram->isStarted()) {
+                auto *horizon = qobject_cast<horizontreadmill *>(bluetoothManager->device());
+                if (horizon && horizon->isFit3000())
+                    trainProgram->applyCurrentStepSettings();
+            }
             // Resume Video if visible
             if ((trainProgram) && (videoVisible() == true)) {
                 QObject *rootObject = engine->rootObjects().constFirst();
@@ -7144,10 +7156,25 @@ void homeform::StopRequested() {
 }
 
 void homeform::StopFromTrainProgram(bool paused) {
-    Stop();
+    auto *horizon = bluetoothManager ? qobject_cast<horizontreadmill *>(bluetoothManager->device()) : nullptr;
+    const bool showFit3000Summary = horizon && horizon->isFit3000() && !stopped;
+    stopWorkout(true);
+    if (showFit3000Summary && stopped) {
+        QObject *home = engine && !engine->rootObjects().isEmpty()
+                            ? engine->rootObjects().constFirst()->findChild<QObject *>(QStringLiteral("home"))
+                            : nullptr;
+        // The workout has already been saved/stopped. Reuse the UI-only portion
+        // of the normal Stop path, including the optional RPE/feel dialog.
+        if (home)
+            QMetaObject::invokeMethod(home, "show_stop_summary", Qt::QueuedConnection);
+    }
 }
 
 void homeform::Stop() {
+    stopWorkout(false);
+}
+
+void homeform::stopWorkout(bool fromTrainProgram) {
     QSettings settings;
 
     m_startRequested = false;
@@ -7202,8 +7229,12 @@ void homeform::Stop() {
         //: Text-to-speech: spoken when the workout is stopped with the Stop button.
         speak(tr("Stop pressed"));
 
-    if (bluetoothManager->device()) {
-        bluetoothManager->device()->stop(false);
+    if (auto *stopDevice = bluetoothManager->device()) {
+        stopDevice->stop(false);
+        if (fromTrainProgram) {
+            if (auto *horizonTreadmill = qobject_cast<horizontreadmill *>(stopDevice))
+                horizonTreadmill->dispatchFit3000ProgramStop();
+        }
     }
 
     // Capture the last hardware distance before freezing the session for immediate or deferred FIT saving.
