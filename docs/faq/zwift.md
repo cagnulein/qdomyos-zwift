@@ -207,10 +207,13 @@ If you prefer the **physical Zwift Click / Click V2 controller**, that is a sepa
 When QZ shows correct bike metrics and Zwift receives power and cadence but does not control resistance, check Zwift's **Controllable** pairing separately from its **Power Source** pairing.
 
 1. Keep QZ connected to the physical bike and pair **QZ's virtual trainer** in Zwift as both Power Source and Controllable.
-2. Remove and re-pair the saved Controllable device in Zwift, then test a short climb.
-3. If Zwift still receives data but sends no gradient commands, reinstalling Zwift on the receiving iPad can be a last-resort reset. Re-pair QZ after reinstalling. You may need to restore local app settings or downloads.
+2. In **Zwift's own settings**, check **Trainer Difficulty**. Set it to **100%** for a diagnostic ride on a route with noticeable climbs. Lower values reduce the simulated gradient sent to the trainer; at 0% there is no gradient-based resistance change. This is separate from QZ's resistance gain and offset settings.
+3. Remove and re-pair the saved Controllable device in Zwift if necessary, then test a short climb.
+4. If Zwift still receives data but sends no gradient commands, reinstalling Zwift on the receiving iPad can be a last-resort reset. Re-pair QZ after reinstalling. You may need to restore local app settings or downloads.
 
 **Confirmed workaround:** In one support case, QZ received normal bike data and Zwift read the metrics, but no new FTMS control commands arrived from Zwift on climbs. Reinstalling Zwift on the iPad restored gradient-based resistance changes. A stale pairing or app state is plausible, but the exact root cause was not proven. This does not address a separate failure of QZ to control the physical bike.
+
+**Confirmed NordicTrack S22i workaround:** In a setup using QZ on the bike's Android console and Zwift on a separate iPhone via Wahoo Direct Connect, the bike did not follow Zwift's hills and manual incline changes returned to 0% while Zwift was connected. The rider confirmed that everything worked after checking Zwift's Trainer Difficulty as recommended (100%), following earlier QZ setup changes. Check this setting before reinstalling Zwift or changing additional QZ settings. Trainer Difficulty affects hill simulation, not whether a device is discoverable in the Controllable pairing list.
 
 ## Can Zwift Click v2 change QZ's target ERG watts without running Zwift?
 
