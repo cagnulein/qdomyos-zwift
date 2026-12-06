@@ -200,7 +200,8 @@ public class FloatingWindowGFG extends Service {
 						  case MotionEvent.ACTION_DOWN:
 						      // Store initial positions
 						      initialX = floatWindowLayoutUpdateParam.x;
-								initialY = floatWindowLayoutUpdateParam.y;
+								// at rest: the drag margins shown by this touch move the horizontal window up
+								initialY = floatWindowLayoutUpdateParam.y + marginShiftPx;
 								initialTouchX = event.getRawX();
 								initialTouchY = event.getRawY();
 								isDragging = false;
@@ -228,14 +229,14 @@ public class FloatingWindowGFG extends Service {
 								    
 								    // Calculate new position
 								    int newX = initialX + (int) deltaX;
-								    int newY = initialY + (int) deltaY;
+								    int newY;
 								    
 								    // Apply boundary constraints
 								    // Keep window within screen bounds
 								    // (the horizontal window: as it is at rest, without the drag margins)
 								    int windowWidth = floatWindowLayoutUpdateParam.width;
 								    int windowHeight = horizontalLayout ? horizontalHeight(reducedMargin) : floatWindowLayoutUpdateParam.height;
-								    int restY = newY + marginShiftPx;
+								    int restY = initialY + (int) deltaY;
 								    
 								    if (newX < 0) newX = 0;
 								    if (restY < 0) restY = 0;
