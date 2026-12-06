@@ -20,6 +20,10 @@
 
 using namespace std::chrono_literals;
 
+static bool isAirborneRower(const QBluetoothDeviceInfo &device) {
+    return device.name().trimmed().startsWith(QStringLiteral("AIRBORNE-"), Qt::CaseInsensitive);
+}
+
 ftmsrower::ftmsrower(bool noWriteResistance, bool noHeartService) {
     m_watt.setType(metric::METRIC_WATT, deviceType());
     Speed.setType(metric::METRIC_SPEED);
@@ -101,7 +105,8 @@ void ftmsrower::update() {
     }
 
     if (initRequest) {
-        if(I_ROWER || SF_RW || ROWER || MRK_R06 || ICONSOLE_PLUS) {
+        if(I_ROWER || SF_RW || ROWER || MRK_R06 || ICONSOLE_PLUS ||
+           isAirborneRower(bluetoothDevice)) {
             uint8_t write[] = {FTMS_REQUEST_CONTROL};
             writeCharacteristic(write, sizeof(write), "start", false, true);
 
@@ -672,10 +677,10 @@ void ftmsrower::stateChanged(QLowEnergyService::ServiceState state) {
             connect(s, &QLowEnergyService::descriptorWritten, this, &ftmsrower::descriptorWritten);
             connect(s, &QLowEnergyService::descriptorRead, this, &ftmsrower::descriptorRead);
 
-            if (I_ROWER || SF_RW || ROWER || MRK_R06 || DOMYOS || TC_ROWER) {
+            if (I_ROWER || SF_RW || ROWER || MRK_R06 || DOMYOS || TC_ROWER || isAirborneRower(bluetoothDevice)) {
                 QBluetoothUuid ftmsService((quint16)0x1826);
                 if (s->serviceUuid() != ftmsService) {
-                    qDebug() << QStringLiteral("I-ROWER/SF-RW/ROWER/MRK-R06/DOMYOS/TC rowers want to be subscribed only to FTMS service in order to send metrics")
+                    qDebug() << QStringLiteral("I-ROWER/SF-RW/ROWER/MRK-R06/DOMYOS/TC/AIRBORNE rowers want to be subscribed only to FTMS service in order to send metrics")
                              << s->serviceUuid();
                     continue;
                 }
