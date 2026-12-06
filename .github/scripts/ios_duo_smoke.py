@@ -1,0 +1,237 @@
+#!/usr/bin/env python3
+"""iPhone Duo launch/rotation smoke test; keep one app process across all poses per look."""
+import json
+import os
+from pathlib import Path
+import plistlib
+import re
+import shutil
+import subprocess
+import sys
+import time
+
+OUT = Path("ios-test/duo").resolve()
+OUT.mkdir(parents=True, exist_ok=True)
+ORIENTATIONS = ("portrait", "landscape", "portrait-upside-down", "landscape-flipped")
+CASES = []
+ERRORS = []
+UDID = None
+DUO = None
+APP = None
+BID = None
+EXE = None
+DIAGNOSTICS = Path.home() / "Library/Logs/DiagnosticReports"
+
+
+def run(*args, timeout=90):
+    args = [str(arg) for arg in args]
+    print("+", " ".join(args), flush=True)
+    result = subprocess.run(args, text=True, stdout=subprocess.PIPE,
+                            stderr=subprocess.PIPE, timeout=timeout)
+    if result.stderr:
+        print(result.stderr, file=sys.stderr, end="")
+    if result.returncode:
+        raise RuntimeError(f"exit {result.returncode}: {' '.join(args)}\n{result.stdout}")
+    return result.stdout.strip()
+
+
+def sim(*args, timeout=90):
+    return run("xcrun", "simctl", *args, timeout=timeout)
+
+
+def duo(*args):
+    return run(sys.executable, DUO, "-d", UDID, *args, timeout=120)
+
+
+def check_running(pid):
+    run("ps", "-p", pid)
+
+
+def check_state(state, pose, orientation):
+    expected_screen, angle = ("cover", 0) if pose == "closed" else ("inner", 180)
+    if (state.get("activeScreen") != expected_screen
+            or not isinstance(state.get("hingeAngle"), (float, int))
+            or abs(state["hingeAngle"] - angle) > 3
+            or state.get("orientation") != orientation):
+        raise RuntimeError(f"requested {pose}/{orientation}, got {state}")
+    size = state.get("sizePoints", [])
+    if len(size) != 2 or min(size) <= 0:
+        raise RuntimeError(f"invalid display size: {state}")
+
+
+def collect(look_dir, data, since):
+    try:
+        if data and data.exists():
+            logs = look_dir / "debug"
+            logs.mkdir(exist_ok=True)
+            for i, log in enumerate(data.rglob("debug-*.log")):
+                shutil.copy2(log, logs / f"{i}-{log.name}")
+            with (look_dir / "qml-warnings.txt").open("w") as warnings:
+                for log in sorted(logs.glob("*.log")):
+                    for line in log.read_text(errors="replace").splitlines():
+                        if "qrc:/" in line:
+                            warnings.write(line + "\n")
+        if EXE and DIAGNOSTICS.exists():
+            for report in DIAGNOSTICS.glob(f"{EXE}*"):
+                if report.is_file() and report.stat().st_mtime >= since:
+                    shutil.copy2(report, look_dir / report.name)
+                    if report.suffix in (".ips", ".crash"):
+                        ERRORS.append(f"{look_dir.name}: crash report {report.name}")
+    except Exception as exc:
+        ERRORS.append(f"{look_dir.name}: evidence collection: {exc}")
+
+
+def test_look(look, modern):
+    look_dir = OUT / look
+    look_dir.mkdir(exist_ok=True)
+    data = None
+    since = time.time()
+    try:
+        # Each look gets a clean data container, with the same first-launch setup
+        # as ios_simulator_start_test.sh. No real bike or user account is needed.
+        sim("install", UDID, APP)
+        data = Path(sim("get_app_container", UDID, BID, "data"))
+        prefs = data / "Library/Preferences/com.robertoviola-cloud.qDomyos-Zwift.plist"
+        prefs.parent.mkdir(parents=True, exist_ok=True)
+        with prefs.open("wb") as file:
+            plistlib.dump({"bluetooth_lastdevice_name": "TestBike",
+                           "applewatch_fakedevice": True, "log_debug": True,
+                           "ui_modern_new_install_checked": True,
+                           "ui_modern": modern}, file)
+        duo("close")
+        duo("rotate", "portrait")
+        launched = sim("launch", f"--stdout={look_dir / 'stdout.txt'}",
+                       f"--stderr={look_dir / 'stderr.txt'}", UDID, BID)
+        match = re.search(r":\s*(\d+)\s*$", launched)
+        if not match:
+            raise RuntimeError(f"cannot identify QZ PID: {launched}")
+        pid = match.group(1)
+        time.sleep(60)  # existing simulator build runs under Rosetta
+        check_running(pid)
+        # Keep QZ running during the fold transition and all rotations. Run
+        # the closing transition too, after testing the eight combinations.
+        for pose in ("closed", "open"):
+            for orientation in ORIENTATIONS:
+                name = f"{pose}-{orientation}"
+                record = {"look": look, "pose": pose, "orientation": orientation}
+                try:
+                    duo("close" if pose == "closed" else "open")
+                    duo("rotate", orientation)
+                    time.sleep(3)
+                    check_running(pid)
+                    state = json.loads(duo("state"))
+                    (look_dir / f"{name}.json").write_text(json.dumps(state, indent=2) + "\n")
+                    check_state(state, pose, orientation)
+                    screenshot = look_dir / f"{name}.png"
+                    duo("screenshot", screenshot)
+                    # Reject empty/blank screenshots; screenshots remain visual
+                    # evidence, not an automated assertion of all safe-area geometry.
+                    run(OUT / "check-screenshot", screenshot)
+                    check_state(json.loads(duo("state")), pose, orientation)
+                    check_running(pid)
+                    record["result"] = "passed"
+                except Exception as exc:
+                    record.update(result="failed", error=str(exc))
+                    ERRORS.append(f"{look}/{name}: {exc}")
+                CASES.append(record)
+        duo("close")
+        duo("rotate", "portrait")
+        time.sleep(3)
+        check_state(json.loads(duo("state")), "closed", "portrait")
+        duo("screenshot", look_dir / "return-closed.png")
+        run(OUT / "check-screenshot", look_dir / "return-closed.png")
+        check_running(pid)
+    except Exception as exc:
+        ERRORS.append(f"{look}: {exc}")
+    finally:
+        try:
+            sim("terminate", UDID, BID)
+        except Exception as exc:
+            print(f"terminate: {exc}")
+        collect(look_dir, data, since)
+        try:
+            sim("uninstall", UDID, BID)
+        except Exception as exc:
+            ERRORS.append(f"{look}: uninstall: {exc}")
+
+
+def main():
+    global APP, BID, EXE, UDID, DUO
+    dd, duo_path = map(Path, sys.argv[1:3])
+    DUO = duo_path.resolve()
+    apps = sorted(app for app in (dd / "Build/Products").glob("*iphonesimulator/*.app")
+                  if "watch" not in app.name.lower())
+    if len(apps) != 1:
+        raise RuntimeError(f"expected exactly one simulator app, got {apps}")
+    APP = apps[0].resolve()
+    plist = APP / "Info.plist"
+    with plist.open("rb") as file:
+        info = plistlib.load(file)
+    BID, EXE = info["CFBundleIdentifier"], info["CFBundleExecutable"]
+    if not info.get("CFBundleVersion") or "$" in str(info["CFBundleVersion"]):
+        info["CFBundleVersion"] = "1"
+        with plist.open("wb") as file:
+            plistlib.dump(info, file)
+    run("codesign", "--force", "--deep", "--sign", "-", APP, timeout=180)
+    # Native macOS image decoder, no Python imaging package or UI permission.
+    checker = OUT / "check-screenshot.swift"
+    checker.write_text("""
+import AppKit
+import Foundation
+guard CommandLine.arguments.count == 2,
+      let data = try? Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1])),
+      let image = NSBitmapImageRep(data: data),
+      image.pixelsWide > 0, image.pixelsHigh > 0 else { exit(1) }
+var minimum = 1.0, maximum = 0.0
+for y in stride(from: 0, to: image.pixelsHigh, by: max(1, image.pixelsHigh / 64)) {
+    for x in stride(from: 0, to: image.pixelsWide, by: max(1, image.pixelsWide / 64)) {
+        if let c = image.colorAt(x: x, y: y)?.usingColorSpace(.deviceRGB) {
+            let luminance = Double(c.redComponent * 0.2126 + c.greenComponent * 0.7152 + c.blueComponent * 0.0722)
+            minimum = min(minimum, luminance)
+            maximum = max(maximum, luminance)
+        }
+    }
+}
+guard maximum > 0.08 && maximum - minimum > 0.03 else {
+    print("Blank or nearly uniform screenshot"); exit(2)
+}
+print("\\(image.pixelsWide)x\\(image.pixelsHigh), luminance \\(minimum)...\\(maximum)")
+""")
+    run("xcrun", "swiftc", checker, "-o", OUT / "check-screenshot", timeout=180)
+    # Explicit, fresh Duo on the known 27.1 runtime. Never silently substitute
+    # an ordinary iPhone if the runtime is missing.
+    UDID = sim("create", "QZ-CI-Duo", "iPhone Duo",
+               "com.apple.CoreSimulator.SimRuntime.iOS-27-1")
+    sim("boot", UDID)
+    sim("bootstatus", UDID, "-b", timeout=300)
+    for look, modern in (("classic", False), ("modern", True)):
+        test_look(look, modern)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as exc:
+        ERRORS.append(str(exc))
+    finally:
+        if UDID:
+            for command in ("shutdown", "delete"):
+                try:
+                    sim(command, UDID)
+                except Exception as exc:
+                    print(f"simulator cleanup {command}: {exc}")
+        passed = sum(case["result"] == "passed" for case in CASES)
+        report = {"expected": 16, "passed": passed, "cases": CASES, "errors": ERRORS}
+        (OUT / "results.json").write_text(json.dumps(report, indent=2) + "\n")
+        summary = f"### iPhone Duo smoke test: {passed}/16 passed\n\n"
+        summary += "| Look | Pose | Orientation | Result |\n|---|---|---|---|\n"
+        for case in CASES:
+            summary += "| {look} | {pose} | {orientation} | {result} |\n".format(**case)
+        summary += "\nScreenshots are evidence for manual layout review; this is not a full UI geometry test.\n"
+        if ERRORS:
+            summary += "\nFailures or incomplete checks:\n" + "\n".join(f"- {e}" for e in ERRORS) + "\n"
+        print(summary)
+        if os.environ.get("GITHUB_STEP_SUMMARY"):
+            with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as file:
+                file.write(summary)
+        sys.exit(0 if passed == 16 and not ERRORS else 1)
