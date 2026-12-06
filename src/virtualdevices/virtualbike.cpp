@@ -1153,7 +1153,7 @@ void virtualbike::characteristicChanged(const QLowEnergyCharacteristic &characte
     }
 
     //******************** IFIT ******************
-    if (characteristic.uuid().toString().contains(QStringLiteral("00001534-1412-efde-1523-785feabcd123"))) {
+    if (ifit && characteristic.uuid() == QBluetoothUuid(QStringLiteral("00001534-1412-efde-1523-785feabcd123"))) {
         QLowEnergyCharacteristic characteristic =
             service->characteristic(QBluetoothUuid(QStringLiteral("00001535-1412-efde-1523-785feabcd123")));
 
@@ -1169,16 +1169,67 @@ void virtualbike::characteristicChanged(const QLowEnergyCharacteristic &characte
         QByteArray reply3;
         QByteArray reply4;
 
-        static bool answer_13 = false;
+        const qint64 now = QDateTime::currentMSecsSinceEpoch();
+        iFit_TSLastFrame = now;
+        iFit_LastFrameReceived = newValue;
+        const ifitbike::Bytes chunk(newValue.begin(), newValue.end());
+        ifitbike::Bytes message;
+        const auto status = iFitSession.assembler.feed(chunk, message);
 
-        iFit_TSLastFrame = QDateTime::currentMSecsSinceEpoch();
+        if (!chunk.empty() && chunk[0] == 0xfe) iFitSession.enableArmed = false;
+        if (status == ifitbike::Assembler::Invalid) {
+            iFitSession.enableArmed = false;
+            return;
+        }
+        // Preserve the existing ENABLE handshake; it has its own legacy canned reply.
+        if (status == ifitbike::Assembler::Incomplete && newValue == QByteArray::fromHex("0112b472461cf0be92403ceacea488764a2804e2")) {
+            iFitSession.enableArmed = true;
+            return;
+        }
+        if (status != ifitbike::Assembler::Complete)
+            return;
 
-        iFit_LastFrameReceived.clear();
-        foreach (uint8_t a, newValue)
-            iFit_LastFrameReceived.append(a);
+        ifitbike::Request request;
+        if (!iFitSession.enableArmed && ifitbike::decode(message, request)) {
+            iFitSession.apply(request, now);
+            const auto resistance = request.writes.find(2);
+            if (resistance != request.writes.end()) {
+                const int code = ifitbike::legacyResistance(ifitbike::littleEndian(resistance->second));
+                if (code >= 0) applyIFitResistance(code);
+            }
+            const auto mode = request.writes.find(12);
+            if (mode != request.writes.end()) {
+                if (iFitSession.mode() == 1 || iFitSession.mode() == 4) iFit_timer = 0;
+                iFit_Stop = iFitSession.mode() == 4;
+            }
 
-        if (answer_13) {
-            answer_13 = false;
+            ifitbike::Telemetry telemetry;
+            telemetry.watts = normalizeWattage;
+            telemetry.cadence = Bike->currentCadence().value();
+            telemetry.speed = Bike->currentSpeed().value();
+            telemetry.distanceKm = Bike->odometer();
+            telemetry.kcal = Bike->calories().value();
+
+            // Write-only requests receive the standard ACK, while known read sets
+            // are composed in bitmap order with the exact field widths.
+            const auto response = iFitSession.compose(request.reads, telemetry, now);
+            if (!response.empty()) {
+                for (const auto &packet : ifitbike::chunks(response))
+                    writeCharacteristic(service, characteristic,
+                        QByteArray(reinterpret_cast<const char *>(packet.data()), int(packet.size())));
+                return;
+            }
+            // Unrecognised read fields retain the legacy canned response below.
+        } else if (!iFitSession.enableArmed && message.size() > 6 && message[6] == 2 &&
+                   !ifitbike::validRequest(message)) {
+            // A corrupted WRITE_AND_READ must never be treated as a control request.
+            return;
+        }
+
+        const bool singleDataChunk = iFitSession.assembler.chunkCount == 2;
+
+        if (iFitSession.enableArmed) {
+            iFitSession.enableArmed = false;
 
             qDebug() << "ifit ans 13";
             reply1 = QByteArray::fromHex("fe020a02000000000000001bffffffffffffffff");
@@ -1186,7 +1237,7 @@ void virtualbike::characteristicChanged(const QLowEnergyCharacteristic &characte
 
             writeCharacteristic(service, characteristic, reply1);
             writeCharacteristic(service, characteristic, reply2);
-        } else if (newValue.length() > 8 && ((uint8_t)newValue.at(0)) == 0xFF && ((uint8_t)newValue.at(8)) == 0x81) {
+        } else if (singleDataChunk && newValue.length() > 8 && ((uint8_t)newValue.at(0)) == 0xFF && ((uint8_t)newValue.at(8)) == 0x81) {
             // equipment information
             qDebug() << "ifit ans 1";
             reply1 = QByteArray::fromHex("fe02210340ff7b81600080dfbf1404fffb4808b7");
@@ -1195,7 +1246,7 @@ void virtualbike::characteristicChanged(const QLowEnergyCharacteristic &characte
             writeCharacteristic(service, characteristic, reply1);
             writeCharacteristic(service, characteristic, reply2);
             writeCharacteristic(service, characteristic, reply3);
-        } else if (newValue.length() > 8 && ((uint8_t)newValue.at(0)) == 0xFF && ((uint8_t)newValue.at(8)) == 0x80) {
+        } else if (singleDataChunk && newValue.length() > 8 && ((uint8_t)newValue.at(0)) == 0xFF && ((uint8_t)newValue.at(8)) == 0x80) {
             qDebug() << "ifit ans 2";
             reply1 = QByteArray::fromHex("fe021303c3fcffca94e707c0c0d118180d000fbc");
             reply2 = QByteArray::fromHex("00120104020f070f8002094c4745434d4e464f41");
@@ -1203,13 +1254,13 @@ void virtualbike::characteristicChanged(const QLowEnergyCharacteristic &characte
             writeCharacteristic(service, characteristic, reply1);
             writeCharacteristic(service, characteristic, reply2);
             writeCharacteristic(service, characteristic, reply3);
-        } else if (newValue.length() > 8 && ((uint8_t)newValue.at(0)) == 0xFF && ((uint8_t)newValue.at(8)) == 0x88) {
+        } else if (singleDataChunk && newValue.length() > 8 && ((uint8_t)newValue.at(0)) == 0xFF && ((uint8_t)newValue.at(8)) == 0x88) {
             qDebug() << "ifit ans 3";
             reply1 = QByteArray::fromHex("fe021102020f070f8002094c4745434d4e464f41");
             reply2 = QByteArray::fromHex("ff110104020d070d880209829083718984954f41");
             writeCharacteristic(service, characteristic, reply1);
             writeCharacteristic(service, characteristic, reply2);
-        } else if (newValue.length() > 8 && ((uint8_t)newValue.at(0)) == 0xFF && ((uint8_t)newValue.at(8)) == 0x82) {
+        } else if (singleDataChunk && newValue.length() > 8 && ((uint8_t)newValue.at(0)) == 0xFF && ((uint8_t)newValue.at(8)) == 0x82) {
             qDebug() << "ifit ans 4";
             reply1 = QByteArray::fromHex("fe022504020d070d880209829083718984954f41");
             reply2 = QByteArray::fromHex("00120104022107218202640001aff900002b5706");
@@ -1219,7 +1270,7 @@ void virtualbike::characteristicChanged(const QLowEnergyCharacteristic &characte
             writeCharacteristic(service, characteristic, reply2);
             writeCharacteristic(service, characteristic, reply3);
             writeCharacteristic(service, characteristic, reply4);
-        } else if (newValue.length() > 8 && ((uint8_t)newValue.at(0)) == 0xFF && ((uint8_t)newValue.at(8)) == 0x84) {
+        } else if (singleDataChunk && newValue.length() > 8 && ((uint8_t)newValue.at(0)) == 0xFF && ((uint8_t)newValue.at(8)) == 0x84) {
             qDebug() << "ifit ans 5";
             reply1 = QByteArray::fromHex("fe022003002ae8030024f400f401000001020000");
             reply2 = QByteArray::fromHex("00120104021c071c8402539600302e312e303631");
@@ -1227,7 +1278,7 @@ void virtualbike::characteristicChanged(const QLowEnergyCharacteristic &characte
             writeCharacteristic(service, characteristic, reply1);
             writeCharacteristic(service, characteristic, reply2);
             writeCharacteristic(service, characteristic, reply3);
-        } else if (newValue.length() > 8 && ((uint8_t)newValue.at(0)) == 0xFF && ((uint8_t)newValue.at(8)) == 0x95) {
+        } else if (singleDataChunk && newValue.length() > 8 && ((uint8_t)newValue.at(0)) == 0xFF && ((uint8_t)newValue.at(8)) == 0x95) {
             qDebug() << "ifit ans 6";
             reply1 = QByteArray::fromHex("fe021c033031372e30393038012a030f2e303631");
             reply2 = QByteArray::fromHex("00120104021807189502123431373131302d4e4e");
@@ -1314,7 +1365,7 @@ void virtualbike::characteristicChanged(const QLowEnergyCharacteristic &characte
             double calories = Bike->calories().value() * 1.488;
             if (resistance > 0x26)
                 resistance = 0x26;
-            qint64 t = (QDateTime::currentSecsSinceEpoch() - iFit_timer);
+            qint64 t = iFitSession.elapsedSeconds(now);
             reply2[11] = resistance;                                       // resistance (limit to 0x26)
             reply2[12] = ((uint16_t)normalizeWattage) & 0xff;              // watt (l)
             reply2[13] = ((uint16_t)normalizeWattage) >> 8;                // watt (h)
@@ -1338,6 +1389,8 @@ void virtualbike::characteristicChanged(const QLowEnergyCharacteristic &characte
             reply3[19] = 0xEE - (reply3[15] * 3) - (reply4[10] * 2) - (reply4[4] * 2) - (reply2[18]) - (reply2[11]) -
                          (reply2[12]) - (reply2[13]) - (reply3[13]) - (reply3[14]) - (reply2[14]) - (reply3[7]) -
                          (reply3[12]) - (reply3[16]) - (reply2[15]) - (reply2[16]);
+            reply3[19] = uint8_t(reply3[19]) - (iFitSession.mode() - uint8_t(reply3[10]));
+            reply3[10] = iFitSession.mode();
             reply4[19] = reply3[19];
 
             /*static uint64_t time = 0;
@@ -1392,45 +1445,6 @@ void virtualbike::characteristicChanged(const QLowEnergyCharacteristic &characte
             writeCharacteristic(service, characteristic, reply2);
             writeCharacteristic(service, characteristic, reply3);
             writeCharacteristic(service, characteristic, reply4);*/
-        } else if (newValue.length() > 8 &&
-                   !newValue.compare(QByteArray::fromHex("0112b472461cf0be92403ceacea488764a2804e2"))) {
-            answer_13 = true;
-        } else if (newValue.length() > 12 && ((uint8_t)newValue.at(0)) == 0xFF && ((uint8_t)newValue.at(1)) == 0x0D &&
-                   ((uint8_t)newValue.at(2)) == 0x02) {
-            qDebug() << "ifit ans 14";
-            // force resistance
-            reply1 = QByteArray::fromHex("fe0209020205070502021075ffffffffffffffff");
-            reply2 = QByteArray::fromHex("ff0901040205070502021075ffffffffffffffff");
-            writeCharacteristic(service, characteristic, reply1);
-            writeCharacteristic(service, characteristic, reply2);
-
-            QSettings settings;
-            bool force_resistance =
-                settings.value(QZSettings::virtualbike_forceresistance, QZSettings::default_virtualbike_forceresistance)
-                    .toBool();
-
-            iFit_LastResistanceRequested = newValue.at(12);
-            qDebug() << QStringLiteral("requested iFit resistance ") + QString::number(iFit_LastResistanceRequested);
-
-            if(((bike*)Bike)->ifitCompatible()) {
-                if (force_resistance)
-                    Bike->changeResistance(iFit_resistanceToIfit(iFit_LastResistanceRequested));
-            } else if(((bike*)Bike)->inclinationAvailableByHardware()) {
-                Bike->changeInclination((iFit_LastResistanceRequested * bikeResistanceGain) + bikeResistanceOffset, (iFit_LastResistanceRequested * bikeResistanceGain) + bikeResistanceOffset);
-            } else {
-                for (int i = 0; i < 100; i++) {
-                    if (iFit_pelotonToBikeResistance(i) == iFit_LastResistanceRequested) {
-                        if (force_resistance) {                        
-                            // same on the training program
-                            Bike->changeResistance(
-                                (resistance_t)(round((((bike *)Bike)->pelotonToBikeResistance(i)) * bikeResistanceGain)) +
-                                bikeResistanceOffset); // resistance start from 1
-                        }
-                        break;
-                    }
-
-                }
-            }
         } else if (newValue.length() > 12 && ((uint8_t)newValue.at(0)) == 0xFF && ((uint8_t)newValue.at(1)) == 0x0F &&
                    ((uint8_t)newValue.at(2)) == 0x02 && ((uint8_t)newValue.at(3)) == 0x04 &&
                    ((uint8_t)newValue.at(4)) == 0x02 && ((uint8_t)newValue.at(5)) == 0x0b &&
@@ -1724,6 +1738,36 @@ void virtualbike::relayEchelonPacket(const QBluetoothUuid &sourceUuid, const QBy
     writeCharacteristic(service, targetCharacteristic, value);
 }
 
+void virtualbike::applyIFitResistance(int legacyCode) {
+    QSettings settings;
+    bool force_resistance =
+        settings.value(QZSettings::virtualbike_forceresistance, QZSettings::default_virtualbike_forceresistance)
+            .toBool();
+
+    iFit_LastResistanceRequested = legacyCode;
+    qDebug() << QStringLiteral("requested iFit resistance ") + QString::number(iFit_LastResistanceRequested);
+
+    if(((bike*)Bike)->ifitCompatible()) {
+        if (force_resistance)
+            Bike->changeResistance(iFit_resistanceToIfit(iFit_LastResistanceRequested));
+    } else if(((bike*)Bike)->inclinationAvailableByHardware()) {
+        Bike->changeInclination((iFit_LastResistanceRequested * bikeResistanceGain) + bikeResistanceOffset, (iFit_LastResistanceRequested * bikeResistanceGain) + bikeResistanceOffset);
+    } else {
+        for (int i = 0; i < 100; i++) {
+            if (iFit_pelotonToBikeResistance(i) == iFit_LastResistanceRequested) {
+                if (force_resistance) {                        
+                    // same on the training program
+                    Bike->changeResistance(
+                        (resistance_t)(round((((bike *)Bike)->pelotonToBikeResistance(i)) * bikeResistanceGain)) +
+                        bikeResistanceOffset); // resistance start from 1
+                }
+                break;
+            }
+
+        }
+    }
+}
+
 int virtualbike::iFit_pelotonToBikeResistance(int pelotonResistance) {
     if (pelotonResistance <= 10) {
         return 2;
@@ -1827,6 +1871,12 @@ void virtualbike::writeCharacteristic(QLowEnergyService *service, const QLowEner
 }
 
 void virtualbike::reconnect() {
+    iFitSession.reset();
+    iFit_timer = 0;
+    iFit_TSLastFrame = 0;
+    iFit_LastFrameReceived.clear();
+    iFit_LastResistanceRequested = 0;
+    iFit_Stop = false;
 
     QSettings settings;
     bool bluetooth_relaxed =

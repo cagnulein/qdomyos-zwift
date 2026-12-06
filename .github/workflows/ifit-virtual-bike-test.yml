@@ -1,0 +1,25 @@
+name: iFIT virtual bike protocol regression
+
+on:
+  pull_request:
+    branches:
+      - Virtual-Ifit-Bike-Updated
+      - master
+      - qt6
+    paths:
+      - 'src/virtualdevices/ifitvirtualbikeprotocol.h'
+      - 'src/virtualdevices/virtualbike.cpp'
+      - 'src/virtualdevices/virtualbike.h'
+      - 'tst/VirtualDevices/TestIFitVirtualBikeProtocol.cpp'
+      - '.github/workflows/ifit-virtual-bike-test.yml'
+  workflow_dispatch:
+
+jobs:
+  protocol-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and run standalone C++11 protocol regression tests
+        run: |
+          g++ -std=c++11 -Wall -Wextra -Werror -pedantic tst/VirtualDevices/TestIFitVirtualBikeProtocol.cpp -o /tmp/ifit-protocol-test
+          /tmp/ifit-protocol-test
