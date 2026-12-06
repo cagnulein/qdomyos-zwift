@@ -3052,6 +3052,7 @@ import AndroidStatusBar 1.0
             property bool zwift_right_controller_only: false
             property bool fitshow_rower: false
             property string android_live_update_chip_metric: "Heart Rate"
+            property bool horizon_treadmill_strict_init_ack: false
 
         }
 
@@ -15326,6 +15327,20 @@ import AndroidStatusBar 1.0
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                                 Layout.fillWidth: true
                                 onClicked: { settings.horizon_treadmill_7_8 = checked; window.settings_restart_to_apply = true; }
+                            }
+                            IndicatorOnlySwitch {
+                                id: horizonStrictInitAckDelegate
+                                text: qsTr("Validate initialization ACKs (7.8 workaround)")
+                                spacing: 0
+                                bottomPadding: 0
+                                topPadding: 0
+                                rightPadding: 0
+                                leftPadding: 0
+                                clip: false
+                                checked: settings.horizon_treadmill_strict_init_ack
+                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                                Layout.fillWidth: true
+                                onClicked: { settings.horizon_treadmill_strict_init_ack = checked; window.settings_restart_to_apply = true; }
                             }
                             IndicatorOnlySwitch {
                                 id: horizonOmegaZTreadmillDelegate

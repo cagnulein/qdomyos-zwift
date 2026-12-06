@@ -1292,6 +1292,8 @@ class QZSettings {
 
     static const QString horizon_treadmill_7_8;
     static constexpr bool default_horizon_treadmill_7_8 = false;
+    static const QString horizon_treadmill_strict_init_ack;
+    static constexpr bool default_horizon_treadmill_strict_init_ack = false;
 
     /**
      *@brief The name of the profile for this settings file.

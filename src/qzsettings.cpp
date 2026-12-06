@@ -455,6 +455,7 @@ const QString QZSettings::tile_ext_incline_enabled = QStringLiteral("tile_ext_in
 const QString QZSettings::tile_ext_incline_order = QStringLiteral("tile_ext_incline_order");
 const QString QZSettings::reebok_fr30_treadmill = QStringLiteral("reebok_fr30_treadmill");
 const QString QZSettings::horizon_treadmill_7_8 = QStringLiteral("horizon_treadmill_7_8");
+const QString QZSettings::horizon_treadmill_strict_init_ack = QStringLiteral("horizon_treadmill_strict_init_ack");
 const QString QZSettings::profile_name = QStringLiteral("profile_name");
 const QString QZSettings::default_profile_name = QStringLiteral("default");
 const QString QZSettings::tile_cadence_color_enabled = QStringLiteral("tile_cadence_color_enabled");
@@ -1750,6 +1751,7 @@ QVariant allSettings[][2] = {
     {QZSettings::tile_ext_incline_order, QZSettings::default_tile_ext_incline_order},
     {QZSettings::reebok_fr30_treadmill, QZSettings::default_reebok_fr30_treadmill},
     {QZSettings::horizon_treadmill_7_8, QZSettings::default_horizon_treadmill_7_8},
+    {QZSettings::horizon_treadmill_strict_init_ack, QZSettings::default_horizon_treadmill_strict_init_ack},
     {QZSettings::profile_name, QZSettings::default_profile_name},
     {QZSettings::tile_cadence_color_enabled, QZSettings::default_tile_cadence_color_enabled},
     {QZSettings::tile_watt_color_enabled, QZSettings::default_tile_watt_color_enabled},

@@ -40,6 +40,9 @@ class horizontreadmill : public treadmill {
   public:
     horizontreadmill(bool noWriteResistance, bool noHeartService);
     bool connected() override;
+    static bool isExpectedInitPacket(const QByteArray &packet, uint8_t stage);
+    static bool shouldValidateInitResponse(bool customService, bool workaroundEnabled,
+                                           bool strictEnabled, bool paragonProfile);
     void forceSpeed(double requestSpeed);
     void forceIncline(double requestIncline);
     double minStepInclination() override;
@@ -99,6 +102,8 @@ class horizontreadmill : public treadmill {
     bool initDone = false;
     bool initRequest = false;
     bool initPacketRecv = false;
+    bool validateHorizonInitResponse = false;
+    uint8_t expectedHorizonInitStage = 0;
 
     bool noWriteResistance = false;
     bool noHeartService = false;
