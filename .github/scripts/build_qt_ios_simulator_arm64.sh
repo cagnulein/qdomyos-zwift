@@ -42,6 +42,19 @@ grep -q '^QMAKE_APPLE_SIMULATOR_ARCHS = x86_64$' "$SPEC"
 sed -i '' -e 's/^QMAKE_APPLE_SIMULATOR_ARCHS = x86_64$/QMAKE_APPLE_SIMULATOR_ARCHS = arm64/' \
           -e 's/^QMAKE_IOS_DEPLOYMENT_TARGET = 12.0$/QMAKE_IOS_DEPLOYMENT_TARGET = 15.0/' "$SPEC"
 
+# Modern Apple SDKs define TARGET_OS_MAC but no longer ship the classic
+# Mac compiler header fp.h. The bundled libpng already uses math.h on
+# other modern compilers; select that branch for Clang as well.
+python3 - "$WORK/qtbase/src/3rdparty/libpng/pngpriv.h" <<'PY'
+import pathlib, sys
+p = pathlib.Path(sys.argv[1])
+s = p.read_text()
+old = "defined(THINK_C) || defined(__SC__) || defined(TARGET_OS_MAC)"
+new = "defined(THINK_C) || defined(__SC__) || (defined(TARGET_OS_MAC) && !defined(__clang__))"
+assert s.count(old) == 1
+p.write_text(s.replace(old, new))
+PY
+
 # A fixed prefix lets the two CI jobs transfer/cache the SDK without relocating
 # qmake's generated metadata. A single SDK avoids the device/simulator arm64 collision.
 rm -rf "$PREFIX"
