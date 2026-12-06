@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <map>
 #include <vector>
@@ -182,7 +183,8 @@ class Session {
     int64_t lastMs = -1, elapsedMs = 0;
     bool running() const { return modeValue == 2 || modeValue == 13; }
     void advance(int64_t now) {
-        if (lastMs >= 0 && now > lastMs && running()) elapsedMs += now - lastMs;
+        if (lastMs >= 0 && now < lastMs) return;
+        if (lastMs >= 0 && running()) elapsedMs += now - lastMs;
         lastMs = now;
     }
     Bytes storedOrZero(int id, size_t size) const {
@@ -213,9 +215,18 @@ public:
     Bytes compose(const std::vector<int> &ids, const Telemetry &t, int64_t now) {
         advance(now);
         Bytes values;
+        const std::vector<int> telemetryIds{2,3,4,5,10,12,15,16,20,21,36,46,54,71,96,103};
+        const bool telemetryOnly = std::all_of(ids.begin(), ids.end(), [&](int id) {
+            return std::binary_search(telemetryIds.begin(), telemetryIds.end(), id);
+        });
         for (int id : ids) {
             Bytes field;
-            switch (id) {
+            // Legacy setup reads use the original canned defaults, while the verified
+            // telemetry sets use the field layout captured by T.J. (zero if unwritten).
+            const auto fallback = defaults().find(id);
+            if (!telemetryOnly && (id == 46 || id == 71) && store.find(id) == store.end() && fallback != defaults().end()) {
+                field = fallback->second;
+            } else switch (id) {
             case 2: field = encode(resistanceValue,2); break;
             case 3: field = encode(t.watts,2); break;
             case 4: field = encode(t.distanceKm * 1000,4); break;
