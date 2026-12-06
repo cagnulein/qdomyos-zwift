@@ -9,6 +9,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.util.SparseArray;
 import android.util.Log;
 import android.view.KeyEvent;
@@ -414,6 +415,9 @@ public class CustomQtActivity extends QtActivity {
                         event.setChecked(node.isChecked());
                         event.setEnabled(node.isEnabled());
                         parent.requestSendAccessibilityEvent(host, event);
+                        // what the press changes (a value in the name of the button) can show later
+                        pressedNameId = virtualViewId;
+                        pressedNameUntil = SystemClock.uptimeMillis() + PRESSED_NAME_MS;
                     }
                     if (node != null) {
                         node.recycle();
@@ -487,6 +491,34 @@ public class CustomQtActivity extends QtActivity {
             return shown;
         }
 
+        // The name of the node TalkBack is on changed: the event Qt 6 sends for it (qtbase e1b83898a7).
+        // Without it TalkBack keeps the name it read in its cache and says the old value again;
+        // Qt 5.15.0 sends no event at all
+        private void focusedNameChanged(int virtualViewId) {
+            ViewParent parent = host.getParent();
+            if (virtualViewId != focusedId || parent == null) {
+                return;
+            }
+            AccessibilityNodeInfo node = createAccessibilityNodeInfo(virtualViewId);
+            if (node == null) {
+                return;
+            }
+            // the page of the node closed: Qt gives an empty node for its id
+            if (node.getContentDescription() == null || node.getContentDescription().length() == 0) {
+                node.recycle();
+                return;
+            }
+            AccessibilityEvent event = AccessibilityEvent.obtain(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
+            event.setContentChangeTypes(AccessibilityEvent.CONTENT_CHANGE_TYPE_CONTENT_DESCRIPTION);
+            event.setSource(host, virtualViewId);
+            event.setPackageName(host.getContext().getPackageName());
+            event.setClassName(node.getClassName());
+            event.setContentDescription(node.getContentDescription());
+            event.setEnabled(node.isEnabled());
+            node.recycle();
+            parent.requestSendAccessibilityEvent(host, event);
+        }
+
         private void announceValue(final int virtualViewId) {
             host.postDelayed(new Runnable() {
                 @Override
@@ -552,6 +584,29 @@ public class CustomQtActivity extends QtActivity {
             @Override
             public void run(ScrollToFocusProvider provider) {
                 provider.popupHidden(popup);
+            }
+        });
+    }
+
+    // The node TalkBack pressed last (afterClick) and until when (uptime, ms) a change of its name is
+    // told to TalkBack: a button that shows a value in its name ("Increase Resistance, current value
+    // 1") gets the new value from the device up to a second after the press. Only then: Qt 6
+    // (qtbase e1b83898a7) tells each change of the focused node, so a running value the focus is on
+    // (a tile with the elapsed time, the speed) would be told again every second
+    private static final long PRESSED_NAME_MS = 3000;
+    private static volatile int pressedNameId = View.NO_ID;
+    private static volatile long pressedNameUntil = 0;
+
+    // Called by Qt from any thread (main.cpp, androidAccessibilityUpdate) when the name or the
+    // description of the item TalkBack pressed last changed; id - its accessible id
+    public static void accessibilityNameChanged(final int id) {
+        if (id != pressedNameId || SystemClock.uptimeMillis() > pressedNameUntil) {
+            return;
+        }
+        onAccessibilityProvider(new ProviderCall() {
+            @Override
+            public void run(ScrollToFocusProvider provider) {
+                provider.focusedNameChanged(id);
             }
         });
     }
