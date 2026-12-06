@@ -29,6 +29,7 @@ private:
     QElapsedTimer lastPacket;
     VolavaUSB::Parser parser;
     VolavaUSB::ResistanceFilter filter;
+    VolavaUSB::SampleFilter cadenceFilter;
     double crankFraction = 0;
     bool online = false;
 };

@@ -54,20 +54,44 @@ private:
     QByteArray buffer;
 };
 
-class ResistanceFilter {
+class SampleFilter {
 public:
-    int add(int adc) {
-        samples.append(adc);
-        sum += adc;
-        if (samples.size() > 8)
+    double add(int value) {
+        samples.append(value);
+        sum += value;
+        if (samples.size() > 5)
             sum -= samples.takeFirst();
-        const double mean = double(sum) / samples.size();
-        // Updated live measurements: min resistance 1820-1920, max 563-580.
-        return qBound(0, qRound((1820.0 - mean) * 100.0 / (1820.0 - 580.0)), 100);
+        return double(sum) / samples.size();
     }
     void reset() { samples.clear(); sum = 0; }
 private:
     QList<int> samples;
     int sum = 0;
+};
+
+class ResistanceFilter {
+public:
+    // ADC decreases as resistance increases. Use observed USB bike endpoints
+    // by default, with per-bike calibration and a safe fallback.
+    void configure(int lowResistanceAdc, int highResistanceAdc) {
+        if (highResistanceAdc >= 0 && lowResistanceAdc <= 9999 &&
+            lowResistanceAdc > highResistanceAdc) {
+            lowAdc = lowResistanceAdc;
+            highAdc = highResistanceAdc;
+        } else {
+            lowAdc = 1820;
+            highAdc = 580;
+        }
+        reset();
+    }
+    double add(int adc) {
+        const int mean = int(samples.add(adc));
+        return qBound(0.0, 100.0 * (lowAdc - mean) / (lowAdc - highAdc), 100.0);
+    }
+    void reset() { samples.reset(); }
+private:
+    SampleFilter samples;
+    int lowAdc = 1820;
+    int highAdc = 580;
 };
 }

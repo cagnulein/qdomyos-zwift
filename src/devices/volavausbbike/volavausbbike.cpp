@@ -1,4 +1,5 @@
 #include "volavausbbike.h"
+#include "volavapower.h"
 #ifndef Q_OS_IOS
 #include "virtualdevices/virtualbike.h"
 #include "keepawakehelper.h"
@@ -22,6 +23,10 @@ volavausbbike::volavausbbike(const QString &port, bool noHeartService, int8_t bi
     m_watt.setType(metric::METRIC_WATT, deviceType());
     Speed.setType(metric::METRIC_SPEED);
     QSettings settings;
+    filter.configure(settings.value(QZSettings::volava_usb_adc_low_resistance,
+                                    QZSettings::default_volava_usb_adc_low_resistance).toInt(),
+                     settings.value(QZSettings::volava_usb_adc_high_resistance,
+                                    QZSettings::default_volava_usb_adc_high_resistance).toInt());
     if (settings.value(QZSettings::virtual_device_enabled, QZSettings::default_virtual_device_enabled).toBool()) {
         auto *v = new virtualbike(this, true, noHeartService, bikeResistanceOffset, bikeResistanceGain);
         connect(v, &virtualbike::changeInclination, this, &volavausbbike::changeInclination);
@@ -142,10 +147,21 @@ void volavausbbike::receive(const QByteArray &data) {
         if (!lastPacket.isValid()) lastPacket.start();
         const bool wasOnline = online;
         online = true;
-        Cadence = p.cadence;
-        Resistance = filter.add(p.adc);
+        if (p.cadence == 0) {
+            cadenceFilter.reset();
+            Cadence = 0;
+        } else {
+            Cadence = qRound(cadenceFilter.add(p.cadence));
+        }
+        const double resistance = filter.add(p.adc);
+        Resistance = qRound(resistance);
         m_pelotonResistance = Resistance.value();
-        // Same cadence-based speed estimate as the BLE Volava; no fabricated wattage.
+        // The original power lookup uses raw RPM and filtered resistance.
+        QSettings settings;
+        if (settings.value(QZSettings::power_sensor_name, QZSettings::default_power_sensor_name)
+                .toString().startsWith(QLatin1String("Disabled")))
+            m_watt = VolavaUSB::estimatePower(p.cadence, resistance);
+        // Keep the existing QZ cadence-based speed estimate.
         Speed = Cadence.value() * 0.38;
         if (wasOnline && elapsed > 0 && elapsed < 3000) {
             Distance += Speed.value() * elapsed / 3600000.0;
@@ -156,8 +172,8 @@ void volavausbbike::receive(const QByteArray &data) {
                 crankFraction -= 1.0;
             }
         }
-        emit debug(QStringLiteral("Volava USB ADC %1 resistance %2 cadence %3 revolutions %4")
-                       .arg(p.adc).arg(Resistance.value()).arg(p.cadence).arg(p.revolutions));
+        emit debug(QStringLiteral("Volava USB ADC %1 resistance %2 cadence %3 revolutions %4 power %5")
+                       .arg(p.adc).arg(Resistance.value()).arg(p.cadence).arg(p.revolutions).arg(watts()));
         if (!wasOnline) emit connectedAndDiscovered();
     }
 }
@@ -167,7 +183,9 @@ void volavausbbike::update() {
         online = false;
         Cadence = 0;
         Speed = 0;
+        m_watt = 0;
         filter.reset();
+        cadenceFilter.reset();
         parser = VolavaUSB::Parser();
         crankFraction = 0;
     }

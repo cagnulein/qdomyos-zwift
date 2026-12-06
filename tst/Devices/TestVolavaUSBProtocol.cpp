@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 #include "devices/volavausbbike/volavaprotocol.h"
+#include "devices/volavausbbike/volavapower.h"
 
 TEST(VolavaUSBProtocol, RecordedFramesAndChecksum) {
     VolavaUSB::Packet p;
@@ -28,10 +29,37 @@ TEST(VolavaUSBProtocol, SplitAndCombinedFrames) {
 
 TEST(VolavaUSBProtocol, InvertedRollingResistance) {
     VolavaUSB::ResistanceFilter filter;
-    for (int i = 0; i < 8; ++i) EXPECT_EQ(filter.add(1900), 0);
-    EXPECT_EQ(filter.add(580), 7);
-    for (int i = 0; i < 7; ++i) filter.add(580);
-    EXPECT_EQ(filter.add(563), 100);
+    for (int i = 0; i < 5; ++i) EXPECT_DOUBLE_EQ(filter.add(1900), 0);
+    EXPECT_NEAR(filter.add(580), 14.8387096774, 0.0001);
+    for (int i = 0; i < 4; ++i) filter.add(580);
+    EXPECT_DOUBLE_EQ(filter.add(563), 100);
     filter.reset();
-    EXPECT_EQ(filter.add(1200), 50);
+    EXPECT_DOUBLE_EQ(filter.add(1200), 50);
+    filter.configure(1850, 400);
+    EXPECT_DOUBLE_EQ(filter.add(1125), 50);
+    filter.configure(400, 1850);
+    EXPECT_DOUBLE_EQ(filter.add(1200), 50);
+}
+
+TEST(VolavaUSBProtocol, FiveSampleCadenceFilter) {
+    VolavaUSB::SampleFilter filter;
+    for (int i = 0; i < 5; ++i) EXPECT_DOUBLE_EQ(filter.add(60), 60);
+    EXPECT_DOUBLE_EQ(filter.add(90), 66);
+    filter.reset();
+    EXPECT_DOUBLE_EQ(filter.add(75), 75);
+}
+
+TEST(VolavaUSBProtocol, OriginalPowerLookup) {
+    using VolavaUSB::estimatePower;
+    EXPECT_EQ(estimatePower(0, 50), 0);
+    EXPECT_EQ(estimatePower(19, 50), 0);
+    EXPECT_EQ(estimatePower(191, 50), 0);
+    EXPECT_EQ(estimatePower(20, 3), 8);
+    EXPECT_EQ(estimatePower(60, 0), 24);
+    EXPECT_EQ(estimatePower(60, 50), 177);
+    EXPECT_EQ(estimatePower(75, 25), 85);
+    EXPECT_EQ(estimatePower(90, 50), 311);
+    EXPECT_EQ(estimatePower(130, 100), 2366);
+    EXPECT_EQ(estimatePower(190, 100), 4660);
+    EXPECT_EQ(estimatePower(60, 50.99), 177);
 }

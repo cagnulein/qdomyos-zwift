@@ -537,6 +537,7 @@ characteristics/characteristicwriteprocessore005.h \
 devices/computrainerbike/computrainerbike.h \
 devices/volavausbbike/volavausbbike.h \
 devices/volavausbbike/volavaprotocol.h \
+ devices/volavausbbike/volavapower.h \
 devices/kettlerusbbike/kettlerusbbike.h \
 devices/daumbike/daumbike.h \
 devices/freebeatbike/freebeatbike.h \
