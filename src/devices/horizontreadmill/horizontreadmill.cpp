@@ -956,6 +956,19 @@ bool horizontreadmill::isFit3000() const {
     return bluetoothDevice.name().compare(QStringLiteral("FIT3000"), Qt::CaseInsensitive) == 0;
 }
 
+void horizontreadmill::beginFit3000ProgramRow() {
+    if (!isFit3000() || gattCustomService ||
+        (!fit3000NewProgramRowPending &&
+         (!fit3000Deadline || (fit3000ExpectedSpeed < 0 && fit3000ExpectedIncline == -100))))
+        return;
+
+    // A program transition supersedes the queued portion of the previous row,
+    // but does not interrupt the command already sent to the treadmill.
+    requestSpeed = -1;
+    requestInclination = -100;
+    fit3000NewProgramRowPending = true;
+}
+
 void horizontreadmill::clearFit3000Targets() {
     requestSpeed = -1;
     requestInclination = -100;
@@ -963,6 +976,7 @@ void horizontreadmill::clearFit3000Targets() {
     fit3000Deadline = 0;
     fit3000ExpectedSpeed = -1;
     fit3000ExpectedIncline = -100;
+    fit3000NewProgramRowPending = false;
 }
 
 void horizontreadmill::updateFit3000Targets() {
@@ -993,6 +1007,19 @@ void horizontreadmill::updateFit3000Targets() {
             (fit3000ExpectedSpeed < 0 || qAbs(speed - fit3000ExpectedSpeed) < 0.15) &&
             (fit3000ExpectedIncline == -100 || (freshIncline && qAbs(incline - fit3000ExpectedIncline) < 0.25));
         if (now >= fit3000Deadline) {
+            // Never replay the failed row's queued speed. Only a newer program
+            // row with its own incline target and fresh running telemetry may
+            // proceed, through the normal incline-first confirmation path.
+            if (fit3000NewProgramRowPending &&
+                (fit3000ExpectedSpeed >= 0 || fit3000ExpectedIncline != -100) &&
+                freshSpeed && speed > 0 && freshIncline && requestInclination != -100) {
+                emit debug(QStringLiteral("FIT3000: target confirmation timed out; retaining newer program row"));
+                fit3000Deadline = 0;
+                fit3000NotBefore = 0;
+                fit3000ExpectedSpeed = -1;
+                fit3000ExpectedIncline = -100;
+                return; // Recheck Stop/Pause and telemetry on the next update.
+            }
             emit debug(QStringLiteral("FIT3000: target confirmation timed out; dropping queued movement"));
             clearFit3000Targets();
             return;
@@ -1009,6 +1036,8 @@ void horizontreadmill::updateFit3000Targets() {
         clearFit3000Targets();
         return;
     }
+
+    fit3000NewProgramRowPending = false;
 
     // The console acknowledged overlapping commands but reverted the speed.
     // Send grade first and wait for measured completion; 10 s separation

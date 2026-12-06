@@ -41,6 +41,7 @@ class horizontreadmill : public treadmill {
     horizontreadmill(bool noWriteResistance, bool noHeartService);
     bool connected() override;
     bool isFit3000() const;
+    void beginFit3000ProgramRow();
     void dispatchFit3000ProgramStop();
     void forceSpeed(double requestSpeed);
     void forceIncline(double requestIncline);
@@ -61,6 +62,7 @@ class horizontreadmill : public treadmill {
     qint64 fit3000LastSpeedTelemetry = 0;
     qint64 fit3000LastInclineTelemetry = 0;
     bool fit3000PhysicalStop = false;
+    bool fit3000NewProgramRowPending = false;
     double fit3000ExpectedSpeed = -1;
     double fit3000ExpectedIncline = -100;
     void startDiscover();

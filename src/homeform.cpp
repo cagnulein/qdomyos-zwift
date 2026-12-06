@@ -2737,6 +2737,12 @@ void homeform::accessibilityFocus(QObject *item) {
 }
 
 void homeform::onTrainingProgramIntervalTransition() {
+    // The interval signal precedes the row's speed/incline requests.
+    // Only FIT3000 needs to discard superseded queued movement targets.
+    auto *horizon = bluetoothManager ? qobject_cast<horizontreadmill *>(bluetoothManager->device()) : nullptr;
+    if (horizon && horizon->isFit3000())
+        horizon->beginFit3000ProgramRow();
+
     QSettings settings;
     if (settings.value(QZSettings::trainprogram_sound_on_segment,
                        QZSettings::default_trainprogram_sound_on_segment)
