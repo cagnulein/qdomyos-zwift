@@ -1886,7 +1886,6 @@ import AndroidStatusBar 1.0
 
             // from version 2.10.44
             property bool horizon_treadmill_7_8: false
-            property bool horizon_treadmill_strict_init_ack: false
 
             // from version 2.10.45
             property string profile_name: "default"
@@ -3053,6 +3052,7 @@ import AndroidStatusBar 1.0
             property bool zwift_right_controller_only: false
             property bool fitshow_rower: false
             property string android_live_update_chip_metric: "Heart Rate"
+            property bool horizon_treadmill_strict_init_ack: false
 
         }
 
