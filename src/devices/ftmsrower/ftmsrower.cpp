@@ -101,7 +101,8 @@ void ftmsrower::update() {
     }
 
     if (initRequest) {
-        if(I_ROWER || SF_RW || ROWER || MRK_R06 || ICONSOLE_PLUS) {
+        if(I_ROWER || SF_RW || ROWER || MRK_R06 || ICONSOLE_PLUS ||
+           bluetoothDevice.name().trimmed().toUpper().startsWith(QStringLiteral("AIRBORNE-"))) {
             uint8_t write[] = {FTMS_REQUEST_CONTROL};
             writeCharacteristic(write, sizeof(write), "start", false, true);
 
