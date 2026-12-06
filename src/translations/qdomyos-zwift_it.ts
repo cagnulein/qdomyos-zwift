@@ -1220,6 +1220,10 @@ Vuoi aggiornare le impostazioni di QZ?</translation>
         <source>Coach S connected!</source>
         <translation>Coach S connesso!</translation>
     </message>
+    <message>
+        <source>Shimano Di2 Connected!</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -2689,6 +2693,10 @@ Vuoi aggiornare le impostazioni di QZ?</translation>
         <source>Interval {number}, {field}: {error}</source>
         <translation>Intervallo {number}, {field}: {error}</translation>
     </message>
+    <message>
+        <source>Total Elevation Gain</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>Wizard</name>
@@ -3879,7 +3887,7 @@ Al primo avvio potrebbe richiedere qualche istante.</translation>
     </message>
     <message>
         <source>N/A</source>
-        <translation>N/D</translation>
+        <translation type="vanished">N/D</translation>
     </message>
     <message>
         <source>3s avg</source>
@@ -4888,7 +4896,7 @@ Nella finestra successiva, consenti l&apos;accesso alla cartella QZ.</translatio
     </message>
     <message>
         <source>Lock tiles</source>
-        <translation>Blocca piastrelle</translation>
+        <translation type="vanished">Blocca piastrelle</translation>
     </message>
     <message>
         <source>Disable auto resistance</source>
@@ -7908,7 +7916,7 @@ NOTE IMPORTANTI:
     </message>
     <message>
         <source>Android 16 and newer: the metric shown in the status bar chip of the QZ notification during a workout. Without a value (for example no heart rate sensor) the chip shows the workout time. Default is Heart Rate.</source>
-        <translation>Android 16 e successivi: la metrica mostrata nel chip della notifica di QZ nella barra di stato durante un allenamento. Senza valore (ad esempio senza sensore di frequenza cardiaca) il chip mostra il tempo dell'allenamento. Predefinito: frequenza cardiaca.</translation>
+        <translation>Android 16 e successivi: la metrica mostrata nel chip della notifica di QZ nella barra di stato durante un allenamento. Senza valore (ad esempio senza sensore di frequenza cardiaca) il chip mostra il tempo dell&apos;allenamento. Predefinito: frequenza cardiaca.</translation>
     </message>
     <message>
         <source>Tiles Shadow</source>
@@ -9367,8 +9375,36 @@ Predefinito: A = -0.96, B = 1.33</translation>
         <translation>Usa solo il controller Zwift destro</translation>
     </message>
     <message>
-        <source>Doesn't require a Zwift unlock.</source>
+        <source>Doesn&apos;t require a Zwift unlock.</source>
         <translation>Non richiede lo sblocco di Zwift.</translation>
+    </message>
+    <message>
+        <source>Wear OS Watch Heart Rate Sleeps Between Workouts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>With the QZ app on a Wear OS watch, the watch measures heart rate only during a workout and sleeps in between, which saves its battery. Turn off to keep it measuring whenever QZ is open on the phone, for example for workouts where the equipment reports no speed or cadence.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shimano Di2 Options</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shimano Di2 (D-FLY)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use your Di2 hood buttons to change gears on QZ. In E-TUBE Project, assign one button to D-FLY Ch1 (gear up) and one to D-FLY Ch2 (gear down), then close E-TUBE so the derailleur is free to connect.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Swap Ch1 / Ch2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ch1 becomes gear down and Ch2 gear up.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>

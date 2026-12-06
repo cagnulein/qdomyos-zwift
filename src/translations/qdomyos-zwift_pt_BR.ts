@@ -1197,6 +1197,10 @@ Do you want to update QZ settings?</source>
         <source>Coach S connected!</source>
         <translation>Coach S conectado!</translation>
     </message>
+    <message>
+        <source>Shimano Di2 Connected!</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -1840,7 +1844,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Pace</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Ritmo</translation>
     </message>
     <message>
         <source>Incline</source>
@@ -1905,7 +1909,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Stroke Rate</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Remadas/min</translation>
     </message>
     <message>
         <source>Strokes/min</source>
@@ -2654,6 +2658,10 @@ Do you want to update QZ settings?</source>
         <source>Swipe left or right to switch charts</source>
         <translation>Deslize para a esquerda ou direita para alternar os gráficos</translation>
     </message>
+    <message>
+        <source>Total Elevation Gain</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>Wizard</name>
@@ -3291,7 +3299,7 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Pace</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Ritmo</translation>
     </message>
     <message>
         <source>Value on Chart</source>
@@ -3773,10 +3781,6 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>N/A</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>, speed </source>
         <translation type="unfinished"></translation>
     </message>
@@ -4146,7 +4150,7 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>%1 km</source>
         <extracomment>Android notification: distance in kilometers, %1 is the number</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 km</translation>
     </message>
     <message>
         <source>Paused</source>
@@ -4915,7 +4919,7 @@ Não: o QZ ativa Without Wheel Diameter Protocol (Configurações &gt; Opções 
     </message>
     <message>
         <source>Lock tiles</source>
-        <translation>Bloquear blocos</translation>
+        <translation type="vanished">Bloquear blocos</translation>
     </message>
     <message>
         <source>Unlock tiles</source>
@@ -8425,15 +8429,15 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Cruise</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cruzeiro</translation>
     </message>
     <message>
         <source>Climb</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Subida</translation>
     </message>
     <message>
         <source>Sprint</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Sprint</translation>
     </message>
     <message>
         <source>Physical resistance knob controls QZ gears</source>
@@ -9197,8 +9201,36 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Usar apenas o controle direito do Zwift</translation>
     </message>
     <message>
-        <source>Doesn't require a Zwift unlock.</source>
+        <source>Doesn&apos;t require a Zwift unlock.</source>
         <translation>Não requer desbloqueio do Zwift.</translation>
+    </message>
+    <message>
+        <source>Wear OS Watch Heart Rate Sleeps Between Workouts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>With the QZ app on a Wear OS watch, the watch measures heart rate only during a workout and sleeps in between, which saves its battery. Turn off to keep it measuring whenever QZ is open on the phone, for example for workouts where the equipment reports no speed or cadence.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shimano Di2 Options</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shimano Di2 (D-FLY)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use your Di2 hood buttons to change gears on QZ. In E-TUBE Project, assign one button to D-FLY Ch1 (gear up) and one to D-FLY Ch2 (gear down), then close E-TUBE so the derailleur is free to connect.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Swap Ch1 / Ch2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ch1 becomes gear down and Ch2 gear up.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -9424,7 +9456,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Pace</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Ritmo</translation>
     </message>
     <message>
         <source>Average Pace</source>
