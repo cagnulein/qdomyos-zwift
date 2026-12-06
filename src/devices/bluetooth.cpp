@@ -1283,8 +1283,37 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                     .match(deviceName)
                     .hasMatch();
             bool isRI009R = upperDeviceName.contains(QStringLiteral("RI009R"));
+            const bool dknTc174Selected = DknTc174Protocol::matches(
+                deviceName, settings.value(QZSettings::dkn_h2o_ar_tc174, QZSettings::default_dkn_h2o_ar_tc174).toBool());
+            const bool dknTc174Rower = dknTc174Selected &&
+                ftms_bike.contains(QZSettings::default_ftms_bike) &&
+                ftms_rower.contains(QZSettings::default_ftms_rower) &&
+                !deviceHasService(b, QBluetoothUuid((quint16)0x1826));
+
+            // TC174 is also used by legacy bikes. Only an explicit DKN selection
+            // may intercept it, and an existing device must never be replaced.
+            if (dknTc174Rower) {
+                if (!filter || trxappgateusbRower || this->device())
+                    continue;
+                this->setLastBluetoothDevice(b);
+                trxappgateusbRower = new trxappgateusbrower(true, noHeartService,
+                    bikeResistanceOffset, bikeResistanceGain, true);
+                connect(trxappgateusbRower, &bluetoothdevice::connectedAndDiscovered, this,
+                        &bluetooth::connectedAndDiscovered);
+                connect(trxappgateusbRower, &trxappgateusbrower::debug, this, &bluetooth::debug);
+                connect(this, &bluetooth::searchingStop, trxappgateusbRower, &trxappgateusbrower::searchingStop);
+                // Assign the driver before stopping discovery: iOS can deliver queued callbacks.
+                this->stopDiscovery();
+                emit deviceConnected(b);
+                trxappgateusbRower->deviceDiscovered(b);
+                if (this->discoveryAgent && !this->discoveryAgent->isActive())
+                    emit searchingStop();
+                this->signalBluetoothDeviceConnected(trxappgateusbRower);
+                continue;
+            }
+
             bool isTrxAppGateUsbBikeTC = false;
-            if (upperDeviceName.startsWith(QStringLiteral("TC")) && deviceName.length() == 5) {
+            if (!dknTc174Selected && upperDeviceName.startsWith(QStringLiteral("TC")) && deviceName.length() == 5) {
                 isTrxAppGateUsbBikeTC = true;
                 for (int idx = 2; idx < deviceName.length(); ++idx) {
                     if (!deviceName.at(idx).isDigit()) {

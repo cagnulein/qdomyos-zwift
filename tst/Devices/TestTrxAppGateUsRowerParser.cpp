@@ -53,3 +53,59 @@ TEST(TrxAppGateUsbRowerParserTest, RejectsNonTelemetryAndShortPackets) {
     EXPECT_FALSE(trxappgateusbrower::iConsoleRowerMetricsFromPacket(
         QByteArray::fromHex("f0b201e80101010101010101010101010101010102029e")).valid);
 }
+
+// The seven-byte identity was captured from the DKN H2O AR; it is not the
+// twelve-byte FINNLO identity. The subsequent commands are experimental.
+TEST(DknTc174ProtocolTest, RequiresOptInAndExactName) {
+    EXPECT_FALSE(DknTc174Protocol::matches(QStringLiteral("TC174"), false));
+    EXPECT_TRUE(DknTc174Protocol::matches(QStringLiteral("TC174"), true));
+    EXPECT_TRUE(DknTc174Protocol::matches(QStringLiteral("tc174"), true));
+    EXPECT_FALSE(DknTc174Protocol::matches(QStringLiteral("TC175"), true));
+    EXPECT_FALSE(DknTc174Protocol::matches(QStringLiteral("TC1740"), true));
+    EXPECT_FALSE(DknTc174Protocol::matches(QStringLiteral("I-CONSOLE+"), true));
+}
+
+TEST(DknTc174ProtocolTest, ShortIdentityAndOrderedHandshake) {
+    using Cmd = DknTc174Protocol::Command;
+    DknTc174Protocol p;
+    const auto id = QByteArray::fromHex("5b81077401fd5d");
+    const auto c2 = QByteArray::fromHex("5bc20631f95d");
+    const auto c3 = QByteArray::fromHex("5bc30631fa5d");
+    EXPECT_EQ(Cmd::None, p.receive(c3, 0));
+    EXPECT_EQ(Cmd::IdentityAck, p.receive(id, 0));
+    EXPECT_EQ(QByteArray::fromHex("5bc10631f85d"), p.encode(Cmd::IdentityAck));
+    EXPECT_EQ(Cmd::IdentityAck, p.receive(id, 100));
+    EXPECT_EQ(Cmd::None, p.tick(199));
+    EXPECT_EQ(Cmd::Initialize, p.tick(200));
+    EXPECT_EQ(QByteArray::fromHex("5b820631b95d"), p.encode(Cmd::Initialize));
+    EXPECT_EQ(Cmd::None, p.receive(c3, 210));
+    EXPECT_FALSE(p.streaming());
+    EXPECT_EQ(Cmd::None, p.receive(c2, 300));
+    EXPECT_EQ(Cmd::None, p.tick(1199));
+    EXPECT_EQ(Cmd::Start, p.tick(1200));
+    EXPECT_EQ(QByteArray::fromHex("5b830630b95d"), p.encode(Cmd::Start));
+    EXPECT_EQ(Cmd::None, p.receive(c3, 1300));
+    EXPECT_TRUE(p.streaming());
+    EXPECT_EQ(Cmd::IdentityAck, p.receive(id, 1400));
+    EXPECT_EQ(Cmd::None, p.tick(10000));
+    p.reset();
+    EXPECT_FALSE(p.streaming());
+    EXPECT_EQ(Cmd::None, p.tick(20000));
+}
+
+TEST(DknTc174ProtocolTest, RejectsInvalidAndFinnloIdentityAndBoundsRetries) {
+    using Cmd = DknTc174Protocol::Command;
+    DknTc174Protocol p;
+    EXPECT_EQ(Cmd::None, p.receive(QByteArray::fromHex("5b81077401fd"), 0));
+    EXPECT_EQ(Cmd::None, p.receive(QByteArray::fromHex("bb81077401fd5d"), 0));
+    EXPECT_EQ(Cmd::None, p.receive(QByteArray::fromHex("5b81077401fc5d"), 0));
+    EXPECT_EQ(Cmd::None, p.receive(QByteArray::fromHex("5b810c74011490010128d05d"), 0));
+    EXPECT_EQ(Cmd::None, p.tick(100));
+    EXPECT_EQ(Cmd::IdentityAck, p.receive(QByteArray::fromHex("5b81077401fd5d"), 100));
+    EXPECT_EQ(Cmd::Initialize, p.tick(300));
+    EXPECT_EQ(Cmd::Initialize, p.tick(3300));
+    EXPECT_EQ(Cmd::Initialize, p.tick(6300));
+    EXPECT_EQ(Cmd::None, p.tick(9300));
+    EXPECT_EQ(Cmd::None, p.tick(20000));
+    EXPECT_FALSE(p.streaming());
+}
