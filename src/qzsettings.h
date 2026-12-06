@@ -3591,6 +3591,9 @@ class QZSettings {
     static const QString android_live_update_chip_metric;
     static const QString default_android_live_update_chip_metric;
 
+    static const QString dkn_h2o_ar_tc174;
+    static constexpr bool default_dkn_h2o_ar_tc174 = false;
+
     /**
      * @brief Write the QSettings values using the constants from this namespace.
      * @param showDefaults Optionally indicates if the default should be shown with the key.

@@ -2,7 +2,7 @@
   "$schema": "https://qdomyos-zwift.local/settings-catalog.schema.json",
   "schemaVersion": 1,
   "format": "qdomyos-zwift-settings-catalog",
-  "settingCount": 1074,
+  "settingCount": 1075,
   "pages": [
     {
       "key": "page_custom_gear_table",
@@ -16992,6 +16992,20 @@
         "expression": "rootItem.metrics"
       },
       "restartRequired": false
+    },
+    {
+      "key": "dkn_h2o_ar_tc174",
+      "name": "DKN H2O AR (TC174, experimental)",
+      "description": "Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.",
+      "parent": "Rower Options",
+      "type": "boolean",
+      "qmlType": "bool",
+      "control": "switch",
+      "visible": true,
+      "defaultValue": false,
+      "defaultExpression": "false",
+      "options": null,
+      "restartRequired": true
     }
   ],
   "legacyHierarchy": {
@@ -17751,6 +17765,7 @@
       "iconcept_ftms_treadmill_inclination_table": "toorxTreadmillAccordion",
       "iconsole_elliptical": "toorxTreadmillAccordion",
       "iconsole_rower": "toorxTreadmillAccordion",
+      "dkn_h2o_ar_tc174": "ftmsRowerTextField",
       "inclination_delay_seconds": "advancedSettingsAccordion",
       "inspire_peloton_formula": "inspireBikeAccordion",
       "inspire_peloton_formula2": "inspireBikeAccordion",
@@ -18387,6 +18402,7 @@
       "iconcept_ftms_treadmill_inclination_table": "settings.qml",
       "iconsole_elliptical": "settings.qml",
       "iconsole_rower": "settings.qml",
+      "dkn_h2o_ar_tc174": "settings.qml",
       "inclinationResistancePoints": "settings.qml",
       "inclination_delay_seconds": "settings.qml",
       "inspire_peloton_formula": "settings.qml",
@@ -19411,6 +19427,7 @@
       "iconcept_ftms_treadmill_inclination_table": 12729,
       "iconsole_elliptical": 12814,
       "iconsole_rower": 12827,
+      "dkn_h2o_ar_tc174": 12849,
       "inclination_delay_seconds": 14254,
       "inspire_peloton_formula": 5511,
       "inspire_peloton_formula2": 5525,
