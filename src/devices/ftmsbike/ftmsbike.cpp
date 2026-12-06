@@ -3,6 +3,7 @@
 #include "horizon5r_defaults.h"
 #include "speedracex_defaults.h"
 #include "homeform.h"
+#include "mywhooshlink.h"
 #include "virtualdevices/virtualbike.h"
 #include <QBluetoothLocalDevice>
 #include <QDateTime>
@@ -157,6 +158,26 @@ resistance_t ftmsbike::domyosResistanceIntentTarget(resistance_t desired, resist
     if (!fromApp || previousAppBase < 0 || desired < 1)
         return qBound<resistance_t>(1, requested, 32);
     return relativeResistanceTarget(desired, previousAppBase, requested);
+}
+
+bool ftmsbike::consumeDomyosRemoteKnobEcho(int &pendingSteps, qint64 ageMs,
+                                           resistance_t previousAppBase, resistance_t requested) {
+    // OpenBikeControl has no explicit gear acknowledgement in the FTMS
+    // stream. Correlate only a same-direction, bounded native-level delta.
+    if (ageMs < 0 || ageMs > 1500 || previousAppBase < 0) {
+        pendingSteps = 0;
+        return false;
+    }
+    const int change = static_cast<int>(requested) - static_cast<int>(previousAppBase);
+    if (!change || !pendingSteps)
+        return false; // identical app frames do not consume an expected shift
+    if ((change > 0) == (pendingSteps > 0) && qAbs(change) <= qAbs(pendingSteps)) {
+        pendingSteps -= change;
+        return true;
+    }
+    // An ambiguous/opposite/larger change is treated as real app intent.
+    pendingSteps = 0;
+    return false;
 }
 
 int ftmsbike::domyosNativeGearSteps(double previousGear, double newGear, double gain) {
@@ -609,6 +630,7 @@ uint16_t ftmsbike::wattsFromResistance(double resistance) {
 
 void ftmsbike::changePower(int32_t power) {
     if (domyosKnobEnabled() && power > 0 && lastRequestedPower().value() <= 0) {
+        domyosPendingRemoteKnobSteps = 0;
         lastPhysicalGearAutomaticBaseValid = false;
         desiredPhysicalResistance = -1;
         domyosRejectedTarget = -1;
@@ -710,8 +732,22 @@ void ftmsbike::changeResistance(resistance_t resistance) {
         return;
     const resistance_t previousAppBase = lastPhysicalGearAutomaticBaseValid
         ? lastPhysicalGearAutomaticBase : -1;
-    desiredPhysicalResistance = domyosResistanceIntentTarget(desiredPhysicalResistance,
-        previousAppBase, requestResistance, domyosReceivingAppResistance);
+    const auto *link = MyWhooshLink::instance();
+    const bool remoteKnobEcho = domyosReceivingAppResistance && link && link->hasConnectedClients() &&
+        consumeDomyosRemoteKnobEcho(domyosPendingRemoteKnobSteps,
+            domyosRemoteKnobAt.isValid() ? domyosRemoteKnobAt.msecsTo(QDateTime::currentDateTime()) : -1,
+            previousAppBase, requestResistance);
+    if (!domyosReceivingAppResistance || !link || !link->hasConnectedClients())
+        domyosPendingRemoteKnobSteps = 0;
+    if (remoteKnobEcho && desiredPhysicalResistance >= 1) {
+        // The motor was moved by the knob before MyWhoosh returned this
+        // change. Advance the app base below, but do not move it a second time.
+        qDebug() << "Domyos OpenBikeControl knob echo" << previousAppBase << requestResistance
+                 << "desired" << desiredPhysicalResistance;
+    } else {
+        desiredPhysicalResistance = domyosResistanceIntentTarget(desiredPhysicalResistance,
+            previousAppBase, requestResistance, domyosReceivingAppResistance);
+    }
     if (domyosReceivingAppResistance) {
         lastPhysicalGearAutomaticBase = requestResistance;
         lastPhysicalGearAutomaticBaseValid = true;
@@ -726,6 +762,7 @@ void ftmsbike::changeResistance(resistance_t resistance) {
 
 void ftmsbike::observeDomyosPhysicalResistance(resistance_t nativeLevel, const QDateTime &now, bool enabled) {
     if (!enabled) {
+        domyosPendingRemoteKnobSteps = 0;
         lastPhysicalGearResistance = -1;
         lastPhysicalGearTarget = -1;
         lastPhysicalGearAutomaticBase = -1;
@@ -771,7 +808,24 @@ void ftmsbike::observeDomyosPhysicalResistance(resistance_t nativeLevel, const Q
         const double gain = settings.value(QZSettings::gears_gain, QZSettings::default_gears_gain).toDouble();
         const bool discreteGears = settings.value(QZSettings::gears_zwift_ratio, QZSettings::default_gears_zwift_ratio).toBool() ||
             settings.value(QZSettings::gears_custom_table_enabled, QZSettings::default_gears_custom_table_enabled).toBool();
-        setGears(gears() + applyFsIb50GearGain(delta, discreteGears || gain <= 0 ? 1.0 : gain));
+        const double previousGear = gears();
+        setGears(previousGear + applyFsIb50GearGain(delta, discreteGears || gain <= 0 ? 1.0 : gain));
+        const auto *link = MyWhooshLink::instance();
+        const int sentSteps = qRound(gears() - previousGear);
+        const bool aligned = settings.value(QZSettings::zwift_gear_ui_aligned,
+                                            QZSettings::default_zwift_gear_ui_aligned).toBool();
+        // Only arm this for one-to-one native shifts actually forwarded in
+        // relative button mode, with an existing application resistance base.
+        if (autoResistance() && lastPhysicalGearAutomaticBaseValid && link &&
+            link->hasConnectedClients() && !aligned && sentSteps == delta) {
+            if (!domyosRemoteKnobAt.isValid() || domyosRemoteKnobAt.msecsTo(now) > 1500 ||
+                (domyosPendingRemoteKnobSteps && (sentSteps > 0) != (domyosPendingRemoteKnobSteps > 0)))
+                domyosPendingRemoteKnobSteps = 0;
+            domyosPendingRemoteKnobSteps = qBound(-32, domyosPendingRemoteKnobSteps + sentSteps, 32);
+            domyosRemoteKnobAt = now;
+        } else {
+            domyosPendingRemoteKnobSteps = 0;
+        }
     }
     lastPhysicalGearResistance = nativeLevel;
 }
@@ -1083,6 +1137,7 @@ void ftmsbike::update() {
         if (domyosKnob) {
             const bool appConnected = virtualBike && virtualBike->ftmsDeviceConnected();
             if (domyosAppSessionConnected && !appConnected) {
+                domyosPendingRemoteKnobSteps = 0;
                 lastPhysicalGearAutomaticBaseValid = false;
                 if (lastRequestedPower().value() > 0) {
                     RequestedPower = 0;
@@ -1118,6 +1173,7 @@ void ftmsbike::update() {
         }
         if (domyosKnob) {
             if (!autoResistance()) {
+                domyosPendingRemoteKnobSteps = 0;
                 desiredPhysicalResistance = -1;
                 lastPhysicalGearAutomaticBaseValid = false;
                 domyosRejectedTarget = -1;
@@ -3098,6 +3154,8 @@ void ftmsbike::deviceDiscovered(const QBluetoothDeviceInfo &device) {
         domyosGearBaselineValid = false;
         domyosAppSessionConnected = false;
         domyosReceivingAppResistance = false;
+        domyosPendingRemoteKnobSteps = 0;
+        domyosRemoteKnobAt = QDateTime();
         domyosRecoveringControl = false;
         domyosRecoveryRequestAt = QDateTime();
         domyosRejectedTarget = -1;
@@ -3462,6 +3520,8 @@ void ftmsbike::controllerStateChanged(QLowEnergyController::ControllerState stat
         if (domyosKnobEnabled()) {
             domyosGearBaselineValid = false;
             domyosAppSessionConnected = false;
+            domyosPendingRemoteKnobSteps = 0;
+            domyosRemoteKnobAt = QDateTime();
             lastPhysicalGearResistance = -1;
             lastPhysicalGearTarget = -1;
             desiredPhysicalResistance = -1;
