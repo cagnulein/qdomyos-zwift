@@ -25,6 +25,8 @@ proformbike::proformbike(bool noWriteResistance, bool noHeartService, int8_t bik
     this->bikeResistanceGain = bikeResistanceGain;
     this->bikeResistanceOffset = bikeResistanceOffset;
     initDone = false;
+    const QSettings settings;
+    genericFitPro = settings.value(QZSettings::proform_bike_generic, QZSettings::default_proform_bike_generic).toBool();
     connect(refresh, &QTimer::timeout, this, &proformbike::update);
     refresh->start(200ms);
 }
@@ -1083,8 +1085,15 @@ bool proformbike::innerWriteResistance() {
 }
 
 void proformbike::update() {
+    if (!m_control)
+        return;
     if (m_control->state() == QLowEnergyController::UnconnectedState) {
         emit disconnected();
+        return;
+    }
+
+    if (genericFitPro) {
+        updateGenericFitPro();
         return;
     }
 
@@ -1586,14 +1595,22 @@ void proformbike::serviceDiscovered(const QBluetoothUuid &gatt) {
 }
 
 void proformbike::characteristicChanged(const QLowEnergyCharacteristic &characteristic, const QByteArray &newValue) {
+    if (genericFitPro) {
+        if (sender() == gattCommunicationChannelService && characteristic == gattNotify1Characteristic &&
+            !genericFitProWrites.empty() && genericFitProWriteIndex + 1 >= genericFitProWrites.size() &&
+            genericFitProReply.empty()) {
+            genericFitProReply = genericFitProAssembler.append({newValue.begin(), newValue.end()});
+            finishGenericFitProReply();
+        }
+        return;
+    }
+
     QDateTime now = QDateTime::currentDateTime();
     // qDebug() << "characteristicChanged" << characteristic.uuid() << newValue << newValue.length();
     Q_UNUSED(characteristic);
     QSettings settings;
     bool proform_tdf_jonseed_watt =
             settings.value(QZSettings::proform_tdf_jonseed_watt, QZSettings::default_proform_tdf_jonseed_watt).toBool();
-    QString heartRateBeltName =
-        settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name).toString();
     double cadence_gain = settings.value(QZSettings::cadence_gain, QZSettings::default_cadence_gain).toDouble();
     double cadence_offset = settings.value(QZSettings::cadence_offset, QZSettings::default_cadence_offset).toDouble();
 
@@ -2549,6 +2566,12 @@ void proformbike::characteristicChanged(const QLowEnergyCharacteristic &characte
             }
         }
     }
+    publishPacketMetrics(now, settings);
+}
+
+void proformbike::publishPacketMetrics(const QDateTime &now, const QSettings &settings) {
+    QString heartRateBeltName =
+        settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name).toString();
     if (watts())
         KCal += ((((0.048 * ((double)watts()) + 1.19) *
                    settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
@@ -2602,6 +2625,121 @@ void proformbike::characteristicChanged(const QLowEnergyCharacteristic &characte
     if (m_control->error() != QLowEnergyController::NoError) {
         qDebug() << QStringLiteral("QLowEnergyController ERROR!!") << m_control->errorString();
     }
+}
+
+void proformbike::updateGenericFitPro() {
+    // All incoming workout-control requests are local in this mode.
+    requestResistance = requestPower = -1;
+    requestInclination = -100;
+    if (requestStart != -1) {
+        requestStart = -1;
+        if (initDone)
+            emit bikeStarted();
+    }
+    requestStop = requestPause = -1;
+
+    if (genericFitProFailed || !gattCommunicationChannelService ||
+        m_control->state() != QLowEnergyController::DiscoveredState || (!initRequest && !genericFitProTimer.isValid()))
+        return;
+
+    if (initRequest) {
+        initRequest = false;
+        genericFitProSession = {};
+        genericFitProTimer.invalidate();
+    }
+
+    if (initDone)
+        update_metrics(true, watts());
+    if (!genericFitProWrites.empty()) {
+        if (genericFitProTimer.hasExpired(3000))
+            failGenericFitPro(QStringLiteral("timed out waiting for a complete reply"));
+        return;
+    }
+    if (genericFitProTimer.isValid() && !genericFitProTimer.hasExpired(500))
+        return;
+
+    genericFitProWrites = genericFitProSession.request();
+    genericFitProWriteIndex = 0;
+    genericFitProAssembler.reset();
+    genericFitProReply.clear();
+    genericFitProTimer.start();
+    sendGenericFitProChunk();
+}
+
+void proformbike::sendGenericFitProChunk() {
+    if (genericFitProWriteIndex >= genericFitProWrites.size())
+        return;
+
+    const auto &chunk = genericFitProWrites[genericFitProWriteIndex];
+    const QByteArray payload(reinterpret_cast<const char *>(chunk.data()), static_cast<int>(chunk.size()));
+    emit debug(QStringLiteral("FitPro bike >> ") + payload.toHex(' '));
+    gattCommunicationChannelService->writeCharacteristic(gattWriteCharacteristic, payload,
+                                                         QLowEnergyService::WriteWithResponse);
+}
+
+void proformbike::finishGenericFitProReply() {
+    if (genericFitProReply.empty() || genericFitProWriteIndex != genericFitProWrites.size())
+        return;
+
+    using Result = ProformBikeFitPro::ReadSession::Result;
+    const auto result = genericFitProSession.onReply(genericFitProReply);
+    genericFitProReply.clear();
+    if (result == Result::Ignore)
+        return;
+
+    genericFitProWrites.clear();
+    genericFitProWriteIndex = 0;
+    genericFitProTimer.restart();
+    if (result == Result::Unsupported) {
+        failGenericFitPro(QStringLiteral("unsupported device or read command rejected"));
+        return;
+    }
+    if (result != Result::Metrics)
+        return;
+
+    const QSettings settings;
+    const auto &sample = genericFitProSession.telemetry;
+    Speed = genericFitProSession.speedKph();
+    m_watts = sample.watts <= 3000 ? sample.watts : 0;
+    if (settings.value(QZSettings::cadence_sensor_name, QZSettings::default_cadence_sensor_name)
+            .toString().startsWith(QStringLiteral("Disabled"))) {
+        const double gain = settings.value(QZSettings::cadence_gain, QZSettings::default_cadence_gain).toDouble();
+        const double offset = settings.value(QZSettings::cadence_offset, QZSettings::default_cadence_offset).toDouble();
+        Cadence = sample.cadence == 0xffff ? 0 : sample.cadence * gain + offset;
+    }
+    const auto resistance = genericFitProSession.resistanceLevel();
+    if (resistance) {
+        max_resistance = genericFitProSession.maxResistance;
+        Resistance = resistance;
+        m_pelotonResistance = Resistance.value() * 100.0 / max_resistance;
+        emit resistanceRead(Resistance.value());
+    }
+
+    const auto now = QDateTime::currentDateTime();
+    if (!initDone)
+        lastRefreshCharacteristicChanged = now;
+    publishPacketMetrics(now, settings);
+    if (!initDone) {
+        initDone = true;
+        emit connectedAndDiscovered();
+    }
+}
+
+void proformbike::failGenericFitPro(const QString &reason) {
+    genericFitProFailed = true;
+    initDone = false;
+    genericFitProWrites.clear();
+    genericFitProReply.clear();
+    genericFitProAssembler.reset();
+    genericFitProWriteIndex = 0;
+    const QSettings settings;
+    if (settings.value(QZSettings::cadence_sensor_name, QZSettings::default_cadence_sensor_name)
+            .toString().startsWith(QStringLiteral("Disabled")))
+        Cadence = 0;
+    Speed = 0;
+    m_watts = 0;
+    update_metrics(true, 0);
+    emit debug(QStringLiteral("FitPro bike: ") + reason);
 }
 
 void proformbike::btinit() {
@@ -4306,6 +4444,9 @@ void proformbike::btinit() {
 }
 
 void proformbike::stateChanged(QLowEnergyService::ServiceState state) {
+    if (genericFitPro && sender() != gattCommunicationChannelService)
+        return;
+
     QBluetoothUuid _gattWriteCharacteristicId(QStringLiteral("00001534-1412-efde-1523-785feabcd123"));
     QBluetoothUuid _gattNotify1CharacteristicId(QStringLiteral("00001535-1412-efde-1523-785feabcd123"));
 
@@ -4317,6 +4458,13 @@ void proformbike::stateChanged(QLowEnergyService::ServiceState state) {
 
         gattWriteCharacteristic = gattCommunicationChannelService->characteristic(_gattWriteCharacteristicId);
         gattNotify1Characteristic = gattCommunicationChannelService->characteristic(_gattNotify1CharacteristicId);
+        if (genericFitPro &&
+            (!gattWriteCharacteristic.isValid() || !gattNotify1Characteristic.isValid() ||
+             !gattWriteCharacteristic.properties().testFlag(QLowEnergyCharacteristic::Write) ||
+             !gattNotify1Characteristic.descriptor(QBluetoothUuid::ClientCharacteristicConfiguration).isValid())) {
+            failGenericFitPro(QStringLiteral("required GATT characteristics unavailable"));
+            return;
+        }
         Q_ASSERT(gattWriteCharacteristic.isValid());
         Q_ASSERT(gattNotify1Characteristic.isValid());
 
@@ -4378,13 +4526,32 @@ void proformbike::stateChanged(QLowEnergyService::ServiceState state) {
 void proformbike::descriptorWritten(const QLowEnergyDescriptor &descriptor, const QByteArray &newValue) {
     emit debug(QStringLiteral("descriptorWritten ") + descriptor.name() + " " + newValue.toHex(' '));
 
+    if (genericFitPro) {
+        if (sender() == gattCommunicationChannelService &&
+            descriptor == gattNotify1Characteristic.descriptor(QBluetoothUuid::ClientCharacteristicConfiguration) &&
+            newValue == QByteArray::fromHex("0100")) {
+            initRequest = true;
+        }
+        return;
+    }
     initRequest = true;
     emit connectedAndDiscovered();
 }
 
 void proformbike::characteristicWritten(const QLowEnergyCharacteristic &characteristic, const QByteArray &newValue) {
-    Q_UNUSED(characteristic);
     emit debug(QStringLiteral("characteristicWritten ") + newValue.toHex(' '));
+    if (!genericFitPro || sender() != gattCommunicationChannelService || characteristic != gattWriteCharacteristic ||
+        genericFitProWriteIndex >= genericFitProWrites.size())
+        return;
+
+    const auto &chunk = genericFitProWrites[genericFitProWriteIndex];
+    if (newValue != QByteArray(reinterpret_cast<const char *>(chunk.data()), static_cast<int>(chunk.size()))) {
+        failGenericFitPro(QStringLiteral("unexpected BLE write acknowledgement"));
+        return;
+    }
+    ++genericFitProWriteIndex;
+    sendGenericFitProChunk();
+    finishGenericFitProReply();
 }
 
 void proformbike::serviceScanDone(void) {
@@ -4393,11 +4560,19 @@ void proformbike::serviceScanDone(void) {
     QBluetoothUuid _gattCommunicationChannelServiceId(QStringLiteral("00001533-1412-efde-1523-785feabcd123"));
 
     gattCommunicationChannelService = m_control->createServiceObject(_gattCommunicationChannelServiceId);
+    if (genericFitPro && !gattCommunicationChannelService) {
+        failGenericFitPro(QStringLiteral("FitPro service unavailable"));
+        return;
+    }
     connect(gattCommunicationChannelService, &QLowEnergyService::stateChanged, this, &proformbike::stateChanged);
     gattCommunicationChannelService->discoverDetails();
 }
 
 void proformbike::errorService(QLowEnergyService::ServiceError err) {
+    if (genericFitPro && sender() == gattCommunicationChannelService &&
+        (err == QLowEnergyService::CharacteristicWriteError || err == QLowEnergyService::DescriptorWriteError)) {
+        failGenericFitPro(QStringLiteral("BLE write failed"));
+    }
     QMetaEnum metaEnum = QMetaEnum::fromType<QLowEnergyService::ServiceError>();
     emit debug(QStringLiteral("proformbike::errorService") + QString::fromLocal8Bit(metaEnum.valueToKey(err)) +
                m_control->errorString());
@@ -4452,7 +4627,7 @@ bool proformbike::connected() {
     if (!m_control) {
         return false;
     }
-    return m_control->state() == QLowEnergyController::DiscoveredState;
+    return m_control->state() == QLowEnergyController::DiscoveredState && (!genericFitPro || initDone);
 }
 
 uint16_t proformbike::watts() {
@@ -4467,6 +4642,12 @@ void proformbike::controllerStateChanged(QLowEnergyController::ControllerState s
     qDebug() << QStringLiteral("controllerStateChanged") << state;
     if (state == QLowEnergyController::UnconnectedState && m_control) {
         qDebug() << QStringLiteral("trying to connect back again...");
+        if (genericFitPro) {
+            failGenericFitPro(QStringLiteral("disconnected"));
+            initRequest = false;
+            genericFitProFailed = false;
+            genericFitProTimer.invalidate();
+        }
         initDone = false;
         connectBackLater();
     }

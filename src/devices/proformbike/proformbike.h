@@ -23,10 +23,14 @@
 #include <QtCore/qtimer.h>
 
 #include <QDateTime>
+#include <QElapsedTimer>
 #include <QObject>
 #include <QString>
 
 #include "devices/bike.h"
+#include "proformbikefitpro.h"
+
+class QSettings;
 
 #ifdef Q_OS_IOS
 #include "ios/lockscreen.h"
@@ -56,6 +60,20 @@ class proformbike : public bike {
     void forceResistance(resistance_t requestResistance);
     void forceIncline(double incline);
     bool innerWriteResistance();
+    void publishPacketMetrics(const QDateTime &now, const QSettings &settings);
+    void updateGenericFitPro();
+    void sendGenericFitProChunk();
+    void finishGenericFitProReply();
+    void failGenericFitPro(const QString &reason);
+
+    bool genericFitPro = false;
+    bool genericFitProFailed = false;
+    ProformBikeFitPro::ReadSession genericFitProSession;
+    ProformBikeFitPro::ReplyAssembler genericFitProAssembler;
+    ProformBikeFitPro::Chunks genericFitProWrites;
+    ProformBikeFitPro::Bytes genericFitProReply;
+    std::size_t genericFitProWriteIndex = 0;
+    QElapsedTimer genericFitProTimer;
 
     QTimer *refresh;
     uint8_t counterPoll = 0;

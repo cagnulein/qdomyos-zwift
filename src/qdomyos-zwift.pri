@@ -879,6 +879,7 @@ devices/paferstreadmill/paferstreadmill.h \
 peloton.h \
 powerzonepack.h \
 devices/proformbike/proformbike.h \
+devices/proformbike/proformbikefitpro.h \
 devices/proformelliptical/proformelliptical.h \
 devices/proformtreadmill/proformtreadmill.h \
 qdebugfixup.h \
