@@ -2596,7 +2596,7 @@ jobs:
   nordictrack-build:
     # The type of runner that the job will run on
     runs-on: ubuntu-22.04
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.number == 6106 && github.event.pull_request.head.repo.full_name == github.repository)
     
     strategy:
       matrix:
@@ -2621,10 +2621,103 @@ jobs:
       - name: Checkout PR code
         uses: actions/checkout@v3
         with:
-          ref: refs/pull/3478/head
+          ref: ${{ github.event_name == 'pull_request' && '911f6d123518f43f42461137d6faec8b72ff9015' || 'refs/pull/3478/head' }}
           token: ${{ secrets.GITHUB_TOKEN }}
           submodules: 'false'  # Prima disattiva il checkout automatico dei submodule
         
+
+      # The nightly gRPC build is based on #3478, not master. Port only the
+      # opt-in boot feature from this PR into that source tree for console testing.
+      # Never replace the gRPC implementation or merge #3478 into this PR.
+      - name: Apply PR boot feature to the nightly gRPC source
+        if: github.event_name == 'pull_request'
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin "$PR_HEAD"
+          python3 - <<'PY'
+          import json
+          import os
+          import subprocess
+          from pathlib import Path
+
+          head = os.environ["PR_HEAD"]
+          def pr_file(path):
+              return subprocess.check_output(["git", "show", head + ":" + path], text=True)
+          def replace_once(path, old, new):
+              p = Path(path)
+              data = p.read_text()
+              if data.count(old) != 1:
+                  raise SystemExit(f"Expected exactly one anchor in {path}: {old!r}")
+              p.write_text(data.replace(old, new, 1))
+          def insert_before(path, anchor, addition):
+              replace_once(path, anchor, addition + anchor)
+
+          receiver = "src/android/src/BootLaunchReceiver.java"
+          if Path(receiver).exists():
+              raise SystemExit("Boot receiver already exists in gRPC source")
+          Path(receiver).write_text(pr_file(receiver))
+
+          manifest = "src/android/AndroidManifest.xml"
+          original = pr_file(manifest)
+          begin = original.index('                                <receiver android:name=".BootLaunchReceiver"')
+          end = original.index('                                <receiver android:name=".MediaButtonReceiver"', begin)
+          insert_before(manifest, '                                <receiver android:name=".MediaButtonReceiver"', original[begin:end])
+          permission = '<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>\n'
+          insert_before(manifest, '<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />', permission)
+
+          activity = "src/android/src/CustomQtActivity.java"
+          replace_once(activity, '        activityResumed = true;\n        for (final WebView',
+                       '        activityResumed = true;\n        BootLaunchReceiver.cancelPendingLaunch(this);\n        for (final WebView')
+
+          main = "src/main.cpp"
+          original = pr_file(main)
+          marker = '    qDebug() << QStringLiteral("version ") << app->applicationVersion();\n'
+          begin = original.index(marker) + len(marker)
+          end = original.index('    // Foreground/background switches:', begin)
+          replace_once(main, marker, marker + original[begin:end])
+
+          header = "src/qzsettings.h"
+          anchor = '    static constexpr bool default_ui_modern_offer_pending = false;\n'
+          replace_once(header, anchor, anchor + '\n    static const QString android_launch_on_boot;\n    static constexpr bool default_android_launch_on_boot = false;\n')
+          cpp = "src/qzsettings.cpp"
+          anchor = 'const QString QZSettings::android_wakelock = QStringLiteral("android_wakelock");\n'
+          replace_once(cpp, anchor, anchor + 'const QString QZSettings::android_launch_on_boot = QStringLiteral("android_launch_on_boot");\n')
+          count = next(line for line in Path(cpp).read_text().splitlines() if line.startswith("const uint32_t allSettingsCount = "))
+          old_count = int(count.split("=")[1].strip().rstrip(";"))
+          replace_once(cpp, count, f"const uint32_t allSettingsCount = {old_count + 1};")
+          anchor = '    {QZSettings::ui_modern_offer_pending, QZSettings::default_ui_modern_offer_pending},\n'
+          replace_once(cpp, anchor, anchor + '    {QZSettings::android_launch_on_boot, QZSettings::default_android_launch_on_boot},\n')
+
+          qml = "src/settings.qml"
+          anchor = '            property int nordictrackadbbike_gear_debounce_ms: 100\n'
+          replace_once(qml, anchor, anchor + '            property bool android_launch_on_boot: false\n')
+          original = pr_file(qml)
+          begin = original.index('                    IndicatorOnlySwitch {\n                        id: androidLaunchOnBootDelegate')
+          anchor = '                    IndicatorOnlySwitch {\n                        id: androidWakeLockDelegate'
+          end = original.index(anchor, begin)
+          insert_before(qml, anchor, original[begin:end])
+
+          catalog = Path("src/settings-catalog.json")
+          source = json.loads(pr_file(str(catalog)))
+          data = json.loads(catalog.read_text())
+          key = "android_launch_on_boot"
+          assert not any(item["key"] == key for item in data["settings"])
+          data["settings"].append(next(item for item in source["settings"] if item["key"] == key))
+          data["settingCount"] += 1
+          data["legacyHierarchy"]["settingNodeByKey"][key] = source["legacyHierarchy"]["settingNodeByKey"][key]
+          data["legacyLayout"]["sourceFileByKey"][key] = "settings.qml"
+          data["legacyLayout"]["itemOrderByKey"][key] = data["legacyLayout"]["itemOrderByKey"]["android_wakelock"] - 1
+          catalog.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+
+          assert Path("src/android/src/GrpcTreadmillService.java").is_file()
+          assert "android_launch_on_boot" in Path(qml).read_text()
+          print("gRPC nightly source:", subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip())
+          print("Boot feature source:", head)
+          PY
+          git diff --stat
+
       - name: Checkout submodules with specific branches
         run: |
           git submodule init
@@ -2758,6 +2851,17 @@ jobs:
           fi
           "$GRADLE_DIST_DIR/bin/gradle" -g "$GRADLE_USER_HOME" --no-daemon -p ${{ github.workspace }}/output/android assembleDebug bundleDebug
           mv ${{ github.workspace }}/output/android/build/outputs/apk/debug/android-debug.apk ${{ github.workspace }}/output/android/build/outputs/apk/debug/android-debug-nordictrack-${{ matrix.variant.name }}.apk
+
+
+      - name: Verify experimental gRPC APK
+        if: github.event_name == 'pull_request'
+        run: |
+          set -euo pipefail
+          APK="${{ github.workspace }}/output/android/build/outputs/apk/debug/android-debug-nordictrack-${{ matrix.variant.name }}.apk"
+          ls -lh "$APK"
+          /usr/local/lib/android/sdk/build-tools/36.0.0/apksigner verify --verbose --print-certs "$APK"
+          /usr/local/lib/android/sdk/build-tools/36.0.0/aapt dump badging "$APK" | grep -E '^(package:|native-code:|sdkVersion:|targetSdkVersion:)'
+          /usr/local/lib/android/sdk/build-tools/36.0.0/aapt dump xmltree "$APK" AndroidManifest.xml | grep -F 'BootLaunchReceiver'
 
       - name: Archive nordictrack binary
         uses: actions/upload-artifact@v4
