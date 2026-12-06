@@ -117,6 +117,42 @@ TEST(FtmsBikeParserTest, DomyosLocalMinusIsAbsoluteEvenWithAnActiveAppBase) {
     EXPECT_EQ(6, ftmsbike::domyosResistanceIntentTarget(8, 5, 6, false)); // ERG
 }
 
+TEST(FtmsBikeParserTest, DomyosOpenBikeControlPhysicalKnobEchoIsAppliedOnlyOnce) {
+    // Dec 5: app base 3, knob 3->4, then remote app base 4.
+    int pending = 1;
+    EXPECT_TRUE(ftmsbike::consumeDomyosRemoteKnobEcho(pending, 113, 3, 4));
+    EXPECT_EQ(0, pending);
+    EXPECT_FALSE(ftmsbike::consumeDomyosRemoteKnobEcho(pending, 200, 4, 4));
+    // Opposite direction: physical 5->4, app base 5->4.
+    pending = -1;
+    EXPECT_TRUE(ftmsbike::consumeDomyosRemoteKnobEcho(pending, 111, 5, 4));
+    EXPECT_EQ(0, pending);
+    // Duplicate base frames must not consume an acknowledgement; two
+    // forwarded steps can arrive in separate app frames.
+    pending = 2;
+    EXPECT_FALSE(ftmsbike::consumeDomyosRemoteKnobEcho(pending, 30, 3, 3));
+    EXPECT_EQ(2, pending);
+    EXPECT_TRUE(ftmsbike::consumeDomyosRemoteKnobEcho(pending, 100, 3, 4));
+    EXPECT_EQ(1, pending);
+    EXPECT_TRUE(ftmsbike::consumeDomyosRemoteKnobEcho(pending, 200, 4, 5));
+    EXPECT_EQ(0, pending);
+    // Genuine app shifts/grade changes are not suppressed after consumption,
+    // a timeout, an invalid baseline, or an incompatible response.
+    EXPECT_FALSE(ftmsbike::consumeDomyosRemoteKnobEcho(pending, 300, 5, 6));
+    pending = 1;
+    EXPECT_FALSE(ftmsbike::consumeDomyosRemoteKnobEcho(pending, 1501, 3, 4));
+    EXPECT_EQ(0, pending);
+    pending = 1;
+    EXPECT_FALSE(ftmsbike::consumeDomyosRemoteKnobEcho(pending, 100, 3, 5));
+    EXPECT_EQ(0, pending);
+    pending = 1;
+    EXPECT_FALSE(ftmsbike::consumeDomyosRemoteKnobEcho(pending, 100, 3, 2));
+    EXPECT_EQ(0, pending);
+    pending = 1;
+    EXPECT_FALSE(ftmsbike::consumeDomyosRemoteKnobEcho(pending, 100, -1, 4));
+    EXPECT_EQ(0, pending);
+}
+
 TEST(FtmsBikeParserTest, DomyosFractionalAndNegativeDisplayGearsMapToNativeSteps) {
     EXPECT_EQ(1, ftmsbike::domyosNativeGearSteps(-1.0, -0.75, 0.25));
     EXPECT_EQ(-1, ftmsbike::domyosNativeGearSteps(0, -0.25, 0.25));

@@ -49,6 +49,7 @@ public:
 
     bool isEnabled() const;
     bool isRunning() const;
+    bool hasConnectedClients() const { return isEnabled() && isRunning() && !clients.isEmpty(); }
     bool overrideLocalGears() const;
     void start();
     void stop();
