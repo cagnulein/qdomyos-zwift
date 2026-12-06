@@ -4104,6 +4104,56 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>paused</source>
+        <extracomment>Android notification: the workout is paused (title: machine name, state, time)</extracomment>
+        <translation>หยุดชั่วคราว</translation>
+    </message>
+    <message>
+        <source>stopped</source>
+        <extracomment>Android notification: the workout is stopped (title: machine name, state, time)</extracomment>
+        <translation>หยุดแล้ว</translation>
+    </message>
+    <message>
+        <source>in progress</source>
+        <extracomment>Android notification: the workout is going on (title: machine name, state; the system shows the time)</extracomment>
+        <translation>กำลังดำเนินการ</translation>
+    </message>
+    <message>
+        <source>%1 W</source>
+        <extracomment>Android notification: power, %1 is the number</extracomment>
+        <translation>%1 W</translation>
+    </message>
+    <message>
+        <source>%1 bpm</source>
+        <extracomment>Android notification: heart rate, %1 is the number</extracomment>
+        <translation>%1 bpm</translation>
+    </message>
+    <message>
+        <source>%1 mph</source>
+        <extracomment>Android notification: speed in miles per hour, %1 is the number</extracomment>
+        <translation>%1 mph</translation>
+    </message>
+    <message>
+        <source>%1 km/h</source>
+        <extracomment>Android notification: speed in kilometers per hour, %1 is the number</extracomment>
+        <translation>%1 km/h</translation>
+    </message>
+    <message>
+        <source>%1 mi</source>
+        <extracomment>Android notification: distance in miles, %1 is the number</extracomment>
+        <translation>%1 ไมล์</translation>
+    </message>
+    <message>
+        <source>%1 km</source>
+        <extracomment>Android notification: distance in kilometers, %1 is the number</extracomment>
+        <translation>%1 กม.</translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <extracomment>Android 16 Live Update: the status bar chip while the workout is paused. At most 7 characters, else the chip shows only the icon</extracomment>
+        <translation>พัก</translation>
+    </message>
+    <message>
         <source>Odometer (m)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5261,6 +5311,90 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation>ตำแหน่งกราฟเพซ</translation>
     </message>
     <message>
+        <source>Elevation</source>
+        <translation>ความสูงสะสม</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>แคลอรี่</translation>
+    </message>
+    <message>
+        <source>Odometer</source>
+        <translation>ระยะทางรวม</translation>
+    </message>
+    <message>
+        <source>Resistance</source>
+        <translation>แรงต้าน</translation>
+    </message>
+    <message>
+        <source>Watt</source>
+        <translation>กำลัง</translation>
+    </message>
+    <message>
+        <source>Weight Loss</source>
+        <translation>น้ำหนักที่ลดลง</translation>
+    </message>
+    <message>
+        <source>AVG Watt</source>
+        <translation>กำลังเฉลี่ย</translation>
+    </message>
+    <message>
+        <source>FTP</source>
+        <translation>FTP</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>พัดลม</translation>
+    </message>
+    <message>
+        <source>Jouls</source>
+        <translation>งาน (kJ)</translation>
+    </message>
+    <message>
+        <source>Lap Elapsed</source>
+        <translation>เวลารอบ</translation>
+    </message>
+    <message>
+        <source>Elapsed</source>
+        <translation>เวลาที่ผ่านไป</translation>
+    </message>
+    <message>
+        <source>Moving Time</source>
+        <translation>เวลาเคลื่อนที่</translation>
+    </message>
+    <message>
+        <source>Peloton Offset</source>
+        <translation>การเลื่อนเวลา Peloton</translation>
+    </message>
+    <message>
+        <source>Date Time</source>
+        <translation>นาฬิกา</translation>
+    </message>
+    <message>
+        <source>Target Resistance</source>
+        <translation>แรงต้านเป้าหมาย</translation>
+    </message>
+    <message>
+        <source>Target Peloton Resistance</source>
+        <translation>แรงต้าน Peloton เป้าหมาย</translation>
+    </message>
+    <message>
+        <source>Target Cadence</source>
+        <translation>แคเดนซ์เป้าหมาย</translation>
+    </message>
+    <message>
+        <source>Target Power</source>
+        <translation>กำลังเป้าหมาย</translation>
+    </message>
+    <message>
+        <source>Gear</source>
+        <translation>เกียร์</translation>
+    </message>
+    <message>
+        <source>Watt/Kg</source>
+        <translation>W/kg</translation>
+    </message>
+    <message>
         <source>Reset all</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6184,6 +6318,14 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Android Live Update Metric:</source>
+        <translation>ค่าที่แสดงใน Live Update (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: the metric shown in the status bar chip of the QZ notification during a workout. Without a value (for example no heart rate sensor) the chip shows the workout time. Default is Heart Rate.</source>
+        <translation>Android 16 ขึ้นไป: ค่าที่แสดงในชิปของการแจ้งเตือน QZ บนแถบสถานะระหว่างการออกกำลังกาย หากไม่มีค่า (เช่น ไม่มีเซ็นเซอร์วัดชีพจร) ชิปจะแสดงเวลาออกกำลังกาย ค่าเริ่มต้นคืออัตราการเต้นของหัวใจ</translation>
+    </message>
+    <message>
         <source>UI Themes</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6875,7 +7017,7 @@ Please enter it below:</source>
     </message>
     <message>
         <source>Inclination</source>
-        <translation type="unfinished"></translation>
+        <translation>ความชัน</translation>
     </message>
     <message>
         <source>Echelon Options</source>
@@ -8442,6 +8584,14 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>FitShow Rower</source>
+        <translation>เครื่องกรรเชียงบก FitShow</translation>
+    </message>
+    <message>
+        <source>Use the proprietary FitShow rower protocol for devices whose name starts with FS-. This takes precedence over other FS- device options.</source>
+        <translation>ใช้โปรโตคอลเฉพาะของเครื่องกรรเชียงบก FitShow กับอุปกรณ์ที่ชื่อขึ้นต้นด้วย FS- การตั้งค่านี้มีลำดับความสำคัญสูงกว่าตัวเลือกอื่นสำหรับอุปกรณ์ FS-</translation>
+    </message>
+    <message>
         <source>WaterRower USB</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8575,7 +8725,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Speed</source>
-        <translation type="unfinished"></translation>
+        <translation>ความเร็ว</translation>
     </message>
     <message>
         <source>QZ controls your treadmill or bike to keep you within a chosen Heart Rate Zone. The global PID HR actuator setting selects speed or inclination for treadmills; a workout interval can override it in the Workout Editor. The PID HR tile changes only the target HR zone.</source>
@@ -8655,7 +8805,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Heart Rate</source>
-        <translation type="unfinished"></translation>
+        <translation>อัตราการเต้นของหัวใจ</translation>
     </message>
     <message>
         <source>Resistance vs Target Resistance</source>
@@ -8663,11 +8813,11 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Peloton Resistance</source>
-        <translation type="unfinished"></translation>
+        <translation>แรงต้าน Peloton</translation>
     </message>
     <message>
         <source>Cadence</source>
-        <translation type="unfinished"></translation>
+        <translation>แคเดนซ์</translation>
     </message>
     <message>
         <source>Power Distribution</source>

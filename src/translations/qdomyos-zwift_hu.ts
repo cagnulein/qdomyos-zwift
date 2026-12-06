@@ -4145,6 +4145,56 @@ Az első indításkor ez eltarthat néhány pillanatig.</translation>
         <translation>Az Android 30&#xa0;s alatt 5 Bluetooth-keresést engedélyez, a következő %1 s múlva indul.</translation>
     </message>
     <message>
+        <source>paused</source>
+        <extracomment>Android notification: the workout is paused (title: machine name, state, time)</extracomment>
+        <translation>szüneteltetve</translation>
+    </message>
+    <message>
+        <source>stopped</source>
+        <extracomment>Android notification: the workout is stopped (title: machine name, state, time)</extracomment>
+        <translation>leállítva</translation>
+    </message>
+    <message>
+        <source>in progress</source>
+        <extracomment>Android notification: the workout is going on (title: machine name, state; the system shows the time)</extracomment>
+        <translation>folyamatban</translation>
+    </message>
+    <message>
+        <source>%1 W</source>
+        <extracomment>Android notification: power, %1 is the number</extracomment>
+        <translation>%1 W</translation>
+    </message>
+    <message>
+        <source>%1 bpm</source>
+        <extracomment>Android notification: heart rate, %1 is the number</extracomment>
+        <translation>%1 bpm</translation>
+    </message>
+    <message>
+        <source>%1 mph</source>
+        <extracomment>Android notification: speed in miles per hour, %1 is the number</extracomment>
+        <translation>%1 mph</translation>
+    </message>
+    <message>
+        <source>%1 km/h</source>
+        <extracomment>Android notification: speed in kilometers per hour, %1 is the number</extracomment>
+        <translation>%1 km/h</translation>
+    </message>
+    <message>
+        <source>%1 mi</source>
+        <extracomment>Android notification: distance in miles, %1 is the number</extracomment>
+        <translation>%1 mi</translation>
+    </message>
+    <message>
+        <source>%1 km</source>
+        <extracomment>Android notification: distance in kilometers, %1 is the number</extracomment>
+        <translation>%1 km</translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <extracomment>Android 16 Live Update: the status bar chip while the workout is paused. At most 7 characters, else the chip shows only the icon</extracomment>
+        <translation>Szünet</translation>
+    </message>
+    <message>
         <source>Odometer (m)</source>
         <translation>Össztáv (m)</translation>
     </message>
@@ -5436,6 +5486,90 @@ Engedélyezi, hogy a QZ módosítsa ezt az értéket?
         <translation>Tempódiagram helye</translation>
     </message>
     <message>
+        <source>Elevation</source>
+        <translation>Szintemelkedés</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>Kalória</translation>
+    </message>
+    <message>
+        <source>Odometer</source>
+        <translation>Össztáv</translation>
+    </message>
+    <message>
+        <source>Resistance</source>
+        <translation>Ellenállás</translation>
+    </message>
+    <message>
+        <source>Watt</source>
+        <translation>Watt</translation>
+    </message>
+    <message>
+        <source>Weight Loss</source>
+        <translation>Fogyás</translation>
+    </message>
+    <message>
+        <source>AVG Watt</source>
+        <translation>Átlagos watt</translation>
+    </message>
+    <message>
+        <source>FTP</source>
+        <translation>FTP</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Ventilátor</translation>
+    </message>
+    <message>
+        <source>Jouls</source>
+        <translation>Összes munka (kJ)</translation>
+    </message>
+    <message>
+        <source>Lap Elapsed</source>
+        <translation>Köridő</translation>
+    </message>
+    <message>
+        <source>Elapsed</source>
+        <translation>Eltelt idő</translation>
+    </message>
+    <message>
+        <source>Moving Time</source>
+        <translation>Mozgásidő</translation>
+    </message>
+    <message>
+        <source>Peloton Offset</source>
+        <translation>Peloton-eltolás</translation>
+    </message>
+    <message>
+        <source>Date Time</source>
+        <translation>Óra</translation>
+    </message>
+    <message>
+        <source>Target Resistance</source>
+        <translation>Célellenállás</translation>
+    </message>
+    <message>
+        <source>Target Peloton Resistance</source>
+        <translation>Peloton-célellenállás</translation>
+    </message>
+    <message>
+        <source>Target Cadence</source>
+        <translation>Célkadencia</translation>
+    </message>
+    <message>
+        <source>Target Power</source>
+        <translation>Célteljesítmény</translation>
+    </message>
+    <message>
+        <source>Gear</source>
+        <translation>Fokozat</translation>
+    </message>
+    <message>
+        <source>Watt/Kg</source>
+        <translation>Watt/kg</translation>
+    </message>
+    <message>
         <source>Reset all</source>
         <translation>Összes visszaállítása</translation>
     </message>
@@ -6395,6 +6529,14 @@ Engedélyezi, hogy a QZ módosítsa ezt az értéket?
     <message>
         <source>iOS only: choose which two metrics are shown in the compact Dynamic Island bar for Live Activities. Default is Heart Rate on the left and Watt on the right.</source>
         <translation>Csak iOS: válassza ki, melyik két mérőszám jelenjen meg az Élő tevékenységek kompakt Dynamic Island sávján. Alapértelmezett: bal oldalon Pulzus, jobb oldalon Watt.</translation>
+    </message>
+    <message>
+        <source>Android Live Update Metric:</source>
+        <translation>Live Update mérőszám (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: the metric shown in the status bar chip of the QZ notification during a workout. Without a value (for example no heart rate sensor) the chip shows the workout time. Default is Heart Rate.</source>
+        <translation>Android 16 és újabb: az edzés közben a QZ-értesítés állapotsori chipjében megjelenő mérőszám. Érték nélkül (például pulzusmérő nélkül) a chip az edzésidőt mutatja. Alapértelmezés: pulzus.</translation>
     </message>
     <message>
         <source>UI Themes</source>
@@ -8674,6 +8816,14 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
     <message>
         <source>Flow Fitness Runner DTM2000i</source>
         <translation>Flow Fitness Runner DTM2000i</translation>
+    </message>
+    <message>
+        <source>FitShow Rower</source>
+        <translation>FitShow evezőgép</translation>
+    </message>
+    <message>
+        <source>Use the proprietary FitShow rower protocol for devices whose name starts with FS-. This takes precedence over other FS- device options.</source>
+        <translation>Az FS- kezdetű nevű eszközökhöz a FitShow saját evezőgép-protokollját használja. Ez a beállítás elsőbbséget élvez az FS- eszközök többi beállításával szemben.</translation>
     </message>
     <message>
         <source>WaterRower USB</source>

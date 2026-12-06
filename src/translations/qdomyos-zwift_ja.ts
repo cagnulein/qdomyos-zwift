@@ -4233,6 +4233,56 @@ This may take a few moments on first startup.</source>
         <translation>AndroidではBluetooth検索は30秒間に5回までです。次の検索は%1秒後に始まります</translation>
     </message>
     <message>
+        <source>paused</source>
+        <extracomment>Android notification: the workout is paused (title: machine name, state, time)</extracomment>
+        <translation>一時停止中</translation>
+    </message>
+    <message>
+        <source>stopped</source>
+        <extracomment>Android notification: the workout is stopped (title: machine name, state, time)</extracomment>
+        <translation>停止</translation>
+    </message>
+    <message>
+        <source>in progress</source>
+        <extracomment>Android notification: the workout is going on (title: machine name, state; the system shows the time)</extracomment>
+        <translation>実行中</translation>
+    </message>
+    <message>
+        <source>%1 W</source>
+        <extracomment>Android notification: power, %1 is the number</extracomment>
+        <translation>%1 W</translation>
+    </message>
+    <message>
+        <source>%1 bpm</source>
+        <extracomment>Android notification: heart rate, %1 is the number</extracomment>
+        <translation>%1 bpm</translation>
+    </message>
+    <message>
+        <source>%1 mph</source>
+        <extracomment>Android notification: speed in miles per hour, %1 is the number</extracomment>
+        <translation>%1 mph</translation>
+    </message>
+    <message>
+        <source>%1 km/h</source>
+        <extracomment>Android notification: speed in kilometers per hour, %1 is the number</extracomment>
+        <translation>%1 km/h</translation>
+    </message>
+    <message>
+        <source>%1 mi</source>
+        <extracomment>Android notification: distance in miles, %1 is the number</extracomment>
+        <translation>%1 mi</translation>
+    </message>
+    <message>
+        <source>%1 km</source>
+        <extracomment>Android notification: distance in kilometers, %1 is the number</extracomment>
+        <translation>%1 km</translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <extracomment>Android 16 Live Update: the status bar chip while the workout is paused. At most 7 characters, else the chip shows only the icon</extracomment>
+        <translation>一時停止</translation>
+    </message>
+    <message>
         <source>Great workout!</source>
         <translation>お疲れさまでした！</translation>
     </message>
@@ -6709,6 +6759,14 @@ QZ がこの値を変更することを許可しますか？
         <translation>iOSのみ：ライブアクティビティのコンパクトなDynamic Islandバーに表示する2つのメトリクスを選択します。デフォルトは左に心拍数、右にワットです。</translation>
     </message>
     <message>
+        <source>Android Live Update Metric:</source>
+        <translation>Live Update の指標 (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: the metric shown in the status bar chip of the QZ notification during a workout. Without a value (for example no heart rate sensor) the chip shows the workout time. Default is Heart Rate.</source>
+        <translation>Android 16 以降: ワークアウト中にステータスバーの QZ 通知チップに表示する指標。値がない場合（心拍センサーがないなど）はワークアウト時間を表示します。既定値は心拍数です。</translation>
+    </message>
+    <message>
         <source>Please choose a color</source>
         <translation>色を選択してください</translation>
     </message>
@@ -6739,6 +6797,90 @@ QZ がこの値を変更することを許可しますか？
     <message>
         <source>km/h</source>
         <translation>km/h</translation>
+    </message>
+    <message>
+        <source>Elevation</source>
+        <translation>獲得標高（上り）</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>カロリー</translation>
+    </message>
+    <message>
+        <source>Odometer</source>
+        <translation>総走行距離（オドメーター）</translation>
+    </message>
+    <message>
+        <source>Resistance</source>
+        <translation>負荷レベル</translation>
+    </message>
+    <message>
+        <source>Watt</source>
+        <translation>ワット</translation>
+    </message>
+    <message>
+        <source>Weight Loss</source>
+        <translation>減量</translation>
+    </message>
+    <message>
+        <source>AVG Watt</source>
+        <translation>平均ワット</translation>
+    </message>
+    <message>
+        <source>FTP</source>
+        <translation>FTP</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>ファン</translation>
+    </message>
+    <message>
+        <source>Jouls</source>
+        <translation>キロジュール</translation>
+    </message>
+    <message>
+        <source>Lap Elapsed</source>
+        <translation>ラップ経過時間</translation>
+    </message>
+    <message>
+        <source>Elapsed</source>
+        <translation>経過時間</translation>
+    </message>
+    <message>
+        <source>Moving Time</source>
+        <translation>移動時間</translation>
+    </message>
+    <message>
+        <source>Peloton Offset</source>
+        <translation>Pelotonの時間のずれ</translation>
+    </message>
+    <message>
+        <source>Date Time</source>
+        <translation>現在時刻</translation>
+    </message>
+    <message>
+        <source>Target Resistance</source>
+        <translation>目標負荷</translation>
+    </message>
+    <message>
+        <source>Target Peloton Resistance</source>
+        <translation>目標Peloton負荷</translation>
+    </message>
+    <message>
+        <source>Target Cadence</source>
+        <translation>目標ケイデンス</translation>
+    </message>
+    <message>
+        <source>Target Power</source>
+        <translation>目標パワー（W）</translation>
+    </message>
+    <message>
+        <source>Gear</source>
+        <translation>ギア</translation>
+    </message>
+    <message>
+        <source>Watt/Kg</source>
+        <translation>ワット/kg</translation>
     </message>
     <message>
         <source>Reset section?</source>
@@ -7867,6 +8009,14 @@ Please enter it below:</source>
     <message>
         <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
         <translation>QZをFTMSローイングマシンに強制接続できます。不明な場合は、これを無効のままにして、QZサポートにメールしてください。初期設定は「無効」です。</translation>
+    </message>
+    <message>
+        <source>FitShow Rower</source>
+        <translation>FitShow ローイングマシン</translation>
+    </message>
+    <message>
+        <source>Use the proprietary FitShow rower protocol for devices whose name starts with FS-. This takes precedence over other FS- device options.</source>
+        <translation>名前が FS- で始まる機器に FitShow 独自のローイングマシン用プロトコルを使用します。この設定は、FS- 機器の他の設定より優先されます。</translation>
     </message>
     <message>
         <source>WaterRower USB</source>

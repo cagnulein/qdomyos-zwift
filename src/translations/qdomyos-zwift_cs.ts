@@ -4161,6 +4161,56 @@ Při prvním spuštění to může chvíli trvat.</translation>
         <translation>Android povoluje 5 hledání Bluetooth za 30 s, další začne za %1 s</translation>
     </message>
     <message>
+        <source>paused</source>
+        <extracomment>Android notification: the workout is paused (title: machine name, state, time)</extracomment>
+        <translation>pozastaveno</translation>
+    </message>
+    <message>
+        <source>stopped</source>
+        <extracomment>Android notification: the workout is stopped (title: machine name, state, time)</extracomment>
+        <translation>zastaveno</translation>
+    </message>
+    <message>
+        <source>in progress</source>
+        <extracomment>Android notification: the workout is going on (title: machine name, state; the system shows the time)</extracomment>
+        <translation>probíhá</translation>
+    </message>
+    <message>
+        <source>%1 W</source>
+        <extracomment>Android notification: power, %1 is the number</extracomment>
+        <translation>%1 W</translation>
+    </message>
+    <message>
+        <source>%1 bpm</source>
+        <extracomment>Android notification: heart rate, %1 is the number</extracomment>
+        <translation>%1 bpm</translation>
+    </message>
+    <message>
+        <source>%1 mph</source>
+        <extracomment>Android notification: speed in miles per hour, %1 is the number</extracomment>
+        <translation>%1 mph</translation>
+    </message>
+    <message>
+        <source>%1 km/h</source>
+        <extracomment>Android notification: speed in kilometers per hour, %1 is the number</extracomment>
+        <translation>%1 km/h</translation>
+    </message>
+    <message>
+        <source>%1 mi</source>
+        <extracomment>Android notification: distance in miles, %1 is the number</extracomment>
+        <translation>%1 mi</translation>
+    </message>
+    <message>
+        <source>%1 km</source>
+        <extracomment>Android notification: distance in kilometers, %1 is the number</extracomment>
+        <translation>%1 km</translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <extracomment>Android 16 Live Update: the status bar chip while the workout is paused. At most 7 characters, else the chip shows only the icon</extracomment>
+        <translation>Pauza</translation>
+    </message>
+    <message>
         <source>Odometer (m)</source>
         <translation>Celk. vzdál. (m)</translation>
     </message>
@@ -5460,6 +5510,90 @@ Povolit QZ tuto hodnotu měnit?
         <translation>Pozice grafu tempa</translation>
     </message>
     <message>
+        <source>Elevation</source>
+        <translation>Převýšení</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>Kalorie</translation>
+    </message>
+    <message>
+        <source>Odometer</source>
+        <translation>Celková vzdálenost</translation>
+    </message>
+    <message>
+        <source>Resistance</source>
+        <translation>Odpor</translation>
+    </message>
+    <message>
+        <source>Watt</source>
+        <translation>Výkon</translation>
+    </message>
+    <message>
+        <source>Weight Loss</source>
+        <translation>Úbytek hmotnosti</translation>
+    </message>
+    <message>
+        <source>AVG Watt</source>
+        <translation>Prům. výkon</translation>
+    </message>
+    <message>
+        <source>FTP</source>
+        <translation>FTP</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Ventilátor</translation>
+    </message>
+    <message>
+        <source>Jouls</source>
+        <translation>Práce (kJ)</translation>
+    </message>
+    <message>
+        <source>Lap Elapsed</source>
+        <translation>Čas okruhu</translation>
+    </message>
+    <message>
+        <source>Elapsed</source>
+        <translation>Uplynulý čas</translation>
+    </message>
+    <message>
+        <source>Moving Time</source>
+        <translation>Čas v pohybu</translation>
+    </message>
+    <message>
+        <source>Peloton Offset</source>
+        <translation>Časový posun Peloton</translation>
+    </message>
+    <message>
+        <source>Date Time</source>
+        <translation>Hodiny</translation>
+    </message>
+    <message>
+        <source>Target Resistance</source>
+        <translation>Cílový odpor</translation>
+    </message>
+    <message>
+        <source>Target Peloton Resistance</source>
+        <translation>Cílový odpor Peloton</translation>
+    </message>
+    <message>
+        <source>Target Cadence</source>
+        <translation>Cílová kadence</translation>
+    </message>
+    <message>
+        <source>Target Power</source>
+        <translation>Cílový výkon</translation>
+    </message>
+    <message>
+        <source>Gear</source>
+        <translation>Převod</translation>
+    </message>
+    <message>
+        <source>Watt/Kg</source>
+        <translation>W/kg</translation>
+    </message>
+    <message>
         <source>Reset all</source>
         <translation>Obnovit vše</translation>
     </message>
@@ -6435,6 +6569,14 @@ Povolit QZ tuto hodnotu měnit?
     <message>
         <source>iOS only: choose which two metrics are shown in the compact Dynamic Island bar for Live Activities. Default is Heart Rate on the left and Watt on the right.</source>
         <translation>Jen iOS: vyberte dva údaje pro kompaktní lištu Dynamic Island v Live Activities. Výchozí: tep vlevo a výkon vpravo.</translation>
+    </message>
+    <message>
+        <source>Android Live Update Metric:</source>
+        <translation>Metrika Live Update (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: the metric shown in the status bar chip of the QZ notification during a workout. Without a value (for example no heart rate sensor) the chip shows the workout time. Default is Heart Rate.</source>
+        <translation>Android 16 a novější: metrika zobrazená v čipu oznámení QZ na stavovém řádku během tréninku. Bez hodnoty (například bez snímače tepové frekvence) čip zobrazuje čas tréninku. Výchozí je tepová frekvence.</translation>
     </message>
     <message>
         <source>UI Themes</source>
@@ -8722,6 +8864,14 @@ Výchozí: A = -0.96, B = 1.33</translation>
     <message>
         <source>Flow Fitness Runner DTM2000i</source>
         <translation>Flow Fitness Runner DTM2000i</translation>
+    </message>
+    <message>
+        <source>FitShow Rower</source>
+        <translation>Veslovací trenažér FitShow</translation>
+    </message>
+    <message>
+        <source>Use the proprietary FitShow rower protocol for devices whose name starts with FS-. This takes precedence over other FS- device options.</source>
+        <translation>Pro zařízení s názvem začínajícím na FS- použije proprietární protokol FitShow pro veslovací trenažéry. Tato volba má přednost před ostatními možnostmi pro zařízení FS-.</translation>
     </message>
     <message>
         <source>WaterRower USB</source>

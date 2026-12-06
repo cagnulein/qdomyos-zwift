@@ -20,6 +20,14 @@ If the Click changes resistance in QZ but the gear shown inside MyWhoosh does no
 
 If MyWhoosh does not discover the OpenBikeControl service at all, verify local-network permissions, that both devices are on the same network, and then restart both QZ and MyWhoosh before collecting a QZ debug log.
 
+## QZ detects my Domyos knob movements, but MyWhoosh's gear number does not change. What should I check?
+
+If **MyWhoosh Link / OpenBikeControl** is connected, **Change gears using knob** is enabled and **Align Gear** is off, set **Settings > Bike Options > Gears Gain** to **1.0**, then test individual up/down steps.
+
+In this mode, QZ rounds each gear-change amount to a whole-number count of MyWhoosh shift events. A fractional change such as **0.25** rounds to zero, so no event is sent. A rider explicitly confirmed that MyWhoosh's gear number began changing after setting the gain to 1.0. That confirms shift delivery, not the physical resistance response, which should be checked separately.
+
+This applies to forwarding shifts to MyWhoosh, not QZ-local virtual gearing, where fractional gain can be intentional.
+
 ## Can I use QZ's own virtual gears with Zwift Ride and KICKR CORE in MyWhoosh, instead of MyWhoosh's MyShift?
 
 Yes. This is a different configuration from the OpenBikeControl setup above: QZ owns the gear number and applies the resistance change to the physical trainer.

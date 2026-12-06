@@ -4104,6 +4104,56 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>paused</source>
+        <extracomment>Android notification: the workout is paused (title: machine name, state, time)</extracomment>
+        <translation>en pausa</translation>
+    </message>
+    <message>
+        <source>stopped</source>
+        <extracomment>Android notification: the workout is stopped (title: machine name, state, time)</extracomment>
+        <translation>aturat</translation>
+    </message>
+    <message>
+        <source>in progress</source>
+        <extracomment>Android notification: the workout is going on (title: machine name, state; the system shows the time)</extracomment>
+        <translation>en curs</translation>
+    </message>
+    <message>
+        <source>%1 W</source>
+        <extracomment>Android notification: power, %1 is the number</extracomment>
+        <translation>%1 W</translation>
+    </message>
+    <message>
+        <source>%1 bpm</source>
+        <extracomment>Android notification: heart rate, %1 is the number</extracomment>
+        <translation>%1 ppm</translation>
+    </message>
+    <message>
+        <source>%1 mph</source>
+        <extracomment>Android notification: speed in miles per hour, %1 is the number</extracomment>
+        <translation>%1 mph</translation>
+    </message>
+    <message>
+        <source>%1 km/h</source>
+        <extracomment>Android notification: speed in kilometers per hour, %1 is the number</extracomment>
+        <translation>%1 km/h</translation>
+    </message>
+    <message>
+        <source>%1 mi</source>
+        <extracomment>Android notification: distance in miles, %1 is the number</extracomment>
+        <translation>%1 mi</translation>
+    </message>
+    <message>
+        <source>%1 km</source>
+        <extracomment>Android notification: distance in kilometers, %1 is the number</extracomment>
+        <translation>%1 km</translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <extracomment>Android 16 Live Update: the status bar chip while the workout is paused. At most 7 characters, else the chip shows only the icon</extracomment>
+        <translation>Pausa</translation>
+    </message>
+    <message>
         <source>Odometer (m)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5261,6 +5311,90 @@ Si tries No, QZ activa Without Wheel Diameter Protocol (Configuració &gt; Opcio
         <translation>Posició del gràfic de ritme</translation>
     </message>
     <message>
+        <source>Elevation</source>
+        <translation>Desnivell positiu</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>Calories</translation>
+    </message>
+    <message>
+        <source>Odometer</source>
+        <translation>Distància total</translation>
+    </message>
+    <message>
+        <source>Resistance</source>
+        <translation>Resistència</translation>
+    </message>
+    <message>
+        <source>Watt</source>
+        <translation>Potència</translation>
+    </message>
+    <message>
+        <source>Weight Loss</source>
+        <translation>Pèrdua de pes</translation>
+    </message>
+    <message>
+        <source>AVG Watt</source>
+        <translation>Potència mitjana</translation>
+    </message>
+    <message>
+        <source>FTP</source>
+        <translation>FTP</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Ventilador</translation>
+    </message>
+    <message>
+        <source>Jouls</source>
+        <translation>Treball (kJ)</translation>
+    </message>
+    <message>
+        <source>Lap Elapsed</source>
+        <translation>Temps de volta</translation>
+    </message>
+    <message>
+        <source>Elapsed</source>
+        <translation>Temps transcorregut</translation>
+    </message>
+    <message>
+        <source>Moving Time</source>
+        <translation>Temps en moviment</translation>
+    </message>
+    <message>
+        <source>Peloton Offset</source>
+        <translation>Desfasament de Peloton</translation>
+    </message>
+    <message>
+        <source>Date Time</source>
+        <translation>Rellotge</translation>
+    </message>
+    <message>
+        <source>Target Resistance</source>
+        <translation>Resistència objectiu</translation>
+    </message>
+    <message>
+        <source>Target Peloton Resistance</source>
+        <translation>Resistència Peloton objectiu</translation>
+    </message>
+    <message>
+        <source>Target Cadence</source>
+        <translation>Cadència objectiu</translation>
+    </message>
+    <message>
+        <source>Target Power</source>
+        <translation>Potència objectiu</translation>
+    </message>
+    <message>
+        <source>Gear</source>
+        <translation>Marxa</translation>
+    </message>
+    <message>
+        <source>Watt/Kg</source>
+        <translation>W/kg</translation>
+    </message>
+    <message>
         <source>Reset all</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6184,6 +6318,14 @@ Si tries No, QZ activa Without Wheel Diameter Protocol (Configuració &gt; Opcio
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Android Live Update Metric:</source>
+        <translation>Mètrica del Live Update (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: the metric shown in the status bar chip of the QZ notification during a workout. Without a value (for example no heart rate sensor) the chip shows the workout time. Default is Heart Rate.</source>
+        <translation>Android 16 i posteriors: la mètrica que es mostra al xip de la notificació de QZ a la barra d'estat durant un entrenament. Sense valor (per exemple, sense sensor de freqüència cardíaca) el xip mostra el temps de l'entrenament. Per defecte, la freqüència cardíaca.</translation>
+    </message>
+    <message>
         <source>UI Themes</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6875,7 +7017,7 @@ Please enter it below:</source>
     </message>
     <message>
         <source>Inclination</source>
-        <translation type="unfinished"></translation>
+        <translation>Inclinació</translation>
     </message>
     <message>
         <source>Echelon Options</source>
@@ -8442,6 +8584,14 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>FitShow Rower</source>
+        <translation>Rem FitShow</translation>
+    </message>
+    <message>
+        <source>Use the proprietary FitShow rower protocol for devices whose name starts with FS-. This takes precedence over other FS- device options.</source>
+        <translation>Fes servir el protocol propietari de rem FitShow per als dispositius amb un nom que comença per FS-. Aquesta opció té prioritat sobre les altres opcions de dispositius FS-.</translation>
+    </message>
+    <message>
         <source>WaterRower USB</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8575,7 +8725,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Speed</source>
-        <translation type="unfinished"></translation>
+        <translation>Velocitat</translation>
     </message>
     <message>
         <source>QZ controls your treadmill or bike to keep you within a chosen Heart Rate Zone. The global PID HR actuator setting selects speed or inclination for treadmills; a workout interval can override it in the Workout Editor. The PID HR tile changes only the target HR zone.</source>
@@ -8655,7 +8805,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Heart Rate</source>
-        <translation type="unfinished"></translation>
+        <translation>Freqüència cardíaca</translation>
     </message>
     <message>
         <source>Resistance vs Target Resistance</source>
@@ -8663,11 +8813,11 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Peloton Resistance</source>
-        <translation type="unfinished"></translation>
+        <translation>Resistència Peloton</translation>
     </message>
     <message>
         <source>Cadence</source>
-        <translation type="unfinished"></translation>
+        <translation>Cadència</translation>
     </message>
     <message>
         <source>Power Distribution</source>

@@ -4161,6 +4161,56 @@ This may take a few moments on first startup.</source>
         <translation>Android는 30초 동안 Bluetooth 검색을 5번까지 허용합니다. 다음 검색은 %1초 후에 시작됩니다</translation>
     </message>
     <message>
+        <source>paused</source>
+        <extracomment>Android notification: the workout is paused (title: machine name, state, time)</extracomment>
+        <translation>일시 중지됨</translation>
+    </message>
+    <message>
+        <source>stopped</source>
+        <extracomment>Android notification: the workout is stopped (title: machine name, state, time)</extracomment>
+        <translation>정지됨</translation>
+    </message>
+    <message>
+        <source>in progress</source>
+        <extracomment>Android notification: the workout is going on (title: machine name, state; the system shows the time)</extracomment>
+        <translation>진행 중</translation>
+    </message>
+    <message>
+        <source>%1 W</source>
+        <extracomment>Android notification: power, %1 is the number</extracomment>
+        <translation>%1 W</translation>
+    </message>
+    <message>
+        <source>%1 bpm</source>
+        <extracomment>Android notification: heart rate, %1 is the number</extracomment>
+        <translation>%1 bpm</translation>
+    </message>
+    <message>
+        <source>%1 mph</source>
+        <extracomment>Android notification: speed in miles per hour, %1 is the number</extracomment>
+        <translation>%1 mph</translation>
+    </message>
+    <message>
+        <source>%1 km/h</source>
+        <extracomment>Android notification: speed in kilometers per hour, %1 is the number</extracomment>
+        <translation>%1 km/h</translation>
+    </message>
+    <message>
+        <source>%1 mi</source>
+        <extracomment>Android notification: distance in miles, %1 is the number</extracomment>
+        <translation>%1 mi</translation>
+    </message>
+    <message>
+        <source>%1 km</source>
+        <extracomment>Android notification: distance in kilometers, %1 is the number</extracomment>
+        <translation>%1 km</translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <extracomment>Android 16 Live Update: the status bar chip while the workout is paused. At most 7 characters, else the chip shows only the icon</extracomment>
+        <translation>일시정지</translation>
+    </message>
+    <message>
         <source>Odometer (m)</source>
         <translation>총 거리 (m)</translation>
     </message>
@@ -5460,6 +5510,90 @@ QZ가 이 값을 변경하도록 허용하시겠습니까?
         <translation>페이스 그래프 위치</translation>
     </message>
     <message>
+        <source>Elevation</source>
+        <translation>상승 고도</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>칼로리</translation>
+    </message>
+    <message>
+        <source>Odometer</source>
+        <translation>총 거리</translation>
+    </message>
+    <message>
+        <source>Resistance</source>
+        <translation>저항</translation>
+    </message>
+    <message>
+        <source>Watt</source>
+        <translation>파워</translation>
+    </message>
+    <message>
+        <source>Weight Loss</source>
+        <translation>체중 감소</translation>
+    </message>
+    <message>
+        <source>AVG Watt</source>
+        <translation>평균 파워</translation>
+    </message>
+    <message>
+        <source>FTP</source>
+        <translation>FTP</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>선풍기</translation>
+    </message>
+    <message>
+        <source>Jouls</source>
+        <translation>킬로줄</translation>
+    </message>
+    <message>
+        <source>Lap Elapsed</source>
+        <translation>랩 경과 시간</translation>
+    </message>
+    <message>
+        <source>Elapsed</source>
+        <translation>경과 시간</translation>
+    </message>
+    <message>
+        <source>Moving Time</source>
+        <translation>이동 시간</translation>
+    </message>
+    <message>
+        <source>Peloton Offset</source>
+        <translation>Peloton 시간 보정</translation>
+    </message>
+    <message>
+        <source>Date Time</source>
+        <translation>시간</translation>
+    </message>
+    <message>
+        <source>Target Resistance</source>
+        <translation>목표 저항</translation>
+    </message>
+    <message>
+        <source>Target Peloton Resistance</source>
+        <translation>목표 Peloton 저항</translation>
+    </message>
+    <message>
+        <source>Target Cadence</source>
+        <translation>목표 케이던스</translation>
+    </message>
+    <message>
+        <source>Target Power</source>
+        <translation>목표 파워</translation>
+    </message>
+    <message>
+        <source>Gear</source>
+        <translation>기어</translation>
+    </message>
+    <message>
+        <source>Watt/Kg</source>
+        <translation>W/kg</translation>
+    </message>
+    <message>
         <source>Reset all</source>
         <translation>모두 초기화</translation>
     </message>
@@ -6435,6 +6569,14 @@ QZ가 이 값을 변경하도록 허용하시겠습니까?
     <message>
         <source>iOS only: choose which two metrics are shown in the compact Dynamic Island bar for Live Activities. Default is Heart Rate on the left and Watt on the right.</source>
         <translation>iOS 전용: 실시간 현황의 간략한 Dynamic Island 막대에 표시할 지표 두 개를 선택하세요. 기본값: 왼쪽 심박수, 오른쪽 파워.</translation>
+    </message>
+    <message>
+        <source>Android Live Update Metric:</source>
+        <translation>Live Update 지표 (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: the metric shown in the status bar chip of the QZ notification during a workout. Without a value (for example no heart rate sensor) the chip shows the workout time. Default is Heart Rate.</source>
+        <translation>Android 16 이상: 운동 중 상태 표시줄의 QZ 알림 칩에 표시되는 지표입니다. 값이 없으면(예: 심박 센서 없음) 칩에 운동 시간이 표시됩니다. 기본값은 심박수입니다.</translation>
     </message>
     <message>
         <source>UI Themes</source>
@@ -8722,6 +8864,14 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
     <message>
         <source>Flow Fitness Runner DTM2000i</source>
         <translation>Flow Fitness Runner DTM2000i</translation>
+    </message>
+    <message>
+        <source>FitShow Rower</source>
+        <translation>FitShow 로잉 머신</translation>
+    </message>
+    <message>
+        <source>Use the proprietary FitShow rower protocol for devices whose name starts with FS-. This takes precedence over other FS- device options.</source>
+        <translation>이름이 FS-로 시작하는 기기에 FitShow의 독자적인 로잉 머신 프로토콜을 사용합니다. 이 설정은 FS- 기기의 다른 옵션보다 우선합니다.</translation>
     </message>
     <message>
         <source>WaterRower USB</source>

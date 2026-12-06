@@ -4233,6 +4233,56 @@ Isso pode levar alguns instantes na primeira inicialização.</translation>
         <translation>O Android permite 5 pesquisas Bluetooth em 30 s, a próxima começa em %1 s</translation>
     </message>
     <message>
+        <source>paused</source>
+        <extracomment>Android notification: the workout is paused (title: machine name, state, time)</extracomment>
+        <translation>em pausa</translation>
+    </message>
+    <message>
+        <source>stopped</source>
+        <extracomment>Android notification: the workout is stopped (title: machine name, state, time)</extracomment>
+        <translation>parado</translation>
+    </message>
+    <message>
+        <source>in progress</source>
+        <extracomment>Android notification: the workout is going on (title: machine name, state; the system shows the time)</extracomment>
+        <translation>em curso</translation>
+    </message>
+    <message>
+        <source>%1 W</source>
+        <extracomment>Android notification: power, %1 is the number</extracomment>
+        <translation>%1 W</translation>
+    </message>
+    <message>
+        <source>%1 bpm</source>
+        <extracomment>Android notification: heart rate, %1 is the number</extracomment>
+        <translation>%1 bpm</translation>
+    </message>
+    <message>
+        <source>%1 mph</source>
+        <extracomment>Android notification: speed in miles per hour, %1 is the number</extracomment>
+        <translation>%1 mph</translation>
+    </message>
+    <message>
+        <source>%1 km/h</source>
+        <extracomment>Android notification: speed in kilometers per hour, %1 is the number</extracomment>
+        <translation>%1 km/h</translation>
+    </message>
+    <message>
+        <source>%1 mi</source>
+        <extracomment>Android notification: distance in miles, %1 is the number</extracomment>
+        <translation>%1 mi</translation>
+    </message>
+    <message>
+        <source>%1 km</source>
+        <extracomment>Android notification: distance in kilometers, %1 is the number</extracomment>
+        <translation>%1 km</translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <extracomment>Android 16 Live Update: the status bar chip while the workout is paused. At most 7 characters, else the chip shows only the icon</extracomment>
+        <translation>Pausa</translation>
+    </message>
+    <message>
         <source>Great workout!</source>
         <translation>Ótimo treino!</translation>
     </message>
@@ -6838,6 +6888,14 @@ Permitir que o QZ altere esse valor?
         <translation>Apenas iOS: escolha quais duas métricas serão exibidas na barra compacta da Dynamic Island para Atividades ao Vivo. O padrão é Frequência Cardíaca à esquerda e Potência à direita.</translation>
     </message>
     <message>
+        <source>Android Live Update Metric:</source>
+        <translation>Métrica do Live Update (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: the metric shown in the status bar chip of the QZ notification during a workout. Without a value (for example no heart rate sensor) the chip shows the workout time. Default is Heart Rate.</source>
+        <translation>Android 16 e posterior: a métrica mostrada no chip da notificação do QZ na barra de estado durante um treino. Sem valor (por exemplo, sem sensor de frequência cardíaca) o chip mostra o tempo do treino. Predefinição: frequência cardíaca.</translation>
+    </message>
+    <message>
         <source>Please choose a color</source>
         <translation>Por favor, escolha uma cor</translation>
     </message>
@@ -7817,6 +7875,14 @@ Insira-o abaixo:</translation>
         <translation>Permite conectar o QZ ao seu remo FTMS. Se tiver dúvidas, deixe desativado e contate o suporte do QZ por e-mail. O padrão é desativado.</translation>
     </message>
     <message>
+        <source>FitShow Rower</source>
+        <translation>Remo FitShow</translation>
+    </message>
+    <message>
+        <source>Use the proprietary FitShow rower protocol for devices whose name starts with FS-. This takes precedence over other FS- device options.</source>
+        <translation>Utiliza o protocolo proprietário das máquinas de remo FitShow para dispositivos cujo nome começa por FS-. Esta opção tem prioridade sobre as restantes opções para dispositivos FS-.</translation>
+    </message>
+    <message>
         <source>WaterRower USB</source>
         <translation>WaterRower USB</translation>
     </message>
@@ -8471,6 +8537,90 @@ Padrão: A = -0.96, B = 1.33</translation>
     <message>
         <source>Pace Chart Position</source>
         <translation>Posição do gráfico de ritmo</translation>
+    </message>
+    <message>
+        <source>Elevation</source>
+        <translation>Ganho de Elevação</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>Calorias</translation>
+    </message>
+    <message>
+        <source>Odometer</source>
+        <translation>Odômetro</translation>
+    </message>
+    <message>
+        <source>Resistance</source>
+        <translation>Resistência</translation>
+    </message>
+    <message>
+        <source>Watt</source>
+        <translation>Watt</translation>
+    </message>
+    <message>
+        <source>Weight Loss</source>
+        <translation>Perda de peso</translation>
+    </message>
+    <message>
+        <source>AVG Watt</source>
+        <translation>Potência média</translation>
+    </message>
+    <message>
+        <source>FTP</source>
+        <translation>FTP</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Ventilador</translation>
+    </message>
+    <message>
+        <source>Jouls</source>
+        <translation>Joules</translation>
+    </message>
+    <message>
+        <source>Lap Elapsed</source>
+        <translation>Tempo da volta</translation>
+    </message>
+    <message>
+        <source>Elapsed</source>
+        <translation>Tempo decorrido</translation>
+    </message>
+    <message>
+        <source>Moving Time</source>
+        <translation>Tempo de Movimento</translation>
+    </message>
+    <message>
+        <source>Peloton Offset</source>
+        <translation>Atraso Peloton</translation>
+    </message>
+    <message>
+        <source>Date Time</source>
+        <translation>Relógio</translation>
+    </message>
+    <message>
+        <source>Target Resistance</source>
+        <translation>Resistência Alvo</translation>
+    </message>
+    <message>
+        <source>Target Peloton Resistance</source>
+        <translation>Resistência alvo do Peloton</translation>
+    </message>
+    <message>
+        <source>Target Cadence</source>
+        <translation>Cadência Alvo</translation>
+    </message>
+    <message>
+        <source>Target Power</source>
+        <translation>Potência Alvo</translation>
+    </message>
+    <message>
+        <source>Gear</source>
+        <translation>Marcha</translation>
+    </message>
+    <message>
+        <source>Watt/Kg</source>
+        <translation>Watt/kg</translation>
     </message>
     <message>
         <source>Reset section?</source>

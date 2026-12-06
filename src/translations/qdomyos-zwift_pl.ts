@@ -4161,6 +4161,56 @@ Przy pierwszym uruchomieniu może to chwilę potrwać.</translation>
         <translation>Android pozwala na 5 wyszukiwań Bluetooth w ciągu 30 s, następne rozpocznie się za %1 s</translation>
     </message>
     <message>
+        <source>paused</source>
+        <extracomment>Android notification: the workout is paused (title: machine name, state, time)</extracomment>
+        <translation>wstrzymano</translation>
+    </message>
+    <message>
+        <source>stopped</source>
+        <extracomment>Android notification: the workout is stopped (title: machine name, state, time)</extracomment>
+        <translation>zatrzymano</translation>
+    </message>
+    <message>
+        <source>in progress</source>
+        <extracomment>Android notification: the workout is going on (title: machine name, state; the system shows the time)</extracomment>
+        <translation>w toku</translation>
+    </message>
+    <message>
+        <source>%1 W</source>
+        <extracomment>Android notification: power, %1 is the number</extracomment>
+        <translation>%1 W</translation>
+    </message>
+    <message>
+        <source>%1 bpm</source>
+        <extracomment>Android notification: heart rate, %1 is the number</extracomment>
+        <translation>%1 bpm</translation>
+    </message>
+    <message>
+        <source>%1 mph</source>
+        <extracomment>Android notification: speed in miles per hour, %1 is the number</extracomment>
+        <translation>%1 mph</translation>
+    </message>
+    <message>
+        <source>%1 km/h</source>
+        <extracomment>Android notification: speed in kilometers per hour, %1 is the number</extracomment>
+        <translation>%1 km/h</translation>
+    </message>
+    <message>
+        <source>%1 mi</source>
+        <extracomment>Android notification: distance in miles, %1 is the number</extracomment>
+        <translation>%1 mi</translation>
+    </message>
+    <message>
+        <source>%1 km</source>
+        <extracomment>Android notification: distance in kilometers, %1 is the number</extracomment>
+        <translation>%1 km</translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <extracomment>Android 16 Live Update: the status bar chip while the workout is paused. At most 7 characters, else the chip shows only the icon</extracomment>
+        <translation>Pauza</translation>
+    </message>
+    <message>
         <source>Odometer (m)</source>
         <translation>Przebieg (m)</translation>
     </message>
@@ -5460,6 +5510,90 @@ Zezwolić QZ na zmianę tej wartości?
         <translation>Pozycja wykresu tempa</translation>
     </message>
     <message>
+        <source>Elevation</source>
+        <translation>Przewyższenie</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>Kalorie</translation>
+    </message>
+    <message>
+        <source>Odometer</source>
+        <translation>Przebieg</translation>
+    </message>
+    <message>
+        <source>Resistance</source>
+        <translation>Opór</translation>
+    </message>
+    <message>
+        <source>Watt</source>
+        <translation>Moc</translation>
+    </message>
+    <message>
+        <source>Weight Loss</source>
+        <translation>Utrata masy ciała</translation>
+    </message>
+    <message>
+        <source>AVG Watt</source>
+        <translation>Śr. moc</translation>
+    </message>
+    <message>
+        <source>FTP</source>
+        <translation>FTP</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Wentylator</translation>
+    </message>
+    <message>
+        <source>Jouls</source>
+        <translation>Energia (J)</translation>
+    </message>
+    <message>
+        <source>Lap Elapsed</source>
+        <translation>Czas okrążenia</translation>
+    </message>
+    <message>
+        <source>Elapsed</source>
+        <translation>Czas</translation>
+    </message>
+    <message>
+        <source>Moving Time</source>
+        <translation>Czas w ruchu</translation>
+    </message>
+    <message>
+        <source>Peloton Offset</source>
+        <translation>Przesunięcie Peloton</translation>
+    </message>
+    <message>
+        <source>Date Time</source>
+        <translation>Zegar</translation>
+    </message>
+    <message>
+        <source>Target Resistance</source>
+        <translation>Docelowy opór</translation>
+    </message>
+    <message>
+        <source>Target Peloton Resistance</source>
+        <translation>Docelowy opór Peloton</translation>
+    </message>
+    <message>
+        <source>Target Cadence</source>
+        <translation>Docelowa kadencja</translation>
+    </message>
+    <message>
+        <source>Target Power</source>
+        <translation>Docelowa moc</translation>
+    </message>
+    <message>
+        <source>Gear</source>
+        <translation>Bieg</translation>
+    </message>
+    <message>
+        <source>Watt/Kg</source>
+        <translation>W/kg</translation>
+    </message>
+    <message>
         <source>Reset all</source>
         <translation>Resetuj wszystko</translation>
     </message>
@@ -6435,6 +6569,14 @@ Zezwolić QZ na zmianę tej wartości?
     <message>
         <source>iOS only: choose which two metrics are shown in the compact Dynamic Island bar for Live Activities. Default is Heart Rate on the left and Watt on the right.</source>
         <translation>Tylko iOS: wybierz dwa wskaźniki wyświetlane na kompaktowym pasku Dynamic Island w funkcji Live Activities. Domyślnie po lewej stronie wyświetlane jest tętno, a po prawej moc.</translation>
+    </message>
+    <message>
+        <source>Android Live Update Metric:</source>
+        <translation>Wskaźnik Live Update (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: the metric shown in the status bar chip of the QZ notification during a workout. Without a value (for example no heart rate sensor) the chip shows the workout time. Default is Heart Rate.</source>
+        <translation>Android 16 i nowsze: wskaźnik pokazywany w chipie powiadomienia QZ na pasku stanu podczas treningu. Bez wartości (na przykład bez czujnika tętna) chip pokazuje czas treningu. Domyślnie tętno.</translation>
     </message>
     <message>
         <source>UI Themes</source>
@@ -8722,6 +8864,14 @@ Domyślnie: A = -0.96, B = 1.33</translation>
     <message>
         <source>Flow Fitness Runner DTM2000i</source>
         <translation>Flow Fitness Runner DTM2000i</translation>
+    </message>
+    <message>
+        <source>FitShow Rower</source>
+        <translation>Wioślarz FitShow</translation>
+    </message>
+    <message>
+        <source>Use the proprietary FitShow rower protocol for devices whose name starts with FS-. This takes precedence over other FS- device options.</source>
+        <translation>Używa własnościowego protokołu wioślarzy FitShow dla urządzeń, których nazwa zaczyna się od FS-. To ustawienie ma pierwszeństwo przed innymi opcjami dla urządzeń FS-.</translation>
     </message>
     <message>
         <source>WaterRower USB</source>

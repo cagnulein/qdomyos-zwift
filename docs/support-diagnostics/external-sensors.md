@@ -82,3 +82,22 @@
 - A Bluetooth sensor being visible is different from QZ selecting a primary bike source and creating workout tiles.
 - In a confirmed comparison, the cadence-only configuration produced working tiles while the two-sensor setup did not. Comparing the primary-source settings before investigating calculated speed or power isolates a discovery/configuration conflict.
 - A sleeping sensor can mimic a configuration problem; checking advertising first avoids interpreting missing data as an unsupported combination.
+
+## Cadence is correct in QZ, but missing or intermittent in a receiving app
+
+### Provide first
+
+- Exact machine model, QZ build/platform, receiving app and version/OS, and which devices run each application. State whether QZ runs on the machine console or on a separate host.
+- While pedaling steadily, report the simultaneous cadence in QZ and the receiving app, including whether power and automatic resistance still work. Distinguish an always-zero cadence from brief nonzero values followed by drops.
+- Provide the receiving app's pairing roles, particularly the selected cadence source. State whether it is paired to the QZ virtual trainer or directly to the physical machine.
+
+### If still unclear
+
+- Re-pair the intended QZ virtual trainer and repeat a short steady-pedaling-to-stop test without changing cadence gains or physical-device settings.
+- If another compatible receiving app is already available, compare it in a separate session using the same QZ build, virtual profile and host. Record whether cadence works there and returns to zero on stopping. Note any difference in receiving-device platform; do not assume the comparison isolates the app alone.
+- Provide a QZ debug log spanning the same steady-to-idle sequence. If support needs protocol-level evidence, compare outgoing cadence/crank revolution counts and event timestamps, not only the incoming cadence tile.
+
+### Why it matters
+
+- Correct QZ cadence does not establish that the outgoing revolution counters and event timing are valid or that the receiving app interprets them correctly.
+- In a confirmed comparison, QZ showed correct cadence, one receiving app showed intermittent or missing cadence, and another displayed it correctly. This narrows the issue to the downstream interoperability path without proving which implementation is responsible.
