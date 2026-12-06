@@ -1,5 +1,26 @@
 # GPX and training program control
 
+## Garmin Connect login succeeds but a planned workout does not appear
+
+### Provide first
+
+- QZ platform and exact installed build; distinguish downloading a planned workout into QZ from uploading a completed activity or broadcasting metrics to a Garmin device.
+- Confirm whether the workout is scheduled in the Garmin Connect calendar for **today**, rather than only saved in the workout library. Give its sport and the date shown on the device running QZ; omit account details.
+- Report the current **Fetch Garmin Workouts on Startup** and Garmin integration enablement values, and whether login finished before or after QZ started.
+- Describe the first missing stage: no download notification, a workout saved but no playback prompt, or a program loaded but not controlling the machine. Quote any visible error without credentials or verification codes.
+
+### If still unclear
+
+- With login completed and the workout scheduled, compare one fresh QZ launch, leaving other settings unchanged and allowing the startup download check to run. Report whether a saved-workout notification or playback prompt appears.
+- Provide a QZ debug log spanning launch, authentication, and the download attempt. Support should distinguish a skipped startup check, calendar lookup failure or no workout for today, workout-detail retrieval failure, and file-save success/failure before investigating playback or Bluetooth control.
+- If a workout is saved but its intervals are wrong, supply an anonymized definition of the affected steps and the resulting QZ program instead of repeating account setup. Review logs privately and redact account data and tokens before sharing excerpts publicly.
+
+### Why it matters
+
+- Authentication success alone does not establish that the startup download ran. The current startup check also requires the Garmin integration and workout-fetch option to be enabled and an authenticated connection when the check executes.
+- QZ queries today's calendar using the QZ device's local date; a library-only workout or a date mismatch is distinct from a login failure.
+- Calendar lookup, workout retrieval, XML saving, playback, and physical control are separate stages. A saved-workout notification narrows the next investigation to later stages rather than proving that the machine followed the workout.
+
 ## A GPX route appears to change treadmill speed unexpectedly
 
 ### Provide first

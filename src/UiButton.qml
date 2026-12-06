@@ -30,10 +30,30 @@ T.Button {
     property bool saveGated: false
     readonly property bool gated: savedField !== null || saveGated
     readonly property bool savePending: modern && gated && enabled
-    // After the list's own onActivated (it sets displayText, which the OK handler reads)
+    // After the list's own onActivated (it sets displayText, which the OK handler reads).
+    // Only while the OK is enabled, that is the list holds a change: ComboBox emits activated
+    // again when the picked item is the current one, and clicked() from here would save it
+    // and show "Setting saved!" though nothing changed
     function applySelection() {
-        if (control.modern && control.applyOnSelect)
+        if (control.modern && control.applyOnSelect && control.enabled)
             control.clicked()
+    }
+    // A screen reader's press (VoiceOver's double tap: accessibilityActivate() runs the press action
+    // and answers YES, quiaccessibilityelement.mm v5.15.2:170-183) did nothing: a Qt 5.15 button has
+    // no accessible press. As Qt 6.5+ does (qtdeclarative 705659eaaf, accessiblePressAction() ->
+    // trigger(), qquickabstractbutton.cpp v6.8.0:371-383, 1339-1343): clicked() while enabled. Not while
+    // hidden, as a finger cannot tap it either. A checkable button (Changed on the settings page) first
+    // changes its state as a finger's release does (nextCheckState(), v5.15.2:176-177, 1151-1155: a checked
+    // auto-exclusive one stays checked), so onClicked reads the new checked. A UiButton given an action
+    // would need action.trigger() here: clicked() does not trigger it.
+    // Not needed from Qt 6.5 (there this handler, when set, runs instead of trigger(): no double click).
+    // TalkBack does not come here: main.cpp presses a button with the space key (clickKind())
+    Accessible.onPressAction: {
+        if (!control.enabled || !control.visible)
+            return
+        if (control.checkable && !(control.checked && control.autoExclusive))
+            control.toggle()
+        control.clicked()
     }
     Component.onCompleted: {
         if (!parent)
@@ -68,8 +88,12 @@ T.Button {
     // font itself: in Qt 5 a write of one attribute keeps the size the button inherits at
     // that moment, and a button made at another text size kept it after the size or the
     // look changed. A weight set on an instance (font.bold) still wins
+    // Modern: Label Large 14 on a settings page, whose rows are Body Large 16 (ui.labelPx);
+    // elsewhere the size it inherits, as before
+    readonly property bool inTypeScalePage: modern && window.ui.onTypeScalePage(control)
     readonly property font labelFont: !modern ? font : Qt.font({
-        family: font.family, pixelSize: font.pixelSize, italic: font.italic,
+        family: font.family, pixelSize: inTypeScalePage ? window.ui.labelPx(font.pixelSize) : font.pixelSize,
+        italic: font.italic,
         letterSpacing: font.letterSpacing, hintingPreference: font.hintingPreference,
         weight: font.weight !== Font.Normal ? font.weight : Font.DemiBold,
         capitalization: Font.MixedCase
