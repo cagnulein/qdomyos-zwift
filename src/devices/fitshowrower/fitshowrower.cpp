@@ -90,6 +90,13 @@ fitshowrower::Packet fitshowrower::parsePacket(const QByteArray &frame) {
     return packet;
 }
 
+void fitshowrower::updateEstimatedMetrics(qint64 now) {
+    const bool active = !paused && (rowingActive || strokeTracker.active(now));
+    Cadence = active ? (nativeCadence > 0 ? nativeCadence : strokeTracker.cadence(now)) : 0;
+    Speed = active ? distanceTracker.speed(now) : 0;
+    m_watt = estimatedPower(Speed.value(), active && Cadence.value() > 0);
+}
+
 void fitshowrower::applyPacket(const Packet &packet) {
     if (packet.command == 0x41) {
         emit debug(QStringLiteral("FitShow capabilities: max resistance %1, max incline %2")
@@ -99,12 +106,17 @@ void fitshowrower::applyPacket(const Packet &packet) {
     }
     if (packet.command == 0x42) {
         const bool running = packet.status == 0x02;
-        Cadence = running ? packet.cadence : 0;
-        if (!estimatePower) m_watt = running ? packet.power : 0;
-        if (!running && rowingActive) distanceTracker.resetSpeed();
-        rowingActive = running;
-        Speed = running && !paused ? distanceTracker.speed(distanceClock.elapsed()) : 0;
-        if (estimatePower) m_watt = estimatedPower(Speed.value(), running && !paused && Cadence.value() > 0);
+        if (estimatePower) {
+            nativeCadence = running ? packet.cadence : 0;
+            rowingActive = running;
+            updateEstimatedMetrics(distanceClock.elapsed());
+        } else {
+            Cadence = running ? packet.cadence : 0;
+            m_watt = running ? packet.power : 0;
+            if (!running && rowingActive) distanceTracker.resetSpeed();
+            rowingActive = running;
+            Speed = running && !paused ? distanceTracker.speed(distanceClock.elapsed()) : 0;
+        }
 
         QSettings settings;
 #ifdef Q_OS_ANDROID
@@ -126,17 +138,25 @@ void fitshowrower::applyPacket(const Packet &packet) {
                        .arg(packet.power)
                        .arg(estimatePower));
     } else if (packet.command == 0x43) {
-        if (packet.strokeCount > StrokesCount.value()) {
-            lastStroke = QDateTime::currentDateTime();
-        }
+        const qint64 now = distanceClock.elapsed();
         elapsed = packet.elapsedSeconds;
-        const quint32 delta = distanceTracker.update(packet.distanceMeters, distanceClock.elapsed(), !paused);
+        const quint32 delta = distanceTracker.update(packet.distanceMeters, now, !paused);
         // Keep a monotonic raw total; rower::clearStats() establishes the next workout's offset.
         Distance += delta / 1000.0;
-        Speed = rowingActive && !paused ? distanceTracker.speed(distanceClock.elapsed()) : 0;
-        if (estimatePower) m_watt = estimatedPower(Speed.value(), rowingActive && !paused && Cadence.value() > 0);
+        if (estimatePower) {
+            const quint32 strokes = strokeTracker.update(packet.strokeCount, now, !paused);
+            if (strokes) {
+                StrokesCount += strokes;
+                lastStroke = QDateTime::currentDateTime();
+            }
+            updateEstimatedMetrics(now);
+        } else {
+            if (packet.strokeCount > StrokesCount.value())
+                lastStroke = QDateTime::currentDateTime();
+            Speed = rowingActive && !paused ? distanceTracker.speed(now) : 0;
+            StrokesCount = packet.strokeCount;
+        }
         KCal = packet.calories;
-        StrokesCount = packet.strokeCount;
         emit debug(QStringLiteral("FitShow cumulative: elapsed %1 s, distance %2 m, calories %3, strokes %4")
                        .arg(packet.elapsedSeconds)
                        .arg(packet.distanceMeters)
@@ -183,8 +203,10 @@ void fitshowrower::update() {
         writeFrame(pollStatus ? QByteArray::fromHex("02424203") : QByteArray::fromHex("0243014203"),
                    pollStatus ? QStringLiteral("live status poll") : QStringLiteral("cumulative data poll"));
         pollStatus = !pollStatus;
-        Speed = rowingActive && !paused ? distanceTracker.speed(distanceClock.elapsed()) : 0;
-        if (estimatePower) m_watt = estimatedPower(Speed.value(), rowingActive && !paused && Cadence.value() > 0);
+        if (estimatePower)
+            updateEstimatedMetrics(distanceClock.elapsed());
+        else
+            Speed = rowingActive && !paused ? distanceTracker.speed(distanceClock.elapsed()) : 0;
         update_metrics(false, 0);
     }
 }
@@ -256,14 +278,25 @@ void fitshowrower::clearStats() {
     rower::clearStats();
     distanceTracker.resetSpeed();
     Speed = 0;
-    if (estimatePower) m_watt = 0;
+    if (estimatePower) {
+        StrokesCount.clear(true);
+        strokeTracker.resetRate();
+        nativeCadence = 0;
+        Cadence = 0;
+        m_watt = 0;
+    }
 }
 
 void fitshowrower::setPaused(bool p) {
     if (paused != p) {
         distanceTracker.resetSpeed();
         Speed = 0;
-        if (estimatePower) m_watt = 0;
+        if (estimatePower) {
+            strokeTracker.resetRate();
+            nativeCadence = 0;
+            Cadence = 0;
+            m_watt = 0;
+        }
     }
     rower::setPaused(p);
 }
@@ -274,7 +307,12 @@ void fitshowrower::deviceDiscovered(const QBluetoothDeviceInfo &device) {
     Speed = 0;
     bluetoothDevice = device;
     estimatePower = usesEstimatedPower(device.name());
-    if (estimatePower) m_watt = 0;
+    if (estimatePower) {
+        strokeTracker.reconnect();
+        nativeCadence = 0;
+        Cadence = 0;
+        m_watt = 0;
+    }
     emit debug(QStringLiteral("Found FitShow rower: ") + device.name());
     m_control = QLowEnergyController::createCentral(device, this);
     connect(m_control, &QLowEnergyController::serviceDiscovered, this, &fitshowrower::serviceDiscovered);
@@ -287,7 +325,12 @@ void fitshowrower::deviceDiscovered(const QBluetoothDeviceInfo &device) {
         distanceTracker.reconnect();
         rowingActive = false;
         Speed = 0;
-        if (estimatePower) m_watt = 0;
+        if (estimatePower) {
+            strokeTracker.reconnect();
+            nativeCadence = 0;
+            Cadence = 0;
+            m_watt = 0;
+        }
         emit disconnected();
     });
     m_control->connectToDevice();
