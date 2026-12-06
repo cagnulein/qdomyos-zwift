@@ -90,6 +90,11 @@ public class Usbserial {
     // CSAFE (Serialport.cpp) needs to know whether the port opened. Its thread tries again every 5 s, so the USB
     // permission is asked only once for each plugging in of the adapter (Android gives the device a new id every
     // time) and once per start of QZ: after a "deny" no sound and dialog every 5-10 s.
+    // Volava uses the same USB transport, without Kettler-specific control lines.
+    public static boolean openVolava(Context context, int baudRate, String devicePath) {
+        return openInternal(context, baudRate, devicePath, false, true);
+    }
+
     public static boolean openCsafe(Context context, int baudRate, String devicePath) {
         return openInternal(context, baudRate, devicePath, false, true);
     }

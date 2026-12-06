@@ -189,6 +189,7 @@ characteristics/characteristicnotifier2ad9.cpp \
 characteristics/characteristicwriteprocessor.cpp \
 characteristics/characteristicwriteprocessore005.cpp \
 devices/computrainerbike/computrainerbike.cpp \
+devices/volavausbbike/volavausbbike.cpp \
 devices/kettlerusbbike/kettlerusbbike.cpp \
 devices/daumbike/daumbike.cpp \
 devices/freebeatbike/freebeatbike.cpp \
@@ -534,6 +535,8 @@ characteristics/characteristicnotifier2acd.h \
 characteristics/characteristicnotifier2ad9.h \
 characteristics/characteristicwriteprocessore005.h \
 devices/computrainerbike/computrainerbike.h \
+devices/volavausbbike/volavausbbike.h \
+devices/volavausbbike/volavaprotocol.h \
 devices/kettlerusbbike/kettlerusbbike.h \
 devices/daumbike/daumbike.h \
 devices/freebeatbike/freebeatbike.h \

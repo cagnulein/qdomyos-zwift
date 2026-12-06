@@ -1872,6 +1872,9 @@ class QZSettings {
     static const QString computrainer_serialport;
     static const QString default_computrainer_serialport;
 
+    static const QString volava_usb_serialport;
+    static const QString default_volava_usb_serialport;
+
     static const QString kettler_usb_serialport;
     static const QString default_kettler_usb_serialport;
     static const QString kettler_usb_baudrate;
