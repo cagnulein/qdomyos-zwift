@@ -53,6 +53,9 @@ public class FloatingWindowGFG extends Service {
 	 private boolean horizontalLayout = false;
 	 private int horizontalBarDp = 70; // .horizontal-bar height in hfloating.htm
 	 private int currentMarginDp = 0;
+	 // While the drag margins are shown the horizontal window is moved up by this much, so the bar stays
+	 // where it was. The position at rest (saved, bounds) is y + marginShiftPx. Always 0 for the classic one.
+	 private int marginShiftPx = 0;
 	 private WebView webView;
 	 private int originalMargin = 20; // in dp, matching the XML layout
 	 private int reducedMargin = 2;   // minimal margin when not dragging
@@ -167,6 +170,10 @@ public class FloatingWindowGFG extends Service {
                   sharedPreferences = getSharedPreferences("FloatingWindowGFG",MODE_PRIVATE);
                   floatWindowLayoutParam.x = sharedPreferences.getInt(PREF_NAME_X, floatWindowLayoutParam.x);
                   floatWindowLayoutParam.y = sharedPreferences.getInt(PREF_NAME_Y, floatWindowLayoutParam.y);
+                  // The horizontal window can be taller than when its position was saved
+                  if (horizontalLayout) {
+                      keepInsideScreen();
+                  }
 
 		  // The ViewGroup that inflates the floating_layout.xml is
 		  // added to the WindowManager with all the parameters
@@ -225,13 +232,17 @@ public class FloatingWindowGFG extends Service {
 								    
 								    // Apply boundary constraints
 								    // Keep window within screen bounds
+								    // (the horizontal window: as it is at rest, without the drag margins)
 								    int windowWidth = floatWindowLayoutUpdateParam.width;
-								    int windowHeight = floatWindowLayoutUpdateParam.height;
+								    int windowHeight = horizontalLayout ? horizontalHeight(reducedMargin) : floatWindowLayoutUpdateParam.height;
+								    int restY = newY + marginShiftPx;
 								    
 								    if (newX < 0) newX = 0;
-								    if (newY < 0) newY = 0;
+								    if (restY < 0) restY = 0;
 								    if (newX + windowWidth > screenWidth) newX = screenWidth - windowWidth;
-								    if (newY + windowHeight > screenHeight) newY = screenHeight - windowHeight;
+								    if (restY + windowHeight > screenHeight) restY = screenHeight - windowHeight;
+								    if (marginShiftPx > restY) marginShiftPx = Math.max(restY, 0);
+								    newY = restY - marginShiftPx;
 								    
 								    // Update position
 								    floatWindowLayoutUpdateParam.x = newX;
@@ -240,7 +251,7 @@ public class FloatingWindowGFG extends Service {
                                                                     // Save position to preferences
                                                                     SharedPreferences.Editor myEdit = sharedPreferences.edit();
                                                                     myEdit.putInt(PREF_NAME_X, floatWindowLayoutUpdateParam.x);
-                                                                    myEdit.putInt(PREF_NAME_Y, floatWindowLayoutUpdateParam.y);
+                                                                    myEdit.putInt(PREF_NAME_Y, floatWindowLayoutUpdateParam.y + marginShiftPx);
                                                                     myEdit.apply(); // Use apply() instead of commit() for better performance
 
 								    // Apply updated parameter to the WindowManager
@@ -324,18 +335,27 @@ public class FloatingWindowGFG extends Service {
 	 // asked by the page as pixels. The horizontal layout is the bar plus the WebView margins plus the panel
 	 // height asked by the page, all in dp (CSS px of the page), so the window fits the bar on any density.
 	 private int currentHeight() {
-	     int extra = isExpanded ? expandedExtra : 0;
 	     if (!horizontalLayout) {
-	         return originalHeight + extra;
+	         return originalHeight + (isExpanded ? expandedExtra : 0);
 	     }
-	     float density = getResources().getDisplayMetrics().density;
-	     return (int) ((horizontalBarDp + extra) * density) + 2 * (int) (currentMarginDp * density);
+	     return horizontalHeight(currentMarginDp);
+	 }
+
+	 // Height of the horizontal window with the given WebView margin; no taller than the screen (landscape
+	 // with the full controls panel). The bar is rounded up so a fractional density does not cut its last row.
+	 private int horizontalHeight(int marginDp) {
+	     DisplayMetrics displayMetrics = getResources().getDisplayMetrics();
+	     int extra = isExpanded ? expandedExtra : 0;
+	     int height = (int) Math.ceil((horizontalBarDp + extra) * displayMetrics.density)
+	             + 2 * (int) (marginDp * displayMetrics.density);
+	     return Math.min(height, displayMetrics.heightPixels);
 	 }
 
 	 // Adjust Y position to keep window within screen bounds
 	 private void keepInsideScreen() {
 	     DisplayMetrics displayMetrics = getResources().getDisplayMetrics();
-	     int screenHeight = displayMetrics.heightPixels;
+	     // the bottom drag margin of the horizontal window may go below the screen, its bar may not
+	     int screenHeight = displayMetrics.heightPixels + marginShiftPx;
 
 	     if (floatWindowLayoutParam.y + floatWindowLayoutParam.height > screenHeight) {
 	         floatWindowLayoutParam.y = screenHeight - floatWindowLayoutParam.height;
@@ -359,8 +379,15 @@ public class FloatingWindowGFG extends Service {
 	     // The first call comes before the window is added (its height is set when it is created); the drag
 	     // timeout can come after the window is removed.
 	     if (horizontalLayout && floatView != null && floatView.isAttachedToWindow()) {
+	         // Keep the bar in place: move the window up by the extra top margin, and back when it shrinks
+	         float density = getResources().getDisplayMetrics().density;
+	         int restY = floatWindowLayoutParam.y + marginShiftPx;
+	         int shift = (int) (marginDp * density) - (int) (reducedMargin * density);
+	         if (shift < 0) shift = 0;
+	         if (shift > restY) shift = Math.max(restY, 0);
+	         marginShiftPx = shift;
+	         floatWindowLayoutParam.y = restY - shift;
 	         floatWindowLayoutParam.height = currentHeight();
-	         keepInsideScreen();
 	         windowManager.updateViewLayout(floatView, floatWindowLayoutParam);
 	     }
 	 }
