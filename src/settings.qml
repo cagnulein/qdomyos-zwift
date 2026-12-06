@@ -2753,6 +2753,9 @@ import AndroidStatusBar 1.0
             property bool iconcept_ftms_treadmill_inclination_table: false
             property bool skandika_wiri_x2000_protocol: true
             property bool nordictrack_series_7: false
+            property string volava_usb_serialport: ""
+            property int volava_usb_adc_high_resistance: 580
+            property int volava_usb_adc_low_resistance: 1820
             property string kettler_usb_serialport: ""			
             property int kettler_usb_baudrate: 9600
             property bool nordictrack_se7i: false
@@ -7912,6 +7915,108 @@ import AndroidStatusBar 1.0
                                 enabled: computrainerSerialPortTextField.dirty
                                 Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                 onClicked: { settings.computrainer_serialport = computrainerSerialPortTextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+                            }
+                        }
+                    }
+
+
+                    AccordionElement {
+                        id: volavaUsbBikeAccordion
+                        title: qsTr("Volava USB Bike Options")
+                        indicatRectColor: Material.color(Material.Grey)
+                        textColor: Material.color(Material.Yellow)
+                        color: Material.backgroundColor
+                        UiSettingsRow {
+                            spacing: 10
+                            Label {
+                                Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+                                id: labelvolavaUsbSerialPort
+                                text: qsTr("Serial Port:")
+                                wrapMode: window.labelWrap
+                                Layout.fillWidth: true
+                            }
+                            SettingsTextField {
+                                id: volavaUsbSerialPortTextField
+                                savedText: settings.volava_usb_serialport
+                                horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
+                                Layout.fillHeight: false
+                                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                //inputMethodHints: Qt.ImhFormattedNumbersOnly
+                                onAccepted: { settings.volava_usb_serialport = text; window.settings_restart_to_apply = true; }
+                                onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            }
+                            UiButton {
+                                id: okvolavaUsbSerialPortButton
+                                text: qsTr("OK")
+                                enabled: volavaUsbSerialPortTextField.dirty
+                                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                onClicked: { settings.volava_usb_serialport = volavaUsbSerialPortTextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+                            }
+                        }
+                        UiSettingsRow {
+                            spacing: 10
+                            Label {
+                                Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+                                text: qsTr("ADC at minimum resistance:")
+                                wrapMode: window.labelWrap
+                                Layout.fillWidth: true
+                            }
+                            SettingsTextField {
+                                id: volavaAdcLow
+                                savedText: settings.volava_usb_adc_low_resistance.toString()
+                                horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
+                                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                inputMethodHints: Qt.ImhDigitsOnly
+                                validator: IntValidator { bottom: 0; top: 9999 }
+                                onAccepted: {
+                                    if (acceptableInput && Number(text) > settings.volava_usb_adc_high_resistance) {
+                                        settings.volava_usb_adc_low_resistance = Number(text)
+                                        window.settings_restart_to_apply = true
+                                    }
+                                }
+                            }
+                            UiButton {
+                                text: qsTr("OK")
+                                enabled: volavaAdcLow.dirty && volavaAdcLow.acceptableInput && Number(volavaAdcLow.text) > settings.volava_usb_adc_high_resistance
+                                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                onClicked: {
+                                    settings.volava_usb_adc_low_resistance = Number(volavaAdcLow.text)
+                                    window.settings_restart_to_apply = true
+                                    toast.show(qsTr("Setting saved!"))
+                                }
+                            }
+                        }
+                        UiSettingsRow {
+                            spacing: 10
+                            Label {
+                                Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+                                text: qsTr("ADC at maximum resistance:")
+                                wrapMode: window.labelWrap
+                                Layout.fillWidth: true
+                            }
+                            SettingsTextField {
+                                id: volavaAdcHigh
+                                savedText: settings.volava_usb_adc_high_resistance.toString()
+                                horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
+                                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                inputMethodHints: Qt.ImhDigitsOnly
+                                validator: IntValidator { bottom: 0; top: 9999 }
+                                onAccepted: {
+                                    if (acceptableInput && Number(text) < settings.volava_usb_adc_low_resistance) {
+                                        settings.volava_usb_adc_high_resistance = Number(text)
+                                        window.settings_restart_to_apply = true
+                                    }
+                                }
+                            }
+                            UiButton {
+                                text: qsTr("OK")
+                                enabled: volavaAdcHigh.dirty && volavaAdcHigh.acceptableInput && Number(volavaAdcHigh.text) < settings.volava_usb_adc_low_resistance
+                                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                onClicked: {
+                                    settings.volava_usb_adc_high_resistance = Number(volavaAdcHigh.text)
+                                    window.settings_restart_to_apply = true
+                                    toast.show(qsTr("Setting saved!"))
+                                }
                             }
                         }
                     }

@@ -1051,6 +1051,8 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
     QString proform_rower_ip = settings.value(QZSettings::proform_rower_ip, QZSettings::default_proform_rower_ip).toString();
     QString computrainerSerialPort =
         settings.value(QZSettings::computrainer_serialport, QZSettings::default_computrainer_serialport).toString();
+    QString volavaUsbSerialPort =
+        settings.value(QZSettings::volava_usb_serialport, QZSettings::default_volava_usb_serialport).toString();
     QString kettlerUsbSerialPort =
         settings.value(QZSettings::kettler_usb_serialport, QZSettings::default_kettler_usb_serialport).toString();
     QString daumSerialPort =
@@ -1428,6 +1430,17 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                     emit searchingStop();
                 }
                 this->signalBluetoothDeviceConnected(computrainerBike);
+            } else if (!volavaUsbSerialPort.isEmpty() && !volavaUsbBike) {
+                this->stopDiscovery();
+                volavaUsbBike = new volavausbbike(volavaUsbSerialPort, noHeartService, bikeResistanceOffset, bikeResistanceGain);
+                emit deviceConnected(b);
+                connect(volavaUsbBike, &bluetoothdevice::connectedAndDiscovered, this, &bluetooth::connectedAndDiscovered);
+                connect(volavaUsbBike, &volavausbbike::debug, this, &bluetooth::debug);
+                volavaUsbBike->deviceDiscovered(b);
+                if (this->discoveryAgent && !this->discoveryAgent->isActive()) {
+                    emit searchingStop();
+                }
+                this->signalBluetoothDeviceConnected(volavaUsbBike);
             } else if (!kettlerUsbSerialPort.isEmpty() && !kettlerUsbBike) {
                 this->stopDiscovery();
                 kettlerUsbBike =
@@ -5461,6 +5474,10 @@ void bluetooth::restart() {
         delete kettlerC12Bike;
         kettlerC12Bike = nullptr;
     }	
+    if (volavaUsbBike) {
+        delete volavaUsbBike;
+        volavaUsbBike = nullptr;
+    }
     if (kettlerUsbBike) {
 
         delete kettlerUsbBike;
@@ -5903,6 +5920,8 @@ bluetoothdevice *bluetooth::device() {
         return computrainerBike;
     } else if (kettlerC12Bike) {
         return kettlerC12Bike;		
+    } else if (volavaUsbBike) {
+        return volavaUsbBike;
     } else if (kettlerUsbBike) {
         return kettlerUsbBike;
     } else if (daumBike) {
