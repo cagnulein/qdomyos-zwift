@@ -5,11 +5,13 @@ import com.nettarion.hyperborea.core.model.DeviceCommand
 import com.nettarion.hyperborea.core.model.DeviceInfo
 import com.nettarion.hyperborea.core.model.DeviceType
 import com.nettarion.hyperborea.hardware.fitpro.session.PowerEstimator
+import com.nettarion.hyperborea.hardware.fitpro.session.SessionState
 import com.nettarion.hyperborea.hardware.fitpro.transport.HidTransport
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.intrinsics.suspendCoroutineUninterceptedOrReturn
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
@@ -97,6 +99,62 @@ class V1S22iGearRegressionTest {
                     session.commandToFields(DeviceCommand.SetTargetPower(150)))
             }
         }
+    }
+
+    @Test fun softwareErgLearnsOnlyWhileRunningAndResumesOnceAfterTimeout() = runBlocking {
+        val controller = FakeController().also {
+            it.selectedGear = 12
+            it.watts = 65
+        }
+        val session = softwareErgSession(controller)
+        poll(session)
+        assertArrayEquals(intArrayOf(70, 65, 12), session.s22iErgSample)
+
+        controller.workoutMode = 3
+        controller.cadence = 0
+        poll(session)
+        assertNull(session.s22iErgSample)
+        controller.workoutMode = 4
+        poll(session)
+        assertNull(session.s22iErgSample)
+        assertTrue(controller.workoutModeWrites.isEmpty())
+
+        controller.cadence = 85
+        controller.selectedGear = 23
+        poll(session)
+        assertNull(session.s22iErgSample)
+        // Keep returning the timeout mode to verify that there is no repeated RUNNING write
+        // and no calibration until the controller acknowledges the transition.
+        repeat(3) { poll(session) }
+        assertEquals(listOf(2), controller.workoutModeWrites)
+        assertNull(session.s22iErgSample)
+
+        controller.workoutMode = 2
+        controller.selectedGear = 16
+        poll(session)
+        assertArrayEquals(intArrayOf(85, 65, 16), session.s22iErgSample)
+        controller.corruptNext = true
+        poll(session)
+        assertNull(session.s22iErgSample)
+    }
+
+    @Test fun softwareErgDoesNotResumeAnExplicitStop() = runBlocking {
+        val controller = FakeController()
+        val session = softwareErgSession(controller)
+        val state = get(session, "_sessionState") as MutableStateFlow<*>
+        @Suppress("UNCHECKED_CAST")
+        (state as MutableStateFlow<SessionState>).value = SessionState.Streaming
+        poll(session)
+        session.writeFeature(DeviceCommand.StopWorkout)
+        controller.workoutMode = 3
+        controller.cadence = 0
+        poll(session)
+        controller.workoutMode = 4
+        poll(session)
+        controller.cadence = 85
+        repeat(2) { poll(session) }
+        assertEquals(listOf(3), controller.workoutModeWrites)
+        assertNull(session.s22iErgSample)
     }
 
     @Test fun profileRequiresKnownModelAndDeclaredGearSupport() {
@@ -204,6 +262,13 @@ class V1S22iGearRegressionTest {
             session.commandToFields(DeviceCommand.SetTargetPower(150)))
     }
 
+    private fun softwareErgSession(controller: FakeController): V1Session = session(controller).also {
+        val fields = (controlReads - erg) + setOf(V1DataField.WATTS, V1DataField.RPM)
+        set(it, "model", 2117)
+        set(it, "supportedBitFields", fields.map { field -> field.fieldIndex }.toSet())
+        set(it, "pollReadBatches", listOf(controlReads - erg, setOf(V1DataField.WATTS, V1DataField.RPM)))
+    }
+
     private fun session(controller: FakeController): V1Session {
         val logger = object : AppLogger {
             override fun d(tag: String, message: String) {}
@@ -214,7 +279,7 @@ class V1S22iGearRegressionTest {
         return V1Session(controller, logger, CoroutineScope(Job()), DeviceInfo.DEFAULT_INDOOR_BIKE).also {
             set(it, "partNumber", 426458); set(it, "model", 2120)
             set(it, "capabilities", V1Capabilities(equipmentDeviceId = 8, maxResistance = 24))
-            set(it, "supportedBitFields", controlReads.map { field -> field.fieldIndex }.toSet())
+            set(it, "supportedBitFields", (controlReads + V1DataField.WATT_GOAL).map { field -> field.fieldIndex }.toSet())
             set(it, "pollReadBatches", listOf(controlReads))
         }
     }
@@ -234,6 +299,10 @@ class V1S22iGearRegressionTest {
         var selectedGear = 1
         var rawResistance = 0
         var ergMode = 1
+        var workoutMode = 2
+        var cadence = 70
+        var watts = 0
+        val workoutModeWrites = mutableListOf<Int>()
         var corruptNext = false
         var motorWrites = 0
         var gearWrites = 0
@@ -250,6 +319,7 @@ class V1S22iGearRegressionTest {
             for (field in mask(data, 4, sections)) {
                 when (field) {
                     V1DataField.RESISTANCE -> motorWrites++
+                    V1DataField.WORKOUT_MODE -> workoutModeWrites += data[offset].toInt() and 0xff
                     V1DataField.GEAR -> {
                         lastWrittenGear = data.copyOfRange(offset, offset + 8).toList()
                         selectedGear = data[offset + 4].toInt() and 0xff
@@ -268,9 +338,10 @@ class V1S22iGearRegressionTest {
                 when (field) {
                     V1DataField.RESISTANCE -> { reply[offset] = rawResistance.toByte(); reply[offset + 1] = (rawResistance shr 8).toByte() }
                     V1DataField.GEAR -> capturedGear.toByteArray().also { it[4] = selectedGear.toByte() }.copyInto(reply, offset)
-                    V1DataField.WORKOUT_MODE -> reply[offset] = 2
+                    V1DataField.WORKOUT_MODE -> reply[offset] = workoutMode.toByte()
                     V1DataField.IS_CONSTANT_WATTS_MODE -> reply[offset] = ergMode.toByte()
-                    V1DataField.RPM -> reply[offset] = 70
+                    V1DataField.RPM -> reply[offset] = cadence.toByte()
+                    V1DataField.WATTS -> reply[offset] = watts.toByte()
                     V1DataField.ACTUAL_KPH -> { reply[offset] = 0xd0.toByte(); reply[offset + 1] = 7 }
                     else -> {}
                 }

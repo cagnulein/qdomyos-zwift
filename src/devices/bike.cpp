@@ -194,8 +194,9 @@ void bike::changePower(int32_t power) {
                     QString::number(erg_filter_upper) + " " + QString::number(erg_filter_lower);
     if (!ergModeSupported && force_resistance /*&& erg_mode*/ &&
         (deltaUp > erg_filter_upper || deltaDown > erg_filter_lower)) {
-        resistance_t r = (resistance_t)resistanceFromPowerRequest(power);
-        changeResistance(r); // resistance start from 1
+        const resistance_t resistance = resistanceFromPowerRequest(power);
+        if (resistance != NoResistanceRequest)
+            changeResistance(resistance);
     }
 }
 

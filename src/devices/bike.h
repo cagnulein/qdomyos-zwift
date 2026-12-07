@@ -122,7 +122,8 @@ class bike : public bluetoothdevice {
     metric RequestedPelotonResistance;
     metric RequestedCadence;
 
-    resistance_t requestResistance = -1;
+    static constexpr resistance_t NoResistanceRequest = -1;
+    resistance_t requestResistance = NoResistanceRequest;
     double requestInclination = -100;
 
     bool ergModeSupported = false; // if a bike has this mode supported, when from the virtual bike there is a power

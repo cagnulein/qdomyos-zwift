@@ -856,7 +856,8 @@ class bluetoothdevice : public QObject {
      * @param watt_calc ??
      * @param watts ?. Unit: watts
      */
-    void update_metrics(bool watt_calc, const double watts, const bool from_accessory = false);
+    void update_metrics(bool watt_calc, const double watts, const bool from_accessory = false,
+                        const bool collect_erg = true);
 
     /**
      * @brief update_hr_from_external Updates heart rate from Garmin Companion App or Apple Watch

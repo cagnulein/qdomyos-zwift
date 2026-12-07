@@ -196,6 +196,7 @@ object FitProDeviceService {
         if (usesS10iGearResistance() && target > 0) send(DeviceCommand.SetResistance(target.roundToInt().coerceIn(1, 22)))
     }
     @JvmStatic fun usesS22iSoftwareErg(): Boolean = (session as? V1Session)?.usesS22iSoftwareErg() == true
+    @JvmStatic fun getS22iErgSample(): IntArray? = (session as? V1Session)?.s22iErgSample
     @JvmStatic fun setS22iSoftwareErgGear(target: Double) {
         val v1 = session as? V1Session ?: return
         if (v1.usesS22iSoftwareErg() && target > 0)

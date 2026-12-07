@@ -71,6 +71,12 @@ class V1Session(
     private var lastSentGrade = 0f
     private var lastSentSpeed = 0f
     private var lastKeyCode = -1 // for KEY_OBJECT press-edge detection
+    @Volatile internal var s22iErgSample: IntArray? = null
+        private set
+    // Access the resume flags under pendingWriteMutex, alongside the outgoing command.
+    private var s22iAutoResumeAllowed = true
+    private var s22iResumeArmed = false
+    private var s22iLastWorkoutMode: Int? = null
     @Volatile private var resistance = ResistanceConverter(deviceInfo.maxResistance)
     private var lastBikeErgReadback: Float? = null
     @Volatile private var lastGearPayload: List<Byte>? = null
@@ -133,6 +139,12 @@ class V1Session(
             actualResistanceLevel = null
             lastGearReadback = null
             lastLoggedS10iRaw = null
+            s22iErgSample = null
+            s22iLastWorkoutMode = null
+            pendingWriteMutex.withLock {
+                s22iAutoResumeAllowed = true
+                s22iResumeArmed = false
+            }
             transport.open()
 
             _sessionState.value = SessionState.Handshaking
@@ -166,6 +178,7 @@ class V1Session(
             withTimeoutOrNull(POLL_JOIN_TIMEOUT_MS) { job.join() }
         }
         pollJob = null
+        s22iErgSample = null
 
         try {
             if (transport.isOpen) {
@@ -342,6 +355,16 @@ class V1Session(
         val fields = commandToFields(command)
 
         pendingWriteMutex.withLock {
+            if (usesS22iSoftwareErg()) {
+                when (command) {
+                    is DeviceCommand.PauseWorkout, is DeviceCommand.StopWorkout -> {
+                        s22iAutoResumeAllowed = false
+                        s22iResumeArmed = false
+                    }
+                    is DeviceCommand.ResumeWorkout -> s22iAutoResumeAllowed = true
+                    else -> {}
+                }
+            }
             pendingWriteFields = pendingWriteFields + fields
         }
     }
@@ -833,16 +856,53 @@ class V1Session(
             writeFields = pendingWriteFields
             pendingWriteFields = emptyMap()
         }
+        val s22iFields = if (usesS22iSoftwareErg()) mutableMapOf<V1DataField, Float>() else null
         for ((index, readFields) in pollReadBatches.withIndex()) {
             // Send queued commands once, with the small control readback batch.
-            if (!pollReadWriteLocked(if (index == 0) writeFields else emptyMap(), readFields)) return
+            val response = pollReadWriteLocked(if (index == 0) writeFields else emptyMap(), readFields)
+            if (response == null) {
+                s22iErgSample = null
+                return
+            }
+            if (s22iFields != null && !response.isTruncated) s22iFields.putAll(response.fields)
+        }
+        if (s22iFields != null) updateS22iWorkout(s22iFields)
+    }
+
+    private suspend fun updateS22iWorkout(fields: Map<V1DataField, Float>) {
+        val mode = fields[V1DataField.WORKOUT_MODE]?.toInt()
+        val cadence = fields[V1DataField.RPM]?.toInt()
+        val watts = fields[V1DataField.WATTS]?.toInt()
+        val gear = fields[V1DataField.GEAR]?.toInt()
+        // The console can report a selected gear after the brake has stopped responding.
+        // Learn from complete, current readbacks only while the console is running.
+        s22iErgSample = if (mode == WorkoutMode.RUNNING.raw.toInt() && cadence != null &&
+            watts != null && gear != null && gear in 1..gearMaxResistance()) {
+            intArrayOf(cadence, watts, gear)
+        } else null
+
+        if (mode == null || cadence == null) return
+        pendingWriteMutex.withLock {
+            if (mode != S22I_PAUSE_TIMEOUT_MODE) {
+                s22iResumeArmed = false
+            } else if (s22iLastWorkoutMode == WorkoutMode.PAUSE.raw.toInt() && cadence == 0) {
+                s22iResumeArmed = s22iAutoResumeAllowed
+            }
+            s22iLastWorkoutMode = mode
+            if (s22iResumeArmed && cadence > 0) {
+                s22iResumeArmed = false
+                if (V1DataField.WORKOUT_MODE !in pendingWriteFields) {
+                    logger.i(TAG, "S22i: cadence returned after console timeout; requesting RUNNING")
+                    pendingWriteFields = pendingWriteFields + commandToFields(DeviceCommand.ResumeWorkout)
+                }
+            }
         }
     }
 
     private suspend fun pollReadWriteLocked(
         writeFields: Map<V1DataField, Float>,
         readFields: Set<V1DataField>,
-    ): Boolean {
+    ): V1Message.Incoming.DataResponse? {
         logSafetyWrites(writeFields)
         val resistanceWrite = if (detectedDeviceType == DeviceType.BIKE) writeFields[V1DataField.RESISTANCE] else null
         val gearWrite = if (usesGearResistance()) writeFields[V1DataField.GEAR] else null
@@ -869,7 +929,7 @@ class V1Session(
                     pendingWriteFields = writeFields + pendingWriteFields
                 }
             }
-            return false
+            return null
         }
 
         val decoded = try {
@@ -885,7 +945,7 @@ class V1Session(
                     pendingWriteFields = writeFields + pendingWriteFields
                 }
             }
-            return false
+            return null
         }
         if (decoded is V1Message.Incoming.DataResponse) {
             if (resistanceWrite != null || gearWrite != null) {
@@ -899,15 +959,15 @@ class V1Session(
                     }
                 }
                 verifySecurity()
-                return false
+                return null
             }
             if (decoded.status != V1Message.STATUS_DONE) {
-                return false
+                return null
             }
 
             if (decoded.fields.isEmpty()) {
                 logger.w(TAG, "DataResponse OK but empty fields (payload size mismatch)")
-                return false
+                return null
             }
 
             // Edge-triggered: log once when the response shape stops matching the request shape,
@@ -953,7 +1013,7 @@ class V1Session(
                 }
             }
         }
-        return decoded is V1Message.Incoming.DataResponse
+        return decoded as? V1Message.Incoming.DataResponse
     }
 
     private fun applyDataResponse(fields: Map<V1DataField, Float>) {
@@ -1069,12 +1129,18 @@ class V1Session(
      * new state flows up through normal polling — so we don't drive anything from this stream, it's
      * pure UI / diagnostic plumbing.
      */
-    private fun handleKeyObject(keyObject: KeyObject?) {
+    private suspend fun handleKeyObject(keyObject: KeyObject?) {
         val code = keyObject?.code ?: 0
         if (code == lastKeyCode) return
         lastKeyCode = code
         if (code == 0) return
         val key = fitProKeyToConsoleKey(code)
+        if (usesS22iSoftwareErg() && (key == ConsoleKey.START || key == ConsoleKey.STOP)) {
+            pendingWriteMutex.withLock {
+                s22iAutoResumeAllowed = key == ConsoleKey.START
+                s22iResumeArmed = false
+            }
+        }
         logger.d(TAG, "Console keypad: code=$code held=${keyObject?.timeHeld ?: 0}ms${key?.let { " ($it)" } ?: ""}")
         key?.let { _consoleKeyPresses.tryEmit(it) }
     }
@@ -1205,6 +1271,9 @@ class V1Session(
         // 0 = DISABLED / UNLOCKED.
         private const val FIELD_ENABLED = 1f
         private const val FIELD_DISABLED = 0f
+
+        // Observed on the S22i after the MCU's two-minute PAUSE timeout (issue #6136).
+        private const val S22I_PAUSE_TIMEOUT_MODE = 4
 
         // KEY_OBJECT key codes for the console-keypad buttons we surface as [ConsoleKey] events.
         // Hyperborea acts on none of them directly — the MCU does the work and the resulting

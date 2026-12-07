@@ -15,6 +15,7 @@
 #include <math.h>
 
 #ifdef Q_OS_ANDROID
+#include <QAndroidJniEnvironment>
 #include <QAndroidJniObject>
 #include <QtAndroid>
 #endif
@@ -680,8 +681,23 @@ void nordictrackifitadbbike::update() {
 
     QSettings settings;
     bool nordictrackadbbike_gear_resistance_mode = settings.value(QZSettings::nordictrackadbbike_gear_resistance_mode, QZSettings::default_nordictrackadbbike_gear_resistance_mode).toBool();
-    prepareS22iSoftwareErgCalibration();
-    update_metrics(false, 0);
+    bool collectErgInMetrics = true;
+#ifdef Q_OS_ANDROID
+    if (grpcInitialized && QAndroidJniObject::callStaticMethod<jboolean>(
+            "org/cagnulen/qdomyoszwift/FitProDeviceService", "usesS22iSoftwareErg", "()Z")) {
+        collectErgInMetrics = false;
+        prepareS22iSoftwareErgCalibration();
+        const auto sample = QAndroidJniObject::callStaticObjectMethod(
+            "org/cagnulen/qdomyoszwift/FitProDeviceService", "getS22iErgSample", "()[I");
+        if (sample.isValid()) {
+            QAndroidJniEnvironment env;
+            jint values[3];
+            env->GetIntArrayRegion(sample.object<jintArray>(), 0, 3, values);
+            _ergTable.collectData(values[0], values[1], values[2]);
+        }
+    }
+#endif
+    update_metrics(false, 0, false, collectErgInMetrics);
 
     if (initRequest) {
         initRequest = false;
@@ -929,16 +945,19 @@ resistance_t nordictrackifitadbbike::resistanceFromPowerRequest(uint16_t power) 
                 "org/cagnulen/qdomyoszwift/FitProDeviceService", "usesS22iSoftwareErg", "()Z");
             if (s10i) _ergTable.useStorageKey(QStringLiteral("fitproS10iGearErgDataPoints"));
             if (s22i) prepareS22iSoftwareErgCalibration();
-            // update_metrics() already collects and persists the actual bike samples.
+            // Samples are collected by update(), with RUNNING readback required on S22i.
             const int learned = FitProErgControl::learnedResistance(
                 _ergTable.getConsolidatedData(), qRound(Cadence.value()), power, softwareLimit);
             if (learned > 0) {
                 qDebug() << "FitPro software ERG: learned resistance" << learned << "target watts" << power;
                 return static_cast<resistance_t>(learned);
             }
-            if (s10i || s22i) {
-                // The old motor/incline curve is not valid in the new gear domain.
-                qDebug() << (s10i ? "S10i" : "S22i") << "software ERG: insufficient gear calibration, holding current gear";
+            if (s22i) {
+                qDebug() << "S22i software ERG: insufficient gear calibration, skipping gear write";
+                return NoResistanceRequest;
+            }
+            if (s10i) {
+                qDebug() << "S10i software ERG: insufficient gear calibration, holding current gear";
                 return static_cast<resistance_t>(qBound(1, qRound(Resistance.value()), softwareLimit));
             }
             qDebug() << "FitPro software ERG: insufficient learned coverage, using legacy curve";
