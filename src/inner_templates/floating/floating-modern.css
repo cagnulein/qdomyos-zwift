@@ -70,7 +70,7 @@ html.modern button {
   line-height: 1.15;
   min-height: 40px;
   min-width: 48px;
-  /* 40 visible + 4 above and below = 48 to touch */
+  /* 40 high, 8 between two rows */
   margin: 4px 2px;
   padding: 0 10px;
   border: none !important;
@@ -145,7 +145,7 @@ html.modern #maintable small {
 
 /* the last row of the table (clear, play/pause, stop, magnet, back, close) as a bar of its own
    (moveActionsRow() of the page): in the table its cells followed the columns of the metrics */
-.floating-actions {
+html.modern .floating-actions {
   display: flex;
   justify-content: space-between;
   align-items: center;
