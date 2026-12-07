@@ -3,9 +3,9 @@ name: Publish test APK
 # Puts the APK from a finished CI run on a GitHub pre-release, so a tester can
 # install it from a direct link: no GitHub sign-in, no ZIP to extract.
 #
-# Run it from the Actions tab: enter the ID of the main.yml run that built the
-# APK (the number in the run URL), pick the APK and enter the issue or PR
-# number. The direct link is shown in the run summary. Publishing again for
+# Run it from the Actions tab: enter the ID of the CI run that built the APK
+# (the number in the run URL; main.yml, or build-sportstech-f75-apk.yml for a
+# manual F75 build), pick the APK and enter the issue or PR number. The direct link is shown in the run summary. Publishing again for
 # the same issue and APK replaces the file, so the link stays the same.
 #
 # Once a week the pre-releases of closed issues and PRs are deleted.
@@ -33,6 +33,7 @@ on:
           - fitpro-rower-android-trial
           - peloton-bike-android-trial
           - peloton-bike-plus-android-trial
+          - sportstech-f75-android-debug
       issue:
         description: Issue or PR number the test build is for
         type: number
