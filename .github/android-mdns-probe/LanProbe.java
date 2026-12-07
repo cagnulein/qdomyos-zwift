@@ -147,6 +147,14 @@ public final class LanProbe extends Instrumentation {
         try {
             WifiManager wifi = (WifiManager) getTargetContext().getApplicationContext().getSystemService(Context.WIFI_SERVICE);
             lock = wifi.createMulticastLock("QZ-LAN-CI"); lock.acquire();
+            if ("loopback".equals(args.getString("mode"))) {
+                InetAddress loopback = InetAddress.getByName("127.0.0.1");
+                websocket(loopback, Integer.parseInt(args.getString("wsPort")));
+                dircon(loopback, Integer.parseInt(args.getString("dcPort")));
+                result.putString("stream", "QZ_LAN_PASS: same-device IPv4 loopback protocols\n");
+                finish(Activity.RESULT_OK, result);
+                return;
+            }
             InetAddress expected = InetAddress.getByName(args.getString("serverIp"));
             require(expected instanceof Inet4Address, "Expected Wi-Fi IPv4");
             NsdServiceInfo ws = discover("_qzws._tcp.", "QZ Fitness WebSocket");
@@ -158,7 +166,8 @@ public final class LanProbe extends Instrumentation {
             require(expected.equals(dc.getHost()), "DirCon advertised " + dc.getHost() + " expected " + expected);
             require(!attr(dc,"serial-number").isEmpty() && attr(dc,"ble-service-uuids").contains("1826"), "DirCon TXT mismatch");
             dircon(dc.getHost(), dc.getPort());
-            result.putString("stream", "QZ_LAN_PASS: DNS-SD, IPv4, TXT, WebSocket JSON, DirCon FTMS\n");
+            result.putString("stream", "QZ_LAN_PASS: DNS-SD, IPv4, TXT, WebSocket JSON, DirCon FTMS\n" +
+                "QZ_PORTS " + ws.getPort() + " " + dc.getPort() + "\n");
             finish(Activity.RESULT_OK, result);
         } catch (Throwable e) {
             result.putString("stream", "QZ_LAN_FAIL: " + android.util.Log.getStackTraceString(e));
