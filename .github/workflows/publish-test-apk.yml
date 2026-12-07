@@ -3,11 +3,10 @@ name: Publish test APK
 # Puts the APK from a finished CI run on a GitHub pre-release, so a tester can
 # install it from a direct link: no GitHub sign-in, no ZIP to extract.
 #
-# Run it from the Actions tab: enter the ID of the run that built the APK (the
-# number in the run URL; main.yml, or build-sportstech-f75-apk.yml for F75),
-# pick the APK and enter the issue or PR number. The direct link is shown in
-# the run summary. Publishing again for the same issue and APK replaces the
-# file, so the link stays the same.
+# Run it from the Actions tab: enter the ID of the main.yml run that built the
+# APK (the number in the run URL), pick the APK and enter the issue or PR
+# number. The direct link is shown in the run summary. Publishing again for
+# the same issue and APK replaces the file, so the link stays the same.
 #
 # Once a week the pre-releases of closed issues and PRs are deleted.
 
@@ -34,7 +33,6 @@ on:
           - fitpro-rower-android-trial
           - peloton-bike-android-trial
           - peloton-bike-plus-android-trial
-          - sportstech-f75-android-debug
       issue:
         description: Issue or PR number the test build is for
         type: number
@@ -66,13 +64,29 @@ jobs:
               exit 1 ;;
           esac
           if ! gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name "$ARTIFACT" --dir apk; then
-            echo "::error::Run $RUN_ID was not found, has no artifact '$ARTIFACT', or the artifact has expired. NordicTrack and FitPro APKs are built only by nightly and manual CI runs, Peloton APKs only by nightly runs, the Sportstech F75 APK by nightly runs and manual runs of build-sportstech-f75-apk.yml."
+            echo "::error::Run $RUN_ID was not found, has no artifact '$ARTIFACT', or the artifact has expired. NordicTrack and FitPro APKs are built only by nightly and manual CI runs, Peloton APKs only by nightly runs."
             exit 1
           fi
           count=$(find apk -type f -name '*.apk' | wc -l)
           if [ "$count" -ne 1 ]; then
             echo "::error::Expected one APK in '$ARTIFACT', found $count."
             exit 1
+          fi
+
+      - name: Check the APK signature
+        run: |
+          set -euo pipefail
+          apk=$(find apk -type f -name '*.apk')
+          signer=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)
+          if ! "$signer" verify --verbose --print-certs "$apk" > signer.txt; then
+            cat signer.txt
+            echo "::error::$apk does not pass apksigner verify, Android will not install it."
+            exit 1
+          fi
+          cat signer.txt
+          # Certificate of the nightly APKs.
+          if ! grep -qF 'certificate SHA-256 digest: d09c495bb25d187f709505a7ac55d66e451f3fd2ea4c3dea235284d2b616d5b4' signer.txt; then
+            echo "::warning::This APK is not signed with the key of the nightly APKs. Android will not install it over a QZ installed from them: the tester has to uninstall QZ first."
           fi
 
       - name: Publish the pre-release
@@ -94,15 +108,23 @@ jobs:
           apk=$(find apk -type f -name '*.apk')
           name=$(basename "$apk")
           tag="test-$ISSUE"
-          if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
-            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --prerelease \
-              --title "Test build for #$ISSUE" \
-              --notes "Test APK for #$ISSUE. This is not a regular release: it is replaced by newer test builds and deleted after #$ISSUE is closed. The source code archives below are not the tested code: the workflow run summary names the commit."
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" --jq .head_sha)
+          sum=$(sha256sum "$apk" | cut -d ' ' -f 1)
+          notes="Test APK for #$ISSUE. This is not a regular release: newer test builds replace it, and it is deleted after #$ISSUE is closed.
+
+          Last upload: $name from CI run https://github.com/$GITHUB_REPOSITORY/actions/runs/$RUN_ID, commit $sha. SHA-256: $sum"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            # Move the tag to the commit of this build, so the source code
+            # archives of the release match the last uploaded APK.
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/$tag" \
+              -f sha="$sha" -F force=true > /dev/null
+            gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --notes "$notes"
+          else
+            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --prerelease --latest=false \
+              --target "$sha" --title "Test build for #$ISSUE" --notes "$notes"
           fi
           gh release upload "$tag" "$apk" --repo "$GITHUB_REPOSITORY" --clobber
 
-          sha=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" --jq .head_sha)
-          sum=$(sha256sum "$apk" | cut -d ' ' -f 1)
           {
             echo "### Test APK for #$ISSUE"
             echo
