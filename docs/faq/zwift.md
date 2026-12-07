@@ -72,6 +72,17 @@ When QZ is connected to the physical trainer but Zwift on Windows lists only the
 
 **The root cause is unproven.** Stale discovery or cached state is a possibility, but the result does **not** establish that `dns-sd` flushes a cache or that toggling Bluetooth alone fixes every case. See [DIRCON/Wi-Fi diagnostic intake](../support-diagnostics/virtual-device-settings.md) if discovery, TCP reachability, or pairing still fails.
 
+## Zwift says my trainer does not support virtual shifting, but Zwift Click V2 steering and navigation work. What should I try?
+
+If Zwift Click V2 is paired to Zwift and its steering and menu buttons work, but shifting triggers a message that the trainer does not support virtual shifting, check the virtual trainer connection before resetting or reinstalling QZ.
+
+1. Connect the physical trainer to QZ and confirm live metrics.
+2. Enable **Experimental Settings > Wahoo DIRCON** and **Zwift Options > Get Gears from Zwift** in QZ, then restart QZ if needed. Keep the Click V2 controllers paired directly to Zwift, not QZ (disable QZ's direct Click/Play controller options).
+3. Keep the QZ device and the Zwift computer on the same local network. In Zwift's pairing screen, unpair the existing Power Source and Controllable entries, select **All**, and choose **Wahoo KICKR 0000** over Wi-Fi/DIRCON for both roles, rather than the phone's Bluetooth entry or the physical trainer.
+4. Test virtual shifting in a free ride. If the Wi-Fi trainer is missing, follow the [Windows DIRCON discovery troubleshooting](#zwift-on-windows-cannot-find-qz-as-wahoo-kickr-0000-over-wi-fi-what-should-i-try) above.
+
+**Confirmed fix (December 2026):** A rider using a Wahoo KICKR v5, QZ 2.22.0 on Samsung Android, Zwift 1.126.0 on Windows and Zwift Click V2 reported that enabling both settings and selecting Wahoo KICKR 0000 over Wi-Fi restored virtual shifting completely. No QZ reinstall, settings reset or new build was reported as necessary. This confirms the combined configuration, not which individual setting or connection caused the original failure.
+
 ## QZ and Zwift show different virtual gear numbers. How can I keep them aligned?
 
 When QZ is handling a custom virtual gear table and Zwift is also showing its virtual gear UI, enable QZ's **Align Gear** option so QZ can follow the gear number reported by the virtual bike connection instead of letting the two displays drift apart.
@@ -196,10 +207,13 @@ If you prefer the **physical Zwift Click / Click V2 controller**, that is a sepa
 When QZ shows correct bike metrics and Zwift receives power and cadence but does not control resistance, check Zwift's **Controllable** pairing separately from its **Power Source** pairing.
 
 1. Keep QZ connected to the physical bike and pair **QZ's virtual trainer** in Zwift as both Power Source and Controllable.
-2. Remove and re-pair the saved Controllable device in Zwift, then test a short climb.
-3. If Zwift still receives data but sends no gradient commands, reinstalling Zwift on the receiving iPad can be a last-resort reset. Re-pair QZ after reinstalling. You may need to restore local app settings or downloads.
+2. In **Zwift's own settings**, check **Trainer Difficulty**. Set it to **100%** for a diagnostic ride on a route with noticeable climbs. Lower values reduce the simulated gradient sent to the trainer; at 0% there is no gradient-based resistance change. This is separate from QZ's resistance gain and offset settings.
+3. Remove and re-pair the saved Controllable device in Zwift if necessary, then test a short climb.
+4. If Zwift still receives data but sends no gradient commands, reinstalling Zwift on the receiving iPad can be a last-resort reset. Re-pair QZ after reinstalling. You may need to restore local app settings or downloads.
 
 **Confirmed workaround:** In one support case, QZ received normal bike data and Zwift read the metrics, but no new FTMS control commands arrived from Zwift on climbs. Reinstalling Zwift on the iPad restored gradient-based resistance changes. A stale pairing or app state is plausible, but the exact root cause was not proven. This does not address a separate failure of QZ to control the physical bike.
+
+**Confirmed NordicTrack S22i workaround:** In a setup using QZ on the bike's Android console and Zwift on a separate iPhone via Wahoo Direct Connect, the bike did not follow Zwift's hills and manual incline changes returned to 0% while Zwift was connected. The rider confirmed that everything worked after checking Zwift's Trainer Difficulty as recommended (100%), following earlier QZ setup changes. Check this setting before reinstalling Zwift or changing additional QZ settings. Trainer Difficulty affects hill simulation, not whether a device is discoverable in the Controllable pairing list.
 
 ## Can Zwift Click v2 change QZ's target ERG watts without running Zwift?
 
@@ -279,3 +293,9 @@ For this trainer, try the confirmed **Zwift-connected** setup rather than judgin
 4. Pedal in a free ride and check physical effort both when shifting QZ gears and when the route changes gradient.
 
 An H2 rider explicitly confirmed working virtual shifts and hill resistance with this setup after standalone QZ gear/resistance tests still failed. The current driver uses a different control path when a training app is connected; enabling the setting alone does not establish that standalone resistance control works. This is a confirmed H2 workaround, not a recommendation to change every Wahoo/Saris trainer's configuration.
+
+## QZ displays treadmill incline, but Zwift does not record it. Which running speed source should I select?
+
+When QZ offers several virtual running devices, select its **Wahoo TREAD** virtual device as the running speed source in Zwift, instead of selecting the phone's generic running sensor or a physical footpod directly. A Toorx 3500 user running QZ on an iPhone and Zwift on an iPad confirmed that incline transmission worked after changing this pairing. The same setup also used QZ's Garmin Bluetooth running sensor separately for the watch.
+
+If testing Zwift alone, close other receiving apps and verify the chosen virtual device and the resulting Zwift activity. This concerns incline sent **from QZ to Zwift**, not the separate Zwift-to-treadmill automatic incline control feature. Simultaneous recording on the Garmin and Zwift was not independently confirmed in this case.

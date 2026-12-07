@@ -1,0 +1,176 @@
+name: Native Android UI comparison
+
+on:
+  workflow_call:
+    inputs:
+      scenario:
+        description: 'Scenario module under .github/scripts/ui_scenarios'
+        required: true
+        type: string
+      before_run:
+        description: 'Baseline CI run ID'
+        required: true
+        type: string
+      before_sha:
+        description: 'Baseline run head SHA (40 hex characters)'
+        required: true
+        type: string
+      before_source_sha:
+        description: 'Baseline actual Android checkout SHA from build log'
+        required: true
+        type: string
+      after_run:
+        description: 'Candidate CI run ID'
+        required: true
+        type: string
+      after_sha:
+        description: 'Candidate run head SHA (40 hex characters)'
+        required: true
+        type: string
+      after_source_sha:
+        description: 'Candidate actual Android checkout SHA (may be PR merge SHA)'
+        required: true
+        type: string
+      fixture_artifact:
+        description: 'Optional fixture artifact from candidate run'
+        required: false
+        type: string
+      api_level:
+        description: 'Android emulator API level'
+        required: false
+        type: number
+        default: 36
+      font_scale:
+        description: 'Android system font scale (1.0 = 100%, 1.7 = 170%)'
+        required: false
+        type: number
+        default: 1.0
+  workflow_dispatch:
+    inputs:
+      scenario:
+        description: 'Scenario module under .github/scripts/ui_scenarios'
+        required: true
+        type: string
+      before_run:
+        description: 'Baseline CI run ID'
+        required: true
+        type: string
+      before_sha:
+        description: 'Baseline run head SHA (40 hex characters)'
+        required: true
+        type: string
+      before_source_sha:
+        description: 'Baseline actual Android checkout SHA from build log'
+        required: true
+        type: string
+      after_run:
+        description: 'Candidate CI run ID'
+        required: true
+        type: string
+      after_sha:
+        description: 'Candidate run head SHA (40 hex characters)'
+        required: true
+        type: string
+      after_source_sha:
+        description: 'Candidate actual Android checkout SHA (may be PR merge SHA)'
+        required: true
+        type: string
+      fixture_artifact:
+        description: 'Optional fixture artifact from candidate run'
+        required: false
+        type: string
+      api_level:
+        description: 'Android emulator API level'
+        required: false
+        type: number
+        default: 36
+      font_scale:
+        description: 'Android system font scale (1.0 = 100%, 1.7 = 170%)'
+        required: false
+        type: number
+        default: 1.0
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: ui-comparison-${{ github.workflow }}-${{ github.ref }}-${{ inputs.scenario }}-${{ inputs.before_run }}-${{ inputs.after_run }}-${{ inputs.api_level }}-${{ inputs.font_scale }}
+  cancel-in-progress: true
+
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch and verify exact build artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE_RUN: ${{ inputs.before_run }}
+          BEFORE_SHA: ${{ inputs.before_sha }}
+          BEFORE_SOURCE_SHA: ${{ inputs.before_source_sha }}
+          AFTER_RUN: ${{ inputs.after_run }}
+          AFTER_SHA: ${{ inputs.after_sha }}
+          AFTER_SOURCE_SHA: ${{ inputs.after_source_sha }}
+          FIXTURE_ARTIFACT: ${{ inputs.fixture_artifact }}
+        run: python .github/scripts/fetch_ui_apks.py
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install recording and WebView dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install websocket-client==1.8.0
+      - name: Run real Android comparison
+        uses: ReactiveCircus/android-emulator-runner@v2
+        env:
+          SCENARIO: ${{ inputs.scenario }}
+          FONT_SCALE: ${{ inputs.font_scale }}
+        with:
+          api-level: ${{ inputs.api_level }}
+          target: google_apis
+          arch: x86_64
+          profile: Nexus 6
+          disable-animations: true
+          script: python .github/scripts/android_ui_test.py --scenario "$SCENARIO" --before before-apk/android-debug.apk --after after-apk/android-debug.apk --fixtures fit-fixtures --out ui-evidence --font-scale "$FONT_SCALE"
+      - name: Compose original recordings and matching screenshots
+        if: always()
+        run: |
+          if [ -f ui-evidence/results.json ]; then
+            python .github/scripts/compare_ui_videos.py ui-evidence
+          else
+            echo "No native scenario report produced"
+            exit 1
+          fi
+      - name: Upload native evidence and diagnostics
+        id: evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-before-after-${{ inputs.scenario }}-${{ github.run_attempt }}
+          path: ui-evidence/
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Summarize evidence
+        if: always()
+        env:
+          ARTIFACT_URL: ${{ steps.evidence.outputs.artifact-url }}
+        run: |
+          echo '## Native Android visual comparison' >> "$GITHUB_STEP_SUMMARY"
+          echo "Evidence: $ARTIFACT_URL" >> "$GITHUB_STEP_SUMMARY"
+          if [ -f ui-evidence/results.json ]; then
+            echo '~~~json' >> "$GITHUB_STEP_SUMMARY"
+            cat ui-evidence/results.json >> "$GITHUB_STEP_SUMMARY"
+            echo '' >> "$GITHUB_STEP_SUMMARY"
+            echo '~~~' >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo 'Review the recordings before declaring visual validation passed.' >> "$GITHUB_STEP_SUMMARY"

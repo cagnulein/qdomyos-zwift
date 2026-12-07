@@ -581,6 +581,47 @@ HomeForm {
         return name.endsWith(".png") && monoIcons.indexOf(name.substring(0, name.length - 4)) >= 0
     }
 
+    // Modern look: a preset button (preset_speed_3 -> "speed"). It has no name, only the label of
+    // its button ("4%"), so its card says the type above the label, as the other cards say their
+    // name - on the home page and in the tiles to add of the edit mode, which show the tile as it
+    // will look once added
+    function tilePresetType(identificator, largeButton) {
+        var id = identificator || ""
+        return largeButton && id.indexOf("preset_") === 0 ? id.substring(7, id.lastIndexOf("_")) : ""
+    }
+    // the names of these tiles on the tile settings page (and Power of the home page for the
+    // power zones, whose label already says "Zone 3"): translated there, no new strings
+    function tilePresetName(type) {
+        return type === "speed" ? qsTranslate("settings-tiles", "Speed")
+             : type === "inclination" ? qsTranslate("settings-tiles", "Inclination")
+             : type === "resistance" ? qsTranslate("settings-tiles", "Resistance")
+             : type === "powerzone" ? qsTranslate("homeform", "Power") : ""
+    }
+    function tilePresetIcon(type) {
+        return type === "powerzone" ? "icons/icons/watt.png" : type !== "" ? "icons/icons/" + type + ".png" : ""
+    }
+    // The default grey of a preset reads as a disabled control in Material 3: a tonal fill (the
+    // accent over the card colour) with the accent as ink. So does the default white of power zone 1:
+    // on the light themes it was the card of a value tile, one more value and not a button; white is
+    // "no zone" on the value tiles too (no zone bar). A colour the user chose stays, its ink is the
+    // one readable on it. Presets only: on Power Avg grey is one of its three states (grey, green, blue)
+    function tilePresetTonal(type, colour) {
+        return type !== "" && (colour === "grey" || (type === "powerzone" && colour === "white"))
+    }
+    function tilePresetFill(tonal, colour) {
+        // a colour, not the name of one (buttonInkOn reads its channels): the tint by nothing is the colour itself
+        return tonal ? Qt.tint(window.ui.surface, window.ui.alpha(window.ui.accent, 0.16))
+                     : Qt.tint(colour || "transparent", "transparent")
+    }
+    function tilePresetInk(tonal, fill) { return tonal ? window.ui.accent : buttonInkOn(fill) }
+    // White unless it is below 3:1 on the fill (the label is large and bold: 3:1 is enough),
+    // then dark: the white label of "white", "gold" or "limegreen" was not readable
+    function buttonInkOn(c) {
+        function lin(v) { return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4) }
+        var l = 0.2126 * lin(c.r) + 0.7152 * lin(c.g) + 0.0722 * lin(c.b)
+        return 1.05 / (l + 0.05) >= 3 ? "white" : "#1A1C20"
+    }
+
     // Modern look, edit mode of the home page: the lock of the toolbar turns into Done,
     // the tile size row is above the tiles, each tile has a remove button and a drag handle, and
     // the tiles that are off come below them, in a section of their own, to add at the end with a tap
@@ -591,15 +632,18 @@ HomeForm {
     }
     onEditModeChanged: {
         refreshHiddenTiles()
+        tileInfoBadge = null
         // a place kept for a sort that has not come (the tile was not found) is not for a later one
         keptContentY = NaN
         keptFocus = null
         if (editMode)
             loadTileLabels()
     }
-    // The label of each tile in the tile settings (tile_*_enabled -> its translated label), from the
-    // settings catalog as the settings search reads it: the add and remove buttons name the button
-    // tiles by it (tileEditName)
+    // The label of each tile in the tile settings (tile_*_enabled -> its translated label) and the
+    // description of its section there, from the settings catalog as the settings search reads it
+    // (its English text, translated by the context of the tile settings page). The add and remove
+    // buttons name the button tiles by the label (tileEditName); the "i" of the edit mode shows both
+    // on the tiles whose name differs from the label (tileInfo)
     property var tileLabels: ({})
     property bool tileLabelsAsked: false
     function loadTileLabels() {
@@ -613,11 +657,19 @@ HomeForm {
             var map = {}
             try {
                 var list = JSON.parse(xhr.responseText).settings || []
+                var byKey = {}
+                for (var j = 0; j < list.length; j++)
+                    byKey[list[j].key] = list[j]
                 for (var i = 0; i < list.length; i++) {
                     var s = list[i]
                     if (s.key.indexOf("tile_") !== 0 || s.key.slice(-8) !== "_enabled" || !s.name)
                         continue
-                    map[s.key] = { label: qsTranslate("settings-tiles", s.name) }
+                    // the description of the tile section on the settings page: the catalog keeps it on the
+                    // setting inside the section, the order of the tile (tile_speed_order), when there is one
+                    var order = byKey[s.key.slice(0, -8) + "_order"]
+                    var text = s.description || (order ? order.description : "") || ""
+                    map[s.key] = { label: qsTranslate("settings-tiles", s.name),
+                                   description: text !== "" ? qsTranslate("settings-tiles", text) : "" }
                 }
             } catch (e) {
                 console.log("tile labels: unable to read the settings catalog: " + e)
@@ -626,6 +678,37 @@ HomeForm {
         }
         xhr.open("GET", "qrc:/settings-catalog.json")
         xhr.send()
+    }
+    // The label of the tile in the settings and its description, or null when the name on the tile
+    // already says it: the same words before the brackets, and the label has no brackets or the same
+    // words in them ("Speed (km/h)" and "Speed": no badge; "HRV (ms)" and "HRV (Heart Rate Variability)": a badge)
+    function tileInfo(tile) {
+        if (!tile || typeof rootItem === "undefined" || !rootItem)
+            return null
+        var entry = tileLabels[rootItem.tileEnabledKey(tile)]
+        if (!entry)
+            return null
+        // [the words before the first "(" or full-width "（" (the Japanese labels), the words inside it]
+        var parts = function(s) {
+            var cut = s.indexOf("(")
+            var wide = s.indexOf("（")
+            if (wide >= 0 && (cut < 0 || wide < cut))
+                cut = wide
+            if (cut < 0)
+                return [s.trim().toLowerCase(), ""]
+            var rest = s.slice(cut + 1)
+            var end = rest.indexOf(")")
+            var wideEnd = rest.indexOf("）")
+            if (wideEnd >= 0 && (end < 0 || wideEnd < end))
+                end = wideEnd
+            return [s.slice(0, cut).trim().toLowerCase(), (end >= 0 ? rest.slice(0, end) : rest).trim().toLowerCase()]
+        }
+        // only where the name on the tile differs from the label: a description alone gives no badge
+        var label = parts(entry.label)
+        var name = parts(tile.name || "")
+        if (label[0] === name[0] && (label[1] === "" || label[1] === name[1]))
+            return null
+        return entry
     }
     // The name of a tile for the add and remove buttons of the edit mode. The button tiles (ERG, the
     // presets) have no name, only the text on the button, often a bare number ("4%", "Zone 3"):
@@ -642,6 +725,33 @@ HomeForm {
         if (button === "" || button.toLowerCase() === entry.label.toLowerCase())
             return entry.label
         return entry.label + ", " + button
+    }
+    // The open tooltip: the badge it hangs on (null - closed). Any press on the page closes it, and a
+    // tap on the badge it came from does not open it again (tileInfoWasFor, set by the press)
+    property Item tileInfoBadge: null
+    property var tileInfoEntry: null
+    property var tileInfoTile: null
+    property var tileInfoWasFor: null
+    // the press came down on the tooltip itself: it only closes it - no tile under it is added or
+    // removed on the release (loc takes the presses over the tooltip too)
+    property bool tileInfoPressedOn: false
+    function showTileInfo(badge, tile, entry) {
+        if (!entry || tileInfoWasFor === tile)
+            return
+        tileInfoTile = tile
+        tileInfoEntry = entry
+        tileInfoBadge = badge
+    }
+    // The action of a screen reader comes past loc (no press closes the tooltip): the same badge
+    // closes it, as a second tap does. Not through showTileInfo: tileInfoWasFor is of the presses
+    function tileInfoAccessAction(badge, tile, entry) {
+        if (tileInfoBadge === badge) {
+            tileInfoBadge = null
+        } else if (entry) {
+            tileInfoTile = tile
+            tileInfoEntry = entry
+            tileInfoBadge = badge
+        }
     }
     // A tile added or removed: sortTiles() sets a new appModel and the grid goes back to its top
     // (after "+" the page jumped up). The place of the page is kept
@@ -694,6 +804,7 @@ HomeForm {
         ignoreUnknownSignals: true
         function onTilesSorted() {
             refreshHiddenTiles()
+            tileInfoBadge = null
             if (!isNaN(keptContentY)) {
                 var y = keptContentY
                 keptContentY = NaN
@@ -893,119 +1004,261 @@ HomeForm {
             height: editAddSection.rows * gridView.cellHeight
             Repeater {
                 model: hiddenTileList
+                // The add button and the "i" side by side, not one in the other: with the "i" inside,
+                // the iOS simulator gave every "Add tile" as a group (AXGroup), not a button
                 Item {
-                    id: hiddenTile
-                    readonly property real zoom: settings.ui_zoom / 100
-                    readonly property var tile: modelData
-                    property bool editControl: true
-                    readonly property bool editAdds: true
-                    readonly property int editIndex: index
-                    function editAction() { setTileEnabled(tile, true, index) }
                     x: (index % gridView.tileColumns) * gridView.cellWidth
                     y: Math.floor(index / gridView.tileColumns) * gridView.cellHeight
                     width: gridView.cellWidth - gridView.tileGap
-                    height: 125 * zoom
-
-                    // The tile as it will look once added: its icon, name and the value of this ride.
-                    // An outlined card of Material 3 (the surface of the section, a 1 dp
-                    // outline, no shadow) next to the white cards of the tiles above, and not dimmed:
-                    // dimming says "disabled" in Material 3, and these cards take a tap. The value is
-                    // in the secondary colour – a sample, not the data of the ride
+                    height: 125 * hiddenTile.zoom
                     Item {
+                        id: hiddenTile
+                        readonly property real zoom: settings.ui_zoom / 100
+                        readonly property var tile: modelData
+                        property bool editControl: true
+                        readonly property bool editAdds: true
+                        readonly property int editIndex: index
+                        function editAction() { setTileEnabled(tile, true, index) }
                         anchors.fill: parent
-                        UiFrame {
-                            id: hiddenCard
-                            width: parent.width - 2 * hiddenTile.zoom
-                            height: 123 * hiddenTile.zoom
-                            radius: 16 * hiddenTile.zoom
-                            fill: window.ui.surfaceHigh
-                            stroke: window.ui.outline
-                            strokeWidth: 1
-                            Accessible.ignored: true
+                        // A preset: the header, fill and ink of its button on the home page (it has no
+                        // icon and name of its own, so its card said only "Zone 1" or "3%")
+                        readonly property string presetType: tile ? tilePresetType(tile.identificator, tile.largeButton) : ""
+                        readonly property bool tonal: tile ? tilePresetTonal(presetType, tile.largeButtonColor) : false
+                        readonly property color cardFill: tile && presetType !== "" ? tilePresetFill(tonal, tile.largeButtonColor)
+                                                                            : window.ui.surfaceHigh
+                        readonly property color cardInk: presetType !== "" ? tilePresetInk(tonal, cardFill) : window.ui.textMuted
+
+                        // The tile as it will look once added: its icon, name and the value of this ride.
+                        // An outlined card of Material 3 (the surface of the section, a 1 dp
+                        // outline, no shadow) next to the white cards of the tiles above, and not dimmed:
+                        // dimming says "disabled" in Material 3, and these cards take a tap. The value is
+                        // in the secondary colour – a sample, not the data of the ride. A preset is its
+                        // button of the home page: the fill, the ink and the header (cardFill, cardInk)
+                        Item {
+                            anchors.fill: parent
+                            UiFrame {
+                                id: hiddenCard
+                                width: parent.width - 2 * hiddenTile.zoom
+                                height: 123 * hiddenTile.zoom
+                                radius: 16 * hiddenTile.zoom
+                                fill: hiddenTile.cardFill
+                                // a preset as its button: filled, no outline
+                                stroke: hiddenTile.presetType !== "" ? "transparent" : window.ui.outline
+                                strokeWidth: 1
+                                Accessible.ignored: true
+                            }
+                            Image {
+                                id: hiddenIcon
+                                x: 12 * hiddenTile.zoom
+                                y: 10 * hiddenTile.zoom
+                                width: 20 * hiddenTile.zoom
+                                height: 20 * hiddenTile.zoom
+                                source: hiddenTile.presetType !== "" ? tilePresetIcon(hiddenTile.presetType)
+                                                                    : hiddenTile.tile ? hiddenTile.tile.icon : ""
+                                fillMode: Image.PreserveAspectFit
+                                smooth: true
+                                visible: settings.theme_tile_icon_enabled
+                                Accessible.ignored: true
+                                readonly property bool mono: monoTileIcon(source)
+                                layer.enabled: mono
+                                layer.effect: ColorOverlay { color: hiddenTile.cardInk }
+                            }
+                            Text {
+                                anchors.left: hiddenIcon.visible ? hiddenIcon.right : hiddenCard.left
+                                anchors.leftMargin: (hiddenIcon.visible ? 6 : 12) * hiddenTile.zoom
+                                anchors.right: hiddenCard.right
+                                anchors.rightMargin: 8 + 28 + 4
+                                anchors.verticalCenter: hiddenIcon.verticalCenter
+                                text: hiddenTile.presetType !== "" ? tilePresetName(hiddenTile.presetType)
+                                                                   : hiddenTile.tile ? hiddenTile.tile.name : ""
+                                color: hiddenTile.cardInk
+                                font.pixelSize: 13 * hiddenTile.zoom
+                                font.weight: Font.Medium
+                                elide: Text.ElideRight
+                                Accessible.ignored: true
+                            }
+                            Text {
+                                id: hiddenValue
+                                anchors.horizontalCenter: hiddenCard.horizontalCenter
+                                y: 34 * hiddenTile.zoom
+                                width: Math.max(40, hiddenCard.width - 20 * hiddenTile.zoom)
+                                height: 50 * hiddenTile.zoom
+                                text: !hiddenTile.tile ? "" : hiddenTile.tile.largeButton ? hiddenTile.tile.largeButtonLabel : hiddenTile.tile.value
+                                color: hiddenTile.cardInk
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                                font.pointSize: (hiddenTile.tile && hiddenTile.tile.valueFontSize > 0 ? hiddenTile.tile.valueFontSize : 36) * hiddenTile.zoom
+                                fontSizeMode: Text.Fit
+                                minimumPointSize: 10
+                                font.bold: true
+                                Accessible.ignored: true
+                            }
+                            Text {
+                                anchors.top: hiddenValue.bottom
+                                anchors.horizontalCenter: hiddenCard.horizontalCenter
+                                width: hiddenCard.width - 16 * hiddenTile.zoom
+                                height: 26 * hiddenTile.zoom
+                                text: hiddenTile.tile && !hiddenTile.tile.largeButton ? hiddenTile.tile.secondLine : ""
+                                color: window.ui.textMuted
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                                font.pointSize: settings.theme_tile_secondline_textsize * hiddenTile.zoom
+                                fontSizeMode: Text.Fit
+                                minimumPointSize: 7
+                                Accessible.ignored: true
+                            }
                         }
-                        Image {
-                            id: hiddenIcon
-                            x: 12 * hiddenTile.zoom
-                            y: 10 * hiddenTile.zoom
-                            width: 20 * hiddenTile.zoom
-                            height: 20 * hiddenTile.zoom
-                            source: hiddenTile.tile ? hiddenTile.tile.icon : ""
-                            fillMode: Image.PreserveAspectFit
-                            smooth: true
-                            visible: settings.theme_tile_icon_enabled
-                            Accessible.ignored: true
-                            readonly property bool mono: monoTileIcon(source)
-                            layer.enabled: mono
-                            layer.effect: ColorOverlay { color: window.ui.textMuted }
-                        }
-                        Text {
-                            anchors.left: hiddenIcon.visible ? hiddenIcon.right : hiddenCard.left
-                            anchors.leftMargin: (hiddenIcon.visible ? 6 : 12) * hiddenTile.zoom
-                            anchors.right: hiddenCard.right
-                            anchors.rightMargin: 8 + 28 + 4
-                            anchors.verticalCenter: hiddenIcon.verticalCenter
-                            text: hiddenTile.tile ? hiddenTile.tile.name : ""
-                            color: window.ui.textMuted
-                            font.pixelSize: 13 * hiddenTile.zoom
-                            font.weight: Font.Medium
-                            elide: Text.ElideRight
-                            Accessible.ignored: true
-                        }
-                        Text {
-                            id: hiddenValue
-                            anchors.horizontalCenter: hiddenCard.horizontalCenter
-                            y: 34 * hiddenTile.zoom
-                            width: Math.max(40, hiddenCard.width - 20 * hiddenTile.zoom)
-                            height: 50 * hiddenTile.zoom
-                            text: !hiddenTile.tile ? "" : hiddenTile.tile.largeButton ? hiddenTile.tile.largeButtonLabel : hiddenTile.tile.value
-                            color: window.ui.textMuted
-                            horizontalAlignment: Text.AlignHCenter
-                            verticalAlignment: Text.AlignVCenter
-                            font.pointSize: (hiddenTile.tile && hiddenTile.tile.valueFontSize > 0 ? hiddenTile.tile.valueFontSize : 36) * hiddenTile.zoom
-                            fontSizeMode: Text.Fit
-                            minimumPointSize: 10
-                            font.bold: true
-                            Accessible.ignored: true
-                        }
-                        Text {
-                            anchors.top: hiddenValue.bottom
-                            anchors.horizontalCenter: hiddenCard.horizontalCenter
-                            width: hiddenCard.width - 16 * hiddenTile.zoom
-                            height: 26 * hiddenTile.zoom
-                            text: hiddenTile.tile && !hiddenTile.tile.largeButton ? hiddenTile.tile.secondLine : ""
-                            color: window.ui.textMuted
-                            horizontalAlignment: Text.AlignHCenter
-                            verticalAlignment: Text.AlignVCenter
-                            font.pointSize: settings.theme_tile_secondline_textsize * hiddenTile.zoom
-                            fontSizeMode: Text.Fit
-                            minimumPointSize: 7
-                            Accessible.ignored: true
-                        }
-                    }
-                    // "+" where the remove button of the tiles above is, of its size: one place for both
-                    Rectangle {
-                        readonly property real s: Math.min(1, Math.max(hiddenTile.zoom, 0.75))
-                        x: hiddenCard.width - 22 * s - width / 2
-                        y: 22 * s - height / 2
-                        width: 28 * s
-                        height: width
-                        radius: width / 2
-                        color: window.ui.ok
-                        UiIcon {
-                            anchors.centerIn: parent
-                            width: 18 * parent.s
+                        // "+" where the remove button of the tiles above is, of its size: one place for both
+                        Rectangle {
+                            readonly property real s: Math.min(1, Math.max(hiddenTile.zoom, 0.75))
+                            x: hiddenCard.width - 22 * s - width / 2
+                            y: 22 * s - height / 2
+                            width: 28 * s
                             height: width
-                            name: "add"
-                            // the mark of a filled ok/danger badge (there is no okInk)
-                            color: window.ui.dangerInk
+                            radius: width / 2
+                            color: window.ui.ok
+                            UiIcon {
+                                anchors.centerIn: parent
+                                width: 18 * parent.s
+                                height: width
+                                name: "add"
+                                // the mark of a filled ok/danger badge (there is no okInk)
+                                color: window.ui.dangerInk
+                            }
+                            Accessible.ignored: true
                         }
-                        Accessible.ignored: true
+                        Accessible.role: Accessible.Button
+                        Accessible.name: qsTr("Add tile: %1").arg(tileEditName(hiddenTile.tile))
+                        Accessible.focusable: true
+                        Accessible.onPressAction: editAction()
                     }
-                    Accessible.role: Accessible.Button
-                    Accessible.name: qsTr("Add tile: %1").arg(tileEditName(hiddenTile.tile))
-                    Accessible.focusable: true
-                    Accessible.onPressAction: editAction()
+                    // The "i" with the label of the tile in the settings, not dimmed, where the tiles
+                    // above have it (bottom left corner, the mirror of their drag handle), of its size
+                    Item {
+                        id: hiddenInfo
+                        readonly property real s: Math.min(1, Math.max(hiddenTile.zoom, 0.75))
+                        readonly property var info: editMode ? tileInfo(hiddenTile.tile) : null
+                        property bool editControl: true
+                        function editAction() { showTileInfo(hiddenInfo, hiddenTile.tile, info) }
+                        visible: info !== null
+                        // the touch area in the corner of the card; the centre of the circle 20 from the bottom
+                        // left corner (smaller with the tile, s)
+                        readonly property real cx: 20 * s
+                        readonly property real cy: height - 20 * s
+                        x: 0
+                        y: hiddenCard.height - height
+                        width: 40
+                        height: 40
+                        Rectangle {
+                            x: hiddenInfo.cx - width / 2
+                            y: hiddenInfo.cy - height / 2
+                            width: 28 * hiddenInfo.s
+                            height: width
+                            radius: width / 2
+                            // on the tonal fill of a preset: a stronger tone, as on the home page
+                            color: hiddenTile.tonal ? Qt.tint(window.ui.surface, window.ui.alpha(window.ui.accent, 0.32))
+                                                    : Qt.tint(window.ui.surfaceHigh, window.ui.alpha(window.ui.accent, 0.16))
+                            // "i" of a dot and a bar: the icon font has the info sign only in a circle
+                            Rectangle {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                y: 7 * hiddenInfo.s
+                                width: 3.5 * hiddenInfo.s
+                                height: width
+                                radius: width / 2
+                                color: window.ui.accent
+                            }
+                            Rectangle {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                y: 12.5 * hiddenInfo.s
+                                width: 3 * hiddenInfo.s
+                                height: 9 * hiddenInfo.s
+                                radius: hiddenInfo.s
+                                color: window.ui.accent
+                            }
+                        }
+                        Accessible.role: Accessible.Button
+                        // the description in the name: TalkBack reads Accessible.description only with no name
+                        Accessible.name: !info ? "" : info.description !== "" ? info.label + ". " + info.description : info.label
+                        Accessible.focusable: true
+                        Accessible.ignored: !visible
+                        Accessible.onPressAction: tileInfoAccessAction(hiddenInfo, hiddenTile.tile, info)
+                    }
                 }
+            }
+        }
+    }
+
+    // Edit mode: the tooltip of the "i" of a tile - its label in the tile settings and the
+    // description there. Material 3 rich tooltip: corner 12, 16 at the sides, 12 above and below, up
+    // to 312 wide, the shadow of a menu; above the badge, below it when there is no room
+    UiMenuBackground {
+        id: tileInfoTip
+        parent: gridBox
+        z: 10
+        radius: 12
+        // The layer (the shadow) stays on while the tooltip is hidden. A press on the tooltip closes
+        // it inside the delivery of that press, and in Qt 5 the shadow items are targets of the touch
+        // too (they accept touch by default): "layer.enabled: visible" of UiMenuBackground deleted them
+        // there and the next step of the delivery called into a deleted item - QZ crashed. QTBUG-91272,
+        // fixed in Qt 6.5.6/6.6.3/6.7 (qtdeclarative 10536ea750). Anything here that hides on a press
+        // keeps its items alive until the delivery is over
+        layer.enabled: window.ui.modern
+        visible: tileInfoBadge !== null && tileInfoEntry !== null
+        // Its place is taken from the badge once (mapToItem is no binding): the page scrolled without a
+        // press (to the tile a screen reader moves to - scrolledByPage, scrollItemIntoView() of main.cpp;
+        // the status line of a workout coming or going - onRowsRoomChanged), resized (rotation) or its
+        // tiles resized (the size buttons pressed by a screen reader: at 100 % and above the badge keeps
+        // its size) closes it
+        Connections {
+            target: gridView
+            function onContentYChanged() { tileInfoBadge = null }
+            function onWidthChanged() { tileInfoBadge = null }
+            function onHeightChanged() { tileInfoBadge = null }
+            function onCellWidthChanged() { tileInfoBadge = null }
+            function onCellHeightChanged() { tileInfoBadge = null }
+        }
+        // the centre of the circle of the badge (cx, cy of the badge; the circle is 28 by its size, s)
+        readonly property point badgeAt: tileInfoBadge ? tileInfoBadge.mapToItem(gridBox, tileInfoBadge.cx, tileInfoBadge.cy)
+                                                       : Qt.point(0, 0)
+        readonly property real circleRadius: tileInfoBadge ? 14 * tileInfoBadge.s : 0
+        width: Math.min(312, gridBox.width - 32,
+                        Math.max(tileInfoTitle.implicitWidth, tileInfoText.visible ? tileInfoText.implicitWidth : 0) + 32)
+        height: tileInfoColumn.height + 24
+        x: Math.max(16, Math.min(gridBox.width - 16 - width, badgeAt.x - width / 2))
+        // 4 above the circle, or 4 below it when there is no room. A long description with a large
+        // text may fit neither above nor below: then kept inside the page, over the badge
+        y: Math.max(0, Math.min(gridBox.height - height,
+                                badgeAt.y - circleRadius - 4 - height >= 0 ? badgeAt.y - circleRadius - 4 - height
+                                                                            : badgeAt.y + circleRadius + 4))
+        Column {
+            id: tileInfoColumn
+            x: 16
+            y: 12
+            width: parent.width - 32
+            spacing: 4
+            Text {
+                id: tileInfoTitle
+                width: parent.width
+                text: tileInfoEntry ? tileInfoEntry.label : ""
+                color: window.ui.textMain
+                font.pixelSize: window.ui.fontLabelLarge
+                font.weight: Font.Medium
+                wrapMode: Text.Wrap
+                // a Text of Qt 5 without these is not in the accessibility tree (the tooltip on the
+                // screen, its texts nowhere in the tree)
+                Accessible.role: Accessible.StaticText
+                Accessible.name: text
+            }
+            Text {
+                id: tileInfoText
+                width: parent.width
+                visible: text !== ""
+                text: tileInfoEntry ? tileInfoEntry.description : ""
+                color: window.ui.textMuted
+                font.pixelSize: window.ui.fontLabelLarge
+                wrapMode: Text.Wrap
+                Accessible.role: Accessible.StaticText
+                Accessible.name: text
             }
         }
     }
@@ -1289,6 +1542,14 @@ HomeForm {
                 // 75 % at most - at a fixed size they covered each other and the value at 50-55 %
                 readonly property real badgeScale: Math.min(1, Math.max(zoom, 0.75))
                 readonly property bool zoned: !largeButton && valueFontColor !== "white"
+                // A preset button: its type, name and icon, its fill and ink (tilePresetType() and the
+                // functions after it, shared with the cards of the tiles to add)
+                readonly property string presetType: tilePresetType(identificator, largeButton)
+                readonly property string presetName: tilePresetName(presetType)
+                readonly property string presetIcon: tilePresetIcon(presetType)
+                readonly property bool tonalButton: tilePresetTonal(presetType, largeButtonColor)
+                readonly property color buttonFill: tilePresetFill(tonalButton, largeButtonColor)
+                readonly property color buttonInk: tilePresetInk(tonalButton, buttonFill)
 
                 // UiFrame, not Rectangle.border: a thin border breaks up on Android
                 UiFrame {
@@ -1522,25 +1783,105 @@ HomeForm {
                     enabled: !editMode
                     width: modernTile.width - 2 * modernTile.zoom
                     height: 123 * modernTile.zoom
+                    // the size of the card: Material draws the background 6 inside on every side;
+                    // no padding either - the content below is placed in the coordinates of the card
+                    topInset: 0
+                    bottomInset: 0
+                    leftInset: 0
+                    rightInset: 0
+                    padding: 0
                     onClicked: tileButtonPressed("large", objectName)
                     background: Rectangle {
                         radius: 16 * modernTile.zoom
-                        color: largeButtonColor
-                        opacity: modernLargeButton.down ? 0.75 : 1
+                        color: modernTile.buttonFill
+                        // pressed: the state layer of Material 3, the ink at 10 % over the fill
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: parent.radius
+                            color: modernTile.buttonInk
+                            opacity: modernLargeButton.down ? 0.10 : 0
+                        }
                     }
-                    contentItem: Text {
-                        text: largeButtonLabel
-                        color: "white"
-                        font.pixelSize: 20 * modernTile.zoom
-                        font.bold: true
-                        wrapMode: Text.WordWrap
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
+                    contentItem: Item {
+                        // the header of a card: icon and type, as the name of the other tiles
+                        Image {
+                            id: modernPresetIcon
+                            x: 12 * modernTile.zoom
+                            y: 10 * modernTile.zoom
+                            width: 20 * modernTile.zoom
+                            height: 20 * modernTile.zoom
+                            source: modernTile.presetIcon
+                            fillMode: Image.PreserveAspectFit
+                            smooth: true
+                            visible: modernTile.presetName !== "" && settings.theme_tile_icon_enabled
+                            Accessible.ignored: true
+                            // a one-colour icon in the ink of the button, a coloured one (watt, resistance)
+                            // as it is, as on a card - filled, the watt would be a blank triangle; on the
+                            // type, not on visible (QTBUG-91272: a layer dropped while a press is delivered
+                            // crashes Qt 5)
+                            layer.enabled: modernTile.presetName !== "" && monoTileIcon(source)
+                            layer.effect: ColorOverlay { color: modernTile.buttonInk }
+                        }
+                        Text {
+                            id: modernPresetName
+                            x: (modernPresetIcon.visible ? 38 : 12) * modernTile.zoom
+                            // edit mode: ends before the remove button, as the name of a card
+                            width: parent.width - x - (editMode ? 8 + 28 + 4 : 10 * modernTile.zoom)
+                            anchors.verticalCenter: modernPresetIcon.verticalCenter
+                            text: modernTile.presetName
+                            visible: text !== ""
+                            color: modernTile.buttonInk
+                            font.pixelSize: 13 * modernTile.zoom
+                            font.weight: Font.Medium
+                            elide: Text.ElideRight
+                            // the type is in the description of the button
+                            Accessible.ignored: true
+                        }
+                        // the label of a preset: as the value of a card (modernValue) - the same band, 34
+                        // from the top and 50 high, the same font, so it stands on the line of the values
+                        // next to it; in one line, smaller on a narrow tile ("12 km/h" broke in two with
+                        // WordWrap and Fit)
+                        Text {
+                            visible: modernTile.presetName !== ""
+                            x: 10 * modernTile.zoom
+                            y: 34 * modernTile.zoom
+                            width: parent.width - 2 * x
+                            height: 50 * modernTile.zoom
+                            text: largeButtonLabel
+                            color: modernTile.buttonInk
+                            font.pointSize: valueFontSize * modernTile.zoom
+                            fontSizeMode: Text.Fit
+                            minimumPointSize: 10
+                            font.bold: true
+                            wrapMode: Text.NoWrap
+                            elide: Text.ElideRight
+                            // the name of the button is its label (Accessible.name)
+                            Accessible.ignored: true
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                        }
+                        // the label of the other large buttons, as before: 20 in the middle, 12 from the
+                        // edges (the padding of Material they had)
+                        Text {
+                            visible: modernTile.presetName === ""
+                            x: 12 * modernTile.zoom
+                            y: 12 * modernTile.zoom
+                            width: parent.width - 2 * x
+                            height: parent.height - 2 * y
+                            text: largeButtonLabel
+                            color: modernTile.buttonInk
+                            font.pixelSize: 20 * modernTile.zoom
+                            font.bold: true
+                            wrapMode: Text.WordWrap
+                            Accessible.ignored: true
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                        }
                     }
 
                     Accessible.role: Accessible.Button
                     Accessible.name: largeButtonLabel
-                    Accessible.description: name + ": " + largeButtonLabel
+                    Accessible.description: (name || modernTile.presetName) + ": " + largeButtonLabel
                     Accessible.focusable: true
                     Accessible.onPressAction: { tileButtonPressed("large", objectName) }
                 }
@@ -1560,10 +1901,68 @@ HomeForm {
                         width: 24 * modernTile.badgeScale
                         height: width
                         name: "drag_indicator"
-                        // "white" as the label of the large button (largeButtonLabel)
-                        color: largeButton ? "white" : window.ui.textMuted
+                        // the ink of the label of the large button (largeButtonLabel)
+                        color: largeButton ? modernTile.buttonInk : window.ui.textMuted
                     }
                     Accessible.ignored: true
+                }
+
+                // Edit mode: "i" in the bottom left corner, the mirror of the drag handle, on the
+                // tiles whose name differs from their label in the tile settings; a tap shows that
+                // label and the description there. 40 of touch around a circle of 28 (smaller with
+                // the tile, badgeScale), the tonal colour of the size buttons
+                Item {
+                    id: modernInfo
+                    readonly property real s: modernTile.badgeScale
+                    // a button tile too (a preset: its button says only "Zone 1" or "3%"): declared after its
+                    // large button, so above it, and that button is off in the edit mode (enabled: !editMode)
+                    readonly property var info: editMode ? tileInfo(modelData) : null
+                    property bool editControl: true
+                    function editAction() { showTileInfo(modernInfo, modelData, info) }
+                    visible: info !== null
+                    // the touch area in the corner of the card, not past its edges (smaller tiles: the remove
+                    // button of the tile on the left reaches into the gap); the centre of the circle 20 from
+                    // the bottom left corner, as the handle on the right (cx, cy: also for the tooltip)
+                    readonly property real cx: 20 * s
+                    readonly property real cy: height - 20 * s
+                    x: 0
+                    y: modernCard.height - height
+                    width: 40
+                    height: 40
+                    Rectangle {
+                        x: modernInfo.cx - width / 2
+                        y: modernInfo.cy - height / 2
+                        width: 28 * modernInfo.s
+                        height: width
+                        radius: width / 2
+                        // on a preset with the tonal fill of the same colour: a stronger tone, or only
+                        // the "i" would be seen
+                        color: Qt.tint(window.ui.surface, window.ui.alpha(window.ui.accent,
+                                                                          modernTile.tonalButton ? 0.32 : 0.16))
+                        // "i" of a dot and a bar: the icon font has the info sign only in a circle
+                        Rectangle {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            y: 7 * modernInfo.s
+                            width: 3.5 * modernInfo.s
+                            height: width
+                            radius: width / 2
+                            color: window.ui.accent
+                        }
+                        Rectangle {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            y: 12.5 * modernInfo.s
+                            width: 3 * modernInfo.s
+                            height: 9 * modernInfo.s
+                            radius: modernInfo.s
+                            color: window.ui.accent
+                        }
+                    }
+                    Accessible.role: Accessible.Button
+                    // the description in the name: TalkBack reads Accessible.description only with no name
+                    Accessible.name: !info ? "" : info.description !== "" ? info.label + ". " + info.description : info.label
+                    Accessible.focusable: true
+                    Accessible.ignored: !visible
+                    Accessible.onPressAction: tileInfoAccessAction(modernInfo, modelData, info)
                 }
 
                 // Edit mode: remove the tile from the page (it goes to the tiles to add).
@@ -2051,6 +2450,12 @@ HomeForm {
             stoppedFlick = editMode && gridView.flicking
             if (editMode)
                 gridView.cancelFlick()
+            // a press anywhere closes the tooltip of a tile
+            var onTip = tileInfoTip.visible ? loc.mapToItem(tileInfoTip, mouseX, mouseY) : null
+            tileInfoPressedOn = onTip !== null && onTip.x >= 0 && onTip.y >= 0
+                                && onTip.x < tileInfoTip.width && onTip.y < tileInfoTip.height
+            tileInfoWasFor = tileInfoBadge ? tileInfoTile : null
+            tileInfoBadge = null
             lastScrollY = mouseY
             pressY = mouseY
             isSwiping = false
@@ -2069,7 +2474,8 @@ HomeForm {
         property bool stoppedFlick: false
 
         onPressAndHold: {
-            if (isSwiping) return
+            // a hold on the tooltip of a tile takes no tile under it
+            if (isSwiping || tileInfoPressedOn) return
             var idx = indexAtMouse(mouseX, mouseY)
             holdY = mouseY
             if (idx !== -1) {
@@ -2088,7 +2494,7 @@ HomeForm {
             // Modern look, edit mode: a tap that neither moved a tile nor scrolled goes
             // to the control under it (remove, add, tile size)
             if (currentId === -1 && !isSwiping && !stoppedFlick && editMode) {
-                var c = editControlAt(gridView.contentItem, mouseX, mouseY)
+                var c = tileInfoPressedOn ? null : editControlAt(gridView.contentItem, mouseX, mouseY)
                 if (c)
                     c.editAction()
             }
@@ -2111,6 +2517,8 @@ HomeForm {
             startIndex = -1
             tileName = ""
             isSwiping = false
+            tileInfoWasFor = null
+            tileInfoPressedOn = false
         }
 
         // The press taken away (a popup, the app sent to the background): no release comes, so the
@@ -2122,6 +2530,8 @@ HomeForm {
             tileName = ""
             isSwiping = false
             stoppedFlick = false
+            tileInfoWasFor = null
+            tileInfoPressedOn = false
         }
 
         onPositionChanged: {

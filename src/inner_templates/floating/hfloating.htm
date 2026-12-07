@@ -2,7 +2,8 @@
 
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- no zoom: a tap zoomed the small window page in (1.058) and cut the bottom of the metrics -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <!-- Include the CesiumJS JavaScript and CSS files -->
   <script src="jquery-3.6.0.min.js"></script>
   <script src="globals.js"></script>
@@ -141,6 +142,8 @@
       bottom: 70px;
       left: 0;
       width: 100%;
+      /* the padding inside the width: the panel was 20px wider than the window, its right labels cut */
+      box-sizing: border-box;
       background-color: rgba(0, 0, 0, 0.9);
       padding: 10px;
       z-index: 1;
@@ -212,6 +215,10 @@
       background-color: rgba(0, 0, 0, 0.95);
       padding: 10px;
       z-index: 1;
+      /* the list of metrics is taller than the window: scroll it above the bar */
+      box-sizing: border-box;
+      max-height: calc(100% - 70px);
+      overflow-y: auto;
     }
 
     .metric-selector-grid {
@@ -537,6 +544,18 @@
                   }
                 });
 
+                // The drag margins change the width of the page and the labels of the controls panel wrap
+                // differently: ask for the window height of the panel as it is now
+                window.addEventListener("resize", function() {
+                  var controlsPanel = document.getElementById("controls-panel");
+                  if (controlsPanel.style.display === "block" && typeof Android !== 'undefined' && Android.resizeExpandedFloatingWindow) {
+                    var height = Math.ceil(controlsPanel.getBoundingClientRect().height);
+                    if (height > 0) {
+                      Android.resizeExpandedFloatingWindow(height);
+                    }
+                  }
+                });
+
                 // Function to toggle controls panel
                 function toggleControlsPanel() {
                   var controlsPanel = document.getElementById("controls-panel");
@@ -550,9 +569,15 @@
                     }
                   } else {
                     controlsPanel.style.display = "block";
-                    // Expand window height when panel is shown (controls-panel height is approximately 150px)
+                    // Expand window height when panel is shown: its real height, the labels wrap in a narrow window
+                    // (about 150px when they do not)
                     if (typeof Android !== 'undefined' && Android.expandFloatingWindow) {
-                      Android.expandFloatingWindow(150);
+                      var panelHeight = Math.ceil(controlsPanel.getBoundingClientRect().height) || 150;
+                      Android.expandFloatingWindow(panelHeight);
+                      // already expanded by another panel: expandFloatingWindow does nothing, set this height
+                      if (Android.resizeExpandedFloatingWindow) {
+                        Android.resizeExpandedFloatingWindow(panelHeight);
+                      }
                     }
                     // Hide other panels
                     metricSelector.style.display = "none";

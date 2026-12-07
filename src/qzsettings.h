@@ -2154,6 +2154,9 @@ class QZSettings {
     static const QString ftms_rower;
     static const QString default_ftms_rower;
 
+    static const QString fitshow_rower;
+    static constexpr bool default_fitshow_rower = false;
+
     static const QString ftms_elliptical;
     static const QString default_ftms_elliptical;
 
@@ -3582,6 +3585,11 @@ class QZSettings {
 
     static const QString zwift_right_controller_only;
     static constexpr bool default_zwift_right_controller_only = false;
+
+    // Android 16 and newer: the value in the status bar chip of the QZ notification during a workout (one of
+    // bluetoothdevice::metrics()); with no value (0, e.g. no heart rate sensor) the chip shows the workout time
+    static const QString android_live_update_chip_metric;
+    static const QString default_android_live_update_chip_metric;
 
     static const QString proform_treadmill_generic;
     static constexpr bool default_proform_treadmill_generic = false;
