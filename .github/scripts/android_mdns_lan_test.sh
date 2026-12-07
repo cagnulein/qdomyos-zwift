@@ -4,6 +4,10 @@ set -euo pipefail
 API="${1:?Android API required}"
 APK="${2:?QZ APK required}"
 SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:?Android SDK required}}"
+# Hosted runners may not expose SDK platform-tools on PATH.
+export PATH="$SDK/platform-tools:$PATH"
+test -x "$SDK/platform-tools/adb"
+adb version
 TOOLS="$SDK/build-tools/35.0.0"
 JAR="$SDK/platforms/android-35/android.jar"
 PKG=org.cagnulen.qdomyoszwift
