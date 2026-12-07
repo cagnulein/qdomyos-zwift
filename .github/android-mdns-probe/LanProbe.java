@@ -38,6 +38,7 @@ public final class LanProbe extends Instrumentation {
             public void onStartDiscoveryFailed(String t, int code) { failure.complete("start failed " + code); }
             public void onStopDiscoveryFailed(String t, int code) { stopped.completeExceptionally(new IOException("stop failed " + code)); }
             public void onServiceFound(NsdServiceInfo s) {
+                android.util.Log.i("QzLanProbe", "DNS-SD found " + type + " " + s.getServiceName());
                 if (s.getServiceName().startsWith(prefix)) candidates.offer(s);
             }
             public void onServiceLost(NsdServiceInfo s) {}
@@ -141,6 +142,71 @@ public final class LanProbe extends Instrumentation {
             throw new IOException("No JSON WebSocket message");
         }
     }
+    // Control experiment independent of QZ: native Android DNS-SD publication
+    // and discovery, plus a TCP round trip containing a unique run token.
+    private void progress(String message) {
+        android.util.Log.i("QzLanProbe", message);
+        Bundle status = new Bundle();
+        status.putString("stream", message + "\n");
+        sendStatus(1, status);
+    }
+    private void preflightServer(InetAddress address, String token) throws Exception {
+        NsdManager nsd = (NsdManager) getTargetContext().getSystemService(Context.NSD_SERVICE);
+        CompletableFuture<NsdServiceInfo> registered = new CompletableFuture<>();
+        CompletableFuture<Void> unregistered = new CompletableFuture<>();
+        NsdManager.RegistrationListener listener = new NsdManager.RegistrationListener() {
+            public void onServiceRegistered(NsdServiceInfo service) { registered.complete(service); }
+            public void onRegistrationFailed(NsdServiceInfo service, int code) {
+                registered.completeExceptionally(new IOException("NSD registration failed " + code));
+            }
+            public void onServiceUnregistered(NsdServiceInfo service) { unregistered.complete(null); }
+            public void onUnregistrationFailed(NsdServiceInfo service, int code) {
+                unregistered.completeExceptionally(new IOException("NSD unregistration failed " + code));
+            }
+        };
+        try (ServerSocket server = new ServerSocket()) {
+            server.bind(new InetSocketAddress(address, 0));
+            server.setSoTimeout(115000);
+            NsdServiceInfo info = new NsdServiceInfo();
+            info.setServiceName("QZ CI " + token);
+            info.setServiceType("_qz-ci._tcp.");
+            info.setPort(server.getLocalPort());
+            info.setAttribute("token", token);
+            nsd.registerService(info, NsdManager.PROTOCOL_DNS_SD, listener);
+            try {
+                NsdServiceInfo published = registered.get(20, TimeUnit.SECONDS);
+                require(info.getServiceName().equals(published.getServiceName()), "Unexpected preflight name");
+                progress("QZ_PREFLIGHT_READY " + token + " port=" + server.getLocalPort());
+                try (Socket peer = server.accept()) {
+                    peer.setSoTimeout(10000);
+                    DataInputStream input = new DataInputStream(peer.getInputStream());
+                    require(token.equals(input.readUTF()), "Preflight request token mismatch");
+                    DataOutputStream output = new DataOutputStream(peer.getOutputStream());
+                    output.writeUTF("echo:" + token);
+                    output.flush();
+                }
+            } finally {
+                if (registered.isDone() && !registered.isCompletedExceptionally()) {
+                    nsd.unregisterService(listener);
+                    unregistered.get(10, TimeUnit.SECONDS);
+                }
+            }
+        }
+    }
+    private void preflightClient(InetAddress expected, String token) throws Exception {
+        NsdServiceInfo service = discover("_qz-ci._tcp.", "QZ CI " + token);
+        require(("QZ CI " + token).equals(service.getServiceName()), "Wrong preflight instance");
+        require(expected.equals(service.getHost()), "Native NSD advertised " + service.getHost() + " expected " + expected);
+        require(token.equals(attr(service, "token")), "Native NSD TXT token mismatch");
+        progress("QZ_PREFLIGHT_NSD_OK " + service.getHost() + ":" + service.getPort());
+        try (Socket socket = connect(service.getHost(), service.getPort())) {
+            DataOutputStream output = new DataOutputStream(socket.getOutputStream());
+            output.writeUTF(token);
+            output.flush();
+            DataInputStream input = new DataInputStream(socket.getInputStream());
+            require(("echo:" + token).equals(input.readUTF()), "Native TCP echo mismatch");
+        }
+    }
     @Override public void onStart() {
         Bundle result = new Bundle();
         WifiManager.MulticastLock lock = null;
@@ -157,12 +223,25 @@ public final class LanProbe extends Instrumentation {
             }
             InetAddress expected = InetAddress.getByName(args.getString("serverIp"));
             require(expected instanceof Inet4Address, "Expected Wi-Fi IPv4");
+            String mode = args.getString("mode");
+            if ("preflight-server".equals(mode) || "preflight-client".equals(mode)) {
+                String token = args.getString("token");
+                require(token != null && !token.isEmpty(), "Missing preflight token");
+                if ("preflight-server".equals(mode)) preflightServer(expected, token);
+                else preflightClient(expected, token);
+                result.putString("stream", "QZ_PREFLIGHT_PASS: " + mode + "\n");
+                finish(Activity.RESULT_OK, result);
+                return;
+            }
             NsdServiceInfo ws = discover("_qzws._tcp.", "QZ Fitness WebSocket");
+            progress("QZ_WS_RESOLVED " + ws.getServiceName() + " " + ws.getHost() + ":" + ws.getPort());
             require(expected.equals(ws.getHost()), "QZWS advertised " + ws.getHost() + " expected " + expected);
             require("/".equals(attr(ws,"path")) && "ws".equals(attr(ws,"protocol")) &&
                 "1".equals(attr(ws,"version")), "QZWS TXT mismatch");
             websocket(ws.getHost(), ws.getPort());
+            progress("QZ_WS_PROTOCOL_OK");
             NsdServiceInfo dc = discover("_wahoo-fitness-tnp._tcp.", "Wahoo TREAD");
+            progress("QZ_DIRCON_RESOLVED " + dc.getServiceName() + " " + dc.getHost() + ":" + dc.getPort());
             require(expected.equals(dc.getHost()), "DirCon advertised " + dc.getHost() + " expected " + expected);
             require(!attr(dc,"serial-number").isEmpty() && attr(dc,"ble-service-uuids").contains("1826"), "DirCon TXT mismatch");
             dircon(dc.getHost(), dc.getPort());
