@@ -86,7 +86,7 @@ public class FloatingWindowGFG extends Service {
 		  handler = new Handler(Looper.getMainLooper());
 		  // the page may carry the theme of the modern look as its URL fragment (homeform::floatingOpen)
 		  horizontalLayout = FloatingHandler._htmlPage.startsWith("hfloating.htm");
-		  modernLook = FloatingHandler._htmlPage.contains("#modern=1");
+		  modernLook = FloatingHandler._htmlPage.contains("modern=1");
 
 		  // The screen height and width are calculated, cause
 		  // the height and width of the floating window is set depending on this
@@ -296,6 +296,14 @@ public class FloatingWindowGFG extends Service {
 		  stopSelf();
 		  // Window is removed from the screen
 		  windowManager.removeView(floatView);
+		  // and its page with it: otherwise the page stays alive (its timers, its connection to QZ) after the
+		  // window is gone, and a change of theme closes and opens the window again (homeform::floatingRestyle);
+		  // first the delayed tasks of the window (paddingTimeoutRunnable sets the margins of the WebView 5 s
+		  // after a touch, and a touch of Close comes just before this)
+		  handler.removeCallbacksAndMessages(null);
+		  if (webView != null) {
+			   webView.destroy();
+		  }
 		}
 	 
 	 // Method to enable dragging temporarily for 5 seconds

@@ -1,7 +1,7 @@
 /* Modern look (ui_modern) of the Android floating window: floating.htm and hfloating.htm.
    Only rules under html.modern: qz-theme-bridge.js sets the class and the colours (--qz-*) from the URL
    fragment that homeform::floatingOpen() adds in the modern look; the classic look keeps the page as it was.
-   Material 3: filled tonal buttons (the accent at 0.24, --qz-tonal from the page), 40 visible and 48 to touch,
+   Material 3: filled tonal buttons (the accent at 0.24, --qz-tonal from the page), 40 visible and 48 high to touch (::after),
    corner 20 (the -/+ squares 40 with corner 12, like UiSpinBox), Label Large 14 on the buttons, captions 12-13.
    No gap and no color-mix(): old WebViews of the consoles do not know them. */
 
@@ -79,6 +79,17 @@ html.modern button {
   color: var(--qz-text) !important;
   white-space: nowrap;
   cursor: pointer;
+  position: relative;
+}
+/* a touch area of 48 over the button of 40: 4 above and below, in the margin between two rows (as the
+   buttons of the workout editor) */
+html.modern button::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc((100% - 48px) / 2);
+  bottom: calc((100% - 48px) / 2);
 }
 html.modern .control-btn {
   margin: 4px;
@@ -110,6 +121,9 @@ html.modern .metric-avg button {
   background-color: transparent !important;
   color: var(--qz-text) !important;
   font-size: 16px !important;
+}
+html.modern .metric-avg button::after {
+  content: none;
 }
 
 /* the table of metrics (floating.htm, the full panel of hfloating.htm): as wide as the window - with
