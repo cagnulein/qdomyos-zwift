@@ -35,6 +35,13 @@ for patch in qtbase-743f4c7ca3-a11y-editable-text-traits.patch \
   fi
 done
 
+# Preserve QZ's existing Bluetooth discovery switch and duplicate-connect guard.
+# This is the versioned QtConnectivity source used for the patched iOS SDK.
+BT_SOURCE="$PATCHES/qtconnectivity/src/bluetooth/osx/osxbtcentralmanager.mm"
+test -s "$BT_SOURCE"
+grep -q 'quint8 QZ_EnableDiscoveryCharsAndDescripttors = false;' "$BT_SOURCE"
+cp "$BT_SOURCE" "$WORK/qtconnectivity/src/bluetooth/osx/osxbtcentralmanager.mm"
+
 # Qt 5.15.2 defaults to x86_64 for the simulator. Set the simulator architecture
 # in the mkspec before configure so the config tests and all submodules agree.
 SPEC="$WORK/qtbase/mkspecs/macx-ios-clang/qmake.conf"
