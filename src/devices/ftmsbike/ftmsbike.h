@@ -91,6 +91,9 @@ class ftmsbike : public bike {
     static bool domyosPhysicalResistanceGearsEnabled(const QString &deviceName, bool optionEnabled);
     static resistance_t domyosResistanceIntentTarget(resistance_t desired, resistance_t previousAppBase,
                                                       resistance_t requested, bool fromApp);
+    // Consume only a matching, recent app response to an already-applied physical knob shift.
+    static bool consumeDomyosRemoteKnobEcho(int &pendingSteps, qint64 ageMs,
+                                           resistance_t previousAppBase, resistance_t requested);
     static int domyosNativeGearSteps(double previousGear, double newGear, double gain);
     static bool shouldRetryDomyosTarget(resistance_t rejectedTarget, resistance_t nativeLevel,
                                        resistance_t pendingRequest, bool gearChanged, bool relativeControl);
@@ -220,6 +223,8 @@ class ftmsbike : public bike {
     bool domyosReceivingAppResistance = false;
     bool domyosAppSessionConnected = false;
     bool domyosGearBaselineValid = false;
+    int domyosPendingRemoteKnobSteps = 0;
+    QDateTime domyosRemoteKnobAt;
     bool domyosKnobEnabled() const;
     bool ftmsFrameReceived = false;
     uint8_t firstStateChanged = 0;
