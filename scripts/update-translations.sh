@@ -31,10 +31,14 @@ cd "$PROJECT_ROOT"
 
 # Update translation files
 echo "Updating translation files..."
-echo "Running: lupdate src/qdomyos-zwift.pri"
-echo ""
-
-lupdate src/qdomyos-zwift.pri
+# Disable fuzzy matching; a superficially similar source may have different placeholders.
+# Qt 6 removed the number heuristic; keep this script usable with both versions.
+args=(-locations none -disable-heuristic similartext)
+if [[ "$(lupdate -version 2>&1)" == *"version 5."* ]]; then
+    args+=(-disable-heuristic number)
+fi
+echo "Running: lupdate src/qdomyos-zwift.pri ${args[*]}"
+lupdate src/qdomyos-zwift.pri "${args[@]}"
 
 echo ""
 echo "SUCCESS: Translation files updated successfully!"
