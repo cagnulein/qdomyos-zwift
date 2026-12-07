@@ -804,6 +804,7 @@ const QString QZSettings::default_csafe_elliptical_port = QStringLiteral("");
 const QString QZSettings::waterrower_usb = QStringLiteral("waterrower_usb");
 const QString QZSettings::ftms_rower = QStringLiteral("ftms_rower");
 const QString QZSettings::default_ftms_rower = QStringLiteral("Disabled");
+const QString QZSettings::ftms_rower_calibrated_distance = QStringLiteral("ftms_rower_calibrated_distance");
 const QString QZSettings::fitshow_rower = QStringLiteral("fitshow_rower");
 const QString QZSettings::ftms_elliptical = QStringLiteral("ftms_elliptical");
 const QString QZSettings::default_ftms_elliptical = QStringLiteral("Disabled");
@@ -2034,6 +2035,7 @@ QVariant allSettings[][2] = {
     {QZSettings::csafe_elliptical_port, QZSettings::default_csafe_elliptical_port},
     {QZSettings::waterrower_usb, QZSettings::default_waterrower_usb},
     {QZSettings::ftms_rower, QZSettings::default_ftms_rower},
+    {QZSettings::ftms_rower_calibrated_distance, QZSettings::default_ftms_rower_calibrated_distance},
     {QZSettings::ftms_elliptical, QZSettings::default_ftms_elliptical},
     {QZSettings::zwift_workout_ocr, QZSettings::default_zwift_workout_ocr},
     {QZSettings::proform_bike_sb, QZSettings::default_proform_bike_sb},
