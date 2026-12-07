@@ -55,17 +55,31 @@ for role in server client; do
   echo no | "$SDK/cmdline-tools/latest/bin/avdmanager" create avd --force -n "qz-mdns-$role" -k "$IMAGE"
 done
 adb start-server
+declare -A EMULATOR_PID
 launch() {
-  "$SDK/emulator/emulator" -avd "qz-mdns-$1" -port "$2" -no-window -no-audio -no-snapshot \
-    -gpu swiftshader_indirect -memory 2048 -cores 2 > "$WORK/$1-emulator.txt" 2>&1 &
+  local role="$1" port="$2"
+  "$SDK/emulator/emulator" -avd "qz-mdns-$role" -port "$port" -no-window -no-audio -no-snapshot \
+    -gpu swiftshader_indirect -memory 2048 -cores 2 > "$WORK/$role-emulator.txt" 2>&1 &
+  EMULATOR_PID["emulator-$port"]=$!
+  echo "Launched $role: PID ${EMULATOR_PID[emulator-$port]}"
 }
 boot() {
-  timeout 240 adb -s "$1" wait-for-device
+  local serial="$1" role="$2" pid="${EMULATOR_PID[$1]}"
+  local deadline=$((SECONDS + 240))
+  while ! timeout 5 adb -s "$serial" get-state 2>/dev/null | grep -qx device; do
+    if ! kill -0 "$pid" 2>/dev/null || (( SECONDS >= deadline )); then
+      echo "Emulator failed to become available: $serial"
+      cat "$WORK/$role-emulator.txt"
+      adb devices -l
+      return 1
+    fi
+    sleep 2
+  done
   for attempt in $(seq 1 120); do
     if [[ "$(timeout 10 adb -s "$1" shell getprop sys.boot_completed | tr -d '\r')" == 1 ]]; then return; fi
     sleep 2
   done
-  echo "Boot failed: $1"; return 1
+  echo "Boot failed: $1"; cat "$WORK/$role-emulator.txt"; adb devices -l; return 1
 }
 wifi_ip() {
   adb -s "$1" shell ip -4 addr show wlan0 | tr -d '\r' | awk '$1=="inet" {split($2,a,"/");print a[1];exit}'
@@ -81,8 +95,8 @@ wait_wifi() {
 }
 launch server 5554
 launch client 5556
-boot "$SERVER"
-boot "$CLIENT"
+boot "$SERVER" server
+boot "$CLIENT" client
 for serial in "$SERVER" "$CLIENT"; do
   adb -s "$serial" shell svc wifi enable
   adb -s "$serial" shell input keyevent 82
