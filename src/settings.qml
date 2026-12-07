@@ -2332,7 +2332,6 @@ import AndroidStatusBar 1.0
 
             // from version 2.13.63
             property string ftms_rower: "Disabled"
-            property bool ftms_rower_calibrated_distance: false
 
             // from version 2.13.71
             property int theme_tile_secondline_textsize: 12
@@ -3053,6 +3052,7 @@ import AndroidStatusBar 1.0
             property bool zwift_right_controller_only: false
             property bool fitshow_rower: false
             property string android_live_update_chip_metric: "Heart Rate"
+            property bool ftms_rower_calibrated_distance: false
 
         }
 
