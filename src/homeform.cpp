@@ -1,14 +1,20 @@
 #include "homeform.h"
+#include <QTranslator>
+#include "devices/lifefitnesstreadmill/lifefitnessworkout.h"
 #include "devices/echelonconnectsport/echelonconnectsport.h"
 #include "devices/fakebike/fakebike.h"
+#include "devices/fitshowrower/fitshowrower.h"
 #ifdef Q_OS_IOS
 #include "ios/lockscreen.h"
 #include "ios/ios_liveactivity.h"
+#include "ios/ios_background_keepalive.h"
+#include "ios/ios_floating_metrics.h"
 #endif
 #include "localipaddress.h"
 #ifdef Q_OS_ANDROID
 #include "keepawakehelper.h"
 #include <jni.h>
+#include <QAccessible>
 #include <QAndroidJniObject>
 #endif
 #include "fitdatabaseprocessor.h"
@@ -20,6 +26,7 @@
 #include "templateinfosenderbuilder.h"
 #include "workoutmodel.h"
 #include "zwiftworkout.h"
+#include "workoutimport.h"
 #include "authutils.h"
 
 #include <QAbstractOAuth2>
@@ -50,6 +57,10 @@
 #include <QRandomGenerator>
 #include <QSettings>
 #include <QStandardPaths>
+#include <QSysInfo>
+#ifdef Q_OS_ANDROID
+#include <QtAndroid>
+#endif
 #include <QThread>
 #include <QTime>
 #include <QTimer>
@@ -58,13 +69,80 @@
 #include <QUrlQuery>
 #include <QRegularExpression>
 #include <QXmlStreamReader>
+#include <QDataStream>
 #include <algorithm>
 #include <chrono>
+#ifdef Q_OS_WIN
+#include <windows.h>
+#endif
+
+#ifdef Q_OS_IOS
+// Implemented by ios/support_email.mm; always built for Qt iOS including IO_UNDER_QT.
+extern "C" void qzComposeSupportEmail(const char *recipient, const char *subject,
+                                       const char *body, const char *attachmentPath);
+#endif
 
 homeform *homeform::m_singleton = 0;
 using namespace std::chrono_literals;
 
 namespace {
+// QFile::copy() gives the copy the permissions of the source, and a file in the resources is
+// read-only: on Windows a bundled program copied that way cannot be deleted. Copies made by
+// earlier versions are fixed too, as this runs at every start.
+void makeBundledCopyWritable(const QString &path) {
+    QFile file(path);
+    if (file.exists() && !(file.permissions() & QFileDevice::WriteOwner)) {
+        file.setPermissions(file.permissions() | QFileDevice::WriteOwner);
+    }
+}
+
+// The text of a power zone preset tile. The default label ("Zone 3") is English: while the user keeps it,
+// the tile shows it in the language of the app (translated, the text of the default). Any other label is
+// shown as it is.
+QString zonePresetTileLabel(const QString &label, const QString &defaultLabel, const QString &translated) {
+    return label == defaultLabel ? translated : label;
+}
+
+// The text of a speed preset tile. The default labels ("5km/h" in qzsettings.cpp, "5 km/h" in settings.qml)
+// are English and in km/h: while the user keeps the default label, the tile shows its speed
+// value in the unit and language of the app. Any other label is shown as it is.
+QString speedPresetTileLabel(const QString &label, QString defaultLabel, double kmh, bool miles) {
+    if (QString(label).remove(QLatin1Char(' ')) != defaultLabel.remove(QLatin1Char(' '))) {
+        return label;
+    }
+    QString value = QString::number(miles ? kmh * 0.621371 : kmh, 'f', 1);
+    if (value.endsWith(QStringLiteral(".0"))) {
+        value.chop(2);
+    }
+    // the same strings as the speed fields of the tiles settings page, so no new strings
+    return value + QLatin1Char(' ') +
+           (miles ? QCoreApplication::translate("settings-tiles", "mph")
+                  : QCoreApplication::translate("settings-tiles", "km/h"));
+}
+
+// Second line of the treadmill target speed and target incline tiles: the adjustment that the + and - buttons of
+// the tile apply on top of the requested value (treadmill::changeSpeed: requested * gain + offset). The gain is
+// shown as a percentage of the requested value; the offset is shown in the unit of the tile, and the setting
+// treadmill_difficulty_gain_or_offset says which one the buttons change. No words, so no new strings.
+QString treadmillAdjustmentLine(double gain, double offset, bool offsetMode, const QString &offsetUnit) {
+    // the buttons add and subtract 0.03, 0.1 and 0.5, so round before comparing:
+    // 0.1 + 0.1 + 0.1 - 0.1 - 0.1 - 0.1 is not 0
+    const int gainPercent = qRound(gain * 100.0);
+    const int offsetTenths = qRound(offset * 10.0);
+    QString line;
+    if (!offsetMode || gainPercent != 100) {
+        line = QString::number(gainPercent) + QLatin1Char('%');
+    }
+    if (offsetMode || offsetTenths != 0) {
+        if (!line.isEmpty()) {
+            line += QLatin1Char(' ');
+        }
+        line += (offsetTenths > 0 ? QStringLiteral("+") : QString()) + QString::number(offsetTenths / 10.0, 'f', 1) +
+                offsetUnit;
+    }
+    return line;
+}
+
 QString uploadActivityLabelFromSport(FIT_SPORT sport) {
     switch (sport) {
     case FIT_SPORT_RUNNING:
@@ -227,6 +305,7 @@ constexpr int AndroidDocumentPickerGpxRequestCode = 4103;
 constexpr int AndroidDocumentPickerSettingsRequestCode = 4104;
 constexpr int AndroidDocumentPickerFitRequestCode = 4105;
 constexpr int AndroidDocumentPickerFitFolderRequestCode = 4106;
+constexpr int AndroidDocumentPickerRestoreFolderRequestCode = 4107;
 constexpr jint AndroidActivityResultOk = -1;
 #endif
 double interpolatedHeartZone(double percentHeartRate, double zone1, double zone2, double zone3, double zone4) {
@@ -459,6 +538,13 @@ void DataObject::setLabelFontSize(int value) {
     m_labelFontSize = value;
     emit labelFontSizeChanged(m_labelFontSize);
 }
+void DataObject::setWritable(bool writable) {
+    if (m_writable == writable) {
+        return;
+    }
+    m_writable = writable;
+    emit writableChanged(m_writable);
+}
 void DataObject::setGridId(int id) {
     m_gridId = id;
     emit gridIdChanged(m_gridId);
@@ -470,19 +556,16 @@ void DataObject::setVisible(bool visible) {
 
 homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
     m_singleton = this;
-    QSettings settings;
-    bool miles = settings.value(QZSettings::miles_unit, QZSettings::default_miles_unit).toBool();
-    QString unit = QStringLiteral("km");
-    QString meters = QStringLiteral("m");
-    QString weightLossUnit = QStringLiteral("Kg");
-    QString cm = QStringLiteral("cm");
-    if (miles) {
-        unit = QStringLiteral("mi");
-        weightLossUnit = QStringLiteral("Oz");
-        meters = QStringLiteral("ft");
-        cm = QStringLiteral("in");
+    // the Android notification prompt waits for the user to come back to QZ
+    if (QGuiApplication *guiApp = qobject_cast<QGuiApplication *>(QCoreApplication::instance())) {
+        connect(guiApp, &QGuiApplication::applicationStateChanged, this, [this](Qt::ApplicationState state) {
+            if (state == Qt::ApplicationActive && m_androidNotificationPromptPending) {
+                m_androidNotificationPromptPending = false;
+                setAndroidNotificationPromptRequested(true);
+            }
+        });
     }
-
+    QSettings settings;
 #ifdef Q_OS_ANDROID
     m_locationServices = QAndroidJniObject::callStaticMethod<jboolean>("org/cagnulen/qdomyoszwift/LocationHelper", "start",
                                               "(Landroid/content/Context;)Z", QtAndroid::androidContext().object());
@@ -496,15 +579,12 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
 #ifdef Q_OS_IOS
     const int labelFontSize = 14;
     const int valueElapsedFontSize = 36;
-    const int valueTimeFontSize = 26;
 #elif defined Q_OS_ANDROID
     const int labelFontSize = 16;
     const int valueElapsedFontSize = 36;
-    const int valueTimeFontSize = 26;
 #else
     const int labelFontSize = 10;
     const int valueElapsedFontSize = 30;
-    const int valueTimeFontSize = 22;
 #endif
 
     stravaAuthWebVisible = false;
@@ -525,156 +605,155 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
     this->innerTemplateManager =
         TemplateInfoSenderBuilder::getInstance(innerId, QStringList({QStringLiteral(":/inner_templates/")}), this);
 
-    speed = new DataObject(tr("Speed (%1/h)").arg(unit),
+    speed = new DataObject(QString(),
                            QStringLiteral("icons/icons/speed.png"), QStringLiteral("0.0"), true,
                            QStringLiteral("speed"), 48, labelFontSize);
-    inclination = new DataObject(tr("Inclination (%)"), QStringLiteral("icons/icons/inclination.png"),
+    inclination = new DataObject(QString(), QStringLiteral("icons/icons/inclination.png"),
                                  QStringLiteral("0.0"), true, QStringLiteral("inclination"), 48, labelFontSize);
-    negative_inclination = new DataObject(tr("Descent (%1)").arg(meters), QStringLiteral("icons/icons/inclination.png"),
+    negative_inclination = new DataObject(QString(), QStringLiteral("icons/icons/inclination.png"),
                                  QStringLiteral("0.0"), false, QStringLiteral("negative_inclination"), 48, labelFontSize);
-    cadence = new DataObject(tr("Cadence (rpm)"), QStringLiteral("icons/icons/cadence.png"),
+    cadence = new DataObject(QString(), QStringLiteral("icons/icons/cadence.png"),
                              QStringLiteral("0"), false, QStringLiteral("cadence"), 48, labelFontSize);
-    elevation = new DataObject(tr("Elev. Gain (%1)").arg(meters),
+    elevation = new DataObject(QString(),
                                QStringLiteral("icons/icons/elevationgain.png"), QStringLiteral("0"), false,
                                QStringLiteral("elevation"), 48, labelFontSize);
-    calories = new DataObject(tr("Calories (KCal)"), QStringLiteral("icons/icons/kcal.png"),
+    calories = new DataObject(QString(), QStringLiteral("icons/icons/kcal.png"),
                               QStringLiteral("0"), false, QStringLiteral("calories"), 48, labelFontSize);
-    odometer = new DataObject(tr("Odometer (%1)").arg(unit),
+    odometer = new DataObject(QString(),
                               QStringLiteral("icons/icons/odometer.png"), QStringLiteral("0.0"), false,
                               QStringLiteral("odometer"), 48, labelFontSize);
     pace =
-        new DataObject(tr("Pace (m/%1)").arg(unit), QStringLiteral("icons/icons/pace.png"),
+        new DataObject(QString(), QStringLiteral("icons/icons/pace.png"),
                        QStringLiteral("0:00"), false, QStringLiteral("pace"), 48, labelFontSize);
 
     avg_pace =
-        new DataObject(tr("Avg Pace (m/%1)").arg(unit), QStringLiteral("icons/icons/pace.png"),
+        new DataObject(QString(), QStringLiteral("icons/icons/pace.png"),
                        QStringLiteral("0:00"), false, QStringLiteral("avg_pace"), 48, labelFontSize);
 
     grade_adjusted_pace =
-        new DataObject(tr("GAP (m/%1)").arg(unit),
+        new DataObject(QString(),
                        QStringLiteral("icons/icons/pace.png"), QStringLiteral("0:00"), false,
                        QStringLiteral("grade_adjusted_pace"), 48, labelFontSize);
 
     target_pace =
-        new DataObject(tr("T.Pace(m/%1)").arg(unit), QStringLiteral("icons/icons/pace.png"),
+        new DataObject(QString(), QStringLiteral("icons/icons/pace.png"),
                        QStringLiteral("0:00"), false, QStringLiteral("pace"), 48, labelFontSize);
 
-    pace_last500m = new DataObject(tr("Pace 500m (m/%1)").arg(unit),
+    pace_last500m = new DataObject(QString(),
                                    QStringLiteral("icons/icons/pace.png"), QStringLiteral("0:00"), false,
                                    QStringLiteral("pace"), 48, labelFontSize);
 
-    resistance = new DataObject(tr("Resistance"), QStringLiteral("icons/icons/resistance.png"),
+    resistance = new DataObject(QString(), QStringLiteral("icons/icons/resistance.png"),
                                 QStringLiteral("0"), true, QStringLiteral("resistance"), 48, labelFontSize);
     peloton_resistance =
-        new DataObject(tr("Peloton R(%)"), QStringLiteral("icons/icons/resistance.png"),
+        new DataObject(QString(), QStringLiteral("icons/icons/resistance.png"),
                        QStringLiteral("0"), true, QStringLiteral("peloton_resistance"), 48, labelFontSize);
     target_resistance =
-        new DataObject(tr("Target R."), QStringLiteral("icons/icons/resistance.png"), QStringLiteral("0"),
+        new DataObject(QString(), QStringLiteral("icons/icons/resistance.png"), QStringLiteral("0"),
                        true, QStringLiteral("target_resistance"), 48, labelFontSize);
     target_peloton_resistance =
-        new DataObject(tr("T.Peloton R(%)"), QStringLiteral("icons/icons/resistance.png"),
+        new DataObject(QString(), QStringLiteral("icons/icons/resistance.png"),
                        QStringLiteral("0"), false, QStringLiteral("target_peloton_resistance"), 48, labelFontSize);
-    target_cadence = new DataObject(tr("T.Cadence(rpm)"), QStringLiteral("icons/icons/cadence.png"),
+    target_cadence = new DataObject(QString(), QStringLiteral("icons/icons/cadence.png"),
                                     QStringLiteral("0"), false, QStringLiteral("target_cadence"), 48, labelFontSize);
-    target_power = new DataObject(tr("T.Power(W)"), QStringLiteral("icons/icons/watt.png"),
+    target_power = new DataObject(QString(), QStringLiteral("icons/icons/watt.png"),
                                   QStringLiteral("0"), true, QStringLiteral("target_power"), 48, labelFontSize);
-    target_zone = new DataObject(tr("T.Zone"), QStringLiteral("icons/icons/watt.png"), QStringLiteral("1"),
+    target_zone = new DataObject(QString(), QStringLiteral("icons/icons/watt.png"), QStringLiteral("1"),
                                  true, QStringLiteral("target_zone"), 48, labelFontSize);
-    target_speed = new DataObject(tr("T.Speed (%1/h)").arg(unit),
+    target_speed = new DataObject(QString(),
                                   QStringLiteral("icons/icons/speed.png"), QStringLiteral("0.0"), true,
                                   QStringLiteral("target_speed"), 48, labelFontSize);
     target_incline =
-        new DataObject(tr("T.Incline (%)"), QStringLiteral("icons/icons/inclination.png"),
+        new DataObject(QString(), QStringLiteral("icons/icons/inclination.png"),
                        QStringLiteral("0.0"), true, QStringLiteral("target_inclination"), 48, labelFontSize);
 
-    watt = new DataObject(tr("Watts"), QStringLiteral("icons/icons/watt.png"), QStringLiteral("0"), false,
+    watt = new DataObject(QString(), QStringLiteral("icons/icons/watt.png"), QStringLiteral("0"), false,
                           QStringLiteral("watt"), 48, labelFontSize);
-    weightLoss = new DataObject(tr("Weight Loss(%1)").arg(weightLossUnit),
+    weightLoss = new DataObject(QString(),
                                 QStringLiteral("icons/icons/kcal.png"), QStringLiteral("0"), false,
                                 QStringLiteral("weight_loss"), 48, labelFontSize);
-    avgWatt = new DataObject(tr("AVG Watts"), QStringLiteral("icons/icons/watt.png"), QStringLiteral("0"),
+    avgWatt = new DataObject(QString(), QStringLiteral("icons/icons/watt.png"), QStringLiteral("0"),
                              false, QStringLiteral("avgWatt"), 48, labelFontSize);
-    avgWattLap = new DataObject(tr("AVG Watt Lap"), QStringLiteral("icons/icons/watt.png"),
+    avgWattLap = new DataObject(QString(), QStringLiteral("icons/icons/watt.png"),
                                 QStringLiteral("0"), false, QStringLiteral("avgWattLap"), 48, labelFontSize);
-    wattKg = new DataObject(tr("Watt/Kg"), QStringLiteral("icons/icons/watt.png"), QStringLiteral("0"),
+    wattKg = new DataObject(QString(), QStringLiteral("icons/icons/watt.png"), QStringLiteral("0"),
                             false, QStringLiteral("watt_kg"), 48, labelFontSize);
-    ftp = new DataObject(tr("FTP Zone"), QStringLiteral("icons/icons/watt.png"), QStringLiteral("0"), false,
+    ftp = new DataObject(QString(), QStringLiteral("icons/icons/watt.png"), QStringLiteral("0"), false,
                          QStringLiteral("ftp"), 48, labelFontSize);
-    heart = new DataObject(tr("Heart (bpm)"), QStringLiteral("icons/icons/heart_red.png"),
+    heart = new DataObject(QString(), QStringLiteral("icons/icons/heart_red.png"),
                            QStringLiteral("0"), false, QStringLiteral("heart"), 48, labelFontSize);
-    fan = new DataObject(tr("Fan Speed"), QStringLiteral("icons/icons/fan.png"), QStringLiteral("0"), true,
+    fan = new DataObject(QString(), QStringLiteral("icons/icons/fan.png"), QStringLiteral("0"), true,
                          QStringLiteral("fan"), 48, labelFontSize);
-    jouls = new DataObject(tr("KJouls"), QStringLiteral("icons/icons/joul.png"), QStringLiteral("0"), false,
+    jouls = new DataObject(QString(), QStringLiteral("icons/icons/joul.png"), QStringLiteral("0"), false,
                            QStringLiteral("joul"), 48, labelFontSize);
     elapsed =
-        new DataObject(tr("Elapsed"), QStringLiteral("icons/icons/clock.png"), QStringLiteral("0:00:00"),
+        new DataObject(QString(), QStringLiteral("icons/icons/clock.png"), QStringLiteral("0:00:00"),
                        false, QStringLiteral("elapsed"), valueElapsedFontSize, labelFontSize);
     moving_time =
-        new DataObject(tr("Moving T."), QStringLiteral("icons/icons/clock.png"), QStringLiteral("0:00:00"),
+        new DataObject(QString(), QStringLiteral("icons/icons/clock.png"), QStringLiteral("0:00:00"),
                        false, QStringLiteral("moving_time"), valueElapsedFontSize, labelFontSize);
-    datetime = new DataObject(tr("Clock"), QStringLiteral("icons/icons/clock.png"),
+    datetime = new DataObject(QString(), QStringLiteral("icons/icons/clock.png"),
                               QTime::currentTime().toString(QStringLiteral("hh:mm:ss")), false,
-                              QStringLiteral("datetime"), valueTimeFontSize, labelFontSize);
-    lapElapsed = new DataObject(tr("Lap Elapsed"), QStringLiteral("icons/icons/clock.png"),
+                              QStringLiteral("datetime"), valueElapsedFontSize, labelFontSize);
+    lapElapsed = new DataObject(QString(), QStringLiteral("icons/icons/clock.png"),
                                 QStringLiteral("0:00:00"), false, QStringLiteral("lapElapsed"), valueElapsedFontSize,
                                 labelFontSize);
     remaningTimeTrainingProgramCurrentRow = new DataObject(
-        tr("Time to Next"), QStringLiteral("icons/icons/clock.png"), QStringLiteral("0:00:00"), true,
+        QString(), QStringLiteral("icons/icons/clock.png"), QStringLiteral("0:00:00"), true,
         QStringLiteral("remainingtimetrainprogramrow"), valueElapsedFontSize, labelFontSize);
 
-    nextRows =
-        new DataObject(tr("Next Rows"), QStringLiteral("icons/icons/clock.png"), QStringLiteral("N/A"),
+    nextRows = new DataObject(QString(), QStringLiteral("icons/icons/clock.png"), QString(QChar(0x2013)),
                        false, QStringLiteral("nextrows"), valueElapsedFontSize, labelFontSize);
 
-    mets = new DataObject(tr("METS"), QStringLiteral("icons/icons/watt.png"), QStringLiteral("0"), false,
+    mets = new DataObject(QString(), QStringLiteral("icons/icons/watt.png"), QStringLiteral("0"), false,
                           QStringLiteral("mets"), 48, labelFontSize);
-    targetMets = new DataObject(tr("Target METS"), QStringLiteral("icons/icons/watt.png"),
+    targetMets = new DataObject(QString(), QStringLiteral("icons/icons/watt.png"),
                                 QStringLiteral("0"), false, QStringLiteral("targetmets"), 48, labelFontSize);
-    rss = new DataObject(tr("RSS"), QStringLiteral("icons/icons/watt.png"),
+    rss = new DataObject(QString(), QStringLiteral("icons/icons/watt.png"),
                                 QStringLiteral("0"), false, QStringLiteral("rss"), 48, labelFontSize);
-    steeringAngle = new DataObject(tr("Steering"), QStringLiteral("icons/icons/cadence.png"),
+    steeringAngle = new DataObject(QString(), QStringLiteral("icons/icons/cadence.png"),
                                    QStringLiteral("0"), false, QStringLiteral("steeringangle"), 48, labelFontSize);
     peloton_offset =
-        new DataObject(tr("Peloton Offset"), QStringLiteral("icons/icons/clock.png"), QStringLiteral("0"),
+        new DataObject(QString(), QStringLiteral("icons/icons/clock.png"), QStringLiteral("0"),
                        true, QStringLiteral("peloton_offset"), valueElapsedFontSize, labelFontSize);
     peloton_remaining =
-        new DataObject(tr("Peloton Rem."), QStringLiteral("icons/icons/clock.png"), QStringLiteral("0"),
+        new DataObject(QString(), QStringLiteral("icons/icons/clock.png"), QStringLiteral("0"),
                        true, QStringLiteral("peloton_remaining"), valueElapsedFontSize, labelFontSize);
-    strokesCount = new DataObject(tr("Strokes Count"), QStringLiteral("icons/icons/cadence.png"),
+    strokesCount = new DataObject(QString(), QStringLiteral("icons/icons/cadence.png"),
                                   QStringLiteral("0"), false, QStringLiteral("strokes_count"), 48, labelFontSize);
-    strokesLength = new DataObject(tr("Strokes Length"), QStringLiteral("icons/icons/cadence.png"),
+    strokesLength = new DataObject(QString(), QStringLiteral("icons/icons/cadence.png"),
                                    QStringLiteral("0"), false, QStringLiteral("strokes_length"), 48, labelFontSize);
-    gears = new DataObject(tr("Gears"), QStringLiteral("icons/icons/elevationgain.png"),
+    gears = new DataObject(QString(), QStringLiteral("icons/icons/elevationgain.png"),
                            QStringLiteral("0"), true, QStringLiteral("gears"), 48, labelFontSize);
-    biggearsPlus = new DataObject(tr("GearsPlus"), QStringLiteral("icons/icons/elevationgain.png"),
+    biggearsPlus = new DataObject(QString(), QStringLiteral("icons/icons/elevationgain.png"),
                                   QStringLiteral("0"), true, QStringLiteral("biggearsplus"), 48, labelFontSize, QStringLiteral("white"), QLatin1String(""), 0, true, "Gear +", QStringLiteral("red"));
-    biggearsMinus = new DataObject(tr("GearsMinus"), QStringLiteral("icons/icons/elevationgain.png"),
+    biggearsMinus = new DataObject(QString(), QStringLiteral("icons/icons/elevationgain.png"),
                                   QStringLiteral("0"), true, QStringLiteral("biggearsminus"), 48, labelFontSize, QStringLiteral("white"), QLatin1String(""), 0, true, "Gear -", QStringLiteral("green"));
-    autoVirtualShiftingCruise = new DataObject(tr("Cruise"), QStringLiteral("icons/icons/speed.png"),
+    autoVirtualShiftingCruise = new DataObject(QString(), QStringLiteral("icons/icons/speed.png"),
                                               QStringLiteral("0"), true, QStringLiteral("autoVirtualShiftingCruise"), 48, labelFontSize, QStringLiteral("white"), QLatin1String(""), 0, true, "Cruise", QStringLiteral("red"));
-    autoVirtualShiftingClimb = new DataObject(tr("Climb"), QStringLiteral("icons/icons/inclination.png"),
+    autoVirtualShiftingClimb = new DataObject(QString(), QStringLiteral("icons/icons/inclination.png"),
                                              QStringLiteral("0"), true, QStringLiteral("autoVirtualShiftingClimb"), 48, labelFontSize, QStringLiteral("white"), QLatin1String(""), 0, true, "Climb", QStringLiteral("red"));
-    autoVirtualShiftingSprint = new DataObject(QStringLiteral("Sprint"), QStringLiteral("icons/icons/watt.png"),
+    autoVirtualShiftingSprint = new DataObject(QString(), QStringLiteral("icons/icons/watt.png"),
                                               QStringLiteral("0"), true, QStringLiteral("autoVirtualShiftingSprint"), 48, labelFontSize, QStringLiteral("white"), QLatin1String(""), 0, true, "Sprint", QStringLiteral("red"));
-    powerAvg = new DataObject(tr("Power Avg"), QStringLiteral("icons/icons/watt.png"),
-                             QStringLiteral("0"), true, QStringLiteral("powerAvg"), 48, labelFontSize, QStringLiteral("white"), QLatin1String(""), 0, true, "Off", QStringLiteral("grey"));
-    hrv = new DataObject(QStringLiteral("HRV (ms)"), QStringLiteral("icons/icons/heart_red.png"),
+    powerAvg = new DataObject(QString(), QStringLiteral("icons/icons/watt.png"),
+                             QStringLiteral("0"), true, QStringLiteral("powerAvg"), 48, labelFontSize, QStringLiteral("white"), QLatin1String(""), 0, true, tr("Off"), QStringLiteral("grey"));
+    hrv = new DataObject(QString(), QStringLiteral("icons/icons/heart_red.png"),
                          QStringLiteral("0"), false, QStringLiteral("hrv"), 48, labelFontSize);
-    pidHR = new DataObject(tr("PID Heart"), QStringLiteral("icons/icons/heart_red.png"),
+    pidHR = new DataObject(QString(), QStringLiteral("icons/icons/heart_red.png"),
                            QStringLiteral("0"), true, QStringLiteral("pid_hr"), 48, labelFontSize);
-    extIncline = new DataObject(tr("Ext.Inclin.(%)"), QStringLiteral("icons/icons/inclination.png"),
+    extIncline = new DataObject(QString(), QStringLiteral("icons/icons/inclination.png"),
                                 QStringLiteral("0.0"), true, QStringLiteral("external_inclination"), 48, labelFontSize);
     instantaneousStrideLengthCM =
-        new DataObject(tr("Stride L.(%1)").arg(cm), QStringLiteral("icons/icons/inclination.png"),
+        new DataObject(QString(), QStringLiteral("icons/icons/inclination.png"),
                        QStringLiteral("0"), false, QStringLiteral("stride_length"), 48, labelFontSize);
-    groundContactMS = new DataObject(tr("Ground C.(ms)"), QStringLiteral("icons/icons/inclination.png"),
+    groundContactMS = new DataObject(QString(), QStringLiteral("icons/icons/inclination.png"),
                                      QStringLiteral("0"), false, QStringLiteral("ground_contact"), 48, labelFontSize);
     verticalOscillationMM =
-        new DataObject(tr("Vert.Osc.(mm)"), QStringLiteral("icons/icons/inclination.png"),
+        new DataObject(QString(), QStringLiteral("icons/icons/inclination.png"),
                        QStringLiteral("0"), false, QStringLiteral("vertical_oscillation"), 48, labelFontSize);
 
     stepCount =
-        new DataObject(tr("Step Count"), QStringLiteral("icons/icons/pace.png"),
+        new DataObject(QString(), QStringLiteral("icons/icons/pace.png"),
                        QStringLiteral("0"), false, QStringLiteral("step_count"), 48, labelFontSize);
 
     ergMode = new DataObject(
@@ -823,42 +902,44 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
         settings.value(QZSettings::tile_preset_powerzone_7_label, QZSettings::default_tile_preset_powerzone_7_label).toString(),
         settings.value(QZSettings::tile_preset_powerzone_7_color, QZSettings::default_tile_preset_powerzone_7_color).toString());
 
-    tile_hr_time_in_zone_1 = new DataObject(QStringLiteral("HR Zone 1+"), QStringLiteral("icons/icons/heart_red.png"),
+    tile_hr_time_in_zone_1 = new DataObject(QString(), QStringLiteral("icons/icons/heart_red.png"),
                                             QStringLiteral("0:00:00"), false, QStringLiteral("tile_hr_time_in_zone_1"), valueElapsedFontSize, labelFontSize);
 
-    tile_hr_time_in_zone_2 = new DataObject(QStringLiteral("HR Zone 2+"), QStringLiteral("icons/icons/heart_red.png"),
+    tile_hr_time_in_zone_2 = new DataObject(QString(), QStringLiteral("icons/icons/heart_red.png"),
                                             QStringLiteral("0:00:00"), false, QStringLiteral("tile_hr_time_in_zone_2"), valueElapsedFontSize, labelFontSize);
 
-    tile_hr_time_in_zone_3 = new DataObject(QStringLiteral("HR Zone 3+"), QStringLiteral("icons/icons/heart_red.png"),
+    tile_hr_time_in_zone_3 = new DataObject(QString(), QStringLiteral("icons/icons/heart_red.png"),
                                             QStringLiteral("0:00:00"), false, QStringLiteral("tile_hr_time_in_zone_3"), valueElapsedFontSize, labelFontSize);
 
-    tile_hr_time_in_zone_4 = new DataObject(QStringLiteral("HR Zone 4+"), QStringLiteral("icons/icons/heart_red.png"),
+    tile_hr_time_in_zone_4 = new DataObject(QString(), QStringLiteral("icons/icons/heart_red.png"),
                                             QStringLiteral("0:00:00"), false, QStringLiteral("tile_hr_time_in_zone_4"), valueElapsedFontSize, labelFontSize);
 
-    tile_hr_time_in_zone_5 = new DataObject(QStringLiteral("HR Zone 5"), QStringLiteral("icons/icons/heart_red.png"),
+    tile_hr_time_in_zone_5 = new DataObject(QString(), QStringLiteral("icons/icons/heart_red.png"),
                                             QStringLiteral("0:00:00"), false, QStringLiteral("tile_hr_time_in_zone_5"), valueElapsedFontSize, labelFontSize);
 
-    tile_heat_time_in_zone_1 = new DataObject(QStringLiteral("Heat Zone 1"), QStringLiteral("icons/icons/fan.png"),
+    tile_heat_time_in_zone_1 = new DataObject(QString(), QStringLiteral("icons/icons/fan.png"),
                                               QStringLiteral("0:00:00"), false, QStringLiteral("tile_heat_time_in_zone_1"), valueElapsedFontSize, labelFontSize);
 
-    tile_heat_time_in_zone_2 = new DataObject(QStringLiteral("Heat Zone 2"), QStringLiteral("icons/icons/fan.png"),
+    tile_heat_time_in_zone_2 = new DataObject(QString(), QStringLiteral("icons/icons/fan.png"),
                                               QStringLiteral("0:00:00"), false, QStringLiteral("tile_heat_time_in_zone_2"), valueElapsedFontSize, labelFontSize);
 
-    tile_heat_time_in_zone_3 = new DataObject(QStringLiteral("Heat Zone 3"), QStringLiteral("icons/icons/fan.png"),
+    tile_heat_time_in_zone_3 = new DataObject(QString(), QStringLiteral("icons/icons/fan.png"),
                                               QStringLiteral("0:00:00"), false, QStringLiteral("tile_heat_time_in_zone_3"), valueElapsedFontSize, labelFontSize);
 
-    tile_heat_time_in_zone_4 = new DataObject(QStringLiteral("Heat Zone 4"), QStringLiteral("icons/icons/fan.png"),
+    tile_heat_time_in_zone_4 = new DataObject(QString(), QStringLiteral("icons/icons/fan.png"),
                                               QStringLiteral("0:00:00"), false, QStringLiteral("tile_heat_time_in_zone_4"), valueElapsedFontSize, labelFontSize);
 
-    coreTemperature = new DataObject(QStringLiteral("Core Temp"), QStringLiteral("icons/icons/heart_red.png"),
+    coreTemperature = new DataObject(QString(), QStringLiteral("icons/icons/heart_red.png"),
                                   QStringLiteral("0"), false, QStringLiteral("coretemperature"), 48, labelFontSize, QStringLiteral("white"), QLatin1String(""));
 
+    setTileNames();
 
     if (!settings.value(QZSettings::top_bar_enabled, QZSettings::default_top_bar_enabled).toBool()) {
 
         m_topBarHeight = 0;
         emit topBarHeightChanged(m_topBarHeight); // NOTE: clazy-incorrecrt-emit
         m_info = QLatin1String("");
+        m_infoFoundDevice.clear();
         emit infoChanged(m_info); // NOTE: clazy-incorrecrt-emit
     }
 
@@ -889,6 +970,7 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
                 .arg(name));
     });
     connect(bluetoothManager, &bluetooth::deviceConnected, this, &homeform::deviceConnected);
+    connect(bluetoothManager, &bluetooth::heartRateSensorFound, this, &homeform::heartRateSensorFound);
     connect(bluetoothManager, &bluetooth::ftmsAccessoryConnected, this, &homeform::ftmsAccessoryConnected);
     connect(bluetoothManager, &bluetooth::deviceConnected, this, &homeform::trainProgramSignals);
     connect(this, &homeform::workoutNameChanged, this->userTemplateManager,
@@ -1007,6 +1089,7 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
     QObject::connect(stack, SIGNAL(keyMediaPrevious()), this, SLOT(keyMediaPrevious()));
     QObject::connect(stack, SIGNAL(keyMediaNext()), this, SLOT(keyMediaNext()));
     QObject::connect(stack, SIGNAL(floatingOpen()), this, SLOT(floatingOpen()));
+    QObject::connect(stack, SIGNAL(floatingRestyle()), this, SLOT(floatingRestyle()));
     QObject::connect(stack, SIGNAL(openFloatingWindowBrowser()), this, SLOT(openFloatingWindowBrowser()));
     QObject::connect(stack, SIGNAL(strava_upload_file_prepare()), this, SLOT(strava_upload_file_prepare()));
     QObject::connect(stack, SIGNAL(intervalsicu_connect_clicked()), this, SLOT(intervalsicu_connect_clicked()));
@@ -1050,6 +1133,7 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
         if (!QFile(targetPath).exists() && !QFile(markerPath).exists()) {
             QFile::copy(":/zwo/" + itZwo.fileName(), targetPath);
         }
+        makeBundledCopyWritable(targetPath);
     }
 
     QDirIterator itGpx(":/gpx/");
@@ -1062,7 +1146,19 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
         if (!QFile(targetPath).exists() && !QFile(markerPath).exists()) {
             QFile::copy(":/gpx/" + itGpx.fileName(), targetPath);
         }
+        makeBundledCopyWritable(targetPath);
     }
+
+#ifdef Q_OS_WIN
+    // deletion markers that earlier versions left visible
+    QDirIterator itMarker(getWritableAppDir() + "training", QStringList() << QStringLiteral(".deleted_*"),
+                          QDir::Files | QDir::Hidden, QDirIterator::Subdirectories);
+    while (itMarker.hasNext()) {
+        hideDeletionMarker(itMarker.next());
+    }
+#endif
+
+    removeOldWorkoutImages();
 
     QDirIterator itFit(getWritableAppDir(), QStringList() << "*.fit", QDir::Files);
     qDebug() << itFit.path();
@@ -1108,9 +1204,11 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
             this, [](const QString& filename) {
                 qDebug() << "FitDatabaseProcessor Processing:" << filename;
             });
+    // the history page shows it: the new files of the fit folder at start, the files of an import
     connect(fitProcessor, &FitDatabaseProcessor::progress,
-            this, [](int processed, int total) {
+            this, [this](int processed, int total) {
                 qDebug() << "FitDatabaseProcessor Progress:" << processed << "/" << total;
+                setFitImportProgress(true, processed, total);
             });
     connect(fitProcessor, &FitDatabaseProcessor::error,
             this, [](const QString& error) {
@@ -1122,6 +1220,7 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
     connect(fitProcessor, &FitDatabaseProcessor::processingStopped,
             this, [this]() {
                 qDebug() << "FitDatabaseProcessor Processing stopped - refreshing workout model";
+                setFitImportProgress(true, 0, 0);
                 workoutModel->setDatabaseProcessing(false);
                 workoutModel->refresh();
                 if (!m_historyRecoveryChecked) {
@@ -1140,6 +1239,7 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
             this, [this](int added, int alreadyInHistory, int unreadable, bool databaseOpen) {
                 qDebug() << "FitDatabaseProcessor import: added" << added << "already" << alreadyInHistory
                          << "unreadable" << unreadable << "database open" << databaseOpen;
+                setFitImportProgress(true, 0, 0);
                 setFitImportRunning(false);
                 const bool quiet = m_fitImportQuiet;
                 m_fitImportQuiet = false;
@@ -1161,8 +1261,6 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
                 setToastRequested(message);
             });
     fitProcessor->processDirectory(getWritableAppDir() + "fit");
-
-    m_speech.setLocale(QLocale::English);
 
 #if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     QBluetoothDeviceInfo b;
@@ -1338,9 +1436,8 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
         bool garmin_download_workouts_on_start = settings.value(QZSettings::garmin_download_workouts_on_start,
                                                                  QZSettings::default_garmin_download_workouts_on_start)
                                                      .toBool();
-        QString token = settings.value(QZSettings::garmin_access_token).toString();
-
-        if (garmin_enabled && garmin_download_workouts_on_start && !token.isEmpty()) {
+        if (garmin_enabled && garmin_download_workouts_on_start &&
+            garminConnect && garminConnect->isAuthenticated()) {
             qDebug() << "Garmin Connect: Auto-downloading today's workout...";
             garmin_download_todays_workout();
         } else {
@@ -1348,7 +1445,9 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
         }
     });
 
-    bluetoothManager->homeformLoaded = true;
+    // The Bluetooth manager exists before this object. Start any deferred
+    // discovery/direct SPP connection only now that UI slots are connected.
+    bluetoothManager->onHomeformReady();
 }
 
 #ifdef Q_OS_ANDROID
@@ -1369,6 +1468,30 @@ Java_org_cagnulen_qdomyoszwift_CustomQtActivity_nativeOnOAuthCallback(JNIEnv *en
     if (homeform::singleton()) {
         QMetaObject::invokeMethod(homeform::singleton(), "handleOAuthCallbackUrl", Qt::QueuedConnection,
                                   Q_ARG(QString, url));
+    }
+}
+
+// a restore of the QZ folder is copying file done of total: the list pages show how far it is
+JNIEXPORT void JNICALL
+Java_org_cagnulen_qdomyoszwift_CustomQtActivity_nativeOnFolderRestoreProgress(JNIEnv *env, jclass clazz, jint done,
+                                                                              jint total) {
+    Q_UNUSED(env)
+    Q_UNUSED(clazz)
+    if (homeform::singleton()) {
+        QMetaObject::invokeMethod(homeform::singleton(), "setFolderRestoreProgress", Qt::QueuedConnection,
+                                  Q_ARG(int, done), Q_ARG(int, total));
+    }
+}
+
+// a workout import from a folder is copying file done of total out of it; 0, 0 when the copy is over
+JNIEXPORT void JNICALL
+Java_org_cagnulen_qdomyoszwift_CustomQtActivity_nativeOnFitImportProgress(JNIEnv *env, jclass clazz, jint done,
+                                                                          jint total) {
+    Q_UNUSED(env)
+    Q_UNUSED(clazz)
+    if (homeform::singleton()) {
+        QMetaObject::invokeMethod(homeform::singleton(), "setFitImportProgress", Qt::QueuedConnection,
+                                  Q_ARG(bool, false), Q_ARG(int, done), Q_ARG(int, total));
     }
 }
 
@@ -1406,12 +1529,8 @@ Java_org_cagnulen_qdomyoszwift_CustomQtActivity_nativeOnDocumentPicked(JNIEnv *e
         }
     }
 
-    // a folder import without any workout still has to tell the user so
-    if (localPath.isEmpty() && requestCode != AndroidDocumentPickerFitFolderRequestCode &&
-        requestCode != AndroidDocumentPickerFitRequestCode) {
-        return;
-    }
-
+    // an empty path goes through as well: a folder import without any workout and a picked file
+    // that could not be copied both have to tell the user so
     QMetaObject::invokeMethod(homeform::singleton(), "handleAndroidDocumentPicked", Qt::QueuedConnection,
                               Q_ARG(int, static_cast<int>(requestCode)), Q_ARG(QString, localPath));
 }
@@ -1457,6 +1576,70 @@ void homeform::chartSaved(QString fileName) {
         }
         chartImagesFilenames.clear();
     }
+}
+
+static bool isDigits(const QString &s) {
+    if (s.isEmpty())
+        return false;
+    for (const QChar &c : s) {
+        if (!c.isDigit())
+            return false;
+    }
+    return true;
+}
+
+// True for the image names QZ writes: "Tue Oct 14 10_23_45 2026.jpg" (QDateTime::toString() with ':' -> '_'),
+// the same with a "_<chart>" suffix before the extension, or a "<uuid>_mail.jpg" copy.
+static bool isQzWorkoutImageName(const QString &fileName) {
+    const QString name = fileName.toLower();
+    if (name.endsWith(QStringLiteral("_mail.jpg"))) {
+        const QString uuid = name.left(name.length() - 9);
+        if (uuid.length() != 36)
+            return false;
+        for (const QChar &c : uuid) {
+            if (!(c.isDigit() || (c >= QLatin1Char('a') && c <= QLatin1Char('f')) || c == QLatin1Char('-')))
+                return false;
+        }
+        return true;
+    }
+    if (!name.endsWith(QStringLiteral(".jpg")) && !name.endsWith(QStringLiteral(".png")))
+        return false;
+    // weekday, month, day, hh_mm_ss, yyyy[_chart]
+    const QStringList parts = name.left(name.length() - 4).split(QLatin1Char(' '), Qt::SkipEmptyParts);
+    if (parts.length() != 5)
+        return false;
+    if (parts[2].length() > 2 || !isDigits(parts[2]))
+        return false;
+    const QStringList time = parts[3].split(QLatin1Char('_'));
+    if (time.length() != 3)
+        return false;
+    for (const QString &t : time) {
+        if (t.length() != 2 || !isDigits(t))
+            return false;
+    }
+    const QString year = parts[4].left(4);
+    return isDigits(year) && year.length() == 4 && (parts[4].length() == 4 || parts[4].at(4) == QLatin1Char('_'));
+}
+
+// The screenshot and the chart images of each workout stay in the app folder for good (#157):
+// remove the ones older than 30 days. Only names written by QZ are matched (isQzWorkoutImageName):
+// on macOS/Windows the writable dir is Downloads / the current dir, so a plain *.jpg would hit the user's own files.
+void homeform::removeOldWorkoutImages() {
+    const QDateTime limit = QDateTime::currentDateTime().addDays(-30);
+    const QFileInfoList list =
+        QDir(getWritableAppDir())
+            .entryInfoList(QStringList() << QStringLiteral("*.jpg") << QStringLiteral("*.png"), QDir::Files);
+    int removed = 0;
+    for (const QFileInfo &f : list) {
+        if (!isQzWorkoutImageName(f.fileName()) || f.lastModified() >= limit)
+            continue;
+        if (QFile::remove(f.filePath()))
+            removed++;
+        else
+            // e.g. Android 11+: files left by a previous installation can't be removed by the new one
+            qDebug() << "cannot remove old workout image" << f.fileName();
+    }
+    qDebug() << "removed old workout images" << removed << "of" << list.length() << "images";
 }
 
 void homeform::keyMediaPrevious() {
@@ -1513,7 +1696,16 @@ void homeform::floatingOpen() {
         
         // Determine which HTML file to use based on the setting
         QString htmlFile = (floatingWindowType == 0) ? "floating.htm" : "hfloating.htm";
-        
+
+        // Modern look: its dark palette as the URL fragment of the page (qz-theme-bridge.js reads it, as on
+        // the chart pages); empty in the classic look, so the window stays as it was
+        if (engine && !engine->rootObjects().isEmpty()) {
+            QObject *ui = engine->rootObjects().constFirst()->property("ui").value<QObject *>();
+            QVariant fragment;
+            if (ui && QMetaObject::invokeMethod(ui, "floatingThemeFragment", Q_RETURN_ARG(QVariant, fragment)))
+                htmlFile += fragment.toString();
+        }
+
         QAndroidJniObject javaHtmlFile = QAndroidJniObject::fromString(htmlFile);
         
         QAndroidJniObject::callStaticMethod<void>(
@@ -1528,6 +1720,17 @@ void homeform::floatingOpen() {
         QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/FloatingHandler", "hide", "()V");
     }
     floating_open = !floating_open;
+#endif
+}
+
+void homeform::floatingRestyle() {
+#ifdef Q_OS_ANDROID
+    // the page of the floating window reads its theme only when it opens (floatingOpen() puts it in the
+    // address): a change of theme, accent or look while the window is open closes it and opens it again
+    if (floating_open) {
+        floatingOpen();
+        floatingOpen();
+    }
 #endif
 }
 
@@ -1591,6 +1794,7 @@ void homeform::peloton_start_workout() {
 
     if (settings.value(QZSettings::top_bar_enabled, QZSettings::default_top_bar_enabled).toBool()) {
         m_info = stravaPelotonActivityName;
+        m_infoFoundDevice.clear();
         emit infoChanged(m_info);
     }
 
@@ -1740,6 +1944,27 @@ QString homeform::getWritableAppDir() {
     return path;
 }
 
+// "file://" + path is not a valid URL when the path starts with a drive letter ("file://C:/..." makes C the
+// host) or is relative (Linux: getWritableAppDir() is empty), so QML folder lists built that way show the
+// working directory or nothing; QUrl::fromLocalFile builds the right one on every platform
+QUrl homeform::localFileUrl(const QString &path) {
+    return QUrl::fromLocalFile(QFileInfo(path).absoluteFilePath());
+}
+
+// Keep any letters (Cyrillic, accents, CJK...): only replace characters a file name cannot hold
+QString homeform::safeFileName(const QString &name, const QString &fallback) {
+    QString safe = name.trimmed();
+    safe.replace(QRegularExpression(QStringLiteral("[\\\\/:*?\"<>|\\x00-\\x1F]")), QStringLiteral("_"));
+    safe.replace(QRegularExpression(QStringLiteral("\\s+")), QStringLiteral("_"));
+    // File names are limited to 255 bytes and non-Latin letters take 2-3 bytes each in UTF-8
+    safe.truncate(100);
+    safe.remove(QRegularExpression(QStringLiteral("^\\.+|\\.+$")));
+    if (safe.isEmpty()) {
+        safe = fallback;
+    }
+    return safe;
+}
+
 void homeform::backup() {
 
     static uint8_t index = 0;
@@ -1882,6 +2107,68 @@ void homeform::refresh_bluetooth_devices_clicked() {
     bluetoothManager->restart();
 }
 
+QString homeform::bluetoothSearchStatus() {
+    if (!bluetoothManager || bluetoothManager->device())
+        return QString();
+    // with Bluetooth off no Bluetooth search runs: the line said "Searching for the device..." (or the
+    // start value "Connecting...") until it was switched on
+    if (bluetoothManager->bluetoothOff())
+        return tr("Bluetooth is off");
+    // Gym mode: the trainer is picked, QZ looks for it and connects - say which one, while a search runs
+    // or is due. A search that has given up still says to tap the Bluetooth icon; after a scan that
+    // failed (Location off) none runs or is due, and the line stays empty as before
+    if (!bluetoothManager->gymModeDevice().isEmpty() &&
+        (bluetoothManager->isSearching() || bluetoothManager->nextSearchMs()))
+        return tr("Connecting to %1...").arg(bluetoothManager->gymModeDevice());
+    // while scanning, the last device found shows that QZ is finding something (useful for troubleshooting)
+    const QString scanning = lastFoundDevice.isEmpty() ? tr("Searching for the device...")
+                                                       : tr("%1 found").arg(lastFoundDevice);
+    if (bluetoothManager->isSearching())
+        return scanning;
+    if (bluetoothManager->searchStopped())
+        return tr("Search stopped, tap the Bluetooth icon");
+    if (!bluetoothManager->nextSearchMs())
+        return QString();
+    const qint64 left = bluetoothManager->nextSearchMs() - QDateTime::currentMSecsSinceEpoch();
+    // the timer may fire a little late: the search is about to start
+    if (left <= 0)
+        return scanning;
+    const QString countdown = tr("Next search in %1 s").arg((left + 999) / 1000);
+    // the device name may be long: the countdown goes to a second line
+    if (lastFoundDevice.isEmpty())
+        return countdown;
+    return tr("%1 found").arg(lastFoundDevice) + QStringLiteral("\n") + countdown;
+}
+
+bool homeform::bluetoothSearchStopped() {
+    return bluetoothManager && !bluetoothManager->device() && !bluetoothManager->isSearching() &&
+           bluetoothManager->searchStopped();
+}
+
+bool homeform::bluetoothSearchOff() {
+    return bluetoothManager && !bluetoothManager->device() && bluetoothManager->bluetoothOff();
+}
+
+void homeform::bluetoothSearchNow() {
+    if (!bluetoothManager || bluetoothManager->device())
+        return;
+    const int waitSec = bluetoothManager->searchNow();
+    if (waitSec > 0)
+        setToastRequested(tr("Android allows 5 Bluetooth searches in 30 s, the next one starts in %1 s").arg(waitSec));
+}
+
+int homeform::bluetoothNextSearchSeconds() {
+    if (!bluetoothManager || bluetoothManager->device())
+        return -1;
+    if (bluetoothManager->isSearching())
+        return 0;
+    if (!bluetoothManager->nextSearchMs())
+        return -1;
+    const qint64 left = bluetoothManager->nextSearchMs() - QDateTime::currentMSecsSinceEpoch();
+    // rounded up as in bluetoothSearchStatus(): both say the same number
+    return left > 0 ? int((left + 999) / 1000) : 0;
+}
+
 void homeform::selectGymModeDevice(const QString &deviceName) {
     if (!bluetoothManager)
         return;
@@ -1889,9 +2176,300 @@ void homeform::selectGymModeDevice(const QString &deviceName) {
     bluetoothManager->selectGymModeDevice(deviceName);
 }
 
+// A heart rate sensor nearby while none is chosen: offered in a bar over the pages, the strongest first
+// (an rssi of 0 or more is no signal given: last). A sensor found again only updates its signal.
+// onTap: found by the search a tap on the heart rate tile or the Bluetooth icon started
+void homeform::heartRateSensorFound(const QString &name, const QString &address, int rssi, bool onTap) {
+    QSettings settings;
+    if (!bluetooth::heartRateSensorOffered(
+            onTap,
+            settings.value(QZSettings::heart_rate_belt_suggest, QZSettings::default_heart_rate_belt_suggest).toBool(),
+            !settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name)
+                 .toString()
+                 .startsWith(QStringLiteral("Disabled")),
+            bluetoothManager->device() && bluetoothManager->device()->currentHeart().value() > 0,
+            heartRateSensorsDismissed.contains(address)))
+        return;
+    // the user asked: from now on the bar is the answer to that tap
+    if (onTap)
+        m_heartRateSensorOfferOnTap = true;
+
+    QVariantMap sensor;
+    sensor[QStringLiteral("name")] = name;
+    sensor[QStringLiteral("address")] = address;
+    sensor[QStringLiteral("rssi")] = rssi;
+    int i = 0;
+    while (i < m_heartRateSensorSuggestions.size() &&
+           m_heartRateSensorSuggestions.at(i).toMap().value(QStringLiteral("address")).toString() != address)
+        i++;
+    if (i < m_heartRateSensorSuggestions.size())
+        m_heartRateSensorSuggestions.removeAt(i);
+    else
+        qDebug() << "heart rate sensor offered:" << name << address << "rssi" << rssi;
+    auto strength = [](int rssi) { return rssi < 0 ? rssi : -1000; };
+    i = 0;
+    while (i < m_heartRateSensorSuggestions.size() &&
+           strength(m_heartRateSensorSuggestions.at(i).toMap().value(QStringLiteral("rssi")).toInt()) >=
+               strength(rssi))
+        i++;
+    m_heartRateSensorSuggestions.insert(i, sensor);
+    emit heartRateSensorSuggestionsChanged();
+}
+
+void homeform::heartRateSensorSuggestionConnect(const QString &name, const QString &address) {
+    qDebug() << "heart rate sensor offer: Connect" << name << address;
+    m_heartRateSensorSuggestions.clear();
+    m_heartRateSensorOfferOnTap = false;
+    emit heartRateSensorSuggestionsChanged();
+    QSettings settings;
+    settings.setValue(QZSettings::heart_rate_belt_name, name);
+    emit heartRateSensorChosenFromOffer(name);
+    if (bluetoothManager)
+        bluetoothManager->reconnectHeartRateBelt(name, address);
+}
+
+void homeform::heartRateSensorSuggestionDismiss(bool dontAskAgain) {
+    qDebug() << "heart rate sensor offer:" << (dontAskAgain ? "Don't ask again" : "Not now");
+    for (const QVariant &sensor : qAsConst(m_heartRateSensorSuggestions))
+        heartRateSensorsDismissed.insert(sensor.toMap().value(QStringLiteral("address")).toString());
+    m_heartRateSensorSuggestions.clear();
+    m_heartRateSensorOfferOnTap = false;
+    emit heartRateSensorSuggestionsChanged();
+    if (dontAskAgain) {
+        QSettings settings;
+        settings.setValue(QZSettings::heart_rate_belt_suggest, false);
+        emit heartRateSensorOfferTurnedOff();
+    }
+}
+
+bool homeform::firstSetupLog = false;
+
+// A new user who can't get the machine working has no debug log to send with the support email: a QZ that has
+// never connected a device turns the log on by itself, until the first workout with data (fit_save_clicked())
+// or for 7 days. Decided once, at the first start of a QZ with this code: who has connected before keeps the
+// log as set. Returns whether the first-setup period is still running (main.cpp turns the log on for it only
+// when the log is off otherwise)
+bool homeform::startFirstSetupLog() {
+    QSettings settings;
+    if (!settings.contains(QZSettings::log_debug_first_setup)) {
+        const bool start = neverConnected();
+        settings.setValue(QZSettings::log_debug_first_setup, start);
+        if (start) {
+            settings.setValue(QZSettings::log_debug_first_setup_since, QDate::currentDate().toString(Qt::ISODate));
+        }
+    }
+    if (!settings.value(QZSettings::log_debug_first_setup, QZSettings::default_log_debug_first_setup).toBool()) {
+        return false;
+    }
+    const QDate since = QDate::fromString(
+        settings.value(QZSettings::log_debug_first_setup_since, QZSettings::default_log_debug_first_setup_since)
+            .toString(),
+        Qt::ISODate);
+    const qint64 days = since.isValid() ? since.daysTo(QDate::currentDate()) : -1;
+    if (days < 0 || days >= 7) {
+        settings.setValue(QZSettings::log_debug_first_setup, false);
+        return false;
+    }
+    return true;
+}
+
+// The modern look for a new install: a QZ that has never connected a device (the first start after the
+// install, or one that never got as far as a device) opens in the modern look; who used QZ before keeps the
+// classic look and is asked once on the home page (requestModernOffer()). default_ui_modern stays false, so
+// the saved settings of everyone else are untouched. Decided once, at the first start of a QZ with this code
+void homeform::startModernForNewInstall() {
+    QSettings settings;
+    if (settings.value(QZSettings::ui_modern_new_install_checked, QZSettings::default_ui_modern_new_install_checked)
+            .toBool()) {
+        return;
+    }
+    settings.setValue(QZSettings::ui_modern_new_install_checked, true);
+    if (settings.value(QZSettings::ui_modern, QZSettings::default_ui_modern).toBool()) {
+        qDebug() << "modern look for a new install: already on";
+        return;
+    }
+    if (neverConnected()) {
+        settings.setValue(QZSettings::ui_modern, true);
+        qDebug() << "modern look for a new install: turned on";
+    } else {
+        settings.setValue(QZSettings::ui_modern_offer_pending, true);
+        qDebug() << "modern look for a new install: used before, the home page will ask";
+    }
+}
+
+void homeform::requestModernOffer(bool fromMenu) {
+    if (!fromMenu) {
+        QSettings settings;
+        if (!settings.value(QZSettings::ui_modern_offer_pending, QZSettings::default_ui_modern_offer_pending)
+                 .toBool()) {
+            return;
+        }
+        // Turned on in the settings meanwhile: nothing to ask
+        if (settings.value(QZSettings::ui_modern, QZSettings::default_ui_modern).toBool()) {
+            settings.setValue(QZSettings::ui_modern_offer_pending, false);
+            return;
+        }
+    }
+    if (!m_modernOfferRequested) {
+        m_modernOfferRequested = true;
+        emit modernOfferRequestedChanged(true);
+    }
+}
+
+void homeform::answerModernOffer() {
+    QSettings().setValue(QZSettings::ui_modern_offer_pending, false);
+    if (m_modernOfferRequested) {
+        m_modernOfferRequested = false;
+        emit modernOfferRequestedChanged(false);
+    }
+}
+
 bool homeform::hasConnectedDevice() const {
     return bluetoothManager && bluetoothManager->device();
 }
+
+bool homeform::supportDeviceConnected() const {
+    return bluetoothManager && bluetoothManager->device() && bluetoothManager->device()->connected();
+}
+
+bool homeform::supportMetricsActive() const {
+    if (!supportDeviceConnected())
+        return false;
+    auto *device = bluetoothManager->device();
+    // No single metric is universal: treadmills report speed, power meters report watts.
+    return device->currentSpeed().value() > 0.01 || device->wattsMetric().value() > 0.5;
+}
+
+bool homeform::composeSupportEmail(const QString &description, const QString &reason, bool includeLog) {
+    auto *device = bluetoothManager ? bluetoothManager->device() : nullptr;
+    QString deviceName = device ? device->bluetoothDevice.name() : tr("No device detected");
+    deviceName.replace(QRegularExpression(QStringLiteral("[\\r\\n]+")), QStringLiteral(" "));
+    const QString issue = reason.isEmpty() ? tr("Support request") : reason;
+#if defined(Q_OS_IOS)
+    const QString platform = QStringLiteral("iOS");
+#elif defined(Q_OS_ANDROID)
+    const QString platform = QStringLiteral("Android");
+#else
+    const QString platform = QSysInfo::prettyProductName();
+#endif
+
+    const QString subject = tr("QZ issue | %1 | %2 | %3")
+                                .arg(deviceName.left(60), platform, issue.left(60));
+    QStringList bodyLines = {
+        tr("Hi Roberto,"),
+        QString(),
+        tr("I need help with QZ."),
+        QString(),
+        tr("Problem:"),
+        description.trimmed().isEmpty()
+            ? tr("[Please describe the issue]")
+            : description.trimmed().left(4000),
+        QString(),
+        tr("Expected behavior:"),
+        tr("[Please describe what should happen]"),
+        QString(),
+        tr("--- QZ diagnostics ---"),
+        tr("QZ version: %1").arg(QApplication::applicationVersion()),
+        tr("Platform: %1 (%2)").arg(platform, QSysInfo::prettyProductName()),
+        tr("Profile: %1").arg(QSettings().value(QZSettings::profile_name, QZSettings::default_profile_name).toString()),
+        tr("Device: %1").arg(deviceName),
+        tr("Connection: %1").arg(supportDeviceConnected() ? tr("Connected") : tr("Not connected")),
+        tr("Speed: %1 km/h").arg(device ? QString::number(device->currentSpeed().value(), 'f', 2) : tr("Not available")),
+        tr("Power: %1 W").arg(device ? QString::number(device->wattsMetric().value(), 'f', 0) : tr("Not available")),
+        tr("Detected situation: %1").arg(issue)
+    };
+    QString body = bodyLines.join(QLatin1Char('\n')) + QLatin1Char('\n');
+
+    // Never send anything automatically: the user reviews the native compose screen.
+    // Reuse the same gzip format as the existing workout-summary email, but keep a
+    // separate temporary copy in the platform cache for safe Android URI sharing.
+    QString attachmentPath;
+    if (!includeLog) {
+        body += tr("Debug log not requested.") + QLatin1Char('\n');
+    } else if (!firstSetupLog && !QSettings().value(QZSettings::log_debug, QZSettings::default_log_debug).toBool()) {
+        body += tr("Debug log disabled. Enable debug logging and restart QZ before reproducing.") + QLatin1Char('\n');
+    } else {
+        const QStringList candidates = QDir(getWritableAppDir()).entryList(
+            QStringList() << QStringLiteral("debug-*.log"), QDir::Files, QDir::Time);
+        if (candidates.isEmpty()) {
+            body += tr("Debug log not found.") + QLatin1Char('\n');
+        } else {
+            QFile log(getWritableAppDir() + candidates.first());
+            constexpr qint64 maxRawBytes = 64LL * 1024 * 1024;
+            constexpr qint64 maxCompressedBytes = 10LL * 1024 * 1024;
+            if (log.size() > maxRawBytes || !log.open(QIODevice::ReadOnly)) {
+                body += tr("Debug log unavailable or too large to prepare.") + QLatin1Char('\n');
+            } else {
+                bool ok = false;
+                const QByteArray compressed = gzipCompress(log.readAll(), &ok);
+                const QString cache = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
+                if (ok && !compressed.isEmpty() && compressed.size() <= maxCompressedBytes &&
+                    QDir().mkpath(cache)) {
+                    // Prune old temporary reports, but keep recent ones while a mail
+                    // app may still be holding the shared content URI.
+                    QDir cacheDir(cache);
+                    const auto oldReports = cacheDir.entryInfoList(
+                        QStringList() << QStringLiteral("qz-support-*.log.gz"), QDir::Files);
+                    for (const QFileInfo &oldReport : oldReports) {
+                        if (oldReport.lastModified().secsTo(QDateTime::currentDateTime()) > 24 * 60 * 60)
+                            QFile::remove(oldReport.absoluteFilePath());
+                    }
+                    const QString destination = QDir(cache).filePath(
+                        QStringLiteral("qz-support-%1.log.gz").arg(QUuid::createUuid().toString(QUuid::WithoutBraces)));
+                    QFile attachment(destination);
+                    if (attachment.open(QIODevice::WriteOnly) &&
+                        attachment.write(compressed) == compressed.size()) {
+                        attachment.close();
+                        attachmentPath = destination;
+                        body += tr("Debug log attached (gzip).") + QLatin1Char('\n');
+                    } else {
+                        attachment.close();
+                        QFile::remove(destination);
+                        body += tr("Could not write debug log attachment.") + QLatin1Char('\n');
+                    }
+                } else {
+                    body += tr("Could not compress debug log or attachment exceeds 10 MB.") + QLatin1Char('\n');
+                }
+            }
+        }
+    }
+
+    const QString recipient = QStringLiteral("roberto.viola83@gmail.com");
+#if defined(Q_OS_IOS)
+    const QByteArray toUtf8 = recipient.toUtf8();
+    const QByteArray subjectUtf8 = subject.toUtf8();
+    const QByteArray bodyUtf8 = body.toUtf8();
+    const QByteArray attachmentUtf8 = attachmentPath.toUtf8();
+    qzComposeSupportEmail(toUtf8.constData(), subjectUtf8.constData(),
+                          bodyUtf8.constData(), attachmentUtf8.constData());
+    return true;
+#elif defined(Q_OS_ANDROID)
+    const QAndroidJniObject to = QAndroidJniObject::fromString(recipient);
+    const QAndroidJniObject title = QAndroidJniObject::fromString(subject);
+    const QAndroidJniObject text = QAndroidJniObject::fromString(body);
+    const QAndroidJniObject file = QAndroidJniObject::fromString(attachmentPath);
+    const bool opened = QAndroidJniObject::callStaticMethod<jboolean>(
+        "org/cagnulen/qdomyoszwift/SupportEmail", "compose",
+        "(Landroid/app/Activity;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Z",
+        QtAndroid::androidActivity().object<jobject>(), to.object<jstring>(),
+        title.object<jstring>(), text.object<jstring>(), file.object<jstring>());
+    if (!opened)
+        setToastRequested(tr("Unable to open an email application"));
+    return opened;
+#else
+    // Desktop fallback: mailto cannot attach files. Keep the body and report that
+    // the user must manually attach the prepared log.
+    if (!attachmentPath.isEmpty())
+        body += QLatin1Char('\n') + tr("Please attach the generated debug log manually") + QStringLiteral(": ") + attachmentPath;
+    QUrl url(QStringLiteral("mailto:") + recipient);
+    QUrlQuery query;
+    query.addQueryItem(QStringLiteral("subject"), subject);
+    query.addQueryItem(QStringLiteral("body"), body);
+    url.setQuery(query);
+    return QDesktopServices::openUrl(url);
+#endif
+}
+
 
 homeform::~homeform() {
     // Cleanup FIT backup thread
@@ -2070,6 +2648,29 @@ void homeform::trainProgramSignals() {
                 &bluetoothdevice::workoutEventStateChanged);
         connect(trainProgram, &trainprogram::zwiftLoginState, this, &homeform::zwiftLoginState);
 
+        if (auto *lifeFitness = dynamic_cast<lifefitnesstreadmill *>(bluetoothManager->device())) {
+            lifefitnessworkout::Program program;
+            lifefitnessworkout::Profile profile;
+            QSettings settings;
+            profile.age = settings.value(QZSettings::age, QZSettings::default_age).toInt();
+            profile.gender = settings.value(QZSettings::sex, QZSettings::default_sex).toString().compare(
+                                 QStringLiteral("Female"), Qt::CaseInsensitive) == 0
+                                 ? 1
+                                 : 0;
+            profile.weightKg = settings.value(QZSettings::weight, QZSettings::default_weight).toDouble();
+            profile.heightCm = settings.value(QZSettings::height, QZSettings::default_height).toDouble();
+
+            QString error;
+            if (trainProgram && lifefitnessworkout::buildProgram(trainProgram->rows, trainProgram->description, profile,
+                                                                  program, &error)) {
+                lifeFitness->setLifeFitnessWorkout(program.summaryFrames, program.detailFrames);
+            } else {
+                lifeFitness->setLifeFitnessWorkout({}, {});
+                if (!error.isEmpty())
+                    qDebug() << QStringLiteral("Life Fitness workout not prepared:") << error;
+            }
+        }
+
         if (trainProgram) {
             // chartTargetWorkout() also returns true for pure heart-rate-driven rows (HRabove/HRbelow/zoneHR/etc,
             // e.g. Garmin-style HR triggered segments). Those don't have a target power/speed of their own, so a
@@ -2104,8 +2705,85 @@ void homeform::onToastRequested(QString message) {
 
     // Use TTS if enabled
     if (settings.value(QZSettings::tts_enabled, QZSettings::default_tts_enabled).toBool()) {
-        m_speech.say(message);
+        m_toastSaidByTts = message;
+        speak(message);
     }
+}
+
+// The spoken texts are translated, so they are spoken with a voice of the language of the loaded
+// translation: each translation names its language in the string below, and without a translation
+// (or with an empty one) it stays "en". The voice is chosen once the engine is ready - on Android it
+// binds after the constructor and a language set before that is dropped - and again when the
+// translation changes. English when the engine has no voice for the language; then the language is
+// tried again on the next phrase, so a voice installed meanwhile is picked up without a restart.
+void homeform::speak(const QString &text) {
+    //: Text-to-speech: not a word to translate - the code of the language of this translation, such as "de", "pt_BR" or "zh_CN". The voice that reads the translated texts aloud is chosen by it.
+    QString language = tr("en", "TTS voice language").trimmed();
+
+    if (language != m_speechLanguage && m_speech.state() == QTextToSpeech::Ready) {
+        QLocale locale(language);
+        // English, or a code QLocale does not know (C), is spoken with the English voice.
+        bool wanted = locale.language() != QLocale::English && locale.language() != QLocale::C;
+        // setLocale() emits localeChanged only when the engine took the language. Since Qt 6 it also
+        // returns without the signal when the engine already has this language (qtexttospeech.cpp
+        // v6.8.0:1187-1188), so that case counts as taken too.
+        bool taken = wanted && m_speech.locale() == locale;
+        if (wanted) {
+            QMetaObject::Connection c =
+                connect(&m_speech, &QTextToSpeech::localeChanged, this, [&taken]() { taken = true; });
+            m_speech.setLocale(locale);
+            disconnect(c);
+        }
+        if (!taken) {
+            m_speech.setLocale(QLocale::English);
+        }
+        if (taken || !wanted) {
+            m_speechLanguage = language;
+        }
+        qDebug() << "tts language" << language << "voice of the language" << taken << "voice"
+                 << m_speech.voice().name();
+    }
+    m_speech.say(text);
+}
+
+// A toast is drawn by QML only, so a screen reader says nothing about it. Qt 5.15 cannot announce:
+// QAccessibleAnnouncementEvent and Accessible.announce() come with Qt 6.8, and Android and iOS get them
+// from Qt 6.9.2 (6.8.5 LTS) - as the same TYPE_ANNOUNCEMENT event and UIAccessibilityAnnouncementNotification
+// as here. Nothing without a screen reader.
+void homeform::announceForAccessibility(const QString &text) {
+    // only the next toast can be the one TTS has just said
+    const bool saidByTts = (text == m_toastSaidByTts);
+    m_toastSaidByTts.clear();
+    if (text.isEmpty() || saidByTts) {
+        return;
+    }
+#ifdef Q_OS_ANDROID
+    QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity",
+                                              "announceForAccessibility", "(Ljava/lang/String;)V",
+                                              QAndroidJniObject::fromString(text).object<jstring>());
+#endif
+#ifdef Q_OS_IOS
+#ifndef IO_UNDER_QT
+    lockscreen::announceForAccessibility(text.toUtf8().constData());
+#endif
+#endif
+}
+
+// The page puts TalkBack's focus back after it made its items again (the edit mode of the home page,
+// a tile added or removed: the focused button is gone, and TalkBack went back to the top of the
+// page)
+void homeform::accessibilityFocus(QObject *item) {
+#ifdef Q_OS_ANDROID
+    if (!item || !QAccessible::isActive())
+        return;
+    QAccessibleInterface *iface = QAccessible::queryAccessibleInterface(item);
+    if (!iface || !iface->isValid())
+        return;
+    QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity", "accessibilityFocus",
+                                              "(I)V", jint(QAccessible::uniqueId(iface)));
+#else
+    Q_UNUSED(item)
+#endif
 }
 
 void homeform::onTrainingProgramIntervalTransition() {
@@ -2173,6 +2851,57 @@ void homeform::externalControllerGearDown() {
     }
 }
 
+static bool isResistanceTileButton(const QString &name) {
+    return name == QStringLiteral("resistance_plus") || name == QStringLiteral("resistance_minus") ||
+           name == QStringLiteral("target_resistance_plus") || name == QStringLiteral("target_resistance_minus") ||
+           name.startsWith(QStringLiteral("preset_resistance_"));
+}
+
+int homeform::resistanceTilePressed(const QString &kind, const QString &name) {
+    bluetoothdevice *dev = bluetoothManager ? bluetoothManager->device() : nullptr;
+    if (!dev || dev->autoResistance() || !isResistanceTileButton(name)) {
+        return 0;
+    }
+    // only bikes and rowers drop the level with Auto Resistance off (elliptical::changeResistance always applies it)
+    if (dev->deviceType() != BIKE && dev->deviceType() != ROWING) {
+        return 0;
+    }
+    // a CSC sensor has no resistance to set: these tiles only feed its power estimate and already work.
+    // Skandika sends lastRequestedResistance() with Auto Resistance off, so these tiles already work there too.
+    // Renpho releases the control of the bike on every update while Auto Resistance is off, so a level
+    // applied here would never be written: keep it as it is
+    if (dynamic_cast<cscbike *>(dev) || dynamic_cast<skandikawiribike *>(dev) || dynamic_cast<renphobike *>(dev)) {
+        return 0;
+    }
+    if (!m_resistanceTilesWithoutAutoResistance) {
+        qDebug() << QStringLiteral("resistance tile with auto resistance off: asking") << kind << name;
+        return 2;
+    }
+    applyResistanceTileWithAutoResistanceOff(kind, name);
+    return 1;
+}
+
+void homeform::applyResistanceTileWithAutoResistanceOff(const QString &kind, const QString &name) {
+    bluetoothdevice *dev = bluetoothManager ? bluetoothManager->device() : nullptr;
+    if (!dev) {
+        return;
+    }
+    m_resistanceTilesWithoutAutoResistance = true;
+    qDebug() << QStringLiteral("resistance tile with auto resistance off") << kind << name;
+    // changeResistance() drops the level while Auto Resistance is off; lift it for this press only, so apps and
+    // training programs keep being ignored
+    const bool autoResistanceWas = dev->autoResistance();
+    dev->setAutoResistance(true);
+    if (kind == QStringLiteral("plus")) {
+        Plus(name);
+    } else if (kind == QStringLiteral("minus")) {
+        Minus(name);
+    } else {
+        LargeButton(name);
+    }
+    dev->setAutoResistance(autoResistanceWas);
+}
+
 void homeform::speedPlus() {
     Plus(QStringLiteral("speed"));
 }
@@ -2195,1016 +2924,1418 @@ void homeform::ftmsAccessoryConnected(smartspin2k *d) {
     connect(d, &smartspin2k::gearDown, this, &homeform::externalControllerGearDown);
 }
 
+// Share of the strings a translation needs to be offered in the app language list
+static const int minTranslatedPercent = 50;
+
+// How many strings a compiled translation holds, which QTranslator does not tell. A .qm file is a
+// 16-byte header and then sections (a tag, a length); the Hashes one has 8 bytes for each string.
+static int translatedStrings(const QString &path) {
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly)) {
+        return 0;
+    }
+    const quint8 hashesSection = 0x42;
+    QDataStream data(&file);
+    data.skipRawData(16);
+    while (!data.atEnd()) {
+        quint8 tag = 0;
+        quint32 length = 0;
+        data >> tag >> length;
+        if (tag == hashesSection) {
+            return length / 8;
+        }
+        data.skipRawData(length);
+    }
+    return 0;
+}
+
+static QStringList findTranslatedLanguages() {
+    const QDir translations(QStringLiteral(":/translations/translations"));
+    const QString prefix = QStringLiteral("qdomyos-zwift_");
+    QMap<QString, int> strings;
+    int most = 0;
+    for (const QString &file : translations.entryList({prefix + QStringLiteral("*.qm")})) {
+        const int count = translatedStrings(translations.filePath(file));
+        strings.insert(QFileInfo(file).completeBaseName().mid(prefix.length()), count);
+        most = qMax(most, count);
+    }
+
+    // The total is not in the files: the fullest translation counts as all the strings
+    QStringList languages;
+    for (auto it = strings.constBegin(); it != strings.constEnd(); ++it) {
+        // As in loadAppTranslation: a regional language with no strings shows its base one (pt_BR -> pt)
+        const int count = it.value() > 0 ? it.value() : strings.value(it.key().section(QLatin1Char('_'), 0, 0));
+        if (count > 0 && count * 100 >= most * minTranslatedPercent) {
+            languages.append(it.key());
+        }
+    }
+    qDebug() << "Translated app languages:" << languages;
+    return languages;
+}
+
+// The languages of the app language list, taken from the translations of this build: a translation
+// that gets far enough shows up by itself. Settings asks each time it opens, the files are read once.
+QStringList homeform::translatedLanguages() {
+    static const QStringList languages = findTranslatedLanguages();
+    return languages;
+}
+
+// Loads the translation for the app language setting: "auto" (or empty) follows the system locale,
+// "en" is the built-in source language and needs no translator. A saved language with no translation
+// acts as "auto", which is also what the list shows for it. Called at start and on a change.
+void homeform::loadAppTranslation(const QString &language) {
+    static QTranslator *translator = nullptr;
+    if (translator) {
+        QCoreApplication::removeTranslator(translator);
+    } else {
+        translator = new QTranslator(QCoreApplication::instance());
+    }
+
+    QString configuredLanguage = language.trimmed();
+    QString locale = configuredLanguage.compare(QStringLiteral("auto"), Qt::CaseInsensitive) == 0 ||
+                             configuredLanguage.isEmpty()
+                         ? QLocale::system().name()
+                         : configuredLanguage;
+    locale.replace(QLatin1Char('-'), QLatin1Char('_'));
+
+    auto tryLoadTranslation = [&](const QString &localeKey, const QString &sourceLabel) -> bool {
+        if (localeKey.isEmpty()) {
+            return false;
+        }
+        if (translator->load(QStringLiteral(":/translations/translations/qdomyos-zwift_") + localeKey)) {
+            // A file with no translated strings loads fine but would keep the app in English:
+            // skip it, so a regional locale falls back to its language (pt_BR -> pt)
+            if (translator->isEmpty()) {
+                qDebug() << "Translation file is empty for" << sourceLabel << ":" << localeKey;
+                return false;
+            }
+            QCoreApplication::installTranslator(translator);
+            qDebug() << "Translation loaded successfully for" << sourceLabel << ":" << localeKey;
+            return true;
+        }
+        return false;
+    };
+
+    // "en" is the built-in source language, so we don't load any translator for it.
+    if (locale.startsWith(QStringLiteral("en"), Qt::CaseInsensitive)) {
+        qDebug() << "Language setting resolves to English. Using built-in source strings.";
+    } else {
+        bool loaded = tryLoadTranslation(locale, QStringLiteral("locale"));
+        if (!loaded && locale.contains(QLatin1Char('_'))) {
+            loaded = tryLoadTranslation(locale.section(QLatin1Char('_'), 0, 0), QStringLiteral("language"));
+        }
+        // Qt names the Norwegian locales nb_NO and nn_NO, the translation file is "no" (QTBUG-107781)
+        const QString languageCode = locale.section(QLatin1Char('_'), 0, 0);
+        if (!loaded && (languageCode == QStringLiteral("nb") || languageCode == QStringLiteral("nn"))) {
+            loaded = tryLoadTranslation(QStringLiteral("no"), QStringLiteral("language"));
+        }
+        if (!loaded && locale != QLocale::system().name()) {
+            loadAppTranslation(QStringLiteral("auto"));
+            return;
+        }
+        if (!loaded) {
+            qDebug() << "No translation available for locale:" << locale << "- using default (English)";
+        }
+    }
+}
+
+void homeform::setAppLanguage(const QString &language) {
+    loadAppTranslation(language);
+    // qsTr() bindings in QML follow by themselves; the tile titles are set again in sortTiles()
+    engine->retranslate();
+    sortTiles();
+    // the web pages took their texts when they were loaded: the open ones ask for them again
+    emit appLanguageChanged();
+#ifdef Q_OS_ANDROID
+    // and so did the notification, which is up once a device is connected
+    QSettings settings;
+    if (bluetoothManager && bluetoothManager->device() &&
+        settings.value(QZSettings::android_notification_v2, QZSettings::default_android_notification_v2).toBool())
+        android_notification_apply(true);
+#endif
+}
+
+// The tile titles, in the current language and units: set when the tiles are made and again in
+// sortTiles() (back from the settings, a change of language). A device renames some of them there.
+void homeform::setTileNames() {
+    QSettings settings;
+    bool miles = settings.value(QZSettings::miles_unit, QZSettings::default_miles_unit).toBool();
+    bool weight_kg_unit = settings.value(QZSettings::weight_kg_unit, QZSettings::default_weight_kg_unit).toBool();
+    // Units shown in the tile names; only displayed, never compared or saved
+    QString unit = tr("km");
+    QString meters = tr("m", "unit: meters");
+    QString weightLossUnit = tr("Kg");
+    QString cm = tr("cm");
+    if (miles) {
+        unit = tr("mi");
+        meters = tr("ft");
+        cm = tr("in", "unit: inches");
+    }
+    // Same condition as the value in update(): with "Use kg for weight" it stays in kg
+    if (miles && !weight_kg_unit) {
+        weightLossUnit = tr("Oz");
+    }
+
+    speed->setName(tr("Speed (%1/h)").arg(unit));
+    inclination->setName(tr("Inclination (%)"));
+    negative_inclination->setName(tr("Descent (%1)").arg(meters));
+    cadence->setName(tr("Cadence (rpm)"));
+    elevation->setName(tr("Elev. Gain (%1)").arg(meters));
+    calories->setName(tr("Calories (KCal)"));
+    odometer->setName(tr("Odometer (%1)").arg(unit));
+    pace->setName(tr("Pace (m/%1)").arg(unit));
+    avg_pace->setName(tr("Avg Pace (m/%1)").arg(unit));
+    grade_adjusted_pace->setName(tr("GAP (m/%1)").arg(unit));
+    target_pace->setName(tr("T.Pace(m/%1)").arg(unit));
+    pace_last500m->setName(tr("Pace 500m (m/%1)").arg(unit));
+    resistance->setName(tr("Resistance"));
+    peloton_resistance->setName(tr("Peloton R(%)"));
+    target_resistance->setName(tr("Target R."));
+    target_peloton_resistance->setName(tr("T.Peloton R(%)"));
+    target_cadence->setName(tr("T.Cadence(rpm)"));
+    target_power->setName(tr("T.Power(W)"));
+    target_zone->setName(tr("T.Zone"));
+    target_speed->setName(tr("T.Speed (%1/h)").arg(unit));
+    target_incline->setName(tr("T.Incline (%)"));
+    watt->setName(tr("Watts"));
+    weightLoss->setName(tr("Weight Loss(%1)").arg(weightLossUnit));
+    avgWatt->setName(tr("AVG Watts"));
+    avgWattLap->setName(tr("AVG Watt Lap"));
+    wattKg->setName(tr("Watt/Kg"));
+    ftp->setName(tr("FTP Zone"));
+    heart->setName(tr("Heart (bpm)"));
+    fan->setName(tr("Fan Speed"));
+    jouls->setName(tr("KJouls"));
+    elapsed->setName(tr("Elapsed"));
+    moving_time->setName(tr("Moving T."));
+    datetime->setName(tr("Clock"));
+    lapElapsed->setName(tr("Lap Elapsed"));
+    remaningTimeTrainingProgramCurrentRow->setName(tr("Time to Next"));
+    //: Tile title: the next steps (rows) of the loaded workout program, not a table row and not rowing.
+    nextRows->setName(tr("Next Rows"));
+    mets->setName(tr("METS"));
+    targetMets->setName(tr("Target METS"));
+    rss->setName(tr("RSS"));
+    steeringAngle->setName(tr("Steering"));
+    peloton_offset->setName(tr("Peloton Offset"));
+    peloton_remaining->setName(tr("Peloton Rem."));
+    strokesCount->setName(tr("Strokes Count"));
+    strokesLength->setName(tr("Strokes Length"));
+    gears->setName(tr("Gears"));
+    biggearsPlus->setName(tr("GearsPlus"));
+    biggearsMinus->setName(tr("GearsMinus"));
+    autoVirtualShiftingCruise->setName(tr("Cruise"));
+    autoVirtualShiftingClimb->setName(tr("Climb"));
+    autoVirtualShiftingSprint->setName(tr("Sprint"));
+    // the text on these button tiles: the name above is read by a screen reader only
+    //: Button tile on the home page: one virtual gear up
+    biggearsPlus->setLargeButtonLabel(tr("Gear +"));
+    //: Button tile on the home page: one virtual gear down
+    biggearsMinus->setLargeButtonLabel(tr("Gear -"));
+    autoVirtualShiftingCruise->setLargeButtonLabel(tr("Cruise"));
+    autoVirtualShiftingClimb->setLargeButtonLabel(tr("Climb"));
+    autoVirtualShiftingSprint->setLargeButtonLabel(tr("Sprint"));
+    //: Button tile on the home page: turns the ERG mode (the trainer holds the target power) on and off
+    ergMode->setLargeButtonLabel(tr("ERG MODE"));
+    powerAvg->setName(tr("Power Avg"));
+    hrv->setName(tr("HRV (ms)"));
+    pidHR->setName(tr("PID Heart"));
+    extIncline->setName(tr("Ext.Inclin.(%)"));
+    instantaneousStrideLengthCM->setName(tr("Stride L.(%1)").arg(cm));
+    groundContactMS->setName(tr("Ground C.(ms)"));
+    verticalOscillationMM->setName(tr("Vert.Osc.(mm)"));
+    stepCount->setName(tr("Step Count"));
+    setHrZoneTileNames(settings.value(QZSettings::tile_hr_time_in_zone_individual_mode,
+                                      QZSettings::default_tile_hr_time_in_zone_individual_mode)
+                           .toBool());
+    //: Tile title: time spent in heat zone %1, from a CORE body temperature sensor
+    const QString heatZone = tr("Heat Zone %1");
+    tile_heat_time_in_zone_1->setName(heatZone.arg(1));
+    tile_heat_time_in_zone_2->setName(heatZone.arg(2));
+    tile_heat_time_in_zone_3->setName(heatZone.arg(3));
+    tile_heat_time_in_zone_4->setName(heatZone.arg(4));
+    //: Tile title: core body temperature, from a CORE sensor
+    coreTemperature->setName(tr("Core Temp"));
+
+    // The speed preset buttons: the default label follows the unit and the language
+    preset_speed_1->setLargeButtonLabel(speedPresetTileLabel(
+        settings.value(QZSettings::tile_preset_speed_1_label, QZSettings::default_tile_preset_speed_1_label).toString(),
+        QZSettings::default_tile_preset_speed_1_label,
+        settings.value(QZSettings::tile_preset_speed_1_value, QZSettings::default_tile_preset_speed_1_value).toDouble(),
+        miles));
+    preset_speed_2->setLargeButtonLabel(speedPresetTileLabel(
+        settings.value(QZSettings::tile_preset_speed_2_label, QZSettings::default_tile_preset_speed_2_label).toString(),
+        QZSettings::default_tile_preset_speed_2_label,
+        settings.value(QZSettings::tile_preset_speed_2_value, QZSettings::default_tile_preset_speed_2_value).toDouble(),
+        miles));
+    preset_speed_3->setLargeButtonLabel(speedPresetTileLabel(
+        settings.value(QZSettings::tile_preset_speed_3_label, QZSettings::default_tile_preset_speed_3_label).toString(),
+        QZSettings::default_tile_preset_speed_3_label,
+        settings.value(QZSettings::tile_preset_speed_3_value, QZSettings::default_tile_preset_speed_3_value).toDouble(),
+        miles));
+    preset_speed_4->setLargeButtonLabel(speedPresetTileLabel(
+        settings.value(QZSettings::tile_preset_speed_4_label, QZSettings::default_tile_preset_speed_4_label).toString(),
+        QZSettings::default_tile_preset_speed_4_label,
+        settings.value(QZSettings::tile_preset_speed_4_value, QZSettings::default_tile_preset_speed_4_value).toDouble(),
+        miles));
+    preset_speed_5->setLargeButtonLabel(speedPresetTileLabel(
+        settings.value(QZSettings::tile_preset_speed_5_label, QZSettings::default_tile_preset_speed_5_label).toString(),
+        QZSettings::default_tile_preset_speed_5_label,
+        settings.value(QZSettings::tile_preset_speed_5_value, QZSettings::default_tile_preset_speed_5_value).toDouble(),
+        miles));
+
+    // The power zone preset buttons: the default label follows the language
+    //: Button of a preset tile: sets the power target to power zone %1 (the default label of the tile)
+    const QString powerZone = tr("Zone %1");
+    const QPair<DataObject *, QPair<QString, QString>> powerZonePresets[] = {
+        {preset_powerzone_1, {QZSettings::tile_preset_powerzone_1_label, QZSettings::default_tile_preset_powerzone_1_label}},
+        {preset_powerzone_2, {QZSettings::tile_preset_powerzone_2_label, QZSettings::default_tile_preset_powerzone_2_label}},
+        {preset_powerzone_3, {QZSettings::tile_preset_powerzone_3_label, QZSettings::default_tile_preset_powerzone_3_label}},
+        {preset_powerzone_4, {QZSettings::tile_preset_powerzone_4_label, QZSettings::default_tile_preset_powerzone_4_label}},
+        {preset_powerzone_5, {QZSettings::tile_preset_powerzone_5_label, QZSettings::default_tile_preset_powerzone_5_label}},
+        {preset_powerzone_6, {QZSettings::tile_preset_powerzone_6_label, QZSettings::default_tile_preset_powerzone_6_label}},
+        {preset_powerzone_7, {QZSettings::tile_preset_powerzone_7_label, QZSettings::default_tile_preset_powerzone_7_label}},
+    };
+    for (int i = 0; i < 7; i++) {
+        const QString &key = powerZonePresets[i].second.first;
+        const QString &defaultLabel = powerZonePresets[i].second.second;
+        powerZonePresets[i].first->setLargeButtonLabel(
+            zonePresetTileLabel(settings.value(key, defaultLabel).toString(), defaultLabel, powerZone.arg(i + 1)));
+    }
+}
+
+// The heart rate zone tiles show the time in zone N and above ("N+"), or in zone N only
+void homeform::setHrZoneTileNames(bool individualMode) {
+    DataObject *tiles[] = {tile_hr_time_in_zone_1, tile_hr_time_in_zone_2, tile_hr_time_in_zone_3,
+                           tile_hr_time_in_zone_4, tile_hr_time_in_zone_5};
+    for (int i = 0; i < 5; i++) {
+        // zone 5 is the last one, "5+" would be the same
+        if (individualMode || i == 4) {
+            //: Tile title: time spent in heart rate zone %1 only
+            tiles[i]->setName(tr("HR Zone %1").arg(i + 1));
+        } else {
+            //: Tile title: time spent in heart rate zone %1 and in the zones above it
+            tiles[i]->setName(tr("HR Zone %1+").arg(i + 1));
+        }
+    }
+}
+
+bool homeform::floatingMetricsSupported() {
+#if defined(Q_OS_IOS) && !defined(IO_UNDER_QT)
+    return iosFloatingMetrics::supported();
+#else
+    return false;
+#endif
+}
+
+void homeform::toggleFloatingMetrics() {
+#if defined(Q_OS_IOS) && !defined(IO_UNDER_QT)
+    const bool running = iosFloatingMetrics::running();
+    const bool supported = iosFloatingMetrics::supported();
+    qDebug() << "Floating metrics: toggle requested, running" << running << "supported" << supported;
+    if (running) {
+        iosFloatingMetrics::stop();
+    } else if (supported) {
+        updateFloatingMetrics();
+        iosFloatingMetrics::start();
+    }
+#endif
+}
+
+void homeform::updateFloatingMetrics() {
+#if defined(Q_OS_IOS) && !defined(IO_UNDER_QT)
+    QList<QPair<QString, QString>> metrics;
+    for (QObject *object : dataList) {
+        DataObject *tile = static_cast<DataObject *>(object);
+        if (tile->visibleItem() && !tile->largeButton() && !tile->value().isEmpty())
+            metrics.append(qMakePair(tile->name(), tile->value()));
+    }
+    iosFloatingMetrics::update(metrics, tr("No enabled metrics"));
+#endif
+}
+
 void homeform::sortTiles() {
+    // Language and units may have changed in the settings; a device renames some tiles below
+    setTileNames();
+
+    QList<QObject *> list;
+    if (!fillTiles(list, false))
+        return;
+    dataList = list;
+
+    engine->rootContext()->setContextProperty(QStringLiteral("appModel"), QVariant::fromValue(dataList));
+    emit tilesSorted();
+}
+
+void homeform::addTile(QList<QObject *> &list, DataObject *tile, const QString &enabledKey, const QString &orderKey) {
+    list.append(tile);
+    m_tileKeys.insert(tile, qMakePair(enabledKey, orderKey));
+}
+
+// Edit mode of the home page (modern look): the tiles of this device type that are off.
+// One entry per settings key: the two gear tiles share theirs and are shown as one
+QVariantList homeform::hiddenTiles() {
+    QList<QObject *> all;
+    QVariantList out;
+    if (!fillTiles(all, true))
+        return out;
+    QSet<QString> keys;
+    for (QObject *o : dataList)
+        keys.insert(m_tileKeys.value(o).first);
+    for (QObject *o : all) {
+        const QString key = m_tileKeys.value(o).first;
+        // a tile the device hides (visibleItem) would take an empty place once added
+        if (key.isEmpty() || keys.contains(key) || !static_cast<DataObject *>(o)->visibleItem())
+            continue;
+        keys.insert(key);
+        out.append(QVariant::fromValue(o));
+    }
+    return out;
+}
+
+QString homeform::tileEnabledKey(QObject *tile) const { return m_tileKeys.value(tile).first; }
+
+// A tile on (at the end of the tiles shown) or off, from the edit mode of the home page.
+// The grid is rebuilt once this call has returned (queued, not at once): the call comes from a
+// delegate of the model being replaced. Queued, not 100 ms later as after moveTile(): a second
+// tap a moment later counts the places the first one gave
+void homeform::setTileEnabled(QObject *tile, bool enabled) {
+    if (!tile || !m_tileKeys.contains(tile))
+        return;
+    const QPair<QString, QString> keys = m_tileKeys.value(tile);
+    QSettings settings;
+    qDebug() << "setTileEnabled" << static_cast<DataObject *>(tile)->name() << enabled << keys.first;
+    if (enabled) {
+        // after the last tile shown: one past the highest place of the enabled tiles (gridId is
+        // the place sortTiles() used, with the default order of this device type when the key
+        // is not stored), within the 100 places sortTiles() reads
+        int last = -1;
+        for (QObject *o : dataList)
+            last = qMax(last, static_cast<DataObject *>(o)->gridId());
+        // Tiles that share one order key take places one after another up to the key: Gears + and
+        // Gears - (tile_biggears_order) stand at key - 1 and key, so the key of the pair is one more
+        // past the last place, or one of them lands on the place of the last tile
+        int sharing = 0;
+        for (auto it = m_tileKeys.constBegin(); it != m_tileKeys.constEnd(); ++it)
+            if (it.value().second == keys.second)
+                sharing++;
+        settings.setValue(keys.second, qMin(last + qMax(1, sharing), 99));
+    }
+    settings.setValue(keys.first, enabled);
+    QMetaObject::invokeMethod(this, &homeform::sortTiles, Qt::QueuedConnection);
+}
+
+// The tiles of the current device type in their order: the enabled ones, or with all every tile
+// the type can show (the tiles to add in the edit mode of the home page). The keys of each
+// tile are kept for setTileEnabled(). False with no device yet
+bool homeform::fillTiles(QList<QObject *> &list, bool all) {
 
     QSettings settings;
     bool pelotoncadence =
         settings.value(QZSettings::bike_cadence_sensor, QZSettings::default_bike_cadence_sensor).toBool();
 
     if (!bluetoothManager || !bluetoothManager->device())
-        return;
-
-    dataList.clear();
+        return false;
 
     if (bluetoothManager->device()->deviceType() == TREADMILL) {
         for (int i = 0; i < 100; i++) {
-            if (settings.value(QZSettings::tile_speed_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_speed_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_speed_order, 0).toInt() == i) {
 
                 speed->setGridId(i);
-                dataList.append(speed);
+                addTile(list, speed, QZSettings::tile_speed_enabled, QZSettings::tile_speed_order);
             }
 
-            if (settings.value(QZSettings::tile_inclination_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_inclination_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_inclination_order, 0).toInt() == i) {
                 inclination->setGridId(i);
-                dataList.append(inclination);
+                addTile(list, inclination, QZSettings::tile_inclination_enabled, QZSettings::tile_inclination_order);
             }
 
-            if (settings.value(QZSettings::tile_elevation_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_elevation_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_elevation_order, 0).toInt() == i) {
                 elevation->setGridId(i);
-                dataList.append(elevation);
+                addTile(list, elevation, QZSettings::tile_elevation_enabled, QZSettings::tile_elevation_order);
             }
 
-            if (settings.value(QZSettings::tile_elapsed_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_elapsed_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_elapsed_order, 0).toInt() == i) {
                 elapsed->setGridId(i);
-                dataList.append(elapsed);
+                addTile(list, elapsed, QZSettings::tile_elapsed_enabled, QZSettings::tile_elapsed_order);
             }
 
-            if (settings.value(QZSettings::tile_moving_time_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_moving_time_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_moving_time_order, 19).toInt() == i) {
                 moving_time->setGridId(i);
-                dataList.append(moving_time);
+                addTile(list, moving_time, QZSettings::tile_moving_time_enabled, QZSettings::tile_moving_time_order);
             }
 
-            if (settings.value(QZSettings::tile_peloton_offset_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_peloton_offset_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_peloton_offset_order, 20).toInt() == i) {
                 peloton_offset->setGridId(i);
-                dataList.append(peloton_offset);
+                addTile(list, peloton_offset, QZSettings::tile_peloton_offset_enabled, QZSettings::tile_peloton_offset_order);
             }
 
-            if (settings.value(QZSettings::tile_peloton_remaining_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_peloton_remaining_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_peloton_remaining_order, 20).toInt() == i) {
                 peloton_remaining->setGridId(i);
-                dataList.append(peloton_remaining);
+                addTile(list, peloton_remaining, QZSettings::tile_peloton_remaining_enabled, QZSettings::tile_peloton_remaining_order);
             }
 
-            if (settings.value(QZSettings::tile_calories_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_calories_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_calories_order, 0).toInt() == i) {
                 calories->setGridId(i);
-                dataList.append(calories);
+                addTile(list, calories, QZSettings::tile_calories_enabled, QZSettings::tile_calories_order);
             }
 
-            if (settings.value(QZSettings::tile_odometer_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_odometer_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_odometer_order, 0).toInt() == i) {
                 odometer->setGridId(i);
-                dataList.append(odometer);
+                addTile(list, odometer, QZSettings::tile_odometer_enabled, QZSettings::tile_odometer_order);
             }
 
-            if (settings.value(QZSettings::tile_pace_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_pace_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_pace_order, 0).toInt() == i) {
                 pace->setGridId(i);
-                dataList.append(pace);
+                addTile(list, pace, QZSettings::tile_pace_enabled, QZSettings::tile_pace_order);
             }
 
-            if (settings.value(QZSettings::tile_avg_pace_enabled, QZSettings::default_tile_avg_pace_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_avg_pace_enabled, QZSettings::default_tile_avg_pace_enabled).toBool()) &&
                 settings.value(QZSettings::tile_avg_pace_order, QZSettings::default_tile_avg_pace_order).toInt() == i) {
                 avg_pace->setGridId(i);
-                dataList.append(avg_pace);
+                addTile(list, avg_pace, QZSettings::tile_avg_pace_enabled, QZSettings::tile_avg_pace_order);
             }
 
-            if (settings.value(QZSettings::tile_grade_adjusted_pace_enabled,
+            if ((all || settings.value(QZSettings::tile_grade_adjusted_pace_enabled,
                                QZSettings::default_tile_grade_adjusted_pace_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_grade_adjusted_pace_order,
                                QZSettings::default_tile_grade_adjusted_pace_order)
                         .toInt() == i) {
                 grade_adjusted_pace->setGridId(i);
-                dataList.append(grade_adjusted_pace);
+                addTile(list, grade_adjusted_pace, QZSettings::tile_grade_adjusted_pace_enabled, QZSettings::tile_grade_adjusted_pace_order);
             }
 
-            if (settings.value(QZSettings::tile_watt_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_watt_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_watt_order, 0).toInt() == i) {
                 watt->setGridId(i);
-                dataList.append(watt);
+                addTile(list, watt, QZSettings::tile_watt_enabled, QZSettings::tile_watt_order);
             }
 
-            if (settings.value(QZSettings::tile_weight_loss_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_weight_loss_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_weight_loss_order, 24).toInt() == i) {
                 weightLoss->setGridId(i);
-                dataList.append(weightLoss);
+                addTile(list, weightLoss, QZSettings::tile_weight_loss_enabled, QZSettings::tile_weight_loss_order);
             }
 
-            if (settings.value(QZSettings::tile_avgwatt_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_avgwatt_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_avgwatt_order, 0).toInt() == i) {
                 avgWatt->setGridId(i);
-                dataList.append(avgWatt);
+                addTile(list, avgWatt, QZSettings::tile_avgwatt_enabled, QZSettings::tile_avgwatt_order);
             }
 
-            if (settings.value(QZSettings::tile_avg_watt_lap_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_avg_watt_lap_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_avg_watt_lap_order, 0).toInt() == i) {
                 avgWattLap->setGridId(i);
-                dataList.append(avgWattLap);
+                addTile(list, avgWattLap, QZSettings::tile_avg_watt_lap_enabled, QZSettings::tile_avg_watt_lap_order);
             }
 
-            if (settings.value(QZSettings::tile_ftp_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_ftp_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_ftp_order, 0).toInt() == i) {
                 ftp->setGridId(i);
-                dataList.append(ftp);
+                addTile(list, ftp, QZSettings::tile_ftp_enabled, QZSettings::tile_ftp_order);
             }
 
-            if (settings.value(QZSettings::tile_jouls_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_jouls_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_jouls_order, 0).toInt() == i) {
                 jouls->setGridId(i);
-                dataList.append(jouls);
+                addTile(list, jouls, QZSettings::tile_jouls_enabled, QZSettings::tile_jouls_order);
             }
 
-            if (settings.value(QZSettings::tile_heart_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heart_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_heart_order, 0).toInt() == i) {
                 heart->setGridId(i);
-                dataList.append(heart);
+                addTile(list, heart, QZSettings::tile_heart_enabled, QZSettings::tile_heart_order);
             }
 
-            if (settings.value(QZSettings::tile_hrv_enabled, QZSettings::default_tile_hrv_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hrv_enabled, QZSettings::default_tile_hrv_enabled).toBool()) &&
                 settings.value(QZSettings::tile_hrv_order, QZSettings::default_tile_hrv_order).toInt() == i) {
                 hrv->setGridId(i);
-                dataList.append(hrv);
+                addTile(list, hrv, QZSettings::tile_hrv_enabled, QZSettings::tile_hrv_order);
             }
 
-            if (settings.value(QZSettings::tile_fan_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_fan_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_fan_order, 0).toInt() == i) {
                 fan->setGridId(i);
-                dataList.append(fan);
+                addTile(list, fan, QZSettings::tile_fan_enabled, QZSettings::tile_fan_order);
             }
 
-            if (settings.value(QZSettings::tile_datetime_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_datetime_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_datetime_order, 0).toInt() == i) {
                 datetime->setGridId(i);
-                dataList.append(datetime);
+                addTile(list, datetime, QZSettings::tile_datetime_enabled, QZSettings::tile_datetime_order);
             }
 
-            if (settings.value(QZSettings::tile_lapelapsed_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_lapelapsed_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_lapelapsed_order, 18).toInt() == i) {
                 lapElapsed->setGridId(i);
-                dataList.append(lapElapsed);
+                addTile(list, lapElapsed, QZSettings::tile_lapelapsed_enabled, QZSettings::tile_lapelapsed_order);
             }
 
-            if (settings.value(QZSettings::tile_watt_kg_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_watt_kg_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_watt_kg_order, 24).toInt() == i) {
                 wattKg->setGridId(i);
-                dataList.append(wattKg);
+                addTile(list, wattKg, QZSettings::tile_watt_kg_enabled, QZSettings::tile_watt_kg_order);
             }
 
-            if (settings.value(QZSettings::tile_remainingtimetrainprogramrow_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_remainingtimetrainprogramrow_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_remainingtimetrainprogramrow_order, 27).toInt() == i) {
 
                 remaningTimeTrainingProgramCurrentRow->setGridId(i);
-                dataList.append(remaningTimeTrainingProgramCurrentRow);
+                addTile(list, remaningTimeTrainingProgramCurrentRow, QZSettings::tile_remainingtimetrainprogramrow_enabled, QZSettings::tile_remainingtimetrainprogramrow_order);
             }
 
-            if (settings.value(QZSettings::tile_nextrowstrainprogram_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_nextrowstrainprogram_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_nextrowstrainprogram_order, 31).toInt() == i) {
 
                 nextRows->setGridId(i);
-                dataList.append(nextRows);
+                addTile(list, nextRows, QZSettings::tile_nextrowstrainprogram_enabled, QZSettings::tile_nextrowstrainprogram_order);
             }
 
-            if (settings.value(QZSettings::tile_mets_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_mets_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_mets_order, 28).toInt() == i) {
 
                 mets->setGridId(i);
-                dataList.append(mets);
+                addTile(list, mets, QZSettings::tile_mets_enabled, QZSettings::tile_mets_order);
             }
-            if (settings.value(QZSettings::tile_targetmets_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_targetmets_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_targetmets_order, 29).toInt() == i) {
 
                 targetMets->setGridId(i);
-                dataList.append(targetMets);
+                addTile(list, targetMets, QZSettings::tile_targetmets_enabled, QZSettings::tile_targetmets_order);
             }
 
-            if (settings.value(QZSettings::tile_target_speed_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_speed_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_speed_order, 28).toInt() == i) {
                 target_speed->setGridId(i);
-                dataList.append(target_speed);
+                addTile(list, target_speed, QZSettings::tile_target_speed_enabled, QZSettings::tile_target_speed_order);
             }
 
-            if (settings.value(QZSettings::tile_target_incline_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_incline_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_incline_order, 29).toInt() == i) {
                 target_incline->setGridId(i);
-                dataList.append(target_incline);
+                addTile(list, target_incline, QZSettings::tile_target_incline_enabled, QZSettings::tile_target_incline_order);
             }
 
-            if (settings.value(QZSettings::tile_cadence_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_cadence_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_cadence_order, 30).toInt() == i) {
                 cadence->setGridId(i);
-                dataList.append(cadence);
+                addTile(list, cadence, QZSettings::tile_cadence_enabled, QZSettings::tile_cadence_order);
             }
 
-            if (settings.value(QZSettings::tile_pid_hr_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_pid_hr_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_pid_hr_order, 31).toInt() == i) {
                 pidHR->setGridId(i);
-                dataList.append(pidHR);
+                addTile(list, pidHR, QZSettings::tile_pid_hr_enabled, QZSettings::tile_pid_hr_order);
             }
 
-            if (settings.value(QZSettings::tile_instantaneous_stride_length_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_instantaneous_stride_length_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_instantaneous_stride_length_order, 32).toInt() == i) {
                 instantaneousStrideLengthCM->setGridId(i);
-                dataList.append(instantaneousStrideLengthCM);
+                addTile(list, instantaneousStrideLengthCM, QZSettings::tile_instantaneous_stride_length_enabled, QZSettings::tile_instantaneous_stride_length_order);
             }
 
-            if (settings.value(QZSettings::tile_ground_contact_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_ground_contact_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_ground_contact_order, 33).toInt() == i) {
                 groundContactMS->setGridId(i);
-                dataList.append(groundContactMS);
+                addTile(list, groundContactMS, QZSettings::tile_ground_contact_enabled, QZSettings::tile_ground_contact_order);
             }
 
-            if (settings.value(QZSettings::tile_vertical_oscillation_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_vertical_oscillation_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_vertical_oscillation_order, 34).toInt() == i) {
                 verticalOscillationMM->setGridId(i);
-                dataList.append(verticalOscillationMM);
+                addTile(list, verticalOscillationMM, QZSettings::tile_vertical_oscillation_enabled, QZSettings::tile_vertical_oscillation_order);
             }
 
-            if (settings.value(QZSettings::tile_preset_speed_1_enabled, QZSettings::default_tile_preset_speed_1_enabled)
-                    .toBool() &&
+            if ((all || settings.value(QZSettings::tile_preset_speed_1_enabled, QZSettings::default_tile_preset_speed_1_enabled)
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_speed_1_order, QZSettings::default_tile_preset_speed_1_order)
                         .toInt() == i) {
                 preset_speed_1->setGridId(i);
-                dataList.append(preset_speed_1);
+                addTile(list, preset_speed_1, QZSettings::tile_preset_speed_1_enabled, QZSettings::tile_preset_speed_1_order);
             }
-            if (settings.value(QZSettings::tile_preset_speed_2_enabled, QZSettings::default_tile_preset_speed_2_enabled)
-                    .toBool() &&
+            if ((all || settings.value(QZSettings::tile_preset_speed_2_enabled, QZSettings::default_tile_preset_speed_2_enabled)
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_speed_2_order, QZSettings::default_tile_preset_speed_2_order)
                         .toInt() == i) {
                 preset_speed_2->setGridId(i);
-                dataList.append(preset_speed_2);
+                addTile(list, preset_speed_2, QZSettings::tile_preset_speed_2_enabled, QZSettings::tile_preset_speed_2_order);
             }
-            if (settings.value(QZSettings::tile_preset_speed_3_enabled, QZSettings::default_tile_preset_speed_3_enabled)
-                    .toBool() &&
+            if ((all || settings.value(QZSettings::tile_preset_speed_3_enabled, QZSettings::default_tile_preset_speed_3_enabled)
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_speed_3_order, QZSettings::default_tile_preset_speed_3_order)
                         .toInt() == i) {
                 preset_speed_3->setGridId(i);
-                dataList.append(preset_speed_3);
+                addTile(list, preset_speed_3, QZSettings::tile_preset_speed_3_enabled, QZSettings::tile_preset_speed_3_order);
             }
-            if (settings.value(QZSettings::tile_preset_speed_4_enabled, QZSettings::default_tile_preset_speed_4_enabled)
-                    .toBool() &&
+            if ((all || settings.value(QZSettings::tile_preset_speed_4_enabled, QZSettings::default_tile_preset_speed_4_enabled)
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_speed_4_order, QZSettings::default_tile_preset_speed_4_order)
                         .toInt() == i) {
                 preset_speed_4->setGridId(i);
-                dataList.append(preset_speed_4);
+                addTile(list, preset_speed_4, QZSettings::tile_preset_speed_4_enabled, QZSettings::tile_preset_speed_4_order);
             }
-            if (settings.value(QZSettings::tile_preset_speed_5_enabled, QZSettings::default_tile_preset_speed_5_enabled)
-                    .toBool() &&
+            if ((all || settings.value(QZSettings::tile_preset_speed_5_enabled, QZSettings::default_tile_preset_speed_5_enabled)
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_speed_5_order, QZSettings::default_tile_preset_speed_5_order)
                         .toInt() == i) {
                 preset_speed_5->setGridId(i);
-                dataList.append(preset_speed_5);
+                addTile(list, preset_speed_5, QZSettings::tile_preset_speed_5_enabled, QZSettings::tile_preset_speed_5_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_inclination_1_enabled,
                            QZSettings::default_tile_preset_inclination_1_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_inclination_1_order,
                                QZSettings::default_tile_preset_inclination_1_order)
                         .toInt() == i) {
                 preset_inclination_1->setGridId(i);
-                dataList.append(preset_inclination_1);
+                addTile(list, preset_inclination_1, QZSettings::tile_preset_inclination_1_enabled, QZSettings::tile_preset_inclination_1_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_inclination_2_enabled,
                            QZSettings::default_tile_preset_inclination_2_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_inclination_2_order,
                                QZSettings::default_tile_preset_inclination_2_order)
                         .toInt() == i) {
                 preset_inclination_2->setGridId(i);
-                dataList.append(preset_inclination_2);
+                addTile(list, preset_inclination_2, QZSettings::tile_preset_inclination_2_enabled, QZSettings::tile_preset_inclination_2_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_inclination_3_enabled,
                            QZSettings::default_tile_preset_inclination_3_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_inclination_3_order,
                                QZSettings::default_tile_preset_inclination_3_order)
                         .toInt() == i) {
                 preset_inclination_3->setGridId(i);
-                dataList.append(preset_inclination_3);
+                addTile(list, preset_inclination_3, QZSettings::tile_preset_inclination_3_enabled, QZSettings::tile_preset_inclination_3_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_inclination_4_enabled,
                            QZSettings::default_tile_preset_inclination_4_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_inclination_4_order,
                                QZSettings::default_tile_preset_inclination_4_order)
                         .toInt() == i) {
                 preset_inclination_4->setGridId(i);
-                dataList.append(preset_inclination_4);
+                addTile(list, preset_inclination_4, QZSettings::tile_preset_inclination_4_enabled, QZSettings::tile_preset_inclination_4_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_inclination_5_enabled,
                            QZSettings::default_tile_preset_inclination_5_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_inclination_5_order,
                                QZSettings::default_tile_preset_inclination_5_order)
                         .toInt() == i) {
                 preset_inclination_5->setGridId(i);
-                dataList.append(preset_inclination_5);
+                addTile(list, preset_inclination_5, QZSettings::tile_preset_inclination_5_enabled, QZSettings::tile_preset_inclination_5_order);
             }
 
-            if (settings.value(QZSettings::tile_target_pace_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_pace_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_pace_order, 50).toInt() == i) {
                 target_pace->setGridId(i);
-                dataList.append(target_pace);
+                addTile(list, target_pace, QZSettings::tile_target_pace_enabled, QZSettings::tile_target_pace_order);
             }
 
-            if (settings.value(QZSettings::tile_step_count_enabled, QZSettings::default_tile_step_count_enabled)
-                    .toBool() &&
+            if ((all || settings.value(QZSettings::tile_step_count_enabled, QZSettings::default_tile_step_count_enabled)
+                    .toBool()) &&
                 settings.value(QZSettings::tile_step_count_order, QZSettings::default_tile_step_count_order)
                         .toInt() == i) {
 
                 stepCount->setGridId(i);
-                dataList.append(stepCount);
+                addTile(list, stepCount, QZSettings::tile_step_count_enabled, QZSettings::tile_step_count_order);
             }            
 
-            if (settings.value(QZSettings::tile_rss_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_rss_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_rss_order, 53).toInt() == i) {
                 rss->setGridId(i);
-                dataList.append(rss);
+                addTile(list, rss, QZSettings::tile_rss_enabled, QZSettings::tile_rss_order);
             }
 
-            if (settings.value(QZSettings::tile_target_power_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_power_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_power_order, 20).toInt() == i) {
                 target_power->setGridId(i);
-                dataList.append(target_power);
+                addTile(list, target_power, QZSettings::tile_target_power_enabled, QZSettings::tile_target_power_order);
             }
 
-            if (settings.value(QZSettings::tile_target_zone_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_zone_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_zone_order, 24).toInt() == i) {
                 target_zone->setGridId(i);
-                dataList.append(target_zone);
+                addTile(list, target_zone, QZSettings::tile_target_zone_enabled, QZSettings::tile_target_zone_order);
             }
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_1_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_1_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_1_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_1->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_1);
+                addTile(list, tile_hr_time_in_zone_1, QZSettings::tile_hr_time_in_zone_1_enabled, QZSettings::tile_hr_time_in_zone_1_order);
             }
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_2_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_2_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_2_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_2->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_2);
+                addTile(list, tile_hr_time_in_zone_2, QZSettings::tile_hr_time_in_zone_2_enabled, QZSettings::tile_hr_time_in_zone_2_order);
             }
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_3_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_3_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_3_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_3->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_3);
+                addTile(list, tile_hr_time_in_zone_3, QZSettings::tile_hr_time_in_zone_3_enabled, QZSettings::tile_hr_time_in_zone_3_order);
             }
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_4_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_4_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_4_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_4->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_4);
+                addTile(list, tile_hr_time_in_zone_4, QZSettings::tile_hr_time_in_zone_4_enabled, QZSettings::tile_hr_time_in_zone_4_order);
             }
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_5_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_5_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_5_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_5->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_5);
+                addTile(list, tile_hr_time_in_zone_5, QZSettings::tile_hr_time_in_zone_5_enabled, QZSettings::tile_hr_time_in_zone_5_order);
             }
 
-            if (settings.value(QZSettings::tile_heat_time_in_zone_1_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heat_time_in_zone_1_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_heat_time_in_zone_1_order, 0).toInt() == i) {
                 tile_heat_time_in_zone_1->setGridId(i);
-                dataList.append(tile_heat_time_in_zone_1);
+                addTile(list, tile_heat_time_in_zone_1, QZSettings::tile_heat_time_in_zone_1_enabled, QZSettings::tile_heat_time_in_zone_1_order);
             }
 
-            if (settings.value(QZSettings::tile_heat_time_in_zone_2_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heat_time_in_zone_2_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_heat_time_in_zone_2_order, 0).toInt() == i) {
                 tile_heat_time_in_zone_2->setGridId(i);
-                dataList.append(tile_heat_time_in_zone_2);
+                addTile(list, tile_heat_time_in_zone_2, QZSettings::tile_heat_time_in_zone_2_enabled, QZSettings::tile_heat_time_in_zone_2_order);
             }
 
-            if (settings.value(QZSettings::tile_heat_time_in_zone_3_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heat_time_in_zone_3_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_heat_time_in_zone_3_order, 0).toInt() == i) {
                 tile_heat_time_in_zone_3->setGridId(i);
-                dataList.append(tile_heat_time_in_zone_3);
+                addTile(list, tile_heat_time_in_zone_3, QZSettings::tile_heat_time_in_zone_3_enabled, QZSettings::tile_heat_time_in_zone_3_order);
             }
 
-            if (settings.value(QZSettings::tile_heat_time_in_zone_4_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heat_time_in_zone_4_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_heat_time_in_zone_4_order, 0).toInt() == i) {
                 tile_heat_time_in_zone_4->setGridId(i);
-                dataList.append(tile_heat_time_in_zone_4);
+                addTile(list, tile_heat_time_in_zone_4, QZSettings::tile_heat_time_in_zone_4_enabled, QZSettings::tile_heat_time_in_zone_4_order);
             }
 
-            if (settings.value(QZSettings::tile_coretemperature_enabled, QZSettings::default_tile_coretemperature_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_coretemperature_enabled, QZSettings::default_tile_coretemperature_enabled).toBool()) &&
                 settings.value(QZSettings::tile_coretemperature_order, QZSettings::default_tile_coretemperature_order).toInt() == i) {
                 coreTemperature->setGridId(i);
-                dataList.append(coreTemperature);
+                addTile(list, coreTemperature, QZSettings::tile_coretemperature_enabled, QZSettings::tile_coretemperature_order);
             }
 
-            if (settings.value(QZSettings::tile_negative_inclination_enabled, QZSettings::default_tile_negative_inclination_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_negative_inclination_enabled, QZSettings::default_tile_negative_inclination_enabled).toBool()) &&
                 settings.value(QZSettings::tile_negative_inclination_order, QZSettings::default_tile_negative_inclination_order).toInt() == i) {
                 negative_inclination->setGridId(i);
-                dataList.append(negative_inclination);
+                addTile(list, negative_inclination, QZSettings::tile_negative_inclination_enabled, QZSettings::tile_negative_inclination_order);
             }
         }
     } else     if (bluetoothManager->device()->deviceType() == STAIRCLIMBER) {
         for (int i = 0; i < 100; i++) {
-            if (settings.value(QZSettings::tile_speed_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_speed_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_speed_order, 0).toInt() == i) {
 
                 speed->setGridId(i);
-                dataList.append(speed);
+                addTile(list, speed, QZSettings::tile_speed_enabled, QZSettings::tile_speed_order);
             }
 
-            if (settings.value(QZSettings::tile_inclination_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_inclination_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_inclination_order, 0).toInt() == i) {
                 inclination->setGridId(i);
-                dataList.append(inclination);
+                addTile(list, inclination, QZSettings::tile_inclination_enabled, QZSettings::tile_inclination_order);
             }
 
-            if (settings.value(QZSettings::tile_elevation_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_elevation_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_elevation_order, 0).toInt() == i) {
                 elevation->setGridId(i);
-                dataList.append(elevation);
+                addTile(list, elevation, QZSettings::tile_elevation_enabled, QZSettings::tile_elevation_order);
             }
 
-            if (settings.value(QZSettings::tile_elapsed_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_elapsed_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_elapsed_order, 0).toInt() == i) {
                 elapsed->setGridId(i);
-                dataList.append(elapsed);
+                addTile(list, elapsed, QZSettings::tile_elapsed_enabled, QZSettings::tile_elapsed_order);
             }
 
-            if (settings.value(QZSettings::tile_moving_time_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_moving_time_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_moving_time_order, 19).toInt() == i) {
                 moving_time->setGridId(i);
-                dataList.append(moving_time);
+                addTile(list, moving_time, QZSettings::tile_moving_time_enabled, QZSettings::tile_moving_time_order);
             }
 
-            if (settings.value(QZSettings::tile_peloton_offset_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_peloton_offset_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_peloton_offset_order, 20).toInt() == i) {
                 peloton_offset->setGridId(i);
-                dataList.append(peloton_offset);
+                addTile(list, peloton_offset, QZSettings::tile_peloton_offset_enabled, QZSettings::tile_peloton_offset_order);
             }
 
-            if (settings.value(QZSettings::tile_peloton_remaining_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_peloton_remaining_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_peloton_remaining_order, 20).toInt() == i) {
                 peloton_remaining->setGridId(i);
-                dataList.append(peloton_remaining);
+                addTile(list, peloton_remaining, QZSettings::tile_peloton_remaining_enabled, QZSettings::tile_peloton_remaining_order);
             }
 
-            if (settings.value(QZSettings::tile_calories_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_calories_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_calories_order, 0).toInt() == i) {
                 calories->setGridId(i);
-                dataList.append(calories);
+                addTile(list, calories, QZSettings::tile_calories_enabled, QZSettings::tile_calories_order);
             }
 
-            if (settings.value(QZSettings::tile_odometer_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_odometer_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_odometer_order, 0).toInt() == i) {
                 odometer->setGridId(i);
-                dataList.append(odometer);
+                addTile(list, odometer, QZSettings::tile_odometer_enabled, QZSettings::tile_odometer_order);
             }
 
-            if (settings.value(QZSettings::tile_pace_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_pace_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_pace_order, 0).toInt() == i) {
                 pace->setGridId(i);
-                dataList.append(pace);
+                addTile(list, pace, QZSettings::tile_pace_enabled, QZSettings::tile_pace_order);
             }
 
-            if (settings.value(QZSettings::tile_avg_pace_enabled, QZSettings::default_tile_avg_pace_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_avg_pace_enabled, QZSettings::default_tile_avg_pace_enabled).toBool()) &&
                 settings.value(QZSettings::tile_avg_pace_order, QZSettings::default_tile_avg_pace_order).toInt() == i) {
                 avg_pace->setGridId(i);
-                dataList.append(avg_pace);
+                addTile(list, avg_pace, QZSettings::tile_avg_pace_enabled, QZSettings::tile_avg_pace_order);
             }
 
-            if (settings.value(QZSettings::tile_watt_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_watt_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_watt_order, 0).toInt() == i) {
                 watt->setGridId(i);
-                dataList.append(watt);
+                addTile(list, watt, QZSettings::tile_watt_enabled, QZSettings::tile_watt_order);
             }
 
-            if (settings.value(QZSettings::tile_weight_loss_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_weight_loss_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_weight_loss_order, 24).toInt() == i) {
                 weightLoss->setGridId(i);
-                dataList.append(weightLoss);
+                addTile(list, weightLoss, QZSettings::tile_weight_loss_enabled, QZSettings::tile_weight_loss_order);
             }
 
-            if (settings.value(QZSettings::tile_avgwatt_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_avgwatt_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_avgwatt_order, 0).toInt() == i) {
                 avgWatt->setGridId(i);
-                dataList.append(avgWatt);
+                addTile(list, avgWatt, QZSettings::tile_avgwatt_enabled, QZSettings::tile_avgwatt_order);
             }
 
-            if (settings.value(QZSettings::tile_avg_watt_lap_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_avg_watt_lap_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_avg_watt_lap_order, 0).toInt() == i) {
                 avgWattLap->setGridId(i);
-                dataList.append(avgWattLap);
+                addTile(list, avgWattLap, QZSettings::tile_avg_watt_lap_enabled, QZSettings::tile_avg_watt_lap_order);
             }
 
-            if (settings.value(QZSettings::tile_ftp_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_ftp_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_ftp_order, 0).toInt() == i) {
                 ftp->setGridId(i);
-                dataList.append(ftp);
+                addTile(list, ftp, QZSettings::tile_ftp_enabled, QZSettings::tile_ftp_order);
             }
 
-            if (settings.value(QZSettings::tile_jouls_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_jouls_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_jouls_order, 0).toInt() == i) {
                 jouls->setGridId(i);
-                dataList.append(jouls);
+                addTile(list, jouls, QZSettings::tile_jouls_enabled, QZSettings::tile_jouls_order);
             }
 
-            if (settings.value(QZSettings::tile_heart_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heart_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_heart_order, 0).toInt() == i) {
                 heart->setGridId(i);
-                dataList.append(heart);
+                addTile(list, heart, QZSettings::tile_heart_enabled, QZSettings::tile_heart_order);
             }
 
-            if (settings.value(QZSettings::tile_hrv_enabled, QZSettings::default_tile_hrv_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hrv_enabled, QZSettings::default_tile_hrv_enabled).toBool()) &&
                 settings.value(QZSettings::tile_hrv_order, QZSettings::default_tile_hrv_order).toInt() == i) {
                 hrv->setGridId(i);
-                dataList.append(hrv);
+                addTile(list, hrv, QZSettings::tile_hrv_enabled, QZSettings::tile_hrv_order);
             }
 
-            if (settings.value(QZSettings::tile_fan_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_fan_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_fan_order, 0).toInt() == i) {
                 fan->setGridId(i);
-                dataList.append(fan);
+                addTile(list, fan, QZSettings::tile_fan_enabled, QZSettings::tile_fan_order);
             }
 
-            if (settings.value(QZSettings::tile_datetime_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_datetime_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_datetime_order, 0).toInt() == i) {
                 datetime->setGridId(i);
-                dataList.append(datetime);
+                addTile(list, datetime, QZSettings::tile_datetime_enabled, QZSettings::tile_datetime_order);
             }
 
-            if (settings.value(QZSettings::tile_lapelapsed_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_lapelapsed_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_lapelapsed_order, 18).toInt() == i) {
                 lapElapsed->setGridId(i);
-                dataList.append(lapElapsed);
+                addTile(list, lapElapsed, QZSettings::tile_lapelapsed_enabled, QZSettings::tile_lapelapsed_order);
             }
 
-            if (settings.value(QZSettings::tile_watt_kg_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_watt_kg_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_watt_kg_order, 24).toInt() == i) {
                 wattKg->setGridId(i);
-                dataList.append(wattKg);
+                addTile(list, wattKg, QZSettings::tile_watt_kg_enabled, QZSettings::tile_watt_kg_order);
             }
 
-            if (settings.value(QZSettings::tile_remainingtimetrainprogramrow_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_remainingtimetrainprogramrow_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_remainingtimetrainprogramrow_order, 27).toInt() == i) {
 
                 remaningTimeTrainingProgramCurrentRow->setGridId(i);
-                dataList.append(remaningTimeTrainingProgramCurrentRow);
+                addTile(list, remaningTimeTrainingProgramCurrentRow, QZSettings::tile_remainingtimetrainprogramrow_enabled, QZSettings::tile_remainingtimetrainprogramrow_order);
             }
 
-            if (settings.value(QZSettings::tile_nextrowstrainprogram_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_nextrowstrainprogram_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_nextrowstrainprogram_order, 31).toInt() == i) {
 
                 nextRows->setGridId(i);
-                dataList.append(nextRows);
+                addTile(list, nextRows, QZSettings::tile_nextrowstrainprogram_enabled, QZSettings::tile_nextrowstrainprogram_order);
             }
 
-            if (settings.value(QZSettings::tile_mets_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_mets_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_mets_order, 28).toInt() == i) {
 
                 mets->setGridId(i);
-                dataList.append(mets);
+                addTile(list, mets, QZSettings::tile_mets_enabled, QZSettings::tile_mets_order);
             }
-            if (settings.value(QZSettings::tile_targetmets_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_targetmets_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_targetmets_order, 29).toInt() == i) {
 
                 targetMets->setGridId(i);
-                dataList.append(targetMets);
+                addTile(list, targetMets, QZSettings::tile_targetmets_enabled, QZSettings::tile_targetmets_order);
             }
 
-            if (settings.value(QZSettings::tile_target_speed_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_speed_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_speed_order, 28).toInt() == i) {
                 target_speed->setGridId(i);
-                dataList.append(target_speed);
+                addTile(list, target_speed, QZSettings::tile_target_speed_enabled, QZSettings::tile_target_speed_order);
             }
 
-            if (settings.value(QZSettings::tile_target_incline_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_incline_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_incline_order, 29).toInt() == i) {
                 target_incline->setGridId(i);
-                dataList.append(target_incline);
+                addTile(list, target_incline, QZSettings::tile_target_incline_enabled, QZSettings::tile_target_incline_order);
             }
 
-            if (settings.value(QZSettings::tile_cadence_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_cadence_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_cadence_order, 30).toInt() == i) {
                 cadence->setGridId(i);
-                dataList.append(cadence);
+                addTile(list, cadence, QZSettings::tile_cadence_enabled, QZSettings::tile_cadence_order);
             }
 
-            if (settings.value(QZSettings::tile_pid_hr_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_pid_hr_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_pid_hr_order, 31).toInt() == i) {
                 pidHR->setGridId(i);
-                dataList.append(pidHR);
+                addTile(list, pidHR, QZSettings::tile_pid_hr_enabled, QZSettings::tile_pid_hr_order);
             }
 
-            if (settings.value(QZSettings::tile_instantaneous_stride_length_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_instantaneous_stride_length_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_instantaneous_stride_length_order, 32).toInt() == i) {
                 instantaneousStrideLengthCM->setGridId(i);
-                dataList.append(instantaneousStrideLengthCM);
+                addTile(list, instantaneousStrideLengthCM, QZSettings::tile_instantaneous_stride_length_enabled, QZSettings::tile_instantaneous_stride_length_order);
             }
 
-            if (settings.value(QZSettings::tile_ground_contact_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_ground_contact_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_ground_contact_order, 33).toInt() == i) {
                 groundContactMS->setGridId(i);
-                dataList.append(groundContactMS);
+                addTile(list, groundContactMS, QZSettings::tile_ground_contact_enabled, QZSettings::tile_ground_contact_order);
             }
 
-            if (settings.value(QZSettings::tile_vertical_oscillation_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_vertical_oscillation_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_vertical_oscillation_order, 34).toInt() == i) {
                 verticalOscillationMM->setGridId(i);
-                dataList.append(verticalOscillationMM);
+                addTile(list, verticalOscillationMM, QZSettings::tile_vertical_oscillation_enabled, QZSettings::tile_vertical_oscillation_order);
             }
 
-            if (settings.value(QZSettings::tile_preset_speed_1_enabled, QZSettings::default_tile_preset_speed_1_enabled)
-                    .toBool() &&
+            if ((all || settings.value(QZSettings::tile_preset_speed_1_enabled, QZSettings::default_tile_preset_speed_1_enabled)
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_speed_1_order, QZSettings::default_tile_preset_speed_1_order)
                         .toInt() == i) {
                 preset_speed_1->setGridId(i);
-                dataList.append(preset_speed_1);
+                addTile(list, preset_speed_1, QZSettings::tile_preset_speed_1_enabled, QZSettings::tile_preset_speed_1_order);
             }
-            if (settings.value(QZSettings::tile_preset_speed_2_enabled, QZSettings::default_tile_preset_speed_2_enabled)
-                    .toBool() &&
+            if ((all || settings.value(QZSettings::tile_preset_speed_2_enabled, QZSettings::default_tile_preset_speed_2_enabled)
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_speed_2_order, QZSettings::default_tile_preset_speed_2_order)
                         .toInt() == i) {
                 preset_speed_2->setGridId(i);
-                dataList.append(preset_speed_2);
+                addTile(list, preset_speed_2, QZSettings::tile_preset_speed_2_enabled, QZSettings::tile_preset_speed_2_order);
             }
-            if (settings.value(QZSettings::tile_preset_speed_3_enabled, QZSettings::default_tile_preset_speed_3_enabled)
-                    .toBool() &&
+            if ((all || settings.value(QZSettings::tile_preset_speed_3_enabled, QZSettings::default_tile_preset_speed_3_enabled)
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_speed_3_order, QZSettings::default_tile_preset_speed_3_order)
                         .toInt() == i) {
                 preset_speed_3->setGridId(i);
-                dataList.append(preset_speed_3);
+                addTile(list, preset_speed_3, QZSettings::tile_preset_speed_3_enabled, QZSettings::tile_preset_speed_3_order);
             }
-            if (settings.value(QZSettings::tile_preset_speed_4_enabled, QZSettings::default_tile_preset_speed_4_enabled)
-                    .toBool() &&
+            if ((all || settings.value(QZSettings::tile_preset_speed_4_enabled, QZSettings::default_tile_preset_speed_4_enabled)
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_speed_4_order, QZSettings::default_tile_preset_speed_4_order)
                         .toInt() == i) {
                 preset_speed_4->setGridId(i);
-                dataList.append(preset_speed_4);
+                addTile(list, preset_speed_4, QZSettings::tile_preset_speed_4_enabled, QZSettings::tile_preset_speed_4_order);
             }
-            if (settings.value(QZSettings::tile_preset_speed_5_enabled, QZSettings::default_tile_preset_speed_5_enabled)
-                    .toBool() &&
+            if ((all || settings.value(QZSettings::tile_preset_speed_5_enabled, QZSettings::default_tile_preset_speed_5_enabled)
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_speed_5_order, QZSettings::default_tile_preset_speed_5_order)
                         .toInt() == i) {
                 preset_speed_5->setGridId(i);
-                dataList.append(preset_speed_5);
+                addTile(list, preset_speed_5, QZSettings::tile_preset_speed_5_enabled, QZSettings::tile_preset_speed_5_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_inclination_1_enabled,
                            QZSettings::default_tile_preset_inclination_1_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_inclination_1_order,
                                QZSettings::default_tile_preset_inclination_1_order)
                         .toInt() == i) {
                 preset_inclination_1->setGridId(i);
-                dataList.append(preset_inclination_1);
+                addTile(list, preset_inclination_1, QZSettings::tile_preset_inclination_1_enabled, QZSettings::tile_preset_inclination_1_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_inclination_2_enabled,
                            QZSettings::default_tile_preset_inclination_2_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_inclination_2_order,
                                QZSettings::default_tile_preset_inclination_2_order)
                         .toInt() == i) {
                 preset_inclination_2->setGridId(i);
-                dataList.append(preset_inclination_2);
+                addTile(list, preset_inclination_2, QZSettings::tile_preset_inclination_2_enabled, QZSettings::tile_preset_inclination_2_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_inclination_3_enabled,
                            QZSettings::default_tile_preset_inclination_3_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_inclination_3_order,
                                QZSettings::default_tile_preset_inclination_3_order)
                         .toInt() == i) {
                 preset_inclination_3->setGridId(i);
-                dataList.append(preset_inclination_3);
+                addTile(list, preset_inclination_3, QZSettings::tile_preset_inclination_3_enabled, QZSettings::tile_preset_inclination_3_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_inclination_4_enabled,
                            QZSettings::default_tile_preset_inclination_4_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_inclination_4_order,
                                QZSettings::default_tile_preset_inclination_4_order)
                         .toInt() == i) {
                 preset_inclination_4->setGridId(i);
-                dataList.append(preset_inclination_4);
+                addTile(list, preset_inclination_4, QZSettings::tile_preset_inclination_4_enabled, QZSettings::tile_preset_inclination_4_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_inclination_5_enabled,
                            QZSettings::default_tile_preset_inclination_5_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_inclination_5_order,
                                QZSettings::default_tile_preset_inclination_5_order)
                         .toInt() == i) {
                 preset_inclination_5->setGridId(i);
-                dataList.append(preset_inclination_5);
+                addTile(list, preset_inclination_5, QZSettings::tile_preset_inclination_5_enabled, QZSettings::tile_preset_inclination_5_order);
             }
 
-            if (settings.value(QZSettings::tile_target_pace_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_pace_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_pace_order, 50).toInt() == i) {
                 target_pace->setGridId(i);
-                dataList.append(target_pace);
+                addTile(list, target_pace, QZSettings::tile_target_pace_enabled, QZSettings::tile_target_pace_order);
             }
 
-            if (settings.value(QZSettings::tile_step_count_enabled, QZSettings::default_tile_step_count_enabled)
-                    .toBool() &&
+            if ((all || settings.value(QZSettings::tile_step_count_enabled, QZSettings::default_tile_step_count_enabled)
+                    .toBool()) &&
                 settings.value(QZSettings::tile_step_count_order, QZSettings::default_tile_step_count_order)
                         .toInt() == i) {
 
                 stepCount->setGridId(i);
-                dataList.append(stepCount);
+                addTile(list, stepCount, QZSettings::tile_step_count_enabled, QZSettings::tile_step_count_order);
             }
 
-            if (settings.value(QZSettings::tile_rss_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_rss_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_rss_order, 53).toInt() == i) {
                 rss->setGridId(i);
-                dataList.append(rss);
+                addTile(list, rss, QZSettings::tile_rss_enabled, QZSettings::tile_rss_order);
             }
 
-            if (settings.value(QZSettings::tile_target_power_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_power_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_power_order, 20).toInt() == i) {
                 target_power->setGridId(i);
-                dataList.append(target_power);
+                addTile(list, target_power, QZSettings::tile_target_power_enabled, QZSettings::tile_target_power_order);
             }
 
-            if (settings.value(QZSettings::tile_target_zone_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_zone_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_zone_order, 24).toInt() == i) {
                 target_zone->setGridId(i);
-                dataList.append(target_zone);
+                addTile(list, target_zone, QZSettings::tile_target_zone_enabled, QZSettings::tile_target_zone_order);
             }
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_1_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_1_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_1_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_1->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_1);
+                addTile(list, tile_hr_time_in_zone_1, QZSettings::tile_hr_time_in_zone_1_enabled, QZSettings::tile_hr_time_in_zone_1_order);
             }
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_2_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_2_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_2_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_2->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_2);
+                addTile(list, tile_hr_time_in_zone_2, QZSettings::tile_hr_time_in_zone_2_enabled, QZSettings::tile_hr_time_in_zone_2_order);
             }
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_3_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_3_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_3_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_3->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_3);
+                addTile(list, tile_hr_time_in_zone_3, QZSettings::tile_hr_time_in_zone_3_enabled, QZSettings::tile_hr_time_in_zone_3_order);
             }
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_4_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_4_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_4_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_4->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_4);
+                addTile(list, tile_hr_time_in_zone_4, QZSettings::tile_hr_time_in_zone_4_enabled, QZSettings::tile_hr_time_in_zone_4_order);
             }
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_5_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_5_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_5_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_5->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_5);
+                addTile(list, tile_hr_time_in_zone_5, QZSettings::tile_hr_time_in_zone_5_enabled, QZSettings::tile_hr_time_in_zone_5_order);
             }
 
-            if (settings.value(QZSettings::tile_heat_time_in_zone_1_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heat_time_in_zone_1_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_heat_time_in_zone_1_order, 0).toInt() == i) {
                 tile_heat_time_in_zone_1->setGridId(i);
-                dataList.append(tile_heat_time_in_zone_1);
+                addTile(list, tile_heat_time_in_zone_1, QZSettings::tile_heat_time_in_zone_1_enabled, QZSettings::tile_heat_time_in_zone_1_order);
             }
 
-            if (settings.value(QZSettings::tile_heat_time_in_zone_2_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heat_time_in_zone_2_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_heat_time_in_zone_2_order, 0).toInt() == i) {
                 tile_heat_time_in_zone_2->setGridId(i);
-                dataList.append(tile_heat_time_in_zone_2);
+                addTile(list, tile_heat_time_in_zone_2, QZSettings::tile_heat_time_in_zone_2_enabled, QZSettings::tile_heat_time_in_zone_2_order);
             }
 
-            if (settings.value(QZSettings::tile_heat_time_in_zone_3_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heat_time_in_zone_3_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_heat_time_in_zone_3_order, 0).toInt() == i) {
                 tile_heat_time_in_zone_3->setGridId(i);
-                dataList.append(tile_heat_time_in_zone_3);
+                addTile(list, tile_heat_time_in_zone_3, QZSettings::tile_heat_time_in_zone_3_enabled, QZSettings::tile_heat_time_in_zone_3_order);
             }
 
-            if (settings.value(QZSettings::tile_heat_time_in_zone_4_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heat_time_in_zone_4_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_heat_time_in_zone_4_order, 0).toInt() == i) {
                 tile_heat_time_in_zone_4->setGridId(i);
-                dataList.append(tile_heat_time_in_zone_4);
+                addTile(list, tile_heat_time_in_zone_4, QZSettings::tile_heat_time_in_zone_4_enabled, QZSettings::tile_heat_time_in_zone_4_order);
             }
 
-            if (settings.value(QZSettings::tile_coretemperature_enabled, QZSettings::default_tile_coretemperature_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_coretemperature_enabled, QZSettings::default_tile_coretemperature_enabled).toBool()) &&
                 settings.value(QZSettings::tile_coretemperature_order, QZSettings::default_tile_coretemperature_order).toInt() == i) {
                 coreTemperature->setGridId(i);
-                dataList.append(coreTemperature);
+                addTile(list, coreTemperature, QZSettings::tile_coretemperature_enabled, QZSettings::tile_coretemperature_order);
             }
 
-            if (settings.value(QZSettings::tile_negative_inclination_enabled, QZSettings::default_tile_negative_inclination_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_negative_inclination_enabled, QZSettings::default_tile_negative_inclination_enabled).toBool()) &&
                 settings.value(QZSettings::tile_negative_inclination_order, QZSettings::default_tile_negative_inclination_order).toInt() == i) {
                 negative_inclination->setGridId(i);
-                dataList.append(negative_inclination);
+                addTile(list, negative_inclination, QZSettings::tile_negative_inclination_enabled, QZSettings::tile_negative_inclination_order);
             }
         }
     } else if (bluetoothManager->device()->deviceType() == BIKE) {
         for (int i = 0; i < 100; i++) {
-            if (settings.value(QZSettings::tile_speed_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_speed_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_speed_order, 0).toInt() == i) {
 
                 speed->setGridId(i);
-                dataList.append(speed);
+                addTile(list, speed, QZSettings::tile_speed_enabled, QZSettings::tile_speed_order);
             }
 
-            if (settings.value(QZSettings::tile_cadence_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_cadence_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_cadence_order, 0).toInt() == i) {
                 cadence->setGridId(i);
-                dataList.append(cadence);
+                addTile(list, cadence, QZSettings::tile_cadence_enabled, QZSettings::tile_cadence_order);
             }
 
-            if (settings.value(QZSettings::tile_elevation_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_elevation_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_elevation_order, 0).toInt() == i) {
                 elevation->setGridId(i);
-                dataList.append(elevation);
+                addTile(list, elevation, QZSettings::tile_elevation_enabled, QZSettings::tile_elevation_order);
             }
 
-            if (settings.value(QZSettings::tile_elapsed_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_elapsed_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_elapsed_order, 0).toInt() == i) {
                 elapsed->setGridId(i);
-                dataList.append(elapsed);
+                addTile(list, elapsed, QZSettings::tile_elapsed_enabled, QZSettings::tile_elapsed_order);
             }
 
-            if (settings.value(QZSettings::tile_moving_time_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_moving_time_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_moving_time_order, 19).toInt() == i) {
                 moving_time->setGridId(i);
-                dataList.append(moving_time);
+                addTile(list, moving_time, QZSettings::tile_moving_time_enabled, QZSettings::tile_moving_time_order);
             }
 
-            if (settings.value(QZSettings::tile_peloton_offset_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_peloton_offset_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_peloton_offset_order, 20).toInt() == i) {
                 peloton_offset->setGridId(i);
-                dataList.append(peloton_offset);
+                addTile(list, peloton_offset, QZSettings::tile_peloton_offset_enabled, QZSettings::tile_peloton_offset_order);
             }
 
-            if (settings.value(QZSettings::tile_peloton_remaining_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_peloton_remaining_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_peloton_remaining_order, 20).toInt() == i) {
                 peloton_remaining->setGridId(i);
-                dataList.append(peloton_remaining);
+                addTile(list, peloton_remaining, QZSettings::tile_peloton_remaining_enabled, QZSettings::tile_peloton_remaining_order);
             }
 
-            if (settings.value(QZSettings::tile_calories_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_calories_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_calories_order, 0).toInt() == i) {
                 calories->setGridId(i);
-                dataList.append(calories);
+                addTile(list, calories, QZSettings::tile_calories_enabled, QZSettings::tile_calories_order);
             }
 
-            if (settings.value(QZSettings::tile_odometer_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_odometer_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_odometer_order, 0).toInt() == i) {
                 odometer->setGridId(i);
-                dataList.append(odometer);
+                addTile(list, odometer, QZSettings::tile_odometer_enabled, QZSettings::tile_odometer_order);
             }
 
-            if (settings.value(QZSettings::tile_resistance_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_resistance_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_resistance_order, 0).toInt() == i) {
                 resistance->setGridId(i);
-                dataList.append(resistance);
+                addTile(list, resistance, QZSettings::tile_resistance_enabled, QZSettings::tile_resistance_order);
             }
 
-            if (settings.value(QZSettings::tile_peloton_resistance_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_peloton_resistance_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_peloton_resistance_order, 0).toInt() == i) {
                 peloton_resistance->setGridId(i);
-                dataList.append(peloton_resistance);
+                addTile(list, peloton_resistance, QZSettings::tile_peloton_resistance_enabled, QZSettings::tile_peloton_resistance_order);
             }
 
-            if (settings.value(QZSettings::tile_watt_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_watt_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_watt_order, 0).toInt() == i) {
                 watt->setGridId(i);
-                dataList.append(watt);
+                addTile(list, watt, QZSettings::tile_watt_enabled, QZSettings::tile_watt_order);
             }
 
-            if (settings.value(QZSettings::tile_weight_loss_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_weight_loss_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_weight_loss_order, 24).toInt() == i) {
                 weightLoss->setGridId(i);
-                dataList.append(weightLoss);
+                addTile(list, weightLoss, QZSettings::tile_weight_loss_enabled, QZSettings::tile_weight_loss_order);
             }
 
-            if (settings.value(QZSettings::tile_avgwatt_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_avgwatt_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_avgwatt_order, 0).toInt() == i) {
                 avgWatt->setGridId(i);
-                dataList.append(avgWatt);
+                addTile(list, avgWatt, QZSettings::tile_avgwatt_enabled, QZSettings::tile_avgwatt_order);
             }
 
-            if (settings.value(QZSettings::tile_avg_watt_lap_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_avg_watt_lap_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_avg_watt_lap_order, 0).toInt() == i) {
                 avgWattLap->setGridId(i);
-                dataList.append(avgWattLap);
+                addTile(list, avgWattLap, QZSettings::tile_avg_watt_lap_enabled, QZSettings::tile_avg_watt_lap_order);
             }
 
-            if (settings.value(QZSettings::tile_ftp_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_ftp_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_ftp_order, 0).toInt() == i) {
                 ftp->setGridId(i);
-                dataList.append(ftp);
+                addTile(list, ftp, QZSettings::tile_ftp_enabled, QZSettings::tile_ftp_order);
             }
 
-            if (settings.value(QZSettings::tile_jouls_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_jouls_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_jouls_order, 0).toInt() == i) {
                 jouls->setGridId(i);
-                dataList.append(jouls);
+                addTile(list, jouls, QZSettings::tile_jouls_enabled, QZSettings::tile_jouls_order);
             }
 
-            if (settings.value(QZSettings::tile_heart_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heart_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_heart_order, 0).toInt() == i) {
                 heart->setGridId(i);
-                dataList.append(heart);
+                addTile(list, heart, QZSettings::tile_heart_enabled, QZSettings::tile_heart_order);
             }
 
-            if (settings.value(QZSettings::tile_hrv_enabled, QZSettings::default_tile_hrv_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hrv_enabled, QZSettings::default_tile_hrv_enabled).toBool()) &&
                 settings.value(QZSettings::tile_hrv_order, QZSettings::default_tile_hrv_order).toInt() == i) {
                 hrv->setGridId(i);
-                dataList.append(hrv);
+                addTile(list, hrv, QZSettings::tile_hrv_enabled, QZSettings::tile_hrv_order);
             }
 
-            if (settings.value(QZSettings::tile_fan_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_fan_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_fan_order, 0).toInt() == i) {
                 fan->setGridId(i);
-                dataList.append(fan);
+                addTile(list, fan, QZSettings::tile_fan_enabled, QZSettings::tile_fan_order);
             }
 
-            if (settings.value(QZSettings::tile_datetime_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_datetime_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_datetime_order, 0).toInt() == i) {
                 datetime->setGridId(i);
-                dataList.append(datetime);
+                addTile(list, datetime, QZSettings::tile_datetime_enabled, QZSettings::tile_datetime_order);
             }
 
-            if (settings.value(QZSettings::tile_target_resistance_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_resistance_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_target_resistance_order, 0).toInt() == i) {
                 target_resistance->setGridId(i);
-                dataList.append(target_resistance);
+                addTile(list, target_resistance, QZSettings::tile_target_resistance_enabled, QZSettings::tile_target_resistance_order);
             }
 
-            if (settings.value(QZSettings::tile_target_peloton_resistance_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_peloton_resistance_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_peloton_resistance_order, 21).toInt() == i) {
                 target_peloton_resistance->setGridId(i);
-                dataList.append(target_peloton_resistance);
+                addTile(list, target_peloton_resistance, QZSettings::tile_target_peloton_resistance_enabled, QZSettings::tile_target_peloton_resistance_order);
             }
 
-            if (settings.value(QZSettings::tile_target_cadence_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_cadence_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_cadence_order, 19).toInt() == i) {
                 target_cadence->setGridId(i);
-                dataList.append(target_cadence);
+                addTile(list, target_cadence, QZSettings::tile_target_cadence_enabled, QZSettings::tile_target_cadence_order);
             }
 
-            if (settings.value(QZSettings::tile_target_power_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_power_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_power_order, 20).toInt() == i) {
                 target_power->setGridId(i);
-                dataList.append(target_power);
+                addTile(list, target_power, QZSettings::tile_target_power_enabled, QZSettings::tile_target_power_order);
             }
 
-            if (settings.value(QZSettings::tile_target_zone_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_zone_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_zone_order, 24).toInt() == i) {
                 target_zone->setGridId(i);
-                dataList.append(target_zone);
+                addTile(list, target_zone, QZSettings::tile_target_zone_enabled, QZSettings::tile_target_zone_order);
             }
 
-            if (settings.value(QZSettings::tile_lapelapsed_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_lapelapsed_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_lapelapsed_order, 18).toInt() == i) {
                 lapElapsed->setGridId(i);
-                dataList.append(lapElapsed);
+                addTile(list, lapElapsed, QZSettings::tile_lapelapsed_enabled, QZSettings::tile_lapelapsed_order);
             }
 
-            if (settings.value(QZSettings::tile_watt_kg_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_watt_kg_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_watt_kg_order, 24).toInt() == i) {
                 wattKg->setGridId(i);
-                dataList.append(wattKg);
+                addTile(list, wattKg, QZSettings::tile_watt_kg_enabled, QZSettings::tile_watt_kg_order);
             }
-            if (settings.value(QZSettings::tile_gears_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_gears_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_gears_order, 25).toInt() == i) {
                 gears->setGridId(i);
-                dataList.append(gears);
+                addTile(list, gears, QZSettings::tile_gears_enabled, QZSettings::tile_gears_order);
             }
 
-            if (settings.value(QZSettings::tile_remainingtimetrainprogramrow_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_remainingtimetrainprogramrow_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_remainingtimetrainprogramrow_order, 27).toInt() == i) {
 
                 remaningTimeTrainingProgramCurrentRow->setGridId(i);
-                dataList.append(remaningTimeTrainingProgramCurrentRow);
+                addTile(list, remaningTimeTrainingProgramCurrentRow, QZSettings::tile_remainingtimetrainprogramrow_enabled, QZSettings::tile_remainingtimetrainprogramrow_order);
             }
 
-            if (settings.value(QZSettings::tile_nextrowstrainprogram_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_nextrowstrainprogram_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_nextrowstrainprogram_order, 31).toInt() == i) {
 
                 nextRows->setGridId(i);
-                dataList.append(nextRows);
+                addTile(list, nextRows, QZSettings::tile_nextrowstrainprogram_enabled, QZSettings::tile_nextrowstrainprogram_order);
             }
 
-            if (settings.value(QZSettings::tile_mets_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_mets_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_mets_order, 28).toInt() == i) {
                 mets->setGridId(i);
-                dataList.append(mets);
+                addTile(list, mets, QZSettings::tile_mets_enabled, QZSettings::tile_mets_order);
             }
-            if (settings.value(QZSettings::tile_targetmets_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_targetmets_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_targetmets_order, 29).toInt() == i) {
                 targetMets->setGridId(i);
-                dataList.append(targetMets);
+                addTile(list, targetMets, QZSettings::tile_targetmets_enabled, QZSettings::tile_targetmets_order);
             }
             // the proform studio is the only bike managed with an inclination properties.
             // In order to don't break the tiles layout to all the bikes users, i enable this
@@ -3213,1418 +4344,1419 @@ void homeform::sortTiles() {
             // layour for legacy users, i'm not showing this one if the peloton cadence sensor setting
             // is enabled (assuming that if someone has it, he doesn't want an inclination tile)
             if (!pelotoncadence) {
-                if (settings.value(QZSettings::tile_inclination_enabled, true).toBool() &&
+                if ((all || settings.value(QZSettings::tile_inclination_enabled, true).toBool()) &&
                     settings.value(QZSettings::tile_inclination_order, 29).toInt() == i) {
                     inclination->setGridId(i);
-                    dataList.append(inclination);
+                    addTile(list, inclination, QZSettings::tile_inclination_enabled, QZSettings::tile_inclination_order);
                 }
             }
-            if (settings.value(QZSettings::tile_steering_angle_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_steering_angle_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_steering_angle_order, 30).toInt() == i) {
 
                 steeringAngle->setGridId(i);
-                dataList.append(steeringAngle);
+                addTile(list, steeringAngle, QZSettings::tile_steering_angle_enabled, QZSettings::tile_steering_angle_order);
             }
 
-            if (settings.value(QZSettings::tile_pid_hr_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_pid_hr_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_pid_hr_order, 31).toInt() == i) {
                 pidHR->setGridId(i);
-                dataList.append(pidHR);
+                addTile(list, pidHR, QZSettings::tile_pid_hr_enabled, QZSettings::tile_pid_hr_order);
             }
 
-            if (settings.value(QZSettings::tile_ext_incline_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_ext_incline_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_ext_incline_order, 32).toInt() == i) {
                 extIncline->setGridId(i);
-                dataList.append(extIncline);
+                addTile(list, extIncline, QZSettings::tile_ext_incline_enabled, QZSettings::tile_ext_incline_order);
             }
 
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_inclination_1_enabled,
                            QZSettings::default_tile_preset_inclination_1_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_inclination_1_order,
                                QZSettings::default_tile_preset_inclination_1_order)
                         .toInt() == i) {
                 preset_inclination_1->setGridId(i);
-                dataList.append(preset_inclination_1);
+                addTile(list, preset_inclination_1, QZSettings::tile_preset_inclination_1_enabled, QZSettings::tile_preset_inclination_1_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_inclination_2_enabled,
                            QZSettings::default_tile_preset_inclination_2_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_inclination_2_order,
                                QZSettings::default_tile_preset_inclination_2_order)
                         .toInt() == i) {
                 preset_inclination_2->setGridId(i);
-                dataList.append(preset_inclination_2);
+                addTile(list, preset_inclination_2, QZSettings::tile_preset_inclination_2_enabled, QZSettings::tile_preset_inclination_2_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_inclination_3_enabled,
                            QZSettings::default_tile_preset_inclination_3_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_inclination_3_order,
                                QZSettings::default_tile_preset_inclination_3_order)
                         .toInt() == i) {
                 preset_inclination_3->setGridId(i);
-                dataList.append(preset_inclination_3);
+                addTile(list, preset_inclination_3, QZSettings::tile_preset_inclination_3_enabled, QZSettings::tile_preset_inclination_3_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_inclination_4_enabled,
                            QZSettings::default_tile_preset_inclination_4_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_inclination_4_order,
                                QZSettings::default_tile_preset_inclination_4_order)
                         .toInt() == i) {
                 preset_inclination_4->setGridId(i);
-                dataList.append(preset_inclination_4);
+                addTile(list, preset_inclination_4, QZSettings::tile_preset_inclination_4_enabled, QZSettings::tile_preset_inclination_4_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_inclination_5_enabled,
                            QZSettings::default_tile_preset_inclination_5_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_inclination_5_order,
                                QZSettings::default_tile_preset_inclination_5_order)
                         .toInt() == i) {
                 preset_inclination_5->setGridId(i);
-                dataList.append(preset_inclination_5);
+                addTile(list, preset_inclination_5, QZSettings::tile_preset_inclination_5_enabled, QZSettings::tile_preset_inclination_5_order);
             }
 
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_resistance_1_enabled,
                            QZSettings::default_tile_preset_resistance_1_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_resistance_1_order,
                                QZSettings::default_tile_preset_resistance_1_order)
                         .toInt() == i) {
                 preset_resistance_1->setGridId(i);
-                dataList.append(preset_resistance_1);
+                addTile(list, preset_resistance_1, QZSettings::tile_preset_resistance_1_enabled, QZSettings::tile_preset_resistance_1_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_resistance_2_enabled,
                            QZSettings::default_tile_preset_resistance_2_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_resistance_2_order,
                                QZSettings::default_tile_preset_resistance_2_order)
                         .toInt() == i) {
                 preset_resistance_2->setGridId(i);
-                dataList.append(preset_resistance_2);
+                addTile(list, preset_resistance_2, QZSettings::tile_preset_resistance_2_enabled, QZSettings::tile_preset_resistance_2_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_resistance_3_enabled,
                            QZSettings::default_tile_preset_resistance_3_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_resistance_3_order,
                                QZSettings::default_tile_preset_resistance_3_order)
                         .toInt() == i) {
                 preset_resistance_3->setGridId(i);
-                dataList.append(preset_resistance_3);
+                addTile(list, preset_resistance_3, QZSettings::tile_preset_resistance_3_enabled, QZSettings::tile_preset_resistance_3_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_resistance_4_enabled,
                            QZSettings::default_tile_preset_resistance_4_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_resistance_4_order,
                                QZSettings::default_tile_preset_resistance_4_order)
                         .toInt() == i) {
                 preset_resistance_4->setGridId(i);
-                dataList.append(preset_resistance_4);
+                addTile(list, preset_resistance_4, QZSettings::tile_preset_resistance_4_enabled, QZSettings::tile_preset_resistance_4_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_resistance_5_enabled,
                            QZSettings::default_tile_preset_resistance_5_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_resistance_5_order,
                                QZSettings::default_tile_preset_resistance_5_order)
                         .toInt() == i) {
                 preset_resistance_5->setGridId(i);
-                dataList.append(preset_resistance_5);
+                addTile(list, preset_resistance_5, QZSettings::tile_preset_resistance_5_enabled, QZSettings::tile_preset_resistance_5_order);
             }
-            if (settings.value(QZSettings::tile_erg_mode_enabled, QZSettings::default_tile_erg_mode_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_erg_mode_enabled, QZSettings::default_tile_erg_mode_enabled).toBool()) &&
                 settings.value(QZSettings::tile_erg_mode_order, QZSettings::default_tile_erg_mode_order).toInt() == i) {
                 ergMode->setGridId(i);
-                dataList.append(ergMode);
+                addTile(list, ergMode, QZSettings::tile_erg_mode_enabled, QZSettings::tile_erg_mode_order);
             }
 
-            if (settings.value(QZSettings::tile_biggears_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_biggears_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_biggears_order, 54).toInt() == i + (settings.value(QZSettings::tile_biggears_swap, QZSettings::default_tile_biggears_swap).toBool() ? 1 : 0)) {
                 biggearsPlus->setGridId(i);
-                dataList.append(biggearsPlus);
+                addTile(list, biggearsPlus, QZSettings::tile_biggears_enabled, QZSettings::tile_biggears_order);
             }
 
-            if (settings.value(QZSettings::tile_biggears_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_biggears_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_biggears_order, 54).toInt() == i + (settings.value(QZSettings::tile_biggears_swap, QZSettings::default_tile_biggears_swap).toBool() ? 0 : 1)) {
                 biggearsMinus->setGridId(i);
-                dataList.append(biggearsMinus);
+                addTile(list, biggearsMinus, QZSettings::tile_biggears_enabled, QZSettings::tile_biggears_order);
             }
 
             // Automatic Virtual Shifting tiles
-            if (settings.value(QZSettings::tile_auto_virtual_shifting_cruise_enabled, QZSettings::default_tile_auto_virtual_shifting_cruise_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_auto_virtual_shifting_cruise_enabled, QZSettings::default_tile_auto_virtual_shifting_cruise_enabled).toBool()) &&
                 settings.value(QZSettings::tile_auto_virtual_shifting_cruise_order, QZSettings::default_tile_auto_virtual_shifting_cruise_order).toInt() == i) {
                 autoVirtualShiftingCruise->setGridId(i);
-                dataList.append(autoVirtualShiftingCruise);
+                addTile(list, autoVirtualShiftingCruise, QZSettings::tile_auto_virtual_shifting_cruise_enabled, QZSettings::tile_auto_virtual_shifting_cruise_order);
             }
 
-            if (settings.value(QZSettings::tile_auto_virtual_shifting_climb_enabled, QZSettings::default_tile_auto_virtual_shifting_climb_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_auto_virtual_shifting_climb_enabled, QZSettings::default_tile_auto_virtual_shifting_climb_enabled).toBool()) &&
                 settings.value(QZSettings::tile_auto_virtual_shifting_climb_order, QZSettings::default_tile_auto_virtual_shifting_climb_order).toInt() == i) {
                 autoVirtualShiftingClimb->setGridId(i);
-                dataList.append(autoVirtualShiftingClimb);
+                addTile(list, autoVirtualShiftingClimb, QZSettings::tile_auto_virtual_shifting_climb_enabled, QZSettings::tile_auto_virtual_shifting_climb_order);
             }
 
-            if (settings.value(QZSettings::tile_auto_virtual_shifting_sprint_enabled, QZSettings::default_tile_auto_virtual_shifting_sprint_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_auto_virtual_shifting_sprint_enabled, QZSettings::default_tile_auto_virtual_shifting_sprint_enabled).toBool()) &&
                 settings.value(QZSettings::tile_auto_virtual_shifting_sprint_order, QZSettings::default_tile_auto_virtual_shifting_sprint_order).toInt() == i) {
                 autoVirtualShiftingSprint->setGridId(i);
-                dataList.append(autoVirtualShiftingSprint);
+                addTile(list, autoVirtualShiftingSprint, QZSettings::tile_auto_virtual_shifting_sprint_enabled, QZSettings::tile_auto_virtual_shifting_sprint_order);
             }
 
-            if (settings.value(QZSettings::tile_power_avg_enabled, QZSettings::default_tile_power_avg_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_power_avg_enabled, QZSettings::default_tile_power_avg_enabled).toBool()) &&
                 settings.value(QZSettings::tile_power_avg_order, QZSettings::default_tile_power_avg_order).toInt() == i) {
                 powerAvg->setGridId(i);
-                dataList.append(powerAvg);
+                addTile(list, powerAvg, QZSettings::tile_power_avg_enabled, QZSettings::tile_power_avg_order);
             }
 
-            if (settings.value(QZSettings::tile_preset_powerzone_1_enabled, QZSettings::default_tile_preset_powerzone_1_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_preset_powerzone_1_enabled, QZSettings::default_tile_preset_powerzone_1_enabled).toBool()) &&
                 settings.value(QZSettings::tile_preset_powerzone_1_order, QZSettings::default_tile_preset_powerzone_1_order).toInt() == i) {
                 preset_powerzone_1->setGridId(i);
-                dataList.append(preset_powerzone_1);
+                addTile(list, preset_powerzone_1, QZSettings::tile_preset_powerzone_1_enabled, QZSettings::tile_preset_powerzone_1_order);
             }
 
-            if (settings.value(QZSettings::tile_preset_powerzone_2_enabled, QZSettings::default_tile_preset_powerzone_2_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_preset_powerzone_2_enabled, QZSettings::default_tile_preset_powerzone_2_enabled).toBool()) &&
                 settings.value(QZSettings::tile_preset_powerzone_2_order, QZSettings::default_tile_preset_powerzone_2_order).toInt() == i) {
                 preset_powerzone_2->setGridId(i);
-                dataList.append(preset_powerzone_2);
+                addTile(list, preset_powerzone_2, QZSettings::tile_preset_powerzone_2_enabled, QZSettings::tile_preset_powerzone_2_order);
             }
 
-            if (settings.value(QZSettings::tile_preset_powerzone_3_enabled, QZSettings::default_tile_preset_powerzone_3_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_preset_powerzone_3_enabled, QZSettings::default_tile_preset_powerzone_3_enabled).toBool()) &&
                 settings.value(QZSettings::tile_preset_powerzone_3_order, QZSettings::default_tile_preset_powerzone_3_order).toInt() == i) {
                 preset_powerzone_3->setGridId(i);
-                dataList.append(preset_powerzone_3);
+                addTile(list, preset_powerzone_3, QZSettings::tile_preset_powerzone_3_enabled, QZSettings::tile_preset_powerzone_3_order);
             }
 
-            if (settings.value(QZSettings::tile_preset_powerzone_4_enabled, QZSettings::default_tile_preset_powerzone_4_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_preset_powerzone_4_enabled, QZSettings::default_tile_preset_powerzone_4_enabled).toBool()) &&
                 settings.value(QZSettings::tile_preset_powerzone_4_order, QZSettings::default_tile_preset_powerzone_4_order).toInt() == i) {
                 preset_powerzone_4->setGridId(i);
-                dataList.append(preset_powerzone_4);
+                addTile(list, preset_powerzone_4, QZSettings::tile_preset_powerzone_4_enabled, QZSettings::tile_preset_powerzone_4_order);
             }
 
-            if (settings.value(QZSettings::tile_preset_powerzone_5_enabled, QZSettings::default_tile_preset_powerzone_5_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_preset_powerzone_5_enabled, QZSettings::default_tile_preset_powerzone_5_enabled).toBool()) &&
                 settings.value(QZSettings::tile_preset_powerzone_5_order, QZSettings::default_tile_preset_powerzone_5_order).toInt() == i) {
                 preset_powerzone_5->setGridId(i);
-                dataList.append(preset_powerzone_5);
+                addTile(list, preset_powerzone_5, QZSettings::tile_preset_powerzone_5_enabled, QZSettings::tile_preset_powerzone_5_order);
             }
 
-            if (settings.value(QZSettings::tile_preset_powerzone_6_enabled, QZSettings::default_tile_preset_powerzone_6_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_preset_powerzone_6_enabled, QZSettings::default_tile_preset_powerzone_6_enabled).toBool()) &&
                 settings.value(QZSettings::tile_preset_powerzone_6_order, QZSettings::default_tile_preset_powerzone_6_order).toInt() == i) {
                 preset_powerzone_6->setGridId(i);
-                dataList.append(preset_powerzone_6);
+                addTile(list, preset_powerzone_6, QZSettings::tile_preset_powerzone_6_enabled, QZSettings::tile_preset_powerzone_6_order);
             }
 
-            if (settings.value(QZSettings::tile_preset_powerzone_7_enabled, QZSettings::default_tile_preset_powerzone_7_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_preset_powerzone_7_enabled, QZSettings::default_tile_preset_powerzone_7_enabled).toBool()) &&
                 settings.value(QZSettings::tile_preset_powerzone_7_order, QZSettings::default_tile_preset_powerzone_7_order).toInt() == i) {
                 preset_powerzone_7->setGridId(i);
-                dataList.append(preset_powerzone_7);
+                addTile(list, preset_powerzone_7, QZSettings::tile_preset_powerzone_7_enabled, QZSettings::tile_preset_powerzone_7_order);
             }
 
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_1_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_1_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_1_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_1->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_1);
+                addTile(list, tile_hr_time_in_zone_1, QZSettings::tile_hr_time_in_zone_1_enabled, QZSettings::tile_hr_time_in_zone_1_order);
             }
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_2_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_2_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_2_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_2->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_2);
+                addTile(list, tile_hr_time_in_zone_2, QZSettings::tile_hr_time_in_zone_2_enabled, QZSettings::tile_hr_time_in_zone_2_order);
             }
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_3_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_3_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_3_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_3->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_3);
+                addTile(list, tile_hr_time_in_zone_3, QZSettings::tile_hr_time_in_zone_3_enabled, QZSettings::tile_hr_time_in_zone_3_order);
             }
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_4_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_4_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_4_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_4->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_4);
+                addTile(list, tile_hr_time_in_zone_4, QZSettings::tile_hr_time_in_zone_4_enabled, QZSettings::tile_hr_time_in_zone_4_order);
             }
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_5_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_5_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_5_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_5->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_5);
+                addTile(list, tile_hr_time_in_zone_5, QZSettings::tile_hr_time_in_zone_5_enabled, QZSettings::tile_hr_time_in_zone_5_order);
             }
 
-            if (settings.value(QZSettings::tile_heat_time_in_zone_1_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heat_time_in_zone_1_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_heat_time_in_zone_1_order, 0).toInt() == i) {
                 tile_heat_time_in_zone_1->setGridId(i);
-                dataList.append(tile_heat_time_in_zone_1);
+                addTile(list, tile_heat_time_in_zone_1, QZSettings::tile_heat_time_in_zone_1_enabled, QZSettings::tile_heat_time_in_zone_1_order);
             }
 
-            if (settings.value(QZSettings::tile_heat_time_in_zone_2_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heat_time_in_zone_2_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_heat_time_in_zone_2_order, 0).toInt() == i) {
                 tile_heat_time_in_zone_2->setGridId(i);
-                dataList.append(tile_heat_time_in_zone_2);
+                addTile(list, tile_heat_time_in_zone_2, QZSettings::tile_heat_time_in_zone_2_enabled, QZSettings::tile_heat_time_in_zone_2_order);
             }
 
-            if (settings.value(QZSettings::tile_heat_time_in_zone_3_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heat_time_in_zone_3_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_heat_time_in_zone_3_order, 0).toInt() == i) {
                 tile_heat_time_in_zone_3->setGridId(i);
-                dataList.append(tile_heat_time_in_zone_3);
+                addTile(list, tile_heat_time_in_zone_3, QZSettings::tile_heat_time_in_zone_3_enabled, QZSettings::tile_heat_time_in_zone_3_order);
             }
 
-            if (settings.value(QZSettings::tile_heat_time_in_zone_4_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heat_time_in_zone_4_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_heat_time_in_zone_4_order, 0).toInt() == i) {
                 tile_heat_time_in_zone_4->setGridId(i);
-                dataList.append(tile_heat_time_in_zone_4);
+                addTile(list, tile_heat_time_in_zone_4, QZSettings::tile_heat_time_in_zone_4_enabled, QZSettings::tile_heat_time_in_zone_4_order);
             }
 
-            if (settings.value(QZSettings::tile_coretemperature_enabled, QZSettings::default_tile_coretemperature_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_coretemperature_enabled, QZSettings::default_tile_coretemperature_enabled).toBool()) &&
                 settings.value(QZSettings::tile_coretemperature_order, QZSettings::default_tile_coretemperature_order).toInt() == i) {
                 coreTemperature->setGridId(i);
-                dataList.append(coreTemperature);
+                addTile(list, coreTemperature, QZSettings::tile_coretemperature_enabled, QZSettings::tile_coretemperature_order);
             }
         }
     } else if (bluetoothManager->device()->deviceType() == ROWING) {
         for (int i = 0; i < 100; i++) {
-            if (settings.value(QZSettings::tile_speed_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_speed_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_speed_order, 0).toInt() == i) {
                 speed->setGridId(i);
-                dataList.append(speed);
+                addTile(list, speed, QZSettings::tile_speed_enabled, QZSettings::tile_speed_order);
             }
 
-            if (settings.value(QZSettings::tile_cadence_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_cadence_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_cadence_order, 0).toInt() == i) {
                 cadence->setGridId(i);
-                cadence->setName("Stroke Rate");
-                dataList.append(cadence);
+                cadence->setName(tr("Stroke Rate"));
+                addTile(list, cadence, QZSettings::tile_cadence_enabled, QZSettings::tile_cadence_order);
             }
 
-            if (settings.value(QZSettings::tile_elevation_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_elevation_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_elevation_order, 0).toInt() == i) {
                 elevation->setGridId(i);
-                dataList.append(elevation);
+                addTile(list, elevation, QZSettings::tile_elevation_enabled, QZSettings::tile_elevation_order);
             }
 
-            if (settings.value(QZSettings::tile_elapsed_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_elapsed_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_elapsed_order, 0).toInt() == i) {
                 elapsed->setGridId(i);
-                dataList.append(elapsed);
+                addTile(list, elapsed, QZSettings::tile_elapsed_enabled, QZSettings::tile_elapsed_order);
             }
 
-            if (settings.value(QZSettings::tile_moving_time_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_moving_time_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_moving_time_order, 19).toInt() == i) {
                 moving_time->setGridId(i);
-                dataList.append(moving_time);
+                addTile(list, moving_time, QZSettings::tile_moving_time_enabled, QZSettings::tile_moving_time_order);
             }
 
-            if (settings.value(QZSettings::tile_peloton_offset_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_peloton_offset_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_peloton_offset_order, 20).toInt() == i) {
                 peloton_offset->setGridId(i);
-                dataList.append(peloton_offset);
+                addTile(list, peloton_offset, QZSettings::tile_peloton_offset_enabled, QZSettings::tile_peloton_offset_order);
             }
 
-            if (settings.value(QZSettings::tile_peloton_remaining_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_peloton_remaining_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_peloton_remaining_order, 20).toInt() == i) {
                 peloton_remaining->setGridId(i);
-                dataList.append(peloton_remaining);
+                addTile(list, peloton_remaining, QZSettings::tile_peloton_remaining_enabled, QZSettings::tile_peloton_remaining_order);
             }
 
-            if (settings.value(QZSettings::tile_calories_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_calories_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_calories_order, 0).toInt() == i) {
                 calories->setGridId(i);
-                dataList.append(calories);
+                addTile(list, calories, QZSettings::tile_calories_enabled, QZSettings::tile_calories_order);
             }
 
-            if (settings.value(QZSettings::tile_odometer_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_odometer_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_odometer_order, 0).toInt() == i) {
                 odometer->setGridId(i);
-                odometer->setName("Odometer (m)");
-                dataList.append(odometer);
+                odometer->setName(tr("Odometer (m)"));
+                addTile(list, odometer, QZSettings::tile_odometer_enabled, QZSettings::tile_odometer_order);
             }
 
-            if (settings.value(QZSettings::tile_resistance_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_resistance_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_resistance_order, 0).toInt() == i) {
                 resistance->setGridId(i);
-                dataList.append(resistance);
+                addTile(list, resistance, QZSettings::tile_resistance_enabled, QZSettings::tile_resistance_order);
             }
 
-            if (settings.value(QZSettings::tile_peloton_resistance_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_peloton_resistance_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_peloton_resistance_order, 0).toInt() == i) {
                 peloton_resistance->setGridId(i);
-                dataList.append(peloton_resistance);
+                addTile(list, peloton_resistance, QZSettings::tile_peloton_resistance_enabled, QZSettings::tile_peloton_resistance_order);
             }
 
-            if (settings.value(QZSettings::tile_watt_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_watt_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_watt_order, 0).toInt() == i) {
                 watt->setGridId(i);
-                dataList.append(watt);
+                addTile(list, watt, QZSettings::tile_watt_enabled, QZSettings::tile_watt_order);
             }
 
-            if (settings.value(QZSettings::tile_weight_loss_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_weight_loss_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_weight_loss_order, 24).toInt() == i) {
                 weightLoss->setGridId(i);
-                dataList.append(weightLoss);
+                addTile(list, weightLoss, QZSettings::tile_weight_loss_enabled, QZSettings::tile_weight_loss_order);
             }
 
-            if (settings.value(QZSettings::tile_avgwatt_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_avgwatt_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_avgwatt_order, 0).toInt() == i) {
                 avgWatt->setGridId(i);
-                dataList.append(avgWatt);
+                addTile(list, avgWatt, QZSettings::tile_avgwatt_enabled, QZSettings::tile_avgwatt_order);
             }
 
-            if (settings.value(QZSettings::tile_avg_watt_lap_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_avg_watt_lap_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_avg_watt_lap_order, 0).toInt() == i) {
                 avgWattLap->setGridId(i);
-                dataList.append(avgWattLap);
+                addTile(list, avgWattLap, QZSettings::tile_avg_watt_lap_enabled, QZSettings::tile_avg_watt_lap_order);
             }
 
-            if (settings.value(QZSettings::tile_ftp_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_ftp_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_ftp_order, 0).toInt() == i) {
                 ftp->setGridId(i);
-                dataList.append(ftp);
+                addTile(list, ftp, QZSettings::tile_ftp_enabled, QZSettings::tile_ftp_order);
             }
 
-            if (settings.value(QZSettings::tile_jouls_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_jouls_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_jouls_order, 0).toInt() == i) {
                 jouls->setGridId(i);
-                dataList.append(jouls);
+                addTile(list, jouls, QZSettings::tile_jouls_enabled, QZSettings::tile_jouls_order);
             }
 
-            if (settings.value(QZSettings::tile_heart_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heart_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_heart_order, 0).toInt() == i) {
                 heart->setGridId(i);
-                dataList.append(heart);
+                addTile(list, heart, QZSettings::tile_heart_enabled, QZSettings::tile_heart_order);
             }
 
-            if (settings.value(QZSettings::tile_hrv_enabled, QZSettings::default_tile_hrv_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hrv_enabled, QZSettings::default_tile_hrv_enabled).toBool()) &&
                 settings.value(QZSettings::tile_hrv_order, QZSettings::default_tile_hrv_order).toInt() == i) {
                 hrv->setGridId(i);
-                dataList.append(hrv);
+                addTile(list, hrv, QZSettings::tile_hrv_enabled, QZSettings::tile_hrv_order);
             }
 
-            if (settings.value(QZSettings::tile_fan_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_fan_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_fan_order, 0).toInt() == i) {
                 fan->setGridId(i);
-                dataList.append(fan);
+                addTile(list, fan, QZSettings::tile_fan_enabled, QZSettings::tile_fan_order);
             }
 
-            if (settings.value(QZSettings::tile_datetime_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_datetime_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_datetime_order, 0).toInt() == i) {
                 datetime->setGridId(i);
-                dataList.append(datetime);
+                addTile(list, datetime, QZSettings::tile_datetime_enabled, QZSettings::tile_datetime_order);
             }
 
-            if (settings.value(QZSettings::tile_target_resistance_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_resistance_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_target_resistance_order, 0).toInt() == i) {
                 target_resistance->setGridId(i);
-                dataList.append(target_resistance);
+                addTile(list, target_resistance, QZSettings::tile_target_resistance_enabled, QZSettings::tile_target_resistance_order);
             }
 
-            if (settings.value(QZSettings::tile_target_peloton_resistance_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_peloton_resistance_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_peloton_resistance_order, 21).toInt() == i) {
                 target_peloton_resistance->setGridId(i);
-                dataList.append(target_peloton_resistance);
+                addTile(list, target_peloton_resistance, QZSettings::tile_target_peloton_resistance_enabled, QZSettings::tile_target_peloton_resistance_order);
             }
 
-            if (settings.value(QZSettings::tile_target_cadence_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_cadence_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_cadence_order, 19).toInt() == i) {
                 target_cadence->setGridId(i);
-                dataList.append(target_cadence);
+                addTile(list, target_cadence, QZSettings::tile_target_cadence_enabled, QZSettings::tile_target_cadence_order);
             }
 
-            if (settings.value(QZSettings::tile_target_power_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_power_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_power_order, 20).toInt() == i) {
                 target_power->setGridId(i);
-                dataList.append(target_power);
+                addTile(list, target_power, QZSettings::tile_target_power_enabled, QZSettings::tile_target_power_order);
             }
 
-            if (settings.value(QZSettings::tile_lapelapsed_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_lapelapsed_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_lapelapsed_order, 18).toInt() == i) {
                 lapElapsed->setGridId(i);
-                dataList.append(lapElapsed);
+                addTile(list, lapElapsed, QZSettings::tile_lapelapsed_enabled, QZSettings::tile_lapelapsed_order);
             }
 
-            if (settings.value(QZSettings::tile_strokes_length_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_strokes_length_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_strokes_length_order, 21).toInt() == i) {
                 strokesLength->setGridId(i);
-                dataList.append(strokesLength);
+                addTile(list, strokesLength, QZSettings::tile_strokes_length_enabled, QZSettings::tile_strokes_length_order);
             }
 
-            if (settings.value(QZSettings::tile_strokes_count_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_strokes_count_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_strokes_count_order, 22).toInt() == i) {
                 strokesCount->setGridId(i);
-                dataList.append(strokesCount);
+                addTile(list, strokesCount, QZSettings::tile_strokes_count_enabled, QZSettings::tile_strokes_count_order);
             }
 
-            if (settings.value(QZSettings::tile_pace_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_pace_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_pace_order, 0).toInt() == i) {
                 pace->setGridId(i);
-                pace->setName("Pace (m/500m)");
-                dataList.append(pace);
+                pace->setName(tr("Pace (m/500m)"));
+                addTile(list, pace, QZSettings::tile_pace_enabled, QZSettings::tile_pace_order);
             }
 
-            if (settings.value(QZSettings::tile_avg_pace_enabled, QZSettings::default_tile_avg_pace_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_avg_pace_enabled, QZSettings::default_tile_avg_pace_enabled).toBool()) &&
                 settings.value(QZSettings::tile_avg_pace_order, QZSettings::default_tile_avg_pace_order).toInt() == i) {
                 avg_pace->setGridId(i);
-                avg_pace->setName("Avg Pace (m/500m)");
-                dataList.append(avg_pace);
+                avg_pace->setName(tr("Avg Pace (m/500m)"));
+                addTile(list, avg_pace, QZSettings::tile_avg_pace_enabled, QZSettings::tile_avg_pace_order);
             }
 
-            if (settings.value(QZSettings::tile_watt_kg_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_watt_kg_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_watt_kg_order, 24).toInt() == i) {
                 wattKg->setGridId(i);
-                dataList.append(wattKg);
+                addTile(list, wattKg, QZSettings::tile_watt_kg_enabled, QZSettings::tile_watt_kg_order);
             }
 
-            if (settings.value(QZSettings::tile_remainingtimetrainprogramrow_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_remainingtimetrainprogramrow_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_remainingtimetrainprogramrow_order, 27).toInt() == i) {
                 remaningTimeTrainingProgramCurrentRow->setGridId(i);
-                dataList.append(remaningTimeTrainingProgramCurrentRow);
+                addTile(list, remaningTimeTrainingProgramCurrentRow, QZSettings::tile_remainingtimetrainprogramrow_enabled, QZSettings::tile_remainingtimetrainprogramrow_order);
             }
 
-            if (settings.value(QZSettings::tile_nextrowstrainprogram_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_nextrowstrainprogram_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_nextrowstrainprogram_order, 31).toInt() == i) {
 
                 nextRows->setGridId(i);
-                dataList.append(nextRows);
+                addTile(list, nextRows, QZSettings::tile_nextrowstrainprogram_enabled, QZSettings::tile_nextrowstrainprogram_order);
             }
 
-            if (settings.value(QZSettings::tile_mets_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_mets_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_mets_order, 28).toInt() == i) {
                 mets->setGridId(i);
-                dataList.append(mets);
+                addTile(list, mets, QZSettings::tile_mets_enabled, QZSettings::tile_mets_order);
             }
-            if (settings.value(QZSettings::tile_targetmets_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_targetmets_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_targetmets_order, 29).toInt() == i) {
                 targetMets->setGridId(i);
-                dataList.append(targetMets);
+                addTile(list, targetMets, QZSettings::tile_targetmets_enabled, QZSettings::tile_targetmets_order);
             }
 
-            if (settings.value(QZSettings::tile_pid_hr_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_pid_hr_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_pid_hr_order, 31).toInt() == i) {
                 pidHR->setGridId(i);
-                dataList.append(pidHR);
+                addTile(list, pidHR, QZSettings::tile_pid_hr_enabled, QZSettings::tile_pid_hr_order);
             }
 
-            if (settings.value(QZSettings::tile_target_zone_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_zone_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_zone_order, 24).toInt() == i) {
                 target_zone->setGridId(i);
-                dataList.append(target_zone);
+                addTile(list, target_zone, QZSettings::tile_target_zone_enabled, QZSettings::tile_target_zone_order);
             }
 
-            if (settings.value(QZSettings::tile_pace_last500m_enabled, QZSettings::default_tile_pace_last500m_enabled)
-                    .toBool() &&
+            if ((all || settings.value(QZSettings::tile_pace_last500m_enabled, QZSettings::default_tile_pace_last500m_enabled)
+                    .toBool()) &&
                 settings.value(QZSettings::tile_pace_last500m_order, QZSettings::default_tile_pace_last500m_order)
                         .toInt() == i) {
 
                 pace_last500m->setGridId(i);
-                dataList.append(pace_last500m);
+                addTile(list, pace_last500m, QZSettings::tile_pace_last500m_enabled, QZSettings::tile_pace_last500m_order);
             }
 
-            if (settings.value(QZSettings::tile_target_speed_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_speed_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_speed_order, 28).toInt() == i) {
                 target_speed->setGridId(i);
-                dataList.append(target_speed);
+                addTile(list, target_speed, QZSettings::tile_target_speed_enabled, QZSettings::tile_target_speed_order);
             }
 
-            if (settings.value(QZSettings::tile_target_pace_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_pace_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_pace_order, 50).toInt() == i) {
                 target_pace->setGridId(i);
-                target_pace->setName("T.Pace(m/500m)");
-                dataList.append(target_pace);
+                target_pace->setName(tr("T.Pace(m/500m)"));
+                addTile(list, target_pace, QZSettings::tile_target_pace_enabled, QZSettings::tile_target_pace_order);
             }
 
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_resistance_1_enabled,
                            QZSettings::default_tile_preset_resistance_1_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_resistance_1_order,
                                QZSettings::default_tile_preset_resistance_1_order)
                         .toInt() == i) {
                 preset_resistance_1->setGridId(i);
-                dataList.append(preset_resistance_1);
+                addTile(list, preset_resistance_1, QZSettings::tile_preset_resistance_1_enabled, QZSettings::tile_preset_resistance_1_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_resistance_2_enabled,
                            QZSettings::default_tile_preset_resistance_2_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_resistance_2_order,
                                QZSettings::default_tile_preset_resistance_2_order)
                         .toInt() == i) {
                 preset_resistance_2->setGridId(i);
-                dataList.append(preset_resistance_2);
+                addTile(list, preset_resistance_2, QZSettings::tile_preset_resistance_2_enabled, QZSettings::tile_preset_resistance_2_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_resistance_3_enabled,
                            QZSettings::default_tile_preset_resistance_3_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_resistance_3_order,
                                QZSettings::default_tile_preset_resistance_3_order)
                         .toInt() == i) {
                 preset_resistance_3->setGridId(i);
-                dataList.append(preset_resistance_3);
+                addTile(list, preset_resistance_3, QZSettings::tile_preset_resistance_3_enabled, QZSettings::tile_preset_resistance_3_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_resistance_4_enabled,
                            QZSettings::default_tile_preset_resistance_4_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_resistance_4_order,
                                QZSettings::default_tile_preset_resistance_4_order)
                         .toInt() == i) {
                 preset_resistance_4->setGridId(i);
-                dataList.append(preset_resistance_4);
+                addTile(list, preset_resistance_4, QZSettings::tile_preset_resistance_4_enabled, QZSettings::tile_preset_resistance_4_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_resistance_5_enabled,
                            QZSettings::default_tile_preset_resistance_5_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_resistance_5_order,
                                QZSettings::default_tile_preset_resistance_5_order)
                         .toInt() == i) {
                 preset_resistance_5->setGridId(i);
-                dataList.append(preset_resistance_5);
+                addTile(list, preset_resistance_5, QZSettings::tile_preset_resistance_5_enabled, QZSettings::tile_preset_resistance_5_order);
             }
-            if (settings.value(QZSettings::tile_gears_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_gears_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_gears_order, 51).toInt() == i) {
                 gears->setGridId(i);
-                dataList.append(gears);
+                addTile(list, gears, QZSettings::tile_gears_enabled, QZSettings::tile_gears_order);
             }
 
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_1_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_1_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_1_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_1->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_1);
+                addTile(list, tile_hr_time_in_zone_1, QZSettings::tile_hr_time_in_zone_1_enabled, QZSettings::tile_hr_time_in_zone_1_order);
             }
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_2_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_2_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_2_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_2->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_2);
+                addTile(list, tile_hr_time_in_zone_2, QZSettings::tile_hr_time_in_zone_2_enabled, QZSettings::tile_hr_time_in_zone_2_order);
             }
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_3_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_3_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_3_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_3->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_3);
+                addTile(list, tile_hr_time_in_zone_3, QZSettings::tile_hr_time_in_zone_3_enabled, QZSettings::tile_hr_time_in_zone_3_order);
             }
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_4_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_4_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_4_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_4->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_4);
+                addTile(list, tile_hr_time_in_zone_4, QZSettings::tile_hr_time_in_zone_4_enabled, QZSettings::tile_hr_time_in_zone_4_order);
             }
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_5_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_5_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_5_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_5->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_5);
+                addTile(list, tile_hr_time_in_zone_5, QZSettings::tile_hr_time_in_zone_5_enabled, QZSettings::tile_hr_time_in_zone_5_order);
             }
 
-            if (settings.value(QZSettings::tile_heat_time_in_zone_1_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heat_time_in_zone_1_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_heat_time_in_zone_1_order, 0).toInt() == i) {
                 tile_heat_time_in_zone_1->setGridId(i);
-                dataList.append(tile_heat_time_in_zone_1);
+                addTile(list, tile_heat_time_in_zone_1, QZSettings::tile_heat_time_in_zone_1_enabled, QZSettings::tile_heat_time_in_zone_1_order);
             }
 
-            if (settings.value(QZSettings::tile_heat_time_in_zone_2_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heat_time_in_zone_2_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_heat_time_in_zone_2_order, 0).toInt() == i) {
                 tile_heat_time_in_zone_2->setGridId(i);
-                dataList.append(tile_heat_time_in_zone_2);
+                addTile(list, tile_heat_time_in_zone_2, QZSettings::tile_heat_time_in_zone_2_enabled, QZSettings::tile_heat_time_in_zone_2_order);
             }
 
-            if (settings.value(QZSettings::tile_heat_time_in_zone_3_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heat_time_in_zone_3_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_heat_time_in_zone_3_order, 0).toInt() == i) {
                 tile_heat_time_in_zone_3->setGridId(i);
-                dataList.append(tile_heat_time_in_zone_3);
+                addTile(list, tile_heat_time_in_zone_3, QZSettings::tile_heat_time_in_zone_3_enabled, QZSettings::tile_heat_time_in_zone_3_order);
             }
 
-            if (settings.value(QZSettings::tile_heat_time_in_zone_4_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heat_time_in_zone_4_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_heat_time_in_zone_4_order, 0).toInt() == i) {
                 tile_heat_time_in_zone_4->setGridId(i);
-                dataList.append(tile_heat_time_in_zone_4);
+                addTile(list, tile_heat_time_in_zone_4, QZSettings::tile_heat_time_in_zone_4_enabled, QZSettings::tile_heat_time_in_zone_4_order);
             }
 
-            if (settings.value(QZSettings::tile_coretemperature_enabled, QZSettings::default_tile_coretemperature_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_coretemperature_enabled, QZSettings::default_tile_coretemperature_enabled).toBool()) &&
                 settings.value(QZSettings::tile_coretemperature_order, QZSettings::default_tile_coretemperature_order).toInt() == i) {
                 coreTemperature->setGridId(i);
-                dataList.append(coreTemperature);
+                addTile(list, coreTemperature, QZSettings::tile_coretemperature_enabled, QZSettings::tile_coretemperature_order);
             }
         }
     } else if (bluetoothManager->device()->deviceType() == JUMPROPE) {
         for (int i = 0; i < 100; i++) {
-            if (settings.value(QZSettings::tile_speed_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_speed_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_speed_order, 0).toInt() == i) {
                 speed->setGridId(i);
-                dataList.append(speed);
+                addTile(list, speed, QZSettings::tile_speed_enabled, QZSettings::tile_speed_order);
             }
 
-            if (settings.value(QZSettings::tile_cadence_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_cadence_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_cadence_order, 0).toInt() == i) {
                 cadence->setGridId(i);
-                dataList.append(cadence);
+                addTile(list, cadence, QZSettings::tile_cadence_enabled, QZSettings::tile_cadence_order);
             }
 
-            if (settings.value(QZSettings::tile_elevation_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_elevation_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_elevation_order, 0).toInt() == i) {
                 elevation->setGridId(i);
-                dataList.append(elevation);
+                addTile(list, elevation, QZSettings::tile_elevation_enabled, QZSettings::tile_elevation_order);
             }
 
-            if (settings.value(QZSettings::tile_elapsed_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_elapsed_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_elapsed_order, 0).toInt() == i) {
                 elapsed->setGridId(i);
-                dataList.append(elapsed);
+                addTile(list, elapsed, QZSettings::tile_elapsed_enabled, QZSettings::tile_elapsed_order);
             }
 
-            if (settings.value(QZSettings::tile_moving_time_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_moving_time_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_moving_time_order, 19).toInt() == i) {
                 moving_time->setGridId(i);
-                dataList.append(moving_time);
+                addTile(list, moving_time, QZSettings::tile_moving_time_enabled, QZSettings::tile_moving_time_order);
             }
 
-            if (settings.value(QZSettings::tile_peloton_offset_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_peloton_offset_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_peloton_offset_order, 20).toInt() == i) {
                 peloton_offset->setGridId(i);
-                dataList.append(peloton_offset);
+                addTile(list, peloton_offset, QZSettings::tile_peloton_offset_enabled, QZSettings::tile_peloton_offset_order);
             }
 
-            if (settings.value(QZSettings::tile_peloton_remaining_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_peloton_remaining_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_peloton_remaining_order, 20).toInt() == i) {
                 peloton_remaining->setGridId(i);
-                dataList.append(peloton_remaining);
+                addTile(list, peloton_remaining, QZSettings::tile_peloton_remaining_enabled, QZSettings::tile_peloton_remaining_order);
             }
 
-            if (settings.value(QZSettings::tile_inclination_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_inclination_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_inclination_order, 29).toInt() == i) {
                 inclination->setGridId(i);
-                inclination->setName("Sequence");
-                dataList.append(inclination);
+                //: Tile title on a jump rope: jumps in a row without a miss
+                inclination->setName(tr("Sequence"));
+                addTile(list, inclination, QZSettings::tile_inclination_enabled, QZSettings::tile_inclination_order);
             }
 
-            if (settings.value(QZSettings::tile_calories_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_calories_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_calories_order, 0).toInt() == i) {
                 calories->setGridId(i);
-                dataList.append(calories);
+                addTile(list, calories, QZSettings::tile_calories_enabled, QZSettings::tile_calories_order);
             }
 
-            if (settings.value(QZSettings::tile_odometer_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_odometer_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_odometer_order, 0).toInt() == i) {
                 odometer->setGridId(i);
-                dataList.append(odometer);
+                addTile(list, odometer, QZSettings::tile_odometer_enabled, QZSettings::tile_odometer_order);
             }
 
-            if (settings.value(QZSettings::tile_resistance_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_resistance_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_resistance_order, 0).toInt() == i) {
                 resistance->setGridId(i);
-                dataList.append(resistance);
+                addTile(list, resistance, QZSettings::tile_resistance_enabled, QZSettings::tile_resistance_order);
             }
 
-            if (settings.value(QZSettings::tile_peloton_resistance_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_peloton_resistance_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_peloton_resistance_order, 0).toInt() == i) {
                 peloton_resistance->setGridId(i);
-                dataList.append(peloton_resistance);
+                addTile(list, peloton_resistance, QZSettings::tile_peloton_resistance_enabled, QZSettings::tile_peloton_resistance_order);
             }
 
-            if (settings.value(QZSettings::tile_watt_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_watt_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_watt_order, 0).toInt() == i) {
                 watt->setGridId(i);
-                dataList.append(watt);
+                addTile(list, watt, QZSettings::tile_watt_enabled, QZSettings::tile_watt_order);
             }
 
-            if (settings.value(QZSettings::tile_weight_loss_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_weight_loss_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_weight_loss_order, 24).toInt() == i) {
                 weightLoss->setGridId(i);
-                dataList.append(weightLoss);
+                addTile(list, weightLoss, QZSettings::tile_weight_loss_enabled, QZSettings::tile_weight_loss_order);
             }
 
-            if (settings.value(QZSettings::tile_avgwatt_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_avgwatt_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_avgwatt_order, 0).toInt() == i) {
                 avgWatt->setGridId(i);
-                dataList.append(avgWatt);
+                addTile(list, avgWatt, QZSettings::tile_avgwatt_enabled, QZSettings::tile_avgwatt_order);
             }
 
-            if (settings.value(QZSettings::tile_avg_watt_lap_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_avg_watt_lap_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_avg_watt_lap_order, 0).toInt() == i) {
                 avgWattLap->setGridId(i);
-                dataList.append(avgWattLap);
+                addTile(list, avgWattLap, QZSettings::tile_avg_watt_lap_enabled, QZSettings::tile_avg_watt_lap_order);
             }
 
-            if (settings.value(QZSettings::tile_ftp_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_ftp_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_ftp_order, 0).toInt() == i) {
                 ftp->setGridId(i);
-                dataList.append(ftp);
+                addTile(list, ftp, QZSettings::tile_ftp_enabled, QZSettings::tile_ftp_order);
             }
 
-            if (settings.value(QZSettings::tile_jouls_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_jouls_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_jouls_order, 0).toInt() == i) {
                 jouls->setGridId(i);
-                dataList.append(jouls);
+                addTile(list, jouls, QZSettings::tile_jouls_enabled, QZSettings::tile_jouls_order);
             }
 
-            if (settings.value(QZSettings::tile_heart_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heart_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_heart_order, 0).toInt() == i) {
                 heart->setGridId(i);
-                dataList.append(heart);
+                addTile(list, heart, QZSettings::tile_heart_enabled, QZSettings::tile_heart_order);
             }
 
-            if (settings.value(QZSettings::tile_hrv_enabled, QZSettings::default_tile_hrv_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hrv_enabled, QZSettings::default_tile_hrv_enabled).toBool()) &&
                 settings.value(QZSettings::tile_hrv_order, QZSettings::default_tile_hrv_order).toInt() == i) {
                 hrv->setGridId(i);
-                dataList.append(hrv);
+                addTile(list, hrv, QZSettings::tile_hrv_enabled, QZSettings::tile_hrv_order);
             }
 
-            if (settings.value(QZSettings::tile_fan_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_fan_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_fan_order, 0).toInt() == i) {
                 fan->setGridId(i);
-                dataList.append(fan);
+                addTile(list, fan, QZSettings::tile_fan_enabled, QZSettings::tile_fan_order);
             }
 
-            if (settings.value(QZSettings::tile_datetime_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_datetime_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_datetime_order, 0).toInt() == i) {
                 datetime->setGridId(i);
-                dataList.append(datetime);
+                addTile(list, datetime, QZSettings::tile_datetime_enabled, QZSettings::tile_datetime_order);
             }
 
-            if (settings.value(QZSettings::tile_target_resistance_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_resistance_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_target_resistance_order, 0).toInt() == i) {
                 target_resistance->setGridId(i);
-                dataList.append(target_resistance);
+                addTile(list, target_resistance, QZSettings::tile_target_resistance_enabled, QZSettings::tile_target_resistance_order);
             }
 
-            if (settings.value(QZSettings::tile_target_peloton_resistance_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_peloton_resistance_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_peloton_resistance_order, 21).toInt() == i) {
                 target_peloton_resistance->setGridId(i);
-                dataList.append(target_peloton_resistance);
+                addTile(list, target_peloton_resistance, QZSettings::tile_target_peloton_resistance_enabled, QZSettings::tile_target_peloton_resistance_order);
             }
 
-            if (settings.value(QZSettings::tile_target_cadence_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_cadence_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_cadence_order, 19).toInt() == i) {
                 target_cadence->setGridId(i);
-                dataList.append(target_cadence);
+                addTile(list, target_cadence, QZSettings::tile_target_cadence_enabled, QZSettings::tile_target_cadence_order);
             }
 
-            if (settings.value(QZSettings::tile_target_power_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_power_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_power_order, 20).toInt() == i) {
                 target_power->setGridId(i);
-                dataList.append(target_power);
+                addTile(list, target_power, QZSettings::tile_target_power_enabled, QZSettings::tile_target_power_order);
             }
 
-            if (settings.value(QZSettings::tile_lapelapsed_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_lapelapsed_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_lapelapsed_order, 18).toInt() == i) {
                 lapElapsed->setGridId(i);
-                dataList.append(lapElapsed);
+                addTile(list, lapElapsed, QZSettings::tile_lapelapsed_enabled, QZSettings::tile_lapelapsed_order);
             }
 
-            if (settings.value(QZSettings::tile_strokes_length_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_strokes_length_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_strokes_length_order, 21).toInt() == i) {
                 strokesLength->setGridId(i);
-                dataList.append(strokesLength);
+                addTile(list, strokesLength, QZSettings::tile_strokes_length_enabled, QZSettings::tile_strokes_length_order);
             }
 
-            if (settings.value(QZSettings::tile_strokes_count_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_strokes_count_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_strokes_count_order, 22).toInt() == i) {
                 strokesCount->setGridId(i);
-                dataList.append(strokesCount);
+                addTile(list, strokesCount, QZSettings::tile_strokes_count_enabled, QZSettings::tile_strokes_count_order);
             }
 
-            if (settings.value(QZSettings::tile_pace_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_pace_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_pace_order, 0).toInt() == i) {
                 pace->setGridId(i);
-                dataList.append(pace);
+                addTile(list, pace, QZSettings::tile_pace_enabled, QZSettings::tile_pace_order);
             }
 
-            if (settings.value(QZSettings::tile_avg_pace_enabled, QZSettings::default_tile_avg_pace_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_avg_pace_enabled, QZSettings::default_tile_avg_pace_enabled).toBool()) &&
                 settings.value(QZSettings::tile_avg_pace_order, QZSettings::default_tile_avg_pace_order).toInt() == i) {
                 avg_pace->setGridId(i);
-                dataList.append(avg_pace);
+                addTile(list, avg_pace, QZSettings::tile_avg_pace_enabled, QZSettings::tile_avg_pace_order);
             }
 
-            if (settings.value(QZSettings::tile_watt_kg_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_watt_kg_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_watt_kg_order, 24).toInt() == i) {
                 wattKg->setGridId(i);
-                dataList.append(wattKg);
+                addTile(list, wattKg, QZSettings::tile_watt_kg_enabled, QZSettings::tile_watt_kg_order);
             }
 
-            if (settings.value(QZSettings::tile_step_count_enabled, QZSettings::default_tile_step_count_enabled)
-                    .toBool() &&
+            if ((all || settings.value(QZSettings::tile_step_count_enabled, QZSettings::default_tile_step_count_enabled)
+                    .toBool()) &&
                 settings.value(QZSettings::tile_step_count_order, QZSettings::default_tile_step_count_order)
                         .toInt() == i) {
 
                 stepCount->setGridId(i);
-                stepCount->setName("Jumps Count");
-                dataList.append(stepCount);
+                stepCount->setName(tr("Jumps Count"));
+                addTile(list, stepCount, QZSettings::tile_step_count_enabled, QZSettings::tile_step_count_order);
             }
 
-            if (settings.value(QZSettings::tile_remainingtimetrainprogramrow_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_remainingtimetrainprogramrow_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_remainingtimetrainprogramrow_order, 27).toInt() == i) {
                 remaningTimeTrainingProgramCurrentRow->setGridId(i);
-                dataList.append(remaningTimeTrainingProgramCurrentRow);
+                addTile(list, remaningTimeTrainingProgramCurrentRow, QZSettings::tile_remainingtimetrainprogramrow_enabled, QZSettings::tile_remainingtimetrainprogramrow_order);
             }
 
-            if (settings.value(QZSettings::tile_nextrowstrainprogram_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_nextrowstrainprogram_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_nextrowstrainprogram_order, 31).toInt() == i) {
 
                 nextRows->setGridId(i);
-                dataList.append(nextRows);
+                addTile(list, nextRows, QZSettings::tile_nextrowstrainprogram_enabled, QZSettings::tile_nextrowstrainprogram_order);
             }
 
-            if (settings.value(QZSettings::tile_mets_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_mets_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_mets_order, 28).toInt() == i) {
                 mets->setGridId(i);
-                dataList.append(mets);
+                addTile(list, mets, QZSettings::tile_mets_enabled, QZSettings::tile_mets_order);
             }
-            if (settings.value(QZSettings::tile_targetmets_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_targetmets_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_targetmets_order, 29).toInt() == i) {
                 targetMets->setGridId(i);
-                dataList.append(targetMets);
+                addTile(list, targetMets, QZSettings::tile_targetmets_enabled, QZSettings::tile_targetmets_order);
             }
 
-            if (settings.value(QZSettings::tile_pid_hr_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_pid_hr_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_pid_hr_order, 31).toInt() == i) {
                 pidHR->setGridId(i);
-                dataList.append(pidHR);
+                addTile(list, pidHR, QZSettings::tile_pid_hr_enabled, QZSettings::tile_pid_hr_order);
             }
 
-            if (settings.value(QZSettings::tile_target_zone_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_zone_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_zone_order, 24).toInt() == i) {
                 target_zone->setGridId(i);
-                dataList.append(target_zone);
+                addTile(list, target_zone, QZSettings::tile_target_zone_enabled, QZSettings::tile_target_zone_order);
             }
 
-            if (settings.value(QZSettings::tile_target_speed_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_speed_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_speed_order, 28).toInt() == i) {
                 target_speed->setGridId(i);
-                dataList.append(target_speed);
+                addTile(list, target_speed, QZSettings::tile_target_speed_enabled, QZSettings::tile_target_speed_order);
             }
 
-            if (settings.value(QZSettings::tile_target_pace_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_pace_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_pace_order, 50).toInt() == i) {
                 target_pace->setGridId(i);
-                dataList.append(target_pace);
+                addTile(list, target_pace, QZSettings::tile_target_pace_enabled, QZSettings::tile_target_pace_order);
             }
 
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_resistance_1_enabled,
                            QZSettings::default_tile_preset_resistance_1_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_resistance_1_order,
                                QZSettings::default_tile_preset_resistance_1_order)
                         .toInt() == i) {
                 preset_resistance_1->setGridId(i);
-                dataList.append(preset_resistance_1);
+                addTile(list, preset_resistance_1, QZSettings::tile_preset_resistance_1_enabled, QZSettings::tile_preset_resistance_1_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_resistance_2_enabled,
                            QZSettings::default_tile_preset_resistance_2_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_resistance_2_order,
                                QZSettings::default_tile_preset_resistance_2_order)
                         .toInt() == i) {
                 preset_resistance_2->setGridId(i);
-                dataList.append(preset_resistance_2);
+                addTile(list, preset_resistance_2, QZSettings::tile_preset_resistance_2_enabled, QZSettings::tile_preset_resistance_2_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_resistance_3_enabled,
                            QZSettings::default_tile_preset_resistance_3_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_resistance_3_order,
                                QZSettings::default_tile_preset_resistance_3_order)
                         .toInt() == i) {
                 preset_resistance_3->setGridId(i);
-                dataList.append(preset_resistance_3);
+                addTile(list, preset_resistance_3, QZSettings::tile_preset_resistance_3_enabled, QZSettings::tile_preset_resistance_3_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_resistance_4_enabled,
                            QZSettings::default_tile_preset_resistance_4_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_resistance_4_order,
                                QZSettings::default_tile_preset_resistance_4_order)
                         .toInt() == i) {
                 preset_resistance_4->setGridId(i);
-                dataList.append(preset_resistance_4);
+                addTile(list, preset_resistance_4, QZSettings::tile_preset_resistance_4_enabled, QZSettings::tile_preset_resistance_4_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_resistance_5_enabled,
                            QZSettings::default_tile_preset_resistance_5_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_resistance_5_order,
                                QZSettings::default_tile_preset_resistance_5_order)
                         .toInt() == i) {
                 preset_resistance_5->setGridId(i);
-                dataList.append(preset_resistance_5);
+                addTile(list, preset_resistance_5, QZSettings::tile_preset_resistance_5_enabled, QZSettings::tile_preset_resistance_5_order);
             }
-            if (settings.value(QZSettings::tile_gears_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_gears_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_gears_order, 51).toInt() == i) {
                 gears->setGridId(i);
-                dataList.append(gears);
+                addTile(list, gears, QZSettings::tile_gears_enabled, QZSettings::tile_gears_order);
             }
 
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_1_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_1_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_1_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_1->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_1);
+                addTile(list, tile_hr_time_in_zone_1, QZSettings::tile_hr_time_in_zone_1_enabled, QZSettings::tile_hr_time_in_zone_1_order);
             }
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_2_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_2_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_2_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_2->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_2);
+                addTile(list, tile_hr_time_in_zone_2, QZSettings::tile_hr_time_in_zone_2_enabled, QZSettings::tile_hr_time_in_zone_2_order);
             }
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_3_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_3_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_3_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_3->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_3);
+                addTile(list, tile_hr_time_in_zone_3, QZSettings::tile_hr_time_in_zone_3_enabled, QZSettings::tile_hr_time_in_zone_3_order);
             }
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_4_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_4_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_4_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_4->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_4);
+                addTile(list, tile_hr_time_in_zone_4, QZSettings::tile_hr_time_in_zone_4_enabled, QZSettings::tile_hr_time_in_zone_4_order);
             }
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_5_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_5_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_5_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_5->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_5);
+                addTile(list, tile_hr_time_in_zone_5, QZSettings::tile_hr_time_in_zone_5_enabled, QZSettings::tile_hr_time_in_zone_5_order);
             }
 
-            if (settings.value(QZSettings::tile_heat_time_in_zone_1_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heat_time_in_zone_1_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_heat_time_in_zone_1_order, 0).toInt() == i) {
                 tile_heat_time_in_zone_1->setGridId(i);
-                dataList.append(tile_heat_time_in_zone_1);
+                addTile(list, tile_heat_time_in_zone_1, QZSettings::tile_heat_time_in_zone_1_enabled, QZSettings::tile_heat_time_in_zone_1_order);
             }
 
-            if (settings.value(QZSettings::tile_heat_time_in_zone_2_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heat_time_in_zone_2_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_heat_time_in_zone_2_order, 0).toInt() == i) {
                 tile_heat_time_in_zone_2->setGridId(i);
-                dataList.append(tile_heat_time_in_zone_2);
+                addTile(list, tile_heat_time_in_zone_2, QZSettings::tile_heat_time_in_zone_2_enabled, QZSettings::tile_heat_time_in_zone_2_order);
             }
 
-            if (settings.value(QZSettings::tile_heat_time_in_zone_3_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heat_time_in_zone_3_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_heat_time_in_zone_3_order, 0).toInt() == i) {
                 tile_heat_time_in_zone_3->setGridId(i);
-                dataList.append(tile_heat_time_in_zone_3);
+                addTile(list, tile_heat_time_in_zone_3, QZSettings::tile_heat_time_in_zone_3_enabled, QZSettings::tile_heat_time_in_zone_3_order);
             }
 
-            if (settings.value(QZSettings::tile_heat_time_in_zone_4_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heat_time_in_zone_4_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_heat_time_in_zone_4_order, 0).toInt() == i) {
                 tile_heat_time_in_zone_4->setGridId(i);
-                dataList.append(tile_heat_time_in_zone_4);
+                addTile(list, tile_heat_time_in_zone_4, QZSettings::tile_heat_time_in_zone_4_enabled, QZSettings::tile_heat_time_in_zone_4_order);
             }
 
-            if (settings.value(QZSettings::tile_coretemperature_enabled, QZSettings::default_tile_coretemperature_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_coretemperature_enabled, QZSettings::default_tile_coretemperature_enabled).toBool()) &&
                 settings.value(QZSettings::tile_coretemperature_order, QZSettings::default_tile_coretemperature_order).toInt() == i) {
                 coreTemperature->setGridId(i);
-                dataList.append(coreTemperature);
+                addTile(list, coreTemperature, QZSettings::tile_coretemperature_enabled, QZSettings::tile_coretemperature_order);
             }
         }
     } else if (bluetoothManager->device()->deviceType() == ELLIPTICAL) {
         for (int i = 0; i < 100; i++) {
-            if (settings.value(QZSettings::tile_speed_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_speed_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_speed_order, 0).toInt() == i) {
                 speed->setGridId(i);
-                dataList.append(speed);
+                addTile(list, speed, QZSettings::tile_speed_enabled, QZSettings::tile_speed_order);
             }
 
-            if (settings.value(QZSettings::tile_cadence_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_cadence_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_cadence_order, 0).toInt() == i) {
                 cadence->setGridId(i);
-                dataList.append(cadence);
+                addTile(list, cadence, QZSettings::tile_cadence_enabled, QZSettings::tile_cadence_order);
             }
 
-            if (settings.value(QZSettings::tile_inclination_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_inclination_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_inclination_order, 0).toInt() == i) {
                 inclination->setGridId(i);
-                dataList.append(inclination);
+                addTile(list, inclination, QZSettings::tile_inclination_enabled, QZSettings::tile_inclination_order);
             }
 
-            if (settings.value(QZSettings::tile_elevation_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_elevation_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_elevation_order, 0).toInt() == i) {
                 elevation->setGridId(i);
-                dataList.append(elevation);
+                addTile(list, elevation, QZSettings::tile_elevation_enabled, QZSettings::tile_elevation_order);
             }
 
-            if (settings.value(QZSettings::tile_elapsed_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_elapsed_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_elapsed_order, 0).toInt() == i) {
                 elapsed->setGridId(i);
-                dataList.append(elapsed);
+                addTile(list, elapsed, QZSettings::tile_elapsed_enabled, QZSettings::tile_elapsed_order);
             }
 
-            if (settings.value(QZSettings::tile_moving_time_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_moving_time_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_moving_time_order, 19).toInt() == i) {
                 moving_time->setGridId(i);
-                dataList.append(moving_time);
+                addTile(list, moving_time, QZSettings::tile_moving_time_enabled, QZSettings::tile_moving_time_order);
             }
 
-            if (settings.value(QZSettings::tile_peloton_offset_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_peloton_offset_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_peloton_offset_order, 20).toInt() == i) {
                 peloton_offset->setGridId(i);
-                dataList.append(peloton_offset);
+                addTile(list, peloton_offset, QZSettings::tile_peloton_offset_enabled, QZSettings::tile_peloton_offset_order);
             }
 
-            if (settings.value(QZSettings::tile_peloton_remaining_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_peloton_remaining_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_peloton_remaining_order, 20).toInt() == i) {
                 peloton_remaining->setGridId(i);
-                dataList.append(peloton_remaining);
+                addTile(list, peloton_remaining, QZSettings::tile_peloton_remaining_enabled, QZSettings::tile_peloton_remaining_order);
             }
 
-            if (settings.value(QZSettings::tile_calories_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_calories_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_calories_order, 0).toInt() == i) {
                 calories->setGridId(i);
-                dataList.append(calories);
+                addTile(list, calories, QZSettings::tile_calories_enabled, QZSettings::tile_calories_order);
             }
 
-            if (settings.value(QZSettings::tile_odometer_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_odometer_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_odometer_order, 0).toInt() == i) {
                 odometer->setGridId(i);
-                dataList.append(odometer);
+                addTile(list, odometer, QZSettings::tile_odometer_enabled, QZSettings::tile_odometer_order);
             }
 
-            if (settings.value(QZSettings::tile_resistance_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_resistance_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_resistance_order, 0).toInt() == i) {
                 resistance->setGridId(i);
-                dataList.append(resistance);
+                addTile(list, resistance, QZSettings::tile_resistance_enabled, QZSettings::tile_resistance_order);
             }
 
-            if (settings.value(QZSettings::tile_peloton_resistance_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_peloton_resistance_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_peloton_resistance_order, 0).toInt() == i) {
                 peloton_resistance->setGridId(i);
-                dataList.append(peloton_resistance);
+                addTile(list, peloton_resistance, QZSettings::tile_peloton_resistance_enabled, QZSettings::tile_peloton_resistance_order);
             }
 
-            if (settings.value(QZSettings::tile_watt_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_watt_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_watt_order, 0).toInt() == i) {
                 watt->setGridId(i);
-                dataList.append(watt);
+                addTile(list, watt, QZSettings::tile_watt_enabled, QZSettings::tile_watt_order);
             }
 
-            if (settings.value(QZSettings::tile_weight_loss_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_weight_loss_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_weight_loss_order, 24).toInt() == i) {
                 weightLoss->setGridId(i);
-                dataList.append(weightLoss);
+                addTile(list, weightLoss, QZSettings::tile_weight_loss_enabled, QZSettings::tile_weight_loss_order);
             }
 
-            if (settings.value(QZSettings::tile_avgwatt_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_avgwatt_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_avgwatt_order, 0).toInt() == i) {
                 avgWatt->setGridId(i);
-                dataList.append(avgWatt);
+                addTile(list, avgWatt, QZSettings::tile_avgwatt_enabled, QZSettings::tile_avgwatt_order);
             }
 
-            if (settings.value(QZSettings::tile_avg_watt_lap_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_avg_watt_lap_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_avg_watt_lap_order, 0).toInt() == i) {
                 avgWattLap->setGridId(i);
-                dataList.append(avgWattLap);
+                addTile(list, avgWattLap, QZSettings::tile_avg_watt_lap_enabled, QZSettings::tile_avg_watt_lap_order);
             }
 
-            if (settings.value(QZSettings::tile_ftp_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_ftp_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_ftp_order, 0).toInt() == i) {
                 ftp->setGridId(i);
-                dataList.append(ftp);
+                addTile(list, ftp, QZSettings::tile_ftp_enabled, QZSettings::tile_ftp_order);
             }
 
-            if (settings.value(QZSettings::tile_jouls_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_jouls_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_jouls_order, 0).toInt() == i) {
                 jouls->setGridId(i);
-                dataList.append(jouls);
+                addTile(list, jouls, QZSettings::tile_jouls_enabled, QZSettings::tile_jouls_order);
             }
 
-            if (settings.value(QZSettings::tile_heart_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heart_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_heart_order, 0).toInt() == i) {
                 heart->setGridId(i);
-                dataList.append(heart);
+                addTile(list, heart, QZSettings::tile_heart_enabled, QZSettings::tile_heart_order);
             }
 
-            if (settings.value(QZSettings::tile_hrv_enabled, QZSettings::default_tile_hrv_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hrv_enabled, QZSettings::default_tile_hrv_enabled).toBool()) &&
                 settings.value(QZSettings::tile_hrv_order, QZSettings::default_tile_hrv_order).toInt() == i) {
                 hrv->setGridId(i);
-                dataList.append(hrv);
+                addTile(list, hrv, QZSettings::tile_hrv_enabled, QZSettings::tile_hrv_order);
             }
 
-            if (settings.value(QZSettings::tile_fan_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_fan_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_fan_order, 0).toInt() == i) {
                 fan->setGridId(i);
-                dataList.append(fan);
+                addTile(list, fan, QZSettings::tile_fan_enabled, QZSettings::tile_fan_order);
             }
 
-            if (settings.value(QZSettings::tile_datetime_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_datetime_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_datetime_order, 0).toInt() == i) {
                 datetime->setGridId(i);
-                dataList.append(datetime);
+                addTile(list, datetime, QZSettings::tile_datetime_enabled, QZSettings::tile_datetime_order);
             }
 
-            if (settings.value(QZSettings::tile_target_resistance_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_resistance_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_target_resistance_order, 0).toInt() == i) {
                 target_resistance->setGridId(i);
-                dataList.append(target_resistance);
+                addTile(list, target_resistance, QZSettings::tile_target_resistance_enabled, QZSettings::tile_target_resistance_order);
             }
 
-            if (settings.value(QZSettings::tile_lapelapsed_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_lapelapsed_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_lapelapsed_order, 18).toInt() == i) {
                 lapElapsed->setGridId(i);
-                dataList.append(lapElapsed);
+                addTile(list, lapElapsed, QZSettings::tile_lapelapsed_enabled, QZSettings::tile_lapelapsed_order);
             }
 
-            if (settings.value(QZSettings::tile_watt_kg_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_watt_kg_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_watt_kg_order, 24).toInt() == i) {
                 wattKg->setGridId(i);
-                dataList.append(wattKg);
+                addTile(list, wattKg, QZSettings::tile_watt_kg_enabled, QZSettings::tile_watt_kg_order);
             }
 
-            if (settings.value(QZSettings::tile_remainingtimetrainprogramrow_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_remainingtimetrainprogramrow_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_remainingtimetrainprogramrow_order, 27).toInt() == i) {
                 remaningTimeTrainingProgramCurrentRow->setGridId(i);
-                dataList.append(remaningTimeTrainingProgramCurrentRow);
+                addTile(list, remaningTimeTrainingProgramCurrentRow, QZSettings::tile_remainingtimetrainprogramrow_enabled, QZSettings::tile_remainingtimetrainprogramrow_order);
             }
 
-            if (settings.value(QZSettings::tile_nextrowstrainprogram_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_nextrowstrainprogram_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_nextrowstrainprogram_order, 31).toInt() == i) {
 
                 nextRows->setGridId(i);
-                dataList.append(nextRows);
+                addTile(list, nextRows, QZSettings::tile_nextrowstrainprogram_enabled, QZSettings::tile_nextrowstrainprogram_order);
             }
 
-            if (settings.value(QZSettings::tile_mets_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_mets_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_mets_order, 28).toInt() == i) {
                 mets->setGridId(i);
-                dataList.append(mets);
+                addTile(list, mets, QZSettings::tile_mets_enabled, QZSettings::tile_mets_order);
             }
-            if (settings.value(QZSettings::tile_targetmets_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_targetmets_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_targetmets_order, 29).toInt() == i) {
                 targetMets->setGridId(i);
-                dataList.append(targetMets);
+                addTile(list, targetMets, QZSettings::tile_targetmets_enabled, QZSettings::tile_targetmets_order);
             }
 
-            if (settings.value(QZSettings::tile_pid_hr_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_pid_hr_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_pid_hr_order, 31).toInt() == i) {
                 pidHR->setGridId(i);
-                dataList.append(pidHR);
+                addTile(list, pidHR, QZSettings::tile_pid_hr_enabled, QZSettings::tile_pid_hr_order);
             }
 
-            if (settings.value(QZSettings::tile_target_cadence_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_cadence_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_cadence_order, 19).toInt() == i) {
                 target_cadence->setGridId(i);
-                dataList.append(target_cadence);
+                addTile(list, target_cadence, QZSettings::tile_target_cadence_enabled, QZSettings::tile_target_cadence_order);
             }
 
-            if (settings.value(QZSettings::tile_target_speed_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_speed_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_speed_order, 28).toInt() == i) {
                 target_speed->setGridId(i);
-                dataList.append(target_speed);
+                addTile(list, target_speed, QZSettings::tile_target_speed_enabled, QZSettings::tile_target_speed_order);
             }
 
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_inclination_1_enabled,
                            QZSettings::default_tile_preset_inclination_1_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_inclination_1_order,
                                QZSettings::default_tile_preset_inclination_1_order)
                         .toInt() == i) {
                 preset_inclination_1->setGridId(i);
-                dataList.append(preset_inclination_1);
+                addTile(list, preset_inclination_1, QZSettings::tile_preset_inclination_1_enabled, QZSettings::tile_preset_inclination_1_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_inclination_2_enabled,
                            QZSettings::default_tile_preset_inclination_2_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_inclination_2_order,
                                QZSettings::default_tile_preset_inclination_2_order)
                         .toInt() == i) {
                 preset_inclination_2->setGridId(i);
-                dataList.append(preset_inclination_2);
+                addTile(list, preset_inclination_2, QZSettings::tile_preset_inclination_2_enabled, QZSettings::tile_preset_inclination_2_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_inclination_3_enabled,
                            QZSettings::default_tile_preset_inclination_3_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_inclination_3_order,
                                QZSettings::default_tile_preset_inclination_3_order)
                         .toInt() == i) {
                 preset_inclination_3->setGridId(i);
-                dataList.append(preset_inclination_3);
+                addTile(list, preset_inclination_3, QZSettings::tile_preset_inclination_3_enabled, QZSettings::tile_preset_inclination_3_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_inclination_4_enabled,
                            QZSettings::default_tile_preset_inclination_4_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_inclination_4_order,
                                QZSettings::default_tile_preset_inclination_4_order)
                         .toInt() == i) {
                 preset_inclination_4->setGridId(i);
-                dataList.append(preset_inclination_4);
+                addTile(list, preset_inclination_4, QZSettings::tile_preset_inclination_4_enabled, QZSettings::tile_preset_inclination_4_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_inclination_5_enabled,
                            QZSettings::default_tile_preset_inclination_5_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_inclination_5_order,
                                QZSettings::default_tile_preset_inclination_5_order)
                         .toInt() == i) {
                 preset_inclination_5->setGridId(i);
-                dataList.append(preset_inclination_5);
+                addTile(list, preset_inclination_5, QZSettings::tile_preset_inclination_5_enabled, QZSettings::tile_preset_inclination_5_order);
             }
 
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_resistance_1_enabled,
                            QZSettings::default_tile_preset_resistance_1_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_resistance_1_order,
                                QZSettings::default_tile_preset_resistance_1_order)
                         .toInt() == i) {
                 preset_resistance_1->setGridId(i);
-                dataList.append(preset_resistance_1);
+                addTile(list, preset_resistance_1, QZSettings::tile_preset_resistance_1_enabled, QZSettings::tile_preset_resistance_1_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_resistance_2_enabled,
                            QZSettings::default_tile_preset_resistance_2_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_resistance_2_order,
                                QZSettings::default_tile_preset_resistance_2_order)
                         .toInt() == i) {
                 preset_resistance_2->setGridId(i);
-                dataList.append(preset_resistance_2);
+                addTile(list, preset_resistance_2, QZSettings::tile_preset_resistance_2_enabled, QZSettings::tile_preset_resistance_2_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_resistance_3_enabled,
                            QZSettings::default_tile_preset_resistance_3_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_resistance_3_order,
                                QZSettings::default_tile_preset_resistance_3_order)
                         .toInt() == i) {
                 preset_resistance_3->setGridId(i);
-                dataList.append(preset_resistance_3);
+                addTile(list, preset_resistance_3, QZSettings::tile_preset_resistance_3_enabled, QZSettings::tile_preset_resistance_3_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_resistance_4_enabled,
                            QZSettings::default_tile_preset_resistance_4_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_resistance_4_order,
                                QZSettings::default_tile_preset_resistance_4_order)
                         .toInt() == i) {
                 preset_resistance_4->setGridId(i);
-                dataList.append(preset_resistance_4);
+                addTile(list, preset_resistance_4, QZSettings::tile_preset_resistance_4_enabled, QZSettings::tile_preset_resistance_4_order);
             }
-            if (settings
+            if ((all || settings
                     .value(QZSettings::tile_preset_resistance_5_enabled,
                            QZSettings::default_tile_preset_resistance_5_enabled)
-                    .toBool() &&
+                    .toBool()) &&
                 settings.value(QZSettings::tile_preset_resistance_5_order,
                                QZSettings::default_tile_preset_resistance_5_order)
                         .toInt() == i) {
                 preset_resistance_5->setGridId(i);
-                dataList.append(preset_resistance_5);
+                addTile(list, preset_resistance_5, QZSettings::tile_preset_resistance_5_enabled, QZSettings::tile_preset_resistance_5_order);
             }
-            if (settings.value(QZSettings::tile_gears_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_gears_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_gears_order, 25).toInt() == i) {
                 gears->setGridId(i);
-                dataList.append(gears);
+                addTile(list, gears, QZSettings::tile_gears_enabled, QZSettings::tile_gears_order);
             }
 
-            if (settings.value(QZSettings::tile_target_pace_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_target_pace_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_target_pace_order, 50).toInt() == i) {
                 target_pace->setGridId(i);
-                dataList.append(target_pace);
+                addTile(list, target_pace, QZSettings::tile_target_pace_enabled, QZSettings::tile_target_pace_order);
             }
 
-            if (settings.value(QZSettings::tile_pace_enabled, true).toBool() &&
+            if ((all || settings.value(QZSettings::tile_pace_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_pace_order, 51).toInt() == i) {
                 pace->setGridId(i);
-                dataList.append(pace);
+                addTile(list, pace, QZSettings::tile_pace_enabled, QZSettings::tile_pace_order);
             }
 
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_1_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_1_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_1_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_1->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_1);
+                addTile(list, tile_hr_time_in_zone_1, QZSettings::tile_hr_time_in_zone_1_enabled, QZSettings::tile_hr_time_in_zone_1_order);
             }
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_2_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_2_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_2_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_2->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_2);
+                addTile(list, tile_hr_time_in_zone_2, QZSettings::tile_hr_time_in_zone_2_enabled, QZSettings::tile_hr_time_in_zone_2_order);
             }
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_3_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_3_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_3_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_3->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_3);
+                addTile(list, tile_hr_time_in_zone_3, QZSettings::tile_hr_time_in_zone_3_enabled, QZSettings::tile_hr_time_in_zone_3_order);
             }
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_4_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_4_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_4_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_4->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_4);
+                addTile(list, tile_hr_time_in_zone_4, QZSettings::tile_hr_time_in_zone_4_enabled, QZSettings::tile_hr_time_in_zone_4_order);
             }
 
-            if (settings.value(QZSettings::tile_hr_time_in_zone_5_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_hr_time_in_zone_5_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_hr_time_in_zone_5_order, 0).toInt() == i) {
                 tile_hr_time_in_zone_5->setGridId(i);
-                dataList.append(tile_hr_time_in_zone_5);
+                addTile(list, tile_hr_time_in_zone_5, QZSettings::tile_hr_time_in_zone_5_enabled, QZSettings::tile_hr_time_in_zone_5_order);
             }
 
-            if (settings.value(QZSettings::tile_heat_time_in_zone_1_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heat_time_in_zone_1_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_heat_time_in_zone_1_order, 0).toInt() == i) {
                 tile_heat_time_in_zone_1->setGridId(i);
-                dataList.append(tile_heat_time_in_zone_1);
+                addTile(list, tile_heat_time_in_zone_1, QZSettings::tile_heat_time_in_zone_1_enabled, QZSettings::tile_heat_time_in_zone_1_order);
             }
 
-            if (settings.value(QZSettings::tile_heat_time_in_zone_2_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heat_time_in_zone_2_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_heat_time_in_zone_2_order, 0).toInt() == i) {
                 tile_heat_time_in_zone_2->setGridId(i);
-                dataList.append(tile_heat_time_in_zone_2);
+                addTile(list, tile_heat_time_in_zone_2, QZSettings::tile_heat_time_in_zone_2_enabled, QZSettings::tile_heat_time_in_zone_2_order);
             }
 
-            if (settings.value(QZSettings::tile_heat_time_in_zone_3_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heat_time_in_zone_3_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_heat_time_in_zone_3_order, 0).toInt() == i) {
                 tile_heat_time_in_zone_3->setGridId(i);
-                dataList.append(tile_heat_time_in_zone_3);
+                addTile(list, tile_heat_time_in_zone_3, QZSettings::tile_heat_time_in_zone_3_enabled, QZSettings::tile_heat_time_in_zone_3_order);
             }
 
-            if (settings.value(QZSettings::tile_heat_time_in_zone_4_enabled, false).toBool() &&
+            if ((all || settings.value(QZSettings::tile_heat_time_in_zone_4_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_heat_time_in_zone_4_order, 0).toInt() == i) {
                 tile_heat_time_in_zone_4->setGridId(i);
-                dataList.append(tile_heat_time_in_zone_4);
+                addTile(list, tile_heat_time_in_zone_4, QZSettings::tile_heat_time_in_zone_4_enabled, QZSettings::tile_heat_time_in_zone_4_order);
             }
 
-            if (settings.value(QZSettings::tile_coretemperature_enabled, QZSettings::default_tile_coretemperature_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_coretemperature_enabled, QZSettings::default_tile_coretemperature_enabled).toBool()) &&
                 settings.value(QZSettings::tile_coretemperature_order, QZSettings::default_tile_coretemperature_order).toInt() == i) {
                 coreTemperature->setGridId(i);
-                dataList.append(coreTemperature);
+                addTile(list, coreTemperature, QZSettings::tile_coretemperature_enabled, QZSettings::tile_coretemperature_order);
             }
 
-            if (settings.value(QZSettings::tile_negative_inclination_enabled, QZSettings::default_tile_negative_inclination_enabled).toBool() &&
+            if ((all || settings.value(QZSettings::tile_negative_inclination_enabled, QZSettings::default_tile_negative_inclination_enabled).toBool()) &&
                 settings.value(QZSettings::tile_negative_inclination_order, QZSettings::default_tile_negative_inclination_order).toInt() == i) {
                 negative_inclination->setGridId(i);
-                dataList.append(negative_inclination);
+                addTile(list, negative_inclination, QZSettings::tile_negative_inclination_enabled, QZSettings::tile_negative_inclination_order);
             }
         }
     }
 
-    engine->rootContext()->setContextProperty(QStringLiteral("appModel"), QVariant::fromValue(dataList));
-}
-
-DataObject *homeform::tileFromName(QString name) {
-    foreach (QObject *d, dataList) {
-        if (!((DataObject *)d)->name().compare(name)) {
-            return (DataObject *)d;
-        }
-    }
-    return nullptr;
+    return true;
 }
 
 void homeform::moveTile(QString name, int newIndex, int oldIndex) {
     QSettings settings;
-    DataObject *current = tileFromName(name);
+    // The tile is taken by its place in the grid (appModel is dataList), not by its name: the button
+    // tiles (ERG mode, the presets) have no name, and a lookup by name found the first of them,
+    // whichever one was dragged. The name only confirms the place.
+    DataObject *current = nullptr;
+    if (oldIndex >= 0 && oldIndex < dataList.size() &&
+        !((DataObject *)dataList.at(oldIndex))->name().compare(name))
+        current = (DataObject *)dataList.at(oldIndex);
     if (current) {
         qDebug() << "moveTile" << name << newIndex << oldIndex;
 
         // Some DataObject m_ids don't match their QZSettings _order key (camelCase vs snake_case).
         // This lambda returns the correct settings key for a given DataObject.
-        auto orderKey = [](const DataObject *d) -> QString {
+        auto orderKey = [this](const DataObject *d) -> QString {
+            // These two tiles share the m_id "pace" with the pace tile, so the m_id can't tell them apart
+            if (d == pace_last500m) return QZSettings::tile_pace_last500m_order;
+            if (d == target_pace) return QZSettings::tile_target_pace_order;
             static const QHash<QString, QString> overrides = {
                 {QStringLiteral("avgWattLap"),          QStringLiteral("tile_avg_watt_lap_order")},
                 {QStringLiteral("joul"),                QStringLiteral("tile_jouls_order")},
@@ -4632,25 +5764,49 @@ void homeform::moveTile(QString name, int newIndex, int oldIndex) {
                 {QStringLiteral("stride_length"),       QStringLiteral("tile_instantaneous_stride_length_order")},
                 {QStringLiteral("external_inclination"),QStringLiteral("tile_ext_incline_order")},
                 {QStringLiteral("target_inclination"),  QStringLiteral("tile_target_incline_order")},
+                {QStringLiteral("nextrows"),            QStringLiteral("tile_nextrowstrainprogram_order")},
+                {QStringLiteral("powerAvg"),            QStringLiteral("tile_power_avg_order")},
+                {QStringLiteral("autoVirtualShiftingCruise"), QStringLiteral("tile_auto_virtual_shifting_cruise_order")},
+                {QStringLiteral("autoVirtualShiftingClimb"),  QStringLiteral("tile_auto_virtual_shifting_climb_order")},
+                {QStringLiteral("autoVirtualShiftingSprint"), QStringLiteral("tile_auto_virtual_shifting_sprint_order")},
+                // both gear tiles use one key: sortTiles() puts them on two places next to each other
+                {QStringLiteral("biggearsplus"),        QStringLiteral("tile_biggears_order")},
+                {QStringLiteral("biggearsminus"),       QStringLiteral("tile_biggears_order")},
             };
             auto it = overrides.constFind(d->m_id);
             if (it != overrides.constEnd()) return it.value();
+            // the time in zone tiles already have the "tile_" prefix in their m_id
+            if (d->m_id.startsWith(QStringLiteral("tile_")))
+                return d->m_id.toLower() + QStringLiteral("_order");
             return QStringLiteral("tile_") + d->m_id.toLower() + QStringLiteral("_order");
         };
 
-        int i = 0;
+        // The new order of the tiles: the moved tile at newIndex
+        QList<DataObject *> order;
         foreach (QObject *d, dataList) {
-            if (i == newIndex) {
-                settings.setValue(orderKey(current), i);
-                i++;
-            }
-            if (((DataObject *)d)->name().compare(name)) {
-                settings.setValue(orderKey((DataObject *)d), i);
-                i++;
+            if (d != current)
+                order.append((DataObject *)d);
+        }
+        order.insert(qBound(0, newIndex, order.size()), current);
+
+        // The two gear tiles share one key: sortTiles() shows them next to each other, on the
+        // places key - 1 and key. Keep the pair together, around the gear tile that was moved
+        bool swap = settings.value(QZSettings::tile_biggears_swap, QZSettings::default_tile_biggears_swap).toBool();
+        DataObject *firstGear = swap ? biggearsPlus : biggearsMinus;
+        DataObject *secondGear = swap ? biggearsMinus : biggearsPlus;
+        if (order.contains(firstGear) && order.contains(secondGear)) {
+            if (current == firstGear) {
+                order.removeOne(secondGear);
+                order.insert(order.indexOf(firstGear) + 1, secondGear);
+            } else {
+                order.removeOne(firstGear);
+                order.insert(order.indexOf(secondGear), firstGear);
             }
         }
-        if (i <= newIndex) {
-            settings.setValue(orderKey(current), newIndex);
+
+        // the second gear tile is written after the first one, so the shared key gets its place
+        for (int i = 0; i < order.size(); i++) {
+            settings.setValue(orderKey(order.at(i)), i);
         }
 
         // very dirty, but i needed a way to synchronize QML with C++
@@ -4717,6 +5873,10 @@ void homeform::deviceConnected(QBluetoothDeviceInfo b) {
         !settings.value(QZSettings::ant_heart, QZSettings::default_ant_heart).toBool()) {
         QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/WearableController", "start",
                                                   "(Landroid/content/Context;)V", QtAndroid::androidContext().object());
+        const bool firstWearHeartSetup = !wearHeartUsed;
+        wearHeartUsed = true;
+        if (firstWearHeartSetup && watchAutoSleep())
+            setWatchAwake(false); // the watch sleeps until a workout starts
     }
 #endif
 
@@ -4744,6 +5904,7 @@ void homeform::deviceFound(const QString &name) {
         return;
     }
 
+    lastFoundDevice = name;
     emit bluetoothDevicesChanged(bluetoothDevices());
 
     if (m_labelHelp == false) {
@@ -4754,8 +5915,8 @@ void homeform::deviceFound(const QString &name) {
     if (!settings.value(QZSettings::top_bar_enabled, QZSettings::default_top_bar_enabled).toBool()) {
         return;
     }
-    m_info = name + QStringLiteral(" found");
-    emit infoChanged(m_info);
+    m_infoFoundDevice = name;
+    emit infoChanged(info());
 }
 
 void homeform::LargeButton(const QString &name) {
@@ -5477,6 +6638,7 @@ void homeform::Plus(const QString &name) {
                 if (trainProgram) {
                     trainProgram->adjustPowerOffsetForTrainingProgram(powerJog);
                 }
+                updateTargetPowerOverride((bike *)bluetoothManager->device());
             } else if (bluetoothManager->device()->deviceType() == TREADMILL) {
                 m_overridePower = true;
                 ((treadmill *)bluetoothManager->device())
@@ -5539,6 +6701,8 @@ void homeform::pelotonOffset_Plus() { Plus(QStringLiteral("peloton_offset")); }
 void homeform::pelotonOffset_Minus() { Minus(QStringLiteral("peloton_offset")); }
 
 void homeform::bluetoothDeviceConnected(bluetoothdevice *b) {
+    // Rowing intensity is displayed, not adjusted. Other devices keep their existing controls.
+    target_zone->setWritable(b->deviceType() != ROWING);
     this->innerTemplateManager->start(b);
     this->userTemplateManager->start(b);
 #ifndef Q_OS_IOS
@@ -5611,7 +6775,7 @@ void homeform::Minus(const QString &name) {
                     bluetoothManager->device()->setInclinationDifficultOffset(
                         bluetoothManager->device()->inclinationDifficultOffset() - 0.5);
                     if (bluetoothManager->device()->inclinationDifficultOffset() == 0) {
-                        bluetoothManager->device()->setInclinationDifficult(-0.5);
+                        bluetoothManager->device()->setInclinationDifficultOffset(-0.5);
                     }
                 }
 
@@ -5779,23 +6943,30 @@ void homeform::Minus(const QString &name) {
     } else if (name.contains(QStringLiteral("target_power"))) {
         if (bluetoothManager->device()) {
             if (bluetoothManager->device()->deviceType() == BIKE) {
+                const int32_t currentPower = qRound(((bike *)bluetoothManager->device())->lastRequestedPower().value());
+                const int32_t nextPower = currentPower > 0 ? qMax(1, currentPower - qRound(powerJog)) : 0;
+                if (nextPower == currentPower) return;
                 m_overridePower = true;
-                ((bike *)bluetoothManager->device())
-                    ->changePower(((bike *)bluetoothManager->device())->lastRequestedPower().value() - powerJog);
+                ((bike *)bluetoothManager->device())->changePower(nextPower);
                 if (trainProgram) {
                     trainProgram->adjustPowerOffsetForTrainingProgram(-powerJog);
                 }
+                updateTargetPowerOverride((bike *)bluetoothManager->device());
             } else if (bluetoothManager->device()->deviceType() == TREADMILL) {
+                const int32_t currentPower = qRound(((treadmill *)bluetoothManager->device())->lastRequestedPower().value());
+                const int32_t nextPower = currentPower > 0 ? qMax(1, currentPower - qRound(powerJog)) : 0;
+                if (nextPower == currentPower) return;
                 m_overridePower = true;
-                ((treadmill *)bluetoothManager->device())
-                    ->changePower(((treadmill *)bluetoothManager->device())->lastRequestedPower().value() - powerJog);
+                ((treadmill *)bluetoothManager->device())->changePower(nextPower);
                 if (trainProgram) {
                     trainProgram->adjustPowerOffsetForTrainingProgram(-powerJog);
                 }
             } else if (bluetoothManager->device()->deviceType() == ROWING) {
+                const int32_t currentPower = qRound(((rower *)bluetoothManager->device())->lastRequestedPower().value());
+                const int32_t nextPower = currentPower > 0 ? qMax(1, currentPower - qRound(powerJog)) : 0;
+                if (nextPower == currentPower) return;
                 m_overridePower = true;
-                ((rower *)bluetoothManager->device())
-                    ->changePower(((rower *)bluetoothManager->device())->lastRequestedPower().value() - powerJog);
+                ((rower *)bluetoothManager->device())->changePower(nextPower);
                 if (trainProgram) {
                     trainProgram->adjustPowerOffsetForTrainingProgram(-powerJog);
                 }
@@ -5845,14 +7016,51 @@ void homeform::Minus(const QString &name) {
 
 void homeform::Start() { Start_inner(true); }
 
+void homeform::setTargetPowerReleaseVisible(bool value) {
+    if (m_targetPowerReleaseVisible == value) {
+        return;
+    }
+    m_targetPowerReleaseVisible = value;
+    emit targetPowerReleaseVisibleChanged(value);
+}
+
+bool homeform::updateTargetPowerOverride(bike *device) {
+    // the condition of the T.Power(W) loop in update(); also called right after +/- on the tile, so the app's
+    // resistance is held from the first press and not only from the next update() tick
+    const bool loop = (!trainProgram || !trainProgram->isStarted()) && !device->ergModeSupportedAvailableBySoftware() &&
+                      device->lastRequestedPower().value() > 0 && m_overridePower;
+    device->setTargetPowerOverrideActive(loop);
+    setTargetPowerReleaseVisible(device->targetPowerReleaseAvailable());
+    return loop;
+}
+
+void homeform::clearTargetPowerOverride() {
+    m_overridePower = false;
+    m_overridePowerWarned = false;
+    if (bluetoothManager && bluetoothManager->device() && bluetoothManager->device()->deviceType() == BIKE) {
+        ((bike *)bluetoothManager->device())->setTargetPowerOverrideActive(false);
+    }
+    setTargetPowerReleaseVisible(false);
+}
+
+void homeform::releaseTargetPower() {
+    qDebug() << QStringLiteral("Return to app pressed");
+    // unlike Start/Pause/Stop, the app's last command is applied now, not at its next frame
+    clearTargetPowerOverride();
+    if (bluetoothManager && bluetoothManager->device() && bluetoothManager->device()->deviceType() == BIKE) {
+        ((bike *)bluetoothManager->device())->releaseTargetPowerToApp();
+    }
+}
+
 void homeform::Start_inner(bool send_event_to_device) {
     QSettings settings;
     qDebug() << QStringLiteral("Start pressed - paused") << paused << QStringLiteral("stopped") << stopped;
 
-    m_overridePower = false;
+    clearTargetPowerOverride();
 
     if (settings.value(QZSettings::tts_enabled, QZSettings::default_tts_enabled).toBool())
-        m_speech.say("Start pressed");
+        //: Text-to-speech: spoken when the workout is started or resumed with the Start button.
+        speak(tr("Start pressed"));
 
     if (!paused && !stopped) {
         paused = true;
@@ -5870,6 +7078,10 @@ void homeform::Start_inner(bool send_event_to_device) {
     } else {
 #ifdef Q_OS_IOS
 #ifndef IO_UNDER_QT
+        // Keep QZ active in background only when the user explicitly enables it.
+        if (settings.value(QZSettings::ios_background_keepalive, QZSettings::default_ios_background_keepalive)
+                .toBool())
+            iosBackgroundKeepAlive::start();
         if(h && !h->appleWatchAppInstalled() && bluetoothManager->device())
             h->startWorkout(bluetoothManager->device()->deviceType());
 #endif
@@ -5877,6 +7089,11 @@ void homeform::Start_inner(bool send_event_to_device) {
         if (bluetoothManager->device() && send_event_to_device) {
             bluetoothManager->device()->start();
         }
+
+        if (watchLongBreak(QDateTime::currentDateTime()))
+            watchWorkoutStarted = false;
+        watchActiveAt = QDateTime::currentDateTime();
+        setWatchAwake(true, !watchWorkoutStarted);
 
         if (stopped) {
             trainProgram->restart();
@@ -5956,6 +7173,28 @@ void homeform::PauseFromDevice() {
 
 void homeform::StopFromDevice() {
     qDebug() << QStringLiteral("Physical stop button pressed on device - stopping app");
+
+    // An idle/repeated status notification must not open an empty workout summary.
+    // Keep the same no-workout guards used by Stop(), before entering the QML UI flow.
+    auto *device = bluetoothManager ? bluetoothManager->device() : nullptr;
+    if (stopped || !device)
+        return;
+
+    if (device->deviceType() == TREADMILL && device->currentSpeed().value() == 0.0 &&
+        QTime(0, 0, 0, 0).secsTo(device->elapsedTime()) == 0)
+        return;
+
+    // Home.qml::inner_stop() invokes the normal Stop() slot, then displays the
+    // workout summary (or the optional RPE/feel dialog). Calling Stop() alone
+    // saves the session but misses that UI flow. Physical Stop is definitive,
+    // so there is no need for an additional confirmation dialog.
+    QObject *home = engine && !engine->rootObjects().isEmpty()
+                        ? engine->rootObjects().constFirst()->findChild<QObject *>(QStringLiteral("home"))
+                        : nullptr;
+    if (home && QMetaObject::invokeMethod(home, "inner_stop", Qt::DirectConnection))
+        return;
+
+    qWarning() << QStringLiteral("Physical stop: Home.qml unavailable, saving workout without summary");
     Stop();
 }
 
@@ -5982,6 +7221,8 @@ void homeform::Stop() {
     QSettings settings;
 
     m_startRequested = false;
+    // like Start/Pause, Stop gives the load back to the external app or the bike
+    clearTargetPowerOverride();
 
 #ifdef Q_OS_IOS
 #ifndef IO_UNDER_QT
@@ -5989,24 +7230,34 @@ void homeform::Stop() {
         h->stopWorkout();
     // End iOS Live Activity when workout stops
     ios_liveactivity::endLiveActivity();
+    iosBackgroundKeepAlive::stop();
 #endif
 #endif
 
     qDebug() << QStringLiteral("Stop pressed - paused") << paused << QStringLiteral("stopped") << stopped;
 
+    watchActiveAt = QDateTime();
+    watchWorkoutStarted = false;
+    if (watchAwake && watchAutoSleep())
+        setWatchAwake(false);
+
+    const auto device = bluetoothManager ? bluetoothManager->device() : nullptr;
+    auto treadmillDevice = device && device->deviceType() == TREADMILL
+        ? static_cast<treadmill *>(device) : nullptr;
     if (stopped) {
+        if (treadmillDevice)
+            treadmillDevice->stopWhenIdle();
         qDebug() << QStringLiteral("Stop pressed - already pressed, ignoring...");
         return;
     }
 
-    if (bluetoothManager->device()) {
-        if (bluetoothManager->device()->deviceType() == TREADMILL) {
-            QTime zero(0, 0, 0, 0);
-            if (bluetoothManager->device()->currentSpeed().value() == 0.0 &&
-                zero.secsTo(bluetoothManager->device()->elapsedTime()) == 0) {
-                qDebug() << QStringLiteral("Stop pressed - nothing to do. Elapsed time is 0 and current speed is 0");
-                return;
-            }
+    if (treadmillDevice) {
+        QTime zero(0, 0, 0, 0);
+        if (treadmillDevice->currentSpeed().value() == 0.0 &&
+            zero.secsTo(treadmillDevice->elapsedTime()) == 0) {
+            treadmillDevice->stopWhenIdle();
+            qDebug() << QStringLiteral("Stop pressed - nothing to do. Elapsed time is 0 and current speed is 0");
+            return;
         }
     }
 
@@ -6018,12 +7269,17 @@ void homeform::Stop() {
 #endif
 
     if (settings.value(QZSettings::tts_enabled, QZSettings::default_tts_enabled).toBool())
-        m_speech.say("Stop pressed");
+        //: Text-to-speech: spoken when the workout is stopped with the Stop button.
+        speak(tr("Stop pressed"));
 
     if (bluetoothManager->device()) {
         bluetoothManager->device()->stop(false);
     }
 
+    // Capture the last hardware distance before freezing the session for immediate or deferred FIT saving.
+    if (qobject_cast<fitshowrower *>(device) && !Session.isEmpty()) {
+        Session.last().distance = device->odometer();
+    }
     paused = false;
     stopped = true;
 
@@ -6058,6 +7314,7 @@ void homeform::Stop() {
 
         // clearing the label on top because if it was running a training program, with stop the program will be terminated
         m_info = workoutName();
+        m_infoFoundDevice.clear();
         emit infoChanged(m_info);
     }
 
@@ -6126,6 +7383,9 @@ QString homeform::startIcon() {
 }
 
 void homeform::updateGearsValue() {
+#if defined(Q_OS_IOS) && !defined(IO_UNDER_QT)
+    const QString previousGearValue = this->gears->value();
+#endif
     QSettings settings;
     bool gears_zwift_ratio = settings.value(QZSettings::gears_zwift_ratio, QZSettings::default_gears_zwift_ratio).toBool();
     bool gears_custom_table_enabled = settings.value(QZSettings::gears_custom_table_enabled, QZSettings::default_gears_custom_table_enabled).toBool();
@@ -6137,7 +7397,7 @@ void homeform::updateGearsValue() {
         gear = ((bike *)bluetoothManager->device())->VirtualBike()->currentGear();
     if (gears_custom_table_enabled) {
         this->gears->setValue(QString::number(gear));
-        this->gears->setSecondLine(QStringLiteral("offset ") + QString::number(((bike *)bluetoothManager->device())->gearsModifier(), 'f', 1));
+        this->gears->setSecondLine(tr("offset ") + QString::number(((bike *)bluetoothManager->device())->gearsModifier(), 'f', 1));
     } else if (settings.value(QZSettings::gears_gain, QZSettings::default_gears_gain).toDouble() == 1.0 || gears_zwift_ratio || maxGear < maxGearDefault) {
         this->gears->setValue(QString::number(gear));
         this->gears->setSecondLine(wheelCircumference::gearsInfo(gear));
@@ -6145,6 +7405,12 @@ void homeform::updateGearsValue() {
         this->gears->setValue(QString::number(gear, 'f', 1));
         this->gears->setSecondLine(QStringLiteral(""));
     }
+#if defined(Q_OS_IOS) && !defined(IO_UNDER_QT)
+    // Publish shifts when they happen instead of waiting for the 1 Hz homeform timer.
+    // Keep other metrics at their usual cadence and avoid unnecessary PiP frames.
+    if (previousGearValue != this->gears->value() && iosFloatingMetrics::running())
+        updateFloatingMetrics();
+#endif
 }
 
 QString homeform::signal() {
@@ -6166,6 +7432,34 @@ QString homeform::signal() {
     return QStringLiteral("icons/icons/signal-1.png");
 }
 
+// A Wahoo trainer gets its wheel circumference written at connection: at the first connection the
+// driver holds its init until the user says whether QZ may do it. bluetooth.cpp marks as answered those
+// whose last device already was that trainer (they connected it before the question existed). The flag
+// lives only in QSettings, not in a QML Settings: writing a property of a Qt.labs.settings copy saves
+// all the properties of that copy, which would bring back the values it read at startup
+bool homeform::wahooWheelQuestionPending() {
+    QSettings settings;
+    if (settings.value(QZSettings::wahoo_wheel_question_answered, QZSettings::default_wahoo_wheel_question_answered)
+            .toBool())
+        return false;
+    if (!m_wahooWheelQuestionShown) {
+        m_wahooWheelQuestionShown = true;
+        emit wahooWheelQuestionRequested();
+    }
+    return true;
+}
+
+void homeform::wahooWheelAnswer(bool writeWheelCircumference) {
+    QSettings settings;
+    if (!writeWheelCircumference)
+        settings.setValue(QZSettings::wahoo_without_wheel_diameter, true);
+    settings.setValue(QZSettings::wahoo_wheel_question_answered, true);
+    qDebug() << QStringLiteral("Wahoo wheel circumference question answered, write:") << writeWheelCircumference;
+    emit wahooWheelAnswered(settings.value(QZSettings::wahoo_without_wheel_diameter,
+                                           QZSettings::default_wahoo_without_wheel_diameter)
+                                .toBool());
+}
+
 void homeform::handleRestoreDefaultWheelDiameter() {
     if (bluetoothManager && bluetoothManager->device() &&
         bluetoothManager->device()->deviceType() == BIKE) {
@@ -6178,9 +7472,77 @@ void homeform::handleRestoreDefaultWheelDiameter() {
     }
 }
 
+// QZ for Wear OS sends heart rate only during a workout: awake from Start (or the equipment
+// moving) until Stop, or 5 minutes after it stopped moving. Wakes repeat every minute because
+// the watch falls asleep by itself 3 minutes after the last one (so a dead phone can't leave
+// it running). A watch app that doesn't know these messages ignores them.
+// start: the first Start or movement of a workout, not a resume after a pause or HR sleep.
+// Only a new workout (or one after a break of 30 minutes or more) overrides a manual STOP on the watch.
+void homeform::setWatchAwake(bool awake, bool start) {
+#ifdef Q_OS_ANDROID
+    if (!wearHeartUsed)
+        return;
+    start = awake && start;
+    if (start)
+        watchWorkoutStarted = true;
+    watchAwake = awake;
+    if (awake)
+        watchLastWake = QDateTime::currentDateTime();
+    qDebug() << "watch heart rate" << (awake ? (start ? "start" : "wake") : "sleep");
+    QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/WearableController", "setWatchAwake",
+                                              "(Landroid/content/Context;ZZ)V",
+                                              QtAndroid::androidContext().object(), (jboolean)awake,
+                                              (jboolean)start);
+#else
+    Q_UNUSED(awake);
+    Q_UNUSED(start);
+#endif
+}
+
+// Off: the watch stays awake whenever QZ runs on the phone (workouts without speed or cadence)
+bool homeform::watchAutoSleep() const {
+    return QSettings().value(QZSettings::wear_hr_auto_sleep, QZSettings::default_wear_hr_auto_sleep).toBool();
+}
+
+// A break of 30 minutes or more counts as a new workout even without Stop, so a STOP pressed on
+// the watch earlier doesn't keep it off when walking again later with QZ still open.
+bool homeform::watchLongBreak(const QDateTime &now) const {
+    return watchActiveAt.isValid() && watchActiveAt.secsTo(now) >= 30 * 60;
+}
+
+void homeform::watchHeartTick() {
+    if (!wearHeartUsed)
+        return;
+    const QDateTime now = QDateTime::currentDateTime();
+    bluetoothdevice *dev = bluetoothManager ? bluetoothManager->device() : nullptr;
+    // movement keeps it awake only during a workout: speed or cadence left over after Stop (or
+    // while paused) does not wake the watch again
+    const bool moving = dev && !stopped && !paused &&
+                        (dev->currentSpeed().value() > 0 || dev->currentCadence().value() > 0);
+    if (moving && watchLongBreak(now))
+        watchWorkoutStarted = false;
+    if (moving)
+        watchActiveAt = now;
+    const bool newWorkout = moving && !watchWorkoutStarted;
+    const bool wanted = !watchAutoSleep() || (watchActiveAt.isValid() && watchActiveAt.secsTo(now) < 5 * 60);
+    if (wanted && (newWorkout || !watchAwake || !watchLastWake.isValid() || watchLastWake.secsTo(now) >= 60))
+        setWatchAwake(true, newWorkout);
+    else if (!wanted && watchAwake)
+        setWatchAwake(false);
+}
+
+// The devices return a 0:00 pace when the speed is 0 (no movement yet, standing still) and an invalid time for
+// a negative speed or a pace of an hour or more: all mean "no pace", shown as a dash
+static QString paceOrDash(const QTime &pace) {
+    if (!pace.isValid() || pace == QTime(0, 0))
+        return QString(QChar(0x2013));
+    return pace.toString(QStringLiteral("m:ss"));
+}
+
 void homeform::update() {
 
     QSettings settings;
+    watchHeartTick();
     double currentHRZone = 1;
     double ftpZone = 1;
 
@@ -6202,6 +7564,8 @@ void homeform::update() {
         qDebug() << "!!!!QSETTINGS ERROR!" << settings.status();
     }
 
+    updateAndroidNotification(settings);
+
     if ((paused || stopped) &&
         settings.value(QZSettings::top_bar_enabled, QZSettings::default_top_bar_enabled).toBool()) {
 
@@ -6211,6 +7575,29 @@ void homeform::update() {
         emit startTextChanged(startText());
         emit startColorChanged(startColor());
         emit stopColorChanged(stopColor());
+    }
+
+    // nothing to offer any more: the heart rate came from elsewhere (a watch app, the machine), or meanwhile a sensor
+    // was chosen (Connect on the bar would replace that choice) or, for a bar of the background search, the search
+    // turned off in Heart Rate Options; a bar the user asked for with a tap stays with it off
+    if (!m_heartRateSensorSuggestions.isEmpty()) {
+        QString withdrawn;
+        if (bluetoothManager->device() && bluetoothManager->device()->currentHeart().value() > 0)
+            withdrawn = QStringLiteral("the heart rate comes");
+        else if (!settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name)
+                      .toString()
+                      .startsWith(QStringLiteral("Disabled")))
+            withdrawn = QStringLiteral("a sensor is chosen");
+        else if (!m_heartRateSensorOfferOnTap &&
+                 !settings.value(QZSettings::heart_rate_belt_suggest, QZSettings::default_heart_rate_belt_suggest)
+                      .toBool())
+            withdrawn = QStringLiteral("the background search is turned off");
+        if (!withdrawn.isEmpty()) {
+            qDebug() << "heart rate sensor offer: withdrawn," << withdrawn;
+            m_heartRateSensorSuggestions.clear();
+            m_heartRateSensorOfferOnTap = false;
+            emit heartRateSensorSuggestionsChanged();
+        }
     }
 
     if (bluetoothManager->device()) {
@@ -6299,21 +7686,7 @@ void homeform::update() {
         }
 
         // Update labels based on mode
-        if (individual_mode) {
-            // Individual mode: show specific zone labels
-            tile_hr_time_in_zone_1->setName(QStringLiteral("HR Zone 1"));
-            tile_hr_time_in_zone_2->setName(QStringLiteral("HR Zone 2"));
-            tile_hr_time_in_zone_3->setName(QStringLiteral("HR Zone 3"));
-            tile_hr_time_in_zone_4->setName(QStringLiteral("HR Zone 4"));
-            tile_hr_time_in_zone_5->setName(QStringLiteral("HR Zone 5"));
-        } else {
-            // Progressive mode: show cumulative zone labels
-            tile_hr_time_in_zone_1->setName(QStringLiteral("HR Zone 1+"));
-            tile_hr_time_in_zone_2->setName(QStringLiteral("HR Zone 2+"));
-            tile_hr_time_in_zone_3->setName(QStringLiteral("HR Zone 3+"));
-            tile_hr_time_in_zone_4->setName(QStringLiteral("HR Zone 4+"));
-            tile_hr_time_in_zone_5->setName(QStringLiteral("HR Zone 5"));
-        }
+        setHrZoneTileNames(individual_mode);
 
         // Update the UI for each tile
         tile_hr_time_in_zone_1->setValue(QTime(0, 0, 0).addSecs(display_zone1).toString("h:mm:ss"));
@@ -6383,19 +7756,21 @@ void homeform::update() {
             60.0;
         if (caloriesPerMinute < 0)
             caloriesPerMinute = 0;
-        calories->setSecondLine(QString::number(caloriesPerMinute, 'f', 1) + " /min");
+        calories->setSecondLine(QString::number(caloriesPerMinute, 'f', 1) + tr(" /min"));
         if (!settings.value(QZSettings::fitmetria_fanfit_enable, QZSettings::default_fitmetria_fanfit_enable).toBool())
             fan->setValue(QString::number(bluetoothManager->device()->fanSpeed()));
         else
             fan->setValue(QString::number(qRound(((double)bluetoothManager->device()->fanSpeed()) / 10.0) * 10.0));
         jouls->setValue(QString::number(bluetoothManager->device()->jouls().value() / 1000.0, 'f', 1));
         jouls->setSecondLine(QString::number(bluetoothManager->device()->jouls().rate1s() / 1000.0 * 60.0, 'f', 1) +
-                             " /min");
+                             tr(" /min"));
         elapsed->setValue(bluetoothManager->device()->elapsedTime().toString(QStringLiteral("h:mm:ss")));
         moving_time->setValue(bluetoothManager->device()->movingTime().toString(QStringLiteral("h:mm:ss")));
 
-        coreTemperature->setValue(QString::number(bluetoothManager->device()->CoreBodyTemperature.value(), 'f', 1) + "C");
-        coreTemperature->setSecondLine(QString::number(bluetoothManager->device()->SkinTemperature.value(), 'f', 1) + "C HSI:" + QString::number(bluetoothManager->device()->HeatStrainIndex.value(), 'f', 1));
+        // degree sign as QChar, so the source stays ASCII; the unit comes from the CORE sensor
+        const QString coreTemperatureUnit = QString(QChar(0x00B0)) + (bluetoothManager->device()->CoreTemperatureCelsius ? QStringLiteral("C") : QStringLiteral("F"));
+        coreTemperature->setValue(QString::number(bluetoothManager->device()->CoreBodyTemperature.value(), 'f', 1) + coreTemperatureUnit);
+        coreTemperature->setSecondLine(QString::number(bluetoothManager->device()->SkinTemperature.value(), 'f', 1) + coreTemperatureUnit + " HSI:" + QString::number(bluetoothManager->device()->HeatStrainIndex.value(), 'f', 1));
         
         // Update heat zone based on Heat Strain Index
         bluetoothManager->device()->setHeatZone(bluetoothManager->device()->HeatStrainIndex.value());
@@ -6416,18 +7791,38 @@ void homeform::update() {
                 }
             }
 
-            peloton_offset->setValue(QString::number(trainProgram->offsetElapsedTime()) + QStringLiteral(" sec."));
-            peloton_remaining->setValue(trainProgram->remainingTime().toString("h:mm:ss"));
+            // Without a loaded workout (free ride, an app driving the bike) these tiles show a dash
+            // instead of placeholders like 0:00:00 (0/0) or -1.0
+            const QString noValue = QString(QChar(0x2013));
+            const bool noProgramRows = trainProgram->rows.isEmpty();
+
+            peloton_offset->setValue(QString::number(trainProgram->offsetElapsedTime()) + tr(" sec."));
+            if (noProgramRows) {
+                peloton_remaining->setValue(noValue);
+            } else {
+                peloton_remaining->setValue(trainProgram->remainingTime().toString("h:mm:ss"));
+            }
             peloton_remaining->setSecondLine(QString::number(trainProgram->offsetElapsedTime()) +
-                                             QStringLiteral(" sec."));
-            remaningTimeTrainingProgramCurrentRow->setValue(
-                trainProgram->currentRowRemainingTime().toString(QStringLiteral("h:mm:ss")));
-            remaningTimeTrainingProgramCurrentRow->setSecondLine(
-                trainProgram->currentRowElapsedTime().toString(QStringLiteral("h:mm:ss")) +
-                QStringLiteral(" (") + QString::number(trainProgram->currentLogicalStep()) +
-                QStringLiteral("/") + QString::number(trainProgram->totalLogicalSteps()) +
-                QStringLiteral(")"));
-            targetMets->setValue(QString::number(trainProgram->currentTargetMets(), 'f', 1));
+                                             tr(" sec."));
+            if (noProgramRows) {
+                remaningTimeTrainingProgramCurrentRow->setValue(noValue);
+                remaningTimeTrainingProgramCurrentRow->setSecondLine(QString());
+            } else {
+                remaningTimeTrainingProgramCurrentRow->setValue(
+                    trainProgram->currentRowRemainingTime().toString(QStringLiteral("h:mm:ss")));
+                remaningTimeTrainingProgramCurrentRow->setSecondLine(
+                    trainProgram->currentRowElapsedTime().toString(QStringLiteral("h:mm:ss")) +
+                    QStringLiteral(" (") + QString::number(trainProgram->currentLogicalStep()) +
+                    QStringLiteral("/") + QString::number(trainProgram->totalLogicalSteps()) +
+                    QStringLiteral(")"));
+            }
+            // a row without a METS target keeps the default -1
+            const double targetMetsValue = trainProgram->currentTargetMets();
+            if (targetMetsValue > 0) {
+                targetMets->setValue(QString::number(targetMetsValue, 'f', 1));
+            } else {
+                targetMets->setValue(noValue);
+            }
             trainrow next = trainProgram->getRowFromCurrent(1);
             trainrow next_1 = trainProgram->getRowFromCurrent(2);
             if (next.duration.second() != 0 || next.duration.minute() != 0 || next.duration.hour() != 0 ||
@@ -6521,11 +7916,12 @@ void homeform::update() {
                                                     duration_1);
                         }
                     } else {
-                        nextRows->setSecondLine(QStringLiteral("N/A"));
+                        nextRows->setSecondLine(noValue);
                     }
                 }
             } else {
-                nextRows->setValue(QStringLiteral("N/A"));
+                nextRows->setValue(noValue);
+                nextRows->setSecondLine(QString());
             }
         }
         mets->setValue(QString::number(bluetoothManager->device()->currentMETS().value(), 'f', 1));
@@ -6628,17 +8024,13 @@ void homeform::update() {
                 this->pace->setValue(
                     ((treadmill *)bluetoothManager->device())->currentPace().toString(QStringLiteral("m:ss")));
             else
-                this->pace->setValue("N/A");
+                this->pace->setValue(QString(QChar(0x2013)));
             this->pace->setSecondLine(
-                QObject::tr("AVG: ") +
-                ((treadmill *)bluetoothManager->device())->averagePace().toString(QStringLiteral("m:ss")) +
-                QObject::tr(" MAX: ") +
-                ((treadmill *)bluetoothManager->device())->maxPace().toString(QStringLiteral("m:ss")));
-            this->avg_pace->setValue(
-                ((treadmill *)bluetoothManager->device())->averagePace().toString(QStringLiteral("m:ss")));
-            this->avg_pace->setSecondLine(
-                QObject::tr("MAX: ") +
-                ((treadmill *)bluetoothManager->device())->maxPace().toString(QStringLiteral("m:ss")));
+                QObject::tr("AVG: ") + paceOrDash(((treadmill *)bluetoothManager->device())->averagePace()) +
+                QObject::tr(" MAX: ") + paceOrDash(((treadmill *)bluetoothManager->device())->maxPace()));
+            this->avg_pace->setValue(paceOrDash(((treadmill *)bluetoothManager->device())->averagePace()));
+            this->avg_pace->setSecondLine(QObject::tr("MAX: ") +
+                                          paceOrDash(((treadmill *)bluetoothManager->device())->maxPace()));
             const double adjustedSpeed =
                 ((treadmill *)bluetoothManager->device())->gradeAdjustedSpeed(
                     ((treadmill *)bluetoothManager->device())->currentSpeed().value(), inclination);
@@ -6646,15 +8038,15 @@ void homeform::update() {
                 this->grade_adjusted_pace->setValue(
                     ((treadmill *)bluetoothManager->device())->speedToPace(adjustedSpeed).toString(QStringLiteral("m:ss")));
             } else {
-                this->grade_adjusted_pace->setValue(QStringLiteral("N/A"));
+                this->grade_adjusted_pace->setValue(QString(QChar(0x2013)));
             }
-            this->grade_adjusted_pace->setSecondLine(QStringLiteral("Incl: ") +
+            this->grade_adjusted_pace->setSecondLine(tr("Incl: ") +
                                                      QString::number(inclination, 'f', 1) + QStringLiteral("%"));
             this->target_power->setValue(
                 QString::number(((treadmill *)bluetoothManager->device())->lastRequestedPower().value(), 'f', 0));
             if (trainProgram && trainProgram->isStarted() && trainProgram->powerOffsetForTrainingProgram() != 0) {
                 this->target_power->setSecondLine(
-                    QStringLiteral("%1%2W")
+                    tr("%1%2W")
                         .arg(trainProgram->powerOffsetForTrainingProgram() > 0 ? QStringLiteral("+")
                                                                               : QStringLiteral(""))
                         .arg(trainProgram->powerOffsetForTrainingProgram()));
@@ -6746,15 +8138,19 @@ void homeform::update() {
 
             switch (trainProgram->currentRow().pace_intensity) {
             case 0:
+                //: Short tile value: Peloton running/walking pace target zone "Recovery" (not "record"); zones: (Recovery, Easy, Brisk, Moderate, Challenging, Very Hard, Max). Keep it short; abbreviations with a dot.
                 this->target_zone->setValue(tr("Rec."));
                 break;
             case 1:
+                //: Short tile value: Peloton running/walking pace target zone (Recovery, Easy, Brisk, Moderate, Challenging, Very Hard, Max). Keep it short; abbreviations with a dot.
                 this->target_zone->setValue(tr("Easy"));
                 break;
             case 2:
                 if (isWalkingWorkout) {
+                    //: Short tile value: Peloton running/walking pace target zone (Recovery, Easy, Brisk, Moderate, Challenging, Very Hard, Max). Keep it short; abbreviations with a dot.
                     this->target_zone->setValue(tr("Brisk"));
                 } else {
+                    //: Short tile value: Peloton running/walking pace target zone (Recovery, Easy, Brisk, Moderate, Challenging, Very Hard, Max). Keep it short; abbreviations with a dot.
                     this->target_zone->setValue(tr("Moder."));
                 }
                 break;
@@ -6762,6 +8158,7 @@ void homeform::update() {
                 if (isWalkingWorkout) {
                     this->target_zone->setValue(tr("Power"));
                 } else {
+                    //: Short tile value: Peloton running/walking pace target zone (Recovery, Easy, Brisk, Moderate, Challenging, Very Hard, Max). Keep it short; abbreviations with a dot.
                     this->target_zone->setValue(tr("Chall."));
                 }
                 break;
@@ -6773,41 +8170,61 @@ void homeform::update() {
                 }
                 break;
             case 5:
+                //: Short tile value: Peloton running/walking pace target zone (Recovery, Easy, Brisk, Moderate, Challenging, Very Hard, Max). Keep it short; abbreviations with a dot.
                 this->target_zone->setValue(tr("V.Hard"));
                 break;
             case 6:
                 this->target_zone->setValue(tr("Max"));
                 break;
             default:
-                this->target_zone->setValue(tr("N/A"));
+                // no pace zone in this row (or no workout loaded): a dash, like the other workout tiles
+                this->target_zone->setValue(QString(QChar(0x2013)));
                 break;
             }
 
             if (trainProgram) {
                 // in order to see the target pace of a peloton workout even if the speed force for treadmill is disabled
-                this->target_pace->setValue(
-                            ((treadmill *)bluetoothManager->device())->speedToPace(trainProgram->currentRow().speed).toString(QStringLiteral("m:ss")));
-                this->target_pace->setSecondLine(((treadmill *)bluetoothManager->device())
-                                                     ->speedToPace(trainProgram->currentRow().lower_speed)
-                                                     .toString(QStringLiteral("m:ss")) +
-                                                 " - " +
-                                                 ((treadmill *)bluetoothManager->device())
-                                                     ->speedToPace(trainProgram->currentRow().upper_speed)
-                                                     .toString(QStringLiteral("m:ss")));
+                // a row without a speed target keeps the default -1: a dash instead of an empty value and " - "
+                const trainrow paceRow = trainProgram->currentRow();
+                if (paceRow.speed > 0) {
+                    this->target_pace->setValue(
+                        ((treadmill *)bluetoothManager->device())->speedToPace(paceRow.speed).toString(QStringLiteral("m:ss")));
+                } else {
+                    this->target_pace->setValue(QString(QChar(0x2013)));
+                }
+                if (paceRow.lower_speed > 0 && paceRow.upper_speed > 0) {
+                    this->target_pace->setSecondLine(((treadmill *)bluetoothManager->device())
+                                                         ->speedToPace(paceRow.lower_speed)
+                                                         .toString(QStringLiteral("m:ss")) +
+                                                     " - " +
+                                                     ((treadmill *)bluetoothManager->device())
+                                                         ->speedToPace(paceRow.upper_speed)
+                                                         .toString(QStringLiteral("m:ss")));
+                } else {
+                    this->target_pace->setSecondLine(QString());
+                }
             } else {
                 this->target_pace->setValue(
                     ((treadmill *)bluetoothManager->device())->lastRequestedPace().toString(QStringLiteral("m:ss")));
             }
             this->target_speed->setValue(QString::number(
                 ((treadmill *)bluetoothManager->device())->lastRequestedSpeed().value() * unit_conversion, 'f', 1));
-            this->target_speed->setSecondLine(QString::number(bluetoothManager->device()->difficult() * 100.0, 'f', 0) +
-                                              QStringLiteral("% @0%=") +
-                                              QString::number(bluetoothManager->device()->difficult(), 'f', 0));
+            const bool treadmill_difficulty_gain_or_offset =
+                settings
+                    .value(QZSettings::treadmill_difficulty_gain_or_offset,
+                           QZSettings::default_treadmill_difficulty_gain_or_offset)
+                    .toBool();
+            this->target_speed->setSecondLine(treadmillAdjustmentLine(
+                bluetoothManager->device()->difficult(),
+                bluetoothManager->device()->difficultOffset() * unit_conversion, treadmill_difficulty_gain_or_offset,
+                QStringLiteral(" ") + (miles ? QCoreApplication::translate("settings-tiles", "mph")
+                                          : QCoreApplication::translate("settings-tiles", "km/h"))));
             this->target_incline->setValue(
                 QString::number(((treadmill *)bluetoothManager->device())->lastRequestedInclination().value(), 'f', 1));
-            this->target_incline->setSecondLine(
-                QString::number(bluetoothManager->device()->inclinationDifficult() * 100.0, 'f', 0) +
-                QStringLiteral("% @0%=") + QString::number(bluetoothManager->device()->inclinationDifficult(), 'f', 0));
+            this->target_incline->setSecondLine(treadmillAdjustmentLine(
+                bluetoothManager->device()->inclinationDifficult(),
+                bluetoothManager->device()->inclinationDifficultOffset(), treadmill_difficulty_gain_or_offset,
+                QStringLiteral("%")));
 
             // originally born for #470. When the treadmill reaches the 0 speed it enters in the pause mode
             // so this logic should care about sync the treadmill state to the UI state
@@ -6828,17 +8245,15 @@ void homeform::update() {
                 this->pace->setValue(
                     ((stairclimber *)bluetoothManager->device())->currentPace().toString(QStringLiteral("m:ss")));
             else
-                this->pace->setValue("N/A");
+                this->pace->setValue(QString(QChar(0x2013)));
             this->pace->setSecondLine(
-                QObject::tr("AVG: ") +
-                ((stairclimber *)bluetoothManager->device())->averagePace().toString(QStringLiteral("m:ss")) +
-                QObject::tr(" MAX: ") +
-                ((stairclimber *)bluetoothManager->device())->maxPace().toString(QStringLiteral("m:ss")));
-            this->avg_pace->setValue(
-                ((stairclimber *)bluetoothManager->device())->averagePace().toString(QStringLiteral("m:ss")));
-            this->avg_pace->setSecondLine(
-                QObject::tr("MAX: ") +
-                ((stairclimber *)bluetoothManager->device())->maxPace().toString(QStringLiteral("m:ss")));
+                QObject::tr("AVG: ") + paceOrDash(((stairclimber *)bluetoothManager->device())->averagePace()) +
+                QObject::tr(" MAX: ") + paceOrDash(((stairclimber *)bluetoothManager->device())->maxPace()));
+            this->avg_pace->setValue(paceOrDash(((stairclimber *)bluetoothManager->device())->averagePace()));
+            this->avg_pace->setSecondLine(QObject::tr("MAX: ") +
+                                          paceOrDash(((stairclimber *)bluetoothManager->device())->maxPace()));
+            // the stair climber has no target pace: without this the tile kept its initial 0:00
+            this->target_pace->setValue(QString(QChar(0x2013)));
             this->inclination->setValue(QString::number(inclination, 'f', 1));
             this->inclination->setSecondLine(
                 QObject::tr("AVG: ") +
@@ -6919,7 +8334,8 @@ void homeform::update() {
                 this->target_zone->setValue(tr("Max"));
                 break;
             default:
-                this->target_zone->setValue(tr("N/A"));
+                // no pace zone in this row (or no workout loaded)
+                this->target_zone->setValue(QString(QChar(0x2013)));
                 break;
             }
         } else if (bluetoothManager->device()->deviceType() == BIKE) {
@@ -6953,17 +8369,17 @@ void homeform::update() {
             bool power3s = settings.value(QZSettings::power_avg_3s, QZSettings::default_power_avg_3s).toBool();
             bool power5s = settings.value(QZSettings::power_avg_5s, QZSettings::default_power_avg_5s).toBool();
             if (!power3s && !power5s) {
-                powerAvg->setLargeButtonLabel(QStringLiteral("Off"));
+                powerAvg->setLargeButtonLabel(tr("Off"));
                 powerAvg->setLargeButtonColor(QStringLiteral("grey"));
             } else if (power3s) {
-                powerAvg->setLargeButtonLabel(QStringLiteral("3s avg"));
+                powerAvg->setLargeButtonLabel(tr("3s avg"));
                 powerAvg->setLargeButtonColor(QStringLiteral("green"));
             } else {
-                powerAvg->setLargeButtonLabel(QStringLiteral("5s avg"));
+                powerAvg->setLargeButtonLabel(tr("5s avg"));
                 powerAvg->setLargeButtonColor(QStringLiteral("blue"));
             }
 
-            extIncline->setSecondLine(QStringLiteral("Gain: ") + QString::number(elite_rizer_gain, 'f', 1));
+            extIncline->setSecondLine(tr("Gain: ") + QString::number(elite_rizer_gain, 'f', 1));
             odometer->setValue(QString::number(bluetoothManager->device()->odometer() * unit_conversion, 'f', 2));
             resistance = ((bike *)bluetoothManager->device())->currentResistance().value();
             peloton_resistance = ((bike *)bluetoothManager->device())->pelotonResistance().value();
@@ -6978,7 +8394,7 @@ void homeform::update() {
                 QString::number(((bike *)bluetoothManager->device())->lastRequestedPower().value(), 'f', 0));
             if (trainProgram && trainProgram->isStarted() && trainProgram->powerOffsetForTrainingProgram() != 0) {
                 this->target_power->setSecondLine(
-                    QStringLiteral("%1%2W")
+                    tr("%1%2W")
                         .arg(trainProgram->powerOffsetForTrainingProgram() > 0 ? QStringLiteral("+")
                                                                               : QStringLiteral(""))
                         .arg(trainProgram->powerOffsetForTrainingProgram()));
@@ -7019,12 +8435,22 @@ void homeform::update() {
             this->steeringAngle->setValue(
                 QString::number(((bike *)bluetoothManager->device())->currentSteeringAngle().value(), 'f', 1));
 
-            if ((!trainProgram || (trainProgram && !trainProgram->isStarted())) &&
-                !((bike *)bluetoothManager->device())->ergModeSupportedAvailableBySoftware() &&
-                ((bike *)bluetoothManager->device())->lastRequestedPower().value() > 0 && m_overridePower) {
+            if (updateTargetPowerOverride((bike *)bluetoothManager->device())) {
                 qDebug() << QStringLiteral("using target power tile for ERG workout manually");
                 ((bike *)bluetoothManager->device())
                     ->changePower(((bike *)bluetoothManager->device())->lastRequestedPower().value());
+
+                virtualbike *virtualBike = ((bike *)bluetoothManager->device())->VirtualBike();
+                if (!m_overridePowerWarned &&
+                    bike::targetPowerOverridesExternalApp(
+                        virtualBike ? virtualBike->whenLastFTMSFrameReceived() : 0,
+                        QDateTime::currentMSecsSinceEpoch(),
+                        settings.value(QZSettings::zwift_erg, QZSettings::default_zwift_erg).toBool(),
+                        bluetoothManager->device()->autoResistance())) {
+                    m_overridePowerWarned = true;
+                    qDebug() << QStringLiteral("target power tile is overriding the external app commands");
+                    setToastRequested(tr("QZ target power is overriding the app's commands. Pause QZ and resume it to give control back to the app."));
+                }
             }
 
         } else if (bluetoothManager->device()->deviceType() == ROWING) {
@@ -7040,30 +8466,39 @@ void homeform::update() {
             }
 
             this->gears->setValue(QString::number(((rower *)bluetoothManager->device())->gears()));
-            this->pace_last500m->setValue(
-                ((rower *)bluetoothManager->device())->lastPace500m().toString(QStringLiteral("m:ss")));
+            this->pace_last500m->setValue(paceOrDash(((rower *)bluetoothManager->device())->lastPace500m()));
 
-            this->pace->setValue(((rower *)bluetoothManager->device())->currentPace().toString(QStringLiteral("m:ss")));
+            this->pace->setValue(paceOrDash(((rower *)bluetoothManager->device())->currentPace()));
             this->pace->setSecondLine(
-                QObject::tr("AVG: ") +
-                ((rower *)bluetoothManager->device())->averagePace().toString(QStringLiteral("m:ss")) +
-                QObject::tr(" MAX: ") +
-                ((rower *)bluetoothManager->device())->maxPace().toString(QStringLiteral("m:ss")));
-            this->avg_pace->setValue(
-                ((rower *)bluetoothManager->device())->averagePace().toString(QStringLiteral("m:ss")));
-            this->avg_pace->setSecondLine(
-                QObject::tr("MAX: ") +
-                ((rower *)bluetoothManager->device())->maxPace().toString(QStringLiteral("m:ss")));
-            this->target_pace->setValue(
-                ((rower *)bluetoothManager->device())->lastRequestedPace().toString(QStringLiteral("m:ss")));
+                QObject::tr("AVG: ") + paceOrDash(((rower *)bluetoothManager->device())->averagePace()) +
+                QObject::tr(" MAX: ") + paceOrDash(((rower *)bluetoothManager->device())->maxPace()));
+            this->avg_pace->setValue(paceOrDash(((rower *)bluetoothManager->device())->averagePace()));
+            this->avg_pace->setSecondLine(QObject::tr("MAX: ") +
+                                          paceOrDash(((rower *)bluetoothManager->device())->maxPace()));
+            // nothing requested yet (speed 0) gives a 0:00 pace: a dash, like the treadmill target pace
+            if (((rower *)bluetoothManager->device())->lastRequestedSpeed().value() > 0) {
+                this->target_pace->setValue(
+                    ((rower *)bluetoothManager->device())->lastRequestedPace().toString(QStringLiteral("m:ss")));
+            } else {
+                this->target_pace->setValue(QString(QChar(0x2013)));
+            }
+            // Power-zone watt ranges belong to bikes, not to Peloton rowing effort cues.
+            if (!this->target_zone->secondLine().isEmpty()) {
+                this->target_zone->setSecondLine(QString());
+            }
             if (trainProgram) {
-                this->target_pace->setSecondLine(((rower *)bluetoothManager->device())
-                                                     ->speedToPace(trainProgram->currentRow().lower_speed)
-                                                     .toString(QStringLiteral("m:ss")) +
-                                                 " - " +
-                                                 ((rower *)bluetoothManager->device())
-                                                     ->speedToPace(trainProgram->currentRow().upper_speed)
-                                                     .toString(QStringLiteral("m:ss")));
+                // a row without a pace range keeps the default -1: no " - " under the value
+                if (trainProgram->currentRow().lower_speed > 0 && trainProgram->currentRow().upper_speed > 0) {
+                    this->target_pace->setSecondLine(((rower *)bluetoothManager->device())
+                                                         ->speedToPace(trainProgram->currentRow().lower_speed)
+                                                         .toString(QStringLiteral("m:ss")) +
+                                                     " - " +
+                                                     ((rower *)bluetoothManager->device())
+                                                         ->speedToPace(trainProgram->currentRow().upper_speed)
+                                                         .toString(QStringLiteral("m:ss")));
+                } else {
+                    this->target_pace->setSecondLine(QString());
+                }
 
                 if (((rower *)bluetoothManager->device())->lastRequestedCadence().value() > 0) {
                     if (bluetoothManager->device()->currentSpeed().value() <= trainProgram->currentRow().upper_speed &&
@@ -7101,9 +8536,14 @@ void homeform::update() {
                     this->target_zone->setValue(tr("Max"));
                     break;
                 default:
-                    this->target_zone->setValue(tr("N/A"));
+                    // no pace zone in this row (or no workout loaded)
+                    this->target_zone->setValue(QString(QChar(0x2013)));
                     break;
                 }
+            } else {
+                // Don't keep showing the previous Peloton cue after its workout ends.
+                this->target_zone->setValue(QString(QChar(0x2013)));
+                this->target_zone->setValueFontColor(QStringLiteral("white"));
             }
             odometer->setValue(QString::number(bluetoothManager->device()->odometer() * 1000.0, 'f', 0));
             resistance = ((rower *)bluetoothManager->device())->currentResistance().value();
@@ -7131,7 +8571,7 @@ void homeform::update() {
                 QString::number(((rower *)bluetoothManager->device())->lastRequestedPower().value(), 'f', 0));
             if (trainProgram && trainProgram->isStarted() && trainProgram->powerOffsetForTrainingProgram() != 0) {
                 this->target_power->setSecondLine(
-                    QStringLiteral("%1%2W")
+                    tr("%1%2W")
                         .arg(trainProgram->powerOffsetForTrainingProgram() > 0 ? QStringLiteral("+")
                                                                               : QStringLiteral(""))
                         .arg(trainProgram->powerOffsetForTrainingProgram()));
@@ -7209,17 +8649,16 @@ void homeform::update() {
                     this->pace->setValue(
                         ((jumprope *)bluetoothManager->device())->currentPace().toString(QStringLiteral("m:ss")));
                 else
-                    this->pace->setValue("N/A");
+                    this->pace->setValue(QString(QChar(0x2013)));
                 this->pace->setSecondLine(
-                    QObject::tr("AVG: ") +
-                    ((jumprope *)bluetoothManager->device())->averagePace().toString(QStringLiteral("m:ss")) +
-                    QObject::tr(" MAX: ") +
-                    ((jumprope *)bluetoothManager->device())->maxPace().toString(QStringLiteral("m:ss")));
-                this->avg_pace->setValue(
-                    ((jumprope *)bluetoothManager->device())->averagePace().toString(QStringLiteral("m:ss")));
-                this->avg_pace->setSecondLine(
-                    QObject::tr("MAX: ") +
-                    ((jumprope *)bluetoothManager->device())->maxPace().toString(QStringLiteral("m:ss")));
+                    QObject::tr("AVG: ") + paceOrDash(((jumprope *)bluetoothManager->device())->averagePace()) +
+                    QObject::tr(" MAX: ") + paceOrDash(((jumprope *)bluetoothManager->device())->maxPace()));
+                this->avg_pace->setValue(paceOrDash(((jumprope *)bluetoothManager->device())->averagePace()));
+                this->avg_pace->setSecondLine(QObject::tr("MAX: ") +
+                                              paceOrDash(((jumprope *)bluetoothManager->device())->maxPace()));
+                // the jump rope has no target pace or zone: without this the tiles kept their initial 0:00 and 1
+                this->target_pace->setValue(QString(QChar(0x2013)));
+                this->target_zone->setValue(QString(QChar(0x2013)));
                 this->inclination->setValue(QString::number(inclination, 'f', 0));
                 this->inclination->setSecondLine("");
                 this->stepCount->setValue(QString::number(stepCount, 'f', 0));
@@ -7234,17 +8673,15 @@ void homeform::update() {
                 this->pace->setValue(
                     ((elliptical *)bluetoothManager->device())->currentPace().toString(QStringLiteral("m:ss")));
             else
-                this->pace->setValue("N/A");
+                this->pace->setValue(QString(QChar(0x2013)));
             this->pace->setSecondLine(
-                QObject::tr("AVG: ") +
-                ((elliptical *)bluetoothManager->device())->averagePace().toString(QStringLiteral("m:ss")) +
-                QObject::tr(" MAX: ") +
-                ((elliptical *)bluetoothManager->device())->maxPace().toString(QStringLiteral("m:ss")));
-            this->avg_pace->setValue(
-                ((elliptical *)bluetoothManager->device())->averagePace().toString(QStringLiteral("m:ss")));
-            this->avg_pace->setSecondLine(
-                QObject::tr("MAX: ") +
-                ((elliptical *)bluetoothManager->device())->maxPace().toString(QStringLiteral("m:ss")));
+                QObject::tr("AVG: ") + paceOrDash(((elliptical *)bluetoothManager->device())->averagePace()) +
+                QObject::tr(" MAX: ") + paceOrDash(((elliptical *)bluetoothManager->device())->maxPace()));
+            this->avg_pace->setValue(paceOrDash(((elliptical *)bluetoothManager->device())->averagePace()));
+            this->avg_pace->setSecondLine(QObject::tr("MAX: ") +
+                                          paceOrDash(((elliptical *)bluetoothManager->device())->maxPace()));
+            // the elliptical has no target pace: without this the tile kept its initial 0:00
+            this->target_pace->setValue(QString(QChar(0x2013)));
             odometer->setValue(QString::number(bluetoothManager->device()->odometer() * unit_conversion, 'f', 2));
             resistance = ((elliptical *)bluetoothManager->device())->currentResistance().value();
             peloton_resistance = ((elliptical *)bluetoothManager->device())->pelotonResistance().value();
@@ -7338,7 +8775,7 @@ void homeform::update() {
 
             if (lower_requested_peloton_resistance != -1) {
                 this->target_peloton_resistance->setSecondLine(
-                    QStringLiteral("MIN: ") + QString::number(lower_requested_peloton_resistance, 'f', 0) +
+                    tr("MIN: ") + QString::number(lower_requested_peloton_resistance, 'f', 0) +
                     QObject::tr(" MAX: ") + QString::number(upper_requested_peloton_resistance, 'f', 0));
             } else {
                 this->target_peloton_resistance->setSecondLine(QLatin1String(""));
@@ -7365,7 +8802,7 @@ void homeform::update() {
             int16_t lower_cadence = trainProgram->currentRow().lower_cadence;
             int16_t upper_cadence = trainProgram->currentRow().upper_cadence;
             if (lower_cadence != -1) {
-                this->target_cadence->setSecondLine(QStringLiteral("MIN: ") + QString::number(lower_cadence, 'f', 0) +
+                this->target_cadence->setSecondLine(tr("MIN: ") + QString::number(lower_cadence, 'f', 0) +
                                                     QObject::tr(" MAX: ") + QString::number(upper_cadence, 'f', 0));
             } else {
                 this->target_cadence->setSecondLine(QLatin1String(""));
@@ -7479,12 +8916,10 @@ void homeform::update() {
         }
         bluetoothManager->device()->setPowerZone(ftpZone);
         ftp->setValue(QStringLiteral("Z") + QString::number(ftpZone, 'f', 1));
-        ftp->setSecondLine(ftpMinW + QStringLiteral("-") + ftpMaxW + QStringLiteral("W ") +
+        ftp->setSecondLine(ftpMinW + QStringLiteral("-") + ftpMaxW + tr("W ") +
                            QString::number(ftpPerc, 'f', 0) + QStringLiteral("%"));
 
-        if (bluetoothManager->device()->deviceType() == BIKE ||
-            (bluetoothManager->device()->deviceType() == ROWING &&
-             (!trainProgram || trainProgram->currentRow().pace_intensity == -1))) {
+        if (bluetoothManager->device()->deviceType() == BIKE) {
             if (requestedPerc < 56) {
 
                 requestedMinW = QString::number(0, 'f', 0);
@@ -7555,7 +8990,7 @@ void homeform::update() {
             }
             bluetoothManager->device()->setTargetPowerZone(requestedZone);
             target_zone->setValue(QStringLiteral("Z") + QString::number(requestedZone, 'f', 1));
-            target_zone->setSecondLine(requestedMinW + QStringLiteral("-") + requestedMaxW + QStringLiteral("W ") +
+            target_zone->setSecondLine(requestedMinW + QStringLiteral("-") + requestedMaxW + tr("W ") +
                                        QString::number(requestedPerc, 'f', 0) + QStringLiteral("%"));
         }
 
@@ -7720,6 +9155,10 @@ void homeform::update() {
                 }
         */
 
+#if defined(Q_OS_IOS) && !defined(IO_UNDER_QT)
+        if (iosFloatingMetrics::running())
+            updateFloatingMetrics();
+#endif
         qDebug() << "homeform::update tiles updated!";
 
 #ifdef Q_OS_ANDROID
@@ -8015,22 +9454,25 @@ void homeform::update() {
                     if (!recentSpeedChange) {
                     if (bluetoothManager->device()->deviceType() == TREADMILL) {
 
-                        const double step = 0.2;
-                        double currentSpeed = ((treadmill *)bluetoothManager->device())->currentSpeed().value();
-                        if (zone < ((uint8_t)currentHRZone) && currentSpeed > minSpeed) {
-                            double newSpeed = std::max(currentSpeed - step, minSpeed);
-                            ((treadmill *)bluetoothManager->device())
-                                ->changeSpeedAndInclination(
-                                    newSpeed,
-                                    ((treadmill *)bluetoothManager->device())->currentInclination().value());
-                            pid_heart_zone_small_inc_counter = 0;
-                        } else if (zone > ((uint8_t)currentHRZone) && currentSpeed < maxSpeed) {
-                            double newSpeed = std::min(currentSpeed + step, maxSpeed);
-                            ((treadmill *)bluetoothManager->device())
-                                ->changeSpeedAndInclination(
-                                    newSpeed,
-                                    ((treadmill *)bluetoothManager->device())->currentInclination().value());
-                            pid_heart_zone_small_inc_counter = 0;
+                        const double currentSpeed = ((treadmill *)bluetoothManager->device())->currentSpeed().value();
+                        const treadmill_pid_hr_mode globalPidMode = trainprogram::pidHrModeFromString(
+                            settings.value(QZSettings::treadmill_pid_heart_control,
+                                           QZSettings::default_treadmill_pid_heart_control)
+                                .toString());
+                        const treadmill_pid_hr_mode pidMode =
+                            trainProgram ? trainprogram::effectivePidHrMode(trainProgram->currentRow(), globalPidMode)
+                                         : globalPidMode;
+                        const bool useInclinationPid =
+                            pidMode == treadmill_pid_hr_mode::Inclination &&
+                            ((treadmill *)bluetoothManager->device())->canHandleInclineChange();
+                        if (zone < ((uint8_t)currentHRZone) && (useInclinationPid || currentSpeed > minSpeed)) {
+                            if (adjustTreadmillPidHeartRate(false, minSpeed, maxSpeed, QStringLiteral("zone below target"))) {
+                                pid_heart_zone_small_inc_counter = 0;
+                            }
+                        } else if (zone > ((uint8_t)currentHRZone) && (useInclinationPid || currentSpeed < maxSpeed)) {
+                            if (adjustTreadmillPidHeartRate(true, minSpeed, maxSpeed, QStringLiteral("zone above target"))) {
+                                pid_heart_zone_small_inc_counter = 0;
+                            }
                         } else if (trainprogram_pid_pushy) {
                             double pushyZoneLimit = (double)zone + trainprogram_pid_hr_pushy_zone_limit;
                             // Slowdown threshold is symmetric: midpoint between pushyZoneLimit and zone top
@@ -8053,22 +9495,17 @@ void homeform::update() {
                                 }
                             }
                             double distanceToNextZone = ((double)zone + 1.0) - pushyHRZone;
-                            if (pushyHRZone > pushySlowdownThreshold && currentSpeed > minSpeed) {
-                                double newSpeed = std::max(currentSpeed - step, minSpeed);
-                                ((treadmill *)bluetoothManager->device())
-                                    ->changeSpeedAndInclination(
-                                        newSpeed,
-                                        ((treadmill *)bluetoothManager->device())->currentInclination().value());
-                                pid_heart_zone_small_inc_counter = 0;
-                            } else if (pushyHRZone < pushyZoneLimit && distanceToNextZone > 0.0 && currentSpeed < maxSpeed) {
+                            if (pushyHRZone > pushySlowdownThreshold && (useInclinationPid || currentSpeed > minSpeed)) {
+                                if (adjustTreadmillPidHeartRate(false, minSpeed, maxSpeed, QStringLiteral("pushy slowdown"))) {
+                                    pid_heart_zone_small_inc_counter = 0;
+                                }
+                            } else if (pushyHRZone < pushyZoneLimit && distanceToNextZone > 0.0 &&
+                                       (useInclinationPid || currentSpeed < maxSpeed)) {
                                 pid_heart_zone_small_inc_counter++;
                                 if (pid_heart_zone_small_inc_counter > (10 * distanceToNextZone)) {
-                                    double newSpeed = std::min(currentSpeed + step, maxSpeed);
-                                    ((treadmill *)bluetoothManager->device())
-                                        ->changeSpeedAndInclination(
-                                            newSpeed,
-                                            ((treadmill *)bluetoothManager->device())->currentInclination().value());
-                                    pid_heart_zone_small_inc_counter = 0;
+                                    if (adjustTreadmillPidHeartRate(true, minSpeed, maxSpeed, QStringLiteral("pushy increase"))) {
+                                        pid_heart_zone_small_inc_counter = 0;
+                                    }
                                 }
                             } else {
                                 pid_heart_zone_small_inc_counter++;
@@ -8224,46 +9661,41 @@ void homeform::update() {
                     if (!recentSpeedChange) {
                     if (bluetoothManager->device()->deviceType() == TREADMILL) {
 
-                        const double step = 0.2;
-                        double currentSpeed = ((treadmill *)bluetoothManager->device())->currentSpeed().value();
+                        const double currentSpeed = ((treadmill *)bluetoothManager->device())->currentSpeed().value();
+                        const treadmill_pid_hr_mode globalPidMode = trainprogram::pidHrModeFromString(
+                            settings.value(QZSettings::treadmill_pid_heart_control,
+                                           QZSettings::default_treadmill_pid_heart_control)
+                                .toString());
+                        const treadmill_pid_hr_mode pidMode =
+                            trainProgram ? trainprogram::effectivePidHrMode(trainProgram->currentRow(), globalPidMode)
+                                         : globalPidMode;
+                        const bool useInclinationPid =
+                            pidMode == treadmill_pid_hr_mode::Inclination &&
+                            ((treadmill *)bluetoothManager->device())->canHandleInclineChange();
                         qDebug() << QStringLiteral("TREADMILL PID HR - currentSpeed:") << currentSpeed
                                  << QStringLiteral("minSpeed:") << minSpeed << QStringLiteral("maxSpeed:") << maxSpeed;
 
                         if (hrmax < bluetoothManager->device()->currentHeart().average20s() &&
-                            currentSpeed > minSpeed) {
-                            double newSpeed = std::max(currentSpeed - step, minSpeed);
-                            qDebug() << QStringLiteral("TREADMILL PID HR - HR > HRmax, DECREASING speed from")
-                                     << currentSpeed << QStringLiteral("to") << newSpeed;
-                            ((treadmill *)bluetoothManager->device())
-                                ->changeSpeedAndInclination(
-                                    newSpeed,
-                                    ((treadmill *)bluetoothManager->device())->currentInclination().value());
-                            pid_heart_zone_small_inc_counter = 0;
-                        } else if (hrmin > bluetoothManager->device()->currentHeart().average20s() &&
-                                   currentSpeed < maxSpeed) {
-                            double newSpeed = std::min(currentSpeed + step, maxSpeed);
-                            qDebug() << QStringLiteral("TREADMILL PID HR - HR < HRmin, INCREASING speed from")
-                                     << currentSpeed << QStringLiteral("to") << newSpeed;
-                            ((treadmill *)bluetoothManager->device())
-                                ->changeSpeedAndInclination(
-
-                                    newSpeed,
-                                    ((treadmill *)bluetoothManager->device())->currentInclination().value());
-                            pid_heart_zone_small_inc_counter = 0;
-                        } else if (currentSpeed < maxSpeed &&
-                                   hrmax >= bluetoothManager->device()->currentHeart().average20s() && trainprogram_pid_pushy) {
-                            qDebug() << QStringLiteral("TREADMILL PID HR - PUSHY mode, counter:") << pid_heart_zone_small_inc_counter
-                                     << QStringLiteral("threshold:") << (30 / abs(hrmax - bluetoothManager->device()->currentHeart().average20s()));
-                            pid_heart_zone_small_inc_counter++;
-                            if (pid_heart_zone_small_inc_counter > (30 / abs(hrmax - bluetoothManager->device()->currentHeart().average20s()))) {
-                                double newSpeed = std::min(currentSpeed + step, maxSpeed);
-                                qDebug() << QStringLiteral("TREADMILL PID HR - PUSHY triggered, INCREASING speed from")
-                                         << currentSpeed << QStringLiteral("to") << newSpeed;
-                                ((treadmill *)bluetoothManager->device())
-                                    ->changeSpeedAndInclination(
-                                        newSpeed,
-                                        ((treadmill *)bluetoothManager->device())->currentInclination().value());
+                            (useInclinationPid || currentSpeed > minSpeed)) {
+                            if (adjustTreadmillPidHeartRate(false, minSpeed, maxSpeed, QStringLiteral("HR above maximum"))) {
                                 pid_heart_zone_small_inc_counter = 0;
+                            }
+                        } else if (hrmin > bluetoothManager->device()->currentHeart().average20s() &&
+                                   (useInclinationPid || currentSpeed < maxSpeed)) {
+                            if (adjustTreadmillPidHeartRate(true, minSpeed, maxSpeed, QStringLiteral("HR below minimum"))) {
+                                pid_heart_zone_small_inc_counter = 0;
+                            }
+                        } else if ((useInclinationPid || currentSpeed < maxSpeed) &&
+                                   hrmax >= bluetoothManager->device()->currentHeart().average20s() && trainprogram_pid_pushy) {
+                            const double hrDistance = fabs(hrmax - bluetoothManager->device()->currentHeart().average20s());
+                            const double threshold = hrDistance > 0.0 ? (30.0 / hrDistance) : 30.0;
+                            qDebug() << QStringLiteral("TREADMILL PID HR - PUSHY mode, counter:") << pid_heart_zone_small_inc_counter
+                                     << QStringLiteral("threshold:") << threshold;
+                            pid_heart_zone_small_inc_counter++;
+                            if (pid_heart_zone_small_inc_counter > threshold) {
+                                if (adjustTreadmillPidHeartRate(true, minSpeed, maxSpeed, QStringLiteral("pushy increase"))) {
+                                    pid_heart_zone_small_inc_counter = 0;
+                                }
                             }
                         } else {
                             qDebug() << QStringLiteral("TREADMILL PID HR - No action taken (in zone or at limits)");
@@ -8626,12 +10058,13 @@ void homeform::update() {
                                      QString::number(bluetoothManager->device()->wattKg().max(), 'f', 1));
 
                         qDebug() << "tts" << s;
-                        m_speech.say(s);
+                        speak(s);
                     } else if (bluetoothManager->device()->deviceType() == TREADMILL &&
                                bluetoothManager->device()->currentSpeed().value() != tts_speed_played &&
                                settings.value(QZSettings::tts_act_speed, QZSettings::default_tts_act_speed).toBool()) {
                         tts_speed_played = bluetoothManager->device()->currentSpeed().value();
                         QString s;
+                        //: Text-to-speech: spoken before the new speed value, e.g. "speed changed to" + "12.5" + " kilometers per hour". Must read naturally when the number follows.
                         s.append((description ? tr("speed changed to") : "") +
                                  (!miles ? QString::number(bluetoothManager->device()->currentSpeed().value(), 'f', 1) +
                                                (description ? tr(" kilometers per hour") : "")
@@ -8640,14 +10073,14 @@ void homeform::update() {
                                                            'f', 1)) +
                                  (description ? tr(" miles per hour") : ""));
                         qDebug() << "tts" << s;
-                        m_speech.say(s);
+                        speak(s);
                     }
                 }
             }
 
             bool treadmill_direct_distance = settings.value(QZSettings::treadmill_direct_distance, QZSettings::default_treadmill_direct_distance).toBool();
             double distance1s = 0;
-            if (treadmill_direct_distance) {
+            if (treadmill_direct_distance || qobject_cast<fitshowrower *>(bluetoothManager->device())) {
                 distance1s = bluetoothManager->device()->odometer();
             } else {
                 if(bluetoothManager->device()->currentSpeed().value() > 0 && !isinf(bluetoothManager->device()->currentSpeed().value()))
@@ -8921,6 +10354,8 @@ bool homeform::startTrainingProgramFromFile(const QString &filePath) {
         return false;
     }
     trainprogram_open_clicked(QUrl::fromLocalFile(localPath));
+    if (trainProgram && trainProgram->isFitWorkout)
+        return !trainProgram->loadedRows.isEmpty() && trainProgram->fitWorkoutMatchesDevice();
     return true;
 }
 
@@ -8973,8 +10408,33 @@ void homeform::handleAndroidDocumentPicked(int requestCode, const QString &local
         importFitFilesToHistory(localPath.split(QLatin1Char('\n'), Qt::SkipEmptyParts));
         return;
     }
+    if (requestCode == AndroidDocumentPickerRestoreFolderRequestCode) {
+        // the pass is over: the progress the Java side passed before this result goes away
+        setFolderRestoreProgress(0, 0);
+        const int restored = restoredFileCount(localPath);
+        qDebug() << "files of a previous install restored:" << restored;
+        const bool quiet = m_folderRestoreQuiet;
+        m_folderRestoreQuiet = false;
+        // the picker may have saved a grant on the QZ folder: the restore buttons go
+        updateQzFolderGrantSaved();
+        if (restored > 0) {
+            setToastRequested(tr("Files of a previous installation restored: %1.").arg(restored));
+        } else if (!quiet) {
+            // nothing or only deletion markers (.deleted_) restored: the user asked, so say so
+            setToastRequested(tr("No files of a previous installation were found."));
+        } else if (quiet && qzFolderHasLockedFiles()) {
+            // the saved grant restored nothing (folder moved or renamed): the user picks it again
+            emit folderRestoreOfferRequested();
+        }
+        // nothing changed in the folders: the lists keep their place
+        if (!localPath.isEmpty()) {
+            emit folderFilesRestored();
+        }
+        return;
+    }
     if (localPath.isEmpty()) {
         qWarning() << "Android document picker returned empty local path for request code" << requestCode;
+        setToastRequested(tr("The file could not be copied to the QZ folder."));
         return;
     }
 
@@ -9048,7 +10508,9 @@ void homeform::importFitFile(const QUrl &fileUrl) {
 // Android 14+, ddb.sqlite in Documents/QZ belongs to the previous install: it can be neither
 // opened nor removed nor replaced. A new database is then kept next to it (ddb-1.sqlite, ...)
 // and filled again from the .fit files; once a folder import has removed the old ddb.sqlite,
-// the next start goes back to that name and drops the spare ones.
+// the next start goes back to that name and drops the spare ones. A spare left by an earlier
+// install is locked the same way, so with every name taken the database goes to the private
+// folder of the app instead.
 QString homeform::historyDatabasePath() {
     const QString dir = getWritableAppDir();
     const QString mainPath = dir + QStringLiteral("ddb.sqlite");
@@ -9066,27 +10528,188 @@ QString homeform::historyDatabasePath() {
         }
     }
     if (chosen.isEmpty()) {
-        return mainPath;
+        const QString privateDir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+        QDir().mkpath(privateDir);
+        const QString privatePath = privateDir + QStringLiteral("/ddb.sqlite");
+        m_historyDatabaseIsNew = QFileInfo(privatePath).size() == 0;
+        qDebug() << "history database:" << privatePath << "new:" << m_historyDatabaseIsNew
+                 << "(every name in the QZ folder is taken)";
+        return privatePath;
     }
     if (chosen == mainPath) {
         QDirIterator spare(dir, QStringList() << QStringLiteral("ddb-*.sqlite*"), QDir::Files);
         while (spare.hasNext()) {
             QFile::remove(spare.next());
         }
+        const QString privatePath =
+            QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/ddb.sqlite");
+        QFile::remove(privatePath + QStringLiteral("-journal"));
+        QFile::remove(privatePath);
     }
     qDebug() << "history database:" << chosen << "new:" << m_historyDatabaseIsNew;
     return chosen;
+}
+
+// After a reinstall (Android 14+) the files a previous install left in the QZ folder still
+// answer to their names but cannot be opened, and the folder lists leave them out. The bundled
+// programs and GPX routes, always copied at the first start, show it: one of them (or a
+// deletion marker of one) that exists and does not open belongs to a previous install.
+// Settings files and profiles have no bundled ones; the same restore pass takes them along.
+bool homeform::qzFolderHasLockedFiles() {
+#ifdef Q_OS_ANDROID
+    const QString trainingDir = getWritableAppDir() + QStringLiteral("training/");
+    QStringList paths;
+    QDirIterator itZwo(QStringLiteral(":/zwo/"));
+    while (itZwo.hasNext()) {
+        itZwo.next();
+        paths << trainingDir + itZwo.fileName() << trainingDir + QStringLiteral(".deleted_") + itZwo.fileName();
+    }
+    const QString gpxDir = getWritableAppDir() + QStringLiteral("gpx/");
+    QDirIterator itGpx(QStringLiteral(":/gpx/"));
+    while (itGpx.hasNext()) {
+        itGpx.next();
+        paths << gpxDir + itGpx.fileName() << gpxDir + QStringLiteral(".deleted_") + itGpx.fileName();
+    }
+    for (const QString &path : paths) {
+        QFile file(path);
+        if (file.exists() && !file.open(QIODevice::ReadOnly)) {
+            qDebug() << "QZ folder: file of a previous install" << path;
+            return true;
+        }
+    }
+#endif
+    return false;
+}
+
+bool homeform::startFolderRestore(bool allowPicker) {
+#ifdef Q_OS_ANDROID
+    QAndroidJniObject javaDestinationDir = QAndroidJniObject::fromString(getWritableAppDir());
+    const jboolean started = QtAndroid::androidActivity().callMethod<jboolean>(
+        "openRestoreFolderPicker", "(ILjava/lang/String;Z)Z", AndroidDocumentPickerRestoreFolderRequestCode,
+        javaDestinationDir.object<jstring>(), static_cast<jboolean>(allowPicker));
+    if (clearAndroidJniException("CustomQtActivity.openRestoreFolderPicker")) {
+        return false;
+    }
+    return started;
+#else
+    Q_UNUSED(allowPicker)
+    return false;
+#endif
+}
+
+void homeform::updateQzFolderGrantSaved() {
+#ifdef Q_OS_ANDROID
+    const jboolean saved = QtAndroid::androidActivity().callMethod<jboolean>("hasQzFolderGrant", "()Z");
+    if (clearAndroidJniException("CustomQtActivity.hasQzFolderGrant")) {
+        return;
+    }
+    // the same choice of folder as getWritableAppDir(); before Android 11 the files of a
+    // previous install stay readable, and the folder in Android/data goes away with the app
+    QSettings settings;
+    const bool documentsFolder =
+        settings.value(QZSettings::android_documents_folder, QZSettings::default_android_documents_folder).toBool() ||
+        QOperatingSystemVersion::current() >= QOperatingSystemVersion(QOperatingSystemVersion::Android, 14);
+    const bool restorable = documentsFolder && QtAndroid::androidSdkVersion() >= 30;
+    if (m_qzFolderGrantSaved != static_cast<bool>(saved) || m_qzFolderRestorable != restorable) {
+        m_qzFolderGrantSaved = saved;
+        m_qzFolderRestorable = restorable;
+        emit qzFolderGrantSavedChanged();
+    }
+#endif
+}
+
+// restored files among the paths, one per line, that the Java side passes; deletion markers
+// of programs (.deleted_<name>) are restored too, but are not files the user sees
+int homeform::restoredFileCount(const QString &paths) {
+    int restored = 0;
+    for (const QString &path : paths.split(QLatin1Char('\n'), Qt::SkipEmptyParts)) {
+        if (!QFileInfo(path).fileName().startsWith(QLatin1Char('.'))) {
+            restored++;
+        }
+    }
+    return restored;
+}
+
+// A copy that an earlier restore left under its temporary name (the old file already removed)
+// takes its real name; this needs no folder grant, so it runs on every visit of a list.
+void homeform::recoverFolderRestoreCopies() {
+#ifdef Q_OS_ANDROID
+    QAndroidJniObject javaDirectory = QAndroidJniObject::fromString(getWritableAppDir());
+    const QAndroidJniObject recovered = QtAndroid::androidActivity().callObjectMethod(
+        "recoverFolderRestoreCopies", "(Ljava/lang/String;)Ljava/lang/String;", javaDirectory.object<jstring>());
+    if (clearAndroidJniException("CustomQtActivity.recoverFolderRestoreCopies") || !recovered.isValid()) {
+        return;
+    }
+    const QString paths = recovered.toString();
+    if (paths.isEmpty()) {
+        return;
+    }
+    const int restored = restoredFileCount(paths);
+    qDebug() << "files of a previous install recovered from temporary copies:" << restored;
+    if (restored > 0) {
+        setToastRequested(tr("Files of a previous installation restored: %1.").arg(restored));
+    }
+    emit folderFilesRestored();
+#endif
+}
+
+void homeform::folderPageOpened() {
+    // the grant may have come or gone with the workout history recovery: it takes the same grant,
+    // and gives it back when an import through it finds no workout in the QZ folder
+    const bool hadGrant = m_qzFolderGrantSaved;
+    updateQzFolderGrantSaved();
+    recoverFolderRestoreCopies();
+    if (!m_qzFolderRestorable) {
+        return;
+    }
+    // a grant given elsewhere since the last visit hides the restore button, so the folders
+    // are checked once more, quietly; a grant from this restore is already known here
+    const bool grantNew = m_qzFolderGrantSaved && !hadGrant;
+    if (m_folderRestoreTried && !grantNew) {
+        return;
+    }
+    m_folderRestoreTried = true;
+    const bool lockedFiles = qzFolderHasLockedFiles();
+    // with a saved grant the folders are checked even when no bundled file shows a previous
+    // install: files of the user alone cannot be told from the file API
+    m_folderRestoreQuiet = true;
+    if (startFolderRestore(false)) {
+        return;
+    }
+    m_folderRestoreQuiet = false;
+    if (lockedFiles) {
+        emit folderRestoreOfferRequested();
+    }
+}
+
+void homeform::offerFolderRestore() {
+    // the quiet restore of this visit is still running: it reports what it restored itself
+    if (m_folderRestoreQuiet) {
+        qDebug() << "QZ folder: a restore is running, no question";
+        return;
+    }
+    emit folderRestoreOfferRequested();
+}
+
+void homeform::restoreFolderFiles() {
+    m_folderRestoreQuiet = false;
+    startFolderRestore(true);
 }
 
 bool homeform::startFitFolderImport(bool allowPicker) {
 #ifdef Q_OS_ANDROID
     // the old database can be removed only through the folder grant
     const bool removeOldDatabase = m_historyDatabasePath != getWritableAppDir() + QStringLiteral("ddb.sqlite");
+    // the spare database in use sits among the old ones and must survive their removal
+    const QFileInfo database(m_historyDatabasePath);
+    const QString keepDatabase =
+        database.absolutePath() + QStringLiteral("/") == getWritableAppDir() ? database.fileName() : QString();
     QAndroidJniObject javaDestinationDir = QAndroidJniObject::fromString(getWritableAppDir() + QStringLiteral("fit/"));
+    QAndroidJniObject javaKeepDatabase = QAndroidJniObject::fromString(keepDatabase);
     const jboolean started = QtAndroid::androidActivity().callMethod<jboolean>(
-        "openFitFolderPicker", "(ILjava/lang/String;ZZ)Z", AndroidDocumentPickerFitFolderRequestCode,
+        "openFitFolderPicker", "(ILjava/lang/String;ZLjava/lang/String;Z)Z", AndroidDocumentPickerFitFolderRequestCode,
         javaDestinationDir.object<jstring>(), static_cast<jboolean>(removeOldDatabase),
-        static_cast<jboolean>(allowPicker));
+        javaKeepDatabase.object<jstring>(), static_cast<jboolean>(allowPicker));
     if (clearAndroidJniException("CustomQtActivity.openFitFolderPicker")) {
         return false;
     }
@@ -9176,6 +10799,21 @@ void homeform::importFitFilesToHistory(const QStringList &files) {
     QMetaObject::invokeMethod(fitProcessor, "importFiles", Qt::QueuedConnection, Q_ARG(QStringList, files));
 }
 
+// On Windows a leading dot does not hide a file, only the hidden attribute does: without it the
+// list of programs shows the deletion markers (.deleted_<name>.zwo matches *.zwo)
+void homeform::hideDeletionMarker(const QString &markerPath) {
+#ifdef Q_OS_WIN
+    const QString nativePath = QDir::toNativeSeparators(markerPath);
+    const wchar_t *path = reinterpret_cast<const wchar_t *>(nativePath.utf16());
+    const DWORD attributes = GetFileAttributesW(path);
+    if (attributes != INVALID_FILE_ATTRIBUTES && !(attributes & FILE_ATTRIBUTE_HIDDEN)) {
+        SetFileAttributesW(path, attributes | FILE_ATTRIBUTE_HIDDEN);
+    }
+#else
+    Q_UNUSED(markerPath)
+#endif
+}
+
 bool homeform::deleteTrainingProgramFile(const QString &fileUrl) {
     if (fileUrl.isEmpty()) {
         return false;
@@ -9208,6 +10846,7 @@ bool homeform::deleteTrainingProgramFile(const QString &fileUrl) {
     if (markerFile.open(QIODevice::WriteOnly)) {
         markerFile.write("This file was intentionally deleted by the user");
         markerFile.close();
+        hideDeletionMarker(markerFile.fileName());
     }
     return true;
 }
@@ -9228,6 +10867,25 @@ void homeform::trainprogram_open_clicked(const QUrl &fileName) {
             }
 
             trainProgram = trainprogram::load(file.fileName(), bluetoothManager, file.fileName().right(3).toUpper());
+            if (trainProgram->isFitWorkout) {
+                const bool matchesDevice = trainProgram->fitWorkoutMatchesDevice();
+                // A known incompatible sport is only exposed after a successful decode, so keep
+                // that valid FIT too: the editor can read it without controlling the current device.
+                if (!trainProgram->loadedRows.isEmpty() || !matchesDevice) {
+                    const QString savedFit = workoutimport::keepFitInTrainingFolder(
+                        file.fileName(), getWritableAppDir() + QStringLiteral("training/"));
+                    if (savedFit.isEmpty()) {
+                        setToastRequested(tr("The workout was opened but could not be saved."));
+                    } else {
+                        emit folderFilesRestored();
+                    }
+                }
+                if (!matchesDevice) {
+                    setToastRequested(tr("This workout sport does not match the connected device."));
+                } else if (trainProgram->loadedRows.isEmpty()) {
+                    setToastRequested(tr("The workout file could not be opened."));
+                }
+            }
 
             QString movieName = file.fileName().left(file.fileName().length() - 3) + "mp4";
             if (QFile::exists(movieName)) {
@@ -9244,7 +10902,7 @@ void homeform::trainprogram_open_clicked(const QUrl &fileName) {
                 trainingProgram()->setVideoAvailable(false);
             }
 
-            stravaWorkoutName = QFileInfo(file.fileName()).baseName();
+            stravaWorkoutName = QFileInfo(file.fileName()).completeBaseName();
             stravaPelotonInstructorName = QStringLiteral("");
             emit workoutNameChanged(workoutName());
             emit instructorNameChanged(instructorName());
@@ -9252,6 +10910,7 @@ void homeform::trainprogram_open_clicked(const QUrl &fileName) {
             QSettings settings;
             if (settings.value(QZSettings::top_bar_enabled, QZSettings::default_top_bar_enabled).toBool()) {
                 m_info = workoutName();
+                m_infoFoundDevice.clear();
                 emit infoChanged(m_info);
             }
         }
@@ -9262,6 +10921,11 @@ void homeform::trainprogram_open_clicked(const QUrl &fileName) {
 
 void homeform::trainprogram_autostart_requested() {
     qDebug() << QStringLiteral("trainprogram_autostart_requested");
+    // Do not autostart a rejected FIT or one for a different sport.
+    // Preserve the existing behavior for all other workout formats.
+    if (trainProgram && trainProgram->isFitWorkout &&
+        (trainProgram->loadedRows.isEmpty() || !trainProgram->fitWorkoutMatchesDevice()))
+        return;
 
     bluetoothdevice *dev = nullptr;
     if (bluetoothManager) {
@@ -9269,10 +10933,11 @@ void homeform::trainprogram_autostart_requested() {
     }
 
     if (dev && !dev->isPaused()) {
-        // Device is running, call Start() twice (pause then start)
-        QMetaObject::invokeMethod(this, "Start", Qt::QueuedConnection);
+        // Pause and resume QZ to start the program, without sending STOP/START
+        // commands to the physical device (Domyos ellipticals lose console telemetry).
+        QMetaObject::invokeMethod(this, [this]() { Start_inner(false); }, Qt::QueuedConnection);
         QThread::msleep(200);
-        QMetaObject::invokeMethod(this, "Start", Qt::QueuedConnection);
+        QMetaObject::invokeMethod(this, [this]() { Start_inner(false); }, Qt::QueuedConnection);
     } else {
         // Device is paused/stopped, call Start() once
         QMetaObject::invokeMethod(this, "Start", Qt::QueuedConnection);
@@ -9425,6 +11090,7 @@ void homeform::trainprogram_zwo_loaded(const QString &s) {
                     return;
                 }
                 m_info = workoutName();
+                m_infoFoundDevice.clear();
                 emit infoChanged(m_info);
             }
         }
@@ -9623,7 +11289,8 @@ void homeform::fit_save_clicked() {
         }
         
         qfit::save(filename, Session, dev->deviceType(),
-                   qobject_cast<m3ibike *>(dev) ? QFIT_PROCESS_DISTANCENOISE : QFIT_PROCESS_NONE,
+                   qobject_cast<m3ibike *>(dev) ? QFIT_PROCESS_DISTANCENOISE :
+                   (qobject_cast<fitshowrower *>(dev) ? QFIT_PROCESS_SESSION_DISTANCE : QFIT_PROCESS_NONE),
                    stravaPelotonWorkoutType, workoutName, dev->bluetoothDevice.name(),
                    workoutSource, pelotonWorkoutId, pelotonUrl, trainingProgramFile,
                    m_workoutRpe, m_workoutFeel);
@@ -9640,6 +11307,22 @@ void homeform::fit_save_clicked() {
 #endif
 
         QSettings settings;
+
+        // The first workout with a minute of data ends the first-setup log (startFirstSetupLog()), from the next
+        // start: the log is set up once per run. Session gets a line per second
+        if (settings.value(QZSettings::log_debug_first_setup, QZSettings::default_log_debug_first_setup).toBool()) {
+            int secondsWithData = 0;
+            for (const SessionLine &line : Session) {
+                if (line.speed > 0 || line.watt > 0 || line.cadence > 0) {
+                    secondsWithData++;
+                }
+            }
+            if (secondsWithData >= 60) {
+                qDebug() << "first-setup debug log: workout with data saved, off from the next start";
+                settings.setValue(QZSettings::log_debug_first_setup, false);
+            }
+        }
+
         if (!settings.value(QZSettings::strava_accesstoken, QZSettings::default_strava_accesstoken)
                  .toString()
                  .isEmpty()) {
@@ -9685,8 +11368,10 @@ void homeform::gpx_open_clicked(const QUrl &fileName) {
 
     QFile file(QQmlFile::urlToLocalFileOrQrc(fileName));
 
-    stravaWorkoutName = QFileInfo(file.fileName()).baseName();
+    stravaWorkoutName = QFileInfo(file.fileName()).completeBaseName();
+    emit workoutNameChanged(workoutName());
     if (!file.fileName().isEmpty()) {
+        bool hasRouteSegments = false;
         {
             if (trainProgram) {
 
@@ -9751,10 +11436,15 @@ void homeform::gpx_open_clicked(const QUrl &fileName) {
                 emit videoPathChanged(movieFileName);
                 setVideoIconVisible(true);
             }
+            hasRouteSegments = !list.isEmpty();
             trainProgram = new trainprogram(list, bluetoothManager, nullptr, nullptr, videoIconVisible());
         }
 
         trainProgramSignals();
+        if (hasRouteSegments) {
+            // Use the same QZ-only pause/resume as Start Workout, without stopping the equipment.
+            trainprogram_autostart_requested();
+        }
     }
 }
 
@@ -9811,6 +11501,12 @@ QStringList homeform::bluetoothDevices() {
     QStringList r;
     r.append(QStringLiteral("Disabled"));
     r.append(QStringLiteral("Wifi"));
+
+    // Include network-discovered DIRCON equipment alongside Bluetooth devices.
+    if (bluetoothManager) {
+        for (const DirconDeviceInfo &dev : bluetoothManager->dirconDevices())
+            r.append(dev.displayName);
+    }
 
     // Collect named devices and sort by RSSI descending (strongest signal first)
     QList<QBluetoothDeviceInfo> sorted;
@@ -9894,7 +11590,7 @@ void homeform::strava_refreshtoken() {
 
     // oops, no dice
     if (reply->error() != 0) {
-        qDebug() << QStringLiteral("Got error") << reply->errorString().toStdString().c_str();
+        qDebug() << QStringLiteral("Got error") << qUtf8Printable(reply->errorString());
         setToastRequested(QObject::tr("Strava Auth Failed!"));
         return;
     }
@@ -10012,7 +11708,7 @@ bool homeform::strava_upload_file(const QByteArray &data, const QString &remoten
     QHttpPart externalIdPart;
     externalIdPart.setHeader(QNetworkRequest::ContentDispositionHeader,
                              QVariant(QStringLiteral("form-data; name=\"external_id\"")));
-    externalIdPart.setBody(filename.toStdString().c_str());
+    externalIdPart.setBody(filename.toUtf8());
     multiPart->append(externalIdPart);
 
     QHttpPart filePart;
@@ -10597,6 +12293,310 @@ void homeform::echelon_dismiss_enable_prompt() {
     setEchelonEnablePromptRequested(false);
 }
 
+void homeform::backgroundNetworkLost() {
+#ifdef Q_OS_ANDROID
+    QSettings settings;
+    if (settings.value(QZSettings::android_notification_v2, QZSettings::default_android_notification_v2).toBool() ||
+        settings.value(QZSettings::android_notification_prompt_disabled,
+                       QZSettings::default_android_notification_prompt_disabled)
+            .toBool()) {
+        return;
+    }
+    qDebug() << "backgroundNetworkLost: Android notification prompt on resume";
+    if (QGuiApplication::applicationState() == Qt::ApplicationActive) {
+        setAndroidNotificationPromptRequested(true);
+    } else {
+        m_androidNotificationPromptPending = true;
+    }
+#endif
+}
+
+void homeform::android_notification_prompt_enable() {
+    setAndroidNotificationPromptRequested(false);
+#ifdef Q_OS_ANDROID
+    QSettings settings;
+    settings.setValue(QZSettings::android_notification_v2, true);
+    android_notification_apply(true);
+    setToastRequested(QObject::tr("Android notification enabled"));
+#endif
+}
+
+void homeform::android_notification_apply(bool enabled) {
+#ifdef Q_OS_ANDROID
+    if (enabled) {
+        // same call bluetooth.cpp makes at startup: QZ is in the foreground now, so the service can
+        // start right away and the running workout doesn't need a restart
+        //: Android notification: title shown while QZ works in the background.
+        QAndroidJniObject javaNotification = QAndroidJniObject::fromString(tr("QZ is running"));
+        QAndroidJniObject::callStaticMethod<void>(
+            "org/cagnulen/qdomyoszwift/NotificationClient", "notify", "(Landroid/content/Context;Ljava/lang/String;)V",
+            QtAndroid::androidContext().object(), javaNotification.object<jstring>());
+    } else {
+        QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/NotificationClient", "hide", "()V");
+    }
+#else
+    Q_UNUSED(enabled);
+#endif
+}
+
+// Android 16 and newer: the text of the Live Update chip for a metric of bluetoothdevice::metrics() - the number
+// and a short unit, only the number when both do not fit in the 7 characters suggested for the chip text. The time
+// metrics as "mm:ss" or "h:mm:ss"; no value (no heart rate sensor, speed 0) - the workout time. Never empty: without a
+// text AOSP shows the stopwatch, but OxygenOS (Live Alerts) shows the notification title, cut
+QString homeform::androidLiveUpdateChipText(bluetoothdevice *device, const QString &metric, bool miles) {
+    const int chipLength = 7;
+    const double unitConversion = miles ? 0.621371 : 1.0;
+    auto timeText = [](const QTime &time) {
+        return time.toString(time.hour() > 0 ? QStringLiteral("h:mm:ss") : QStringLiteral("mm:ss"));
+    };
+    QString number;
+    QString withUnit;
+    if (metric == QLatin1String("Elapsed")) {
+        number = timeText(device->elapsedTime());
+    } else if (metric == QLatin1String("Moving Time")) {
+        number = timeText(device->movingTime());
+    } else if (metric == QLatin1String("Lap Elapsed")) {
+        number = timeText(device->lapElapsedTime());
+    } else if (metric == QLatin1String("Date Time")) {
+        number = QTime::currentTime().toString(QStringLiteral("HH:mm"));
+    } else if (metric == QLatin1String("Heart Rate")) {
+        const double heart = device->currentHeart().value();
+        if (heart > 0) {
+            number = QString::number(heart, 'f', 0);
+            withUnit = tr("%1 bpm").arg(number);
+        }
+    } else if (metric == QLatin1String("Watt") || metric == QLatin1String("AVG Watt")) {
+        const double watts =
+            metric == QLatin1String("Watt") ? device->wattsMetric().value() : device->wattsMetric().average();
+        if (watts > 0) {
+            number = QString::number(watts, 'f', 0);
+            withUnit = tr("%1 W").arg(number);
+        }
+    } else if (metric == QLatin1String("Speed")) {
+        const double speed = device->currentSpeed().value() * unitConversion;
+        if (speed > 0) {
+            number = QString::number(speed, 'f', 1);
+            withUnit = miles ? tr("%1 mph").arg(number) : tr("%1 km/h").arg(number);
+        }
+    } else if (metric == QLatin1String("Odometer")) {
+        const double distance = device->odometer() * unitConversion;
+        if (distance > 0) {
+            number = QString::number(distance, 'f', 2);
+            withUnit = miles ? tr("%1 mi").arg(number) : tr("%1 km").arg(number);
+        }
+    } else if (metric == QLatin1String("Pace")) {
+        if (device->currentSpeed().value() > 0) {
+            const QTime pace = device->currentPace();
+            number = pace.toString(pace.hour() > 0 ? QStringLiteral("h:mm:ss") : QStringLiteral("m:ss"));
+        }
+    } else {
+        // the rest as their tiles show them (filled for each kind of machine by update(), a second behind): the
+        // machine's own value (metricValueForSetting() is 0 for most of them on a treadmill or a rower)
+        DataObject *tile = nullptr;
+        if (metric == QLatin1String("Inclination"))
+            tile = inclination;
+        else if (metric == QLatin1String("Cadence"))
+            tile = cadence;
+        else if (metric == QLatin1String("Elevation"))
+            tile = elevation;
+        else if (metric == QLatin1String("Calories"))
+            tile = calories;
+        else if (metric == QLatin1String("Resistance"))
+            tile = resistance;
+        else if (metric == QLatin1String("Weight Loss"))
+            tile = weightLoss;
+        else if (metric == QLatin1String("FTP"))
+            tile = ftp;
+        else if (metric == QLatin1String("Fan"))
+            tile = fan;
+        else if (metric == QLatin1String("Jouls"))
+            tile = jouls;
+        else if (metric == QLatin1String("Peloton Offset"))
+            tile = peloton_offset;
+        else if (metric == QLatin1String("Peloton Resistance"))
+            tile = peloton_resistance;
+        else if (metric == QLatin1String("Target Resistance"))
+            tile = target_resistance;
+        else if (metric == QLatin1String("Target Peloton Resistance"))
+            tile = target_peloton_resistance;
+        else if (metric == QLatin1String("Target Cadence"))
+            tile = target_cadence;
+        else if (metric == QLatin1String("Target Power"))
+            tile = target_power;
+        else if (metric == QLatin1String("Gear"))
+            tile = gears;
+        else if (metric == QLatin1String("Watt/Kg"))
+            tile = wattKg;
+        if (tile) {
+            // the tile text, its number the part before the first space ("12 sec."); 0 or no number - no value
+            const QString text = tile->value().trimmed();
+            const int space = text.indexOf(QLatin1Char(' '));
+            const QString first = space > 0 ? text.left(space) : text;
+            bool isNumber = false;
+            const double value = first.toDouble(&isNumber);
+            if (isNumber && value != 0) {
+                number = first;
+                withUnit = text;
+            }
+        }
+    }
+    if (!withUnit.isEmpty() && withUnit.length() <= chipLength)
+        return withUnit;
+    if (number.isEmpty())
+        return timeText(device->elapsedTime());
+    return number;
+}
+
+void homeform::updateAndroidNotification(QSettings &settings) {
+#ifdef Q_OS_ANDROID
+    if (!settings.value(QZSettings::android_notification_v2, QZSettings::default_android_notification_v2).toBool())
+        return;
+    // the live line replaces "QZ is running" only while a machine is known; when it goes away, the plain title
+    // comes back instead of the last values
+    bluetoothdevice *device = bluetoothManager ? bluetoothManager->device() : nullptr;
+    if (!device) {
+        if (!androidNotificationLastTitle.isEmpty()) {
+            androidNotificationLastTitle.clear();
+            androidNotificationLastText.clear();
+            androidNotificationLastChip.clear();
+            //: Android notification: title shown while QZ works in the background.
+            QAndroidJniObject javaTitle = QAndroidJniObject::fromString(tr("QZ is running"));
+            // no machine, no workout: no Live Update chip (null)
+            QAndroidJniObject::callStaticMethod<void>(
+                "org/cagnulen/qdomyoszwift/NotificationClient", "update",
+                "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;JZLjava/lang/String;)V",
+                QtAndroid::androidContext().object(), javaTitle.object<jstring>(), javaTitle.object<jstring>(),
+                static_cast<jlong>(0), static_cast<jboolean>(false), static_cast<jstring>(nullptr));
+        }
+        return;
+    }
+
+    const QDateTime now = QDateTime::currentDateTime();
+    const QTime elapsedTime = device->elapsedTime();
+    const int elapsedSeconds = QTime(0, 0).secsTo(elapsedTime);
+    if (elapsedSeconds != androidNotificationElapsedSeen) {
+        androidNotificationElapsedSeen = elapsedSeconds;
+        androidNotificationElapsedChanged = now;
+    }
+
+    // called every second by update(); the values are enough every other second
+    if (androidNotificationLastPost.isValid() && androidNotificationLastPost.msecsTo(now) < 1900)
+        return;
+
+    // the workout time can stand still while the workout goes on (speed 0 without continuous_moving, the
+    // machine went silent): the system stopwatch would run on, so then the title shows the time instead
+    const bool clockRuns = !paused && !stopped && androidNotificationElapsedChanged.isValid() &&
+                           androidNotificationElapsedChanged.msecsTo(now) < 3000;
+    const QString separator = QStringLiteral(" ") + QChar(0x00B7) + QStringLiteral(" ");
+    QString name = device->bluetoothDevice.name().trimmed();
+    if (name.isEmpty())
+        name = QStringLiteral("QZ");
+    QString title = name + separator;
+    // stopped first: pause_on_start sets both paused and stopped before the first Start
+    if (stopped) {
+        //: Android notification: the workout is stopped (title: machine name, state, time)
+        title += tr("stopped");
+    } else if (paused) {
+        //: Android notification: the workout is paused (title: machine name, state, time)
+        title += tr("paused");
+    } else {
+        //: Android notification: the workout is going on (title: machine name, state; the system shows the time)
+        title += tr("in progress");
+    }
+    if (!clockRuns)
+        title += separator + elapsedTime.toString(elapsedTime.hour() > 0 ? QStringLiteral("h:mm:ss")
+                                                                          : QStringLiteral("mm:ss"));
+
+    const bool miles = settings.value(QZSettings::miles_unit, QZSettings::default_miles_unit).toBool();
+    const double unitConversion = miles ? 0.621371 : 1.0;
+    QStringList values;
+    const BLUETOOTH_TYPE type = device->deviceType();
+    const double watts = device->wattsMetric().value();
+    // machines that measure power show it also at 0 (paused); a treadmill only when it reports power
+    if (type == BIKE || type == ROWING || type == ELLIPTICAL || watts > 0) {
+        //: Android notification: power, %1 is the number
+        values << tr("%1 W").arg(QString::number(watts, 'f', 0));
+    }
+    const double heart = device->currentHeart().value();
+    if (heart > 0) {
+        //: Android notification: heart rate, %1 is the number
+        values << tr("%1 bpm").arg(QString::number(heart, 'f', 0));
+    }
+    const double speed = device->currentSpeed().value() * unitConversion;
+    if (speed > 0) {
+        const QString speedText = QString::number(speed, 'f', 1);
+        if (miles) {
+            //: Android notification: speed in miles per hour, %1 is the number
+            values << tr("%1 mph").arg(speedText);
+        } else {
+            //: Android notification: speed in kilometers per hour, %1 is the number
+            values << tr("%1 km/h").arg(speedText);
+        }
+    }
+    const QString distanceText = QString::number(device->odometer() * unitConversion, 'f', 2);
+    if (miles) {
+        //: Android notification: distance in miles, %1 is the number
+        values << tr("%1 mi").arg(distanceText);
+    } else {
+        //: Android notification: distance in kilometers, %1 is the number
+        values << tr("%1 km").arg(distanceText);
+    }
+    const QString text = values.join(separator);
+
+    // Android 16 and newer: a Live Update chip in the status bar during a workout, not before Start or after Stop.
+    // Its text: on pause the word, else the chosen metric, or the workout time without a value
+    const bool liveUpdate = !stopped;
+    QString chip;
+    if (stopped || QtAndroid::androidSdkVersion() < 36) {
+        // no chip text: nothing to compare - before Android 16 the chip does not exist, and a changing metric (the
+        // workout time without a value) would repost the same notification every update
+    } else if (paused) {
+        //: Android 16 Live Update: the status bar chip while the workout is paused. At most 7 characters, else the
+        //: chip shows only the icon
+        chip = tr("Paused");
+        if (chip.length() > 7)
+            chip.clear();
+    } else {
+        chip = androidLiveUpdateChipText(
+            device,
+            settings
+                .value(QZSettings::android_live_update_chip_metric, QZSettings::default_android_live_update_chip_metric)
+                .toString(),
+            miles);
+    }
+
+    // the stopwatch counts by itself, and a paused line does not change: post only when the text changes (the title
+    // tells stopped from the workout, so it covers the chip coming and going)
+    if (title == androidNotificationLastTitle && text == androidNotificationLastText &&
+        chip == androidNotificationLastChip)
+        return;
+    androidNotificationLastPost = now;
+    androidNotificationLastTitle = title;
+    androidNotificationLastText = text;
+    androidNotificationLastChip = chip;
+
+    QAndroidJniObject javaTitle = QAndroidJniObject::fromString(title);
+    QAndroidJniObject javaText = QAndroidJniObject::fromString(text);
+    QAndroidJniObject javaChip = QAndroidJniObject::fromString(chip);
+    QAndroidJniObject::callStaticMethod<void>(
+        "org/cagnulen/qdomyoszwift/NotificationClient", "update",
+        "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;JZLjava/lang/String;)V",
+        QtAndroid::androidContext().object(), javaTitle.object<jstring>(), javaText.object<jstring>(),
+        static_cast<jlong>(QTime(0, 0).msecsTo(elapsedTime)), static_cast<jboolean>(clockRuns),
+        liveUpdate ? javaChip.object<jstring>() : static_cast<jstring>(nullptr));
+#else
+    Q_UNUSED(settings);
+#endif
+}
+
+void homeform::android_notification_prompt_dismiss(bool dontAskAgain) {
+    setAndroidNotificationPromptRequested(false);
+    if (dontAskAgain) {
+        QSettings settings;
+        settings.setValue(QZSettings::android_notification_prompt_disabled, true);
+    }
+}
+
 bool homeform::isStravaLoggedIn() {
     QSettings settings;
     return !settings.value(QZSettings::strava_accesstoken, QZSettings::default_strava_accesstoken).toString().isEmpty();
@@ -10630,6 +12630,42 @@ bool homeform::isIntervalsICUUploadConfigured() {
     return settings.value(QZSettings::intervalsicu_upload_enabled, QZSettings::default_intervalsicu_upload_enabled).toBool() &&
            !settings.value(QZSettings::intervalsicu_accesstoken, QZSettings::default_intervalsicu_accesstoken).toString().isEmpty() &&
            !settings.value(QZSettings::intervalsicu_athlete_id, QZSettings::default_intervalsicu_athlete_id).toString().isEmpty();
+}
+
+void homeform::shareWorkoutFile(const QString &filePath) {
+    qDebug() << "shareWorkoutFile" << filePath;
+    const QString failed = tr("The FIT file of this workout could not be shared");
+#if defined(Q_OS_ANDROID)
+    // FitShare checks the file and says a failure with a toast of Android: the workout page is a
+    // WebView, which covers the toast of QML there
+    QAndroidJniObject jPath = QAndroidJniObject::fromString(filePath);
+    QAndroidJniObject jTitle = QAndroidJniObject::fromString(tr("Share FIT file"));
+    QAndroidJniObject jFailed = QAndroidJniObject::fromString(failed);
+    QAndroidJniObject::callStaticMethod<void>(
+        "org/cagnulen/qdomyoszwift/FitShare", "share",
+        "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V",
+        QtAndroid::androidContext().object(), jPath.object<jstring>(), jTitle.object<jstring>(),
+        jFailed.object<jstring>());
+    QAndroidJniEnvironment env;
+    if (env->ExceptionCheck()) {
+        env->ExceptionDescribe();
+        env->ExceptionClear();
+    }
+#else
+    if (filePath.isEmpty() || !QFile::exists(filePath)) {
+        qDebug() << "shareWorkoutFile: no such file";
+        setToastRequested(failed);
+        return;
+    }
+#if defined(Q_OS_IOS)
+#ifndef IO_UNDER_QT
+    lockscreen::shareFile(filePath.toUtf8().constData());
+#endif
+#else
+    // no share sheet on a computer: the folder of the file, to send it from there
+    QDesktopServices::openUrl(QUrl::fromLocalFile(QFileInfo(filePath).absolutePath()));
+#endif
+#endif
 }
 
 void homeform::uploadHistoricalWorkoutToStrava(const QString &filePath) {
@@ -10887,10 +12923,11 @@ void homeform::sendMail() {
     QSettings settings;
 
     bool miles = settings.value(QZSettings::miles_unit, QZSettings::default_miles_unit).toBool();
+    bool weight_kg_unit = settings.value(QZSettings::weight_kg_unit, QZSettings::default_weight_kg_unit).toBool();
     double unit_conversion = 1.0;
     double meter_feet_conversion = 1.0;
-    QString meter_feet_unit = QStringLiteral("meters");
-    QString weightLossUnit = QStringLiteral("Kg");
+    QString meter_feet_unit = tr("meters");
+    QString weightLossUnit = tr("Kg");
     double WeightLoss = 0;
 
     // TODO: add a condition to avoid sending mail when the user look at the chart while is riding
@@ -10907,11 +12944,15 @@ void homeform::sendMail() {
 
     if (miles) {
         unit_conversion = 0.621371; // clang, don't touch it!
-        weightLossUnit = QStringLiteral("Oz");
         meter_feet_conversion = 3.28084;
-        meter_feet_unit = QStringLiteral("feet");
+        meter_feet_unit = tr("feet");
     }
-    WeightLoss = (miles ? bluetoothManager->device()->weightLoss() * 35.274 : bluetoothManager->device()->weightLoss());
+    // same rule as the Weight Loss tile: ounces only when the weight is not shown in kg
+    if (miles && !weight_kg_unit) {
+        weightLossUnit = tr("Oz");
+    }
+    WeightLoss = ((miles && !weight_kg_unit) ? bluetoothManager->device()->weightLoss() * 35.274
+                                             : bluetoothManager->device()->weightLoss());
 
     // Now we create a MimeMessage object. This will be the email.
 
@@ -10936,7 +12977,7 @@ void homeform::sendMail() {
 
     MimeText *text = new MimeText;
 
-    QString textMessage = QStringLiteral("Great workout!\n\n");
+    QString textMessage = tr("Great workout!") + QStringLiteral("\n\n");
 
     if (pelotonHandler) {
         if (!pelotonHandler->current_ride_id.isEmpty()) {
@@ -10945,141 +12986,186 @@ void homeform::sendMail() {
                 QStringLiteral(" https://members.onepeloton.com/classes/cycling?modal=classDetailsModal&classId=") +
                 pelotonHandler->current_ride_id;
         }
+        if (!pelotonHandler->current_spotify_tracks.isEmpty()) {
+            textMessage += QStringLiteral("\n") + tr("Spotify songs:") + QStringLiteral("\n");
+            for (const QString &track : qAsConst(pelotonHandler->current_spotify_tracks)) {
+                textMessage += QStringLiteral("- ") + track + QStringLiteral("\n");
+            }
+        }
     }
 
     textMessage += '\n';
-    textMessage += QStringLiteral("Average Speed: ") +
-                   QString::number(bluetoothManager->device()->currentSpeed().average() * unit_conversion, 'f', 1) +
-                   QStringLiteral("\n");
-    textMessage += QStringLiteral("Max Speed: ") +
-                   QString::number(bluetoothManager->device()->currentSpeed().max() * unit_conversion, 'f', 1) +
-                   QStringLiteral("\n");
-    textMessage += QStringLiteral("Calories burned: ") +
-                   QString::number(bluetoothManager->device()->calories().value(), 'f', 0) + QStringLiteral("\n");
-    textMessage += QStringLiteral("Distance: ") +
-                   QString::number(bluetoothManager->device()->odometer() * unit_conversion, 'f', 1) +
-                   QStringLiteral("\n");
-    textMessage += QStringLiteral("Elevation Gain (") + meter_feet_unit + "): " +
-                   QString::number(bluetoothManager->device()->elevationGain().value() * meter_feet_conversion, 'f',
-                                   (miles ? 0 : 1)) +
-                   QStringLiteral("\n");
-    textMessage += QStringLiteral("Average Watt: ") +
-                   QString::number(bluetoothManager->device()->wattsMetric().average(), 'f', 0) + QStringLiteral("\n");
-    textMessage += QStringLiteral("Max Watt: ") +
-                   QString::number(bluetoothManager->device()->wattsMetric().max(), 'f', 0) + QStringLiteral("\n");
-    textMessage += QStringLiteral("Average Watt/Kg: ") +
-                   QString::number(bluetoothManager->device()->wattKg().average(), 'f', 1) + "\n";
+    // Workout summary for the user, in the app language. The technical lines below (QZ version, devices,
+    // debug log) stay in English: users forward this mail when they ask for support.
     textMessage +=
-        QStringLiteral("Max Watt/Kg: ") + QString::number(bluetoothManager->device()->wattKg().max(), 'f', 1) + "\n";
-    textMessage += QStringLiteral("Average Heart Rate: ") +
-                   QString::number(bluetoothManager->device()->currentHeart().average(), 'f', 0) + QStringLiteral("\n");
-    textMessage += QStringLiteral("Max Heart Rate: ") +
-                   QString::number(bluetoothManager->device()->currentHeart().max(), 'f', 0) + QStringLiteral("\n");
+        tr("Average Speed: %1")
+            .arg(QString::number(bluetoothManager->device()->currentSpeed().average() * unit_conversion, 'f', 1)) +
+        QStringLiteral("\n");
+    textMessage +=
+        tr("Max Speed: %1")
+            .arg(QString::number(bluetoothManager->device()->currentSpeed().max() * unit_conversion, 'f', 1)) +
+        QStringLiteral("\n");
+    textMessage +=
+        tr("Calories burned: %1").arg(QString::number(bluetoothManager->device()->calories().value(), 'f', 0)) +
+        QStringLiteral("\n");
+    textMessage +=
+        tr("Distance: %1").arg(QString::number(bluetoothManager->device()->odometer() * unit_conversion, 'f', 1)) +
+        QStringLiteral("\n");
+    textMessage += tr("Elevation Gain (%1): %2")
+                       .arg(meter_feet_unit,
+                            QString::number(bluetoothManager->device()->elevationGain().value() * meter_feet_conversion,
+                                            'f', (miles ? 0 : 1))) +
+                   QStringLiteral("\n");
+    textMessage +=
+        tr("Average Watt: %1").arg(QString::number(bluetoothManager->device()->wattsMetric().average(), 'f', 0)) +
+        QStringLiteral("\n");
+    textMessage += tr("Max Watt: %1").arg(QString::number(bluetoothManager->device()->wattsMetric().max(), 'f', 0)) +
+                   QStringLiteral("\n");
+    textMessage +=
+        tr("Average Watt/Kg: %1").arg(QString::number(bluetoothManager->device()->wattKg().average(), 'f', 1)) + "\n";
+    textMessage +=
+        tr("Max Watt/Kg: %1").arg(QString::number(bluetoothManager->device()->wattKg().max(), 'f', 1)) + "\n";
+    textMessage += tr("Average Heart Rate: %1")
+                       .arg(QString::number(bluetoothManager->device()->currentHeart().average(), 'f', 0)) +
+                   QStringLiteral("\n");
+    textMessage +=
+        tr("Max Heart Rate: %1").arg(QString::number(bluetoothManager->device()->currentHeart().max(), 'f', 0)) +
+        QStringLiteral("\n");
 
     for(int i=0; i<bluetoothManager->device()->maxHeartZone(); i++) {
-        textMessage += QStringLiteral("Heart Rate Z") + QString::number(i + 1) + QStringLiteral(": ") +
-                    QTime(0, 0, 0, 0).addSecs(bluetoothManager->device()->secondsForHeartZone(i)).toString("H:mm:ss") + QStringLiteral("\n");        
+        textMessage +=
+            tr("Heart Rate Z%1: %2")
+                .arg(
+                    QString::number(i + 1),
+                    QTime(0, 0, 0, 0).addSecs(bluetoothManager->device()->secondsForHeartZone(i)).toString("H:mm:ss")) +
+            QStringLiteral("\n");
     }
 
-    textMessage += QStringLiteral("Total Output: ") +
-                   QString::number(bluetoothManager->device()->jouls().max() / 1000.0, 'f', 0) + QStringLiteral("\n");
     textMessage +=
-        QStringLiteral("Elapsed Time: ") + bluetoothManager->device()->elapsedTime().toString() + QStringLiteral("\n");
+        tr("Total Output: %1").arg(QString::number(bluetoothManager->device()->jouls().max() / 1000.0, 'f', 0)) +
+        QStringLiteral("\n");
     textMessage +=
-        QStringLiteral("Moving Time: ") + bluetoothManager->device()->movingTime().toString() + QStringLiteral("\n");
-    textMessage += QStringLiteral("Weight Loss (") + weightLossUnit + "): " + QString::number(WeightLoss, 'f', 2) +
-                   QStringLiteral("\n");
+        tr("Elapsed Time: %1").arg(bluetoothManager->device()->elapsedTime().toString()) + QStringLiteral("\n");
+    textMessage +=
+        tr("Moving Time: %1").arg(bluetoothManager->device()->movingTime().toString()) + QStringLiteral("\n");
+    textMessage +=
+        tr("Weight Loss (%1): %2").arg(weightLossUnit, QString::number(WeightLoss, 'f', 2)) + QStringLiteral("\n");
     double vo2max = metric::calculateVO2Max(&Session);
     if(vo2max)
-        textMessage += QStringLiteral("Estimated VO2Max: ") + QString::number(vo2max, 'f', 0) +
-                   QStringLiteral("\n");
+        textMessage += tr("Estimated VO2Max: %1").arg(QString::number(vo2max, 'f', 0)) + QStringLiteral("\n");
     if(bluetoothManager->device()->deviceType() == BLUETOOTH_TYPE::TREADMILL) {
-        textMessage += QStringLiteral("Running Stress Score: ") + QString::number(((treadmill*)bluetoothManager->device())->runningStressScore(), 'f', 0) +
-                       QStringLiteral("\n");
+        textMessage +=
+            tr("Running Stress Score: %1")
+                .arg(QString::number(((treadmill *)bluetoothManager->device())->runningStressScore(), 'f', 0)) +
+            QStringLiteral("\n");
     }
+    // powerPeak() returns -1 when the workout is shorter than the window: such lines are left out
     double peak = metric::powerPeak(&Session, 5);
     double weightKg = settings.value(QZSettings::weight, QZSettings::default_weight).toFloat();
-    textMessage += QStringLiteral("5 Seconds Power: ") + QString::number(peak, 'f', 0) +
-                   QStringLiteral("W ") + QString::number(peak/weightKg, 'f', 1) + QStringLiteral("W/Kg\n");
+    if (peak >= 0) {
+        textMessage += tr("5 Seconds Power: %1W %2W/Kg")
+                           .arg(QString::number(peak, 'f', 0), QString::number(peak / weightKg, 'f', 1)) +
+                       QStringLiteral("\n");
+    }
     peak = metric::powerPeak(&Session, 60);
-    textMessage += QStringLiteral("1 Minute Power: ") + QString::number(peak, 'f', 0) +
-                   QStringLiteral("W ") + QString::number(peak/weightKg, 'f', 1) + QStringLiteral("W/Kg\n");
+    if (peak >= 0) {
+        textMessage += tr("1 Minute Power: %1W %2W/Kg")
+                           .arg(QString::number(peak, 'f', 0), QString::number(peak / weightKg, 'f', 1)) +
+                       QStringLiteral("\n");
+    }
     peak = metric::powerPeak(&Session, 5 * 60);
-    textMessage += QStringLiteral("5 Minutes Power: ") + QString::number(peak, 'f', 0) +
-                   QStringLiteral("W ") + QString::number(peak/weightKg, 'f', 1) + QStringLiteral("W/Kg\n");    
+    if (peak >= 0) {
+        textMessage += tr("5 Minutes Power: %1W %2W/Kg")
+                           .arg(QString::number(peak, 'f', 0), QString::number(peak / weightKg, 'f', 1)) +
+                       QStringLiteral("\n");
+    }
 
     // FTP
     double ftpSetting = settings.value(QZSettings::ftp, QZSettings::default_ftp).toDouble();
-    peak = (metric::powerPeak(&Session, 20 * 60) * 0.95) * 0.95;
-    textMessage += QStringLiteral("Estimated FTP: ") + QString::number(peak, 'f', 0) +
-                   QStringLiteral("W ");
-    if(peak > ftpSetting) {
-        textMessage += QStringLiteral(" FTP IMPROVED +") + QString::number(peak - ftpSetting, 'f', 0) +
-                       QStringLiteral("W!");
+    peak = metric::powerPeak(&Session, 20 * 60);
+    if (peak >= 0) {
+        peak = (peak * 0.95) * 0.95;
+        textMessage += tr("Estimated FTP: %1W").arg(QString::number(peak, 'f', 0)) + QStringLiteral(" ");
+        if (peak > ftpSetting) {
+            textMessage +=
+                QStringLiteral(" ") + tr("FTP IMPROVED +%1W!").arg(QString::number(peak - ftpSetting, 'f', 0));
+        }
+        textMessage += QStringLiteral("\n");
     }
-    textMessage += QStringLiteral("\n");
 
     if (bluetoothManager->device()->deviceType() == BIKE) {
-        textMessage += QStringLiteral("Average Cadence: ") +
-                       QString::number(((bike *)bluetoothManager->device())->currentCadence().average(), 'f', 0) +
-                       QStringLiteral("\n");
-        textMessage += QStringLiteral("Max Cadence: ") +
-                       QString::number(((bike *)bluetoothManager->device())->currentCadence().max(), 'f', 0) +
-                       QStringLiteral("\n");
-        textMessage += QStringLiteral("Average Resistance: ") +
-                       QString::number(((bike *)bluetoothManager->device())->currentResistance().average(), 'f', 0) +
-                       QStringLiteral("\n");
-        textMessage += QStringLiteral("Max Resistance: ") +
-                       QString::number(((bike *)bluetoothManager->device())->currentResistance().max(), 'f', 0) +
-                       QStringLiteral("\n");
-        textMessage += QStringLiteral("Average Peloton Resistance: ") +
-                       QString::number(((bike *)bluetoothManager->device())->pelotonResistance().average(), 'f', 0) +
-                       QStringLiteral("\n");
-        textMessage += QStringLiteral("Max Peloton Resistance: ") +
-                       QString::number(((bike *)bluetoothManager->device())->pelotonResistance().max(), 'f', 0) +
-                       QStringLiteral("\n");
-    } else if (bluetoothManager->device()->deviceType() == ROWING) {
-        textMessage += QStringLiteral("Average Cadence: ") +
-                       QString::number(((rower *)bluetoothManager->device())->currentCadence().average(), 'f', 0) +
-                       QStringLiteral("\n");
-        textMessage += QStringLiteral("Max Cadence: ") +
-                       QString::number(((rower *)bluetoothManager->device())->currentCadence().max(), 'f', 0) +
-                       QStringLiteral("\n");
-        textMessage += QStringLiteral("Average Resistance: ") +
-                       QString::number(((rower *)bluetoothManager->device())->currentResistance().average(), 'f', 0) +
-                       QStringLiteral("\n");
-        textMessage += QStringLiteral("Max Resistance: ") +
-                       QString::number(((rower *)bluetoothManager->device())->currentResistance().max(), 'f', 0) +
-                       QStringLiteral("\n");
-        textMessage += QStringLiteral("Average Peloton Resistance: ") +
-                       QString::number(((rower *)bluetoothManager->device())->pelotonResistance().average(), 'f', 0) +
-                       QStringLiteral("\n");
-        textMessage += QStringLiteral("Max Peloton Resistance: ") +
-                       QString::number(((rower *)bluetoothManager->device())->pelotonResistance().max(), 'f', 0) +
-                       QStringLiteral("\n");
-        textMessage += QStringLiteral("Average Pace: ") +
-                       ((rower *)bluetoothManager->device())->averagePace().toString(QStringLiteral("m:ss")) +
-                       QStringLiteral("\n");
-        textMessage += QStringLiteral("Max Pace: ") +
-                       ((rower *)bluetoothManager->device())->maxPace().toString(QStringLiteral("m:ss")) +
+        textMessage +=
+            tr("Average Cadence: %1")
+                .arg(QString::number(((bike *)bluetoothManager->device())->currentCadence().average(), 'f', 0)) +
+            QStringLiteral("\n");
+        textMessage += tr("Max Cadence: %1")
+                           .arg(QString::number(((bike *)bluetoothManager->device())->currentCadence().max(), 'f', 0)) +
                        QStringLiteral("\n");
         textMessage +=
-            QStringLiteral("Average Strokes Length: ") +
-            QString::number(((rower *)bluetoothManager->device())->currentStrokesLength().average(), 'f', 1) + "\n";
+            tr("Average Resistance: %1")
+                .arg(QString::number(((bike *)bluetoothManager->device())->currentResistance().average(), 'f', 0)) +
+            QStringLiteral("\n");
+        textMessage +=
+            tr("Max Resistance: %1")
+                .arg(QString::number(((bike *)bluetoothManager->device())->currentResistance().max(), 'f', 0)) +
+            QStringLiteral("\n");
+        textMessage +=
+            tr("Average Peloton Resistance: %1")
+                .arg(QString::number(((bike *)bluetoothManager->device())->pelotonResistance().average(), 'f', 0)) +
+            QStringLiteral("\n");
+        textMessage +=
+            tr("Max Peloton Resistance: %1")
+                .arg(QString::number(((bike *)bluetoothManager->device())->pelotonResistance().max(), 'f', 0)) +
+            QStringLiteral("\n");
+    } else if (bluetoothManager->device()->deviceType() == ROWING) {
+        textMessage +=
+            tr("Average Cadence: %1")
+                .arg(QString::number(((rower *)bluetoothManager->device())->currentCadence().average(), 'f', 0)) +
+            QStringLiteral("\n");
+        textMessage +=
+            tr("Max Cadence: %1")
+                .arg(QString::number(((rower *)bluetoothManager->device())->currentCadence().max(), 'f', 0)) +
+            QStringLiteral("\n");
+        textMessage +=
+            tr("Average Resistance: %1")
+                .arg(QString::number(((rower *)bluetoothManager->device())->currentResistance().average(), 'f', 0)) +
+            QStringLiteral("\n");
+        textMessage +=
+            tr("Max Resistance: %1")
+                .arg(QString::number(((rower *)bluetoothManager->device())->currentResistance().max(), 'f', 0)) +
+            QStringLiteral("\n");
+        textMessage +=
+            tr("Average Peloton Resistance: %1")
+                .arg(QString::number(((rower *)bluetoothManager->device())->pelotonResistance().average(), 'f', 0)) +
+            QStringLiteral("\n");
+        textMessage +=
+            tr("Max Peloton Resistance: %1")
+                .arg(QString::number(((rower *)bluetoothManager->device())->pelotonResistance().max(), 'f', 0)) +
+            QStringLiteral("\n");
+        textMessage += tr("Average Pace: %1")
+                           .arg(((rower *)bluetoothManager->device())->averagePace().toString(QStringLiteral("m:ss"))) +
+                       QStringLiteral("\n");
+        textMessage +=
+            tr("Max Pace: %1").arg(((rower *)bluetoothManager->device())->maxPace().toString(QStringLiteral("m:ss"))) +
+            QStringLiteral("\n");
+        textMessage +=
+            tr("Average Strokes Length: %1")
+                .arg(QString::number(((rower *)bluetoothManager->device())->currentStrokesLength().average(), 'f', 1)) +
+            "\n";
     } else if (bluetoothManager->device()->deviceType() == TREADMILL || bluetoothManager->device()->deviceType() == ELLIPTICAL) {
-        textMessage += QStringLiteral("Average Pace: ") +
-                       (bluetoothManager->device())->averagePace().toString(QStringLiteral("m:ss")) +
-                       QStringLiteral("\n");
-        textMessage += QStringLiteral("Max Pace: ") +
-                       (bluetoothManager->device())->maxPace().toString(QStringLiteral("m:ss")) +
-                       QStringLiteral("\n");
+        textMessage +=
+            tr("Average Pace: %1").arg((bluetoothManager->device())->averagePace().toString(QStringLiteral("m:ss"))) +
+            QStringLiteral("\n");
+        textMessage +=
+            tr("Max Pace: %1").arg((bluetoothManager->device())->maxPace().toString(QStringLiteral("m:ss"))) +
+            QStringLiteral("\n");
         // for stryd and similars
         if (bluetoothManager->device()->currentCadence().average() > 0) {
-            textMessage += QStringLiteral("Average Cadence: ") +
-                           QString::number((bluetoothManager->device())->currentCadence().average(), 'f', 0) +
+            textMessage += tr("Average Cadence: %1")
+                               .arg(QString::number((bluetoothManager->device())->currentCadence().average(), 'f', 0)) +
                            QStringLiteral("\n");
-            textMessage += QStringLiteral("Max Cadence: ") +
-                           QString::number((bluetoothManager->device())->currentCadence().max(), 'f', 0) +
+            textMessage += tr("Max Cadence: %1")
+                               .arg(QString::number((bluetoothManager->device())->currentCadence().max(), 'f', 0)) +
                            QStringLiteral("\n");
         }
     }
@@ -11388,6 +13474,8 @@ void homeform::loadSettings(const QUrl &filename) {
     // Emit signal when settings are loaded as they might contain user profile changes
     if (homeform::singleton()) {
         emit homeform::singleton()->userProfileChanged();
+        // the file has its own profile_name
+        emit homeform::singleton()->profileNameChanged();
     }
 }
 
@@ -11396,6 +13484,8 @@ void homeform::restoreSettings() {
     QZSettings::restoreAll(); 
     // Emit signal when settings are restored as this might affect user profiles
     emit userProfileChanged();
+    // restoreAll puts back the default profile_name
+    emit profileNameChanged();
 }
 
 QString homeform::getProfileDir() {
@@ -11410,6 +13500,7 @@ void homeform::saveProfile(QString profilename) {
 
     QSettings settings;
     settings.setValue(QZSettings::profile_name, profilename);
+    emit profileNameChanged();
     QSettings settings2Save(path + "/" + profilename + QStringLiteral(".qzs"), QSettings::IniFormat);
     auto settigsAllKeys = settings.allKeys();
     for (const QString &s : qAsConst(settigsAllKeys)) {
@@ -11430,6 +13521,68 @@ void homeform::restart() {
 #if !defined(Q_OS_DARWIN) && !defined(Q_OS_IOS) && !defined(Q_OS_WINRT)
     QProcess::startDetached(qApp->arguments()[0], qApp->arguments());
 #endif
+}
+
+bool homeform::adjustTreadmillPidHeartRate(bool increaseLoad, double minSpeed, double maxSpeed,
+                                             const QString &reason) {
+    if (!bluetoothManager || !bluetoothManager->device() ||
+        bluetoothManager->device()->deviceType() != TREADMILL) {
+        return false;
+    }
+
+    QSettings settings;
+    treadmill *device = static_cast<treadmill *>(bluetoothManager->device());
+    treadmill_pid_hr_mode globalMode = trainprogram::pidHrModeFromString(
+        settings.value(QZSettings::treadmill_pid_heart_control,
+                       QZSettings::default_treadmill_pid_heart_control)
+            .toString());
+    treadmill_pid_hr_mode mode = globalMode;
+    if (trainProgram) {
+        mode = trainprogram::effectivePidHrMode(trainProgram->currentRow(), globalMode);
+    }
+
+    if (mode == treadmill_pid_hr_mode::Inclination && device->canHandleInclineChange()) {
+        const double minInclination =
+            settings.value(QZSettings::treadmill_incline_min, QZSettings::default_treadmill_incline_min).toDouble();
+        double maxInclination =
+            settings.value(QZSettings::treadmill_incline_max, QZSettings::default_treadmill_incline_max).toDouble();
+        if (trainProgram && trainProgram->currentRow().maxInclination >= 0) {
+            maxInclination = trainProgram->currentRow().maxInclination;
+        }
+        maxInclination = std::max(maxInclination, minInclination);
+        const double currentInclination = device->currentInclination().value();
+        const double step = device->minStepInclination();
+        const double newInclination = increaseLoad
+                                          ? std::min(currentInclination + step, maxInclination)
+                                          : std::max(currentInclination - step, minInclination);
+        if (qFuzzyCompare(currentInclination + 1.0, newInclination + 1.0)) {
+            qDebug() << QStringLiteral("TREADMILL PID HR - inclination at limit") << currentInclination
+                     << QStringLiteral("reason:") << reason;
+            return false;
+        }
+        qDebug() << QStringLiteral("TREADMILL PID HR - actuator: inclination, reason:") << reason
+                 << QStringLiteral("from") << currentInclination << QStringLiteral("to") << newInclination;
+        device->changeInclination(newInclination, newInclination);
+        return true;
+    }
+
+    if (mode == treadmill_pid_hr_mode::Inclination) {
+        qWarning() << QStringLiteral("TREADMILL PID HR - inclination requested but unsupported; falling back to speed");
+    }
+
+    const double currentSpeed = device->currentSpeed().value();
+    const double step = 0.2;
+    const double newSpeed = increaseLoad ? std::min(currentSpeed + step, maxSpeed)
+                                         : std::max(currentSpeed - step, minSpeed);
+    if (qFuzzyCompare(currentSpeed + 1.0, newSpeed + 1.0)) {
+        qDebug() << QStringLiteral("TREADMILL PID HR - speed at limit") << currentSpeed
+                 << QStringLiteral("reason:") << reason;
+        return false;
+    }
+    qDebug() << QStringLiteral("TREADMILL PID HR - actuator: speed, reason:") << reason
+             << QStringLiteral("from") << currentSpeed << QStringLiteral("to") << newSpeed;
+    device->changeSpeedAndInclination(newSpeed, device->currentInclination().value());
+    return true;
 }
 
 double homeform::heartRateMax() {
@@ -12048,6 +14201,7 @@ void homeform::writeFileCompletedIntervalsICU() {
     if (statusCode >= 200 && statusCode < 300) {
         setToastRequested(QObject::tr("Intervals.icu upload successful!"));
     } else {
+        // Keep the debug log in English: it is read by a human when a user sends it (#5188). Translate only the toast.
         qDebug() << "Intervals.icu upload failed (HTTP" << statusCode << ")" << response;
         setToastRequested(QObject::tr("Intervals.icu upload failed (HTTP %1)").arg(statusCode));
     }
@@ -12128,6 +14282,7 @@ void homeform::intervalsicu_download_workout_completed(QNetworkReply *reply) {
     qDebug() << "Intervals.icu: Download response status:" << statusCode;
 
     if (statusCode != 200) {
+        // Keep the debug log in English: it is read by a human when a user sends it (#5188). Translate only the toast.
         qDebug() << "Intervals.icu: failed to get workouts (HTTP" << statusCode << ")";
         setToastRequested(QObject::tr("Intervals.icu: %1")
                               .arg(QObject::tr("Failed to get workouts (HTTP %1)").arg(statusCode)));
@@ -12203,8 +14358,7 @@ void homeform::intervalsicu_download_workout_completed(QNetworkReply *reply) {
                 }
 
                 // Sanitize filename
-                QString safeName = workoutName;
-                safeName.replace(QRegExp("[^a-zA-Z0-9_\\-]"), "_");
+                QString safeName = safeFileName(workoutName, QStringLiteral("Workout"));
 
                 // Add date prefix
                 QString today = QDate::currentDate().toString("yyyy-MM-dd");

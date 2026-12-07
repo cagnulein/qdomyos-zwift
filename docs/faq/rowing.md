@@ -1,5 +1,13 @@
 # Rowing
 
+## How do I connect a Topiom V2 (FS-442900) FitShow rower to QZ?
+
+1. In QZ, open **Settings > Rower Options** and enable **FitShow Rower**.
+2. Fully close and reopen QZ. Wake up the rower and let QZ connect to it over Bluetooth.
+3. Start rowing and check the stroke rate, stroke count, distance, and power on the QZ dashboard.
+
+The option is off by default. Enable it for compatible FitShow rowers with an `FS-` Bluetooth name, such as the Topiom V2. Leave it off when using an `FS-` bike, treadmill, or elliptical so QZ can use the appropriate device profile. Adjust the Topiom's resistance on the rower itself.
+
 ## Can I use QZ as a virtual rower when my rowing machine cannot broadcast usable data?
 
 Yes. QZ can act as a virtual FTMS rower and provide generated rowing data to a training app such as Kinomap even when the original rowing machine cannot expose usable fitness data.
@@ -48,3 +56,53 @@ Use PM5 mode only when you specifically need Concept2/PM5 compatibility.
 Open **QZ Settings > Tiles** and enable **Pace Last 500m**.
 
 The tile shows rowing pace as the time needed to cover 500 metres, the standard pace format commonly used for rowing.
+
+## Can I use an external Bluetooth cadence sensor, such as a Magene S3, with a virtual rower?
+
+QZ supports selecting an external Bluetooth cadence sensor as a cadence source in supported rowing setups. The **Cadence Sensor Name** option can override cadence reported by the rower; QZ can then advertise a **Virtual Rower** to a compatible training app.
+
+1. Put the cadence sensor in its cadence broadcasting mode and confirm it is visible over Bluetooth.
+2. Select the sensor in QZ's **Cadence Sensor Name** setting.
+3. Enable **Virtual Rower** and pair the training app with QZ's virtual rowing device.
+4. Verify that cadence/stroke-rate values update while the sensor moves.
+
+A cycling cadence sensor measures rotations, not actual rowing strokes. Its placement and movement therefore determine whether the resulting stroke-rate values are meaningful. This is a supported input/virtual-device configuration, not a guarantee of accurate rowing power, pace, or stroke detection from the sensor alone.
+
+## Can a BH Fitness AQUO Dual / Pafers rower automatically change resistance during a QZ workout?
+
+Yes, in QZ builds that support **Resistance** in the **Rower Workout Editor**, compatible Pafers rowers can follow programmed resistance levels.
+
+1. In **QZ Settings > Rower**, remove the Pafers device from **FTMS Rower** or set that selector to **Disabled**.
+2. Enable **Pafers Rower** under **Pafers Options**, restart QZ, and confirm that live rowing metrics and manual resistance changes work.
+3. Open **Workout Editor** and select **Rower**.
+4. Enable **Resistance** for the intervals that should change the machine level; for example, enter levels **3**, **5**, then **3** in consecutive intervals.
+5. Save and start the workout and verify the rower's physical resistance changes at the interval boundaries.
+
+**Resistance** and **Power (W)** are different targets. Entering only a watt target is not a substitute for setting explicit resistance levels. A BH Fitness AQUO Dual R309U support user confirmed that the rower automatically changed resistance during timed intervals, including on an Android 8.1 tablet. See also `docs/workout-editor.md`.
+
+## My Concept2 PM5 shows power in QZ, but Zwift shows zero watts. Should Virtual Rower be enabled?
+
+**No, not when using QZ as a virtual bike for Zwift.** QZ can read a Concept2 PM5 rower while advertising a virtual bike to Zwift. The **Virtual Rower** option changes the advertised profile to a rowing device, which is useful for some rowing apps but should be **off for this Zwift workflow**.
+
+1. Connect the PM5 to QZ and confirm that watts and stroke rate change on the QZ dashboard while rowing.
+2. In **QZ Settings > Experimental Settings**, disable **Virtual Rower**. Keep the normal **Virtual Device / Virtual Bluetooth Device** enabled.
+3. Fully restart QZ, let it reconnect to the PM5, and start rowing briefly.
+4. On a separate device running Zwift, pair the virtual trainer advertised by QZ (often named **Wahoo KICKR 0000**) as **Power Source**. Do not pair Zwift directly to the physical PM5 when QZ is the bridge.
+5. Check live wattage in Zwift, not just the connected icon.
+
+**Confirmed result:** A PM5 user could see watts in QZ while Zwift showed zero power. Disabling **Virtual Rower** and restarting QZ restored the Zwift connection and power data. For MyWhoosh, EXR, or Kinomap rowing, use the app-specific Virtual Rower/PM5 guidance above instead.
+
+## Can QZ automatically adjust rowing resistance to keep me in a heart-rate zone without loading a workout?
+
+Yes, if the rower supports resistance control through QZ. First verify that the Resistance tile actually changes the physical resistance of the rower and that QZ receives live heart rate.
+
+1. Enable **PID HR Zone** under **QZ Settings > Tiles** to show the **PID Heart** tile.
+2. Check the configured heart-rate zones in **Heart Rate Options**.
+3. Select a comfortable target zone with the PID Heart tile's + / - buttons (or **PID on Heart Zone** in **Training Program Options**).
+4. Enable automatic resistance and start rowing. No separate workout file is required. Allow time for heart rate to respond, and reduce resistance or disable the PID if necessary.
+
+The current QZ code (`homeform.cpp`) evaluates heart-rate zone control during an active, unpaused session with valid heart rate and non-zero speed, and requests resistance changes on a rowing device when the current zone differs from the target zone. This is code-verified guidance; a support user confirmed manual resistance control on an Echelon rower, but had not yet confirmed the automatic heart-rate-controlled session.
+
+## Why can changing Speed Gain alter my rowing pace without changing QZ's distance?
+
+For FTMS rowers that supply total distance, QZ normally uses the rower's reported distance independently of the calibrated speed. **Speed Gain** can therefore change displayed speed and pace without rescaling the odometer. If total distance is not supplied, QZ calculates distance from speed over time; some device-specific implementations also use calculated distance. A speed calibration is not a universal distance-calibration control.

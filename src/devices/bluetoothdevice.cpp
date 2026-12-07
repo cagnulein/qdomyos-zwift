@@ -194,6 +194,7 @@ void bluetoothdevice::heartRate(uint8_t heart) {
 void bluetoothdevice::coreBodyTemperature(double coreBodyTemperature) { CoreBodyTemperature.setValue(coreBodyTemperature); }
 void bluetoothdevice::skinTemperature(double skinTemperature) { SkinTemperature.setValue(skinTemperature); }
 void bluetoothdevice::heatStrainIndex(double heatStrainIndex) { HeatStrainIndex.setValue(heatStrainIndex); }
+void bluetoothdevice::coreTemperatureCelsius(bool celsius) { CoreTemperatureCelsius = celsius; }
 void bluetoothdevice::rrIntervalReceived(double rrInterval) {
     // RR-interval is in milliseconds
     // Add to buffer for RMSSD calculation (keep max 30 samples for real-time HRV display)
@@ -246,6 +247,17 @@ void bluetoothdevice::groundContactSensor(double groundContact) { Q_UNUSED(groun
 void bluetoothdevice::verticalOscillationSensor(double verticalOscillation) { Q_UNUSED(verticalOscillation); }
 
 bool bluetoothdevice::hasVirtualDevice() { return this->virtualDevice!=nullptr; }
+
+void bluetoothdevice::connectBackLater() {
+    if (connectBackPending)
+        return;
+    connectBackPending = true;
+    QTimer::singleShot(1000, this, [this]() {
+        connectBackPending = false;
+        if (m_control && m_control->state() == QLowEnergyController::UnconnectedState)
+            m_control->connectToDevice();
+    });
+}
 
 double bluetoothdevice::calculateMETS() { return ((0.048 * m_watt.value()) + 1.19); }
 
@@ -324,13 +336,17 @@ void bluetoothdevice::update_metrics(bool watt_calc, const double watts, const b
     _lastTimeUpdate = current;
     _firstUpdate = false;
 
-    // Update iOS Live Activity with throttling
-    update_ios_live_activity();
+    // Update iOS Live Activity with throttling only for the primary device.
+    if (!from_accessory)
+        update_ios_live_activity();
 }
 
-void bluetoothdevice::update_hr_from_external() {
+void bluetoothdevice::update_hr_from_external(bool updateHeart) {
     QSettings settings;
     if(settings.value(QZSettings::garmin_companion, QZSettings::default_garmin_companion).toBool()) {
+        if (!updateHeart) {
+            return;
+        }
 #ifdef Q_OS_ANDROID
         Heart = QAndroidJniObject::callStaticMethod<jint>("org/cagnulen/qdomyoszwift/Garmin", "getHR", "()I");
         heartRateFromHealthKit = false;
@@ -365,13 +381,16 @@ void bluetoothdevice::update_hr_from_external() {
             h.setCadence(Cadence.value());
             h.setSteps(StepCount.value());
             h.setElevationGain(elevationGain().value());
-            Heart = appleWatchHeartRate;
-            heartRateFromHealthKit = appleWatchHeartRate > 0;
-            qDebug() << "Current Heart from Apple Watch: " << QString::number(appleWatchHeartRate);
+            if (updateHeart) {
+                Heart = appleWatchHeartRate;
+                heartRateFromHealthKit = appleWatchHeartRate > 0;
+                healthKitHeartUpdateSequence = Heart.updateSequence();
+                qDebug() << "Current Heart from Apple Watch: " << QString::number(appleWatchHeartRate);
+            }
 #endif
 #endif
 #ifdef Q_OS_ANDROID
-    if (!settings.value(QZSettings::ant_heart, QZSettings::default_ant_heart).toBool()) {
+    if (updateHeart && !settings.value(QZSettings::ant_heart, QZSettings::default_ant_heart).toBool()) {
         Heart = QAndroidJniObject::callStaticMethod<jint>("org/cagnulen/qdomyoszwift/WearableController", "getHeart", "()I");
         heartRateFromHealthKit = false;
         qDebug() << "WearOS Companion Heart:" << Heart.value();
@@ -379,6 +398,34 @@ void bluetoothdevice::update_hr_from_external() {
 #endif
     }
     // Note: workoutTrackingUpdate is now called from update_ios_live_activity() with throttling
+}
+
+void bluetoothdevice::updateHeartFromDeviceOrExternal(double deviceHeart) {
+    QSettings settings;
+    if (!settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name)
+             .toString()
+             .startsWith(QStringLiteral("Disabled"))) {
+        return;
+    }
+    bool ignoreBuiltin =
+        settings.value(QZSettings::heart_ignore_builtin, QZSettings::default_heart_ignore_builtin).toBool();
+    qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
+    if (deviceHeart > 0 && !ignoreBuiltin) {
+        Heart = deviceHeart;
+        lastDeviceHeartRateMs = nowMs;
+    } else {
+        bool deviceHeartRecent = !ignoreBuiltin && lastDeviceHeartRateMs > 0 && nowMs - lastDeviceHeartRateMs < 3000;
+        update_hr_from_external(!deviceHeartRecent);
+    }
+}
+
+bool bluetoothdevice::heartRateIsFromHealthKit() {
+    // Detect HR supplied directly by a device driver, even if its BPM value is unchanged.
+    if (heartRateFromHealthKit && Heart.updateSequence() != healthKitHeartUpdateSequence) {
+        qDebug() << "Heart rate source changed from HealthKit to device";
+        heartRateFromHealthKit = false;
+    }
+    return heartRateFromHealthKit;
 }
 
 void bluetoothdevice::update_ios_live_activity() {
@@ -406,7 +453,7 @@ void bluetoothdevice::update_ios_live_activity() {
         QByteArray compactLeadingMetricUtf8 = compactLeadingMetric.toUtf8();
         QByteArray compactTrailingMetricUtf8 = compactTrailingMetric.toUtf8();
         const uint8_t liveActivityHeartRate = (uint8_t)Heart.value();
-        const uint8_t workoutHeartRate = heartRateFromHealthKit ? 0 : liveActivityHeartRate;
+        const uint8_t workoutHeartRate = heartRateIsFromHealthKit() ? 0 : liveActivityHeartRate;
         const double currentElevationGain = elevationGain().value();
         qDebug() << "Apple Health workout elevation gain:" << currentElevationGain;
         h.workoutTrackingUpdate(Speed.value(), Cadence.value(), (uint16_t)m_watt.value(), kcal, StepCount.value(),
@@ -414,8 +461,6 @@ void bluetoothdevice::update_ios_live_activity() {
                                 workoutHeartRate, liveActivityHeartRate, compactLeadingMetricUtf8.constData(),
                                 metricValueForSetting(compactLeadingMetric), compactTrailingMetricUtf8.constData(),
                                 metricValueForSetting(compactTrailingMetric));
-        heartRateFromHealthKit = false;
-
         lastUpdate = current;
     }
     #endif
@@ -432,6 +477,8 @@ void bluetoothdevice::clearStats() {
     activeKCal.clear(true);
     Distance.clear(true);
     Distance1s.clear(true);
+    // StepCount, like Distance, is a workout total and must start at zero for a new session.
+    StepCount.clear(true);
     Heart.clear(false);
     m_jouls.clear(true);
     elevationAcc = 0;

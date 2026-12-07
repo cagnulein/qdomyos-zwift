@@ -1,6 +1,13 @@
 name: Update Translations
 
 on:
+  pull_request:
+    paths:
+      - '.github/workflows/update-translations.yml'
+      - 'scripts/update-translations.sh'
+      - 'scripts/check-translation-placeholders.py'
+      - 'src/translations/*.ts'
+      - 'src/devices/trixterxdreambike/qserialdatasource.cpp'
   workflow_dispatch:  # Manual trigger
   schedule:
     - cron: '0 0 * * 0'  # Weekly on Sunday at midnight
@@ -27,8 +34,21 @@ jobs:
           echo "Extracting translatable strings from source code..."
           echo "Updating 30 language files..."
 
-          # lupdate will create/update all .ts files defined in TRANSLATIONS
-          lupdate src/qdomyos-zwift.pri
+          # Do not write source line locations into .ts files. They change on unrelated source edits
+          # and are not required by lrelease or for runtime translations.
+          bash scripts/update-translations.sh
+
+      - name: Verify no source locations were generated
+        run: |
+          if grep -l '<location ' src/translations/*.ts; then
+            echo "::error::Source locations were unexpectedly generated"
+            exit 1
+          fi
+
+      - name: Validate changed translation placeholders
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.sha }}
+        run: python3 scripts/check-translation-placeholders.py --base "$BASE_SHA"
 
       - name: Compile translation binaries (.qm)
         run: |
@@ -63,40 +83,36 @@ jobs:
             git diff --name-only src/translations/
           fi
 
-      - name: Commit and push changes
-        if: env.HAS_CHANGES == 'true'
+      - name: Check for an existing translation PR
+        if: github.event_name != 'pull_request' && env.HAS_CHANGES == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          git config --local user.email "github-actions[bot]@users.noreply.github.com"
-          git config --local user.name "github-actions[bot]"
-
-          # Create a new branch for production updates
-          BRANCH_NAME="translations/auto-update-$(date +%Y%m%d-%H%M%S)"
-          git checkout -b "$BRANCH_NAME"
-
-          # Add updated translation source files only
-          git add src/translations/*.ts
-          git commit -m "chore: update translation strings
-
-          Automatic update of translatable strings extracted from source code.
-          Updated 30 language files in src/translations/
-
-          - Updated by GitHub Actions (Scheduled)
-          - Date: $(date -u +"%Y-%m-%d %H:%M:%S UTC")"
-
-          # Push the branch
-          git push origin "$BRANCH_NAME"
-
-          # Store branch name for PR creation
-          echo "BRANCH_NAME=$BRANCH_NAME" >> $GITHUB_ENV
-          echo "✅ Changes pushed to new branch: $BRANCH_NAME"
+          # Do not overwrite translations that contributors are reviewing.
+          existing=$(gh pr list --base master --state open --limit 100 --json headRefName --jq '[.[] | select(.headRefName | startswith("translations/auto-update"))] | length')
+          if [ "$existing" -gt 0 ]; then
+            echo "An automatic translation PR is already open."
+            echo "HAS_CHANGES=false" >> "$GITHUB_ENV"
+          fi
 
       - name: Create Pull Request
-        if: env.HAS_CHANGES == 'true'
+        if: github.event_name != 'pull_request' && env.HAS_CHANGES == 'true'
         uses: peter-evans/create-pull-request@v5
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           base: master
-          branch: ${{ env.BRANCH_NAME }}
+          branch: translations/auto-update
+          delete-branch: true
+          add-paths: src/translations/*.ts
+          committer: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>
+          author: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>
+          commit-message: |
+            chore: update translation strings
+
+            Automatic update of translatable strings extracted from source code.
+            Updated 30 language files in src/translations/
+
+            - Updated by GitHub Actions (Scheduled)
           title: "🌍 Update translation strings"
           body: |
             ## Translation Update
@@ -138,9 +154,11 @@ jobs:
           echo "Has changes: ${{ env.HAS_CHANGES }}"
           echo "============================================"
 
-          if [ "${{ env.HAS_CHANGES }}" = "true" ]; then
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            echo "🧪 Pull request validation only: no automated translation PR created"
+          elif [ "${{ env.HAS_CHANGES }}" = "true" ]; then
             echo "✅ Translation files updated and PR created"
-            echo "   Branch: ${{ env.BRANCH_NAME }}"
+            echo "   Branch: translations/auto-update"
           else
             echo "ℹ️  No updates needed - translation files are current"
           fi
