@@ -64,8 +64,42 @@ void ftmsrower::writeCharacteristic(uint8_t *data, uint8_t data_len, const QStri
 
 void ftmsrower::clearStats() {
     rower::clearStats();
+    resetCalibratedDistanceClock();
     if (PM5 || pm5StrokeSource != PM5StrokeSource::None)
         StrokesCount.clear(true);
+}
+
+bool ftmsrower::usesCalibratedDistance() const {
+    // The PM5 can also use its non-FTMS fallback; leave that path unchanged.
+    QSettings settings;
+    return !PM5 && settings.value(QZSettings::ftms_rower_calibrated_distance,
+                                 QZSettings::default_ftms_rower_calibrated_distance).toBool();
+}
+
+void ftmsrower::resetCalibratedDistanceClock() {
+    calibratedDistanceTimestamp = QDateTime();
+    calibratedDistancePreviousSpeed = 0.0;
+}
+
+void ftmsrower::setPaused(bool p) {
+    if (p != isPaused())
+        resetCalibratedDistanceClock();
+    rower::setPaused(p);
+}
+
+void ftmsrower::updateCalibratedDistance(const QDateTime &now) {
+    if (!usesCalibratedDistance() || isPaused()) {
+        resetCalibratedDistanceClock();
+        return;
+    }
+    const double speed = Speed.value(); // metric already applies gain and offset
+    const qint64 elapsedMs = calibratedDistanceTimestamp.isValid()
+                                ? calibratedDistanceTimestamp.msecsTo(now) : 0;
+    // Integrate the previous sample over its observed interval, not over disconnects.
+    if (elapsedMs > 0 && elapsedMs <= 3000 && calibratedDistancePreviousSpeed > 0.0)
+        Distance += calibratedDistancePreviousSpeed * elapsedMs / 3600000.0;
+    calibratedDistanceTimestamp = now;
+    calibratedDistancePreviousSpeed = std::isfinite(speed) && speed > 0.0 ? speed : 0.0;
 }
 
 void ftmsrower::updatePM5StrokeCount(uint16_t raw, PM5StrokeSource source) {
@@ -428,8 +462,11 @@ void ftmsrower::characteristicChanged(const QLowEnergyCharacteristic &characteri
         emit debug(QStringLiteral("Current Average Stroke: ") + QString::number(avgStroke));
     }
 
+    const bool calibratedDistance = usesCalibratedDistance();
     if (Flags.totDistance) {
-        if (ICONSOLE_PLUS || FITSHOW || MRK_R11S) {
+        if (calibratedDistance) {
+            // Consume the field without overwriting the integrated odometer.
+        } else if (ICONSOLE_PLUS || FITSHOW || MRK_R11S) {
             // For ICONSOLE+/FITSHOW/MRK_R11S, always calculate distance from speed instead of using characteristic data
             Distance += ((Speed.value() / 3600000.0) *
                          ((double)lastRefreshCharacteristicChanged.msecsTo(now)));
@@ -441,12 +478,15 @@ void ftmsrower::characteristicChanged(const QLowEnergyCharacteristic &characteri
                        1000.0;
         }
         index += 3;
-    } else {
+    } else if (!calibratedDistance) {
         Distance += ((Speed.value() / 3600000.0) *
                      ((double)lastRefreshCharacteristicChanged.msecsTo(now)));
     }
 
-    emit debug(QStringLiteral("Current Distance: ") + QString::number(Distance.value()));
+    if (!calibratedDistance) {
+        resetCalibratedDistanceClock();
+        emit debug(QStringLiteral("Current Distance: ") + QString::number(Distance.value()));
+    }
 
     double instantPace = 0;
     const bool mrkR26 = bluetoothDevice.name().trimmed().toUpper().startsWith(QStringLiteral("MRK-R26-"));
@@ -523,6 +563,11 @@ void ftmsrower::characteristicChanged(const QLowEnergyCharacteristic &characteri
                     ? 3.6 * std::cbrt(power / 2.8)
                     : 0.0;
         emit debug(QStringLiteral("Yesoul R1 Plus estimated speed: ") + QString::number(Speed.value()));
+    }
+
+    if (calibratedDistance) {
+        updateCalibratedDistance(now);
+        emit debug(QStringLiteral("Current Distance: ") + QString::number(Distance.value()));
     }
 
     emit debug(QStringLiteral("Current Watt: ") + QString::number(m_watt.value()));
@@ -990,6 +1035,7 @@ void ftmsrower::deviceDiscovered(const QBluetoothDeviceInfo &device) {
         });
         connect(m_control, &QLowEnergyController::disconnected, this, [this]() {
             Q_UNUSED(this);
+            resetCalibratedDistanceClock();
             emit debug(QStringLiteral("LowEnergy controller disconnected"));
             emit disconnected();
         });

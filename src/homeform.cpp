@@ -4,6 +4,7 @@
 #include "devices/echelonconnectsport/echelonconnectsport.h"
 #include "devices/fakebike/fakebike.h"
 #include "devices/fitshowrower/fitshowrower.h"
+#include "devices/ftmsrower/ftmsrower.h"
 #ifdef Q_OS_IOS
 #include "ios/lockscreen.h"
 #include "ios/ios_liveactivity.h"
@@ -10002,7 +10003,9 @@ void homeform::update() {
 
             bool treadmill_direct_distance = settings.value(QZSettings::treadmill_direct_distance, QZSettings::default_treadmill_direct_distance).toBool();
             double distance1s = 0;
-            if (treadmill_direct_distance || qobject_cast<fitshowrower *>(bluetoothManager->device())) {
+            const auto *ftmsRower = qobject_cast<ftmsrower *>(bluetoothManager->device());
+            if (treadmill_direct_distance || qobject_cast<fitshowrower *>(bluetoothManager->device()) ||
+                (ftmsRower && ftmsRower->usesCalibratedDistance())) {
                 distance1s = bluetoothManager->device()->odometer();
             } else {
                 if(bluetoothManager->device()->currentSpeed().value() > 0 && !isinf(bluetoothManager->device()->currentSpeed().value()))
