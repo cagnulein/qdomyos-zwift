@@ -51,11 +51,11 @@ jobs:
       contents: write
       actions: read
     steps:
-      - name: Download the APK from the CI run
+      - name: Check the inputs
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_ID: ${{ inputs.run_id }}
-          ARTIFACT: ${{ inputs.artifact }}
+          ISSUE: ${{ inputs.issue }}
         run: |
           set -euo pipefail
           case "$RUN_ID" in
@@ -63,6 +63,23 @@ jobs:
               echo "::error::The run ID must be a number, for example 47779732259."
               exit 1 ;;
           esac
+          case "$ISSUE" in
+            ''|*[!0-9]*)
+              echo "::error::The issue number must be a whole number, for example 6068."
+              exit 1 ;;
+          esac
+          if ! gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE" > /dev/null; then
+            echo "::error::#$ISSUE was not found in $GITHUB_REPOSITORY."
+            exit 1
+          fi
+
+      - name: Download the APK from the CI run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+          ARTIFACT: ${{ inputs.artifact }}
+        run: |
+          set -euo pipefail
           if ! gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name "$ARTIFACT" --dir apk; then
             echo "::error::Run $RUN_ID was not found, has no artifact '$ARTIFACT', or the artifact has expired. NordicTrack and FitPro APKs are built only by nightly and manual CI runs, Peloton APKs only by nightly runs."
             exit 1
@@ -74,6 +91,7 @@ jobs:
           fi
 
       - name: Check the APK signature
+        id: signature
         run: |
           set -euo pipefail
           apk=$(find apk -type f -name '*.apk')
@@ -84,56 +102,71 @@ jobs:
             exit 1
           fi
           cat signer.txt
-          # Certificate of the nightly APKs.
-          if ! grep -qF 'certificate SHA-256 digest: d09c495bb25d187f709505a7ac55d66e451f3fd2ea4c3dea235284d2b616d5b4' signer.txt; then
-            echo "::warning::This APK is not signed with the key of the nightly APKs. Android will not install it over a QZ installed from them: the tester has to uninstall QZ first."
+          # Certificate of android-debug.apk in the nightly releases (main.yml
+          # re-signs it with the CI signing key). The NordicTrack, FitPro and
+          # Peloton APKs keep the debug key of the runner, new in every run.
+          if grep -qF 'certificate SHA-256 digest: 154add7415a9d7635aa38c109939c8d08ee6ed7fdf0027b84bf7fcb0c8e50262' signer.txt; then
+            echo "other_key=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::This APK is not signed with the key of the nightly android-debug.apk. Android will not install it over a QZ with another signature: the tester has to uninstall QZ first. The release notes say so."
+            echo "other_key=true" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Publish the pre-release
+        id: publish
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_ID: ${{ inputs.run_id }}
           ISSUE: ${{ inputs.issue }}
+          OTHER_KEY: ${{ steps.signature.outputs.other_key }}
         run: |
           set -euo pipefail
-          case "$ISSUE" in
-            ''|*[!0-9]*)
-              echo "::error::The issue number must be a whole number, for example 6068."
-              exit 1 ;;
-          esac
-          if ! gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE" > /dev/null; then
-            echo "::error::#$ISSUE was not found in $GITHUB_REPOSITORY."
-            exit 1
-          fi
           apk=$(find apk -type f -name '*.apk')
           name=$(basename "$apk")
           tag="test-$ISSUE"
-          sha=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" --jq .head_sha)
+          url="https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/$name"
+          run_url="https://github.com/$GITHUB_REPOSITORY/actions/runs/$RUN_ID"
           sum=$(sha256sum "$apk" | cut -d ' ' -f 1)
           notes="Test APK for #$ISSUE. This is not a regular release: newer test builds replace it, and it is deleted after #$ISSUE is closed.
 
-          Last upload: $name from CI run https://github.com/$GITHUB_REPOSITORY/actions/runs/$RUN_ID, commit $sha. SHA-256: $sum"
+          Last upload: $url
+          Built by CI run $run_url. SHA-256: $sum"
+          if [ "$OTHER_KEY" = "true" ]; then
+            notes="$notes
+
+          This APK is signed with a different key than the nightly APKs, so Android will not install it over an installed QZ: uninstall QZ first."
+          fi
+          notes="$notes
+
+          The source code archives below are not the code of this build: see the CI run for it."
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
-            # Move the tag to the commit of this build, so the source code
-            # archives of the release match the last uploaded APK.
-            gh api --method PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/$tag" \
-              -f sha="$sha" -F force=true > /dev/null
             gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --notes "$notes"
           else
             gh release create "$tag" --repo "$GITHUB_REPOSITORY" --prerelease --latest=false \
-              --target "$sha" --title "Test build for #$ISSUE" --notes "$notes"
+              --title "Test build for #$ISSUE" --notes "$notes"
           fi
           gh release upload "$tag" "$apk" --repo "$GITHUB_REPOSITORY" --clobber
+          echo "url=$url" >> "$GITHUB_OUTPUT"
 
           {
             echo "### Test APK for #$ISSUE"
             echo
-            echo "Direct link: https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/$name"
+            echo "Direct link: $url"
             echo
-            echo "- CI run: https://github.com/$GITHUB_REPOSITORY/actions/runs/$RUN_ID"
-            echo "- Commit: $sha"
+            echo "- CI run: $run_url"
             echo "- SHA-256: $sum"
+            if [ "$OTHER_KEY" = "true" ]; then
+              echo "- Not signed with the key of the nightly android-debug.apk: the tester has to uninstall QZ first."
+            fi
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Check the direct link without signing in
+        env:
+          URL: ${{ steps.publish.outputs.url }}
+        run: |
+          set -euo pipefail
+          curl --fail --location --silent --show-error --retry 4 --retry-all-errors \
+            --range 0-0 --output /dev/null "$URL"
 
   cleanup:
     if: github.event_name == 'schedule' && github.repository == 'cagnulein/qdomyos-zwift'
