@@ -977,6 +977,7 @@ void horizontreadmill::clearFit3000Targets() {
     fit3000ExpectedSpeed = -1;
     fit3000ExpectedIncline = -100;
     fit3000NewProgramRowPending = false;
+    fit3000DeceleratingBeforeIncline = false;
 }
 
 void horizontreadmill::updateFit3000Targets() {
@@ -1007,17 +1008,22 @@ void horizontreadmill::updateFit3000Targets() {
             (fit3000ExpectedSpeed < 0 || qAbs(speed - fit3000ExpectedSpeed) < 0.15) &&
             (fit3000ExpectedIncline == -100 || (freshIncline && qAbs(incline - fit3000ExpectedIncline) < 0.25));
         if (now >= fit3000Deadline) {
-            // Never replay the failed row's queued speed. Only a newer program
-            // row with its own incline target and fresh running telemetry may
-            // proceed, through the normal incline-first confirmation path.
+            // Never replay the failed row's queued movement. Only a newer row
+            // with its own incline target and fresh running telemetry may proceed.
+            // If a preliminary slowdown failed, also require a valid explicit
+            // speed target in the new row rather than climbing at an unknown speed.
+            const bool validNewSpeed = requestSpeed != -1 &&
+                float_one_point_round(requestSpeed) >= 0 && float_one_point_round(requestSpeed) <= 22;
             if (fit3000NewProgramRowPending &&
                 (fit3000ExpectedSpeed >= 0 || fit3000ExpectedIncline != -100) &&
-                freshSpeed && speed > 0 && freshIncline && requestInclination != -100) {
+                freshSpeed && speed > 0 && freshIncline && requestInclination != -100 &&
+                (!fit3000DeceleratingBeforeIncline || validNewSpeed)) {
                 emit debug(QStringLiteral("FIT3000: target confirmation timed out; retaining newer program row"));
                 fit3000Deadline = 0;
                 fit3000NotBefore = 0;
                 fit3000ExpectedSpeed = -1;
                 fit3000ExpectedIncline = -100;
+                fit3000DeceleratingBeforeIncline = false;
                 return; // Recheck Stop/Pause and telemetry on the next update.
             }
             emit debug(QStringLiteral("FIT3000: target confirmation timed out; dropping queued movement"));
@@ -1029,6 +1035,7 @@ void horizontreadmill::updateFit3000Targets() {
         fit3000Deadline = 0;
         fit3000ExpectedSpeed = -1;
         fit3000ExpectedIncline = -100;
+        fit3000DeceleratingBeforeIncline = false;
     }
 
     // Do not start a stopped belt via a delayed speed or incline command.
@@ -1040,12 +1047,25 @@ void horizontreadmill::updateFit3000Targets() {
     fit3000NewProgramRowPending = false;
 
     // The console acknowledged overlapping commands but reverted the speed.
-    // Send grade first and wait for measured completion; 10 s separation
-    // worked in the customer's test. Retain the newest pending speed target.
+    // Keep the 10 s separation and measured confirmation. Decelerate first
+    // when both targets are pending and the requested speed is lower; otherwise
+    // retain the established incline-first order, including the zero crossing.
     if (requestInclination != -100) {
         if (!freshIncline) {
             clearFit3000Targets();
             return;
+        }
+        if (requestSpeed != -1) {
+            const double targetSpeed = float_one_point_round(requestSpeed);
+            if (targetSpeed >= 0 && targetSpeed <= 22 && speed - targetSpeed >= 0.09) {
+                requestSpeed = -1;
+                fit3000ExpectedSpeed = targetSpeed;
+                fit3000DeceleratingBeforeIncline = true;
+                fit3000NotBefore = now + 10000;
+                fit3000Deadline = now + 60000;
+                forceSpeed(targetSpeed);
+                return;
+            }
         }
         const double target = qBound(minInclination,
             static_cast<double>(std::llround(treadmillInclinationOverrideReverse(requestInclination, maxInclination))),
@@ -1354,6 +1374,7 @@ void horizontreadmill::update() {
                 fit3000Deadline = lastStart + 15000;
                 fit3000ExpectedSpeed = -1;
                 fit3000ExpectedIncline = -100;
+                fit3000DeceleratingBeforeIncline = false;
             }
         }
         if (requestStop != -1) {

@@ -63,6 +63,7 @@ class horizontreadmill : public treadmill {
     qint64 fit3000LastInclineTelemetry = 0;
     bool fit3000PhysicalStop = false;
     bool fit3000NewProgramRowPending = false;
+    bool fit3000DeceleratingBeforeIncline = false;
     double fit3000ExpectedSpeed = -1;
     double fit3000ExpectedIncline = -100;
     void startDiscover();
