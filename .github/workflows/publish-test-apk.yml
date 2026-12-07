@@ -33,6 +33,7 @@ on:
           - fitpro-rower-android-trial
           - peloton-bike-android-trial
           - peloton-bike-plus-android-trial
+          - sportstech-f75-android-debug
       issue:
         description: Issue or PR number the test build is for
         type: number
@@ -41,12 +42,15 @@ on:
     - cron: '0 3 * * 1'
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   publish:
     if: github.event_name == 'workflow_dispatch' && github.actor == 'cagnulein'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
     steps:
       - name: Download the APK from the CI run
         env:
@@ -61,7 +65,7 @@ jobs:
               exit 1 ;;
           esac
           if ! gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name "$ARTIFACT" --dir apk; then
-            echo "::error::Run $RUN_ID has no artifact '$ARTIFACT', or it has expired. NordicTrack, FitPro and Peloton APKs are built only by nightly and manual runs."
+            echo "::error::Run $RUN_ID was not found, has no artifact '$ARTIFACT', or the artifact has expired. NordicTrack and FitPro APKs are built only by nightly and manual CI runs, Peloton and Sportstech F75 APKs only by nightly runs."
             exit 1
           fi
           count=$(find apk -type f -name '*.apk' | wc -l)
@@ -77,13 +81,22 @@ jobs:
           ISSUE: ${{ inputs.issue }}
         run: |
           set -euo pipefail
+          case "$ISSUE" in
+            ''|*[!0-9]*)
+              echo "::error::The issue number must be a whole number, for example 6068."
+              exit 1 ;;
+          esac
+          if ! gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE" > /dev/null; then
+            echo "::error::#$ISSUE was not found in $GITHUB_REPOSITORY."
+            exit 1
+          fi
           apk=$(find apk -type f -name '*.apk')
           name=$(basename "$apk")
           tag="test-$ISSUE"
           if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
             gh release create "$tag" --repo "$GITHUB_REPOSITORY" --prerelease \
               --title "Test build for #$ISSUE" \
-              --notes "Test APK for #$ISSUE. This is not a regular release: it is replaced by newer test builds and deleted when #$ISSUE is closed."
+              --notes "Test APK for #$ISSUE. This is not a regular release: it is replaced by newer test builds and deleted after #$ISSUE is closed. The source code archives below are not the tested code: the workflow run summary names the commit."
           fi
           gh release upload "$tag" "$apk" --repo "$GITHUB_REPOSITORY" --clobber
 
@@ -102,6 +115,9 @@ jobs:
   cleanup:
     if: github.event_name == 'schedule' && github.repository == 'cagnulein/qdomyos-zwift'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: read
     steps:
       - name: Delete test pre-releases of closed issues
         env:
@@ -125,6 +141,7 @@ jobs:
             fi
             if [ "$state" = "closed" ]; then
               echo "Deleting $tag: #$number is closed"
-              gh release delete "$tag" --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes
+              gh release delete "$tag" --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes ||
+                echo "::warning::Could not delete $tag."
             fi
           done
