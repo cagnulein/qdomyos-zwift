@@ -76,6 +76,7 @@ class nordictrackifitadbbike : public bike {
     resistance_t resistanceFromPowerRequest(uint16_t power) override;
     bool ifitCompatible() override;
     void changePower(int32_t power) override;
+    void clearAppTargetPower() override;
     bool changeFanSpeed(uint8_t speed) override;
 
   private:
@@ -126,7 +127,8 @@ class nordictrackifitadbbike : public bike {
     bool lastErgMode = true;
     bool hasActiveWattsTarget = false;
     QDateTime lastErgAdjustment = QDateTime::currentDateTime();
-    int lastErgCommandedResistance = -1;
+    int lastErgMeasuredResistance = -1;
+    int ergResistanceAttempts = 0;
     int lastErgTargetPower = 0;
 
     bool gearsAvailable = false;

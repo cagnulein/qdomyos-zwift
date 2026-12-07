@@ -21,7 +21,18 @@ class ReleaseTestBike : public bike {
     bool targetPowerReleaseSupported() override { return supported; }
     resistance_t resistanceFromPowerRequest(uint16_t power) override { return power / 10; }
     resistance_t rawResistance() const { return lastRawRequestedResistanceValue; }
+    void changePower(int32_t power) override {
+        ++powerCommands;
+        bike::changePower(power);
+    }
+    void clearAppTargetPower() override {
+        if (clearPowerOnSimulation) {
+            RequestedPower = 0;
+        }
+    }
     bool supported = true;
+    bool clearPowerOnSimulation = false;
+    int powerCommands = 0;
 };
 
 const char *kGrade5 = "110000f4012833";  // simulation parameters, grade 5.00 %
@@ -134,6 +145,29 @@ TEST_F(TargetPowerReleaseTest, AppErgTargetStillApplies) {
     EXPECT_DOUBLE_EQ(device.lastRequestedPower().value(), 200);
     EXPECT_EQ(device.rawResistance(), 20);
     EXPECT_TRUE(ergMode());
+}
+
+TEST_F(TargetPowerReleaseTest, GradeClearsErgWithoutSendingZeroPower) {
+    device.clearPowerOnSimulation = true;
+    write(kPower200);
+    ASSERT_TRUE(ergMode());
+
+    write(kGrade5);
+    EXPECT_FALSE(ergMode());
+    EXPECT_DOUBLE_EQ(device.lastRequestedPower().value(), 0);
+    EXPECT_EQ(device.powerCommands, 1);
+    EXPECT_EQ(device.rawResistance(), referenceResistance(kGrade5));
+
+    const qint64 lastFrame = 100000;
+    // Even if the setting is re-enabled, there is no target to resend.
+    settings.qsettings.setValue(QZSettings::zwift_erg, true);
+    iosTick("", "", lastFrame, lastFrame + 3000);
+    EXPECT_EQ(device.powerCommands, 1);
+
+    write(kPower200);
+    EXPECT_TRUE(ergMode());
+    EXPECT_DOUBLE_EQ(device.lastRequestedPower().value(), 200);
+    EXPECT_EQ(device.powerCommands, 2);
 }
 
 TEST_F(TargetPowerReleaseTest, ErgFrameReplacesStoredGrade) {

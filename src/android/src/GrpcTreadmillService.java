@@ -308,10 +308,10 @@ public class GrpcTreadmillService {
         });
     }
 
-    private void adjustResistanceInstance(double delta) {
+    private void setResistanceInstance(double resistance, boolean relative) {
         executorService.execute(() -> {
             try {
-                double newResistance = Math.max(0.0, currentResistance + delta);
+                double newResistance = Math.max(0.0, relative ? currentResistance + resistance : resistance);
                 
                 Metadata headers = createHeaders();
                 ResistanceServiceGrpc.ResistanceServiceBlockingStub stubWithHeaders = resistanceStub.withInterceptors(
@@ -1140,7 +1140,15 @@ public class GrpcTreadmillService {
     
     public static void adjustResistance(double delta) {
         if (instance != null) {
-            instance.adjustResistanceInstance(delta);
+            instance.setResistanceInstance(delta, true);
+        } else {
+            QLog.e(TAG, "Service not initialized. Call initialize() first.");
+        }
+    }
+
+    public static void setResistance(double resistance) {
+        if (instance != null) {
+            instance.setResistanceInstance(resistance, false);
         } else {
             QLog.e(TAG, "Service not initialized. Call initialize() first.");
         }

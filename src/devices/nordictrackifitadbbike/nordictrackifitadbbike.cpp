@@ -1205,9 +1205,9 @@ void nordictrackifitadbbike::setGrpcResistance(double resistance) {
     if (grpcInitialized) {
         QAndroidJniObject::callStaticMethod<void>(
             "org/cagnulen/qdomyoszwift/GrpcTreadmillService",
-            "adjustResistance",
+            "setResistance",
             "(D)V",
-            resistance - Resistance.value()
+            resistance
         );
         emit debug(QString("Set gRPC resistance to: %1").arg(resistance));
     }
@@ -1257,6 +1257,22 @@ void nordictrackifitadbbike::disableGrpcWatts() {
 #endif
 }
 
+void nordictrackifitadbbike::clearAppTargetPower() {
+    if (!grpcInitialized || (RequestedPower.value() <= 0 && !hasActiveWattsTarget)) {
+        return;
+    }
+
+    QSettings settings;
+    settings.setValue(QZSettings::zwift_erg, false);
+    RequestedPower = 0;
+    requestPower = -1;
+    lastErgTargetPower = 0;
+    ergResistanceAttempts = 0;
+    if (hasActiveWattsTarget) {
+        disableGrpcWatts();
+    }
+}
+
 void nordictrackifitadbbike::changePower(int32_t power) {
     // Keep the base power bookkeeping, but do not let its generic force-resistance
     // path compete with the learned gRPC controller.
@@ -1284,12 +1300,12 @@ void nordictrackifitadbbike::changePower(int32_t power) {
                 lastErgAdjustment = QDateTime::currentDateTime().addMSecs(-3000);
             }
             lastErgTargetPower = power;
-            lastErgCommandedResistance = -1;
+            ergResistanceAttempts = 0;
             emit debug(QString("changePower: Armed continuous learned ERG control for %1W").arg(power));
         }
     } else if (grpcInitialized && power > 0) {
         lastErgTargetPower = 0;
-        lastErgCommandedResistance = -1;
+        ergResistanceAttempts = 0;
         setGrpcWatts(static_cast<double>(power));
         emit debug(QString("changePower: Set power to %1W via gRPC").arg(power));
     } else {
@@ -1297,7 +1313,7 @@ void nordictrackifitadbbike::changePower(int32_t power) {
             disableGrpcWatts();
         }
         lastErgTargetPower = 0;
-        lastErgCommandedResistance = -1;
+        ergResistanceAttempts = 0;
         emit debug(QString("changePower: Power request %1W (gRPC not available or power <= 0)").arg(power));
     }
 #else
@@ -1310,7 +1326,7 @@ void nordictrackifitadbbike::updateContinuousErg(const QDateTime &now) {
     if (!grpcInitialized || !autoResistance() || _ergTable.getMaxResistance() <= 1 ||
         lastRequestedPower().value() <= 0) {
         lastErgTargetPower = 0;
-        lastErgCommandedResistance = -1;
+        ergResistanceAttempts = 0;
         return;
     }
 
@@ -1322,12 +1338,16 @@ void nordictrackifitadbbike::updateContinuousErg(const QDateTime &now) {
     const int targetPower = qRound(lastRequestedPower().value());
     if (targetPower != lastErgTargetPower) {
         lastErgTargetPower = targetPower;
-        lastErgCommandedResistance = -1;
+        ergResistanceAttempts = 0;
     }
 
     const int currentResistance = qBound(
         1, qRound(Resistance.value()),
         qMin<int>(max_resistance, _ergTable.getMaxResistance()));
+    if (currentResistance != lastErgMeasuredResistance) {
+        lastErgMeasuredResistance = currentResistance;
+        ergResistanceAttempts = 0;
+    }
     const int measuredPower = qRound(m_watt.average5s());
     if (measuredPower <= 0) {
         return;
@@ -1369,13 +1389,19 @@ void nordictrackifitadbbike::updateContinuousErg(const QDateTime &now) {
         return;
     }
 
-    if (nextResistance != currentResistance &&
-        nextResistance != lastErgCommandedResistance) {
+    // A successful RPC doesn't confirm movement. Allow two retries after the
+    // settling delay while the bike still reports the same resistance.
+    constexpr int maxAttempts = 3;
+    if (nextResistance != currentResistance && ergResistanceAttempts < maxAttempts) {
+        ++ergResistanceAttempts;
         emit debug(QString("continuous ERG: cadence %1 rpm, target %2W, measured %3W, resistance %4 -> %5")
                        .arg(cadence).arg(targetPower).arg(measuredPower)
                        .arg(currentResistance).arg(nextResistance));
+        if (ergResistanceAttempts > 1) {
+            emit debug(QString("continuous ERG: resistance still %1, attempt %2 of %3")
+                           .arg(currentResistance).arg(ergResistanceAttempts).arg(maxAttempts));
+        }
         forceResistance(nextResistance);
-        lastErgCommandedResistance = nextResistance;
     }
     lastErgAdjustment = now;
 #else
