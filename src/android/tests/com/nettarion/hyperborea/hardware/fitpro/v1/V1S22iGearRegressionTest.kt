@@ -82,11 +82,19 @@ class V1S22iGearRegressionTest {
                 set(session, "supportedBitFields", (controlReads - erg).map { it.fieldIndex }.toSet())
                 assertTrue(session.usesS22iGearResistance())
                 assertFalse(session.usesS10iGearResistance())
+                assertTrue(session.usesS22iSoftwareErg())
+                assertEquals(24, session.softwareErgMaxResistance())
                 assertTrue(session.commandToFields(DeviceCommand.SetResistance(2)).isEmpty())
                 set(session, "lastGearPayload", capturedGear)
                 assertEquals(mapOf(gear to 2f), session.commandToFields(DeviceCommand.SetResistance(2)))
                 assertEquals(mapOf(gear to 24f), session.commandToFields(DeviceCommand.SetResistance(100)))
+                assertTrue(session.commandToFields(DeviceCommand.SetResistance(0)).isEmpty())
                 assertTrue(session.commandToFields(DeviceCommand.SetTargetPower(150)).isEmpty())
+                set(session, "supportedBitFields", (controlReads + V1DataField.WATT_GOAL).map { it.fieldIndex }.toSet())
+                assertFalse(session.usesS22iSoftwareErg())
+                assertEquals(0, session.softwareErgMaxResistance())
+                assertEquals(mapOf(V1DataField.WATT_GOAL to 150f, erg to 1f),
+                    session.commandToFields(DeviceCommand.SetTargetPower(150)))
             }
         }
     }

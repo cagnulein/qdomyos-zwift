@@ -349,7 +349,7 @@ class V1Session(
     internal fun commandToFields(command: DeviceCommand): Map<V1DataField, Float> = when (command) {
         is DeviceCommand.SetResistance -> {
             if (usesGearResistance()) {
-                if (usesS10iGearResistance() && command.level <= 0) {
+                if ((usesS10iGearResistance() || usesS22iSoftwareErg()) && command.level <= 0) {
                     emptyMap() // Software ERG emits zero when cadence is zero; do not move the motor.
                 } else if (lastGearPayload == null) {
                     logger.w(TAG, "FitPro gear command ignored: waiting for a validated GEAR readback")
@@ -525,8 +525,8 @@ class V1Session(
     fun softwareErgMaxResistance(): Int {
         if (detectedDeviceType != DeviceType.BIKE || supportedBitFields.isEmpty() ||
             V1DataField.RESISTANCE.fieldIndex !in supportedBitFields ||
-            v1TargetPowerFields(true, supportedBitFields, 1).isNotEmpty() ||
-            usesS22iGearResistance()) return 0
+            v1TargetPowerFields(true, supportedBitFields, 1).isNotEmpty()) return 0
+        if (usesGearResistance()) return gearMaxResistance()
         return (capabilities?.maxResistance ?: deviceInfo.maxResistance).coerceIn(0, 255)
     }
 
@@ -546,6 +546,8 @@ class V1Session(
             v1TargetPowerFields(true, supportedBitFields, 1).isEmpty()
 
     fun usesGearResistance(): Boolean = usesS22iGearResistance() || usesS10iGearResistance()
+
+    fun usesS22iSoftwareErg(): Boolean = usesS22iGearResistance() && softwareErgMaxResistance() > 0
 
     private fun gearMaxResistance(): Int =
         capabilities?.maxResistance?.takeIf { it in 1..255 } ?: deviceInfo.maxResistance.coerceIn(1, 255)
