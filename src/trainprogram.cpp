@@ -1381,12 +1381,21 @@ void trainprogram::end() {
     }
 }
 
-// The active HR target is set by the loaded program: by the step, by an earlier step (zonehr inheritance) or by a
-// manual change for this step. A program without HR targets (GPX route, Peloton class) uses the settings.
+// A workout with HR targets keeps tile changes for the current step and does not write the settings, on its steps
+// without a target too. A program without HR targets (GPX route, Peloton class) uses the settings like a free ride.
 bool trainprogram::heartRateTargetFromProgram(const heartRateTargetInput &in) {
-    return in.programActive && (in.hasStepOverride || in.stepZone >= 0 || (in.stepMin > 0 && in.stepMax > 0) ||
-                                in.inheritedZone >= 0);
+    return in.programActive && (in.programHasHeartRateTargets || in.hasStepOverride);
 }
+
+bool trainprogram::hasHeartRateTargets(const QList<trainrow> &rows) {
+    for (const trainrow &row : rows) {
+        if (row.zoneHR >= 0 || (row.HRmin > 0 && row.HRmax > 0))
+            return true;
+    }
+    return false;
+}
+
+bool trainprogram::hasHeartRateTargets() const { return hasHeartRateTargets(rows); }
 
 heartRateTarget trainprogram::resolveHeartRateTarget(const heartRateTargetInput &in) {
     heartRateTarget target;

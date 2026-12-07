@@ -13520,6 +13520,7 @@ heartRateTargetInput homeform::currentHeartRateTargetInput() {
         in.stepMin = row.HRmin;
         in.stepMax = row.HRmax;
         in.inheritedZone = trainProgram->inheritedHeartRateZone();
+        in.programHasHeartRateTargets = trainProgram->hasHeartRateTargets();
         in.hasStepOverride = trainProgram->heartRateOverride(in.stepOverride);
     }
     in.settingsZone =
@@ -13544,8 +13545,8 @@ bool homeform::heartRateTargetRange(const heartRateTarget &target, int &min, int
     return false;
 }
 
-// A manual change from the HR tiles lasts for the current step when the program sets the HR target and is saved in
-// the settings otherwise (free ride, or a GPX route or Peloton class without HR targets).
+// A manual change from the HR tiles lasts for the current step in a workout with HR targets and is saved in the
+// settings otherwise (free ride, or a GPX route or Peloton class without HR targets).
 void homeform::setHeartRateTarget(const heartRateTarget &target) {
     if (!trainProgram || !trainprogram::heartRateTargetFromProgram(currentHeartRateTargetInput()) ||
         !trainProgram->setHeartRateOverride(target)) {
@@ -13565,22 +13566,23 @@ void homeform::setHeartRateTarget(const heartRateTarget &target) {
 
 // "+" after HR control was turned off below zone 1: brings back the target it was turned off from.
 void homeform::resumeHeartRateControl() {
-    QSettings settings;
-    settings.setValue(QZSettings::treadmill_pid_heart_off, false);
-    if (trainProgram && trainProgram->heartRateProgramActive()) {
+    const heartRateTargetInput in = currentHeartRateTargetInput();
+    if (trainProgram && trainprogram::heartRateTargetFromProgram(in)) {
+        // A workout with HR targets does not write the settings: the "Off" of a free ride stays for the next one.
         heartRateTarget off;
-        const bool manualOff = trainProgram->heartRateOverride(off) && off.kind == heartRateTarget::Off;
-        if (!manualOff) {
-            off = heartRateTarget();
-            if (currentHeartRateTarget().kind != heartRateTarget::Off) {
-                updateHeartRateTargetTiles();
-                return;
-            }
+        const bool manualOff = in.hasStepOverride && in.stepOverride.kind == heartRateTarget::Off;
+        if (manualOff) {
+            off = in.stepOverride;
+        } else if (trainprogram::resolveHeartRateTarget(in).kind != heartRateTarget::Off) {
+            updateHeartRateTargetTiles();
+            return;
         }
         // Off set by this step (zonehr="0") or with "-" on this step: "+" starts from the target before it, or zone 1.
         setHeartRateTarget(trainprogram::resumedHeartRateTarget(off));
         return;
     }
+    QSettings settings;
+    settings.setValue(QZSettings::treadmill_pid_heart_off, false);
     updateHeartRateTargetTiles();
 }
 

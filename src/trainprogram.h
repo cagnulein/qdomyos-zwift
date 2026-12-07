@@ -109,6 +109,7 @@ struct heartRateTargetInput {
     int stepMin = -1;           // hrmin of the current step
     int stepMax = -1;           // hrmax of the current step
     int inheritedZone = -1;     // zonehr of the last earlier step that set one, -1 if none
+    bool programHasHeartRateTargets = false; // some row sets zonehr or hrmin/hrmax (not a GPX route or Peloton class)
     bool hasStepOverride = false;
     heartRateTarget stepOverride; // manual change from the tiles for the current logical step
     QString settingsZone = QStringLiteral("Disabled");
@@ -161,6 +162,8 @@ class trainprogram : public QObject {
     int32_t resistanceOffsetForTrainingProgram() const { return trainingProgramResistanceOffset; }
     static heartRateTarget resolveHeartRateTarget(const heartRateTargetInput &in);
     static bool heartRateTargetFromProgram(const heartRateTargetInput &in);
+    static bool hasHeartRateTargets(const QList<trainrow> &rows);
+    bool hasHeartRateTargets() const;
     static bool heartRateZoneRange(int zone, double maxHeartRate, const double zoneLimits[4], int &min, int &max);
     static int heartRateZoneForBpm(int bpm, double maxHeartRate, const double zoneLimits[4]);
     static bool adjustedHeartRateTarget(const heartRateTarget &current, bool zoneTile, int delta, double maxHeartRate,

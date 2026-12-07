@@ -326,35 +326,34 @@ TEST(HeartRateTarget, StepOverrideNeedsARunningProgramAndRestartDropsIt) {
     EXPECT_FALSE(program.heartRateOverride(read));
 }
 
-// A manual change is kept for the step only when the program sets the HR target; a GPX route or a Peloton class
-// (one row per point, no HR targets) uses the settings, so the change lasts the whole ride as in a free ride.
-TEST(HeartRateTarget, ManualChangeIsPerStepOnlyWhenTheProgramSetsTheTarget) {
+// A manual change is kept for the step only in a workout with HR targets, on its steps without a target too; a GPX
+// route or a Peloton class (one row per point, no HR targets) uses the settings, so the change lasts the whole ride.
+TEST(HeartRateTarget, ManualChangeIsPerStepOnlyInAWorkoutWithHrTargets) {
+    trainrow warmUp;
+    warmUp.duration = QTime(0, 5, 0);
+    trainrow point;
+    point.duration = QTime(0, 0, 1);
+    EXPECT_TRUE(trainprogram::hasHeartRateTargets({warmUp, zoneRow(3)}));
+    EXPECT_TRUE(trainprogram::hasHeartRateTargets({warmUp, zoneRow(0)}));
+    EXPECT_TRUE(trainprogram::hasHeartRateTargets({warmUp, rangeRow(130, 150)}));
+    EXPECT_FALSE(trainprogram::hasHeartRateTargets({warmUp, rangeRow(130, 0)}));
+    EXPECT_FALSE(trainprogram::hasHeartRateTargets({point, point, point}));
+    EXPECT_FALSE(trainprogram::hasHeartRateTargets(QList<trainrow>()));
+
     EXPECT_FALSE(trainprogram::heartRateTargetFromProgram(freeRide(QStringLiteral("3"))));
 
-    heartRateTargetInput route = workoutStep(-1); // no zonehr, hrmin, hrmax, nothing to inherit
+    heartRateTargetInput route = workoutStep(-1); // GPX route: no zonehr, hrmin, hrmax in any row
     route.settingsZone = QStringLiteral("3");
     EXPECT_FALSE(trainprogram::heartRateTargetFromProgram(route));
-    route.settingsZone = QStringLiteral("Disabled");
-    route.settingsMin = 120;
-    route.settingsMax = 140;
+    route.settingsOff = true;
     EXPECT_FALSE(trainprogram::heartRateTargetFromProgram(route));
 
-    EXPECT_TRUE(trainprogram::heartRateTargetFromProgram(workoutStep(2)));
-    EXPECT_TRUE(trainprogram::heartRateTargetFromProgram(workoutStep(0)));
-    EXPECT_TRUE(trainprogram::heartRateTargetFromProgram(workoutStep(-1, 130, 150)));
-    EXPECT_FALSE(trainprogram::heartRateTargetFromProgram(workoutStep(-1, 130, 0)));
-
-    heartRateTargetInput inherited = workoutStep(-1);
-    inherited.inheritedZone = 2;
-    EXPECT_TRUE(trainprogram::heartRateTargetFromProgram(inherited));
-    inherited.inheritedZone = 0;
-    EXPECT_TRUE(trainprogram::heartRateTargetFromProgram(inherited));
-
-    heartRateTargetInput overridden = workoutStep(-1);
-    overridden.hasStepOverride = true;
-    EXPECT_TRUE(trainprogram::heartRateTargetFromProgram(overridden));
+    heartRateTargetInput warmUpStep = workoutStep(-1); // a step without a target before the zone steps
+    warmUpStep.programHasHeartRateTargets = true;
+    EXPECT_TRUE(trainprogram::heartRateTargetFromProgram(warmUpStep));
 
     heartRateTargetInput stopped = workoutStep(2);
+    stopped.programHasHeartRateTargets = true;
     stopped.programActive = false;
     EXPECT_FALSE(trainprogram::heartRateTargetFromProgram(stopped));
 }
