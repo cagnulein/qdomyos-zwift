@@ -8,6 +8,7 @@
 
 #include "Tools/testsettings.h"
 #include "devices/cycleopsphantombike/cycleopsphantombike.h"
+#include "devices/ftmsbike/ftmsbike.h"
 #include "devices/lifefitnesstreadmill/lifefitnesstreadmill.h"
 #include "devices/shuaa5treadmill/shuaa5treadmill.h"
 #include "devices/solef80treadmill/solef80treadmill.h"
@@ -40,9 +41,19 @@ namespace {
 
 enum class ExternalSource { WearOs, AppleWatch, Garmin };
 
-template <class Device> class HeartRateTestTreadmill : public Device {
+// The device built with its constructor arguments: (noWriteResistance, noHeartService), and for the FTMS bike also
+// no resistance offset and a resistance gain of 1.
+template <class Device> class ConstructedDevice : public Device {
   public:
-    HeartRateTestTreadmill() : Device(false, false) {}
+    ConstructedDevice() : Device(false, false) {}
+};
+template <> class ConstructedDevice<ftmsbike> : public ftmsbike {
+  public:
+    ConstructedDevice() : ftmsbike(false, false, 0, 1.0) {}
+};
+
+template <class Device> class HeartRateTestTreadmill : public ConstructedDevice<Device> {
+  public:
 
     ExternalSource source = ExternalSource::WearOs;
     // What the external source reports now: on Android without a watch the Wear OS companion reports 0.
@@ -207,6 +218,19 @@ struct TacxNeo2 {
     static Packet noHeart() { return cyclingPower(); }
 };
 
+// The generic FTMS bike: the heart rate comes only in the FTMS packets, and a trainer that splits Indoor Bike Data
+// with "more data" sends packets without it in between. 0x2A63 is not used here: it is ignored after the first FTMS
+// packet.
+struct FtmsBike {
+    using Device = ftmsbike;
+    static const char *name() { return "FtmsBike"; }
+    static std::vector<HeartChannel> channels() {
+        return {{"IndoorBikeData2AD2", indoorBikeDataHeart, indoorBikeDataNoHeart},
+                {"CrossTrainerData2ACE", crossTrainerDataHeart, crossTrainerDataNoHeart}};
+    }
+    static Packet noHeart() { return indoorBikeDataNoHeart(); }
+};
+
 // FTMS Cross Trainer Data (3 flag bytes) with instantaneous speed 0, power 100 W and the heart rate (bit 11). The
 // Ypoo parser needs two bytes after the speed, or it drops the packet as malformed.
 Packet ypooCrossTrainerHeart(uint8_t bpm) {
@@ -259,7 +283,7 @@ class TreadmillNames {
 };
 
 using Treadmills = ::testing::Types<LifeFitness, TechnogymMyRun, SoleF80, ShuaA5, CycleOpsPhantom, TacxNeo2,
-                                    YpooElliptical>;
+                                    YpooElliptical, FtmsBike>;
 TYPED_TEST_SUITE(TreadmillHeartRateTest, Treadmills, TreadmillNames);
 
 using YpooHeartRateTest = TreadmillHeartRateTest<YpooElliptical>;
