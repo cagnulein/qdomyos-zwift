@@ -185,7 +185,8 @@ html.modern .confirm-box p {
    A browser window (Settings, Open Floating on a Browser): html.modern.browser, the class from the page (no
    Android interface). A page of its own on a PC, a tablet or a phone, not an overlay over another app: the rows
    are tiles as on the main screen of the app (Home.qml), as many columns as the window is wide; the theme is
-   the one of the app, light or dark (homeform::openFloatingWindowBrowser()). The overlay of Android never has
+   the one of the app, light or dark: in the URL from homeform::openFloatingWindowBrowser(), or asked from QZ
+   (gettheme) when the address was typed on another device. The overlay of Android never has
    the class, so these rules may use what an old WebView does not know (grid). The page script sets the classes
    of a tile: .steps (-/+ shown), .zoned (a zone colour, --zone-bar, --zone-ink on a light page), and .offline
    on the page (no connection to QZ).
@@ -404,6 +405,12 @@ html.modern.browser.offline .qz-offline {
 }
 html.modern.browser.offline #maintable {
   opacity: 0.45;
+}
+
+/* a browser window opened by its address alone, waiting for the theme from QZ (2 s at most): the one rule out
+   of html.modern, the page is not modern yet; the overlay and a page opened by QZ never have the class */
+html.qz-theme-wait body {
+  visibility: hidden;
 }
 
 /* the Peloton question: a dialog of the page, not a black overlay */

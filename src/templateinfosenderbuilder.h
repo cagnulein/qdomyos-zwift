@@ -110,6 +110,7 @@ class TemplateInfoSenderBuilder : public QObject {
     void onWorkoutEditorEnv(TemplateInfoSender *tempSender);
     void onWorkoutEditorStart(const QJsonValue &msgContent, TemplateInfoSender *tempSender);
     void onWebTranslations(TemplateInfoSender *tempSender);
+    void onGetTheme(TemplateInfoSender *tempSender);
     void onAppendActivityDescription(const QJsonValue &msgContent, TemplateInfoSender *tempSender);
     void onGetSessionArray(const QJsonValue &msgContent, TemplateInfoSender *tempSender);
     void onGetPreviewSessionArray(TemplateInfoSender *tempSender);

@@ -1031,6 +1031,31 @@ void TemplateInfoSenderBuilder::onWebTranslations(TemplateInfoSender *tempSender
     tempSender->send(out.toJson());
 }
 
+// The theme of the app for a page opened by its address in a browser of another device, where the URL has no
+// theme fragment (floating.htm typed on a PC): the object of window.ui.webTheme in main.qml, as
+// webThemeFragment() gives it to a page opened by QZ; null in the classic look
+void TemplateInfoSenderBuilder::onGetTheme(TemplateInfoSender *tempSender) {
+    QJsonValue theme;
+    QQmlApplicationEngine *engine = homeform::singleton() ? homeform::singleton()->getEngine() : nullptr;
+    if (engine && !engine->rootObjects().isEmpty()) {
+        QObject *ui = engine->rootObjects().constFirst()->property("ui").value<QObject *>();
+        if (ui) {
+            QVariant value = ui->property("webTheme");
+            // the object of a var property: read as a map, through a QJSValue if it comes as one
+            if (value.userType() == qMetaTypeId<QJSValue>())
+                value = value.value<QJSValue>().toVariant();
+            QVariantMap map = value.toMap();
+            if (!map.isEmpty())
+                theme = QJsonObject::fromVariantMap(map);
+        }
+    }
+    QJsonObject main;
+    main[QStringLiteral("content")] = theme;
+    main[QStringLiteral("msg")] = QStringLiteral("R_gettheme");
+    QJsonDocument out(main);
+    tempSender->send(out.toJson());
+}
+
 void TemplateInfoSenderBuilder::onAppendActivityDescription(const QJsonValue &msgContent,
                                                             TemplateInfoSender *tempSender) {
     QJsonObject content;
@@ -1690,6 +1715,9 @@ void TemplateInfoSenderBuilder::onDataReceived(const QByteArray &data) {
                     return;
                 } else if (msg == QStringLiteral("webtranslations")) {
                     onWebTranslations(sender);
+                    return;
+                } else if (msg == QStringLiteral("gettheme")) {
+                    onGetTheme(sender);
                     return;
                 } else if (msg == QStringLiteral("appendactivitydescription")) {
                     onAppendActivityDescription(jsonObject[QStringLiteral("content")], sender);

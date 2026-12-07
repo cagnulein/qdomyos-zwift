@@ -13,15 +13,50 @@
   <script src="../chartjs/qz-theme-bridge.js"></script>
   <script>
     (function () {
-      // the tonal fill of the buttons: the accent at 0.24 over the surface (Material 3 filled tonal)
-      var tonal = window.qzAccentTonal && window.qzAccentTonal(0.24);
-      if (tonal) document.documentElement.style.setProperty('--qz-tonal', tonal);
+      var root = document.documentElement;
       // a browser window (Settings, Open Floating on a Browser), not the overlay of Android: only the overlay
       // has the Android interface (FloatingWindowGFG.java, addJavascriptInterface); in the modern look
       // floating-modern.css lays the page out as tiles there (html.modern.browser). The user agent of an
       // Android WebView has "; wv)": the overlay keeps its look even if the interface came late
-      if (typeof Android === 'undefined' && navigator.userAgent.indexOf('; wv)') < 0)
-        document.documentElement.classList.add('browser');
+      var browser = typeof Android === 'undefined' && navigator.userAgent.indexOf('; wv)') < 0;
+      if (browser) root.classList.add('browser');
+
+      // The setup of the modern look (the scripts below): at once when the URL brought the theme (QZ opened
+      // the page); in a browser opened by the address alone (a PC) when the theme comes from QZ
+      window.qzWhenModern = function (setup) {
+        if (root.classList.contains('modern')) {
+          setup();
+        } else if (browser) {
+          window.addEventListener('qzthemechange', function once() {
+            window.removeEventListener('qzthemechange', once);
+            if (root.classList.contains('modern')) setup();
+          });
+        }
+      };
+      // the tonal fill of the buttons: the accent at 0.24 over the surface (Material 3 filled tonal)
+      window.qzWhenModern(function () {
+        var tonal = window.qzAccentTonal && window.qzAccentTonal(0.24);
+        if (tonal) root.style.setProperty('--qz-tonal', tonal);
+      });
+
+      // No theme in the URL in a browser: ask QZ (R_gettheme, null in the classic look). The page waits hidden
+      // for the answer, so the old table does not flash before the tiles; shown on the answer, on no answer
+      // (the request times out, the socket closes) and, as a guard when QZ is slow to answer or the socket
+      // hangs, after 2 s. A later answer still turns the page to tiles
+      if (browser && !root.classList.contains('modern')) {
+        root.classList.add('qz-theme-wait');
+        var shown = function () { root.classList.remove('qz-theme-wait'); };
+        setTimeout(shown, 2000);
+        document.addEventListener('qz-ws-state', function () {
+          if (main_ws_closed) shown();
+        });
+        new MainWSQueueElement({ msg: 'gettheme' }, function (msg) {
+          if (msg.msg !== 'R_gettheme') return null;
+          if (msg.content) window.qzApplyTheme(msg.content);
+          shown();
+          return {};
+        }, 5000, 1).enqueue().catch(shown);
+      }
     })();
   </script>
   <link rel="stylesheet" href="floating-modern.css">
@@ -249,8 +284,7 @@
     // Modern look: the last row of the table as a bar of its own under it (floating-modern.css,
     // .floating-actions); in the table its cells follow the columns of the metrics and the buttons on the
     // right go past the edge. The classic look keeps the row.
-    (function moveActionsRow() {
-      if (!document.documentElement.classList.contains('modern')) return;
+    window.qzWhenModern(function moveActionsRow() {
       var table = document.getElementById('maintable');
       var row = table.querySelector('tr[sort-order="255"]');
       if (!row) return;
@@ -265,16 +299,16 @@
       }
       row.parentNode.removeChild(row);
       table.parentNode.insertBefore(bar, table.nextSibling);
-    })();
+    });
   </script>
   <script>
     // Modern look in a browser window (html.modern.browser, floating-modern.css): the rows are tiles as on the
     // main screen of the app (Home.qml). Here: the AVG/MAX titles of the tiles, the zone as a bar on the left of
     // a tile, a value that shrinks to fit its tile, a chip when the connection to QZ is lost, and a full screen
     // button. The overlay of Android and the classic look skip all of it.
-    (function browserWindow() {
+    window.qzWhenModern(function browserWindow() {
       var root = document.documentElement;
-      if (!root.classList.contains('modern') || !root.classList.contains('browser')) return;
+      if (!root.classList.contains('browser')) return;
       var table = document.getElementById('maintable');
       var light = root.classList.contains('light');
       function tr(key, fallback) {
@@ -427,7 +461,7 @@
       texts();
       document.addEventListener('qz-translations-updated', texts);
       update();
-    })();
+    });
   </script>
 
   <script>
