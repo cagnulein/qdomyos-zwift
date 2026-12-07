@@ -120,7 +120,7 @@ TEST(LifeFitnessSE3HDBikeTest, ParsesIndoorBikeDataWithOptionalFields) {
 TEST(LifeFitnessSE3HDBikeTest, SplitFramesAndSentinels) {
     auto d = lifefitnessbike::parseIndoorBikeData(QByteArray::fromHex("4100c800"));
     ASSERT_TRUE(d.valid); EXPECT_FALSE(d.hasSpeed); EXPECT_TRUE(d.hasPower); EXPECT_EQ(d.power, 200);
-    d = lifefitnessbike::parseIndoorBikeData(QByteArray::fromHex("4400ffffffff7fff"));
+    d = lifefitnessbike::parseIndoorBikeData(QByteArray::fromHex("4400ffffffffff7f"));
     ASSERT_TRUE(d.valid); EXPECT_FALSE(d.hasSpeed); EXPECT_FALSE(d.hasCadence); EXPECT_FALSE(d.hasPower);
 }
 

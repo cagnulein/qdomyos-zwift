@@ -2995,7 +2995,6 @@ import AndroidStatusBar 1.0
             property string life_fitness_password: ""
             property string life_fitness_api_key: ""
             property bool life_fitness_guest_login: false
-            property bool life_fitness_se3hd_bike: false
             property int ui_text_scale: 100
             property bool ui_text_scale_system: true
             property bool ios_background_keepalive: false
@@ -3053,6 +3052,7 @@ import AndroidStatusBar 1.0
             property bool zwift_right_controller_only: false
             property bool fitshow_rower: false
             property string android_live_update_chip_metric: "Heart Rate"
+            property bool life_fitness_se3hd_bike: false
 
         }
 
