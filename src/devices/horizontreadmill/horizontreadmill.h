@@ -57,6 +57,10 @@ class horizontreadmill : public treadmill {
     void setDirectDistance(double treadmillDistance, bool increment);
     // Shared production path exercised by the Bluetooth replay integration tests.
     friend class ParagonXNotificationTestAccess;
+    // The heart rate regression tests feed FTMS/RSC notifications by UUID: a QLowEnergyCharacteristic with a UUID
+    // cannot be created without a controller.
+    friend class HorizonTreadmillHeartRateTestAccess;
+    void processCharacteristic(const QBluetoothUuid &uuid, const QByteArray &newValue);
     ParagonXTelemetry::NotificationResult processParagonNotification(const QByteArray &newValue);
     void applyParagonTelemetry(const ParagonXTelemetry::Metrics &metrics);
 
