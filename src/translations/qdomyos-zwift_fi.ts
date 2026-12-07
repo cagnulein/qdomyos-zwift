@@ -5122,6 +5122,13 @@ Jos valitset Ei, QZ ottaa käyttöön asetuksen Without Wheel Diameter Protocol 
     </message>
 </context>
 <context>
+    <name>proformtreadmill</name>
+    <message>
+        <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
+        <translation>Tiedonsiirto yleisellä FitPro-protokollalla epäonnistui. Käytä juoksumaton fyysistä STOP-painiketta.</translation>
+    </message>
+</context>
+<context>
     <name>settings</name>
     <message>
         <source>General</source>
@@ -9240,6 +9247,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Ch1 becomes gear down and Ch2 gear up.</source>
         <translation>Ch1 vaihtaa pienemmälle ja Ch2 suuremmalle vaihteelle.</translation>
+    </message>
+    <message>
+        <source>ProForm/NordicTrack Generic (Experimental)</source>
+        <translation>ProForm/NordicTrack yleinen (kokeellinen)</translation>
+    </message>
+    <message>
+        <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
+        <translation>Kokeellinen BLE-protokolla. Käynnistä QZ uudelleen. Seiso ensimmäisen testin aikana juoksumaton sivulla, kiinnitä turva-avain ja käytä fyysistä STOP-painiketta, jos yhteys katkeaa tai tiedonsiirto epäonnistuu.</translation>
     </message>
 </context>
 <context>

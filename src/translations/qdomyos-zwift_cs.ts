@@ -5245,6 +5245,13 @@ Povolit QZ tuto hodnotu měnit?
     </message>
 </context>
 <context>
+    <name>proformtreadmill</name>
+    <message>
+        <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
+        <translation>Komunikace přes obecný protokol FitPro selhala. Použijte fyzické tlačítko STOP na běžeckém pásu.</translation>
+    </message>
+</context>
+<context>
     <name>settings</name>
     <message>
         <source>General</source>
@@ -9398,6 +9405,14 @@ Výchozí: A = -0.96, B = 1.33</translation>
     <message>
         <source>Ch1 becomes gear down and Ch2 gear up.</source>
         <translation>Ch1 pak řadí na nižší převod a Ch2 na vyšší.</translation>
+    </message>
+    <message>
+        <source>ProForm/NordicTrack Generic (Experimental)</source>
+        <translation>ProForm/NordicTrack obecný (experimentální)</translation>
+    </message>
+    <message>
+        <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
+        <translation>Experimentální protokol BLE. Restartujte QZ. Při prvním testování stůjte vedle běžeckého pásu, připojte bezpečnostní klíč a při selhání komunikace použijte fyzické tlačítko STOP.</translation>
     </message>
 </context>
 <context>

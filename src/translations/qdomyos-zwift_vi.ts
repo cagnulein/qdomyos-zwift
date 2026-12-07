@@ -5122,6 +5122,13 @@ Nếu chọn Không, QZ sẽ bật Without Wheel Diameter Protocol (Cài đặt 
     </message>
 </context>
 <context>
+    <name>proformtreadmill</name>
+    <message>
+        <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
+        <translation>Giao tiếp qua giao thức FitPro chung thất bại. Hãy sử dụng nút STOP vật lý trên máy chạy bộ.</translation>
+    </message>
+</context>
+<context>
     <name>settings</name>
     <message>
         <source>General</source>
@@ -9240,6 +9247,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Ch1 becomes gear down and Ch2 gear up.</source>
         <translation>Ch1 dùng để xuống số và Ch2 dùng để lên số.</translation>
+    </message>
+    <message>
+        <source>ProForm/NordicTrack Generic (Experimental)</source>
+        <translation>ProForm/NordicTrack chung (thử nghiệm)</translation>
+    </message>
+    <message>
+        <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
+        <translation>Giao thức BLE thử nghiệm. Khởi động lại QZ. Khi thử nghiệm lần đầu, hãy đứng bên cạnh băng chạy, gắn khóa an toàn và sử dụng nút STOP vật lý nếu giao tiếp bị lỗi.</translation>
     </message>
 </context>
 <context>

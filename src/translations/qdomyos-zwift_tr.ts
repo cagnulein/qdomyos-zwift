@@ -5245,6 +5245,13 @@ QZ&apos;nin bu değeri değiştirmesine izin verilsin mi?
     </message>
 </context>
 <context>
+    <name>proformtreadmill</name>
+    <message>
+        <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
+        <translation>Genel FitPro protokolü üzerinden iletişim başarısız oldu. Koşu bandının fiziksel STOP düğmesini kullanın.</translation>
+    </message>
+</context>
+<context>
     <name>settings</name>
     <message>
         <source>General</source>
@@ -9398,6 +9405,14 @@ Varsayılan: A = -0.96, B = 1.33</translation>
     <message>
         <source>Ch1 becomes gear down and Ch2 gear up.</source>
         <translation>Ch1 vitesi düşürür, Ch2 vitesi yükseltir.</translation>
+    </message>
+    <message>
+        <source>ProForm/NordicTrack Generic (Experimental)</source>
+        <translation>ProForm/NordicTrack genel (deneysel)</translation>
+    </message>
+    <message>
+        <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
+        <translation>Deneysel BLE protokolü. QZ&apos;yi yeniden başlatın. İlk test sırasında koşu bandının yan tarafında durun, güvenlik anahtarını takın ve iletişim başarısız olursa fiziksel STOP düğmesini kullanın.</translation>
     </message>
 </context>
 <context>
