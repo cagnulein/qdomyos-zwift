@@ -118,7 +118,8 @@ QString speedPresetTileLabel(const QString &label, QString defaultLabel, double 
 // shown as a percentage of the requested value; the offset is shown in the unit of the tile, and the setting
 // treadmill_difficulty_gain_or_offset says which one the buttons change. No words, so no new strings.
 QString treadmillAdjustmentLine(double gain, double offset, bool offsetMode, const QString &offsetUnit) {
-    // the buttons add and subtract 0.03 and 0.1, so round before comparing: 0.1 + 0.1 - 0.1 - 0.1 is not 0
+    // the buttons add and subtract 0.03, 0.1 and 0.5, so round before comparing:
+    // 0.1 + 0.1 + 0.1 - 0.1 - 0.1 - 0.1 is not 0
     const int gainPercent = qRound(gain * 100.0);
     const int offsetTenths = qRound(offset * 10.0);
     QString line;
