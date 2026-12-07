@@ -872,6 +872,12 @@ class QZSettings {
     static const QString virtufit_etappe;
     static constexpr bool default_virtufit_etappe = false;
 
+    /**
+     *@brief Ask whether an FS- device is a bike when its advertisement says so (or, without that data, when it exposes FTMS Indoor Bike Data). Switched off when the user answers No; not shown in the settings page.
+     */
+    static const QString fitshow_bike_question;
+    static constexpr bool default_fitshow_bike_question = true;
+
     static const QString flywheel_filter;
     static constexpr int default_flywheel_filter = 2;
 

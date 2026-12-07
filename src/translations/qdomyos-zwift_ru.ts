@@ -4840,6 +4840,16 @@ In the next window, allow access to the QZ folder.</source>
 В следующем окне разрешите доступ к папке QZ.</translation>
     </message>
     <message>
+        <source>This FitShow device looks like a bike. Is it a bike?</source>
+        <translation>Похоже, это устройство FitShow – велотренажёр. Это велотренажёр?</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;Fit Plus Bike&quot; and closes, open it again to connect to it as a bike.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a bike can still be set by hand: &quot;Fit Plus Bike&quot; in Fitplus Bike Options).</source>
+        <translation>Да: QZ включит «Велотренажёр Fit Plus» и закроется – запустите QZ снова, чтобы подключиться к устройству как к велотренажёру.
+Нет: QZ оставит его беговой дорожкой и больше не спросит (велотренажёр по-прежнему можно задать вручную: «Велотренажёр Fit Plus» в разделе «Параметры велотренажёра Fitplus»).</translation>
+    </message>
+    <message>
         <source>Back</source>
         <translation>Назад</translation>
     </message>

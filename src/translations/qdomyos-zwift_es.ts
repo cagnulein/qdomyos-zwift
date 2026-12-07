@@ -4836,6 +4836,16 @@ In the next window, allow access to the QZ folder.</source>
 En la siguiente ventana, permite el acceso a la carpeta QZ.</translation>
     </message>
     <message>
+        <source>This FitShow device looks like a bike. Is it a bike?</source>
+        <translation>Este dispositivo FitShow parece una bicicleta. ¿Es una bicicleta?</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;Fit Plus Bike&quot; and closes, open it again to connect to it as a bike.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a bike can still be set by hand: &quot;Fit Plus Bike&quot; in Fitplus Bike Options).</source>
+        <translation>Sí: QZ activa &quot;Bicicleta Fit Plus&quot; y se cierra; ábrelo de nuevo para conectarlo como bicicleta.
+No: QZ lo mantiene como cinta de correr y no volverá a preguntar (la bicicleta se puede seguir configurando a mano: &quot;Bicicleta Fit Plus&quot; en &quot;Opciones de Bicicleta Fitplus&quot;).</translation>
+    </message>
+    <message>
         <source>You are already connected to Peloton. Do you want to log out?</source>
         <translation>Estás ya conectado a Peloton. ¿Quieres cerrar sesión?</translation>
     </message>

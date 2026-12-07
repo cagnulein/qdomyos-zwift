@@ -939,6 +939,18 @@ void fitshowtreadmill::characteristicWritten(const QLowEnergyCharacteristic &cha
     emit debug(QStringLiteral("characteristicWritten ") + newValue.toHex(' '));
 }
 
+void fitshowtreadmill::askFitshowBikeQuestion(const QString &reason) {
+    QSettings settings;
+    if (fitshowBikeQuestionAsked ||
+        settings.value(QZSettings::fitplus_bike, QZSettings::default_fitplus_bike).toBool() ||
+        !settings.value(QZSettings::fitshow_bike_question, QZSettings::default_fitshow_bike_question).toBool())
+        return;
+    fitshowBikeQuestionAsked = true;
+    qDebug() << reason << "- asking whether it is a bike";
+    if (homeform::singleton())
+        homeform::singleton()->requestFitshowBikeQuestion();
+}
+
 void fitshowtreadmill::serviceScanDone(void) {
     emit debug(QStringLiteral("serviceScanDone"));
 
@@ -954,6 +966,41 @@ void fitshowtreadmill::serviceScanDone(void) {
 #else
     gattCommunicationChannelService->discoverDetails();
 #endif
+
+    // FitShow bikes use FS- names too, so don't switch on our own: ask the user once per session; No turns the
+    // question off for good. The module says in its advertisement whether it is a treadmill, a bike or a rower:
+    // ask only when it says bike, never when it says any other type (treadmill, elliptical, rower, ...). Without
+    // that data (no manufacturer data in the advertisement) fall back to FTMS Indoor Bike Data (2AD2), which some
+    // FitShow treadmills expose as well.
+    int advertisedType = FITSHOW_TYPE_UNKNOWN;
+    if (fs_connected) {
+        const QVector<quint16> manufacturerIds = bluetoothDevice.manufacturerIds();
+        for (quint16 id : manufacturerIds) {
+            advertisedType = fitshowAdvertisedType(id, bluetoothDevice.manufacturerData(id));
+            if (advertisedType != FITSHOW_TYPE_UNKNOWN)
+                break;
+        }
+        qDebug() << "FitShow advertised type" << advertisedType;
+        if (fitshowAdvertisedTypeIsBike(advertisedType))
+            askFitshowBikeQuestion(QStringLiteral("FitShow advertisement says it is a bike"));
+    }
+    if (fs_connected && !fitshowBikeQuestionAsked && advertisedType == FITSHOW_TYPE_UNKNOWN) {
+        gattFTMSProbeService = m_control->createServiceObject(QBluetoothUuid((quint16)0x1826));
+        if (gattFTMSProbeService) {
+            connect(gattFTMSProbeService, &QLowEnergyService::stateChanged, this,
+                    [this](QLowEnergyService::ServiceState state) {
+                        if (state != QLowEnergyService::ServiceDiscovered ||
+                            !gattFTMSProbeService->characteristic(QBluetoothUuid((quint16)0x2AD2)).isValid())
+                            return;
+                        askFitshowBikeQuestion(QStringLiteral("FitShow device with FTMS Indoor Bike Data"));
+                    });
+#ifdef _MSC_VER
+            QTimer::singleShot(0, [=]() { gattFTMSProbeService->discoverDetails(); });
+#else
+            gattFTMSProbeService->discoverDetails();
+#endif
+        }
+    }
 
     if (merach_t12_connected) {
         gattMerachUnlockService = m_control->createServiceObject(
