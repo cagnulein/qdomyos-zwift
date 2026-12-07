@@ -140,6 +140,7 @@
 #include "devices/sramAXSController/sramAXSController.h"
 #include "devices/shimanoDi2Controller/shimanoDi2Controller.h"
 #include "devices/stagesbike/stagesbike.h"
+#include "devices/kettlerracersbike/kettlerracersbike.h"
 #include "devices/kettlerc12bike/kettlerc12bike.h"
 
 #include "devices/renphobike/renphobike.h"
@@ -361,6 +362,7 @@ class bluetooth : public QObject, public SignalHandler {
     mcfbike *mcfBike = nullptr;
     npecablebike *npeCableBike = nullptr;
     stagesbike *stagesBike = nullptr;
+    kettlerracersbike *kettlerRacerSBike = nullptr;
     kettlerc12bike *kettlerC12Bike = nullptr;
     solebike *soleBike = nullptr;
     soleelliptical *soleElliptical = nullptr;
