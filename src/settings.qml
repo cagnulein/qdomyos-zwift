@@ -2332,6 +2332,7 @@ import AndroidStatusBar 1.0
 
             // from version 2.13.63
             property string ftms_rower: "Disabled"
+            property bool ftms_rower_calibrated_distance: false
 
             // from version 2.13.71
             property int theme_tile_secondline_textsize: 12
@@ -16050,6 +16051,36 @@ import AndroidStatusBar 1.0
 
                     Label {
                         text: qsTr("Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”")
+                        font.bold: !window.ui.modern
+                        font.italic: !window.ui.modern
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+
+                    IndicatorOnlySwitch {
+                        id: ftmsRowerCalibratedDistanceDelegate
+                        text: qsTr("Calculate distance from calibrated speed")
+                        spacing: 0
+                        bottomPadding: 0
+                        topPadding: 0
+                        rightPadding: 0
+                        leftPadding: 0
+                        clip: false
+                        checked: settings.ftms_rower_calibrated_distance
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        Accessible.onPressAction: { toggle(); clicked(); }
+                        onClicked: { settings.ftms_rower_calibrated_distance = checked; window.settings_restart_to_apply = true; }
+                    }
+
+                    Label {
+                        text: qsTr("For FTMS rowers (except Concept2 PM5), calculate distance from the displayed speed including speed gain and offset instead of the rower's distance counter. Change before starting a workout and restart QZ. Default is off.")
                         font.bold: !window.ui.modern
                         font.italic: !window.ui.modern
                         font.pixelSize: window.fontHint
