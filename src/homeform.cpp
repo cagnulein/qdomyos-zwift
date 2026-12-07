@@ -96,6 +96,13 @@ void makeBundledCopyWritable(const QString &path) {
     }
 }
 
+// The text of a power zone preset tile. The default label ("Zone 3") is English: while the user keeps it,
+// the tile shows it in the language of the app (translated, the text of the default). Any other label is
+// shown as it is.
+QString zonePresetTileLabel(const QString &label, const QString &defaultLabel, const QString &translated) {
+    return label == defaultLabel ? translated : label;
+}
+
 // The text of a speed preset tile. The default labels ("5km/h" in qzsettings.cpp, "5 km/h" in settings.qml)
 // are English and in km/h: while the user keeps the default label, the tile shows its speed
 // value in the unit and language of the app. Any other label is shown as it is.
@@ -3132,6 +3139,25 @@ void homeform::setTileNames() {
         QZSettings::default_tile_preset_speed_5_label,
         settings.value(QZSettings::tile_preset_speed_5_value, QZSettings::default_tile_preset_speed_5_value).toDouble(),
         miles));
+
+    // The power zone preset buttons: the default label follows the language
+    //: Button of a preset tile: sets the power target to power zone %1 (the default label of the tile)
+    const QString powerZone = tr("Zone %1");
+    const QPair<DataObject *, QPair<QString, QString>> powerZonePresets[] = {
+        {preset_powerzone_1, {QZSettings::tile_preset_powerzone_1_label, QZSettings::default_tile_preset_powerzone_1_label}},
+        {preset_powerzone_2, {QZSettings::tile_preset_powerzone_2_label, QZSettings::default_tile_preset_powerzone_2_label}},
+        {preset_powerzone_3, {QZSettings::tile_preset_powerzone_3_label, QZSettings::default_tile_preset_powerzone_3_label}},
+        {preset_powerzone_4, {QZSettings::tile_preset_powerzone_4_label, QZSettings::default_tile_preset_powerzone_4_label}},
+        {preset_powerzone_5, {QZSettings::tile_preset_powerzone_5_label, QZSettings::default_tile_preset_powerzone_5_label}},
+        {preset_powerzone_6, {QZSettings::tile_preset_powerzone_6_label, QZSettings::default_tile_preset_powerzone_6_label}},
+        {preset_powerzone_7, {QZSettings::tile_preset_powerzone_7_label, QZSettings::default_tile_preset_powerzone_7_label}},
+    };
+    for (int i = 0; i < 7; i++) {
+        const QString &key = powerZonePresets[i].second.first;
+        const QString &defaultLabel = powerZonePresets[i].second.second;
+        powerZonePresets[i].first->setLargeButtonLabel(
+            zonePresetTileLabel(settings.value(key, defaultLabel).toString(), defaultLabel, powerZone.arg(i + 1)));
+    }
 }
 
 // The heart rate zone tiles show the time in zone N and above ("N+"), or in zone N only
