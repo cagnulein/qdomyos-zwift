@@ -167,6 +167,11 @@
                                     </intent-filter>
                                 </activity-alias>
 
+                                <receiver android:name=".BootLaunchReceiver" android:exported="false">
+                                    <intent-filter>
+                                        <action android:name="android.intent.action.BOOT_COMPLETED" />
+                                    </intent-filter>
+                                </receiver>
                                 <receiver android:name=".MediaButtonReceiver" android:exported="true" android:permission="android.permission.MODIFY_AUDIO_SETTINGS">
                                     <intent-filter>
                                         <action android:name="android.media.VOLUME_CHANGED_ACTION" />
@@ -182,6 +187,7 @@
 <!-- AGP 9 reads minSdk/targetSdk from build.gradle; keep only the library override here. -->
 <uses-sdk tools:overrideLibrary="com.google.android.play.agesignals,com.google.android.gms.common,androidx.health.connect.client" />
 <uses-permission android:name="android.permission.WAKE_LOCK"/>
+<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
 <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
 <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE"/>
 <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>

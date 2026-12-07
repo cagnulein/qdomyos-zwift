@@ -417,6 +417,7 @@ const QString QZSettings::virtual_device_bluetooth = QStringLiteral("virtual_dev
 const QString QZSettings::virtual_device_treadmill_data = QStringLiteral("virtual_device_treadmill_data");
 const QString QZSettings::ios_peloton_workaround = QStringLiteral("ios_peloton_workaround");
 const QString QZSettings::android_wakelock = QStringLiteral("android_wakelock");
+const QString QZSettings::android_launch_on_boot = QStringLiteral("android_launch_on_boot");
 const QString QZSettings::log_debug = QStringLiteral("log_debug");
 const QString QZSettings::virtual_device_onlyheart = QStringLiteral("virtual_device_onlyheart");
 const QString QZSettings::virtual_device_echelon = QStringLiteral("virtual_device_echelon");
@@ -1389,7 +1390,7 @@ const QString QZSettings::treadmill_calories_model = QStringLiteral("treadmill_c
 const QString QZSettings::ui_modern_new_install_checked = QStringLiteral("ui_modern_new_install_checked");
 const QString QZSettings::ui_modern_offer_pending = QStringLiteral("ui_modern_offer_pending");
 
-const uint32_t allSettingsCount = 1065;
+const uint32_t allSettingsCount = 1066;
 
 QVariant allSettings[allSettingsCount][2] = {
     {QZSettings::cryptoKeySettingsProfiles, QZSettings::default_cryptoKeySettingsProfiles},
@@ -2481,6 +2482,7 @@ QVariant allSettings[allSettingsCount][2] = {
     {QZSettings::treadmill_calories_model, QZSettings::default_treadmill_calories_model},
     {QZSettings::ui_modern_new_install_checked, QZSettings::default_ui_modern_new_install_checked},
     {QZSettings::ui_modern_offer_pending, QZSettings::default_ui_modern_offer_pending},
+    {QZSettings::android_launch_on_boot, QZSettings::default_android_launch_on_boot},
 };
 
 void QZSettings::qDebugAllSettings(bool showDefaults) {

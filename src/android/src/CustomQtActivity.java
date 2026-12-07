@@ -666,6 +666,7 @@ public class CustomQtActivity extends QtActivity {
     protected void onResume() {
         super.onResume();
         activityResumed = true;
+        BootLaunchReceiver.cancelPendingLaunch(this);
         for (final WebView webView : watchedWebViews.toArray(new WebView[0])) {
             // posted: from API 24 a view Qt has taken off the window runs it when it is attached
             // again, before that on the next traversal; the attach listener covers both
