@@ -1462,6 +1462,7 @@ public:
     double heartRateMax();
     void heartRateZoneLimits(double zoneLimits[4]);
     heartRateTarget currentHeartRateTarget();
+    heartRateTargetInput currentHeartRateTargetInput();
     bool heartRateTargetRange(const heartRateTarget &target, int &min, int &max);
     void setHeartRateTarget(const heartRateTarget &target);
     void adjustTargetHeartRate(int delta);

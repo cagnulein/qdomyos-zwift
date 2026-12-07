@@ -13507,6 +13507,10 @@ void homeform::heartRateZoneLimits(double zoneLimits[4]) {
 }
 
 heartRateTarget homeform::currentHeartRateTarget() {
+    return trainprogram::resolveHeartRateTarget(currentHeartRateTargetInput());
+}
+
+heartRateTargetInput homeform::currentHeartRateTargetInput() {
     QSettings settings;
     heartRateTargetInput in;
     if (trainProgram && trainProgram->heartRateProgramActive()) {
@@ -13523,7 +13527,7 @@ heartRateTarget homeform::currentHeartRateTarget() {
     in.settingsMin = settings.value(QZSettings::treadmill_pid_heart_min, QZSettings::default_treadmill_pid_heart_min).toInt();
     in.settingsMax = settings.value(QZSettings::treadmill_pid_heart_max, QZSettings::default_treadmill_pid_heart_max).toInt();
     in.settingsOff = settings.value(QZSettings::treadmill_pid_heart_off, QZSettings::default_treadmill_pid_heart_off).toBool();
-    return trainprogram::resolveHeartRateTarget(in);
+    return in;
 }
 
 bool homeform::heartRateTargetRange(const heartRateTarget &target, int &min, int &max) {
@@ -13540,9 +13544,11 @@ bool homeform::heartRateTargetRange(const heartRateTarget &target, int &min, int
     return false;
 }
 
-// A manual change from the HR tiles lasts for the current step in a workout and is saved in the settings otherwise.
+// A manual change from the HR tiles lasts for the current step when the program sets the HR target and is saved in
+// the settings otherwise (free ride, or a GPX route or Peloton class without HR targets).
 void homeform::setHeartRateTarget(const heartRateTarget &target) {
-    if (!trainProgram || !trainProgram->setHeartRateOverride(target)) {
+    if (!trainProgram || !trainprogram::heartRateTargetFromProgram(currentHeartRateTargetInput()) ||
+        !trainProgram->setHeartRateOverride(target)) {
         QSettings settings;
         settings.setValue(QZSettings::treadmill_pid_heart_off, target.kind == heartRateTarget::Off);
         if (target.kind == heartRateTarget::Zone) {

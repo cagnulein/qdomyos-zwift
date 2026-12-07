@@ -160,6 +160,7 @@ class trainprogram : public QObject {
     bool adjustResistanceOffsetForTrainingProgram(int32_t delta);
     int32_t resistanceOffsetForTrainingProgram() const { return trainingProgramResistanceOffset; }
     static heartRateTarget resolveHeartRateTarget(const heartRateTargetInput &in);
+    static bool heartRateTargetFromProgram(const heartRateTargetInput &in);
     static bool heartRateZoneRange(int zone, double maxHeartRate, const double zoneLimits[4], int &min, int &max);
     static int heartRateZoneForBpm(int bpm, double maxHeartRate, const double zoneLimits[4]);
     static bool adjustedHeartRateTarget(const heartRateTarget &current, bool zoneTile, int delta, double maxHeartRate,
@@ -170,7 +171,8 @@ class trainprogram : public QObject {
     bool heartRateProgramActive() const;
     int inheritedHeartRateZone() const;
     bool heartRateOverride(heartRateTarget &target);
-    bool setHeartRateOverride(const heartRateTarget &target);    bool advanceLapButtonStep();
+    bool setHeartRateOverride(const heartRateTarget &target);
+    bool advanceLapButtonStep();
     static int firstBlockingLapButtonRow(const QList<trainrow> &rows, int currentStep, int candidateStep);
     static int firstBlockingTransitionRow(const QList<trainrow> &rows, int currentStep, int candidateStep);
     static bool shouldSendGpxInclination(double lastSentInclination, double nextInclination, double filter);

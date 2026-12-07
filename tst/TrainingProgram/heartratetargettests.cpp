@@ -326,6 +326,39 @@ TEST(HeartRateTarget, StepOverrideNeedsARunningProgramAndRestartDropsIt) {
     EXPECT_FALSE(program.heartRateOverride(read));
 }
 
+// A manual change is kept for the step only when the program sets the HR target; a GPX route or a Peloton class
+// (one row per point, no HR targets) uses the settings, so the change lasts the whole ride as in a free ride.
+TEST(HeartRateTarget, ManualChangeIsPerStepOnlyWhenTheProgramSetsTheTarget) {
+    EXPECT_FALSE(trainprogram::heartRateTargetFromProgram(freeRide(QStringLiteral("3"))));
+
+    heartRateTargetInput route = workoutStep(-1); // no zonehr, hrmin, hrmax, nothing to inherit
+    route.settingsZone = QStringLiteral("3");
+    EXPECT_FALSE(trainprogram::heartRateTargetFromProgram(route));
+    route.settingsZone = QStringLiteral("Disabled");
+    route.settingsMin = 120;
+    route.settingsMax = 140;
+    EXPECT_FALSE(trainprogram::heartRateTargetFromProgram(route));
+
+    EXPECT_TRUE(trainprogram::heartRateTargetFromProgram(workoutStep(2)));
+    EXPECT_TRUE(trainprogram::heartRateTargetFromProgram(workoutStep(0)));
+    EXPECT_TRUE(trainprogram::heartRateTargetFromProgram(workoutStep(-1, 130, 150)));
+    EXPECT_FALSE(trainprogram::heartRateTargetFromProgram(workoutStep(-1, 130, 0)));
+
+    heartRateTargetInput inherited = workoutStep(-1);
+    inherited.inheritedZone = 2;
+    EXPECT_TRUE(trainprogram::heartRateTargetFromProgram(inherited));
+    inherited.inheritedZone = 0;
+    EXPECT_TRUE(trainprogram::heartRateTargetFromProgram(inherited));
+
+    heartRateTargetInput overridden = workoutStep(-1);
+    overridden.hasStepOverride = true;
+    EXPECT_TRUE(trainprogram::heartRateTargetFromProgram(overridden));
+
+    heartRateTargetInput stopped = workoutStep(2);
+    stopped.programActive = false;
+    EXPECT_FALSE(trainprogram::heartRateTargetFromProgram(stopped));
+}
+
 TEST(HeartRateTarget, EmptyProgramHasNothingToInherit) {
     EXPECT_EQ(trainprogram::inheritedHeartRateZone(QList<trainrow>(), 0), -1);
     EXPECT_EQ(trainprogram::logicalStepOf(QList<trainrow>(), 0), 0);
