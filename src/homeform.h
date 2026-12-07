@@ -735,7 +735,8 @@ class homeform : public QObject {
     void setToastRequested(QString value) { m_toastRequested = value; emit toastRequestedChanged(value); }
     // a device changed a setting that only takes effect after a restart: say what changed and offer to restart now
     void requestRestartToApply(QString message) { emit restartToApplyRequested(message); }
-    // an FS- device reports bike data, but some FitShow treadmills do too: ask the user instead of switching
+    // an FS- device looks like a bike (its advertisement says so, or it reports FTMS bike data like some FitShow
+    // treadmills do): ask the user instead of switching
     void requestFitshowBikeQuestion() { emit fitshowBikeQuestionRequested(); }
     // the answer: Yes enables the Fit Plus bike, No turns the question off for good
     Q_INVOKABLE void fitshowBikeAnswer(bool isBike) {

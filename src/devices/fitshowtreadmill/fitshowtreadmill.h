@@ -26,6 +26,7 @@
 #include <QDateTime>
 #include <QObject>
 
+#include "fitshowadvertisement.h"
 #include "fitshowstartspeedgate.h"
 #include "fitshowstopcommand.h"
 #include "treadmill.h"
@@ -98,6 +99,7 @@ class fitshowtreadmill : public treadmill {
     void startDiscover();
     void sendSportData();
     void removeFromBuffer();
+    void askFitshowBikeQuestion(const QString &reason);
     QBluetoothUuid serviceId;
     int retrySend = 0;
     bool pauseFallbackAllowed = false;
