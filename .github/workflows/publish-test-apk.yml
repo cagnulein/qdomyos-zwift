@@ -101,7 +101,7 @@ jobs:
             echo "::error::$apk does not pass apksigner verify, Android will not install it."
             exit 1
           fi
-          cat signer.txt
+          grep -F 'certificate SHA-256 digest' signer.txt
           # Certificate of android-debug.apk in the nightly releases (main.yml
           # re-signs it with the CI signing key). The NordicTrack, FitPro and
           # Peloton APKs keep the debug key of the runner, new in every run.
