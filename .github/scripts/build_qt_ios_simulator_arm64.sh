@@ -78,6 +78,24 @@ assert s.count(old) == 1
 p.write_text(s.replace(old, "struct FormatHasNoFPSRange"))
 PY
 
+# Boost 1.65 MPL instantiates next/prior even at enum boundaries.
+# Explicit signed underlying types make those constant expressions valid
+# with modern Clang, without changing the enumerator values or map features.
+python3 - "$WORK/qtlocation/src/3rdparty/mapbox-gl-native/deps/boost/1.65.1/include/boost/numeric/conversion" <<'PY'
+import pathlib, re, sys
+root = pathlib.Path(sys.argv[1])
+for name in ("udt_builtin_mixture_enum", "int_float_mixture_enum"):
+    matches = []
+    pattern = r"\benum\s+" + name + r"\s*(?=\{)"
+    for p in root.rglob("*.hpp"):
+        s = p.read_text()
+        if re.search(pattern, s):
+            matches.append((p, s))
+    assert len(matches) == 1, (name, matches)
+    p, s = matches[0]
+    p.write_text(re.sub(pattern, "enum " + name + " : int ", s))
+PY
+
 # A fixed prefix lets the two CI jobs transfer/cache the SDK without relocating
 # qmake's generated metadata. A single SDK avoids the device/simulator arm64 collision.
 rm -rf "$PREFIX"
