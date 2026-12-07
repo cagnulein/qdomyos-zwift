@@ -401,25 +401,54 @@
       });
 
       // No connection: the socket to QZ has closed (QZ closed or not reachable; main_ws_manager.js tries again
-      // every 5 s) - a chip over the tiles and the values greyed, instead of numbers that look live. A link that
-      // dies without closing (the phone leaves the network) shows only when the browser gives the socket up. The
-      // text is written when the chip shows, so a screen reader reads it then (role=status)
+      // every 5 s), or the socket looks open but a ping got no answer in 10 s (the phone left the network: the
+      // browser closes such a socket only after minutes) - a chip over the tiles and the values
+      // greyed, instead of numbers that look live. The text is written when the chip shows, so a screen reader
+      // reads it then (role=status)
       var chip = document.createElement('div');
       chip.className = 'qz-offline';
       chip.setAttribute('role', 'status');
       document.body.insertBefore(chip, document.body.firstChild);
       var offline = false;
+      var answer = Date.now(); // the last R_ping, or the opening of the socket
+      var silent = false;      // a ping sent after the last answer went unanswered
       function chipText() {
         chip.textContent = offline ? tr('floating.noConnection', 'No connection to QZ') : '';
       }
       function connection() {
         // main_ws_closed: the socket closed before this script ran (QZ not reachable at the load)
-        offline = typeof main_ws_closed !== 'undefined' && main_ws_closed;
+        var closed = typeof main_ws_closed !== 'undefined' && main_ws_closed;
+        var now = closed || (!!main_ws && silent);
+        if (now === offline) return; // the chip text only on a change: a screen reader reads it again on a write
+        offline = now;
         root.classList.toggle('offline', offline);
         chipText();
       }
-      document.addEventListener('qz-ws-state', connection);
+      document.addEventListener('qz-ws-state', function () {
+        answer = Date.now();
+        silent = false;
+        connection();
+      });
       connection();
+      // a ping every 5 s while the socket is open, without waiting for the last one: the first answer after a
+      // silence takes the chip away. The chip comes only when a ping leaves the queue unanswered after 10 s and
+      // nothing has answered since it was sent - not from the clock, so a late timer (a tab in the background,
+      // a PC waking up) shows it later, never falsely
+      setInterval(function () {
+        if (typeof main_ws === 'undefined' || !main_ws) return;
+        var sent = Date.now();
+        new MainWSQueueElement({ msg: 'ping' }, function (msg) {
+          if (msg.msg !== 'R_ping') return null;
+          answer = Date.now();
+          silent = false;
+          connection();
+          return {};
+        }, 10000, 1).enqueue().catch(function () {
+          if (answer >= sent) return;
+          silent = true;
+          connection();
+        });
+      }, 5000);
 
       // full screen, after the other buttons: a phone or a tablet has no F11; not shown where the browser
       // cannot (Safari on iPhone). The icons are the ones of the charts (chartfullscreen.js)

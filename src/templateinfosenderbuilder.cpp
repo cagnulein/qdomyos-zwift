@@ -1719,6 +1719,13 @@ void TemplateInfoSenderBuilder::onDataReceived(const QByteArray &data) {
                 } else if (msg == QStringLiteral("gettheme")) {
                     onGetTheme(sender);
                     return;
+                } else if (msg == QStringLiteral("ping")) {
+                    // floating.htm in a browser asks every few seconds: no answer means the link is gone even
+                    // when the socket has not closed (the phone left the network)
+                    QJsonObject main;
+                    main[QStringLiteral("msg")] = QStringLiteral("R_ping");
+                    sender->send(QJsonDocument(main).toJson());
+                    return;
                 } else if (msg == QStringLiteral("appendactivitydescription")) {
                     onAppendActivityDescription(jsonObject[QStringLiteral("content")], sender);
                     return;
