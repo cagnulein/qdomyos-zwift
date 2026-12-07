@@ -6553,25 +6553,7 @@ void homeform::Plus(const QString &name) {
         adjustTargetHeartRate(1);
     } else if (name.contains(QStringLiteral("pid_hr"))) {
         if (bluetoothManager->device()) {
-            QSettings settings;
-            QString zoneS =
-                settings.value(QZSettings::treadmill_pid_heart_zone, QZSettings::default_treadmill_pid_heart_zone)
-                    .toString();
-            uint8_t zone =
-                settings.value(QZSettings::treadmill_pid_heart_zone, QZSettings::default_treadmill_pid_heart_zone)
-                    .toString()
-                    .toUInt();
-
-            if (!zoneS.compare(QStringLiteral("Disabled")))
-                zone = 0;
-
-            if (zone < 5) {
-                zone++;
-                settings.setValue(QZSettings::treadmill_pid_heart_zone, QString::number(zone));
-            }
-
-            if(trainProgram)
-                trainProgram->overrideZoneHRForCurrentRow(zone);
+            adjustHeartRateZone(1);
         }
     } else if (name.contains("gears")) {
         if (bluetoothManager->device()) {
@@ -6871,20 +6853,7 @@ void homeform::Minus(const QString &name) {
         adjustTargetHeartRate(-1);
     } else if (name.contains(QStringLiteral("pid_hr"))) {
         if (bluetoothManager->device()) {
-            QSettings settings;
-            uint8_t zone =
-                settings.value(QZSettings::treadmill_pid_heart_zone, QZSettings::default_treadmill_pid_heart_zone)
-                    .toString()
-                    .toUInt();
-            if (zone > 1) {
-                zone--;
-                settings.setValue(QZSettings::treadmill_pid_heart_zone, QString::number(zone));
-            } else {
-                settings.setValue(QZSettings::treadmill_pid_heart_zone, QStringLiteral("Disabled"));
-            }
-
-            if(trainProgram)
-                trainProgram->overrideZoneHRForCurrentRow(zone);
+            adjustHeartRateZone(-1);
         }
     } else if (name.contains(QStringLiteral("gears"))) {
         if (bluetoothManager->device()) {
@@ -7661,18 +7630,6 @@ void homeform::update() {
         double unit_conversion = 1.0;
         double meter_feet_conversion = 1.0;
         double cm_inches_conversion = 1.0;        
-        uint8_t treadmill_pid_heart_zone =
-            settings.value(QZSettings::treadmill_pid_heart_zone, QZSettings::default_treadmill_pid_heart_zone)
-                .toString()
-                .toUInt();
-        QString treadmill_pid_heart_zone_string =
-            settings.value(QZSettings::treadmill_pid_heart_zone, QZSettings::default_treadmill_pid_heart_zone)
-                .toString();
-        if (!treadmill_pid_heart_zone_string.compare(QStringLiteral("Disabled")))
-            treadmill_pid_heart_zone = 0;
-        if (trainProgram && trainProgram->currentRow().zoneHR >= 0)
-            treadmill_pid_heart_zone = trainProgram->currentRow().zoneHR;
-
         if (miles) {
             unit_conversion = 0.621371;
             meter_feet_conversion = 3.28084;
@@ -9029,8 +8986,6 @@ void homeform::update() {
                                       .toDouble(),
                                   settings.value(QZSettings::heart_rate_zone4, QZSettings::default_heart_rate_zone4)
                                       .toDouble());
-        double hrCurrentZoneRangeMin = 0;
-        double hrCurrentZoneRangeMax = maxHeartRate;
 
         if (percHeartRate <
             settings.value(QZSettings::heart_rate_zone1, QZSettings::default_heart_rate_zone1).toDouble()) {
@@ -9041,11 +8996,6 @@ void homeform::update() {
             if (currentHRZone >= 2) { // double precision could cause unwanted approximation
                 currentHRZone = 1.9999;
             }
-            hrCurrentZoneRangeMax =
-                ((settings.value(QZSettings::heart_rate_zone1, QZSettings::default_heart_rate_zone1).toDouble() *
-                  maxHeartRate) /
-                 100) -
-                1;
             heart->setValueFontColor(QStringLiteral("lightsteelblue"));
         } else if (percHeartRate <
                    settings.value(QZSettings::heart_rate_zone2, QZSettings::default_heart_rate_zone2).toDouble()) {
@@ -9058,15 +9008,6 @@ void homeform::update() {
             if (currentHRZone >= 3) { // double precision could cause unwanted approximation
                 currentHRZone = 2.9999;
             }
-            hrCurrentZoneRangeMin =
-                (settings.value(QZSettings::heart_rate_zone1, QZSettings::default_heart_rate_zone1).toDouble() *
-                 maxHeartRate) /
-                100;
-            hrCurrentZoneRangeMax =
-                ((settings.value(QZSettings::heart_rate_zone2, QZSettings::default_heart_rate_zone2).toDouble() *
-                  maxHeartRate) /
-                 100) -
-                1;
             heart->setValueFontColor(QStringLiteral("green"));
         } else if (percHeartRate <
                    settings.value(QZSettings::heart_rate_zone3, QZSettings::default_heart_rate_zone3).toDouble()) {
@@ -9079,15 +9020,6 @@ void homeform::update() {
             if (currentHRZone >= 4) { // double precision could cause unwanted approximation
                 currentHRZone = 3.9999;
             }
-            hrCurrentZoneRangeMin =
-                (settings.value(QZSettings::heart_rate_zone2, QZSettings::default_heart_rate_zone2).toDouble() *
-                 maxHeartRate) /
-                100;
-            hrCurrentZoneRangeMax =
-                ((settings.value(QZSettings::heart_rate_zone3, QZSettings::default_heart_rate_zone3).toDouble() *
-                  maxHeartRate) /
-                 100) -
-                1;
             heart->setValueFontColor(QStringLiteral("yellow"));
         } else if (percHeartRate <
                    settings.value(QZSettings::heart_rate_zone4, QZSettings::default_heart_rate_zone4).toDouble()) {
@@ -9100,48 +9032,12 @@ void homeform::update() {
             if (currentHRZone >= 5) { // double precision could cause unwanted approximation
                 currentHRZone = 4.9999;
             }
-            hrCurrentZoneRangeMin =
-                (settings.value(QZSettings::heart_rate_zone3, QZSettings::default_heart_rate_zone3).toDouble() *
-                 maxHeartRate) /
-                100;
-            hrCurrentZoneRangeMax =
-                ((settings.value(QZSettings::heart_rate_zone4, QZSettings::default_heart_rate_zone4).toDouble() *
-                  maxHeartRate) /
-                 100) -
-                1;
             heart->setValueFontColor(QStringLiteral("orange"));
         } else {
             currentHRZone = 5;
             heart->setValueFontColor(QStringLiteral("red"));
-            hrCurrentZoneRangeMin =
-                (settings.value(QZSettings::heart_rate_zone4, QZSettings::default_heart_rate_zone4).toDouble() *
-                 maxHeartRate) /
-                100;
         }
-        pidHR->setValue(QString::number(treadmill_pid_heart_zone));
-        pidHR->setSecondLine(QString::number(hrCurrentZoneRangeMin) + "-" + QString::number(hrCurrentZoneRangeMax));
-        updateTargetHeartRateTile();
-        switch (treadmill_pid_heart_zone) {
-        case 5:
-            pidHR->setValueFontColor(QStringLiteral("red"));
-            break;
-        case 4:
-            pidHR->setValueFontColor(QStringLiteral("orange"));
-            break;
-        case 3:
-            pidHR->setValueFontColor(QStringLiteral("yellow"));
-            break;
-        case 2:
-            pidHR->setValueFontColor(QStringLiteral("green"));
-            break;
-        case 1:
-            pidHR->setValueFontColor(QStringLiteral("lightsteelblue"));
-            break;
-        default:
-        case 0:
-            pidHR->setValueFontColor(QStringLiteral("white"));
-            break;
-        }
+        updateHeartRateTargetTiles();
         bluetoothManager->device()->setHeartZone(currentHRZone);
         Z = QStringLiteral("Z") + QString::number(currentHRZoneDisplay, 'f', 1);
 
@@ -9234,6 +9130,7 @@ void homeform::update() {
         }
 #endif
 
+        const heartRateTarget hrTarget = currentHeartRateTarget();
         if (settings.value(QZSettings::trainprogram_random, QZSettings::default_trainprogram_random).toBool()) {
             if (!paused && !stopped) {
 
@@ -9391,10 +9288,9 @@ void homeform::update() {
                     }
                 }
             }
-        } else if (!settings.value(QZSettings::treadmill_pid_heart_zone, QZSettings::default_treadmill_pid_heart_zone)
-                        .toString()
-                        .contains(QStringLiteral("Disabled")) ||
-                   (trainProgram && trainProgram->currentRow().zoneHR >= 0)) {
+        } else if (hrTarget.kind == heartRateTarget::Zone ||
+                   (hrTarget.kind == heartRateTarget::Off && hrTarget.fromTrainProgram)) {
+            // A step with zonehr="0" (or turned off for this step) keeps this branch, as before, with zone 0.
             static uint32_t last_seconds_pid_heart_zone = 0;
             static uint32_t pid_heart_zone_small_inc_counter = 0;
             uint32_t seconds = bluetoothManager->device()->elapsedTime().second() +
@@ -9404,7 +9300,7 @@ void homeform::update() {
             bool trainprogram_pid_pushy = settings.value(QZSettings::trainprogram_pid_pushy, QZSettings::default_trainprogram_pid_pushy).toBool();
             double trainprogram_pid_hr_pushy_zone_limit = settings.value(QZSettings::trainprogram_pid_hr_pushy_zone_limit, QZSettings::default_trainprogram_pid_hr_pushy_zone_limit).toDouble();
             double trainprogram_pid_hr_recovery_zone_limit = settings.value(QZSettings::trainprogram_pid_hr_recovery_zone_limit, QZSettings::default_trainprogram_pid_hr_recovery_zone_limit).toDouble();
-            bool fromTrainProgram = trainProgram && trainProgram->currentRow().zoneHR >= 0;
+            bool fromTrainProgram = hrTarget.fromTrainProgram;
             double maxSpeed = 30;
             double minSpeed = 0;
             int8_t maxResistance = 100;
@@ -9445,17 +9341,8 @@ void homeform::update() {
 
                 last_seconds_pid_heart_zone = seconds;
 
-                uint8_t zone =
-                    settings.value(QZSettings::treadmill_pid_heart_zone, QZSettings::default_treadmill_pid_heart_zone)
-                        .toString()
-                        .toUInt();
+                uint8_t zone = hrTarget.kind == heartRateTarget::Zone ? hrTarget.zone : 0;
                 if (fromTrainProgram) {
-                    zone = trainProgram->currentRow().zoneHR;
-                    if (zone > 0) {
-                        settings.setValue(QZSettings::treadmill_pid_heart_zone, QString::number(zone));                        
-                    } else {
-                        settings.setValue(QZSettings::treadmill_pid_heart_zone, QStringLiteral("Disabled"));
-                    }
                     if (trainProgram->currentRow().maxSpeed > 0) {
                         maxSpeed = trainProgram->currentRow().maxSpeed;
                     }
@@ -9621,11 +9508,7 @@ void homeform::update() {
                     }  // Close the if (!recentSpeedChange) block
                 }
             }
-        } else if ((settings.value(QZSettings::treadmill_pid_heart_min, QZSettings::default_treadmill_pid_heart_min)
-                            .toInt() > 0 &&
-                    settings.value(QZSettings::treadmill_pid_heart_max, QZSettings::default_treadmill_pid_heart_max)
-                            .toInt() > 0) ||
-                   (trainProgram && trainProgram->currentRow().HRmin > 0 && trainProgram->currentRow().HRmax > 0)) {
+        } else if (hrTarget.kind == heartRateTarget::Range) {
             static uint32_t last_seconds_pid_heart_zone = 0;
             static uint32_t pid_heart_zone_small_inc_counter = 0;
             bool trainprogram_pid_pushy = settings.value(QZSettings::trainprogram_pid_pushy, QZSettings::default_trainprogram_pid_pushy).toBool();
@@ -9633,8 +9516,7 @@ void homeform::update() {
                                (bluetoothManager->device()->elapsedTime().minute() * 60) +
                                (bluetoothManager->device()->elapsedTime().hour() * 3600);
             uint8_t delta = 10;
-            bool fromTrainProgram =
-                trainProgram && trainProgram->currentRow().HRmin > 0 && trainProgram->currentRow().HRmax > 0;
+            bool fromTrainProgram = hrTarget.fromTrainProgram;
             double maxSpeed = 30;
             double minSpeed = 0;
             int8_t maxResistance = 100;
@@ -9647,15 +9529,9 @@ void homeform::update() {
 
                 last_seconds_pid_heart_zone = seconds;
 
-                int16_t hrmin =
-                    settings.value(QZSettings::treadmill_pid_heart_min, QZSettings::default_treadmill_pid_heart_min)
-                        .toInt();
-                int16_t hrmax =
-                    settings.value(QZSettings::treadmill_pid_heart_max, QZSettings::default_treadmill_pid_heart_max)
-                        .toInt();
+                int16_t hrmin = hrTarget.min;
+                int16_t hrmax = hrTarget.max;
                 if (fromTrainProgram) {
-                    hrmin = trainProgram->currentRow().HRmin;
-                    hrmax = trainProgram->currentRow().HRmax;
                     if (trainProgram->currentRow().maxSpeed > 0) {
                         maxSpeed = trainProgram->currentRow().maxSpeed;
                     }
@@ -13622,101 +13498,172 @@ double homeform::heartRateMax() {
     return maxHeartRate;
 }
 
-bool homeform::heartRateTargetRange(int &min, int &max) {
+void homeform::heartRateZoneLimits(double zoneLimits[4]) {
     QSettings settings;
+    zoneLimits[0] = settings.value(QZSettings::heart_rate_zone1, QZSettings::default_heart_rate_zone1).toDouble();
+    zoneLimits[1] = settings.value(QZSettings::heart_rate_zone2, QZSettings::default_heart_rate_zone2).toDouble();
+    zoneLimits[2] = settings.value(QZSettings::heart_rate_zone3, QZSettings::default_heart_rate_zone3).toDouble();
+    zoneLimits[3] = settings.value(QZSettings::heart_rate_zone4, QZSettings::default_heart_rate_zone4).toDouble();
+}
 
-    const auto zoneRange = [this, &settings](int zone, int &rangeMin, int &rangeMax) {
-        if (zone < 1 || zone > 5)
-            return false;
-
-        double lowerPercent = 0.0;
-        double upperPercent = 100.0;
-        switch (zone) {
-        case 1:
-            upperPercent = settings.value(QZSettings::heart_rate_zone1, QZSettings::default_heart_rate_zone1).toDouble();
-            break;
-        case 2:
-            lowerPercent = settings.value(QZSettings::heart_rate_zone1, QZSettings::default_heart_rate_zone1).toDouble();
-            upperPercent = settings.value(QZSettings::heart_rate_zone2, QZSettings::default_heart_rate_zone2).toDouble();
-            break;
-        case 3:
-            lowerPercent = settings.value(QZSettings::heart_rate_zone2, QZSettings::default_heart_rate_zone2).toDouble();
-            upperPercent = settings.value(QZSettings::heart_rate_zone3, QZSettings::default_heart_rate_zone3).toDouble();
-            break;
-        case 4:
-            lowerPercent = settings.value(QZSettings::heart_rate_zone3, QZSettings::default_heart_rate_zone3).toDouble();
-            upperPercent = settings.value(QZSettings::heart_rate_zone4, QZSettings::default_heart_rate_zone4).toDouble();
-            break;
-        case 5:
-            lowerPercent = settings.value(QZSettings::heart_rate_zone4, QZSettings::default_heart_rate_zone4).toDouble();
-            break;
-        }
-
-        const double maxHeartRate = heartRateMax();
-        rangeMin = qMax(1, qRound(maxHeartRate * lowerPercent / 100.0));
-        rangeMax = qRound(maxHeartRate * upperPercent / 100.0);
-        if (zone < 5)
-            rangeMax--;
-        return rangeMax >= rangeMin;
-    };
-
-    if (trainProgram && trainProgram->isStarted()) {
+heartRateTarget homeform::currentHeartRateTarget() {
+    QSettings settings;
+    heartRateTargetInput in;
+    if (trainProgram && trainProgram->heartRateProgramActive()) {
         const trainrow row = trainProgram->currentRow();
-        if (row.HRmin > 0 && row.HRmax > 0) {
-            min = row.HRmin;
-            max = row.HRmax;
-            return true;
-        }
-        return row.zoneHR > 0 && zoneRange(row.zoneHR, min, max);
+        in.programActive = true;
+        in.stepZone = row.zoneHR;
+        in.stepMin = row.HRmin;
+        in.stepMax = row.HRmax;
+        in.inheritedZone = trainProgram->inheritedHeartRateZone();
+        in.hasStepOverride = trainProgram->heartRateOverride(in.stepOverride);
     }
+    in.settingsZone =
+        settings.value(QZSettings::treadmill_pid_heart_zone, QZSettings::default_treadmill_pid_heart_zone).toString();
+    in.settingsMin = settings.value(QZSettings::treadmill_pid_heart_min, QZSettings::default_treadmill_pid_heart_min).toInt();
+    in.settingsMax = settings.value(QZSettings::treadmill_pid_heart_max, QZSettings::default_treadmill_pid_heart_max).toInt();
+    in.settingsOff = settings.value(QZSettings::treadmill_pid_heart_off, QZSettings::default_treadmill_pid_heart_off).toBool();
+    return trainprogram::resolveHeartRateTarget(in);
+}
 
-    min = settings.value(QZSettings::treadmill_pid_heart_min, QZSettings::default_treadmill_pid_heart_min).toInt();
-    max = settings.value(QZSettings::treadmill_pid_heart_max, QZSettings::default_treadmill_pid_heart_max).toInt();
-    if (min > 0 && max > 0)
+bool homeform::heartRateTargetRange(const heartRateTarget &target, int &min, int &max) {
+    if (target.kind == heartRateTarget::Range) {
+        min = target.min;
+        max = target.max;
         return true;
+    }
+    if (target.kind == heartRateTarget::Zone) {
+        double zoneLimits[4];
+        heartRateZoneLimits(zoneLimits);
+        return trainprogram::heartRateZoneRange(target.zone, heartRateMax(), zoneLimits, min, max);
+    }
+    return false;
+}
 
-    const QString zoneSetting = settings.value(QZSettings::treadmill_pid_heart_zone,
-                                                QZSettings::default_treadmill_pid_heart_zone)
-                                    .toString();
-    bool ok = false;
-    const int zone = zoneSetting.toInt(&ok);
-    return ok && zoneRange(zone, min, max);
+// A manual change from the HR tiles lasts for the current step in a workout and is saved in the settings otherwise.
+void homeform::setHeartRateTarget(const heartRateTarget &target) {
+    if (!trainProgram || !trainProgram->setHeartRateOverride(target)) {
+        QSettings settings;
+        settings.setValue(QZSettings::treadmill_pid_heart_off, target.kind == heartRateTarget::Off);
+        if (target.kind == heartRateTarget::Zone) {
+            settings.setValue(QZSettings::treadmill_pid_heart_zone, QString::number(target.zone));
+        } else if (target.kind == heartRateTarget::Range) {
+            // A BPM target uses the HRmin/HRmax path instead of the zone path.
+            settings.setValue(QZSettings::treadmill_pid_heart_zone, QStringLiteral("Disabled"));
+            settings.setValue(QZSettings::treadmill_pid_heart_min, target.min);
+            settings.setValue(QZSettings::treadmill_pid_heart_max, target.max);
+        }
+    }
+    updateHeartRateTargetTiles();
+}
+
+// "+" after HR control was turned off below zone 1.
+void homeform::resumeHeartRateControl() {
+    if (trainProgram && trainProgram->heartRateProgramActive()) {
+        heartRateTarget target;
+        target.kind = heartRateTarget::Zone;
+        target.zone = 1;
+        setHeartRateTarget(target);
+        return;
+    }
+    QSettings settings;
+    settings.setValue(QZSettings::treadmill_pid_heart_off, false);
+    updateHeartRateTargetTiles();
 }
 
 void homeform::adjustTargetHeartRate(int delta) {
-    QSettings settings;
+    const heartRateTarget current = currentHeartRateTarget();
+    if (current.kind == heartRateTarget::Off) {
+        if (delta > 0)
+            resumeHeartRateControl();
+        return;
+    }
+
     int min = 0;
     int max = 0;
-    if (!heartRateTargetRange(min, max))
+    if (!heartRateTargetRange(current, min, max))
         return;
 
-    const int target = qMax(1, max + delta);
-    min = qMax(1, min + delta);
-
-    // A manual target uses the explicit HR range path instead of the zone path.
-    settings.setValue(QZSettings::treadmill_pid_heart_zone, QStringLiteral("Disabled"));
-
-    if (trainProgram && trainProgram->isStarted() && trainProgram->overrideHeartRateTargetForCurrentRow(min, target)) {
-        updateTargetHeartRateTile();
-        return;
-    }
-
-    settings.setValue(QZSettings::treadmill_pid_heart_min, min);
-    settings.setValue(QZSettings::treadmill_pid_heart_max, target);
-    updateTargetHeartRateTile();
+    heartRateTarget target;
+    target.kind = heartRateTarget::Range;
+    target.min = qMax(1, min + delta);
+    target.max = qMax(1, max + delta);
+    setHeartRateTarget(target);
 }
 
-void homeform::updateTargetHeartRateTile() {
-    int min = 0;
-    int target = 0;
-    if (!heartRateTargetRange(min, target)) {
-        targetHR->setValue(QStringLiteral("--"));
-        targetHR->setSecondLine(QString());
+void homeform::adjustHeartRateZone(int delta) {
+    const heartRateTarget current = currentHeartRateTarget();
+    if (current.kind == heartRateTarget::Off) {
+        if (delta > 0)
+            resumeHeartRateControl();
         return;
     }
 
-    targetHR->setValue(QString::number(target));
-    targetHR->setSecondLine(QString::number(min) + QStringLiteral("-") + QString::number(target));
+    int zone = 0;
+    int min = 0;
+    int max = 0;
+    if (current.kind == heartRateTarget::Zone) {
+        zone = current.zone;
+    } else if (heartRateTargetRange(current, min, max)) {
+        double zoneLimits[4];
+        heartRateZoneLimits(zoneLimits);
+        zone = trainprogram::heartRateZoneForBpm((min + max) / 2, heartRateMax(), zoneLimits);
+    }
+
+    heartRateTarget target;
+    zone += delta;
+    if (zone < 1) {
+        if (current.kind == heartRateTarget::None)
+            return;
+        // Below zone 1 HR control is turned off; the zone and HRmin/HRmax settings are kept.
+        target.kind = heartRateTarget::Off;
+    } else {
+        target.kind = heartRateTarget::Zone;
+        target.zone = qMin(5, zone);
+    }
+    setHeartRateTarget(target);
+}
+
+void homeform::updateHeartRateTargetTiles() {
+    const heartRateTarget target = currentHeartRateTarget();
+    int min = 0;
+    int max = 0;
+    const bool hasRange = heartRateTargetRange(target, min, max);
+    int zone = 0;
+    if (target.kind == heartRateTarget::Zone) {
+        zone = target.zone;
+    } else if (hasRange) {
+        double zoneLimits[4];
+        heartRateZoneLimits(zoneLimits);
+        zone = trainprogram::heartRateZoneForBpm((min + max) / 2, heartRateMax(), zoneLimits);
+    }
+    const QString range = hasRange ? QString::number(min) + QStringLiteral("-") + QString::number(max) : QString();
+
+    pidHR->setValue(zone > 0 ? QString::number(zone) : QStringLiteral("--"));
+    pidHR->setSecondLine(range);
+    switch (zone) {
+    case 5:
+        pidHR->setValueFontColor(QStringLiteral("red"));
+        break;
+    case 4:
+        pidHR->setValueFontColor(QStringLiteral("orange"));
+        break;
+    case 3:
+        pidHR->setValueFontColor(QStringLiteral("yellow"));
+        break;
+    case 2:
+        pidHR->setValueFontColor(QStringLiteral("green"));
+        break;
+    case 1:
+        pidHR->setValueFontColor(QStringLiteral("lightsteelblue"));
+        break;
+    default:
+        pidHR->setValueFontColor(QStringLiteral("white"));
+        break;
+    }
+
+    targetHR->setValue(hasRange ? QString::number(max) : QStringLiteral("--"));
+    targetHR->setSecondLine(range);
 }
 
 void homeform::clearFiles() {

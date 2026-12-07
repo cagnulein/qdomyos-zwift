@@ -3054,6 +3054,7 @@ import AndroidStatusBar 1.0
             property string android_live_update_chip_metric: "Heart Rate"
             property bool tile_target_hr_enabled: false
             property int  tile_target_hr_order: 80
+            property bool treadmill_pid_heart_off: false
 
         }
 
@@ -12566,7 +12567,7 @@ import AndroidStatusBar 1.0
                             text: qsTr("OK")
                             enabled: treadmillPidHRTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.treadmill_pid_heart_zone = treadmillPidHRTextField.value; toast.show(qsTr("Setting saved!")); }
+                            onClicked: { settings.treadmill_pid_heart_zone = treadmillPidHRTextField.value; settings.treadmill_pid_heart_off = false; toast.show(qsTr("Setting saved!")); }
                         }
                     }
 
@@ -12635,7 +12636,7 @@ import AndroidStatusBar 1.0
                             text: qsTr("OK")
                             enabled: treadmillPidHRminTextField.valid && treadmillPidHRminTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.treadmill_pid_heart_min = treadmillPidHRminTextField.value ; toast.show(qsTr("Setting saved!")); }
+                            onClicked: { settings.treadmill_pid_heart_min = treadmillPidHRminTextField.value ; settings.treadmill_pid_heart_off = false; toast.show(qsTr("Setting saved!")); }
                         }
                     }
 
@@ -12662,7 +12663,7 @@ import AndroidStatusBar 1.0
                             text: qsTr("OK")
                             enabled: treadmillPidHRmaxTextField.valid && treadmillPidHRmaxTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.treadmill_pid_heart_max = treadmillPidHRmaxTextField.value ; toast.show(qsTr("Setting saved!")); }
+                            onClicked: { settings.treadmill_pid_heart_max = treadmillPidHRmaxTextField.value ; settings.treadmill_pid_heart_off = false; toast.show(qsTr("Setting saved!")); }
                         }
                     }
 

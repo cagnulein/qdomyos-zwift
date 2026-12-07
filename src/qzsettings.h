@@ -648,6 +648,13 @@ class QZSettings {
     static const QString tile_target_hr_order;
     static constexpr int default_tile_target_hr_order = 80;
 
+    /**
+     * @brief HR control turned off by "-" below zone 1 on the PID HR tile in a free ride.
+     * The HR zone and HRmin/HRmax settings are kept; "+" on a HR tile or changing them clears it.
+     */
+    static const QString treadmill_pid_heart_off;
+    static constexpr bool default_treadmill_pid_heart_off = false;
+
     static const QString heart_rate_zone1;
     static constexpr float default_heart_rate_zone1 = 70.0;
 
