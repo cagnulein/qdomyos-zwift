@@ -34,7 +34,36 @@ jobs:
           test "$(stat -c %s "$APK")" -lt 100000000
           signer="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)"
           "$signer" verify --verbose --print-certs "$APK" | tee signer.txt
-          grep -F 'Signer #1 certificate SHA-256 digest: d09c495bb25d187f709505a7ac55d66e451f3fd2ea4c3dea235284d2b616d5b4' signer.txt
+          grep -Eq '^Verified using v2 scheme .*: true
+          sha256sum "$APK" > SHA256SUMS.txt
+      - name: Publish isolated pre-release
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release create "$TAG" "$APK" SHA256SUMS.txt --target "$SOURCE_SHA" --prerelease --latest=false --title "Experimental NordicTrack/ProForm gRPC treadmill APK (#6068)" --notes "Experimental trial APK from PR #6106, CI run $RUN_ID, for NordicTrack/ProForm gRPC treadmill consoles. Android 13 reboot test passed in CI. The automatic dashboard launch is opt-in and disabled by default; it does not start a workout. Real-console validation is pending. Keep iFIT installed and back up QZ settings before updating. This is not a general Android release."
+      - name: Check anonymous APK download
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-all-errors --silent --show-error "https://github.com/$GH_REPO/releases/download/$TAG/$APK" -o public.apk
+          cmp "$APK" public.apk
+          gh release view "$TAG" --json url,isPrerelease,assets
+ signer.txt
+          grep -Eq '^(Signer #1 |V2 Signer: )certificate SHA-256 digest: d09c495bb25d187f709505a7ac55d66e451f3fd2ea4c3dea235284d2b616d5b4
+          sha256sum "$APK" > SHA256SUMS.txt
+      - name: Publish isolated pre-release
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release create "$TAG" "$APK" SHA256SUMS.txt --target "$SOURCE_SHA" --prerelease --latest=false --title "Experimental NordicTrack/ProForm gRPC treadmill APK (#6068)" --notes "Experimental trial APK from PR #6106, CI run $RUN_ID, for NordicTrack/ProForm gRPC treadmill consoles. Android 13 reboot test passed in CI. The automatic dashboard launch is opt-in and disabled by default; it does not start a workout. Real-console validation is pending. Keep iFIT installed and back up QZ settings before updating. This is not a general Android release."
+      - name: Check anonymous APK download
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-all-errors --silent --show-error "https://github.com/$GH_REPO/releases/download/$TAG/$APK" -o public.apk
+          cmp "$APK" public.apk
+          gh release view "$TAG" --json url,isPrerelease,assets
+ signer.txt
           sha256sum "$APK" > SHA256SUMS.txt
       - name: Publish isolated pre-release
         shell: bash
