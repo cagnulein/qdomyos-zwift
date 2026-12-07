@@ -72,9 +72,28 @@ class V1S22iGearRegressionTest {
         assertTrue(session.commandToFields(DeviceCommand.SetResistance(5)).containsKey(motor))
     }
 
-    @Test fun profileRequiresTheExactControllerAndDeclaredGearSupport() {
+    @Test fun s22iModelsUseGearRegardlessOfPartNumber() {
+        for (model in listOf(2120, 2117)) {
+            for (part in listOf(426458, 392570, 123456)) {
+                val session = session(FakeController())
+                set(session, "model", model)
+                set(session, "partNumber", part)
+                // The reported 2117 controller does not expose native ERG.
+                set(session, "supportedBitFields", (controlReads - erg).map { it.fieldIndex }.toSet())
+                assertTrue(session.usesS22iGearResistance())
+                assertFalse(session.usesS10iGearResistance())
+                assertTrue(session.commandToFields(DeviceCommand.SetResistance(2)).isEmpty())
+                set(session, "lastGearPayload", capturedGear)
+                assertEquals(mapOf(gear to 2f), session.commandToFields(DeviceCommand.SetResistance(2)))
+                assertEquals(mapOf(gear to 24f), session.commandToFields(DeviceCommand.SetResistance(100)))
+                assertTrue(session.commandToFields(DeviceCommand.SetTargetPower(150)).isEmpty())
+            }
+        }
+    }
+
+    @Test fun profileRequiresKnownModelAndDeclaredGearSupport() {
         val changes: List<Pair<String, Any>> = listOf(
-            "partNumber" to 426459, "model" to 2121,
+            "model" to 2121,
             "detectedDeviceType" to DeviceType.TREADMILL,
             "detectedDeviceType" to DeviceType.ROWER,
             "detectedDeviceType" to DeviceType.ELLIPTICAL,
@@ -139,7 +158,7 @@ class V1S22iGearRegressionTest {
     @Test fun unknownBikeStillReportsMotorResistanceRatherThanGear() = runBlocking {
         val controller = FakeController().also { it.selectedGear = 8; it.rawResistance = 415 }
         val session = session(controller)
-        set(session, "partNumber", 123456)
+        set(session, "model", 2121)
         poll(session)
         assertEquals(1, session.exerciseData.value!!.resistance)
         assertEquals(415f, session.commandToFields(DeviceCommand.SetResistance(1))[motor])
