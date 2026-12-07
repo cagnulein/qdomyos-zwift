@@ -1422,7 +1422,7 @@ static void popupsOpened() {
 
 static void androidAccessibilityUpdate(QAccessibleEvent *event) {
     // A new name of the object TalkBack just pressed (nativeAccessibleClick): a button that shows a
-    // value in its name gets the new one from the device up to a second after the press, and
+    // value in its name gets the new one from the device about a second after the press, and
     // CustomQtActivity tells TalkBack, which else says the old name it keeps in its cache
     if (event->type() == QAccessible::NameChanged || event->type() == QAccessible::DescriptionChanged) {
         const int pressed = accessiblePressedId.loadAcquire();

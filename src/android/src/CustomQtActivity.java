@@ -326,6 +326,9 @@ public class CustomQtActivity extends QtActivity {
         public boolean performAction(int virtualViewId, int action, Bundle arguments) {
             if (action == AccessibilityNodeInfo.ACTION_CLICK && virtualViewId != View.NO_ID) {
                 boolean pressed;
+                // a name the press changes at once comes with its clicked event (afterClick); only that
+                // event opens the window again, not the one of an earlier press of the same node
+                pressedNameId = View.NO_ID;
                 try {
                     pressed = nativeAccessibleClick(virtualViewId);
                 } catch (UnsatisfiedLinkError e) {
@@ -416,6 +419,7 @@ public class CustomQtActivity extends QtActivity {
                         event.setEnabled(node.isEnabled());
                         parent.requestSendAccessibilityEvent(host, event);
                         // what the press changes (a value in the name of the button) can show later
+                        toldName = String.valueOf(node.getContentDescription());
                         pressedNameId = virtualViewId;
                         pressedNameUntil = SystemClock.uptimeMillis() + PRESSED_NAME_MS;
                     }
@@ -491,6 +495,10 @@ public class CustomQtActivity extends QtActivity {
             return shown;
         }
 
+        // The text TalkBack last heard for the pressed node: from its clicked event, then from each
+        // change told (UI thread only)
+        private String toldName = null;
+
         // The name of the node TalkBack is on changed: the event Qt 6 sends for it (qtbase e1b83898a7).
         // Without it TalkBack keeps the name it read in its cache and says the old value again;
         // Qt 5.15.0 sends no event at all
@@ -508,6 +516,14 @@ public class CustomQtActivity extends QtActivity {
                 node.recycle();
                 return;
             }
+            // Qt changes the name and the description of a button together, and a description is
+            // the text of the node only when the name is empty: the same text is told once
+            String name = node.getContentDescription().toString();
+            if (name.equals(toldName)) {
+                node.recycle();
+                return;
+            }
+            toldName = name;
             AccessibilityEvent event = AccessibilityEvent.obtain(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
             event.setContentChangeTypes(AccessibilityEvent.CONTENT_CHANGE_TYPE_CONTENT_DESCRIPTION);
             event.setSource(host, virtualViewId);
@@ -590,7 +606,8 @@ public class CustomQtActivity extends QtActivity {
 
     // The node TalkBack pressed last (afterClick) and until when (uptime, ms) a change of its name is
     // told to TalkBack: a button that shows a value in its name ("Increase Resistance, current value
-    // 1") gets the new value from the device up to a second after the press. Only then: Qt 6
+    // 1") gets the new value from the device about a second after the press (0.45 and 1.2 s seen on
+    // a phone), so 3 s leave a margin, and nothing waits for them. Only then: Qt 6
     // (qtbase e1b83898a7) tells each change of the focused node, so a running value the focus is on
     // (a tile with the elapsed time, the speed) would be told again every second
     private static final long PRESSED_NAME_MS = 3000;
