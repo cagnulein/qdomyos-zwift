@@ -3047,6 +3047,8 @@ import AndroidStatusBar 1.0
             property bool zwift_right_controller_only: false
             property bool tile_steering_buttons_enabled: false
             property int  tile_steering_buttons_order: 98
+            property bool tile_navigation_buttons_enabled: false
+            property int  tile_navigation_buttons_order: 96
 
         }
 

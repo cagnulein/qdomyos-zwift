@@ -55,6 +55,7 @@ public:
     void handleGearUp(bool pressed = true);
     void handleGearDown(bool pressed = true);
     void sendSteering(Action direction, bool keyDown);
+    void sendNavigation(Action direction, bool keyDown);
     void syncGearValue(int targetGear);
 
 public slots:

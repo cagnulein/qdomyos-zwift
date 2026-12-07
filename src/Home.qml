@@ -1226,7 +1226,7 @@ HomeForm {
 
             visible: visibleItem
             Component.onCompleted: console.log("completed " + objectName)
-            readonly property bool steeringButton: identificator === "steerleft" || identificator === "steerright"
+            readonly property bool steeringButton: identificator === "steerleft" || identificator === "steerright" || identificator === "navleft" || identificator === "navright"
             property bool steeringHeld: false
             function setSteeringHeld(held) {
                 if (!steeringButton || steeringHeld === held)

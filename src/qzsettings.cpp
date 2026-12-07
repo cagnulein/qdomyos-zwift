@@ -928,6 +928,8 @@ const QString QZSettings::tile_biggears_enabled = QStringLiteral("tile_biggears_
 const QString QZSettings::tile_biggears_order = QStringLiteral("tile_biggears_order");
 const QString QZSettings::tile_steering_buttons_enabled = QStringLiteral("tile_steering_buttons_enabled");
 const QString QZSettings::tile_steering_buttons_order = QStringLiteral("tile_steering_buttons_order");
+const QString QZSettings::tile_navigation_buttons_enabled = QStringLiteral("tile_navigation_buttons_enabled");
+const QString QZSettings::tile_navigation_buttons_order = QStringLiteral("tile_navigation_buttons_order");
 const QString QZSettings::domyostreadmill_notfmts = QStringLiteral("domyostreadmill_notfmts");
 const QString QZSettings::zwiftplay_swap = QStringLiteral("zwiftplay_swap");
 const QString QZSettings::gears_zwift_ratio = QStringLiteral("gears_zwift_ratio");
@@ -2143,6 +2145,8 @@ QVariant allSettings[][2] = {
     {QZSettings::tile_biggears_order, QZSettings::default_tile_biggears_order},
     {QZSettings::tile_steering_buttons_enabled, QZSettings::default_tile_steering_buttons_enabled},
     {QZSettings::tile_steering_buttons_order, QZSettings::default_tile_steering_buttons_order},
+    {QZSettings::tile_navigation_buttons_enabled, QZSettings::default_tile_navigation_buttons_enabled},
+    {QZSettings::tile_navigation_buttons_order, QZSettings::default_tile_navigation_buttons_order},
     {QZSettings::domyostreadmill_notfmts, QZSettings::default_domyostreadmill_notfmts},
     {QZSettings::zwiftplay_swap, QZSettings::default_zwiftplay_swap},
     {QZSettings::gears_zwift_ratio, QZSettings::default_gears_zwift_ratio},

@@ -1170,6 +1170,10 @@ public:
     DataObject *biggearsMinus;
     DataObject *steeringLeftButton;
     DataObject *steeringRightButton;
+    DataObject *navigationLeftButton;
+    DataObject *navigationRightButton;
+    bool navigationLeftPressed = false;
+    bool navigationRightPressed = false;
     bool steeringLeftPressed = false;
     bool steeringRightPressed = false;
     QPointer<bike> steeringButtonBike;
