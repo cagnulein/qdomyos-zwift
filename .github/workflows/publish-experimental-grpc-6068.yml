@@ -1,0 +1,50 @@
+name: Publish experimental gRPC APK 6068
+on:
+  push:
+    branches: [ci/publish-experimental-grpc-6068]
+    paths: ['.github/workflows/publish-experimental-grpc-6068.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: cagnulein/qdomyos-zwift
+      TAG: experimental-grpc-6068
+      SOURCE_SHA: 01581409bef1ba394773d25a68ea45b3f2d60b50
+      ARTIFACT_ID: '16043682619'
+      RUN_ID: '47779732259'
+      APK: android-debug-nordictrack-treadmill.apk
+    steps:
+      - name: Download and verify the original tested artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/actions/artifacts/$ARTIFACT_ID" > metadata.json
+          jq -e --arg sha "$SOURCE_SHA" --arg run "$RUN_ID" '.name == "nordictrack-treadmill-android-trial" and .expired == false and .workflow_run.head_sha == $sha and (.workflow_run.id | tostring) == $run' metadata.json
+          gh api "repos/$GH_REPO/actions/artifacts/$ARTIFACT_ID/zip" > artifact.zip
+          echo "5948d45db269ce6b55afb27d31d0145ee1986aa3176e2973387faa7c89f0bc7b  artifact.zip" | sha256sum -c -
+          unzip -q artifact.zip -d extracted
+          test "$(find extracted -type f -name "$APK" | wc -l)" -eq 1
+          cp "$(find extracted -type f -name "$APK")" "$APK"
+          unzip -tq "$APK"
+          test "$(stat -c %s "$APK")" -lt 100000000
+          signer="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)"
+          "$signer" verify --verbose --print-certs "$APK" | tee signer.txt
+          grep -F 'Signer #1 certificate SHA-256 digest: d09c495bb25d187f709505a7ac55d66e451f3fd2ea4c3dea235284d2b616d5b4' signer.txt
+          sha256sum "$APK" > SHA256SUMS.txt
+      - name: Publish isolated pre-release
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release create "$TAG" "$APK" SHA256SUMS.txt --target "$SOURCE_SHA" --prerelease --latest=false --title "Experimental NordicTrack/ProForm gRPC treadmill APK (#6068)" --notes "Experimental trial APK from PR #6106, CI run $RUN_ID, for NordicTrack/ProForm gRPC treadmill consoles. Android 13 reboot test passed in CI. The automatic dashboard launch is opt-in and disabled by default; it does not start a workout. Real-console validation is pending. Keep iFIT installed and back up QZ settings before updating. This is not a general Android release."
+      - name: Check anonymous APK download
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-all-errors --silent --show-error "https://github.com/$GH_REPO/releases/download/$TAG/$APK" -o public.apk
+          cmp "$APK" public.apk
+          gh release view "$TAG" --json url,isPrerelease,assets
