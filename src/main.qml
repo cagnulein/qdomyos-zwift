@@ -207,6 +207,8 @@ ApplicationWindow {
     signal keyMediaPrevious()
     signal keyMediaNext()
     signal floatingOpen()
+    // the theme of the floating window changed (ui.floatingTheme): homeform opens an open window again
+    signal floatingRestyle()
     signal openFloatingWindowBrowser();
     signal strava_upload_file_prepare();
 
@@ -537,6 +539,37 @@ ApplicationWindow {
         function webThemeScript() {
             return "window.qzApplyTheme && window.qzApplyTheme(" + JSON.stringify(webTheme) + ")"
         }
+        // The theme of the Android floating window (floating.htm, hfloating.htm) as a URL fragment, read by
+        // homeform::floatingOpen(); "" in the classic look. Always the dark palette of the chosen theme and
+        // accent: the window lies over the video of another app, whatever the theme of QZ.
+        function floatingThemeFragment() {
+            if (!modern)
+                return ""
+            var d = themes[uiLookSettings.ui_theme] || themes["graphite"]
+            var theme = {
+                modern: "1",
+                dark: "1",
+                bg: d.bg,
+                surface: d.surface,
+                surfaceHigh: d.surfaceHigh,
+                surfaceHighest: d.surfaceHighest,
+                outline: d.outline,
+                text: d.textMain,
+                muted: d.textMuted,
+                accent: accents[uiLookSettings.ui_accent] || accents["violet"],
+                // the dark values of accentInk and danger above
+                accentInk: "#12101A",
+                danger: "#FF8A80"
+            }
+            var parts = []
+            for (var key in theme)
+                parts.push(key + "=" + encodeURIComponent(theme[key]))
+            return "#" + parts.join("&")
+        }
+        // The same, as a property: a change of theme, accent or look while the floating window is open
+        // reopens it with the new one (homeform::floatingRestyle()), as the page reads it only when it opens
+        readonly property string floatingTheme: floatingThemeFragment()
+        onFloatingThemeChanged: window.floatingRestyle()
     }
 
     // Classic look: undefined resets them to the style (qtquickcontrols2.conf), as without these lines

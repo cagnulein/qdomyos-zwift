@@ -1089,6 +1089,7 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
     QObject::connect(stack, SIGNAL(keyMediaPrevious()), this, SLOT(keyMediaPrevious()));
     QObject::connect(stack, SIGNAL(keyMediaNext()), this, SLOT(keyMediaNext()));
     QObject::connect(stack, SIGNAL(floatingOpen()), this, SLOT(floatingOpen()));
+    QObject::connect(stack, SIGNAL(floatingRestyle()), this, SLOT(floatingRestyle()));
     QObject::connect(stack, SIGNAL(openFloatingWindowBrowser()), this, SLOT(openFloatingWindowBrowser()));
     QObject::connect(stack, SIGNAL(strava_upload_file_prepare()), this, SLOT(strava_upload_file_prepare()));
     QObject::connect(stack, SIGNAL(intervalsicu_connect_clicked()), this, SLOT(intervalsicu_connect_clicked()));
@@ -1695,7 +1696,16 @@ void homeform::floatingOpen() {
         
         // Determine which HTML file to use based on the setting
         QString htmlFile = (floatingWindowType == 0) ? "floating.htm" : "hfloating.htm";
-        
+
+        // Modern look: its dark palette as the URL fragment of the page (qz-theme-bridge.js reads it, as on
+        // the chart pages); empty in the classic look, so the window stays as it was
+        if (engine && !engine->rootObjects().isEmpty()) {
+            QObject *ui = engine->rootObjects().constFirst()->property("ui").value<QObject *>();
+            QVariant fragment;
+            if (ui && QMetaObject::invokeMethod(ui, "floatingThemeFragment", Q_RETURN_ARG(QVariant, fragment)))
+                htmlFile += fragment.toString();
+        }
+
         QAndroidJniObject javaHtmlFile = QAndroidJniObject::fromString(htmlFile);
         
         QAndroidJniObject::callStaticMethod<void>(
@@ -1710,6 +1720,17 @@ void homeform::floatingOpen() {
         QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/FloatingHandler", "hide", "()V");
     }
     floating_open = !floating_open;
+#endif
+}
+
+void homeform::floatingRestyle() {
+#ifdef Q_OS_ANDROID
+    // the page of the floating window reads its theme only when it opens (floatingOpen() puts it in the
+    // address): a change of theme, accent or look while the window is open closes it and opens it again
+    if (floating_open) {
+        floatingOpen();
+        floatingOpen();
+    }
 #endif
 }
 
