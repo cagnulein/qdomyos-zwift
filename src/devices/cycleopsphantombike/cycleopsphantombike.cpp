@@ -200,6 +200,11 @@ void cycleopsphantombike::processCharacteristic(const QBluetoothUuid &uuid, cons
     double heart = 0; // the heart rate in this notification, set at the end of the function
     bool disable_hr_frommachinery =
         settings.value(QZSettings::heart_ignore_builtin, QZSettings::default_heart_ignore_builtin).toBool();
+    // With ANT+ heart rate on (Android) Heart comes from ANT+, below, and not from the device
+    bool antHeart = false;
+#ifdef Q_OS_ANDROID
+    antHeart = settings.value(QZSettings::ant_heart, QZSettings::default_ant_heart).toBool();
+#endif
 
     const QBluetoothUuid CYCLEOPS_SERVICE_UUID = QBluetoothUuid(QString("C0F4013A-A837-4165-BAB9-654EF70747C6"));
     const QBluetoothUuid CONTROL_POINT_UUID = QBluetoothUuid(QString("CA31A533-A858-4DC7-A650-FDEB6DAD4C14"));
@@ -350,7 +355,7 @@ void cycleopsphantombike::processCharacteristic(const QBluetoothUuid &uuid, cons
         emit debug(QStringLiteral("Current Distance: ") + QString::number(Distance.value()));
         emit debug(QStringLiteral("Current KCal: ") + QString::number(KCal.value()));
     } else if (uuid == QBluetoothUuid::HeartRateMeasurement) {
-        if (newValue.length() > 1 && !disable_hr_frommachinery) {
+        if (newValue.length() > 1 && !disable_hr_frommachinery && !antHeart) {
             // Heart is set at the end of the function; unsigned, or a value above 127 is negative where char is signed
             heart = (uint8_t)newValue.at(1);
         }

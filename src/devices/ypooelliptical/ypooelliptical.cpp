@@ -251,6 +251,11 @@ void ypooelliptical::processCharacteristic(const QBluetoothUuid &uuid, const QBy
         settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name).toString();
     bool disable_hr_frommachinery =
         settings.value(QZSettings::heart_ignore_builtin, QZSettings::default_heart_ignore_builtin).toBool();
+    // With ANT+ heart rate on (Android) Heart comes from ANT+, below, and not from the device
+    bool antHeart = false;
+#ifdef Q_OS_ANDROID
+    antHeart = settings.value(QZSettings::ant_heart, QZSettings::default_ant_heart).toBool();
+#endif
     bool gymstick_gx60_elliptical =
         settings.value(QZSettings::gymstick_gx6_0_elliptical, QZSettings::default_gymstick_gx6_0_elliptical).toBool();
     bool iconsole_elliptical =
@@ -584,7 +589,9 @@ void ypooelliptical::processCharacteristic(const QBluetoothUuid &uuid, const QBy
         {
             // Heart is set at the end of the function
             if (SCH_411_510E && lastPacket.length() > 23) {
-                heart = (uint8_t)lastPacket.at(23);
+                // 0xFF means not available, as below
+                if ((uint8_t)lastPacket.at(23) != 0xFF)
+                    heart = (uint8_t)lastPacket.at(23);
                 emit debug(QStringLiteral("Current Heart: ") + QString::number(heart));
             } else if (Flags.heartRate && !disable_hr_frommachinery && ensurePacketBytes(1, "heartRate")) {
                 uint8_t hrValue = (uint8_t)lastPacket.at(index);
@@ -767,7 +774,7 @@ void ypooelliptical::processCharacteristic(const QBluetoothUuid &uuid, const QBy
 
         // Heart Rate (if heartRate flag)
         // Heart is set at the end of the function; 0xFF means not available, as for 0x2ACE
-        if (Flags2AD2.heartRate && !disable_hr_frommachinery && newvalue.length() > index &&
+        if (Flags2AD2.heartRate && !disable_hr_frommachinery && !antHeart && newvalue.length() > index &&
             (uint8_t)newvalue.at(index) != 0xFF) {
             heart = (uint8_t)newvalue.at(index);
             emit debug(QStringLiteral("Current Heart (2AD2): ") + QString::number(heart));
