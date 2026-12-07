@@ -1,0 +1,130 @@
+name: Publish test APK
+
+# Puts the APK from a finished CI run on a GitHub pre-release, so a tester can
+# install it from a direct link: no GitHub sign-in, no ZIP to extract.
+#
+# Run it from the Actions tab: enter the CI run ID (the number in the run URL),
+# pick the APK and enter the issue or PR number. The direct link is shown in
+# the run summary. Publishing again for the same issue and APK replaces the
+# file, so the link stays the same.
+#
+# Once a week the pre-releases of closed issues and PRs are deleted.
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: CI run ID (the number in the run URL)
+        type: string
+        required: true
+      artifact:
+        description: APK to publish
+        type: choice
+        required: true
+        default: fdroid-android-trial
+        options:
+          - fdroid-android-trial
+          - nordictrack-treadmill-android-trial
+          - nordictrack-bike-android-trial
+          - nordictrack-rower-android-trial
+          - fitpro-treadmill-android-trial
+          - fitpro-bike-android-trial
+          - fitpro-elliptical-android-trial
+          - fitpro-rower-android-trial
+          - peloton-bike-android-trial
+          - peloton-bike-plus-android-trial
+      issue:
+        description: Issue or PR number the test build is for
+        type: number
+        required: true
+  schedule:
+    - cron: '0 3 * * 1'
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    if: github.event_name == 'workflow_dispatch' && github.actor == 'cagnulein'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download the APK from the CI run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+          ARTIFACT: ${{ inputs.artifact }}
+        run: |
+          set -euo pipefail
+          case "$RUN_ID" in
+            ''|*[!0-9]*)
+              echo "::error::The run ID must be a number, for example 47779732259."
+              exit 1 ;;
+          esac
+          if ! gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name "$ARTIFACT" --dir apk; then
+            echo "::error::Run $RUN_ID has no artifact '$ARTIFACT', or it has expired. NordicTrack, FitPro and Peloton APKs are built only by nightly and manual runs."
+            exit 1
+          fi
+          count=$(find apk -type f -name '*.apk' | wc -l)
+          if [ "$count" -ne 1 ]; then
+            echo "::error::Expected one APK in '$ARTIFACT', found $count."
+            exit 1
+          fi
+
+      - name: Publish the pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+          ISSUE: ${{ inputs.issue }}
+        run: |
+          set -euo pipefail
+          apk=$(find apk -type f -name '*.apk')
+          name=$(basename "$apk")
+          tag="test-$ISSUE"
+          if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --prerelease \
+              --title "Test build for #$ISSUE" \
+              --notes "Test APK for #$ISSUE. This is not a regular release: it is replaced by newer test builds and deleted when #$ISSUE is closed."
+          fi
+          gh release upload "$tag" "$apk" --repo "$GITHUB_REPOSITORY" --clobber
+
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" --jq .head_sha)
+          sum=$(sha256sum "$apk" | cut -d ' ' -f 1)
+          {
+            echo "### Test APK for #$ISSUE"
+            echo
+            echo "Direct link: https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/$name"
+            echo
+            echo "- CI run: https://github.com/$GITHUB_REPOSITORY/actions/runs/$RUN_ID"
+            echo "- Commit: $sha"
+            echo "- SHA-256: $sum"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  cleanup:
+    if: github.event_name == 'schedule' && github.repository == 'cagnulein/qdomyos-zwift'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete test pre-releases of closed issues
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release list --repo "$GITHUB_REPOSITORY" --limit 1000 --json tagName,isPrerelease \
+            --jq '.[] | select(.isPrerelease) | .tagName' |
+          while read -r tag; do
+            case "$tag" in
+              test-*) ;;
+              *) continue ;;
+            esac
+            number="${tag#test-}"
+            case "$number" in
+              ''|*[!0-9]*) continue ;;
+            esac
+            if ! state=$(gh api "repos/$GITHUB_REPOSITORY/issues/$number" --jq .state); then
+              echo "::warning::Could not read #$number, keeping $tag."
+              continue
+            fi
+            if [ "$state" = "closed" ]; then
+              echo "Deleting $tag: #$number is closed"
+              gh release delete "$tag" --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes
+            fi
+          done
