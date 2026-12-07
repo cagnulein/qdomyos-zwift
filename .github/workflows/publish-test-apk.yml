@@ -5,8 +5,9 @@ name: Publish test APK
 #
 # Run it from the Actions tab: enter the ID of the CI run that built the APK
 # (the number in the run URL; main.yml, or build-sportstech-f75-apk.yml for a
-# manual F75 build), pick the APK and enter the issue or PR number. The direct link is shown in the run summary. Publishing again for
-# the same issue and APK replaces the file, so the link stays the same.
+# manual F75 build), pick the APK and enter the issue or PR number. The direct
+# link is shown in the run summary. Publishing again for the same issue and APK
+# replaces the file, so the link stays the same.
 #
 # Once a week the pre-releases of closed issues and PRs are deleted.
 
@@ -128,7 +129,7 @@ jobs:
           url="https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/$name"
           run_url="https://github.com/$GITHUB_REPOSITORY/actions/runs/$RUN_ID"
           sum=$(sha256sum "$apk" | cut -d ' ' -f 1)
-          notes="Test APK for #$ISSUE. This is not a regular release: newer test builds replace it, and it is deleted after #$ISSUE is closed.
+          notes="Test APK for #$ISSUE. This is not a regular release: newer uploads of the same APK replace it, and it is deleted after #$ISSUE is closed.
 
           Last upload: $url
           Built by CI run $run_url. SHA-256: $sum"
@@ -136,7 +137,7 @@ jobs:
           if [ "$OTHER_KEY" = "true" ]; then
             install="This APK is signed with a key of its own, so Android will not install it over an installed QZ: $backup"
           else
-            install="Android installs this APK as an update over QZ from the nightly android-debug.apk. Over QZ with another signature (for example from Google Play) it does not: $backup"
+            install="Android installs this APK as an update over QZ from the nightly android-debug.apk. Over a newer QZ or QZ with another signature (for example from Google Play) it does not: $backup"
           fi
           notes="$notes
 
