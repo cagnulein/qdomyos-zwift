@@ -5944,8 +5944,11 @@ void homeform::steeringButtonPressed(const QString &name, bool pressed) {
     if (bluetoothManager && bluetoothManager->device() && bluetoothManager->device()->deviceType() == BIKE)
         currentBike = static_cast<bike *>(bluetoothManager->device());
 
-    if (pressed && currentBike != steeringButtonBike.data())
-        releaseSteeringButtons();
+    if (pressed && currentBike != steeringButtonBike.data()) {
+        // Changing the steering bike must not release independent navigation buttons.
+        steeringButtonPressed(QStringLiteral("steerleft"), false);
+        steeringButtonPressed(QStringLiteral("steerright"), false);
+    }
     if (pressed && !currentBike)
         return;
 
