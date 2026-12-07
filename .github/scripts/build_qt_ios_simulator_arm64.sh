@@ -96,6 +96,18 @@ for name in ("udt_builtin_mixture_enum", "int_float_mixture_enum"):
     p.write_text(re.sub(pattern, "enum " + name + " : int ", s))
 PY
 
+# Mapbox's ProjectedPoint stores the perspective w component as float.
+# Make the existing narrowing explicit for modern Clang, just as for x/y.
+python3 - "$WORK/qtlocation/src/3rdparty/mapbox-gl-native/src/mbgl/layout/symbol_projection.cpp" <<'PY'
+import pathlib, sys
+p = pathlib.Path(sys.argv[1])
+s = p.read_text()
+old = "return {{ static_cast<float>(pos[0] / pos[3]), static_cast<float>(pos[1] / pos[3]) }, pos[3] };"
+new = "return {{ static_cast<float>(pos[0] / pos[3]), static_cast<float>(pos[1] / pos[3]) }, static_cast<float>(pos[3]) };"
+assert s.count(old) == 1
+p.write_text(s.replace(old, new))
+PY
+
 # A fixed prefix lets the two CI jobs transfer/cache the SDK without relocating
 # qmake's generated metadata. A single SDK avoids the device/simulator arm64 collision.
 rm -rf "$PREFIX"
