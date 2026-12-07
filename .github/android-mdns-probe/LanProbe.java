@@ -1,0 +1,170 @@
+package org.qz.mdnsprobe;
+
+import android.app.Instrumentation;
+import android.app.Activity;
+import android.content.Context;
+import android.net.nsd.NsdManager;
+import android.net.nsd.NsdServiceInfo;
+import android.net.wifi.WifiManager;
+import android.os.Bundle;
+import java.io.*;
+import java.net.*;
+import java.nio.charset.StandardCharsets;
+import java.util.concurrent.*;
+import org.json.JSONObject;
+
+// Independent Android DNS-SD client: no QZ implementation or host-side port forwarding.
+public final class LanProbe extends Instrumentation {
+    private Bundle args;
+    @Override public void onCreate(Bundle arguments) {
+        args = arguments;
+        start();
+    }
+    private static void require(boolean condition, String detail) throws IOException {
+        if (!condition) throw new IOException(detail);
+    }
+    private static String attr(NsdServiceInfo service, String key) {
+        byte[] value = service.getAttributes().get(key);
+        return value == null ? "" : new String(value, StandardCharsets.UTF_8);
+    }
+    private NsdServiceInfo discover(String type, String prefix) throws Exception {
+        NsdManager nsd = (NsdManager) getTargetContext().getSystemService(Context.NSD_SERVICE);
+        BlockingQueue<NsdServiceInfo> candidates = new LinkedBlockingQueue<>();
+        CompletableFuture<String> stopped = new CompletableFuture<>();
+        CompletableFuture<String> failure = new CompletableFuture<>();
+        NsdManager.DiscoveryListener browser = new NsdManager.DiscoveryListener() {
+            public void onDiscoveryStarted(String t) {}
+            public void onDiscoveryStopped(String t) { stopped.complete(t); }
+            public void onStartDiscoveryFailed(String t, int code) { failure.complete("start failed " + code); }
+            public void onStopDiscoveryFailed(String t, int code) { stopped.completeExceptionally(new IOException("stop failed " + code)); }
+            public void onServiceFound(NsdServiceInfo s) {
+                if (s.getServiceName().startsWith(prefix)) candidates.offer(s);
+            }
+            public void onServiceLost(NsdServiceInfo s) {}
+        };
+        nsd.discoverServices(type, NsdManager.PROTOCOL_DNS_SD, browser);
+        try {
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(70);
+            while (System.nanoTime() < deadline) {
+                if (failure.isDone()) throw new IOException(failure.get());
+                NsdServiceInfo candidate = candidates.poll(2, TimeUnit.SECONDS);
+                if (candidate == null) continue;
+                CompletableFuture<NsdServiceInfo> result = new CompletableFuture<>();
+                nsd.resolveService(candidate, new NsdManager.ResolveListener() {
+                    public void onResolveFailed(NsdServiceInfo s, int error) {
+                        result.completeExceptionally(new IOException("resolve failed " + error));
+                    }
+                    public void onServiceResolved(NsdServiceInfo s) { result.complete(s); }
+                });
+                try {
+                    return result.get(15, TimeUnit.SECONDS);
+                } catch (ExecutionException e) {
+                    System.out.println("Retry DNS-SD: " + e.getCause());
+                }
+            }
+            throw new IOException("No resolved service " + prefix + " (" + type + ")");
+        } finally {
+            if (!failure.isDone()) {
+                nsd.stopServiceDiscovery(browser);
+                stopped.get(10, TimeUnit.SECONDS);
+            }
+        }
+    }
+    private static Socket connect(InetAddress address, int port) throws IOException {
+        Socket socket = new Socket();
+        try {
+            socket.connect(new InetSocketAddress(address, port), 8000);
+            socket.setSoTimeout(15000);
+            return socket;
+        } catch (IOException e) {
+            socket.close();
+            throw e;
+        }
+    }
+    private static void dircon(InetAddress host, int port) throws Exception {
+        try (Socket s = connect(host, port)) {
+            s.getOutputStream().write(new byte[]{1, 1, 1, 0, 0, 0});
+            DataInputStream in = new DataInputStream(s.getInputStream());
+            // Ignore unrelated notifications until the response to DISCOVER_SERVICES.
+            for (int i = 0; i < 50; i++) {
+                int version = in.readUnsignedByte(), id = in.readUnsignedByte();
+                int seq = in.readUnsignedByte(), status = in.readUnsignedByte();
+                int length = in.readUnsignedShort();
+                byte[] payload = new byte[length];
+                in.readFully(payload);
+                require(version == 1, "DirCon protocol version");
+                if (id != 1 || seq != 1) continue;
+                require(status == 0 && length > 0 && length % 16 == 0, "Invalid DirCon discovery response");
+                boolean ftms = false;
+                for (int j = 0; j < length; j += 16) {
+                    if ((payload[j+2] & 255) == 0x18 && (payload[j+3] & 255) == 0x26) ftms = true;
+                }
+                require(ftms, "DirCon FTMS service not present");
+                return;
+            }
+            throw new IOException("No DirCon service discovery response");
+        }
+    }
+    private static void websocket(InetAddress host, int port) throws Exception {
+        try (Socket s = connect(host, port)) {
+            String request = "GET / HTTP/1.1\r\nHost: " + host.getHostAddress() + ":" + port +
+                "\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n" +
+                "Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n\r\n";
+            s.getOutputStream().write(request.getBytes(StandardCharsets.US_ASCII));
+            DataInputStream in = new DataInputStream(new BufferedInputStream(s.getInputStream()));
+            ByteArrayOutputStream headers = new ByteArrayOutputStream();
+            int last = 0;
+            while (headers.size() < 16384) {
+                int b = in.readUnsignedByte();
+                headers.write(b);
+                last = (last << 8) | b;
+                if (last == 0x0d0a0d0a) break;
+            }
+            String response = headers.toString("US-ASCII");
+            require(response.startsWith("HTTP/1.1 101") || response.startsWith("HTTP/1.0 101"), "WebSocket upgrade: " + response);
+            require(response.toLowerCase(java.util.Locale.ROOT).contains("sec-websocket-accept: s3pplmbitxaq9kygzzhzrbk+xoo="),
+                "Incorrect WebSocket accept");
+            for (int i = 0; i < 30; i++) {
+                int flags = in.readUnsignedByte(), size = in.readUnsignedByte();
+                require((size & 128) == 0, "Server frame must be unmasked");
+                long length = size & 127;
+                if (length == 126) length = in.readUnsignedShort();
+                else if (length == 127) length = in.readLong();
+                require(length >= 0 && length <= 1024 * 1024, "Unexpected WebSocket frame length");
+                byte[] body = new byte[(int)length]; in.readFully(body);
+                if ((flags & 15) == 1 && (flags & 128) != 0) {
+                    JSONObject json = new JSONObject(new String(body, StandardCharsets.UTF_8));
+                    if (json.length() > 0) return;
+                }
+                require((flags & 15) != 8, "WebSocket closed before telemetry");
+            }
+            throw new IOException("No JSON WebSocket message");
+        }
+    }
+    @Override public void onStart() {
+        Bundle result = new Bundle();
+        WifiManager.MulticastLock lock = null;
+        try {
+            WifiManager wifi = (WifiManager) getTargetContext().getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+            lock = wifi.createMulticastLock("QZ-LAN-CI"); lock.acquire();
+            InetAddress expected = InetAddress.getByName(args.getString("serverIp"));
+            require(expected instanceof Inet4Address, "Expected Wi-Fi IPv4");
+            NsdServiceInfo ws = discover("_qzws._tcp.", "QZ Fitness WebSocket");
+            require(expected.equals(ws.getHost()), "QZWS advertised " + ws.getHost() + " expected " + expected);
+            require("/".equals(attr(ws,"path")) && "ws".equals(attr(ws,"protocol")) &&
+                "1".equals(attr(ws,"version")), "QZWS TXT mismatch");
+            websocket(ws.getHost(), ws.getPort());
+            NsdServiceInfo dc = discover("_wahoo-fitness-tnp._tcp.", "Wahoo TREAD");
+            require(expected.equals(dc.getHost()), "DirCon advertised " + dc.getHost() + " expected " + expected);
+            require(!attr(dc,"serial-number").isEmpty() && attr(dc,"ble-service-uuids").contains("1826"), "DirCon TXT mismatch");
+            dircon(dc.getHost(), dc.getPort());
+            result.putString("stream", "QZ_LAN_PASS: DNS-SD, IPv4, TXT, WebSocket JSON, DirCon FTMS\n");
+            finish(Activity.RESULT_OK, result);
+        } catch (Throwable e) {
+            result.putString("stream", "QZ_LAN_FAIL: " + android.util.Log.getStackTraceString(e));
+            finish(Activity.RESULT_CANCELED, result);
+        } finally {
+            if (lock != null && lock.isHeld()) lock.release();
+        }
+    }
+}
