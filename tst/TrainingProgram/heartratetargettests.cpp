@@ -132,6 +132,94 @@ TEST(HeartRateTarget, StepOverrideOffTurnsOnlyThisStepOff) {
     EXPECT_EQ(trainprogram::resolveHeartRateTarget(in).kind, heartRateTarget::Zone);
 }
 
+TEST(HeartRateTarget, OverrideKeepsStepLimitsOnlyForAStepTarget) {
+    heartRateTargetInput in = workoutStep(-1);
+    in.settingsZone = QStringLiteral("2");
+    in.hasStepOverride = true;
+    in.stepOverride.kind = heartRateTarget::Zone;
+    in.stepOverride.zone = 3;
+    heartRateTarget t = trainprogram::resolveHeartRateTarget(in);
+    EXPECT_TRUE(t.manual);
+    EXPECT_FALSE(t.fromTrainProgram); // the step has no HR target: its limits did not apply before either
+
+    in.stepZone = 2;
+    t = trainprogram::resolveHeartRateTarget(in);
+    EXPECT_TRUE(t.manual);
+    EXPECT_TRUE(t.fromTrainProgram);
+}
+
+TEST(HeartRateTarget, ZoneTileStepsTheZoneAndTurnsOffBelowZoneOne) {
+    heartRateTarget current;
+    current.kind = heartRateTarget::Zone;
+    current.zone = 2;
+    heartRateTarget next;
+    ASSERT_TRUE(trainprogram::adjustedHeartRateTarget(current, true, -1, kMaxHeartRate, kZoneLimits, next));
+    EXPECT_EQ(next.kind, heartRateTarget::Zone);
+    EXPECT_EQ(next.zone, 1);
+
+    ASSERT_TRUE(trainprogram::adjustedHeartRateTarget(next, true, -1, kMaxHeartRate, kZoneLimits, next));
+    EXPECT_EQ(next.kind, heartRateTarget::Off);
+    EXPECT_FALSE(trainprogram::adjustedHeartRateTarget(next, true, -1, kMaxHeartRate, kZoneLimits, next));
+
+    const heartRateTarget back = trainprogram::resumedHeartRateTarget(next);
+    EXPECT_EQ(back.kind, heartRateTarget::Zone);
+    EXPECT_EQ(back.zone, 1);
+
+    current.zone = 5;
+    ASSERT_TRUE(trainprogram::adjustedHeartRateTarget(current, true, 1, kMaxHeartRate, kZoneLimits, next));
+    EXPECT_EQ(next.zone, 5);
+}
+
+TEST(HeartRateTarget, ZoneTileOnBpmTargetUsesTheZoneOfItsMiddle) {
+    heartRateTarget current;
+    current.kind = heartRateTarget::Range;
+    current.min = 140;
+    current.max = 160; // middle 150: zone 2
+    heartRateTarget next;
+    ASSERT_TRUE(trainprogram::adjustedHeartRateTarget(current, true, 1, kMaxHeartRate, kZoneLimits, next));
+    EXPECT_EQ(next.kind, heartRateTarget::Zone);
+    EXPECT_EQ(next.zone, 3);
+
+    current.min = 100;
+    current.max = 120; // zone 1: "-" turns off, "+" brings the same BPM range back
+    ASSERT_TRUE(trainprogram::adjustedHeartRateTarget(current, true, -1, kMaxHeartRate, kZoneLimits, next));
+    EXPECT_EQ(next.kind, heartRateTarget::Off);
+    const heartRateTarget back = trainprogram::resumedHeartRateTarget(next);
+    EXPECT_EQ(back.kind, heartRateTarget::Range);
+    EXPECT_EQ(back.min, 100);
+    EXPECT_EQ(back.max, 120);
+}
+
+TEST(HeartRateTarget, TargetTileShiftsTheRangeInBpm) {
+    heartRateTarget current;
+    current.kind = heartRateTarget::Zone;
+    current.zone = 3; // 152-170
+    heartRateTarget next;
+    ASSERT_TRUE(trainprogram::adjustedHeartRateTarget(current, false, 1, kMaxHeartRate, kZoneLimits, next));
+    EXPECT_EQ(next.kind, heartRateTarget::Range);
+    EXPECT_EQ(next.min, 153);
+    EXPECT_EQ(next.max, 171);
+    EXPECT_EQ(next.zone, 0);
+
+    current.kind = heartRateTarget::Range;
+    current.min = 1;
+    current.max = 2;
+    ASSERT_TRUE(trainprogram::adjustedHeartRateTarget(current, false, -1, kMaxHeartRate, kZoneLimits, next));
+    EXPECT_EQ(next.min, 1);
+    EXPECT_EQ(next.max, 1);
+}
+
+TEST(HeartRateTarget, WithoutTargetOnlyPlusOnTheZoneTileStartsOne) {
+    const heartRateTarget none;
+    heartRateTarget next;
+    EXPECT_FALSE(trainprogram::adjustedHeartRateTarget(none, false, 1, kMaxHeartRate, kZoneLimits, next));
+    EXPECT_FALSE(trainprogram::adjustedHeartRateTarget(none, true, -1, kMaxHeartRate, kZoneLimits, next));
+    ASSERT_TRUE(trainprogram::adjustedHeartRateTarget(none, true, 1, kMaxHeartRate, kZoneLimits, next));
+    EXPECT_EQ(next.kind, heartRateTarget::Zone);
+    EXPECT_EQ(next.zone, 1);
+    EXPECT_EQ(trainprogram::resumedHeartRateTarget(heartRateTarget()).zone, 1);
+}
+
 TEST(HeartRateTarget, FreeRideOffWinsOverZoneAndRangeSettings) {
     heartRateTargetInput in = freeRide(QStringLiteral("2"), 120, 140);
     in.settingsOff = true;
@@ -207,6 +295,29 @@ TEST(HeartRateTarget, InactiveProgramIgnoresStepAndOverride) {
     EXPECT_EQ(t.kind, heartRateTarget::Zone);
     EXPECT_EQ(t.zone, 2);
     EXPECT_FALSE(t.fromTrainProgram);
+}
+
+TEST(HeartRateTarget, StepOverrideNeedsARunningProgramAndRestartDropsIt) {
+    heartRateTarget off;
+    off.kind = heartRateTarget::Off;
+    heartRateTarget read;
+
+    trainprogram empty(QList<trainrow>(), nullptr);
+    empty.restart();
+    EXPECT_FALSE(empty.heartRateProgramActive());
+    EXPECT_FALSE(empty.setHeartRateOverride(off));
+
+    trainprogram program({zoneRow(3), trainrow()}, nullptr);
+    EXPECT_FALSE(program.setHeartRateOverride(off)); // not started
+    program.restart();
+    ASSERT_TRUE(program.heartRateProgramActive());
+    ASSERT_TRUE(program.setHeartRateOverride(off));
+    ASSERT_TRUE(program.heartRateOverride(read));
+    EXPECT_EQ(read.kind, heartRateTarget::Off);
+    EXPECT_EQ(program.currentRow().zoneHR, 3); // the parsed step is not changed
+
+    program.restart(); // Stop -> Start
+    EXPECT_FALSE(program.heartRateOverride(read));
 }
 
 TEST(HeartRateTarget, EmptyProgramHasNothingToInherit) {

@@ -12565,7 +12565,7 @@ import AndroidStatusBar 1.0
                         UiButton {
                             id: okTreadmillPidHR
                             text: qsTr("OK")
-                            enabled: treadmillPidHRTextField.dirty
+                            enabled: treadmillPidHRTextField.dirty || settings.treadmill_pid_heart_off
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.treadmill_pid_heart_zone = treadmillPidHRTextField.value; settings.treadmill_pid_heart_off = false; toast.show(qsTr("Setting saved!")); }
                         }
@@ -12634,7 +12634,7 @@ import AndroidStatusBar 1.0
                         }
                         UiButton {
                             text: qsTr("OK")
-                            enabled: treadmillPidHRminTextField.valid && treadmillPidHRminTextField.dirty
+                            enabled: treadmillPidHRminTextField.valid && (treadmillPidHRminTextField.dirty || settings.treadmill_pid_heart_off)
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.treadmill_pid_heart_min = treadmillPidHRminTextField.value ; settings.treadmill_pid_heart_off = false; toast.show(qsTr("Setting saved!")); }
                         }
@@ -12661,7 +12661,7 @@ import AndroidStatusBar 1.0
                         }
                         UiButton {
                             text: qsTr("OK")
-                            enabled: treadmillPidHRmaxTextField.valid && treadmillPidHRmaxTextField.dirty
+                            enabled: treadmillPidHRmaxTextField.valid && (treadmillPidHRmaxTextField.dirty || settings.treadmill_pid_heart_off)
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.treadmill_pid_heart_max = treadmillPidHRmaxTextField.value ; settings.treadmill_pid_heart_off = false; toast.show(qsTr("Setting saved!")); }
                         }

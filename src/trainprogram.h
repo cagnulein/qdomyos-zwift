@@ -99,6 +99,8 @@ struct heartRateTarget {
     int max = 0;
     // The target belongs to the current step: its looptimehr and speed/resistance limits apply.
     bool fromTrainProgram = false;
+    // Set with + or - on the HR tiles for the current step of a workout.
+    bool manual = false;
 };
 
 struct heartRateTargetInput {
@@ -160,12 +162,16 @@ class trainprogram : public QObject {
     static heartRateTarget resolveHeartRateTarget(const heartRateTargetInput &in);
     static bool heartRateZoneRange(int zone, double maxHeartRate, const double zoneLimits[4], int &min, int &max);
     static int heartRateZoneForBpm(int bpm, double maxHeartRate, const double zoneLimits[4]);
+    static bool adjustedHeartRateTarget(const heartRateTarget &current, bool zoneTile, int delta, double maxHeartRate,
+                                        const double zoneLimits[4], heartRateTarget &adjusted);
+    static heartRateTarget resumedHeartRateTarget(const heartRateTarget &off);
     static int inheritedHeartRateZone(const QList<trainrow> &rows, int currentStep);
     static int logicalStepOf(const QList<trainrow> &rows, int step);
     bool heartRateProgramActive() const;
     int inheritedHeartRateZone() const;
-    bool heartRateOverride(heartRateTarget &target) const;
+    bool heartRateOverride(heartRateTarget &target);
     bool setHeartRateOverride(const heartRateTarget &target);
+    void clearHeartRateOverride() { heartRateOverrideStep = -1; }
     bool advanceLapButtonStep();
     static int firstBlockingLapButtonRow(const QList<trainrow> &rows, int currentStep, int candidateStep);
     static int firstBlockingTransitionRow(const QList<trainrow> &rows, int currentStep, int candidateStep);

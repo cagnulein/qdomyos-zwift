@@ -9289,8 +9289,8 @@ void homeform::update() {
                 }
             }
         } else if (hrTarget.kind == heartRateTarget::Zone ||
-                   (hrTarget.kind == heartRateTarget::Off && hrTarget.fromTrainProgram)) {
-            // A step with zonehr="0" (or turned off for this step) keeps this branch, as before, with zone 0.
+                   (hrTarget.kind == heartRateTarget::Off && hrTarget.fromTrainProgram && !hrTarget.manual)) {
+            // A step with zonehr="0" keeps this branch, as before, with zone 0.
             static uint32_t last_seconds_pid_heart_zone = 0;
             static uint32_t pid_heart_zone_small_inc_counter = 0;
             uint32_t seconds = bluetoothManager->device()->elapsedTime().second() +
@@ -13557,21 +13557,32 @@ void homeform::setHeartRateTarget(const heartRateTarget &target) {
     updateHeartRateTargetTiles();
 }
 
-// "+" after HR control was turned off below zone 1.
+// "+" after HR control was turned off below zone 1: brings back the target it was turned off from.
 void homeform::resumeHeartRateControl() {
-    if (trainProgram && trainProgram->heartRateProgramActive()) {
-        heartRateTarget target;
-        target.kind = heartRateTarget::Zone;
-        target.zone = 1;
-        setHeartRateTarget(target);
-        return;
-    }
     QSettings settings;
     settings.setValue(QZSettings::treadmill_pid_heart_off, false);
+    if (trainProgram && trainProgram->heartRateProgramActive()) {
+        heartRateTarget off;
+        const bool manualOff = trainProgram->heartRateOverride(off) && off.kind == heartRateTarget::Off;
+        if (!manualOff) {
+            off = heartRateTarget();
+            if (currentHeartRateTarget().kind != heartRateTarget::Off) {
+                updateHeartRateTargetTiles();
+                return;
+            }
+        }
+        // Off set by this step (zonehr="0") or with "-" on this step: "+" starts from the target before it, or zone 1.
+        setHeartRateTarget(trainprogram::resumedHeartRateTarget(off));
+        return;
+    }
     updateHeartRateTargetTiles();
 }
 
-void homeform::adjustTargetHeartRate(int delta) {
+void homeform::adjustTargetHeartRate(int delta) { adjustHeartRateTarget(false, delta); }
+
+void homeform::adjustHeartRateZone(int delta) { adjustHeartRateTarget(true, delta); }
+
+void homeform::adjustHeartRateTarget(bool zoneTile, int delta) {
     const heartRateTarget current = currentHeartRateTarget();
     if (current.kind == heartRateTarget::Off) {
         if (delta > 0)
@@ -13579,49 +13590,11 @@ void homeform::adjustTargetHeartRate(int delta) {
         return;
     }
 
-    int min = 0;
-    int max = 0;
-    if (!heartRateTargetRange(current, min, max))
-        return;
-
+    double zoneLimits[4];
+    heartRateZoneLimits(zoneLimits);
     heartRateTarget target;
-    target.kind = heartRateTarget::Range;
-    target.min = qMax(1, min + delta);
-    target.max = qMax(1, max + delta);
-    setHeartRateTarget(target);
-}
-
-void homeform::adjustHeartRateZone(int delta) {
-    const heartRateTarget current = currentHeartRateTarget();
-    if (current.kind == heartRateTarget::Off) {
-        if (delta > 0)
-            resumeHeartRateControl();
-        return;
-    }
-
-    int zone = 0;
-    int min = 0;
-    int max = 0;
-    if (current.kind == heartRateTarget::Zone) {
-        zone = current.zone;
-    } else if (heartRateTargetRange(current, min, max)) {
-        double zoneLimits[4];
-        heartRateZoneLimits(zoneLimits);
-        zone = trainprogram::heartRateZoneForBpm((min + max) / 2, heartRateMax(), zoneLimits);
-    }
-
-    heartRateTarget target;
-    zone += delta;
-    if (zone < 1) {
-        if (current.kind == heartRateTarget::None)
-            return;
-        // Below zone 1 HR control is turned off; the zone and HRmin/HRmax settings are kept.
-        target.kind = heartRateTarget::Off;
-    } else {
-        target.kind = heartRateTarget::Zone;
-        target.zone = qMin(5, zone);
-    }
-    setHeartRateTarget(target);
+    if (trainprogram::adjustedHeartRateTarget(current, zoneTile, delta, heartRateMax(), zoneLimits, target))
+        setHeartRateTarget(target);
 }
 
 void homeform::updateHeartRateTargetTiles() {
@@ -13638,8 +13611,10 @@ void homeform::updateHeartRateTargetTiles() {
         zone = trainprogram::heartRateZoneForBpm((min + max) / 2, heartRateMax(), zoneLimits);
     }
     const QString range = hasRange ? QString::number(min) + QStringLiteral("-") + QString::number(max) : QString();
+    // Turned off below zone 1 shows "Off" so that the saved state is visible; no target at all shows "--".
+    const QString noTarget = target.kind == heartRateTarget::Off ? tr("Off") : QStringLiteral("--");
 
-    pidHR->setValue(zone > 0 ? QString::number(zone) : QStringLiteral("--"));
+    pidHR->setValue(zone > 0 ? QString::number(zone) : noTarget);
     pidHR->setSecondLine(range);
     switch (zone) {
     case 5:
@@ -13662,7 +13637,7 @@ void homeform::updateHeartRateTargetTiles() {
         break;
     }
 
-    targetHR->setValue(hasRange ? QString::number(max) : QStringLiteral("--"));
+    targetHR->setValue(hasRange ? QString::number(max) : noTarget);
     targetHR->setSecondLine(range);
 }
 

@@ -1387,8 +1387,12 @@ heartRateTarget trainprogram::resolveHeartRateTarget(const heartRateTargetInput 
 
     if (in.programActive) {
         if (in.hasStepOverride) {
+            heartRateTargetInput replaced = in;
+            replaced.hasStepOverride = false;
             target = in.stepOverride;
-            target.fromTrainProgram = true;
+            // The step limits keep applying only if the replaced target belonged to the step.
+            target.fromTrainProgram = resolveHeartRateTarget(replaced).fromTrainProgram;
+            target.manual = true;
             return target;
         }
         if (in.stepZone >= 0) {
@@ -1485,9 +1489,14 @@ int trainprogram::inheritedHeartRateZone() const {
     return inheritedHeartRateZone(rows, currentStep);
 }
 
-bool trainprogram::heartRateOverride(heartRateTarget &target) const {
-    if (!heartRateProgramActive() || heartRateOverrideStep != currentLogicalStep())
+bool trainprogram::heartRateOverride(heartRateTarget &target) {
+    if (heartRateOverrideStep < 0 || !heartRateProgramActive())
         return false;
+    if (heartRateOverrideStep != currentLogicalStep()) {
+        // The step the manual change belongs to has ended: going back to it uses its own target again.
+        heartRateOverrideStep = -1;
+        return false;
+    }
     target = heartRateOverrideTarget;
     return true;
 }
@@ -1499,8 +1508,66 @@ bool trainprogram::setHeartRateOverride(const heartRateTarget &target) {
              << target.zone << "range" << target.min << target.max;
     heartRateOverrideStep = currentLogicalStep();
     heartRateOverrideTarget = target;
-    heartRateOverrideTarget.fromTrainProgram = true;
     return true;
+}
+
+bool trainprogram::adjustedHeartRateTarget(const heartRateTarget &current, bool zoneTile, int delta,
+                                           double maxHeartRate, const double zoneLimits[4],
+                                           heartRateTarget &adjusted) {
+    if (current.kind == heartRateTarget::Off || current.kind == heartRateTarget::None) {
+        // From Off, "+" is handled by resumedHeartRateTarget(); without a target only "+" on the zone tile starts one.
+        if (current.kind == heartRateTarget::None && zoneTile && delta > 0) {
+            adjusted = heartRateTarget();
+            adjusted.kind = heartRateTarget::Zone;
+            adjusted.zone = 1;
+            return true;
+        }
+        return false;
+    }
+
+    int min = current.min;
+    int max = current.max;
+    bool hasRange = current.kind == heartRateTarget::Range;
+    if (current.kind == heartRateTarget::Zone)
+        hasRange = heartRateZoneRange(current.zone, maxHeartRate, zoneLimits, min, max);
+
+    adjusted = current;
+    if (!zoneTile) {
+        if (!hasRange)
+            return false;
+        adjusted.kind = heartRateTarget::Range;
+        adjusted.zone = 0;
+        adjusted.min = qMax(1, min + delta);
+        adjusted.max = qMax(1, max + delta);
+        return true;
+    }
+
+    int zone = current.kind == heartRateTarget::Zone ? current.zone
+                                                     : heartRateZoneForBpm((min + max) / 2, maxHeartRate, zoneLimits);
+    zone += delta;
+    if (zone < 1) {
+        // Below zone 1 HR control is turned off; the target is kept so that "+" brings it back.
+        adjusted.kind = heartRateTarget::Off;
+        return true;
+    }
+    adjusted.kind = heartRateTarget::Zone;
+    adjusted.zone = qMin(5, zone);
+    adjusted.min = 0;
+    adjusted.max = 0;
+    return true;
+}
+
+heartRateTarget trainprogram::resumedHeartRateTarget(const heartRateTarget &off) {
+    heartRateTarget target = off;
+    if (off.zone > 0) {
+        target.kind = heartRateTarget::Zone;
+    } else if (off.min > 0 && off.max > 0) {
+        target.kind = heartRateTarget::Range;
+    } else {
+        target.kind = heartRateTarget::Zone;
+        target.zone = 1;
+    }
+    return target;
 }
 
 bool trainprogram::adjustPowerOffsetForTrainingProgram(int32_t delta) {

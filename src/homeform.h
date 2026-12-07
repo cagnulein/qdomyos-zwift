@@ -1466,6 +1466,7 @@ public:
     void setHeartRateTarget(const heartRateTarget &target);
     void adjustTargetHeartRate(int delta);
     void adjustHeartRateZone(int delta);
+    void adjustHeartRateTarget(bool zoneTile, int delta);
     void resumeHeartRateControl();
     void updateHeartRateTargetTiles();
     bool adjustTreadmillPidHeartRate(bool increaseLoad, double minSpeed, double maxSpeed,
