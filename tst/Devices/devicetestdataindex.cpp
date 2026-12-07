@@ -1316,6 +1316,12 @@ void DeviceTestDataIndex::Initialize() {
         ->expectDevice<sportsplusrower>()
         ->acceptDeviceName("CARE10692135", DeviceNameComparison::IgnoreCase);
 
+    RegisterNewDeviceTestData(DeviceIndex::SportsPlusSpMr009Ie)
+        ->expectDevice<sportsplusrower>()
+        ->configureSettingsWith(QZSettings::sportplus_sp_mr_009_ie)
+        ->acceptDeviceName("Cardiofit", DeviceNameComparison::IgnoreCase)
+        ->rejectDeviceName("CardiofitBike", DeviceNameComparison::IgnoreCase);
+
     // Sports Tech Bike
     RegisterNewDeviceTestData(DeviceIndex::SportsTechBike)
         ->expectDevice<sportstechbike>()        

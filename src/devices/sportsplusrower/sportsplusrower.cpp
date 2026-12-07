@@ -15,7 +15,30 @@
 
 using namespace std::chrono_literals;
 
-sportsplusrower::sportsplusrower(bool noWriteResistance, bool noHeartService) {
+namespace {
+int decodeCardiofitBcd(const QByteArray &packet, int offset) {
+    int value = 0;
+    for (int i = offset; i < offset + 2; ++i) {
+        const auto byte = static_cast<uint8_t>(packet.at(i));
+        const int tens = byte >> 4;
+        const int ones = byte & 0x0f;
+        if (tens > 9 || ones > 9) {
+            return -1;
+        }
+        value = value * 100 + tens * 10 + ones;
+    }
+    return value;
+}
+
+int cardiofitCounterDelta(int value, int &previous) {
+    const int delta = previous < 0 ? 0 : (value < previous ? value : value - previous);
+    previous = value;
+    return delta;
+}
+} // namespace
+
+sportsplusrower::sportsplusrower(bool noWriteResistance, bool noHeartService, bool cardiofitRower)
+    : cardiofitRower(cardiofitRower) {
     m_watt.setType(metric::METRIC_WATT, deviceType());
     Speed.setType(metric::METRIC_SPEED);
     refresh = new QTimer(this);
@@ -116,6 +139,44 @@ void sportsplusrower::serviceDiscovered(const QBluetoothUuid &gatt) {
     emit debug(QStringLiteral("serviceDiscovered ") + gatt.toString());
 }
 
+bool sportsplusrower::updateCardiofitMetrics(const QByteArray &packet) {
+    if (packet.size() != 12 || packet.at(0) != 0x20 ||
+        (packet.at(1) != 0x20 && packet.at(1) != 0x30)) {
+        return false;
+    }
+
+    uint8_t checksum = 0;
+    for (int i = 0; i < packet.size() - 1; ++i) {
+        checksum += static_cast<uint8_t>(packet.at(i));
+    }
+    if (checksum != static_cast<uint8_t>(packet.back())) {
+        return false;
+    }
+
+    if (packet.at(1) == 0x20) {
+        const int strokes = decodeCardiofitBcd(packet, 2);
+        const int distance = decodeCardiofitBcd(packet, 4);
+        const int calories = decodeCardiofitBcd(packet, 6);
+        if (strokes < 0 || distance < 0 || calories < 0) {
+            return false;
+        }
+        StrokesCount += cardiofitCounterDelta(strokes, cardiofitStrokeCount);
+        Distance += cardiofitCounterDelta(distance, cardiofitDistance) / 100.0;
+        KCal += cardiofitCounterDelta(calories, cardiofitCalories);
+    } else {
+        const int strokesPerMinute = decodeCardiofitBcd(packet, 2);
+        if (strokesPerMinute < 0) {
+            return false;
+        }
+        Cadence = strokesPerMinute;
+        // The console distance in the capture advances about 10 m per two strokes.
+        const double estimatedSpeed = strokesPerMinute * 0.3;
+        Speed = estimatedSpeed;
+        m_watt = estimatedSpeed > 0 ? rower::calculateWattsFromPace(1800.0 / estimatedSpeed) : 0;
+    }
+    return true;
+}
+
 void sportsplusrower::characteristicChanged(const QLowEnergyCharacteristic &characteristic, const QByteArray &newValue) {
     QDateTime now = QDateTime::currentDateTime();
     // qDebug() << "characteristicChanged" << characteristic.uuid() << newValue << newValue.length();
@@ -126,6 +187,21 @@ void sportsplusrower::characteristicChanged(const QLowEnergyCharacteristic &char
     emit packetReceived();
 
     emit debug(QStringLiteral(" << ") + newValue.toHex(' '));
+
+    if (cardiofitRower) {
+        if (updateCardiofitMetrics(newValue)) {
+#ifdef Q_OS_ANDROID
+            if (settings.value(QZSettings::ant_heart, QZSettings::default_ant_heart).toBool())
+                Heart = static_cast<uint8_t>(KeepAwakeHelper::heart());
+            else
+#endif
+            if (heartRateBeltName.startsWith(QStringLiteral("Disabled"))) {
+                Heart = static_cast<uint8_t>(newValue.at(8));
+            }
+            Resistance = requestResistance;
+        }
+        return;
+    }
 
     lastPacket = newValue;
     if (newValue.length() != 12) {
@@ -222,7 +298,10 @@ double sportsplusrower::GetWattFromPacket(const QByteArray &packet) {
 void sportsplusrower::btinit(bool startTape) {
     Q_UNUSED(startTape);
 
-    if(XM_FITNESS) {
+    if (cardiofitRower) {
+        uint8_t initData[] = {0x40, 0x00, 0x16, 0x0a, 0x60};
+        writeCharacteristic(initData, sizeof(initData), QStringLiteral("init"), false, true);
+    } else if(XM_FITNESS) {
         const uint8_t initData1[] = {0x40, 0x00, 0xd1, 0x5f, 0x70};    
         writeCharacteristic((uint8_t *)initData1, sizeof(initData1), QStringLiteral("init"), false, true);
     } else {
@@ -432,6 +511,14 @@ void sportsplusrower::controllerStateChanged(QLowEnergyController::ControllerSta
     if (state == QLowEnergyController::UnconnectedState && m_control) {
         qDebug() << QStringLiteral("trying to connect back again...");
         initDone = false;
+        if (cardiofitRower) {
+            cardiofitStrokeCount = -1;
+            cardiofitDistance = -1;
+            cardiofitCalories = -1;
+            Cadence = 0;
+            Speed = 0;
+            m_watt = 0;
+        }
         connectBackLater();
     }
 }

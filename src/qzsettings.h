@@ -2160,6 +2160,9 @@ class QZSettings {
     static const QString ftms_rower;
     static const QString default_ftms_rower;
 
+    static const QString sportplus_sp_mr_009_ie;
+    static constexpr bool default_sportplus_sp_mr_009_ie = false;
+
     static const QString fitshow_rower;
     static constexpr bool default_fitshow_rower = false;
 
