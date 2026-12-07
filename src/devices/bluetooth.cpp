@@ -294,6 +294,14 @@ void bluetooth::signalBluetoothDeviceConnected(bluetoothdevice *b) { emit this->
 
 void bluetooth::onHomeformReady() {
     homeformLoaded = true;
+#ifndef Q_OS_IOS
+    if (useDiscovery && !gymModeEnabled() &&
+        !QSettings().value(QZSettings::volava_usb_serialport,
+                           QZSettings::default_volava_usb_serialport).toString().trimmed().isEmpty()) {
+        // Also runs when the constructor found no Bluetooth adapter.
+        QTimer::singleShot(0, this, &bluetooth::startDiscovery);
+    }
+#endif
 #ifdef Q_OS_ANDROID
     // Only the bonded Coach S fast path needs this: it can complete inside
     // bluetooth's constructor, before homeform connects to deviceConnected.
@@ -315,6 +323,14 @@ void bluetooth::finished() {
     // the search of an opened list with a device connected only fills the list: the fake device below
     // would take the devices it found through the connection chain
     const bool onlyFillTheList = deviceListScanEnded && device();
+#ifndef Q_OS_IOS
+    if (volavaUsbBike) {
+        // USB may already be streaming when the optional accessory scan ends.
+        if (!onlyFillTheList && volavaUsbBike->connected())
+            connectedAndDiscovered();
+        return;
+    }
+#endif
     // DIRCON can be discovered before or after the BLE scan completes.
     if (!device() && tryConnectSelectedDirconDevice())
         return;
@@ -598,6 +614,28 @@ void bluetooth::startDiscovery() {
     if (!this->useDiscovery)
         return;
 
+#ifndef Q_OS_IOS
+    const QString volavaPort = QSettings().value(QZSettings::volava_usb_serialport,
+                                                QZSettings::default_volava_usb_serialport).toString().trimmed();
+    if (!volavaPort.isEmpty() && !onlyDiscover && !gymModeEnabled() && !device()) {
+        // Do not wait for a BLE advertisement, scan completion or even a Bluetooth adapter.
+        // homeform must have connected its signals before we announce the bike.
+        if (!homeformLoaded)
+            return;
+        stopDiscovery();
+        debug(QStringLiteral("Volava USB: starting configured serial driver independently of BLE: ") + volavaPort);
+        const QBluetoothDeviceInfo serialDevice;
+        volavaUsbBike = new volavausbbike(volavaPort, noHeartService, bikeResistanceOffset, bikeResistanceGain);
+        connect(volavaUsbBike, &bluetoothdevice::connectedAndDiscovered, this, &bluetooth::connectedAndDiscovered);
+        connect(volavaUsbBike, &volavausbbike::debug, this, &bluetooth::debug);
+        emit deviceConnected(serialDevice);
+        volavaUsbBike->deviceDiscovered(serialDevice);
+        emit searchingStop();
+        signalBluetoothDeviceConnected(volavaUsbBike);
+    }
+    // With USB active, keep BLE discovery available for accessories, not another trainer.
+    if (!volavaUsbBike)
+#endif
     if (dirconDiscovery)
         dirconDiscovery->startDiscovery();
 
@@ -727,6 +765,10 @@ void bluetooth::connectDirconDevice(const DirconDeviceInfo &deviceInfo) {
 }
 
 void bluetooth::onDirconDeviceDiscovered(const QString &displayName) {
+#ifndef Q_OS_IOS
+    if (volavaUsbBike)
+        return;
+#endif
     if (filterDevice.compare(displayName, Qt::CaseInsensitive) == 0 &&
         (!discoveryAgent || !discoveryAgent->isActive())) {
         tryConnectSelectedDirconDevice();
@@ -1144,7 +1186,7 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
 
 
 #ifndef Q_OS_IOS
-    if(trixter_xdream_bike && !this->trixterXDreambike &&
+    if(!volavaUsbBike && trixter_xdream_bike && !this->trixterXDreambike &&
             (this->trixterXDreambike = trixterxdreambike::tryCreate(noWriteResistance, noHeartService, false))) {
         emit deviceConnected(this->trixterXDreambike->bluetoothDevice);
         connect(this->trixterXDreambike, &bluetoothdevice::connectedAndDiscovered, this, &bluetooth::connectedAndDiscovered);
@@ -1230,6 +1272,12 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
 
     if (onlyDiscover)
         return;
+#ifndef Q_OS_IOS
+    // The advertisements have been collected above for accessory discovery.
+    // Never instantiate a second primary machine over the configured USB bike.
+    if (volavaUsbBike)
+        return;
+#endif
 
     // Below a device found is connected, and the chain checks only its own type: with no device
     // filter a second trainer nearby would be connected in the middle of a workout
@@ -1430,7 +1478,7 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                     emit searchingStop();
                 }
                 this->signalBluetoothDeviceConnected(computrainerBike);
-            } else if (!volavaUsbSerialPort.isEmpty() && !volavaUsbBike) {
+            } else if (!volavaUsbSerialPort.isEmpty() && !this->device() && gymModeEnabled()) {
                 this->stopDiscovery();
                 volavaUsbBike = new volavausbbike(volavaUsbSerialPort, noHeartService, bikeResistanceOffset, bikeResistanceGain);
                 emit deviceConnected(b);
