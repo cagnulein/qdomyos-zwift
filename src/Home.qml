@@ -581,6 +581,47 @@ HomeForm {
         return name.endsWith(".png") && monoIcons.indexOf(name.substring(0, name.length - 4)) >= 0
     }
 
+    // Modern look: a preset button (preset_speed_3 -> "speed"). It has no name, only the label of
+    // its button ("4%"), so its card says the type above the label, as the other cards say their
+    // name - on the home page and in the tiles to add of the edit mode, which show the tile as it
+    // will look once added
+    function tilePresetType(identificator, largeButton) {
+        var id = identificator || ""
+        return largeButton && id.indexOf("preset_") === 0 ? id.substring(7, id.lastIndexOf("_")) : ""
+    }
+    // the names of these tiles on the tile settings page (and Power of the home page for the
+    // power zones, whose label already says "Zone 3"): translated there, no new strings
+    function tilePresetName(type) {
+        return type === "speed" ? qsTranslate("settings-tiles", "Speed")
+             : type === "inclination" ? qsTranslate("settings-tiles", "Inclination")
+             : type === "resistance" ? qsTranslate("settings-tiles", "Resistance")
+             : type === "powerzone" ? qsTranslate("homeform", "Power") : ""
+    }
+    function tilePresetIcon(type) {
+        return type === "powerzone" ? "icons/icons/watt.png" : type !== "" ? "icons/icons/" + type + ".png" : ""
+    }
+    // The default grey of a preset reads as a disabled control in Material 3: a tonal fill (the
+    // accent over the card colour) with the accent as ink. So does the default white of power zone 1:
+    // on the light themes it was the card of a value tile, one more value and not a button; white is
+    // "no zone" on the value tiles too (no zone bar). A colour the user chose stays, its ink is the
+    // one readable on it. Presets only: on Power Avg grey is one of its three states (grey, green, blue)
+    function tilePresetTonal(type, colour) {
+        return type !== "" && (colour === "grey" || (type === "powerzone" && colour === "white"))
+    }
+    function tilePresetFill(tonal, colour) {
+        // a colour, not the name of one (buttonInkOn reads its channels): the tint by nothing is the colour itself
+        return tonal ? Qt.tint(window.ui.surface, window.ui.alpha(window.ui.accent, 0.16))
+                     : Qt.tint(colour || "transparent", "transparent")
+    }
+    function tilePresetInk(tonal, fill) { return tonal ? window.ui.accent : buttonInkOn(fill) }
+    // White unless it is below 3:1 on the fill (the label is large and bold: 3:1 is enough),
+    // then dark: the white label of "white", "gold" or "limegreen" was not readable
+    function buttonInkOn(c) {
+        function lin(v) { return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4) }
+        var l = 0.2126 * lin(c.r) + 0.7152 * lin(c.g) + 0.0722 * lin(c.b)
+        return 1.05 / (l + 0.05) >= 3 ? "white" : "#1A1C20"
+    }
+
     // Modern look, edit mode of the home page: the lock of the toolbar turns into Done,
     // the tile size row is above the tiles, each tile has a remove button and a drag handle, and
     // the tiles that are off come below them, in a section of their own, to add at the end with a tap
@@ -979,12 +1020,20 @@ HomeForm {
                         readonly property int editIndex: index
                         function editAction() { setTileEnabled(tile, true, index) }
                         anchors.fill: parent
+                        // A preset: the header, fill and ink of its button on the home page (it has no
+                        // icon and name of its own, so its card said only "Zone 1" or "3%")
+                        readonly property string presetType: tile ? tilePresetType(tile.identificator, tile.largeButton) : ""
+                        readonly property bool tonal: tile ? tilePresetTonal(presetType, tile.largeButtonColor) : false
+                        readonly property color cardFill: tile && presetType !== "" ? tilePresetFill(tonal, tile.largeButtonColor)
+                                                                            : window.ui.surfaceHigh
+                        readonly property color cardInk: presetType !== "" ? tilePresetInk(tonal, cardFill) : window.ui.textMuted
 
                         // The tile as it will look once added: its icon, name and the value of this ride.
                         // An outlined card of Material 3 (the surface of the section, a 1 dp
                         // outline, no shadow) next to the white cards of the tiles above, and not dimmed:
                         // dimming says "disabled" in Material 3, and these cards take a tap. The value is
-                        // in the secondary colour – a sample, not the data of the ride
+                        // in the secondary colour – a sample, not the data of the ride. A preset is its
+                        // button of the home page: the fill, the ink and the header (cardFill, cardInk)
                         Item {
                             anchors.fill: parent
                             UiFrame {
@@ -992,8 +1041,9 @@ HomeForm {
                                 width: parent.width - 2 * hiddenTile.zoom
                                 height: 123 * hiddenTile.zoom
                                 radius: 16 * hiddenTile.zoom
-                                fill: window.ui.surfaceHigh
-                                stroke: window.ui.outline
+                                fill: hiddenTile.cardFill
+                                // a preset as its button: filled, no outline
+                                stroke: hiddenTile.presetType !== "" ? "transparent" : window.ui.outline
                                 strokeWidth: 1
                                 Accessible.ignored: true
                             }
@@ -1003,14 +1053,15 @@ HomeForm {
                                 y: 10 * hiddenTile.zoom
                                 width: 20 * hiddenTile.zoom
                                 height: 20 * hiddenTile.zoom
-                                source: hiddenTile.tile ? hiddenTile.tile.icon : ""
+                                source: hiddenTile.presetType !== "" ? tilePresetIcon(hiddenTile.presetType)
+                                                                    : hiddenTile.tile ? hiddenTile.tile.icon : ""
                                 fillMode: Image.PreserveAspectFit
                                 smooth: true
                                 visible: settings.theme_tile_icon_enabled
                                 Accessible.ignored: true
                                 readonly property bool mono: monoTileIcon(source)
                                 layer.enabled: mono
-                                layer.effect: ColorOverlay { color: window.ui.textMuted }
+                                layer.effect: ColorOverlay { color: hiddenTile.cardInk }
                             }
                             Text {
                                 anchors.left: hiddenIcon.visible ? hiddenIcon.right : hiddenCard.left
@@ -1018,8 +1069,9 @@ HomeForm {
                                 anchors.right: hiddenCard.right
                                 anchors.rightMargin: 8 + 28 + 4
                                 anchors.verticalCenter: hiddenIcon.verticalCenter
-                                text: hiddenTile.tile ? hiddenTile.tile.name : ""
-                                color: window.ui.textMuted
+                                text: hiddenTile.presetType !== "" ? tilePresetName(hiddenTile.presetType)
+                                                                   : hiddenTile.tile ? hiddenTile.tile.name : ""
+                                color: hiddenTile.cardInk
                                 font.pixelSize: 13 * hiddenTile.zoom
                                 font.weight: Font.Medium
                                 elide: Text.ElideRight
@@ -1032,7 +1084,7 @@ HomeForm {
                                 width: Math.max(40, hiddenCard.width - 20 * hiddenTile.zoom)
                                 height: 50 * hiddenTile.zoom
                                 text: !hiddenTile.tile ? "" : hiddenTile.tile.largeButton ? hiddenTile.tile.largeButtonLabel : hiddenTile.tile.value
-                                color: window.ui.textMuted
+                                color: hiddenTile.cardInk
                                 horizontalAlignment: Text.AlignHCenter
                                 verticalAlignment: Text.AlignVCenter
                                 font.pointSize: (hiddenTile.tile && hiddenTile.tile.valueFontSize > 0 ? hiddenTile.tile.valueFontSize : 36) * hiddenTile.zoom
@@ -1103,7 +1155,9 @@ HomeForm {
                             width: 28 * hiddenInfo.s
                             height: width
                             radius: width / 2
-                            color: Qt.tint(window.ui.surfaceHigh, window.ui.alpha(window.ui.accent, 0.16))
+                            // on the tonal fill of a preset: a stronger tone, as on the home page
+                            color: hiddenTile.tonal ? Qt.tint(window.ui.surface, window.ui.alpha(window.ui.accent, 0.32))
+                                                    : Qt.tint(window.ui.surfaceHigh, window.ui.alpha(window.ui.accent, 0.16))
                             // "i" of a dot and a bar: the icon font has the info sign only in a circle
                             Rectangle {
                                 anchors.horizontalCenter: parent.horizontalCenter
@@ -1488,34 +1542,14 @@ HomeForm {
                 // 75 % at most - at a fixed size they covered each other and the value at 50-55 %
                 readonly property real badgeScale: Math.min(1, Math.max(zoom, 0.75))
                 readonly property bool zoned: !largeButton && valueFontColor !== "white"
-                // A preset button (preset_speed_3 -> "speed"): it has no name, only the label of its button
-                // ("4%"), so its card says the type above the label, as the other cards say their name
-                readonly property string presetType: largeButton && identificator.indexOf("preset_") === 0
-                                                     ? identificator.substring(7, identificator.lastIndexOf("_")) : ""
-                // the names of these tiles on the tile settings page (and Power of the home page for the
-                // power zones, whose label already says "Zone 3"): translated there, no new strings
-                readonly property string presetName: presetType === "speed" ? qsTranslate("settings-tiles", "Speed")
-                                                     : presetType === "inclination" ? qsTranslate("settings-tiles", "Inclination")
-                                                     : presetType === "resistance" ? qsTranslate("settings-tiles", "Resistance")
-                                                     : presetType === "powerzone" ? qsTranslate("homeform", "Power") : ""
-                readonly property string presetIcon: presetType === "powerzone" ? "icons/icons/watt.png"
-                                                     : presetType !== "" ? "icons/icons/" + presetType + ".png" : ""
-                // The default grey of a preset reads as a disabled control in Material 3: a tonal fill
-                // (the accent over the card colour) with the accent as ink. A colour the user chose stays,
-                // its ink is the one readable on it
-                // Presets only: on Power Avg grey is one of its three states (grey, green, blue)
-                readonly property bool tonalButton: presetType !== "" && largeButtonColor === "grey"
-                readonly property color buttonFill: tonalButton
-                                                    ? Qt.tint(window.ui.surface, window.ui.alpha(window.ui.accent, 0.16))
-                                                    : (largeButtonColor || "transparent")
-                readonly property color buttonInk: tonalButton ? window.ui.accent : buttonInkOn(buttonFill)
-                // White unless it is below 3:1 on the fill (the label is large and bold: 3:1 is enough),
-                // then dark: the white label of "white", "gold" or "limegreen" was not readable
-                function buttonInkOn(c) {
-                    function lin(v) { return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4) }
-                    var l = 0.2126 * lin(c.r) + 0.7152 * lin(c.g) + 0.0722 * lin(c.b)
-                    return 1.05 / (l + 0.05) >= 3 ? "white" : "#1A1C20"
-                }
+                // A preset button: its type, name and icon, its fill and ink (tilePresetType() and the
+                // functions after it, shared with the cards of the tiles to add)
+                readonly property string presetType: tilePresetType(identificator, largeButton)
+                readonly property string presetName: tilePresetName(presetType)
+                readonly property string presetIcon: tilePresetIcon(presetType)
+                readonly property bool tonalButton: tilePresetTonal(presetType, largeButtonColor)
+                readonly property color buttonFill: tilePresetFill(tonalButton, largeButtonColor)
+                readonly property color buttonInk: tilePresetInk(tonalButton, buttonFill)
 
                 // UiFrame, not Rectangle.border: a thin border breaks up on Android
                 UiFrame {
