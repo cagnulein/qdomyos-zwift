@@ -1160,8 +1160,13 @@ jobs:
           path: apk-debug
       - name: Install shared-Wi-Fi emulator and SDK
         run: |
+          sudo apt-get update
+          sudo apt-get install -y libpulse0
           SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
-          "$SDK/cmdline-tools/latest/bin/sdkmanager" "emulator" "platform-tools" "platforms;android-35" "build-tools;35.0.0" "system-images;android-${{ matrix.api-level }};google_apis;x86_64"
+          # sdkmanager may request additional SDK licenses on fresh hosted runners.
+          # Process substitution avoids a SIGPIPE from yes with bash pipefail.
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses < <(yes)
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" "emulator" "platform-tools" "platforms;android-35" "build-tools;35.0.0" "system-images;android-${{ matrix.api-level }};google_apis;x86_64" < <(yes)
       - name: Test real DNS-SD and TCP protocols across two emulators
         run: bash .github/scripts/android_mdns_lan_test.sh ${{ matrix.api-level }} apk-debug/android-debug.apk
       - name: Upload LAN diagnostics
