@@ -272,6 +272,7 @@ bool lifefitnessbike::connected() { return phase == Phase::Ready; }
 uint16_t lifefitnessbike::watts() { return quint16(qBound(0.0, m_watt.value(), 65535.0)); }
 
 void lifefitnessbike::receiveData(const QByteArray &value) {
+    qDebug() << "Life Fitness 2AD2 <<" << value.toHex(' ');
     const auto d = parseIndoorBikeData(value);
     if (!d.valid) { qDebug() << "Life Fitness bike: truncated Indoor Bike Data"; return; }
     lastData.start();
