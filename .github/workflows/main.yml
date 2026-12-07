@@ -784,6 +784,46 @@ jobs:
           name: fdroid-android-trial
           path: ${{ github.workspace }}/output/android/build/outputs/apk/debug/android-debug.apk
 
+  android-boot-launch-test:
+    runs-on: ubuntu-latest
+    needs: nordictrack-build
+    if: github.event_name == 'pull_request' && github.base_ref == 'nordictrack-build-grpc' && github.event.pull_request.head.repo.full_name == github.repository
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: actions/download-artifact@v4
+        with:
+          name: nordictrack-treadmill-android-trial
+          path: apk-debug
+      - name: Select treadmill APK
+        run: mv apk-debug/android-debug-nordictrack-treadmill.apk apk-debug/android-debug.apk
+      - uses: actions/setup-java@v3
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Real reboot test (Android 13)
+        uses: ReactiveCircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          profile: Nexus 6
+          disable-animations: true
+          script: bash .github/scripts/android_boot_launch_test.sh
+      - name: Upload boot evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-boot-launch-evidence-api33
+          path: boot-launch-evidence/
+          if-no-files-found: warn
+
+
   android-emulator-test:
     runs-on: ubuntu-latest
     needs: android-build
@@ -2062,7 +2102,7 @@ jobs:
   nordictrack-build:
     # The type of runner that the job will run on
     runs-on: ubuntu-22.04
-    if: github.event_name == 'schedule'
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.base_ref == 'nordictrack-build-grpc' && github.event.pull_request.head.repo.full_name == github.repository)
     
     strategy:
       matrix:
@@ -2072,6 +2112,9 @@ jobs:
             setting_value: localhost
           - name: bike
             setting_key: tdf_10_ip
+            setting_value: localhost
+          - name: rower
+            setting_key: proform_rower_ip
             setting_value: localhost
 
     # Steps represent a sequence of tasks that will be executed as part of the job
@@ -2084,10 +2127,22 @@ jobs:
       - name: Checkout PR code
         uses: actions/checkout@v3
         with:
-          ref: refs/pull/3478/head
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || (github.event_name == 'workflow_dispatch' && github.sha || 'refs/pull/3478/head') }}
           token: ${{ secrets.GITHUB_TOKEN }}
           submodules: 'false'  # Prima disattiva il checkout automatico dei submodule
         
+      - name: Verify source revision and gRPC implementation
+        if: github.event_name == 'pull_request'
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          git log -1 --oneline
+          test -f src/android/src/GrpcTreadmillService.java
+          test -f src/android/src/BootLaunchReceiver.java
+          grep -F 'android_launch_on_boot' src/settings.qml
+
       - name: Checkout submodules with specific branches
         run: |
           git submodule init
@@ -2127,9 +2182,14 @@ jobs:
           ANDROID_ROOT="/usr/local/lib/android"
           ANDROID_SDK_ROOT="${ANDROID_ROOT}/sdk"
           SDKMANAGER="${ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager"
-          echo "y" | $SDKMANAGER "ndk;21.4.7075529" "platforms;android-35" "build-tools;35.0.0"
+          echo "y" | $SDKMANAGER "ndk;21.4.7075529" "platforms;android-37.0" "build-tools;36.0.0" --channel=3
+          # API 37 is published under android-37.0; some tools still resolve android-37.
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          if [ -d "$SDK_ROOT/platforms/android-37.0" ] && [ ! -e "$SDK_ROOT/platforms/android-37" ]; then
+            ln -s android-37.0 "$SDK_ROOT/platforms/android-37"
+          fi
           QT_BT_JAR="${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/QtAndroidBluetooth.jar"
-          bash "${{ github.workspace }}/qt-patches/android/5.15.0/build_qtandroid_bluetooth_jar.sh" "$QT_BT_JAR" "/usr/local/lib/android/sdk/platforms/android-35/android.jar" "$QT_BT_JAR"
+          bash "${{ github.workspace }}/qt-patches/android/5.15.0/build_qtandroid_bluetooth_jar.sh" "$QT_BT_JAR" "$SDK_ROOT/platforms/android-37.0/android.jar" "$QT_BT_JAR"
           export ANDROID_NDK="${ANDROID_SDK_ROOT}/ndk-bundle"
           export ANDROID_NDK_ROOT="${ANDROID_NDK}"
           cd src
@@ -2138,10 +2198,37 @@ jobs:
           echo "#define SMTP_USERNAME ${{ secrets.smtp_username }}" >> secret.h
           echo "#define SMTP_PASSWORD ${{ secrets.smtp_password }}" >> secret.h
           echo "#define SMTP_SERVER ${{ secrets.smtp_server }}" >> secret.h
+          echo "#define INTERVALSICU_CLIENT_ID ${{ secrets.intervalsicu_client_id }}" >> secret.h
+          echo "#define INTERVALSICU_CLIENT_SECRET ${{ secrets.intervalsicu_client_secret }}" >> secret.h
           echo "${{ secrets.cesiumkey }}" >> inner_templates/googlemaps/cesium-key.js
           echo "#define LICENSE" >> secret.h
-          # Set variant-specific IP setting
-          sed -i 's/property string ${{ matrix.variant.setting_key }}: ""/property string ${{ matrix.variant.setting_key }}: "${{ matrix.variant.setting_value }}"/' settings.qml
+          # Keep the QML and C++ defaults identical for this artifact variant.
+          SETTING_KEY='${{ matrix.variant.setting_key }}' \
+          SETTING_VALUE='${{ matrix.variant.setting_value }}' \
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+
+          key = os.environ["SETTING_KEY"]
+          value = os.environ["SETTING_VALUE"]
+          replacements = {
+              Path("settings.qml"): (
+                  f'            property string {key}: ""',
+                  f'            property string {key}: "{value}"',
+              ),
+              Path("qzsettings.cpp"): (
+                  f'const QString QZSettings::default_{key} = QStringLiteral("");',
+                  f'const QString QZSettings::default_{key} = QStringLiteral("{value}");',
+              ),
+          }
+          for path, (original, variant) in replacements.items():
+              contents = path.read_text()
+              if contents.count(original) != 1:
+                  raise SystemExit(f"Expected exactly one {original!r} in {path}")
+              path.write_text(contents.replace(original, variant))
+              if path.read_text().count(variant) != 1:
+                  raise SystemExit(f"Failed to set {variant!r} in {path}")
+          PY
           cd ..
 
           ln -sfn $ANDROID_SDK_ROOT/ndk/21.4.7075529 $ANDROID_NDK
@@ -2167,10 +2254,10 @@ jobs:
           cd src
           mkdir -p ${{ github.workspace }}/output/android
           rsync -a --exclude build --exclude .gradle android/ ${{ github.workspace }}/output/android/
-          androiddeployqt --input android-qdomyos-zwift-nordictrack-${{ matrix.variant.name }}-deployment-settings.json --output ${{ github.workspace }}/output/android/ --android-platform android-35 --gradle --aux-mode
+          androiddeployqt --input android-qdomyos-zwift-nordictrack-${{ matrix.variant.name }}-deployment-settings.json --output ${{ github.workspace }}/output/android/ --android-platform android-37.0 --gradle --aux-mode
           export GRADLE_USER_HOME="${{ github.workspace }}/.gradle-android"
           export GRADLE_OPTS="-Dgradle.user.home=$GRADLE_USER_HOME"
-          export GRADLE_DIST_DIR="${{ github.workspace }}/gradle-8.13"
+          export GRADLE_DIST_DIR="${{ github.workspace }}/gradle-9.3.1"
           export QT_ANDROID_DIR="${{ github.workspace }}/output/android/Qt/5.15.0/android"
           mkdir -p "$GRADLE_USER_HOME"
           rm -f "$GRADLE_USER_HOME/gradle.properties"
@@ -2184,11 +2271,21 @@ jobs:
           fi
           find ${{ github.workspace }}/output/android -name gradle.properties -print -exec cat {} \;
           if [ ! -x "$GRADLE_DIST_DIR/bin/gradle" ]; then
-            curl -fsSL https://services.gradle.org/distributions/gradle-8.13-bin.zip -o /tmp/gradle-8.13-bin.zip
-            unzip -q /tmp/gradle-8.13-bin.zip -d ${{ github.workspace }}
+            curl -fsSL https://services.gradle.org/distributions/gradle-9.3.1-bin.zip -o /tmp/gradle-9.3.1-bin.zip
+            unzip -q /tmp/gradle-9.3.1-bin.zip -d ${{ github.workspace }}
           fi
           "$GRADLE_DIST_DIR/bin/gradle" -g "$GRADLE_USER_HOME" --no-daemon -p ${{ github.workspace }}/output/android assembleDebug bundleDebug
           mv ${{ github.workspace }}/output/android/build/outputs/apk/debug/android-debug.apk ${{ github.workspace }}/output/android/build/outputs/apk/debug/android-debug-nordictrack-${{ matrix.variant.name }}.apk
+
+      - name: Verify experimental gRPC APK
+        if: github.event_name == 'pull_request'
+        run: |
+          set -euo pipefail
+          APK="${{ github.workspace }}/output/android/build/outputs/apk/debug/android-debug-nordictrack-${{ matrix.variant.name }}.apk"
+          ls -lh "$APK"
+          /usr/local/lib/android/sdk/build-tools/36.0.0/apksigner verify --verbose --print-certs "$APK"
+          /usr/local/lib/android/sdk/build-tools/36.0.0/aapt dump badging "$APK" | grep -E '^(package:|native-code:|sdkVersion:|targetSdkVersion:)'
+          /usr/local/lib/android/sdk/build-tools/36.0.0/aapt dump xmltree "$APK" AndroidManifest.xml | grep -F 'BootLaunchReceiver'
 
       - name: Archive nordictrack binary
         uses: actions/upload-artifact@v4

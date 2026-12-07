@@ -1650,6 +1650,13 @@ int main(int argc, char *argv[]) {
 
     qInstallMessageHandler(myMessageOutput);
     qDebug() << QStringLiteral("version ") << app->applicationVersion();
+#ifdef Q_OS_ANDROID
+    const auto bootDiagnostics = QAndroidJniObject::callStaticObjectMethod(
+        "org/cagnulen/qdomyoszwift/BootLaunchReceiver", "getDiagnostics",
+        "(Landroid/content/Context;)Ljava/lang/String;", QtAndroid::androidContext().object()).toString();
+    if (!bootDiagnostics.isEmpty())
+        qDebug().noquote() << "Android boot launch:" << bootDiagnostics;
+#endif
     // Foreground/background switches: Android may throttle or kill QZ in the background, and without this the
     // log can't tell whether a lost connection to Zwift happened while QZ was on screen
     if (QGuiApplication *guiApp = qobject_cast<QGuiApplication *>(app.data())) {
