@@ -7,6 +7,7 @@
 #include "devices/elliptical.h"
 #include "devices/ypootreadmill/ypoom5control.h"
 #include "devices/treadmill.h"
+#include "devices/kingsmithr2treadmill/kingsmithnativesteps.h"
 
 namespace {
 class ControlPointTestTreadmill : public treadmill {
@@ -128,4 +129,41 @@ TEST_F(FtmsTreadmillControlTest, NewWorkoutStartsStepCountAtZero) {
     EXPECT_DOUBLE_EQ(treadmill.currentStepCount().value(), 0.0);
     treadmill.addStepsForTest(8.0);
     EXPECT_DOUBLE_EQ(treadmill.currentStepCount().value(), 8.0);
+}
+
+TEST(KingsmithNativeStepsTest, UsesRealCounterDeltaRatherThanLifetimeTotal) {
+    KingsmithNativeSteps tracker;
+    EXPECT_DOUBLE_EQ(tracker.update(1965, 1000, true, true).delta, 0);
+    const auto sample = tracker.update(1968, 3000, true, true);
+    EXPECT_DOUBLE_EQ(sample.delta, 3);
+    EXPECT_DOUBLE_EQ(sample.cadence, 90);
+    EXPECT_DOUBLE_EQ(tracker.update(1968, 5000, true, true).delta, 0);
+    EXPECT_DOUBLE_EQ(tracker.update(1970, 7000, true, true).delta, 2);
+}
+
+TEST(KingsmithNativeStepsTest, HandlesResetPauseAndNewSessionWithoutDoubleCounting) {
+    KingsmithNativeSteps tracker;
+    tracker.update(2300, 1000, true, true);
+    EXPECT_DOUBLE_EQ(tracker.update(2304, 3000, true, true).delta, 4);
+    EXPECT_DOUBLE_EQ(tracker.update(0, 5000, true, false).delta, 0);
+    EXPECT_DOUBLE_EQ(tracker.update(3, 7000, true, true).delta, 3);
+    EXPECT_DOUBLE_EQ(tracker.update(5, 9000, false, true).delta, 0);
+    EXPECT_DOUBLE_EQ(tracker.update(7, 11000, true, true).delta, 0);
+    EXPECT_DOUBLE_EQ(tracker.update(9, 13000, true, true).delta, 2);
+    tracker.reset();
+    EXPECT_DOUBLE_EQ(tracker.update(1000, 15000, true, true).delta, 0);
+    EXPECT_DOUBLE_EQ(tracker.update(1004, 17000, true, true).delta, 4);
+}
+
+TEST(KingsmithNativeStepsTest, IgnoresInvalidCountersAndCadenceSpikes) {
+    KingsmithNativeSteps tracker;
+    tracker.update(100, 1000, true, true);
+    EXPECT_DOUBLE_EQ(tracker.update(-1, 2000, true, true).delta, 0);
+    EXPECT_DOUBLE_EQ(tracker.update(103.5, 2000, true, true).delta, 0);
+    const auto valid = tracker.update(104, 3000, true, true);
+    EXPECT_DOUBLE_EQ(valid.delta, 4);
+    EXPECT_DOUBLE_EQ(valid.cadence, 120);
+    EXPECT_DOUBLE_EQ(tracker.update(108, 3000, true, true).cadence, 0);
+    EXPECT_DOUBLE_EQ(tracker.update(120, 4000, true, true).cadence, 0);
+    EXPECT_DOUBLE_EQ(tracker.update(121, 5000, true, false).cadence, 0);
 }

@@ -1220,6 +1220,14 @@ Möchten Sie die QZ-Einstellungen aktualisieren?</translation>
         <source>Coach S connected!</source>
         <translation>Coach S verbunden!</translation>
     </message>
+    <message>
+        <source>Shimano Di2 Connected!</source>
+        <translation>Shimano Di2 verbunden!</translation>
+    </message>
+    <message>
+        <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
+        <translation>Der Bluetooth-Dienst des Kingsmith-Laufbands ist nicht verfügbar. Ein neuer Verbindungsversuch läuft. Falls das Problem weiterhin besteht, starten Sie das Laufband neu.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -2689,6 +2697,10 @@ Möchten Sie die QZ-Einstellungen aktualisieren?</translation>
         <source>Interval {number}, {field}: {error}</source>
         <translation>Intervall {number}, {field}: {error}</translation>
     </message>
+    <message>
+        <source>Total Elevation Gain</source>
+        <translation>Höhenmeter bergauf gesamt</translation>
+    </message>
 </context>
 <context>
     <name>Wizard</name>
@@ -3760,6 +3772,11 @@ Beim ersten Start kann dies einen Moment dauern.</translation>
         <translation>Hitzezone %1</translation>
     </message>
     <message>
+        <source>Zone %1</source>
+        <extracomment>Button of a preset tile: sets the power target to power zone %1 (the default label of the tile)</extracomment>
+        <translation>Zone %1</translation>
+    </message>
+    <message>
         <source>Core Temp</source>
         <extracomment>Tile title: core body temperature, from a CORE sensor</extracomment>
         <translation>Kerntemp.</translation>
@@ -3879,7 +3896,7 @@ Beim ersten Start kann dies einen Moment dauern.</translation>
     </message>
     <message>
         <source>N/A</source>
-        <translation>k. A.</translation>
+        <translation type="vanished">k. A.</translation>
     </message>
     <message>
         <source>3s avg</source>
@@ -4231,6 +4248,56 @@ Beim ersten Start kann dies einen Moment dauern.</translation>
     <message>
         <source>Android allows 5 Bluetooth searches in 30 s, the next one starts in %1 s</source>
         <translation>Android erlaubt 5 Bluetooth-Suchen in 30 s, die nächste beginnt in %1 s</translation>
+    </message>
+    <message>
+        <source>paused</source>
+        <extracomment>Android notification: the workout is paused (title: machine name, state, time)</extracomment>
+        <translation>pausiert</translation>
+    </message>
+    <message>
+        <source>stopped</source>
+        <extracomment>Android notification: the workout is stopped (title: machine name, state, time)</extracomment>
+        <translation>gestoppt</translation>
+    </message>
+    <message>
+        <source>in progress</source>
+        <extracomment>Android notification: the workout is going on (title: machine name, state; the system shows the time)</extracomment>
+        <translation>läuft</translation>
+    </message>
+    <message>
+        <source>%1 W</source>
+        <extracomment>Android notification: power, %1 is the number</extracomment>
+        <translation>%1 W</translation>
+    </message>
+    <message>
+        <source>%1 bpm</source>
+        <extracomment>Android notification: heart rate, %1 is the number</extracomment>
+        <translation>%1 bpm</translation>
+    </message>
+    <message>
+        <source>%1 mph</source>
+        <extracomment>Android notification: speed in miles per hour, %1 is the number</extracomment>
+        <translation>%1 mph</translation>
+    </message>
+    <message>
+        <source>%1 km/h</source>
+        <extracomment>Android notification: speed in kilometers per hour, %1 is the number</extracomment>
+        <translation>%1 km/h</translation>
+    </message>
+    <message>
+        <source>%1 mi</source>
+        <extracomment>Android notification: distance in miles, %1 is the number</extracomment>
+        <translation>%1 mi</translation>
+    </message>
+    <message>
+        <source>%1 km</source>
+        <extracomment>Android notification: distance in kilometers, %1 is the number</extracomment>
+        <translation>%1 km</translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <extracomment>Android 16 Live Update: the status bar chip while the workout is paused. At most 7 characters, else the chip shows only the icon</extracomment>
+        <translation>Pause</translation>
     </message>
     <message>
         <source>Great workout!</source>
@@ -4842,7 +4909,7 @@ Erlauben Sie im nächsten Fenster den Zugriff auf den QZ-Ordner.</translation>
     </message>
     <message>
         <source>Lock tiles</source>
-        <translation>Kacheln sperren</translation>
+        <translation type="vanished">Kacheln sperren</translation>
     </message>
     <message>
         <source>Disable auto resistance</source>
@@ -5183,6 +5250,13 @@ Darf QZ diesen Wert ändern?
     <message>
         <source>Restore files</source>
         <translation>Dateien wiederherstellen</translation>
+    </message>
+</context>
+<context>
+    <name>proformtreadmill</name>
+    <message>
+        <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
+        <translation>Die Kommunikation über das generische FitPro-Protokoll ist fehlgeschlagen. Verwenden Sie die physische STOP-Taste des Laufbands.</translation>
     </message>
 </context>
 <context>
@@ -6761,6 +6835,14 @@ Darf QZ diesen Wert ändern?
         <translation>Nur iOS: Wählen Sie aus, welche zwei Metriken in der kompakten Dynamic Island Leiste für Live Activities angezeigt werden sollen. Standardmäßig ist links die Herzfrequenz und rechts die Wattzahl.</translation>
     </message>
     <message>
+        <source>Android Live Update Metric:</source>
+        <translation>Android Live Update-Metrik:</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: the metric shown in the status bar chip of the QZ notification during a workout. Without a value (for example no heart rate sensor) the chip shows the workout time. Default is Heart Rate.</source>
+        <translation>Android 16 und neuer: die Metrik, die während eines Trainings im Chip der QZ-Benachrichtigung in der Statusleiste angezeigt wird. Ohne Wert (zum Beispiel ohne Herzfrequenzsensor) zeigt der Chip die Trainingszeit. Standard ist die Herzfrequenz.</translation>
+    </message>
+    <message>
         <source>Please choose a color</source>
         <translation>Bitte wählen Sie eine Farbe</translation>
     </message>
@@ -7813,6 +7895,14 @@ Bitte geben Sie ihn unten ein:</translation>
         <translation>Ermöglicht QZ, eine Verbindung mit Ihrem FTMS-Rudergerät zu erzwingen. Lassen Sie die Einstellung im Zweifel deaktiviert und wenden Sie sich per E-Mail an den QZ-Support. Standardmäßig ist die Einstellung deaktiviert.</translation>
     </message>
     <message>
+        <source>FitShow Rower</source>
+        <translation>FitShow-Rudergerät</translation>
+    </message>
+    <message>
+        <source>Use the proprietary FitShow rower protocol for devices whose name starts with FS-. This takes precedence over other FS- device options.</source>
+        <translation>Verwendet für Geräte mit einem Namen, der mit FS- beginnt, das proprietäre FitShow-Protokoll für Rudergeräte. Diese Einstellung hat Vorrang vor anderen Optionen für FS-Geräte.</translation>
+    </message>
+    <message>
         <source>WaterRower USB</source>
         <translation>WaterRower USB</translation>
     </message>
@@ -8467,6 +8557,90 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Pace Chart Position</source>
         <translation>Position des Tempodiagramms</translation>
+    </message>
+    <message>
+        <source>Elevation</source>
+        <translation>Höhenmetergewinn</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>Kalorien</translation>
+    </message>
+    <message>
+        <source>Odometer</source>
+        <translation>Kilometerzähler</translation>
+    </message>
+    <message>
+        <source>Resistance</source>
+        <translation>Widerstand</translation>
+    </message>
+    <message>
+        <source>Watt</source>
+        <translation>Watt</translation>
+    </message>
+    <message>
+        <source>Weight Loss</source>
+        <translation>Gewichtsverlust</translation>
+    </message>
+    <message>
+        <source>AVG Watt</source>
+        <translation>Durchschnittliche Watt</translation>
+    </message>
+    <message>
+        <source>FTP</source>
+        <translation>FTP</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Ventilator</translation>
+    </message>
+    <message>
+        <source>Jouls</source>
+        <translation>Joule</translation>
+    </message>
+    <message>
+        <source>Lap Elapsed</source>
+        <translation>Rundenzeit</translation>
+    </message>
+    <message>
+        <source>Elapsed</source>
+        <translation>Vergangen</translation>
+    </message>
+    <message>
+        <source>Moving Time</source>
+        <translation>Bewegungszeit</translation>
+    </message>
+    <message>
+        <source>Peloton Offset</source>
+        <translation>Peloton Verschiebung</translation>
+    </message>
+    <message>
+        <source>Date Time</source>
+        <translation>Uhrzeit</translation>
+    </message>
+    <message>
+        <source>Target Resistance</source>
+        <translation>Zielwiderstand</translation>
+    </message>
+    <message>
+        <source>Target Peloton Resistance</source>
+        <translation>Peloton-Zielwiderstand</translation>
+    </message>
+    <message>
+        <source>Target Cadence</source>
+        <translation>Zielkadenz</translation>
+    </message>
+    <message>
+        <source>Target Power</source>
+        <translation>Zielleistung</translation>
+    </message>
+    <message>
+        <source>Gear</source>
+        <translation>Gang</translation>
+    </message>
+    <message>
+        <source>Watt/Kg</source>
+        <translation>Watt/kg</translation>
     </message>
     <message>
         <source>Reset section?</source>
@@ -9221,8 +9395,44 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Nur rechten Zwift-Controller verwenden</translation>
     </message>
     <message>
-        <source>Doesn't require a Zwift unlock.</source>
+        <source>Doesn&apos;t require a Zwift unlock.</source>
         <translation>Keine Zwift-Entsperrung erforderlich.</translation>
+    </message>
+    <message>
+        <source>Wear OS Watch Heart Rate Sleeps Between Workouts</source>
+        <translation>Pulsmessung der Wear-OS-Uhr zwischen Trainingseinheiten pausieren</translation>
+    </message>
+    <message>
+        <source>With the QZ app on a Wear OS watch, the watch measures heart rate only during a workout and sleeps in between, which saves its battery. Turn off to keep it measuring whenever QZ is open on the phone, for example for workouts where the equipment reports no speed or cadence.</source>
+        <translation>Mit der QZ-App auf einer Wear-OS-Uhr misst die Uhr den Puls nur während des Trainings und pausiert dazwischen, um den Akku zu schonen. Deaktiviere diese Option, damit die Uhr weiter misst, solange QZ auf dem Smartphone geöffnet ist, etwa wenn das Trainingsgerät weder Geschwindigkeit noch Trittfrequenz meldet.</translation>
+    </message>
+    <message>
+        <source>Shimano Di2 Options</source>
+        <translation>Shimano-Di2-Optionen</translation>
+    </message>
+    <message>
+        <source>Shimano Di2 (D-FLY)</source>
+        <translation>Shimano Di2 (D-FLY)</translation>
+    </message>
+    <message>
+        <source>Use your Di2 hood buttons to change gears on QZ. In E-TUBE Project, assign one button to D-FLY Ch1 (gear up) and one to D-FLY Ch2 (gear down), then close E-TUBE so the derailleur is free to connect.</source>
+        <translation>Verwende die Di2-Tasten an den Bremsgriffen zum Schalten in QZ. Weise in E-TUBE Project eine Taste D-FLY Ch1 (hochschalten) und die andere D-FLY Ch2 (herunterschalten) zu. Schließe dann E-TUBE, damit sich das Schaltwerk verbinden kann.</translation>
+    </message>
+    <message>
+        <source>Swap Ch1 / Ch2</source>
+        <translation>Ch1 und Ch2 tauschen</translation>
+    </message>
+    <message>
+        <source>Ch1 becomes gear down and Ch2 gear up.</source>
+        <translation>Ch1 schaltet dann herunter und Ch2 hoch.</translation>
+    </message>
+    <message>
+        <source>ProForm/NordicTrack Generic (Experimental)</source>
+        <translation>ProForm/NordicTrack generisch (experimentell)</translation>
+    </message>
+    <message>
+        <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
+        <translation>Experimentelles BLE-Protokoll. Starten Sie QZ neu. Stellen Sie sich beim ersten Test neben das Laufband, befestigen Sie den Sicherheitsschlüssel und verwenden Sie bei einem Kommunikationsfehler die physische STOP-Taste.</translation>
     </message>
 </context>
 <context>

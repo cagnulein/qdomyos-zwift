@@ -140,3 +140,15 @@ When diagnosing a bike that displays cadence, power, and resistance but does not
 **Yes, for a compatible controllable treadmill.** Export the running workout as a `.zwo` file from Nolio (including from its mobile app), then import **the same file into both Zwift and QZ**. Connect the treadmill to QZ, start the workout in QZ to apply its programmed speed targets, and start the matching workout in Zwift to see your running session there. QZ can run on a phone while Zwift runs on a computer; QZ also has desktop builds.
 
 **Starting the workout only in Zwift is not enough:** Zwift does not send its running-workout speed targets to QZ for treadmill control. Both workout timelines must be started and kept aligned manually. Whether speed control works depends on the treadmill model and its QZ driver. This setup was explained in support for a Horizon Paragon X; it is verified usage guidance, not a claim that the prospective buyer had already tested the treadmill.
+
+## Can QZ automatically create a lap for each interval of a structured workout?
+
+Yes. Enable **Auto Lap on Segment** in **Settings > Training Program Options** before starting the workout in QZ. QZ triggers a lap when a program row is completed; intermediate steps of a ramp are skipped so a ramp does not generate a lap every second.
+
+This works with the QZ training-program engine, including compatible imported Garmin workouts. Record and stop the session in QZ and export or upload the resulting activity to inspect its laps. The setting and lap trigger are verified in the current QZ source; the Garmin user's resulting activity had not yet been tested. This does not insert laps into a separate activity recorded independently by a watch or another training app.
+
+## My Horizon 7.4 AT occasionally does not start when I load another QZ training program. Is there a workaround?
+
+On the tested QZ 2.22.0 build, a Horizon 7.4 AT user confirmed that fully restarting QZ **before loading a new training program** made the treadmill start reliably. Reconnect the treadmill and verify that the intended program has loaded before starting. Test at low speed with the physical safety stop accessible.
+
+This is a workaround confirmed on the tested build, not a guarantee that every treadmill startup issue has the same cause. A separate experimental setting was being tested; no claim is made about that setting or other builds.

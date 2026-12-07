@@ -5,6 +5,7 @@
 #include "devices/lifefitnesstreadmill/lifefitnessworkout.h"
 #include "devices/echelonconnectsport/echelonconnectsport.h"
 #include "devices/fakebike/fakebike.h"
+#include "devices/fitshowrower/fitshowrower.h"
 #ifdef Q_OS_IOS
 #include "ios/lockscreen.h"
 #include "ios/ios_liveactivity.h"
@@ -97,6 +98,13 @@ void makeBundledCopyWritable(const QString &path) {
     }
 }
 
+// The text of a power zone preset tile. The default label ("Zone 3") is English: while the user keeps it,
+// the tile shows it in the language of the app (translated, the text of the default). Any other label is
+// shown as it is.
+QString zonePresetTileLabel(const QString &label, const QString &defaultLabel, const QString &translated) {
+    return label == defaultLabel ? translated : label;
+}
+
 // The text of a speed preset tile. The default labels ("5km/h" in qzsettings.cpp, "5 km/h" in settings.qml)
 // are English and in km/h: while the user keeps the default label, the tile shows its speed
 // value in the unit and language of the app. Any other label is shown as it is.
@@ -112,6 +120,29 @@ QString speedPresetTileLabel(const QString &label, QString defaultLabel, double 
     return value + QLatin1Char(' ') +
            (miles ? QCoreApplication::translate("settings-tiles", "mph")
                   : QCoreApplication::translate("settings-tiles", "km/h"));
+}
+
+// Second line of the treadmill target speed and target incline tiles: the adjustment that the + and - buttons of
+// the tile apply on top of the requested value (treadmill::changeSpeed: requested * gain + offset). The gain is
+// shown as a percentage of the requested value; the offset is shown in the unit of the tile, and the setting
+// treadmill_difficulty_gain_or_offset says which one the buttons change. No words, so no new strings.
+QString treadmillAdjustmentLine(double gain, double offset, bool offsetMode, const QString &offsetUnit) {
+    // the buttons add and subtract 0.03, 0.1 and 0.5, so round before comparing:
+    // 0.1 + 0.1 + 0.1 - 0.1 - 0.1 - 0.1 is not 0
+    const int gainPercent = qRound(gain * 100.0);
+    const int offsetTenths = qRound(offset * 10.0);
+    QString line;
+    if (!offsetMode || gainPercent != 100) {
+        line = QString::number(gainPercent) + QLatin1Char('%');
+    }
+    if (offsetMode || offsetTenths != 0) {
+        if (!line.isEmpty()) {
+            line += QLatin1Char(' ');
+        }
+        line += (offsetTenths > 0 ? QStringLiteral("+") : QString()) + QString::number(offsetTenths / 10.0, 'f', 1) +
+                offsetUnit;
+    }
+    return line;
 }
 
 QString uploadActivityLabelFromSport(FIT_SPORT sport) {
@@ -1068,6 +1099,7 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
     QObject::connect(stack, SIGNAL(keyMediaPrevious()), this, SLOT(keyMediaPrevious()));
     QObject::connect(stack, SIGNAL(keyMediaNext()), this, SLOT(keyMediaNext()));
     QObject::connect(stack, SIGNAL(floatingOpen()), this, SLOT(floatingOpen()));
+    QObject::connect(stack, SIGNAL(floatingRestyle()), this, SLOT(floatingRestyle()));
     QObject::connect(stack, SIGNAL(openFloatingWindowBrowser()), this, SLOT(openFloatingWindowBrowser()));
     QObject::connect(stack, SIGNAL(strava_upload_file_prepare()), this, SLOT(strava_upload_file_prepare()));
     QObject::connect(stack, SIGNAL(intervalsicu_connect_clicked()), this, SLOT(intervalsicu_connect_clicked()));
@@ -1674,7 +1706,16 @@ void homeform::floatingOpen() {
         
         // Determine which HTML file to use based on the setting
         QString htmlFile = (floatingWindowType == 0) ? "floating.htm" : "hfloating.htm";
-        
+
+        // Modern look: its dark palette as the URL fragment of the page (qz-theme-bridge.js reads it, as on
+        // the chart pages); empty in the classic look, so the window stays as it was
+        if (engine && !engine->rootObjects().isEmpty()) {
+            QObject *ui = engine->rootObjects().constFirst()->property("ui").value<QObject *>();
+            QVariant fragment;
+            if (ui && QMetaObject::invokeMethod(ui, "floatingThemeFragment", Q_RETURN_ARG(QVariant, fragment)))
+                htmlFile += fragment.toString();
+        }
+
         QAndroidJniObject javaHtmlFile = QAndroidJniObject::fromString(htmlFile);
         
         QAndroidJniObject::callStaticMethod<void>(
@@ -1689,6 +1730,17 @@ void homeform::floatingOpen() {
         QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/FloatingHandler", "hide", "()V");
     }
     floating_open = !floating_open;
+#endif
+}
+
+void homeform::floatingRestyle() {
+#ifdef Q_OS_ANDROID
+    // the page of the floating window reads its theme only when it opens (floatingOpen() puts it in the
+    // address): a change of theme, accent or look while the window is open closes it and opens it again
+    if (floating_open) {
+        floatingOpen();
+        floatingOpen();
+    }
 #endif
 }
 
@@ -3150,6 +3202,25 @@ void homeform::setTileNames() {
         QZSettings::default_tile_preset_speed_5_label,
         settings.value(QZSettings::tile_preset_speed_5_value, QZSettings::default_tile_preset_speed_5_value).toDouble(),
         miles));
+
+    // The power zone preset buttons: the default label follows the language
+    //: Button of a preset tile: sets the power target to power zone %1 (the default label of the tile)
+    const QString powerZone = tr("Zone %1");
+    const QPair<DataObject *, QPair<QString, QString>> powerZonePresets[] = {
+        {preset_powerzone_1, {QZSettings::tile_preset_powerzone_1_label, QZSettings::default_tile_preset_powerzone_1_label}},
+        {preset_powerzone_2, {QZSettings::tile_preset_powerzone_2_label, QZSettings::default_tile_preset_powerzone_2_label}},
+        {preset_powerzone_3, {QZSettings::tile_preset_powerzone_3_label, QZSettings::default_tile_preset_powerzone_3_label}},
+        {preset_powerzone_4, {QZSettings::tile_preset_powerzone_4_label, QZSettings::default_tile_preset_powerzone_4_label}},
+        {preset_powerzone_5, {QZSettings::tile_preset_powerzone_5_label, QZSettings::default_tile_preset_powerzone_5_label}},
+        {preset_powerzone_6, {QZSettings::tile_preset_powerzone_6_label, QZSettings::default_tile_preset_powerzone_6_label}},
+        {preset_powerzone_7, {QZSettings::tile_preset_powerzone_7_label, QZSettings::default_tile_preset_powerzone_7_label}},
+    };
+    for (int i = 0; i < 7; i++) {
+        const QString &key = powerZonePresets[i].second.first;
+        const QString &defaultLabel = powerZonePresets[i].second.second;
+        powerZonePresets[i].first->setLargeButtonLabel(
+            zonePresetTileLabel(settings.value(key, defaultLabel).toString(), defaultLabel, powerZone.arg(i + 1)));
+    }
 }
 
 // The heart rate zone tiles show the time in zone N and above ("N+"), or in zone N only
@@ -6834,7 +6905,7 @@ void homeform::Minus(const QString &name) {
                     bluetoothManager->device()->setInclinationDifficultOffset(
                         bluetoothManager->device()->inclinationDifficultOffset() - 0.5);
                     if (bluetoothManager->device()->inclinationDifficultOffset() == 0) {
-                        bluetoothManager->device()->setInclinationDifficult(-0.5);
+                        bluetoothManager->device()->setInclinationDifficultOffset(-0.5);
                     }
                 }
 
@@ -7335,6 +7406,10 @@ void homeform::Stop() {
         bluetoothManager->device()->stop(false);
     }
 
+    // Capture the last hardware distance before freezing the session for immediate or deferred FIT saving.
+    if (qobject_cast<fitshowrower *>(device) && !Session.isEmpty()) {
+        Session.last().distance = device->odometer();
+    }
     paused = false;
     stopped = true;
 
@@ -7618,6 +7693,8 @@ void homeform::update() {
     if (settings.status() != QSettings::NoError) {
         qDebug() << "!!!!QSETTINGS ERROR!" << settings.status();
     }
+
+    updateAndroidNotification(settings);
 
     if ((paused || stopped) &&
         settings.value(QZSettings::top_bar_enabled, QZSettings::default_top_bar_enabled).toBool()) {
@@ -8262,14 +8339,22 @@ void homeform::update() {
             }
             this->target_speed->setValue(QString::number(
                 ((treadmill *)bluetoothManager->device())->lastRequestedSpeed().value() * unit_conversion, 'f', 1));
-            this->target_speed->setSecondLine(QString::number(bluetoothManager->device()->difficult() * 100.0, 'f', 0) +
-                                              QStringLiteral("% @0%=") +
-                                              QString::number(bluetoothManager->device()->difficult(), 'f', 0));
+            const bool treadmill_difficulty_gain_or_offset =
+                settings
+                    .value(QZSettings::treadmill_difficulty_gain_or_offset,
+                           QZSettings::default_treadmill_difficulty_gain_or_offset)
+                    .toBool();
+            this->target_speed->setSecondLine(treadmillAdjustmentLine(
+                bluetoothManager->device()->difficult(),
+                bluetoothManager->device()->difficultOffset() * unit_conversion, treadmill_difficulty_gain_or_offset,
+                QStringLiteral(" ") + (miles ? QCoreApplication::translate("settings-tiles", "mph")
+                                          : QCoreApplication::translate("settings-tiles", "km/h"))));
             this->target_incline->setValue(
                 QString::number(((treadmill *)bluetoothManager->device())->lastRequestedInclination().value(), 'f', 1));
-            this->target_incline->setSecondLine(
-                QString::number(bluetoothManager->device()->inclinationDifficult() * 100.0, 'f', 0) +
-                QStringLiteral("% @0%=") + QString::number(bluetoothManager->device()->inclinationDifficult(), 'f', 0));
+            this->target_incline->setSecondLine(treadmillAdjustmentLine(
+                bluetoothManager->device()->inclinationDifficult(),
+                bluetoothManager->device()->inclinationDifficultOffset(), treadmill_difficulty_gain_or_offset,
+                QStringLiteral("%")));
 
             // originally born for #470. When the treadmill reaches the 0 speed it enters in the pause mode
             // so this logic should care about sync the treadmill state to the UI state
@@ -10125,7 +10210,7 @@ void homeform::update() {
 
             bool treadmill_direct_distance = settings.value(QZSettings::treadmill_direct_distance, QZSettings::default_treadmill_direct_distance).toBool();
             double distance1s = 0;
-            if (treadmill_direct_distance) {
+            if (treadmill_direct_distance || qobject_cast<fitshowrower *>(bluetoothManager->device())) {
                 distance1s = bluetoothManager->device()->odometer();
             } else {
                 if(bluetoothManager->device()->currentSpeed().value() > 0 && !isinf(bluetoothManager->device()->currentSpeed().value()))
@@ -11334,7 +11419,8 @@ void homeform::fit_save_clicked() {
         }
         
         qfit::save(filename, Session, dev->deviceType(),
-                   qobject_cast<m3ibike *>(dev) ? QFIT_PROCESS_DISTANCENOISE : QFIT_PROCESS_NONE,
+                   qobject_cast<m3ibike *>(dev) ? QFIT_PROCESS_DISTANCENOISE :
+                   (qobject_cast<fitshowrower *>(dev) ? QFIT_PROCESS_SESSION_DISTANCE : QFIT_PROCESS_NONE),
                    stravaPelotonWorkoutType, workoutName, dev->bluetoothDevice.name(),
                    workoutSource, pelotonWorkoutId, pelotonUrl, trainingProgramFile,
                    m_workoutRpe, m_workoutFeel);
@@ -12380,6 +12466,256 @@ void homeform::android_notification_apply(bool enabled) {
     }
 #else
     Q_UNUSED(enabled);
+#endif
+}
+
+// Android 16 and newer: the text of the Live Update chip for a metric of bluetoothdevice::metrics() - the number
+// and a short unit, only the number when both do not fit in the 7 characters suggested for the chip text. The time
+// metrics as "mm:ss" or "h:mm:ss"; no value (no heart rate sensor, speed 0) - the workout time. Never empty: without a
+// text AOSP shows the stopwatch, but OxygenOS (Live Alerts) shows the notification title, cut
+QString homeform::androidLiveUpdateChipText(bluetoothdevice *device, const QString &metric, bool miles) {
+    const int chipLength = 7;
+    const double unitConversion = miles ? 0.621371 : 1.0;
+    auto timeText = [](const QTime &time) {
+        return time.toString(time.hour() > 0 ? QStringLiteral("h:mm:ss") : QStringLiteral("mm:ss"));
+    };
+    QString number;
+    QString withUnit;
+    if (metric == QLatin1String("Elapsed")) {
+        number = timeText(device->elapsedTime());
+    } else if (metric == QLatin1String("Moving Time")) {
+        number = timeText(device->movingTime());
+    } else if (metric == QLatin1String("Lap Elapsed")) {
+        number = timeText(device->lapElapsedTime());
+    } else if (metric == QLatin1String("Date Time")) {
+        number = QTime::currentTime().toString(QStringLiteral("HH:mm"));
+    } else if (metric == QLatin1String("Heart Rate")) {
+        const double heart = device->currentHeart().value();
+        if (heart > 0) {
+            number = QString::number(heart, 'f', 0);
+            withUnit = tr("%1 bpm").arg(number);
+        }
+    } else if (metric == QLatin1String("Watt") || metric == QLatin1String("AVG Watt")) {
+        const double watts =
+            metric == QLatin1String("Watt") ? device->wattsMetric().value() : device->wattsMetric().average();
+        if (watts > 0) {
+            number = QString::number(watts, 'f', 0);
+            withUnit = tr("%1 W").arg(number);
+        }
+    } else if (metric == QLatin1String("Speed")) {
+        const double speed = device->currentSpeed().value() * unitConversion;
+        if (speed > 0) {
+            number = QString::number(speed, 'f', 1);
+            withUnit = miles ? tr("%1 mph").arg(number) : tr("%1 km/h").arg(number);
+        }
+    } else if (metric == QLatin1String("Odometer")) {
+        const double distance = device->odometer() * unitConversion;
+        if (distance > 0) {
+            number = QString::number(distance, 'f', 2);
+            withUnit = miles ? tr("%1 mi").arg(number) : tr("%1 km").arg(number);
+        }
+    } else if (metric == QLatin1String("Pace")) {
+        if (device->currentSpeed().value() > 0) {
+            const QTime pace = device->currentPace();
+            number = pace.toString(pace.hour() > 0 ? QStringLiteral("h:mm:ss") : QStringLiteral("m:ss"));
+        }
+    } else {
+        // the rest as their tiles show them (filled for each kind of machine by update(), a second behind): the
+        // machine's own value (metricValueForSetting() is 0 for most of them on a treadmill or a rower)
+        DataObject *tile = nullptr;
+        if (metric == QLatin1String("Inclination"))
+            tile = inclination;
+        else if (metric == QLatin1String("Cadence"))
+            tile = cadence;
+        else if (metric == QLatin1String("Elevation"))
+            tile = elevation;
+        else if (metric == QLatin1String("Calories"))
+            tile = calories;
+        else if (metric == QLatin1String("Resistance"))
+            tile = resistance;
+        else if (metric == QLatin1String("Weight Loss"))
+            tile = weightLoss;
+        else if (metric == QLatin1String("FTP"))
+            tile = ftp;
+        else if (metric == QLatin1String("Fan"))
+            tile = fan;
+        else if (metric == QLatin1String("Jouls"))
+            tile = jouls;
+        else if (metric == QLatin1String("Peloton Offset"))
+            tile = peloton_offset;
+        else if (metric == QLatin1String("Peloton Resistance"))
+            tile = peloton_resistance;
+        else if (metric == QLatin1String("Target Resistance"))
+            tile = target_resistance;
+        else if (metric == QLatin1String("Target Peloton Resistance"))
+            tile = target_peloton_resistance;
+        else if (metric == QLatin1String("Target Cadence"))
+            tile = target_cadence;
+        else if (metric == QLatin1String("Target Power"))
+            tile = target_power;
+        else if (metric == QLatin1String("Gear"))
+            tile = gears;
+        else if (metric == QLatin1String("Watt/Kg"))
+            tile = wattKg;
+        if (tile) {
+            // the tile text, its number the part before the first space ("12 sec."); 0 or no number - no value
+            const QString text = tile->value().trimmed();
+            const int space = text.indexOf(QLatin1Char(' '));
+            const QString first = space > 0 ? text.left(space) : text;
+            bool isNumber = false;
+            const double value = first.toDouble(&isNumber);
+            if (isNumber && value != 0) {
+                number = first;
+                withUnit = text;
+            }
+        }
+    }
+    if (!withUnit.isEmpty() && withUnit.length() <= chipLength)
+        return withUnit;
+    if (number.isEmpty())
+        return timeText(device->elapsedTime());
+    return number;
+}
+
+void homeform::updateAndroidNotification(QSettings &settings) {
+#ifdef Q_OS_ANDROID
+    if (!settings.value(QZSettings::android_notification_v2, QZSettings::default_android_notification_v2).toBool())
+        return;
+    // the live line replaces "QZ is running" only while a machine is known; when it goes away, the plain title
+    // comes back instead of the last values
+    bluetoothdevice *device = bluetoothManager ? bluetoothManager->device() : nullptr;
+    if (!device) {
+        if (!androidNotificationLastTitle.isEmpty()) {
+            androidNotificationLastTitle.clear();
+            androidNotificationLastText.clear();
+            androidNotificationLastChip.clear();
+            //: Android notification: title shown while QZ works in the background.
+            QAndroidJniObject javaTitle = QAndroidJniObject::fromString(tr("QZ is running"));
+            // no machine, no workout: no Live Update chip (null)
+            QAndroidJniObject::callStaticMethod<void>(
+                "org/cagnulen/qdomyoszwift/NotificationClient", "update",
+                "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;JZLjava/lang/String;)V",
+                QtAndroid::androidContext().object(), javaTitle.object<jstring>(), javaTitle.object<jstring>(),
+                static_cast<jlong>(0), static_cast<jboolean>(false), static_cast<jstring>(nullptr));
+        }
+        return;
+    }
+
+    const QDateTime now = QDateTime::currentDateTime();
+    const QTime elapsedTime = device->elapsedTime();
+    const int elapsedSeconds = QTime(0, 0).secsTo(elapsedTime);
+    if (elapsedSeconds != androidNotificationElapsedSeen) {
+        androidNotificationElapsedSeen = elapsedSeconds;
+        androidNotificationElapsedChanged = now;
+    }
+
+    // called every second by update(); the values are enough every other second
+    if (androidNotificationLastPost.isValid() && androidNotificationLastPost.msecsTo(now) < 1900)
+        return;
+
+    // the workout time can stand still while the workout goes on (speed 0 without continuous_moving, the
+    // machine went silent): the system stopwatch would run on, so then the title shows the time instead
+    const bool clockRuns = !paused && !stopped && androidNotificationElapsedChanged.isValid() &&
+                           androidNotificationElapsedChanged.msecsTo(now) < 3000;
+    const QString separator = QStringLiteral(" ") + QChar(0x00B7) + QStringLiteral(" ");
+    QString name = device->bluetoothDevice.name().trimmed();
+    if (name.isEmpty())
+        name = QStringLiteral("QZ");
+    QString title = name + separator;
+    // stopped first: pause_on_start sets both paused and stopped before the first Start
+    if (stopped) {
+        //: Android notification: the workout is stopped (title: machine name, state, time)
+        title += tr("stopped");
+    } else if (paused) {
+        //: Android notification: the workout is paused (title: machine name, state, time)
+        title += tr("paused");
+    } else {
+        //: Android notification: the workout is going on (title: machine name, state; the system shows the time)
+        title += tr("in progress");
+    }
+    if (!clockRuns)
+        title += separator + elapsedTime.toString(elapsedTime.hour() > 0 ? QStringLiteral("h:mm:ss")
+                                                                          : QStringLiteral("mm:ss"));
+
+    const bool miles = settings.value(QZSettings::miles_unit, QZSettings::default_miles_unit).toBool();
+    const double unitConversion = miles ? 0.621371 : 1.0;
+    QStringList values;
+    const BLUETOOTH_TYPE type = device->deviceType();
+    const double watts = device->wattsMetric().value();
+    // machines that measure power show it also at 0 (paused); a treadmill only when it reports power
+    if (type == BIKE || type == ROWING || type == ELLIPTICAL || watts > 0) {
+        //: Android notification: power, %1 is the number
+        values << tr("%1 W").arg(QString::number(watts, 'f', 0));
+    }
+    const double heart = device->currentHeart().value();
+    if (heart > 0) {
+        //: Android notification: heart rate, %1 is the number
+        values << tr("%1 bpm").arg(QString::number(heart, 'f', 0));
+    }
+    const double speed = device->currentSpeed().value() * unitConversion;
+    if (speed > 0) {
+        const QString speedText = QString::number(speed, 'f', 1);
+        if (miles) {
+            //: Android notification: speed in miles per hour, %1 is the number
+            values << tr("%1 mph").arg(speedText);
+        } else {
+            //: Android notification: speed in kilometers per hour, %1 is the number
+            values << tr("%1 km/h").arg(speedText);
+        }
+    }
+    const QString distanceText = QString::number(device->odometer() * unitConversion, 'f', 2);
+    if (miles) {
+        //: Android notification: distance in miles, %1 is the number
+        values << tr("%1 mi").arg(distanceText);
+    } else {
+        //: Android notification: distance in kilometers, %1 is the number
+        values << tr("%1 km").arg(distanceText);
+    }
+    const QString text = values.join(separator);
+
+    // Android 16 and newer: a Live Update chip in the status bar during a workout, not before Start or after Stop.
+    // Its text: on pause the word, else the chosen metric, or the workout time without a value
+    const bool liveUpdate = !stopped;
+    QString chip;
+    if (stopped || QtAndroid::androidSdkVersion() < 36) {
+        // no chip text: nothing to compare - before Android 16 the chip does not exist, and a changing metric (the
+        // workout time without a value) would repost the same notification every update
+    } else if (paused) {
+        //: Android 16 Live Update: the status bar chip while the workout is paused. At most 7 characters, else the
+        //: chip shows only the icon
+        chip = tr("Paused");
+        if (chip.length() > 7)
+            chip.clear();
+    } else {
+        chip = androidLiveUpdateChipText(
+            device,
+            settings
+                .value(QZSettings::android_live_update_chip_metric, QZSettings::default_android_live_update_chip_metric)
+                .toString(),
+            miles);
+    }
+
+    // the stopwatch counts by itself, and a paused line does not change: post only when the text changes (the title
+    // tells stopped from the workout, so it covers the chip coming and going)
+    if (title == androidNotificationLastTitle && text == androidNotificationLastText &&
+        chip == androidNotificationLastChip)
+        return;
+    androidNotificationLastPost = now;
+    androidNotificationLastTitle = title;
+    androidNotificationLastText = text;
+    androidNotificationLastChip = chip;
+
+    QAndroidJniObject javaTitle = QAndroidJniObject::fromString(title);
+    QAndroidJniObject javaText = QAndroidJniObject::fromString(text);
+    QAndroidJniObject javaChip = QAndroidJniObject::fromString(chip);
+    QAndroidJniObject::callStaticMethod<void>(
+        "org/cagnulen/qdomyoszwift/NotificationClient", "update",
+        "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;JZLjava/lang/String;)V",
+        QtAndroid::androidContext().object(), javaTitle.object<jstring>(), javaText.object<jstring>(),
+        static_cast<jlong>(QTime(0, 0).msecsTo(elapsedTime)), static_cast<jboolean>(clockRuns),
+        liveUpdate ? javaChip.object<jstring>() : static_cast<jstring>(nullptr));
+#else
+    Q_UNUSED(settings);
 #endif
 }
 

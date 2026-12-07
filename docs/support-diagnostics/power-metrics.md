@@ -81,3 +81,22 @@
 - A target above the machine's achievable power at the rider's cadence cannot be solved by expanding QZ's resistance limit alone. The independent console test distinguishes a genuine mechanical/physical ceiling from incorrect command scaling or telemetry.
 - An empty learned ERG calibration table can prevent reliable target selection. A free-ride calibration test distinguishes missing learned points from an ERG control defect; do not infer that a reset alone fixes target tracking.
 - Implausible or zero power at low resistance can mislead calibration and ERG feedback. Separating raw telemetry, resistance commands, and physical console output avoids treating a filtering artifact as proof of an achievable target.
+
+## ERG target reaches QZ, but the machine remains at its lowest resistance
+
+### Provide first
+
+- Exact machine and console revision, installed QZ build and APK variant, receiving app and platform. For embedded consoles, record whether iFIT is running and whether QZ uses direct USB-HID (FitPro) or the iFIT gRPC path, as identified in the startup log rather than inferred from the APK description.
+- During two modest ERG intervals at a comfortable steady cadence, report target watts, actual watts, QZ Target Resistance, actual reported resistance and physical pedal effort. State whether incline/decline and QZ manual resistance work separately.
+- State whether Automatic Virtual Shifting is enabled and whether resistance or ERG settings have changed since the last test.
+
+### If still unclear
+
+- Keep settings unchanged and provide one short debug log containing two target-power steps and their approximate times. Check the actual driver, incoming ERG requests, outgoing resistance commands and reported machine response before adjusting filters or gain.
+- If the correct driver has an experimental ERG correction, verify the installed revision first. Compare target tracking at steady cadence, a comfortable cadence change, then the transition back to free riding and normal gradient control. Stop if resistance becomes unexpected.
+
+### Why it matters
+
+- Incoming target watts, a calculated target resistance, transmitted commands and actual physical resistance are separate checkpoints. Working incline does not prove that the resistance command path works.
+- A reviewed console case received valid ERG targets but stayed at resistance level one; the startup log identified gRPC even though the initial report referred to FitPro. A driver-specific experimental correction was identified, but confirmation on that console remained pending.
+- The [console integration FAQ](../faq/nordictrack-ifit.md) distinguishes FitPro and gRPC requirements. Do not stop iFIT on the gRPC path merely to reproduce a direct-USB test.

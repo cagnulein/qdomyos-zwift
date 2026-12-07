@@ -209,7 +209,7 @@ Yes. **Automatic Virtual Shifting** can change QZ's virtual gear when cadence cr
 3. If the target previously fell repeatedly during pedalling but now stays at the requested value, review the automatic-shifting cadence thresholds before turning the feature back on.
 4. Test third-party ERG or terrain control separately; fixing local automatic shifts does not prove that MyWhoosh or another app is sending power/resistance commands.
 
-**Confirmed results:** One rider's low cadence (about 40–55 RPM) stayed below an automatic downshift threshold of 65 RPM, triggering repeated downshifts and roughly 5 W reductions until the target reached zero. After correcting the unwanted Automatic Virtual Shifting configuration, the rider reported QZ working. In another confirmed Zwift Ride/KICKR CORE 2 case, a cadence of **30–37 RPM** with a **65 RPM / 2-second** downshift threshold repeatedly returned the virtual gear to **1** and made the controller vibrate every two seconds, even at the lowest gear. Disabling Automatic Virtual Shifting restored manual shifting. If you see repeated gear-down vibrations **only while pedalling**, check this setting before changing the gear table or re-pairing the controller. The cadence thresholds and feature enablement are present in QZ's settings code.
+**Confirmed results:** One rider's low cadence (about 40–55 RPM) stayed below an automatic downshift threshold of 65 RPM, triggering repeated downshifts and roughly 5 W reductions until the target reached zero. After correcting the unwanted Automatic Virtual Shifting configuration, the rider reported QZ working. In another confirmed Zwift Ride/KICKR CORE 2 case, a cadence of **30–37 RPM** with a **65 RPM / 2-second** downshift threshold repeatedly returned the virtual gear to **1** and made the controller vibrate every two seconds, even at the lowest gear. Disabling Automatic Virtual Shifting restored manual shifting. If you see repeated gear-down vibrations **only while pedalling**, check this setting before changing the gear table or re-pairing the controller. The cadence thresholds and feature enablement are present in QZ's settings code. In a separate SUPERUN S1 + MyWhoosh case, a rider reported a more realistic relationship between cadence and power after disabling Automatic Virtual Shifting, without installing the separate ERG test patch. This confirms the improvement from the setting change, not the accuracy of the bike's ERG calibration at every cadence.
 
 ## QZ reads my Domyos X12 bike's data, but changing Target Resistance does not move the bike. What can I try?
 
@@ -249,6 +249,12 @@ A BKOOL Smart Bike v1 rider reported that ROUVY began working after clearing the
 Under **Settings > Bike Options > Echelon Bike Options**, disable **Change gears using knob (Experimental)**. Set QZ's **Gears** tile to **0**, restart QZ and verify that it remains at 0. Keep **Auto Resistance enabled**, then test a short ERG interval at an easy target and comfortable cadence without adjusting the knob.
 
 An EX3 rider explicitly confirmed working ERG mode with this configuration. The knob-to-gears option can convert resistance changes reported by the bike into virtual gear changes; disabling it and clearing the current gear removes that additional control input. This is a confirmed configuration workaround, not a universal fix for every ERG problem.
+
+## Why can QZ speed fall slowly after I stop pedalling with a cadence sensor?
+
+When **Speed calculates on Power** is enabled, QZ's cadence-sensor bike driver uses a power-based cycling simulation that carries the previous speed into the next calculation. Virtual coasting can therefore continue after cadence reaches zero. To use cadence-linked speed instead, disable that option in QZ Settings: this driver then calculates speed as cadence multiplied by **Cadence Sensor Speed Ratio**.
+
+Check QZ with the downstream training app closed first. A training app can calculate its own virtual speed, so its avatar continuing to coast is a separate observation from QZ's speed tile. This explains the verified calculation modes; it is not a confirmed fix for Bluetooth reconnection problems.
 
 ## What serial-port setting should I use for a classic Daum ergometer connected to Android by USB?
 

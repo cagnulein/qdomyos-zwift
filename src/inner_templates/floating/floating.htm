@@ -8,6 +8,17 @@
   <script src="globals.js"></script>
   <script src="main_ws_manager.js"></script>
   <script src="../i18n/i18n.js"></script>
+  <!-- modern look: the palette from the URL fragment (homeform::floatingOpen), html.modern rules in
+       floating-modern.css -->
+  <script src="../chartjs/qz-theme-bridge.js"></script>
+  <script>
+    (function () {
+      // the tonal fill of the buttons: the accent at 0.24 over the surface (Material 3 filled tonal)
+      var tonal = window.qzAccentTonal && window.qzAccentTonal(0.24);
+      if (tonal) document.documentElement.style.setProperty('--qz-tonal', tonal);
+    })();
+  </script>
+  <link rel="stylesheet" href="floating-modern.css">
   <style>
     td {
       text-align: center;
@@ -228,6 +239,28 @@
       </td>
     </tr>
   </table>
+  <script>
+    // Modern look: the last row of the table as a bar of its own under it (floating-modern.css,
+    // .floating-actions); in the table its cells follow the columns of the metrics and the buttons on the
+    // right go past the edge. The classic look keeps the row.
+    (function moveActionsRow() {
+      if (!document.documentElement.classList.contains('modern')) return;
+      var table = document.getElementById('maintable');
+      var row = table.querySelector('tr[sort-order="255"]');
+      if (!row) return;
+      var bar = document.createElement('div');
+      bar.className = 'floating-actions';
+      var buttons = row.querySelectorAll('button');
+      for (var i = 0; i < buttons.length; i++) {
+        // the Close glyph U+1F5D9 shows as an empty box on Android (seen on Android 11); in the classic look
+        // the row runs past the right edge and it is not seen, here it is: U+2715 instead
+        if (buttons[i].getAttribute('onclick') === 'Close()') buttons[i].textContent = '✕';
+        bar.appendChild(buttons[i]);
+      }
+      row.parentNode.removeChild(row);
+      table.parentNode.insertBefore(bar, table.nextSibling);
+    })();
+  </script>
 
   <script>
     var peloton_ask_already_running = false;

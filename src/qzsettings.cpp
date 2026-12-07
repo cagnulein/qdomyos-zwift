@@ -804,6 +804,7 @@ const QString QZSettings::default_csafe_elliptical_port = QStringLiteral("");
 const QString QZSettings::waterrower_usb = QStringLiteral("waterrower_usb");
 const QString QZSettings::ftms_rower = QStringLiteral("ftms_rower");
 const QString QZSettings::default_ftms_rower = QStringLiteral("Disabled");
+const QString QZSettings::fitshow_rower = QStringLiteral("fitshow_rower");
 const QString QZSettings::ftms_elliptical = QStringLiteral("ftms_elliptical");
 const QString QZSettings::default_ftms_elliptical = QStringLiteral("Disabled");
 const QString QZSettings::zwift_workout_ocr = QStringLiteral("zwift_workout_ocr");
@@ -1192,6 +1193,8 @@ const QString QZSettings::horizon_treadmill_omega_z = QStringLiteral("horizon_tr
 const QString QZSettings::nordictrack_elliptical_s700 = QStringLiteral("nordictrack_elliptical_s700");
 
 const QString QZSettings::zwift_right_controller_only = QStringLiteral("zwift_right_controller_only");
+const QString QZSettings::android_live_update_chip_metric = QStringLiteral("android_live_update_chip_metric");
+const QString QZSettings::default_android_live_update_chip_metric = QStringLiteral("Heart Rate");
 
 // Zwift Play/Ride per-button gear mapping
 const QString QZSettings::zwiftplay_gear_ls1 = QStringLiteral("zwiftplay_gear_ls1");
@@ -1399,6 +1402,8 @@ const QString QZSettings::chart_smooth_lines = QStringLiteral("chart_smooth_line
 const QString QZSettings::history_chart_heart_distribution_order = QStringLiteral("history_chart_heart_distribution_order");
 const QString QZSettings::history_chart_power_curve_order = QStringLiteral("history_chart_power_curve_order");
 const QString QZSettings::history_chart_pace_order = QStringLiteral("history_chart_pace_order");
+
+const QString QZSettings::proform_treadmill_generic = QStringLiteral("proform_treadmill_generic");
 
 QVariant allSettings[][2] = {
     {QZSettings::cryptoKeySettingsProfiles, QZSettings::default_cryptoKeySettingsProfiles},
@@ -2463,6 +2468,7 @@ QVariant allSettings[][2] = {
     {QZSettings::zwiftplay_gear_lb, QZSettings::default_zwiftplay_gear_lb},
     {QZSettings::zwiftplay_gear_rb, QZSettings::default_zwiftplay_gear_rb},
     {QZSettings::freebeat_serialport, QZSettings::default_freebeat_serialport},
+    {QZSettings::fitshow_rower, QZSettings::default_fitshow_rower},
     {QZSettings::ios_background_keepalive, QZSettings::default_ios_background_keepalive},
     {QZSettings::renpho_bike_knob_gears, QZSettings::default_renpho_bike_knob_gears},
     {QZSettings::watt_max, QZSettings::default_watt_max},
@@ -2516,6 +2522,8 @@ QVariant allSettings[][2] = {
     {QZSettings::shimano_di2_controller, QZSettings::default_shimano_di2_controller},
     {QZSettings::shimano_di2_swap, QZSettings::default_shimano_di2_swap},
     {QZSettings::zwift_right_controller_only, QZSettings::default_zwift_right_controller_only},
+    {QZSettings::android_live_update_chip_metric, QZSettings::default_android_live_update_chip_metric},
+    {QZSettings::proform_treadmill_generic, QZSettings::default_proform_treadmill_generic},
 };
 
 // Keep the count in sync with the actual array entries when new settings are added.

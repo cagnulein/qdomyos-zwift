@@ -2,7 +2,7 @@
   "$schema": "https://qdomyos-zwift.local/settings-catalog.schema.json",
   "schemaVersion": 1,
   "format": "qdomyos-zwift-settings-catalog",
-  "settingCount": 1076,
+  "settingCount": 1079,
   "pages": [
     {
       "key": "page_custom_gear_table",
@@ -474,6 +474,10 @@
         {
           "label": "ProForm 505 CST PFTL59420 (iFIT 2026)",
           "sets": "proform_treadmill_cst_505_pftl59420_2026"
+        },
+        {
+          "label": "ProForm/NordicTrack Generic (Experimental)",
+          "sets": "proform_treadmill_generic"
         }
       ],
       "restartRequired": true
@@ -514,7 +518,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 100,
+      "defaultValue": 100.0,
       "defaultExpression": "100.0",
       "options": null,
       "restartRequired": false
@@ -556,7 +560,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 1,
+      "defaultValue": 1.0,
       "defaultExpression": "1.0",
       "options": null,
       "restartRequired": false
@@ -584,7 +588,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 10,
+      "defaultValue": 10.0,
       "defaultExpression": "10.0",
       "options": null,
       "restartRequired": false
@@ -598,7 +602,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 10,
+      "defaultValue": 10.0,
       "defaultExpression": "10.0",
       "options": null,
       "restartRequired": false
@@ -626,7 +630,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 0,
+      "defaultValue": 0.0,
       "defaultExpression": "0",
       "options": null,
       "restartRequired": false
@@ -640,7 +644,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 1,
+      "defaultValue": 1.0,
       "defaultExpression": "1.0",
       "options": null,
       "restartRequired": false
@@ -654,7 +658,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 0,
+      "defaultValue": 0.0,
       "defaultExpression": "0",
       "options": null,
       "restartRequired": false
@@ -668,7 +672,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 1,
+      "defaultValue": 1.0,
       "defaultExpression": "1.0",
       "options": null,
       "restartRequired": false
@@ -724,7 +728,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 75,
+      "defaultValue": 75.0,
       "defaultExpression": "75.0",
       "options": null,
       "restartRequired": false
@@ -738,7 +742,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 200,
+      "defaultValue": 200.0,
       "defaultExpression": "200.0",
       "options": null,
       "restartRequired": false
@@ -2328,7 +2332,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 70,
+      "defaultValue": 70.0,
       "defaultExpression": "70.0",
       "options": null,
       "restartRequired": false
@@ -2342,7 +2346,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 80,
+      "defaultValue": 80.0,
       "defaultExpression": "80.0",
       "options": null,
       "restartRequired": false
@@ -2356,7 +2360,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 90,
+      "defaultValue": 90.0,
       "defaultExpression": "90.0",
       "options": null,
       "restartRequired": false
@@ -2370,7 +2374,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 100,
+      "defaultValue": 100.0,
       "defaultExpression": "100.0",
       "options": null,
       "restartRequired": false
@@ -2398,7 +2402,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 195,
+      "defaultValue": 195.0,
       "defaultExpression": "195.0",
       "options": null,
       "restartRequired": false
@@ -2426,7 +2430,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 1,
+      "defaultValue": 1.0,
       "defaultExpression": "1.0",
       "options": null,
       "restartRequired": false
@@ -2440,7 +2444,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 0,
+      "defaultValue": 0.0,
       "defaultExpression": "0",
       "options": null,
       "restartRequired": false
@@ -2498,7 +2502,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 250,
+      "defaultValue": 250.0,
       "defaultExpression": "250",
       "options": null,
       "restartRequired": false
@@ -2512,7 +2516,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 300,
+      "defaultValue": 300.0,
       "defaultExpression": "300",
       "options": null,
       "restartRequired": false
@@ -2526,7 +2530,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 320,
+      "defaultValue": 320.0,
       "defaultExpression": "320",
       "options": null,
       "restartRequired": false
@@ -2540,7 +2544,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 340,
+      "defaultValue": 340.0,
       "defaultExpression": "340",
       "options": null,
       "restartRequired": false
@@ -2554,7 +2558,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 360,
+      "defaultValue": 360.0,
       "defaultExpression": "360",
       "options": null,
       "restartRequired": false
@@ -2633,7 +2637,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 0,
+      "defaultValue": 0.0,
       "defaultExpression": "0.0",
       "options": null,
       "restartRequired": false
@@ -2661,7 +2665,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 1,
+      "defaultValue": 1.0,
       "defaultExpression": "1.0",
       "options": null,
       "restartRequired": false
@@ -2782,7 +2786,7 @@
       "qmlType": "double",
       "control": "text",
       "visible": true,
-      "defaultValue": 1,
+      "defaultValue": 1.0,
       "defaultExpression": "1.0",
       "options": null,
       "restartRequired": false
@@ -3358,7 +3362,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 60,
+      "defaultValue": 60.0,
       "defaultExpression": "60",
       "options": null,
       "restartRequired": false
@@ -3372,7 +3376,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 8,
+      "defaultValue": 8.0,
       "defaultExpression": "8",
       "options": null,
       "restartRequired": false
@@ -3386,7 +3390,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 16,
+      "defaultValue": 16.0,
       "defaultExpression": "16",
       "options": null,
       "restartRequired": false
@@ -3400,7 +3404,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 0,
+      "defaultValue": 0.0,
       "defaultExpression": "0",
       "options": null,
       "restartRequired": false
@@ -3414,7 +3418,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 15,
+      "defaultValue": 15.0,
       "defaultExpression": "15",
       "options": null,
       "restartRequired": false
@@ -3428,7 +3432,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 1,
+      "defaultValue": 1.0,
       "defaultExpression": "1",
       "options": null,
       "restartRequired": false
@@ -3442,7 +3446,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 32,
+      "defaultValue": 32.0,
       "defaultExpression": "32",
       "options": null,
       "restartRequired": false
@@ -3456,7 +3460,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 0,
+      "defaultValue": 0.0,
       "defaultExpression": "0",
       "options": null,
       "restartRequired": false
@@ -3470,7 +3474,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 1,
+      "defaultValue": 1.0,
       "defaultExpression": "1",
       "options": null,
       "restartRequired": false
@@ -3513,7 +3517,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 0,
+      "defaultValue": 0.0,
       "defaultExpression": "0",
       "options": null,
       "restartRequired": false
@@ -3527,7 +3531,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 1,
+      "defaultValue": 1.0,
       "defaultExpression": "1",
       "options": null,
       "restartRequired": false
@@ -3617,7 +3621,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 200,
+      "defaultValue": 200.0,
       "defaultExpression": "200",
       "options": null,
       "restartRequired": false
@@ -3631,7 +3635,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 150,
+      "defaultValue": 150.0,
       "defaultExpression": "150",
       "options": null,
       "restartRequired": false
@@ -3645,7 +3649,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 230,
+      "defaultValue": 230.0,
       "defaultExpression": "230",
       "options": null,
       "restartRequired": false
@@ -3659,7 +3663,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 170,
+      "defaultValue": 170.0,
       "defaultExpression": "170",
       "options": null,
       "restartRequired": false
@@ -3718,7 +3722,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 20,
+      "defaultValue": 20.0,
       "defaultExpression": "20.0",
       "options": null,
       "restartRequired": false
@@ -3797,7 +3801,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 900,
+      "defaultValue": 900.0,
       "defaultExpression": "900",
       "options": null,
       "restartRequired": false
@@ -3846,7 +3850,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 0,
+      "defaultValue": 0.0,
       "defaultExpression": "0",
       "options": null,
       "restartRequired": false
@@ -3860,7 +3864,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 100,
+      "defaultValue": 100.0,
       "defaultExpression": "100",
       "options": null,
       "restartRequired": false
@@ -4112,7 +4116,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 0,
+      "defaultValue": 0.0,
       "defaultExpression": "0.0",
       "options": null,
       "restartRequired": false
@@ -4126,7 +4130,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 999,
+      "defaultValue": 999.0,
       "defaultExpression": "999.0",
       "options": null,
       "restartRequired": false
@@ -4239,7 +4243,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 20,
+      "defaultValue": 20.0,
       "defaultExpression": "20",
       "options": null,
       "restartRequired": true
@@ -4253,7 +4257,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 0,
+      "defaultValue": 0.0,
       "defaultExpression": "0",
       "options": null,
       "restartRequired": true
@@ -4267,7 +4271,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 30,
+      "defaultValue": 30.0,
       "defaultExpression": "30",
       "options": null,
       "restartRequired": true
@@ -4281,7 +4285,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 0,
+      "defaultValue": 0.0,
       "defaultExpression": "0",
       "options": null,
       "restartRequired": true
@@ -4295,7 +4299,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 40,
+      "defaultValue": 40.0,
       "defaultExpression": "40",
       "options": null,
       "restartRequired": true
@@ -4309,7 +4313,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 0,
+      "defaultValue": 0.0,
       "defaultExpression": "0",
       "options": null,
       "restartRequired": true
@@ -4323,7 +4327,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 50,
+      "defaultValue": 50.0,
       "defaultExpression": "50",
       "options": null,
       "restartRequired": true
@@ -4337,7 +4341,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 0,
+      "defaultValue": 0.0,
       "defaultExpression": "0",
       "options": null,
       "restartRequired": true
@@ -4365,7 +4369,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 1,
+      "defaultValue": 1.0,
       "defaultExpression": "1.0",
       "options": null,
       "restartRequired": false
@@ -4623,7 +4627,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 0,
+      "defaultValue": 0.0,
       "defaultExpression": "0",
       "options": null,
       "restartRequired": false
@@ -4681,7 +4685,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 0,
+      "defaultValue": 0.0,
       "defaultExpression": "0",
       "options": null,
       "restartRequired": false
@@ -4695,7 +4699,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 1,
+      "defaultValue": 1.0,
       "defaultExpression": "1",
       "options": null,
       "restartRequired": false
@@ -5472,7 +5476,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 100,
+      "defaultValue": 100.0,
       "defaultExpression": "100",
       "options": null,
       "restartRequired": false
@@ -5486,7 +5490,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 0,
+      "defaultValue": 0.0,
       "defaultExpression": "0",
       "options": null,
       "restartRequired": false
@@ -5757,7 +5761,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 1,
+      "defaultValue": 1.0,
       "defaultExpression": "1.0",
       "options": null,
       "restartRequired": false
@@ -5816,7 +5820,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 10,
+      "defaultValue": 10.0,
       "defaultExpression": "10.0",
       "options": null,
       "restartRequired": false
@@ -5875,7 +5879,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 20,
+      "defaultValue": 20.0,
       "defaultExpression": "20.0",
       "options": null,
       "restartRequired": false
@@ -5934,7 +5938,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 25,
+      "defaultValue": 25.0,
       "defaultExpression": "25.0",
       "options": null,
       "restartRequired": false
@@ -5993,7 +5997,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 30,
+      "defaultValue": 30.0,
       "defaultExpression": "30.0",
       "options": null,
       "restartRequired": false
@@ -6052,7 +6056,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 5,
+      "defaultValue": 5.0,
       "defaultExpression": "5.0",
       "options": null,
       "restartRequired": false
@@ -6111,7 +6115,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 7,
+      "defaultValue": 7.0,
       "defaultExpression": "7.0",
       "options": null,
       "restartRequired": false
@@ -6170,7 +6174,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 10,
+      "defaultValue": 10.0,
       "defaultExpression": "10.0",
       "options": null,
       "restartRequired": false
@@ -6229,7 +6233,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 11,
+      "defaultValue": 11.0,
       "defaultExpression": "11.0",
       "options": null,
       "restartRequired": false
@@ -6288,7 +6292,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 12,
+      "defaultValue": 12.0,
       "defaultExpression": "12.0",
       "options": null,
       "restartRequired": false
@@ -6347,7 +6351,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 0,
+      "defaultValue": 0.0,
       "defaultExpression": "0.0",
       "options": null,
       "restartRequired": false
@@ -6406,7 +6410,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 1,
+      "defaultValue": 1.0,
       "defaultExpression": "1.0",
       "options": null,
       "restartRequired": false
@@ -6465,7 +6469,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 2,
+      "defaultValue": 2.0,
       "defaultExpression": "2.0",
       "options": null,
       "restartRequired": false
@@ -6524,7 +6528,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 3,
+      "defaultValue": 3.0,
       "defaultExpression": "3.0",
       "options": null,
       "restartRequired": false
@@ -6583,7 +6587,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 4,
+      "defaultValue": 4.0,
       "defaultExpression": "4.0",
       "options": null,
       "restartRequired": false
@@ -6867,7 +6871,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 0,
+      "defaultValue": 0.0,
       "defaultExpression": "0",
       "options": null,
       "restartRequired": false
@@ -6881,7 +6885,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 0,
+      "defaultValue": 0.0,
       "defaultExpression": "0",
       "options": null,
       "restartRequired": false
@@ -7406,7 +7410,7 @@
       "qmlType": "double",
       "control": "text",
       "visible": true,
-      "defaultValue": 0,
+      "defaultValue": 0.0,
       "defaultExpression": "0.0",
       "options": null,
       "restartRequired": false
@@ -7434,7 +7438,7 @@
       "qmlType": "double",
       "control": "text",
       "visible": true,
-      "defaultValue": 1,
+      "defaultValue": 1.0,
       "defaultExpression": "1.0",
       "options": null,
       "restartRequired": false
@@ -7462,7 +7466,7 @@
       "qmlType": "double",
       "control": "text",
       "visible": true,
-      "defaultValue": 2,
+      "defaultValue": 2.0,
       "defaultExpression": "2.0",
       "options": null,
       "restartRequired": false
@@ -7490,7 +7494,7 @@
       "qmlType": "double",
       "control": "text",
       "visible": true,
-      "defaultValue": 3,
+      "defaultValue": 3.0,
       "defaultExpression": "3.0",
       "options": null,
       "restartRequired": false
@@ -7518,7 +7522,7 @@
       "qmlType": "double",
       "control": "text",
       "visible": true,
-      "defaultValue": 4,
+      "defaultValue": 4.0,
       "defaultExpression": "4.0",
       "options": null,
       "restartRequired": false
@@ -7546,7 +7550,7 @@
       "qmlType": "double",
       "control": "text",
       "visible": true,
-      "defaultValue": 5,
+      "defaultValue": 5.0,
       "defaultExpression": "5.0",
       "options": null,
       "restartRequired": false
@@ -7574,7 +7578,7 @@
       "qmlType": "double",
       "control": "text",
       "visible": true,
-      "defaultValue": 6,
+      "defaultValue": 6.0,
       "defaultExpression": "6.0",
       "options": null,
       "restartRequired": false
@@ -7602,7 +7606,7 @@
       "qmlType": "double",
       "control": "text",
       "visible": true,
-      "defaultValue": 7,
+      "defaultValue": 7.0,
       "defaultExpression": "7.0",
       "options": null,
       "restartRequired": false
@@ -7630,7 +7634,7 @@
       "qmlType": "double",
       "control": "text",
       "visible": true,
-      "defaultValue": 8,
+      "defaultValue": 8.0,
       "defaultExpression": "8.0",
       "options": null,
       "restartRequired": false
@@ -7658,7 +7662,7 @@
       "qmlType": "double",
       "control": "text",
       "visible": true,
-      "defaultValue": 9,
+      "defaultValue": 9.0,
       "defaultExpression": "9.0",
       "options": null,
       "restartRequired": false
@@ -7686,7 +7690,7 @@
       "qmlType": "double",
       "control": "text",
       "visible": true,
-      "defaultValue": 10,
+      "defaultValue": 10.0,
       "defaultExpression": "10.0",
       "options": null,
       "restartRequired": false
@@ -7714,7 +7718,7 @@
       "qmlType": "double",
       "control": "text",
       "visible": true,
-      "defaultValue": 11,
+      "defaultValue": 11.0,
       "defaultExpression": "11.0",
       "options": null,
       "restartRequired": false
@@ -7742,7 +7746,7 @@
       "qmlType": "double",
       "control": "text",
       "visible": true,
-      "defaultValue": 12,
+      "defaultValue": 12.0,
       "defaultExpression": "12.0",
       "options": null,
       "restartRequired": false
@@ -7770,7 +7774,7 @@
       "qmlType": "double",
       "control": "text",
       "visible": true,
-      "defaultValue": 13,
+      "defaultValue": 13.0,
       "defaultExpression": "13.0",
       "options": null,
       "restartRequired": false
@@ -7798,7 +7802,7 @@
       "qmlType": "double",
       "control": "text",
       "visible": true,
-      "defaultValue": 14,
+      "defaultValue": 14.0,
       "defaultExpression": "14.0",
       "options": null,
       "restartRequired": false
@@ -7826,7 +7830,7 @@
       "qmlType": "double",
       "control": "text",
       "visible": true,
-      "defaultValue": 15,
+      "defaultValue": 15.0,
       "defaultExpression": "15.0",
       "options": null,
       "restartRequired": false
@@ -8009,7 +8013,7 @@
       "qmlType": "double",
       "control": "text",
       "visible": true,
-      "defaultValue": 1,
+      "defaultValue": 1.0,
       "defaultExpression": "1.0",
       "options": null,
       "restartRequired": false
@@ -8023,7 +8027,7 @@
       "qmlType": "double",
       "control": "text",
       "visible": true,
-      "defaultValue": 0,
+      "defaultValue": 0.0,
       "defaultExpression": "0.0",
       "options": null,
       "restartRequired": false
@@ -8247,7 +8251,7 @@
       "qmlType": "double",
       "control": "text",
       "visible": true,
-      "defaultValue": 1,
+      "defaultValue": 1.0,
       "defaultExpression": "1.0",
       "options": null,
       "restartRequired": false
@@ -8261,7 +8265,7 @@
       "qmlType": "double",
       "control": "text",
       "visible": true,
-      "defaultValue": 0,
+      "defaultValue": 0.0,
       "defaultExpression": "0",
       "options": null,
       "restartRequired": false
@@ -8599,7 +8603,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 0,
+      "defaultValue": 0.0,
       "defaultExpression": "0",
       "options": null,
       "restartRequired": false
@@ -8613,7 +8617,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 1,
+      "defaultValue": 1.0,
       "defaultExpression": "1",
       "options": null,
       "restartRequired": false
@@ -8742,7 +8746,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 0,
+      "defaultValue": 0.0,
       "defaultExpression": "0",
       "options": null,
       "restartRequired": false
@@ -8931,7 +8935,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": -100,
+      "defaultValue": -100.0,
       "defaultExpression": "-100",
       "options": null,
       "restartRequired": false
@@ -8945,7 +8949,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 100,
+      "defaultValue": 100.0,
       "defaultExpression": "100",
       "options": null,
       "restartRequired": false
@@ -9002,7 +9006,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 5,
+      "defaultValue": 5.0,
       "defaultExpression": "5.0",
       "options": null,
       "restartRequired": false
@@ -9016,7 +9020,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 10,
+      "defaultValue": 10.0,
       "defaultExpression": "10.0",
       "options": null,
       "restartRequired": false
@@ -9030,7 +9034,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 16,
+      "defaultValue": 16.0,
       "defaultExpression": "16.0",
       "options": null,
       "restartRequired": false
@@ -9044,7 +9048,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 22,
+      "defaultValue": 22.0,
       "defaultExpression": "22.0",
       "options": null,
       "restartRequired": false
@@ -9293,7 +9297,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 0,
+      "defaultValue": 0.0,
       "defaultExpression": "0.0",
       "options": null,
       "restartRequired": false
@@ -9381,7 +9385,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 200,
+      "defaultValue": 200.0,
       "defaultExpression": "200.0",
       "options": null,
       "restartRequired": false
@@ -9821,7 +9825,7 @@
       "qmlType": "double",
       "control": "text",
       "visible": true,
-      "defaultValue": 0,
+      "defaultValue": 0.0,
       "defaultExpression": "0.0",
       "options": null,
       "restartRequired": false
@@ -9984,7 +9988,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": false,
-      "defaultValue": 2070,
+      "defaultValue": 2070.0,
       "defaultExpression": "2070",
       "options": null,
       "restartRequired": false
@@ -10040,7 +10044,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 60,
+      "defaultValue": 60.0,
       "defaultExpression": "60.0",
       "options": null,
       "restartRequired": false
@@ -10082,7 +10086,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": -999,
+      "defaultValue": -999.0,
       "defaultExpression": "-999",
       "options": null,
       "restartRequired": false
@@ -10586,7 +10590,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 1,
+      "defaultValue": 1.0,
       "defaultExpression": "1.0",
       "options": null,
       "restartRequired": false
@@ -10659,7 +10663,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 2,
+      "defaultValue": 2.0,
       "defaultExpression": "2.0",
       "options": null,
       "restartRequired": false
@@ -10732,7 +10736,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 3,
+      "defaultValue": 3.0,
       "defaultExpression": "3.0",
       "options": null,
       "restartRequired": false
@@ -10805,7 +10809,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 4,
+      "defaultValue": 4.0,
       "defaultExpression": "4.0",
       "options": null,
       "restartRequired": false
@@ -10878,7 +10882,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 5,
+      "defaultValue": 5.0,
       "defaultExpression": "5.0",
       "options": null,
       "restartRequired": false
@@ -10951,7 +10955,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 6,
+      "defaultValue": 6.0,
       "defaultExpression": "6.0",
       "options": null,
       "restartRequired": false
@@ -11024,7 +11028,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 7,
+      "defaultValue": 7.0,
       "defaultExpression": "7.0",
       "options": null,
       "restartRequired": false
@@ -11986,7 +11990,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 2,
+      "defaultValue": 2.0,
       "defaultExpression": "2.0",
       "options": null,
       "restartRequired": false
@@ -12014,7 +12018,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 2,
+      "defaultValue": 2.0,
       "defaultExpression": "2.0",
       "options": null,
       "restartRequired": false
@@ -12067,7 +12071,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 2,
+      "defaultValue": 2.0,
       "defaultExpression": "2.0",
       "options": null,
       "restartRequired": false
@@ -12095,7 +12099,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 2,
+      "defaultValue": 2.0,
       "defaultExpression": "2.0",
       "options": null,
       "restartRequired": false
@@ -12123,7 +12127,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 2,
+      "defaultValue": 2.0,
       "defaultExpression": "2.0",
       "options": null,
       "restartRequired": false
@@ -12151,7 +12155,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 2,
+      "defaultValue": 2.0,
       "defaultExpression": "2.0",
       "options": null,
       "restartRequired": false
@@ -12345,7 +12349,7 @@
       "qmlType": "real",
       "control": "button",
       "visible": true,
-      "defaultValue": 175,
+      "defaultValue": 175.0,
       "defaultExpression": "175.0",
       "options": null,
       "restartRequired": false
@@ -12631,7 +12635,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 100,
+      "defaultValue": 100.0,
       "defaultExpression": "100",
       "options": null,
       "restartRequired": false
@@ -13022,7 +13026,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 0,
+      "defaultValue": 0.0,
       "defaultExpression": "0",
       "options": null,
       "restartRequired": false
@@ -13036,7 +13040,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 0,
+      "defaultValue": 0.0,
       "defaultExpression": "0.0",
       "options": null,
       "restartRequired": false
@@ -13050,7 +13054,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 0,
+      "defaultValue": 0.0,
       "defaultExpression": "0.0",
       "options": null,
       "restartRequired": false
@@ -13394,7 +13398,7 @@
       "qmlType": "double",
       "control": "text",
       "visible": true,
-      "defaultValue": 1,
+      "defaultValue": 1.0,
       "defaultExpression": "1.0",
       "options": null,
       "restartRequired": false
@@ -13690,7 +13694,7 @@
       "qmlType": "double",
       "control": "text",
       "visible": true,
-      "defaultValue": 0,
+      "defaultValue": 0.0,
       "defaultExpression": "0.0",
       "options": null,
       "restartRequired": false
@@ -13704,7 +13708,7 @@
       "qmlType": "double",
       "control": "text",
       "visible": true,
-      "defaultValue": 0,
+      "defaultValue": 0.0,
       "defaultExpression": "0.0",
       "options": null,
       "restartRequired": false
@@ -13747,7 +13751,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 1,
+      "defaultValue": 1.0,
       "defaultExpression": "1",
       "options": null,
       "restartRequired": false
@@ -13761,7 +13765,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 100,
+      "defaultValue": 100.0,
       "defaultExpression": "100",
       "options": null,
       "restartRequired": false
@@ -13775,7 +13779,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 15,
+      "defaultValue": 15.0,
       "defaultExpression": "15",
       "options": null,
       "restartRequired": false
@@ -13789,7 +13793,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 300,
+      "defaultValue": 300.0,
       "defaultExpression": "300",
       "options": null,
       "restartRequired": false
@@ -14842,7 +14846,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 420,
+      "defaultValue": 420.0,
       "defaultExpression": "420",
       "options": null,
       "restartRequired": false
@@ -14856,7 +14860,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 420,
+      "defaultValue": 420.0,
       "defaultExpression": "420",
       "options": null,
       "restartRequired": false
@@ -14870,7 +14874,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 420,
+      "defaultValue": 420.0,
       "defaultExpression": "420",
       "options": null,
       "restartRequired": false
@@ -15051,6 +15055,20 @@
       "visible": true,
       "defaultValue": "",
       "defaultExpression": "\"\"",
+      "options": null,
+      "restartRequired": true
+    },
+    {
+      "key": "fitshow_rower",
+      "name": "FitShow Rower",
+      "description": "Use the proprietary FitShow rower protocol for devices whose name starts with FS-. This takes precedence over other FS- device options.",
+      "parent": "Rower Options",
+      "type": "boolean",
+      "qmlType": "bool",
+      "control": "switch",
+      "visible": true,
+      "defaultValue": false,
+      "defaultExpression": "false",
       "options": null,
       "restartRequired": true
     },
@@ -16125,7 +16143,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 9999,
+      "defaultValue": 9999.0,
       "defaultExpression": "9999",
       "options": null,
       "restartRequired": false
@@ -16478,7 +16496,7 @@
       "qmlType": "real",
       "control": "text",
       "visible": true,
-      "defaultValue": 0,
+      "defaultValue": 0.0,
       "defaultExpression": "0.0",
       "options": null,
       "restartRequired": false
@@ -16606,9 +16624,9 @@
         ]
       },
       "restartRequired": false
-    },
-    {
-      "key": "trixter_xdream_bike_enabled",
+       },
+	{
+	  "key": "trixter_xdream_bike_enabled",
       "name": "Trixter X-Dream Enabled",
       "description": null,
       "parent": "Trixter X-Dream Bike Options (Windows/Linux only)",
@@ -16620,8 +16638,8 @@
       "defaultExpression": "false",
       "options": null,
       "restartRequired": false
-    },
-    {
+	},
+	{
       "key": "trixter_xdream_bike_connection_timeout_ms",
       "name": "Initial connection timeout (ms)",
       "description": null,
@@ -16633,9 +16651,9 @@
       "defaultValue": 500,
       "defaultExpression": "500",
       "options": null,
-      "restartRequired": false
-    },
-    {
+      "restartRequired": false	
+	},
+	{
       "key": "trixter_xdream_bike_heartrate_enabled",
       "name": "Heart Rate Signal Enabled",
       "description": null,
@@ -16647,9 +16665,9 @@
       "defaultValue": true,
       "defaultExpression": "true",
       "options": null,
-      "restartRequired": false
-    },
-    {
+      "restartRequired": false	
+	},
+	{
       "key": "trixter_xdream_bike_steering_enabled",
       "name": "Steering Enabled",
       "description": null,
@@ -16661,9 +16679,9 @@
       "defaultValue": true,
       "defaultExpression": "true",
       "options": null,
-      "restartRequired": false
-    },
-    {
+      "restartRequired": false	
+	},
+	{
       "key": "trixter_xdream_bike_steering_l",
       "name": "Unadjusted steering angle that is 100% left.",
       "description": null,
@@ -16675,9 +16693,9 @@
       "defaultValue": -45,
       "defaultExpression": "-45",
       "options": null,
-      "restartRequired": false
-    },
-    {
+      "restartRequired": false	
+	},
+	{
       "key": "trixter_xdream_bike_steering_cl",
       "name": "Leftmost unadjusted steering angle to be mapped to 0 degrees.",
       "description": null,
@@ -16689,9 +16707,9 @@
       "defaultValue": -2,
       "defaultExpression": "-2",
       "options": null,
-      "restartRequired": false
-    },
-    {
+      "restartRequired": false	
+	},
+	{
       "key": "trixter_xdream_bike_steering_cr",
       "name": "Rightmost unadjusted steering angle to be mapped to 0 degrees.",
       "description": null,
@@ -16703,9 +16721,9 @@
       "defaultValue": 2,
       "defaultExpression": "2",
       "options": null,
-      "restartRequired": false
-    },
-    {
+      "restartRequired": false	
+	},
+	{
       "key": "trixter_xdream_bike_steering_r",
       "name": "Unadjusted steering angle that is 100% right.",
       "description": null,
@@ -16717,9 +16735,9 @@
       "defaultValue": 45,
       "defaultExpression": "45",
       "options": null,
-      "restartRequired": false
-    },
-    {
+      "restartRequired": false	
+	},
+	{
       "key": "trixter_xdream_bike_steering_max",
       "name": "Maximum steering value.",
       "description": null,
@@ -16731,8 +16749,8 @@
       "defaultValue": 45,
       "defaultExpression": "45",
       "options": null,
-      "restartRequired": false
-    },
+      "restartRequired": false	
+	},
     {
       "key": "proform_treadmill_cst_505_pftl59420_2026",
       "name": "ProForm 505 CST PFTL59420 (iFIT 2026)",
@@ -16960,6 +16978,38 @@
       "defaultValue": false,
       "defaultExpression": "false",
       "options": null,
+      "restartRequired": true
+    },
+    {
+      "key": "android_live_update_chip_metric",
+      "name": "Android Live Update Metric",
+      "description": "Android 16 and newer: the metric shown in the status bar chip of the QZ notification during a workout. Without a value (for example no heart rate sensor) the chip shows the workout time. Default is Heart Rate.",
+      "parent": "General UI Options",
+      "type": "string",
+      "qmlType": "string",
+      "control": "select",
+      "visible": true,
+      "defaultValue": "Heart Rate",
+      "defaultExpression": "\"Heart Rate\"",
+      "options": {
+        "source": "expression",
+        "expression": "rootItem.metrics"
+      },
+      "restartRequired": false
+    },
+    {
+      "key": "proform_treadmill_generic",
+      "name": "ProForm/NordicTrack Generic (Experimental)",
+      "description": null,
+      "parent": "Proform/Nordictrack Options",
+      "type": "boolean",
+      "qmlType": "bool",
+      "control": "virtualOption",
+      "visible": true,
+      "defaultValue": false,
+      "defaultExpression": "false",
+      "options": null,
+      "virtualParent": "nordictrack_treadmill_model",
       "restartRequired": true
     },
     {
@@ -17600,6 +17650,7 @@
       "age": "generalOptionsAccordion",
       "android_antbike": "uiAntOptionsAccordion",
       "android_documents_folder": "experimentalFeatureAccordion",
+      "android_live_update_chip_metric": "uiGeneralOptionsAccordion",
       "android_notification_v2": "zwiftUsernameTextField",
       "android_wakelock": "experimentalFeatureAccordion",
       "moovio_lynx_konect_2_0": "moovioTreadmillAccordion",
@@ -17986,6 +18037,7 @@
       "proform_treadmill_carbon_tls": "proformTreadmillAccordion",
       "proform_treadmill_cst_505_pftl59420_0": "proformTreadmillAccordion",
       "proform_treadmill_cst_505_pftl59420_2026": "proformTreadmillAccordion",
+      "proform_treadmill_generic": "proformTreadmillAccordion",
       "proform_treadmill_l6_0s": "proformTreadmillAccordion",
       "proform_treadmill_se": "proformTreadmillAccordion",
       "proform_treadmill_sport_3_0": "proformTreadmillAccordion",
@@ -18137,6 +18189,7 @@
       "virtufit_etappe": "fitplusBikeAccordion",
       "volume_change_gears": "advancedSettingsAccordion",
       "wahoo_rgt_dircon": "dirconAccordion",
+      "fitshow_rower": "ftmsRowerTextField",
       "waterrower_usb": "ftmsRowerTextField",
       "watt_bike_emulator": "zwiftUsernameTextField",
       "watt_gain": "advancedSettingsAccordion",
@@ -18208,6 +18261,7 @@
       "age": "settings.qml",
       "android_antbike": "settings.qml",
       "android_documents_folder": "settings.qml",
+      "android_live_update_chip_metric": "settings.qml",
       "android_notification_v2": "settings.qml",
       "android_wakelock": "settings.qml",
       "moovio_lynx_konect_2_0": "settings.qml",
@@ -18637,6 +18691,7 @@
       "proform_treadmill_carbon_tls": "settings.qml",
       "proform_treadmill_cst_505_pftl59420_0": "settings.qml",
       "proform_treadmill_cst_505_pftl59420_2026": "settings.qml",
+      "proform_treadmill_generic": "settings.qml",
       "proform_treadmill_l6_0s": "settings.qml",
       "proform_treadmill_se": "settings.qml",
       "proform_treadmill_sport_3_0": "settings.qml",
@@ -19199,6 +19254,7 @@
       "volume_change_gears": "settings.qml",
       "wahoo_rgt_dircon": "settings.qml",
       "wahoo_without_wheel_diameter": "settings.qml",
+      "fitshow_rower": "settings.qml",
       "waterrower_usb": "settings.qml",
       "watt_bike_emulator": "settings.qml",
       "watt_gain": "settings.qml",
@@ -19250,14 +19306,13 @@
       "chart_smooth_lines": "settings.qml",
       "history_chart_heart_distribution_order": "settings.qml",
       "history_chart_power_curve_order": "settings.qml",
-      "history_chart_pace_order": "settings.qml",
-      "tile_steering_buttons_enabled": "settings-tiles.qml",
-      "tile_steering_buttons_order": "settings-tiles.qml"
+      "history_chart_pace_order": "settings.qml"
     },
     "itemOrderByKey": {
       "age": 3044,
       "android_antbike": 6586,
       "android_documents_folder": 17371,
+      "android_live_update_chip_metric": 7200,
       "android_notification_v2": 756,
       "android_wakelock": 17094,
       "moovio_lynx_konect_2_0": 13449,
@@ -19640,6 +19695,7 @@
       "proform_treadmill_carbon_tls": 11262,
       "proform_treadmill_cst_505_pftl59420_0": 11271,
       "proform_treadmill_cst_505_pftl59420_2026": 17403,
+      "proform_treadmill_generic": 17403,
       "proform_treadmill_l6_0s": 11222,
       "proform_treadmill_se": 11230,
       "proform_treadmill_sport_3_0": 11266,
@@ -20101,6 +20157,7 @@
       "virtufit_etappe": 5758,
       "volume_change_gears": 13831,
       "wahoo_rgt_dircon": 16653,
+      "fitshow_rower": 12939,
       "waterrower_usb": 12940,
       "watt_bike_emulator": 765,
       "watt_gain": 13461,
@@ -20152,8 +20209,7 @@
       "chart_smooth_lines": 7135,
       "history_chart_heart_distribution_order": 7155,
       "history_chart_power_curve_order": 7156,
-      "history_chart_pace_order": 7157,
-      "tile_steering_buttons_order": 2040
+      "history_chart_pace_order": 7157
     },
     "externalEntryOrderByKey": {
       "miles_unit": 20,
@@ -20459,8 +20515,7 @@
       "tts_max_speed": 167,
       "tts_max_watt": 391,
       "tts_max_watt_kg": 685,
-      "tts_summary_sec": 101,
-      "tile_steering_buttons_order": 2040
+      "tts_summary_sec": 101
     },
     "pageNodeByKey": {
       "page_custom_gear_table": "bikeOptionsAccordion",
