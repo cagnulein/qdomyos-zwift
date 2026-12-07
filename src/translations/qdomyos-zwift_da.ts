@@ -5229,6 +5229,13 @@ Må QZ ændre værdien?
     </message>
 </context>
 <context>
+    <name>proformtreadmill</name>
+    <message>
+        <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
+        <translation>Kommunikation via den generiske FitPro-protokol mislykkedes. Brug løbebåndets fysiske STOP-knap.</translation>
+    </message>
+</context>
+<context>
     <name>settings</name>
     <message>
         <source>General</source>
@@ -9374,6 +9381,14 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Ch1 becomes gear down and Ch2 gear up.</source>
         <translation>Ch1 skifter nu ned, og Ch2 skifter op.</translation>
+    </message>
+    <message>
+        <source>ProForm/NordicTrack Generic (Experimental)</source>
+        <translation>ProForm/NordicTrack generisk (eksperimentel)</translation>
+    </message>
+    <message>
+        <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
+        <translation>Eksperimentel BLE-protokol. Genstart QZ. Ved første test skal du stå ved siden af løbebåndet, fastgøre sikkerhedsnøglen og bruge den fysiske STOP-knap, hvis kommunikationen svigter.</translation>
     </message>
 </context>
 <context>

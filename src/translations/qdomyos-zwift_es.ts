@@ -5253,6 +5253,13 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     </message>
 </context>
 <context>
+    <name>proformtreadmill</name>
+    <message>
+        <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
+        <translation>Ha fallado la comunicación mediante el protocolo FitPro genérico. Utiliza el botón físico STOP de la cinta de correr.</translation>
+    </message>
+</context>
+<context>
     <name>settings</name>
     <message>
         <source>General Options</source>
@@ -9426,6 +9433,14 @@ Predeterminado: A = -0.96, B = 1.33</translation>
     <message>
         <source>Ch1 becomes gear down and Ch2 gear up.</source>
         <translation>Ch1 pasa a bajar de marcha y Ch2 a subir de marcha.</translation>
+    </message>
+    <message>
+        <source>ProForm/NordicTrack Generic (Experimental)</source>
+        <translation>ProForm/NordicTrack genérico (experimental)</translation>
+    </message>
+    <message>
+        <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
+        <translation>Protocolo BLE experimental. Reinicia QZ. Para la primera prueba, colócate al lado de la cinta, acopla la llave de seguridad y utiliza el botón físico STOP si falla la comunicación.</translation>
     </message>
 </context>
 <context>
