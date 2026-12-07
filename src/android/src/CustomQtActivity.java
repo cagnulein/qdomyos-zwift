@@ -326,8 +326,9 @@ public class CustomQtActivity extends QtActivity {
         public boolean performAction(int virtualViewId, int action, Bundle arguments) {
             if (action == AccessibilityNodeInfo.ACTION_CLICK && virtualViewId != View.NO_ID) {
                 boolean pressed;
-                // a name the press changes at once comes with its clicked event (afterClick); only that
-                // event opens the window again, not the one of an earlier press of the same node
+                // a name the press changes at once is not told, as before (only its clicked event has
+                // it); the window opens again after the clicked event of this press, not of an earlier
+                // press of the same node
                 pressedNameId = View.NO_ID;
                 try {
                     pressed = nativeAccessibleClick(virtualViewId);
@@ -343,6 +344,8 @@ public class CustomQtActivity extends QtActivity {
             boolean handled = qt.performAction(virtualViewId, action, arguments);
             if (action == AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS) {
                 focusedId = virtualViewId;
+                // TalkBack reads the node anew on the focus
+                toldName = null;
             } else if (action == AccessibilityNodeInfo.ACTION_CLEAR_ACCESSIBILITY_FOCUS && focusedId == virtualViewId) {
                 focusedId = NO_FOCUS;
             }
@@ -419,9 +422,11 @@ public class CustomQtActivity extends QtActivity {
                         event.setEnabled(node.isEnabled());
                         parent.requestSendAccessibilityEvent(host, event);
                         // what the press changes (a value in the name of the button) can show later
-                        toldName = String.valueOf(node.getContentDescription());
-                        pressedNameId = virtualViewId;
+                        CharSequence text = node.getContentDescription();
+                        toldName = text == null ? null : text.toString();
+                        // the time first: Qt's thread reads the id first
                         pressedNameUntil = SystemClock.uptimeMillis() + PRESSED_NAME_MS;
+                        pressedNameId = virtualViewId;
                     }
                     if (node != null) {
                         node.recycle();
@@ -495,8 +500,8 @@ public class CustomQtActivity extends QtActivity {
             return shown;
         }
 
-        // The text TalkBack last heard for the pressed node: from its clicked event, then from each
-        // change told (UI thread only)
+        // The text of the pressed node TalkBack has: at its clicked event, then from each change told;
+        // null after a focus move (UI thread only)
         private String toldName = null;
 
         // The name of the node TalkBack is on changed: the event Qt 6 sends for it (qtbase e1b83898a7).
@@ -504,7 +509,9 @@ public class CustomQtActivity extends QtActivity {
         // Qt 5.15.0 sends no event at all
         private void focusedNameChanged(int virtualViewId) {
             ViewParent parent = host.getParent();
-            if (virtualViewId != focusedId || parent == null) {
+            // the window again here: a press of the same node can come between Qt's thread and this
+            if (virtualViewId != focusedId || parent == null || virtualViewId != pressedNameId
+                    || SystemClock.uptimeMillis() > pressedNameUntil) {
                 return;
             }
             AccessibilityNodeInfo node = createAccessibilityNodeInfo(virtualViewId);
