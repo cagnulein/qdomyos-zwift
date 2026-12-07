@@ -6682,6 +6682,12 @@ void homeform::pelotonOffset_Minus() { Minus(QStringLiteral("peloton_offset")); 
 void homeform::bluetoothDeviceConnected(bluetoothdevice *b) {
     // Rowing intensity is displayed, not adjusted. Other devices keep their existing controls.
     target_zone->setWritable(b->deviceType() != ROWING);
+    // Plus/Minus change speed, target speed and target incline only on a treadmill: on other devices
+    // these buttons did nothing, so show them only there.
+    const bool treadmillControls = b->deviceType() == TREADMILL;
+    speed->setWritable(treadmillControls);
+    target_speed->setWritable(treadmillControls);
+    target_incline->setWritable(treadmillControls);
     this->innerTemplateManager->start(b);
     this->userTemplateManager->start(b);
 #ifndef Q_OS_IOS
