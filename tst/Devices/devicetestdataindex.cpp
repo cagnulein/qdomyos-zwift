@@ -878,6 +878,12 @@ void DeviceTestDataIndex::Initialize() {
     RegisterNewDeviceTestData(DeviceIndex::KettlerClassicBike)
         ->expectDevice<kettlerclassicbike>()
         ->acceptDeviceName("RACER S", DeviceNameComparison::StartsWithIgnoreCase)
+        ->acceptDeviceName("TOUR S", DeviceNameComparison::IgnoreCase)
+        ->acceptDeviceName("TOUR S ", DeviceNameComparison::StartsWithIgnoreCase)
+        ->acceptDeviceName("TOUR S 425B91", DeviceNameComparison::IgnoreCase)
+        ->rejectDeviceName("TOUR SX", DeviceNameComparison::IgnoreCase)
+        ->rejectDeviceName("XTOUR S 425B91", DeviceNameComparison::IgnoreCase)
+        ->rejectDeviceName("TOUR 600", DeviceNameComparison::IgnoreCase)
         ->rejectDeviceName("COACH S 42FC38", DeviceNameComparison::IgnoreCase)
         ->rejectDeviceName("RACER", DeviceNameComparison::IgnoreCase)
         ->configureSettingsWith(QZSettings::bh_spada_2);

@@ -2721,9 +2721,11 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                 kettlerCoachRower->deviceDiscovered(b);
                 this->signalBluetoothDeviceConnected(kettlerCoachRower);
             } else if (bh_spada_2 &&
-                       upperDeviceName.startsWith(QStringLiteral("RACER S")) &&
+                       (upperDeviceName.startsWith(QStringLiteral("RACER S")) ||
+                        upperDeviceName == QStringLiteral("TOUR S") ||
+                        upperDeviceName.startsWith(QStringLiteral("TOUR S "))) &&
                        !kettlerClassicBike && filter) {
-                // Preserve the unchanged Classic bike route for Racer S.
+                // Racer S and experimental Tour S share the Classic bike driver.
                 this->setLastBluetoothDevice(b);
                 this->stopDiscovery();
                 kettlerClassicBike = new kettlerclassicbike(noWriteResistance, noHeartService, testResistance,
