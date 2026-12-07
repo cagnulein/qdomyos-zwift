@@ -5,6 +5,7 @@
 #include "keepawakehelper.h"
 #include <QSettings>
 #include <QMetaObject>
+#include <QDebug>
 #ifdef Q_OS_ANDROID
 #include <QAndroidJniObject>
 #include <QAndroidJniEnvironment>
@@ -47,6 +48,7 @@ volavausbbike::~volavausbbike() {
 void volavausbbike::deviceDiscovered(const QBluetoothDeviceInfo &device) {
     Q_UNUSED(device);
     if (!reader) {
+        emit debug(QStringLiteral("Volava USB: launching serial reader on %1 at 19200 baud").arg(port));
         // QThread::create is not available in the Android Qt build.
         class SerialReaderThread final : public QThread {
         public:
@@ -68,9 +70,11 @@ void volavausbbike::readSerial() {
     auto interrupted = [] { return QThread::currentThread()->isInterruptionRequested(); };
     while (!interrupted()) {
 #ifdef Q_OS_ANDROID
+        qDebug() << "Volava USB: requesting Android serial open" << port;
         const bool opened = QAndroidJniObject::callStaticMethod<jboolean>(
             "org/cagnulen/qdomyoszwift/Usbserial", "openVolava", "(Landroid/content/Context;ILjava/lang/String;)Z",
             QtAndroid::androidContext().object(), jint(19200), QAndroidJniObject::fromString(port).object<jstring>());
+        qDebug() << "Volava USB: Android serial open result" << opened;
         if (opened) {
             QAndroidJniEnvironment env;
             QElapsedTimer idle;
@@ -90,6 +94,7 @@ void volavausbbike::readSerial() {
                     QThread::msleep(50);
                 }
             }
+            qDebug() << "Volava USB: closing Android serial port (interrupted or telemetry timeout)";
             QAndroidJniObject::callStaticMethod<jboolean>("org/cagnulen/qdomyoszwift/Usbserial", "close", "()Z");
         }
 #elif defined(Q_OS_WIN)
