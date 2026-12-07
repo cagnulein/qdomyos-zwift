@@ -537,7 +537,7 @@ class V1Session(
             V1DataField.GEAR.fieldIndex in supportedBitFields
 
     fun usesS22iGearResistance(): Boolean =
-        partNumber == 426458 && model == 2120 && hasGearControlFields()
+        (model == 2120 || model == 2117) && hasGearControlFields()
 
     fun usesS10iGearResistance(): Boolean =
         // Model 5117 identifies this controller family; part numbers can vary by revision.
