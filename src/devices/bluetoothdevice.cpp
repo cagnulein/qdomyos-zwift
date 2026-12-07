@@ -400,6 +400,25 @@ void bluetoothdevice::update_hr_from_external(bool updateHeart) {
     // Note: workoutTrackingUpdate is now called from update_ios_live_activity() with throttling
 }
 
+void bluetoothdevice::updateHeartFromDeviceOrExternal(double deviceHeart) {
+    QSettings settings;
+    if (!settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name)
+             .toString()
+             .startsWith(QStringLiteral("Disabled"))) {
+        return;
+    }
+    bool ignoreBuiltin =
+        settings.value(QZSettings::heart_ignore_builtin, QZSettings::default_heart_ignore_builtin).toBool();
+    qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
+    if (deviceHeart > 0 && !ignoreBuiltin) {
+        Heart = deviceHeart;
+        lastDeviceHeartRateMs = nowMs;
+    } else {
+        bool deviceHeartRecent = !ignoreBuiltin && lastDeviceHeartRateMs > 0 && nowMs - lastDeviceHeartRateMs < 3000;
+        update_hr_from_external(!deviceHeartRecent);
+    }
+}
+
 bool bluetoothdevice::heartRateIsFromHealthKit() {
     // Detect HR supplied directly by a device driver, even if its BPM value is unchanged.
     if (heartRateFromHealthKit && Heart.updateSequence() != healthKitHeartUpdateSequence) {

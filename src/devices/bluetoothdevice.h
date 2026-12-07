@@ -870,6 +870,16 @@ class bluetoothdevice : public QObject {
     virtual void update_hr_from_external(bool updateHeart = true);
 
     /**
+     * @brief updateHeartFromDeviceOrExternal Sets the heart rate at the end of a notification when no BLE heart rate
+     * belt is selected: the device value, or the external one (update_hr_from_external()).
+     * Devices that send their heart rate only in some packets call it on every packet: a packet without it (0) keeps
+     * a device value received in the last 3 seconds instead of replacing it with the external one (a watch, or 0
+     * when there is no watch). With Ignore built-in HR the external source is always used.
+     * @param deviceHeart The heart rate in this packet, 0 when the packet has none. Unit: beats per minute
+     */
+    void updateHeartFromDeviceOrExternal(double deviceHeart);
+
+    /**
      * @brief update_ios_live_activity Updates iOS Live Activity with throttling (max 1 update per second)
      */
     void update_ios_live_activity();
@@ -908,6 +918,9 @@ class bluetoothdevice : public QObject {
   protected:
     // useful to understand if a power sensor device for treadmill, it's a real one like the stryd or it's a dumb one like the runpod from Zwift
     bool powerReceivedFromPowerSensor = false;
+
+    // Time (ms) of the last non-zero device heart rate set by updateHeartFromDeviceOrExternal().
+    qint64 lastDeviceHeartRateMs = 0;
 };
 
 #endif // BLUETOOTHDEVICE_H
