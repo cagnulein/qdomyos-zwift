@@ -51,8 +51,17 @@ keytool -genkeypair -keyalg RSA -keysize 2048 -validity 2 -alias test -keystore 
 "$TOOLS/apksigner" sign --ks "$WORK/test.keystore" --ks-pass pass:changeit --key-pass pass:changeit \
   --out "$WORK/probe.apk" "$WORK/probe-aligned.apk"
 IMAGE="system-images;android-$API;google_apis;x86_64"
+export ANDROID_AVD_HOME="$WORK/avd"
+mkdir -p "$ANDROID_AVD_HOME"
 for role in server client; do
-  echo no | "$SDK/cmdline-tools/latest/bin/avdmanager" create avd --force -n "qz-mdns-$role" -k "$IMAGE"
+  name="qz-mdns-$role"
+  printf 'no\n' | "$SDK/cmdline-tools/latest/bin/avdmanager" create avd --force -n "$name" -k "$IMAGE" -p "$ANDROID_AVD_HOME/$name.avd" --device pixel
+  test -s "$ANDROID_AVD_HOME/$name.ini"
+  test -s "$ANDROID_AVD_HOME/$name.avd/config.ini"
+done
+"$SDK/emulator/emulator" -list-avds | tee "$WORK/avd-list.txt"
+for role in server client; do
+  grep -Fxq "qz-mdns-$role" "$WORK/avd-list.txt"
 done
 adb start-server
 declare -A EMULATOR_PID
