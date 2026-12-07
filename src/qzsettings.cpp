@@ -237,6 +237,8 @@ const QString QZSettings::tile_steering_angle_enabled = QStringLiteral("tile_ste
 const QString QZSettings::tile_steering_angle_order = QStringLiteral("tile_steering_angle_order");
 const QString QZSettings::tile_pid_hr_enabled = QStringLiteral("tile_pid_hr_enabled");
 const QString QZSettings::tile_pid_hr_order = QStringLiteral("tile_pid_hr_order");
+const QString QZSettings::tile_target_hr_enabled = QStringLiteral("tile_target_hr_enabled");
+const QString QZSettings::tile_target_hr_order = QStringLiteral("tile_target_hr_order");
 const QString QZSettings::heart_rate_zone1 = QStringLiteral("heart_rate_zone1");
 const QString QZSettings::heart_rate_zone2 = QStringLiteral("heart_rate_zone2");
 const QString QZSettings::heart_rate_zone3 = QStringLiteral("heart_rate_zone3");
@@ -1570,6 +1572,8 @@ QVariant allSettings[][2] = {
     {QZSettings::tile_steering_angle_order, QZSettings::default_tile_steering_angle_order},
     {QZSettings::tile_pid_hr_enabled, QZSettings::default_tile_pid_hr_enabled},
     {QZSettings::tile_pid_hr_order, QZSettings::default_tile_pid_hr_order},
+    {QZSettings::tile_target_hr_enabled, QZSettings::default_tile_target_hr_enabled},
+    {QZSettings::tile_target_hr_order, QZSettings::default_tile_target_hr_order},
     {QZSettings::heart_rate_zone1, QZSettings::default_heart_rate_zone1},
     {QZSettings::heart_rate_zone2, QZSettings::default_heart_rate_zone2},
     {QZSettings::heart_rate_zone3, QZSettings::default_heart_rate_zone3},

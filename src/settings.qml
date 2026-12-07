@@ -3052,6 +3052,8 @@ import AndroidStatusBar 1.0
             property bool zwift_right_controller_only: false
             property bool fitshow_rower: false
             property string android_live_update_chip_metric: "Heart Rate"
+            property bool tile_target_hr_enabled: false
+            property int  tile_target_hr_order: 80
 
         }
 

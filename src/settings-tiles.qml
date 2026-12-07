@@ -1960,6 +1960,43 @@ ScrollView {
         }
 
         AccordionCheckElement {
+            id: targetHRAccordion
+            title: qsTr("Target HR")
+            linkedBoolSetting: "tile_target_hr_enabled"
+            settings: settingsTilesPane.settings
+            card: true
+            description: qsTr("Use + and - on this tile to adjust the PID target HR during a workout.")
+            accordionContent: RowLayout {
+                spacing: 10
+                Label {
+                    id: labelTargetHROrder
+                    text: qsTr("order index:")
+                    wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                    Layout.fillWidth: true
+                    horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+                }
+                UiComboBox {
+                    id: targetHROrderTextField
+                    Accessible.name: targetHRAccordion.title + ", " + labelTargetHROrder.text + " " + displayText
+                    model: rootItem.tile_order
+                    savedText: settings.tile_target_hr_order
+                    Layout.fillHeight: false
+                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                    onActivated: {
+                        displayText = targetHROrderTextField.currentValue
+                     }
+                }
+                UiButton {
+                    id: oktargetHROrderButton
+                    text: qsTr("OK")
+                    enabled: targetHROrderTextField.dirty
+                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                    onClicked: {settings.tile_target_hr_order = targetHROrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                }
+            }
+        }
+
+        AccordionCheckElement {
             id: extInclineAccordion
             title: qsTr("External Incline")
             linkedBoolSetting: "tile_ext_incline_enabled"

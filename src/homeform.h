@@ -1171,6 +1171,7 @@ public:
     DataObject *targetMets;
     DataObject *steeringAngle;
     DataObject *pidHR;
+    DataObject *targetHR;
     DataObject *extIncline;
     DataObject *instantaneousStrideLengthCM;
     DataObject *groundContactMS;
@@ -1459,6 +1460,9 @@ public:
     void ten_hz();
     void checkClipboardForWorkout();
     double heartRateMax();
+    bool heartRateTargetRange(int &min, int &max);
+    void adjustTargetHeartRate(int delta);
+    void updateTargetHeartRateTile();
     bool adjustTreadmillPidHeartRate(bool increaseLoad, double minSpeed, double maxSpeed,
                                      const QString &reason);
     void backup();
