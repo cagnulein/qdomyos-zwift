@@ -3756,6 +3756,11 @@ Przy pierwszym uruchomieniu może to chwilę potrwać.</translation>
         <translation>Strefa cieplna %1</translation>
     </message>
     <message>
+        <source>Zone %1</source>
+        <extracomment>Button of a preset tile: sets the power target to power zone %1 (the default label of the tile)</extracomment>
+        <translation>Strefa %1</translation>
+    </message>
+    <message>
         <source>Core Temp</source>
         <extracomment>Tile title: core body temperature, from a CORE sensor</extracomment>
         <translation>Temp. głęboka</translation>
