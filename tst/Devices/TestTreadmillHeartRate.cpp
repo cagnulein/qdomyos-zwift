@@ -92,6 +92,8 @@ struct Packet {
 struct HeartChannel {
     const char *name;
     Packet (*packet)(uint8_t bpm);
+    // The same notification without the heart rate field; nullptr when the packet always has it.
+    Packet (*withoutHeartField)();
 };
 
 const QBluetoothUuid TreadmillData((quint16)0x2ACD);
@@ -99,11 +101,13 @@ const QBluetoothUuid CrossTrainerData((quint16)0x2ACE);
 
 // FTMS Treadmill Data with only the heart rate field ("more data" set: no instantaneous speed); heart rate: bit 8.
 Packet treadmillDataHeart(uint8_t bpm) { return {TreadmillData, QByteArray::fromHex("0101") + QByteArray(1, char(bpm))}; }
+Packet treadmillDataNoHeart() { return {TreadmillData, QByteArray::fromHex("0100")}; }
 
 // FTMS Cross Trainer Data with only the heart rate field; heart rate: bit 11.
 Packet crossTrainerDataHeart(uint8_t bpm) {
     return {CrossTrainerData, QByteArray::fromHex("010800") + QByteArray(1, char(bpm))};
 }
+Packet crossTrainerDataNoHeart() { return {CrossTrainerData, QByteArray::fromHex("010000")}; }
 
 // Sole: the 18-byte packet of the custom service, heart rate in byte 9 (speed 0, inclination 0).
 Packet soleCustomHeart(uint8_t bpm) {
@@ -117,7 +121,8 @@ struct LifeFitness {
     using Device = lifefitnesstreadmill;
     static const char *name() { return "LifeFitness"; }
     static std::vector<HeartChannel> channels() {
-        return {{"TreadmillData2ACD", treadmillDataHeart}, {"CrossTrainerData2ACE", crossTrainerDataHeart}};
+        return {{"TreadmillData2ACD", treadmillDataHeart, treadmillDataNoHeart},
+                {"CrossTrainerData2ACE", crossTrainerDataHeart, crossTrainerDataNoHeart}};
     }
     // The 40-byte Life Fitness packet (speed and inclination, no heart rate).
     static Packet noHeart() {
@@ -128,7 +133,9 @@ struct LifeFitness {
 struct TechnogymMyRun {
     using Device = technogymmyruntreadmill;
     static const char *name() { return "TechnogymMyRun"; }
-    static std::vector<HeartChannel> channels() { return {{"TreadmillData2ACD", treadmillDataHeart}}; }
+    static std::vector<HeartChannel> channels() {
+        return {{"TreadmillData2ACD", treadmillDataHeart, treadmillDataNoHeart}};
+    }
     // RSC: flags, speed 0, cadence 80, no heart rate.
     static Packet noHeart() { return {QBluetoothUuid((quint16)0x2A53), QByteArray::fromHex("00000050")}; }
 };
@@ -137,7 +144,8 @@ struct SoleF80 {
     using Device = solef80treadmill;
     static const char *name() { return "SoleF80"; }
     static std::vector<HeartChannel> channels() {
-        return {{"TreadmillData2ACD", treadmillDataHeart}, {"Custom18Bytes", soleCustomHeart}};
+        return {{"TreadmillData2ACD", treadmillDataHeart, treadmillDataNoHeart},
+                {"Custom18Bytes", soleCustomHeart, nullptr}};
     }
     // A shorter packet of the custom service (a command response), no heart rate.
     static Packet noHeart() {
@@ -149,7 +157,9 @@ struct SoleF80 {
 struct ShuaA5 {
     using Device = shuaa5treadmill;
     static const char *name() { return "ShuaA5"; }
-    static std::vector<HeartChannel> channels() { return {{"TreadmillData2ACD", treadmillDataHeart}}; }
+    static std::vector<HeartChannel> channels() {
+        return {{"TreadmillData2ACD", treadmillDataHeart, treadmillDataNoHeart}};
+    }
     // FTMS Fitness Machine Status (started by the user), no heart rate.
     static Packet noHeart() { return {QBluetoothUuid((quint16)0x2ADA), QByteArray::fromHex("04")}; }
 };
@@ -239,6 +249,21 @@ TYPED_TEST(TreadmillHeartRateTest, ExplicitZeroKeepsTheRecentValueThenFallsBack)
         EXPECT_DOUBLE_EQ(this->heart(), 140) << channel.name;
         this->expire();
         this->feed(channel.packet(0));
+        EXPECT_DOUBLE_EQ(this->heart(), 110) << channel.name;
+    }
+}
+
+TYPED_TEST(TreadmillHeartRateTest, MissingFieldKeepsTheRecentValueThenFallsBack) {
+    for (const HeartChannel &channel : TypeParam::channels()) {
+        if (!channel.withoutHeartField)
+            continue;
+        this->fresh();
+        this->device->externalHeart = 110;
+        this->feed(channel.packet(140));
+        this->feed(channel.withoutHeartField());
+        EXPECT_DOUBLE_EQ(this->heart(), 140) << channel.name;
+        this->expire();
+        this->feed(channel.withoutHeartField());
         EXPECT_DOUBLE_EQ(this->heart(), 110) << channel.name;
     }
 }
