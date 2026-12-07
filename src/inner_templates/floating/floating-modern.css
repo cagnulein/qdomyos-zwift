@@ -1,0 +1,167 @@
+/* Modern look (ui_modern) of the Android floating window: floating.htm and hfloating.htm.
+   Only rules under html.modern: qz-theme-bridge.js sets the class and the colours (--qz-*) from the URL
+   fragment that homeform::floatingOpen() adds in the modern look; the classic look keeps the page as it was.
+   Material 3: filled tonal buttons (the accent at 0.24, --qz-tonal from the page), 40 visible and 48 to touch,
+   corner 20 (the -/+ squares 40 with corner 12, like UiSpinBox), Label Large 14 on the buttons, captions 12-13.
+   No gap and no color-mix(): old WebViews of the consoles do not know them. */
+
+html.modern body {
+  background-color: var(--qz-surface) !important;
+  color: var(--qz-text);
+}
+
+/* the metrics bar of hfloating.htm */
+html.modern .horizontal-bar {
+  background-color: var(--qz-surface);
+}
+html.modern .metric {
+  border-right: 1px solid var(--qz-outline);
+  padding: 6px 4px;
+}
+html.modern .metric:last-child {
+  border-right: none;
+}
+html.modern .metric-name {
+  font-family: Roboto, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  color: var(--qz-muted);
+  margin-bottom: 0;
+}
+html.modern .metric-value {
+  font-size: 26px;
+  line-height: 30px;
+  color: var(--qz-text);
+}
+html.modern .metric-avg {
+  font-family: Roboto, sans-serif;
+  font-size: 11px;
+  color: var(--qz-muted);
+}
+
+/* the controls panel and the metric selector: a sheet over the bar, top corners 16 */
+html.modern .controls-panel,
+html.modern .metric-selector-panel {
+  background-color: var(--qz-surface-high);
+  border-radius: 16px 16px 0 0;
+  padding: 8px 8px 4px;
+}
+html.modern .control-row {
+  margin-bottom: 0;
+}
+html.modern .metric-selector-item {
+  background-color: var(--qz-surface-highest);
+  border-radius: 12px;
+}
+html.modern .metric-selector-item.active {
+  background-color: var(--qz-tonal);
+}
+html.modern .complete-panel {
+  background-color: var(--qz-surface);
+}
+
+/* every button of the window: filled tonal; the page sets the colours inline, hence !important */
+html.modern button {
+  font-family: Roboto, sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 500;
+  letter-spacing: 0.1px;
+  line-height: 1.15;
+  min-height: 40px;
+  min-width: 48px;
+  /* 40 visible + 4 above and below = 48 to touch */
+  margin: 4px 2px;
+  padding: 0 10px;
+  border: none !important;
+  border-radius: 20px;
+  background-color: var(--qz-tonal) !important;
+  color: var(--qz-text) !important;
+  white-space: nowrap;
+  cursor: pointer;
+}
+html.modern .control-btn {
+  margin: 4px;
+  padding: 0 12px;
+  white-space: normal;
+}
+/* Close: the danger colour as its text */
+html.modern button[style*="red"] {
+  color: var(--qz-danger) !important;
+}
+/* -/+ in the tables: a square 40 with corner 12 */
+html.modern #maintable button[onclick$="Minus()"],
+html.modern #maintable button[onclick$="Plus()"] {
+  width: 40px !important;
+  min-width: 40px;
+  padding: 0;
+  border-radius: 12px;
+  font-size: 20px !important;
+}
+
+/* -/+ inside a tile of the bar (GEARS, OFFSET in hfloating.htm): the bar is 70 high, a 40 button under the
+   value does not fit in it - a small text button, as in the classic look, with the colours of the theme */
+html.modern .metric-avg button {
+  min-height: 0;
+  min-width: 0;
+  margin: 0;
+  padding: 0 6px;
+  border-radius: 8px;
+  background-color: transparent !important;
+  color: var(--qz-text) !important;
+  font-size: 16px !important;
+}
+
+/* the table of metrics (floating.htm, the full panel of hfloating.htm): as wide as the window - with
+   min-width 80 on the values it was wider, and "+" and MAX went past the right edge */
+html.modern #maintable {
+  width: 100%;
+  box-sizing: border-box;
+  color: var(--qz-text) !important;
+  font-family: Roboto, sans-serif !important;
+}
+html.modern #maintable td {
+  border-right: none;
+  padding: 2px 3px;
+}
+html.modern #maintable .values {
+  min-width: 0;
+  max-width: none;
+  font-size: 22px;
+}
+html.modern #maintable .icon {
+  font-size: 20px;
+}
+html.modern #maintable td[style*="text-align: left"] {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  color: var(--qz-muted);
+}
+html.modern #maintable small {
+  color: var(--qz-muted) !important;
+  font-size: 11px !important;
+}
+
+/* the last row of the table (clear, play/pause, stop, magnet, back, close) as a bar of its own
+   (moveActionsRow() of the page): in the table its cells followed the columns of the metrics */
+.floating-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 4px 0;
+}
+html.modern .floating-actions button {
+  flex: 1 1 auto;
+  padding: 0 8px;
+}
+
+/* the Peloton question over the window */
+html.modern .overlay {
+  background: var(--qz-surface-high);
+}
+html.modern .confirm-box h2,
+html.modern .confirm-box p {
+  color: var(--qz-text) !important;
+  font-family: Roboto, sans-serif !important;
+}

@@ -6,6 +6,7 @@ import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.PixelFormat;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.IBinder;
 import android.text.Editable;
@@ -52,6 +53,9 @@ public class FloatingWindowGFG extends Service {
 	 // pixels: on a low density screen it left a black area above the bar, on a dense one it cut the bar.
 	 private boolean horizontalLayout = false;
 	 private int horizontalBarDp = 70; // .horizontal-bar height in hfloating.htm
+	 // Modern look (ui_modern): the window has rounded corners, Material 3 Corner Large
+	 private boolean modernLook = false;
+	 private static final int MODERN_CORNER_DP = 16;
 	 private int currentMarginDp = 0;
 	 // While the drag margins are shown the horizontal window is moved up by this much, so the bar stays
 	 // where it was. The position at rest (saved, bounds) is y + marginShiftPx. Always 0 for the classic one.
@@ -80,7 +84,9 @@ public class FloatingWindowGFG extends Service {
 
 		  // Initialize handler for timeout operations
 		  handler = new Handler(Looper.getMainLooper());
-		  horizontalLayout = "hfloating.htm".equals(FloatingHandler._htmlPage);
+		  // the page may carry the theme of the modern look as its URL fragment (homeform::floatingOpen)
+		  horizontalLayout = FloatingHandler._htmlPage.startsWith("hfloating.htm");
+		  modernLook = FloatingHandler._htmlPage.contains("#modern=1");
 
 		  // The screen height and width are calculated, cause
 		  // the height and width of the floating window is set depending on this
@@ -98,6 +104,15 @@ public class FloatingWindowGFG extends Service {
 
 		  // inflate a new view hierarchy from the floating_layout xml
 		  floatView = (ViewGroup) inflater.inflate(R.layout.floating_layout, null);
+		  if (modernLook) {
+		      // the same colour as the layout (#CC000000), with rounded corners; the page inside is clipped to
+		      // them as well
+		      GradientDrawable background = new GradientDrawable();
+		      background.setColor(0xCC000000);
+		      background.setCornerRadius(MODERN_CORNER_DP * getResources().getDisplayMetrics().density);
+		      floatView.setBackground(background);
+		      floatView.setClipToOutline(true);
+		  }
 
                   webView = (WebView)floatView.findViewById(R.id.webview);
 		  webView.setWebViewClient(new WebViewClient(){
