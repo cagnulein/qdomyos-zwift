@@ -68,6 +68,16 @@ assert s.count(old) == 2
 p.write_text(s.replace(old, new))
 PY
 
+# Modern libc++ removed unary_function; remove the unused legacy base class.
+python3 - "$WORK/qtmultimedia/src/plugins/avfoundation/camera/avfcamerautility.mm" <<'PY'
+import pathlib, sys
+p = pathlib.Path(sys.argv[1])
+s = p.read_text()
+old = "struct FormatHasNoFPSRange : std::unary_function<AVCaptureDeviceFormat *, bool>"
+assert s.count(old) == 1
+p.write_text(s.replace(old, "struct FormatHasNoFPSRange"))
+PY
+
 # A fixed prefix lets the two CI jobs transfer/cache the SDK without relocating
 # qmake's generated metadata. A single SDK avoids the device/simulator arm64 collision.
 rm -rf "$PREFIX"
