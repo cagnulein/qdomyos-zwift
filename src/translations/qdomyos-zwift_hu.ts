@@ -4718,6 +4718,16 @@ Megkeresi őket?
 A következő ablakban engedélyezze a hozzáférést a QZ-mappához.</translation>
     </message>
     <message>
+        <source>This FitShow device looks like a bike. Is it a bike?</source>
+        <translation>Ez a FitShow-eszköz kerékpárnak tűnik. Kerékpárról van szó?</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;Fit Plus Bike&quot; and closes, open it again to connect to it as a bike.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a bike can still be set by hand: &quot;Fit Plus Bike&quot; in Fitplus Bike Options).</source>
+        <translation>Igen: a QZ bekapcsolja ezt: „Fit Plus kerékpár”, majd bezárul. Nyissa meg újra, és kerékpárként csatlakozik az eszközhöz.
+Nem: a QZ futópadként kezeli tovább, és többé nem kérdez rá (a kerékpár kézzel továbbra is beállítható: „Fit Plus kerékpár” a Fitplus-kerékpár beállításai között).</translation>
+    </message>
+    <message>
         <source>You are already connected to Peloton. Do you want to log out?</source>
         <translation>Már csatlakozott a Pelotonhoz. Szeretne kijelentkezni?</translation>
     </message>

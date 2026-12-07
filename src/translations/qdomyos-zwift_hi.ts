@@ -4642,6 +4642,16 @@ In the next window, allow access to the QZ folder.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>This FitShow device looks like a bike. Is it a bike?</source>
+        <translation>यह FitShow डिवाइस बाइक जैसा लगता है। क्या यह बाइक है?</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;Fit Plus Bike&quot; and closes, open it again to connect to it as a bike.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a bike can still be set by hand: &quot;Fit Plus Bike&quot; in Fitplus Bike Options).</source>
+        <translation>हाँ: QZ &quot;Fit Plus Bike&quot; चालू करेगा और बंद हो जाएगा; इसे बाइक के रूप में कनेक्ट करने के लिए QZ फिर से खोलें।
+नहीं: QZ इसे ट्रेडमिल ही मानेगा और दोबारा नहीं पूछेगा (बाइक अब भी हाथ से सेट की जा सकती है: Fitplus Bike Options में &quot;Fit Plus Bike&quot;)।</translation>
+    </message>
+    <message>
         <source>You are already connected to Peloton. Do you want to log out?</source>
         <translation type="unfinished"></translation>
     </message>
