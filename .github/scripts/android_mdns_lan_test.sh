@@ -24,7 +24,7 @@ cleanup() {
 }
 trap cleanup EXIT
 test -f "$APK"
-"$SDK/emulator/emulator" -version | tee "$WORK/emulator-version.txt"
+"$SDK/emulator/emulator" -version 2>&1 | tee "$WORK/emulator-version.txt"
 # Fail explicitly on an old emulator instead of treating isolated networking as a QZ regression.
 python3 - "$WORK/emulator-version.txt" <<'PY'
 import sys
@@ -69,7 +69,7 @@ wifi_ip() {
 wait_wifi() {
   local ip
   for attempt in $(seq 1 60); do
-    ip=$(wifi_ip "$1")
+    ip=$(wifi_ip "$1" || true)
     if [[ -n "$ip" ]]; then echo "$ip"; return; fi
     sleep 2
   done
@@ -88,7 +88,7 @@ CLIENT_IP=$(wait_wifi "$CLIENT")
 test "$SERVER_IP" != "$CLIENT_IP" || { echo "Shared Wi-Fi requires distinct addresses"; exit 1; }
 echo "QZ Wi-Fi: $SERVER_IP; independent client: $CLIENT_IP"
 # Check that the virtual LAN itself is working before attributing failures to QZ.
-adb -s "$CLIENT" shell ping -c 2 -W 3 "$SERVER_IP" | tee "$WORK/lan-ping.txt"
+adb -s "$CLIENT" shell ping -c 2 -W 3 "$SERVER_IP" | tee "$WORK/lan-ping.txt" || echo "ICMP unavailable; protocol test will check LAN connectivity"
 adb -s "$SERVER" install -g --no-streaming "$APK"
 adb -s "$CLIENT" install -g --no-streaming "$WORK/probe.apk"
 adb -s "$SERVER" shell settings put global hide_error_dialogs 1
@@ -122,12 +122,18 @@ probe() {
   if grep -Fq 'QZ_LAN_FAIL:' "$WORK/$phase.txt"; then return 1; fi
 }
 probe initial "$SERVER_IP"
+# Use exactly the discovered ports, not hardcoded ones, on the same Android device.
+read -r WS_PORT DC_PORT < <(awk '$1=="QZ_PORTS" {print $2,$3;exit}' "$WORK/initial.txt")
+adb -s "$SERVER" install -g --no-streaming "$WORK/probe.apk"
+timeout 100 adb -s "$SERVER" shell am instrument -w -e mode loopback -e wsPort "$WS_PORT" -e dcPort "$DC_PORT" "$PROBE/.LanProbe" | tee "$WORK/loopback.txt"
+grep -Fq 'QZ_LAN_PASS: same-device IPv4 loopback protocols' "$WORK/loopback.txt"
+if grep -Fq 'QZ_LAN_FAIL:' "$WORK/loopback.txt"; then exit 1; fi
 # Exercise membership/socket recovery with QZ kept alive; no app restart.
 adb -s "$SERVER" shell svc wifi disable
 sleep 5
 adb -s "$SERVER" shell svc wifi enable
 SERVER_IP=$(wait_wifi "$SERVER")
-adb -s "$CLIENT" shell ping -c 2 -W 3 "$SERVER_IP" | tee "$WORK/reconnect-ping.txt"
+adb -s "$CLIENT" shell ping -c 2 -W 3 "$SERVER_IP" | tee "$WORK/reconnect-ping.txt" || echo "ICMP unavailable after reconnect"
 adb -s "$SERVER" shell pidof "$PKG"
 probe wifi-reconnect "$SERVER_IP"
 echo "QZ LAN regression passed on Android API $API"
