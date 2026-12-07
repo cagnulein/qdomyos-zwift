@@ -2595,8 +2595,8 @@ void ftmsbike::processCharacteristic(const QBluetoothUuid &uuid, const QByteArra
         LastCrankEventTime += (uint16_t)(1024.0 / (((double)(Cadence.value())) / 60.0));
     }
 
-    // The heart rate comes only in 0x2AD2 and 0x2ACE, and not in every one of them (a 0x2AD2 split with "more data",
-    // 0x2A63 before the first FTMS frame)
+    // The heart rate comes only in 0x2AD2 and 0x2ACE, and not in every one of them (a 0x2AD2 split with "more data");
+    // 0x2A63 has none and reaches here until the first 0x2AD2
     updateHeartFromDeviceOrExternal(heart);
 
     if(resistance_received && requestPower == -1) {

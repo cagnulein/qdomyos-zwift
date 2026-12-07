@@ -54,7 +54,6 @@ template <> class ConstructedDevice<ftmsbike> : public ftmsbike {
 
 template <class Device> class HeartRateTestTreadmill : public ConstructedDevice<Device> {
   public:
-
     ExternalSource source = ExternalSource::WearOs;
     // What the external source reports now: on Android without a watch the Wear OS companion reports 0.
     int externalHeart = 0;
@@ -219,7 +218,7 @@ struct TacxNeo2 {
 };
 
 // The generic FTMS bike: the heart rate comes only in the FTMS packets, and a trainer that splits Indoor Bike Data
-// with "more data" sends packets without it in between. 0x2A63 is not used here: it is ignored after the first FTMS
+// with "more data" sends packets without it in between. 0x2A63 is not used here: it is ignored after the first 0x2AD2
 // packet.
 struct FtmsBike {
     using Device = ftmsbike;
