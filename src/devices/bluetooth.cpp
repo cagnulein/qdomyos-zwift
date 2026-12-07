@@ -2118,6 +2118,22 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                     emit searchingStop();
                 }
                 this->signalBluetoothDeviceConnected(speraXTreadmill);
+            } else if (lifefitnessbike::matchesDeviceName(b.name(), settings.value(QZSettings::life_fitness_se3hd_bike, QZSettings::default_life_fitness_se3hd_bike).toBool()) &&
+                       !lifeFitnessBike && filter) {
+                this->setLastBluetoothDevice(b);
+                this->stopDiscovery();
+                lifeFitnessBike = new lifefitnessbike(noHeartService);
+#if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
+                stateFileRead();
+#endif
+                emit deviceConnected(b);
+                connect(lifeFitnessBike, &bluetoothdevice::connectedAndDiscovered, this,
+                        &bluetooth::connectedAndDiscovered);
+                lifeFitnessBike->deviceDiscovered(b);
+                if (this->discoveryAgent && !this->discoveryAgent->isActive()) {
+                    emit searchingStop();
+                }
+                this->signalBluetoothDeviceConnected(lifeFitnessBike);
             } else if ((b.name().toUpper().startsWith(QStringLiteral("LF")) && (b.name().length() == 18 || b.name().length() == 15)) &&
                        !lifefitnessTreadmill && filter) {
                 this->setLastBluetoothDevice(b);
@@ -4971,6 +4987,10 @@ void bluetooth::restart() {
         delete speraXTreadmill;
         speraXTreadmill = nullptr;
     }
+    if (lifeFitnessBike) {
+        delete lifeFitnessBike;
+        lifeFitnessBike = nullptr;
+    }
     if (lifefitnessTreadmill) {
 
         delete lifefitnessTreadmill;
@@ -5756,6 +5776,9 @@ bluetoothdevice *bluetooth::device() {
         return xcxBike;
     }
     // Earlier matches return; split the lookup chain to avoid MSVC 2019's nesting limit.
+    if (lifeFitnessBike) {
+        return lifeFitnessBike;
+    }
     if (ypooTreadmill) {
         return ypooTreadmill;
     } else if (horizonTreadmill) {

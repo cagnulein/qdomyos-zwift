@@ -905,6 +905,9 @@ class QZSettings {
     static const QString life_fitness_guest_login;
     static constexpr bool default_life_fitness_guest_login = false;
 
+    static const QString life_fitness_se3hd_bike;
+    static constexpr bool default_life_fitness_se3hd_bike = false;
+
     static const QString technogym_bike;
     static constexpr bool default_technogym_bike = false;
 

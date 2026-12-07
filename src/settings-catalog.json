@@ -16259,6 +16259,20 @@
       "restartRequired": false
     },
     {
+      "key": "life_fitness_se3hd_bike",
+      "name": "Life Fitness SE3/SE3HD bike (guest, experimental)",
+      "description": "Select only for a Life Fitness Discover SE3/SE3HD bike. Uses guest login and read-only cycling metrics; restart QZ after changing.",
+      "parent": "Life Fitness Options",
+      "type": "boolean",
+      "qmlType": "bool",
+      "control": "switch",
+      "visible": true,
+      "defaultValue": false,
+      "defaultExpression": "false",
+      "options": null,
+      "restartRequired": true
+    },
+    {
       "key": "life_fitness_guest_login",
       "name": "Life Fitness guest login (experimental)",
       "description": "Uses an account-free synthetic Life Fitness profile. When enabled, username, password and cached account data are ignored; use only for supported guest-login testing.",
@@ -17778,6 +17792,7 @@
       "life_fitness_api_key": "lifeFitnessAccordion",
       "life_fitness_preset_summary": "lifeFitnessAccordion",
       "life_fitness_token": "lifeFitnessAccordion",
+      "life_fitness_se3hd_bike": "lifeFitnessAccordion",
       "life_fitness_guest_login": "lifeFitnessAccordion",
       "life_fitness_ic5": "flywheelBikeAccordion",
       "lifespan_bike": "lifespanBikeAccordion",

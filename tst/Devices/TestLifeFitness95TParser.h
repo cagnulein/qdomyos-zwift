@@ -61,3 +61,71 @@ TEST(LifeFitness95TGuestLoginTest, OmitsAccountOnlyFields) {
     EXPECT_FALSE(profile.writeEmail);
     EXPECT_FALSE(profile.writeMetricUnitsCharacteristic);
 }
+
+
+#include "devices/lifefitnessbike/lifefitnessbike.h"
+
+TEST(LifeFitnessSE3HDBikeTest, SelectionIsExplicitAndPreservesLegacyDefault) {
+    EXPECT_FALSE(lifefitnessbike::matchesDeviceName(QStringLiteral("LF0123456789ABCDEF"), false));
+    EXPECT_TRUE(lifefitnessbike::matchesDeviceName(QStringLiteral("LF0123456789ABCDEF"), true));
+    EXPECT_TRUE(lifefitnessbike::matchesDeviceName(QStringLiteral("lf0123456789ABC"), true));
+    EXPECT_FALSE(lifefitnessbike::matchesDeviceName(QStringLiteral("LF123"), true));
+    EXPECT_FALSE(lifefitnessbike::matchesDeviceName(QStringLiteral("BIKE0123456789ABCD"), true));
+}
+
+TEST(LifeFitnessSE3HDBikeTest, LoginRequiresAcknowledgementAndExpectedNotificationInEitherOrder) {
+    lifefitnessbike::LoginExchange exchange;
+    exchange.begin(QByteArray::fromHex("07"));
+    exchange.observe(QByteArray::fromHex("0401"));
+    exchange.acknowledge();
+    EXPECT_FALSE(exchange.complete());
+    exchange.observe(QByteArray::fromHex("07"));
+    EXPECT_TRUE(exchange.complete());
+    exchange.begin(QByteArray::fromHex("0401"));
+    exchange.observe(QByteArray::fromHex("0400"));
+    EXPECT_FALSE(exchange.complete());
+    exchange.observe(QByteArray::fromHex("0401"));
+    EXPECT_FALSE(exchange.complete());
+    exchange.acknowledge();
+    EXPECT_TRUE(exchange.complete());
+}
+
+TEST(LifeFitnessSE3HDBikeTest, GuestUsesSameProfileAndOmitsAccountFields) {
+    const auto writes = lifefitnessbike::guestProfileWrites();
+    ASSERT_EQ(writes.size(), 8);
+    EXPECT_EQ(writes.at(0).first, QBluetoothUuid(quint16(0x2a8a)));
+    EXPECT_EQ(writes.at(0).second, QByteArray("QZ"));
+    EXPECT_EQ(writes.at(1).second, QByteArray("Guest"));
+    EXPECT_EQ(writes.at(5).second, lifefitnesstreadmill::guestLoginProfile().hmac);
+    EXPECT_EQ(writes.at(6).second, QByteArray::fromHex("c832"));
+    EXPECT_EQ(writes.at(7).second, QByteArray::fromHex("a406"));
+    for (const auto &field : writes)
+        EXPECT_NE(field.first, QBluetoothUuid(quint16(0x2a87)));
+}
+
+TEST(LifeFitnessSE3HDBikeTest, ParsesIndoorBikeDataWithOptionalFields) {
+    // Synthetic 2AD2 fixture: 30 km/h, 90 rpm, 1234 m, resistance 5,
+    // power 200 W, energy 50 kcal, HR 150 bpm.
+    const auto d = lifefitnessbike::parseIndoorBikeData(QByteArray::fromHex("7403b80bb400d204003200c800320000000096"));
+    ASSERT_TRUE(d.valid);
+    EXPECT_TRUE(d.hasSpeed); EXPECT_DOUBLE_EQ(d.speed, 30);
+    EXPECT_TRUE(d.hasCadence); EXPECT_DOUBLE_EQ(d.cadence, 90);
+    EXPECT_TRUE(d.hasDistance); EXPECT_DOUBLE_EQ(d.distanceKm, 1.234);
+    EXPECT_TRUE(d.hasResistance); EXPECT_DOUBLE_EQ(d.resistance, 5);
+    EXPECT_TRUE(d.hasPower); EXPECT_EQ(d.power, 200);
+    EXPECT_TRUE(d.hasEnergy); EXPECT_EQ(d.energy, 50);
+    EXPECT_TRUE(d.hasHeart); EXPECT_EQ(d.heart, 150);
+}
+
+TEST(LifeFitnessSE3HDBikeTest, SplitFramesAndSentinels) {
+    auto d = lifefitnessbike::parseIndoorBikeData(QByteArray::fromHex("4100c800"));
+    ASSERT_TRUE(d.valid); EXPECT_FALSE(d.hasSpeed); EXPECT_TRUE(d.hasPower); EXPECT_EQ(d.power, 200);
+    d = lifefitnessbike::parseIndoorBikeData(QByteArray::fromHex("4400ffffffff7fff"));
+    ASSERT_TRUE(d.valid); EXPECT_FALSE(d.hasSpeed); EXPECT_FALSE(d.hasCadence); EXPECT_FALSE(d.hasPower);
+}
+
+TEST(LifeFitnessSE3HDBikeTest, RejectsTruncatedOptionalFields) {
+    EXPECT_FALSE(lifefitnessbike::parseIndoorBikeData(QByteArray::fromHex("7403b80bb400")).valid);
+    EXPECT_FALSE(lifefitnessbike::parseIndoorBikeData(QByteArray::fromHex("0000")).valid);
+    EXPECT_FALSE(lifefitnessbike::parseIndoorBikeData(QByteArray::fromHex("01")).valid);
+}

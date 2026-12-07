@@ -2995,6 +2995,7 @@ import AndroidStatusBar 1.0
             property string life_fitness_password: ""
             property string life_fitness_api_key: ""
             property bool life_fitness_guest_login: false
+            property bool life_fitness_se3hd_bike: false
             property int ui_text_scale: 100
             property bool ui_text_scale_system: true
             property bool ios_background_keepalive: false
@@ -14682,6 +14683,35 @@ import AndroidStatusBar 1.0
                                     enabled: lifeFitnessPasswordTextField.dirty
                                     onClicked: { settings.life_fitness_password = lifeFitnessPasswordTextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
                                 }
+                            }
+
+                            IndicatorOnlySwitch {
+                                id: lifeFitnessSE3HDBikeDelegate
+                                text: qsTr("Life Fitness SE3/SE3HD bike (guest, experimental)")
+                                spacing: 0
+                                bottomPadding: 0
+                                topPadding: 0
+                                rightPadding: 0
+                                leftPadding: 0
+                                clip: false
+                                checked: settings.life_fitness_se3hd_bike
+                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                                Layout.fillWidth: true
+                                onClicked: { settings.life_fitness_se3hd_bike = checked; window.settings_restart_to_apply = true; }
+                            }
+
+                            Label {
+                                text: qsTr("Select only for a Life Fitness Discover SE3/SE3HD bike. Uses guest login and read-only cycling metrics; restart QZ after changing.")
+                                font.bold: !window.ui.modern
+                                font.italic: !window.ui.modern
+                                font.pixelSize: window.fontHint
+                                bottomPadding: window.hintGap
+                                textFormat: Text.PlainText
+                                wrapMode: Text.WordWrap
+                                verticalAlignment: Text.AlignVCenter
+                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                                Layout.fillWidth: true
+                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
                             }
 
                             IndicatorOnlySwitch {
