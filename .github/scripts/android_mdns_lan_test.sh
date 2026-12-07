@@ -1,0 +1,133 @@
+#!/usr/bin/env bash
+# Independent two-emulator LAN regression; no adb forward/reverse.
+set -euo pipefail
+API="${1:?Android API required}"
+APK="${2:?QZ APK required}"
+SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:?Android SDK required}}"
+TOOLS="$SDK/build-tools/35.0.0"
+JAR="$SDK/platforms/android-35/android.jar"
+PKG=org.cagnulen.qdomyoszwift
+PROBE=org.qz.mdnsprobe
+SERVER=emulator-5554
+CLIENT=emulator-5556
+WORK="$PWD/mdns-lan-artifacts"
+mkdir -p "$WORK/classes" "$WORK/dex"
+cleanup() {
+  local rc=$?
+  set +e
+  for serial in "$SERVER" "$CLIENT"; do
+    timeout 20 adb -s "$serial" logcat -d > "$WORK/$serial-logcat.txt" 2>&1
+    timeout 10 adb -s "$serial" shell ip addr > "$WORK/$serial-addresses.txt" 2>&1
+    timeout 10 adb -s "$serial" emu kill >/dev/null 2>&1
+  done
+  exit "$rc"
+}
+trap cleanup EXIT
+test -f "$APK"
+"$SDK/emulator/emulator" -version | tee "$WORK/emulator-version.txt"
+# Fail explicitly on an old emulator instead of treating isolated networking as a QZ regression.
+python3 - "$WORK/emulator-version.txt" <<'PY'
+import sys
+for line in open(sys.argv[1]):
+    if 'emulator version' in line.lower():
+        value = line.lower().split('emulator version', 1)[1].strip().split()[0]
+        if tuple(int(x) for x in value.split('.')[:2]) >= (36, 5):
+            break
+else:
+    raise SystemExit('Android Emulator 36.5+ is required for shared virtual Wi-Fi')
+PY
+javac -source 8 -target 8 -bootclasspath "$JAR" -d "$WORK/classes" .github/android-mdns-probe/LanProbe.java
+mapfile -t CLASSES < <(find "$WORK/classes" -name '*.class')
+"$TOOLS/d8" --min-api 24 --lib "$JAR" --output "$WORK/dex" "${CLASSES[@]}"
+"$TOOLS/aapt" package -f -M .github/android-mdns-probe/AndroidManifest.xml -I "$JAR" -F "$WORK/probe-unsigned.apk"
+(cd "$WORK/dex" && zip -q -j ../probe-unsigned.apk classes.dex)
+"$TOOLS/zipalign" -f 4 "$WORK/probe-unsigned.apk" "$WORK/probe-aligned.apk"
+keytool -genkeypair -keyalg RSA -keysize 2048 -validity 2 -alias test -keystore "$WORK/test.keystore" \
+  -storepass changeit -keypass changeit -dname "CN=QZ LAN CI probe" -noprompt >/dev/null 2>&1
+"$TOOLS/apksigner" sign --ks "$WORK/test.keystore" --ks-pass pass:changeit --key-pass pass:changeit \
+  --out "$WORK/probe.apk" "$WORK/probe-aligned.apk"
+IMAGE="system-images;android-$API;google_apis;x86_64"
+for role in server client; do
+  echo no | "$SDK/cmdline-tools/latest/bin/avdmanager" create avd --force -n "qz-mdns-$role" -k "$IMAGE"
+done
+adb start-server
+launch() {
+  "$SDK/emulator/emulator" -avd "qz-mdns-$1" -port "$2" -no-window -no-audio -no-snapshot \
+    -gpu swiftshader_indirect -memory 2048 -cores 2 > "$WORK/$1-emulator.txt" 2>&1 &
+}
+boot() {
+  timeout 240 adb -s "$1" wait-for-device
+  for attempt in $(seq 1 120); do
+    if [[ "$(timeout 10 adb -s "$1" shell getprop sys.boot_completed | tr -d '\r')" == 1 ]]; then return; fi
+    sleep 2
+  done
+  echo "Boot failed: $1"; return 1
+}
+wifi_ip() {
+  adb -s "$1" shell ip -4 addr show wlan0 | tr -d '\r' | awk '$1=="inet" {split($2,a,"/");print a[1];exit}'
+}
+wait_wifi() {
+  local ip
+  for attempt in $(seq 1 60); do
+    ip=$(wifi_ip "$1")
+    if [[ -n "$ip" ]]; then echo "$ip"; return; fi
+    sleep 2
+  done
+  echo "Wi-Fi IPv4 unavailable on $1" >&2; return 1
+}
+launch server 5554
+launch client 5556
+boot "$SERVER"
+boot "$CLIENT"
+for serial in "$SERVER" "$CLIENT"; do
+  adb -s "$serial" shell svc wifi enable
+  adb -s "$serial" shell input keyevent 82
+done
+SERVER_IP=$(wait_wifi "$SERVER")
+CLIENT_IP=$(wait_wifi "$CLIENT")
+test "$SERVER_IP" != "$CLIENT_IP" || { echo "Shared Wi-Fi requires distinct addresses"; exit 1; }
+echo "QZ Wi-Fi: $SERVER_IP; independent client: $CLIENT_IP"
+# Check that the virtual LAN itself is working before attributing failures to QZ.
+adb -s "$CLIENT" shell ping -c 2 -W 3 "$SERVER_IP" | tee "$WORK/lan-ping.txt"
+adb -s "$SERVER" install -g --no-streaming "$APK"
+adb -s "$CLIENT" install -g --no-streaming "$WORK/probe.apk"
+adb -s "$SERVER" shell settings put global hide_error_dialogs 1
+adb -s "$SERVER" shell settings put secure location_mode 3
+adb -s "$SERVER" shell cmd location set-location-enabled true || true
+adb -s "$SERVER" shell appops set "$PKG" MANAGE_EXTERNAL_STORAGE allow || true
+# Follow the existing CI fake-device configuration; enable treadmill and both network services.
+cat > "$WORK/qz.conf" <<'CONF'
+[General]
+applewatch_fakedevice=true
+fakedevice_treadmill=true
+bluetooth_lastdevice_name=Fake
+skipLocationServicesDialog=true
+ui_modern_new_install_checked=true
+virtual_device_enabled=true
+dircon_yes=true
+rouvy_compatibility=false
+wahoo_rgt_dircon=true
+dircon_id=42
+template_inner_QZWS_enabled=true
+template_inner_QZWS_port=45595
+CONF
+adb -s "$SERVER" push "$WORK/qz.conf" /data/local/tmp/qz-mdns.conf
+adb -s "$SERVER" shell "run-as $PKG mkdir -p 'files/.config/Roberto Viola'"
+adb -s "$SERVER" shell "run-as $PKG cp /data/local/tmp/qz-mdns.conf 'files/.config/Roberto Viola/qDomyos-Zwift.conf'"
+adb -s "$SERVER" shell am start -n "$PKG/$PKG.CustomQtActivity"
+probe() {
+  local phase="$1" ip="$2"
+  timeout 260 adb -s "$CLIENT" shell am instrument -w -e serverIp "$ip" "$PROBE/.LanProbe" | tee "$WORK/$phase.txt"
+  grep -Fq 'QZ_LAN_PASS:' "$WORK/$phase.txt"
+  if grep -Fq 'QZ_LAN_FAIL:' "$WORK/$phase.txt"; then return 1; fi
+}
+probe initial "$SERVER_IP"
+# Exercise membership/socket recovery with QZ kept alive; no app restart.
+adb -s "$SERVER" shell svc wifi disable
+sleep 5
+adb -s "$SERVER" shell svc wifi enable
+SERVER_IP=$(wait_wifi "$SERVER")
+adb -s "$CLIENT" shell ping -c 2 -W 3 "$SERVER_IP" | tee "$WORK/reconnect-ping.txt"
+adb -s "$SERVER" shell pidof "$PKG"
+probe wifi-reconnect "$SERVER_IP"
+echo "QZ LAN regression passed on Android API $API"
