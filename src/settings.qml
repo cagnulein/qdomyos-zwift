@@ -3052,6 +3052,9 @@ import AndroidStatusBar 1.0
             property bool zwift_right_controller_only: false
             property bool fitshow_rower: false
             property string android_live_update_chip_metric: "Heart Rate"
+            property string volava_usb_serialport: ""
+            property int volava_usb_adc_high_resistance: 580
+            property int volava_usb_adc_low_resistance: 1820
 
         }
 
@@ -7912,6 +7915,98 @@ import AndroidStatusBar 1.0
                                 enabled: computrainerSerialPortTextField.dirty
                                 Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                 onClicked: { settings.computrainer_serialport = computrainerSerialPortTextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+                            }
+                        }
+                    }
+
+
+                    AccordionElement {
+                        id: volavaUsbBikeAccordion
+                        title: qsTr("Volava USB Bike Options")
+                        indicatRectColor: Material.color(Material.Grey)
+                        textColor: Material.color(Material.Yellow)
+                        color: Material.backgroundColor
+                        accordionContent: ColumnLayout {
+                            spacing: 0
+                            UiSettingsRow {
+                                spacing: 10
+                                Label {
+                                    Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+                                    id: labelvolavaUsbSerialPort
+                                    text: qsTr("Serial Port:")
+                                    wrapMode: window.labelWrap
+                                    Layout.fillWidth: true
+                                }
+                                SettingsTextField {
+                                    id: volavaUsbSerialPortTextField
+                                    Accessible.name: labelvolavaUsbSerialPort.text + " " + text
+                                    savedText: settings.volava_usb_serialport
+                                    horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
+                                    Layout.fillHeight: false
+                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                    //inputMethodHints: Qt.ImhFormattedNumbersOnly
+                                    onAccepted: { settings.volava_usb_serialport = text; window.settings_restart_to_apply = true; }
+                                    onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                }
+                                UiButton {
+                                    id: okvolavaUsbSerialPortButton
+                                    text: qsTr("OK")
+                                    enabled: volavaUsbSerialPortTextField.dirty
+                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                    onClicked: { settings.volava_usb_serialport = volavaUsbSerialPortTextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+                                }
+                            }
+                            UiSettingsRow {
+                                spacing: 10
+                                Label {
+                                    Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+                                    text: qsTr("ADC at minimum resistance:")
+                                    wrapMode: window.labelWrap
+                                    Layout.fillWidth: true
+                                }
+                                SettingsNumberField {
+                                    id: volavaAdcLow
+                                    Accessible.name: qsTr("ADC at minimum resistance:") + " " + text
+                                    decimals: 0
+                                    minimum: settings.volava_usb_adc_high_resistance + 1
+                                    maximum: 9999
+                                    savedText: settings.volava_usb_adc_low_resistance
+                                    horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
+                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                    onAccepted: if (valid) { settings.volava_usb_adc_low_resistance = value; window.settings_restart_to_apply = true; }
+                                }
+                                UiButton {
+                                    text: qsTr("OK")
+                                    enabled: volavaAdcLow.valid && volavaAdcLow.dirty
+                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                    onClicked: { settings.volava_usb_adc_low_resistance = volavaAdcLow.value; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+                                }
+                            }
+                            UiSettingsRow {
+                                spacing: 10
+                                Label {
+                                    Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+                                    text: qsTr("ADC at maximum resistance:")
+                                    wrapMode: window.labelWrap
+                                    Layout.fillWidth: true
+                                }
+                                SettingsNumberField {
+                                    id: volavaAdcHigh
+                                    Accessible.name: qsTr("ADC at maximum resistance:") + " " + text
+                                    decimals: 0
+                                    minimum: 0
+                                    maximum: settings.volava_usb_adc_low_resistance - 1
+                                    savedText: settings.volava_usb_adc_high_resistance
+                                    horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
+                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                    onAccepted: if (valid) { settings.volava_usb_adc_high_resistance = value; window.settings_restart_to_apply = true; }
+                                }
+                                UiButton {
+                                    text: qsTr("OK")
+                                    enabled: volavaAdcHigh.valid && volavaAdcHigh.dirty
+                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                    onClicked: { settings.volava_usb_adc_high_resistance = volavaAdcHigh.value; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+                                }
                             }
                         }
                     }
