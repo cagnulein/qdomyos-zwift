@@ -22,6 +22,8 @@ cleanup() {
   for serial in "$SERVER" "$CLIENT"; do
     timeout 20 adb -s "$serial" logcat -d > "$WORK/$serial-logcat.txt" 2>&1
     timeout 10 adb -s "$serial" shell ip addr > "$WORK/$serial-addresses.txt" 2>&1
+    timeout 10 adb -s "$serial" shell ip route show table all > "$WORK/$serial-routes.txt" 2>&1
+    timeout 10 adb -s "$serial" shell dumpsys connectivity > "$WORK/$serial-connectivity.txt" 2>&1
     timeout 10 adb -s "$serial" emu kill >/dev/null 2>&1
   done
   exit "$rc"
@@ -116,8 +118,41 @@ test "$SERVER_IP" != "$CLIENT_IP" || { echo "Shared Wi-Fi requires distinct addr
 echo "QZ Wi-Fi: $SERVER_IP; independent client: $CLIENT_IP"
 # Check that the virtual LAN itself is working before attributing failures to QZ.
 adb -s "$CLIENT" shell ping -c 2 -W 3 "$SERVER_IP" | tee "$WORK/lan-ping.txt" || echo "ICMP unavailable; protocol test will check LAN connectivity"
-adb -s "$SERVER" install -g --no-streaming "$APK"
+# Preflight before installing QZ: independent native NSD advertiser and client.
+adb -s "$SERVER" install -g --no-streaming "$WORK/probe.apk"
 adb -s "$CLIENT" install -g --no-streaming "$WORK/probe.apk"
+TOKEN=$(openssl rand -hex 8)
+timeout 160 adb -s "$SERVER" shell am instrument -w -e mode preflight-server -e serverIp "$SERVER_IP" -e token "$TOKEN" "$PROBE/.LanProbe" > "$WORK/preflight-server.txt" 2>&1 &
+PREFLIGHT_PID=$!
+READY=0
+for attempt in $(seq 1 30); do
+  if grep -Fq "QZ_PREFLIGHT_READY $TOKEN" "$WORK/preflight-server.txt"; then READY=1; break; fi
+  if ! kill -0 "$PREFLIGHT_PID" 2>/dev/null; then break; fi
+  sleep 2
+done
+if [[ "$READY" != 1 ]]; then
+  cat "$WORK/preflight-server.txt"
+  echo "INFRASTRUCTURE_PREFLIGHT_FAIL: native Android NSD advertiser not ready"
+  exit 1
+fi
+if ! timeout 125 adb -s "$CLIENT" shell am instrument -w -e mode preflight-client -e serverIp "$SERVER_IP" -e token "$TOKEN" "$PROBE/.LanProbe" | tee "$WORK/preflight-client.txt"; then
+  echo "INFRASTRUCTURE_PREFLIGHT_FAIL: native Android client execution"
+  exit 1
+fi
+if ! grep -Fq 'QZ_PREFLIGHT_PASS: preflight-client' "$WORK/preflight-client.txt" || grep -Fq 'QZ_LAN_FAIL:' "$WORK/preflight-client.txt"; then
+  echo "INFRASTRUCTURE_PREFLIGHT_FAIL: native Android DNS-SD or TCP failed before QZ started"
+  exit 1
+fi
+if ! wait "$PREFLIGHT_PID"; then
+  cat "$WORK/preflight-server.txt"
+  echo "INFRASTRUCTURE_PREFLIGHT_FAIL: native Android server execution"
+  exit 1
+fi
+cat "$WORK/preflight-server.txt"
+grep -Fq 'QZ_PREFLIGHT_PASS: preflight-server' "$WORK/preflight-server.txt"
+if grep -Fq 'QZ_LAN_FAIL:' "$WORK/preflight-server.txt"; then exit 1; fi
+echo "INFRASTRUCTURE_PREFLIGHT_PASS: native Android DNS-SD and TCP peer-to-peer"
+adb -s "$SERVER" install -g --no-streaming "$APK"
 adb -s "$SERVER" shell settings put global hide_error_dialogs 1
 adb -s "$SERVER" shell settings put secure location_mode 3
 adb -s "$SERVER" shell cmd location set-location-enabled true || true
@@ -125,7 +160,7 @@ adb -s "$SERVER" shell appops set "$PKG" MANAGE_EXTERNAL_STORAGE allow || true
 # Follow the existing CI fake-device configuration; enable treadmill and both network services.
 cat > "$WORK/qz.conf" <<'CONF'
 [General]
-applewatch_fakedevice=true
+applewatch_fakedevice=false
 fakedevice_treadmill=true
 bluetooth_lastdevice_name=Fake
 skipLocationServicesDialog=true
@@ -151,7 +186,6 @@ probe() {
 probe initial "$SERVER_IP"
 # Use exactly the discovered ports, not hardcoded ones, on the same Android device.
 read -r WS_PORT DC_PORT < <(awk '$1=="QZ_PORTS" {print $2,$3;exit}' "$WORK/initial.txt")
-adb -s "$SERVER" install -g --no-streaming "$WORK/probe.apk"
 timeout 100 adb -s "$SERVER" shell am instrument -w -e mode loopback -e wsPort "$WS_PORT" -e dcPort "$DC_PORT" "$PROBE/.LanProbe" | tee "$WORK/loopback.txt"
 grep -Fq 'QZ_LAN_PASS: same-device IPv4 loopback protocols' "$WORK/loopback.txt"
 if grep -Fq 'QZ_LAN_FAIL:' "$WORK/loopback.txt"; then exit 1; fi
