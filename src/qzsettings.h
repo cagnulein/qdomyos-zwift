@@ -3591,6 +3591,9 @@ class QZSettings {
     static const QString android_live_update_chip_metric;
     static const QString default_android_live_update_chip_metric;
 
+    static const QString proform_treadmill_generic;
+    static constexpr bool default_proform_treadmill_generic = false;
+
     /**
      * @brief Write the QSettings values using the constants from this namespace.
      * @param showDefaults Optionally indicates if the default should be shown with the key.
