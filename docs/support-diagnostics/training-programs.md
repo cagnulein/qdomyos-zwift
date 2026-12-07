@@ -186,3 +186,23 @@
 
 - ERG target-power control and Free Ride simulation/gear control can use different command paths; a working ERG interval does not prove that the trainer exits ERG mode correctly.
 - In a confirmed short retest after a mode-transition correction, Free Ride gear changes affected resistance and ERG resumed in the following block. The **transition timing**, not merely the final gear number, was the decisive diagnostic evidence.
+
+## A structured treadmill workout changes speed and incline, but a target is skipped or delayed
+
+### Provide first
+
+- Exact treadmill model, QZ build and active driver; provide the short XML or other workout definition with the row durations and requested speed/incline values.
+- Identify the first failing transition, the previous and next targets, the measured speed and incline before and after the transition, and whether the console physically moved. If physical movement was not observed, say so rather than inferring it from a notification.
+- State whether the row changes both actuators, crosses zero incline, or changes speed alone. Report any manual Start, Pause, Resume or Stop action and its approximate time.
+
+### If still unclear
+
+- With the treadmill unoccupied, at the lowest safe speed and with the physical Stop and safety key accessible, use a short reproducible workout. Stop physically if movement is unexpected. Include a debug log covering the preceding row, failing row and next row; include the original workout file and final FIT if the recording or automatic summary is also affected.
+- Compare command issuance, FTMS acknowledgment, measured target confirmation, subsequent telemetry, and physical response. Record whether a target is held or only reported briefly, whether the next row supersedes an unconfirmed target, and whether a dependent speed/incline command was withheld.
+- Report whether the symptom occurs when increasing or decreasing speed, or during negative-to-positive incline changes. For test builds that intentionally sequence commands, measure the delay between the confirmed first target and the next command; do not assume the same sequence or timeout applies to all treadmills.
+
+### Why it matters
+
+- A successful FTMS acknowledgment or a transient target reading does not establish that the actuator reached and maintained the target. An unconfirmed first command can also delay a dependent second command.
+- A reviewed FIT3000 test reproduced an acknowledged incline target that reverted to its previous reading and prevented the next speed command; a subsequent test build completed the rows. The comparison distinguished row scheduling and target confirmation from the workout definition. Later changes to command ordering still required separate validation.
+- See [FTMS physical response intake](treadmill-controls.md#ftms-command-succeeds-but-only-speed-or-incline-responds-physically) for manual control comparisons; do not bypass target confirmation or safety controls to reproduce a fault.
