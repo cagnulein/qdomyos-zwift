@@ -1753,8 +1753,19 @@ void homeform::openFloatingWindowBrowser() {
             }
         }
     }
+    // Modern look: the theme of the app (light or dark, as the app is now) as the URL fragment, read by
+    // qz-theme-bridge.js, and floating-modern.css lays the page out for a browser window; empty in the classic
+    // look, so the page stays as it was
+    QString theme;
+    if (engine && !engine->rootObjects().isEmpty()) {
+        QObject *ui = engine->rootObjects().constFirst()->property("ui").value<QObject *>();
+        QVariant fragment;
+        if (ui && QMetaObject::invokeMethod(ui, "webThemeFragment", Q_RETURN_ARG(QVariant, fragment)))
+            theme = fragment.toString();
+    }
     QString url = "http://" + localipaddress::getIP(a).toString() + ":" +
-                  QString::number(settings.value("template_inner_QZWS_port", 6666).toInt()) + "/floating/floating.htm";
+                  QString::number(settings.value("template_inner_QZWS_port", 6666).toInt()) + "/floating/floating.htm" +
+                  theme;
     QDesktopServices::openUrl(url);
 }
 

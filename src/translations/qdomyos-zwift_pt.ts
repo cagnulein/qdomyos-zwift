@@ -2570,6 +2570,11 @@ Deseja atualizar as configurações do QZ?</translation>
         <translation>MARCHA +</translation>
     </message>
     <message>
+        <source>No connection to QZ</source>
+        <extracomment>Status chip over the metrics of the floating window opened in a web browser: the page has lost its connection to QZ (for example, QZ was closed), so the numbers shown are not live.</extracomment>
+        <translation>Sem conexão com o QZ</translation>
+    </message>
+    <message>
         <source>Select metrics to display</source>
         <translation>Selecione as métricas a exibir</translation>
     </message>

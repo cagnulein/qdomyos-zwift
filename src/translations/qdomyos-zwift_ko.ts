@@ -2582,6 +2582,11 @@ QZ 설정을 업데이트하시겠습니까?</translation>
         <translation>기어 +</translation>
     </message>
     <message>
+        <source>No connection to QZ</source>
+        <extracomment>Status chip over the metrics of the floating window opened in a web browser: the page has lost its connection to QZ (for example, QZ was closed), so the numbers shown are not live.</extracomment>
+        <translation>QZ 연결 안 됨</translation>
+    </message>
+    <message>
         <source>Select metrics to display</source>
         <translation>표시할 항목 선택</translation>
     </message>

@@ -2570,6 +2570,11 @@ QZの設定を更新しますか?</translation>
         <translation>ギア +</translation>
     </message>
     <message>
+        <source>No connection to QZ</source>
+        <extracomment>Status chip over the metrics of the floating window opened in a web browser: the page has lost its connection to QZ (for example, QZ was closed), so the numbers shown are not live.</extracomment>
+        <translation>QZ に接続されていません</translation>
+    </message>
+    <message>
         <source>Select metrics to display</source>
         <translation>表示する指標を選択</translation>
     </message>

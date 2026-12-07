@@ -2570,6 +2570,11 @@ Do you want to update QZ settings?</source>
         <translation>ПЕРЕДАЧА +</translation>
     </message>
     <message>
+        <source>No connection to QZ</source>
+        <extracomment>Status chip over the metrics of the floating window opened in a web browser: the page has lost its connection to QZ (for example, QZ was closed), so the numbers shown are not live.</extracomment>
+        <translation>Нет связи с QZ</translation>
+    </message>
+    <message>
         <source>Select metrics to display</source>
         <translation>Выберите показатели</translation>
     </message>

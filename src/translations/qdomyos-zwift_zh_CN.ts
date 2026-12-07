@@ -2570,6 +2570,11 @@ Do you want to update QZ settings?</source>
         <translation>档位 +</translation>
     </message>
     <message>
+        <source>No connection to QZ</source>
+        <extracomment>Status chip over the metrics of the floating window opened in a web browser: the page has lost its connection to QZ (for example, QZ was closed), so the numbers shown are not live.</extracomment>
+        <translation>未连接到 QZ</translation>
+    </message>
+    <message>
         <source>Select metrics to display</source>
         <translation>选择要显示的指标</translation>
     </message>

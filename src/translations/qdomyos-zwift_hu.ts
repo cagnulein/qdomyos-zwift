@@ -2566,6 +2566,11 @@ Szeretné frissíteni a QZ beállításait?</translation>
         <translation>FOKOZAT +</translation>
     </message>
     <message>
+        <source>No connection to QZ</source>
+        <extracomment>Status chip over the metrics of the floating window opened in a web browser: the page has lost its connection to QZ (for example, QZ was closed), so the numbers shown are not live.</extracomment>
+        <translation>Nincs kapcsolat a QZ-vel</translation>
+    </message>
+    <message>
         <source>Select metrics to display</source>
         <translation>Válassza ki a megjelenítendő mérőszámokat</translation>
     </message>

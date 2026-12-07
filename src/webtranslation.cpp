@@ -243,6 +243,8 @@ const WebTranslationEntry entries[] = {
     {"floating.clear", QT_TRANSLATE_NOOP("WebTranslations", "CLEAR")},
     {"floating.gearMinus", QT_TRANSLATE_NOOP("WebTranslations", "GEAR -")},
     {"floating.gearPlus", QT_TRANSLATE_NOOP("WebTranslations", "GEAR +")},
+    //: Status chip over the metrics of the floating window opened in a web browser: the page has lost its connection to QZ (for example, QZ was closed), so the numbers shown are not live.
+    {"floating.noConnection", QT_TRANSLATE_NOOP("WebTranslations", "No connection to QZ")},
     {"floating.selectMetricsToDisplay", QT_TRANSLATE_NOOP("WebTranslations", "Select metrics to display")},
     {"floating.selectMetrics", QT_TRANSLATE_NOOP("WebTranslations", "Select Metrics")},
     {"floating.fullControls", QT_TRANSLATE_NOOP("WebTranslations", "Full Controls")},

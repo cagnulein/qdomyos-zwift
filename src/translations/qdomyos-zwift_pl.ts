@@ -2582,6 +2582,11 @@ Zaktualizować ustawienia QZ?</translation>
         <translation>BIEG +</translation>
     </message>
     <message>
+        <source>No connection to QZ</source>
+        <extracomment>Status chip over the metrics of the floating window opened in a web browser: the page has lost its connection to QZ (for example, QZ was closed), so the numbers shown are not live.</extracomment>
+        <translation>Brak połączenia z QZ</translation>
+    </message>
+    <message>
         <source>Select metrics to display</source>
         <translation>Wybierz wskaźniki do wyświetlenia</translation>
     </message>

@@ -2566,6 +2566,11 @@ Vil du oppdatere QZ-innstillingene?</translation>
         <translation>GIR +</translation>
     </message>
     <message>
+        <source>No connection to QZ</source>
+        <extracomment>Status chip over the metrics of the floating window opened in a web browser: the page has lost its connection to QZ (for example, QZ was closed), so the numbers shown are not live.</extracomment>
+        <translation>Ingen tilkobling til QZ</translation>
+    </message>
+    <message>
         <source>Select metrics to display</source>
         <translation>Velg måleverdier som skal vises</translation>
     </message>
