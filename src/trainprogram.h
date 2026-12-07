@@ -170,9 +170,7 @@ class trainprogram : public QObject {
     bool heartRateProgramActive() const;
     int inheritedHeartRateZone() const;
     bool heartRateOverride(heartRateTarget &target);
-    bool setHeartRateOverride(const heartRateTarget &target);
-    void clearHeartRateOverride() { heartRateOverrideStep = -1; }
-    bool advanceLapButtonStep();
+    bool setHeartRateOverride(const heartRateTarget &target);    bool advanceLapButtonStep();
     static int firstBlockingLapButtonRow(const QList<trainrow> &rows, int currentStep, int candidateStep);
     static int firstBlockingTransitionRow(const QList<trainrow> &rows, int currentStep, int candidateStep);
     static bool shouldSendGpxInclination(double lastSentInclination, double nextInclination, double filter);

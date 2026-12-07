@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 
 #include "trainprogram.h"
+#include "Tools/testsettings.h"
 
 // Effective heart-rate target: step, runtime state of the workout and settings (PR 5119 review).
 
@@ -298,6 +299,11 @@ TEST(HeartRateTarget, InactiveProgramIgnoresStepAndOverride) {
 }
 
 TEST(HeartRateTarget, StepOverrideNeedsARunningProgramAndRestartDropsIt) {
+    // Own empty settings: the trainprogram constructor reads them (zwift_username).
+    TestSettings settings{QStringLiteral("QZTests"), QStringLiteral("HeartRateTarget")};
+    settings.activate();
+    settings.qsettings.clear();
+
     heartRateTarget off;
     off.kind = heartRateTarget::Off;
     heartRateTarget read;
