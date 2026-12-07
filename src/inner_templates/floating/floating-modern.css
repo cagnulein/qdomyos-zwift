@@ -385,7 +385,7 @@ html.modern.browser .qz-fullscreen svg {
   margin: 0 auto;
 }
 
-/* no connection to QZ (the socket closed): a chip over the tiles, the values greyed */
+/* no connection to QZ (the socket closed, or a ping unanswered): a chip over the tiles, the values greyed */
 html.modern .qz-offline {
   display: none;
 }
