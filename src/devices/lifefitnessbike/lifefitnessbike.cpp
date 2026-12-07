@@ -2,6 +2,7 @@
 #include "devices/lifefitnesstreadmill/lifefitnesstreadmill.h"
 #include "qzsettings.h"
 #include <QSettings>
+#include <QDebug>
 #include <QtEndian>
 #include <cmath>
 
@@ -273,11 +274,11 @@ uint16_t lifefitnessbike::watts() { return quint16(qBound(0.0, m_watt.value(), 6
 void lifefitnessbike::receiveData(const QByteArray &value) {
     const auto d = parseIndoorBikeData(value);
     if (!d.valid) { qDebug() << "Life Fitness bike: truncated Indoor Bike Data"; return; }
-    lastData.restart();
+    lastData.start();
     QSettings settings;
     if (d.hasSpeed) {
         const double seconds = lastSpeedSample.isValid() ? qMin(5.0, lastSpeedSample.elapsed() / 1000.0) : 0.0;
-        lastSpeedSample.restart();
+        lastSpeedSample.start();
         if (!reportedDistance && !d.hasDistance) Distance += d.speed * seconds / 3600.0;
         Speed = d.speed;
     }
