@@ -1,5 +1,6 @@
 #ifndef HOMEFORM_H
 #define HOMEFORM_H
+#include <QPointer>
 
 #include "PathController.h"
 #include "bluetooth.h"
@@ -949,6 +950,8 @@ public:
     Q_INVOKABLE void keyboardPlus(const QString &name) { Plus(name); }
     Q_INVOKABLE void keyboardMinus(const QString &name) { Minus(name); }
     Q_INVOKABLE void keyboardLargeButton(const QString &name) { LargeButton(name); }
+    Q_INVOKABLE void steeringButtonPressed(const QString &name, bool pressed);
+    Q_INVOKABLE void releaseSteeringButtons();
     Q_INVOKABLE bool handleKeyboardShortcut(const QString &sequence);
     Q_INVOKABLE void setNativeShortcutCaptureSuspended(bool suspended) {
         m_nativeShortcutCaptureSuspended = suspended;
@@ -1165,6 +1168,15 @@ public:
     DataObject *gears;
     DataObject *biggearsPlus;
     DataObject *biggearsMinus;
+    DataObject *steeringLeftButton;
+    DataObject *steeringRightButton;
+    DataObject *navigationLeftButton;
+    DataObject *navigationRightButton;
+    bool navigationLeftPressed = false;
+    bool navigationRightPressed = false;
+    bool steeringLeftPressed = false;
+    bool steeringRightPressed = false;
+    QPointer<bike> steeringButtonBike;
     DataObject *remaningTimeTrainingProgramCurrentRow;
     DataObject *nextRows;
     DataObject *mets;

@@ -54,6 +54,8 @@ public:
     void stop();
     void handleGearUp(bool pressed = true);
     void handleGearDown(bool pressed = true);
+    void sendSteering(Action direction, bool keyDown);
+    void sendNavigation(Action direction, bool keyDown);
     void syncGearValue(int targetGear);
 
 public slots:
@@ -86,7 +88,6 @@ private:
     static MyWhooshLink *s_instance;
 
     void sendAction(Action action, bool keyDown = true);
-    void sendSteering(Action direction, bool keyDown);
     void sendButtonStateMessage(const QList<QPair<quint8, quint8>> &actions);
     quint8 actionToButtonId(Action action) const;
     quint8 actionToButtonState(Action action, bool keyDown) const;

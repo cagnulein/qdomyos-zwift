@@ -49,6 +49,7 @@ class virtualbike : public virtualdevice {
             return lastDirconFTMSFrameReceived;
     }
     double currentGear();
+    void publishSteeringAngle();
 
     // FTMS BLE, DIRCON and the iOS bridge: in ERG with no app frame for 2 s the bike's last target is re-sent
     static bool resendLastTargetPower(qint64 lastFrame, qint64 now, bool ergMode);
@@ -72,6 +73,11 @@ class virtualbike : public virtualdevice {
     QLowEnergyService *serviceTacxCustom = nullptr;
     QLowEnergyService *serviceWattAtomBike = nullptr;
     QLowEnergyService *serviceZwiftPlayBike = nullptr;
+    bool steeringEnabled = false;
+    QLowEnergyService *serviceSteering = nullptr;
+    QLowEnergyServiceData serviceDataSteering;
+    QLowEnergyAdvertisingData steeringScanResponse;
+    void addSteeringService();
     QLowEnergyAdvertisingData advertisingData;
     QLowEnergyServiceData serviceDataHR;
     QLowEnergyServiceData serviceDataBattery;

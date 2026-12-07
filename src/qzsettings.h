@@ -2491,6 +2491,16 @@ class QZSettings {
     static const QString tile_biggears_order;
     static constexpr int default_tile_biggears_order = 54;
 
+    static const QString tile_steering_buttons_enabled;
+    static constexpr bool default_tile_steering_buttons_enabled = false;
+    static const QString tile_steering_buttons_order;
+    static constexpr int default_tile_steering_buttons_order = 98;
+
+    static const QString tile_navigation_buttons_enabled;
+    static constexpr bool default_tile_navigation_buttons_enabled = false;
+    static const QString tile_navigation_buttons_order;
+    static constexpr int default_tile_navigation_buttons_order = 96;
+
     static const QString domyostreadmill_notfmts;
     static constexpr bool default_domyostreadmill_notfmts = false;
 
