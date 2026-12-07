@@ -432,7 +432,12 @@
                 var bar = document.createElement('div');
                 bar.className = 'floating-actions';
                 var buttons = row.querySelectorAll('button');
-                for (var i = 0; i < buttons.length; i++) bar.appendChild(buttons[i]);
+                for (var i = 0; i < buttons.length; i++) {
+                  // the Close glyph U+1F5D9 shows as an empty box on Android (seen on Android 11); in the
+                  // classic look the row runs past the right edge and it is not seen, here it is: U+2715 instead
+                  if (buttons[i].getAttribute('onclick') === 'Close()') buttons[i].textContent = '✕';
+                  bar.appendChild(buttons[i]);
+                }
                 row.parentNode.removeChild(row);
                 table.parentNode.insertBefore(bar, table.nextSibling);
               })();
