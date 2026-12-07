@@ -55,6 +55,19 @@ assert s.count(old) == 1
 p.write_text(s.replace(old, new))
 PY
 
+# Recent iOS SDKs expose IOKit headers but mark desktop registry APIs
+# unavailable. Restrict both the header and machine UUID implementation to
+# macOS; iOS uses Qt's existing platform fallback.
+python3 - "$WORK/qtbase/src/corelib/global/qglobal.cpp" <<'PY'
+import pathlib, sys
+p = pathlib.Path(sys.argv[1])
+s = p.read_text()
+old = "#if defined(Q_OS_DARWIN) && __has_include(<IOKit/IOKitLib.h>)"
+new = "#if defined(Q_OS_MACOS) && __has_include(<IOKit/IOKitLib.h>)"
+assert s.count(old) == 2
+p.write_text(s.replace(old, new))
+PY
+
 # A fixed prefix lets the two CI jobs transfer/cache the SDK without relocating
 # qmake's generated metadata. A single SDK avoids the device/simulator arm64 collision.
 rm -rf "$PREFIX"
