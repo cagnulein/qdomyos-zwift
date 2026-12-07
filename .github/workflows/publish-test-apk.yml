@@ -104,11 +104,11 @@ jobs:
           grep -F 'certificate SHA-256 digest' signer.txt
           # Certificate of android-debug.apk in the nightly releases (main.yml
           # re-signs it with the CI signing key). The NordicTrack, FitPro and
-          # Peloton APKs keep the debug key of the runner, new in every run.
+          # Peloton APKs keep the debug key of the runner, new in every build.
           if grep -qF 'certificate SHA-256 digest: 154add7415a9d7635aa38c109939c8d08ee6ed7fdf0027b84bf7fcb0c8e50262' signer.txt; then
             echo "other_key=false" >> "$GITHUB_OUTPUT"
           else
-            echo "::warning::This APK is not signed with the key of the nightly android-debug.apk. Android will not install it over a QZ with another signature: the tester has to uninstall QZ first. The release notes say so."
+            echo "::warning::This APK is not signed with the key of the nightly android-debug.apk, so it does not install over an installed QZ: the tester has to uninstall QZ first. The release notes say so."
             echo "other_key=true" >> "$GITHUB_OUTPUT"
           fi
 
@@ -131,12 +131,15 @@ jobs:
 
           Last upload: $url
           Built by CI run $run_url. SHA-256: $sum"
+          backup="export your settings in QZ Settings with the down-arrow button, keep the .qzs file outside QZ, then uninstall QZ and install this APK."
           if [ "$OTHER_KEY" = "true" ]; then
-            notes="$notes
-
-          This APK is signed with a different key than the nightly APKs, so Android will not install it over an installed QZ: uninstall QZ first."
+            install="This APK is signed with a key of its own, so Android will not install it over an installed QZ: $backup"
+          else
+            install="Android installs this APK as an update over QZ from the nightly android-debug.apk. Over QZ with another signature (for example from Google Play) it does not: $backup"
           fi
           notes="$notes
+
+          $install
 
           The source code archives below are not the code of this build: see the CI run for it."
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
