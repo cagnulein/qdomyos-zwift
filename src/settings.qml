@@ -3054,6 +3054,7 @@ import AndroidStatusBar 1.0
             property string android_live_update_chip_metric: "Heart Rate"
             property bool proform_treadmill_generic: false
             property bool fitshow_bike_question: true
+            property bool sportplus_sp_mr_009_ie: false
 
         }
 
@@ -15989,6 +15990,15 @@ import AndroidStatusBar 1.0
                 color: Material.backgroundColor
                 accordionContent: ColumnLayout {
                     spacing: 0
+                    IndicatorOnlySwitch {
+                        text: "SportPlus SP-MR-009-iE"
+                        checked: settings.sportplus_sp_mr_009_ie
+                        Layout.fillWidth: true
+                        onClicked: {
+                            settings.sportplus_sp_mr_009_ie = checked;
+                            window.settings_restart_to_apply = true;
+                        }
+                    }
                     AccordionElement {
                         title: qsTr("PM3, PM4 Options")
                         indicatRectColor: Material.color(Material.Grey)

@@ -32,7 +32,7 @@
 class sportsplusrower : public rower {
     Q_OBJECT
   public:
-    sportsplusrower(bool noWriteResistance, bool noHeartService);
+    sportsplusrower(bool noWriteResistance, bool noHeartService, bool cardiofitRower = false);
     bool connected() override;
 
   private:
@@ -42,6 +42,7 @@ class sportsplusrower : public rower {
     void forceResistance(resistance_t requestResistance);
     void updateDisplay(uint16_t elapsed);
     void btinit(bool startTape);
+    bool updateCardiofitMetrics(const QByteArray &packet);
     void writeCharacteristic(uint8_t *data, uint8_t data_len, const QString &info, bool disable_log,
                              bool wait_for_response);
     uint16_t wattsFromResistance(double resistance);
@@ -55,6 +56,11 @@ class sportsplusrower : public rower {
 
     bool noWriteResistance = false;
     bool noHeartService = false;
+
+    const bool cardiofitRower;
+    int cardiofitStrokeCount = -1;
+    int cardiofitDistance = -1;
+    int cardiofitCalories = -1;
 
     uint8_t firstVirtualBike = 0;
     bool firstCharChanged = true;
