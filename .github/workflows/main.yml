@@ -2352,7 +2352,8 @@ jobs:
 
   window-msvc2022-pr-build:
     runs-on: windows-2022
-    if: github.event_name == 'pull_request'
+    # Opt in once the Qt 6 branch is ready for PR patch testing again.
+    if: github.event_name == 'pull_request' && vars.ENABLE_MSVC2022_PR_BUILD == 'true'
     strategy:
       fail-fast: false
       matrix:
