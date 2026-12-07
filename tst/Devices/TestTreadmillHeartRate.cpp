@@ -7,15 +7,19 @@
 #include <vector>
 
 #include "Tools/testsettings.h"
+#include "devices/cycleopsphantombike/cycleopsphantombike.h"
 #include "devices/lifefitnesstreadmill/lifefitnesstreadmill.h"
 #include "devices/shuaa5treadmill/shuaa5treadmill.h"
 #include "devices/solef80treadmill/solef80treadmill.h"
+#include "devices/tacxneo2/tacxneo2.h"
 #include "devices/technogymmyruntreadmill/technogymmyruntreadmill.h"
+#include "devices/ypooelliptical/ypooelliptical.h"
 #include "qzsettings.h"
 
-// Regression tests for the heart rate sources of treadmills that send their heart rate only in some packets and
-// set it through bluetoothdevice::updateHeartFromDeviceOrExternal(). A packet without a heart rate must not replace
-// a recent treadmill value with the external one (a watch, or 0 when there is no watch).
+// Regression tests for the heart rate sources of treadmills, bikes and ellipticals that send their heart rate only
+// in some packets and set it through bluetoothdevice::updateHeartFromDeviceOrExternal(). A packet without a heart
+// rate must not replace a recent device value with the external one (a watch, or 0 when there is no watch).
+// "Treadmill" in the names below stands for any of these devices.
 //
 // The external sources are read in bluetoothdevice::update_hr_from_external(), through JNI (Wear OS, Garmin on
 // Android) or HealthKit (Apple Watch, Garmin on iOS), which are not built on Linux. The test treadmill below stands
@@ -28,6 +32,8 @@ class TreadmillHeartRateTestAccess {
     template <class Device> static void feed(Device &device, const QBluetoothUuid &uuid, const QByteArray &packet) {
         device.processCharacteristic(uuid, packet);
     }
+    // As when the device name matches the FTMS elliptical setting: 0x2ACE packets are parsed one by one.
+    static void selectFtmsElliptical(ypooelliptical &device) { device.FTMS = true; }
 };
 
 namespace {
@@ -164,17 +170,79 @@ struct ShuaA5 {
     static Packet noHeart() { return {QBluetoothUuid((quint16)0x2ADA), QByteArray::fromHex("04")}; }
 };
 
+const QBluetoothUuid IndoorBikeData((quint16)0x2AD2);
+
+// FTMS Indoor Bike Data with only the heart rate field ("more data" set: no instantaneous speed); heart rate: bit 9.
+Packet indoorBikeDataHeart(uint8_t bpm) { return {IndoorBikeData, QByteArray::fromHex("0102") + QByteArray(1, char(bpm))}; }
+Packet indoorBikeDataNoHeart() { return {IndoorBikeData, QByteArray::fromHex("0100")}; }
+
+// Heart Rate Measurement of the heart rate service of the trainer (8-bit value). 140 is above 127: a signed char
+// read of the value would make it negative.
+Packet heartRateMeasurement(uint8_t bpm) {
+    return {QBluetoothUuid(QBluetoothUuid::HeartRateMeasurement), QByteArray(1, char(0)) + QByteArray(1, char(bpm))};
+}
+
+// Cycling Power Measurement: flags 0, power 100 W, no heart rate.
+Packet cyclingPower() {
+    return {QBluetoothUuid(QBluetoothUuid::CyclingPowerMeasurement), QByteArray::fromHex("00006400")};
+}
+
+struct CycleOpsPhantom {
+    using Device = cycleopsphantombike;
+    static const char *name() { return "CycleOpsPhantom"; }
+    static std::vector<HeartChannel> channels() {
+        return {{"IndoorBikeData2AD2", indoorBikeDataHeart, indoorBikeDataNoHeart},
+                {"HeartRateMeasurement2A37", heartRateMeasurement, nullptr}};
+    }
+    static Packet noHeart() { return cyclingPower(); }
+};
+
+struct TacxNeo2 {
+    using Device = tacxneo2;
+    static const char *name() { return "TacxNeo2"; }
+    static std::vector<HeartChannel> channels() {
+        return {{"IndoorBikeData2AD2", indoorBikeDataHeart, indoorBikeDataNoHeart},
+                {"HeartRateMeasurement2A37", heartRateMeasurement, nullptr}};
+    }
+    static Packet noHeart() { return cyclingPower(); }
+};
+
+// FTMS Cross Trainer Data (3 flag bytes) with instantaneous speed 0, power 100 W and the heart rate (bit 11). The
+// Ypoo parser needs two bytes after the speed, or it drops the packet as malformed.
+Packet ypooCrossTrainerHeart(uint8_t bpm) {
+    return {CrossTrainerData, QByteArray::fromHex("00090000006400") + QByteArray(1, char(bpm))};
+}
+Packet ypooCrossTrainerNoHeart() { return {CrossTrainerData, QByteArray::fromHex("00010000006400")}; }
+
+struct YpooElliptical {
+    using Device = ypooelliptical;
+    static const char *name() { return "YpooElliptical"; }
+    static std::vector<HeartChannel> channels() {
+        return {{"CrossTrainerData2ACE", ypooCrossTrainerHeart, ypooCrossTrainerNoHeart},
+                {"IndoorBikeData2AD2", indoorBikeDataHeart, indoorBikeDataNoHeart}};
+    }
+    static Packet noHeart() { return ypooCrossTrainerNoHeart(); }
+};
+
+// Device setup before the first packet; only the Ypoo elliptical needs one.
+template <class Device> void prepareDevice(Device &) {}
+void prepareDevice(ypooelliptical &device) { TreadmillHeartRateTestAccess::selectFtmsElliptical(device); }
+
 template <class Traits> class TreadmillHeartRateTest : public ::testing::Test {
   protected:
     TestSettings settings{QStringLiteral("QZTests"), QStringLiteral("TreadmillHeartRate")};
     // A new treadmill for each channel: a recent value from another channel must not hide a broken one.
     std::unique_ptr<HeartRateTestTreadmill<typename Traits::Device>> device{
         new HeartRateTestTreadmill<typename Traits::Device>()};
-    void fresh() { device.reset(new HeartRateTestTreadmill<typename Traits::Device>()); }
+    void fresh() {
+        device.reset(new HeartRateTestTreadmill<typename Traits::Device>());
+        prepareDevice(static_cast<typename Traits::Device &>(*device));
+    }
 
     void SetUp() override {
         settings.qsettings.clear();
         settings.activate();
+        prepareDevice(static_cast<typename Traits::Device &>(*device));
     }
 
     void feed(const Packet &packet) { TreadmillHeartRateTestAccess::feed(*device, packet.uuid, packet.value); }
@@ -190,10 +258,28 @@ class TreadmillNames {
     template <class Traits> static std::string GetName(int) { return Traits::name(); }
 };
 
-using Treadmills = ::testing::Types<LifeFitness, TechnogymMyRun, SoleF80, ShuaA5>;
+using Treadmills = ::testing::Types<LifeFitness, TechnogymMyRun, SoleF80, ShuaA5, CycleOpsPhantom, TacxNeo2,
+                                    YpooElliptical>;
 TYPED_TEST_SUITE(TreadmillHeartRateTest, Treadmills, TreadmillNames);
 
+using YpooHeartRateTest = TreadmillHeartRateTest<YpooElliptical>;
+
 } // namespace
+
+// --- Ypoo elliptical: 0xFF is "heart rate not available" in both FTMS packets ---
+
+TEST_F(YpooHeartRateTest, UnavailableHeartRateKeepsTheRecentValueThenFallsBack) {
+    for (const HeartChannel &channel : YpooElliptical::channels()) {
+        fresh();
+        device->externalHeart = 110;
+        feed(channel.packet(140));
+        feed(channel.packet(0xFF));
+        EXPECT_DOUBLE_EQ(heart(), 140) << channel.name;
+        expire();
+        feed(channel.packet(0xFF));
+        EXPECT_DOUBLE_EQ(heart(), 110) << channel.name;
+    }
+}
 
 // --- Treadmill heart rate in each channel that carries it ---
 
