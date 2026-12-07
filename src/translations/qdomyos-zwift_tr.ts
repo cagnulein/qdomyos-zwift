@@ -4744,6 +4744,16 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a bike can still be set
 Hayır: QZ cihazı koşu bandı olarak tutar ve bir daha sormaz (bisiklet yine elle ayarlanabilir: &quot;Fitplus bisiklet seçenekleri&quot; bölümündeki &quot;Fit Plus bisiklet&quot;).</translation>
     </message>
     <message>
+        <source>This FitShow device looks like a rower. Is it a rower?</source>
+        <translation>Bu FitShow cihazı bir kürek makinesine benziyor. Bu bir kürek makinesi mi?</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;FitShow Rower&quot; and closes, open it again to connect to it as a rower.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be set by hand: &quot;FitShow Rower&quot; in Rower Options).</source>
+        <translation>Evet: QZ &quot;FitShow kürek makinesi&quot; ayarını açar ve kapanır; cihaza kürek makinesi olarak bağlanmak için QZ&apos;yi yeniden açın.
+Hayır: QZ cihazı koşu bandı olarak tutar ve bir daha sormaz (kürek makinesi yine elle ayarlanabilir: &quot;Kürek makinesi seçenekleri&quot; bölümündeki &quot;FitShow kürek makinesi&quot;).</translation>
+    </message>
+    <message>
         <source>You are already connected to Peloton. Do you want to log out?</source>
         <translation>Peloton&apos;a zaten bağlısınız. Çıkış yapılsın mı?</translation>
     </message>

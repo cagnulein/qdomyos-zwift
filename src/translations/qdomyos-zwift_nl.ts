@@ -4744,6 +4744,16 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a bike can still be set
 Nee: QZ houdt het als loopband en vraagt het niet opnieuw (een fiets kun je nog steeds handmatig instellen: ‘Fit Plus-fiets’ in ‘Fitplus-fietsopties’).</translation>
     </message>
     <message>
+        <source>This FitShow device looks like a rower. Is it a rower?</source>
+        <translation>Dit FitShow-apparaat lijkt een roeitrainer. Is het een roeitrainer?</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;FitShow Rower&quot; and closes, open it again to connect to it as a rower.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be set by hand: &quot;FitShow Rower&quot; in Rower Options).</source>
+        <translation>Ja: QZ schakelt ‘FitShow-roeitrainer’ in en sluit af; open QZ opnieuw om er als roeitrainer verbinding mee te maken.
+Nee: QZ houdt het als loopband en vraagt het niet opnieuw (een roeitrainer kun je nog steeds handmatig instellen: ‘FitShow-roeitrainer’ in ‘Roeitraineropties’).</translation>
+    </message>
+    <message>
         <source>You are already connected to Peloton. Do you want to log out?</source>
         <translation>Je bent al verbonden met Peloton. Wil je uitloggen?</translation>
     </message>

@@ -747,6 +747,17 @@ class homeform : public QObject {
             settings.setValue(QZSettings::fitshow_bike_question, false);
         qDebug() << "fitshowBikeAnswer" << isBike;
     }
+    // an FS- device whose advertisement says it is a rower: ask instead of switching
+    void requestFitshowRowerQuestion() { emit fitshowRowerQuestionRequested(); }
+    // the answer: Yes enables the FitShow rower, No turns the question off for good
+    Q_INVOKABLE void fitshowRowerAnswer(bool isRower) {
+        QSettings settings;
+        if (isRower)
+            settings.setValue(QZSettings::fitshow_rower, true);
+        else
+            settings.setValue(QZSettings::fitshow_rower_question, false);
+        qDebug() << "fitshowRowerAnswer" << isRower;
+    }
     // Wahoo trainer at its first connection: true while QZ waits for the answer to the wheel circumference
     // question (asks it once per session), false when it is answered or was never needed
     bool wahooWheelQuestionPending();
@@ -1664,6 +1675,7 @@ public:
     void toastRequestedChanged(QString value);
     void restartToApplyRequested(QString message);
     void fitshowBikeQuestionRequested();
+    void fitshowRowerQuestionRequested();
     void stravaUploadRequestedChanged(bool value);
     void garminMfaRequestedChanged(bool value);
     void garminWorkoutPromptRequestedChanged(bool value);

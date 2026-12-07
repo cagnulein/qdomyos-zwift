@@ -4846,6 +4846,16 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a bike can still be set
 いいえ：QZはトレッドミルとして扱い、今後は確認しません（バイクは手動でも設定できます：「Fitplusバイク設定」の「Fit Plusバイク接続有効化」）。</translation>
     </message>
     <message>
+        <source>This FitShow device looks like a rower. Is it a rower?</source>
+        <translation>このFitShowデバイスはローイングマシンのようです。ローイングマシンですか？</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;FitShow Rower&quot; and closes, open it again to connect to it as a rower.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be set by hand: &quot;FitShow Rower&quot; in Rower Options).</source>
+        <translation>はい：QZは「FitShow ローイングマシン」を有効にして終了します。もう一度開くとローイングマシンとして接続します。
+いいえ：QZはトレッドミルとして扱い、今後は確認しません（ローイングマシンは手動でも設定できます：「ローイング（ボート漕ぎ）設定」の「FitShow ローイングマシン」）。</translation>
+    </message>
+    <message>
         <source>You are already connected to Peloton. Do you want to log out?</source>
         <translation>Pelotonにすでに接続されています。ログアウトしますか？</translation>
     </message>

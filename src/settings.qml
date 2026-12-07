@@ -3054,6 +3054,7 @@ import AndroidStatusBar 1.0
             property string android_live_update_chip_metric: "Heart Rate"
             property bool proform_treadmill_generic: false
             property bool fitshow_bike_question: true
+            property bool fitshow_rower_question: true
 
         }
 

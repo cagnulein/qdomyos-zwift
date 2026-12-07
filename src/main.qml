@@ -1425,6 +1425,17 @@ ApplicationWindow {
         visible: false
     }
 
+    // an FS- device whose advertisement says it is a rower (fitshowtreadmill::serviceScanDone): ask before switching
+    MessageDialog {
+        id: popupFitshowRowerQuestion
+        text: qsTr("This FitShow device looks like a rower. Is it a rower?")
+        informativeText: qsTr("Yes: QZ enables \"FitShow Rower\" and closes, open it again to connect to it as a rower.\nNo: QZ keeps it as a treadmill and won't ask again (a rower can still be set by hand: \"FitShow Rower\" in Rower Options).")
+        buttons: (MessageDialog.Yes | MessageDialog.No)
+        onYesClicked: { rootItem.fitshowRowerAnswer(true); Qt.callLater(Qt.quit); }
+        onNoClicked: { rootItem.fitshowRowerAnswer(false); this.visible = false; }
+        visible: false
+    }
+
     Connections {
         target: rootItem
         ignoreUnknownSignals: true
@@ -1433,6 +1444,7 @@ ApplicationWindow {
             popupRestartAppDetected.visible = true;
         }
         function onFitshowBikeQuestionRequested() { popupFitshowBikeQuestion.visible = true; }
+        function onFitshowRowerQuestionRequested() { popupFitshowRowerQuestion.visible = true; }
     }
 
     UiMessageDialog {

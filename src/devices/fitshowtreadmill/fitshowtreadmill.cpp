@@ -951,6 +951,18 @@ void fitshowtreadmill::askFitshowBikeQuestion(const QString &reason) {
         homeform::singleton()->requestFitshowBikeQuestion();
 }
 
+void fitshowtreadmill::askFitshowRowerQuestion() {
+    QSettings settings;
+    if (fitshowRowerQuestionAsked ||
+        settings.value(QZSettings::fitshow_rower, QZSettings::default_fitshow_rower).toBool() ||
+        !settings.value(QZSettings::fitshow_rower_question, QZSettings::default_fitshow_rower_question).toBool())
+        return;
+    fitshowRowerQuestionAsked = true;
+    qDebug() << "FitShow advertisement says it is a rower - asking whether it is a rower";
+    if (homeform::singleton())
+        homeform::singleton()->requestFitshowRowerQuestion();
+}
+
 void fitshowtreadmill::serviceScanDone(void) {
     emit debug(QStringLiteral("serviceScanDone"));
 
@@ -969,7 +981,8 @@ void fitshowtreadmill::serviceScanDone(void) {
 
     // FitShow bikes use FS- names too, so don't switch on our own: ask the user once per session; No turns the
     // question off for good. The module says in its advertisement whether it is a treadmill, a bike or a rower:
-    // ask only when it says bike, never when it says any other type (treadmill, elliptical, rower, ...). Without
+    // ask about a bike only when it says bike, about a rower only when it says rower (below), never for any other
+    // type (treadmill, elliptical, ...). Without
     // that data (no manufacturer data in the advertisement) fall back to FTMS Indoor Bike Data (2AD2), which some
     // FitShow treadmills expose as well.
     int advertisedType = FITSHOW_TYPE_UNKNOWN;
@@ -983,6 +996,10 @@ void fitshowtreadmill::serviceScanDone(void) {
         qDebug() << "FitShow advertised type" << advertisedType;
         if (fitshowAdvertisedTypeIsBike(advertisedType))
             askFitshowBikeQuestion(QStringLiteral("FitShow advertisement says it is a bike"));
+        // FitShow rowers end up here too unless "FitShow Rower" is on: the same question, only from the
+        // advertisement (no fallback when the type is unknown)
+        else if (fitshowAdvertisedTypeIsRower(advertisedType))
+            askFitshowRowerQuestion();
     }
     if (fs_connected && !fitshowBikeQuestionAsked && advertisedType == FITSHOW_TYPE_UNKNOWN) {
         gattFTMSProbeService = m_control->createServiceObject(QBluetoothUuid((quint16)0x1826));

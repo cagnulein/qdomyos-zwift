@@ -4652,6 +4652,16 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a bike can still be set
 Tidak: QZ tetap memperlakukannya sebagai treadmill dan tidak akan bertanya lagi (sepeda masih bisa diatur manual: &quot;Fit Plus Bike&quot; di Fitplus Bike Options).</translation>
     </message>
     <message>
+        <source>This FitShow device looks like a rower. Is it a rower?</source>
+        <translation>Perangkat FitShow ini tampaknya mesin dayung. Apakah ini mesin dayung?</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;FitShow Rower&quot; and closes, open it again to connect to it as a rower.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be set by hand: &quot;FitShow Rower&quot; in Rower Options).</source>
+        <translation>Ya: QZ mengaktifkan &quot;Mesin dayung FitShow&quot; lalu keluar; buka lagi untuk menyambung ke perangkat sebagai mesin dayung.
+Tidak: QZ tetap memperlakukannya sebagai treadmill dan tidak akan bertanya lagi (mesin dayung masih bisa diatur manual: &quot;Mesin dayung FitShow&quot; di Rower Options).</translation>
+    </message>
+    <message>
         <source>You are already connected to Peloton. Do you want to log out?</source>
         <translation type="unfinished"></translation>
     </message>

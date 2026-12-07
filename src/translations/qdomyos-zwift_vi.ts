@@ -4652,6 +4652,16 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a bike can still be set
 Không: QZ giữ thiết bị là máy chạy bộ và sẽ không hỏi lại (vẫn có thể đặt xe đạp thủ công: &quot;Fit Plus Bike&quot; trong Fitplus Bike Options).</translation>
     </message>
     <message>
+        <source>This FitShow device looks like a rower. Is it a rower?</source>
+        <translation>Thiết bị FitShow này có vẻ là máy chèo thuyền. Đây có phải là máy chèo thuyền không?</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;FitShow Rower&quot; and closes, open it again to connect to it as a rower.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be set by hand: &quot;FitShow Rower&quot; in Rower Options).</source>
+        <translation>Có: QZ bật &quot;Máy chèo thuyền FitShow&quot; rồi đóng lại; hãy mở lại để kết nối với thiết bị như một máy chèo thuyền.
+Không: QZ giữ thiết bị là máy chạy bộ và sẽ không hỏi lại (vẫn có thể đặt máy chèo thuyền thủ công: &quot;Máy chèo thuyền FitShow&quot; trong Rower Options).</translation>
+    </message>
+    <message>
         <source>You are already connected to Peloton. Do you want to log out?</source>
         <translation type="unfinished"></translation>
     </message>
