@@ -81,7 +81,7 @@ jobs:
         run: |
           set -euo pipefail
           if ! gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name "$ARTIFACT" --dir apk; then
-            echo "::error::Run $RUN_ID was not found, has no artifact '$ARTIFACT', or the artifact has expired. NordicTrack and FitPro APKs are built only by nightly and manual CI runs, Peloton APKs only by nightly runs."
+            echo "::error::Run $RUN_ID was not found, has no artifact '$ARTIFACT', or the artifact has expired. The Artifacts section of the run page lists what it built."
             exit 1
           fi
           count=$(find apk -type f -name '*.apk' | wc -l)
