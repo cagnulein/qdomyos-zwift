@@ -230,7 +230,9 @@ html.modern.browser #maintable tr {
   position: relative;
   display: grid;
   grid-template-columns: minmax(40px, auto) 1fr 1fr minmax(40px, auto);
-  grid-template-rows: auto 1fr auto;
+  /* the line of the average and the maximum keeps its height (its line-height below) in a tile without them
+     (GEARS, DISTANCE): the values and the -/+ of a row stay at one height */
+  grid-template-rows: auto 1fr minmax(18px, auto);
   align-items: center;
   margin: 4px;
   /* 16 at the sides as a Material 3 card, not 12 of Home.qml: there an icon stands before the name, here the
@@ -434,6 +436,8 @@ html.modern.browser #maintable td:nth-child(7) {
 html.modern.browser #maintable td:nth-child(4):not(.values),
 html.modern.browser #maintable td:nth-child(7) {
   font-size: 14px;
+  /* fixed, not "normal" (17 with Roboto, 19 with Segoe UI): the empty line of the tiles without them is as high */
+  line-height: 18px;
   color: var(--qz-muted);
   overflow: hidden;
   text-overflow: ellipsis;
