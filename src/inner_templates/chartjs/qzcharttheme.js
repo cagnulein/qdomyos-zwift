@@ -251,8 +251,10 @@
         var datasets = ((config.data && config.data.datasets) || []).filter(function (d) {
             return !d.hidden;
         });
-        // a value as the tooltip writes it, or the number rounded
-        function format(d, i, y) {
+        // a value as the tooltip writes it, or the number: a line of whole numbers (watts, heart
+        // rate, cadence) rounded down, as the text under the chart writes its averages, the others
+        // with one decimal, as the screen shows speed
+        function format(d, i, y, whole) {
             if (typeof tooltipLabel === 'function') {
                 try {
                     var text = tooltipLabel({ parsed: { x: i, y: y }, raw: y, dataset: d, dataIndex: i,
@@ -263,10 +265,13 @@
                     // the number below
                 }
             }
-            return String(Math.abs(y) >= 10 ? Math.round(y) : Math.round(y * 10) / 10);
+            return String(whole ? Math.floor(y) : Math.round(y * 10) / 10);
+        }
+        function put(text, key, value) {
+            return text.split(key).join(value);
         }
         var parts = [], end = 0, withData = 0;
-        datasets.forEach(function (d) {
+        datasets.forEach(function (d, index) {
             var data = d.qzValues || d.data || [];
             var name = textOf(d.label);
             var values = [];
@@ -282,40 +287,44 @@
             withData++;
             if (labels) {
                 var same = counted.length === values.length && counted.every(function (y) { return y === counted[0]; });
-                if (same && values.length > 1) {
-                    // a reference line (FTP): one value
-                    parts.push(format(d, 0, counted[0]));
+                if (same && values.length > 1 && index > 0) {
+                    // a reference line after the data (FTP): one value
+                    parts.push(format(d, 0, counted[0], true));
                     return;
                 }
                 var items = [];
                 values.forEach(function (y, i) {
                     if (y !== null && y !== 0)
-                        items.push(textOf(labels[i]) + ' – ' + format(d, i, y));
+                        items.push(textOf(labels[i]) + ' – ' + format(d, i, y, true));
                 });
                 parts.push(items.join(', '));
                 return;
             }
-            var sum = 0, peak = counted[0];
+            var whole = counted.every(function (y) { return y === Math.floor(y); });
+            var sum = 0, inverse = 0, peak = counted[0];
             counted.forEach(function (y) {
                 sum += y;
+                inverse += 1 / y;
                 if (reverse ? y < peak : y > peak)
                     peak = y;
             });
-            var summary = (reverse ? tr('chart.a11yAverageBest', 'average {avg}, best {best}')
-                                   : tr('chart.a11yAverageMax', 'average {avg}, max {max}'))
-                .replace('{avg}', format(d, 0, sum / counted.length))
-                .replace(reverse ? '{best}' : '{max}', format(d, 0, peak));
-            parts.push({ name: name, summary: summary });
-        });
-        // the name of a line only when more than one line has values
-        parts = parts.map(function (p) {
-            if (typeof p === 'string')
-                return p;
-            return withData > 1 && p.name ? p.name + ': ' + p.summary : p.summary;
+            // a chart where lower is better is a pace (time per distance): its average is the pace of
+            // the average speed, the harmonic mean, not the mean of the paces of the seconds
+            var avg = reverse ? counted.length / inverse : sum / counted.length;
+            // the page gives the average and the peak the text under the chart shows (watts, heart rate)
+            if (finite(d.qzAverage))
+                avg = d.qzAverage;
+            if (finite(d.qzMax))
+                peak = d.qzMax;
+            var summary = reverse ? tr('chart.a11yAverageBest', 'average {avg}, best {best}')
+                                  : tr('chart.a11yAverageMax', 'average {avg}, max {max}');
+            summary = put(summary, '{avg}', format(d, 0, avg, whole));
+            summary = put(summary, reverse ? '{best}' : '{max}', format(d, 0, peak, whole));
+            parts.push(datasets.length > 1 && name ? name + ': ' + summary : summary);
         });
         var head = [title];
         if (end > 0)
-            head.push(tr('chart.a11yDuration', 'duration {value}').replace('{value}', clock(end)));
+            head.push(put(tr('chart.a11yDuration', 'duration {value}'), '{value}', clock(end)));
         if (withData === 0)
             parts = [tr('chart.a11yNoData', 'no data')];
         return head.concat(parts).filter(function (s) { return s !== ''; }).join('. ');
@@ -334,6 +343,9 @@
     }
 
     window.qzChartTheme = {
+        // the text for VoiceOver and TalkBack of a chart whose redraw waits (off screen, dochart.js)
+        label: label,
+
         create: function (ctx, config) {
             var list = patches(config);
             var pal = palette();
@@ -351,6 +363,11 @@
             apply(config, list, pal);
             fullscreen('prepare', ctx.canvas, config.options);
             label(ctx.canvas, config);
+            // the raw values (dochart.js) were only for the summary: the chart keeps its datasets,
+            // and with them a whole session of points
+            ((config.data && config.data.datasets) || []).forEach(function (d) {
+                delete d.qzValues;
+            });
             var chart = new Chart(ctx, config);
             // Pages that recreate their chart drop the destroyed ones here
             charts = charts.filter(function (c) { return !!c.canvas; });
