@@ -1072,19 +1072,23 @@ void TemplateInfoSenderBuilder::followWebTheme(QObject *ui) {
 // A change of theme, accent or look (ui.webTheme of main.qml) while a page is open: "theme" to every page, as
 // floating.htm in a browser read its theme only when it loaded (the overlay is opened again by
 // homeform::floatingRestyle()). Sent only when the theme really changed: the binding of webTheme can give
-// the same object again
+// the same object again. Only to the web server: a TCP client template gets what its own template writes, not
+// the messages of the pages
 void TemplateInfoSenderBuilder::onWebThemeChanged() {
     QJsonValue theme = webTheme();
     QByteArray now = webThemeKey(theme);
     if (now == lastWebTheme)
         return;
     lastWebTheme = now;
+#ifdef Q_HTTPSERVER
     QJsonObject main;
     main[QStringLiteral("content")] = theme;
     main[QStringLiteral("msg")] = QStringLiteral("theme");
     QString out = QJsonDocument(main).toJson();
     for (TemplateInfoSender *sender : qAsConst(templateInfoMap))
-        sender->send(out);
+        if (qobject_cast<WebServerInfoSender *>(sender))
+            sender->send(out);
+#endif
 }
 
 void TemplateInfoSenderBuilder::onAppendActivityDescription(const QJsonValue &msgContent,
