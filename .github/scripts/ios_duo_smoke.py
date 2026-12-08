@@ -31,7 +31,7 @@ def run(*args, timeout=90):
     if result.stderr:
         print(result.stderr, file=sys.stderr, end="")
     if result.returncode:
-        raise RuntimeError(f"exit {result.returncode}: {' '.join(args)}\n{result.stdout}")
+        raise RuntimeError(f"exit {result.returncode}: {' '.join(args)}\n{result.stdout}\n{result.stderr}")
     return result.stdout.strip()
 
 
@@ -40,7 +40,17 @@ def sim(*args, timeout=90):
 
 
 def duo(*args):
-    return run(sys.executable, DUO, "-d", UDID, *args, timeout=120)
+    # Retry only transient controller operations; the actual posture,
+    # orientation, process and screenshot checks are unchanged.
+    attempts = 3 if args[0] in ("rotate", "elements") else 1
+    for attempt in range(attempts):
+        try:
+            return run(sys.executable, DUO, "-d", UDID, *args, timeout=120)
+        except (RuntimeError, subprocess.TimeoutExpired) as exc:
+            if attempt + 1 == attempts:
+                raise
+            print(f"retry {args[0]}: {exc}", flush=True)
+            time.sleep(3)
 
 
 def check_running(pid):
@@ -100,6 +110,7 @@ def test_look(look, modern):
                            "ui_modern": modern}, file)
         duo("close")
         duo("rotate", "portrait")
+        os.environ["SIMCTL_CHILD_QZ_DUO_SMOKE"] = "1"
         launched = sim("launch", f"--stdout={look_dir / 'stdout.txt'}",
                        f"--stderr={look_dir / 'stderr.txt'}", UDID, BID)
         match = re.search(r":\s*(\d+)\s*$", launched)
