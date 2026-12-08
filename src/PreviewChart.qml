@@ -25,9 +25,18 @@ ColumnLayout {
     // its surface), the page was laid out for a wrong width and opened zoomed in
     property bool pageShown: !window.ui.modern
     readonly property real offScreen: pageShown ? 0 : Screen.width + Screen.height
-    // A chart spread over the page (chartjs/chartfullscreen.js): the page tells it in its title. The
-    // app header folds away then (main.qml, headerToolbar.folded), as on the charts page
+    // A chart spread over the page (chartjs/chartfullscreen.js): the page tells it to QZ in a
+    // message. The app header folds away then (main.qml, headerToolbar.folded), as on the charts page
     property bool chartFullscreen: false
+
+    // Only the page shown takes it, as on the charts page (ChartJsTest.qml: why not the page title)
+    Connections {
+        target: rootItem
+        function onChartFullscreenChanged(fullscreen) {
+            if (column1.StackView.status === StackView.Active)
+                column1.chartFullscreen = fullscreen
+        }
+    }
 
     // The back key closes the spread chart first instead of the page, as on the charts page
     // (ChartJsTest.qml)
@@ -65,9 +74,6 @@ ColumnLayout {
         // still read it and sent its double tap to the button, which did nothing
         anchors.bottomMargin: closeButton.visible ? closeButton.height : 0
         visible: true
-        // Not on iOS: its web view (Qt 5.15.2) sends titleChanged only when a load ends. There the
-        // header stays and the toolbar arrow leaves the page; the chart folds by its own button
-        onTitleChanged: column1.chartFullscreen = title.indexOf("#fullscreen") >= 0
         onLoadingChanged: {
             if (loadRequest.errorString) {
                 console.error(loadRequest.errorString);

@@ -1631,6 +1631,8 @@ public:
     void androidDocumentPicked(QString kind, QUrl localUrl);
     // setAppLanguage() applied a new language
     void appLanguageChanged();
+    // a chart page (ChartJsTest.qml, PreviewChart.qml) spread a chart over the page or put it back
+    void chartFullscreenChanged(bool fullscreen);
     // a new history database was started and the workouts of a previous install may be
     // hidden in the QZ folder: QML asks whether to look for them (importFitFolder())
     void historyRecoveryOfferRequested();
