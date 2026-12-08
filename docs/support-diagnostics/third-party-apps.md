@@ -375,3 +375,22 @@ If a QZ option is suspected of changing the behavior, run separate short tests w
 - A successful connection or an acknowledged command does not establish that physical control works. A reference capture can distinguish an unsupported command format from incorrect scaling or a different control path.
 - In a reviewed comparison, a reference app used target-power commands even during a normal free ride and the machine responded in both directions, while the other control path could not reliably decrease resistance. Asking the actual ride mode was necessary to interpret the trace.
 - A working-app capture also helped investigate a proprietary device without Android access. Neither example implies that all machines use the same commands or that a new driver is already validated.
+
+## Steering works in the game, but the same buttons cannot select a route at a junction
+
+### Provide first
+
+- QZ build/platform, receiving app and version, and whether its OpenBikeControl/MyWhoosh Link connection is active.
+- Identify the exact physical button or QZ tile used, and distinguish lateral steering during a ride from choosing a direction at a junction. State whether each left/right action works in its intended context.
+- If testing separate navigation tiles, report whether they are visible and enabled in the installed build, and whether a press and release produce one selection rather than repeated input.
+
+### If still unclear
+
+- Test steering left/right on an ordinary ride and navigation left/right at a route-selection prompt, using the supported controls separately. Keep the existing working pairing and gearing configuration unchanged.
+- Capture a short QZ debug log spanning deliberate press/release events, their approximate times, and the corresponding game response. Check whether the appropriate steering or navigation action was sent; a functioning virtual trainer connection alone does not establish button-event delivery.
+- When comparing an experimental implementation, verify the installed revision and retest the previously working steering behavior as well as junction selection. Do not assume sending both actions together is supported by the receiving app.
+
+### Why it matters
+
+- QZ's OpenBikeControl implementation defines separate navigation and steering actions. Moving the rider laterally is not evidence that the game received a route-selection command.
+- A reviewed MyWhoosh test confirmed working steering while junction choices did not respond. Independent navigation tiles were supplied in a test build, but junction selection and release behavior remained to be verified.
