@@ -8,6 +8,8 @@
 
 import Foundation
 import HealthKit
+import UIKit
+import UserNotifications
 
 let SwiftDebug = swiftDebug()
 
@@ -181,11 +183,48 @@ extension WorkoutTracking {
 @available(iOS 17.0, *)
 extension WorkoutTracking: WorkoutTrackingProtocol {
     
+    // At launch: the Health sheet waits until the notifications question of the same launch is
+    // answered and the app is active again. Asked together with the system alerts of the launch,
+    // the sheet could close by itself ("Authorization session timed out") before the user,
+    // reading it with VoiceOver, could answer. The request at the start of a workout is unchanged
     @objc static func requestAuth() {
-        authorizeHealthKit()
+        // The notifications question is asked at launch (ios_app_delegate.mm, LocalNotificationHelper)
+        // and shown once per app, so this asks nothing new. Once the status is set, the completion
+        // comes at once (Apple documents this). Apple does not say when
+        // it comes while the question of the launch is still on screen, so the app being active is
+        // checked too (whenActive below)
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .badge, .sound]) { _, _ in
+            DispatchQueue.main.async {
+                whenActive { authorizeHealthKit(onlyIfNeeded: true) }
+            }
+        }
     }
-    
+
+    // Runs the block now if the app is active, otherwise once it becomes active again (a system
+    // alert, such as the motion one of the pedometer, makes it inactive while it is shown)
+    private static func whenActive(_ block: @escaping () -> Void) {
+        if UIApplication.shared.applicationState == .active {
+            block()
+            return
+        }
+        var observer: NSObjectProtocol?
+        observer = NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification,
+                                                          object: nil, queue: .main) { _ in
+            if let token = observer {
+                NotificationCenter.default.removeObserver(token)
+            }
+            // The token keeps this block, and the block keeps the token: let it go
+            observer = nil
+            block()
+        }
+    }
+
     @objc public static func authorizeHealthKit() {
+        authorizeHealthKit(onlyIfNeeded: false)
+    }
+
+    // onlyIfNeeded: ask only when the system would show the sheet (never answered, or new types)
+    private static func authorizeHealthKit(onlyIfNeeded: Bool) {
         if HKHealthStore.isHealthDataAvailable() {
             let infoToRead = Set([
                 HKSampleType.quantityType(forIdentifier: .stepCount)!,
@@ -259,13 +298,31 @@ extension WorkoutTracking: WorkoutTrackingProtocol {
                     ])
             }
             
-            DispatchQueue.main.async {
-                HKHealthStore().requestAuthorization(toShare: infoToShare, read: infoToRead) { (success, error) in
-                    if success {
-                        SwiftDebug.qtDebug("WorkoutTracking: Authorization healthkit success")
-                    } else if let error = error {
-                        SwiftDebug.qtDebug("WorkoutTracking: " + error.localizedDescription)
+            let request = {
+                DispatchQueue.main.async {
+                    HKHealthStore().requestAuthorization(toShare: infoToShare, read: infoToRead) { (success, error) in
+                        if success {
+                            SwiftDebug.qtDebug("WorkoutTracking: Authorization healthkit success")
+                        } else if let error = error {
+                            // The code too, to tell "Authorization session timed out" (the sheet
+                            // closed by itself) from the other errors in a log
+                            SwiftDebug.qtDebug("WorkoutTracking: " + error.localizedDescription
+                                               + " (code " + String((error as NSError).code) + ")")
+                        }
                     }
+                }
+            }
+            if !onlyIfNeeded {
+                request()
+                return
+            }
+            healthStore.getRequestStatusForAuthorization(toShare: infoToShare, read: infoToRead) { (status, error) in
+                if status == .shouldRequest {
+                    request()
+                } else {
+                    SwiftDebug.qtDebug("WorkoutTracking: no Health sheet needed at launch, status "
+                                       + String(status.rawValue)
+                                       + (error.map { " (" + $0.localizedDescription + ")" } ?? ""))
                 }
             }
             
