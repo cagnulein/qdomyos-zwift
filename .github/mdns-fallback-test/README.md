@@ -14,3 +14,7 @@ The historic negative and positive revisions are pinned so future merges cannot 
 ## Remaining work
 
 The existing two-Android-emulator LAN suite remains essential for QZWS/DirCon DNS-SD and real application TCP traffic. This harness does not execute Android JNI, Bionic, Android routing policy, actual cellular hardware, Ethernet-only vendor consoles, overlapping-subnet A-record logic, or a changing Wi-Fi address. It deliberately models the missing Qt interface and a successful wrong-interface send; it does not prove that the Samsung failure is reproduced verbatim. Validate #5830 on the Galaxy A15 with Wi-Fi and mobile data simultaneously enabled; add Android multi-network preflight and A-record coverage separately.
+
+## Android exploratory dual-network job
+
+The separate `android-mdns-multinet-test` job is initially gated to this PR branch, leaving the known-good baseline unchanged. The server emulator requests a cellular Network without binding QZ to it; native Android ConnectivityManager must report distinct Wi-Fi and cellular interfaces with IPv4 addresses. An independent native DNS-SD/TCP control runs while the request is held, followed by QZ startup and QZWS/DirCon checks. The network monitor must not observe loss of either transport. An unavailable cellular interface or failed preflight is an explicit infrastructure failure, not a pass. This does not force the original Qt enumeration defect, and NSD may cache answers; the Linux negative/positive control addresses the deterministic socket path separately.

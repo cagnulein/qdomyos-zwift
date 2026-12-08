@@ -5,7 +5,7 @@ REF="${1:?git revision required}"
 EXPECT="${2:?legacy or fallback required}"
 [[ "$EXPECT" == legacy || "$EXPECT" == fallback ]]
 ROOT="$PWD"
-WORK="$ROOT/mdns-fault-artifacts/$EXPECT"
+WORK="$ROOT/mdns-fault-artifacts/${3:-$EXPECT}"
 mkdir -p "$WORK/source" "$WORK/build"
 git archive "$REF" src/qmdnsengine/src/src src/qmdnsengine/src/include | tar -x -C "$WORK/source"
 SRC="$WORK/source/src/qmdnsengine/src"

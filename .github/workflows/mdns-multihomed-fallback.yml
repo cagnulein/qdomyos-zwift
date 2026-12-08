@@ -31,7 +31,7 @@ jobs:
       - name: Validate current checkout if fallback is present
         run: |
           if test -f src/qmdnsengine/src/src/android_multicast_wifi.h; then
-            bash .github/scripts/mdns_multihomed_fault_test.sh HEAD fallback
+            bash .github/scripts/mdns_multihomed_fault_test.sh HEAD fallback current
           else
             echo 'Current checkout predates Android fallback; historical controls run above.'
           fi
