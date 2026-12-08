@@ -22,27 +22,26 @@
 //           with the Anyrun app: no echo, then 02 51 08 59 03, see #646);
 //   53 0A - the Pause of the FitShow 5.6.0 and Merach 5.5.1.0 apps;
 //   53 03 - Stop, for controllers that ignore both (Blacklord, #5986).
-// Each Pause step is written at most twice, three ticks apart, and the status
-// is polled on the ticks in between. A paused status (8 or 10) received after
-// the Pause was written completes it before a second write, which matters if
-// a controller toggles Pause. The Merach T12 Pause (53 0A) keeps the ordinary
+// Each Pause step is written once and the status is polled on the next five
+// ticks: a second write of a Pause the controller already applied silently
+// could resume it if the command toggles. The echo of a written step, or a
+// paused status (10, or 8 in the short frame) answering a poll sent after the
+// write, completes the Pause. The Merach T12 Pause (53 0A) keeps the ordinary
 // policy and never becomes Stop. A later Start, Stop or a disconnect removes
 // the pending Pause from the queue (cancelPause()).
 class FitShowCommandQueue {
   public:
-    enum class Action { None, Write, PollStatus };
+    enum class Action { Wait, Write, PollStatus };
 
     struct Tick {
-        Action action = Action::None;
+        Action action = Action::Wait;
         std::vector<uint8_t> payload; // Write: payload without header/checksum/footer
         std::string info;             // Write: log label
         std::vector<std::string> log; // what the queue decided on this tick
         bool fellBackToStop = false;  // the Pause ladder turned into Stop on this tick
     };
 
-    static constexpr int TICKS_PER_COMMAND = 6;        // 3 writes, 2 ticks apart
-    static constexpr int PAUSE_FIRST_WRITE_TICK = 1;   // ladder step: write, poll, poll,
-    static constexpr int PAUSE_SECOND_WRITE_TICK = 4;  //              write, poll, poll
+    static constexpr int TICKS_PER_COMMAND = 6; // ordinary: 3 writes, 2 ticks apart; Pause step: 1 write, 5 polls
     static constexpr uint8_t CONTROL = 0x53;
     static constexpr uint8_t STATUS_POLL = 0x51;
 
@@ -102,11 +101,13 @@ class FitShowCommandQueue {
         const uint8_t par = body[1];
 
         if (cmd == STATUS_POLL) {
-            // Only a status polled after this Pause was written: a frame already
-            // in flight must not complete it, and a status never completes
-            // another command.
-            if (head.ladder && head.polledAfterWrite &&
-                (par == FITSHOW_STATUS_PAUSED || par == FITSHOW_STATUS_PAUSED_SHORT)) {
+            // Only a status read after this Pause was written: count frames from
+            // the second poll on, when the first poll after the write has gone
+            // out, so a reply already in flight cannot complete the Pause. A
+            // status never completes another command. Status 8 is known only
+            // from the short frame 02 51 08 59 03.
+            if (head.ladder && head.pollsSinceWrite >= 2 &&
+                (par == FITSHOW_STATUS_PAUSED || (par == FITSHOW_STATUS_PAUSED_SHORT && len == 2))) {
                 const std::string line = "FitShow Pause confirmed by status " + std::to_string(par) + " (" + head.info + ")";
                 removeHead();
                 return line;
@@ -163,17 +164,17 @@ class FitShowCommandQueue {
         Entry &head = m_queue.front();
         m_retry++;
         if (head.ladder) {
-            if (m_retry == PAUSE_FIRST_WRITE_TICK || m_retry == PAUSE_SECOND_WRITE_TICK) {
+            if (m_retry == 1) {
                 if (head.payload[1] == FITSHOW_CONTROL_PAUSE)
                     head.wrotePause06 = true;
                 else
                     head.wrotePause0A = true;
-                head.polledAfterWrite = false;
+                head.pollsSinceWrite = 0;
                 t.action = Action::Write;
                 t.payload = head.payload;
                 t.info = head.info;
             } else {
-                head.polledAfterWrite = true;
+                head.pollsSinceWrite++;
                 t.action = Action::PollStatus;
                 t.payload = {STATUS_POLL};
             }
@@ -203,7 +204,7 @@ class FitShowCommandQueue {
         std::string info;
         bool pause = false;  // removed by cancelPause()
         bool ladder = false; // standard Pause: status completes it, 53 0A and Stop on timeout
-        bool polledAfterWrite = false; // ladder: a status poll followed the latest Pause write
+        int pollsSinceWrite = 0; // ladder: status polls since the latest Pause write
         bool wrotePause06 = false;
         bool wrotePause0A = false;
     };

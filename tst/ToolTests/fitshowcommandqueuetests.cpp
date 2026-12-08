@@ -122,10 +122,19 @@ TEST(FitShowCommandQueue, FassiShortPausedStatusWithoutEchoCompletesPause) {
 TEST(FitShowCommandQueue, PausedStatusTenAlsoCompletesPause) {
     Queue q;
     q.enqueuePause(false);
-    EXPECT_EQ("W 53 06", tickOnce(q));
-    EXPECT_EQ("P", tickOnce(q));
+    EXPECT_EQ(std::vector<std::string>({"W 53 06", "P", "P"}), ticks(q, 3));
     receive(q, {0x51, 0x0a, 0x00, 0x00});
     EXPECT_FALSE(q.pausePending());
+}
+
+// Status 8 is known only from the short frame; in a full status frame it does
+// not complete the Pause.
+TEST(FitShowCommandQueue, StatusEightInFullFrameDoesNotCompletePause) {
+    Queue q;
+    q.enqueuePause(false);
+    EXPECT_EQ(std::vector<std::string>({"W 53 06", "P", "P"}), ticks(q, 3));
+    receive(q, {0x51, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00});
+    EXPECT_TRUE(q.pausePending());
 }
 
 TEST(FitShowCommandQueue, StaleStatusDoesNotCompletePause) {
@@ -137,20 +146,25 @@ TEST(FitShowCommandQueue, StaleStatusDoesNotCompletePause) {
     receive(q, {0x51, 0x0a}); // already in flight, before the next poll
     EXPECT_TRUE(q.pausePending());
     EXPECT_EQ("P", tickOnce(q));
-    receive(q, {0x51, 0x0a});
+    receive(q, {0x51, 0x0a}); // may still answer a poll sent before the Pause
+    EXPECT_TRUE(q.pausePending());
+    EXPECT_EQ("P", tickOnce(q));
+    receive(q, {0x51, 0x0a}); // the first poll after the write has gone out
     EXPECT_FALSE(q.pausePending());
 }
 
-TEST(FitShowCommandQueue, PauseIsWrittenAtMostTwicePerStepWithPollsBetween) {
+// A second 53 06 could resume a controller that toggles Pause, so each step is
+// written once and then only the status is polled.
+TEST(FitShowCommandQueue, PauseStepIsWrittenOnceThenPolled) {
     Queue q;
     q.enqueuePause(false);
-    EXPECT_EQ(std::vector<std::string>({"W 53 06", "P", "P", "W 53 06", "P", "P"}), ticks(q, 6));
+    EXPECT_EQ(std::vector<std::string>({"W 53 06", "P", "P", "P", "P", "P", "W 53 0a"}), ticks(q, 7));
 }
 
 TEST(FitShowCommandQueue, AlternativePauseAcknowledgedByEcho) {
     Queue q;
     q.enqueuePause(false);
-    ticks(q, 6); // 53 06 twice, no answer
+    ticks(q, 6); // 53 06 without an answer
     EXPECT_EQ("W 53 0a", tickOnce(q));
     receive(q, {0x53, 0x0a});
     EXPECT_FALSE(q.pausePending());
@@ -161,7 +175,7 @@ TEST(FitShowCommandQueue, AlternativePauseConfirmedByStatus) {
     Queue q;
     q.enqueuePause(false);
     ticks(q, 6);
-    EXPECT_EQ(std::vector<std::string>({"W 53 0a", "P"}), ticks(q, 2));
+    EXPECT_EQ(std::vector<std::string>({"W 53 0a", "P", "P"}), ticks(q, 3));
     receive(q, {0x51, 0x0a});
     EXPECT_FALSE(q.pausePending());
     EXPECT_FALSE(wroteCommand(ticks(q, 20), "53 03"));
@@ -189,8 +203,8 @@ TEST(FitShowCommandQueue, BlacklordFallsBackToStopAfterBothPauses) {
         if (fellBack)
             fallbackTick = i;
     }
-    EXPECT_EQ(std::vector<std::string>({"W 53 06", "P", "P", "W 53 06", "P", "P", "W 53 0a", "P", "P", "W 53 0a",
-                                        "P", "P", "W 53 03", "-", "W 53 03", "-", "W 53 03", "-", "P"}),
+    EXPECT_EQ(std::vector<std::string>({"W 53 06", "P", "P", "P", "P", "P", "W 53 0a", "P", "P", "P", "P", "P",
+                                        "W 53 03", "-", "W 53 03", "-", "W 53 03", "-", "P"}),
               wire);
     EXPECT_EQ(12, fallbackTick);
     EXPECT_TRUE(q.isEmpty());
