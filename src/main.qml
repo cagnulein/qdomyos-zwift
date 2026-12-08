@@ -1386,13 +1386,14 @@ ApplicationWindow {
             popupFolderRestore.visible = true
         }
         function onChangeOfdevice() {
-            window.equipmentConnected = window.ui.modern && rootItem.supportDeviceConnected()
+            window.equipmentConnected = rootItem.supportDeviceConnected()
         }
     }
 
-    // Modern look: equipment connected, for the header and the drawer, set by onChangeOfdevice
-    // above. Not rootItem.device: with no equipment its getter flips on every read to blink the
-    // Bluetooth icon of the home page, and one more binding reading it would stop the blinking
+    // Equipment connected, set by onChangeOfdevice above, for both looks: the header, the drawer
+    // and the Bluetooth card of the modern look, the Bluetooth label and the status line of the
+    // classic home page. Not rootItem.device: with no equipment its getter flips on every read to
+    // blink the Bluetooth icon of the home page, and one more binding reading it would stop the blinking
     property bool equipmentConnected: false
 
     // after a reinstall the training programs, GPX routes, settings files and profiles of the
