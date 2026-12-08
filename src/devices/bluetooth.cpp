@@ -1994,9 +1994,28 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                         b.name().toUpper().startsWith(QStringLiteral("KS-H")) ||
                         b.name().toUpper().startsWith(QStringLiteral("KS-F0")) ||
                         b.name().toUpper().startsWith(QStringLiteral("KS-BLC")) || // Walkingpad C2 #1672
+                        // KingSmith models on the same FE00 protocol, names from the KS Fit app model list
+                        b.name().toUpper().startsWith(QStringLiteral("KS-F1")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("KS-RS")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("KS-R1S")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("KS-SC-R1SA")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("KS-SC-R1SC")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("KS-SC-BR2G")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("KS-SCST-BR1A")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("KS-B12P")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("KS-STMK-BK12PF")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("KS-STMK-BKPF")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("KS-BDC2")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("KS-ZY-K15P")) ||
+                        !b.name().toUpper().compare(QStringLiteral("KS-S1")) || // kingsmithr1protreadmill RE version
                         b.name().toUpper().startsWith(
                             QStringLiteral("KS-BLR"))) && // Treadmill KingSmith WalkingPad R2 Pro KS-HCR1AA
                        !(b.name().toUpper().startsWith(QStringLiteral("KS-HD-Z1D"))) && // it's an FTMS one
+                       // FTMS KS-HD- treadmills go to horizontreadmill below
+                       !(b.name().toUpper().startsWith(QStringLiteral("KS-HD-")) &&
+                         deviceHasService(b, QBluetoothUuid((quint16)0x1826))) &&
+                       !b.name().toUpper().startsWith(QStringLiteral("KS-HT-")) && // FTMS rowers, see ftmsrower below
+                       !b.name().toUpper().startsWith(QStringLiteral("KS-H1")) && // KingSmith bike, no driver in QZ
                        // set by kingsmithr1protreadmill when the device has FTMS but not the KingSmith service
                        b.name().compare(ftms_treadmill, Qt::CaseInsensitive) &&
                        !kingsmithR1ProTreadmill &&
@@ -2280,6 +2299,38 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                         (b.name().toUpper().startsWith(QStringLiteral("KS-AP-"))) ||                        // Kingsmith WalkingPad R3 Hybrid+
                         (b.name().toUpper().startsWith(QStringLiteral("KS-NG-"))) ||                        // Kingsmith X218 / Walking Pad
                         (b.name().toUpper().startsWith(QStringLiteral("KS-ESP-"))) ||                       // KingSmith treadmill
+                        (b.name().toUpper().startsWith(QStringLiteral("KS-HD-")) &&
+                         deviceHasService(b, QBluetoothUuid((quint16)0x1826))) || // KingSmith FTMS, else kingsmithr1protreadmill
+                        // KingSmith FTMS treadmills and walking pads, names from the KS Fit app model list
+                        b.name().toUpper().startsWith(QStringLiteral("KS-NACH-X18F3")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("KS-NACH-X55")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("KS-NACH-ELPO")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("KS-NA-G2")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("KS-EW-MX16")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("KS-EW-Z1")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("KS-EW-ZC3")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("KS-EW-ZF3")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("KS-MD-Z1H")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("KS-MD-BX26K")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("KS-MD-BX26W")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("KS-DJ-ERS51RU")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("KS-DR-CLS460")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("KS-MST-X4")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("KS-K20S")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("KS-PB001")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("KS-K50S")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("KS-RT-C2")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("KS-SD-H1BF")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("KS-SD-H1MXBF")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("KS-SD-M1FUD")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("KS-SD-M2FUD")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("KS-SK-ZWORK")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("KS-SO-G15")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("KS-SO-Z1")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("KS-TM-BSS")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("KS-TM-H1")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("KS-TM-MT1")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("KS-TM-W1")) ||
                         (b.name().toUpper().startsWith(QStringLiteral("NOBLEPRO CONNECT")) && deviceHasService(b, QBluetoothUuid((quint16)0x1826))) || // FTMS
                         (b.name().toUpper().startsWith(QStringLiteral("TT8")) && deviceHasService(b, QBluetoothUuid((quint16)0x1826))) ||
                         (b.name().toUpper().startsWith(QStringLiteral("ST90")) && deviceHasService(b, QBluetoothUuid((quint16)0x1826))) ||
@@ -2311,7 +2362,9 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                         b.name().toUpper().startsWith(QStringLiteral("BODYCRAFT_")) ||                         // Bodycraft T850 Treadmill
                         (b.name().toUpper().startsWith(QStringLiteral("WT")) && b.name().length() == 5 && b.name().midRef(2).toInt() > 0) // WT treadmill (e.g. WT703)
                         ) &&
-                       !horizonTreadmill && !b.name().toUpper().startsWith(QStringLiteral("MRK-T12-")) && filter) {
+                       !horizonTreadmill && !b.name().toUpper().startsWith(QStringLiteral("MRK-T12-")) &&
+                       // KingSmith rowers: kingsmithr1protreadmill used to save them as ftms_treadmill
+                       !b.name().toUpper().startsWith(QStringLiteral("KS-HT-")) && filter) {
                 this->setLastBluetoothDevice(b);
                 this->stopDiscovery();
                 horizonTreadmill = new horizontreadmill(noWriteResistance, noHeartService);
@@ -2598,6 +2651,14 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
 						(b.name().toUpper().startsWith("T600E_")) ||
                         (b.name().toUpper().startsWith("SPEEDBIKE S2")) || // Maxxus Speedbike S2
 						(b.name().toUpper().startsWith("B56-")) || // Titan Life B56 bike
+                        // KingSmith FTMS bikes, names from the KS Fit app model list
+                        (b.name().toUpper().startsWith("KS-WT-BW1PI")) ||
+                        (b.name().toUpper().startsWith("KS-WT-BW1PW")) ||
+                        (b.name().toUpper().startsWith("KS-MD-BDC002")) ||
+                        (b.name().toUpper().startsWith("KS-MD-B08SW")) ||
+                        (b.name().toUpper().startsWith("KS-MD-B08SK")) ||
+                        (b.name().toUpper().startsWith("KS-MST-AI TECH")) ||
+                        (b.name().toUpper().startsWith("KS-TM-MRB1")) ||
                         ((b.name().toUpper().startsWith(QStringLiteral("HT")) && (b.name().length() == 10) &&
                           !ftms_bike.contains(QZSettings::default_ftms_bike))) ||
                         (b.name().toUpper().startsWith("ZUMO")) || (b.name().toUpper().startsWith("XS08-")) ||
@@ -2840,6 +2901,14 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                         b.name().toUpper().startsWith(QStringLiteral("H-181-")) ||
                         b.name().toUpper().startsWith(QStringLiteral("S4 COMMS")) ||
                         b.name().toUpper().startsWith(QStringLiteral("KS-WLT")) || // KS-WLT-W1
+                        // KingSmith FTMS rowers, names from the KS Fit app model list
+                        b.name().toUpper().startsWith(QStringLiteral("KS-HT-")) || // KS-HT-WMX-Ultra, -RS4, -WR3L, -Y3P
+                        b.name().toUpper().startsWith(QStringLiteral("KS-WM10")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("KS-ZJ-WM10PRO")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("KS-MK-WM10PRO")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("KS-JD-BRW01")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("KS-JD-KRW01")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("KS-MST-RW01")) ||
                         b.name().toUpper().startsWith(QStringLiteral("I-ROWER")) ||
                         b.name().toUpper().startsWith(QStringLiteral("FIT-RW-")) || // Sportstech PROwer (e.g. FIT-RW-5500)
                         b.name().toUpper().startsWith(QStringLiteral("YS_R1PLUS")) || // Yesoul R1 Plus
