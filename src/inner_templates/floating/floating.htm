@@ -458,20 +458,42 @@
       // window or the number of shown tiles changes (QZ hides tiles by its settings)
       // The zoom of the browser (Ctrl+/Ctrl-) must still work (WCAG 1.4.4): the scale is measured on the window
       // at the zoom the page was opened with, so Ctrl+ adds to it (fewer columns, larger tiles) instead of
-      // being undone by a narrower window. Ctrl+ changes devicePixelRatio and keeps the window as wide on the
-      // screen (innerWidth x devicePixelRatio); a move to a monitor with another Windows scale changes that width
-      // too and is not taken for a zoom. A zoom set before the page opened is not seen, the next ones are
+      // being undone by a narrower window. Ctrl+ changes devicePixelRatio, keeps the window as wide on the screen
+      // (innerWidth x devicePixelRatio) and leaves it on the same monitor. A move to a monitor with another
+      // Windows scale changes devicePixelRatio too, and a maximized window may keep its width: the monitor is
+      // told by the corner of its screen (screen.availLeft/availTop: the same under a zoom in Chrome and Safari,
+      // in Firefox times the ratio; w3c/csswg-drafts issue 399). Kept for the tab, so a reload of the page (a
+      // new theme in QZ) keeps it; a zoom set before the page first opened is not seen, the next ones are
       var actions = document.querySelector('.floating-actions');
       var scaleKey = '';
-      var person = 1; // the zoom of the browser since the page opened
-      var lastRatio = window.devicePixelRatio || 1;
-      var lastWide = window.innerWidth * lastRatio;
+      var zoomed = { person: 1 }; // person: the zoom of the browser since the page opened
+      function place(ratio) {
+        var s = window.screen || {};
+        return { ratio: ratio, wide: window.innerWidth * ratio, left: s.availLeft, top: s.availTop };
+      }
+      function sameScreen(a, b) {
+        if (a.left === b.left && a.top === b.top) return true;
+        return Math.abs(a.left * a.ratio - b.left * b.ratio) < 2 && Math.abs(a.top * a.ratio - b.top * b.ratio) < 2;
+      }
+      var kept = ''; // what sessionStorage holds: written only on a change
+      try { // sessionStorage may be refused (a private window, a page from a file)
+        kept = sessionStorage.getItem('qz-floating-zoom') || '';
+        var stored = JSON.parse(kept || 'null');
+        if (stored && stored.person > 0 && stored.last) zoomed = stored;
+      } catch (e) {}
+      if (!zoomed.last) zoomed.last = place(window.devicePixelRatio || 1);
       function scale() {
-        var ratio = window.devicePixelRatio || 1;
-        var wide = window.innerWidth * ratio;
-        if (ratio !== lastRatio && Math.abs(wide / lastWide - 1) < 0.03) person *= ratio / lastRatio;
-        lastRatio = ratio;
-        lastWide = wide;
+        var now = place(window.devicePixelRatio || 1);
+        var last = zoomed.last;
+        if (now.ratio !== last.ratio && Math.abs(now.wide / last.wide - 1) < 0.03 && sameScreen(now, last))
+          zoomed.person *= now.ratio / last.ratio;
+        zoomed.last = now;
+        var keep = JSON.stringify(zoomed);
+        if (keep !== kept) {
+          kept = keep;
+          try { sessionStorage.setItem('qz-floating-zoom', keep); } catch (e) {}
+        }
+        var person = zoomed.person;
         var shown = 0;
         for (var r = 0; r < table.rows.length; r++) if (table.rows[r].getClientRects().length) shown++;
         // no tile shown: the table is hidden under the Peloton question - the scale stays as it was, not
@@ -494,7 +516,8 @@
         else root.classList.remove('scaled');
         update(); // the values fit again in the font of .scaled (or without it)
       }
-      new MutationObserver(scale).observe(table, { attributes: true, subtree: true, attributeFilter: ['style'] });
+      // hidden: the table comes back after the Peloton question
+      new MutationObserver(scale).observe(table, { attributes: true, subtree: true, attributeFilter: ['style', 'hidden'] });
       scale();
 
       // No connection: the socket to QZ has closed (QZ closed or not reachable; main_ws_manager.js tries again
