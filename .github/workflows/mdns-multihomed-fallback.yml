@@ -1,0 +1,43 @@
+name: mDNS multihomed fallback fault injection
+on:
+  pull_request:
+    paths:
+      - 'src/qmdnsengine/**'
+      - 'src/localipaddress.*'
+      - '.github/mdns-fallback-test/**'
+      - '.github/scripts/mdns_multihomed_fault_test.sh'
+      - '.github/workflows/mdns-multihomed-fallback.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  multihomed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Linux Qt and namespace tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qtbase5-dev qt5-qmake iproute2
+      - name: Fetch fixed historical negative and positive controls
+        run: |
+          git fetch --no-tags --depth=1 origin 329c362b245ce82726c2882669f1a5861983fccc
+          git fetch --no-tags --depth=1 origin 22753a4e720d37cb4d74a1835c47744dd64db746
+      - name: Negative control without Android fallback
+        run: bash .github/scripts/mdns_multihomed_fault_test.sh 329c362b245ce82726c2882669f1a5861983fccc legacy
+      - name: Positive control with exact #5830 head
+        run: bash .github/scripts/mdns_multihomed_fault_test.sh 22753a4e720d37cb4d74a1835c47744dd64db746 fallback
+      - name: Validate current checkout if fallback is present
+        run: |
+          if test -f src/qmdnsengine/src/src/android_multicast_wifi.h; then
+            bash .github/scripts/mdns_multihomed_fault_test.sh HEAD fallback
+          else
+            echo 'Current checkout predates Android fallback; historical controls run above.'
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mdns-multihomed-fault-diagnostics
+          path: mdns-fault-artifacts/**/*.txt
+          if-no-files-found: warn
