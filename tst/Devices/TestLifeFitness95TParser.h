@@ -129,3 +129,50 @@ TEST(LifeFitnessSE3HDBikeTest, RejectsTruncatedOptionalFields) {
     EXPECT_FALSE(lifefitnessbike::parseIndoorBikeData(QByteArray::fromHex("0000")).valid);
     EXPECT_FALSE(lifefitnessbike::parseIndoorBikeData(QByteArray::fromHex("01")).valid);
 }
+
+TEST(LifeFitnessSE3HDBikeTest, ParsesCapturedSE3HDFramesWithMissingCadenceFlag) {
+    // Sanitized 2AD2 notifications from a real SE3HD, QZ build 1772.
+    struct Sample {
+        const char *hex;
+        double speed, cadence, distanceKm;
+        int power, energy;
+    };
+    const Sample samples[] = {
+        {"fa094a0656067c007b0023000001002a002b000100ffffff0a00", 16.10, 62, 0.035, 42, 1},
+        {"fa090000fa0500006e006e0000010000002a000200ffffff1c00", 0, 0, 0.110, 0, 2},
+        {"fa0900055d0544005f006e0000010019001c000200ffffff1f00", 12.80, 34, 0.110, 25, 2},
+    };
+    for (const auto &sample : samples) {
+        SCOPED_TRACE(sample.hex);
+        const auto d = lifefitnessbike::parseIndoorBikeData(QByteArray::fromHex(sample.hex));
+        ASSERT_TRUE(d.valid);
+        ASSERT_TRUE(d.hasSpeed); EXPECT_DOUBLE_EQ(d.speed, sample.speed);
+        ASSERT_TRUE(d.hasCadence); EXPECT_DOUBLE_EQ(d.cadence, sample.cadence);
+        ASSERT_TRUE(d.hasDistance); EXPECT_DOUBLE_EQ(d.distanceKm, sample.distanceKm);
+        ASSERT_TRUE(d.hasPower); EXPECT_EQ(d.power, sample.power);
+        ASSERT_TRUE(d.hasResistance); EXPECT_DOUBLE_EQ(d.resistance, 0.1);
+        ASSERT_TRUE(d.hasEnergy); EXPECT_EQ(d.energy, sample.energy);
+        EXPECT_FALSE(d.hasHeart);
+    }
+}
+
+TEST(LifeFitnessSE3HDBikeTest, StandardCadenceFlagLayoutsRemainUnchanged) {
+    // Same fields with the correct cadence flag set.
+    const auto flagged = lifefitnessbike::parseIndoorBikeData(
+        QByteArray::fromHex("fe094a0656067c007b0023000001002a002b000100ffffff0a00"));
+    ASSERT_TRUE(flagged.valid);
+    ASSERT_TRUE(flagged.hasCadence); EXPECT_DOUBLE_EQ(flagged.cadence, 62);
+    ASSERT_TRUE(flagged.hasDistance); EXPECT_DOUBLE_EQ(flagged.distanceKm, 0.035);
+    ASSERT_TRUE(flagged.hasPower); EXPECT_EQ(flagged.power, 42);
+
+    // Standard 0x09FA without instantaneous cadence: exactly 24 bytes.
+    const auto standard = QByteArray::fromHex("fa094a0656067b0023000001002a002b000100ffffff0a00");
+    ASSERT_EQ(standard.size(), 24);
+    const auto d = lifefitnessbike::parseIndoorBikeData(standard);
+    ASSERT_TRUE(d.valid);
+    EXPECT_FALSE(d.hasCadence);
+    ASSERT_TRUE(d.hasDistance); EXPECT_DOUBLE_EQ(d.distanceKm, 0.035);
+    ASSERT_TRUE(d.hasPower); EXPECT_EQ(d.power, 42);
+    ASSERT_TRUE(d.hasEnergy); EXPECT_EQ(d.energy, 1);
+    EXPECT_FALSE(lifefitnessbike::parseIndoorBikeData(standard.chopped(1)).valid);
+}
