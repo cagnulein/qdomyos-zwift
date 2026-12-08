@@ -89,7 +89,7 @@ def test_look(look, modern):
     try:
         # Each look gets a clean data container, with the same first-launch setup
         # as ios_simulator_start_test.sh. No real bike or user account is needed.
-        sim("install", UDID, APP)
+        sim("install", UDID, APP, timeout=300)
         data = Path(sim("get_app_container", UDID, BID, "data"))
         prefs = data / "Library/Preferences/com.robertoviola-cloud.qDomyos-Zwift.plist"
         prefs.parent.mkdir(parents=True, exist_ok=True)
@@ -106,7 +106,14 @@ def test_look(look, modern):
         if not match:
             raise RuntimeError(f"cannot identify QZ PID: {launched}")
         pid = match.group(1)
-        time.sleep(60)  # existing simulator build runs under Rosetta
+        time.sleep(60)  # allow first launch and the system notification prompt
+        duo("screenshot", look_dir / "first-launch.png")
+        elements = duo("elements")
+        (look_dir / "first-launch-elements.txt").write_text(elements + "\n")
+        if "Allow" in elements and ("Notifications" in elements or "notifications" in elements):
+            duo("tap", "--label", "Allow")
+            time.sleep(5)
+        (look_dir / "post-launch-elements.txt").write_text(duo("elements") + "\n")
         check_running(pid)
         # Keep QZ running during the fold transition and all rotations. Run
         # the closing transition too, after testing the eight combinations.
@@ -150,7 +157,7 @@ def test_look(look, modern):
             print(f"terminate: {exc}")
         collect(look_dir, data, since)
         try:
-            sim("uninstall", UDID, BID)
+            sim("uninstall", UDID, BID, timeout=300)
         except Exception as exc:
             ERRORS.append(f"{look}: uninstall: {exc}")
 
@@ -204,6 +211,11 @@ print("\\(image.pixelsWide)x\\(image.pixelsHigh), luminance \\(minimum)...\\(max
                "com.apple.CoreSimulator.SimRuntime.iOS-27-1")
     sim("boot", UDID)
     sim("bootstatus", UDID, "-b", timeout=300)
+    # duoctl's labelled taps require AXe. Fail explicitly if unavailable.
+    if not shutil.which("axe"):
+        run("brew", "install", "cameroncooke/axe/axe", timeout=600)
+    if not shutil.which("axe"):
+        raise RuntimeError("AXe unavailable for notification prompt handling")
     for look, modern in (("classic", False), ("modern", True)):
         test_look(look, modern)
 
