@@ -2998,6 +2998,44 @@ jobs:
             done
           done
 
+      # Same key as android-debug.apk and the NordicTrack APKs: without it every build gets the runner's
+      # new debug key, so the next FitPro APK cannot be installed over the previous one.
+      - name: Re-sign fitpro APK with the CI key
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          SIGNING_ALIAS: ${{ secrets.ALIAS }}
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          APK_PATH: ${{ github.workspace }}/output/android/build/outputs/apk/debug/android-debug-fitpro-${{ matrix.variant.name }}.apk
+        run: |
+          if [ -z "$SIGNING_KEY" ] || [ -z "$SIGNING_ALIAS" ] || [ -z "$KEY_STORE_PASSWORD" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "Android signing secrets are not available; the APK keeps the runner's debug key."
+            exit 0
+          fi
+
+          KEYSTORE="$RUNNER_TEMP/ci-signing-key.jks"
+          SIGNED_APK_PATH="$RUNNER_TEMP/android-debug-fitpro-signed.apk"
+          trap 'rm -f "$KEYSTORE" "$SIGNED_APK_PATH"' EXIT
+          if ! printf '%s' "$SIGNING_KEY" | base64 --decode > "$KEYSTORE" || [ ! -s "$KEYSTORE" ]; then
+            echo "Failed to decode Android signing key."
+            exit 1
+          fi
+
+          APKSIGNER=$(find /usr/local/lib/android/sdk/build-tools -name apksigner | sort | tail -n 1)
+          if [ -z "$APKSIGNER" ]; then
+            echo "apksigner not found"
+            exit 1
+          fi
+          "$APKSIGNER" sign \
+            --ks "$KEYSTORE" \
+            --ks-key-alias "$SIGNING_ALIAS" \
+            --ks-pass env:KEY_STORE_PASSWORD \
+            --key-pass env:KEY_PASSWORD \
+            --out "$SIGNED_APK_PATH" \
+            "$APK_PATH"
+          mv "$SIGNED_APK_PATH" "$APK_PATH"
+          "$APKSIGNER" verify --print-certs "$APK_PATH" | grep -F "SHA-256 digest"
+
       - name: Archive fitpro binary
         uses: actions/upload-artifact@v4
         with:
@@ -3129,6 +3167,44 @@ jobs:
           fi
           "$GRADLE_DIST_DIR/bin/gradle" -g "$GRADLE_USER_HOME" --no-daemon -p ${{ github.workspace }}/output/android assembleDebug bundleDebug
           mv ${{ github.workspace }}/output/android/build/outputs/apk/debug/android-debug.apk ${{ github.workspace }}/output/android/build/outputs/apk/debug/android-debug-peloton-bike-plus.apk
+
+      # Same key as android-debug.apk and the NordicTrack APKs: without it every build gets the runner's
+      # new debug key, so the next Peloton Bike Plus APK cannot be installed over the previous one.
+      - name: Re-sign peloton-bike-plus APK with the CI key
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          SIGNING_ALIAS: ${{ secrets.ALIAS }}
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          APK_PATH: ${{ github.workspace }}/output/android/build/outputs/apk/debug/android-debug-peloton-bike-plus.apk
+        run: |
+          if [ -z "$SIGNING_KEY" ] || [ -z "$SIGNING_ALIAS" ] || [ -z "$KEY_STORE_PASSWORD" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "Android signing secrets are not available; the APK keeps the runner's debug key."
+            exit 0
+          fi
+
+          KEYSTORE="$RUNNER_TEMP/ci-signing-key.jks"
+          SIGNED_APK_PATH="$RUNNER_TEMP/android-debug-peloton-bike-plus-signed.apk"
+          trap 'rm -f "$KEYSTORE" "$SIGNED_APK_PATH"' EXIT
+          if ! printf '%s' "$SIGNING_KEY" | base64 --decode > "$KEYSTORE" || [ ! -s "$KEYSTORE" ]; then
+            echo "Failed to decode Android signing key."
+            exit 1
+          fi
+
+          APKSIGNER=$(find /usr/local/lib/android/sdk/build-tools -name apksigner | sort | tail -n 1)
+          if [ -z "$APKSIGNER" ]; then
+            echo "apksigner not found"
+            exit 1
+          fi
+          "$APKSIGNER" sign \
+            --ks "$KEYSTORE" \
+            --ks-key-alias "$SIGNING_ALIAS" \
+            --ks-pass env:KEY_STORE_PASSWORD \
+            --key-pass env:KEY_PASSWORD \
+            --out "$SIGNED_APK_PATH" \
+            "$APK_PATH"
+          mv "$SIGNED_APK_PATH" "$APK_PATH"
+          "$APKSIGNER" verify --print-certs "$APK_PATH" | grep -F "SHA-256 digest"
 
       - name: Archive peloton-bike-plus binary
         uses: actions/upload-artifact@v4
@@ -3262,6 +3338,44 @@ jobs:
           "$GRADLE_DIST_DIR/bin/gradle" -g "$GRADLE_USER_HOME" --no-daemon -p ${{ github.workspace }}/output/android assembleDebug bundleDebug
           mv ${{ github.workspace }}/output/android/build/outputs/apk/debug/android-debug.apk ${{ github.workspace }}/output/android/build/outputs/apk/debug/android-debug-peloton-bike.apk
 
+      # Same key as android-debug.apk and the NordicTrack APKs: without it every build gets the runner's
+      # new debug key, so the next Peloton Bike APK cannot be installed over the previous one.
+      - name: Re-sign peloton-bike APK with the CI key
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          SIGNING_ALIAS: ${{ secrets.ALIAS }}
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          APK_PATH: ${{ github.workspace }}/output/android/build/outputs/apk/debug/android-debug-peloton-bike.apk
+        run: |
+          if [ -z "$SIGNING_KEY" ] || [ -z "$SIGNING_ALIAS" ] || [ -z "$KEY_STORE_PASSWORD" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "Android signing secrets are not available; the APK keeps the runner's debug key."
+            exit 0
+          fi
+
+          KEYSTORE="$RUNNER_TEMP/ci-signing-key.jks"
+          SIGNED_APK_PATH="$RUNNER_TEMP/android-debug-peloton-bike-signed.apk"
+          trap 'rm -f "$KEYSTORE" "$SIGNED_APK_PATH"' EXIT
+          if ! printf '%s' "$SIGNING_KEY" | base64 --decode > "$KEYSTORE" || [ ! -s "$KEYSTORE" ]; then
+            echo "Failed to decode Android signing key."
+            exit 1
+          fi
+
+          APKSIGNER=$(find /usr/local/lib/android/sdk/build-tools -name apksigner | sort | tail -n 1)
+          if [ -z "$APKSIGNER" ]; then
+            echo "apksigner not found"
+            exit 1
+          fi
+          "$APKSIGNER" sign \
+            --ks "$KEYSTORE" \
+            --ks-key-alias "$SIGNING_ALIAS" \
+            --ks-pass env:KEY_STORE_PASSWORD \
+            --key-pass env:KEY_PASSWORD \
+            --out "$SIGNED_APK_PATH" \
+            "$APK_PATH"
+          mv "$SIGNED_APK_PATH" "$APK_PATH"
+          "$APKSIGNER" verify --print-certs "$APK_PATH" | grep -F "SHA-256 digest"
+
       - name: Archive peloton-bike binary
         uses: actions/upload-artifact@v4
         with:
@@ -3314,6 +3428,12 @@ jobs:
       contents: read
       pull-requests: read
     uses: ./.github/workflows/build-sportstech-f75-apk.yml
+    # Only the signing key: the build itself keeps its empty secret.h.
+    secrets:
+      SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+      ALIAS: ${{ secrets.ALIAS }}
+      KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
 
   upload_to_release:
     permissions: write-all
