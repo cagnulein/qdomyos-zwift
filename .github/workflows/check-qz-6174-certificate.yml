@@ -1,0 +1,65 @@
+name: Check reviewed APK certificate before merge
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - .github/workflows/check-qz-6174-certificate.yml
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  verify:
+    if: github.repository == 'cagnulein/qdomyos-zwift' && github.event.number == 6180 && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'codex/android-signing-certificate-diagnostics'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Fetch and verify the two APK inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          work=$(mktemp -d "$RUNNER_TEMP/qz-cert-check.XXXXXXXX")
+          printf 'QZ_SIGN_WORK=%s\n' "$work" >> "$GITHUB_ENV"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16165044124/zip" > "$work/source.zip"
+          printf '%s  %s\n' 6d84144e8250e1a24134ba7660de80422d248c0fc770fab240891e7835f51a69 "$work/source.zip" | sha256sum --check
+          mkdir -p "$work/signed"
+          unzip -p "$work/source.zip" android-debug.apk > "$work/signed/android-debug.apk"
+          rm "$work/source.zip"
+          gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/335879380" > "$work/nightly.apk"
+          printf '%s  %s\n' 59720ee85b453f1a13c7a0eeb1cae5000da6e0c548f2663f1e1f7afda8554c1c "$work/nightly.apk" | sha256sum --check
+      - name: Compare verified certificates and run the PR verifier
+        env:
+          QZ_PR: '6174'
+          QZ_REVIEWED_HEAD: 7935928f790340baaca24ce6c7a452ba63fe609e
+          QZ_RUN: '48053257449'
+          QZ_ARTIFACT: '16165044124'
+        run: |
+          set -euo pipefail
+          export QZ_BUILD_TOOLS
+          QZ_BUILD_TOOLS=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)
+          test -x "$QZ_BUILD_TOOLS/apksigner"
+          for name in nightly.apk signed/android-debug.apk; do
+            printf '\nVerifying %s\n' "$name"
+            "$QZ_BUILD_TOOLS/aapt" dump badging "$QZ_SIGN_WORK/$name" > "$QZ_SIGN_WORK/badging.txt"
+            head -n 1 "$QZ_SIGN_WORK/badging.txt" | grep -E "^package: name='org[.]cagnulen[.]qdomyoszwift' versionCode='[0-9]+'"
+            "$QZ_BUILD_TOOLS/apksigner" verify --print-certs "$QZ_SIGN_WORK/$name" \
+              | grep -E '^Signer #[0-9]+ certificate SHA-256 digest:'
+          done
+          export QZ_VERSION_CODE
+          QZ_VERSION_CODE=$(sed -nE "s/^package: name='org[.]cagnulen[.]qdomyoszwift' versionCode='([0-9]+)'.*/\1/p" "$QZ_SIGN_WORK/badging.txt")
+          [[ "$QZ_VERSION_CODE" == 1404 ]]
+          printf '%s\n' 6d84144e8250e1a24134ba7660de80422d248c0fc770fab240891e7835f51a69 > "$QZ_SIGN_WORK/source-sha256"
+          ruby -ryaml -e '
+            job = YAML.safe_load_file(ARGV.fetch(0)).fetch("jobs").fetch("sign")
+            puts job.fetch("env").fetch("QZ_CERT_SHA256")
+            step = job.fetch("steps").find { |entry| entry["name"] == "Verify nightly certificate and record provenance" }
+            File.write(ARGV.fetch(1), step.fetch("run"))
+          ' .github/workflows/sign-reviewed-android-test-apk.yml "$QZ_SIGN_WORK/check.sh" > "$QZ_SIGN_WORK/pinned.txt"
+          export QZ_CERT_SHA256
+          QZ_CERT_SHA256=$(cat "$QZ_SIGN_WORK/pinned.txt")
+          bash "$QZ_SIGN_WORK/check.sh"
