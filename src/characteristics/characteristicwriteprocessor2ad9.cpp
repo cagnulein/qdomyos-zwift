@@ -16,11 +16,17 @@ int CharacteristicWriteProcessor2AD9::writeProcess(quint16 uuid, const QByteArra
         BLUETOOTH_TYPE dt = Bike->deviceType();
         QSettings settings;
         char cmd = data.at(0);
+        // Explicit control changes are not background SIM packets and release the ERG lease.
+        if (dt == BIKE && (cmd == FTMS_SET_TARGET_RESISTANCE_LEVEL ||
+                          cmd == FTMS_SET_TARGET_INCLINATION || cmd == FTMS_STOP_PAUSE || cmd == 0x01))
+            static_cast<bike *>(Bike)->clearFtmsErgProtection();
+        const bool protectedSim = dt == BIKE && cmd == FTMS_SET_INDOOR_BIKE_SIMULATION_PARAMS &&
+                                  static_cast<bike *>(Bike)->shouldIgnoreFtmsSimulation();
         if (cmd == FTMS_SET_TARGET_POWER) {
             settings.setValue(QZSettings::zwift_erg, true);
         } else if (cmd == FTMS_SET_TARGET_INCLINATION ||
                    cmd == FTMS_SET_TARGET_RESISTANCE_LEVEL ||
-                   cmd == FTMS_SET_INDOOR_BIKE_SIMULATION_PARAMS) {
+                   (cmd == FTMS_SET_INDOOR_BIKE_SIMULATION_PARAMS && !protectedSim)) {
             settings.setValue(QZSettings::zwift_erg, false);
         }
         if (dt == BIKE || dt == ROWING) {
@@ -43,7 +49,10 @@ int CharacteristicWriteProcessor2AD9::writeProcess(quint16 uuid, const QByteArra
                 int16_t iresistance = (((uint8_t)data.at(3)) + (data.at(4) << 8));
                 uint8_t crr = data.at(5);
                 uint8_t cw = data.at(6);
-                changeSlope(iresistance, crr, cw);
+                if (protectedSim)
+                    qDebug() << "FitPro S22i: ignoring SIM parameters while app ERG target is recent";
+                else
+                    changeSlope(iresistance, crr, cw);
             } else if (cmd == FTMS_SET_TARGET_POWER) // erg mode
 
             {
