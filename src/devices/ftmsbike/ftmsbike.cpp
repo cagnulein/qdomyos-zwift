@@ -517,7 +517,10 @@ void ftmsbike::zwiftPlayInit() {
     QSettings settings;
     bool gears_zwift_ratio = settings.value(QZSettings::gears_zwift_ratio, QZSettings::default_gears_zwift_ratio).toBool();
 
-    if(zwiftPlayService && gears_zwift_ratio) {
+    if(zwiftPlayService && gears_zwift_ratio && !zwiftPlayInitQueued &&
+       zwiftPlayWriteChar.isValid() && zwiftPlayService->state() == QLowEnergyService::ServiceDiscovered) {
+        // Multiple CCCD callbacks may request initialization in one BLE connection.
+        zwiftPlayInitQueued = true;
         uint8_t rideOn[] = {0x52, 0x69, 0x64, 0x65, 0x4f, 0x6e, 0x02, 0x01};
         writeCharacteristicZwiftPlay(rideOn, sizeof(rideOn), "rideOn", false, true);
 
@@ -538,13 +541,14 @@ void ftmsbike::zwiftPlayInit() {
         uint8_t init5[] = {0x04, 0x2a, 0x0a, 0x10, 0xc0, 0xbb, 0x01, 0x20, 0xbf, 0x06, 0x28, 0xb4, 0x42};
         writeCharacteristicZwiftPlay(init5, sizeof(init5), "init5", false, true);
 
-        uint8_t init6[] = {0x04, 0x22, 0x0b, 0x08, 0x00, 0x10, 0xda, 0x02, 0x18, 0xec, 0x27, 0x20, 0x90, 0x03};
+        // Preserve the simulation coefficients, but never replay captured nonzero grades at startup.
+        uint8_t init6[] = {0x04, 0x22, 0x0a, 0x08, 0x00, 0x10, 0x00, 0x18, 0xec, 0x27, 0x20, 0x90, 0x03};
         writeCharacteristicZwiftPlay(init6, sizeof(init6), "init6", false, true);
 
         writeCharacteristicZwiftPlay(init2, sizeof(init2), "init2", false, true);
         writeCharacteristicZwiftPlay(init4, sizeof(init4), "init4", false, true);
 
-        uint8_t init7[] = {0x04, 0x22, 0x03, 0x10, 0xa9, 0x01};
+        uint8_t init7[] = {0x04, 0x22, 0x02, 0x10, 0x00};
         writeCharacteristicZwiftPlay(init7, sizeof(init7), "init7", false, true);
 
         writeCharacteristicZwiftPlay(init2, sizeof(init2), "init2", false, true);
@@ -1333,8 +1337,8 @@ void ftmsbike::update() {
         if(zwiftPlayService && gears_zwift_ratio && lastGearValue != gears()) {
             // Workaround: gear commands don't work until an inclination command has been sent first
             if (!gearInclinationSent) {
-                qDebug() << "Sending initial inclination command (0.4%) before first gear command";
-                sendZwiftPlayInclination(0.4);
+                qDebug() << "Sending neutral initial inclination command before first gear command";
+                sendZwiftPlayInclination(0.0);
             }
 
             QSettings settings;
@@ -3475,6 +3479,7 @@ void ftmsbike::controllerStateChanged(QLowEnergyController::ControllerState stat
         domyosRecoveryRequestAt = QDateTime();
         domyosRejectedTarget = -1;
         initDone = false;
+        zwiftPlayInitQueued = false;
         gearInclinationSent = false;
         if (R200_nativeGearObserved) {
             // The trainer can reset its native gear after reconnecting.

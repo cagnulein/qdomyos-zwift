@@ -205,6 +205,7 @@ class ftmsbike : public bike {
 
     QLowEnergyCharacteristic zwiftPlayWriteChar;
     QLowEnergyService *zwiftPlayService = nullptr;
+    bool zwiftPlayInitQueued = false;
 
     // MOK Fitness bikes don't use the FTMS control point (0x2AD9) to change resistance,
     // they need a raw command written to a proprietary characteristic (0xFFF2) instead.
