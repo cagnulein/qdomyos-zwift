@@ -86,6 +86,10 @@ A rider using an **Echelon Connect Sport** confirmed this setup with QZ on an iP
 
 Live cadence was explicitly confirmed in the 10-minute test. Power in the completed Fitness+ workout summary has not yet been separately confirmed. Resistance remains available on QZ's dashboard; do not assume that Fitness+ displays resistance.
 
+**Do not start a separate QZ workout on the Apple Watch when using Fitness+.** Starting the Fitness+ workout takes over the watch's active workout session and can interrupt the QZ Watch app's live heart-rate forwarding. If you want the bike metrics in Fitness+ itself, let Fitness+ own the watch workout and use QZ on the separate iPad only as the Bluetooth cycling sensor. Heart rate is then recorded by Fitness+ on the watch, but is not necessarily shown on QZ's iPad dashboard.
+
+This simplified arrangement has also been confirmed with a **Matrix ICR50**: QZ reads the bike over FTMS on the iPad, and the rider reported that cadence and calories were captured on the watch and workout data was retained in Apple Fitness without running QZ on the iPhone or Apple Watch. Live heart rate on the QZ iPad dashboard was not achieved in that arrangement.
+
 See also the [Apple Fitness Plus QZ Integration wiki](https://github.com/cagnulein/qdomyos-zwift/wiki/Apple-Fitness-Plus-QZ-Integration).
 
 ## Can I use an Apple Watch for treadmill cadence while taking heart rate from a chest strap?
