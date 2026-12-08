@@ -257,17 +257,14 @@ html.modern.browser #maintable td:nth-child(2) {
   align-self: start;
   text-align: left !important;
   /* 16 (Material 3 Title Medium), not 13 of the phone tiles: the page is read from the trainer, 1-2 m away. The
-     names of the table are in capitals ("PACE"); as on the tiles of the app, "Pace" */
+     names stay in the capitals of the table: lowercase by CSS breaks Turkish (HIZ, DİRENÇ: the page has no lang)
+     and abbreviations (FC, PEL.) */
   font-size: 16px;
   font-weight: 500;
-  text-transform: lowercase;
   color: var(--qz-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-html.modern.browser #maintable td:nth-child(2)::first-letter {
-  text-transform: uppercase;
 }
 /* the value, bold as on the tiles of the app: the whole width of the tile, between -/+ when the row shows them;
    the page shrinks the font of a value that does not fit ("18/20" with a target has no space to wrap at) */
@@ -286,6 +283,11 @@ html.modern.browser #maintable td.values {
 /* the page scaled up on a large screen (scale() of floating.htm): the font of a window 1232 wide, 2.2vw + 12 */
 html.modern.browser.scaled #maintable td.values {
   font-size: 39px;
+}
+/* under the zoom 100vh grows with it (z times the window): the page would scroll into empty space. The colour
+   below the page stays, the canvas takes the background of body (html has none) */
+html.modern.browser.scaled body {
+  min-height: 0;
 }
 html.modern.browser #maintable td.values b {
   font-weight: inherit;

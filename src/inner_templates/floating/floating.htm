@@ -456,21 +456,40 @@
       // of the width. The whole page is then scaled up (CSS zoom) until it fills the width or the height of the
       // window, whichever comes first, as a board read from the trainer; never down. Measured again when the
       // window or the number of shown tiles changes (QZ hides tiles by its settings)
+      // The zoom of the browser (Ctrl+/Ctrl-) must still work (WCAG 1.4.4): the scale is measured on the window
+      // at the zoom the page was opened with, so Ctrl+ adds to it (fewer columns, larger tiles) instead of
+      // being undone by a narrower window. Ctrl+ changes devicePixelRatio and keeps the window as wide on the
+      // screen (innerWidth x devicePixelRatio); a move to a monitor with another Windows scale changes that width
+      // too and is not taken for a zoom. A zoom set before the page opened is not seen, the next ones are
       var actions = document.querySelector('.floating-actions');
       var scaleKey = '';
+      var person = 1; // the zoom of the browser since the page opened
+      var lastRatio = window.devicePixelRatio || 1;
+      var lastWide = window.innerWidth * lastRatio;
       function scale() {
+        var ratio = window.devicePixelRatio || 1;
+        var wide = window.innerWidth * ratio;
+        if (ratio !== lastRatio && Math.abs(wide / lastWide - 1) < 0.03) person *= ratio / lastRatio;
+        lastRatio = ratio;
+        lastWide = wide;
         var shown = 0;
         for (var r = 0; r < table.rows.length; r++) if (table.rows[r].getClientRects().length) shown++;
-        var key = window.innerWidth + 'x' + window.innerHeight + '|' + shown;
-        if (key === scaleKey || !actions) return;
+        // no tile shown: the table is hidden under the Peloton question - the scale stays as it was, not
+        // measured from the buttons alone
+        if (!shown || !actions) return;
+        // .offline: the chip "No connection" takes a line above the tiles
+        var key = window.innerWidth + 'x' + window.innerHeight + '|' + shown + '|' + root.classList.contains('offline');
+        if (key === scaleKey) return;
         scaleKey = key;
         root.style.zoom = '';
         // .scaled: the fonts of a window 1232 wide (the value follows the width of the window, 2.2vw) - measured
         // with it, so the zoom does not change the lines
         root.classList.add('scaled');
-        // the height of the page at zoom 1: down to the end of the buttons (sticky, offsetTop is its place)
+        // the height of the page at zoom 1: down to the end of the buttons. Sticky: when the page is higher
+        // than the window offsetTop is the stuck place, but then the zoom stays 1 anyway
         var high = actions.offsetTop + actions.offsetHeight;
-        var z = Math.min(window.innerWidth / (1200 + 32), window.innerHeight / high);
+        // the window as at the zoom the page was opened with: the browser adds the zoom of the person on top
+        var z = Math.min(window.innerWidth * person / (1200 + 32), window.innerHeight * person / high);
         if (z > 1.1) root.style.zoom = z.toFixed(3);
         else root.classList.remove('scaled');
         update(); // the values fit again in the font of .scaled (or without it)
@@ -501,6 +520,7 @@
         offline = now;
         root.classList.toggle('offline', offline);
         chipText();
+        scale();
       }
       document.addEventListener('qz-ws-state', function () {
         answer = Date.now();
@@ -531,7 +551,6 @@
       // full screen, after the other buttons: a phone or a tablet has no F11; not shown where the browser
       // cannot (Safari on iPhone). The icons are the ones of the charts (chartfullscreen.js)
       var request = root.requestFullscreen || root.webkitRequestFullscreen;
-      var actions = document.querySelector('.floating-actions');
       var fullscreen = null;
       if (request && actions) {
         fullscreen = document.createElement('button');
