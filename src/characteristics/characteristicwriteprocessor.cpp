@@ -78,6 +78,14 @@ void CharacteristicWriteProcessor::changePowerFromApp(uint16_t power) {
 
 void CharacteristicWriteProcessor::changeSlope(int16_t iresistance, uint8_t crr, uint8_t cw) {
     BLUETOOTH_TYPE dt = Bike->deviceType();
+    if (dt == BIKE) {
+        auto *b = static_cast<bike *>(Bike);
+        if (b->shouldIgnoreFtmsSimulation()) {
+            qDebug() << "FitPro S22i: ignoring SIM parameters while app ERG target is recent";
+            return;
+        }
+        b->clearFtmsErgProtection();
+    }
     QSettings settings;
     settings.setValue(QZSettings::zwift_erg, false);
     bool force_resistance =
