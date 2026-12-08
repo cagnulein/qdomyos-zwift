@@ -42,7 +42,7 @@ def sim(*args, timeout=90):
 def duo(*args):
     # Retry only transient controller operations; the actual posture,
     # orientation, process and screenshot checks are unchanged.
-    attempts = 3 if args[0] in ("rotate", "elements") else 1
+    attempts = 3 if args[0] in ("rotate", "elements", "close", "open") else 1
     for attempt in range(attempts):
         try:
             return run(sys.executable, DUO, "-d", UDID, *args, timeout=120)
@@ -94,11 +94,16 @@ def collect(look_dir, data, since):
 def test_look(look, modern):
     look_dir = OUT / look
     look_dir.mkdir(exist_ok=True)
+    global UDID
     data = None
     since = time.time()
     try:
         # Each look gets a clean data container, with the same first-launch setup
         # as ios_simulator_start_test.sh. No real bike or user account is needed.
+        UDID = sim("create", f"QZ-CI-Duo-{look}", "iPhone Duo",
+                   "com.apple.CoreSimulator.SimRuntime.iOS-27-1")
+        sim("boot", UDID)
+        sim("bootstatus", UDID, "-b", timeout=300)
         sim("install", UDID, APP, timeout=300)
         # CoreSimulator can report installation success before the data
         # container service responds. Retry the actual lookup, not the test.
@@ -120,7 +125,9 @@ def test_look(look, modern):
                            "applewatch_fakedevice": True, "log_debug": True,
                            "ui_modern_new_install_checked": True,
                            "ui_modern": modern}, file)
-        duo("close")
+        # Avoid issuing a redundant hinge command to a freshly booted cover.
+        if json.loads(duo("state")).get("activeScreen") != "cover":
+            duo("close")
         duo("rotate", "portrait")
         os.environ["SIMCTL_CHILD_QZ_DUO_SMOKE"] = "1"
         launched = sim("launch", f"--stdout={look_dir / 'stdout.txt'}",
@@ -145,7 +152,8 @@ def test_look(look, modern):
                 name = f"{pose}-{orientation}"
                 record = {"look": look, "pose": pose, "orientation": orientation}
                 try:
-                    duo("close" if pose == "closed" else "open")
+                    if json.loads(duo("state")).get("activeScreen") != ("cover" if pose == "closed" else "inner"):
+                        duo("close" if pose == "closed" else "open")
                     duo("rotate", orientation)
                     time.sleep(3)
                     check_running(pid)
@@ -183,6 +191,13 @@ def test_look(look, modern):
             sim("uninstall", UDID, BID, timeout=300)
         except Exception as exc:
             ERRORS.append(f"{look}: uninstall: {exc}")
+        if UDID:
+            for command in ("shutdown", "delete"):
+                try:
+                    sim(command, UDID, timeout=120)
+                except Exception as exc:
+                    ERRORS.append(f"{look}: simulator {command}: {exc}")
+            UDID = None
 
 
 def main():
@@ -230,10 +245,6 @@ print("\\(image.pixelsWide)x\\(image.pixelsHigh), luminance \\(minimum)...\\(max
     run("xcrun", "swiftc", checker, "-o", OUT / "check-screenshot", timeout=180)
     # Explicit, fresh Duo on the known 27.1 runtime. Never silently substitute
     # an ordinary iPhone if the runtime is missing.
-    UDID = sim("create", "QZ-CI-Duo", "iPhone Duo",
-               "com.apple.CoreSimulator.SimRuntime.iOS-27-1")
-    sim("boot", UDID)
-    sim("bootstatus", UDID, "-b", timeout=300)
     # duoctl's labelled taps require AXe. Fail explicitly if unavailable.
     if not shutil.which("axe"):
         run("brew", "install", "cameroncooke/axe/axe", timeout=600)
