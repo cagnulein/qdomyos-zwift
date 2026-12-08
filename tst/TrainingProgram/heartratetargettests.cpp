@@ -1,5 +1,7 @@
 #include <gtest/gtest.h>
 
+#include <limits>
+
 #include "trainprogram.h"
 #include "Tools/testsettings.h"
 
@@ -8,6 +10,7 @@
 namespace {
 const double kZoneLimits[4] = {70.0, 80.0, 90.0, 100.0};
 const double kMaxHeartRate = 190.0;
+const double kRecoveryZoneLimit = 60.0; // trainprogram_pid_hr_recovery_zone_limit default
 
 heartRateTargetInput freeRide(const QString &zone, int min = 0, int max = 0) {
     heartRateTargetInput in;
@@ -154,20 +157,20 @@ TEST(HeartRateTarget, ZoneTileStepsTheZoneAndTurnsOffBelowZoneOne) {
     current.kind = heartRateTarget::Zone;
     current.zone = 2;
     heartRateTarget next;
-    ASSERT_TRUE(trainprogram::adjustedHeartRateTarget(current, true, -1, kMaxHeartRate, kZoneLimits, next));
+    ASSERT_TRUE(trainprogram::adjustedHeartRateTarget(current, true, -1, kMaxHeartRate, kZoneLimits, kRecoveryZoneLimit, next));
     EXPECT_EQ(next.kind, heartRateTarget::Zone);
     EXPECT_EQ(next.zone, 1);
 
-    ASSERT_TRUE(trainprogram::adjustedHeartRateTarget(next, true, -1, kMaxHeartRate, kZoneLimits, next));
+    ASSERT_TRUE(trainprogram::adjustedHeartRateTarget(next, true, -1, kMaxHeartRate, kZoneLimits, kRecoveryZoneLimit, next));
     EXPECT_EQ(next.kind, heartRateTarget::Off);
-    EXPECT_FALSE(trainprogram::adjustedHeartRateTarget(next, true, -1, kMaxHeartRate, kZoneLimits, next));
+    EXPECT_FALSE(trainprogram::adjustedHeartRateTarget(next, true, -1, kMaxHeartRate, kZoneLimits, kRecoveryZoneLimit, next));
 
     const heartRateTarget back = trainprogram::resumedHeartRateTarget(next);
     EXPECT_EQ(back.kind, heartRateTarget::Zone);
     EXPECT_EQ(back.zone, 1);
 
     current.zone = 5;
-    ASSERT_TRUE(trainprogram::adjustedHeartRateTarget(current, true, 1, kMaxHeartRate, kZoneLimits, next));
+    ASSERT_TRUE(trainprogram::adjustedHeartRateTarget(current, true, 1, kMaxHeartRate, kZoneLimits, kRecoveryZoneLimit, next));
     EXPECT_EQ(next.zone, 5);
 }
 
@@ -177,13 +180,13 @@ TEST(HeartRateTarget, ZoneTileOnBpmTargetUsesTheZoneOfItsMiddle) {
     current.min = 140;
     current.max = 160; // middle 150: zone 2
     heartRateTarget next;
-    ASSERT_TRUE(trainprogram::adjustedHeartRateTarget(current, true, 1, kMaxHeartRate, kZoneLimits, next));
+    ASSERT_TRUE(trainprogram::adjustedHeartRateTarget(current, true, 1, kMaxHeartRate, kZoneLimits, kRecoveryZoneLimit, next));
     EXPECT_EQ(next.kind, heartRateTarget::Zone);
     EXPECT_EQ(next.zone, 3);
 
     current.min = 100;
     current.max = 120; // zone 1: "-" turns off, "+" brings the same BPM range back
-    ASSERT_TRUE(trainprogram::adjustedHeartRateTarget(current, true, -1, kMaxHeartRate, kZoneLimits, next));
+    ASSERT_TRUE(trainprogram::adjustedHeartRateTarget(current, true, -1, kMaxHeartRate, kZoneLimits, kRecoveryZoneLimit, next));
     EXPECT_EQ(next.kind, heartRateTarget::Off);
     const heartRateTarget back = trainprogram::resumedHeartRateTarget(next);
     EXPECT_EQ(back.kind, heartRateTarget::Range);
@@ -196,7 +199,7 @@ TEST(HeartRateTarget, TargetTileShiftsTheRangeInBpm) {
     current.kind = heartRateTarget::Zone;
     current.zone = 3; // 152-170
     heartRateTarget next;
-    ASSERT_TRUE(trainprogram::adjustedHeartRateTarget(current, false, 1, kMaxHeartRate, kZoneLimits, next));
+    ASSERT_TRUE(trainprogram::adjustedHeartRateTarget(current, false, 1, kMaxHeartRate, kZoneLimits, kRecoveryZoneLimit, next));
     EXPECT_EQ(next.kind, heartRateTarget::Range);
     EXPECT_EQ(next.min, 153);
     EXPECT_EQ(next.max, 171);
@@ -205,17 +208,131 @@ TEST(HeartRateTarget, TargetTileShiftsTheRangeInBpm) {
     current.kind = heartRateTarget::Range;
     current.min = 1;
     current.max = 2;
-    ASSERT_TRUE(trainprogram::adjustedHeartRateTarget(current, false, -1, kMaxHeartRate, kZoneLimits, next));
+    ASSERT_TRUE(trainprogram::adjustedHeartRateTarget(current, false, -1, kMaxHeartRate, kZoneLimits, kRecoveryZoneLimit, next));
     EXPECT_EQ(next.min, 1);
     EXPECT_EQ(next.max, 1);
+}
+
+// Zone 1 turned into a BPM range by the Target HR tile starts at the recovery limit, not at 1 BPM (PR 6169 review).
+TEST(HeartRateTarget, TargetTileOnZoneOneStartsAtTheRecoveryLimit) {
+    const double maxHeartRate = 188.0; // zone 1: 1-131, recovery 60%: 113
+    heartRateTarget current;
+    current.kind = heartRateTarget::Zone;
+    current.zone = 1;
+    heartRateTarget next;
+    ASSERT_TRUE(
+        trainprogram::adjustedHeartRateTarget(current, false, 1, maxHeartRate, kZoneLimits, kRecoveryZoneLimit, next));
+    EXPECT_EQ(next.kind, heartRateTarget::Range);
+    EXPECT_EQ(next.zone, 0);
+    EXPECT_EQ(next.min, 114);
+    EXPECT_EQ(next.max, 132);
+
+    ASSERT_TRUE(
+        trainprogram::adjustedHeartRateTarget(current, false, -1, maxHeartRate, kZoneLimits, kRecoveryZoneLimit, next));
+    EXPECT_EQ(next.kind, heartRateTarget::Range);
+    EXPECT_EQ(next.min, 112);
+    EXPECT_EQ(next.max, 130);
+
+    // Once a BPM range, the next presses only shift it.
+    ASSERT_TRUE(
+        trainprogram::adjustedHeartRateTarget(next, false, 1, maxHeartRate, kZoneLimits, kRecoveryZoneLimit, next));
+    EXPECT_EQ(next.min, 113);
+    EXPECT_EQ(next.max, 131);
+
+    // Other zones do not use the recovery limit.
+    current.zone = 2; // 132-149
+    ASSERT_TRUE(
+        trainprogram::adjustedHeartRateTarget(current, false, 1, maxHeartRate, kZoneLimits, kRecoveryZoneLimit, next));
+    EXPECT_EQ(next.min, 133);
+    EXPECT_EQ(next.max, 150);
+}
+
+TEST(HeartRateTarget, TargetTileOnZoneOneWithCustomLimitsKeepsAValidRange) {
+    const double maxHeartRate = 188.0;
+    heartRateTarget zone1;
+    zone1.kind = heartRateTarget::Zone;
+    zone1.zone = 1;
+    heartRateTarget next;
+    const auto plus = [&](double recovery, const double zoneLimits[4]) {
+        next = heartRateTarget();
+        return trainprogram::adjustedHeartRateTarget(zone1, false, 1, maxHeartRate, zoneLimits, recovery, next);
+    };
+
+    ASSERT_TRUE(plus(50.0, kZoneLimits)); // 94
+    EXPECT_EQ(next.min, 95);
+    EXPECT_EQ(next.max, 132);
+
+    // At or above the top of zone 1: capped 1% below it, as the PID loop does (69% = 130).
+    ASSERT_TRUE(plus(70.0, kZoneLimits));
+    EXPECT_EQ(next.min, 131);
+    EXPECT_EQ(next.max, 132);
+    ASSERT_TRUE(plus(95.0, kZoneLimits));
+    EXPECT_EQ(next.min, 131);
+    EXPECT_EQ(next.max, 132);
+    EXPECT_LE(next.min, next.max);
+
+    // Zero, negative or not a number: zone 1 from 1 BPM, as before.
+    for (double recovery : {0.0, -10.0, std::numeric_limits<double>::quiet_NaN()}) {
+        ASSERT_TRUE(plus(recovery, kZoneLimits));
+        EXPECT_EQ(next.min, 2);
+        EXPECT_EQ(next.max, 132);
+    }
+
+    // A custom zone 1 limit: the recovery limit follows it.
+    const double lowZone1[4] = {65.0, 80.0, 90.0, 100.0}; // zone 1: 1-121
+    ASSERT_TRUE(plus(60.0, lowZone1));
+    EXPECT_EQ(next.min, 114);
+    EXPECT_EQ(next.max, 122);
+    ASSERT_TRUE(plus(64.5, lowZone1)); // capped at 64%: 120
+    EXPECT_EQ(next.min, 121);
+    EXPECT_EQ(next.max, 122);
+
+    // A zone 1 limit of 1% or less leaves nothing to cap to: zone 1 stays as it is.
+    const double tinyZone1[4] = {1.0, 80.0, 90.0, 100.0};
+    ASSERT_TRUE(plus(60.0, tinyZone1));
+    EXPECT_LE(next.min, next.max);
+    EXPECT_EQ(next.min, 2);
+}
+
+// The zone-only path ignores the recovery limit: the PID HR Zone tile (zoneTile = true) does not depend on the
+// Target HR tile, so this is also the path when Target HR is disabled.
+TEST(HeartRateTarget, ZoneOnlyPathIgnoresTheRecoveryLimit) {
+    const double maxHeartRate = 188.0;
+    heartRateTarget zone1;
+    zone1.kind = heartRateTarget::Zone;
+    zone1.zone = 1;
+    for (double recovery : {0.0, kRecoveryZoneLimit, 69.0}) {
+        heartRateTarget next;
+        ASSERT_TRUE(trainprogram::adjustedHeartRateTarget(zone1, true, 1, maxHeartRate, kZoneLimits, recovery, next));
+        EXPECT_EQ(next.kind, heartRateTarget::Zone);
+        EXPECT_EQ(next.zone, 2);
+        EXPECT_EQ(next.min, 0);
+        EXPECT_EQ(next.max, 0);
+        ASSERT_TRUE(trainprogram::adjustedHeartRateTarget(zone1, true, -1, maxHeartRate, kZoneLimits, recovery, next));
+        EXPECT_EQ(next.kind, heartRateTarget::Off);
+        EXPECT_EQ(trainprogram::resumedHeartRateTarget(next).zone, 1);
+    }
+
+    // Zone 1 as a zone: same target and the same range shown in zone mode.
+    const heartRateTarget t = trainprogram::resolveHeartRateTarget(freeRide(QStringLiteral("1"), 120, 140));
+    EXPECT_EQ(t.kind, heartRateTarget::Zone);
+    EXPECT_EQ(t.zone, 1);
+    int min = 0;
+    int max = 0;
+    ASSERT_TRUE(trainprogram::heartRateZoneRange(1, maxHeartRate, kZoneLimits, min, max));
+    EXPECT_EQ(min, 1);
+    EXPECT_EQ(max, 131);
+    EXPECT_EQ(trainprogram::heartRateZoneForBpm(100, maxHeartRate, kZoneLimits), 1);
+    EXPECT_EQ(trainprogram::heartRateZoneForBpm(131, maxHeartRate, kZoneLimits), 1);
+    EXPECT_EQ(trainprogram::heartRateZoneForBpm(132, maxHeartRate, kZoneLimits), 2);
 }
 
 TEST(HeartRateTarget, WithoutTargetOnlyPlusOnTheZoneTileStartsOne) {
     const heartRateTarget none;
     heartRateTarget next;
-    EXPECT_FALSE(trainprogram::adjustedHeartRateTarget(none, false, 1, kMaxHeartRate, kZoneLimits, next));
-    EXPECT_FALSE(trainprogram::adjustedHeartRateTarget(none, true, -1, kMaxHeartRate, kZoneLimits, next));
-    ASSERT_TRUE(trainprogram::adjustedHeartRateTarget(none, true, 1, kMaxHeartRate, kZoneLimits, next));
+    EXPECT_FALSE(trainprogram::adjustedHeartRateTarget(none, false, 1, kMaxHeartRate, kZoneLimits, kRecoveryZoneLimit, next));
+    EXPECT_FALSE(trainprogram::adjustedHeartRateTarget(none, true, -1, kMaxHeartRate, kZoneLimits, kRecoveryZoneLimit, next));
+    ASSERT_TRUE(trainprogram::adjustedHeartRateTarget(none, true, 1, kMaxHeartRate, kZoneLimits, kRecoveryZoneLimit, next));
     EXPECT_EQ(next.kind, heartRateTarget::Zone);
     EXPECT_EQ(next.zone, 1);
     EXPECT_EQ(trainprogram::resumedHeartRateTarget(heartRateTarget()).zone, 1);

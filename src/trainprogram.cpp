@@ -1529,7 +1529,7 @@ bool trainprogram::setHeartRateOverride(const heartRateTarget &target) {
 
 bool trainprogram::adjustedHeartRateTarget(const heartRateTarget &current, bool zoneTile, int delta,
                                            double maxHeartRate, const double zoneLimits[4],
-                                           heartRateTarget &adjusted) {
+                                           double recoveryZoneLimit, heartRateTarget &adjusted) {
     if (current.kind == heartRateTarget::Off || current.kind == heartRateTarget::None) {
         // From Off, "+" is handled by resumedHeartRateTarget(); without a target only "+" on the zone tile starts one.
         if (current.kind == heartRateTarget::None && zoneTile && delta > 0) {
@@ -1551,6 +1551,15 @@ bool trainprogram::adjustedHeartRateTarget(const heartRateTarget &current, bool 
     if (!zoneTile) {
         if (!hasRange)
             return false;
+        if (current.kind == heartRateTarget::Zone && current.zone == 1) {
+            // Zone 1 starts at 0% of HR max; as a BPM target the Target HR tile starts it at the recovery limit
+            // that Pushy mode uses as the bottom of zone 1 (trainprogram_pid_hr_recovery_zone_limit). Zone 1
+            // itself, its range shown in zone mode and the PID loop do not change. Bounded as in Pushy: a limit
+            // at or above zone 1 is capped 1% below its top; zero, negative or not a number keeps 0%.
+            const double lowerPercent = qBound(0.0, recoveryZoneLimit, zoneLimits[0] - 1.0);
+            if (lowerPercent > 0.0)
+                min = qBound(min, qRound(maxHeartRate * lowerPercent / 100.0), max);
+        }
         adjusted.kind = heartRateTarget::Range;
         adjusted.zone = 0;
         adjusted.min = qMax(1, min + delta);

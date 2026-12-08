@@ -167,7 +167,8 @@ class trainprogram : public QObject {
     static bool heartRateZoneRange(int zone, double maxHeartRate, const double zoneLimits[4], int &min, int &max);
     static int heartRateZoneForBpm(int bpm, double maxHeartRate, const double zoneLimits[4]);
     static bool adjustedHeartRateTarget(const heartRateTarget &current, bool zoneTile, int delta, double maxHeartRate,
-                                        const double zoneLimits[4], heartRateTarget &adjusted);
+                                        const double zoneLimits[4], double recoveryZoneLimit,
+                                        heartRateTarget &adjusted);
     static heartRateTarget resumedHeartRateTarget(const heartRateTarget &off);
     static int inheritedHeartRateZone(const QList<trainrow> &rows, int currentStep);
     static int logicalStepOf(const QList<trainrow> &rows, int step);

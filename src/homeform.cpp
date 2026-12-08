@@ -13600,8 +13600,15 @@ void homeform::adjustHeartRateTarget(bool zoneTile, int delta) {
 
     double zoneLimits[4];
     heartRateZoneLimits(zoneLimits);
+    QSettings settings;
+    const double recoveryZoneLimit =
+        settings
+            .value(QZSettings::trainprogram_pid_hr_recovery_zone_limit,
+                   QZSettings::default_trainprogram_pid_hr_recovery_zone_limit)
+            .toDouble();
     heartRateTarget target;
-    if (trainprogram::adjustedHeartRateTarget(current, zoneTile, delta, heartRateMax(), zoneLimits, target))
+    if (trainprogram::adjustedHeartRateTarget(current, zoneTile, delta, heartRateMax(), zoneLimits, recoveryZoneLimit,
+                                              target))
         setHeartRateTarget(target);
 }
 
