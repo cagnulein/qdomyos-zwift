@@ -34,6 +34,7 @@ public:
      * @brief Test FIT GPS coordinates survive a save/open round trip without semicircle overflow
      */
     void test_recordGpsCoordinatesRoundTrip();
+    void test_workoutHistoryTreadmillGrade();
 
     /**
      * @brief Test that FIT files can be processed by the database
@@ -75,6 +76,10 @@ TEST_F(QFitTestSuite, TestRecordAltitudeIncludesDescent) {
 
 TEST_F(QFitTestSuite, TestRecordGpsCoordinatesRoundTrip) {
     this->test_recordGpsCoordinatesRoundTrip();
+}
+
+TEST_F(QFitTestSuite, TestWorkoutHistoryTreadmillGrade) {
+    this->test_workoutHistoryTreadmillGrade();
 }
 
 TEST_F(QFitTestSuite, TestDatabaseReadability) {

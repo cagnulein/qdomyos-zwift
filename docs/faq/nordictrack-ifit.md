@@ -106,6 +106,19 @@ If your console does not have the newer iFIT 3D interface, the gRPC build will n
 
 If iFIT is running at the same time, it may keep control of the USB hardware and prevent QZ from communicating correctly.
 
+## How can I hide the iFIT overlay when using QZ as the main console dashboard (gRPC)?
+
+On newer iFIT consoles, try the built-in iFIT display controls rather than stopping the iFIT application:
+
+1. If you want Privileged Mode to persist across restarts, try creating the two nested folders `/sdcard/.wolfDev/keepme` in the console's internal Android storage. Enable hidden-file visibility in your file manager if necessary. See [the Privileged Mode discussion](https://github.com/cagnulein/qdomyos-zwift/issues/5716#issuecomment-6827300876); whether iFIT honors this directory depends on the console and firmware.
+2. If QZ offers to launch automatically at startup, enable that option.
+3. In iFIT, open **Workout Settings** at the bottom of the screen and turn off the unwanted workout overlay components.
+4. Use the **double-arrow resize button** at the bottom of the iFIT screen to adjust the remaining overlay, then bring QZ to the foreground.
+
+**Keep iFIT installed, signed in and running in the background.** The gRPC build needs iFIT to communicate with the machine. Do not force-stop or disable iFIT just to hide its overlay; that is only appropriate for the separate FitPro USB method.
+
+This display procedure was suggested for a ProForm Carbon Pro with Android 13 and iFIT 2026.08.25 in [issue #6068](https://github.com/cagnulein/qdomyos-zwift/issues/6068#issuecomment-7359370267). Speed and incline reading/control and belt start were confirmed on that setup, but successful overlay removal and automatic startup have not yet been confirmed there. Menus may vary by iFIT version. Verify live metrics and safe operation after changing the display; keep the physical stop controls and safety key accessible.
+
 ## Do I still need QZ Companion or a second device?
 
 QZ Companion is not required with either of these direct-console methods. QZ itself runs on the NordicTrack / ProForm Android console and communicates with the exercise machine using either gRPC through iFIT or direct FitPro USB-HID access.
@@ -174,3 +187,11 @@ If that is not possible, the reported external-device setup used:
 **Important — last resort only:** accessing internal wiring is not a normal QZ installation procedure. Have a qualified technician verify the connection, USB host compatibility and electrical suitability for your exact console revision; disconnect mains power before any hardware work. Do not bypass or modify safety circuits. Before using the treadmill, confirm that its physical stop controls and emergency safety key still work, then verify telemetry and only small speed/incline adjustments from a safe position without anyone on the belt. Do not use this setup if any safety function is unavailable. Opening the console may affect the warranty.
 
 The external USB setup was reported working on this specific T14.0; the report does not establish compatibility with other models or revisions, specify the required USB adapter, or separately confirm every control and safety function. No hardware modification should be attempted solely on the assumption that all NordicTrack consoles use the same USB connection.
+
+## Can a NordicTrack S15i with an older Android console send metrics to MyWhoosh and receive automatic resistance commands?
+
+Yes, in a confirmed setup with the FitPro bike build running directly on an S15i Android 7 console and MyWhoosh on a separate Android tablet.
+
+Use the **FitPro USB bike** installation described above, with iFIT fully stopped. Confirm that QZ displays live power, cadence and speed before connecting MyWhoosh. Pair QZ's virtual trainer in MyWhoosh as both **Power Source** and **Controllable Trainer**, not merely as a cadence or speed sensor, and enable **Auto Resistance** in QZ.
+
+The rider confirmed that MyWhoosh could change the physical bike resistance after following the setup guidance. Manual incline control from QZ also worked, but manual resistance changes from the QZ tile did not. The exact setting responsible for restoring MyWhoosh control was not isolated. HOLOFIT and Octonic on a Meta Quest 3 received speed and cadence in this setup, but automatic control from those apps was not confirmed. Receiving metrics does not establish that an app sends trainer-control commands.

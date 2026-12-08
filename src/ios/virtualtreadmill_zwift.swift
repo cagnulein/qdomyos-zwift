@@ -10,9 +10,10 @@ let treadmilldataUuid = CBUUID(string: "0x2ACD");
 
 func virtualTreadmillFTMSFeatures(forwardControl: Bool, sendDistance: Bool) -> Data {
     var features: [UInt8] = forwardControl
-        ? [0x09, 0x14, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00]
+        ? [0x0d, 0x14, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00]
         : [0x83, 0x14, 0x00, 0x00, 0x0c, 0xe0, 0x00, 0x00]
-    if sendDistance { features[0] |= 0x04 }
+    // Keep legacy feature advertisement byte-for-byte when distance is enabled.
+    if !sendDistance { features[0] &= 0xfb }
     return Data(features)
 }
 

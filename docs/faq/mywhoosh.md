@@ -20,6 +20,14 @@ If the Click changes resistance in QZ but the gear shown inside MyWhoosh does no
 
 If MyWhoosh does not discover the OpenBikeControl service at all, verify local-network permissions, that both devices are on the same network, and then restart both QZ and MyWhoosh before collecting a QZ debug log.
 
+## QZ detects my Domyos knob movements, but MyWhoosh's gear number does not change. What should I check?
+
+If **MyWhoosh Link / OpenBikeControl** is connected, **Change gears using knob** is enabled and **Align Gear** is off, set **Settings > Bike Options > Gears Gain** to **1.0**, then test individual up/down steps.
+
+In this mode, QZ rounds each gear-change amount to a whole-number count of MyWhoosh shift events. A fractional change such as **0.25** rounds to zero, so no event is sent. A rider explicitly confirmed that MyWhoosh's gear number began changing after setting the gain to 1.0. That confirms shift delivery, not the physical resistance response, which should be checked separately.
+
+This applies to forwarding shifts to MyWhoosh, not QZ-local virtual gearing, where fractional gain can be intentional.
+
 ## Can I use QZ's own virtual gears with Zwift Ride and KICKR CORE in MyWhoosh, instead of MyWhoosh's MyShift?
 
 Yes. This is a different configuration from the OpenBikeControl setup above: QZ owns the gear number and applies the resistance change to the physical trainer.
@@ -46,7 +54,11 @@ A rider confirmed a two-device Android setup with a **HAMMER SX8 BT**. QZ connec
 
 Apply the settings, fully restart QZ, and press **Start** on the SX8 BT console. Run QZ and MyWhoosh on separate devices for this tested setup. In MyWhoosh, select QZ's advertised virtual trainer (the Wahoo-compatible trainer), not the physical SX8 BT. Keep both devices on the same local network when using Wahoo direct connect.
 
-**Confirmed result:** with this configuration, the rider reported that QZ values rose and fell with pedaling, returned to zero when pedaling stopped, and MyWhoosh's avatar moved. The successful log still had the bike's i-Console entry selected as the heart-rate belt; disabling **Heart Rate Belt Name** was not needed for this confirmed run. This is one tested setup, not proof that every listed switch is individually required on every bike. **MyWhoosh Compatibility** is MyWhoosh-specific; disable it when switching to Zwift.
+**Confirmed result:** with this configuration, the rider reported that QZ values rose and fell with pedaling, returned to zero when pedaling stopped, and MyWhoosh's avatar moved. The initial successful log still had the bike's i-Console entry selected as the heart-rate belt, but the connection later dropped during a longer session.
+
+If the metrics subsequently freeze or the connection drops, try setting **QZ Settings > Heart Rate Options > Heart Rate Belt Name** to **Disabled** when it is set to the bike itself, then restart QZ. With that change and the other settings left unchanged, the same rider reported two MyWhoosh sessions without freezes. This is one observed result, not a guarantee for every bike; disabling the selection also prevents QZ from connecting directly to a separate selected Bluetooth heart-rate belt.
+
+This is one tested setup, not proof that every listed switch is individually required on every bike. **MyWhoosh Compatibility** is MyWhoosh-specific; disable it when switching to Zwift.
 
 ## My Elite Rizer connects to QZ but does not follow hills in MyWhoosh. What should I check?
 

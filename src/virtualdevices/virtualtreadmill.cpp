@@ -245,13 +245,13 @@ virtualtreadmill::virtualtreadmill(bluetoothdevice *t, bool noHeartService) {
             value.append((char)0x00);
             value.append((char)0x00);
             if (forwardControlPointWrites) {
-                value = QByteArray::fromHex("0914000003000000");
+                value = QByteArray::fromHex("0d14000003000000");
                 if (bike_cadence_sensor)
-                    value[0] = 0x08;
+                    value[0] = 0x0c;
             }
-            // Match the Total Distance feature to the optional treadmill data field.
-            if (ftmsTreadmillEnable() && sendDistance)
-                value[0] = static_cast<char>(static_cast<uint8_t>(value.at(0)) | 0x04);
+            // Preserve legacy feature bytes with the default enabled; clear only the optional distance bit.
+            if (ftmsTreadmillEnable() && !sendDistance)
+                value[0] = static_cast<char>(static_cast<uint8_t>(value.at(0)) & 0xfb);
             charData.setValue(value);
             charData.setProperties(QLowEnergyCharacteristic::Read);
 

@@ -88,6 +88,12 @@ class ftmsbike : public bike {
         qint64 controlEchoGuardMs;
     };
     static bool physicalResistanceGearsEnabled(const QString &deviceName, bool optionEnabled);
+    static bool domyosPhysicalResistanceGearsEnabled(const QString &deviceName, bool optionEnabled);
+    static resistance_t domyosResistanceIntentTarget(resistance_t desired, resistance_t previousAppBase,
+                                                      resistance_t requested, bool fromApp);
+    static int domyosNativeGearSteps(double previousGear, double newGear, double gain);
+    static bool shouldRetryDomyosTarget(resistance_t rejectedTarget, resistance_t nativeLevel,
+                                       resistance_t pendingRequest, bool gearChanged, bool relativeControl);
     static bool physicalResistanceGearDelta(resistance_t previousResistance, resistance_t currentResistance,
                                             qint64 millisecondsSinceControlCommand,
                                             const PhysicalResistanceGearLimits &limits, resistance_t *delta);
@@ -128,6 +134,10 @@ class ftmsbike : public bike {
     resistance_t maxResistance() override { return max_resistance; }
     resistance_t resistanceFromPowerRequest(uint16_t power) override;
     void changePower(int32_t power) override;
+    void changeResistance(resistance_t resistance) override;
+    void changeResistanceFromApp(resistance_t resistance) override;
+    bool applyGearModifier() const override;
+    bool replayResistanceOnGearChange() const override;
     void changeInclination(double grade, double percentage) override;
     static bool usesSlopePowerForDevice(const QString &deviceName);
     double maxGears() override;
@@ -146,6 +156,11 @@ class ftmsbike : public bike {
     bool inclinationAvailableBySoftware() override { return !resistance_lvl_mode; }
 
   private:
+    // The heart rate regression tests feed notifications by UUID: a QLowEnergyCharacteristic with a UUID cannot
+    // be created without a controller.
+    friend class TreadmillHeartRateTestAccess;
+    void processCharacteristic(const QBluetoothUuid &uuid, const QByteArray &newValue);
+
     struct WriteRequest {
         QByteArray data;
         QString info;
@@ -171,6 +186,7 @@ class ftmsbike : public bike {
     uint16_t watts() override;
     void init();
     void forceResistance(resistance_t requestResistance);
+    void observeDomyosPhysicalResistance(resistance_t nativeLevel, const QDateTime &now, bool enabled);
     void forcePower(int16_t requestPower);
     void forceInclination(double requestInclination);
     void stopBodytoneSlopePower();
@@ -189,6 +205,7 @@ class ftmsbike : public bike {
 
     QLowEnergyCharacteristic zwiftPlayWriteChar;
     QLowEnergyService *zwiftPlayService = nullptr;
+    bool zwiftPlayInitQueued = false;
 
     // MOK Fitness bikes don't use the FTMS control point (0x2AD9) to change resistance,
     // they need a raw command written to a proprietary characteristic (0xFFF2) instead.
@@ -203,6 +220,13 @@ class ftmsbike : public bike {
     QDateTime lastRefreshCharacteristicChanged2ACE = QDateTime::currentDateTime();
     QDateTime lastDomyosResistanceCommand = QDateTime::currentDateTime().addSecs(-60);
     QDateTime domyosResistanceRetryAfter = QDateTime::currentDateTime().addSecs(-60);
+    bool domyosRecoveringControl = false;
+    QDateTime domyosRecoveryRequestAt;
+    resistance_t domyosRejectedTarget = -1;
+    bool domyosReceivingAppResistance = false;
+    bool domyosAppSessionConnected = false;
+    bool domyosGearBaselineValid = false;
+    bool domyosKnobEnabled() const;
     bool ftmsFrameReceived = false;
     uint8_t firstStateChanged = 0;
     int8_t bikeResistanceOffset = 4;

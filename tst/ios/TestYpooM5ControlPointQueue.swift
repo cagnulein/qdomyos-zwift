@@ -8,8 +8,10 @@ struct TestYpooM5ControlPointQueue {
         for forward in [false, true] {
             for send in [false, true] {
                 let features = virtualTreadmillFTMSFeatures(forwardControl: forward, sendDistance: send)
-                precondition(((features[0] & 0x04) != 0) == send)
-                if forward { precondition(features[4] == 0x03) } // Speed and incline target support.
+                let legacy: [UInt8] = forward ? [0x0d, 0x14, 0, 0, 0x03, 0, 0, 0] : [0x83, 0x14, 0, 0, 0x0c, 0xe0, 0, 0]
+                var expected = legacy
+                if !send { expected[0] &= 0xfb }
+                precondition(features == Data(expected))
             }
         }
         // Both FTMS packet layouts omit the distance field, including after reconnect.

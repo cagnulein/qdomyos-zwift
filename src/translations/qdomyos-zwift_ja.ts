@@ -363,6 +363,38 @@ Would you like to enable the required services?</source>
         <source>Give load control back to the app</source>
         <translation>負荷の制御をアプリに戻します</translation>
     </message>
+    <message>
+        <source>Tile size</source>
+        <translation>タイルのサイズ</translation>
+    </message>
+    <message>
+        <source>Tiles per row: %1</source>
+        <translation>1行のタイル数: %1</translation>
+    </message>
+    <message>
+        <source>Larger tiles</source>
+        <translation>タイルを大きく</translation>
+    </message>
+    <message>
+        <source>Smaller tiles</source>
+        <translation>タイルを小さく</translation>
+    </message>
+    <message>
+        <source>Available tiles</source>
+        <translation>追加できるタイル</translation>
+    </message>
+    <message>
+        <source>Tap a tile to add it at the end</source>
+        <translation>タイルをタップすると末尾に追加されます</translation>
+    </message>
+    <message>
+        <source>Add tile: %1</source>
+        <translation>タイルを追加: %1</translation>
+    </message>
+    <message>
+        <source>Remove tile: %1</source>
+        <translation>タイルを削除: %1</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -1188,6 +1220,14 @@ QZの設定を更新しますか?</translation>
         <source>Coach S connected!</source>
         <translation>Coach Sに接続しました！</translation>
     </message>
+    <message>
+        <source>Shimano Di2 Connected!</source>
+        <translation>Shimano Di2に接続しました！</translation>
+    </message>
+    <message>
+        <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
+        <translation>Kingsmith ランニングマシンの Bluetooth サービスを利用できません。再接続を試みています。問題が続く場合は、ランニングマシンを再起動してください。</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -1480,7 +1520,7 @@ QZの設定を更新しますか?</translation>
     </message>
     <message>
         <source>Training programs (*.xml *.zwo *.mrc *.erg *.json *.xsr)</source>
-        <translation>トレーニングプログラム (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
+        <translation type="vanished">トレーニングプログラム (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
     </message>
     <message>
         <source>All files (*)</source>
@@ -1506,6 +1546,10 @@ QZの設定を更新しますか?</translation>
         <source>Other folders</source>
         <translation>その他のフォルダー</translation>
     </message>
+    <message>
+        <source>Training programs</source>
+        <translation>トレーニングプログラム</translation>
+    </message>
 </context>
 <context>
     <name>TrainingProgramsListJS</name>
@@ -1515,7 +1559,7 @@ QZの設定を更新しますか?</translation>
     </message>
     <message>
         <source>Training programs (*.xml *.zwo *.mrc *.erg *.json *.xsr)</source>
-        <translation>トレーニングプログラム (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
+        <translation type="vanished">トレーニングプログラム (*.xml *.zwo *.mrc *.erg *.json *.xsr)</translation>
     </message>
     <message>
         <source>All files (*)</source>
@@ -1580,6 +1624,10 @@ QZの設定を更新しますか?</translation>
     <message>
         <source>Start Workout</source>
         <translation>ワークアウトを開始</translation>
+    </message>
+    <message>
+        <source>Training programs</source>
+        <translation>トレーニングプログラム</translation>
     </message>
 </context>
 <context>
@@ -2305,6 +2353,25 @@ QZの設定を更新しますか?</translation>
         <translation>スピードと傾斜</translation>
     </message>
     <message>
+        <source>Heart Rate Distribution</source>
+        <translation>心拍数の分布</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <extracomment>Chart title: the best average power the user held for 5 seconds, 1 minute, 20 minutes and so on.</extracomment>
+        <translation>パワーカーブ</translation>
+    </message>
+    <message>
+        <source>{value} s</source>
+        <extracomment>Duration on the power curve axis, for example &quot;15 s&quot;. Keep {value}.</extracomment>
+        <translation>{value} 秒</translation>
+    </message>
+    <message>
+        <source>{value} min</source>
+        <extracomment>Duration on the power curve axis, for example &quot;20 min&quot;. Keep {value}.</extracomment>
+        <translation>{value} 分</translation>
+    </message>
+    <message>
         <source>Watt AVG: {value}</source>
         <translation>平均ワット: {value}</translation>
     </message>
@@ -2629,6 +2696,10 @@ QZの設定を更新しますか?</translation>
     <message>
         <source>Interval {number}, {field}: {error}</source>
         <translation>インターバル {number}、{field}: {error}</translation>
+    </message>
+    <message>
+        <source>Total Elevation Gain</source>
+        <translation>累積上昇高度</translation>
     </message>
 </context>
 <context>
@@ -3642,7 +3713,22 @@ This may take a few moments on first startup.</source>
     </message>
     <message>
         <source>Sprint</source>
-        <translation type="vanished">スプリント</translation>
+        <translation>スプリント</translation>
+    </message>
+    <message>
+        <source>Gear +</source>
+        <extracomment>Button tile on the home page: one virtual gear up</extracomment>
+        <translation>ギア +</translation>
+    </message>
+    <message>
+        <source>Gear -</source>
+        <extracomment>Button tile on the home page: one virtual gear down</extracomment>
+        <translation>ギア -</translation>
+    </message>
+    <message>
+        <source>ERG MODE</source>
+        <extracomment>Button tile on the home page: turns the ERG mode (the trainer holds the target power) on and off</extracomment>
+        <translation>ERGモード</translation>
     </message>
     <message>
         <source>Power Avg</source>
@@ -3681,6 +3767,35 @@ This may take a few moments on first startup.</source>
         <translation>歩数</translation>
     </message>
     <message>
+        <source>Heat Zone %1</source>
+        <extracomment>Tile title: time spent in heat zone %1, from a CORE body temperature sensor</extracomment>
+        <translation>熱ストレスゾーン%1</translation>
+    </message>
+    <message>
+        <source>Zone %1</source>
+        <extracomment>Button of a preset tile: sets the power target to power zone %1 (the default label of the tile)</extracomment>
+        <translation>ゾーン%1</translation>
+    </message>
+    <message>
+        <source>Core Temp</source>
+        <extracomment>Tile title: core body temperature, from a CORE sensor</extracomment>
+        <translation>深部体温</translation>
+    </message>
+    <message>
+        <source>HR Zone %1</source>
+        <extracomment>Tile title: time spent in heart rate zone %1 only</extracomment>
+        <translation>心拍ゾーン%1</translation>
+    </message>
+    <message>
+        <source>HR Zone %1+</source>
+        <extracomment>Tile title: time spent in heart rate zone %1 and in the zones above it</extracomment>
+        <translation>心拍ゾーン%1+</translation>
+    </message>
+    <message>
+        <source>Stroke Rate</source>
+        <translation>ストロークレート</translation>
+    </message>
+    <message>
         <source>Odometer (m)</source>
         <translation>走行距離 (m)</translation>
     </message>
@@ -3695,6 +3810,15 @@ This may take a few moments on first startup.</source>
     <message>
         <source>T.Pace(m/500m)</source>
         <translation>目標ペース(m/500m)</translation>
+    </message>
+    <message>
+        <source>Sequence</source>
+        <extracomment>Tile title on a jump rope: jumps in a row without a miss</extracomment>
+        <translation>連続ジャンプ</translation>
+    </message>
+    <message>
+        <source>Jumps Count</source>
+        <translation>ジャンプ数</translation>
     </message>
     <message>
         <source>Stop</source>
@@ -3772,7 +3896,7 @@ This may take a few moments on first startup.</source>
     </message>
     <message>
         <source>N/A</source>
-        <translation>該当なし</translation>
+        <translation type="vanished">該当なし</translation>
     </message>
     <message>
         <source>3s avg</source>
@@ -3972,6 +4096,22 @@ This may take a few moments on first startup.</source>
         <translation>速度は</translation>
     </message>
     <message>
+        <source>Start pressed</source>
+        <extracomment>Text-to-speech: spoken when the workout is started or resumed with the Start button.</extracomment>
+        <translation>スタートが押されました</translation>
+    </message>
+    <message>
+        <source>Stop pressed</source>
+        <extracomment>Text-to-speech: spoken when the workout is stopped with the Stop button.</extracomment>
+        <translation>ストップが押されました</translation>
+    </message>
+    <message>
+        <source>en</source>
+        <comment>TTS voice language</comment>
+        <extracomment>Text-to-speech: not a word to translate - the code of the language of this translation, such as &quot;de&quot;, &quot;pt_BR&quot; or &quot;zh_CN&quot;. The voice that reads the translated texts aloud is chosen by it.</extracomment>
+        <translation>ja</translation>
+    </message>
+    <message>
         <source>Files of a previous installation restored: %1.</source>
         <translation>復元したファイル: %1。</translation>
     </message>
@@ -4108,6 +4248,56 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Android allows 5 Bluetooth searches in 30 s, the next one starts in %1 s</source>
         <translation>AndroidではBluetooth検索は30秒間に5回までです。次の検索は%1秒後に始まります</translation>
+    </message>
+    <message>
+        <source>paused</source>
+        <extracomment>Android notification: the workout is paused (title: machine name, state, time)</extracomment>
+        <translation>一時停止中</translation>
+    </message>
+    <message>
+        <source>stopped</source>
+        <extracomment>Android notification: the workout is stopped (title: machine name, state, time)</extracomment>
+        <translation>停止</translation>
+    </message>
+    <message>
+        <source>in progress</source>
+        <extracomment>Android notification: the workout is going on (title: machine name, state; the system shows the time)</extracomment>
+        <translation>実行中</translation>
+    </message>
+    <message>
+        <source>%1 W</source>
+        <extracomment>Android notification: power, %1 is the number</extracomment>
+        <translation>%1 W</translation>
+    </message>
+    <message>
+        <source>%1 bpm</source>
+        <extracomment>Android notification: heart rate, %1 is the number</extracomment>
+        <translation>%1 bpm</translation>
+    </message>
+    <message>
+        <source>%1 mph</source>
+        <extracomment>Android notification: speed in miles per hour, %1 is the number</extracomment>
+        <translation>%1 mph</translation>
+    </message>
+    <message>
+        <source>%1 km/h</source>
+        <extracomment>Android notification: speed in kilometers per hour, %1 is the number</extracomment>
+        <translation>%1 km/h</translation>
+    </message>
+    <message>
+        <source>%1 mi</source>
+        <extracomment>Android notification: distance in miles, %1 is the number</extracomment>
+        <translation>%1 mi</translation>
+    </message>
+    <message>
+        <source>%1 km</source>
+        <extracomment>Android notification: distance in kilometers, %1 is the number</extracomment>
+        <translation>%1 km</translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <extracomment>Android 16 Live Update: the status bar chip while the workout is paused. At most 7 characters, else the chip shows only the icon</extracomment>
+        <translation>一時停止</translation>
     </message>
     <message>
         <source>Great workout!</source>
@@ -4386,6 +4576,14 @@ This may take a few moments on first startup.</source>
         <source>Bluetooth is off</source>
         <translation>Bluetoothがオフです</translation>
     </message>
+    <message>
+        <source>The workout was opened but could not be saved.</source>
+        <translation>ワークアウトを開きましたが、保存できませんでした。</translation>
+    </message>
+    <message>
+        <source>This workout sport does not match the connected device.</source>
+        <translation>このワークアウトの種目は接続中の機器と一致しません。</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -4445,7 +4643,7 @@ QZ Classificaを有効にして
     </message>
     <message>
         <source>Disabled</source>
-        <translation>無効</translation>
+        <translation type="vanished">無効</translation>
     </message>
     <message>
         <source>Select a device</source>
@@ -4453,7 +4651,7 @@ QZ Classificaを有効にして
     </message>
     <message>
         <source>The list refreshes automatically every 10 seconds.</source>
-        <translation>リストは10秒ごとに自動更新されます。</translation>
+        <translation type="vanished">リストは10秒ごとに自動更新されます。</translation>
     </message>
     <message>
         <source>Skip</source>
@@ -4638,6 +4836,26 @@ In the next window, allow access to the QZ folder.</source>
 次の画面でQZフォルダーへのアクセスを許可してください。</translation>
     </message>
     <message>
+        <source>This FitShow device looks like a bike. Is it a bike?</source>
+        <translation>このFitShowデバイスはバイクのようです。バイクですか？</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;Fit Plus Bike&quot; and closes, open it again to connect to it as a bike.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a bike can still be set by hand: &quot;Fit Plus Bike&quot; in Fitplus Bike Options).</source>
+        <translation>はい：QZは「Fit Plusバイク接続有効化」を有効にして終了します。もう一度開くとバイクとして接続します。
+いいえ：QZはトレッドミルとして扱い、今後は確認しません（バイクは手動でも設定できます：「Fitplusバイク設定」の「Fit Plusバイク接続有効化」）。</translation>
+    </message>
+    <message>
+        <source>This FitShow device looks like a rower. Is it a rower?</source>
+        <translation>このFitShowデバイスはローイングマシンのようです。ローイングマシンですか？</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;FitShow Rower&quot; and closes, open it again to connect to it as a rower.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be set by hand: &quot;FitShow Rower&quot; in Rower Options).</source>
+        <translation>はい：QZは「FitShow ローイングマシン」を有効にして終了します。もう一度開くとローイングマシンとして接続します。
+いいえ：QZはトレッドミルとして扱い、今後は確認しません（ローイングマシンは手動でも設定できます：「ローイング（ボート漕ぎ）設定」の「FitShow ローイングマシン」）。</translation>
+    </message>
+    <message>
         <source>You are already connected to Peloton. Do you want to log out?</source>
         <translation>Pelotonにすでに接続されています。ログアウトしますか？</translation>
     </message>
@@ -4711,7 +4929,7 @@ In the next window, allow access to the QZ folder.</source>
     </message>
     <message>
         <source>Lock tiles</source>
-        <translation>タイルをロック</translation>
+        <translation type="vanished">タイルをロック</translation>
     </message>
     <message>
         <source>Disable auto resistance</source>
@@ -4939,6 +5157,10 @@ QZ がこの値を変更することを許可しますか？
         <source>Rower</source>
         <translation>ローイングマシン</translation>
     </message>
+    <message>
+        <source>Done</source>
+        <translation>完了</translation>
+    </message>
 </context>
 <context>
     <name>peloton</name>
@@ -5048,6 +5270,13 @@ QZ がこの値を変更することを許可しますか？
     <message>
         <source>Restore files</source>
         <translation>ファイルを復元</translation>
+    </message>
+</context>
+<context>
+    <name>proformtreadmill</name>
+    <message>
+        <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
+        <translation>汎用 FitPro プロトコルでの通信に失敗しました。トレッドミル本体の STOP ボタンを使用してください。</translation>
     </message>
 </context>
 <context>
@@ -6094,8 +6323,20 @@ QZ がこの値を変更することを許可しますか？
         <translation>%1 秒</translation>
     </message>
     <message>
-        <source>On the Charts page and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.</source>
-        <translation>「グラフ」ページとトレーニングのメールのグラフで、パワー、ケイデンス、速度の線を 1 秒ごとの生の値ではなく、選んだ幅の移動平均で描きます。自動: トレーニング中は 3 秒、停止後は 3 秒にトレーニングの 30 分ごとに 2 秒を加えた値（最大 15 秒）。平均、最大、ゾーン、パワー分布、FIT ファイルは引き続き生の値を使います。既定はオフです。</translation>
+        <source>On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.</source>
+        <translation>「グラフ」ページ、メイン画面のライブグラフ、トレーニングのメールのグラフで、パワー、ケイデンス、速度の線を 1 秒ごとの生の値ではなく、選んだ幅の移動平均で描きます。ライブグラフでは各点まで（その点を含む）の直近数秒の平均です。自動: トレーニング中は 3 秒、停止後は 3 秒にトレーニングの 30 分ごとに 2 秒を加えた値（最大 15 秒）。平均、最大、ゾーン、パワー分布、FIT ファイルは引き続き生の値を使います。既定はオフです。</translation>
+    </message>
+    <message>
+        <source>Heart Rate Distribution</source>
+        <translation>心拍数の分布</translation>
+    </message>
+    <message>
+        <source>Power Curve</source>
+        <translation>パワーカーブ</translation>
+    </message>
+    <message>
+        <source>Pace</source>
+        <translation>ペース</translation>
     </message>
     <message>
         <source>UI Themes</source>
@@ -6562,6 +6803,14 @@ QZ がこの値を変更することを許可しますか？
         <translation>iOSのみ：ライブアクティビティのコンパクトなDynamic Islandバーに表示する2つのメトリクスを選択します。デフォルトは左に心拍数、右にワットです。</translation>
     </message>
     <message>
+        <source>Android Live Update Metric:</source>
+        <translation>Live Update の指標 (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: the metric shown in the status bar chip of the QZ notification during a workout. Without a value (for example no heart rate sensor) the chip shows the workout time. Default is Heart Rate.</source>
+        <translation>Android 16 以降: ワークアウト中にステータスバーの QZ 通知チップに表示する指標。値がない場合（心拍センサーがないなど）はワークアウト時間を表示します。既定値は心拍数です。</translation>
+    </message>
+    <message>
         <source>Please choose a color</source>
         <translation>色を選択してください</translation>
     </message>
@@ -6592,6 +6841,90 @@ QZ がこの値を変更することを許可しますか？
     <message>
         <source>km/h</source>
         <translation>km/h</translation>
+    </message>
+    <message>
+        <source>Elevation</source>
+        <translation>獲得標高（上り）</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>カロリー</translation>
+    </message>
+    <message>
+        <source>Odometer</source>
+        <translation>総走行距離（オドメーター）</translation>
+    </message>
+    <message>
+        <source>Resistance</source>
+        <translation>負荷レベル</translation>
+    </message>
+    <message>
+        <source>Watt</source>
+        <translation>ワット</translation>
+    </message>
+    <message>
+        <source>Weight Loss</source>
+        <translation>減量</translation>
+    </message>
+    <message>
+        <source>AVG Watt</source>
+        <translation>平均ワット</translation>
+    </message>
+    <message>
+        <source>FTP</source>
+        <translation>FTP</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>ファン</translation>
+    </message>
+    <message>
+        <source>Jouls</source>
+        <translation>キロジュール</translation>
+    </message>
+    <message>
+        <source>Lap Elapsed</source>
+        <translation>ラップ経過時間</translation>
+    </message>
+    <message>
+        <source>Elapsed</source>
+        <translation>経過時間</translation>
+    </message>
+    <message>
+        <source>Moving Time</source>
+        <translation>移動時間</translation>
+    </message>
+    <message>
+        <source>Peloton Offset</source>
+        <translation>Pelotonの時間のずれ</translation>
+    </message>
+    <message>
+        <source>Date Time</source>
+        <translation>現在時刻</translation>
+    </message>
+    <message>
+        <source>Target Resistance</source>
+        <translation>目標負荷</translation>
+    </message>
+    <message>
+        <source>Target Peloton Resistance</source>
+        <translation>目標Peloton負荷</translation>
+    </message>
+    <message>
+        <source>Target Cadence</source>
+        <translation>目標ケイデンス</translation>
+    </message>
+    <message>
+        <source>Target Power</source>
+        <translation>目標パワー（W）</translation>
+    </message>
+    <message>
+        <source>Gear</source>
+        <translation>ギア</translation>
+    </message>
+    <message>
+        <source>Watt/Kg</source>
+        <translation>ワット/kg</translation>
     </message>
     <message>
         <source>Reset section?</source>
@@ -7373,6 +7706,18 @@ Please enter it below:</source>
         <translation>スピードと傾斜のグラフの位置</translation>
     </message>
     <message>
+        <source>Heart Rate Distribution Chart Position</source>
+        <translation>心拍数の分布グラフの位置</translation>
+    </message>
+    <message>
+        <source>Power Curve Chart Position</source>
+        <translation>パワーカーブグラフの位置</translation>
+    </message>
+    <message>
+        <source>Pace Chart Position</source>
+        <translation>ペースグラフの位置</translation>
+    </message>
+    <message>
         <source>Numeric position of this chart in Workout History. Reorder using the up and down buttons in General UI Options.</source>
         <translation>ワークアウト履歴でのこのグラフの順番です。順番は「UI・画面表示設定」の上へ・下へボタンで変更します。</translation>
     </message>
@@ -7716,6 +8061,14 @@ Please enter it below:</source>
     <message>
         <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
         <translation>QZをFTMSローイングマシンに強制接続できます。不明な場合は、これを無効のままにして、QZサポートにメールしてください。初期設定は「無効」です。</translation>
+    </message>
+    <message>
+        <source>FitShow Rower</source>
+        <translation>FitShow ローイングマシン</translation>
+    </message>
+    <message>
+        <source>Use the proprietary FitShow rower protocol for devices whose name starts with FS-. This takes precedence over other FS- device options.</source>
+        <translation>名前が FS- で始まる機器に FitShow 独自のローイングマシン用プロトコルを使用します。この設定は、FS- 機器の他の設定より優先されます。</translation>
     </message>
     <message>
         <source>WaterRower USB</source>
@@ -9004,6 +9357,150 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
     <message>
         <source>Treadmills whose console does not report calories. Calories come from belt speed, incline and your weight, height, age and sex, using a walking model below your walk-to-run speed (set by your height) and a running model above it. Turn off to use the power-based value instead. A console that reports calories, an external power sensor (Stryd etc.), and Calculate Calories from Heart Rate when it is on, still take priority.</source>
         <translation>コンソールが消費カロリーを送らないトレッドミル向けです。ベルト速度、傾斜、体重・身長・年齢・性別から計算し、身長から決まる歩行から走行への切り替え速度より遅いときは歩行モデル、速いときは走行モデルを使います。オフにするとパワーに基づく値を使います。コンソールが送る消費カロリー、外部パワーセンサー（Stryd など）、オンのときの「心拍数ベースで消費カロリーを計算」が引き続き優先されます。</translation>
+    </message>
+    <message>
+        <source>Trixter X-Dream Bike Options (Windows/Linux only)</source>
+        <translation>Trixter X-Dream バイク設定（Windows/Linux のみ）</translation>
+    </message>
+    <message>
+        <source>Trixter X-Dream Bike Enabled</source>
+        <translation>Trixter X-Dream バイクを有効化</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable detection of the Trixter X-Dream Bike. Not supported in iOS.</source>
+        <translation>Trixter X-Dream バイクの検出を有効または無効にします。iOS ではサポートされません。</translation>
+    </message>
+    <message>
+        <source>Initial connection timeout (ms)</source>
+        <translation>初回接続タイムアウト（ms）</translation>
+    </message>
+    <message>
+        <source>The number of milliseconds the app will wait for data from the bike when searching a port.</source>
+        <translation>ポート検索時にバイクからのデータを待つ時間（ミリ秒）。</translation>
+    </message>
+    <message>
+        <source>The number of milliseconds the app will wait for data from the bike when searching a port : </source>
+        <translation>ポート検索時にバイクからのデータを待つ時間（ミリ秒） : </translation>
+    </message>
+    <message>
+        <source>Heart Rate Signal Enabled</source>
+        <translation>心拍信号を有効化</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable the heart rate signal.</source>
+        <translation>心拍信号を有効または無効にします。</translation>
+    </message>
+    <message>
+        <source>Steering Enabled</source>
+        <translation>ステアリングを有効化</translation>
+    </message>
+    <message>
+        <source>Use this to enable or disable steering.</source>
+        <translation>ステアリングを有効または無効にします。</translation>
+    </message>
+    <message>
+        <source>Steering Calibration (Use values from Steering Tile with default calibration)</source>
+        <translation>ステアリングのキャリブレーション（初期設定でステアリングタイルに表示される値を使用）</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% left.</source>
+        <translation>左100%に対応する未補正のステアリング角度。</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% left : </source>
+        <translation>左100%に対応する未補正のステアリング角度 : </translation>
+    </message>
+    <message>
+        <source>Leftmost unadjusted steering angle to be mapped to 0 degrees.</source>
+        <translation>0度に割り当てる左端の未補正ステアリング角度。</translation>
+    </message>
+    <message>
+        <source>Leftmost unadjusted steering angle to be mapped to 0 degrees : </source>
+        <translation>0度に割り当てる左端の未補正ステアリング角度 : </translation>
+    </message>
+    <message>
+        <source>Rightmost unadjusted steering angle to be mapped to 0 degrees.</source>
+        <translation>0度に割り当てる右端の未補正ステアリング角度。</translation>
+    </message>
+    <message>
+        <source>Rightmost unadjusted steering angle to be mapped to 0 degrees : </source>
+        <translation>0度に割り当てる右端の未補正ステアリング角度 : </translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% right.</source>
+        <translation>右100%に対応する未補正のステアリング角度。</translation>
+    </message>
+    <message>
+        <source>Unadjusted steering angle that is 100% right : </source>
+        <translation>右100%に対応する未補正のステアリング角度 : </translation>
+    </message>
+    <message>
+        <source>Virtual Gearing Profile</source>
+        <translation>仮想ギアプロファイル</translation>
+    </message>
+    <message>
+        <source>Mixed Terrain (1×24)</source>
+        <translation>ミックス地形（1×24）</translation>
+    </message>
+    <message>
+        <source>Flat</source>
+        <translation>平坦</translation>
+    </message>
+    <message>
+        <source>All-Arounder</source>
+        <translation>オールラウンド</translation>
+    </message>
+    <message>
+        <source>Climbing</source>
+        <translation>登坂</translation>
+    </message>
+    <message>
+        <source>Select the same sequential gearing profile as in Rouvy.</source>
+        <translation>Rouvy と同じシーケンシャルギアプロファイルを選択します。</translation>
+    </message>
+    <message>
+        <source>Use Zwift Right Controller Only</source>
+        <translation>Zwiftの右コントローラーのみ使用</translation>
+    </message>
+    <message>
+        <source>Doesn&apos;t require a Zwift unlock.</source>
+        <translation>Zwiftのロック解除は不要です。</translation>
+    </message>
+    <message>
+        <source>Wear OS Watch Heart Rate Sleeps Between Workouts</source>
+        <translation>ワークアウト間はWear OSウォッチの心拍数測定を一時停止</translation>
+    </message>
+    <message>
+        <source>With the QZ app on a Wear OS watch, the watch measures heart rate only during a workout and sleeps in between, which saves its battery. Turn off to keep it measuring whenever QZ is open on the phone, for example for workouts where the equipment reports no speed or cadence.</source>
+        <translation>Wear OSウォッチでQZアプリを使うと、ウォッチはワークアウト中だけ心拍数を測定し、バッテリーを節約するためワークアウト間は測定を一時停止します。トレーニング機器から速度やケイデンスのデータが送られない場合など、スマートフォンでQZを開いている間も測定を続けるには、この設定をオフにします。</translation>
+    </message>
+    <message>
+        <source>Shimano Di2 Options</source>
+        <translation>Shimano Di2のオプション</translation>
+    </message>
+    <message>
+        <source>Shimano Di2 (D-FLY)</source>
+        <translation>Shimano Di2 (D-FLY)</translation>
+    </message>
+    <message>
+        <source>Use your Di2 hood buttons to change gears on QZ. In E-TUBE Project, assign one button to D-FLY Ch1 (gear up) and one to D-FLY Ch2 (gear down), then close E-TUBE so the derailleur is free to connect.</source>
+        <translation>Di2のブラケットにあるボタンでQZのギアを切り替えます。E-TUBE Projectで片方のボタンにD-FLY Ch1（ギアを上げる）、もう片方にD-FLY Ch2（ギアを下げる）を割り当てます。その後、ディレイラーが接続できるようにE-TUBEを閉じます。</translation>
+    </message>
+    <message>
+        <source>Swap Ch1 / Ch2</source>
+        <translation>Ch1とCh2を入れ替える</translation>
+    </message>
+    <message>
+        <source>Ch1 becomes gear down and Ch2 gear up.</source>
+        <translation>Ch1でギアを下げ、Ch2でギアを上げます。</translation>
+    </message>
+    <message>
+        <source>ProForm/NordicTrack Generic (Experimental)</source>
+        <translation>ProForm/NordicTrack 汎用（試験的）</translation>
+    </message>
+    <message>
+        <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
+        <translation>試験的な BLE プロトコルです。QZ を再起動してください。初回のテストではベルトの横に立ち、安全キーを取り付け、通信に失敗した場合は物理的な STOP ボタンを使用してください。</translation>
     </message>
 </context>
 <context>

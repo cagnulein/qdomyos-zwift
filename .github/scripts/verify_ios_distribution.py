@@ -8,6 +8,8 @@ import argparse
 import plistlib
 import re
 import sys
+import subprocess
+import tempfile
 import zipfile
 from pathlib import Path
 
@@ -73,7 +75,44 @@ def verify_project(path):
     print("Xcode project: iOS, WatchKit app, WatchKit extension and widget preserved")
 
 
-def verify_bundles(read_plist, location):
+MINIMUM_IOS_SDK = 27
+IOS_BUNDLES = ("Info.plist", "PlugIns/QZWidgetExtension.appex/Info.plist")
+
+
+def sdk_major(version):
+    match = re.fullmatch(r"(\d+)(?:\.\d+)*", version)
+    return int(match.group(1)) if match else -1
+
+
+def verify_ios_sdk_metadata(info, location):
+    name = info.get("DTSDKName", "")
+    require(isinstance(name, str) and name.startswith("iphoneos")
+            and sdk_major(name.removeprefix("iphoneos")) >= MINIMUM_IOS_SDK,
+            f"{location}: expected iPhoneOS SDK >= 27, got DTSDKName={name!r}")
+
+
+def verify_ios_build_version(output, location):
+    # vtool prints one build-version record per architecture. Reject missing
+    # metadata, non-device platforms, and any slice linked against an old SDK.
+    records = re.split(r"(?m)^\s*cmd LC_BUILD_VERSION\s*$", output)[1:]
+    require(bool(records), f"{location}: missing LC_BUILD_VERSION")
+    for record in records:
+        platform = re.search(r"(?m)^\s*platform\s+(\S+)\s*$", record)
+        sdk = re.search(r"(?m)^\s*sdk\s+(\S+)\s*$", record)
+        require(platform is not None and platform.group(1) in ("IOS", "2")
+                and sdk is not None and sdk_major(sdk.group(1)) >= MINIMUM_IOS_SDK,
+                f"{location}: expected iOS device SDK >= 27; build metadata: {record.strip()}")
+
+
+def verify_ios_executable(path, location):
+    result = subprocess.run(
+        ["xcrun", "vtool", "-show-build", str(path)],
+        check=True, capture_output=True, text=True,
+    )
+    verify_ios_build_version(result.stdout, location)
+
+
+def verify_bundles(read_plist, location, verify_executable):
     info = {}
     for relative, bundle_id in EXPECTED.items():
         try:
@@ -83,6 +122,17 @@ def verify_bundles(read_plist, location):
         actual = info[relative].get("CFBundleIdentifier")
         require(actual == bundle_id,
                 f"{location}: {relative}: expected {bundle_id}, got {actual}")
+
+    for relative in IOS_BUNDLES:
+        bundle = info[relative]
+        label = f"{location}: {relative}"
+        verify_ios_sdk_metadata(bundle, label)
+        executable = bundle.get("CFBundleExecutable")
+        require(isinstance(executable, str) and executable not in ("", ".", "..")
+                and "/" not in executable, f"{label}: invalid CFBundleExecutable")
+        executable_relative = str(Path(relative).parent / executable)
+        verify_executable(executable_relative, label)
+        print(f"{label}: {bundle['DTSDKName']}, Mach-O SDK verified")
 
     host = info["Info.plist"]
     watch = info["Watch/watchkit.app/Info.plist"]
@@ -100,14 +150,24 @@ def verify_bundles(read_plist, location):
 
 def verify_archive(path):
     app = Path(path) / "Products/Applications/qdomyoszwift.app"
-    verify_bundles(lambda rel: (app / rel).read_bytes(), str(path))
+    verify_bundles(
+        lambda rel: (app / rel).read_bytes(), str(path),
+        lambda rel, label: verify_ios_executable(app / rel, label),
+    )
 
 
 def verify_ipa(path):
     with zipfile.ZipFile(path) as ipa:
+        def verify_executable(relative, label):
+            # Do not extract arbitrary ZIP paths; use a private temporary file.
+            with tempfile.TemporaryDirectory() as directory:
+                executable = Path(directory) / "executable"
+                executable.write_bytes(ipa.read("Payload/qdomyoszwift.app/" + relative))
+                verify_ios_executable(executable, label)
+
         verify_bundles(
             lambda rel: ipa.read("Payload/qdomyoszwift.app/" + rel),
-            str(path),
+            str(path), verify_executable,
         )
 
 
@@ -126,7 +186,7 @@ def main():
             verify_archive(args.archive)
         if args.ipa:
             verify_ipa(args.ipa)
-    except (ValueError, OSError, zipfile.BadZipFile) as exc:
+    except (ValueError, OSError, KeyError, zipfile.BadZipFile, subprocess.CalledProcessError) as exc:
         print(f"iOS distribution verification failed: {exc}", file=sys.stderr)
         return 1
     return 0

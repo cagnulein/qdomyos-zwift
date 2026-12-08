@@ -8,6 +8,7 @@ The release workflow also checks the *actual* selected Xcode/iOS SDK.
 
 from pathlib import Path
 import re
+import runpy
 import unittest
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -74,6 +75,34 @@ class IOSReleaseRequirementsTests(unittest.TestCase):
         self.assertIn("xcrun --sdk iphoneos --show-sdk-version", workflow)
         self.assertIn('"$IOS_SDK_VERSION" != 27.*', workflow)
         self.assertIn('"$XCODE_VERSION" != 27.*', workflow)
+        self.assertIn('echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"', workflow)
+        self.assertIn("Archive iOS SDK:", workflow)
+
+    def test_artifact_sdk_metadata(self) -> None:
+        verifier = runpy.run_path(str(ROOT / ".github/scripts/verify_ios_distribution.py"))
+        verify = verifier["verify_ios_sdk_metadata"]
+        for name in ("iphoneos27.0", "iphoneos27.2", "iphoneos28.0"):
+            with self.subTest(name=name):
+                verify({"DTSDKName": name}, "test bundle")
+        for info in ({}, {"DTSDKName": None}, {"DTSDKName": "iphoneos26.5"},
+                     {"DTSDKName": "iphonesimulator27.0"}, {"DTSDKName": "iphoneos270bad"}):
+            with self.subTest(info=info), self.assertRaises(ValueError):
+                verify(info, "test bundle")
+
+    def test_artifact_macho_sdk(self) -> None:
+        verifier = runpy.run_path(str(ROOT / ".github/scripts/verify_ios_distribution.py"))
+        verify = verifier["verify_ios_build_version"]
+
+        def record(platform, sdk):
+            return f"Load command 9\n      cmd LC_BUILD_VERSION\n  cmdsize 32\n platform {platform}\n    minos 15.0\n      sdk {sdk}\n   ntools 1\n"
+
+        verify(record("IOS", "27.0"), "device executable")
+        verify(record("2", "28.1"), "device executable")
+        verify(record("IOS", "27.0") + record("IOS", "27.2"), "fat executable")
+        for output in ("", record("IOS", "26.5"), record("IOSSIMULATOR", "27.0"),
+                       record("IOS", "27.0") + record("IOS", "26.5")):
+            with self.subTest(output=output), self.assertRaises(ValueError):
+                verify(output, "invalid executable")
 
     def test_fastlane_has_altool_false_failure_fix(self) -> None:
         # Fastlane 2.240.0 includes fastlane/fastlane#30196. Older
