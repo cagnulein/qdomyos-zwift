@@ -142,13 +142,16 @@ jobs:
         run: |
           set -euo pipefail
           cd "$QZ_SIGN_WORK/signed"
-          if ! "$QZ_BUILD_TOOLS/apksigner" verify --print-certs android-debug.apk > "$QZ_SIGN_WORK/certs.txt"; then
+          if ! "$QZ_BUILD_TOOLS/apksigner" verify --verbose --print-certs android-debug.apk > "$QZ_SIGN_WORK/certs.txt"; then
             echo "::error::apksigner could not verify the signed test APK"
             exit 1
           fi
-          actual=$(sed -nE 's/^Signer #[0-9]+ certificate SHA-256 digest:[[:space:]]+([[:xdigit:]]{64})[[:space:]]*$/\1/p' "$QZ_SIGN_WORK/certs.txt" | tr '[:upper:]' '[:lower:]')
-          if [[ ! "$actual" =~ ^[0-9a-f]{64}$ ]]; then
-            echo "::error::Expected exactly one SHA-256 signing certificate fingerprint in apksigner output"
+          signer_count=$(sed -nE 's/^Number of signers:[[:space:]]+([0-9]+)[[:space:]]*$/\1/p' "$QZ_SIGN_WORK/certs.txt")
+          # Newer build tools label the certificate by scheme, such as V3.0 Signer.
+          actual=$(sed -nE 's/^(Signer #[0-9]+|V[0-9.]+ Signer( #[0-9]+)?:) certificate SHA-256 digest:[[:space:]]+([[:xdigit:]]{64})[[:space:]]*$/\3/p' "$QZ_SIGN_WORK/certs.txt" |
+            tr '[:upper:]' '[:lower:]' | sort -u)
+          if [[ "$signer_count" != 1 || ! "$actual" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "::error::Expected one verified signer with one SHA-256 certificate fingerprint"
             exit 1
           fi
           if [[ "$actual" != "$QZ_CERT_SHA256" ]]; then
