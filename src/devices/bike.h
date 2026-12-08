@@ -76,6 +76,9 @@ class bike : public bluetoothdevice {
     void changeResistanceFromApp(resistance_t resistance);
     // target power sent by the app (ERG); the tile's own target doesn't come through here
     void rememberAppPower(int32_t power);
+    // Opt-in for hardware profiles whose software ERG must survive interleaved FTMS SIM frames.
+    virtual bool shouldIgnoreFtmsSimulation() const { return false; }
+    void clearFtmsErgProtection() { m_lastAppPowerTimer.invalidate(); }
     // stops the override and re-applies the app's last command; false if the app sent none
     bool releaseTargetPowerToApp();
     // the app's client disconnected (BLE, DIRCON, iOS bridge): drops the stored command, so another app that
@@ -118,6 +121,10 @@ class bike : public bluetoothdevice {
     void gearFailedDown(); // Signal when gear down hits min
 
   protected:
+    qint64 recentAppPowerAgeMs() const {
+        return m_lastAppCommand == AppCommand::Power && m_lastAppPower > 0 && m_lastAppPowerTimer.isValid()
+            ? m_lastAppPowerTimer.elapsed() : -1;
+    }
     metric RequestedResistance;
     metric RequestedPelotonResistance;
     metric RequestedCadence;
@@ -167,6 +174,7 @@ class bike : public bluetoothdevice {
     AppCommand m_lastAppCommand = AppCommand::None;
     resistance_t m_lastAppResistance = 0;
     int32_t m_lastAppPower = 0;
+    QElapsedTimer m_lastAppPowerTimer;
     bool m_targetPowerOverrideActive = false;
 };
 
