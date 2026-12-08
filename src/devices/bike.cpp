@@ -76,6 +76,10 @@ void bike::changeResistanceFromApp(resistance_t resistance) {
 void bike::rememberAppPower(int32_t power) {
     m_lastAppCommand = AppCommand::Power;
     m_lastAppPower = power;
+    if (power > 0)
+        m_lastAppPowerTimer.start();
+    else
+        clearFtmsErgProtection();
 }
 
 bool bike::releaseTargetPowerToApp() {
@@ -102,6 +106,7 @@ void bike::forgetAppCommand() {
         qDebug() << QStringLiteral("app disconnected: stored app command dropped");
     }
     m_lastAppCommand = AppCommand::None;
+    clearFtmsErgProtection();
 }
 
 virtualbike *bike::VirtualBike() { return dynamic_cast<virtualbike*>(this->VirtualDevice()); }
