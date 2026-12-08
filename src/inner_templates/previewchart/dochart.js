@@ -295,6 +295,9 @@ function process_arr(arr) {
     // and its resize then loops until "Maximum call stack size exceeded"
     $('[data-history-chart="resistance"]').css({ height: validResistance > 0 ? '' : '0', overflow: 'hidden' });
     $('[data-history-chart="pelotonResistance"]').css({ height: hasPelotonResistance ? '' : '0', overflow: 'hidden' });
+    // a box of height 0 is still in the tree of a screen reader, with the text of its chart
+    $('[data-history-chart="resistance"]').attr('aria-hidden', validResistance > 0 ? null : 'true');
+    $('[data-history-chart="pelotonResistance"]').attr('aria-hidden', hasPelotonResistance ? null : 'true');
     $('.summary_heart_avg').text(Math.floor(heart_avg) + ' ' + t('unit.bpm', 'bpm'));
     $('.summary_heart_max').text(Math.floor(heart_max) + ' ' + t('unit.bpm', 'bpm'));
     $('.summary_speed_avg').text((speed_avg * miles).toFixed(1) + ' ' + (miles === 1 ? t('unit.kmh', 'km/h') : t('unit.mph', 'mph')));
