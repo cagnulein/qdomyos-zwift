@@ -76,9 +76,9 @@ Item {
     }
     // A subheader of a group of settings ("Gear Controls", "Garmin Connect", "Strava"): a title in
     // the accent. It names the settings under it, not one control, so it never takes the row below
-    // into its frame
+    // into its frame. Not a note: with the orange accent the warning colour of a note is the accent
     function isSubheader(c) {
-        return isTitle(c) && c.color !== undefined && Qt.colorEqual(c.color, window.ui.accent)
+        return isTitle(c) && !isNote(c) && c.color !== undefined && Qt.colorEqual(c.color, window.ui.accent)
     }
     // A note in bold italic, which the modern look keeps in its own colour ("Apple Watch users:
     // leave it disabled!", "0.005 = Clinchers", "IMPORTANT: ... UNIT ID")
