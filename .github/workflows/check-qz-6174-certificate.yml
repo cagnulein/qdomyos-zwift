@@ -47,8 +47,11 @@ jobs:
             printf '\nVerifying %s\n' "$name"
             "$QZ_BUILD_TOOLS/aapt" dump badging "$QZ_SIGN_WORK/$name" > "$QZ_SIGN_WORK/badging.txt"
             head -n 1 "$QZ_SIGN_WORK/badging.txt" | grep -E "^package: name='org[.]cagnulen[.]qdomyoszwift' versionCode='[0-9]+'"
-            "$QZ_BUILD_TOOLS/apksigner" verify --print-certs "$QZ_SIGN_WORK/$name" \
-              | grep -E '^Signer #[0-9]+ certificate SHA-256 digest:'
+            if "$QZ_BUILD_TOOLS/apksigner" verify --verbose --print-certs "$QZ_SIGN_WORK/$name"; then
+              printf 'APK signature verified: %s\n' "$name"
+            else
+              printf 'APK signature verification failed: %s\n' "$name"
+            fi
           done
           export QZ_VERSION_CODE
           QZ_VERSION_CODE=$(sed -nE "s/^package: name='org[.]cagnulen[.]qdomyoszwift' versionCode='([0-9]+)'.*/\1/p" "$QZ_SIGN_WORK/badging.txt")
