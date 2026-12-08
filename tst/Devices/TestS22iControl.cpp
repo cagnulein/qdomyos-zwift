@@ -23,6 +23,18 @@ int main() {
     assert(FitProErgControl::learnedResistance(samples, 80, 220, 10) == -1);
     assert(FitProErgControl::learnedResistance(samples, 0, 210, 22) == -1);
     assert(FitProErgControl::learnedResistance(std::vector<Point>{}, 80, 210, 22) == -1);
+    // Interleaved SIM must not steal control from a recent external ERG target.
+    assert(FitProErgControl::protectFromSimulation(true, true, 0));
+    assert(FitProErgControl::protectFromSimulation(true, true, 5000));
+    assert(FitProErgControl::protectFromSimulation(true, true, 9999));
+    // Initial SIM, zero target, disconnect and explicit stop invalidate the lease.
+    assert(!FitProErgControl::protectFromSimulation(true, true, -1));
+    // Once external power targets stop, the next SIM packet restores free riding.
+    assert(!FitProErgControl::protectFromSimulation(true, true, 10000));
+    assert(!FitProErgControl::protectFromSimulation(true, true, 17000));
+    // Magnet off, S10i, native ERG and unrelated devices retain their existing behavior.
+    assert(!FitProErgControl::protectFromSimulation(true, false, 5000));
+    assert(!FitProErgControl::protectFromSimulation(false, true, 5000));
     // S22i uses its full native gear range, not the legacy inclination limit of 20.
     std::vector<Point> s22i = {{80, 58, 10}, {80, 90, 13}, {80, 107, 14}, {80, 220, 24}};
     assert(FitProErgControl::learnedResistance(s22i, 80, 65, 24) == 10);
