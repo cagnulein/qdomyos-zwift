@@ -55,7 +55,7 @@ fitshowtreadmill::~fitshowtreadmill() {
 }
 
 void fitshowtreadmill::scheduleWrite(const uint8_t *data, uint8_t data_len, const QString &info) {
-    m_writeQueue.enqueue(data, data_len, info.toStdString());
+    m_writeQueue.enqueue(data, data_len, std::string(info.toUtf8().constData()));
 }
 
 void fitshowtreadmill::writeCharacteristic(const uint8_t *data, uint8_t data_len, const QString &info) {
@@ -298,11 +298,11 @@ void fitshowtreadmill::update() {
 
         const FitShowCommandQueue::Tick tick = m_writeQueue.tick();
         for (const std::string &line : tick.log)
-            emit debug(QString::fromStdString(line));
+            emit debug(QString::fromUtf8(line.c_str()));
         if (tick.fellBackToStop)
             lastStop = QDateTime::currentMSecsSinceEpoch();
         if (tick.action == FitShowCommandQueue::Action::Write) {
-            writePayload(tick.payload.data(), static_cast<uint8_t>(tick.payload.size()), QString::fromStdString(tick.info));
+            writePayload(tick.payload.data(), static_cast<uint8_t>(tick.payload.size()), QString::fromUtf8(tick.info.c_str()));
         } else if (tick.action == FitShowCommandQueue::Action::PollStatus) {
             writePayload(tick.payload.data(), static_cast<uint8_t>(tick.payload.size()));
         }
@@ -398,7 +398,7 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
     uint8_t len = full_len - 3;
     const std::string answered = m_writeQueue.onFrame(array, len);
     if (!answered.empty())
-        emit debug(QString::fromStdString(answered));
+        emit debug(QString::fromUtf8(answered.c_str()));
     if (cmd == FITSHOW_SYS_INFO) {
         if (par == FITSHOW_INFO_SPEED) {
             if (full_len > 6) {
