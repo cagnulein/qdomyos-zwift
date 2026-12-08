@@ -841,7 +841,9 @@ public class CustomQtActivity extends QtActivity {
         // A recreated activity gets a blank window in Qt 5.15.0: Qt keeps drawing into the old one,
         // and the next config change crashes with SuperNotCalledException (QTBUG-38971). configChanges
         // in AndroidManifest.xml avoids the recreation for the changes Android names, but OnePlus
-        // (OxygenOS) also sends a bit of its own (0x04000000) with a system color change. Qt 6.8
+        // (OxygenOS) also sends a bit of its own (0x04000000) with a system color change, and
+        // Android 11 and older recreate every activity on any overlay change, whatever configChanges
+        // says (ActivityThread.handleApplicationInfoChanged, e.g. switching the navigation mode). Qt 6.8
         // restarts the whole app in this case (qtbase 7602f71aa6, QTBUG-124786); the same here.
         // A non-null last non-configuration instance is how Qt 5.15.0 itself tells a recreation
         // (QtActivityLoader.onCreate): Qt kept running in this process for the new activity.
