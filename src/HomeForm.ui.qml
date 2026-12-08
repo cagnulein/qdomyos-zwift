@@ -317,12 +317,15 @@ Page {
                             // reads no description when the name is set
                             Accessible.role: Accessible.Button
                             // qsTr inside an expression takes the context "HomeForm" in Qt 5.15 (QTBUG-106705,
-                            // fixed in Qt 6.5), lupdate writes "HomeForm.ui": the context is given explicitly
+                            // fixed in Qt 6.5), lupdate writes "HomeForm.ui": the context is given explicitly.
+                            // window.equipmentConnected, not rootItem.device: with no equipment that getter flips on
+                            // every read, the label said "connected" every other second, and the blinking of the
+                            // icon above needs an odd number of bindings reading it (now one, its enabled)
                             Accessible.name: qsTranslate("HomeForm.ui", "Bluetooth connection") + ": "
-                                             + (rootItem.device ? qsTranslate("HomeForm.ui", "Device connected")
-                                                                : qsTranslate("HomeForm.ui", "Device not connected"))
-                            Accessible.description: rootItem.device ? qsTranslate("HomeForm.ui", "Device connected")
-                                                                    : qsTranslate("HomeForm.ui", "Device not connected")
+                                             + (window.equipmentConnected ? qsTranslate("HomeForm.ui", "Device connected")
+                                                                          : qsTranslate("HomeForm.ui", "Device not connected"))
+                            Accessible.description: window.equipmentConnected ? qsTranslate("HomeForm.ui", "Device connected")
+                                                                              : qsTranslate("HomeForm.ui", "Device not connected")
                             Accessible.focusable: true
                             Accessible.onPressAction: { rootItem.bluetoothSearchNow(); rootItem.reconnectHeartRateBelt(); }
                         }
@@ -449,9 +452,10 @@ Page {
                 // grows upwards, so they are set closer to keep the first one off the buttons
                 horizontalAlignment: Text.AlignHCenter
                 lineHeight: text.indexOf("\n") >= 0 ? 0.8 : 1
-                // "Connecting..." is the untranslated start value of homeform::m_info, kept until the
-                // equipment writes its own status: shown as the search, or as connected (as in the
-                // drawer header). window.equipmentConnected, not rootItem.device: see its comment in main.qml
+                // "Connecting..." is the untranslated start value of homeform::m_info, kept until a device
+                // is found by name or a workout is loaded: shown as the search, or as connected, as in the
+                // drawer header and the modern status line. window.equipmentConnected, not rootItem.device:
+                // see the Bluetooth icon above
                 text: page.searchStatus !== "" ? page.searchStatus
                       : rootItem.info !== "Connecting..." ? rootItem.info
                       : window.equipmentConnected ? qsTranslate("HomeForm.ui", "Device connected")
