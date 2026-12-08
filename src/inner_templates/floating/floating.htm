@@ -466,14 +466,16 @@
       // new theme in QZ) keeps it; a zoom set before the page first opened is not seen, the next ones are
       var actions = document.querySelector('.floating-actions');
       var scaleKey = '';
-      var zoomed = { person: 1 }; // person: the zoom of the browser since the page opened
+      var zoomed = { person: 1 }; // person: the zoom of the browser since the page first opened in the tab
       function place(ratio) {
         var s = window.screen || {};
         return { ratio: ratio, wide: window.innerWidth * ratio, left: s.availLeft, top: s.availTop };
       }
       function sameScreen(a, b) {
         if (a.left === b.left && a.top === b.top) return true;
-        return Math.abs(a.left * a.ratio - b.left * b.ratio) < 2 && Math.abs(a.top * a.ratio - b.top * b.ratio) < 2;
+        // Firefox gives whole CSS px: rounded by up to half a px at each ratio; monitors lie hundreds of px apart
+        var near = a.ratio + b.ratio;
+        return Math.abs(a.left * a.ratio - b.left * b.ratio) < near && Math.abs(a.top * a.ratio - b.top * b.ratio) < near;
       }
       var kept = ''; // what sessionStorage holds: written only on a change
       try { // sessionStorage may be refused (a private window, a page from a file)
