@@ -138,6 +138,63 @@ class V1S22iGearRegressionTest {
         assertNull(session.s22iErgSample)
     }
 
+    @Test fun softwareErgResumesOnceWhenTimeoutTransitionsToIdle() = runBlocking {
+        val controller = FakeController()
+        val session = softwareErgSession(controller)
+        poll(session)
+        controller.cadence = 0
+        controller.workoutMode = 3
+        poll(session)
+        controller.workoutMode = 4
+        poll(session)
+        controller.workoutMode = 1
+        repeat(3) { poll(session) }
+        assertTrue(controller.workoutModeWrites.isEmpty())
+        assertNull(session.s22iErgSample)
+        controller.cadence = 85
+        repeat(4) { poll(session) }
+        assertEquals(listOf(2), controller.workoutModeWrites)
+        assertNull(session.s22iErgSample)
+        controller.workoutMode = 2
+        controller.watts = 65
+        controller.selectedGear = 12
+        poll(session)
+        assertArrayEquals(intArrayOf(85, 65, 12), session.s22iErgSample)
+    }
+
+    @Test fun softwareErgDoesNotResumeFromIdleWithoutTimeout() = runBlocking {
+        val controller = FakeController().also { it.workoutMode = 1; it.cadence = 0 }
+        val session = softwareErgSession(controller)
+        poll(session)
+        controller.cadence = 85
+        repeat(4) { poll(session) }
+        assertTrue(controller.workoutModeWrites.isEmpty())
+        assertNull(session.s22iErgSample)
+    }
+
+    @Test fun softwareErgExplicitPauseOrStopCancelsArmedResume() = runBlocking {
+        for (command in listOf(DeviceCommand.PauseWorkout, DeviceCommand.StopWorkout)) {
+            val controller = FakeController()
+            val session = softwareErgSession(controller)
+            val state = get(session, "_sessionState") as MutableStateFlow<*>
+            @Suppress("UNCHECKED_CAST")
+            (state as MutableStateFlow<SessionState>).value = SessionState.Streaming
+            poll(session)
+            controller.cadence = 0
+            controller.workoutMode = 3
+            poll(session)
+            controller.workoutMode = 4
+            poll(session)
+            controller.workoutMode = 1
+            poll(session)
+            session.writeFeature(command)
+            controller.cadence = 85
+            repeat(4) { poll(session) }
+            assertEquals(listOf(3), controller.workoutModeWrites)
+            assertNull(session.s22iErgSample)
+        }
+    }
+
     @Test fun softwareErgDoesNotResumeAnExplicitStop() = runBlocking {
         val controller = FakeController()
         val session = softwareErgSession(controller)
