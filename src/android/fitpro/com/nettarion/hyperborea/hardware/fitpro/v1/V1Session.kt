@@ -883,10 +883,17 @@ class V1Session(
 
         if (mode == null || cadence == null) return
         pendingWriteMutex.withLock {
-            if (mode != S22I_PAUSE_TIMEOUT_MODE) {
-                s22iResumeArmed = false
-            } else if (s22iLastWorkoutMode == WorkoutMode.PAUSE.raw.toInt() && cadence == 0) {
+            val previousMode = s22iLastWorkoutMode
+            // Mode 4 may be transient: keep the one-shot resume armed in IDLE too,
+            // but never arm it from an ordinary IDLE or after an explicit pause/stop.
+            if (mode == S22I_PAUSE_TIMEOUT_MODE && previousMode == WorkoutMode.PAUSE.raw.toInt() &&
+                cadence == 0) {
                 s22iResumeArmed = s22iAutoResumeAllowed
+            } else if (mode != S22I_PAUSE_TIMEOUT_MODE && mode != WorkoutMode.IDLE.raw.toInt()) {
+                s22iResumeArmed = false
+            }
+            if (mode != previousMode) {
+                logger.i(TAG, "S22i: raw workout mode $previousMode -> $mode; cadence=$cadence, resumeArmed=$s22iResumeArmed, autoResumeAllowed=$s22iAutoResumeAllowed")
             }
             s22iLastWorkoutMode = mode
             if (s22iResumeArmed && cadence > 0) {
