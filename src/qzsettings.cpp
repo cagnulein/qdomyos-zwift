@@ -333,6 +333,7 @@ const QString QZSettings::default_life_fitness_token = QStringLiteral("");
 const QString QZSettings::life_fitness_preset_summary = QStringLiteral("life_fitness_preset_summary");
 const QString QZSettings::default_life_fitness_preset_summary = QStringLiteral("00000001CC5B0A0A5D");
 const QString QZSettings::life_fitness_guest_login = QStringLiteral("life_fitness_guest_login");
+const QString QZSettings::life_fitness_se3hd_bike = QStringLiteral("life_fitness_se3hd_bike");
 const QString QZSettings::technogym_bike = QStringLiteral("technogym_bike");
 const QString QZSettings::sole_treadmill_inclination = QStringLiteral("sole_treadmill_inclination");
 const QString QZSettings::sole_treadmill_miles = QStringLiteral("sole_treadmill_miles");
@@ -2475,6 +2476,7 @@ QVariant allSettings[][2] = {
     {QZSettings::android_notification_prompt_disabled, QZSettings::default_android_notification_prompt_disabled},
     {QZSettings::android_notification_v2, QZSettings::default_android_notification_v2},
     {QZSettings::life_fitness_guest_login, QZSettings::default_life_fitness_guest_login},
+    {QZSettings::life_fitness_se3hd_bike, QZSettings::default_life_fitness_se3hd_bike},
     {QZSettings::ui_text_scale, QZSettings::default_ui_text_scale},
     {QZSettings::ui_text_scale_system, QZSettings::default_ui_text_scale_system},
     {QZSettings::treadmill_direct_distance_increment, QZSettings::default_treadmill_direct_distance_increment},

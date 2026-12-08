@@ -1,0 +1,328 @@
+#include "lifefitnessbike.h"
+#include "devices/lifefitnesstreadmill/lifefitnesstreadmill.h"
+#include "qzsettings.h"
+#include <QSettings>
+#include <QDebug>
+#include <QtEndian>
+#include <cmath>
+
+namespace {
+QBluetoothUuid shortUuid(quint16 uuid) { return QBluetoothUuid(uuid); }
+const QBluetoothUuid loginService(QStringLiteral("fb694b90-f49e-4597-8306-171bba78f846"));
+const QBluetoothUuid profileService(QStringLiteral("fb694b91-f49e-4597-8306-171bba78f846"));
+const QBluetoothUuid commandId(QStringLiteral("5da558dc-9cb2-11e5-8994-feff819cdc9f"));
+const QBluetoothUuid stateId(QStringLiteral("5da551de-9cb2-11e5-8994-feff819cdc9f"));
+const QBluetoothUuid summaryId(QStringLiteral("5da569e2-9cb2-11e5-8994-feff819cdc9f"));
+const QBluetoothUuid tokenId(QStringLiteral("5da54cf2-9cb2-11e5-8994-feff819cdc9f"));
+}
+
+lifefitnessbike::lifefitnessbike(bool noHeartService) : noHeartService(noHeartService) {
+    autoResistanceEnable = false;
+    operationTimer.setSingleShot(true);
+    connect(&operationTimer, &QTimer::timeout, this, [this] { fail("BLE operation timed out"); });
+    connect(&refresh, &QTimer::timeout, this, &lifefitnessbike::update);
+    refresh.start(200);
+}
+
+bool lifefitnessbike::matchesDeviceName(const QString &name, bool enabled) {
+    return enabled && name.startsWith(QStringLiteral("LF"), Qt::CaseInsensitive) &&
+           (name.size() == 15 || name.size() == 18);
+}
+
+QList<QPair<QBluetoothUuid, QByteArray>> lifefitnessbike::guestProfileWrites() {
+    // Reuse the synthetic guest profile validated by the SE3 treadmill login.
+    const auto p = lifefitnesstreadmill::guestLoginProfile();
+    return {{shortUuid(0x2a8a), p.firstName}, {shortUuid(0x2a90), p.lastName},
+            {shortUuid(0x2a80), p.age}, {shortUuid(0x2a8c), p.gender},
+            {shortUuid(0x2aa2), p.language}, {tokenId, p.hmac},
+            {shortUuid(0x2a98), p.weight}, {shortUuid(0x2a8e), p.height}};
+}
+
+lifefitnessbike::IndoorBikeData lifefitnessbike::parseIndoorBikeData(const QByteArray &packet) {
+    IndoorBikeData d;
+    if (packet.size() < 2) return d;
+    int pos = 2;
+    auto flags = qFromLittleEndian<quint16>(reinterpret_cast<const uchar *>(packet.constData()));
+    // SE3HD hardware sends instantaneous cadence with bit 2 cleared.
+    // Only repair the observed 26-byte layout; a normal 0x09FA frame is 24 bytes.
+    if (flags == 0x09fa && packet.size() == 26)
+        flags |= 0x0004;
+    auto read = [&](int n, quint32 &value) {
+        if (pos + n > packet.size()) return false;
+        value = 0;
+        for (int i = 0; i < n; ++i)
+            value |= quint32(quint8(packet.at(pos++))) << (8 * i);
+        return true;
+    };
+    quint32 v = 0;
+    if (!(flags & 1)) {
+        if (!read(2, v)) return {};
+        if (v != 0xffff) { d.hasSpeed = true; d.speed = v / 100.0; }
+    }
+    if ((flags & 2) && !read(2, v)) return {};
+    if (flags & 4) {
+        if (!read(2, v)) return {};
+        if (v != 0xffff) { d.hasCadence = true; d.cadence = v / 2.0; }
+    }
+    if ((flags & 8) && !read(2, v)) return {};
+    if (flags & 16) {
+        if (!read(3, v)) return {};
+        if (v != 0xffffff) { d.hasDistance = true; d.distanceKm = v / 1000.0; }
+    }
+    if (flags & 32) {
+        if (!read(2, v)) return {};
+        if (v != 0x7fff) { d.hasResistance = true; d.resistance = qint16(v) / 10.0; }
+    }
+    if (flags & 64) {
+        if (!read(2, v)) return {};
+        if (v != 0x7fff) { d.hasPower = true; d.power = qint16(v); }
+    }
+    if ((flags & 128) && !read(2, v)) return {};
+    if (flags & 256) {
+        if (!read(2, v)) return {};
+        if (v != 0xffff) { d.hasEnergy = true; d.energy = int(v); }
+        if (!read(3, v)) return {};
+    }
+    if (flags & 512) {
+        if (!read(1, v)) return {};
+        if (v != 0xff) { d.hasHeart = true; d.heart = int(v); }
+    }
+    if ((flags & 1024) && !read(1, v)) return {};
+    if ((flags & 2048) && !read(2, v)) return {};
+    if ((flags & 4096) && !read(2, v)) return {};
+    d.valid = true;
+    return d;
+}
+
+void lifefitnessbike::deviceDiscovered(const QBluetoothDeviceInfo &device) {
+    bluetoothDevice = device;
+    m_control = QLowEnergyController::createCentral(device, this);
+    connect(m_control, &QLowEnergyController::connected, this, [this] { m_control->discoverServices(); });
+    connect(m_control, &QLowEnergyController::discoveryFinished, this, &lifefitnessbike::discover);
+    connect(m_control, &QLowEnergyController::stateChanged, this, [this](QLowEnergyController::ControllerState state) {
+        if (state == QLowEnergyController::UnconnectedState) {
+            clearServices();
+            connectBackLater();
+        }
+    });
+    m_control->connectToDevice();
+}
+
+void lifefitnessbike::clearServices() {
+    operationTimer.stop();
+    phase = Phase::Idle;
+    subscriptions.clear();
+    writes.clear();
+    for (auto *service : services) {
+        service->disconnect(this);
+        service->deleteLater();
+    }
+    services.clear();
+    ftms = login = profile = nullptr;
+    lastData.invalidate();
+    lastSpeedSample.invalidate();
+    reportedDistance = reportedEnergy = false;
+    crankFraction = 0;
+    Speed = 0; Cadence = 0; m_watt = 0;
+}
+
+void lifefitnessbike::discover() {
+    clearServices();
+    phase = Phase::Discovering;
+    ftms = m_control->createServiceObject(shortUuid(0x1826), this);
+    login = m_control->createServiceObject(loginService, this);
+    profile = m_control->createServiceObject(profileService, this);
+    for (auto *service : {ftms, login, profile})
+        if (service) services.append(service);
+    if (!ftms || !login || !profile) { fail("required services not found"); return; }
+
+    for (auto *service : services) {
+        connect(service, &QLowEnergyService::stateChanged, this, [this](QLowEnergyService::ServiceState) { checkServices(); });
+        connect(service, &QLowEnergyService::characteristicChanged, this, &lifefitnessbike::onNotification);
+        connect(service, &QLowEnergyService::descriptorWritten, this,
+                [this](const QLowEnergyDescriptor &descriptor, const QByteArray &value) {
+            if ((phase != Phase::StateSubscription && phase != Phase::DataSubscription) ||
+                subscriptions.isEmpty() || sender() != subscriptions.head().service ||
+                descriptor != subscriptions.head().descriptor || value != QByteArray::fromHex("0100")) return;
+            subscriptions.dequeue();
+            subscribeNext();
+        });
+        connect(service, &QLowEnergyService::characteristicWritten, this,
+                [this](const QLowEnergyCharacteristic &characteristic, const QByteArray &value) {
+            if (writes.isEmpty() || sender() != writes.head().service ||
+                characteristic != writes.head().characteristic || value != writes.head().value) return;
+            writes.dequeue();
+            if (phase == Phase::Profile) writeNext();
+            else if (phase == Phase::Start || phase == Phase::Finish) {
+                exchange.acknowledge();
+                advanceExchange();
+            }
+        });
+    }
+    operationTimer.start(10000);
+    for (auto *service : services) service->discoverDetails();
+}
+
+void lifefitnessbike::checkServices() {
+    if (phase != Phase::Discovering) return;
+    for (auto *service : services) {
+        if (service->state() == QLowEnergyService::InvalidService) { fail("invalid service"); return; }
+        if (service->state() != QLowEnergyService::ServiceDiscovered) return;
+    }
+    // Never use the guest protocol on a treadmill selected by mistake.
+    if (!ftms->characteristic(shortUuid(0x2ad2)).isValid() ||
+        ftms->characteristic(shortUuid(0x2acd)).isValid()) { fail("not an Indoor Bike Data device"); return; }
+
+    const auto command = login->characteristic(commandId);
+    if (!command.isValid() || !(command.properties() & QLowEnergyCharacteristic::Write)) {
+        fail("login command missing"); return;
+    }
+    phase = Phase::StateSubscription;
+    if (!queueSubscription(login, stateId, true)) { fail("login state CCCD missing"); return; }
+    queueSubscription(login, QBluetoothUuid(QStringLiteral("5da552a6-9cb2-11e5-8994-feff819cdc9f")), false);
+    queueSubscription(login, QBluetoothUuid(QStringLiteral("5da55aa8-9cb2-11e5-8994-feff819cdc9f")), false);
+    queueSubscription(ftms, shortUuid(0x2ada), false);
+    subscribeNext();
+}
+
+bool lifefitnessbike::queueSubscription(QLowEnergyService *service, const QBluetoothUuid &uuid, bool required) {
+    const auto c = service->characteristic(uuid);
+    const auto descriptor = c.descriptor(QBluetoothUuid::ClientCharacteristicConfiguration);
+    if (!c.isValid() || !(c.properties() & QLowEnergyCharacteristic::Notify) || !descriptor.isValid())
+        return !required;
+    subscriptions.enqueue({service, descriptor});
+    return true;
+}
+
+void lifefitnessbike::subscribeNext() {
+    if (!subscriptions.isEmpty()) {
+        operationTimer.start(10000);
+        const auto s = subscriptions.head();
+        s.service->writeDescriptor(s.descriptor, QByteArray::fromHex("0100"));
+    } else if (phase == Phase::StateSubscription) {
+        sendCommand(char(1), QByteArray::fromHex("07"), Phase::Start);
+    } else if (phase == Phase::DataSubscription) {
+        ready();
+    }
+}
+
+void lifefitnessbike::sendCommand(char command, const QByteArray &expected, Phase nextPhase) {
+    phase = nextPhase;
+    exchange.begin(expected);
+    writes.enqueue({login, login->characteristic(commandId), QByteArray(1, command)});
+    writeNext();
+}
+
+void lifefitnessbike::writeNext() {
+    if (writes.isEmpty()) {
+        if (phase == Phase::Profile) sendCommand(char(2), QByteArray::fromHex("0401"), Phase::Finish);
+        return;
+    }
+    const auto w = writes.head();
+    if (!w.characteristic.isValid() || !(w.characteristic.properties() & QLowEnergyCharacteristic::Write)) {
+        fail("required guest profile write unavailable"); return;
+    }
+    operationTimer.start(10000);
+    w.service->writeCharacteristic(w.characteristic, w.value, QLowEnergyService::WriteWithResponse);
+}
+
+void lifefitnessbike::advanceExchange() {
+    if (!exchange.complete()) return;
+    if (phase == Phase::Start) {
+        phase = Phase::Profile;
+        for (const auto &field : guestProfileWrites())
+            writes.enqueue({profile, profile->characteristic(field.first), field.second});
+        // Same nine-byte default summary as the validated guest login.
+        writes.enqueue({login, login->characteristic(summaryId),
+                        QByteArray::fromHex(QZSettings::default_life_fitness_preset_summary.toLatin1())});
+        writeNext();
+    } else if (phase == Phase::Finish) {
+        qDebug() << "Life Fitness bike guest login accepted (04 01)";
+        phase = Phase::DataSubscription;
+        if (!queueSubscription(ftms, shortUuid(0x2ad2), true)) { fail("Indoor Bike Data CCCD missing"); return; }
+        queueSubscription(ftms, shortUuid(0x2ad3), false);
+        subscribeNext();
+    }
+}
+
+void lifefitnessbike::onNotification(const QLowEnergyCharacteristic &c, const QByteArray &value) {
+    if (c.uuid() == stateId && (phase == Phase::Start || phase == Phase::Finish)) {
+        exchange.observe(value);
+        advanceExchange();
+    } else if (c.uuid() == shortUuid(0x2ad2) && phase == Phase::Ready) {
+        receiveData(value);
+    }
+}
+
+void lifefitnessbike::ready() {
+    operationTimer.stop();
+    phase = Phase::Ready;
+    QSettings settings;
+    if (!hasVirtualDevice() &&
+        settings.value(QZSettings::virtual_device_enabled, QZSettings::default_virtual_device_enabled).toBool())
+        setVirtualDevice(new virtualbike(this, true, noHeartService, 0, 1.0), VIRTUAL_DEVICE_MODE::PRIMARY);
+    emit connectedAndDiscovered();
+}
+
+void lifefitnessbike::fail(const char *reason) {
+    operationTimer.stop();
+    subscriptions.clear();
+    writes.clear();
+    phase = Phase::Failed;
+    qWarning() << "Life Fitness bike:" << reason;
+}
+
+bool lifefitnessbike::connected() { return phase == Phase::Ready; }
+uint16_t lifefitnessbike::watts() { return quint16(qBound(0.0, m_watt.value(), 65535.0)); }
+
+void lifefitnessbike::receiveData(const QByteArray &value) {
+    qDebug() << "Life Fitness 2AD2 <<" << value.toHex(' ');
+    const auto d = parseIndoorBikeData(value);
+    if (!d.valid) { qDebug() << "Life Fitness bike: truncated Indoor Bike Data"; return; }
+    lastData.start();
+    QSettings settings;
+    if (d.hasSpeed) {
+        const double seconds = lastSpeedSample.isValid() ? qMin(5.0, lastSpeedSample.elapsed() / 1000.0) : 0.0;
+        lastSpeedSample.start();
+        if (!reportedDistance && !d.hasDistance) Distance += d.speed * seconds / 3600.0;
+        Speed = d.speed;
+    }
+    if (d.hasDistance) { reportedDistance = true; Distance = d.distanceKm; }
+    if (d.hasCadence &&
+        settings.value(QZSettings::cadence_sensor_name, QZSettings::default_cadence_sensor_name).toString().startsWith(QStringLiteral("Disabled")))
+        Cadence = d.cadence;
+    if (d.hasPower &&
+        settings.value(QZSettings::power_sensor_name, QZSettings::default_power_sensor_name).toString().startsWith(QStringLiteral("Disabled")))
+        m_watt = qMax(0, d.power);
+    if (d.hasResistance) { Resistance = d.resistance; emit resistanceRead(Resistance.value()); }
+    if (d.hasEnergy) { reportedEnergy = true; KCal = d.energy; }
+    if (d.hasHeart &&
+        settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name).toString().startsWith(QStringLiteral("Disabled")))
+        Heart = d.heart;
+}
+
+void lifefitnessbike::update() {
+    if (!connected()) return;
+    if (lastData.isValid() && lastData.elapsed() > 5000) {
+        Speed = 0;
+        QSettings settings;
+        if (settings.value(QZSettings::cadence_sensor_name, QZSettings::default_cadence_sensor_name).toString().startsWith(QStringLiteral("Disabled")))
+            Cadence = 0;
+        if (settings.value(QZSettings::power_sensor_name, QZSettings::default_power_sensor_name).toString().startsWith(QStringLiteral("Disabled")))
+            m_watt = 0;
+        lastSpeedSample.invalidate();
+    }
+    // Generate crank events from cadence for the virtual bike.
+    if (Cadence.value() > 0) {
+        crankFraction += Cadence.value() / 60.0 * 0.2;
+        while (crankFraction >= 1.0) {
+            ++CrankRevs;
+            LastCrankEventTime += quint16(1024.0 * 60.0 / Cadence.value());
+            crankFraction -= 1.0;
+        }
+    } else crankFraction = 0;
+    if (!reportedEnergy && watts() > 0)
+        KCal += (watts() * 0.2) / 4184.0 / 0.24;
+    if (Heart.value() == 0) update_hr_from_external();
+    update_metrics(false, watts());
+}
