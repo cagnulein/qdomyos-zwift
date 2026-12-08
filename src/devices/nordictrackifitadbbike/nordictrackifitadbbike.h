@@ -80,6 +80,7 @@ class nordictrackifitadbbike : public bike {
     resistance_t resistanceFromPowerRequest(uint16_t power) override;
     bool ifitCompatible() override;
     void changePower(int32_t power) override;
+    bool shouldIgnoreFtmsSimulation() const override;
     bool changeFanSpeed(uint8_t speed) override;
 
   private:
