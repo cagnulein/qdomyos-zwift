@@ -1134,6 +1134,49 @@ jobs:
           path: ${{ github.workspace }}/output/android/build/outputs/bundle/debug/android-debug.aab
           if-no-files-found: error
 
+  # Independent LAN regression for #5830 and #5806; keep the existing UI matrix unchanged.
+  android-mdns-lan-test:
+    runs-on: ubuntu-latest
+    needs: android-build
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        api-level: [31, 36]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: actions/setup-java@v3
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/download-artifact@v4
+        with:
+          name: fdroid-android-trial
+          path: apk-debug
+      - name: Install shared-Wi-Fi emulator and SDK
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libpulse0
+          SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          # sdkmanager may request additional SDK licenses on fresh hosted runners.
+          # Process substitution avoids a SIGPIPE from yes with bash pipefail.
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses < <(yes)
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" "emulator" "platform-tools" "platforms;android-35" "build-tools;35.0.0" "system-images;android-${{ matrix.api-level }};google_apis;x86_64" < <(yes)
+      - name: Test real DNS-SD and TCP protocols across two emulators
+        run: bash .github/scripts/android_mdns_lan_test.sh ${{ matrix.api-level }} apk-debug/android-debug.apk
+      - name: Upload LAN diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-mdns-lan-api-${{ matrix.api-level }}
+          path: mdns-lan-artifacts/*.txt
+          if-no-files-found: warn
+
   android-emulator-test:
     runs-on: ubuntu-latest
     needs: android-build
