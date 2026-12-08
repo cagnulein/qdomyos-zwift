@@ -257,7 +257,14 @@
         // A tooltip label often starts with the name of its line ("Power: 250 W", and the default label
         // of Chart.js is "name: formattedValue"): the summary names the line once, so that part goes
         function format(d, i, y, whole) {
-            var plain = String(whole ? Math.floor(y) : Math.round(y * 10) / 10);
+            var rounded = whole ? Math.floor(y) : Math.round(y * 10) / 10;
+            // as Chart.js writes a value of a linear scale in its tooltip (Intl, the locale of the page)
+            var plain = String(rounded);
+            try {
+                plain = new Intl.NumberFormat().format(rounded);
+            } catch (e) {
+                // the String above
+            }
             if (typeof tooltipLabel === 'function') {
                 try {
                     var text = textOf(tooltipLabel({ parsed: { x: i, y: y }, raw: y, formattedValue: plain,
@@ -295,8 +302,8 @@
             if (labels) {
                 var same = counted.length === values.length && counted.every(function (y) { return y === counted[0]; });
                 if (same && values.length > 1 && index > 0) {
-                    // a reference line after the data (FTP): one value
-                    parts.push(format(d, 0, counted[0], true));
+                    // a reference line after the data (FTP): its name and one value
+                    parts.push((name !== '' ? name + ': ' : '') + format(d, 0, counted[0], true));
                     return;
                 }
                 var items = [];
