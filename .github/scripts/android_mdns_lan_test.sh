@@ -109,6 +109,9 @@ launch client 5556
 boot "$SERVER" server
 boot "$CLIENT" client
 for serial in "$SERVER" "$CLIENT"; do
+  # The API 31 image can prefer its isolated cellular NIC (10.0.2.15)
+  # even after Wi-Fi DHCP succeeds. Model a Wi-Fi-only LAN on both peers.
+  adb -s "$serial" shell svc data disable
   adb -s "$serial" shell svc wifi enable
   adb -s "$serial" shell input keyevent 82
 done
@@ -116,6 +119,25 @@ SERVER_IP=$(wait_wifi "$SERVER")
 CLIENT_IP=$(wait_wifi "$CLIENT")
 test "$SERVER_IP" != "$CLIENT_IP" || { echo "Shared Wi-Fi requires distinct addresses"; exit 1; }
 echo "QZ Wi-Fi: $SERVER_IP; independent client: $CLIENT_IP"
+# Wait for the actual default route to the peer, not just DHCP assignment.
+# Do not bind the probe or QZ sockets artificially or add static routes.
+wait_peer_route() {
+  local serial="$1" peer="$2" source="$3" phase="$4" route
+  for attempt in $(seq 1 60); do
+    route=$(adb -s "$serial" shell ip -4 route get "$peer" 2>&1 | tr -d '\r' || true)
+    printf '%s\n' "$route" >> "$WORK/$serial-$phase-route.txt"
+    if [[ " $route " == *" dev wlan0 "* && " $route " == *" src $source "* ]]; then
+      echo "$serial route to $peer: $route"
+      return 0
+    fi
+    sleep 2
+  done
+  echo "INFRASTRUCTURE_PREFLIGHT_FAIL: no Wi-Fi route from $serial to $peer"
+  cat "$WORK/$serial-$phase-route.txt"
+  return 1
+}
+wait_peer_route "$CLIENT" "$SERVER_IP" "$CLIENT_IP" initial
+wait_peer_route "$SERVER" "$CLIENT_IP" "$SERVER_IP" initial
 # Check that the virtual LAN itself is working before attributing failures to QZ.
 adb -s "$CLIENT" shell ping -c 2 -W 3 "$SERVER_IP" | tee "$WORK/lan-ping.txt" || echo "ICMP unavailable; protocol test will check LAN connectivity"
 # Preflight before installing QZ: independent native NSD advertiser and client.
@@ -194,6 +216,9 @@ adb -s "$SERVER" shell svc wifi disable
 sleep 5
 adb -s "$SERVER" shell svc wifi enable
 SERVER_IP=$(wait_wifi "$SERVER")
+CLIENT_IP=$(wait_wifi "$CLIENT")
+wait_peer_route "$CLIENT" "$SERVER_IP" "$CLIENT_IP" reconnect
+wait_peer_route "$SERVER" "$CLIENT_IP" "$SERVER_IP" reconnect
 adb -s "$CLIENT" shell ping -c 2 -W 3 "$SERVER_IP" | tee "$WORK/reconnect-ping.txt" || echo "ICMP unavailable after reconnect"
 adb -s "$SERVER" shell pidof "$PKG"
 probe wifi-reconnect "$SERVER_IP"
