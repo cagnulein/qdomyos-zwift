@@ -1775,7 +1775,7 @@ ApplicationWindow {
         property real barShift: 0
         // A chart spread over the page shown (ChartJsTest, PreviewChart: chartFullscreen): the toolbar
         // is gone and the page takes its room as well. Bound to the current page, so a page left with
-        // a spread chart (or a title of it coming late) does not fold the toolbar of the next one
+        // a spread chart (or a message of it coming late) does not fold the toolbar of the next one
         readonly property bool folded: !!(stackView.currentItem && stackView.currentItem.chartFullscreen === true)
         // Moving the tiles keeps it shown: the lock button is on the toolbar. So does any other page
         // (the tile grid can still be gliding or snapping under it when one is opened); back on the
