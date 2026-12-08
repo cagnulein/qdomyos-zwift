@@ -245,6 +245,8 @@ const WebTranslationEntry entries[] = {
     {"floating.gearPlus", QT_TRANSLATE_NOOP("WebTranslations", "GEAR +")},
     //: Status chip over the metrics of the floating window opened in a web browser: the page has lost its connection to QZ (for example, QZ was closed), so the numbers shown are not live.
     {"floating.noConnection", QT_TRANSLATE_NOOP("WebTranslations", "No connection to QZ")},
+    //: Second line of the tooltip of the full screen button of the floating window opened in a web browser on a computer: the keys that zoom the page, so more or fewer tiles fit. %1 is the key Ctrl (or the Command key symbol on a Mac); keep %1+ and %1- as they are.
+    {"floating.zoomHint", QT_TRANSLATE_NOOP("WebTranslations", "%1+ / %1-: larger or smaller tiles")},
     {"floating.selectMetricsToDisplay", QT_TRANSLATE_NOOP("WebTranslations", "Select metrics to display")},
     {"floating.selectMetrics", QT_TRANSLATE_NOOP("WebTranslations", "Select Metrics")},
     {"floating.fullControls", QT_TRANSLATE_NOOP("WebTranslations", "Full Controls")},

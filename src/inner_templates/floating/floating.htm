@@ -548,7 +548,7 @@
         if (key === scaleKey) return;
         scaleKey = key;
         root.style.zoom = '';
-        // .scaled: the fonts of a window 1232 wide (the value follows the width of the window, 2.2vw) - measured
+        // .scaled: the fonts of a window 1232 wide (the value follows the width of the window, 2.8vw) - measured
         // with it, so the zoom does not change the lines
         root.classList.add('scaled');
         // the height of the page at zoom 1: down to the end of the buttons. Sticky: when the page is higher
@@ -633,7 +633,15 @@
             (on ? 'M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z'
                 : 'M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z') + '"/></svg>';
           fullscreen.setAttribute('aria-label', label);
-          fullscreen.title = label;
+          // with a mouse the tooltip also tells how to fit more or fewer tiles: the zoom of the browser changes
+          // the number of columns (and scale() keeps it in the full screen). Not on a touch screen: a pinch
+          // there magnifies the page without new columns
+          var hint = '';
+          if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+            var key = (navigator.platform || '').indexOf('Mac') === 0 ? '\u2318' : 'Ctrl';
+            hint = '\n' + tr('floating.zoomHint', '%1+ / %1-: larger or smaller tiles').split('%1').join(key);
+          }
+          fullscreen.title = label + hint;
         };
         fullscreen.onclick = function () {
           // a refusal of the browser (no user gesture, a policy) leaves the window as it is

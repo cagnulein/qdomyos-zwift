@@ -271,7 +271,7 @@ html.modern.browser #maintable td:nth-child(2) {
 html.modern.browser #maintable td.values {
   grid-row: 2;
   grid-column: 1 / -1;
-  font-size: clamp(36px, 2.2vw + 12px, 56px);
+  font-size: clamp(44px, 2.8vw + 12px, 68px);
   line-height: 1.15;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -281,9 +281,9 @@ html.modern.browser #maintable td.values {
   white-space: normal;
   overflow: hidden;
 }
-/* the page scaled up on a large screen (scale() of floating.htm): the font of a window 1232 wide, 2.2vw + 12 */
+/* the page scaled up on a large screen (scale() of floating.htm): the font of a window 1232 wide, 2.8vw + 12 */
 html.modern.browser.scaled #maintable td.values {
-  font-size: 39px;
+  font-size: 46px;
 }
 /* under the zoom 100vh grows with it (z times the window): the page would scroll into empty space. The colour
    below the page stays, the canvas takes the background of body (html has none) */
@@ -466,7 +466,8 @@ html.modern.browser .overlay {
   background-color: var(--qz-bg);
 }
 
-/* a phone browser: two columns; the value 40 as on the tiles of the app (36 pt there), on one line: a long one
+/* a phone browser: two columns; the value 48, a bit above the tiles of the app (36 pt there): the page is read
+   from the handlebar, 1-2 m away. On one line: a long one
    ("5:43 / 0:00", "00:30:52" in a tile of ~160) is made smaller by fit() in floating.htm, down to 24 on
    one line, then on two (the remaining time on a phone 360 wide) down to 12 */
 @media (max-width: 520px) {
@@ -474,7 +475,7 @@ html.modern.browser .overlay {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   html.modern.browser #maintable td.values {
-    font-size: 40px;
+    font-size: 48px;
     white-space: nowrap;
   }
   html.modern.browser .floating-actions button {

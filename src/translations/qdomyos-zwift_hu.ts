@@ -2571,6 +2571,11 @@ Szeretné frissíteni a QZ beállításait?</translation>
         <translation>Nincs kapcsolat a QZ-vel</translation>
     </message>
     <message>
+        <source>%1+ / %1-: larger or smaller tiles</source>
+        <extracomment>Second line of the tooltip of the full screen button of the floating window opened in a web browser on a computer: the keys that zoom the page, so more or fewer tiles fit. %1 is the key Ctrl (or the Command key symbol on a Mac); keep %1+ and %1- as they are.</extracomment>
+        <translation>%1+ / %1-: nagyobb vagy kisebb csempék</translation>
+    </message>
+    <message>
         <source>Select metrics to display</source>
         <translation>Válassza ki a megjelenítendő mérőszámokat</translation>
     </message>
