@@ -45,6 +45,14 @@ import com.ifit.glassos.console.constantwatts.ConstantWattsServiceGrpc;
 import com.ifit.glassos.workout.ResistanceMetric;
 import com.ifit.glassos.workout.ResistanceServiceGrpc;
 import com.ifit.glassos.workout.ResistanceRequest;
+import com.ifit.glassos.workout.GearServiceGrpc;
+import com.ifit.glassos.workout.GearRequest;
+import com.ifit.glassos.workout.GearMetric;
+import com.ifit.glassos.console.ConsoleInfo;
+import com.ifit.glassos.console.ConsoleServiceGrpc;
+import com.ifit.glassos.console.ConsoleType;
+import com.ifit.glassos.console.constantwatts.ConstantWattsState;
+import com.ifit.glassos.console.constantwatts.ConstantWattsStateMessage;
 import com.ifit.glassos.workout.CadenceMetric;
 import com.ifit.glassos.workout.CadenceServiceGrpc;
 import com.ifit.glassos.workout.RpmMetric;
@@ -127,6 +135,15 @@ public class GrpcTreadmillService {
     private volatile double currentSpeed = 0.0;
     private volatile double currentIncline = 0.0;
     private volatile double currentResistance = 0.0;
+    // Experimental X24 probe; all access is serialized on executorService.
+    private boolean gearProbeDone = false;
+    private boolean x24GearWritable = false;
+    private boolean x24GearReadable = false;
+    private int x24MinGear = 0;
+    private int x24MaxGear = 0;
+    private int x24LastGear = Integer.MIN_VALUE;
+    private double x24LastLoggedResistance = Double.NaN;
+    private int x24GearReadFailures = 0;
     private volatile double currentWatts = 0.0;
     private volatile double currentCadence = 0.0;
     private volatile double currentRpm = 0.0;
@@ -308,6 +325,106 @@ public class GrpcTreadmillService {
         });
     }
 
+    // Do not infer native gear control from a marketing setting or from a successful
+    // Resistance RPC. Identify this hardware and query the real service capabilities.
+    private void probeX24Gear(Metadata headers, Empty request) {
+        if (gearProbeDone) return;
+        gearProbeDone = true;
+        try {
+            ConsoleInfo info = ConsoleServiceGrpc.newBlockingStub(channel)
+                    .withInterceptors(MetadataUtils.newAttachHeadersInterceptor(headers))
+                    .withDeadlineAfter(1, TimeUnit.SECONDS).getConsole(request);
+            String name = info.getName().toUpperCase(java.util.Locale.ROOT)
+                    .replaceAll("[^A-Z0-9]", "");
+            boolean bike = info.getMachineType() == ConsoleType.BIKE
+                    || info.getMachineType() == ConsoleType.SPIN_BIKE;
+            QLog.d(TAG, "X24 gear probe: name=" + info.getName() + " model=" + info.getModelNumber()
+                    + " type=" + info.getMachineType() + " gear=" + info.getCanSetGear()
+                    + " resistance=" + info.getCanSetResistance()
+                    + " range=" + info.getMinGear() + ".." + info.getMaxGear());
+            if (!bike || !name.contains("X24")) return;
+            x24MinGear = info.getMinGear();
+            x24MaxGear = info.getMaxGear();
+            GearServiceGrpc.GearServiceBlockingStub gear = GearServiceGrpc.newBlockingStub(channel)
+                    .withInterceptors(MetadataUtils.newAttachHeadersInterceptor(headers));
+            x24GearReadable = gear.withDeadlineAfter(1, TimeUnit.SECONDS).canRead(request).getIsAvailable();
+            boolean canWrite = gear.withDeadlineAfter(1, TimeUnit.SECONDS).canWrite(request).getIsAvailable();
+            x24GearWritable = x24GearReadable && canWrite && info.getCanSetGear()
+                    && x24MinGear >= 0 && x24MaxGear > x24MinGear;
+            QLog.d(TAG, "X24 GearService: readable=" + x24GearReadable + " writable=" + canWrite
+                    + " experimental route=" + x24GearWritable);
+            try {
+                boolean resistanceWritable = resistanceStub
+                        .withInterceptors(MetadataUtils.newAttachHeadersInterceptor(headers))
+                        .withDeadlineAfter(1, TimeUnit.SECONDS).canWrite(request).getIsAvailable();
+                QLog.d(TAG, "X24 ResistanceService.CanWrite=" + resistanceWritable);
+            } catch (Exception e) {
+                QLog.w(TAG, "X24 resistance capability query failed", e);
+            }
+        } catch (Exception e) {
+            QLog.w(TAG, "X24 gear capability probe failed; existing resistance route retained", e);
+        }
+    }
+
+    private void readX24Gear(Metadata headers, Empty request) {
+        if (!x24GearReadable || x24GearReadFailures >= 3) return;
+        try {
+            GearMetric metric = GearServiceGrpc.newBlockingStub(channel)
+                    .withInterceptors(MetadataUtils.newAttachHeadersInterceptor(headers))
+                    .withDeadlineAfter(500, TimeUnit.MILLISECONDS).getGear(request);
+            int gear = metric.getLastGear();
+            if (gear != x24LastGear || currentResistance != x24LastLoggedResistance) {
+                QLog.d(TAG, "X24 readback: gear=" + gear + " resistance=" + currentResistance);
+                x24LastGear = gear;
+                x24LastLoggedResistance = currentResistance;
+            }
+            x24GearReadFailures = 0;
+        } catch (Exception e) {
+            ++x24GearReadFailures;
+            QLog.w(TAG, "X24 gear readback failed", e);
+        }
+    }
+
+    // Only the absolute bike command uses this experimental path. Never fall
+    // through to a second actuator after a gear RPC has been attempted.
+    private void setX24GearStep(double resistance, Metadata headers) {
+        Empty empty = Empty.newBuilder().build();
+        GearServiceGrpc.GearServiceBlockingStub gear = GearServiceGrpc.newBlockingStub(channel)
+                .withInterceptors(MetadataUtils.newAttachHeadersInterceptor(headers));
+        if (!gear.withDeadlineAfter(1, TimeUnit.SECONDS).canWrite(empty).getIsAvailable()) {
+            QLog.d(TAG, "X24 gear command skipped: GearService no longer writable");
+            return;
+        }
+        try {
+            ConstantWattsStateMessage state = constantWattsStub
+                    .withInterceptors(MetadataUtils.newAttachHeadersInterceptor(headers))
+                    .withDeadlineAfter(1, TimeUnit.SECONDS).getState(empty);
+            QLog.d(TAG, "X24 ConstantWatts.GetState=" + state);
+            if (state.hasState() && state.getState() != ConstantWattsState.CONSTANT_WATTS_STATE_DISABLED) {
+                QLog.d(TAG, "X24 gear command skipped: native ConstantWatts active or paused");
+                return;
+            }
+        } catch (Exception e) {
+            QLog.w(TAG, "X24 ConstantWatts state unavailable", e);
+        }
+        int before = gear.withDeadlineAfter(1, TimeUnit.SECONDS).getGear(empty).getLastGear();
+        if (before < x24MinGear || before > x24MaxGear || !Double.isFinite(resistance)
+                || resistance <= 0 || !Double.isFinite(currentResistance) || currentResistance <= 0) {
+            QLog.d(TAG, "X24 gear command skipped: invalid target or readback");
+            return;
+        }
+        // Diagnostic build: interpret the requested resistance direction, not
+        // its absolute number (the two units may differ). Limit to one gear.
+        int direction = Double.compare(resistance, currentResistance);
+        int target = Math.max(x24MinGear, Math.min(x24MaxGear, before + direction));
+        if (target == before) return;
+        WorkoutResult result = gear.withDeadlineAfter(2, TimeUnit.SECONDS)
+                .setGear(GearRequest.newBuilder().setGear(target).build());
+        QLog.d(TAG, "X24 SetGear: resistanceTarget=" + resistance + " resistanceBefore="
+                + currentResistance + " gear=" + before + " -> " + target + " result=" + result);
+        // Normal polling observes both channels without assuming acceptance means motion.
+    }
+
     private void setResistanceInstance(double resistance, boolean relative) {
         executorService.execute(() -> {
             try {
@@ -318,10 +435,14 @@ public class GrpcTreadmillService {
                         MetadataUtils.newAttachHeadersInterceptor(headers)
                 );
                 
+                if (!relative && x24GearWritable) {
+                    setX24GearStep(newResistance, headers);
+                    return;
+                }
                 ResistanceRequest request = ResistanceRequest.newBuilder().setResistance(newResistance).build();
-                stubWithHeaders.setResistance(request);
+                WorkoutResult result = stubWithHeaders.setResistance(request);
                 
-                QLog.d(TAG, String.format("Set resistance to %.0f level", newResistance));
+                QLog.d(TAG, String.format("Set resistance to %.0f level", newResistance) + " result=" + result);
                 
             } catch (Exception e) {
                 QLog.e(TAG, "Failed to set resistance", e);
@@ -699,6 +820,8 @@ public class GrpcTreadmillService {
                 QLog.d(TAG, "Resistance gRPC call took: " + (resistanceCallTime - resistanceInterceptorTime) + "ms");
                 
                 currentResistance = resistanceResponse.getLastResistance();
+                probeX24Gear(headers, request);
+                readX24Gear(headers, request);
                 
                 if (metricsListener != null) {
                     mainHandler.post(() -> metricsListener.onResistanceUpdated(currentResistance));
