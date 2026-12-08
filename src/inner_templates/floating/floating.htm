@@ -401,18 +401,40 @@
         return el.style.color !== '' && el.style.color !== 'white';
       }
 
-      // A value with a target has no space ("18/20"): the font shrinks until it fits between -/+ (fontSizeMode:
-      // Text.Fit of Home.qml), down to 16. Measured again when the text, the width of the cell or the window
-      // changes (the font follows the width of the window, the tiles stop growing at 1200)
+      // A value with a target has no space ("18/20"), and on a phone every value stays on one line
+      // (floating-modern.css): the font shrinks until it fits between -/+ (fontSizeMode: Text.Fit of Home.qml); below
+      // 24 the value wraps where it can (the remaining time after "/") and shrinks again, down to 12
+      // (minimumPixelSize of Qt: "14/20" between -/+ on a phone 360 wide has no place to wrap). Measured again
+      // when the text, the width of the cell or the window changes (the font follows the width of the window, the
+      // tiles stop growing at 1200)
       function fit(cell) {
         var key = cell.textContent + '|' + cell.clientWidth + '|' + window.innerWidth + '|' + root.className;
         if (cell.fitKey === key) return;
         cell.fitKey = key;
         cell.style.fontSize = '';
-        var size = parseFloat(getComputedStyle(cell).fontSize);
-        while (size > 16 && cell.scrollWidth > cell.clientWidth) {
-          size = Math.max(16, size - 2);
-          cell.style.fontSize = size + 'px';
+        var base = parseFloat(getComputedStyle(cell).fontSize);
+        var text = document.createRange();
+        text.selectNodeContents(cell);
+        // too wide, or more than two lines: the height of the text, not of the cell - a cell is as high as the
+        // highest tile of its row. Two lines are a line-height (1.15) and the glyphs, up to ~2.5 font sizes with the
+        // fonts of the systems, three lines at least ~3.3
+        function over(size) {
+          return cell.scrollWidth > cell.clientWidth || text.getBoundingClientRect().height > size * 2.9;
+        }
+        function shrink(floor) {
+          var size = base;
+          cell.style.fontSize = '';
+          while (size > floor && over(size)) {
+            size = Math.max(floor, size - 2);
+            cell.style.fontSize = size + 'px';
+          }
+        }
+        // on one line down to 24, then on two lines from the start (the remaining time is read from the trainer)
+        cell.style.whiteSpace = 'nowrap';
+        shrink(24);
+        if (cell.scrollWidth > cell.clientWidth) {
+          cell.style.whiteSpace = 'normal';
+          shrink(12);
         }
       }
 
@@ -462,14 +484,15 @@
       // (innerWidth x devicePixelRatio) and leaves it on the same monitor. A move to a monitor with another
       // Windows scale changes devicePixelRatio too, and a maximized window may keep its width: the monitor is
       // told by the corner of its screen (screen.availLeft/availTop: the same under a zoom in Chrome and Safari,
-      // in Firefox times the ratio; w3c/csswg-drafts issue 399). Kept for the tab, so a reload of the page (a
-      // new theme in QZ) keeps it; a zoom set before the page first opened is not seen, the next ones are
+      // in Firefox divided by the ratio; w3c/csswg-drafts issue 399). Kept for the tab, so a reload of the page (a
+      // new theme in QZ) keeps it. A zoom set before the page first opened (Chrome keeps it for the site) is not
+      // seen in a window: it is taken in the full screen of the page (below) and kept from then on
       var actions = document.querySelector('.floating-actions');
       var scaleKey = '';
       var zoomed = { person: 1 }; // person: the zoom of the browser since the page first opened in the tab
       function place(ratio) {
         var s = window.screen || {};
-        return { ratio: ratio, wide: window.innerWidth * ratio, left: s.availLeft, top: s.availTop };
+        return { ratio: ratio, wide: window.innerWidth * ratio, left: s.availLeft, top: s.availTop, screen: s.width };
       }
       function sameScreen(a, b) {
         if (a.left === b.left && a.top === b.top) return true;
@@ -487,9 +510,27 @@
       function scale() {
         var now = place(window.devicePixelRatio || 1);
         var last = zoomed.last;
-        if (now.ratio !== last.ratio && Math.abs(now.wide / last.wide - 1) < 0.03 && sameScreen(now, last))
+        if (now.ratio !== last.ratio && Math.abs(now.wide / last.wide - 1) < 0.03 && sameScreen(now, last)) {
           zoomed.person *= now.ratio / last.ratio;
+          // the screen kept its width under the zoom (Chrome; Firefox divides it by the zoom): outerWidth below
+          // is in the pixels of the screen, so it tells the zoom
+          if (now.screen === last.screen) zoomed.told = true;
+        }
         zoomed.last = now;
+        // In the full screen of the page Chrome tells the zoom itself: outerWidth is the screen in its own pixels,
+        // which a zoom does not change, innerWidth the same screen in CSS px. Not in a window: its frame and a side
+        // panel of the browser narrow innerWidth too. Firefox gives outerWidth in CSS px, 1 at any zoom: taken only
+        // when it is not 1 or the zoom above showed Chrome. Only while the window is as wide as the screen (both in
+        // the same pixels in Chrome and Firefox): on the way out of the full screen the window may already be back
+        // while fullscreenElement is still set
+        if ((document.fullscreenElement || document.webkitFullscreenElement) && window.innerWidth > 0 &&
+            Math.abs(window.outerWidth - (window.screen || {}).width) <= 1) {
+          var told = Math.round(window.outerWidth / window.innerWidth * 100) / 100;
+          if (told > 0 && (told !== 1 || zoomed.told)) {
+            zoomed.person = told;
+            zoomed.told = true;
+          }
+        }
         var keep = JSON.stringify(zoomed);
         if (keep !== kept) {
           kept = keep;
@@ -502,7 +543,8 @@
         // measured from the buttons alone
         if (!shown || !actions) return;
         // .offline: the chip "No connection" takes a line above the tiles
-        var key = window.innerWidth + 'x' + window.innerHeight + '|' + shown + '|' + root.classList.contains('offline');
+        var key = window.innerWidth + 'x' + window.innerHeight + '|' + shown + '|' + root.classList.contains('offline') +
+          '|' + person;
         if (key === scaleKey) return;
         scaleKey = key;
         root.style.zoom = '';
@@ -520,6 +562,9 @@
       }
       // hidden: the table comes back after the Peloton question
       new MutationObserver(scale).observe(table, { attributes: true, subtree: true, attributeFilter: ['style', 'hidden'] });
+      // outerWidth may take the screen after the resize of the full screen
+      document.addEventListener('fullscreenchange', scale);
+      document.addEventListener('webkitfullscreenchange', scale);
       scale();
 
       // No connection: the socket to QZ has closed (QZ closed or not reachable; main_ws_manager.js tries again
@@ -584,7 +629,7 @@
         fullscreen.update = function () {
           var on = isOn();
           var label = on ? tr('chart.exitFullScreen', 'Exit full screen') : tr('chart.fullScreen', 'Full screen');
-          fullscreen.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="' +
+          fullscreen.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="' +
             (on ? 'M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z'
                 : 'M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z') + '"/></svg>';
           fullscreen.setAttribute('aria-label', label);
@@ -601,13 +646,47 @@
         actions.appendChild(fullscreen);
       }
 
+      // Icons instead of the characters, as the buttons of the main screen of the app: -/+ of the tiles (remove,
+      // add), play/pause and stop of the bar (Material icons). The characters render in the fonts of the system,
+      // "-" as a short hyphen, the emoji in colour on some systems. A name in words for a screen reader, with the
+      // texts the pages have already: "Decrease SPEED" as the buttons of the tiles of Home.qml, the titles of
+      // hfloating.htm for play/pause and stop
+      function icon(d) {
+        return '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="' + d + '"/></svg>';
+      }
+      var steps = table.querySelectorAll('button[onclick$="Minus()"], button[onclick$="Plus()"]');
+      for (var s = 0; s < steps.length; s++) {
+        var down = steps[s].getAttribute('onclick').slice(-7) === 'Minus()';
+        steps[s].innerHTML = icon(down ? 'M19 13H5v-2h14v2z' : 'M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z');
+      }
+      var start = actions && actions.querySelector('button[onclick="Start()"]');
+      var stop = actions && actions.querySelector('button[onclick="Stop()"]');
+      if (start) start.innerHTML = '<span class="qz-icons">' + icon('M8 5v14l11-7z') + icon('M6 19h4V5H6v14zm8-14v14h4V5h-4z') + '</span>';
+      if (stop) stop.innerHTML = icon('M6 6h12v12H6z');
+      function named(button, label) {
+        if (!button) return;
+        button.setAttribute('aria-label', label);
+        button.title = label;
+      }
+      function stepNames() {
+        for (var i = 0; i < steps.length; i++) {
+          var down = steps[i].getAttribute('onclick').slice(-7) === 'Minus()';
+          var title = steps[i].closest('tr').querySelector('td[style*="text-align: left"]');
+          var verb = down ? tr('common.decrease', 'Decrease') : tr('common.increase', 'Increase');
+          named(steps[i], title ? verb + ' ' + title.textContent.trim() : verb);
+        }
+      }
+
       // the titles before the average and the maximum under the value (CSS ::before reads them), the chip and
-      // the full screen button, again when the translations come
+      // the buttons with icons, again when the translations come
       function texts() {
         root.style.setProperty('--qz-avg-label', JSON.stringify(tr('floating.avg', 'AVG')));
         root.style.setProperty('--qz-max-label', JSON.stringify(tr('floating.max', 'MAX')));
         chipText();
         if (fullscreen) fullscreen.update();
+        named(start, tr('floating.startPause', 'Start/Pause'));
+        named(stop, tr('floating.stop', 'Stop'));
+        stepNames();
       }
       texts();
       document.addEventListener('qz-translations-updated', texts);

@@ -276,7 +276,8 @@ html.modern.browser #maintable td.values {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   text-align: center;
-  /* the remaining time ("00:30:47 / 00:10:00") wraps after "/" */
+  /* the remaining time ("00:30:47 / 00:10:00") wraps, in two lines, only when one line would be below 24 px
+     (fit() of floating.htm sets white-space) */
   white-space: normal;
   overflow: hidden;
 }
@@ -294,6 +295,38 @@ html.modern.browser #maintable td.values b {
 }
 html.modern.browser #maintable tr.steps td.values {
   grid-column: 2 / 4;
+}
+/* -/+ in a tile: a circle in surfaceHighest with the icons remove/add (floating.htm), as the buttons of the
+   tiles of Home.qml; 40 there 32, as the name 16 for 13 (the page is read from 1-2 m) */
+html.modern.browser #maintable button[onclick$="Minus()"],
+html.modern.browser #maintable button[onclick$="Plus()"] {
+  border-radius: 50%;
+  background-color: var(--qz-surface-highest) !important;
+}
+/* the touch area 48 wide too: the tile has room beside the circle */
+html.modern.browser #maintable button[onclick$="Minus()"]::after,
+html.modern.browser #maintable button[onclick$="Plus()"]::after {
+  left: -4px;
+  right: -4px;
+}
+html.modern.browser #maintable button[onclick$="Minus()"]:active,
+html.modern.browser #maintable button[onclick$="Plus()"]:active {
+  background-color: var(--qz-tonal) !important;
+}
+html.modern.browser #maintable button svg,
+html.modern.browser .floating-actions button svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+  margin: 0 auto;
+}
+/* Start: play and pause side by side; Stop: its icon in the danger colour, as the stop button of the main screen */
+html.modern.browser .floating-actions .qz-icons {
+  display: flex;
+  justify-content: center;
+}
+html.modern.browser .floating-actions button[onclick="Stop()"] {
+  color: var(--qz-danger) !important;
 }
 /* the cells around the value: the AVG/MAX titles of the table (hidden here) or the -/+ buttons */
 html.modern.browser #maintable td:nth-child(3):not(.values) {
@@ -364,8 +397,7 @@ html.modern.browser #maintable tr.zoned::before {
   content: "";
   position: absolute;
   left: 5px;
-  /* under the name (12 + its line of 16 px + 6), not beside it */
-  top: 40px;
+  top: 18px;
   bottom: 18px;
   width: 4px;
   border-radius: 2px;
@@ -434,13 +466,16 @@ html.modern.browser .overlay {
   background-color: var(--qz-bg);
 }
 
-/* a phone browser: two columns, a smaller value ("00:30:52" in a tile of ~160) */
+/* a phone browser: two columns; the value 40 as on the tiles of the app (36 pt there), on one line: a long one
+   ("5:43 / 0:00", "00:30:52" in a tile of ~160) is made smaller by fit() in floating.htm, down to 24 on
+   one line, then on two (the remaining time on a phone 360 wide) down to 12 */
 @media (max-width: 520px) {
   html.modern.browser #maintable tbody {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   html.modern.browser #maintable td.values {
-    font-size: 28px;
+    font-size: 40px;
+    white-space: nowrap;
   }
   html.modern.browser .floating-actions button {
     min-width: 56px;
