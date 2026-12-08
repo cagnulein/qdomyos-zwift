@@ -384,6 +384,9 @@
       // the border of a tile as modernCard of Home.qml: the text colour at 0.06
       var text = rgb(getComputedStyle(root).getPropertyValue('--qz-text'));
       if (text) root.style.setProperty('--qz-card-stroke', 'rgba(' + text.join(',') + ',0.06)');
+      // the border of Stop as the stop button of the main screen (HomeForm.ui.qml): the danger colour at 0.45
+      var danger = rgb(getComputedStyle(root).getPropertyValue('--qz-danger'));
+      if (danger) root.style.setProperty('--qz-danger-line', 'rgba(' + danger.join(',') + ',0.45)');
 
       // Zone colours: QZ paints the value (the cell, or its spans for power and the power zone) in a named colour
       // of homeform.cpp made for a black page, "white" when there is no zone. As the tiles of Home.qml: a bar on
@@ -660,10 +663,13 @@
       }
 
       // Icons instead of the characters, as the buttons of the main screen of the app: -/+ of the tiles (remove,
-      // add), play/pause and stop of the bar (Material icons). The characters render in the fonts of the system,
-      // "-" as a short hyphen, the emoji in colour on some systems. A name in words for a screen reader, with the
-      // texts the pages have already: "Decrease SPEED" as the buttons of the tiles of Home.qml, the titles of
-      // hfloating.htm for play/pause and stop
+      // add), play/pause, stop and clear (the flag of the Lap button: Lap() is the same action) of the bar
+      // (Material icons). The characters render in the fonts of the system, "-" as a short hyphen, the emoji in
+      // colour on some systems. A name in words for a screen reader, with the texts the pages have already:
+      // "Decrease SPEED" as the buttons of the tiles of Home.qml, the titles of hfloating.htm for play/pause and
+      // stop, CLEAR for the flag (without data-i18n, or i18n.js would write the word over the icon). Play/pause
+      // and stop also show the words beside the icons where the bar has room (floating-modern.css), as the
+      // buttons of the main screen
       function icon(d) {
         return '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="' + d + '"/></svg>';
       }
@@ -674,12 +680,20 @@
       }
       var start = actions && actions.querySelector('button[onclick="Start()"]');
       var stop = actions && actions.querySelector('button[onclick="Stop()"]');
-      if (start) start.innerHTML = '<span class="qz-icons">' + icon('M8 5v14l11-7z') + icon('M6 19h4V5H6v14zm8-14v14h4V5h-4z') + '</span>';
-      if (stop) stop.innerHTML = icon('M6 6h12v12H6z');
+      var lap = actions && actions.querySelector('button[onclick="Lap()"]');
+      var word = '<span class="qz-label"></span>';
+      if (start) start.innerHTML = '<span class="qz-icons">' + icon('M8 5v14l11-7z') + icon('M6 19h4V5H6v14zm8-14v14h4V5h-4z') + '</span>' + word;
+      if (stop) stop.innerHTML = icon('M6 6h12v12H6z') + word;
+      if (lap) {
+        lap.removeAttribute('data-i18n');
+        lap.innerHTML = icon('M14.4 6L14 4H5v17h2v-7h5.6l.4 2h7V6z');
+      }
       function named(button, label) {
         if (!button) return;
         button.setAttribute('aria-label', label);
         button.title = label;
+        var shown = button.querySelector('.qz-label');
+        if (shown) shown.textContent = label;
       }
       function stepNames() {
         for (var i = 0; i < steps.length; i++) {
@@ -699,6 +713,9 @@
         if (fullscreen) fullscreen.update();
         named(start, tr('floating.startPause', 'Start/Pause'));
         named(stop, tr('floating.stop', 'Stop'));
+        named(lap, tr('floating.clear', 'CLEAR'));
+        // the magnet keeps its character (the page writes it on each state, on or off): the name of hfloating.htm
+        named(actions && actions.querySelector('.autoresistance'), tr('floating.autoResistance', 'Auto Resistance'));
         stepNames();
       }
       texts();

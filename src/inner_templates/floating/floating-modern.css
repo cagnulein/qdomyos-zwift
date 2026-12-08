@@ -204,6 +204,7 @@ html.modern.browser body {
 }
 /* Close toggles the overlay of Android (floatingOpen()), even from a browser on another device; a browser
    window is closed by the browser */
+html.modern.browser .floating-actions button[onclick="Close()"],
 html.modern.browser button[onclick="Close()"] {
   display: none;
 }
@@ -320,13 +321,57 @@ html.modern.browser .floating-actions button svg {
   height: 24px;
   margin: 0 auto;
 }
-/* Start: play and pause side by side; Stop: its icon in the danger colour, as the stop button of the main screen */
+/* the bar as the top bar of the main screen (HomeForm.ui.qml): play/pause a filled pill 56 high in the accent
+   (the app: green while stopped, the accent while running - the page does not know which), Stop a pill with the
+   danger colour at 0.45 as its border and the icon in danger, clear (the flag of Lap), the magnet and the full
+   screen circles 48 in surfaceHigh. The words of the two pills only where the bar has room (wider than 640); a pill
+   grows with its word (the app keeps 120 and elides it - a PC has the room) */
+html.modern.browser .floating-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  min-width: 48px;
+  height: 48px;
+  min-height: 48px;
+  padding: 0;
+  margin: 4px 6px;
+  border-radius: 24px;
+  background-color: var(--qz-surface-high) !important;
+  color: var(--qz-text) !important;
+}
+html.modern.browser .floating-actions button[onclick="Start()"],
+html.modern.browser .floating-actions button[onclick="Stop()"] {
+  width: auto;
+  min-width: 120px;
+  height: 56px;
+  padding: 0 24px;
+  border-radius: 28px;
+}
+html.modern.browser .floating-actions button[onclick="Start()"] {
+  background-color: var(--qz-accent) !important;
+  color: var(--qz-accent-ink) !important;
+}
+html.modern.browser .floating-actions button[onclick="Stop()"] {
+  box-shadow: inset 0 0 0 1px var(--qz-danger-line, transparent);
+}
+html.modern.browser .floating-actions button[onclick="Stop()"] svg {
+  color: var(--qz-danger);
+}
+html.modern.browser .floating-actions button:active {
+  opacity: 0.8;
+}
 html.modern.browser .floating-actions .qz-icons {
   display: flex;
   justify-content: center;
 }
-html.modern.browser .floating-actions button[onclick="Stop()"] {
-  color: var(--qz-danger) !important;
+html.modern.browser .floating-actions button svg {
+  margin: 0;
+}
+html.modern.browser .floating-actions .qz-label {
+  margin-left: 6px;
+  font-size: 16px;
+  font-weight: 600;
 }
 /* the cells around the value: the AVG/MAX titles of the table (hidden here) or the -/+ buttons */
 html.modern.browser #maintable td:nth-child(3):not(.values) {
@@ -423,9 +468,7 @@ html.modern.browser .floating-actions {
   justify-content: center;
 }
 html.modern.browser .floating-actions button {
-  flex: 0 1 auto;
-  min-width: 72px;
-  margin: 4px;
+  flex: 0 0 auto;
 }
 html.modern.browser .qz-fullscreen svg {
   display: block;
@@ -478,7 +521,22 @@ html.modern.browser .overlay {
     font-size: 48px;
     white-space: nowrap;
   }
+  /* the bar of a phone 360 wide: the two pills share what the three circles leave, icons only */
   html.modern.browser .floating-actions button {
-    min-width: 56px;
+    margin: 4px;
+  }
+  html.modern.browser .floating-actions button[onclick="Start()"],
+  html.modern.browser .floating-actions button[onclick="Stop()"] {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 120px;
+    padding: 0 12px;
+  }
+}
+/* the words of the two pills need ~510 with "Start/Pause" (~545 with "Başlat/Duraklat"): icons only up to 640, the
+   bar is centred and would go past both edges of a window a little wider than a phone */
+@media (max-width: 640px) {
+  html.modern.browser .floating-actions .qz-label {
+    display: none;
   }
 }
