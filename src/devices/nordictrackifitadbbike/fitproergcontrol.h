@@ -4,6 +4,14 @@
 #include <map>
 
 namespace FitProErgControl {
+// Zwift can interleave SIM frames with its periodic target-power writes. A finite
+// lease based only on real app targets lets normal SIM resume when those stop.
+// Never renew this lease from QZ's own target-power retransmissions.
+inline bool protectFromSimulation(bool s22iSoftwareErg, bool autoResistance, long long appPowerAgeMs) {
+    constexpr long long leaseMs = 10000;
+    return s22iSoftwareErg && autoResistance && appPowerAgeMs >= 0 && appPowerAgeMs < leaseMs;
+}
+
 // Use only actual observed resistance levels near the requested cadence. Never let an
 // unlearned level inherit a different level's watts or let zero-resistance startup data
 // influence ERG. Return -1 when there is no meaningful local coverage.
