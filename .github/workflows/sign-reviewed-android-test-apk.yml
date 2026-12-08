@@ -1,0 +1,170 @@
+name: Sign reviewed Android test APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Open upstream PR number
+        required: true
+        type: string
+      reviewed_head_sha:
+        description: Full, reviewed PR head SHA
+        required: true
+        type: string
+      run_id:
+        description: Upstream CI run ID that built the standard Android APK
+        required: true
+        type: string
+      artifact_id:
+        description: Exact fdroid-android-trial artifact ID from that run
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  pull-requests: read
+
+jobs:
+  sign:
+    name: Verify and sign standard Android APK
+    if: github.repository == 'cagnulein/qdomyos-zwift' && github.ref == 'refs/heads/master' && github.actor == 'cagnulein' && github.triggering_actor == 'cagnulein'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    env:
+      QZ_CERT_SHA256: 154add7415a9d7635aa38c109939c8d08ee6ed7fdf0027b84bf7fcb0c8e50262
+      QZ_PR: ${{ inputs.pr_number }}
+      QZ_REVIEWED_HEAD: ${{ inputs.reviewed_head_sha }}
+      QZ_RUN: ${{ inputs.run_id }}
+      QZ_ARTIFACT: ${{ inputs.artifact_id }}
+
+    steps:
+      # No source checkout, PR scripts, dependency install, cache or artifact execution.
+      - name: Validate PR, source build and exact artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$QZ_PR" =~ ^[1-9][0-9]{0,14}$ ]]
+          [[ "$QZ_RUN" =~ ^[1-9][0-9]{0,14}$ ]]
+          [[ "$QZ_ARTIFACT" =~ ^[1-9][0-9]{0,14}$ ]]
+          [[ "$QZ_REVIEWED_HEAD" =~ ^[a-f0-9]{40}$ ]]
+          work=$(mktemp -d "$RUNNER_TEMP/qz-apk.XXXXXXXX")
+          printf 'QZ_SIGN_WORK=%s\n' "$work" >> "$GITHUB_ENV"
+          api="repos/$GITHUB_REPOSITORY"
+          gh api "$api/pulls/$QZ_PR" > "$work/pr.json"
+          gh api "$api/actions/runs/$QZ_RUN" > "$work/run.json"
+          jq -e --arg sha "$QZ_REVIEWED_HEAD" --arg repo "$GITHUB_REPOSITORY" '
+            .state == "open" and .head.sha == $sha and .base.repo.full_name == $repo
+          ' "$work/pr.json" > /dev/null
+          head_repo=$(jq -er '.head.repo.full_name' "$work/pr.json")
+          head_branch=$(jq -er '.head.ref' "$work/pr.json")
+          jq -e --arg sha "$QZ_REVIEWED_HEAD" --arg repo "$head_repo" --arg branch "$head_branch" --argjson pr "$QZ_PR" '
+            .event == "pull_request" and .status == "completed" and
+            .workflow_id == 3479714 and .path == ".github/workflows/main.yml" and
+            .head_sha == $sha and .head_repository.full_name == $repo and
+            .head_branch == $branch and
+            ((.pull_requests | length) == 0 or any(.pull_requests[]; .number == $pr))
+          ' "$work/run.json" > /dev/null
+          attempt=$(jq -er '.run_attempt | select(type == "number" and . > 0)' "$work/run.json")
+          gh api --paginate "$api/actions/runs/$QZ_RUN/attempts/$attempt/jobs?per_page=100" \
+            | jq -se '[.[].jobs[] | select(.name == "android-build")] |
+                length == 1 and .[0].conclusion == "success"' > /dev/null
+          gh api --paginate "$api/actions/runs/$QZ_RUN/artifacts?per_page=100&name=fdroid-android-trial" \
+            | jq -ser --argjson id "$QZ_ARTIFACT" --argjson run "$QZ_RUN" '
+                [.[].artifacts[] | select(.id == $id and .name == "fdroid-android-trial" and
+                   .workflow_run.id == $run and .expired == false and
+                   .size_in_bytes > 0 and .size_in_bytes <= 1073741824)] |
+                if length == 1 then .[0].digest | select(test("^sha256:[0-9a-f]{64}$")) | sub("^sha256:"; "")
+                else error("Expected the selected, unexpired fdroid-android-trial artifact") end
+              ' > "$work/source-sha256"
+          gh api "$api/actions/artifacts/$QZ_ARTIFACT/zip" > "$work/source.zip"
+          printf '%s  %s\n' "$(cat "$work/source-sha256")" "$work/source.zip" | sha256sum --check
+          python3 - "$work" <<'PY'
+          import pathlib
+          import shutil
+          import stat
+          import sys
+          import zipfile
+
+          work = pathlib.Path(sys.argv[1])
+          with zipfile.ZipFile(work / "source.zip") as archive:
+              entries = archive.infolist()
+              if len(entries) != 1:
+                  raise SystemExit("Expected exactly one file in the CI artifact")
+              item = entries[0]
+              mode = stat.S_IFMT(item.external_attr >> 16)
+              if (item.filename != "android-debug.apk" or item.is_dir()
+                      or mode not in (0, stat.S_IFREG) or item.flag_bits & 1
+                      or not 0 < item.file_size <= 1024**3):
+                  raise SystemExit("Unexpected entry in the CI artifact")
+              with archive.open(item) as source, (work / "input.apk").open("xb") as target:
+                  shutil.copyfileobj(source, target)
+          PY
+          rm "$work/source.zip"
+
+      - name: Verify APK package and read version code
+        run: |
+          set -euo pipefail
+          build_tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)
+          [[ -x "$build_tools/apksigner" && -x "$build_tools/aapt" ]]
+          printf 'QZ_BUILD_TOOLS=%s\n' "$build_tools" >> "$GITHUB_ENV"
+          "$build_tools/apksigner" verify "$QZ_SIGN_WORK/input.apk"
+          "$build_tools/aapt" dump badging "$QZ_SIGN_WORK/input.apk" > "$QZ_SIGN_WORK/badging.txt"
+          version_code=$(sed -nE "s/^package: name='org[.]cagnulen[.]qdomyoszwift' versionCode='([0-9]+)'.*/\1/p" "$QZ_SIGN_WORK/badging.txt")
+          [[ "$version_code" =~ ^[0-9]+$ ]]
+          printf 'QZ_VERSION_CODE=%s\n' "$version_code" >> "$GITHUB_ENV"
+
+      - name: Sign with the standard QZ CI key
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          SIGNING_ALIAS: ${{ secrets.ALIAS }}
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          [[ -n "$SIGNING_KEY" && -n "$SIGNING_ALIAS" && -n "$KEY_STORE_PASSWORD" && -n "$KEY_PASSWORD" ]] ||
+            { echo "QZ signing secrets unavailable" >&2; exit 1; }
+          umask 077
+          keyfile=$(mktemp "$RUNNER_TEMP/qz-keystore.XXXXXXXX")
+          trap 'rm -f -- "$keyfile"' EXIT
+          printf '%s' "$SIGNING_KEY" | base64 --decode > "$keyfile"
+          unset SIGNING_KEY
+          mkdir -p "$QZ_SIGN_WORK/signed"
+          "$QZ_BUILD_TOOLS/apksigner" sign --ks "$keyfile" \
+            --ks-key-alias "$SIGNING_ALIAS" \
+            --ks-pass env:KEY_STORE_PASSWORD --key-pass env:KEY_PASSWORD \
+            --out "$QZ_SIGN_WORK/signed/android-debug.apk" "$QZ_SIGN_WORK/input.apk"
+
+      - name: Verify nightly certificate and record provenance
+        run: |
+          set -euo pipefail
+          cd "$QZ_SIGN_WORK/signed"
+          "$QZ_BUILD_TOOLS/apksigner" verify --print-certs android-debug.apk > "$QZ_SIGN_WORK/certs.txt"
+          actual=$(sed -nE 's/^Signer #[0-9]+ certificate SHA-256 digest: ([[:xdigit:]]+)$/\1/p' "$QZ_SIGN_WORK/certs.txt")
+          [[ "$actual" == "$QZ_CERT_SHA256" ]]
+          sha256sum android-debug.apk > SHA256SUMS
+          {
+            printf '### Signed QZ test APK\n\n'
+            printf -- '- Package: org.cagnulen.qdomyoszwift\n- versionCode: %s\n' "$QZ_VERSION_CODE"
+            printf -- '- PR: #%s, reviewed head: %s\n' "$QZ_PR" "$QZ_REVIEWED_HEAD"
+            printf -- '- Source CI run: %s; source artifact: %s\n' "$QZ_RUN" "$QZ_ARTIFACT"
+            printf -- '- Source artifact ZIP SHA-256: %s\n' "$(cat "$QZ_SIGN_WORK/source-sha256")"
+            printf -- '- Signing certificate SHA-256: %s\n' "$actual"
+            printf -- '- APK SHA-256: %s\n' "$(cut -d' ' -f1 SHA256SUMS)"
+            printf '\nUpdate in place requires the same installed package and signing key, and an equal or higher versionCode.\n'
+          } | tee provenance.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload signed test APK without publishing a release
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: qz-pr-${{ inputs.pr_number }}-signed-apk
+          path: |
+            ${{ env.QZ_SIGN_WORK }}/signed/android-debug.apk
+            ${{ env.QZ_SIGN_WORK }}/signed/SHA256SUMS
+            ${{ env.QZ_SIGN_WORK }}/signed/provenance.md
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
