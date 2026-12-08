@@ -1,0 +1,118 @@
+diff --git a/src/plugins/platforms/ios/quiaccessibilityelement.mm b/src/plugins/platforms/ios/quiaccessibilityelement.mm
+index 4dd1f9f..b51d2e4 100644
+--- a/src/plugins/platforms/ios/quiaccessibilityelement.mm
++++ b/src/plugins/platforms/ios/quiaccessibilityelement.mm
+@@ -88,7 +88,7 @@ QT_NAMESPACE_ALIAS_OBJC_CLASS(QMacAccessibilityElement);
+ - (NSString*)accessibilityLabel
+ {
+     QAccessibleInterface *iface = QAccessible::accessibleInterface(self.axid);
+-    if (!iface) {
++    if (!iface || !iface->isValid()) {
+         qWarning() << "invalid accessible interface for: " << self.axid;
+         return @"";
+     }
+@@ -99,7 +99,7 @@ QT_NAMESPACE_ALIAS_OBJC_CLASS(QMacAccessibilityElement);
+ - (NSString*)accessibilityHint
+ {
+     QAccessibleInterface *iface = QAccessible::accessibleInterface(self.axid);
+-    if (!iface) {
++    if (!iface || !iface->isValid()) {
+         qWarning() << "invalid accessible interface for: " << self.axid;
+         return @"";
+     }
+@@ -109,7 +109,7 @@ QT_NAMESPACE_ALIAS_OBJC_CLASS(QMacAccessibilityElement);
+ - (NSString*)accessibilityValue
+ {
+     QAccessibleInterface *iface = QAccessible::accessibleInterface(self.axid);
+-    if (!iface) {
++    if (!iface || !iface->isValid()) {
+         qWarning() << "invalid accessible interface for: " << self.axid;
+         return @"";
+     }
+@@ -132,7 +132,7 @@ QT_NAMESPACE_ALIAS_OBJC_CLASS(QMacAccessibilityElement);
+ - (CGRect)accessibilityFrame
+ {
+     QAccessibleInterface *iface = QAccessible::accessibleInterface(self.axid);
+-    if (!iface) {
++    if (!iface || !iface->isValid()) {
+         qWarning() << "invalid accessible interface for: " << self.axid;
+         return CGRect();
+     }
+@@ -146,7 +146,7 @@ QT_NAMESPACE_ALIAS_OBJC_CLASS(QMacAccessibilityElement);
+     UIAccessibilityTraits traits = UIAccessibilityTraitNone;
+ 
+     QAccessibleInterface *iface = QAccessible::accessibleInterface(self.axid);
+-    if (!iface) {
++    if (!iface || !iface->isValid()) {
+         qWarning() << "invalid accessible interface for: " << self.axid;
+         return traits;
+     }
+@@ -177,6 +177,11 @@ QT_NAMESPACE_ALIAS_OBJC_CLASS(QMacAccessibilityElement);
+ - (BOOL)accessibilityActivate
+ {
+     QAccessibleInterface *iface = QAccessible::accessibleInterface(self.axid);
++    if (!iface || !iface->isValid()) {
++        qWarning() << "invalid accessible interface for: " << self.axid;
++        return NO;
++    }
++
+     if (QAccessibleActionInterface *action = iface->actionInterface()) {
+         if (action->actionNames().contains(QAccessibleActionInterface::pressAction())) {
+             action->doAction(QAccessibleActionInterface::pressAction());
+@@ -192,6 +197,11 @@ QT_NAMESPACE_ALIAS_OBJC_CLASS(QMacAccessibilityElement);
+ - (void)accessibilityIncrement
+ {
+     QAccessibleInterface *iface = QAccessible::accessibleInterface(self.axid);
++    if (!iface || !iface->isValid()) {
++        qWarning() << "invalid accessible interface for: " << self.axid;
++        return;
++    }
++
+     if (QAccessibleActionInterface *action = iface->actionInterface())
+         action->doAction(QAccessibleActionInterface::increaseAction());
+ }
+@@ -199,6 +209,11 @@ QT_NAMESPACE_ALIAS_OBJC_CLASS(QMacAccessibilityElement);
+ - (void)accessibilityDecrement
+ {
+     QAccessibleInterface *iface = QAccessible::accessibleInterface(self.axid);
++    if (!iface || !iface->isValid()) {
++        qWarning() << "invalid accessible interface for: " << self.axid;
++        return;
++    }
++
+     if (QAccessibleActionInterface *action = iface->actionInterface())
+         action->doAction(QAccessibleActionInterface::decreaseAction());
+ }
+@@ -206,6 +221,11 @@ QT_NAMESPACE_ALIAS_OBJC_CLASS(QMacAccessibilityElement);
+ - (BOOL)accessibilityScroll:(UIAccessibilityScrollDirection)direction
+ {
+     QAccessibleInterface *iface = QAccessible::accessibleInterface(self.axid);
++    if (!iface || !iface->isValid()) {
++        qWarning() << "invalid accessible interface for: " << self.axid;
++        return NO;
++    }
++
+     QAccessibleActionInterface *action = iface->actionInterface();
+     if (!action)
+         return NO;
+diff --git a/src/plugins/platforms/ios/quiview_accessibility.mm b/src/plugins/platforms/ios/quiview_accessibility.mm
+index 294be5e..313ecc4 100644
+--- a/src/plugins/platforms/ios/quiview_accessibility.mm
++++ b/src/plugins/platforms/ios/quiview_accessibility.mm
+@@ -49,9 +49,13 @@
+     if (!iface || iface->state().invisible || (iface->text(QAccessible::Name).isEmpty() && iface->text(QAccessible::Value).isEmpty() && iface->text(QAccessible::Description).isEmpty()))
+         return;
+     QAccessible::Id accessibleId = QAccessible::uniqueId(iface);
+-    UIAccessibilityElement *elem = [[QT_MANGLE_NAMESPACE(QMacAccessibilityElement) alloc] initWithId:accessibleId withAccessibilityContainer:self];
+-    [m_accessibleElements addObject:elem];
+-    [elem release];
++    // The same element for the same interface (9a6c32bed1, QTBUG-126622), so that VoiceOver keeps
++    // the element it is on when the cache is rebuilt; the cache owns it until the interface is
++    // deleted. Its container is set again, as the element can outlive the view it was made for.
++    if (UIAccessibilityElement *elem = [QT_MANGLE_NAMESPACE(QMacAccessibilityElement) elementWithId:accessibleId withAccessibilityContainer:self]) {
++        elem.accessibilityContainer = self;
++        [m_accessibleElements addObject:elem];
++    }
+ }
+ 
+ - (void)createAccessibleContainer:(QAccessibleInterface *)iface
