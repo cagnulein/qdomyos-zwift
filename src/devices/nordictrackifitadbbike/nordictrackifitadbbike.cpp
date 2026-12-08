@@ -1333,6 +1333,17 @@ void nordictrackifitadbbike::disableGrpcWatts() {
 #endif
 }
 
+bool nordictrackifitadbbike::shouldIgnoreFtmsSimulation() const {
+#ifdef Q_OS_ANDROID
+    if (grpcInitialized && recentAppPowerAgeMs() >= 0) {
+        const bool s22i = QAndroidJniObject::callStaticMethod<jboolean>(
+            "org/cagnulen/qdomyoszwift/FitProDeviceService", "usesS22iSoftwareErg", "()Z");
+        return FitProErgControl::protectFromSimulation(s22i, autoResistanceEnable, recentAppPowerAgeMs());
+    }
+#endif
+    return false;
+}
+
 void nordictrackifitadbbike::changePower(int32_t power) {
     // Call base class implementation first to set RequestedPower
     bike::changePower(power);
