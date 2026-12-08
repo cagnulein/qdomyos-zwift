@@ -97,6 +97,44 @@ T.TextField {
             timeShaped = true
     }
 
+    // VoiceOver and TalkBack: a double tap on the field is its press action. A text field has
+    // none of its own (qaccessiblequickitem.cpp v5.15.2:231-259), so VoiceOver tapped the
+    // middle of the field instead (quiaccessibilityelement.mm v5.15.2:170-183): for a field below
+    // the visible part of a page that tap hit nothing, and the keyboard did not open. On
+    // Android TalkBack's double tap comes to the same action through nativeAccessibleClick()
+    // (main.cpp), in place of TalkBack's own tap on the middle of the field.
+    Accessible.onPressAction: {
+        if (!control.enabled)
+            return
+        if (control.modern && control.timeShaped) {
+            pickerLoader.item.openFor(control.text)
+            return
+        }
+        // iOS only: on Android the page is already scrolled to the item TalkBack is on
+        // (scrollItemIntoView() in main.cpp) and the window pans for the keyboard
+        if (Qt.platform.os === "ios")
+            control.scrollOnScreen()
+        control.forceActiveFocus()
+        if (!control.readOnly)
+            Qt.inputMethod.show()
+    }
+    // Scrolls the nearest Flickable that scrolls (a settings page, a list) so the field is in its
+    // upper half, above the on-screen keyboard; nothing moves when the field is already there
+    function scrollOnScreen() {
+        for (var p = control.parent; p; p = p.parent) {
+            if (typeof p.flick !== "function" || !p.contentItem || !p.interactive)
+                continue
+            var top = control.mapToItem(p.contentItem, 0, 0).y
+            var visibleTop = p.contentY
+            var visibleBottom = p.contentY + p.height / 2
+            if (top >= visibleTop && top + control.height <= visibleBottom)
+                return
+            var lowest = p.originY + Math.max(0, p.contentHeight - p.height)
+            p.contentY = Math.max(p.originY, Math.min(top - p.height / 4, lowest))
+            return
+        }
+    }
+
     // Modern look: a time field ("00:32:00", the paces) is picked on wheels instead of typed:
     // the text keyboard had no digits row and the digit one no colon, and a bare "320" was
     // saved as garbage. The picker writes the text; the OK button of the row saves it as before
