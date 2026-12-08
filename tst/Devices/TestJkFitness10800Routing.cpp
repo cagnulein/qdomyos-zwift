@@ -33,6 +33,13 @@ TEST(JkFitness10800Routing, RequiresBhSpadaCompatibilityAndMatchesModelPrefix) {
         EXPECT_EQ(bluetoothDevice.device(), nullptr);
         bluetoothDevice.restart();
     }
+    {
+        bluetooth bluetoothDevice(options);
+        bluetoothDevice.homeformLoaded = true;
+        bluetoothDevice.deviceDiscovered(jkDevice(QStringLiteral("JK-165-191")));
+        EXPECT_EQ(bluetoothDevice.device(), nullptr);
+        bluetoothDevice.restart();
+    }
 
     testSettings.qsettings.setValue(QZSettings::bh_spada_2, true);
     {
@@ -42,10 +49,18 @@ TEST(JkFitness10800Routing, RequiresBhSpadaCompatibilityAndMatchesModelPrefix) {
         EXPECT_EQ(bluetoothDevice.device(), nullptr);
         bluetoothDevice.restart();
     }
-    {
+    for (const QString &name : {QStringLiteral("JK-1650-191"), QStringLiteral("JK-165A-191")}) {
         bluetooth bluetoothDevice(options);
         bluetoothDevice.homeformLoaded = true;
-        bluetoothDevice.deviceDiscovered(jkDevice(QStringLiteral("jk-10800-076")));
+        bluetoothDevice.deviceDiscovered(jkDevice(name));
+        EXPECT_EQ(bluetoothDevice.device(), nullptr);
+        bluetoothDevice.restart();
+    }
+    for (const QString &name : {QStringLiteral("jk-10800-076"), QStringLiteral("JK-165-191"),
+                                QStringLiteral("jk-165-191")}) {
+        bluetooth bluetoothDevice(options);
+        bluetoothDevice.homeformLoaded = true;
+        bluetoothDevice.deviceDiscovered(jkDevice(name));
         ASSERT_NE(bluetoothDevice.device(), nullptr);
         EXPECT_NE(dynamic_cast<jkfitness10800treadmill *>(bluetoothDevice.device()), nullptr);
         bluetoothDevice.restart();

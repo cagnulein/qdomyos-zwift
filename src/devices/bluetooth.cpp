@@ -2114,7 +2114,8 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                 }
                 this->signalBluetoothDeviceConnected(horizonTreadmill);
 #ifndef Q_OS_IOS
-            } else if (bh_spada_2 && b.name().toUpper().startsWith(QStringLiteral("JK-10800")) &&
+            } else if (bh_spada_2 && (b.name().toUpper().startsWith(QStringLiteral("JK-10800")) ||
+                                  b.name().toUpper().startsWith(QStringLiteral("JK-165-"))) &&
                        !jkFitness10800Treadmill && filter) {
                 this->setLastBluetoothDevice(b);
                 this->stopDiscovery();

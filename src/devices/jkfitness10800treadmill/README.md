@@ -1,6 +1,10 @@
 # JK Fitness 10800 RFCOMM treadmill
 
-Experimental dedicated driver for `JK-10800` names, selected only with BH SPADA Compatibility enabled. This setting enables Classic Bluetooth discovery; PAFERS BLE overrides are not required.
+Experimental dedicated driver for `JK-10800` and `JK-165-` names, selected only with BH SPADA Compatibility enabled. This setting enables Classic Bluetooth discovery; PAFERS BLE overrides are not required.
+
+## JK Fitness Performa 165 (experimental)
+
+The owner of a 2016 JK165 confirmed that `JK-165-191` connects via Bluetooth Classic in a serial terminal, enters smartphone mode and sends unsolicited bytes. The text-rendered data appears to begin with `0x55`; the full binary data and protocol compatibility remain unverified. Reuse the existing RFCOMM driver without changing its startup, parser or control logic. Initial hardware testing on this model is connection and logging only: leave the belt stopped, close the serial terminal and other fitness apps, do not start a workout or issue motion commands, and send the complete QZ debug log. Confirm framing and units before testing motion.
 
 ## Native startup
 
