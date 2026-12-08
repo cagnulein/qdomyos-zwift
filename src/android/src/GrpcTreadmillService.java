@@ -144,6 +144,8 @@ public class GrpcTreadmillService {
     private int x24LastGear = Integer.MIN_VALUE;
     private double x24LastLoggedResistance = Double.NaN;
     private int x24GearReadFailures = 0;
+    private double x24LastCommandResistance = Double.NaN;
+    private double x24LastCommandTarget = Double.NaN;
     private volatile double currentWatts = 0.0;
     private volatile double currentCadence = 0.0;
     private volatile double currentRpm = 0.0;
@@ -415,9 +417,21 @@ public class GrpcTreadmillService {
         }
         // Diagnostic build: interpret the requested resistance direction, not
         // its absolute number (the two units may differ). Limit to one gear.
+        // A retry against unchanged physical resistance must not walk the gear
+        // upward repeatedly. Allow another test step only when the requested
+        // target or the actual resistance has changed.
+        if (Double.compare(x24LastCommandResistance, currentResistance) == 0
+                && Double.compare(x24LastCommandTarget, resistance) == 0) {
+            QLog.d(TAG, "X24 gear duplicate suppressed: waiting for physical resistance change");
+            return;
+        }
         int direction = Double.compare(resistance, currentResistance);
         int target = Math.max(x24MinGear, Math.min(x24MaxGear, before + direction));
         if (target == before) return;
+        // Record the attempt before sending: even an RPC timeout may have
+        // applied the gear, so never retry blindly against unchanged feedback.
+        x24LastCommandResistance = currentResistance;
+        x24LastCommandTarget = resistance;
         WorkoutResult result = gear.withDeadlineAfter(2, TimeUnit.SECONDS)
                 .setGear(GearRequest.newBuilder().setGear(target).build());
         QLog.d(TAG, "X24 SetGear: resistanceTarget=" + resistance + " resistanceBefore="
