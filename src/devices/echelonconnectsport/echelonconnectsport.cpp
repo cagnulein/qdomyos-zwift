@@ -165,7 +165,7 @@ void echelonconnectsport::update() {
 
         // Continuous ERG mode support - recalculate resistance as cadence changes when using power zone tiles
         if (RequestedPower.value() > 0) {
-            changePower(RequestedPower.value());
+            reapplyPower(RequestedPower.value());
         }
 
                // sending poll every 2 seconds
@@ -217,6 +217,26 @@ resistance_t echelonconnectsport::pelotonToBikeResistance(int pelotonResistance)
         return 1;
     else
         return max_resistance;
+}
+
+void echelonconnectsport::changePower(int32_t power) {
+    requestedPowerFromApp = false;
+    bike::changePower(power);
+}
+
+void echelonconnectsport::rememberAppPower(int32_t power) {
+    bike::rememberAppPower(power);
+    requestedPowerFromApp = true;
+}
+
+void echelonconnectsport::changeResistanceFromApp(resistance_t resistance) {
+    // The app has switched from ERG to grade or resistance control.
+    if (requestedPowerFromApp) {
+        requestedPowerFromApp = false;
+        RequestedPower = 0;
+        requestPower = -1;
+    }
+    bike::changeResistanceFromApp(resistance);
 }
 
 resistance_t echelonconnectsport::resistanceFromPowerRequest(uint16_t power) {
