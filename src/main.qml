@@ -1382,11 +1382,12 @@ ApplicationWindow {
             popupFolderRestore.visible = true
         }
         function onChangeOfdevice() {
-            window.equipmentConnected = window.ui.modern && rootItem.supportDeviceConnected()
+            window.equipmentConnected = rootItem.supportDeviceConnected()
         }
     }
 
-    // Modern look: equipment connected, for the header and the drawer, set by onChangeOfdevice
+    // Equipment connected, for the modern header and drawer and the classic status line of the
+    // home page, set by onChangeOfdevice
     // above. Not rootItem.device: with no equipment its getter flips on every read to blink the
     // Bluetooth icon of the home page, and one more binding reading it would stop the blinking
     property bool equipmentConnected: false

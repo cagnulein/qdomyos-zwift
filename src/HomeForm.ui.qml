@@ -316,8 +316,13 @@ Page {
                             // VoiceOver/TalkBack: a button that searches. The state is in the name: TalkBack (Qt 5.15)
                             // reads no description when the name is set
                             Accessible.role: Accessible.Button
-                            Accessible.name: qsTr("Bluetooth connection") + ": " + (rootItem.device ? qsTr("Device connected") : qsTr("Device not connected"))
-                            Accessible.description: rootItem.device ? qsTr("Device connected") : qsTr("Device not connected")
+                            // qsTr inside an expression takes the context "HomeForm" in Qt 5.15 (QTBUG-106705,
+                            // fixed in Qt 6.5), lupdate writes "HomeForm.ui": the context is given explicitly
+                            Accessible.name: qsTranslate("HomeForm.ui", "Bluetooth connection") + ": "
+                                             + (rootItem.device ? qsTranslate("HomeForm.ui", "Device connected")
+                                                                : qsTranslate("HomeForm.ui", "Device not connected"))
+                            Accessible.description: rootItem.device ? qsTranslate("HomeForm.ui", "Device connected")
+                                                                    : qsTranslate("HomeForm.ui", "Device not connected")
                             Accessible.focusable: true
                             Accessible.onPressAction: { rootItem.bluetoothSearchNow(); rootItem.reconnectHeartRateBelt(); }
                         }
@@ -444,7 +449,13 @@ Page {
                 // grows upwards, so they are set closer to keep the first one off the buttons
                 horizontalAlignment: Text.AlignHCenter
                 lineHeight: text.indexOf("\n") >= 0 ? 0.8 : 1
-                text: page.searchStatus !== "" ? page.searchStatus : rootItem.info
+                // "Connecting..." is the untranslated start value of homeform::m_info, kept until the
+                // equipment writes its own status: shown as the search, or as connected (as in the
+                // drawer header). window.equipmentConnected, not rootItem.device: see its comment in main.qml
+                text: page.searchStatus !== "" ? page.searchStatus
+                      : rootItem.info !== "Connecting..." ? rootItem.info
+                      : window.equipmentConnected ? qsTranslate("HomeForm.ui", "Device connected")
+                      : qsTranslate("homeform", "Searching for the device...")
                 visible: !window.ui.modern
             }
         }
