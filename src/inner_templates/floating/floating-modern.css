@@ -232,7 +232,9 @@ html.modern.browser #maintable tr {
   grid-template-rows: auto 1fr auto;
   align-items: center;
   margin: 4px;
-  padding: 10px 12px;
+  /* 16 at the sides as a Material 3 card, not 12 of Home.qml: there an icon stands before the name, here the
+     name would touch the zone bar */
+  padding: 12px 16px;
   min-height: 123px;
   box-sizing: border-box;
   background-color: var(--qz-surface);
@@ -254,12 +256,18 @@ html.modern.browser #maintable td:nth-child(2) {
   grid-column: 1 / -1;
   align-self: start;
   text-align: left !important;
-  font-size: 13px;
+  /* 16 (Material 3 Title Medium), not 13 of the phone tiles: the page is read from the trainer, 1-2 m away. The
+     names of the table are in capitals ("PACE"); as on the tiles of the app, "Pace" */
+  font-size: 16px;
   font-weight: 500;
+  text-transform: lowercase;
   color: var(--qz-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+html.modern.browser #maintable td:nth-child(2)::first-letter {
+  text-transform: uppercase;
 }
 /* the value, bold as on the tiles of the app: the whole width of the tile, between -/+ when the row shows them;
    the page shrinks the font of a value that does not fit ("18/20" with a target has no space to wrap at) */
@@ -274,6 +282,10 @@ html.modern.browser #maintable td.values {
   /* the remaining time ("00:30:47 / 00:10:00") wraps after "/" */
   white-space: normal;
   overflow: hidden;
+}
+/* the page scaled up on a large screen (scale() of floating.htm): the font of a window 1232 wide, 2.2vw + 12 */
+html.modern.browser.scaled #maintable td.values {
+  font-size: 39px;
 }
 html.modern.browser #maintable td.values b {
   font-weight: inherit;
@@ -350,7 +362,8 @@ html.modern.browser #maintable tr.zoned::before {
   content: "";
   position: absolute;
   left: 5px;
-  top: 18px;
+  /* under the name (12 + its line of 16 px + 6), not beside it */
+  top: 40px;
   bottom: 18px;
   width: 4px;
   border-radius: 2px;

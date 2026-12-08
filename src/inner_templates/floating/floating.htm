@@ -405,7 +405,7 @@
       // Text.Fit of Home.qml), down to 16. Measured again when the text, the width of the cell or the window
       // changes (the font follows the width of the window, the tiles stop growing at 1200)
       function fit(cell) {
-        var key = cell.textContent + '|' + cell.clientWidth + '|' + window.innerWidth;
+        var key = cell.textContent + '|' + cell.clientWidth + '|' + window.innerWidth + '|' + root.className;
         if (cell.fitKey === key) return;
         cell.fitKey = key;
         cell.style.fontSize = '';
@@ -449,8 +449,34 @@
       window.addEventListener('resize', function () {
         if (resizing) return;
         resizing = true;
-        requestAnimationFrame(function () { resizing = false; update(); });
+        requestAnimationFrame(function () { resizing = false; update(); scale(); });
       });
+
+      // A large screen (full screen on a 4K monitor, a TV): the tiles stop growing at 1200 and would take a third
+      // of the width. The whole page is then scaled up (CSS zoom) until it fills the width or the height of the
+      // window, whichever comes first, as a board read from the trainer; never down. Measured again when the
+      // window or the number of shown tiles changes (QZ hides tiles by its settings)
+      var actions = document.querySelector('.floating-actions');
+      var scaleKey = '';
+      function scale() {
+        var shown = 0;
+        for (var r = 0; r < table.rows.length; r++) if (table.rows[r].getClientRects().length) shown++;
+        var key = window.innerWidth + 'x' + window.innerHeight + '|' + shown;
+        if (key === scaleKey || !actions) return;
+        scaleKey = key;
+        root.style.zoom = '';
+        // .scaled: the fonts of a window 1232 wide (the value follows the width of the window, 2.2vw) - measured
+        // with it, so the zoom does not change the lines
+        root.classList.add('scaled');
+        // the height of the page at zoom 1: down to the end of the buttons (sticky, offsetTop is its place)
+        var high = actions.offsetTop + actions.offsetHeight;
+        var z = Math.min(window.innerWidth / (1200 + 32), window.innerHeight / high);
+        if (z > 1.1) root.style.zoom = z.toFixed(3);
+        else root.classList.remove('scaled');
+        update(); // the values fit again in the font of .scaled (or without it)
+      }
+      new MutationObserver(scale).observe(table, { attributes: true, subtree: true, attributeFilter: ['style'] });
+      scale();
 
       // No connection: the socket to QZ has closed (QZ closed or not reachable; main_ws_manager.js tries again
       // every 5 s), or the socket looks open but a ping got no answer in 10 s (the phone left the network: the
