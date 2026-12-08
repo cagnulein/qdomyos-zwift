@@ -417,9 +417,14 @@
         text.selectNodeContents(cell);
         // too wide, or more than two lines: the height of the text, not of the cell - a cell is as high as the
         // highest tile of its row. Two lines are a line-height (1.15) and the glyphs, up to ~2.5 font sizes with the
-        // fonts of the systems, three lines at least ~3.3
+        // fonts of the systems, three lines at least ~3.3. Under the zoom of scale() a rect is in zoomed px of the
+        // window (about 3 times larger in a full screen 4K), the font is not: the height is taken back to the px
+        // of the page by the cell, whose offsetHeight is in those
         function over(size) {
-          return cell.scrollWidth > cell.clientWidth || text.getBoundingClientRect().height > size * 2.9;
+          if (cell.scrollWidth > cell.clientWidth) return true;
+          var box = cell.getBoundingClientRect().height;
+          var height = text.getBoundingClientRect().height * (box > 0 ? cell.offsetHeight / box : 1);
+          return height > size * 2.9;
         }
         function shrink(floor) {
           var size = base;
