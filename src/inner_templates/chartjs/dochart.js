@@ -27,6 +27,8 @@ window.chartColors = {
     lightsteelbluet: 'rgb(176,192,222, 0.55)',
 };
 
+// each chart gets a text for VoiceOver and TalkBack: its title and a summary (qzcharttheme.js)
+window.qzChartLabels = true;
 var ftp = 200;
 var ftpZones = [];
 var maxHeartRate = 190;
@@ -160,6 +162,10 @@ function lastTimeRepeats(config) {
 function makeChart(ctx, config) {
     // by the longer side of the screen, not by the chart: the page turned to landscape keeps
     // the same points
+    // the text of the chart for VoiceOver and TalkBack (qzcharttheme.js) counts the raw values
+    config.data.datasets.forEach(function (d) {
+        d.qzValues = pickingRow(d.data);
+    });
     thinLines(config.data.datasets, Math.max(100, Math.round(Math.max(window.innerWidth, window.innerHeight) / 2)));
     var old = Chart.getChart(ctx.canvas);
     delete pendingLive[ctx.canvas.id];

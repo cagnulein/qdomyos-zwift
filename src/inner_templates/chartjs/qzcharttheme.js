@@ -218,6 +218,121 @@
         return { options: chart.config.options, data: chart.config.data };
     }
 
+    // The text of a chart for VoiceOver and TalkBack: a canvas has no text, so the chart gets
+    // role="img" and an aria-label with its title and a summary of each line - the length of the
+    // session and the average and peak of a line over time, the value of each bar or point of a
+    // chart by categories (zones, power curve). The values are written the way the tooltip of the
+    // chart writes them, the average without the zeros, as the averages of the app (metric.cpp).
+    // A page that thins or smooths its lines first keeps the raw values in dataset.qzValues
+    function tr(key, fallback) {
+        return window.qzTranslate ? window.qzTranslate(key, fallback) : fallback;
+    }
+
+    function clock(seconds) {
+        var s = Math.round(seconds), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
+        return (h > 0 ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0');
+    }
+
+    function textOf(value) {
+        return Array.isArray(value) ? value.join(' ') : (value === undefined || value === null ? '' : String(value));
+    }
+
+    function finite(y) {
+        return typeof y === 'number' && isFinite(y);
+    }
+
+    function describe(config) {
+        var options = config.options || {};
+        var plugins = options.plugins || {};
+        var title = textOf(plugins.title && plugins.title.text);
+        var tooltipLabel = plugins.tooltip && plugins.tooltip.callbacks && plugins.tooltip.callbacks.label;
+        var reverse = !!(options.scales && options.scales.y && options.scales.y.reverse);
+        var labels = (config.data && config.data.labels) || null;
+        var datasets = ((config.data && config.data.datasets) || []).filter(function (d) {
+            return !d.hidden;
+        });
+        // a value as the tooltip writes it, or the number rounded
+        function format(d, i, y) {
+            if (typeof tooltipLabel === 'function') {
+                try {
+                    var text = tooltipLabel({ parsed: { x: i, y: y }, raw: y, dataset: d, dataIndex: i,
+                                              label: labels ? textOf(labels[i]) : '' });
+                    if (text !== undefined && text !== null && text !== '')
+                        return textOf(text);
+                } catch (e) {
+                    // the number below
+                }
+            }
+            return String(Math.abs(y) >= 10 ? Math.round(y) : Math.round(y * 10) / 10);
+        }
+        var parts = [], end = 0, withData = 0;
+        datasets.forEach(function (d) {
+            var data = d.qzValues || d.data || [];
+            var name = textOf(d.label);
+            var values = [];
+            data.forEach(function (p) {
+                var y = p !== null && typeof p === 'object' ? p.y : p;
+                if (p !== null && typeof p === 'object' && finite(p.x))
+                    end = Math.max(end, p.x);
+                values.push(finite(y) ? y : null);
+            });
+            var counted = values.filter(function (y) { return y !== null && y !== 0; });
+            if (counted.length === 0)
+                return;
+            withData++;
+            if (labels) {
+                var same = counted.length === values.length && counted.every(function (y) { return y === counted[0]; });
+                if (same && values.length > 1) {
+                    // a reference line (FTP): one value
+                    parts.push(format(d, 0, counted[0]));
+                    return;
+                }
+                var items = [];
+                values.forEach(function (y, i) {
+                    if (y !== null && y !== 0)
+                        items.push(textOf(labels[i]) + ' – ' + format(d, i, y));
+                });
+                parts.push(items.join(', '));
+                return;
+            }
+            var sum = 0, peak = counted[0];
+            counted.forEach(function (y) {
+                sum += y;
+                if (reverse ? y < peak : y > peak)
+                    peak = y;
+            });
+            var summary = (reverse ? tr('chart.a11yAverageBest', 'average {avg}, best {best}')
+                                   : tr('chart.a11yAverageMax', 'average {avg}, max {max}'))
+                .replace('{avg}', format(d, 0, sum / counted.length))
+                .replace(reverse ? '{best}' : '{max}', format(d, 0, peak));
+            parts.push({ name: name, summary: summary });
+        });
+        // the name of a line only when more than one line has values
+        parts = parts.map(function (p) {
+            if (typeof p === 'string')
+                return p;
+            return withData > 1 && p.name ? p.name + ': ' + p.summary : p.summary;
+        });
+        var head = [title];
+        if (end > 0)
+            head.push(tr('chart.a11yDuration', 'duration {value}').replace('{value}', clock(end)));
+        if (withData === 0)
+            parts = [tr('chart.a11yNoData', 'no data')];
+        return head.concat(parts).filter(function (s) { return s !== ''; }).join('. ');
+    }
+
+    // only on the pages that ask for it (window.qzChartLabels): the charts of the workout and of
+    // the history; the workout editor and the program preview have their own controls
+    function label(canvas, config) {
+        if (!window.qzChartLabels || !canvas || !canvas.setAttribute)
+            return;
+        var text = describe(config);
+        if (canvas.getAttribute('role') !== 'img')
+            canvas.setAttribute('role', 'img');
+        if (canvas.getAttribute('aria-label') !== text)
+            canvas.setAttribute('aria-label', text);
+    }
+
     window.qzChartTheme = {
         create: function (ctx, config) {
             var list = patches(config);
@@ -235,6 +350,7 @@
             config.plugins = (config.plugins || []).concat(scrollGuard, themeOf);
             apply(config, list, pal);
             fullscreen('prepare', ctx.canvas, config.options);
+            label(ctx.canvas, config);
             var chart = new Chart(ctx, config);
             // Pages that recreate their chart drop the destroyed ones here
             charts = charts.filter(function (c) { return !!c.canvas; });
@@ -259,6 +375,7 @@
             apply(config, list, chart.$qzPalette);
             chart.$qzPatches = list;
             fullscreen('prepare', chart.canvas, config.options); // a spread chart stays big
+            label(chart.canvas, config); // the summary of the new data
             fullscreen('chartChanged'); // a card shown by the new data counts in "i / n"
         },
 

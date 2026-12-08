@@ -27,6 +27,8 @@ window.chartColors = {
     lightsteelbluet: 'rgb(176,192,222, 0.25)',
 };
 
+// each chart gets a text for VoiceOver and TalkBack: its title and a summary (qzcharttheme.js)
+window.qzChartLabels = true;
 var ftp = 200;
 var ftpZones = [];
 var maxHeartRate = 190;

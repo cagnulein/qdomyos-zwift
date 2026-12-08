@@ -257,6 +257,14 @@ const WebTranslationEntry entries[] = {
     {"chart.fullScreen", QT_TRANSLATE_NOOP("WebTranslations", "Full screen")},
     {"chart.exitFullScreen", QT_TRANSLATE_NOOP("WebTranslations", "Exit full screen")},
     {"chart.swipeHint", QT_TRANSLATE_NOOP("WebTranslations", "Swipe left or right to switch charts")},
+    //: Spoken by VoiceOver and TalkBack after the chart title: the length of the workout, for example "duration 32:10". Keep {value}.
+    {"chart.a11yDuration", QT_TRANSLATE_NOOP("WebTranslations", "duration {value}")},
+    //: Spoken by VoiceOver and TalkBack for a line of a chart, for example "average 150, max 310". Keep {avg} and {max}.
+    {"chart.a11yAverageMax", QT_TRANSLATE_NOOP("WebTranslations", "average {avg}, max {max}")},
+    //: Spoken by VoiceOver and TalkBack for the pace chart, where a lower value is better: "average 5:30 min/km, best 4:50 min/km". Keep {avg} and {best}.
+    {"chart.a11yAverageBest", QT_TRANSLATE_NOOP("WebTranslations", "average {avg}, best {best}")},
+    //: Spoken by VoiceOver and TalkBack for a chart without any values, for example resistance on a treadmill.
+    {"chart.a11yNoData", QT_TRANSLATE_NOOP("WebTranslations", "no data")},
     {"floating.pelotonWorkoutProgress", QT_TRANSLATE_NOOP("WebTranslations", "Peloton Workout in progress!")},
     {"floating.followResistanceQuestion", QT_TRANSLATE_NOOP("WebTranslations", "Do you want to follow the resistance?")},
     {"floating.avg", QT_TRANSLATE_NOOP("WebTranslations", "AVG")},
