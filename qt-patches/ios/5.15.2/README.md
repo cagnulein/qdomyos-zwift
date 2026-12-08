@@ -22,6 +22,11 @@ git apply -p1 qt-patches/ios/5.15.2/qtbase-743f4c7ca3-a11y-editable-text-traits.
 git apply -p1 qt-patches/ios/5.15.2/qtbase-c5d381a592-a11y-text-last-character.patch
 git apply -p1 qt-patches/ios/5.15.2/qtbase-b006d6d9de-a11y-layout-changed.patch
 git apply -p1 qt-patches/ios/5.15.2/qtbase-qz-a11y-no-role-on-show.patch
+git apply -p1 qt-patches/ios/5.15.2/qtbase-9a6c32bed1-a11y-stable-elements.patch
+git apply -p1 qt-patches/ios/5.15.2/qtbase-7a512d1267-a11y-focus.patch
+git apply -p1 qt-patches/ios/5.15.2/qtbase-qz-a11y-dialog-focus.patch
+git apply -p1 qt-patches/ios/5.15.2/qtbase-qz-a11y-native-subviews.patch
+git apply -p1 qt-patches/ios/5.15.2/qtbase-qz-a11y-password-value.patch
 ```
 
 - `743f4c7ca3` (QTBUG-93494): an editable text field has the text field traits
@@ -42,6 +47,29 @@ git apply -p1 qt-patches/ios/5.15.2/qtbase-qz-a11y-no-role-on-show.patch
   element to a new one; the entries of deleted objects are dropped when a new
   entry is added, as Qt 5.15.2 sends no ObjectDestroyed), so a window or a dialog
   seen on ObjectCreated or ObjectHide still posts ScreenChanged when shown.
+- `9a6c32bed1` (QTBUG-126622), with the nil check of `6689921b9d` and the
+  `isValid()` checks of `279c891ddf` (QTBUG-132059): the elements of a window
+  are kept between updates instead of made anew, so VoiceOver keeps its place
+  when the page changes around it.
+- `7a512d1267` (QTBUG-114608): a focus change posts LayoutChanged with the
+  focused element, so VoiceOver follows the focus.
+- `qtbase-qz-a11y-dialog-focus.patch` is a QDomyos-Zwift change on top of the
+  two above: a dialog that is created posts no ScreenChanged; a dialog that is
+  shown posts ScreenChanged with its checked or selected element, else its
+  focused one, else its first one, so VoiceOver starts there and not at the top
+  of the window; a dialog that is hidden posts no ScreenChanged but
+  LayoutChanged with the element VoiceOver was on before the dialog was shown,
+  so VoiceOver goes back there. A dialog counts as
+  shown by its `visible` property, not by its accessible state: a Popup can fade
+  in from opacity 0, and an item with opacity 0 has the invisible state.
+- `qtbase-qz-a11y-native-subviews.patch` is a QDomyos-Zwift change
+  (QTBUG-138406, not fixed in Qt): a shown `WKWebView` of QtWebView is listed
+  after the elements of the window, so VoiceOver reaches the web content (the
+  workout summary); adding or removing one posts LayoutChanged.
+- `qtbase-qz-a11y-password-value.patch` is a QDomyos-Zwift change: a password
+  field gives VoiceOver its `displayText` (the mask) instead of the password,
+  as Qt does in qtdeclarative since `57c6168d00` (QTBUG-120097; Qt 6.8, and
+  6.7.1 and 6.5.6 LTS by cherry-picks).
 
 Build the plugin with `tools/build_qios_uiscene.sh`. Set `BUILD_CONFIG=debug`
 to create the debug variant. The script defaults to the local Qt 5.15.2 iOS
