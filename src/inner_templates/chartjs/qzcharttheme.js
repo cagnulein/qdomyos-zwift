@@ -254,18 +254,25 @@
         // a value as the tooltip writes it, or the number: a line of whole numbers (watts, heart
         // rate, cadence) rounded down, as the text under the chart writes its averages, the others
         // with one decimal, as the screen shows speed
+        // A tooltip label often starts with the name of its line ("Power: 250 W", and the default label
+        // of Chart.js is "name: formattedValue"): the summary names the line once, so that part goes
         function format(d, i, y, whole) {
+            var plain = String(whole ? Math.floor(y) : Math.round(y * 10) / 10);
             if (typeof tooltipLabel === 'function') {
                 try {
-                    var text = tooltipLabel({ parsed: { x: i, y: y }, raw: y, dataset: d, dataIndex: i,
-                                              label: labels ? textOf(labels[i]) : '' });
-                    if (text !== undefined && text !== null && text !== '')
-                        return textOf(text);
+                    var text = textOf(tooltipLabel({ parsed: { x: i, y: y }, raw: y, formattedValue: plain,
+                                                     dataset: d, dataIndex: i,
+                                                     label: labels ? textOf(labels[i]) : '' }));
+                    var name = textOf(d.label);
+                    if (name !== '' && text.indexOf(name + ': ') === 0)
+                        text = text.substring(name.length + 2);
+                    if (text.trim() !== '')
+                        return text;
                 } catch (e) {
                     // the number below
                 }
             }
-            return String(whole ? Math.floor(y) : Math.round(y * 10) / 10);
+            return plain;
         }
         function put(text, key, value) {
             return text.split(key).join(value);
@@ -311,15 +318,13 @@
             // a chart where lower is better is a pace (time per distance): its average is the pace of
             // the average speed, the harmonic mean, not the mean of the paces of the seconds
             var avg = reverse ? counted.length / inverse : sum / counted.length;
-            // the page gives the average and the peak the text under the chart shows (watts, heart rate)
-            if (finite(d.qzAverage))
-                avg = d.qzAverage;
-            if (finite(d.qzMax))
-                peak = d.qzMax;
             var summary = reverse ? tr('chart.a11yAverageBest', 'average {avg}, best {best}')
                                   : tr('chart.a11yAverageMax', 'average {avg}, max {max}');
-            summary = put(summary, '{avg}', format(d, 0, avg, whole));
-            summary = put(summary, reverse ? '{best}' : '{max}', format(d, 0, peak, whole));
+            // the page gives the average and the peak as the text under the chart writes them (watts,
+            // heart rate): those, as they are
+            summary = put(summary, '{avg}', finite(d.qzAverage) ? String(d.qzAverage) : format(d, 0, avg, whole));
+            summary = put(summary, reverse ? '{best}' : '{max}',
+                          finite(d.qzMax) ? String(d.qzMax) : format(d, 0, peak, whole));
             parts.push(datasets.length > 1 && name ? name + ': ' + summary : summary);
         });
         var head = [title];
@@ -331,7 +336,7 @@
     }
 
     // only on the pages that ask for it (window.qzChartLabels): the charts of the workout and of
-    // the history; the workout editor and the program preview have their own controls
+    // the history; the program preview (workoutpreview), which uses the same theme, has its own controls
     function label(canvas, config) {
         if (!window.qzChartLabels || !canvas || !canvas.setAttribute)
             return;

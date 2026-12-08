@@ -510,7 +510,7 @@ function process_arr(arr) {
         data: {
             datasets: [{
                 label: t('chart.watts', 'Watts'),
-                qzAverage: watts_avg, // the summary for a screen reader, as the text under the chart
+                qzAverage: Math.floor(watts_avg), // the summary for a screen reader, as the text under the chart
                 qzMax: watts_max,
                 backgroundColor: window.chartColors.red,
                 borderColor: window.chartColors.red,
@@ -773,7 +773,7 @@ function process_arr(arr) {
         data: {
             datasets: [{
                 label: t('metric.heart', 'Heart'),
-                qzAverage: heart_avg, // the summary for a screen reader, as the text under the chart
+                qzAverage: Math.floor(heart_avg), // the summary for a screen reader, as the text under the chart
                 qzMax: heart_max,
                 backgroundColor: window.chartColors.red,
                 borderColor: window.chartColors.red,
