@@ -2802,7 +2802,7 @@ jobs:
             --out "$SIGNED_APK_PATH" \
             "$APK_PATH"
           mv "$SIGNED_APK_PATH" "$APK_PATH"
-          "$APKSIGNER" verify --print-certs "$APK_PATH" | grep "SHA-256 digest"
+          "$APKSIGNER" verify --print-certs "$APK_PATH" | grep -F "SHA-256 digest"
 
       - name: Archive nordictrack binary
         uses: actions/upload-artifact@v4
