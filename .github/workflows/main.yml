@@ -1549,7 +1549,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: /tmp/Qt-5.15.2/ios-simulator-arm64
-          key: qt-5.15.2-duo-arm64-${{ steps.sdk.outputs.version }}-${{ steps.sdk.outputs.httpserver }}-${{ hashFiles('.github/scripts/build_qt_ios_simulator_arm64.sh', '.github/scripts/verify_qt_ios_simulator_arm64.sh', 'qt-patches/ios/5.15.2/*.patch') }}
+          key: qt-5.15.2-duo-arm64-${{ steps.sdk.outputs.version }}-${{ steps.sdk.outputs.httpserver }}-${{ hashFiles('.github/scripts/build_qt_ios_simulator_arm64.sh', '.github/scripts/verify_qt_ios_simulator_arm64.sh', 'qt-patches/ios/5.15.2/*.patch', 'qt-patches/ios/5.15.2/qtconnectivity/**') }}
 
       - name: Build Qt 5.15.2 from source
         if: steps.qt-cache.outputs.cache-hit != 'true'

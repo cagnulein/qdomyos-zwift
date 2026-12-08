@@ -100,7 +100,19 @@ def test_look(look, modern):
         # Each look gets a clean data container, with the same first-launch setup
         # as ios_simulator_start_test.sh. No real bike or user account is needed.
         sim("install", UDID, APP, timeout=300)
-        data = Path(sim("get_app_container", UDID, BID, "data"))
+        # CoreSimulator can report installation success before the data
+        # container service responds. Retry the actual lookup, not the test.
+        for attempt in range(3):
+            try:
+                data = Path(sim("get_app_container", UDID, BID, "data", timeout=120))
+                if not data.is_dir():
+                    raise RuntimeError(f"missing app data container: {data}")
+                break
+            except (RuntimeError, subprocess.TimeoutExpired) as exc:
+                if attempt == 2:
+                    raise
+                print(f"retry get_app_container: {exc}", flush=True)
+                time.sleep(5)
         prefs = data / "Library/Preferences/com.robertoviola-cloud.qDomyos-Zwift.plist"
         prefs.parent.mkdir(parents=True, exist_ok=True)
         with prefs.open("wb") as file:
