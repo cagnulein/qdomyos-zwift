@@ -251,7 +251,8 @@ public final class LanProbe extends Instrumentation {
             }
             require(state != null, "INFRASTRUCTURE_PREFLIGHT_FAIL: no independent Wi-Fi and cellular IPv4 transports");
             progress("QZ_MULTINET_READY " + state);
-            check.scheduleAtFixedRate(() -> {
+            check.scheduleAtFixedRate(new Runnable() {
+                @Override public void run() {
                 try {
                     String current = dualTransport(cm, expected);
                     if (current == null) {
@@ -261,6 +262,7 @@ public final class LanProbe extends Instrumentation {
                 } catch (Exception e) {
                     lost.set(true);
                     android.util.Log.e("QzLanProbe", "QZ_MULTINET_LOST", e);
+                }
                 }
             }, 0, 1, TimeUnit.SECONDS);
             preflightServer(expected, token);

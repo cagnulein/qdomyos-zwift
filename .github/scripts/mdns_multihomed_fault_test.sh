@@ -24,7 +24,7 @@ public:
     static QList<QHostAddress> wifiIPv4();
 };
 EOF
-printf '#pragma once\n#define QMDNSENGINE_EXPORT\n' > "$WORK/build/qmdnsengine_export.h"
+printf '#pragma once\n#include <QtGlobal>\n#define QMDNSENGINE_EXPORT\n' > "$WORK/build/qmdnsengine_export.h"
 cat > "$WORK/build/harness.pro" <<EOF
 QT += core network
 QT -= gui
