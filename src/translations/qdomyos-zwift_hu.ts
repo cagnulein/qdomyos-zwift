@@ -1208,6 +1208,10 @@ Szeretné frissíteni a QZ beállításait?</translation>
         <source>Shimano Di2 Connected!</source>
         <translation>A Shimano Di2 csatlakozott!</translation>
     </message>
+    <message>
+        <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
+        <translation>A Kingsmith futópad Bluetooth-szolgáltatása nem érhető el. Újrapróbáljuk a csatlakozást; ha a probléma továbbra is fennáll, indítsa újra a futópadot.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -3736,6 +3740,11 @@ Az első indításkor ez eltarthat néhány pillanatig.</translation>
         <translation>Hőzóna %1</translation>
     </message>
     <message>
+        <source>Zone %1</source>
+        <extracomment>Button of a preset tile: sets the power target to power zone %1 (the default label of the tile)</extracomment>
+        <translation>Zóna %1</translation>
+    </message>
+    <message>
         <source>Core Temp</source>
         <extracomment>Tile title: core body temperature, from a CORE sensor</extracomment>
         <translation>Maghőmérséklet</translation>
@@ -4709,6 +4718,26 @@ Megkeresi őket?
 A következő ablakban engedélyezze a hozzáférést a QZ-mappához.</translation>
     </message>
     <message>
+        <source>This FitShow device looks like a bike. Is it a bike?</source>
+        <translation>Ez a FitShow-eszköz kerékpárnak tűnik. Kerékpárról van szó?</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;Fit Plus Bike&quot; and closes, open it again to connect to it as a bike.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a bike can still be set by hand: &quot;Fit Plus Bike&quot; in Fitplus Bike Options).</source>
+        <translation>Igen: a QZ bekapcsolja ezt: „Fit Plus kerékpár”, majd bezárul. Nyissa meg újra, és kerékpárként csatlakozik az eszközhöz.
+Nem: a QZ futópadként kezeli tovább, és többé nem kérdez rá (a kerékpár kézzel továbbra is beállítható: „Fit Plus kerékpár” a Fitplus-kerékpár beállításai között).</translation>
+    </message>
+    <message>
+        <source>This FitShow device looks like a rower. Is it a rower?</source>
+        <translation>Ez a FitShow-eszköz evezőgépnek tűnik. Evezőgépről van szó?</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;FitShow Rower&quot; and closes, open it again to connect to it as a rower.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be set by hand: &quot;FitShow Rower&quot; in Rower Options).</source>
+        <translation>Igen: a QZ bekapcsolja ezt: „FitShow evezőgép”, majd bezárul. Nyissa meg újra, és evezőgépként csatlakozik az eszközhöz.
+Nem: a QZ futópadként kezeli tovább, és többé nem kérdez rá (az evezőgép kézzel továbbra is beállítható: „FitShow evezőgép” az Evezőgép beállításai között).</translation>
+    </message>
+    <message>
         <source>You are already connected to Peloton. Do you want to log out?</source>
         <translation>Már csatlakozott a Pelotonhoz. Szeretne kijelentkezni?</translation>
     </message>
@@ -5217,6 +5246,13 @@ Engedélyezi, hogy a QZ módosítsa ezt az értéket?
     <message>
         <source>Other folders</source>
         <translation>Egyéb mappák</translation>
+    </message>
+</context>
+<context>
+    <name>proformtreadmill</name>
+    <message>
+        <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
+        <translation>Az általános FitPro-protokoll kommunikációja sikertelen. Használja a futópad fizikai STOP gombját.</translation>
     </message>
 </context>
 <context>
@@ -9365,6 +9401,14 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
     <message>
         <source>Ch1 becomes gear down and Ch2 gear up.</source>
         <translation>A Ch1 lefelé, a Ch2 felfelé vált.</translation>
+    </message>
+    <message>
+        <source>ProForm/NordicTrack Generic (Experimental)</source>
+        <translation>ProForm/NordicTrack általános (kísérleti)</translation>
+    </message>
+    <message>
+        <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
+        <translation>Kísérleti BLE-protokoll. Indítsa újra a QZ-t. Az első teszteléskor álljon a futószalag mellé, rögzítse a biztonsági kulcsot, és kommunikációs hiba esetén használja a fizikai STOP gombot.</translation>
     </message>
 </context>
 <context>

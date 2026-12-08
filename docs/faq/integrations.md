@@ -407,7 +407,7 @@ On iOS, QZ can advertise a Bluetooth **Running Speed and Cadence (RSC)** sensor 
 4. Remove any failed QZ sensor pairing on the watch and retry via **Sensors & Accessories > Add New > Search All** (or **Foot Pod**). Start a Treadmill activity and check speed/distance.
 5. Re-enable the watch's Phone Connection afterward to restore syncing.
 
-A Garmin fēnix 8 user confirmed that disabling the watch's Bluetooth phone connection resolved the pairing timeout and the setup worked with QZ controlling a Hammer Fly Run 4.0 treadmill. Do not disable Bluetooth on the iPhone.
+A Garmin fēnix 8 user confirmed that disabling the watch's Bluetooth phone connection resolved the pairing timeout and the setup worked with QZ controlling a Hammer Fly Run 4.0 treadmill. A second rider with a fēnix 7 and Toorx 3500 confirmed the same workaround when pairing from an iPhone (the iPad setup had already worked). Do not disable Bluetooth on the iPhone. Reconnecting the watch to the phone may require re-pairing or a separate test, as described in the Garmin cycling FAQ above.
 
 ## ROUVY sees QZ's virtual Wi-Fi trainer but cannot connect from a computer. Could cellular data on the phone interfere?
 
@@ -442,3 +442,9 @@ To run a scheduled Garmin workout in QZ itself, also enable **Fetch Garmin Worko
 If QZ retrieves and converts the workout successfully, it saves the training program and offers to start it. Check the imported targets and enable automatic resistance if the connected equipment supports the requested control. Successful login alone does not establish that a workout was downloaded or that the machine can execute its targets.
 
 This is verified against the current QZ settings and Garmin download/upload implementation; the specific cycling support reports prompting this guidance had not yet confirmed a successful download or upload. For missing workouts, see the [Garmin planned-workout diagnostic intake](../support-diagnostics/training-programs.md#garmin-connect-login-succeeds-but-a-planned-workout-does-not-appear).
+
+## Can I keep the treadmill's speed but use cadence from a separate running sensor?
+
+Yes, with a compatible sensor handled by QZ's power sensor integration. Under **Settings > Accessories > Power Sensor Options**, select the external sensor. Leave **Power Sensor as a Treadmill** and **Use speed from the power sensor** disabled, and enable **Use cadence from the power sensor**. Restart QZ and check that speed follows the treadmill while cadence follows the external sensor.
+
+The current settings and treadmill parsing code support choosing these sources independently. This is general, code-verified configuration guidance; the specific ZwiftPod model discussed in support has not yet been confirmed to work through this integration. Do not assume every footpod provides compatible data.

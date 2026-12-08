@@ -96,6 +96,13 @@ void makeBundledCopyWritable(const QString &path) {
     }
 }
 
+// The text of a power zone preset tile. The default label ("Zone 3") is English: while the user keeps it,
+// the tile shows it in the language of the app (translated, the text of the default). Any other label is
+// shown as it is.
+QString zonePresetTileLabel(const QString &label, const QString &defaultLabel, const QString &translated) {
+    return label == defaultLabel ? translated : label;
+}
+
 // The text of a speed preset tile. The default labels ("5km/h" in qzsettings.cpp, "5 km/h" in settings.qml)
 // are English and in km/h: while the user keeps the default label, the tile shows its speed
 // value in the unit and language of the app. Any other label is shown as it is.
@@ -111,6 +118,29 @@ QString speedPresetTileLabel(const QString &label, QString defaultLabel, double 
     return value + QLatin1Char(' ') +
            (miles ? QCoreApplication::translate("settings-tiles", "mph")
                   : QCoreApplication::translate("settings-tiles", "km/h"));
+}
+
+// Second line of the treadmill target speed and target incline tiles: the adjustment that the + and - buttons of
+// the tile apply on top of the requested value (treadmill::changeSpeed: requested * gain + offset). The gain is
+// shown as a percentage of the requested value; the offset is shown in the unit of the tile, and the setting
+// treadmill_difficulty_gain_or_offset says which one the buttons change. No words, so no new strings.
+QString treadmillAdjustmentLine(double gain, double offset, bool offsetMode, const QString &offsetUnit) {
+    // the buttons add and subtract 0.03, 0.1 and 0.5, so round before comparing:
+    // 0.1 + 0.1 + 0.1 - 0.1 - 0.1 - 0.1 is not 0
+    const int gainPercent = qRound(gain * 100.0);
+    const int offsetTenths = qRound(offset * 10.0);
+    QString line;
+    if (!offsetMode || gainPercent != 100) {
+        line = QString::number(gainPercent) + QLatin1Char('%');
+    }
+    if (offsetMode || offsetTenths != 0) {
+        if (!line.isEmpty()) {
+            line += QLatin1Char(' ');
+        }
+        line += (offsetTenths > 0 ? QStringLiteral("+") : QString()) + QString::number(offsetTenths / 10.0, 'f', 1) +
+                offsetUnit;
+    }
+    return line;
 }
 
 QString uploadActivityLabelFromSport(FIT_SPORT sport) {
@@ -1059,6 +1089,7 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
     QObject::connect(stack, SIGNAL(keyMediaPrevious()), this, SLOT(keyMediaPrevious()));
     QObject::connect(stack, SIGNAL(keyMediaNext()), this, SLOT(keyMediaNext()));
     QObject::connect(stack, SIGNAL(floatingOpen()), this, SLOT(floatingOpen()));
+    QObject::connect(stack, SIGNAL(floatingRestyle()), this, SLOT(floatingRestyle()));
     QObject::connect(stack, SIGNAL(openFloatingWindowBrowser()), this, SLOT(openFloatingWindowBrowser()));
     QObject::connect(stack, SIGNAL(strava_upload_file_prepare()), this, SLOT(strava_upload_file_prepare()));
     QObject::connect(stack, SIGNAL(intervalsicu_connect_clicked()), this, SLOT(intervalsicu_connect_clicked()));
@@ -1665,7 +1696,16 @@ void homeform::floatingOpen() {
         
         // Determine which HTML file to use based on the setting
         QString htmlFile = (floatingWindowType == 0) ? "floating.htm" : "hfloating.htm";
-        
+
+        // Modern look: its dark palette as the URL fragment of the page (qz-theme-bridge.js reads it, as on
+        // the chart pages); empty in the classic look, so the window stays as it was
+        if (engine && !engine->rootObjects().isEmpty()) {
+            QObject *ui = engine->rootObjects().constFirst()->property("ui").value<QObject *>();
+            QVariant fragment;
+            if (ui && QMetaObject::invokeMethod(ui, "floatingThemeFragment", Q_RETURN_ARG(QVariant, fragment)))
+                htmlFile += fragment.toString();
+        }
+
         QAndroidJniObject javaHtmlFile = QAndroidJniObject::fromString(htmlFile);
         
         QAndroidJniObject::callStaticMethod<void>(
@@ -1680,6 +1720,17 @@ void homeform::floatingOpen() {
         QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/FloatingHandler", "hide", "()V");
     }
     floating_open = !floating_open;
+#endif
+}
+
+void homeform::floatingRestyle() {
+#ifdef Q_OS_ANDROID
+    // the page of the floating window reads its theme only when it opens (floatingOpen() puts it in the
+    // address): a change of theme, accent or look while the window is open closes it and opens it again
+    if (floating_open) {
+        floatingOpen();
+        floatingOpen();
+    }
 #endif
 }
 
@@ -3132,6 +3183,25 @@ void homeform::setTileNames() {
         QZSettings::default_tile_preset_speed_5_label,
         settings.value(QZSettings::tile_preset_speed_5_value, QZSettings::default_tile_preset_speed_5_value).toDouble(),
         miles));
+
+    // The power zone preset buttons: the default label follows the language
+    //: Button of a preset tile: sets the power target to power zone %1 (the default label of the tile)
+    const QString powerZone = tr("Zone %1");
+    const QPair<DataObject *, QPair<QString, QString>> powerZonePresets[] = {
+        {preset_powerzone_1, {QZSettings::tile_preset_powerzone_1_label, QZSettings::default_tile_preset_powerzone_1_label}},
+        {preset_powerzone_2, {QZSettings::tile_preset_powerzone_2_label, QZSettings::default_tile_preset_powerzone_2_label}},
+        {preset_powerzone_3, {QZSettings::tile_preset_powerzone_3_label, QZSettings::default_tile_preset_powerzone_3_label}},
+        {preset_powerzone_4, {QZSettings::tile_preset_powerzone_4_label, QZSettings::default_tile_preset_powerzone_4_label}},
+        {preset_powerzone_5, {QZSettings::tile_preset_powerzone_5_label, QZSettings::default_tile_preset_powerzone_5_label}},
+        {preset_powerzone_6, {QZSettings::tile_preset_powerzone_6_label, QZSettings::default_tile_preset_powerzone_6_label}},
+        {preset_powerzone_7, {QZSettings::tile_preset_powerzone_7_label, QZSettings::default_tile_preset_powerzone_7_label}},
+    };
+    for (int i = 0; i < 7; i++) {
+        const QString &key = powerZonePresets[i].second.first;
+        const QString &defaultLabel = powerZonePresets[i].second.second;
+        powerZonePresets[i].first->setLargeButtonLabel(
+            zonePresetTileLabel(settings.value(key, defaultLabel).toString(), defaultLabel, powerZone.arg(i + 1)));
+    }
 }
 
 // The heart rate zone tiles show the time in zone N and above ("N+"), or in zone N only
@@ -6633,6 +6703,12 @@ void homeform::pelotonOffset_Minus() { Minus(QStringLiteral("peloton_offset")); 
 void homeform::bluetoothDeviceConnected(bluetoothdevice *b) {
     // Rowing intensity is displayed, not adjusted. Other devices keep their existing controls.
     target_zone->setWritable(b->deviceType() != ROWING);
+    // Plus/Minus change speed, target speed and target incline only on a treadmill: on other devices
+    // these buttons did nothing, so show them only there.
+    const bool treadmillControls = b->deviceType() == TREADMILL;
+    speed->setWritable(treadmillControls);
+    target_speed->setWritable(treadmillControls);
+    target_incline->setWritable(treadmillControls);
     this->innerTemplateManager->start(b);
     this->userTemplateManager->start(b);
 #ifndef Q_OS_IOS
@@ -6705,7 +6781,7 @@ void homeform::Minus(const QString &name) {
                     bluetoothManager->device()->setInclinationDifficultOffset(
                         bluetoothManager->device()->inclinationDifficultOffset() - 0.5);
                     if (bluetoothManager->device()->inclinationDifficultOffset() == 0) {
-                        bluetoothManager->device()->setInclinationDifficult(-0.5);
+                        bluetoothManager->device()->setInclinationDifficultOffset(-0.5);
                     }
                 }
 
@@ -8139,14 +8215,22 @@ void homeform::update() {
             }
             this->target_speed->setValue(QString::number(
                 ((treadmill *)bluetoothManager->device())->lastRequestedSpeed().value() * unit_conversion, 'f', 1));
-            this->target_speed->setSecondLine(QString::number(bluetoothManager->device()->difficult() * 100.0, 'f', 0) +
-                                              QStringLiteral("% @0%=") +
-                                              QString::number(bluetoothManager->device()->difficult(), 'f', 0));
+            const bool treadmill_difficulty_gain_or_offset =
+                settings
+                    .value(QZSettings::treadmill_difficulty_gain_or_offset,
+                           QZSettings::default_treadmill_difficulty_gain_or_offset)
+                    .toBool();
+            this->target_speed->setSecondLine(treadmillAdjustmentLine(
+                bluetoothManager->device()->difficult(),
+                bluetoothManager->device()->difficultOffset() * unit_conversion, treadmill_difficulty_gain_or_offset,
+                QStringLiteral(" ") + (miles ? QCoreApplication::translate("settings-tiles", "mph")
+                                          : QCoreApplication::translate("settings-tiles", "km/h"))));
             this->target_incline->setValue(
                 QString::number(((treadmill *)bluetoothManager->device())->lastRequestedInclination().value(), 'f', 1));
-            this->target_incline->setSecondLine(
-                QString::number(bluetoothManager->device()->inclinationDifficult() * 100.0, 'f', 0) +
-                QStringLiteral("% @0%=") + QString::number(bluetoothManager->device()->inclinationDifficult(), 'f', 0));
+            this->target_incline->setSecondLine(treadmillAdjustmentLine(
+                bluetoothManager->device()->inclinationDifficult(),
+                bluetoothManager->device()->inclinationDifficultOffset(), treadmill_difficulty_gain_or_offset,
+                QStringLiteral("%")));
 
             // originally born for #470. When the treadmill reaches the 0 speed it enters in the pause mode
             // so this logic should care about sync the treadmill state to the UI state

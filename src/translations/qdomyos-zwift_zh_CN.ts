@@ -1224,6 +1224,10 @@ Do you want to update QZ settings?</source>
         <source>Shimano Di2 Connected!</source>
         <translation>Shimano Di2 已连接！</translation>
     </message>
+    <message>
+        <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
+        <translation>Kingsmith 跑步机的蓝牙服务不可用。正在重新尝试连接；如果问题持续，请重启跑步机。</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -3768,6 +3772,11 @@ This may take a few moments on first startup.</source>
         <translation>热区 %1</translation>
     </message>
     <message>
+        <source>Zone %1</source>
+        <extracomment>Button of a preset tile: sets the power target to power zone %1 (the default label of the tile)</extracomment>
+        <translation>区间 %1</translation>
+    </message>
+    <message>
         <source>Core Temp</source>
         <extracomment>Tile title: core body temperature, from a CORE sensor</extracomment>
         <translation>核心体温</translation>
@@ -4831,6 +4840,26 @@ In the next window, allow access to the QZ folder.</source>
 请在下一个窗口中允许访问 QZ 文件夹。</translation>
     </message>
     <message>
+        <source>This FitShow device looks like a bike. Is it a bike?</source>
+        <translation>此 FitShow 设备看起来是单车。它是单车吗？</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;Fit Plus Bike&quot; and closes, open it again to connect to it as a bike.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a bike can still be set by hand: &quot;Fit Plus Bike&quot; in Fitplus Bike Options).</source>
+        <translation>是：QZ 将启用“Fit Plus 单车”并关闭，请重新打开 QZ 以作为单车连接。
+否：QZ 将其保留为跑步机，且不再询问（仍可手动设置为单车：“Fitplus 自行车选项”中的“Fit Plus 单车”）。</translation>
+    </message>
+    <message>
+        <source>This FitShow device looks like a rower. Is it a rower?</source>
+        <translation>此 FitShow 设备看起来是划船机。它是划船机吗？</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;FitShow Rower&quot; and closes, open it again to connect to it as a rower.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be set by hand: &quot;FitShow Rower&quot; in Rower Options).</source>
+        <translation>是：QZ 将启用“FitShow 划船机”并关闭，请重新打开 QZ 以作为划船机连接。
+否：QZ 将其保留为跑步机，且不再询问（仍可手动设置为划船机：“划船机选项”中的“FitShow 划船机”）。</translation>
+    </message>
+    <message>
         <source>You are already connected to Peloton. Do you want to log out?</source>
         <translation>您已连接到 Peloton。是否要登出？</translation>
     </message>
@@ -5245,6 +5274,13 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Restore files</source>
         <translation>恢复文件</translation>
+    </message>
+</context>
+<context>
+    <name>proformtreadmill</name>
+    <message>
+        <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
+        <translation>FitPro 通用协议通信失败。请使用跑步机上的实体 STOP 按钮。</translation>
     </message>
 </context>
 <context>
@@ -9445,6 +9481,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Ch1 becomes gear down and Ch2 gear up.</source>
         <translation>Ch1 改为降挡，Ch2 改为升挡。</translation>
+    </message>
+    <message>
+        <source>ProForm/NordicTrack Generic (Experimental)</source>
+        <translation>ProForm/NordicTrack 通用（实验性）</translation>
+    </message>
+    <message>
+        <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
+        <translation>实验性 BLE 协议。请重启 QZ。首次测试时请站在跑带旁边，装好安全钥匙，并在通信失败时使用跑步机上的实体 STOP 按钮。</translation>
     </message>
 </context>
 <context>

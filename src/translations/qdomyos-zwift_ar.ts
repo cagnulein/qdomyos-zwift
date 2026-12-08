@@ -1201,6 +1201,10 @@ Do you want to update QZ settings?</source>
         <source>Shimano Di2 Connected!</source>
         <translation>تم توصيل Shimano Di2!</translation>
     </message>
+    <message>
+        <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
+        <translation>خدمة Bluetooth الخاصة بجهاز المشي Kingsmith غير متاحة. تجري إعادة محاولة الاتصال؛ إذا استمرت المشكلة، فأعد تشغيل جهاز المشي.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -3699,6 +3703,11 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>منطقة الحرارة %1</translation>
     </message>
     <message>
+        <source>Zone %1</source>
+        <extracomment>Button of a preset tile: sets the power target to power zone %1 (the default label of the tile)</extracomment>
+        <translation>المنطقة %1</translation>
+    </message>
+    <message>
         <source>Core Temp</source>
         <extracomment>Tile title: core body temperature, from a CORE sensor</extracomment>
         <translation>حرارة الجسم</translation>
@@ -4633,6 +4642,26 @@ In the next window, allow access to the QZ folder.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>This FitShow device looks like a bike. Is it a bike?</source>
+        <translation>يبدو أن جهاز FitShow هذا دراجة. هل هو دراجة؟</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;Fit Plus Bike&quot; and closes, open it again to connect to it as a bike.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a bike can still be set by hand: &quot;Fit Plus Bike&quot; in Fitplus Bike Options).</source>
+        <translation>نعم: يفعّل QZ &quot;Fit Plus Bike&quot; ثم يُغلق، افتحه مجددًا للاتصال بالجهاز كدراجة.
+لا: يُبقي QZ الجهاز كجهاز مشي ولن يسأل مرة أخرى (لا يزال بإمكانك ضبط الدراجة يدويًا: &quot;Fit Plus Bike&quot; في Fitplus Bike Options).</translation>
+    </message>
+    <message>
+        <source>This FitShow device looks like a rower. Is it a rower?</source>
+        <translation>يبدو أن جهاز FitShow هذا جهاز تجديف. هل هو جهاز تجديف؟</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;FitShow Rower&quot; and closes, open it again to connect to it as a rower.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be set by hand: &quot;FitShow Rower&quot; in Rower Options).</source>
+        <translation>نعم: يفعّل QZ &quot;جهاز التجديف FitShow&quot; ثم يُغلق، افتحه مجددًا للاتصال بالجهاز كجهاز تجديف.
+لا: يُبقي QZ الجهاز كجهاز مشي ولن يسأل مرة أخرى (لا يزال بإمكانك ضبط جهاز التجديف يدويًا: &quot;جهاز التجديف FitShow&quot; في Rower Options).</translation>
+    </message>
+    <message>
         <source>You are already connected to Peloton. Do you want to log out?</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5110,6 +5139,13 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Load</source>
         <translation>تحميل</translation>
+    </message>
+</context>
+<context>
+    <name>proformtreadmill</name>
+    <message>
+        <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
+        <translation>فشل الاتصال عبر بروتوكول FitPro العام. استخدم زر STOP الفعلي في جهاز المشي.</translation>
     </message>
 </context>
 <context>
@@ -9231,6 +9267,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Ch1 becomes gear down and Ch2 gear up.</source>
         <translation>يصبح Ch1 للانتقال إلى ترس أدنى وCh2 للانتقال إلى ترس أعلى.</translation>
+    </message>
+    <message>
+        <source>ProForm/NordicTrack Generic (Experimental)</source>
+        <translation>ProForm/NordicTrack عام (تجريبي)</translation>
+    </message>
+    <message>
+        <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
+        <translation>بروتوكول BLE تجريبي. أعد تشغيل QZ. عند الاختبار الأول، قف بجانب سير جهاز المشي، وثبّت مفتاح الأمان، واستخدم زر STOP الفعلي إذا تعطل الاتصال.</translation>
     </message>
 </context>
 <context>

@@ -1201,6 +1201,10 @@ Do you want to update QZ settings?</source>
         <source>Shimano Di2 Connected!</source>
         <translation>Shimano Di2 terhubung!</translation>
     </message>
+    <message>
+        <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
+        <translation>Layanan Bluetooth treadmill Kingsmith tidak tersedia. Mencoba menghubungkan kembali; jika masalah berlanjut, mulai ulang treadmill.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -3699,6 +3703,11 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>Zona panas %1</translation>
     </message>
     <message>
+        <source>Zone %1</source>
+        <extracomment>Button of a preset tile: sets the power target to power zone %1 (the default label of the tile)</extracomment>
+        <translation>Zona %1</translation>
+    </message>
+    <message>
         <source>Core Temp</source>
         <extracomment>Tile title: core body temperature, from a CORE sensor</extracomment>
         <translation>Suhu inti</translation>
@@ -4633,6 +4642,26 @@ In the next window, allow access to the QZ folder.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>This FitShow device looks like a bike. Is it a bike?</source>
+        <translation>Perangkat FitShow ini tampaknya sepeda. Apakah ini sepeda?</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;Fit Plus Bike&quot; and closes, open it again to connect to it as a bike.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a bike can still be set by hand: &quot;Fit Plus Bike&quot; in Fitplus Bike Options).</source>
+        <translation>Ya: QZ mengaktifkan &quot;Fit Plus Bike&quot; lalu keluar; buka lagi untuk menyambung ke perangkat sebagai sepeda.
+Tidak: QZ tetap memperlakukannya sebagai treadmill dan tidak akan bertanya lagi (sepeda masih bisa diatur manual: &quot;Fit Plus Bike&quot; di Fitplus Bike Options).</translation>
+    </message>
+    <message>
+        <source>This FitShow device looks like a rower. Is it a rower?</source>
+        <translation>Perangkat FitShow ini tampaknya mesin dayung. Apakah ini mesin dayung?</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;FitShow Rower&quot; and closes, open it again to connect to it as a rower.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be set by hand: &quot;FitShow Rower&quot; in Rower Options).</source>
+        <translation>Ya: QZ mengaktifkan &quot;Mesin dayung FitShow&quot; lalu keluar; buka lagi untuk menyambung ke perangkat sebagai mesin dayung.
+Tidak: QZ tetap memperlakukannya sebagai treadmill dan tidak akan bertanya lagi (mesin dayung masih bisa diatur manual: &quot;Mesin dayung FitShow&quot; di Rower Options).</translation>
+    </message>
+    <message>
         <source>You are already connected to Peloton. Do you want to log out?</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5110,6 +5139,13 @@ Jika memilih Tidak, QZ mengaktifkan Without Wheel Diameter Protocol (Pengaturan 
     <message>
         <source>Load</source>
         <translation>Muat</translation>
+    </message>
+</context>
+<context>
+    <name>proformtreadmill</name>
+    <message>
+        <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
+        <translation>Komunikasi melalui protokol FitPro generik gagal. Gunakan tombol STOP fisik pada treadmill.</translation>
     </message>
 </context>
 <context>
@@ -9231,6 +9267,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Ch1 becomes gear down and Ch2 gear up.</source>
         <translation>Ch1 menurunkan gigi dan Ch2 menaikkan gigi.</translation>
+    </message>
+    <message>
+        <source>ProForm/NordicTrack Generic (Experimental)</source>
+        <translation>ProForm/NordicTrack generik (eksperimental)</translation>
+    </message>
+    <message>
+        <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
+        <translation>Protokol BLE eksperimental. Mulai ulang QZ. Saat pengujian pertama, berdirilah di samping sabuk treadmill, pasang kunci pengaman, dan gunakan tombol STOP fisik jika komunikasi gagal.</translation>
     </message>
 </context>
 <context>

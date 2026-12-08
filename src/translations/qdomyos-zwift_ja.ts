@@ -1224,6 +1224,10 @@ QZの設定を更新しますか?</translation>
         <source>Shimano Di2 Connected!</source>
         <translation>Shimano Di2に接続しました！</translation>
     </message>
+    <message>
+        <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
+        <translation>Kingsmith ランニングマシンの Bluetooth サービスを利用できません。再接続を試みています。問題が続く場合は、ランニングマシンを再起動してください。</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -3768,6 +3772,11 @@ This may take a few moments on first startup.</source>
         <translation>熱ストレスゾーン%1</translation>
     </message>
     <message>
+        <source>Zone %1</source>
+        <extracomment>Button of a preset tile: sets the power target to power zone %1 (the default label of the tile)</extracomment>
+        <translation>ゾーン%1</translation>
+    </message>
+    <message>
         <source>Core Temp</source>
         <extracomment>Tile title: core body temperature, from a CORE sensor</extracomment>
         <translation>深部体温</translation>
@@ -4827,6 +4836,26 @@ In the next window, allow access to the QZ folder.</source>
 次の画面でQZフォルダーへのアクセスを許可してください。</translation>
     </message>
     <message>
+        <source>This FitShow device looks like a bike. Is it a bike?</source>
+        <translation>このFitShowデバイスはバイクのようです。バイクですか？</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;Fit Plus Bike&quot; and closes, open it again to connect to it as a bike.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a bike can still be set by hand: &quot;Fit Plus Bike&quot; in Fitplus Bike Options).</source>
+        <translation>はい：QZは「Fit Plusバイク接続有効化」を有効にして終了します。もう一度開くとバイクとして接続します。
+いいえ：QZはトレッドミルとして扱い、今後は確認しません（バイクは手動でも設定できます：「Fitplusバイク設定」の「Fit Plusバイク接続有効化」）。</translation>
+    </message>
+    <message>
+        <source>This FitShow device looks like a rower. Is it a rower?</source>
+        <translation>このFitShowデバイスはローイングマシンのようです。ローイングマシンですか？</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;FitShow Rower&quot; and closes, open it again to connect to it as a rower.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be set by hand: &quot;FitShow Rower&quot; in Rower Options).</source>
+        <translation>はい：QZは「FitShow ローイングマシン」を有効にして終了します。もう一度開くとローイングマシンとして接続します。
+いいえ：QZはトレッドミルとして扱い、今後は確認しません（ローイングマシンは手動でも設定できます：「ローイング（ボート漕ぎ）設定」の「FitShow ローイングマシン」）。</translation>
+    </message>
+    <message>
         <source>You are already connected to Peloton. Do you want to log out?</source>
         <translation>Pelotonにすでに接続されています。ログアウトしますか？</translation>
     </message>
@@ -5241,6 +5270,13 @@ QZ がこの値を変更することを許可しますか？
     <message>
         <source>Restore files</source>
         <translation>ファイルを復元</translation>
+    </message>
+</context>
+<context>
+    <name>proformtreadmill</name>
+    <message>
+        <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
+        <translation>汎用 FitPro プロトコルでの通信に失敗しました。トレッドミル本体の STOP ボタンを使用してください。</translation>
     </message>
 </context>
 <context>
@@ -9449,6 +9485,14 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
     <message>
         <source>Ch1 becomes gear down and Ch2 gear up.</source>
         <translation>Ch1でギアを下げ、Ch2でギアを上げます。</translation>
+    </message>
+    <message>
+        <source>ProForm/NordicTrack Generic (Experimental)</source>
+        <translation>ProForm/NordicTrack 汎用（試験的）</translation>
+    </message>
+    <message>
+        <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
+        <translation>試験的な BLE プロトコルです。QZ を再起動してください。初回のテストではベルトの横に立ち、安全キーを取り付け、通信に失敗した場合は物理的な STOP ボタンを使用してください。</translation>
     </message>
 </context>
 <context>

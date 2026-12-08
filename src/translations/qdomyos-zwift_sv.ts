@@ -1208,6 +1208,10 @@ Vill du uppdatera QZ-inställningarna?</translation>
         <source>Shimano Di2 Connected!</source>
         <translation>Shimano Di2 är anslutet!</translation>
     </message>
+    <message>
+        <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
+        <translation>Bluetooth-tjänsten för Kingsmith-löpbandet är inte tillgänglig. Försöker ansluta igen. Starta om löpbandet om problemet kvarstår.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -3736,6 +3740,11 @@ Det kan ta en stund vid första starten.</translation>
         <translation>Värmezon %1</translation>
     </message>
     <message>
+        <source>Zone %1</source>
+        <extracomment>Button of a preset tile: sets the power target to power zone %1 (the default label of the tile)</extracomment>
+        <translation>Zon %1</translation>
+    </message>
+    <message>
         <source>Core Temp</source>
         <extracomment>Tile title: core body temperature, from a CORE sensor</extracomment>
         <translation>Kärntemp.</translation>
@@ -4709,6 +4718,26 @@ Vill du leta efter dem?
 Tillåt åtkomst till QZ-mappen i nästa fönster.</translation>
     </message>
     <message>
+        <source>This FitShow device looks like a bike. Is it a bike?</source>
+        <translation>Den här FitShow-enheten ser ut att vara en cykel. Är det en cykel?</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;Fit Plus Bike&quot; and closes, open it again to connect to it as a bike.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a bike can still be set by hand: &quot;Fit Plus Bike&quot; in Fitplus Bike Options).</source>
+        <translation>Ja: QZ aktiverar ”Fit Plus-cykel” och stängs. Öppna QZ igen om du vill ansluta till enheten som cykel.
+Nej: QZ behåller den som löpband och frågar inte igen (du kan fortfarande välja cykel manuellt: ”Fit Plus-cykel” i ”Alternativ för Fitplus-cykel”).</translation>
+    </message>
+    <message>
+        <source>This FitShow device looks like a rower. Is it a rower?</source>
+        <translation>Den här FitShow-enheten ser ut att vara en roddmaskin. Är det en roddmaskin?</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;FitShow Rower&quot; and closes, open it again to connect to it as a rower.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be set by hand: &quot;FitShow Rower&quot; in Rower Options).</source>
+        <translation>Ja: QZ aktiverar ”FitShow-roddmaskin” och stängs. Öppna QZ igen om du vill ansluta till enheten som roddmaskin.
+Nej: QZ behåller den som löpband och frågar inte igen (du kan fortfarande välja roddmaskin manuellt: ”FitShow-roddmaskin” i ”Roddmaskinsalternativ”).</translation>
+    </message>
+    <message>
         <source>You are already connected to Peloton. Do you want to log out?</source>
         <translation>Du är redan ansluten till Peloton. Vill du logga ut?</translation>
     </message>
@@ -5217,6 +5246,13 @@ Vill du tillåta att QZ ändrar värdet?
     <message>
         <source>Other folders</source>
         <translation>Andra mappar</translation>
+    </message>
+</context>
+<context>
+    <name>proformtreadmill</name>
+    <message>
+        <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
+        <translation>Kommunikationen via det generiska FitPro-protokollet misslyckades. Använd löpbandets fysiska STOP-knapp.</translation>
     </message>
 </context>
 <context>
@@ -9365,6 +9401,14 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Ch1 becomes gear down and Ch2 gear up.</source>
         <translation>Ch1 växlar ner och Ch2 växlar upp.</translation>
+    </message>
+    <message>
+        <source>ProForm/NordicTrack Generic (Experimental)</source>
+        <translation>ProForm/NordicTrack generisk (experimentell)</translation>
+    </message>
+    <message>
+        <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
+        <translation>Experimentellt BLE-protokoll. Starta om QZ. Stå vid sidan av löpbandet vid första testet, fäst säkerhetsnyckeln och använd den fysiska STOP-knappen om kommunikationen misslyckas.</translation>
     </message>
 </context>
 <context>

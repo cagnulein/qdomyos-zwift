@@ -162,12 +162,14 @@
 
 - Verify the exact QZ build first, especially if support provided a TestFlight build; send a new log captured **after** installing that build.
 - Capture a short debug log covering console discovery, the profile/login handshake, and the beginning of a workout. Report whether the console itself entered the logged-in workout state.
+- If a Life Fitness **bike** with a similar console/name is routed to a treadmill handler, include the actual selected QZ device class and the connected FTMS characteristic list: Indoor Bike Data (`0x2AD2`) versus Treadmill Data (`0x2ACD`), and whether a standard Control Point exists. Preserve the order of guest-login notifications and the first subsequent initialization error, with tokens and identifiers removed. Do not equate a console login response with a working telemetry parser.
 - Compare guest and account login only when the specific console and QZ build support those modes; change one mode at a time and restart QZ.
 
 ### Why it matters
 
 - On the supported Life Fitness login-based treadmill path, Bluetooth discovery and audio/HR pairing do not establish an authenticated workout session. Telemetry may be unavailable until the console's profile exchange completes.
 - Distinguishing an incomplete login handshake from a failed FTMS data parser prevents troubleshooting the wrong layer. A production-build log also cannot validate a handshake change present only in a test build.
+- A reviewed SE3HD bike test reached the guest-profile response but still failed FTMS initialization in the treadmill handler. The observed characteristic types and handler selection make classification a separate diagnostic checkpoint; a working bike parser was not established by that test.
 - This is model-specific: see the [Life Fitness protocol scope](../../src/devices/lifefitnesstreadmill/LIFE_FITNESS_95T_PROTOCOL.md); do not assume every Life Fitness console requires the same exchange.
 
 ## Android Bluetooth scan finds no devices, not even the expected trainer

@@ -1201,6 +1201,10 @@ Do you want to update QZ settings?</source>
         <source>Shimano Di2 Connected!</source>
         <translation>เชื่อมต่อ Shimano Di2 แล้ว!</translation>
     </message>
+    <message>
+        <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
+        <translation>ไม่สามารถใช้บริการ Bluetooth ของลู่วิ่ง Kingsmith ได้ กำลังลองเชื่อมต่ออีกครั้ง หากปัญหายังคงอยู่ ให้ปิดแล้วเปิดลู่วิ่งใหม่</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -3699,6 +3703,11 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>โซนความร้อน %1</translation>
     </message>
     <message>
+        <source>Zone %1</source>
+        <extracomment>Button of a preset tile: sets the power target to power zone %1 (the default label of the tile)</extracomment>
+        <translation>โซน %1</translation>
+    </message>
+    <message>
         <source>Core Temp</source>
         <extracomment>Tile title: core body temperature, from a CORE sensor</extracomment>
         <translation>อุณหภูมิแกนกาย</translation>
@@ -4633,6 +4642,26 @@ In the next window, allow access to the QZ folder.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>This FitShow device looks like a bike. Is it a bike?</source>
+        <translation>อุปกรณ์ FitShow นี้ดูเหมือนจะเป็นจักรยาน ใช่จักรยานหรือไม่</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;Fit Plus Bike&quot; and closes, open it again to connect to it as a bike.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a bike can still be set by hand: &quot;Fit Plus Bike&quot; in Fitplus Bike Options).</source>
+        <translation>ใช่: QZ จะเปิดใช้ &quot;Fit Plus Bike&quot; แล้วปิดตัวลง เปิด QZ อีกครั้งเพื่อเชื่อมต่อเป็นจักรยาน
+ไม่: QZ จะใช้เป็นลู่วิ่งต่อไปและจะไม่ถามอีก (ยังตั้งค่าจักรยานเองได้: &quot;Fit Plus Bike&quot; ใน Fitplus Bike Options)</translation>
+    </message>
+    <message>
+        <source>This FitShow device looks like a rower. Is it a rower?</source>
+        <translation>อุปกรณ์ FitShow นี้ดูเหมือนจะเป็นเครื่องกรรเชียงบก ใช่เครื่องกรรเชียงบกหรือไม่</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;FitShow Rower&quot; and closes, open it again to connect to it as a rower.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be set by hand: &quot;FitShow Rower&quot; in Rower Options).</source>
+        <translation>ใช่: QZ จะเปิดใช้ &quot;เครื่องกรรเชียงบก FitShow&quot; แล้วปิดตัวลง เปิด QZ อีกครั้งเพื่อเชื่อมต่อเป็นเครื่องกรรเชียงบก
+ไม่: QZ จะใช้เป็นลู่วิ่งต่อไปและจะไม่ถามอีก (ยังตั้งค่าเครื่องกรรเชียงบกเองได้: &quot;เครื่องกรรเชียงบก FitShow&quot; ใน Rower Options)</translation>
+    </message>
+    <message>
         <source>You are already connected to Peloton. Do you want to log out?</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5110,6 +5139,13 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Load</source>
         <translation>โหลด</translation>
+    </message>
+</context>
+<context>
+    <name>proformtreadmill</name>
+    <message>
+        <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
+        <translation>การสื่อสารผ่านโปรโตคอล FitPro แบบทั่วไปล้มเหลว ให้ใช้ปุ่ม STOP ที่ตัวเครื่องลู่วิ่ง</translation>
     </message>
 </context>
 <context>
@@ -9231,6 +9267,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Ch1 becomes gear down and Ch2 gear up.</source>
         <translation>Ch1 จะใช้ลดเกียร์ และ Ch2 จะใช้เพิ่มเกียร์</translation>
+    </message>
+    <message>
+        <source>ProForm/NordicTrack Generic (Experimental)</source>
+        <translation>ProForm/NordicTrack ทั่วไป (ทดลอง)</translation>
+    </message>
+    <message>
+        <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
+        <translation>โปรโตคอล BLE แบบทดลอง เริ่ม QZ ใหม่ เมื่อทดสอบครั้งแรก ให้ยืนข้างสายพานลู่วิ่ง ติดตั้งกุญแจนิรภัย และใช้ปุ่ม STOP ที่ตัวเครื่องหากการสื่อสารล้มเหลว</translation>
     </message>
 </context>
 <context>

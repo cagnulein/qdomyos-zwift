@@ -1201,6 +1201,10 @@ Do you want to update QZ settings?</source>
         <source>Shimano Di2 Connected!</source>
         <translation>Το Shimano Di2 συνδέθηκε!</translation>
     </message>
+    <message>
+        <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
+        <translation>Η υπηρεσία Bluetooth του διαδρόμου Kingsmith δεν είναι διαθέσιμη. Γίνεται νέα προσπάθεια σύνδεσης· αν το πρόβλημα επιμένει, επανεκκινήστε τον διάδρομο.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -3699,6 +3703,11 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>Θερμική ζώνη %1</translation>
     </message>
     <message>
+        <source>Zone %1</source>
+        <extracomment>Button of a preset tile: sets the power target to power zone %1 (the default label of the tile)</extracomment>
+        <translation>Ζώνη %1</translation>
+    </message>
+    <message>
         <source>Core Temp</source>
         <extracomment>Tile title: core body temperature, from a CORE sensor</extracomment>
         <translation>Θερμ. σώματος</translation>
@@ -4633,6 +4642,26 @@ In the next window, allow access to the QZ folder.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>This FitShow device looks like a bike. Is it a bike?</source>
+        <translation>Αυτή η συσκευή FitShow μοιάζει με ποδήλατο. Είναι ποδήλατο;</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;Fit Plus Bike&quot; and closes, open it again to connect to it as a bike.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a bike can still be set by hand: &quot;Fit Plus Bike&quot; in Fitplus Bike Options).</source>
+        <translation>Ναι: το QZ ενεργοποιεί το «Fit Plus Bike» και κλείνει· ανοίξτε το ξανά για να συνδεθεί στη συσκευή ως ποδήλατο.
+Όχι: το QZ τη διατηρεί ως διάδρομο και δεν θα ρωτήσει ξανά (το ποδήλατο μπορεί ακόμη να οριστεί χειροκίνητα: «Fit Plus Bike» στις Fitplus Bike Options).</translation>
+    </message>
+    <message>
+        <source>This FitShow device looks like a rower. Is it a rower?</source>
+        <translation>Αυτή η συσκευή FitShow μοιάζει με κωπηλατικό. Είναι κωπηλατικό;</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;FitShow Rower&quot; and closes, open it again to connect to it as a rower.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be set by hand: &quot;FitShow Rower&quot; in Rower Options).</source>
+        <translation>Ναι: το QZ ενεργοποιεί το «Κωπηλατικό FitShow» και κλείνει· ανοίξτε το ξανά για να συνδεθεί στη συσκευή ως κωπηλατικό.
+Όχι: το QZ τη διατηρεί ως διάδρομο και δεν θα ρωτήσει ξανά (το κωπηλατικό μπορεί ακόμη να οριστεί χειροκίνητα: «Κωπηλατικό FitShow» στις Rower Options).</translation>
+    </message>
+    <message>
         <source>You are already connected to Peloton. Do you want to log out?</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5110,6 +5139,13 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Load</source>
         <translation>Φόρτωση</translation>
+    </message>
+</context>
+<context>
+    <name>proformtreadmill</name>
+    <message>
+        <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
+        <translation>Η επικοινωνία μέσω του γενικού πρωτοκόλλου FitPro απέτυχε. Χρησιμοποιήστε το φυσικό κουμπί STOP του διαδρόμου.</translation>
     </message>
 </context>
 <context>
@@ -9231,6 +9267,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Ch1 becomes gear down and Ch2 gear up.</source>
         <translation>Το Ch1 κατεβάζει ταχύτητα και το Ch2 ανεβάζει.</translation>
+    </message>
+    <message>
+        <source>ProForm/NordicTrack Generic (Experimental)</source>
+        <translation>ProForm/NordicTrack γενικό (πειραματικό)</translation>
+    </message>
+    <message>
+        <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
+        <translation>Πειραματικό πρωτόκολλο BLE. Επανεκκινήστε το QZ. Κατά την πρώτη δοκιμή, σταθείτε δίπλα στον ιμάντα του διαδρόμου, τοποθετήστε το κλειδί ασφαλείας και χρησιμοποιήστε το φυσικό κουμπί STOP αν αποτύχει η επικοινωνία.</translation>
     </message>
 </context>
 <context>

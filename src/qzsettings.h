@@ -872,6 +872,12 @@ class QZSettings {
     static const QString virtufit_etappe;
     static constexpr bool default_virtufit_etappe = false;
 
+    /**
+     *@brief Ask whether an FS- device is a bike when its advertisement says so (or, without that data, when it exposes FTMS Indoor Bike Data). Switched off when the user answers No; not shown in the settings page.
+     */
+    static const QString fitshow_bike_question;
+    static constexpr bool default_fitshow_bike_question = true;
+
     static const QString flywheel_filter;
     static constexpr int default_flywheel_filter = 2;
 
@@ -2159,6 +2165,12 @@ class QZSettings {
 
     static const QString fitshow_rower;
     static constexpr bool default_fitshow_rower = false;
+
+    /**
+     *@brief Ask whether an FS- device is a rower when its advertisement says so. Switched off when the user answers No; not shown in the settings page.
+     */
+    static const QString fitshow_rower_question;
+    static constexpr bool default_fitshow_rower_question = true;
 
     static const QString ftms_elliptical;
     static const QString default_ftms_elliptical;
@@ -3593,6 +3605,9 @@ class QZSettings {
     // bluetoothdevice::metrics()); with no value (0, e.g. no heart rate sensor) the chip shows the workout time
     static const QString android_live_update_chip_metric;
     static const QString default_android_live_update_chip_metric;
+
+    static const QString proform_treadmill_generic;
+    static constexpr bool default_proform_treadmill_generic = false;
 
     /**
      * @brief Write the QSettings values using the constants from this namespace.
