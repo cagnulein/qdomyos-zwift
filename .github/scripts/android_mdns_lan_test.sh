@@ -111,7 +111,15 @@ boot "$CLIENT" client
 for serial in "$SERVER" "$CLIENT"; do
   # The API 31 image can prefer its isolated cellular NIC (10.0.2.15)
   # even after Wi-Fi DHCP succeeds. Model a Wi-Fi-only LAN on both peers.
-  adb -s "$serial" shell svc data disable
+  # Wi-Fi-only images may not expose the telephony service at all.
+  # The mandatory bidirectional wlan0 route and native TCP checks below
+  # still enforce the same LAN requirements on every image.
+  phone_service=$(adb -s "$serial" shell service check phone | tr -d '\r')
+  case "$phone_service" in
+    "Service phone: found") adb -s "$serial" shell svc data disable ;;
+    "Service phone: not found") echo "$serial: no telephony service" ;;
+    *) echo "Unexpected telephony service status: $phone_service"; exit 1 ;;
+  esac
   adb -s "$serial" shell svc wifi enable
   adb -s "$serial" shell input keyevent 82
 done
@@ -143,37 +151,41 @@ adb -s "$CLIENT" shell ping -c 2 -W 3 "$SERVER_IP" | tee "$WORK/lan-ping.txt" ||
 # Preflight before installing QZ: independent native NSD advertiser and client.
 adb -s "$SERVER" install -g --no-streaming "$WORK/probe.apk"
 adb -s "$CLIENT" install -g --no-streaming "$WORK/probe.apk"
-TOKEN=$(openssl rand -hex 8)
-timeout 160 adb -s "$SERVER" shell am instrument -w -e mode preflight-server -e serverIp "$SERVER_IP" -e token "$TOKEN" "$PROBE/.LanProbe" > "$WORK/preflight-server.txt" 2>&1 &
-PREFLIGHT_PID=$!
-READY=0
-for attempt in $(seq 1 30); do
-  if grep -Fq "QZ_PREFLIGHT_READY $TOKEN" "$WORK/preflight-server.txt"; then READY=1; break; fi
-  if ! kill -0 "$PREFLIGHT_PID" 2>/dev/null; then break; fi
-  sleep 2
-done
-if [[ "$READY" != 1 ]]; then
-  cat "$WORK/preflight-server.txt"
-  echo "INFRASTRUCTURE_PREFLIGHT_FAIL: native Android NSD advertiser not ready"
-  exit 1
-fi
-if ! timeout 125 adb -s "$CLIENT" shell am instrument -w -e mode preflight-client -e serverIp "$SERVER_IP" -e token "$TOKEN" "$PROBE/.LanProbe" | tee "$WORK/preflight-client.txt"; then
-  echo "INFRASTRUCTURE_PREFLIGHT_FAIL: native Android client execution"
-  exit 1
-fi
-if ! grep -Fq 'QZ_PREFLIGHT_PASS: preflight-client' "$WORK/preflight-client.txt" || grep -Fq 'QZ_LAN_FAIL:' "$WORK/preflight-client.txt"; then
-  echo "INFRASTRUCTURE_PREFLIGHT_FAIL: native Android DNS-SD or TCP failed before QZ started"
-  exit 1
-fi
-if ! wait "$PREFLIGHT_PID"; then
-  cat "$WORK/preflight-server.txt"
-  echo "INFRASTRUCTURE_PREFLIGHT_FAIL: native Android server execution"
-  exit 1
-fi
-cat "$WORK/preflight-server.txt"
-grep -Fq 'QZ_PREFLIGHT_PASS: preflight-server' "$WORK/preflight-server.txt"
-if grep -Fq 'QZ_LAN_FAIL:' "$WORK/preflight-server.txt"; then exit 1; fi
-echo "INFRASTRUCTURE_PREFLIGHT_PASS: native Android DNS-SD and TCP peer-to-peer"
+native_preflight() {
+  local phase="$1" TOKEN PREFLIGHT_PID READY attempt
+  TOKEN=$(openssl rand -hex 8)
+  timeout 160 adb -s "$SERVER" shell am instrument -w -e mode preflight-server -e serverIp "$SERVER_IP" -e token "$TOKEN" "$PROBE/.LanProbe" > "$WORK/${phase}-preflight-server.txt" 2>&1 &
+  PREFLIGHT_PID=$!
+  READY=0
+  for attempt in $(seq 1 30); do
+    if grep -Fq "QZ_PREFLIGHT_READY $TOKEN" "$WORK/${phase}-preflight-server.txt"; then READY=1; break; fi
+    if ! kill -0 "$PREFLIGHT_PID" 2>/dev/null; then break; fi
+    sleep 2
+  done
+  if [[ "$READY" != 1 ]]; then
+    cat "$WORK/${phase}-preflight-server.txt"
+    echo "INFRASTRUCTURE_PREFLIGHT_FAIL: native Android NSD advertiser not ready"
+    exit 1
+  fi
+  if ! timeout 125 adb -s "$CLIENT" shell am instrument -w -e mode preflight-client -e serverIp "$SERVER_IP" -e token "$TOKEN" "$PROBE/.LanProbe" | tee "$WORK/${phase}-preflight-client.txt"; then
+    echo "INFRASTRUCTURE_PREFLIGHT_FAIL: native Android client execution"
+    exit 1
+  fi
+  if ! grep -Fq 'QZ_PREFLIGHT_PASS: preflight-client' "$WORK/${phase}-preflight-client.txt" || grep -Fq 'QZ_LAN_FAIL:' "$WORK/${phase}-preflight-client.txt"; then
+    echo "INFRASTRUCTURE_PREFLIGHT_FAIL: native Android DNS-SD or TCP failed before QZ started"
+    exit 1
+  fi
+  if ! wait "$PREFLIGHT_PID"; then
+    cat "$WORK/${phase}-preflight-server.txt"
+    echo "INFRASTRUCTURE_PREFLIGHT_FAIL: native Android server execution"
+    exit 1
+  fi
+  cat "$WORK/${phase}-preflight-server.txt"
+  grep -Fq 'QZ_PREFLIGHT_PASS: preflight-server' "$WORK/${phase}-preflight-server.txt"
+  if grep -Fq 'QZ_LAN_FAIL:' "$WORK/${phase}-preflight-server.txt"; then exit 1; fi
+  echo "INFRASTRUCTURE_PREFLIGHT_PASS: native Android DNS-SD and TCP peer-to-peer"
+}
+native_preflight initial
 adb -s "$SERVER" install -g --no-streaming "$APK"
 adb -s "$SERVER" shell settings put global hide_error_dialogs 1
 adb -s "$SERVER" shell settings put secure location_mode 3
@@ -221,5 +233,6 @@ wait_peer_route "$CLIENT" "$SERVER_IP" "$CLIENT_IP" reconnect
 wait_peer_route "$SERVER" "$CLIENT_IP" "$SERVER_IP" reconnect
 adb -s "$CLIENT" shell ping -c 2 -W 3 "$SERVER_IP" | tee "$WORK/reconnect-ping.txt" || echo "ICMP unavailable after reconnect"
 adb -s "$SERVER" shell pidof "$PKG"
+native_preflight reconnect
 probe wifi-reconnect "$SERVER_IP"
 echo "QZ LAN regression passed on Android API $API"
