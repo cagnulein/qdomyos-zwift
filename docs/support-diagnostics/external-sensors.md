@@ -101,3 +101,22 @@
 
 - Correct QZ cadence does not establish that the outgoing revolution counters and event timing are valid or that the receiving app interprets them correctly.
 - In a confirmed comparison, QZ showed correct cadence, one receiving app showed intermittent or missing cadence, and another displayed it correctly. This narrows the issue to the downstream interoperability path without proving which implementation is responsible.
+
+## A running footpod connects but does not deliver cadence notifications
+
+### Provide first
+
+- Footpod model, QZ build/platform, and the selected QZ cadence source. Report whether the pod is discovered, connected, and supplying live cadence in QZ, and whether an independent watch or app receives cadence.
+- State whether the watch or another app may already be connected to the pod, and whether the pod was awake and moving before QZ connected.
+- If a scanner capture is already available, include the connected Running Speed and Cadence service (`0x1814`), Measurement characteristic (`0x2A53`) and whether notifications arrive while moving.
+
+### If still unclear
+
+- With the same phone/tablet used for QZ, close QZ and competing apps, temporarily disconnect the watch from the pod, and walk safely on level ground without the treadmill. Connect the awake pod to the BLE scanner, enable Measurement notifications once, and continue walking for about 60 seconds. Record whether nonzero samples arrive.
+- Only if no samples arrive, keep walking and toggle that characteristic's notifications off/on once without disconnecting the pod; observe for another minute. Preserve the scanner log with the timing of movement, both subscription attempts and first data. Disconnect the scanner before retesting QZ.
+- Repeat an apparent second-subscription dependency to establish reproducibility before suggesting a driver change. Restore the watch connection afterward.
+
+### Why it matters
+
+- Service discovery, notification subscription and receipt of nonzero samples while moving are separate checkpoints. A reviewed footpod capture showed samples after the subscription was toggled, but the tester could not confirm whether movement had begun before the first subscription. The comparison separates wake/movement timing from a possible subscription issue; it does not establish that QZ needs to subscribe twice.
+- If an exercise machine gives electric shocks, unexpectedly loses power, or shows another electrical fault, stop using it and have it inspected by qualified service personnel. Do not reproduce an electrical fault to collect Bluetooth or crash evidence; a footpod-only test can be done independently on the ground.
