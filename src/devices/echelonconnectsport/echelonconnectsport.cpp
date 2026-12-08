@@ -165,7 +165,7 @@ void echelonconnectsport::update() {
 
         // Continuous ERG mode support - recalculate resistance as cadence changes when using power zone tiles
         if (RequestedPower.value() > 0) {
-            reapplyPower(RequestedPower.value());
+            changePower(RequestedPower.value());
         }
 
                // sending poll every 2 seconds
@@ -219,20 +219,13 @@ resistance_t echelonconnectsport::pelotonToBikeResistance(int pelotonResistance)
         return max_resistance;
 }
 
-void echelonconnectsport::changePower(int32_t power) {
-    requestedPowerFromApp = false;
-    bike::changePower(power);
-}
-
-void echelonconnectsport::rememberAppPower(int32_t power) {
-    bike::rememberAppPower(power);
-    requestedPowerFromApp = true;
-}
-
 void echelonconnectsport::changeResistanceFromApp(resistance_t resistance) {
-    // The app has switched from ERG to grade or resistance control.
-    if (requestedPowerFromApp) {
-        requestedPowerFromApp = false;
+    QSettings settings;
+    const bool ergMode = settings.value(QZSettings::zwift_erg, QZSettings::default_zwift_erg).toBool();
+    auto *form = homeform::singleton();
+    auto *program = form ? form->trainingProgram() : nullptr;
+    if (!ergMode && hasAppPowerTarget() && !(program && program->isStarted())) {
+        // The app switched from ERG to simulation. Stop the cadence loop before applying its new load.
         RequestedPower = 0;
         requestPower = -1;
     }

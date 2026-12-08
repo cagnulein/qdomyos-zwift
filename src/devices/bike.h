@@ -80,8 +80,7 @@ class bike : public bluetoothdevice {
     // resistance from the app's grade or resistance level (FTMS, Wahoo, Zwift Hub, iOS bridge)
     virtual void changeResistanceFromApp(resistance_t resistance);
     // target power sent by the app (ERG); the tile's own target doesn't come through here
-    virtual void rememberAppPower(int32_t power);
-    virtual void reapplyPower(int32_t power) { changePower(power); }
+    void rememberAppPower(int32_t power);
     // stops the override and re-applies the app's last command; false if the app sent none
     bool releaseTargetPowerToApp();
     // the app's client disconnected (BLE, DIRCON, iOS bridge): drops the stored command, so another app that
@@ -124,6 +123,11 @@ class bike : public bluetoothdevice {
     void gearFailedDown(); // Signal when gear down hits min
 
   protected:
+    bool hasAppPowerTarget() {
+        return m_lastAppCommand == AppCommand::Power && m_lastAppPower > 0 &&
+               RequestedPower.value() == m_lastAppPower && !m_targetPowerOverrideActive;
+    }
+
     metric RequestedResistance;
     metric RequestedPelotonResistance;
     metric RequestedCadence;

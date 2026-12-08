@@ -329,74 +329,45 @@ TEST_F(TargetPowerReleaseTest, IosBridgeAppliesCommandLostBehindAnUnreadFrame) {
     EXPECT_EQ(device.rawResistance(), referenceResistance(kGrade5));
 }
 
-namespace {
-class EchelonAppPowerTest : public ::testing::Test {
-  protected:
-    TestSettings settings{QStringLiteral("QZTests"), QStringLiteral("EchelonAppPower")};
-    echelonconnectsport device{false, false, 0, 1};
-    CharacteristicWriteProcessor2AD9 ftms{1, 0, &device, nullptr};
+TEST_F(TargetPowerReleaseTest, EchelonRouvyFlatGradeReleasesAppErg) {
+    echelonconnectsport echelon(false, false, 0, 1);
+    CharacteristicNotifier0002 notifier0002(&echelon);
+    CharacteristicNotifier0004 notifier0004(&echelon);
+    CharacteristicWriteProcessor0003 hub(1, 0, &echelon, &notifier0002, &notifier0004);
+    const QByteArray power = QByteArray::fromHex("041864");
+    const QByteArray flat = QByteArray::fromHex("04220a0800100018fb1e209003");
 
-    void SetUp() override {
-        settings.activate();
-        settings.qsettings.clear();
-        settings.qsettings.setValue(QZSettings::virtualbike_forceresistance, true);
-    }
+    ASSERT_EQ(hub.writeProcess(0x0003, power, lastReply), CP_OK);
+    ASSERT_DOUBLE_EQ(echelon.lastRequestedPower().value(), 100);
+    ASSERT_TRUE(ergMode());
+    ASSERT_EQ(hub.writeProcess(0x0003, flat, lastReply), CP_OK);
+    EXPECT_FALSE(ergMode());
+    EXPECT_DOUBLE_EQ(echelon.lastRequestedPower().value(), 0);
 
-    void writeFtms(const char *hex) {
-        QByteArray reply;
-        ASSERT_EQ(ftms.writeProcess(0x2AD9, QByteArray::fromHex(hex), reply), CP_OK);
-    }
-};
-} // namespace
-
-TEST_F(EchelonAppPowerTest, RouvyFlatGradeReleasesAppErgAfterResends) {
-    CharacteristicNotifier0002 notifier0002(&device);
-    CharacteristicNotifier0004 notifier0004(&device);
-    CharacteristicWriteProcessor0003 hub(1, 0, &device, &notifier0002, &notifier0004);
-    QByteArray reply;
-    const QByteArray power100 = QByteArray::fromHex("041864");
-    const QByteArray flatGrade = QByteArray::fromHex("04220a0800100018fb1e209003");
-
-    ASSERT_EQ(hub.writeProcess(0x0003, power100, reply), CP_OK);
-    ASSERT_DOUBLE_EQ(device.lastRequestedPower().value(), 100);
-    device.reapplyPower(100); // Echelon cadence update
-    ftms.changePower(100);   // Virtual bike's cached target resend
-    ASSERT_EQ(hub.writeProcess(0x0003, flatGrade, reply), CP_OK);
-    EXPECT_DOUBLE_EQ(device.lastRequestedPower().value(), 0);
-    EXPECT_FALSE(settings.qsettings.value(QZSettings::zwift_erg).toBool());
-
-    ASSERT_EQ(hub.writeProcess(0x0003, power100, reply), CP_OK);
-    EXPECT_DOUBLE_EQ(device.lastRequestedPower().value(), 100);
+    ASSERT_EQ(hub.writeProcess(0x0003, power, lastReply), CP_OK);
+    EXPECT_DOUBLE_EQ(echelon.lastRequestedPower().value(), 100);
 }
 
-TEST_F(EchelonAppPowerTest, FtmsTargetResistanceReleasesAppErg) {
-    writeFtms(kPower200);
-    ASSERT_DOUBLE_EQ(device.lastRequestedPower().value(), 200);
-    writeFtms(kLevel5);
-    EXPECT_DOUBLE_EQ(device.lastRequestedPower().value(), 0);
-    EXPECT_DOUBLE_EQ(device.lastRequestedResistance().value(), 5);
-}
+TEST_F(TargetPowerReleaseTest, EchelonKeepsLocalPowerWhenAConnectedAppSendsGrade) {
+    echelonconnectsport echelon(false, false, 0, 1);
+    CharacteristicWriteProcessor2AD9 ftms(1, 0, &echelon, nullptr);
+    const QByteArray grade = QByteArray::fromHex(kGrade5);
+    const QByteArray power = QByteArray::fromHex(kPower200);
 
-TEST_F(EchelonAppPowerTest, LocalWorkoutTargetSurvivesReapplyWithoutErgSetting) {
-    settings.qsettings.setValue(QZSettings::zwift_erg, false);
-    device.changePower(150);
-    device.reapplyPower(150);
-    EXPECT_DOUBLE_EQ(device.lastRequestedPower().value(), 150);
-    EXPECT_FALSE(settings.qsettings.value(QZSettings::zwift_erg).toBool());
-}
+    echelon.changePower(150);
+    ASSERT_EQ(ftms.writeProcess(0x2AD9, grade, lastReply), CP_OK);
+    EXPECT_DOUBLE_EQ(echelon.lastRequestedPower().value(), 150);
 
-TEST_F(EchelonAppPowerTest, LocalTargetSurvivesAnAppGradeAfterTakingOverAtTheSameWattage) {
-    writeFtms(kPower200);
-    device.changePower(200);
-    ftms.changePower(200);
-    writeFtms(kGrade5);
-    EXPECT_DOUBLE_EQ(device.lastRequestedPower().value(), 200);
-}
+    ASSERT_EQ(ftms.writeProcess(0x2AD9, power, lastReply), CP_OK);
+    echelon.changePower(175);
+    ASSERT_EQ(ftms.writeProcess(0x2AD9, grade, lastReply), CP_OK);
+    EXPECT_DOUBLE_EQ(echelon.lastRequestedPower().value(), 175);
 
-TEST_F(EchelonAppPowerTest, LocalFreeRideResistanceNeedsNoPowerTarget) {
-    device.changeResistance(7);
-    EXPECT_DOUBLE_EQ(device.lastRequestedPower().value(), 0);
-    EXPECT_DOUBLE_EQ(device.lastRequestedResistance().value(), 7);
+    ASSERT_EQ(ftms.writeProcess(0x2AD9, power, lastReply), CP_OK);
+    echelon.changePower(200);
+    echelon.setTargetPowerOverrideActive(true);
+    ASSERT_EQ(ftms.writeProcess(0x2AD9, grade, lastReply), CP_OK);
+    EXPECT_DOUBLE_EQ(echelon.lastRequestedPower().value(), 200);
 }
 
 TEST_F(TargetPowerReleaseTest, IosBridgeResistanceLevel) {

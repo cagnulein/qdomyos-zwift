@@ -66,11 +66,7 @@ CharacteristicWriteProcessor::CharacteristicWriteProcessor(double bikeResistance
 void CharacteristicWriteProcessor::changePower(uint16_t power) {
     QSettings settings;
     settings.setValue(QZSettings::zwift_erg, true);
-    if (Bike->deviceType() == BIKE) {
-        static_cast<bike *>(Bike)->reapplyPower(power);
-    } else {
-        Bike->changePower(power);
-    }
+    Bike->changePower(power);
 }
 
 void CharacteristicWriteProcessor::changePowerFromApp(uint16_t power) {

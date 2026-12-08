@@ -2033,12 +2033,8 @@ void virtualbike::bikeProvider() {
                     writeP2AD9->changeSlope(h->virtualbike_getCurrentSlope(), h->virtualbike_getCurrentCRR(),
                                             h->virtualbike_getCurrentCW());
                 else {
-                    const auto power = h->virtualbike_getPowerRequested();
-                    qDebug() << "ios workaround power changed request" << power;
-                    if (ret > 0 && ftms_message[0] == FTMS_SET_TARGET_POWER)
-                        writeP2AD9->changePowerFromApp(power);
-                    else
-                        writeP2AD9->changePower(power);
+                    qDebug() << "ios workaround power changed request" << h->virtualbike_getPowerRequested();
+                    writeP2AD9->changePower(h->virtualbike_getPowerRequested());
                 }
             }
         }
