@@ -131,7 +131,7 @@ jobs:
           url="https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/$name"
           run_url="https://github.com/$GITHUB_REPOSITORY/actions/runs/$RUN_ID"
           sum=$(sha256sum "$apk" | cut -d ' ' -f 1)
-          notes="Test APK for #$ISSUE. This is not a regular release: newer uploads of the same APK replace it, and it is deleted once #$ISSUE is closed and no APK has been uploaded to it for a week.
+          notes="Test APK for #$ISSUE. This is not a regular release: a newer upload of the same APK replaces the file, and the weekly cleanup deletes the release once #$ISSUE is closed and no APK has been uploaded to it for 7 days.
 
           Last upload: $url
           Built by CI run $run_url. SHA-256: $sum"
