@@ -4846,6 +4846,16 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a bike can still be set
 No: QZ lo mantiene como cinta de correr y no volverá a preguntar (la bicicleta se puede seguir configurando a mano: &quot;Bicicleta Fit Plus&quot; en &quot;Opciones de Bicicleta Fitplus&quot;).</translation>
     </message>
     <message>
+        <source>This FitShow device looks like a rower. Is it a rower?</source>
+        <translation>Este dispositivo FitShow parece una máquina de remo. ¿Es una máquina de remo?</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;FitShow Rower&quot; and closes, open it again to connect to it as a rower.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be set by hand: &quot;FitShow Rower&quot; in Rower Options).</source>
+        <translation>Sí: QZ activa &quot;Máquina de remo FitShow&quot; y se cierra; ábrelo de nuevo para conectarlo como máquina de remo.
+No: QZ lo mantiene como cinta de correr y no volverá a preguntar (la máquina de remo se puede seguir configurando a mano: &quot;Máquina de remo FitShow&quot; en &quot;Opciones de remo&quot;).</translation>
+    </message>
+    <message>
         <source>You are already connected to Peloton. Do you want to log out?</source>
         <translation>Estás ya conectado a Peloton. ¿Quieres cerrar sesión?</translation>
     </message>

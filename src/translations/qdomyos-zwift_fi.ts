@@ -4652,6 +4652,16 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a bike can still be set
 Ei: QZ pitää laitteen juoksumattona eikä kysy uudelleen (pyörän voi yhä asettaa käsin: ”Fit Plus Bike” kohdassa Fitplus Bike Options).</translation>
     </message>
     <message>
+        <source>This FitShow device looks like a rower. Is it a rower?</source>
+        <translation>Tämä FitShow-laite näyttää soutulaitteelta. Onko se soutulaite?</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;FitShow Rower&quot; and closes, open it again to connect to it as a rower.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be set by hand: &quot;FitShow Rower&quot; in Rower Options).</source>
+        <translation>Kyllä: QZ ottaa käyttöön asetuksen ”FitShow-soutulaite” ja sulkeutuu. Avaa QZ uudelleen, niin se yhdistää laitteeseen soutulaitteena.
+Ei: QZ pitää laitteen juoksumattona eikä kysy uudelleen (soutulaitteen voi yhä asettaa käsin: ”FitShow-soutulaite” kohdassa Rower Options).</translation>
+    </message>
+    <message>
         <source>You are already connected to Peloton. Do you want to log out?</source>
         <translation type="unfinished"></translation>
     </message>

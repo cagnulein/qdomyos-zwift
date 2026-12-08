@@ -4652,6 +4652,16 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a bike can still be set
 नहीं: QZ इसे ट्रेडमिल ही मानेगा और दोबारा नहीं पूछेगा (बाइक अब भी हाथ से सेट की जा सकती है: Fitplus Bike Options में &quot;Fit Plus Bike&quot;)।</translation>
     </message>
     <message>
+        <source>This FitShow device looks like a rower. Is it a rower?</source>
+        <translation>यह FitShow डिवाइस रोइंग मशीन जैसा लगता है। क्या यह रोइंग मशीन है?</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;FitShow Rower&quot; and closes, open it again to connect to it as a rower.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be set by hand: &quot;FitShow Rower&quot; in Rower Options).</source>
+        <translation>हाँ: QZ &quot;FitShow रोइंग मशीन&quot; चालू करेगा और बंद हो जाएगा; इसे रोइंग मशीन के रूप में कनेक्ट करने के लिए QZ फिर से खोलें।
+नहीं: QZ इसे ट्रेडमिल ही मानेगा और दोबारा नहीं पूछेगा (रोइंग मशीन अब भी हाथ से सेट की जा सकती है: Rower Options में &quot;FitShow रोइंग मशीन&quot;)।</translation>
+    </message>
+    <message>
         <source>You are already connected to Peloton. Do you want to log out?</source>
         <translation type="unfinished"></translation>
     </message>

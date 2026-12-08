@@ -4846,6 +4846,16 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a bike can still be set
 Nein: QZ behandelt es weiter als Laufband und fragt nicht erneut (ein Fahrrad lässt sich weiterhin manuell festlegen: „Fit Plus Fahrrad“ in „Bike-Optionen für Fitplus“).</translation>
     </message>
     <message>
+        <source>This FitShow device looks like a rower. Is it a rower?</source>
+        <translation>Dieses FitShow-Gerät scheint ein Rudergerät zu sein. Ist es ein Rudergerät?</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;FitShow Rower&quot; and closes, open it again to connect to it as a rower.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be set by hand: &quot;FitShow Rower&quot; in Rower Options).</source>
+        <translation>Ja: QZ aktiviert „FitShow-Rudergerät“ und wird beendet. Öffnen Sie QZ erneut, um sich mit dem Gerät als Rudergerät zu verbinden.
+Nein: QZ behandelt es weiter als Laufband und fragt nicht erneut (ein Rudergerät lässt sich weiterhin manuell festlegen: „FitShow-Rudergerät“ in „Rudergerät-Optionen“).</translation>
+    </message>
+    <message>
         <source>You are already connected to Peloton. Do you want to log out?</source>
         <translation>Sie sind bereits mit Peloton verbunden. Möchten Sie sich abmelden?</translation>
     </message>

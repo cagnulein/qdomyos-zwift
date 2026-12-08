@@ -4652,6 +4652,16 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a bike can still be set
 Nu: QZ îl păstrează ca bandă de alergare și nu va mai întreba (bicicleta se poate seta în continuare manual: „Fit Plus Bike” în Fitplus Bike Options).</translation>
     </message>
     <message>
+        <source>This FitShow device looks like a rower. Is it a rower?</source>
+        <translation>Acest dispozitiv FitShow pare a fi un aparat de vâslit. Este un aparat de vâslit?</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;FitShow Rower&quot; and closes, open it again to connect to it as a rower.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be set by hand: &quot;FitShow Rower&quot; in Rower Options).</source>
+        <translation>Da: QZ activează „Aparat de vâslit FitShow” și se închide; deschide-l din nou pentru a se conecta la dispozitiv ca aparat de vâslit.
+Nu: QZ îl păstrează ca bandă de alergare și nu va mai întreba (aparatul de vâslit se poate seta în continuare manual: „Aparat de vâslit FitShow” în Rower Options).</translation>
+    </message>
+    <message>
         <source>You are already connected to Peloton. Do you want to log out?</source>
         <translation type="unfinished"></translation>
     </message>

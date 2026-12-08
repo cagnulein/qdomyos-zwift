@@ -4652,6 +4652,16 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a bike can still be set
 ไม่: QZ จะใช้เป็นลู่วิ่งต่อไปและจะไม่ถามอีก (ยังตั้งค่าจักรยานเองได้: &quot;Fit Plus Bike&quot; ใน Fitplus Bike Options)</translation>
     </message>
     <message>
+        <source>This FitShow device looks like a rower. Is it a rower?</source>
+        <translation>อุปกรณ์ FitShow นี้ดูเหมือนจะเป็นเครื่องกรรเชียงบก ใช่เครื่องกรรเชียงบกหรือไม่</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;FitShow Rower&quot; and closes, open it again to connect to it as a rower.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be set by hand: &quot;FitShow Rower&quot; in Rower Options).</source>
+        <translation>ใช่: QZ จะเปิดใช้ &quot;เครื่องกรรเชียงบก FitShow&quot; แล้วปิดตัวลง เปิด QZ อีกครั้งเพื่อเชื่อมต่อเป็นเครื่องกรรเชียงบก
+ไม่: QZ จะใช้เป็นลู่วิ่งต่อไปและจะไม่ถามอีก (ยังตั้งค่าเครื่องกรรเชียงบกเองได้: &quot;เครื่องกรรเชียงบก FitShow&quot; ใน Rower Options)</translation>
+    </message>
+    <message>
         <source>You are already connected to Peloton. Do you want to log out?</source>
         <translation type="unfinished"></translation>
     </message>

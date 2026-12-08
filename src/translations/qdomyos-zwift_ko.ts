@@ -4744,6 +4744,16 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a bike can still be set
 아니요: QZ가 계속 트레드밀로 사용하며 다시 묻지 않습니다(자전거는 [Fitplus 자전거 옵션]의 [Fit Plus 자전거]에서 직접 설정할 수 있습니다).</translation>
     </message>
     <message>
+        <source>This FitShow device looks like a rower. Is it a rower?</source>
+        <translation>이 FitShow 기기는 로잉 머신으로 보입니다. 로잉 머신입니까?</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;FitShow Rower&quot; and closes, open it again to connect to it as a rower.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be set by hand: &quot;FitShow Rower&quot; in Rower Options).</source>
+        <translation>예: QZ가 [FitShow 로잉 머신]을 켜고 종료됩니다. QZ를 다시 열면 로잉 머신으로 연결됩니다.
+아니요: QZ가 계속 트레드밀로 사용하며 다시 묻지 않습니다(로잉 머신은 [로잉 머신 옵션]의 [FitShow 로잉 머신]에서 직접 설정할 수 있습니다).</translation>
+    </message>
+    <message>
         <source>You are already connected to Peloton. Do you want to log out?</source>
         <translation>이미 Peloton에 연결되어 있습니다. 로그아웃하시겠습니까?</translation>
     </message>

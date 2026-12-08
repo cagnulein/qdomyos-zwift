@@ -4728,6 +4728,16 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a bike can still be set
 Nej: QZ beholder den som løbebånd og spørger ikke igen (en cykel kan stadig angives manuelt: &quot;Fit Plus-cykel&quot; under &quot;Indstillinger for Fitplus-cykel&quot;).</translation>
     </message>
     <message>
+        <source>This FitShow device looks like a rower. Is it a rower?</source>
+        <translation>Denne FitShow-enhed ligner en romaskine. Er det en romaskine?</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;FitShow Rower&quot; and closes, open it again to connect to it as a rower.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be set by hand: &quot;FitShow Rower&quot; in Rower Options).</source>
+        <translation>Ja: QZ aktiverer &quot;FitShow-romaskine&quot; og lukker. Åbn QZ igen for at oprette forbindelse til enheden som romaskine.
+Nej: QZ beholder den som løbebånd og spørger ikke igen (en romaskine kan stadig angives manuelt: &quot;FitShow-romaskine&quot; under &quot;Romaskineindstillinger&quot;).</translation>
+    </message>
+    <message>
         <source>You are already connected to Peloton. Do you want to log out?</source>
         <translation>Du er allerede tilsluttet Peloton. Vil du logge ud?</translation>
     </message>

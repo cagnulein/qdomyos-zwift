@@ -4652,6 +4652,16 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a bike can still be set
 No: QZ el manté com a cinta de córrer i no ho tornarà a preguntar (la bicicleta encara es pot configurar a mà: «Fit Plus Bike» a Fitplus Bike Options).</translation>
     </message>
     <message>
+        <source>This FitShow device looks like a rower. Is it a rower?</source>
+        <translation>Aquest dispositiu FitShow sembla un rem. És un rem?</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;FitShow Rower&quot; and closes, open it again to connect to it as a rower.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be set by hand: &quot;FitShow Rower&quot; in Rower Options).</source>
+        <translation>Sí: QZ activa «Rem FitShow» i es tanca; torna&apos;l a obrir perquè s&apos;hi connecti com a rem.
+No: QZ el manté com a cinta de córrer i no ho tornarà a preguntar (el rem encara es pot configurar a mà: «Rem FitShow» a Rower Options).</translation>
+    </message>
+    <message>
         <source>You are already connected to Peloton. Do you want to log out?</source>
         <translation type="unfinished"></translation>
     </message>

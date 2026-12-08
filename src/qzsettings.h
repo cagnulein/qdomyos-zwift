@@ -2163,6 +2163,12 @@ class QZSettings {
     static const QString fitshow_rower;
     static constexpr bool default_fitshow_rower = false;
 
+    /**
+     *@brief Ask whether an FS- device is a rower when its advertisement says so. Switched off when the user answers No; not shown in the settings page.
+     */
+    static const QString fitshow_rower_question;
+    static constexpr bool default_fitshow_rower_question = true;
+
     static const QString ftms_elliptical;
     static const QString default_ftms_elliptical;
 

@@ -4652,6 +4652,16 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a bike can still be set
 Não: o QZ o mantém como esteira e não pergunta de novo (a bicicleta ainda pode ser definida manualmente: &quot;Fit Plus Bike&quot; em Fitplus Bike Options).</translation>
     </message>
     <message>
+        <source>This FitShow device looks like a rower. Is it a rower?</source>
+        <translation>Este dispositivo FitShow parece ser um remo ergométrico. É um remo ergométrico?</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;FitShow Rower&quot; and closes, open it again to connect to it as a rower.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be set by hand: &quot;FitShow Rower&quot; in Rower Options).</source>
+        <translation>Sim: o QZ ativa &quot;Remo ergométrico FitShow&quot; e fecha; abra-o de novo para conectar como remo ergométrico.
+Não: o QZ o mantém como esteira e não pergunta de novo (o remo ergométrico ainda pode ser definido manualmente: &quot;Remo ergométrico FitShow&quot; em Rower Options).</translation>
+    </message>
+    <message>
         <source>You are already connected to Peloton. Do you want to log out?</source>
         <translation type="unfinished"></translation>
     </message>

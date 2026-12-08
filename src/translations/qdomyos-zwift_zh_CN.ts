@@ -4850,6 +4850,16 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a bike can still be set
 否：QZ 将其保留为跑步机，且不再询问（仍可手动设置为单车：“Fitplus 自行车选项”中的“Fit Plus 单车”）。</translation>
     </message>
     <message>
+        <source>This FitShow device looks like a rower. Is it a rower?</source>
+        <translation>此 FitShow 设备看起来是划船机。它是划船机吗？</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;FitShow Rower&quot; and closes, open it again to connect to it as a rower.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be set by hand: &quot;FitShow Rower&quot; in Rower Options).</source>
+        <translation>是：QZ 将启用“FitShow 划船机”并关闭，请重新打开 QZ 以作为划船机连接。
+否：QZ 将其保留为跑步机，且不再询问（仍可手动设置为划船机：“划船机选项”中的“FitShow 划船机”）。</translation>
+    </message>
+    <message>
         <source>You are already connected to Peloton. Do you want to log out?</source>
         <translation>您已连接到 Peloton。是否要登出？</translation>
     </message>

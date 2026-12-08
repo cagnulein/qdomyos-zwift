@@ -22,6 +22,14 @@ TEST(FitShowAdvertisement, RealTreadmillsAndRowerAreNotBikes) {
     EXPECT_FALSE(fitshowAdvertisedTypeIsBike(FITSHOW_TYPE_UNKNOWN));
 }
 
+TEST(FitShowAdvertisement, OnlyTheRowerSaysRower) {
+    EXPECT_TRUE(fitshowAdvertisedTypeIsRower(typeOf(0x03EA, "733044290000000000c7"))); // FS-442900
+    EXPECT_FALSE(fitshowAdvertisedTypeIsRower(typeOf(0x4E26, "4f20044d50300000002e"))); // FS-495B40, bike
+    EXPECT_FALSE(fitshowAdvertisedTypeIsRower(typeOf(0x099D, "3b0059be72e985230075"))); // FS-519833, treadmill
+    EXPECT_FALSE(fitshowAdvertisedTypeIsRower(FITSHOW_TYPE_BIKE));
+    EXPECT_FALSE(fitshowAdvertisedTypeIsRower(FITSHOW_TYPE_UNKNOWN));
+}
+
 TEST(FitShowAdvertisement, BikeTypeFour) {
     // FS-495B40 with type 4 in byte 1 (0x20 -> 0x40), checksum fixed accordingly (0x2e ^ 0x20 ^ 0x40)
     EXPECT_EQ(typeOf(0x4E26, "4f40044d50300000004e"), FITSHOW_TYPE_BIKE);

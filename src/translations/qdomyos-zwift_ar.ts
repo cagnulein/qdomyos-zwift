@@ -4652,6 +4652,16 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a bike can still be set
 لا: يُبقي QZ الجهاز كجهاز مشي ولن يسأل مرة أخرى (لا يزال بإمكانك ضبط الدراجة يدويًا: &quot;Fit Plus Bike&quot; في Fitplus Bike Options).</translation>
     </message>
     <message>
+        <source>This FitShow device looks like a rower. Is it a rower?</source>
+        <translation>يبدو أن جهاز FitShow هذا جهاز تجديف. هل هو جهاز تجديف؟</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;FitShow Rower&quot; and closes, open it again to connect to it as a rower.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be set by hand: &quot;FitShow Rower&quot; in Rower Options).</source>
+        <translation>نعم: يفعّل QZ &quot;جهاز التجديف FitShow&quot; ثم يُغلق، افتحه مجددًا للاتصال بالجهاز كجهاز تجديف.
+لا: يُبقي QZ الجهاز كجهاز مشي ولن يسأل مرة أخرى (لا يزال بإمكانك ضبط جهاز التجديف يدويًا: &quot;جهاز التجديف FitShow&quot; في Rower Options).</translation>
+    </message>
+    <message>
         <source>You are already connected to Peloton. Do you want to log out?</source>
         <translation type="unfinished"></translation>
     </message>

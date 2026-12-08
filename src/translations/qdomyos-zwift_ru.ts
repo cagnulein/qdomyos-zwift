@@ -4850,6 +4850,16 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a bike can still be set
 Нет: QZ оставит его беговой дорожкой и больше не спросит (велотренажёр по-прежнему можно задать вручную: «Велотренажёр Fit Plus» в разделе «Параметры велотренажёра Fitplus»).</translation>
     </message>
     <message>
+        <source>This FitShow device looks like a rower. Is it a rower?</source>
+        <translation>Похоже, это устройство FitShow – гребной тренажёр. Это гребной тренажёр?</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;FitShow Rower&quot; and closes, open it again to connect to it as a rower.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be set by hand: &quot;FitShow Rower&quot; in Rower Options).</source>
+        <translation>Да: QZ включит «Гребной тренажёр FitShow» и закроется – запустите QZ снова, чтобы подключиться к устройству как к гребному тренажёру.
+Нет: QZ оставит его беговой дорожкой и больше не спросит (гребной тренажёр по-прежнему можно задать вручную: «Гребной тренажёр FitShow» в разделе «Параметры гребного тренажёра»).</translation>
+    </message>
+    <message>
         <source>Back</source>
         <translation>Назад</translation>
     </message>

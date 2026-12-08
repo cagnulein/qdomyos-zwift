@@ -100,6 +100,7 @@ class fitshowtreadmill : public treadmill {
     void sendSportData();
     void removeFromBuffer();
     void askFitshowBikeQuestion(const QString &reason);
+    void askFitshowRowerQuestion();
     QBluetoothUuid serviceId;
     int retrySend = 0;
     bool pauseFallbackAllowed = false;
@@ -152,6 +153,7 @@ class fitshowtreadmill : public treadmill {
     QLowEnergyService *gattCommunicationRSCService = nullptr;
     QLowEnergyService *gattFTMSProbeService = nullptr;
     bool fitshowBikeQuestionAsked = false;
+    bool fitshowRowerQuestionAsked = false;
     QLowEnergyCharacteristic gattWriteCharacteristic;
     QLowEnergyCharacteristic gattNotifyCharacteristic;
 

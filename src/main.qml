@@ -1415,13 +1415,24 @@ ApplicationWindow {
     }
 
     // an FS- device that looks like a bike (fitshowtreadmill::serviceScanDone): ask before switching the driver
-    MessageDialog {
+    UiMessageDialog {
         id: popupFitshowBikeQuestion
         text: qsTr("This FitShow device looks like a bike. Is it a bike?")
         informativeText: qsTr("Yes: QZ enables \"Fit Plus Bike\" and closes, open it again to connect to it as a bike.\nNo: QZ keeps it as a treadmill and won't ask again (a bike can still be set by hand: \"Fit Plus Bike\" in Fitplus Bike Options).")
         buttons: (MessageDialog.Yes | MessageDialog.No)
         onYesClicked: { rootItem.fitshowBikeAnswer(true); Qt.callLater(Qt.quit); }
         onNoClicked: { rootItem.fitshowBikeAnswer(false); this.visible = false; }
+        visible: false
+    }
+
+    // an FS- device whose advertisement says it is a rower (fitshowtreadmill::serviceScanDone): ask before switching
+    UiMessageDialog {
+        id: popupFitshowRowerQuestion
+        text: qsTr("This FitShow device looks like a rower. Is it a rower?")
+        informativeText: qsTr("Yes: QZ enables \"FitShow Rower\" and closes, open it again to connect to it as a rower.\nNo: QZ keeps it as a treadmill and won't ask again (a rower can still be set by hand: \"FitShow Rower\" in Rower Options).")
+        buttons: (MessageDialog.Yes | MessageDialog.No)
+        onYesClicked: { rootItem.fitshowRowerAnswer(true); Qt.callLater(Qt.quit); }
+        onNoClicked: { rootItem.fitshowRowerAnswer(false); this.visible = false; }
         visible: false
     }
 
@@ -1433,6 +1444,7 @@ ApplicationWindow {
             popupRestartAppDetected.visible = true;
         }
         function onFitshowBikeQuestionRequested() { popupFitshowBikeQuestion.visible = true; }
+        function onFitshowRowerQuestionRequested() { popupFitshowRowerQuestion.visible = true; }
     }
 
     UiMessageDialog {
