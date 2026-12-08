@@ -1134,6 +1134,49 @@ jobs:
           path: ${{ github.workspace }}/output/android/build/outputs/bundle/debug/android-debug.aab
           if-no-files-found: error
 
+  # Independent LAN regression for #5830 and #5806; keep the existing UI matrix unchanged.
+  android-mdns-lan-test:
+    runs-on: ubuntu-latest
+    needs: android-build
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        api-level: [31, 36]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: actions/setup-java@v3
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/download-artifact@v4
+        with:
+          name: fdroid-android-trial
+          path: apk-debug
+      - name: Install shared-Wi-Fi emulator and SDK
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libpulse0
+          SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          # sdkmanager may request additional SDK licenses on fresh hosted runners.
+          # Process substitution avoids a SIGPIPE from yes with bash pipefail.
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses < <(yes)
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" "emulator" "platform-tools" "platforms;android-35" "build-tools;35.0.0" "system-images;android-${{ matrix.api-level }};google_apis;x86_64" < <(yes)
+      - name: Test real DNS-SD and TCP protocols across two emulators
+        run: bash .github/scripts/android_mdns_lan_test.sh ${{ matrix.api-level }} apk-debug/android-debug.apk
+      - name: Upload LAN diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-mdns-lan-api-${{ matrix.api-level }}
+          path: mdns-lan-artifacts/*.txt
+          if-no-files-found: warn
+
   android-emulator-test:
     runs-on: ubuntu-latest
     needs: android-build
@@ -2187,7 +2230,7 @@ jobs:
         with:
           version: '6.8.2'
           host: 'windows'
-          modules: 'qtnetworkauth qtcharts qtconnectivity qtspeech qtpositioning qtwebsockets qtlocation qtmultimedia qtwebengine qtwebview qthttpserver qtwebchannel'
+          modules: 'qtnetworkauth qtcharts qtconnectivity qtspeech qtpositioning qtwebsockets qtlocation qtmultimedia qtwebengine qtwebview qthttpserver qtwebchannel qtserialport'
           target: "desktop"
           arch: win64_msvc2022_64
           dir: "${{github.workspace}}/qt/"
@@ -2352,7 +2395,8 @@ jobs:
 
   window-msvc2022-pr-build:
     runs-on: windows-2022
-    if: github.event_name == 'pull_request'
+    # Opt in once the Qt 6 branch is ready for PR patch testing again.
+    if: github.event_name == 'pull_request' && vars.ENABLE_MSVC2022_PR_BUILD == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -3226,10 +3270,19 @@ jobs:
           path: macos-clean-test-evidence/
           if-no-files-found: ignore
 
+  sportstech-f75-build:
+    if: github.event_name == 'schedule'
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: ./.github/workflows/build-sportstech-f75-apk.yml
+
   upload_to_release:
     permissions: write-all
     runs-on: ubuntu-22.04 
     if: github.event_name == 'schedule'
+    outputs:
+      tag: nightly-${{ steps.date.outputs.date }}
     needs: [window-msvc2022-build, window-build, android-build, raspberry-pi-build, nordictrack-build, fitpro-build, peloton-bike-plus-build, peloton-bike-build, raspberry-pi-build-and-image-64bit, macos-intel-build, macos-apple-silicon-build, macos-dmg-clean-smoke]
     steps:
       - name: Checkout code
@@ -3285,6 +3338,9 @@ jobs:
             - **fitpro-elliptical-android-trial**: Elliptical (direct USB-HID FitPro, iFIT must be closed, all iFIT versions)
             - **fitpro-rower-android-trial**: Rower (direct USB-HID FitPro, iFIT must be closed, all iFIT versions)
 
+            ### Sportstech F75
+            - **android-debug-sportstech-f75.apk** (when available): experimental standalone Android-console build from [PR #5324](https://github.com/cagnulein/qdomyos-zwift/pull/5324). Enable **Sportstech F75 Android serial** in Treadmill Options.
+
             ### Peloton / Raspberry Pi
             - **peloton-bike-plus-android-trial**: Peloton Bike Plus build with Grupetto backend
             - **peloton-bike-android-trial**: Peloton Bike build with Grupetto backend
@@ -3314,3 +3370,21 @@ jobs:
             peloton-bike-android-trial/android-debug-peloton-bike.apk
             raspberry-pi-binary-armv6hf/qdomyos-zwift-armv6hf
             raspberry-pi-binary-aarch64/qdomyos-zwift-aar
+
+  publish-sportstech-f75-apk:
+    if: github.event_name == 'schedule'
+    needs: [sportstech-f75-build, upload_to_release]
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Sportstech F75 APK
+        uses: actions/download-artifact@v4
+        with:
+          name: sportstech-f75-android-debug
+      - name: Attach APK to the nightly release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.upload_to_release.outputs.tag }}
+        run: |
+          gh release upload "$RELEASE_TAG" android-debug-sportstech-f75.apk --repo "$GITHUB_REPOSITORY" --clobber

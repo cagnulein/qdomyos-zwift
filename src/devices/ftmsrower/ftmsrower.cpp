@@ -10,6 +10,7 @@
 
 #include <QThread>
 #include <math.h>
+#include <cmath>
 
 #ifdef Q_OS_ANDROID
 #include "keepawakehelper.h"
@@ -449,6 +450,7 @@ void ftmsrower::characteristicChanged(const QLowEnergyCharacteristic &characteri
 
     double instantPace = 0;
     const bool mrkR26 = bluetoothDevice.name().trimmed().toUpper().startsWith(QStringLiteral("MRK-R26-"));
+    const bool yesoulR1Plus = bluetoothDevice.name().trimmed().startsWith(QStringLiteral("YS_R1PLUS"), Qt::CaseInsensitive);
 
     if (mrkR26 && !Flags.moreData) {
         const int manualResistance = qBound(1, qRound(Resistance.value()), 18);
@@ -469,7 +471,10 @@ void ftmsrower::characteristicChanged(const QLowEnergyCharacteristic &characteri
 
         // Always handle invalid pace values to prevent division by zero
         if(instantPace == 0 || instantPace == 65535) {
-            Speed = 0;
+            // Yesoul R1 Plus reports zero pace with real power in the same packet.
+            // Defer the speed update until instantaneous power has been parsed below.
+            if (!yesoulR1Plus || !Flags.instantPower)
+                Speed = 0;
         } else {
             if((DFIT_L_R && Cadence.value() > 0) || !DFIT_L_R)
                 Speed = (60.0 / instantPace) * 30.0; // translating pace (min/500m) to km/h in order to match the pace function in the rower.cpp
@@ -506,6 +511,18 @@ void ftmsrower::characteristicChanged(const QLowEnergyCharacteristic &characteri
             m_watt = qMax(0, qRound(estimatedWatt));
         } else
             m_watt = 0;
+    }
+
+    // Keep native pace when valid; otherwise estimate a virtual Concept2-equivalent
+    // speed from the real instantaneous power on this model only. The companion
+    // stroke/energy packet must not overwrite the estimated speed.
+    if (yesoulR1Plus && Flags.instantPace && Flags.instantPower &&
+        (instantPace == 0 || instantPace == 65535)) {
+        const double power = m_watt.value();
+        Speed = (Cadence.value() > 0 && power > 0 && power < 32768.0)
+                    ? 3.6 * std::cbrt(power / 2.8)
+                    : 0.0;
+        emit debug(QStringLiteral("Yesoul R1 Plus estimated speed: ") + QString::number(Speed.value()));
     }
 
     emit debug(QStringLiteral("Current Watt: ") + QString::number(m_watt.value()));

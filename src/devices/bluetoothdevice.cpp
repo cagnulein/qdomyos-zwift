@@ -194,6 +194,7 @@ void bluetoothdevice::heartRate(uint8_t heart) {
 void bluetoothdevice::coreBodyTemperature(double coreBodyTemperature) { CoreBodyTemperature.setValue(coreBodyTemperature); }
 void bluetoothdevice::skinTemperature(double skinTemperature) { SkinTemperature.setValue(skinTemperature); }
 void bluetoothdevice::heatStrainIndex(double heatStrainIndex) { HeatStrainIndex.setValue(heatStrainIndex); }
+void bluetoothdevice::coreTemperatureCelsius(bool celsius) { CoreTemperatureCelsius = celsius; }
 void bluetoothdevice::rrIntervalReceived(double rrInterval) {
     // RR-interval is in milliseconds
     // Add to buffer for RMSSD calculation (keep max 30 samples for real-time HRV display)
@@ -340,9 +341,12 @@ void bluetoothdevice::update_metrics(bool watt_calc, const double watts, const b
         update_ios_live_activity();
 }
 
-void bluetoothdevice::update_hr_from_external() {
+void bluetoothdevice::update_hr_from_external(bool updateHeart) {
     QSettings settings;
     if(settings.value(QZSettings::garmin_companion, QZSettings::default_garmin_companion).toBool()) {
+        if (!updateHeart) {
+            return;
+        }
 #ifdef Q_OS_ANDROID
         Heart = QAndroidJniObject::callStaticMethod<jint>("org/cagnulen/qdomyoszwift/Garmin", "getHR", "()I");
         heartRateFromHealthKit = false;
@@ -377,14 +381,16 @@ void bluetoothdevice::update_hr_from_external() {
             h.setCadence(Cadence.value());
             h.setSteps(StepCount.value());
             h.setElevationGain(elevationGain().value());
-            Heart = appleWatchHeartRate;
-            heartRateFromHealthKit = appleWatchHeartRate > 0;
-            healthKitHeartUpdateSequence = Heart.updateSequence();
-            qDebug() << "Current Heart from Apple Watch: " << QString::number(appleWatchHeartRate);
+            if (updateHeart) {
+                Heart = appleWatchHeartRate;
+                heartRateFromHealthKit = appleWatchHeartRate > 0;
+                healthKitHeartUpdateSequence = Heart.updateSequence();
+                qDebug() << "Current Heart from Apple Watch: " << QString::number(appleWatchHeartRate);
+            }
 #endif
 #endif
 #ifdef Q_OS_ANDROID
-    if (!settings.value(QZSettings::ant_heart, QZSettings::default_ant_heart).toBool()) {
+    if (updateHeart && !settings.value(QZSettings::ant_heart, QZSettings::default_ant_heart).toBool()) {
         Heart = QAndroidJniObject::callStaticMethod<jint>("org/cagnulen/qdomyoszwift/WearableController", "getHeart", "()I");
         heartRateFromHealthKit = false;
         qDebug() << "WearOS Companion Heart:" << Heart.value();
@@ -392,6 +398,25 @@ void bluetoothdevice::update_hr_from_external() {
 #endif
     }
     // Note: workoutTrackingUpdate is now called from update_ios_live_activity() with throttling
+}
+
+void bluetoothdevice::updateHeartFromDeviceOrExternal(double deviceHeart) {
+    QSettings settings;
+    if (!settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name)
+             .toString()
+             .startsWith(QStringLiteral("Disabled"))) {
+        return;
+    }
+    bool ignoreBuiltin =
+        settings.value(QZSettings::heart_ignore_builtin, QZSettings::default_heart_ignore_builtin).toBool();
+    qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
+    if (deviceHeart > 0 && !ignoreBuiltin) {
+        Heart = deviceHeart;
+        lastDeviceHeartRateMs = nowMs;
+    } else {
+        bool deviceHeartRecent = !ignoreBuiltin && lastDeviceHeartRateMs > 0 && nowMs - lastDeviceHeartRateMs < 3000;
+        update_hr_from_external(!deviceHeartRecent);
+    }
 }
 
 bool bluetoothdevice::heartRateIsFromHealthKit() {

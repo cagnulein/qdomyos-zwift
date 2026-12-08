@@ -50,6 +50,7 @@ class faketreadmill : public treadmill {
     QDateTime lastRefreshCharacteristicChanged = QDateTime::currentDateTime();
     QDateTime lastGoodCadence = QDateTime::currentDateTime();
     uint8_t firstStateChanged = 0;
+    double speedBeforePause = 0;
 
     bool initDone = false;
     bool initRequest = false;

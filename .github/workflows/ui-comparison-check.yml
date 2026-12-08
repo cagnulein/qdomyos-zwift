@@ -1,0 +1,26 @@
+name: UI comparison infrastructure checks
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/ui-comparison*.yml'
+      - '.github/scripts/android_ui_test.py'
+      - '.github/scripts/fetch_ui_apks.py'
+      - '.github/scripts/compare_ui_videos.py'
+      - '.github/scripts/test_ui_comparison.py'
+      - '.github/scripts/ui_scenarios/**'
+  push:
+    branches:
+      - 'ci/reusable-android-ui-comparison'
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m compileall -q .github/scripts/android_ui_test.py .github/scripts/fetch_ui_apks.py .github/scripts/compare_ui_videos.py .github/scripts/ui_scenarios
+          python .github/scripts/test_ui_comparison.py
