@@ -15,6 +15,7 @@
 #include <math.h>
 
 #ifdef Q_OS_ANDROID
+#include <QAndroidJniEnvironment>
 #include <QAndroidJniObject>
 #include <QtAndroid>
 #endif
@@ -680,7 +681,23 @@ void nordictrackifitadbbike::update() {
 
     QSettings settings;
     bool nordictrackadbbike_gear_resistance_mode = settings.value(QZSettings::nordictrackadbbike_gear_resistance_mode, QZSettings::default_nordictrackadbbike_gear_resistance_mode).toBool();
-    update_metrics(false, 0);
+    bool collectErgInMetrics = true;
+#ifdef Q_OS_ANDROID
+    if (grpcInitialized && QAndroidJniObject::callStaticMethod<jboolean>(
+            "org/cagnulen/qdomyoszwift/FitProDeviceService", "usesS22iSoftwareErg", "()Z")) {
+        collectErgInMetrics = false;
+        prepareS22iSoftwareErgCalibration();
+        const auto sample = QAndroidJniObject::callStaticObjectMethod(
+            "org/cagnulen/qdomyoszwift/FitProDeviceService", "getS22iErgSample", "()[I");
+        if (sample.isValid()) {
+            QAndroidJniEnvironment env;
+            jint values[3];
+            env->GetIntArrayRegion(sample.object<jintArray>(), 0, 3, values);
+            _ergTable.collectData(values[0], values[1], values[2]);
+        }
+    }
+#endif
+    update_metrics(false, 0, false, collectErgInMetrics);
 
     if (initRequest) {
         initRequest = false;
@@ -887,6 +904,28 @@ void nordictrackifitadbbike::changeInclinationRequested(double grade, double per
 
 bool nordictrackifitadbbike::connected() { return true; }
 
+void nordictrackifitadbbike::prepareS22iSoftwareErgCalibration() {
+#ifdef Q_OS_ANDROID
+    if (!grpcInitialized || s22iSoftwareErgCalibrationPrepared ||
+        !QAndroidJniObject::callStaticMethod<jboolean>(
+            "org/cagnulen/qdomyoszwift/FitProDeviceService", "usesS22iSoftwareErg", "()Z"))
+        return;
+
+    // The standard table may contain samples from the old motor-resistance domain.
+    // Invalidate it once, before either collecting samples or using it for ERG.
+    _ergTable.useStorageKey(QZSettings::ergDataPoints);
+    QSettings settings;
+    const QString migrationKey = QStringLiteral("fitproS22iGearCalibrationV1");
+    if (!settings.value(migrationKey, false).toBool()) {
+        _ergTable.reset();
+        settings.setValue(migrationKey, true);
+        settings.sync();
+        qDebug() << "S22i software ERG: reset legacy calibration; learning gear data";
+    }
+    s22iSoftwareErgCalibrationPrepared = true;
+#endif
+}
+
 resistance_t nordictrackifitadbbike::resistanceFromPowerRequest(uint16_t power) {
     // actually it's using inclination for the s22i
     qDebug() << QStringLiteral("resistanceFromPowerRequest") << Cadence.value();
@@ -902,16 +941,22 @@ resistance_t nordictrackifitadbbike::resistanceFromPowerRequest(uint16_t power) 
         if (softwareLimit > 0) {
             const bool s10i = QAndroidJniObject::callStaticMethod<jboolean>(
                 "org/cagnulen/qdomyoszwift/FitProDeviceService", "usesS10iGearResistance", "()Z");
+            const bool s22i = QAndroidJniObject::callStaticMethod<jboolean>(
+                "org/cagnulen/qdomyoszwift/FitProDeviceService", "usesS22iSoftwareErg", "()Z");
             if (s10i) _ergTable.useStorageKey(QStringLiteral("fitproS10iGearErgDataPoints"));
-            // update_metrics() already collects and persists the actual bike samples.
+            if (s22i) prepareS22iSoftwareErgCalibration();
+            // Samples are collected by update(), with RUNNING readback required on S22i.
             const int learned = FitProErgControl::learnedResistance(
                 _ergTable.getConsolidatedData(), qRound(Cadence.value()), power, softwareLimit);
             if (learned > 0) {
                 qDebug() << "FitPro software ERG: learned resistance" << learned << "target watts" << power;
                 return static_cast<resistance_t>(learned);
             }
+            if (s22i) {
+                qDebug() << "S22i software ERG: insufficient gear calibration, skipping gear write";
+                return NoResistanceRequest;
+            }
             if (s10i) {
-                // The old motor/incline curve is not valid in the new gear domain.
                 qDebug() << "S10i software ERG: insufficient gear calibration, holding current gear";
                 return static_cast<resistance_t>(qBound(1, qRound(Resistance.value()), softwareLimit));
             }
@@ -1225,6 +1270,13 @@ void nordictrackifitadbbike::setGrpcResistance(double resistance) {
             if (resistance > 0)
                 QAndroidJniObject::callStaticMethod<void>(
                     "org/cagnulen/qdomyoszwift/FitProDeviceService", "setS10iGear", "(D)V", resistance);
+            return;
+        }
+        if (QAndroidJniObject::callStaticMethod<jboolean>(
+                "org/cagnulen/qdomyoszwift/FitProDeviceService", "usesS22iSoftwareErg", "()Z")) {
+            if (resistance > 0)
+                QAndroidJniObject::callStaticMethod<void>(
+                    "org/cagnulen/qdomyoszwift/FitProDeviceService", "setS22iSoftwareErgGear", "(D)V", resistance);
             return;
         }
         QAndroidJniObject::callStaticMethod<void>(
