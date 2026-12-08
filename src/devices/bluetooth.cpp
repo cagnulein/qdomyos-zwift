@@ -2805,7 +2805,8 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                 concept2Skierg->deviceDiscovered(b);
                 this->signalBluetoothDeviceConnected(concept2Skierg);
             } else if ((b.name().toUpper().startsWith(QStringLiteral("MRK-R28-")) ||
-                        b.name().toUpper().startsWith(QStringLiteral("MRK-R02-"))) &&
+                        b.name().toUpper().startsWith(QStringLiteral("MRK-R02-")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("XWROW-"))) && // FitPlus rower protocol (02 44 ... 03)
                        !isConfiguredFtmsRowerDevice && !fitPlusRower && filter) {
                 // Support case: matthieu.f.graveleau@gmail.com, debug-Wed_Sep_9_22_16_00_2026.log.txt.
                 // The R28 advertises FTMS, but QZ 2.20.29 successfully used the proprietary FFF0 Merach protocol.
@@ -3457,7 +3458,9 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                 connect(spiritTreadmill, &spirittreadmill::inclinationChanged, this, &bluetooth::inclinationChanged);
                 spiritTreadmill->deviceDiscovered(b);
                 this->signalBluetoothDeviceConnected(spiritTreadmill);
-            } else if (b.name().toUpper().startsWith(QStringLiteral("RUNNERT")) && !activioTreadmill && filter) {
+            } else if ((b.name().toUpper().startsWith(QStringLiteral("RUNNERT")) ||
+                        deviceHasService(b, QBluetoothUuid(QStringLiteral("e54eaa50-371b-476c-99a3-74d267e3edae")))) && // Activio service, any name
+                       !activioTreadmill && filter) {
                 this->setLastBluetoothDevice(b);
                 this->stopDiscovery();
                 activioTreadmill = new activiotreadmill();
@@ -3632,6 +3635,7 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
             } else if (((b.name().startsWith(QStringLiteral("FS-")) && fitplus_bike && !fitshow_rower) ||
                         b.name().startsWith(QStringLiteral("X100-")) ||
                         (b.name().toUpper().startsWith("H9110 OSAKA")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("YPOO-D3")) ||
                         (b.name().startsWith(QStringLiteral("MRK-")) &&
                          !b.name().toUpper().startsWith(QStringLiteral("MRK-T12-")))) &&
                        !fitPlusBike && !fitPlusRower && !ftmsBike && !ftmsRower && !snodeBike && !horizonTreadmill && !trxappgateusbRower && filter) {
@@ -3647,7 +3651,8 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                 // connect(fitPlusBike, SIGNAL(debug(QString)), this, SLOT(debug(QString)));
                 fitPlusBike->deviceDiscovered(b);
                 this->signalBluetoothDeviceConnected(fitPlusBike);
-            } else if (b.name().toUpper().startsWith(QStringLiteral("EW-TM-")) &&
+            } else if ((b.name().toUpper().startsWith(QStringLiteral("EW-TM-")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("E450"))) &&
                        !focusTreadmill && filter) {
                 this->setLastBluetoothDevice(b);
                 this->stopDiscovery();
@@ -3663,6 +3668,11 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                 this->signalBluetoothDeviceConnected(focusTreadmill);
             } else if (((b.name().startsWith(QStringLiteral("FS-")) && !fitshow_rower && !horizonTreadmill && !snode_bike && !fitplus_bike && !ftmsBike && !iconsole_elliptical) ||
                         (b.name().toUpper().startsWith(QStringLiteral("TR510-T"))) ||
+                        b.name().toUpper().startsWith(QStringLiteral("ZY-")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("ZYBLE-")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("KXD-")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("WT08-")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("WT08C-")) ||
                         b.name().toUpper().startsWith(QStringLiteral("MRK-T12-")) || // Merach T12 Pro uses FitShow control
                         (b.name().toUpper().startsWith(QStringLiteral("NOBLEPRO CONNECT")) && !deviceHasService(b, QBluetoothUuid((quint16)0x1826))) || // FTMS
                         (b.name().startsWith(QStringLiteral("SW")) && b.name().length() == 14 &&
