@@ -373,6 +373,34 @@ html.modern.browser .floating-actions .qz-label {
   font-size: 16px;
   font-weight: 600;
 }
+/* a mouse over a button: the state layer of Material 3 (the colour of its content at 0.08 over the button, as a
+   Button of Qt Quick Controls on a PC); only for a mouse, so a touch does not leave a button tinted. ::after is
+   the touch area, the layer is ::before, between the fill and the icon (isolation and z-index -1: the red icon of
+   Stop keeps its colour); the tiles have no action, so they are not tinted */
+@media (hover: hover) and (pointer: fine) {
+  html.modern.browser #maintable button,
+  html.modern.browser .floating-actions button {
+    isolation: isolate;
+  }
+  html.modern.browser #maintable button::before,
+  html.modern.browser .floating-actions button::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    border-radius: inherit;
+    z-index: -1;
+    background-color: currentColor;
+    opacity: 0;
+    pointer-events: none;
+  }
+  html.modern.browser #maintable button:hover::before,
+  html.modern.browser .floating-actions button:hover::before {
+    opacity: 0.08;
+  }
+}
 /* the cells around the value: the AVG/MAX titles of the table (hidden here) or the -/+ buttons */
 html.modern.browser #maintable td:nth-child(3):not(.values) {
   grid-row: 2;
