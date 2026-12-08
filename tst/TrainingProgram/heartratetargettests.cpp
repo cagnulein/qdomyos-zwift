@@ -373,6 +373,36 @@ TEST(HeartRateTarget, RampSegmentsShareOneLogicalStep) {
     EXPECT_EQ(trainprogram::logicalStepOf(rows, 4), 3);
 }
 
+TEST(HeartRateTarget, ManualChangeLastsTheWholeRamp) {
+    TestSettings settings{QStringLiteral("QZTests"), QStringLiteral("HeartRateTarget")};
+    settings.activate();
+    settings.qsettings.clear();
+
+    // The lap button moves from row to row without a device; the ramp is three segments of one step.
+    QList<trainrow> rows = {rampSegment(3, 0), rampSegment(3, 1), rampSegment(3, 2), zoneRow(4)};
+    for (trainrow &row : rows)
+        row.waitForLap = true;
+    trainprogram program(rows, nullptr);
+    program.restart();
+
+    heartRateTarget zone2;
+    zone2.kind = heartRateTarget::Zone;
+    zone2.zone = 2;
+    heartRateTarget read;
+    ASSERT_TRUE(program.setHeartRateOverride(zone2));
+
+    for (int segment = 1; segment <= 2; segment++) {
+        ASSERT_TRUE(program.advanceLapButtonStep());
+        ASSERT_EQ(program.currentRowIndex(), segment);
+        ASSERT_TRUE(program.heartRateOverride(read));
+        EXPECT_EQ(read.zone, 2);
+    }
+
+    ASSERT_TRUE(program.advanceLapButtonStep()); // the next step
+    ASSERT_EQ(program.currentRowIndex(), 3);
+    EXPECT_FALSE(program.heartRateOverride(read));
+}
+
 // 7. Zone limits are only read: ranges follow the zone settings and do not overlap.
 TEST(HeartRateTarget, ZoneRangesFollowZoneLimits) {
     int min = 0;
