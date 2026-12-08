@@ -39,6 +39,29 @@
         if (tonal) root.style.setProperty('--qz-tonal', tonal);
       });
 
+      // The theme the page has, as a text to compare with the one of QZ: from the fragment ("dark" is "1"
+      // there) or from the answer below (a boolean there); "" for the classic look
+      var themeKey = function (theme) {
+        if (!theme) return '';
+        return Object.keys(theme).sort().map(function (key) {
+          var value = theme[key];
+          return key + '=' + (key === 'dark' ? String(value === true || value === '1') : String(value));
+        }).join('&');
+      };
+      var fromHash = null;
+      if (location.hash.length > 1) {
+        fromHash = {};
+        location.hash.substring(1).split('&').forEach(function (pair) {
+          var i = pair.indexOf('=');
+          // a broken "%" in an address typed by hand: the pair is left out, not the scripts below
+          try {
+            if (i > 0) fromHash[pair.substring(0, i)] = decodeURIComponent(pair.substring(i + 1));
+          } catch (e) {}
+        });
+      }
+      var pageTheme = themeKey(fromHash);
+      var reload = function () { location.replace(location.href.split('#')[0]); };
+
       // No theme in the URL in a browser: ask QZ (R_gettheme, null in the classic look). The page waits hidden
       // for the answer, so the old table does not flash before the tiles; shown on the answer, on no answer
       // (the request times out, the socket closes) and, as a guard when QZ is slow to answer or the socket
@@ -53,9 +76,38 @@
         new MainWSQueueElement({ msg: 'gettheme' }, function (msg) {
           if (msg.msg !== 'R_gettheme') return null;
           if (msg.content) window.qzApplyTheme(msg.content);
+          pageTheme = themeKey(msg.content);
           shown();
           return {};
         }, 5000, 1).enqueue().catch(shown);
+      }
+
+      // A change of theme, accent or look in QZ while the page is open in a browser ("theme" from
+      // TemplateInfoSenderBuilder::onWebThemeChanged()): load the page again without the fragment, so it asks
+      // QZ for the new theme as above. A change while the socket was closed (QZ closed, the phone off the
+      // network) sends nothing to the page: after it opens again the page asks, and loads again if the theme
+      // is not its own; so does a page with a fragment when its socket first opens (a tab the browser brought
+      // back, a bookmark: the theme may have changed since). The overlay is opened again by QZ itself
+      if (browser) {
+        new MainWSQueueElement(null, function (msg) {
+          if (msg.msg === 'theme') reload();
+          return null;
+        }).enqueue();
+        var dropped = !!fromHash;
+        var check = function () {
+          dropped = false;
+          new MainWSQueueElement({ msg: 'gettheme' }, function (msg) {
+            if (msg.msg !== 'R_gettheme') return null;
+            if (themeKey(msg.content) !== pageTheme) reload();
+            return {};
+          }, 5000, 1).enqueue().catch(function () {});
+        };
+        document.addEventListener('qz-ws-state', function () {
+          if (main_ws_closed) dropped = true;
+          else if (dropped && main_ws) check();
+        });
+        // the socket is made by main_ws_manager.js above and may have opened while the scripts after it loaded
+        if (dropped && main_ws) check();
       }
     })();
   </script>

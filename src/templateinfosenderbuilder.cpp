@@ -1035,7 +1035,14 @@ void TemplateInfoSenderBuilder::onWebTranslations(TemplateInfoSender *tempSender
 // theme fragment (floating.htm typed on a PC): the object of window.ui.webTheme in main.qml, as
 // webThemeFragment() gives it to a page opened by QZ; null in the classic look
 void TemplateInfoSenderBuilder::onGetTheme(TemplateInfoSender *tempSender) {
-    QJsonValue theme;
+    QJsonObject main;
+    main[QStringLiteral("content")] = webTheme();
+    main[QStringLiteral("msg")] = QStringLiteral("R_gettheme");
+    QJsonDocument out(main);
+    tempSender->send(out.toJson());
+}
+
+QJsonValue TemplateInfoSenderBuilder::webTheme() {
     QQmlApplicationEngine *engine = homeform::singleton() ? homeform::singleton()->getEngine() : nullptr;
     if (engine && !engine->rootObjects().isEmpty()) {
         QObject *ui = engine->rootObjects().constFirst()->property("ui").value<QObject *>();
@@ -1046,14 +1053,38 @@ void TemplateInfoSenderBuilder::onGetTheme(TemplateInfoSender *tempSender) {
                 value = value.value<QJSValue>().toVariant();
             QVariantMap map = value.toMap();
             if (!map.isEmpty())
-                theme = QJsonObject::fromVariantMap(map);
+                return QJsonObject::fromVariantMap(map);
         }
     }
+    return QJsonValue();
+}
+
+static QByteArray webThemeKey(const QJsonValue &theme) {
+    return QJsonDocument(QJsonObject{{QStringLiteral("theme"), theme}}).toJson(QJsonDocument::Compact);
+}
+
+// ui of main.qml (homeform): a change of its webTheme goes to the pages, see onWebThemeChanged()
+void TemplateInfoSenderBuilder::followWebTheme(QObject *ui) {
+    lastWebTheme = webThemeKey(webTheme());
+    connect(ui, SIGNAL(webThemeChanged()), this, SLOT(onWebThemeChanged()));
+}
+
+// A change of theme, accent or look (ui.webTheme of main.qml) while a page is open: "theme" to every page, as
+// floating.htm in a browser read its theme only when it loaded (the overlay is opened again by
+// homeform::floatingRestyle()). Sent only when the theme really changed: the binding of webTheme can give
+// the same object again
+void TemplateInfoSenderBuilder::onWebThemeChanged() {
+    QJsonValue theme = webTheme();
+    QByteArray now = webThemeKey(theme);
+    if (now == lastWebTheme)
+        return;
+    lastWebTheme = now;
     QJsonObject main;
     main[QStringLiteral("content")] = theme;
-    main[QStringLiteral("msg")] = QStringLiteral("R_gettheme");
-    QJsonDocument out(main);
-    tempSender->send(out.toJson());
+    main[QStringLiteral("msg")] = QStringLiteral("theme");
+    QString out = QJsonDocument(main).toJson();
+    for (TemplateInfoSender *sender : qAsConst(templateInfoMap))
+        sender->send(out);
 }
 
 void TemplateInfoSenderBuilder::onAppendActivityDescription(const QJsonValue &msgContent,

@@ -408,7 +408,7 @@ html.modern.browser.offline #maintable {
 }
 
 /* a browser window opened by its address alone, waiting for the theme from QZ (2 s at most): the one rule out
-   of html.modern, the page is not modern yet; the overlay and a page opened by QZ never have the class */
+   of html.modern, the page is not modern yet; the overlay and a page opened by QZ in the modern look never have the class */
 html.qz-theme-wait body {
   visibility: hidden;
 }
