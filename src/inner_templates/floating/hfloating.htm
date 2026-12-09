@@ -581,7 +581,7 @@
 
                 // The drag margins change the width of the page and the labels of the controls panel wrap
                 // differently: ask for the window height of the panel as it is now
-                window.addEventListener("resize", function() {
+                function fitWindowToControlsPanel() {
                   var controlsPanel = document.getElementById("controls-panel");
                   if (controlsPanel.style.display === "block" && typeof Android !== 'undefined' && Android.resizeExpandedFloatingWindow) {
                     var height = Math.ceil(controlsPanel.getBoundingClientRect().height);
@@ -589,7 +589,8 @@
                       Android.resizeExpandedFloatingWindow(height);
                     }
                   }
-                });
+                }
+                window.addEventListener("resize", fitWindowToControlsPanel);
 
                 // Function to toggle controls panel
                 function toggleControlsPanel() {
@@ -828,9 +829,12 @@
                         });
                       }
 
-                      // Rebuild the bar when the translations arrive: its labels are generated in JavaScript
+                      // Rebuild the bar when the translations arrive: its labels are generated in JavaScript.
+                      // An open controls panel gets its translated labels (i18n.js, its listener runs first)
+                      // and can wrap to more rows: the window takes its new height
                       document.addEventListener('qz-translations-updated', function() {
                         updateHorizontalMetrics();
+                        fitWindowToControlsPanel();
                       });
 
                       // Function to handle auto resistance
