@@ -120,3 +120,21 @@
 
 - Service discovery, notification subscription and receipt of nonzero samples while moving are separate checkpoints. A reviewed footpod capture showed samples after the subscription was toggled, but the tester could not confirm whether movement had begun before the first subscription. The comparison separates wake/movement timing from a possible subscription issue; it does not establish that QZ needs to subscribe twice.
 - If an exercise machine gives electric shocks, unexpectedly loses power, or shows another electrical fault, stop using it and have it inspected by qualified service personnel. Do not reproduce an electrical fault to collect Bluetooth or crash evidence; a footpod-only test can be done independently on the ground.
+
+## A footpod supplies cadence, but steps continue accumulating while stationary
+
+### Provide first
+
+- Exact footpod model, QZ build/platform and treadmill model. Report whether the pod is selected under Cadence Sensor or Power Sensor Options, including any sensor-as-treadmill, speed-source and cadence-source selections.
+- Compare QZ speed, cadence, Step Count and stride length while walking steadily and after stopping. Note whether the treadmill is also stopped and whether the count continues despite no actual steps.
+- State whether a watch is supplying heart rate or steps and whether the completed workout displays a different count in the receiving health service.
+
+### If still unclear
+
+- If the pod is supported by both integrations, compare separate short sessions using only one sensor selection at a time, keeping treadmill and other sources unchanged. Restart QZ between tests and record the actual selected source in each log. Do not select the same sensor twice.
+- Record the initial and final step counts, a brief stationary period, and stride-length readings with their units. Provide the original FIT or health summary only if the remaining issue concerns export rather than live counting.
+
+### Why it matters
+
+- Cadence-derived estimates and directly received sensor samples can follow different paths. A correct session total does not establish that the instantaneous stride length is correct.
+- In a reviewed BTC-1 comparison, steps continued accumulating at rest with the cadence-sensor selection; the power-sensor selection stopped counting correctly at rest and the workout was recorded in Samsung Health. Intermittently high stride-length values remained unexplained. This is a source-selection comparison, not a universal recommendation for every footpod.
