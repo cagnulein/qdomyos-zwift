@@ -46,6 +46,7 @@ SOURCES += \
         Tools/typeidgenerator.cpp \
         Devices/TestSchwinn411510EParser.cpp \
         Devices/TestKettlerUSBProtocol.cpp \
+        Devices/TestEliteRealAxiomProtocol.cpp \
         Devices/TestZwiftRideController.cpp \
         Devices/TestShimanoDi2Controller.cpp \
         Devices/TestApexBikeParser.cpp \

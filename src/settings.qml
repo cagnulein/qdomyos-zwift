@@ -3055,6 +3055,7 @@ import AndroidStatusBar 1.0
             property bool proform_treadmill_generic: false
             property bool fitshow_bike_question: true
             property bool fitshow_rower_question: true
+            property bool elite_realaxiom_usb: false
 
         }
 
@@ -7919,6 +7920,26 @@ import AndroidStatusBar 1.0
                         }
                     }
 
+
+                    AccordionElement {
+                        id: realAxiomUsbOptions
+                        visible: Qt.platform.os === "android"
+                        title: qsTr("Elite RealAxiom USB")
+                        indicatRectColor: Material.color(Material.Grey)
+                        textColor: Material.color(Material.Yellow)
+                        color: Material.backgroundColor
+
+                        IndicatorOnlySwitch {
+                            text: qsTr("Enable Elite RealAxiom USB (experimental)")
+                            checked: settings.elite_realaxiom_usb
+                            Layout.fillWidth: true
+                            Accessible.onPressAction: { toggle(); clicked(); }
+                            onClicked: {
+                                settings.elite_realaxiom_usb = checked
+                                window.settings_restart_to_apply = true
+                            }
+                        }
+                    }
 
                     AccordionElement {
                         id: kettlerUsbBikeAccordion

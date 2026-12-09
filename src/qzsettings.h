@@ -1878,6 +1878,8 @@ class QZSettings {
     static const QString computrainer_serialport;
     static const QString default_computrainer_serialport;
 
+    static const QString elite_realaxiom_usb;
+    static constexpr bool default_elite_realaxiom_usb = false;
     static const QString kettler_usb_serialport;
     static const QString default_kettler_usb_serialport;
     static const QString kettler_usb_baudrate;

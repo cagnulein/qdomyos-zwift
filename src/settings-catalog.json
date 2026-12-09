@@ -2,7 +2,7 @@
   "$schema": "https://qdomyos-zwift.local/settings-catalog.schema.json",
   "schemaVersion": 1,
   "format": "qdomyos-zwift-settings-catalog",
-  "settingCount": 1077,
+  "settingCount": 1078,
   "pages": [
     {
       "key": "page_custom_gear_table",
@@ -12579,6 +12579,20 @@
       "restartRequired": true
     },
     {
+      "key": "elite_realaxiom_usb",
+      "name": "Enable Elite RealAxiom USB (experimental)",
+      "description": null,
+      "parent": "Elite RealAxiom USB",
+      "type": "boolean",
+      "qmlType": "bool",
+      "control": "switch",
+      "visible": true,
+      "defaultValue": false,
+      "defaultExpression": "false",
+      "options": null,
+      "restartRequired": true
+    },
+    {
       "key": "kettler_usb_serialport",
       "name": "Serial Port",
       "description": null,
@@ -17206,6 +17220,13 @@
         "sourceLine": 6300
       },
       {
+        "key": "realAxiomUsbOptions",
+        "name": "Elite RealAxiom USB",
+        "parent": "bikeOptionsAccordion",
+        "depth": 1,
+        "sourceLine": 7924
+      },
+      {
         "key": "kettlerUsbBikeAccordion",
         "name": "Kettler USB Bike Options",
         "parent": "bikeOptionsAccordion",
@@ -17672,6 +17693,7 @@
       "treadmill_calories_model": "heartRateOptionsAccordion",
       "chart_display_mode": "uiGeneralOptionsAccordion",
       "computrainer_serialport": "computrainerBikeAccordion",
+      "elite_realaxiom_usb": "realAxiomUsbOptions",
       "confirm_stop_workout": "advancedSettingsAccordion",
       "continuous_moving": "generalOptionsAccordion",
       "crrGain": "bikeOptionsAccordion",
@@ -18284,6 +18306,7 @@
       "treadmill_calories_model": "settings.qml",
       "chart_display_mode": "settings.qml",
       "computrainer_serialport": "settings.qml",
+      "elite_realaxiom_usb": "settings.qml",
       "confirm_stop_workout": "settings.qml",
       "continuous_moving": "settings.qml",
       "crrGain": "settings.qml",
@@ -19332,6 +19355,7 @@
       "calories_from_hr": 3518,
       "chart_display_mode": 7121,
       "computrainer_serialport": 6315,
+      "elite_realaxiom_usb": 6325,
       "confirm_stop_workout": 13395,
       "continuous_moving": 3357,
       "crrGain": 4155,
