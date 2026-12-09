@@ -6,6 +6,7 @@ from pathlib import Path
 import plistlib
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import time
@@ -26,13 +27,24 @@ DIAGNOSTICS = Path.home() / "Library/Logs/DiagnosticReports"
 def run(*args, timeout=90):
     args = [str(arg) for arg in args]
     print("+", " ".join(args), flush=True)
-    result = subprocess.run(args, text=True, stdout=subprocess.PIPE,
-                            stderr=subprocess.PIPE, timeout=timeout)
-    if result.stderr:
-        print(result.stderr, file=sys.stderr, end="")
-    if result.returncode:
-        raise RuntimeError(f"exit {result.returncode}: {' '.join(args)}\n{result.stdout}\n{result.stderr}")
-    return result.stdout.strip()
+    # Kill the controller's host-side process group before a retry, so stale
+    # xcrun/devicectl children cannot contend for the same simulator.
+    with subprocess.Popen(args, text=True, stdout=subprocess.PIPE,
+                          stderr=subprocess.PIPE, start_new_session=True) as process:
+        try:
+            stdout, stderr = process.communicate(timeout=timeout)
+        except subprocess.TimeoutExpired as exc:
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            stdout, stderr = process.communicate()
+            raise RuntimeError(f"timeout {timeout}s: {' '.join(args)}\n{stdout}\n{stderr}") from exc
+        if stderr:
+            print(stderr, file=sys.stderr, end="", flush=True)
+        if process.returncode:
+            raise RuntimeError(f"exit {process.returncode}: {' '.join(args)}\n{stdout}\n{stderr}")
+        return stdout.strip()
 
 
 def sim(*args, timeout=90):
@@ -42,15 +54,50 @@ def sim(*args, timeout=90):
 def duo(*args):
     # Retry only transient controller operations; the actual posture,
     # orientation, process and screenshot checks are unchanged.
-    attempts = 3 if args[0] in ("rotate", "elements", "close", "open") else 1
+    attempts = 3 if args[0] in ("state", "rotate", "elements", "close", "open") else 1
     for attempt in range(attempts):
         try:
-            return run(sys.executable, DUO, "-d", UDID, *args, timeout=120)
+            result = run(sys.executable, DUO, "-d", UDID, *args, timeout=180)
+            if args[0] == "state":
+                state = json.loads(result)
+                if (state.get("udid") != UDID
+                        or not isinstance(state.get("hingeAngle"), (float, int))
+                        or state.get("activeScreen") not in ("cover", "inner")):
+                    raise RuntimeError(f"incomplete controller state: {state}")
+            return result
         except (RuntimeError, subprocess.TimeoutExpired) as exc:
             if attempt + 1 == attempts:
                 raise
             print(f"retry {args[0]}: {exc}", flush=True)
             time.sleep(3)
+
+
+def instrument_controller():
+    """Instrument the pinned upstream script; keep all real display/hinge reads."""
+    original = DUO.read_text()
+    instrumented = original
+    replacements = (
+        ('    result = subprocess.run(args, capture_output=capture, text=True)',
+         '    print("duoctl subprocess:", " ".join(args), file=sys.stderr, flush=True)\n'
+         '    try:\n'
+         '        result = subprocess.run(args, capture_output=capture, text=True, timeout=45)\n'
+         '    except subprocess.TimeoutExpired as exc:\n'
+         '        print(f"duoctl subprocess timeout: {args!r}", file=sys.stderr, flush=True)\n'
+         '        raise DuoError(f"subprocess timed out after 45s: {args!r}") from exc'),
+        ('        if active_display(udid).get("currentOrientation") == target:\n'
+         '            return',
+         '        observed = active_display(udid).get("currentOrientation")\n'
+         '        print(f"duoctl rotate: device={device_orientation} requested={target} observed={observed}", file=sys.stderr, flush=True)\n'
+         '        if observed == target:\n'
+         '            return'),
+    )
+    for before, after in replacements:
+        if instrumented.count(before) != 1:
+            raise RuntimeError("pinned duoctl source changed; cannot instrument safely")
+        instrumented = instrumented.replace(before, after)
+    compile(instrumented, str(DUO), "exec")
+    DUO.write_text(instrumented)
+    (OUT / "duoctl-instrumented.py").write_text(instrumented)
 
 
 def check_running(pid):
@@ -182,8 +229,15 @@ def test_look(look, modern):
                     try:
                         duo("rotate", orientation)
                     except (RuntimeError, subprocess.TimeoutExpired):
-                        (look_dir / f"{name}-failed-state.json").write_text(duo("state") + "\n")
-                        duo("screenshot", look_dir / f"{name}-failed.png")
+                        # Preserve the rotation failure even when evidence capture fails.
+                        try:
+                            (look_dir / f"{name}-failed-state.json").write_text(duo("state") + "\n")
+                        except Exception as evidence_error:
+                            print(f"rotation failure state: {evidence_error}", flush=True)
+                        try:
+                            duo("screenshot", look_dir / f"{name}-failed.png")
+                        except Exception as evidence_error:
+                            print(f"rotation failure screenshot: {evidence_error}", flush=True)
                         raise
                     time.sleep(3)
                     ensure_foreground(look_dir, name + "-before-capture", pid)
@@ -238,6 +292,7 @@ def main():
     global APP, BID, EXE, UDID, DUO
     dd, duo_path = map(Path, sys.argv[1:3])
     DUO = duo_path.resolve()
+    instrument_controller()
     apps = sorted(app for app in (dd / "Build/Products").glob("*iphonesimulator/*.app")
                   if "watch" not in app.name.lower())
     if len(apps) != 1:
