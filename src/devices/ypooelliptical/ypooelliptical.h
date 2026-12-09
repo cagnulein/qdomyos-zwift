@@ -99,6 +99,8 @@ class ypooelliptical : public elliptical {
     bool MX_AS = false;
     bool TRUE_ELLIPTICAL = false;
     bool FTMS = false;
+    bool FITLOGIC_CT2601T = false;
+    static constexpr uint8_t fitlogic_max_resistance = 32;
     bool SOLE_E25 = false;
     bool GYMSTICK_GX60 = false;
 
