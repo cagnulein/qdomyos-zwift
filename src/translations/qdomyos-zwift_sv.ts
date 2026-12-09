@@ -6496,7 +6496,7 @@ Vill du tillåta att QZ ändrar värdet?
     </message>
     <message>
         <source>Android Only: width of the floating window.</source>
-        <translation>Endast Android: bredden på det flytande fönstret.</translation>
+        <translation type="vanished">Endast Android: bredden på det flytande fönstret.</translation>
     </message>
     <message>
         <source>Floating Window Height:</source>
@@ -6504,7 +6504,7 @@ Vill du tillåta att QZ ändrar värdet?
     </message>
     <message>
         <source>Android Only: height of the floating window.</source>
-        <translation>Endast Android: höjden på det flytande fönstret.</translation>
+        <translation type="vanished">Endast Android: höjden på det flytande fönstret.</translation>
     </message>
     <message>
         <source>Floating Window % Transparency:</source>
@@ -7692,6 +7692,14 @@ Ange den nedan:</translation>
     <message>
         <source>Append the Virtual Tag to the Strava Activity</source>
         <translation>Lägger till taggen för virtuell aktivitet i Strava-aktiviteten.</translation>
+    </message>
+    <message>
+        <source>Android Only: width of the floating window in dp (density-independent pixels). Default is 370.</source>
+        <translation>Endast Android: bredden på det flytande fönstret i dp (täthetsoberoende pixlar). Standard: 370.</translation>
+    </message>
+    <message>
+        <source>Android Only: height of the floating window in dp (density-independent pixels). Default is 210.</source>
+        <translation>Endast Android: höjden på det flytande fönstret i dp (täthetsoberoende pixlar). Standard: 210.</translation>
     </message>
     <message>
         <source>Strava Treadmill Tag</source>

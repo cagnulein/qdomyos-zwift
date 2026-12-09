@@ -6536,7 +6536,7 @@ Zezwolić QZ na zmianę tej wartości?
     </message>
     <message>
         <source>Android Only: width of the floating window.</source>
-        <translation>Tylko Android: szerokość okna pływającego.</translation>
+        <translation type="vanished">Tylko Android: szerokość okna pływającego.</translation>
     </message>
     <message>
         <source>Floating Window Height:</source>
@@ -6544,7 +6544,7 @@ Zezwolić QZ na zmianę tej wartości?
     </message>
     <message>
         <source>Android Only: height of the floating window.</source>
-        <translation>Tylko Android: wysokość okna pływającego.</translation>
+        <translation type="vanished">Tylko Android: wysokość okna pływającego.</translation>
     </message>
     <message>
         <source>Floating Window % Transparency:</source>
@@ -7740,6 +7740,14 @@ Wprowadź go poniżej:</translation>
     <message>
         <source>Append the Virtual Tag to the Strava Activity</source>
         <translation>Oznaczaj aktywność Strava jako wirtualną</translation>
+    </message>
+    <message>
+        <source>Android Only: width of the floating window in dp (density-independent pixels). Default is 370.</source>
+        <translation>Tylko Android: szerokość okna pływającego w dp (piksele niezależne od gęstości). Domyślnie: 370.</translation>
+    </message>
+    <message>
+        <source>Android Only: height of the floating window in dp (density-independent pixels). Default is 210.</source>
+        <translation>Tylko Android: wysokość okna pływającego w dp (piksele niezależne od gęstości). Domyślnie: 210.</translation>
     </message>
     <message>
         <source>Strava Treadmill Tag</source>

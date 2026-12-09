@@ -6294,15 +6294,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Android Only: width of the floating window.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Floating Window Height:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Android Only: height of the floating window.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -7474,6 +7466,14 @@ Please enter it below:</source>
     <message>
         <source>Append the Virtual Tag to the Strava Activity</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Android Only: width of the floating window in dp (density-independent pixels). Default is 370.</source>
+        <translation>Android בלבד: רוחב החלון הצף ב-dp (פיקסלים שאינם תלויים בצפיפות). ברירת מחדל: 370.</translation>
+    </message>
+    <message>
+        <source>Android Only: height of the floating window in dp (density-independent pixels). Default is 210.</source>
+        <translation>Android בלבד: גובה החלון הצף ב-dp (פיקסלים שאינם תלויים בצפיפות). ברירת מחדל: 210.</translation>
     </message>
     <message>
         <source>Strava Treadmill Tag</source>

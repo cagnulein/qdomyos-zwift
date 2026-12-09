@@ -543,6 +543,10 @@ class homeform : public QObject {
 
     // Static for main.cpp, which calls it before the QML is loaded, so the window opens in the look written here
     static void startModernForNewInstall();
+    // Android: floating_width_v2/floating_height_v2 (dp) from the old floating_width/floating_height (pixels), once.
+    // Static for main.cpp, which calls it before the QML is loaded: the Settings of settings.qml would write the
+    // defaults of the new keys first
+    static void migrateFloatingSize();
     // The home page asks once, at its start: raises modernOfferRequested while the question is pending and the look
     // is classic (the home page starts once, at the start of QZ, before any workout). fromMenu: the entry of the classic side menu, which asks every time
     Q_INVOKABLE void requestModernOffer(bool fromMenu = false);

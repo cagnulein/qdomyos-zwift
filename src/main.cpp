@@ -1723,6 +1723,8 @@ int main(int argc, char *argv[]) {
     // Before the QML is loaded, so a new install opens in the modern look at once; after the message handler, so
     // the decision is in the debug log
     homeform::startModernForNewInstall();
+    // Before the QML is loaded too: settings.qml would save the default floating window size in dp first
+    homeform::migrateFloatingSize();
 
     // myMessageOutput() drops every message when the log is off (same condition as there), so don't
     // build the messages nobody reads: the dump of all the settings and the Qt Bluetooth debug output,

@@ -6536,7 +6536,7 @@ Povolit QZ tuto hodnotu měnit?
     </message>
     <message>
         <source>Android Only: width of the floating window.</source>
-        <translation>Jen Android: šířka plovoucího okna.</translation>
+        <translation type="vanished">Jen Android: šířka plovoucího okna.</translation>
     </message>
     <message>
         <source>Floating Window Height:</source>
@@ -6544,7 +6544,7 @@ Povolit QZ tuto hodnotu měnit?
     </message>
     <message>
         <source>Android Only: height of the floating window.</source>
-        <translation>Jen Android: výška plovoucího okna.</translation>
+        <translation type="vanished">Jen Android: výška plovoucího okna.</translation>
     </message>
     <message>
         <source>Floating Window % Transparency:</source>
@@ -7740,6 +7740,14 @@ Zadejte ho níže:</translation>
     <message>
         <source>Append the Virtual Tag to the Strava Activity</source>
         <translation>Přidat k aktivitě Strava štítek virtuální aktivity</translation>
+    </message>
+    <message>
+        <source>Android Only: width of the floating window in dp (density-independent pixels). Default is 370.</source>
+        <translation>Jen Android: šířka plovoucího okna v dp (pixely nezávislé na hustotě). Výchozí: 370.</translation>
+    </message>
+    <message>
+        <source>Android Only: height of the floating window in dp (density-independent pixels). Default is 210.</source>
+        <translation>Jen Android: výška plovoucího okna v dp (pixely nezávislé na hustotě). Výchozí: 210.</translation>
     </message>
     <message>
         <source>Strava Treadmill Tag</source>

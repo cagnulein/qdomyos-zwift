@@ -3606,6 +3606,15 @@ class QZSettings {
     static const QString proform_treadmill_generic;
     static constexpr bool default_proform_treadmill_generic = false;
 
+    // Android floating window size in dp (density-independent pixels). They replace floating_width and
+    // floating_height, which Android reads as physical pixels and older versions still read: on the first
+    // start of a version with these, a customized old value is converted once (homeform::migrateFloatingSize())
+    static const QString floating_width_v2;
+    static constexpr int default_floating_width_v2 = 370;
+
+    static const QString floating_height_v2;
+    static constexpr int default_floating_height_v2 = 210;
+
     /**
      * @brief Write the QSettings values using the constants from this namespace.
      * @param showDefaults Optionally indicates if the default should be shown with the key.
