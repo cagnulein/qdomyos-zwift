@@ -62,7 +62,9 @@ On Android, use **Open Train Program > Other folders** to select an XML file in 
 
 ## How do I show the remaining time and next workout interval on the QZ dashboard?
 
-In **QZ Settings > Tiles Options**, enable **Remaining Time/Row** and **Next Rows**. The first shows the time left in the current training step; the second previews the upcoming step and its available target and duration.
+In **QZ Settings > Tiles Options**, enable **Remaining Time/Row** (displayed as **Time to Next** on the dashboard in current builds) and **Next Rows**. The first shows the time left in the current training step; the second previews the upcoming step and its available target and duration.
+
+To skip the rest of the warm-up or current interval during an active time-based training program, press **+** on the Time to Next tile. Press **−** to return to the previous row where available. QZ's current handlers advance by the remaining row time or call the previous-row function, respectively. Be prepared for the next programmed speed, incline or resistance before pressing these buttons; on a treadmill, use the physical safety stop if necessary. This is code-verified functionality; the ZIPRO user's interval-skipping test had not yet been confirmed.
 
 These tiles are implemented in QZ's current tile settings and training-program display code. The support user had not yet confirmed trying them.
 
