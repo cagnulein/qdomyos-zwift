@@ -8,18 +8,19 @@
 - Whether QZ elapsed time and distance advanced during the activity.
 - Whether the QZ Play and Stop buttons were used, or only the machine's physical controls.
 - Whether the session is missing from QZ history, the external service, or both.
-- Whether QZ remained in the foreground with the screen awake.
+- Whether QZ remained in the foreground with the screen awake. If the live distance at Stop is correct but the uploaded activity is truncated, report the final live distance/time, the local history distance/time and the receiving activity distance/time for the same workout. Note approximate times when QZ was backgrounded or the screen was locked.
 
 ### If still unclear
 
 - Run a short session, starting and stopping the workout inside QZ.
-- Check QZ history before testing external uploads.
+- Check QZ history before testing external uploads. If the local and receiving summaries differ, inspect the original QZ FIT (including backup if present), its record timestamps, elapsed time and final cumulative distance; compare the receiving-service export if available.
+- If the recording appears to stop during app switching on iOS, compare a short foreground session with a separately labeled session containing a deliberate app switch, using the same build and settings. Report the installed build and iOS Background Keep Alive state if available; use the [iOS FAQ](../faq/ios.md) for supported background-mode setup. Do not assume the background feature fixes recording merely because it supports a continuing virtual connection.
 - Provide a QZ debug log with the approximate start and stop times.
 
 ### Why it matters
 
 - Live telemetry is not proof that a workout was recorded and finalized.
-- Distinguishing local history from external upload failures isolates the affected step.
+- Distinguishing local history from external upload failures isolates the affected step. A reviewed treadmill report described a correct final live distance but only a fraction of that distance/time in the uploaded activity. App switching was suspected, but the original recording and controlled comparison were still required to establish the cause.
 
 ## Running cadence looks correct in QZ but is doubled in Garmin Connect
 
