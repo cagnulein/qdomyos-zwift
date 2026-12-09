@@ -55,22 +55,23 @@
 - Exact machine model, Bluetooth name, and firmware revision if available.
 - QZ version and screenshots of relevant machine-specific and generic FTMS settings.
 - Screenshot **Advanced Settings > Manual Device** with its exact selected device or connection mode; confirm it matches the actual machine rather than an unrelated Wi-Fi or other protocol option.
-- On Android, whether **Garmin Options > ANT Bike Garmin** is enabled, particularly when a supported FTMS bike is detected but power and cadence remain zero.
-- Identify which QZ metrics update during a short workout.
+- On Android **and iOS**, whether **Garmin Options > ANT Bike Garmin** is enabled, particularly when a supported Bluetooth bike is detected but power and cadence remain zero. Distinguish this setting from a Garmin Connect account linked for completed-workout uploads or a Garmin watch used only as a heart-rate source.
+- Identify which QZ metrics update during a short workout. If speed, cadence and watts stay at zero, separately report whether physical resistance responds to QZ's manual controls and whether the workout clock or loaded GPX route advances.
 
 ### If still unclear
 
 - Capture a short QZ debug log after restarting QZ.
 - Identify which device handler QZ selected for the machine.
+- If the physical bike still responds to manual resistance but supplies zero motion metrics, repeat a brief QZ-only test without a GPX route. If the symptom persists, close QZ on all hosts and compare a manufacturer-app free ride, checking speed/cadence/power on the same machine. Record the result before proposing a sensor replacement or another route test.
 - Compare only one setting change at a time, restarting between tests. If Manual Device is set to an unrelated connection mode, select the matching machine, restart QZ, and check live metrics before opening another training app.
 - If ANT Bike Garmin is enabled, run a short QZ-only pedaling test with that option disabled and QZ restarted, keeping the selected bike and other settings unchanged. Report whether live power and cadence appear. See the [bike troubleshooting FAQ](../faq/bike-troubleshooting.md) for the known configuration check.
 
 ### Why it matters
 
-- A successful Bluetooth connection does not guarantee that the correct protocol handler was selected.
+- A successful Bluetooth connection does not guarantee that the correct protocol handler was selected. A reviewed bike case supplied zero motion metrics on two phones even after power-cycling, while manual resistance still worked. A stalled GPX route was therefore not sufficient evidence of a route-parser fault; independent manufacturer-app telemetry was still needed to distinguish a machine-side problem from QZ initialization.
 - In a confirmed case, selecting an unrelated Wi-Fi mode under Manual Device prevented bike metrics; choosing the matching bike mode restored the data. Recording the exact selected value is more useful than knowing only that a manual device was configured.
 - Conflicting model-specific and generic settings can route a device to an unsuitable parser.
-- A confirmed Android FTMS bike case recovered its metrics after disabling ANT Bike Garmin; collecting that option value helps distinguish a settings interaction from a missing Bluetooth advertisement.
+- Confirmed Bluetooth bike cases on both Android and iOS recovered their metrics after disabling ANT Bike Garmin. Collecting that option value helps distinguish an unintended device-selection path from a missing Bluetooth advertisement; linking Garmin Connect alone does not mean that ANT Bike Garmin is needed.
 
 ## BLE device advertises FTMS but QZ connects without usable metrics
 
@@ -162,12 +163,14 @@
 
 - Verify the exact QZ build first, especially if support provided a TestFlight build; send a new log captured **after** installing that build.
 - Capture a short debug log covering console discovery, the profile/login handshake, and the beginning of a workout. Report whether the console itself entered the logged-in workout state.
+- If a Life Fitness **bike** with a similar console/name is routed to a treadmill handler, include the actual selected QZ device class and the connected FTMS characteristic list: Indoor Bike Data (`0x2AD2`) versus Treadmill Data (`0x2ACD`), and whether a standard Control Point exists. Preserve the order of guest-login notifications and the first subsequent initialization error, with tokens and identifiers removed. Do not equate a console login response with a working telemetry parser.
 - Compare guest and account login only when the specific console and QZ build support those modes; change one mode at a time and restart QZ.
 
 ### Why it matters
 
 - On the supported Life Fitness login-based treadmill path, Bluetooth discovery and audio/HR pairing do not establish an authenticated workout session. Telemetry may be unavailable until the console's profile exchange completes.
 - Distinguishing an incomplete login handshake from a failed FTMS data parser prevents troubleshooting the wrong layer. A production-build log also cannot validate a handshake change present only in a test build.
+- A reviewed SE3HD bike test reached the guest-profile response but still failed FTMS initialization in the treadmill handler. The observed characteristic types and handler selection make classification a separate diagnostic checkpoint; a working bike parser was not established by that test.
 - This is model-specific: see the [Life Fitness protocol scope](../../src/devices/lifefitnesstreadmill/LIFE_FITNESS_95T_PROTOCOL.md); do not assume every Life Fitness console requires the same exchange.
 
 ## Android Bluetooth scan finds no devices, not even the expected trainer
@@ -250,3 +253,22 @@
 - Android system Bluetooth pairing and BLE GATT connections are different paths. A Classic/SPP device can be discovered successfully but fail when a BLE/FTMS handler is selected; a BLE connection error alone does not establish a faulty radio or an FTMS protocol defect.
 - A Classic discovery event with no subsequent connection attempt can instead indicate that the device name does not match the selected Classic handler. The complete Bluetooth name and driver selection distinguish these failure stages.
 - The first high-value comparison is **protocol/handler selection**, not third-party pairing or rowing metric parsing. Collecting one controlled discovery log is more informative than repeated full workouts.
+
+## A shared gym machine is visible only in certain console or app states
+
+### Provide first
+
+- Exact commercial machine/console model, advertised Bluetooth name and QZ build/platform. In a gym, report other nearby equipment types and names when they can be identified.
+- State whether the manufacturer's app has an active session, whether the console is on its connection/pairing screen, and whether any console indicator shows a successful connection.
+- With QZ closed, report whether the intended machine is visible in a BLE scan. If it is visible, include its advertisement and, when permitted, the connected GATT service list; note the console state at the time of each observation.
+
+### If still unclear
+
+- With permission to use the equipment, compare discovery after ending your own manufacturer-app session, closing that app and returning the console to its connection screen. Disconnect the scanner before starting QZ. Do not interrupt other people's sessions or change shared equipment configuration.
+- If the nearby devices have similar names or no name, compare their discovered service types (for example, Cycling Power versus Treadmill Data) against the intended machine rather than relying on signal strength alone.
+- Collect one QZ-only debug log from discovery through active movement and compare live metrics with the intended console. Test existing QZ controls separately only after telemetry is stable; do not manually write proprietary characteristics as a first check.
+
+### Why it matters
+
+- In a confirmed gym-machine comparison, the bike disappeared during an active manufacturer-app session but became discoverable and supplied live telemetry once its console returned to the connection screen.
+- Nearby treadmills exposed a different service set and were not alternative interfaces of that bike. Capturing console state and device identity avoids investigating the wrong protocol or assuming that working telemetry also proves control support.

@@ -48,6 +48,8 @@ class TemplateInfoSenderBuilder : public QObject {
     void Pause();
     void Stop();
     void autoResistance();
+    // a chart page (chartjs/chartfullscreen.js) spread a chart over the page or put it back
+    void chartFullscreenChanged(bool fullscreen);
 
   private:
     bool validFileTemplateType(const QString &tp) const;
@@ -68,6 +70,7 @@ class TemplateInfoSenderBuilder : public QObject {
     void load(const QString &idInfo, const QStringList &folders);
     static QHash<QString, TemplateInfoSenderBuilder *> instanceMap;
     QHash<QString, TemplateInfoSender *> templateInfoMap;
+    QByteArray lastWebTheme;
     TemplateInfoSender *newTemplate(const QString &id, const QString &tp, const QString &dataTempl);
     QHash<QString, QString> templateFilesList;
     void onSetSettings(const QJsonValue &msgContent, TemplateInfoSender *tempSender);
@@ -95,6 +98,7 @@ class TemplateInfoSenderBuilder : public QObject {
     void onPelotonAbortWorkout(const QJsonValue &msgContent, TemplateInfoSender *tempSender);
     void onFloatingClose(const QJsonValue &msgContent, TemplateInfoSender *tempSender);
     void onAutoresistance(const QJsonValue &msgContent, TemplateInfoSender *tempSender);
+    void onChartFullscreen(const QJsonValue &msgContent, TemplateInfoSender *tempSender);
     void onSaveTrainingProgram(const QJsonValue &msgContent, TemplateInfoSender *tempSender);
     void onPasteTrainingProgramFromClipboard(const QJsonValue &msgContent, TemplateInfoSender *tempSender);
     void onDeleteTrainingProgram(const QJsonValue &msgContent, TemplateInfoSender *tempSender);
@@ -107,6 +111,8 @@ class TemplateInfoSenderBuilder : public QObject {
     void onWorkoutEditorEnv(TemplateInfoSender *tempSender);
     void onWorkoutEditorStart(const QJsonValue &msgContent, TemplateInfoSender *tempSender);
     void onWebTranslations(TemplateInfoSender *tempSender);
+    void onGetTheme(TemplateInfoSender *tempSender);
+    static QJsonValue webTheme();
     void onAppendActivityDescription(const QJsonValue &msgContent, TemplateInfoSender *tempSender);
     void onGetSessionArray(const QJsonValue &msgContent, TemplateInfoSender *tempSender);
     void onGetPreviewSessionArray(TemplateInfoSender *tempSender);
@@ -122,11 +128,13 @@ class TemplateInfoSenderBuilder : public QObject {
   private slots:
     void onUpdateTimeout();
     void onDataReceived(const QByteArray &data);
+    void onWebThemeChanged();
   public slots:
     void onWorkoutNameChanged(QString name) { workoutName = name; }
     void onWorkoutStartDate(QString name) { workoutStartDate = name; }
     void onInstructorName(QString name) { instructorName = name; }
     void workoutEventStateChanged(bluetoothdevice::WORKOUT_EVENT_STATE state);
+    void followWebTheme(QObject *ui);
 };
 
 #endif // TEMPLATEINFOSENDERBUILDER_H

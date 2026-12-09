@@ -82,3 +82,59 @@
 - A Bluetooth sensor being visible is different from QZ selecting a primary bike source and creating workout tiles.
 - In a confirmed comparison, the cadence-only configuration produced working tiles while the two-sensor setup did not. Comparing the primary-source settings before investigating calculated speed or power isolates a discovery/configuration conflict.
 - A sleeping sensor can mimic a configuration problem; checking advertising first avoids interpreting missing data as an unsupported combination.
+
+## Cadence is correct in QZ, but missing or intermittent in a receiving app
+
+### Provide first
+
+- Exact machine model, QZ build/platform, receiving app and version/OS, and which devices run each application. State whether QZ runs on the machine console or on a separate host.
+- While pedaling steadily, report the simultaneous cadence in QZ and the receiving app, including whether power and automatic resistance still work. Distinguish an always-zero cadence from brief nonzero values followed by drops.
+- Provide the receiving app's pairing roles, particularly the selected cadence source. State whether it is paired to the QZ virtual trainer or directly to the physical machine.
+
+### If still unclear
+
+- Re-pair the intended QZ virtual trainer and repeat a short steady-pedaling-to-stop test without changing cadence gains or physical-device settings.
+- If another compatible receiving app is already available, compare it in a separate session using the same QZ build, virtual profile and host. Record whether cadence works there and returns to zero on stopping. Note any difference in receiving-device platform; do not assume the comparison isolates the app alone.
+- Provide a QZ debug log spanning the same steady-to-idle sequence. If support needs protocol-level evidence, compare outgoing cadence/crank revolution counts and event timestamps, not only the incoming cadence tile.
+
+### Why it matters
+
+- Correct QZ cadence does not establish that the outgoing revolution counters and event timing are valid or that the receiving app interprets them correctly.
+- In a confirmed comparison, QZ showed correct cadence, one receiving app showed intermittent or missing cadence, and another displayed it correctly. This narrows the issue to the downstream interoperability path without proving which implementation is responsible.
+
+## A running footpod connects but does not deliver cadence notifications
+
+### Provide first
+
+- Footpod model, QZ build/platform, and the selected QZ cadence source. Report whether the pod is discovered, connected, and supplying live cadence in QZ, and whether an independent watch or app receives cadence.
+- State whether the watch or another app may already be connected to the pod, and whether the pod was awake and moving before QZ connected.
+- If a scanner capture is already available, include the connected Running Speed and Cadence service (`0x1814`), Measurement characteristic (`0x2A53`) and whether notifications arrive while moving.
+
+### If still unclear
+
+- With the same phone/tablet used for QZ, close QZ and competing apps, temporarily disconnect the watch from the pod, and walk safely on level ground without the treadmill. Connect the awake pod to the BLE scanner, enable Measurement notifications once, and continue walking for about 60 seconds. Record whether nonzero samples arrive.
+- Only if no samples arrive, keep walking and toggle that characteristic's notifications off/on once without disconnecting the pod; observe for another minute. Preserve the scanner log with the timing of movement, both subscription attempts and first data. Disconnect the scanner before retesting QZ.
+- Repeat an apparent second-subscription dependency to establish reproducibility before suggesting a driver change. Restore the watch connection afterward.
+
+### Why it matters
+
+- Service discovery, notification subscription and receipt of nonzero samples while moving are separate checkpoints. A reviewed footpod capture showed samples after the subscription was toggled, but the tester could not confirm whether movement had begun before the first subscription. The comparison separates wake/movement timing from a possible subscription issue; it does not establish that QZ needs to subscribe twice.
+- If an exercise machine gives electric shocks, unexpectedly loses power, or shows another electrical fault, stop using it and have it inspected by qualified service personnel. Do not reproduce an electrical fault to collect Bluetooth or crash evidence; a footpod-only test can be done independently on the ground.
+
+## A footpod supplies cadence, but steps continue accumulating while stationary
+
+### Provide first
+
+- Exact footpod model, QZ build/platform and treadmill model. Report whether the pod is selected under Cadence Sensor or Power Sensor Options, including any sensor-as-treadmill, speed-source and cadence-source selections.
+- Compare QZ speed, cadence, Step Count and stride length while walking steadily and after stopping. Note whether the treadmill is also stopped and whether the count continues despite no actual steps.
+- State whether a watch is supplying heart rate or steps and whether the completed workout displays a different count in the receiving health service.
+
+### If still unclear
+
+- If the pod is supported by both integrations, compare separate short sessions using only one sensor selection at a time, keeping treadmill and other sources unchanged. Restart QZ between tests and record the actual selected source in each log. Do not select the same sensor twice.
+- Record the initial and final step counts, a brief stationary period, and stride-length readings with their units. Provide the original FIT or health summary only if the remaining issue concerns export rather than live counting.
+
+### Why it matters
+
+- Cadence-derived estimates and directly received sensor samples can follow different paths. A correct session total does not establish that the instantaneous stride length is correct.
+- In a reviewed BTC-1 comparison, steps continued accumulating at rest with the cadence-sensor selection; the power-sensor selection stopped counting correctly at rest and the workout was recorded in Samsung Health. Intermittently high stride-length values remained unexplained. This is a source-selection comparison, not a universal recommendation for every footpod.

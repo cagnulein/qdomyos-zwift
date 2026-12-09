@@ -22,7 +22,7 @@ ApplicationWindow {
     // getTopPadding()/getBottomPadding(), and the status bar stays
     // (AndroidStatusBar.setSystemBarsColor). Qt 6.9+ does this itself with
     // Qt::ExpandedClientAreaHint and QWindow::safeAreaMargins(), none of it in Qt 5.15
-    visibility: Qt.platform.os === "ios" && settings.ui_modern ? Window.FullScreen : Qt.WindowFullScreen
+    visibility: Qt.platform.os === "ios" && uiLookSettings.ui_modern ? Window.FullScreen : Qt.WindowFullScreen
     visible: true
 	 objectName: "stack"
     title: Qt.platform.os === "ios" ? "" : qsTr("qDomyos-Zwift")
@@ -102,14 +102,14 @@ ApplicationWindow {
         if (Qt.platform.os === "ios") return iosInsetLeft();
         if (Qt.platform.os !== "android" || AndroidStatusBar.apiLevel < 31) return 0;
         return (Screen.orientation === Qt.LandscapeOrientation || Screen.orientation === Qt.InvertedLandscapeOrientation) ?
-               (settings.android_landscape_cutout_margin ? AndroidStatusBar.leftInset : AndroidStatusBar.systemBarLeftInset) : 0;
+               (cutoutMarginSettings.android_landscape_cutout_margin ? AndroidStatusBar.leftInset : AndroidStatusBar.systemBarLeftInset) : 0;
     }
 
     function getRightPadding() {
         if (Qt.platform.os === "ios") return iosInsetRight();
         if (Qt.platform.os !== "android" || AndroidStatusBar.apiLevel < 31) return 0;
         return (Screen.orientation === Qt.LandscapeOrientation || Screen.orientation === Qt.InvertedLandscapeOrientation) ?
-               (settings.android_landscape_cutout_margin ? AndroidStatusBar.rightInset : AndroidStatusBar.systemBarRightInset) : 0;
+               (cutoutMarginSettings.android_landscape_cutout_margin ? AndroidStatusBar.rightInset : AndroidStatusBar.systemBarRightInset) : 0;
     }
 
     // Side margin for text, after the Material 3 window margins (16 on compact windows
@@ -192,6 +192,15 @@ ApplicationWindow {
     signal restoreSettings()
     signal saveProfile(string profilename)
     signal restart()
+
+    // The profile in use, for the drawer and the profiles page: from C++ (homeform.profileName), which
+    // raises its change on Save, "+", Load and Enter. The Settings copy below reads the store only once,
+    // when it is made, so it kept the old name until a restart. rootItem comes after the window is made
+    readonly property string currentProfileName: rootReady ? rootItem.profileName : settings.profile_name
+    // The same name for the drawer text: one line, with no spaces at the ends. A line break stored at the
+    // end of the name made the label two lines high, and the name sat half a line above the middle of the
+    // profile chip. The profiles page still compares with currentProfileName, the name as stored
+    readonly property string currentProfileLabel: currentProfileName.split("\r\n").join(" ").split("\r").join(" ").split("\n").join(" ").trim()
     // Sent by the settings page when a key of the home page copy changes (Home.qml)
     signal tileSettingChanged(string key, var value)
     // Sent by the home page each time it reads the state of the Bluetooth search (once a second): the
@@ -202,6 +211,8 @@ ApplicationWindow {
     signal keyMediaPrevious()
     signal keyMediaNext()
     signal floatingOpen()
+    // the theme of the floating window changed (ui.floatingTheme): homeform opens an open window again
+    signal floatingRestyle()
     signal openFloatingWindowBrowser();
     signal strava_upload_file_prepare();
 
@@ -231,8 +242,6 @@ ApplicationWindow {
         property string profile_name: "default"        
         property string theme_status_bar_background_color: "#800080"
         property bool volume_change_gears: false
-        property string peloton_username: "username"
-        property string peloton_password: "password"
 
         property bool gym_mode: false
 
@@ -302,27 +311,42 @@ ApplicationWindow {
         property string shortcut_lap: ""
         property string shortcut_start_stop: ""
         property string shortcut_stop: ""
-        property bool android_landscape_cutout_margin: true
-        property bool android_landscape_cutout_prompt_shown: false
+    }
+
+    // The keys the window writes itself sit in copies of their own, like the one of profiles.qml.
+    // A change of any property makes Qt.labs.settings write every property of its copy, and the
+    // copy above holds what was read at start: with these keys in it, a write here put back the
+    // old values of the settings changed on the settings page since then (gym mode, shortcuts)
+    Settings {
+        id: textScaleSettings
+        Component.onCompleted: retakeSettingsSnapshot(textScaleSettings)
+        // the settings page writes both through setTextScaleOption too, so one is not stale when
+        // the other is written (a profile loaded from C++ asks for a restart anyway)
         property int ui_text_scale: 100
         property bool ui_text_scale_system: true
+    }
+    Settings {
+        id: uiLookSettings
+        Component.onCompleted: retakeSettingsSnapshot(uiLookSettings)
+        // written by ui.setOption(): the settings page (Appearance, Theme, Accent, the switch of
+        // the modern look) and Yes in the question about the modern look
         property bool ui_modern: false
         property string ui_theme: "graphite"
         property string ui_accent: "violet"
         property string ui_theme_mode: "auto"
     }
 
-    // Modern look (settings.ui_modern, off by default), switched in Settings > General UI
+    // Modern look (ui_modern, off by default), switched in Settings > General UI
     // Options. Pages and Ui* components read the palette
     // and the text sizes through window.ui; with ui.modern off every page keeps its classic look,
     // and nothing here asks the system for its theme
     readonly property QtObject ui: QtObject {
-        readonly property bool modern: settings.ui_modern
+        readonly property bool modern: uiLookSettings.ui_modern
 
         // Appearance: "auto" follows the night mode of the phone (dark on Android before 10 and
         // iOS before 13, which have no dark theme), "dark" and "light" are fixed. The classic look
         // is always dark.
-        readonly property string themeMode: settings.ui_theme_mode
+        readonly property string themeMode: uiLookSettings.ui_theme_mode
         property bool systemDark: true
         readonly property bool dark: !modern || themeMode === "dark" || (themeMode !== "light" && systemDark)
 
@@ -357,8 +381,8 @@ ApplicationWindow {
             "violet": "#6444BE", "blue": "#1B59B3", "teal": "#00675B",
             "green": "#26682A", "orange": "#984200", "pink": "#A32C62"
         })
-        readonly property var t: dark ? (themes[settings.ui_theme] || themes["graphite"])
-                                      : (lightThemes[settings.ui_theme] || lightThemes["graphite"])
+        readonly property var t: dark ? (themes[uiLookSettings.ui_theme] || themes["graphite"])
+                                      : (lightThemes[uiLookSettings.ui_theme] || lightThemes["graphite"])
         readonly property var a: dark ? accents : lightAccents
 
         // The system is asked only while the modern look is on
@@ -380,12 +404,14 @@ ApplicationWindow {
         // dark page and a dark one on a light page
         readonly property color inverseSurface: t.inverseSurface
         readonly property color inverseText: t.inverseText
-        readonly property color accent: a[settings.ui_accent] || a["violet"]
+        readonly property color accent: a[uiLookSettings.ui_accent] || a["violet"]
         // the name of the accent: UiButton.inverse takes the one of the opposite theme
-        readonly property string accentName: settings.ui_accent
+        readonly property string accentName: uiLookSettings.ui_accent
         readonly property color accentInk: dark ? "#12101A" : "#FFFFFF"
         readonly property color danger: dark ? "#FF8A80" : "#C62828"
         readonly property color ok: dark ? "#7EDC8A" : "#2E7D32"
+        // Mark drawn on a danger-coloured badge ("!")
+        readonly property color dangerInk: dark ? "#000000" : "#FFFFFF"
         // Notes that ask for attention but are not errors: the orange pair of the accents above
         readonly property color warning: dark ? "#FFB36B" : "#984200"
         // Mark drawn on a warning-coloured badge ("!")
@@ -435,7 +461,7 @@ ApplicationWindow {
         // The app font (12 on the emulator, not the Material 14): labels, fields, buttons, lists
         readonly property int fontBase: fontPx(window.appFontPx)
 
-        readonly property string themeName: settings.ui_theme
+        readonly property string themeName: uiLookSettings.ui_theme
 
         function alpha(c, a) { return Qt.rgba(c.r, c.g, c.b, a) }
         // A title without its emoji ("Maps 🗺️", "Video 🎥"): Qt 5 on Android draws no colour emoji
@@ -475,11 +501,11 @@ ApplicationWindow {
         // The settings page has its own Settings object, which the window's does not hear
         // about until a restart: it writes through here, so the look changes at once
         function setOption(key, value) {
-            settings[key] = value
+            uiLookSettings[key] = value
         }
         // ...and reads through here ("Changed" and the cards of the settings search): the copy of
         // the window is the one that applies the look
-        function option(key) { return settings[key] }
+        function option(key) { return uiLookSettings[key] }
         // Zone colours of the tiles are made for a dark page: darker ones on a light page
         function zoneInk(c) { return dark ? c : Qt.darker(c, 1.7) }
 
@@ -517,6 +543,37 @@ ApplicationWindow {
         function webThemeScript() {
             return "window.qzApplyTheme && window.qzApplyTheme(" + JSON.stringify(webTheme) + ")"
         }
+        // The theme of the Android floating window (floating.htm, hfloating.htm) as a URL fragment, read by
+        // homeform::floatingOpen(); "" in the classic look. Always the dark palette of the chosen theme and
+        // accent: the window lies over the video of another app, whatever the theme of QZ.
+        function floatingThemeFragment() {
+            if (!modern)
+                return ""
+            var d = themes[uiLookSettings.ui_theme] || themes["graphite"]
+            var theme = {
+                modern: "1",
+                dark: "1",
+                bg: d.bg,
+                surface: d.surface,
+                surfaceHigh: d.surfaceHigh,
+                surfaceHighest: d.surfaceHighest,
+                outline: d.outline,
+                text: d.textMain,
+                muted: d.textMuted,
+                accent: accents[uiLookSettings.ui_accent] || accents["violet"],
+                // the dark values of accentInk and danger above
+                accentInk: "#12101A",
+                danger: "#FF8A80"
+            }
+            var parts = []
+            for (var key in theme)
+                parts.push(key + "=" + encodeURIComponent(theme[key]))
+            return "#" + parts.join("&")
+        }
+        // The same, as a property: a change of theme, accent or look while the floating window is open
+        // reopens it with the new one (homeform::floatingRestyle()), as the page reads it only when it opens
+        readonly property string floatingTheme: floatingThemeFragment()
+        onFloatingThemeChanged: window.floatingRestyle()
     }
 
     // Classic look: undefined resets them to the style (qtquickcontrols2.conf), as without these lines
@@ -552,6 +609,23 @@ ApplicationWindow {
         function onDarkChanged() { window.applySystemBars() }
         function onModernChanged() { window.applySystemBars() }
     }
+    Settings {
+        id: pelotonLoginSettings
+        Component.onCompleted: retakeSettingsSnapshot(pelotonLoginSettings)
+        // written together, by the Peloton authentication question
+        property string peloton_username: "username"
+        property string peloton_password: "password"
+    }
+    // The two cutout keys apart: the flag is written while the margin may have been changed on
+    // the settings page, which this copy does not know of
+    Settings {
+        id: cutoutMarginSettings
+        property bool android_landscape_cutout_margin: true
+    }
+    Settings {
+        id: cutoutPromptSettings
+        property bool android_landscape_cutout_prompt_shown: false
+    }
 
     // Text size of the app (not the tiles, they follow ui_zoom). On Android and iOS it follows the
     // system text size by default, capped so the fixed-height rows still fit; otherwise ui_text_scale.
@@ -560,9 +634,9 @@ ApplicationWindow {
     readonly property bool systemTextScaleAvailable: Qt.platform.os === "android" || Qt.platform.os === "ios"
     readonly property real systemTextScaleCap: 1.5
     property real systemTextScale: AndroidStatusBar.systemFontScale()
-    readonly property real textScale: systemTextScaleAvailable && settings.ui_text_scale_system
+    readonly property real textScale: systemTextScaleAvailable && textScaleSettings.ui_text_scale_system
         ? Math.max(0.8, Math.min(systemTextScaleCap, systemTextScale))
-        : Math.max(0.8, Math.min(1.7, settings.ui_text_scale / 100))
+        : Math.max(0.8, Math.min(1.7, textScaleSettings.ui_text_scale / 100))
     // At 100 % every size stays exactly as before
     function fontPx(base) { return textScale === 1 ? base : Math.round(base * textScale) }
     // On iOS the app font is not the one of the controls: Qt gives it the size of the body text,
@@ -618,7 +692,7 @@ ApplicationWindow {
     // The settings page has its own Settings object, which this one does not hear about until a
     // restart: the text size options are written through here, so the size changes at once
     function setTextScaleOption(key, value) {
-        settings[key] = value
+        textScaleSettings[key] = value
     }
     // The system text size is changed in the phone settings, while QZ is in the background
     Connections {
@@ -751,6 +825,8 @@ ApplicationWindow {
                 window.lapPromptText = rootItem.toastRequested;
                 window.lapPromptVisible = true;
                 lapPromptAutoClose.restart();
+                // the lap prompt is drawn by QML only, like a toast (ToastManager.show())
+                rootItem.announceForAccessibility(rootItem.toastRequested);
             } else {
                 toast.show(rootItem.toastRequested);
             }
@@ -812,11 +888,18 @@ ApplicationWindow {
                 stackView.currentItem &&
                 typeof stackView.currentItem.profileSaveReminderNeeded === "function" &&
                 stackView.currentItem.profileSaveReminderNeeded()
-        var activeProfileName = settings.profile_name
+        var activeProfileName = currentProfileName
 
         if(window.settings_restart_to_apply === true) {
             window.settings_restart_to_apply = false;
-            popupRestartApp.visible = true;
+            // Not when the settings are back as they were at the opening of the settings page (a
+            // setting switched on and off again). That page may be under the current one (Tiles
+            // Options...): those pages change the same settings
+            var settingsPage = stackView.find(function(item) {
+                return typeof item.settingsChangedSinceOpen === "function"
+            })
+            if (settingsPage === null || settingsPage.settingsChangedSinceOpen())
+                popupRestartApp.visible = true;
         }
 
         stackView.pop()
@@ -845,6 +928,15 @@ ApplicationWindow {
             close.accepted = false
             return
         }
+        // Home page with the tiles unlocked (the edit mode of the modern look): back leaves that
+        // mode as the lock button (Done) does, it does not offer to exit. The tile changes are
+        // already saved. Not in navigateBack: it is one page back and returns false when there is
+        // no page to go back to; the lock is a state of the home page, so it is checked here
+        if (window.lockTiles) {
+            close.accepted = false
+            toolButtonLockTiles.clicked()
+            return
+        }
         if (backToExitTimer.running) {
             return  // second press within the interval: let the app close
         }
@@ -870,8 +962,8 @@ ApplicationWindow {
            informativeText: qsTr("Peloton has moved to a new authentication system. Username and password are no longer required.\n\nWould you like to switch to the new authentication method now?")
            buttons: (MessageDialog.Yes | MessageDialog.No)
            onYesClicked: {
-               settings.peloton_username = "username"
-               settings.peloton_password = "password"
+               pelotonLoginSettings.peloton_username = "username"
+               pelotonLoginSettings.peloton_password = "password"
                stackView.push("WebPelotonAuth.qml")
                peloton_connect_clicked()
            }
@@ -885,7 +977,7 @@ ApplicationWindow {
        running: true
        repeat: false
        onTriggered: {
-           if (settings.peloton_password !== "password") {
+           if (pelotonLoginSettings.peloton_password !== "password") {
                popupPelotonAuth.visible = true
            }
        }
@@ -1221,16 +1313,27 @@ ApplicationWindow {
     // the content go under the cutout instead. The delay lets the rotation settle first.
     readonly property bool landscapeCutoutPromptDue: Qt.platform.os === "android" && AndroidStatusBar.apiLevel >= 31 &&
         (Screen.orientation === Qt.LandscapeOrientation || Screen.orientation === Qt.InvertedLandscapeOrientation) &&
-        settings.android_landscape_cutout_margin && !settings.android_landscape_cutout_prompt_shown &&
+        cutoutMarginSettings.android_landscape_cutout_margin && !cutoutPromptSettings.android_landscape_cutout_prompt_shown &&
         // the cutout safe inset also covers curved (waterfall) edges, which are not a camera
         (AndroidStatusBar.leftInset > Math.max(AndroidStatusBar.systemBarLeftInset, AndroidStatusBar.waterfallLeftInset) ||
          AndroidStatusBar.rightInset > Math.max(AndroidStatusBar.systemBarRightInset, AndroidStatusBar.waterfallRightInset))
+    // The settings page keeps both cutout keys in its own copy, read when it opened, and its next
+    // write would put back what it read: the question waits until that page is closed
+    readonly property bool settingsPageInStack: stackView.depth > 1 &&
+        stackView.find(function(item) { return typeof item.showSettingsSearch === "function" }) !== null
 
     Timer {
         interval: 5000
-        running: window.landscapeCutoutPromptDue
+        running: window.landscapeCutoutPromptDue && !window.settingsPageInStack
         onTriggered: {
-            settings.android_landscape_cutout_prompt_shown = true
+            // the margin may have been switched off on the settings page since this copy read it:
+            // then take that value and do not ask (read back as a bool, or "false" from the file)
+            var margin = cutoutMarginSettings.value("android_landscape_cutout_margin", true)
+            if (margin === false || margin === "false") {
+                cutoutMarginSettings.android_landscape_cutout_margin = false
+                return
+            }
+            cutoutPromptSettings.android_landscape_cutout_prompt_shown = true
             popupLandscapeCutout.visible = true
         }
     }
@@ -1240,7 +1343,7 @@ ApplicationWindow {
         text: qsTr("Camera Cutout")
         informativeText: qsTr("In landscape, QZ keeps a margin on the camera side so the camera hole does not cover the content.\nDo you want to use the full screen width instead?\n\nYou can change it later in Settings > General UI Options > Keep Content Clear of the Camera Cutout.")
         buttons: (MessageDialog.Yes | MessageDialog.No)
-        onYesClicked: settings.android_landscape_cutout_margin = false
+        onYesClicked: cutoutMarginSettings.android_landscape_cutout_margin = false
         onNoClicked: this.visible = false
         visible: false
     }
@@ -1292,13 +1395,14 @@ ApplicationWindow {
             popupFolderRestore.visible = true
         }
         function onChangeOfdevice() {
-            window.equipmentConnected = window.ui.modern && rootItem.supportDeviceConnected()
+            window.equipmentConnected = rootItem.supportDeviceConnected()
         }
     }
 
-    // Modern look: equipment connected, for the header and the drawer, set by onChangeOfdevice
-    // above. Not rootItem.device: with no equipment its getter flips on every read to blink the
-    // Bluetooth icon of the home page, and one more binding reading it would stop the blinking
+    // Equipment connected, set by onChangeOfdevice above, for both looks: the header, the drawer
+    // and the Bluetooth card of the modern look, the Bluetooth label and the status line of the
+    // classic home page. Not rootItem.device: with no equipment its getter flips on every read to
+    // blink the Bluetooth icon of the home page, and one more binding reading it would stop the blinking
     property bool equipmentConnected: false
 
     // after a reinstall the training programs, GPX routes, settings files and profiles of the
@@ -1324,6 +1428,28 @@ ApplicationWindow {
         visible: false
     }
 
+    // an FS- device that looks like a bike (fitshowtreadmill::serviceScanDone): ask before switching the driver
+    UiMessageDialog {
+        id: popupFitshowBikeQuestion
+        text: qsTr("This FitShow device looks like a bike. Is it a bike?")
+        informativeText: qsTr("Yes: QZ enables \"Fit Plus Bike\" and closes, open it again to connect to it as a bike.\nNo: QZ keeps it as a treadmill and won't ask again (a bike can still be set by hand: \"Fit Plus Bike\" in Fitplus Bike Options).")
+        buttons: (MessageDialog.Yes | MessageDialog.No)
+        onYesClicked: { rootItem.fitshowBikeAnswer(true); Qt.callLater(Qt.quit); }
+        onNoClicked: { rootItem.fitshowBikeAnswer(false); this.visible = false; }
+        visible: false
+    }
+
+    // an FS- device whose advertisement says it is a rower (fitshowtreadmill::serviceScanDone): ask before switching
+    UiMessageDialog {
+        id: popupFitshowRowerQuestion
+        text: qsTr("This FitShow device looks like a rower. Is it a rower?")
+        informativeText: qsTr("Yes: QZ enables \"FitShow Rower\" and closes, open it again to connect to it as a rower.\nNo: QZ keeps it as a treadmill and won't ask again (a rower can still be set by hand: \"FitShow Rower\" in Rower Options).")
+        buttons: (MessageDialog.Yes | MessageDialog.No)
+        onYesClicked: { rootItem.fitshowRowerAnswer(true); Qt.callLater(Qt.quit); }
+        onNoClicked: { rootItem.fitshowRowerAnswer(false); this.visible = false; }
+        visible: false
+    }
+
     Connections {
         target: rootItem
         ignoreUnknownSignals: true
@@ -1331,6 +1457,8 @@ ApplicationWindow {
             popupRestartAppDetected.text = message;
             popupRestartAppDetected.visible = true;
         }
+        function onFitshowBikeQuestionRequested() { popupFitshowBikeQuestion.visible = true; }
+        function onFitshowRowerQuestionRequested() { popupFitshowRowerQuestion.visible = true; }
     }
 
     UiMessageDialog {
@@ -1635,8 +1763,8 @@ ApplicationWindow {
         opacity: window.rootReady ? 1 : 0
         property bool settingsPageActive: stackView.currentItem && typeof stackView.currentItem.showSettingsSearch === "function"
         // The map, video and chart buttons: everywhere in the classic look, on the home page only
-        // in the modern one
-        readonly property bool workoutButtonsShown: !window.ui.modern || stackView.depth === 1
+        // in the modern one, and not in its edit mode of the tiles (Done only)
+        readonly property bool workoutButtonsShown: !window.ui.modern || (stackView.depth === 1 && !window.lockTiles)
         // Modern look: load and save belong to the settings page itself. The pages opened from
         // it (the settings files of the load button among them) kept both, and load could open
         // the list again and again. The profiles page has its own buttons and none of these.
@@ -1655,10 +1783,15 @@ ApplicationWindow {
         // is how much of it has gone up under the status bar. The page never changes size, so the
         // tiles do not move under the finger
         property real barShift: 0
+        // A chart spread over the page shown (ChartJsTest, PreviewChart: chartFullscreen): the toolbar
+        // is gone and the page takes its room as well. Bound to the current page, so a page left with
+        // a spread chart (or a message of it coming late) does not fold the toolbar of the next one
+        readonly property bool folded: !!(stackView.currentItem && stackView.currentItem.chartFullscreen === true)
         // Moving the tiles keeps it shown: the lock button is on the toolbar. So does any other page
         // (the tile grid can still be gliding or snapping under it when one is opened); back on the
         // home page it is where the scroll left it, not over the Start/Stop row
-        readonly property real barHidden: window.lockTiles || stackView.depth > 1 ? 0 : Math.max(0, Math.min(barShift, contentHeight))
+        readonly property real barHidden: folded ? contentHeight
+                                          : window.lockTiles || stackView.depth > 1 ? 0 : Math.max(0, Math.min(barShift, contentHeight))
         // Set, not derived from the style, which counts the height of the background (48) as well
         implicitHeight: getTopPadding()
         // The content keeps its height and slides up with the bar
@@ -1670,11 +1803,12 @@ ApplicationWindow {
         topInset: -barHidden
         bottomInset: barHidden - contentHeight
         // The buttons fade out as the bar goes and are hidden once it is gone, from TalkBack as
-        // well; the background goes then too. Android, modern look: it stays – the status bar is
+        // well; the background goes then too. Folded for a chart it stays under the status bar,
+        // in the colour of the bar. Android, modern look: it stays as well – the status bar is
         // transparent there (applySystemBars), and the tiles would slide under its icons
         contentItem.opacity: 1 - barHidden / contentHeight
         contentItem.visible: barHidden < contentHeight
-        background.visible: barHidden < contentHeight
+        background.visible: folded || barHidden < contentHeight
                             || (window.ui.modern && Qt.platform.os === "android")
 
         // The bar takes the touches on it, as a toolbar the height of its content did: drawn
@@ -1969,20 +2103,63 @@ ApplicationWindow {
 
         ToolButton {
             id: toolButtonLockTiles
+            // Modern look, edit mode of the home page: the lock is a small filled "Done"
+            // button (Material 3, 32 high), the only one on the right, so the way out is in sight
+            readonly property bool editDone: window.ui.modern && window.lockTiles
             // the name says what a tap does, like auto resistance: lockTiles is the move mode
             // ("You can move the tiles!"), so the fixed tiles of the default get "Unlock tiles"
-            Accessible.name: window.ui.modern ? (window.lockTiles ? qsTr("Lock tiles") : qsTr("Unlock tiles")) : text
+            Accessible.name: window.ui.modern ? (window.lockTiles ? qsTr("Done") : qsTr("Unlock tiles")) : text
             icon.source: window.ui.modern ? "" : ( window.lockTiles ? "icons/icons/unlock.png" : "icons/icons/lock.png")
-            UiIcon { anchors.centerIn: parent; width: 24; height: 24; name: (window.lockTiles ? "lock_open" : "lock"); color: window.ui.textMain; visible: window.ui.modern }
-            onClicked: { window.lockTiles = !window.lockTiles; console.log("lock tiles toggled " + window.lockTiles); popuplockTiles.open(); popuplockTilesAutoClose.running = true; }
+            UiIcon { anchors.centerIn: parent; width: 24; height: 24; name: (window.lockTiles ? "lock_open" : "lock"); color: window.ui.textMain; visible: window.ui.modern && !toolButtonLockTiles.editDone }
+            // the ripple circle of the tool button does not fit the pill: the pill shows the press
+            Binding { target: toolButtonLockTiles.background; property: "visible"; value: !toolButtonLockTiles.editDone }
+            Rectangle {
+                id: lockDonePill
+                visible: toolButtonLockTiles.editDone
+                anchors.verticalCenter: parent.verticalCenter
+                // 12 + icon 18 + 8 + text + 16, as the small button of Material 3; it grows with
+                // the text size, the bar stays 48
+                width: 12 + 18 + 8 + lockDoneText.implicitWidth + 16
+                height: Math.max(32, lockDoneText.implicitHeight + 6)
+                radius: height / 2
+                color: toolButtonLockTiles.down ? Qt.tint(window.ui.accent, window.ui.alpha(window.ui.accentInk, 0.10)) : window.ui.accent
+                UiIcon {
+                    x: 12
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 18
+                    height: 18
+                    name: "check"
+                    color: window.ui.accentInk
+                }
+                Text {
+                    id: lockDoneText
+                    x: 12 + 18 + 8
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: qsTr("Done")
+                    color: window.ui.accentInk
+                    font: Qt.font({ family: headerToolbar.font.family, pixelSize: window.ui.fontLabelLarge, weight: Font.Medium,
+                                    hintingPreference: headerToolbar.font.hintingPreference })
+                    Accessible.ignored: true
+                }
+            }
+            onClicked: {
+                window.lockTiles = !window.lockTiles
+                console.log("lock tiles toggled " + window.lockTiles)
+                // Modern look: the edit mode explains itself (the Done button, the size row)
+                if (!window.ui.modern) {
+                    popuplockTiles.open()
+                    popuplockTilesAutoClose.running = true
+                }
+            }
             anchors.right: toolButtonAutoResistance.left
             anchors.verticalCenter: parent.verticalCenter
             // Modern look: the tiles are on the home page only, so is their lock; while the
             // equipment is being searched (rootItem.labelHelp) there are no tiles yet
             visible: window.ui.modern ? stackView.depth === 1 && typeof rootItem !== "undefined" && !rootItem.labelHelp : !toolButtonSaveSettings.visible
             // Modern look: hidden, it leaves no gap. The classic bar keeps the gap: the chart,
-            // maps and video buttons are anchored to it and stay where they always were
-            width: window.ui.modern && !visible ? 0 : implicitWidth
+            // maps and video buttons are anchored to it and stay where they always were.
+            // Done: the pill and 12 to the screen edge
+            width: editDone ? lockDonePill.width + 12 : window.ui.modern && !visible ? 0 : implicitWidth
         }
 
         ToolButton {
@@ -1995,7 +2172,9 @@ ApplicationWindow {
             anchors.verticalCenter: parent.verticalCenter
             // Modern look: a workout control, on the home page only and while the equipment is
             // connected (before that there is no resistance to follow)
+            // Not in the edit mode of the home page: Done is the only button there
             visible: window.ui.modern ? stackView.depth === 1 && typeof rootItem !== "undefined" && !rootItem.labelHelp && window.equipmentConnected
+                                        && !window.lockTiles
                                       : !headerToolbar.settingsPageActive
             width: visible ? implicitWidth : 0
         }
@@ -2350,7 +2529,7 @@ ApplicationWindow {
                 spacing: 3
 
                 ItemDelegate {
-                    text: qsTr("Profile: ") + settings.profile_name
+                    text: qsTr("Profile: ") + currentProfileLabel
                     width: parent.width
                     onClicked: drawerAction("profile")
                 }
@@ -2359,6 +2538,40 @@ ApplicationWindow {
                     text: qsTr("Settings")
                     width: parent.width
                     onClicked: drawerAction("settings")
+                }
+
+                // The question of the home page again (Home.qml), for those who said no. The only text
+                // entry with an icon, so it is noticed: 24 and 12 to the label, as UiDrawerItem
+                ItemDelegate {
+                    id: modernOfferItem
+                    text: qsTr("Try the new interface")
+                    width: parent.width
+                    contentItem: Row {
+                        spacing: 12
+                        UiIcon {
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 24
+                            height: 24
+                            name: "palette"
+                            color: modernOfferLabel.color
+                        }
+                        Label {
+                            id: modernOfferLabel
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: parent.width - 36
+                            text: modernOfferItem.text
+                            font: modernOfferItem.font
+                            elide: Text.ElideRight
+                            // The entry carries the name for the screen reader
+                            Accessible.ignored: true
+                        }
+                    }
+                    onClicked: {
+                        drawer.close()
+                        rootItem.requestModernOffer(true)
+                    }
+                    // Qt 5.15: the double tap of the screen reader does not send clicked()
+                    Accessible.onPressAction: clicked()
                 }
 
             ItemDelegate {
@@ -2654,7 +2867,7 @@ ApplicationWindow {
                             Label {
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: Math.min(implicitWidth, drawer.width - 110)
-                                text: qsTr("Profile: ") + settings.profile_name
+                                text: qsTr("Profile: ") + currentProfileLabel
                                 font.pixelSize: window.ui.fontLabel
                                 font.weight: Font.Medium
                                 color: window.ui.textMain
@@ -2666,7 +2879,7 @@ ApplicationWindow {
                             anchors.fill: parent
                             onClicked: drawerAction("profile")
                             Accessible.role: Accessible.Button
-                            Accessible.name: qsTr("Profile: ") + settings.profile_name
+                            Accessible.name: qsTr("Profile: ") + currentProfileLabel
                             Accessible.onPressAction: drawerAction("profile")
                         }
                     }
@@ -2783,8 +2996,9 @@ ApplicationWindow {
                 }
             }
             anchors.fill: parent
-            // Below the toolbar, which hangs over the pages (headerToolbar)
-            anchors.topMargin: headerToolbar.contentHeight
+            // Below the toolbar, which hangs over the pages (headerToolbar); a spread chart takes
+            // its room too
+            anchors.topMargin: headerToolbar.folded ? 0 : headerToolbar.contentHeight
             // Clear of the bottom system bar in any orientation: held sideways with gesture
             // navigation the bar stays at the bottom (with buttons it moves to the side, and the
             // bottom inset is 0 then)

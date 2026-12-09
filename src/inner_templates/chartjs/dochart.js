@@ -32,6 +32,11 @@ var ftpZones = [];
 var maxHeartRate = 190;
 var heartZones = [];
 var miles = 1;
+// the Smooth Chart Lines setting (chart_smooth_lines): the index in its list in settings.qml –
+// Off, Auto, then the moving average windows in seconds (Auto: -1, see smoothWindow)
+var SMOOTH_WINDOWS = [0, -1, 3, 5, 10, 15, 30];
+var smoothSetting = 0;
+var drawnSmoothWindow = 0; // the window of the lines drawn last
 
 // live update during a workout: the new points of the session are asked for once a second and
 // the charts are updated in place, only while a workout is running (see setLiveActive)
@@ -74,7 +79,7 @@ function thinLines(datasets, slices) {
     });
     datasets.forEach(function (d) {
         if (isPointRow(d.data) && d.data.length === length)
-            rows.push(d.data);
+            rows.push(pickingRow(d.data));
     });
     if (length <= slices * 2)
         return;
@@ -107,9 +112,15 @@ function thinLines(datasets, slices) {
         keep = keep.concat(picked);
     }
     datasets.forEach(function (d) {
-        if (rows.indexOf(d.data) >= 0)
+        if (rows.indexOf(pickingRow(d.data)) >= 0)
             d.data = keep.map(function (i) { return d.data[i]; });
     });
+}
+
+// the points a line takes part in thinLines with: a smoothed line (smoothRow) by its raw values,
+// so the points kept, and so the other lines of the chart (the targets), are the same as unsmoothed
+function pickingRow(data) {
+    return data && data.rawRow ? data.rawRow : data;
 }
 
 function updateInPlace(old, config) {
@@ -193,6 +204,21 @@ function t(key, fallback) {
     return window.qzTranslate ? window.qzTranslate(key, fallback) : fallback;
 }
 
+// The tooltip under a finger or the mouse: the time of the point (the x axis of the line charts
+// counts seconds, and so do the values of the zone bars) instead of the raw number
+function tooltipTime(seconds) {
+    let s = Math.round(seconds), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
+    return (h > 0 ? h + ":" + m.toString().padStart(2, "0") : m) + ":" + (s % 60).toString().padStart(2, "0");
+}
+
+function tooltipTimeTitle(items) {
+    return items.length ? tooltipTime(items[0].parsed.x) : "";
+}
+
+function tooltipTimeLabel(item) {
+    return tooltipTime(item.parsed.y);
+}
+
 function zoneLabel(number) {
     return t('chart.zoneNumber', 'zone {number}').replace('{number}', number);
 }
@@ -231,6 +257,61 @@ function ensureHeartZones() {
     }
 }
 
+// The window of the moving average of the power, cadence and speed lines in seconds, 0: the raw
+// lines. Auto: 3 s while the workout runs (the page polls it); otherwise (after Stop, and so in the
+// charts of the email) 3 s and 2 s more for every full 30 minutes of the workout, up to 15 s.
+// seconds: the elapsed time of the last point
+function smoothWindow(seconds) {
+    let w = SMOOTH_WINDOWS[smoothSetting] || 0;
+    if (w >= 0)
+        return w;
+    if (livePolling())
+        return 3;
+    return Math.min(15, 3 + 2 * Math.floor((seconds || 0) / 1800));
+}
+
+// the elapsed time of the last point of the session, in seconds
+function sessionSeconds(arr) {
+    let el = arr.length ? arr[arr.length - 1] : null;
+    return el ? el.elapsed_s + el.elapsed_m * 60 + el.elapsed_h * 3600 : 0;
+}
+
+function isValue(y) {
+    return typeof y === 'number' && y === y; // y === y: not NaN
+}
+
+// The power, cadence and speed lines as a centered moving average over a window of `seconds` of
+// the elapsed time (x), without the second-by-second jitter: the points from x - back to x + ahead,
+// back + ahead + 1 = seconds (an even window takes the extra second ahead). Only the lines: the
+// averages, maximums, zones and the power distribution are counted on the raw values before this.
+// A point without a value stays as it is and is not counted. Rounded to `digits` decimals
+function smoothRow(row, seconds, digits) {
+    if (!(seconds > 1))
+        return row;
+    let back = Math.floor((seconds - 1) / 2), ahead = seconds - 1 - back;
+    let k = Math.pow(10, digits || 0), from = 0, to = 0;
+    let smoothed = row.map(function (p, i) {
+        if (!isValue(p.y))
+            return p;
+        while (from < i && row[from].x < p.x - back)
+            from++;
+        if (to < i)
+            to = i;
+        while (to + 1 < row.length && row[to + 1].x <= p.x + ahead)
+            to++;
+        let sum = 0, count = 0;
+        for (let j = from; j <= to; j++) {
+            if (isValue(row[j].y)) {
+                sum += row[j].y;
+                count++;
+            }
+        }
+        return { x: p.x, y: Math.round(sum / count * k) / k };
+    });
+    smoothed.rawRow = row; // thinLines picks the points by the raw values (pickingRow)
+    return smoothed;
+}
+
 function process_arr(arr) {
     let watts = [];
     let reqpower = [];
@@ -260,6 +341,7 @@ function process_arr(arr) {
     let resistance_avg = 0;
     let calories = 0;
     let distance = 0;
+    let totalAscent = null;
     saveScreenshot[0] = false;
     saveScreenshot[1] = false;
     saveScreenshot[2] = false;
@@ -275,6 +357,9 @@ function process_arr(arr) {
     distributionPowerZones[4] = 0;
     distributionPowerZones[5] = 0;
     distributionPowerZones[6] = 0;
+    let distributionHeartZones = [0, 0, 0, 0, 0];
+    let wattsRow = [];
+    let pace = [];
 
     for (let el of arr) {
         let wattel = {};
@@ -302,6 +387,8 @@ function process_arr(arr) {
         resistance_avg = el.resistance_avg;
         cadence_avg = el.cadence_avg;
         distance = el.distance;
+        if (Number.isFinite(el.elevation) && el.elevation >= 0)
+            totalAscent = el.elevation;
         calories = el.calories;
         maxEl = time;
         wattel.x = time;
@@ -353,7 +440,24 @@ function process_arr(arr) {
         inclinationel.x = time;
         inclinationel.y = el.inclination;
         inclination.push(inclinationel);
+
+        // rows without a heart rate (no sensor yet) stay out of the heart zones
+        if (el.heart > 0) {
+            let zone = 4;
+            for (let z = 0; z < 4; z++) {
+                if (el.heart < heartZones[z]) {
+                    zone = z;
+                    break;
+                }
+            }
+            distributionHeartZones[zone]++;
+        }
+        wattsRow.push(Number(el.watts) || 0);
+        // pace in minutes per km or mile; below 3 km/h (standing, slow walking) gives no point, in any unit
+        let speedUnit = el.speed * miles;
+        pace.push({x: time, y: el.speed >= 3 ? 60 / speedUnit : null});
     }
+    drawnSmoothWindow = smoothWindow(sessionSeconds(arr));
 
     $('.workoutName').text(workoutName);
     $('.workoutStartDate').text(workoutStartDate);
@@ -380,9 +484,22 @@ function process_arr(arr) {
     $('.summary_jouls').text(Math.floor(jouls / 1000.0) + ' ' + t('unit.kj', 'kJ'));
     $('.summary_calories').text(Math.floor(calories) + ' ' + t('unit.kcal', 'kcal'));
     $('.summary_distance').text((distance * miles).toFixed(1) + ' ' + (miles === 1 ? t('unit.km', 'km') : t('unit.mi', 'mi')));
+    const stepSummary = arr.length ? arr[arr.length - 1] : null;
+    if (stepSummary && Number.isFinite(stepSummary.stepCount) && stepSummary.stepCount > 0) {
+        $('<div>').text((stepSummary.stepCountLabel || 'Step Count') + ': ' + Math.floor(stepSummary.stepCount)).appendTo('.summary_distance');
+    }
     $('.summary_cadence_avg').text(Math.floor(cadence_avg) + ' ' + t('unit.rpm', 'rpm'));
-    // Use resistance_avg for ellipticals (deviceType 4), peloton_resistance_avg for bikes/rowers
-    $('.summary_resistance_avg').text(Math.floor(deviceType === 4 ? resistance_avg : peloton_resistance_avg) + ' ' + t('unit.level', 'lvl'));
+    // Treadmills have elevation gain, not resistance; leave the other device summaries unchanged.
+    const isTreadmill = deviceType === 1;
+    $('.summary_resistance_avg, .summary_resistance_label').css('display', isTreadmill ? 'none' : '');
+    $('.summary_elevation, .summary_elevation_label').css('display', isTreadmill ? '' : 'none');
+    if (isTreadmill) {
+        $('.summary_elevation').text(totalAscent === null ? '—' :
+            Math.round(totalAscent * (miles === 1 ? 1 : 3.28084)) + ' ' + (miles === 1 ? 'm' : 'ft'));
+    } else {
+        // Use resistance_avg for ellipticals (deviceType 4), peloton_resistance_avg for bikes/rowers.
+        $('.summary_resistance_avg').text(Math.floor(deviceType === 4 ? resistance_avg : peloton_resistance_avg) + ' ' + t('unit.level', 'lvl'));
+    }
 
     const backgroundFill = {
       id: 'custom_canvas_background_color',
@@ -405,7 +522,7 @@ function process_arr(arr) {
                 backgroundColor: window.chartColors.red,
                 borderColor: window.chartColors.red,
                 cubicInterpolationMode: 'monotone',
-                data: watts,
+                data: smoothRow(watts, drawnSmoothWindow),
                 fill: false,
                 pointRadius: 0,
                 borderWidth: 2,
@@ -501,9 +618,10 @@ function process_arr(arr) {
                     },
                     text:t('metric.watt', 'Watt')
                 },
-                tooltips: {
-                    mode: 'index',
-                    intersect: false,
+                tooltip: {
+                    callbacks: {
+                        title: tooltipTimeTitle,
+                    },
                 },
                 legend: {
                     display: false
@@ -575,6 +693,11 @@ function process_arr(arr) {
                             },
                         }
                       }
+            },
+            // Chart.js 3: the values of all lines at the time under the finger, not only on a point
+            interaction: {
+                mode: 'index',
+                intersect: false,
             },
             hover: {
                 mode: 'nearest',
@@ -706,9 +829,10 @@ function process_arr(arr) {
                     display:true,
                     text:t('chart.heartRate', 'Heart Rate')
                 },
-                tooltips: {
-                    mode: 'index',
-                    intersect: false,
+                tooltip: {
+                    callbacks: {
+                        title: tooltipTimeTitle,
+                    },
                 },
                 legend: {
                     display: false
@@ -762,6 +886,11 @@ function process_arr(arr) {
                             },
                     }
                 },
+            },
+            // Chart.js 3: the values of all lines at the time under the finger, not only on a point
+            interaction: {
+                mode: 'index',
+                intersect: false,
             },
             hover: {
                 mode: 'nearest',
@@ -876,14 +1005,20 @@ function process_arr(arr) {
                     display:true,
                     text:t('chart.resistanceVsTarget', 'Resistance vs Target Resistance')
                 },
-                tooltips: {
-                    mode: 'index',
-                    intersect: false,
+                tooltip: {
+                    callbacks: {
+                        title: tooltipTimeTitle,
+                    },
                 },
                 legend: {
                     display: false,
                     position: 'bottom',
                 },
+            },
+            // Chart.js 3: the values of all lines at the time under the finger, not only on a point
+            interaction: {
+                mode: 'index',
+                intersect: false,
             },
             hover: {
                 mode: 'nearest',
@@ -993,14 +1128,20 @@ function process_arr(arr) {
                     display:true,
                     text:t('chart.pelotonResistanceVsTarget', 'Peloton Resistance vs Target Peloton Resistance')
                 },
-                tooltips: {
-                    mode: 'index',
-                    intersect: false,
+                tooltip: {
+                    callbacks: {
+                        title: tooltipTimeTitle,
+                    },
                 },
                 legend: {
                     display: false,
                     position: 'bottom',
                 },
+            },
+            // Chart.js 3: the values of all lines at the time under the finger, not only on a point
+            interaction: {
+                mode: 'index',
+                intersect: false,
             },
             hover: {
                 mode: 'nearest',
@@ -1060,7 +1201,7 @@ function process_arr(arr) {
                     borderColor: window.chartColors.blue,
                     label: t('workoutEditor.cadence', 'Cadence'),
                     //cubicInterpolationMode: 'monotone',
-                    data: cadence,
+                    data: smoothRow(cadence, drawnSmoothWindow),
                     fill: false,
                     pointRadius: 0,
                     borderWidth: 2,
@@ -1110,14 +1251,20 @@ function process_arr(arr) {
                     display:true,
                     text:t('chart.cadenceVsTarget', 'Cadence vs Target Cadence')
                 },
-                tooltips: {
-                    mode: 'index',
-                    intersect: false,
+                tooltip: {
+                    callbacks: {
+                        title: tooltipTimeTitle,
+                    },
                 },
                 legend: {
                     display: false,
                     position: 'bottom',
                 },
+            },
+            // Chart.js 3: the values of all lines at the time under the finger, not only on a point
+            interaction: {
+                mode: 'index',
+                intersect: false,
             },
             hover: {
                 mode: 'nearest',
@@ -1164,6 +1311,8 @@ function process_arr(arr) {
         }
     };
 
+    if (drawnSmoothWindow > 1)
+        config.data.datasets[0].cubicInterpolationMode = 'monotone'; // the smoothed line, as the power one
     ctx = document.getElementById('canvasCadence').getContext('2d');
     var cadenceChart = makeChart(ctx, config);
 
@@ -1211,14 +1360,20 @@ function process_arr(arr) {
                     display:true,
                     text:t('chart.powerDistribution', 'Power Distribution')
                 },
-                tooltips: {
-                    mode: 'index',
-                    intersect: false,
+                tooltip: {
+                    callbacks: {
+                        label: tooltipTimeLabel,
+                    },
                 },
                 legend: {
                     display: false,
                     position: 'right',
                 },
+            },
+            // Chart.js 3: the bar of the zone under the finger anywhere in its column, not only on the bar
+            interaction: {
+                mode: 'index',
+                intersect: false,
             },
             hover: {
                 mode: 'nearest',
@@ -1257,7 +1412,7 @@ function process_arr(arr) {
                     borderColor: window.chartColors.blue,
                     label: miles === 1 ? t('workoutEditor.speedKmh', 'Speed (km/h)') : t('workoutEditor.speedMph', 'Speed (mph)'),
                     //cubicInterpolationMode: 'monotone',
-                    data: speed,
+                    data: smoothRow(speed, drawnSmoothWindow, 1),
                     fill: false,
                     pointRadius: 0,
                     borderWidth: 2,
@@ -1307,14 +1462,20 @@ function process_arr(arr) {
                     display:true,
                     text:t('chart.speedAndInclination', 'Speed and Inclination')
                 },
-                tooltips: {
-                    mode: 'index',
-                    intersect: false,
+                tooltip: {
+                    callbacks: {
+                        title: tooltipTimeTitle,
+                    },
                 },
                 legend: {
                     display: false,
                     position: 'bottom',
                 },
+            },
+            // Chart.js 3: the values of all lines at the time under the finger, not only on a point
+            interaction: {
+                mode: 'index',
+                intersect: false,
             },
             hover: {
                 mode: 'nearest',
@@ -1361,12 +1522,272 @@ function process_arr(arr) {
         }
     };
 
+    if (drawnSmoothWindow > 1)
+        config.data.datasets[0].cubicInterpolationMode = 'monotone'; // the smoothed speed line
     ctx = document.getElementById('canvasSpeedInclination').getContext('2d');
     var speedInclinationChart = makeChart(ctx, config);
+
+    drawHeartDistribution(distributionHeartZones, backgroundFill);
+    // power curve only for bikes and rowers: elsewhere the watts are mostly estimated
+    drawPowerCurve((deviceType === 2 || deviceType === 3) && watts_max > 0 ? wattsRow : [], backgroundFill);
+    drawPace(deviceType === 1 ? pace : [], maxEl, backgroundFill);
+}
+
+// time spent in each of the 5 heart rate zones; hidden while there is no heart rate at all
+function drawHeartDistribution(distribution, backgroundFill) {
+    let total = distribution.reduce(function(a, b) { return a + b; }, 0);
+    if (total > 0) $('#heartDistributionBox').show(); else $('#heartDistributionBox').hide();
+    if (total === 0)
+        return;
+    let labels = [
+        [zoneLabel(1), '<' + heartZones[0]],
+        [zoneLabel(2), heartZones[0] + '-' + heartZones[1]],
+        [zoneLabel(3), heartZones[1] + '-' + heartZones[2]],
+        [zoneLabel(4), heartZones[2] + '-' + heartZones[3]],
+        [zoneLabel(5), '>' + heartZones[3]],
+    ];
+    let config = {
+        type: 'bar',
+        plugins: [backgroundFill],
+        data: {
+            labels: labels,
+            datasets: [{
+                data: distribution,
+                backgroundColor: [
+                    window.chartColors.lightsteelbluet, window.chartColors.limegreent, window.chartColors.goldt, window.chartColors.oranget, window.chartColors.redt
+                ],
+            }]
+        },
+        options: {
+            responsive: true,
+            aspectRatio: 1.5,
+            // the top y label stands on the top edge of the plot area, half of it above: room for it
+            // below the full screen button, which is in the title row (chartfullscreen.js)
+            layout: {
+                padding: {
+                    top: 10,
+                },
+            },
+            plugins: {
+                title: {
+                    display: true,
+                    text: t('chart.heartDistribution', 'Heart Rate Distribution')
+                },
+                tooltip: {
+                    callbacks: {
+                        title: function(items) {
+                            return items.length ? labels[items[0].dataIndex].join(' ') : '';
+                        },
+                        label: function(item) {
+                            return tooltipTime(item.parsed.y) + ' (' + Math.round(100 * item.parsed.y / total) + '%)';
+                        }
+                    }
+                },
+                legend: {
+                    display: false,
+                },
+            },
+            // the bar of the zone under the finger anywhere in its column, as in the power distribution
+            interaction: {
+                mode: 'index',
+                intersect: false,
+            },
+            scales: {
+                y: {
+                    type: 'linear',
+                    display: true,
+                    ticks: {
+                        callback: function(value, index, values) {
+                            return value !== 0 ? Math.floor(value / 60).toString().padStart(2, "0") + ":" + Math.floor(value % 60).toString().padStart(2, "0") : "";
+                        },
+                    },
+                },
+            }
+        }
+    };
+    makeChart(document.getElementById('canvasHeartDistribution').getContext('2d'), config);
+}
+
+// best average power over 5 s ... 60 min; the session array has one row per second
+var POWER_CURVE_DURATIONS = [5, 15, 30, 60, 120, 300, 600, 1200, 2400, 3600];
+
+function bestAverages(values, durations) {
+    let best = [];
+    for (let d of durations) {
+        if (d > values.length)
+            break;
+        let sum = 0;
+        let max = 0;
+        for (let i = 0; i < values.length; i++) {
+            sum += values[i];
+            if (i >= d)
+                sum -= values[i - d];
+            if (i >= d - 1 && sum > max)
+                max = sum;
+        }
+        best.push(Math.round(max / d));
+    }
+    return best;
+}
+
+function drawPowerCurve(wattsRow, backgroundFill) {
+    let best = bestAverages(wattsRow, POWER_CURVE_DURATIONS);
+    if (best.length > 0) $('#powerCurveBox').show(); else $('#powerCurveBox').hide();
+    if (best.length === 0)
+        return;
+    let labels = POWER_CURVE_DURATIONS.slice(0, best.length).map(function(d) {
+        return d < 60 ? t('chart.secondsValue', '{value} s').replace('{value}', d)
+                      : t('chart.minutesValue', '{value} min').replace('{value}', d / 60);
+    });
+    let config = {
+        type: 'line',
+        plugins: [backgroundFill],
+        data: {
+            labels: labels,
+            datasets: [{
+                label: t('chart.watts', 'Watts'),
+                backgroundColor: window.chartColors.darkoranget,
+                borderColor: window.chartColors.darkorange,
+                data: best,
+                fill: true,
+                pointRadius: 3,
+                borderWidth: 2,
+                tension: 0.3,
+            }, {
+                label: 'FTP',
+                borderColor: window.chartColors.grey,
+                data: labels.map(function() { return ftp; }),
+                fill: false,
+                pointRadius: 0,
+                borderWidth: 1,
+                borderDash: [5, 4],
+            }]
+        },
+        options: {
+            responsive: true,
+            aspectRatio: 1.5,
+            // room for the top y label below the full screen button, as in the heart rate distribution
+            layout: {
+                padding: {
+                    top: 10,
+                },
+            },
+            plugins: {
+                title: {
+                    display: true,
+                    text: t('chart.powerCurve', 'Power Curve')
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(item) {
+                            return item.dataset.label + ': ' + item.parsed.y + ' ' + t('unit.w', 'W');
+                        }
+                    }
+                },
+                legend: {
+                    display: false,
+                },
+            },
+            // both values (best power and FTP) of the duration under the finger
+            interaction: {
+                mode: 'index',
+                intersect: false,
+            },
+            scales: {
+                y: {
+                    display: true,
+                    min: 0,
+                },
+            }
+        }
+    };
+    makeChart(document.getElementById('canvasPowerCurve').getContext('2d'), config);
+}
+
+// treadmill pace, minutes per km or mile; the axis is reversed so faster is higher
+function drawPace(pace, maxEl, backgroundFill) {
+    let any = pace.some(function(p) { return p.y !== null; });
+    if (any) $('#paceBox').show(); else $('#paceBox').hide();
+    if (!any)
+        return;
+    let unit = miles === 1 ? t('unit.minPerKm', 'min/km') : t('unit.minPerMi', 'min/mi');
+    let config = {
+        type: 'line',
+        plugins: [backgroundFill],
+        data: {
+            datasets: [{
+                label: unit,
+                backgroundColor: window.chartColors.blue,
+                borderColor: window.chartColors.blue,
+                data: pace,
+                fill: false,
+                pointRadius: 0,
+                borderWidth: 2,
+                spanGaps: false,
+            }]
+        },
+        options: {
+            responsive: true,
+            aspectRatio: 1.5,
+            // room for the top y label below the full screen button, as in the heart rate distribution
+            layout: {
+                padding: {
+                    top: 10,
+                },
+            },
+            plugins: {
+                title: {
+                    display: true,
+                    text: t('chart.pace', 'Pace') + ' (' + unit + ')'
+                },
+                tooltip: {
+                    callbacks: {
+                        title: tooltipTimeTitle,
+                        label: function(item) {
+                            return tooltipTime(item.parsed.y * 60) + ' ' + unit;
+                        }
+                    }
+                },
+                legend: {
+                    display: false,
+                },
+            },
+            // the pace at the time under the finger, not only on a point
+            interaction: {
+                mode: 'index',
+                intersect: false,
+            },
+            scales: {
+                x: {
+                    type: 'linear',
+                    display: true,
+                    ticks: {
+                        callback: function(value, index, values) {
+                            return value !== 0 ? Math.floor(value / 3600).toString().padStart(2, "0") + ":" + Math.floor((value / 60) - (Math.floor(value / 3600) * 60)).toString().padStart(2, "0") : "";
+                        },
+                        align: "end",
+                    },
+                    max: maxEl,
+                },
+                y: {
+                    display: true,
+                    reverse: true,
+                    ticks: {
+                        callback: function(value, index, values) {
+                            // whole seconds first: 4.1 * 60 is 245.99..., a floor of it lost a second
+                            var s = Math.round(value * 60);
+                            return Math.floor(s / 60).toString() + ":" + (s % 60).toString().padStart(2, "0");
+                        },
+                    }
+                }
+            }
+        }
+    };
+    makeChart(document.getElementById('canvasPace').getContext('2d'), config);
 }
 
 function dochart_init() {
-    keys_arr = ['ftp', 'miles_unit', 'age', 'heart_rate_zone1', 'heart_rate_zone2', 'heart_rate_zone3', 'heart_rate_zone4', 'heart_max_override_enable', 'heart_max_override_value']
+    keys_arr = ['ftp', 'miles_unit', 'age', 'heart_rate_zone1', 'heart_rate_zone2', 'heart_rate_zone3', 'heart_rate_zone4', 'heart_max_override_enable', 'heart_max_override_value', 'chart_smooth_lines']
 
     function scheduleLiveRefresh() {
         clearTimeout(liveTimer);
@@ -1453,8 +1874,9 @@ function dochart_init() {
             if (arr)
                 sessionCache = arr;
             // redraw only when the session grew: after stop the array stays the same,
-            // so the end-of-workout screenshots are taken just once
-            if (arr && arr.length !== lastSessionLength) {
+            // so the end-of-workout screenshots are taken just once. Or when the Auto window of
+            // the smoothed lines changed: 3 s while the workout runs, by its length after Stop
+            if (arr && (arr.length !== lastSessionLength || smoothWindow(sessionSeconds(arr)) !== drawnSmoothWindow)) {
                 liveRefresh = lastSessionLength >= 0;
                 lastSessionLength = arr.length;
                 process_arr(arr);
@@ -1518,6 +1940,10 @@ function dochart_init() {
                     } else if (key === 'miles_unit') {
                         if(msg.content[key] === true || msg.content[key] === 'true')
                             miles = 0.621371;
+                    } else if (key === 'chart_smooth_lines') {
+                        // an index of SMOOTH_WINDOWS; not saved yet (null) or unknown: Off
+                        let index = parseInt(msg.content[key], 10);
+                        smoothSetting = index >= 0 && index < SMOOTH_WINDOWS.length ? index : 0;
                     }
                 }
                 if(heart_max_override_enable) {

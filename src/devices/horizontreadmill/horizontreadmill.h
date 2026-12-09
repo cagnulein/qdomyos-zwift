@@ -29,6 +29,7 @@
 #include <QString>
 
 #include "treadmill.h"
+#include "paragonxtelemetry.h"
 
 #ifdef Q_OS_IOS
 #include "ios/lockscreen.h"
@@ -54,6 +55,14 @@ class horizontreadmill : public treadmill {
     void startDiscover();
     void btinit();
     void setDirectDistance(double treadmillDistance, bool increment);
+    // Shared production path exercised by the Bluetooth replay integration tests.
+    friend class ParagonXNotificationTestAccess;
+    // The heart rate regression tests feed FTMS/RSC notifications by UUID: a QLowEnergyCharacteristic with a UUID
+    // cannot be created without a controller.
+    friend class HorizonTreadmillHeartRateTestAccess;
+    void processCharacteristic(const QBluetoothUuid &uuid, const QByteArray &newValue);
+    ParagonXTelemetry::NotificationResult processParagonNotification(const QByteArray &newValue);
+    void applyParagonTelemetry(const ParagonXTelemetry::Metrics &metrics);
 
     QTimer *refresh;
 
@@ -72,12 +81,17 @@ class horizontreadmill : public treadmill {
     uint8_t sec1Update = 0;
     QByteArray lastPacket;
     QByteArray lastPacketComplete;
+    ParagonXTelemetry::NotificationAssembler paragonPacketAssembler;
+    ParagonXTelemetry::SessionState paragonSessionState;
     QDateTime lastRefreshCharacteristicChanged = QDateTime::currentDateTime();
     bool firstDistanceCalculated = false;
     double lastDirectDistance = -1;
     // Time (ms) of the last non-zero cadence from the treadmill (FTMS or RSC). RSC and FTMS arrive in separate packets,
     // so the cadence estimated from speed must not overwrite it while it is recent.
     qint64 lastDeviceCadenceMs = 0;
+    // Time (ms) of the last non-zero heart rate from the treadmill. Packets without it (RSC) must not replace it with
+    // the external heart rate (watch, or 0 when there is none) while it is recent.
+    qint64 lastDeviceHeartMs = 0;
     QDateTime lastDirectDistanceChanged;
     uint8_t firstStateChanged = 0;
     double lastSpeed = 0.0;
