@@ -307,3 +307,16 @@ The tested Capital Sports Infinity Track uses a FitShow Bluetooth protocol varia
 **Confirmed result:** In a short support test, this configuration restored live treadmill data in both QZ and MyWhoosh. Longer-session stability, including whether unexpected stops are fully resolved, and remote speed/incline control have not yet been confirmed.
 
 Test at the lowest speed while standing clear of the belt, with the physical stop controls accessible. If metrics remain missing or unexpected stops recur, share a fresh QZ debug log. Do not enable AnyRun indiscriminately for unrelated treadmill models. See [issue #6030](https://github.com/cagnulein/qdomyos-zwift/issues/6030).
+
+## My Wi-Fi Freemotion 790 works in QZ, but Kinomap or BitGym on an iPad receives no speed. What should I check?
+
+If QZ on an iPhone already reads and controls your Freemotion 790 Interactive treadmill over Wi-Fi, keep that working machine connection. The connection from QZ to the training app is a separate virtual Bluetooth connection.
+
+- Enable **Enable Virtual Device**, **Virtual Device Bluetooth**, and **iOS Peloton Workaround** (the latter is an iOS setting, not a requirement to use Peloton).
+- Disable **Garmin Bluetooth Sensor**, **Treadmill as a Bike**, and **Virtual Heart Only** for this normal treadmill-bridge setup.
+- Fully close and restart QZ. Close other receiving apps, connect QZ to the treadmill, start the QZ session and keep QZ in the foreground.
+- On the iPad, open Kinomap and select QZ's virtual FTMS treadmill rather than the physical treadmill. Test BitGym separately and select QZ's running sensor if offered.
+
+A Freemotion 790 owner confirmed that both Kinomap and BitGym received live speed after following this configuration. The rider also reported that Kinomap appeared to control the treadmill's incline. The individual contribution of each setting and long-session incline reliability were not isolated.
+
+If the console and receiving apps show 2.8 mph but QZ shows approximately 4.5, first check **General Options > Use Miles unit in UI**: 2.8 mph is about 4.5 km/h. The rider identified this display-unit mismatch in the confirmed setup. Do not change Speed Gain merely to convert the display from km/h to mph.

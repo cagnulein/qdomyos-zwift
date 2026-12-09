@@ -3,10 +3,10 @@
 // the whole page; there the shown charts go one after another with a swipe, and the button or the
 // back key (ChartJsTest.qml, PreviewChart.qml: handleBack) bring the page back.
 // The charts come through qzcharttheme.js (create, restyle), which calls prepare/chartChanged.
-// The app learns the state from the page title (WebView.title): FS_TITLE while spread.
+// The app learns the state from a 'chartfullscreen' message to QZ (main_ws_manager.js), not from
+// the page title: the iOS web view of Qt 5.15 sends titleChanged only when a load ends.
 // Plain ES5.
 (function () {
-    var FS_TITLE = 'Line Chart #fullscreen';
     var ICON_EXPAND = 'M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z';
     var ICON_COLLAPSE = 'M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z';
     var SWIPE_MIN_PX = 60;
@@ -23,7 +23,6 @@
     var TITLE_SIDE_PX = 72;
     var measure = null;     // a 2d context to measure the title
 
-    var normalTitle = document.title;
     var current = null;     // the spread card
     var saved = [];         // [{obj, key, had, value}] the options changed for the big look
     var toastTimer = null;
@@ -317,7 +316,24 @@
         counter.textContent = current && list.length > 1 ? (i + 1) + ' / ' + list.length : '';
     }
 
+    // the app folds its header while a chart is spread (ChartJsTest.qml, PreviewChart.qml). A
+    // message waits in the queue until the socket is open; each one is taken off by its own answer
+    // (QZ sends the state back), not by that of the other state
+    function tellApp(fullscreen) {
+        if (typeof MainWSQueueElement !== 'function')
+            return;
+        new MainWSQueueElement({
+            msg: 'chartfullscreen',
+            content: fullscreen
+        }, function (msg) {
+            return msg.msg === 'R_chartfullscreen' && msg.content === fullscreen ? {} : null;
+        }, 15000, 1).enqueue().catch(function (err) {
+            console.error('Error is ' + err);
+        });
+    }
+
     function enter(card, hint) {
+        var was = !!current;
         if (current && current !== card)
             leave(current);
         current = card;
@@ -329,7 +345,8 @@
         redraw(chart);
         updateButton(card);
         updateCounter();
-        document.title = FS_TITLE;
+        if (!was)
+            tellApp(true);
         if (hint && cards().filter(shown).length > 1)
             showToast(tr('chart.swipeHint', 'Swipe left or right to switch charts'));
     }
@@ -356,7 +373,7 @@
         document.documentElement.classList.remove('qz-fs');
         hideToast();
         updateCounter();
-        document.title = normalTitle;
+        tellApp(false);
         // back where it was in the page, not at the top
         if (card.scrollIntoView)
             card.scrollIntoView();

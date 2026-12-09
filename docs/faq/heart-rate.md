@@ -69,6 +69,8 @@ This is **watch → QZ** heart-rate input, not live transmission of bike data fr
 4. Open QZ on the iPad and connect it to the physical bike/trainer. Keep the iPhone's QZ running and check whether the iPad's **Heart** tile receives the same heart rate. The two QZ instances should discover each other over the LAN; do not try to pair the watch directly to the iPad as a Bluetooth belt.
 5. If the machine's own heart-rate value takes precedence on the iPad, enable **Disable HRM from the machinery** there. Keep the iPhone from connecting to the same physical trainer as the iPad.
 
+**Apple Fitness+ exception:** Starting a Fitness+ workout on the Apple Watch can interrupt the active QZ Watch workout and consequently stop live heart-rate forwarding to the iPhone and iPad. This is a workout-session limitation, not necessarily a LAN or Bluetooth fault. For Fitness+ cycling, use the [QZ virtual cycling sensor workflow](integrations.md#can-qz-send-live-cycling-cadence-and-power-to-an-apple-fitness-workout-using-an-apple-watch) instead: run QZ on the separate iPad, pair its virtual sensor with the watch, and let Fitness+ record the workout and heart rate. This does not guarantee that the watch's heart rate appears on the QZ iPad dashboard.
+
 Only after heart rate appears in QZ on the iPad should you connect Zwift/MyWhoosh or another training app to the iPad's QZ virtual trainer. **Confirmed result:** an iPhone/Apple Watch-to-iPad QZ setup began working after Local Network permission was enabled on the QZ instance that lacked it. This confirms the heart-rate relay, not unrelated trainer-discovery or MyWhoosh pairing problems.
 
 ## QZ receives my chest-strap heart rate, but Zwift shows no heart rate. How do I forward it?

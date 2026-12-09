@@ -187,3 +187,11 @@ If that is not possible, the reported external-device setup used:
 **Important — last resort only:** accessing internal wiring is not a normal QZ installation procedure. Have a qualified technician verify the connection, USB host compatibility and electrical suitability for your exact console revision; disconnect mains power before any hardware work. Do not bypass or modify safety circuits. Before using the treadmill, confirm that its physical stop controls and emergency safety key still work, then verify telemetry and only small speed/incline adjustments from a safe position without anyone on the belt. Do not use this setup if any safety function is unavailable. Opening the console may affect the warranty.
 
 The external USB setup was reported working on this specific T14.0; the report does not establish compatibility with other models or revisions, specify the required USB adapter, or separately confirm every control and safety function. No hardware modification should be attempted solely on the assumption that all NordicTrack consoles use the same USB connection.
+
+## Can a NordicTrack S15i with an older Android console send metrics to MyWhoosh and receive automatic resistance commands?
+
+Yes, in a confirmed setup with the FitPro bike build running directly on an S15i Android 7 console and MyWhoosh on a separate Android tablet.
+
+Use the **FitPro USB bike** installation described above, with iFIT fully stopped. Confirm that QZ displays live power, cadence and speed before connecting MyWhoosh. Pair QZ's virtual trainer in MyWhoosh as both **Power Source** and **Controllable Trainer**, not merely as a cadence or speed sensor, and enable **Auto Resistance** in QZ.
+
+The rider confirmed that MyWhoosh could change the physical bike resistance after following the setup guidance. Manual incline control from QZ also worked, but manual resistance changes from the QZ tile did not. The exact setting responsible for restoring MyWhoosh control was not isolated. HOLOFIT and Octonic on a Meta Quest 3 received speed and cadence in this setup, but automatic control from those apps was not confirmed. Receiving metrics does not establish that an app sends trainer-control commands.

@@ -92,3 +92,21 @@ In a confirmed Android support case, clearing the old QZ folder restored the Wor
 Save your workout and return to QZ's main dashboard, then press **Android Back twice within two seconds**. With gesture navigation, use the Back gesture by swiping inward from a screen edge twice. The first Back action displays **Press back again to exit**; the second exits QZ.
 
 A user explicitly confirmed that this procedure prevented QZ from waking up and reconnecting to the treadmill. Swiping Home or removing QZ from Recents is not necessarily equivalent to exiting its background service.
+
+## Which Android APK should I use on a phone connected to Bluetooth fitness equipment?
+
+Use the standard Android app. If testing a nightly release, choose **`android-debug.apk`**, rather than a console-specific package.
+
+Do not choose **`android-debug-fitpro-elliptical.apk`** merely because your equipment is an elliptical: FitPro packages are for direct USB-HID access when QZ runs on a supported NordicTrack/ProForm console. The NordicTrack gRPC packages are also console-specific. See the [console build-selection guide](nordictrack-ifit.md) for those setups.
+
+Choosing the correct APK does not, by itself, confirm compatibility or resistance control for a particular Bluetooth model.
+
+## Can I install QZ on an Echelon Android console that cannot use Google Play?
+
+For compatible, accessible Echelon Android consoles, use the standard **android-debug.apk** from the [QZ nightly releases](https://github.com/cagnulein/qdomyos-zwift/releases), rather than a NordicTrack/ProForm FitPro package. Install it using the console's available APK installation method (for example, ADB if already enabled).
+
+Back up your QZ settings and local workouts before replacing an existing installation. Follow the [APK installation guidance above](#a-qz-android-test-build-will-not-extract-or-says-it-conflicts-with-the-installed-package) if the signatures conflict. After installation, restart QZ or power-cycle the bike normally and verify live metrics before connecting a training app.
+
+An Echelon EX-4S+ owner with an unlocked Android 9 console without Google Play Services confirmed the standard nightly worked after power-cycling the bike. An EX-5S owner who could not update through the store also confirmed successful installation and operation using the standard nightly APK. These reports do not establish that every firmware revision permits sideloading.
+
+A sideloaded GitHub APK can require a separate license activation even if QZ was purchased through Google Play. Contact QZ support for the applicable licensing options if the sideloaded build shows a license warning; do not assume the store purchase automatically activates the separate build.

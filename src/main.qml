@@ -197,6 +197,10 @@ ApplicationWindow {
     // raises its change on Save, "+", Load and Enter. The Settings copy below reads the store only once,
     // when it is made, so it kept the old name until a restart. rootItem comes after the window is made
     readonly property string currentProfileName: rootReady ? rootItem.profileName : settings.profile_name
+    // The same name for the drawer text: one line, with no spaces at the ends. A line break stored at the
+    // end of the name made the label two lines high, and the name sat half a line above the middle of the
+    // profile chip. The profiles page still compares with currentProfileName, the name as stored
+    readonly property string currentProfileLabel: currentProfileName.split("\r\n").join(" ").split("\r").join(" ").split("\n").join(" ").trim()
     // Sent by the settings page when a key of the home page copy changes (Home.qml)
     signal tileSettingChanged(string key, var value)
     // Sent by the home page each time it reads the state of the Bluetooth search (once a second): the
@@ -207,6 +211,8 @@ ApplicationWindow {
     signal keyMediaPrevious()
     signal keyMediaNext()
     signal floatingOpen()
+    // the theme of the floating window changed (ui.floatingTheme): homeform opens an open window again
+    signal floatingRestyle()
     signal openFloatingWindowBrowser();
     signal strava_upload_file_prepare();
 
@@ -537,6 +543,37 @@ ApplicationWindow {
         function webThemeScript() {
             return "window.qzApplyTheme && window.qzApplyTheme(" + JSON.stringify(webTheme) + ")"
         }
+        // The theme of the Android floating window (floating.htm, hfloating.htm) as a URL fragment, read by
+        // homeform::floatingOpen(); "" in the classic look. Always the dark palette of the chosen theme and
+        // accent: the window lies over the video of another app, whatever the theme of QZ.
+        function floatingThemeFragment() {
+            if (!modern)
+                return ""
+            var d = themes[uiLookSettings.ui_theme] || themes["graphite"]
+            var theme = {
+                modern: "1",
+                dark: "1",
+                bg: d.bg,
+                surface: d.surface,
+                surfaceHigh: d.surfaceHigh,
+                surfaceHighest: d.surfaceHighest,
+                outline: d.outline,
+                text: d.textMain,
+                muted: d.textMuted,
+                accent: accents[uiLookSettings.ui_accent] || accents["violet"],
+                // the dark values of accentInk and danger above
+                accentInk: "#12101A",
+                danger: "#FF8A80"
+            }
+            var parts = []
+            for (var key in theme)
+                parts.push(key + "=" + encodeURIComponent(theme[key]))
+            return "#" + parts.join("&")
+        }
+        // The same, as a property: a change of theme, accent or look while the floating window is open
+        // reopens it with the new one (homeform::floatingRestyle()), as the page reads it only when it opens
+        readonly property string floatingTheme: floatingThemeFragment()
+        onFloatingThemeChanged: window.floatingRestyle()
     }
 
     // Classic look: undefined resets them to the style (qtquickcontrols2.conf), as without these lines
@@ -1349,13 +1386,14 @@ ApplicationWindow {
             popupFolderRestore.visible = true
         }
         function onChangeOfdevice() {
-            window.equipmentConnected = window.ui.modern && rootItem.supportDeviceConnected()
+            window.equipmentConnected = rootItem.supportDeviceConnected()
         }
     }
 
-    // Modern look: equipment connected, for the header and the drawer, set by onChangeOfdevice
-    // above. Not rootItem.device: with no equipment its getter flips on every read to blink the
-    // Bluetooth icon of the home page, and one more binding reading it would stop the blinking
+    // Equipment connected, set by onChangeOfdevice above, for both looks: the header, the drawer
+    // and the Bluetooth card of the modern look, the Bluetooth label and the status line of the
+    // classic home page. Not rootItem.device: with no equipment its getter flips on every read to
+    // blink the Bluetooth icon of the home page, and one more binding reading it would stop the blinking
     property bool equipmentConnected: false
 
     // after a reinstall the training programs, GPX routes, settings files and profiles of the
@@ -1381,6 +1419,28 @@ ApplicationWindow {
         visible: false
     }
 
+    // an FS- device that looks like a bike (fitshowtreadmill::serviceScanDone): ask before switching the driver
+    UiMessageDialog {
+        id: popupFitshowBikeQuestion
+        text: qsTr("This FitShow device looks like a bike. Is it a bike?")
+        informativeText: qsTr("Yes: QZ enables \"Fit Plus Bike\" and closes, open it again to connect to it as a bike.\nNo: QZ keeps it as a treadmill and won't ask again (a bike can still be set by hand: \"Fit Plus Bike\" in Fitplus Bike Options).")
+        buttons: (MessageDialog.Yes | MessageDialog.No)
+        onYesClicked: { rootItem.fitshowBikeAnswer(true); Qt.callLater(Qt.quit); }
+        onNoClicked: { rootItem.fitshowBikeAnswer(false); this.visible = false; }
+        visible: false
+    }
+
+    // an FS- device whose advertisement says it is a rower (fitshowtreadmill::serviceScanDone): ask before switching
+    UiMessageDialog {
+        id: popupFitshowRowerQuestion
+        text: qsTr("This FitShow device looks like a rower. Is it a rower?")
+        informativeText: qsTr("Yes: QZ enables \"FitShow Rower\" and closes, open it again to connect to it as a rower.\nNo: QZ keeps it as a treadmill and won't ask again (a rower can still be set by hand: \"FitShow Rower\" in Rower Options).")
+        buttons: (MessageDialog.Yes | MessageDialog.No)
+        onYesClicked: { rootItem.fitshowRowerAnswer(true); Qt.callLater(Qt.quit); }
+        onNoClicked: { rootItem.fitshowRowerAnswer(false); this.visible = false; }
+        visible: false
+    }
+
     Connections {
         target: rootItem
         ignoreUnknownSignals: true
@@ -1388,6 +1448,8 @@ ApplicationWindow {
             popupRestartAppDetected.text = message;
             popupRestartAppDetected.visible = true;
         }
+        function onFitshowBikeQuestionRequested() { popupFitshowBikeQuestion.visible = true; }
+        function onFitshowRowerQuestionRequested() { popupFitshowRowerQuestion.visible = true; }
     }
 
     UiMessageDialog {
@@ -1714,7 +1776,7 @@ ApplicationWindow {
         property real barShift: 0
         // A chart spread over the page shown (ChartJsTest, PreviewChart: chartFullscreen): the toolbar
         // is gone and the page takes its room as well. Bound to the current page, so a page left with
-        // a spread chart (or a title of it coming late) does not fold the toolbar of the next one
+        // a spread chart (or a message of it coming late) does not fold the toolbar of the next one
         readonly property bool folded: !!(stackView.currentItem && stackView.currentItem.chartFullscreen === true)
         // Moving the tiles keeps it shown: the lock button is on the toolbar. So does any other page
         // (the tile grid can still be gliding or snapping under it when one is opened); back on the
@@ -2458,7 +2520,7 @@ ApplicationWindow {
                 spacing: 3
 
                 ItemDelegate {
-                    text: qsTr("Profile: ") + currentProfileName
+                    text: qsTr("Profile: ") + currentProfileLabel
                     width: parent.width
                     onClicked: drawerAction("profile")
                 }
@@ -2796,7 +2858,7 @@ ApplicationWindow {
                             Label {
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: Math.min(implicitWidth, drawer.width - 110)
-                                text: qsTr("Profile: ") + currentProfileName
+                                text: qsTr("Profile: ") + currentProfileLabel
                                 font.pixelSize: window.ui.fontLabel
                                 font.weight: Font.Medium
                                 color: window.ui.textMain
@@ -2808,7 +2870,7 @@ ApplicationWindow {
                             anchors.fill: parent
                             onClicked: drawerAction("profile")
                             Accessible.role: Accessible.Button
-                            Accessible.name: qsTr("Profile: ") + currentProfileName
+                            Accessible.name: qsTr("Profile: ") + currentProfileLabel
                             Accessible.onPressAction: drawerAction("profile")
                         }
                     }

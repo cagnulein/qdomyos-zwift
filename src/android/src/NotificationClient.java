@@ -29,6 +29,7 @@ public class NotificationClient
          // the caller posts only when the line changes and a paused line does not
          static volatile String liveTitle = null;
          static volatile String liveText = null;
+         static volatile String liveChip = null;
 
          static long liveChronometerBase() {
              return chronometerBase;
@@ -67,8 +68,11 @@ public class NotificationClient
           *
           * @param elapsedMs workout time; while running the system stopwatch counts on from it
           * @param running   false on pause or stop: no stopwatch, the caller puts the time in the title
+          * @param chip      Android 16 and newer: the status bar chip during a workout - its text, "" for the
+          *                  stopwatch, null for no chip (see ForegroundService.build)
           */
-         public static void update(Context context, String title, String text, long elapsedMs, boolean running) {
+         public static void update(Context context, String title, String text, long elapsedMs, boolean running,
+                                   String chip) {
              long base = -1;
              if (running) {
                  // elapsed comes in whole seconds and the call is not exactly periodic: keep the previous base
@@ -79,10 +83,12 @@ public class NotificationClient
              chronometerBase = base;
              liveTitle = title;
              liveText = text;
+             liveChip = chip;
              if (serviceIntent == null || dismissed)
                  return;
              NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
              if (manager != null)
-                 manager.notify(ForegroundService.NOTIFICATION_ID, ForegroundService.build(context, title, text, base));
+                 manager.notify(ForegroundService.NOTIFICATION_ID,
+                                ForegroundService.build(context, title, text, base, chip));
          }
 }

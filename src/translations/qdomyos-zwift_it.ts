@@ -1220,6 +1220,14 @@ Vuoi aggiornare le impostazioni di QZ?</translation>
         <source>Coach S connected!</source>
         <translation>Coach S connesso!</translation>
     </message>
+    <message>
+        <source>Shimano Di2 Connected!</source>
+        <translation>Shimano Di2 connesso!</translation>
+    </message>
+    <message>
+        <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
+        <translation>Il servizio Bluetooth del tapis roulant Kingsmith non è disponibile. Nuovo tentativo di connessione in corso; se il problema persiste, riavvia il tapis roulant.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -2689,6 +2697,10 @@ Vuoi aggiornare le impostazioni di QZ?</translation>
         <source>Interval {number}, {field}: {error}</source>
         <translation>Intervallo {number}, {field}: {error}</translation>
     </message>
+    <message>
+        <source>Total Elevation Gain</source>
+        <translation>Dislivello positivo totale</translation>
+    </message>
 </context>
 <context>
     <name>Wizard</name>
@@ -3760,6 +3772,11 @@ Al primo avvio potrebbe richiedere qualche istante.</translation>
         <translation>Zona calore %1</translation>
     </message>
     <message>
+        <source>Zone %1</source>
+        <extracomment>Button of a preset tile: sets the power target to power zone %1 (the default label of the tile)</extracomment>
+        <translation>Zona %1</translation>
+    </message>
+    <message>
         <source>Core Temp</source>
         <extracomment>Tile title: core body temperature, from a CORE sensor</extracomment>
         <translation>Temp. corporea</translation>
@@ -3879,7 +3896,7 @@ Al primo avvio potrebbe richiedere qualche istante.</translation>
     </message>
     <message>
         <source>N/A</source>
-        <translation>N/D</translation>
+        <translation type="vanished">N/D</translation>
     </message>
     <message>
         <source>3s avg</source>
@@ -4276,6 +4293,11 @@ Al primo avvio potrebbe richiedere qualche istante.</translation>
         <source>%1 km</source>
         <extracomment>Android notification: distance in kilometers, %1 is the number</extracomment>
         <translation>%1 km</translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <extracomment>Android 16 Live Update: the status bar chip while the workout is paused. At most 7 characters, else the chip shows only the icon</extracomment>
+        <translation>Pausa</translation>
     </message>
     <message>
         <source>Great workout!</source>
@@ -4810,6 +4832,26 @@ Vuoi cercarli?
 Nella finestra successiva, consenti l&apos;accesso alla cartella QZ.</translation>
     </message>
     <message>
+        <source>This FitShow device looks like a bike. Is it a bike?</source>
+        <translation>Questo dispositivo FitShow sembra una bici. È una bici?</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;Fit Plus Bike&quot; and closes, open it again to connect to it as a bike.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a bike can still be set by hand: &quot;Fit Plus Bike&quot; in Fitplus Bike Options).</source>
+        <translation>Sì: QZ attiva &quot;Bici Fit Plus&quot; e si chiude, riaprilo per collegarlo come bici.
+No: QZ lo mantiene come tapis roulant e non lo chiederà più (la bici si può comunque impostare a mano: &quot;Bici Fit Plus&quot; in &quot;Opzioni bici Fitplus&quot;).</translation>
+    </message>
+    <message>
+        <source>This FitShow device looks like a rower. Is it a rower?</source>
+        <translation>Questo dispositivo FitShow sembra un vogatore. È un vogatore?</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;FitShow Rower&quot; and closes, open it again to connect to it as a rower.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be set by hand: &quot;FitShow Rower&quot; in Rower Options).</source>
+        <translation>Sì: QZ attiva &quot;Vogatore FitShow&quot; e si chiude, riaprilo per collegarlo come vogatore.
+No: QZ lo mantiene come tapis roulant e non lo chiederà più (il vogatore si può comunque impostare a mano: &quot;Vogatore FitShow&quot; in &quot;Opzioni Rower&quot;).</translation>
+    </message>
+    <message>
         <source>You are already connected to Peloton. Do you want to log out?</source>
         <translation>Sei già connesso a Peloton. Vuoi effettuare il logout?</translation>
     </message>
@@ -4883,7 +4925,7 @@ Nella finestra successiva, consenti l&apos;accesso alla cartella QZ.</translatio
     </message>
     <message>
         <source>Lock tiles</source>
-        <translation>Blocca piastrelle</translation>
+        <translation type="vanished">Blocca piastrelle</translation>
     </message>
     <message>
         <source>Disable auto resistance</source>
@@ -5228,6 +5270,13 @@ Consentire a QZ di modificare questo valore?
     <message>
         <source>Restore files</source>
         <translation>Ripristina file</translation>
+    </message>
+</context>
+<context>
+    <name>proformtreadmill</name>
+    <message>
+        <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
+        <translation>Comunicazione tramite il protocollo FitPro generico non riuscita. Usa il pulsante STOP fisico del tapis roulant.</translation>
     </message>
 </context>
 <context>
@@ -7898,6 +7947,14 @@ NOTE IMPORTANTI:
         <translation>Solo iOS: scegli quali due metriche vengono mostrate nella barra compatta Dynamic Island per le Attività in diretta. Di default è la Frequenza Cardiaca a sinistra e i Watt a destra.</translation>
     </message>
     <message>
+        <source>Android Live Update Metric:</source>
+        <translation>Metrica Live Update (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: the metric shown in the status bar chip of the QZ notification during a workout. Without a value (for example no heart rate sensor) the chip shows the workout time. Default is Heart Rate.</source>
+        <translation>Android 16 e successivi: la metrica mostrata nel chip della notifica di QZ nella barra di stato durante un allenamento. Senza valore (ad esempio senza sensore di frequenza cardiaca) il chip mostra il tempo dell&apos;allenamento. Predefinito: frequenza cardiaca.</translation>
+    </message>
+    <message>
         <source>Tiles Shadow</source>
         <translation>Ombra Mattonelle</translation>
     </message>
@@ -8364,6 +8421,90 @@ NOTE IMPORTANTI:
     <message>
         <source>KM</source>
         <translation>KM</translation>
+    </message>
+    <message>
+        <source>Elevation</source>
+        <translation>Dislivello accumulato</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>Calorie</translation>
+    </message>
+    <message>
+        <source>Odometer</source>
+        <translation>Distanza</translation>
+    </message>
+    <message>
+        <source>Resistance</source>
+        <translation>Resistenza</translation>
+    </message>
+    <message>
+        <source>Watt</source>
+        <translation>Watt</translation>
+    </message>
+    <message>
+        <source>Weight Loss</source>
+        <translation>Perdita di peso</translation>
+    </message>
+    <message>
+        <source>AVG Watt</source>
+        <translation>Media Watt</translation>
+    </message>
+    <message>
+        <source>FTP</source>
+        <translation>FTP</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Ventola</translation>
+    </message>
+    <message>
+        <source>Jouls</source>
+        <translation>Joule</translation>
+    </message>
+    <message>
+        <source>Lap Elapsed</source>
+        <translation>Giro trascorso</translation>
+    </message>
+    <message>
+        <source>Elapsed</source>
+        <translation>Tempo trascorso</translation>
+    </message>
+    <message>
+        <source>Moving Time</source>
+        <translation>Tempo di movimento</translation>
+    </message>
+    <message>
+        <source>Peloton Offset</source>
+        <translation>Peloton Spostamento</translation>
+    </message>
+    <message>
+        <source>Date Time</source>
+        <translation>Orologio</translation>
+    </message>
+    <message>
+        <source>Target Resistance</source>
+        <translation>Resistenza Target</translation>
+    </message>
+    <message>
+        <source>Target Peloton Resistance</source>
+        <translation>Obiettivo Resistenza Peloton</translation>
+    </message>
+    <message>
+        <source>Target Cadence</source>
+        <translation>Cadenza target</translation>
+    </message>
+    <message>
+        <source>Target Power</source>
+        <translation>Potenza target</translation>
+    </message>
+    <message>
+        <source>Gear</source>
+        <translation>Rapporto</translation>
+    </message>
+    <message>
+        <source>Watt/Kg</source>
+        <translation>Watt/kg</translation>
     </message>
     <message>
         <source>Inclination Delay:</source>
@@ -9270,8 +9411,44 @@ Predefinito: A = -0.96, B = 1.33</translation>
         <translation>Usa solo il controller Zwift destro</translation>
     </message>
     <message>
-        <source>Doesn't require a Zwift unlock.</source>
+        <source>Doesn&apos;t require a Zwift unlock.</source>
         <translation>Non richiede lo sblocco di Zwift.</translation>
+    </message>
+    <message>
+        <source>Wear OS Watch Heart Rate Sleeps Between Workouts</source>
+        <translation>Frequenza cardiaca orologio Wear OS in pausa tra gli allenamenti</translation>
+    </message>
+    <message>
+        <source>With the QZ app on a Wear OS watch, the watch measures heart rate only during a workout and sleeps in between, which saves its battery. Turn off to keep it measuring whenever QZ is open on the phone, for example for workouts where the equipment reports no speed or cadence.</source>
+        <translation>Con l'app QZ su un orologio Wear OS, l'orologio misura la frequenza cardiaca solo durante un allenamento e si mette in pausa nel mezzo, risparmiando batteria. Disattiva per mantenerla attiva ogni volta che QZ è aperto sul telefono, ad esempio per allenamenti in cui l'attrezzatura non riporta velocità o cadenza.</translation>
+    </message>
+    <message>
+        <source>Shimano Di2 Options</source>
+        <translation>Opzioni Shimano Di2</translation>
+    </message>
+    <message>
+        <source>Shimano Di2 (D-FLY)</source>
+        <translation>Shimano Di2 (D-FLY)</translation>
+    </message>
+    <message>
+        <source>Use your Di2 hood buttons to change gears on QZ. In E-TUBE Project, assign one button to D-FLY Ch1 (gear up) and one to D-FLY Ch2 (gear down), then close E-TUBE so the derailleur is free to connect.</source>
+        <translation>Usa i pulsanti del cambio Di2 per cambiare marcia su QZ. In E-TUBE Project, assegna un pulsante a D-FLY Ch1 (marcia su) e uno a D-FLY Ch2 (marcia giù), poi chiudi E-TUBE così il deragliatore è libero di connettersi.</translation>
+    </message>
+    <message>
+        <source>Swap Ch1 / Ch2</source>
+        <translation>Scambia Ch1 / Ch2</translation>
+    </message>
+    <message>
+        <source>Ch1 becomes gear down and Ch2 gear up.</source>
+        <translation>Ch1 diventa marcia giù e Ch2 marcia su.</translation>
+    </message>
+    <message>
+        <source>ProForm/NordicTrack Generic (Experimental)</source>
+        <translation>ProForm/NordicTrack generico (sperimentale)</translation>
+    </message>
+    <message>
+        <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
+        <translation>Protocollo BLE sperimentale. Riavvia QZ. Durante il primo test, posizionati a lato del nastro, aggancia la chiave di sicurezza e usa il pulsante STOP fisico in caso di errore di comunicazione.</translation>
     </message>
 </context>
 <context>

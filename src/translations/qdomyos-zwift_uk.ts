@@ -1220,6 +1220,14 @@ Do you want to update QZ settings?</source>
         <source>Coach S connected!</source>
         <translation>Coach S підключено!</translation>
     </message>
+    <message>
+        <source>Shimano Di2 Connected!</source>
+        <translation>Shimano Di2 підключено!</translation>
+    </message>
+    <message>
+        <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
+        <translation>Служба Bluetooth бігової доріжки Kingsmith недоступна. Виконується повторна спроба підключення; якщо проблема не зникає, перезапустіть доріжку.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -2689,6 +2697,10 @@ Do you want to update QZ settings?</source>
         <source>Interval {number}, {field}: {error}</source>
         <translation>Інтервал {number}, {field}: {error}</translation>
     </message>
+    <message>
+        <source>Total Elevation Gain</source>
+        <translation>Сумарний набір висоти</translation>
+    </message>
 </context>
 <context>
     <name>Wizard</name>
@@ -3794,6 +3806,11 @@ This may take a few moments on first startup.</source>
         <translation>Теплова зона %1</translation>
     </message>
     <message>
+        <source>Zone %1</source>
+        <extracomment>Button of a preset tile: sets the power target to power zone %1 (the default label of the tile)</extracomment>
+        <translation>Зона %1</translation>
+    </message>
+    <message>
         <source>Core Temp</source>
         <extracomment>Tile title: core body temperature, from a CORE sensor</extracomment>
         <translation>Темп. тіла</translation>
@@ -3913,7 +3930,7 @@ This may take a few moments on first startup.</source>
     </message>
     <message>
         <source>N/A</source>
-        <translation>Н/Д</translation>
+        <translation type="vanished">Н/Д</translation>
     </message>
     <message>
         <source>3s avg</source>
@@ -4268,6 +4285,11 @@ This may take a few moments on first startup.</source>
         <source>%1 km</source>
         <extracomment>Android notification: distance in kilometers, %1 is the number</extracomment>
         <translation>%1 км</translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <extracomment>Android 16 Live Update: the status bar chip while the workout is paused. At most 7 characters, else the chip shows only the icon</extracomment>
+        <translation>Пауза</translation>
     </message>
     <message>
         <source>Great workout!</source>
@@ -4818,6 +4840,26 @@ In the next window, allow access to the QZ folder.</source>
 У наступному вікні дозвольте доступ до папки QZ.</translation>
     </message>
     <message>
+        <source>This FitShow device looks like a bike. Is it a bike?</source>
+        <translation>Схоже, цей пристрій FitShow – велотренажер. Це велотренажер?</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;Fit Plus Bike&quot; and closes, open it again to connect to it as a bike.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a bike can still be set by hand: &quot;Fit Plus Bike&quot; in Fitplus Bike Options).</source>
+        <translation>Так: QZ увімкне «Велотренажер Fit Plus» і закриється – запустіть QZ знову, щоб під’єднатися до пристрою як до велотренажера.
+Ні: QZ залишить його біговою доріжкою й більше не питатиме (велотренажер, як і раніше, можна задати вручну: «Велотренажер Fit Plus» у розділі «Параметри велотренажера Fitplus»).</translation>
+    </message>
+    <message>
+        <source>This FitShow device looks like a rower. Is it a rower?</source>
+        <translation>Схоже, цей пристрій FitShow – гребний тренажер. Це гребний тренажер?</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;FitShow Rower&quot; and closes, open it again to connect to it as a rower.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be set by hand: &quot;FitShow Rower&quot; in Rower Options).</source>
+        <translation>Так: QZ увімкне «Гребний тренажер FitShow» і закриється – запустіть QZ знову, щоб під’єднатися до пристрою як до гребного тренажера.
+Ні: QZ залишить його біговою доріжкою й більше не питатиме (гребний тренажер, як і раніше, можна задати вручну: «Гребний тренажер FitShow» у розділі «Параметри гребного тренажера»).</translation>
+    </message>
+    <message>
         <source>Back</source>
         <translation>Назад</translation>
     </message>
@@ -4879,7 +4921,7 @@ In the next window, allow access to the QZ folder.</source>
     </message>
     <message>
         <source>Lock tiles</source>
-        <translation>Закріпити плитки</translation>
+        <translation type="vanished">Закріпити плитки</translation>
     </message>
     <message>
         <source>Disable auto resistance</source>
@@ -5220,6 +5262,13 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Restore files</source>
         <translation>Відновити файли</translation>
+    </message>
+</context>
+<context>
+    <name>proformtreadmill</name>
+    <message>
+        <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
+        <translation>Збій зв’язку за універсальним протоколом FitPro. Скористайтеся фізичною кнопкою STOP на біговій доріжці.</translation>
     </message>
 </context>
 <context>
@@ -5627,6 +5676,90 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Disabled</source>
         <translation>Вимкнено</translation>
+    </message>
+    <message>
+        <source>Elevation</source>
+        <translation>Набір висоти</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>Калорії</translation>
+    </message>
+    <message>
+        <source>Odometer</source>
+        <translation>Пробіг</translation>
+    </message>
+    <message>
+        <source>Resistance</source>
+        <translation>Опір</translation>
+    </message>
+    <message>
+        <source>Watt</source>
+        <translation>Потужність</translation>
+    </message>
+    <message>
+        <source>Weight Loss</source>
+        <translation>Втрата ваги</translation>
+    </message>
+    <message>
+        <source>AVG Watt</source>
+        <translation>Сер. потужність</translation>
+    </message>
+    <message>
+        <source>FTP</source>
+        <translation>FTP</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Вентилятор</translation>
+    </message>
+    <message>
+        <source>Jouls</source>
+        <translation>Робота (кДж)</translation>
+    </message>
+    <message>
+        <source>Lap Elapsed</source>
+        <translation>Час кола</translation>
+    </message>
+    <message>
+        <source>Elapsed</source>
+        <translation>Час</translation>
+    </message>
+    <message>
+        <source>Moving Time</source>
+        <translation>Час у русі</translation>
+    </message>
+    <message>
+        <source>Peloton Offset</source>
+        <translation>Зсув часу Peloton</translation>
+    </message>
+    <message>
+        <source>Date Time</source>
+        <translation>Годинник</translation>
+    </message>
+    <message>
+        <source>Target Resistance</source>
+        <translation>Цільовий опір</translation>
+    </message>
+    <message>
+        <source>Target Peloton Resistance</source>
+        <translation>Цільовий опір Peloton</translation>
+    </message>
+    <message>
+        <source>Target Cadence</source>
+        <translation>Цільовий каденс</translation>
+    </message>
+    <message>
+        <source>Target Power</source>
+        <translation>Цільова потужність</translation>
+    </message>
+    <message>
+        <source>Gear</source>
+        <translation>Передача</translation>
+    </message>
+    <message>
+        <source>Watt/Kg</source>
+        <translation>Вт/кг</translation>
     </message>
     <message>
         <source>Apple Watch users: leave it disabled! Just open the app on your watch</source>
@@ -6612,6 +6745,14 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>iOS only: choose which two metrics are shown in the compact Dynamic Island bar for Live Activities. Default is Heart Rate on the left and Watt on the right.</source>
         <translation>Лише iOS: виберіть два показники для компактної панелі Dynamic Island у Live Activities. Типово – пульс ліворуч і потужність праворуч.</translation>
+    </message>
+    <message>
+        <source>Android Live Update Metric:</source>
+        <translation>Показник Live Update (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: the metric shown in the status bar chip of the QZ notification during a workout. Without a value (for example no heart rate sensor) the chip shows the workout time. Default is Heart Rate.</source>
+        <translation>Android 16 і новіші: показник у значку сповіщення QZ у рядку стану під час тренування. Якщо значення немає (наприклад, немає пульсометра), значок показує час тренування. За замовчуванням – пульс.</translation>
     </message>
     <message>
         <source>UI Themes</source>
@@ -9258,8 +9399,44 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Використовувати лише правий контролер Zwift</translation>
     </message>
     <message>
-        <source>Doesn't require a Zwift unlock.</source>
+        <source>Doesn&apos;t require a Zwift unlock.</source>
         <translation>Не потребує розблокування Zwift.</translation>
+    </message>
+    <message>
+        <source>Wear OS Watch Heart Rate Sleeps Between Workouts</source>
+        <translation>Призупиняти вимірювання пульсу на годиннику Wear OS між тренуваннями</translation>
+    </message>
+    <message>
+        <source>With the QZ app on a Wear OS watch, the watch measures heart rate only during a workout and sleeps in between, which saves its battery. Turn off to keep it measuring whenever QZ is open on the phone, for example for workouts where the equipment reports no speed or cadence.</source>
+        <translation>Якщо на годиннику Wear OS встановлено застосунок QZ, годинник вимірює пульс лише під час тренування. Між тренуваннями вимірювання призупиняється для економії заряду. Вимкніть цю опцію, щоб годинник продовжував вимірювання, поки QZ відкритий на телефоні, наприклад якщо тренажер не передає дані про швидкість або каденс.</translation>
+    </message>
+    <message>
+        <source>Shimano Di2 Options</source>
+        <translation>Параметри Shimano Di2</translation>
+    </message>
+    <message>
+        <source>Shimano Di2 (D-FLY)</source>
+        <translation>Shimano Di2 (D-FLY)</translation>
+    </message>
+    <message>
+        <source>Use your Di2 hood buttons to change gears on QZ. In E-TUBE Project, assign one button to D-FLY Ch1 (gear up) and one to D-FLY Ch2 (gear down), then close E-TUBE so the derailleur is free to connect.</source>
+        <translation>Використовуйте кнопки Di2 на гальмівних ручках для перемикання передач у QZ. У E-TUBE Project призначте одну кнопку для D-FLY Ch1 (підвищення передачі), а іншу для D-FLY Ch2 (пониження передачі). Потім закрийте E-TUBE, щоб перемикач міг підключитися.</translation>
+    </message>
+    <message>
+        <source>Swap Ch1 / Ch2</source>
+        <translation>Поміняти місцями Ch1 і Ch2</translation>
+    </message>
+    <message>
+        <source>Ch1 becomes gear down and Ch2 gear up.</source>
+        <translation>Ch1 перемикає на нижчу передачу, а Ch2 — на вищу.</translation>
+    </message>
+    <message>
+        <source>ProForm/NordicTrack Generic (Experimental)</source>
+        <translation>ProForm/NordicTrack універсальний (експериментальний)</translation>
+    </message>
+    <message>
+        <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
+        <translation>Експериментальний протокол BLE. Перезапустіть QZ. Під час першого тестування стійте збоку від бігового полотна, закріпіть ключ безпеки та скористайтеся фізичною кнопкою STOP у разі збою зв’язку.</translation>
     </message>
 </context>
 <context>

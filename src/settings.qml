@@ -1413,6 +1413,11 @@ import AndroidStatusBar 1.0
                     }
                     return ""
                 }
+                // A list of metrics: the translated name, as its page shows it (the saved name is English)
+                if (entry.options && entry.options.expression === "rootItem.metrics") {
+                    var metric = String(value)
+                    return metricLabels.hasOwnProperty(metric) ? metricLabels[metric] : metric
+                }
                 if (entry.type === "integer" || entry.type === "number") {
                     // A real written as a float by the C++ side reads back as 0.33000001
                     if (!isFinite(value))
@@ -3047,6 +3052,10 @@ import AndroidStatusBar 1.0
             property bool zwift_right_controller_only: false
             property bool fitshow_rower: false
             property bool rower_estimated_power: false
+            property string android_live_update_chip_metric: "Heart Rate"
+            property bool proform_treadmill_generic: false
+            property bool fitshow_bike_question: true
+            property bool fitshow_rower_question: true
 
         }
 
@@ -3154,6 +3163,38 @@ import AndroidStatusBar 1.0
                 return option.value === "auto" || option.value === "en" || translated.indexOf(option.value) >= 0
             })
         }
+        // The names of rootItem.metrics (bluetoothdevice::metrics()) as the lists of metrics show
+        // them. Display only: the setting keeps the English name, bluetoothdevice::metricValueForSetting()
+        // compares it and the iOS Live Activity picks the icon of the metric by it
+        property var metricLabels: ({
+            "Speed": qsTr("Speed"),
+            "Inclination": qsTr("Inclination"),
+            "Cadence": qsTr("Cadence"),
+            "Elevation": qsTr("Elevation"),
+            "Calories": qsTr("Calories"),
+            "Odometer": qsTr("Odometer"),
+            "Pace": qsTr("Pace"),
+            "Resistance": qsTr("Resistance"),
+            "Watt": qsTr("Watt"),
+            "Weight Loss": qsTr("Weight Loss"),
+            "AVG Watt": qsTr("AVG Watt"),
+            "FTP": qsTr("FTP"),
+            "Heart Rate": qsTr("Heart Rate"),
+            "Fan": qsTr("Fan"),
+            "Jouls": qsTr("Jouls"),
+            "Lap Elapsed": qsTr("Lap Elapsed"),
+            "Elapsed": qsTr("Elapsed"),
+            "Moving Time": qsTr("Moving Time"),
+            "Peloton Offset": qsTr("Peloton Offset"),
+            "Peloton Resistance": qsTr("Peloton Resistance"),
+            "Date Time": qsTr("Date Time"),
+            "Target Resistance": qsTr("Target Resistance"),
+            "Target Peloton Resistance": qsTr("Target Peloton Resistance"),
+            "Target Cadence": qsTr("Target Cadence"),
+            "Target Power": qsTr("Target Power"),
+            "Gear": qsTr("Gear"),
+            "Watt/Kg": qsTr("Watt/Kg")
+        })
         Timer {
             id: settingsSearchDebounceTimer
             interval: 1500
@@ -3817,6 +3858,7 @@ import AndroidStatusBar 1.0
             AccordionElement {
                 id: generalOptionsAccordion
                 title: qsTr("General Options")
+                iconName: "tune"
                 indicatRectColor: Material.color(Material.Grey)
                 textColor: Material.color(Material.Grey)
                 color: Material.backgroundColor
@@ -4382,6 +4424,7 @@ import AndroidStatusBar 1.0
             AccordionElement {
                 id: heartRateOptionsAccordion
                 title: qsTr("Heart Rate Options")
+                iconName: "favorite"
                 indicatRectColor: Material.color(Material.Grey)
                 textColor: Material.color(Material.Grey)
                 color: Material.backgroundColor
@@ -5086,6 +5129,7 @@ import AndroidStatusBar 1.0
             AccordionElement {
                 id: bikeOptionsAccordion
                 title: qsTr("Bike Options")
+                iconName: "pedal_bike"
                 indicatRectColor: Material.color(Material.Grey)
                 textColor: Material.color(Material.Grey)
                 color: Material.backgroundColor
@@ -8318,6 +8362,7 @@ import AndroidStatusBar 1.0
             AccordionElement {
                 id: uiAntOptionsAccordion
                 title: qsTr("Ant+ Options (only for some Android)")
+                iconName: "sensors"
                 indicatRectColor: Material.color(Material.Grey)
                 textColor: Material.color(Material.Grey)
                 color: Material.backgroundColor
@@ -8556,6 +8601,7 @@ import AndroidStatusBar 1.0
             NewPageElement {
                 id: tileOptionsAccordion
                 title: qsTr("Tiles Options")
+                iconName: "grid_view"
                 indicatRectColor: Material.color(Material.Grey)
                 textColor: Material.color(Material.Grey)
                 color: Material.backgroundColor
@@ -8566,6 +8612,7 @@ import AndroidStatusBar 1.0
             AccordionElement {
                 id: uiGeneralOptionsAccordion
                 title: qsTr("General UI Options")
+                iconName: "palette"
                 indicatRectColor: Material.color(Material.Grey)
                 textColor: Material.color(Material.Grey)
                 color: Material.backgroundColor
@@ -9010,7 +9057,9 @@ import AndroidStatusBar 1.0
                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
                     }
 
+                    // The Horizontal window (hfloating.htm) takes its height from its bar, not from this setting
                     RowLayout {
+                        visible: settings.floatingwindow_type === 0
                         spacing: 10
                         Label {
                             id: labelFloatingHeight
@@ -9040,6 +9089,7 @@ import AndroidStatusBar 1.0
 
                     Label {
                         text: qsTr("Android Only: height of the floating window.")
+                        visible: settings.floatingwindow_type === 0
                         font.bold: !window.ui.modern
                         font.italic: !window.ui.modern
                         font.pixelSize: window.fontHint
@@ -9368,19 +9418,19 @@ import AndroidStatusBar 1.0
                             wrapMode: window.labelWrap
                             Layout.fillWidth: true
                         }
-                        UiComboBox {
+                        ValueComboBox {
                             id: iosLiveActivityCompactLeadingMetricComboBox
                             model: rootItem.metrics
+                            labels: metricLabels
                             savedText: settings.ios_live_activity_compact_leading_metric
                             Layout.fillHeight: false
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onActivated: displayText = currentValue
                         }
                         UiButton {
                             text: qsTr("OK")
                             enabled: iosLiveActivityCompactLeadingMetricComboBox.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.ios_live_activity_compact_leading_metric = iosLiveActivityCompactLeadingMetricComboBox.displayText; toast.show(qsTr("Setting saved!")); }
+                            onClicked: { settings.ios_live_activity_compact_leading_metric = iosLiveActivityCompactLeadingMetricComboBox.value; toast.show(qsTr("Setting saved!")); }
                         }
                     }
 
@@ -9392,24 +9442,64 @@ import AndroidStatusBar 1.0
                             wrapMode: window.labelWrap
                             Layout.fillWidth: true
                         }
-                        UiComboBox {
+                        ValueComboBox {
                             id: iosLiveActivityCompactTrailingMetricComboBox
                             model: rootItem.metrics
+                            labels: metricLabels
                             savedText: settings.ios_live_activity_compact_trailing_metric
                             Layout.fillHeight: false
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onActivated: displayText = currentValue
                         }
                         UiButton {
                             text: qsTr("OK")
                             enabled: iosLiveActivityCompactTrailingMetricComboBox.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.ios_live_activity_compact_trailing_metric = iosLiveActivityCompactTrailingMetricComboBox.displayText; toast.show(qsTr("Setting saved!")); }
+                            onClicked: { settings.ios_live_activity_compact_trailing_metric = iosLiveActivityCompactTrailingMetricComboBox.value; toast.show(qsTr("Setting saved!")); }
                         }
                     }
 
                     Label {
                         text: qsTr("iOS only: choose which two metrics are shown in the compact Dynamic Island bar for Live Activities. Default is Heart Rate on the left and Watt on the right.")
+                        font.bold: !window.ui.modern
+                        font.italic: !window.ui.modern
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+
+                    UiSettingsRow {
+                        spacing: 10
+                        Label {
+                            Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+                            text: qsTr("Android Live Update Metric:")
+                            wrapMode: window.labelWrap
+                            Layout.fillWidth: true
+                        }
+                        ValueComboBox {
+                            id: androidLiveUpdateChipMetricComboBox
+                            model: rootItem.metrics
+                            labels: metricLabels
+                            savedText: settings.android_live_update_chip_metric
+                            // the label already ends with ":" - its translation is reused for the screen reader
+                            Accessible.name: qsTr("Android Live Update Metric:") + " " + displayText
+                            Layout.fillHeight: false
+                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        }
+                        UiButton {
+                            text: qsTr("OK")
+                            enabled: androidLiveUpdateChipMetricComboBox.dirty
+                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                            onClicked: { settings.android_live_update_chip_metric = androidLiveUpdateChipMetricComboBox.value; toast.show(qsTr("Setting saved!")); }
+                        }
+                    }
+
+                    Label {
+                        text: qsTr("Android 16 and newer: the metric shown in the status bar chip of the QZ notification during a workout. Without a value (for example no heart rate sensor) the chip shows the workout time. Default is Heart Rate.")
                         font.bold: !window.ui.modern
                         font.italic: !window.ui.modern
                         font.pixelSize: window.fontHint
@@ -9634,6 +9724,7 @@ import AndroidStatusBar 1.0
             AccordionElement {
                 id: pelotonAccordion
                 title: qsTr("Peloton Options") + "\uD83E\uDD47"
+                iconName: "live_tv"
                 indicatRectColor: Material.color(Material.Grey)
                 textColor: Material.color(Material.Grey)
                 color: Material.backgroundColor
@@ -10294,15 +10385,15 @@ import AndroidStatusBar 1.0
                             wrapMode: window.labelWrap
                             Layout.fillWidth: true
                         }
-                        UiComboBox {
+                        ValueComboBox {
                             id: pelotonHeartRateMetricTextField
                             model: rootItem.metrics
+                            labels: metricLabels
                             savedText: settings.peloton_heartrate_metric
                             Layout.fillHeight: false
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onActivated: {
                                 console.log("combomodel activated" + pelotonHeartRateMetricTextField.currentIndex)
-                                displayText = pelotonHeartRateMetricTextField.currentValue
                              }
 
                         }
@@ -10311,7 +10402,7 @@ import AndroidStatusBar 1.0
                             text: qsTr("OK")
                             enabled: pelotonHeartRateMetricTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.peloton_heartrate_metric = pelotonHeartRateMetricTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                            onClicked: { settings.peloton_heartrate_metric = pelotonHeartRateMetricTextField.value; toast.show(qsTr("Setting saved!")); }
                         }
                     }
 
@@ -10547,6 +10638,7 @@ import AndroidStatusBar 1.0
 
             AccordionElement {
                 title: qsTr("Zwift Options") + "\uD83E\uDD47"
+                iconName: "sports_esports"
                 indicatRectColor: Material.color(Material.Grey)
                 textColor: Material.color(Material.Grey)
                 color: Material.backgroundColor
@@ -10898,6 +10990,7 @@ import AndroidStatusBar 1.0
 
             AccordionElement {
                 title: qsTr("Rouvy Options") + "\uD83E\uDD47"
+                iconName: "landscape"
                 indicatRectColor: Material.color(Material.Grey)
                 textColor: Material.color(Material.Grey)
                 color: Material.backgroundColor
@@ -10956,6 +11049,7 @@ import AndroidStatusBar 1.0
             AccordionElement {
                 id: garminOptionsAccordion
                 title: qsTr("Garmin Options") + "\uD83E\uDD47"
+                iconName: "watch"
                 indicatRectColor: Material.color(Material.Grey)
                 textColor: Material.color(Material.Grey)
                 color: Material.backgroundColor
@@ -12296,6 +12390,7 @@ import AndroidStatusBar 1.0
             AccordionElement {
                 id: trainingProgramOptionsAccordion
                 title: qsTr("Training Program Options")
+                iconName: "list_alt"
                 indicatRectColor: Material.color(Material.Grey)
                 textColor: Material.color(Material.Grey)
                 color: Material.backgroundColor
@@ -13377,6 +13472,7 @@ import AndroidStatusBar 1.0
             AccordionElement {
                 id:treadmillAccordion
                 title: qsTr("Treadmill Options")
+                iconName: "directions_run"
                 indicatRectColor: Material.color(Material.Grey)
                 textColor: Material.color(Material.Grey)
                 color: Material.backgroundColor
@@ -14033,6 +14129,7 @@ import AndroidStatusBar 1.0
                                     "Proform Sport 5.5",
                                     "Proform Sport 6.0",
                                      "ProForm 505 CST PFTL59420 (iFIT 2026)",
+                                    qsTr("ProForm/NordicTrack Generic (Experimental)"),
                                 ]
 
                                 // Initialize when the accordion content becomes visible
@@ -14119,7 +14216,8 @@ import AndroidStatusBar 1.0
                                                     settings.freemotion_t10_9b_hci ? 67 :
                                                     settings.proform_treadmill_sport_55 ? 68 :
                                                     settings.proform_treadmill_sport_6_0 ? 69 :
-                                                     settings.proform_treadmill_cst_505_pftl59420_2026 ? 70 : 0;
+                                                     settings.proform_treadmill_cst_505_pftl59420_2026 ? 70 :
+                                                    settings.proform_treadmill_generic ? 71 : 0;
 
                                     console.log("treadmillModelComboBox selected model: " + selectedModel);
                                     if (selectedModel >= 0) {
@@ -14204,6 +14302,7 @@ import AndroidStatusBar 1.0
                                     settings.proform_treadmill_sport_55 = false;
                                     settings.proform_treadmill_sport_6_0 = false;
                                      settings.proform_treadmill_cst_505_pftl59420_2026 = false;
+                                    settings.proform_treadmill_generic = false;
 
                                     // Set new setting based on selection
                                     switch (currentIndex) {
@@ -14277,10 +14376,18 @@ import AndroidStatusBar 1.0
                                         case 68: settings.proform_treadmill_sport_55 = true; break;
                                         case 69: settings.proform_treadmill_sport_6_0 = true; break;
                                          case 70: settings.proform_treadmill_cst_505_pftl59420_2026 = true; break;
+                                        case 71: settings.proform_treadmill_generic = true; break;
                                     }
 
                                     window.settings_restart_to_apply = true;
                                 }
+                            }
+                            Label {
+                                visible: settings.proform_treadmill_generic
+                                text: qsTr("Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.")
+                                Layout.fillWidth: true
+                                wrapMode: Text.WordWrap
+                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Yellow)
                             }
                             UiSettingsRow {
                                 spacing: 10
@@ -15508,6 +15615,7 @@ import AndroidStatusBar 1.0
             AccordionElement {
                 id: toorxTreadmillAccordion
                 title: qsTr("Toorx/iConsole Options")
+                iconName: "fitness_center"
                 indicatRectColor: Material.color(Material.Grey)
                 textColor: Material.color(Material.Grey)
                 color: Material.backgroundColor
@@ -15877,6 +15985,7 @@ import AndroidStatusBar 1.0
 
             AccordionElement {
                 title: qsTr("Rower Options")
+                iconName: "rowing"
                 indicatRectColor: Material.color(Material.Grey)
                 textColor: Material.color(Material.Grey)
                 color: Material.backgroundColor
@@ -16131,6 +16240,7 @@ import AndroidStatusBar 1.0
             AccordionElement {
                 id: ellipticalAccordion
                 title: qsTr("Elliptical Options")
+                iconName: "nordic_walking"
                 indicatRectColor: Material.color(Material.Grey)
                 textColor: Material.color(Material.Grey)
                 color: Material.backgroundColor
@@ -16468,6 +16578,7 @@ import AndroidStatusBar 1.0
             AccordionElement {
                 id: advancedSettingsAccordion
                 title: qsTr("Advanced Settings")
+                iconName: "build"
                 indicatRectColor: Material.color(Material.Grey)
                 textColor: Material.color(Material.Grey)
                 color: Material.backgroundColor
@@ -17592,6 +17703,7 @@ import AndroidStatusBar 1.0
             AccordionElement {
                 id: accesoriesAccordion
                 title: qsTr("Accessories")
+                iconName: "devices_other"
                 indicatRectColor: Material.color(Material.Grey)
                 textColor: Material.color(Material.Grey)
                 color: Material.backgroundColor
@@ -19748,6 +19860,7 @@ import AndroidStatusBar 1.0
             NewPageElement {
                 id: labelTTSSettings
                 title: qsTr("TTS (Text to Speech) Settings 🔊")
+                iconName: "record_voice_over"
                 indicatRectColor: Material.color(Material.Grey)
                 textColor: Material.color(Material.Grey)
                 color: Material.backgroundColor
@@ -19758,6 +19871,7 @@ import AndroidStatusBar 1.0
             AccordionElement {
                 id: mapsAccordion
                 title: qsTr("Maps 🗺️")
+                iconName: "map"
                 indicatRectColor: Material.color(Material.Grey)
                 textColor: Material.color(Material.Grey)
                 color: Material.backgroundColor
@@ -19858,6 +19972,7 @@ import AndroidStatusBar 1.0
             StaticAccordionElement {
                 id: experimentalFeatureAccordion
                 title: qsTr("Experimental Features")
+                iconName: "science"
                 indicatRectColor: Material.color(Material.Grey)
                 textColor: Material.color(Material.Grey)
                 color: Material.backgroundColor

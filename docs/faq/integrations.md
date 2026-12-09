@@ -86,6 +86,10 @@ A rider using an **Echelon Connect Sport** confirmed this setup with QZ on an iP
 
 Live cadence was explicitly confirmed in the 10-minute test. Power in the completed Fitness+ workout summary has not yet been separately confirmed. Resistance remains available on QZ's dashboard; do not assume that Fitness+ displays resistance.
 
+**Do not start a separate QZ workout on the Apple Watch when using Fitness+.** Starting the Fitness+ workout takes over the watch's active workout session and can interrupt the QZ Watch app's live heart-rate forwarding. If you want the bike metrics in Fitness+ itself, let Fitness+ own the watch workout and use QZ on the separate iPad only as the Bluetooth cycling sensor. Heart rate is then recorded by Fitness+ on the watch, but is not necessarily shown on QZ's iPad dashboard.
+
+This simplified arrangement has also been confirmed with a **Matrix ICR50**: QZ reads the bike over FTMS on the iPad, and the rider reported that cadence and calories were captured on the watch and workout data was retained in Apple Fitness without running QZ on the iPhone or Apple Watch. Live heart rate on the QZ iPad dashboard was not achieved in that arrangement.
+
 See also the [Apple Fitness Plus QZ Integration wiki](https://github.com/cagnulein/qdomyos-zwift/wiki/Apple-Fitness-Plus-QZ-Integration).
 
 ## Can I use an Apple Watch for treadmill cadence while taking heart rate from a chest strap?
@@ -407,7 +411,7 @@ On iOS, QZ can advertise a Bluetooth **Running Speed and Cadence (RSC)** sensor 
 4. Remove any failed QZ sensor pairing on the watch and retry via **Sensors & Accessories > Add New > Search All** (or **Foot Pod**). Start a Treadmill activity and check speed/distance.
 5. Re-enable the watch's Phone Connection afterward to restore syncing.
 
-A Garmin fēnix 8 user confirmed that disabling the watch's Bluetooth phone connection resolved the pairing timeout and the setup worked with QZ controlling a Hammer Fly Run 4.0 treadmill. Do not disable Bluetooth on the iPhone.
+A Garmin fēnix 8 user confirmed that disabling the watch's Bluetooth phone connection resolved the pairing timeout and the setup worked with QZ controlling a Hammer Fly Run 4.0 treadmill. A second rider with a fēnix 7 and Toorx 3500 confirmed the same workaround when pairing from an iPhone (the iPad setup had already worked). Do not disable Bluetooth on the iPhone. Reconnecting the watch to the phone may require re-pairing or a separate test, as described in the Garmin cycling FAQ above.
 
 ## ROUVY sees QZ's virtual Wi-Fi trainer but cannot connect from a computer. Could cellular data on the phone interfere?
 
@@ -427,3 +431,24 @@ In another confirmed Windows 11 setup, enabling **Wahoo DIRCON** in QZ's **Exper
 4. In ROUVY, pair the **physical trainer** directly for **Smart Trainer, Power and Cadence**, and the **Click** directly as the remote control. Select QZ's **ELITE AVANTI** Wi-Fi device **only for Heart Rate**.
 
 The rider confirmed power, cadence, heart rate and virtual shifting in a one-minute test; longer-session reliability was not yet confirmed. Fake Bike supplies QZ's virtual-device host here, not real trainer power: do not select it as ROUVY's power source or controllable trainer. This is different from bridging the trainer itself through QZ.
+
+## How do I download today's Garmin Connect workout into QZ, or upload a completed QZ workout without pairing my Garmin watch?
+
+For completed workouts, QZ can upload the activity directly to Garmin Connect; no Garmin watch pairing or Garmin Companion installation is required.
+
+1. In **QZ Settings > Garmin Options**, enable **Enable Garmin Upload**, enter your Garmin Connect credentials and save them.
+2. Press **Test Garmin Login** and complete any authentication or verification prompt.
+3. If you only want completed activity uploads, **Garmin Bluetooth Sensor**, **Ant+ Bike Over Garmin Watch** and **Enable Companion App** are not required. These settings serve different live-sensor or companion workflows.
+4. Restart QZ, record a short session and press Stop in QZ. Check the completed activity in Garmin Connect.
+
+To run a scheduled Garmin workout in QZ itself, also enable **Fetch Garmin Workouts on Startup** under Garmin Options. Schedule a compatible workout for **today** in the Garmin Connect calendar and restart QZ with Internet access. The current QZ implementation checks shortly after startup that Garmin Upload is enabled, startup fetching is enabled and Garmin authentication has succeeded before requesting today's workout. The date comes from the device running QZ, not the entire Garmin training calendar.
+
+If QZ retrieves and converts the workout successfully, it saves the training program and offers to start it. Check the imported targets and enable automatic resistance if the connected equipment supports the requested control. Successful login alone does not establish that a workout was downloaded or that the machine can execute its targets.
+
+This is verified against the current QZ settings and Garmin download/upload implementation; the specific cycling support reports prompting this guidance had not yet confirmed a successful download or upload. For missing workouts, see the [Garmin planned-workout diagnostic intake](../support-diagnostics/training-programs.md#garmin-connect-login-succeeds-but-a-planned-workout-does-not-appear).
+
+## Can I keep the treadmill's speed but use cadence from a separate running sensor?
+
+Yes, with a compatible sensor handled by QZ's power sensor integration. Under **Settings > Accessories > Power Sensor Options**, select the external sensor. Leave **Power Sensor as a Treadmill** and **Use speed from the power sensor** disabled, and enable **Use cadence from the power sensor**. Restart QZ and check that speed follows the treadmill while cadence follows the external sensor.
+
+The current settings and treadmill parsing code support choosing these sources independently. This is general, code-verified configuration guidance; the specific ZwiftPod model discussed in support has not yet been confirmed to work through this integration. Do not assume every footpod provides compatible data.

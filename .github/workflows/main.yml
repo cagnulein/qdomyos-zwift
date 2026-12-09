@@ -1134,6 +1134,49 @@ jobs:
           path: ${{ github.workspace }}/output/android/build/outputs/bundle/debug/android-debug.aab
           if-no-files-found: error
 
+  # Independent LAN regression for #5830 and #5806; keep the existing UI matrix unchanged.
+  android-mdns-lan-test:
+    runs-on: ubuntu-latest
+    needs: android-build
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        api-level: [31, 36]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: actions/setup-java@v3
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/download-artifact@v4
+        with:
+          name: fdroid-android-trial
+          path: apk-debug
+      - name: Install shared-Wi-Fi emulator and SDK
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libpulse0
+          SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          # sdkmanager may request additional SDK licenses on fresh hosted runners.
+          # Process substitution avoids a SIGPIPE from yes with bash pipefail.
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses < <(yes)
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" "emulator" "platform-tools" "platforms;android-35" "build-tools;35.0.0" "system-images;android-${{ matrix.api-level }};google_apis;x86_64" < <(yes)
+      - name: Test real DNS-SD and TCP protocols across two emulators
+        run: bash .github/scripts/android_mdns_lan_test.sh ${{ matrix.api-level }} apk-debug/android-debug.apk
+      - name: Upload LAN diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-mdns-lan-api-${{ matrix.api-level }}
+          path: mdns-lan-artifacts/*.txt
+          if-no-files-found: warn
+
   android-emulator-test:
     runs-on: ubuntu-latest
     needs: android-build
@@ -2187,7 +2230,7 @@ jobs:
         with:
           version: '6.8.2'
           host: 'windows'
-          modules: 'qtnetworkauth qtcharts qtconnectivity qtspeech qtpositioning qtwebsockets qtlocation qtmultimedia qtwebengine qtwebview qthttpserver qtwebchannel'
+          modules: 'qtnetworkauth qtcharts qtconnectivity qtspeech qtpositioning qtwebsockets qtlocation qtmultimedia qtwebengine qtwebview qthttpserver qtwebchannel qtserialport'
           target: "desktop"
           arch: win64_msvc2022_64
           dir: "${{github.workspace}}/qt/"
@@ -2352,7 +2395,8 @@ jobs:
 
   window-msvc2022-pr-build:
     runs-on: windows-2022
-    if: github.event_name == 'pull_request'
+    # Opt in once the Qt 6 branch is ready for PR patch testing again.
+    if: github.event_name == 'pull_request' && vars.ENABLE_MSVC2022_PR_BUILD == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -2721,6 +2765,44 @@ jobs:
           fi
           "$GRADLE_DIST_DIR/bin/gradle" -g "$GRADLE_USER_HOME" --no-daemon -p ${{ github.workspace }}/output/android assembleDebug bundleDebug
           mv ${{ github.workspace }}/output/android/build/outputs/apk/debug/android-debug.apk ${{ github.workspace }}/output/android/build/outputs/apk/debug/android-debug-nordictrack-${{ matrix.variant.name }}.apk
+
+      # Same key as android-debug.apk in android-build: without it every build gets the runner's
+      # new debug key, so the next NordicTrack APK cannot be installed over the previous one.
+      - name: Re-sign nordictrack APK with the CI key
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          SIGNING_ALIAS: ${{ secrets.ALIAS }}
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          APK_PATH: ${{ github.workspace }}/output/android/build/outputs/apk/debug/android-debug-nordictrack-${{ matrix.variant.name }}.apk
+        run: |
+          if [ -z "$SIGNING_KEY" ] || [ -z "$SIGNING_ALIAS" ] || [ -z "$KEY_STORE_PASSWORD" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "Android signing secrets are not available; the APK keeps the runner's debug key."
+            exit 0
+          fi
+
+          KEYSTORE="$RUNNER_TEMP/ci-signing-key.jks"
+          SIGNED_APK_PATH="$RUNNER_TEMP/android-debug-nordictrack-signed.apk"
+          trap 'rm -f "$KEYSTORE" "$SIGNED_APK_PATH"' EXIT
+          if ! printf '%s' "$SIGNING_KEY" | base64 --decode > "$KEYSTORE" || [ ! -s "$KEYSTORE" ]; then
+            echo "Failed to decode Android signing key."
+            exit 1
+          fi
+
+          APKSIGNER=$(find /usr/local/lib/android/sdk/build-tools -name apksigner | sort | tail -n 1)
+          if [ -z "$APKSIGNER" ]; then
+            echo "apksigner not found"
+            exit 1
+          fi
+          "$APKSIGNER" sign \
+            --ks "$KEYSTORE" \
+            --ks-key-alias "$SIGNING_ALIAS" \
+            --ks-pass env:KEY_STORE_PASSWORD \
+            --key-pass env:KEY_PASSWORD \
+            --out "$SIGNED_APK_PATH" \
+            "$APK_PATH"
+          mv "$SIGNED_APK_PATH" "$APK_PATH"
+          "$APKSIGNER" verify --print-certs "$APK_PATH" | grep -F "SHA-256 digest"
 
       - name: Archive nordictrack binary
         uses: actions/upload-artifact@v4

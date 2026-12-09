@@ -156,6 +156,11 @@ class ftmsbike : public bike {
     bool inclinationAvailableBySoftware() override { return !resistance_lvl_mode; }
 
   private:
+    // The heart rate regression tests feed notifications by UUID: a QLowEnergyCharacteristic with a UUID cannot
+    // be created without a controller.
+    friend class TreadmillHeartRateTestAccess;
+    void processCharacteristic(const QBluetoothUuid &uuid, const QByteArray &newValue);
+
     struct WriteRequest {
         QByteArray data;
         QString info;
@@ -200,6 +205,7 @@ class ftmsbike : public bike {
 
     QLowEnergyCharacteristic zwiftPlayWriteChar;
     QLowEnergyService *zwiftPlayService = nullptr;
+    bool zwiftPlayInitQueued = false;
 
     // MOK Fitness bikes don't use the FTMS control point (0x2AD9) to change resistance,
     // they need a raw command written to a proprietary characteristic (0xFFF2) instead.

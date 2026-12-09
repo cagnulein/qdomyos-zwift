@@ -75,3 +75,14 @@ A rower user confirmed that starting the QZ watch workout restored heart-rate sh
 **Yes, on QZ Apple Watch builds that offer the stop confirmation.** Start the QZ workout on Apple Watch to share live heart rate with QZ on the iPhone and the connected training app. When ending the watch workout, choose **Don't Save** rather than **Save to Apple Health** in the watch's stop confirmation. A user confirmed that **Don't Save** prevented the QZ watch workout and its workout heart-rate recording from being saved to Apple Health.
 
 **Limitation:** This does not disable every HealthKit write from QZ or other apps. Cycling speed, cadence, and cycling-performance entries may still appear in Apple Health, including entries written by QZ or Strava. Review the respective apps' Apple Health write permissions if you want to prevent those additional entries. This option is about saving the **watch workout**, not globally disabling HealthKit writes or heart-rate forwarding.
+
+## Can I use Apple Watch cadence to estimate treadmill speed when QZ cannot connect to the treadmill?
+
+Yes. QZ has an optional iOS **Fake Treadmill** mode that can derive estimated speed from Apple Watch step cadence when no physical treadmill is connected.
+
+1. In QZ's Experimental Settings, enable **Fake Treadmill** and **Use Apple Watch Cadence for Fake Treadmill Speed**.
+2. Run the QZ Apple Watch app and start its session. Restart QZ on the iPhone as required by the changed settings.
+3. Under **Accessories > Cadence Sensor Options**, adjust **Wheel Ratio** to calibrate the estimated speed. The settings UI suggests 0.04–0.15 as a starting range for walking or running; the cycling default is too high.
+4. Verify QZ's estimated speed at a known steady belt speed before using its virtual treadmill or running sensor in another app.
+
+This is a code-documented capability, not a confirmed calibration for the specific treadmill discussed in support. Cadence-derived speed is an estimate, not a measurement of actual belt speed; it varies with stride length. Fake Treadmill mode does not control the physical treadmill's speed or incline.

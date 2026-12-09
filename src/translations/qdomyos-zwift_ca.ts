@@ -16,19 +16,19 @@
     </message>
     <message>
         <source>Heart Rate</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Freqüència cardíaca</translation>
     </message>
     <message>
         <source>Cadence</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cadència</translation>
     </message>
     <message>
         <source>Resistance</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Resistència</translation>
     </message>
     <message>
         <source>Peloton Resistance</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Resistència Peloton</translation>
     </message>
 </context>
 <context>
@@ -1197,6 +1197,14 @@ Do you want to update QZ settings?</source>
         <source>Coach S connected!</source>
         <translation>Coach S connectat!</translation>
     </message>
+    <message>
+        <source>Shimano Di2 Connected!</source>
+        <translation>Shimano Di2 connectat!</translation>
+    </message>
+    <message>
+        <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
+        <translation>El servei Bluetooth de la cinta de córrer Kingsmith no està disponible. Es torna a intentar la connexió; si el problema continua, reinicia la cinta de córrer.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -1836,11 +1844,11 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Speed</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Velocitat</translation>
     </message>
     <message>
         <source>Pace</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Ritme</translation>
     </message>
     <message>
         <source>Incline</source>
@@ -1848,11 +1856,11 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Resistance</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Resistència</translation>
     </message>
     <message>
         <source>Cadence</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cadència</translation>
     </message>
     <message>
         <source>Power</source>
@@ -1864,7 +1872,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Fan</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Ventilador</translation>
     </message>
     <message>
         <source>Peloton Res.</source>
@@ -1905,7 +1913,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Stroke Rate</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Palades/min</translation>
     </message>
     <message>
         <source>Strokes/min</source>
@@ -2169,7 +2177,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Calories</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Calories</translation>
     </message>
     <message>
         <source>AVG Cadence</source>
@@ -2296,19 +2304,19 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Odometer</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Distància total</translation>
     </message>
     <message>
         <source>Watt</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Potència</translation>
     </message>
     <message>
         <source>Elapsed</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Temps transcorregut</translation>
     </message>
     <message>
         <source>Inclination</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Inclinació</translation>
     </message>
     <message>
         <source>Altitude</source>
@@ -2316,7 +2324,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Elevation</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Desnivell positiu</translation>
     </message>
     <message>
         <source>Jump Rope</source>
@@ -2368,7 +2376,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Heart Rate</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Freqüència cardíaca</translation>
     </message>
     <message>
         <source>Resistance vs Target Resistance</source>
@@ -2653,6 +2661,10 @@ Do you want to update QZ settings?</source>
     <message>
         <source>Swipe left or right to switch charts</source>
         <translation>Llisca a l’esquerra o a la dreta per canviar de gràfic</translation>
+    </message>
+    <message>
+        <source>Total Elevation Gain</source>
+        <translation>Desnivell positiu acumulat</translation>
     </message>
 </context>
 <context>
@@ -3271,19 +3283,19 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Speed</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Velocitat</translation>
     </message>
     <message>
         <source>Inclination</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Inclinació</translation>
     </message>
     <message>
         <source>Watt</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Potència</translation>
     </message>
     <message>
         <source>Resistance</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Resistència</translation>
     </message>
     <message>
         <source>Heart</source>
@@ -3291,7 +3303,7 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Pace</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Ritme</translation>
     </message>
     <message>
         <source>Value on Chart</source>
@@ -3314,7 +3326,7 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Gear</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Marxa</translation>
     </message>
     <message>
         <source>Offset</source>
@@ -3345,7 +3357,7 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Resistance</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Resistència</translation>
     </message>
     <message>
         <source>Add Point</source>
@@ -3432,7 +3444,7 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Gear</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Marxa</translation>
     </message>
     <message>
         <source>Chainring</source>
@@ -3499,7 +3511,7 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Resistance</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Resistència</translation>
     </message>
     <message>
         <source>Peloton R(%)</source>
@@ -3543,7 +3555,7 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Watt/Kg</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">W/kg</translation>
     </message>
     <message>
         <source>FTP Zone</source>
@@ -3563,7 +3575,7 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Elapsed</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Temps transcorregut</translation>
     </message>
     <message>
         <source>Moving T.</source>
@@ -3575,7 +3587,7 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Lap Elapsed</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Temps de volta</translation>
     </message>
     <message>
         <source>Time to Next</source>
@@ -3604,7 +3616,7 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Peloton Offset</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Desfasament de Peloton</translation>
     </message>
     <message>
         <source>Peloton Rem.</source>
@@ -3691,6 +3703,11 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>Zona de calor %1</translation>
     </message>
     <message>
+        <source>Zone %1</source>
+        <extracomment>Button of a preset tile: sets the power target to power zone %1 (the default label of the tile)</extracomment>
+        <translation>Zona %1</translation>
+    </message>
+    <message>
         <source>Core Temp</source>
         <extracomment>Tile title: core body temperature, from a CORE sensor</extracomment>
         <translation>Temp. corporal</translation>
@@ -3770,10 +3787,6 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>V.Hard</source>
         <extracomment>Short tile value: Peloton running/walking pace target zone (Recovery, Easy, Brisk, Moderate, Challenging, Very Hard, Max). Keep it short; abbreviations with a dot.</extracomment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>N/A</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4147,6 +4160,11 @@ The following questions will customize QZ for your equipment and goals.</source>
         <source>%1 km</source>
         <extracomment>Android notification: distance in kilometers, %1 is the number</extracomment>
         <translation>%1 km</translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <extracomment>Android 16 Live Update: the status bar chip while the workout is paused. At most 7 characters, else the chip shows only the icon</extracomment>
+        <translation>Pausa</translation>
     </message>
     <message>
         <source>Odometer (m)</source>
@@ -4624,6 +4642,26 @@ In the next window, allow access to the QZ folder.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>This FitShow device looks like a bike. Is it a bike?</source>
+        <translation>Aquest dispositiu FitShow sembla una bicicleta. És una bicicleta?</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;Fit Plus Bike&quot; and closes, open it again to connect to it as a bike.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a bike can still be set by hand: &quot;Fit Plus Bike&quot; in Fitplus Bike Options).</source>
+        <translation>Sí: QZ activa «Fit Plus Bike» i es tanca; torna&apos;l a obrir perquè s&apos;hi connecti com a bicicleta.
+No: QZ el manté com a cinta de córrer i no ho tornarà a preguntar (la bicicleta encara es pot configurar a mà: «Fit Plus Bike» a Fitplus Bike Options).</translation>
+    </message>
+    <message>
+        <source>This FitShow device looks like a rower. Is it a rower?</source>
+        <translation>Aquest dispositiu FitShow sembla un rem. És un rem?</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;FitShow Rower&quot; and closes, open it again to connect to it as a rower.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be set by hand: &quot;FitShow Rower&quot; in Rower Options).</source>
+        <translation>Sí: QZ activa «Rem FitShow» i es tanca; torna&apos;l a obrir perquè s&apos;hi connecti com a rem.
+No: QZ el manté com a cinta de córrer i no ho tornarà a preguntar (el rem encara es pot configurar a mà: «Rem FitShow» a Rower Options).</translation>
+    </message>
+    <message>
         <source>You are already connected to Peloton. Do you want to log out?</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4910,7 +4948,7 @@ Si tries No, QZ activa Without Wheel Diameter Protocol (Configuració &gt; Opcio
     </message>
     <message>
         <source>Lock tiles</source>
-        <translation>Bloca les rajoles</translation>
+        <translation type="vanished">Bloca les rajoles</translation>
     </message>
     <message>
         <source>Unlock tiles</source>
@@ -5101,6 +5139,13 @@ Si tries No, QZ activa Without Wheel Diameter Protocol (Configuració &gt; Opcio
     <message>
         <source>Load</source>
         <translation>Carrega</translation>
+    </message>
+</context>
+<context>
+    <name>proformtreadmill</name>
+    <message>
+        <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
+        <translation>Ha fallat la comunicació amb el protocol FitPro genèric. Utilitzeu el botó físic STOP de la cinta de córrer.</translation>
     </message>
 </context>
 <context>
@@ -5304,6 +5349,90 @@ Si tries No, QZ activa Without Wheel Diameter Protocol (Configuració &gt; Opcio
     <message>
         <source>Pace Chart Position</source>
         <translation>Posició del gràfic de ritme</translation>
+    </message>
+    <message>
+        <source>Elevation</source>
+        <translation>Desnivell positiu</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>Calories</translation>
+    </message>
+    <message>
+        <source>Odometer</source>
+        <translation>Distància total</translation>
+    </message>
+    <message>
+        <source>Resistance</source>
+        <translation>Resistència</translation>
+    </message>
+    <message>
+        <source>Watt</source>
+        <translation>Potència</translation>
+    </message>
+    <message>
+        <source>Weight Loss</source>
+        <translation>Pèrdua de pes</translation>
+    </message>
+    <message>
+        <source>AVG Watt</source>
+        <translation>Potència mitjana</translation>
+    </message>
+    <message>
+        <source>FTP</source>
+        <translation>FTP</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Ventilador</translation>
+    </message>
+    <message>
+        <source>Jouls</source>
+        <translation>Treball (kJ)</translation>
+    </message>
+    <message>
+        <source>Lap Elapsed</source>
+        <translation>Temps de volta</translation>
+    </message>
+    <message>
+        <source>Elapsed</source>
+        <translation>Temps transcorregut</translation>
+    </message>
+    <message>
+        <source>Moving Time</source>
+        <translation>Temps en moviment</translation>
+    </message>
+    <message>
+        <source>Peloton Offset</source>
+        <translation>Desfasament de Peloton</translation>
+    </message>
+    <message>
+        <source>Date Time</source>
+        <translation>Rellotge</translation>
+    </message>
+    <message>
+        <source>Target Resistance</source>
+        <translation>Resistència objectiu</translation>
+    </message>
+    <message>
+        <source>Target Peloton Resistance</source>
+        <translation>Resistència Peloton objectiu</translation>
+    </message>
+    <message>
+        <source>Target Cadence</source>
+        <translation>Cadència objectiu</translation>
+    </message>
+    <message>
+        <source>Target Power</source>
+        <translation>Potència objectiu</translation>
+    </message>
+    <message>
+        <source>Gear</source>
+        <translation>Marxa</translation>
+    </message>
+    <message>
+        <source>Watt/Kg</source>
+        <translation>W/kg</translation>
     </message>
     <message>
         <source>Reset all</source>
@@ -6229,6 +6358,14 @@ Si tries No, QZ activa Without Wheel Diameter Protocol (Configuració &gt; Opcio
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Android Live Update Metric:</source>
+        <translation>Mètrica del Live Update (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: the metric shown in the status bar chip of the QZ notification during a workout. Without a value (for example no heart rate sensor) the chip shows the workout time. Default is Heart Rate.</source>
+        <translation>Android 16 i posteriors: la mètrica que es mostra al xip de la notificació de QZ a la barra d&apos;estat durant un entrenament. Sense valor (per exemple, sense sensor de freqüència cardíaca) el xip mostra el temps de l&apos;entrenament. Per defecte, la freqüència cardíaca.</translation>
+    </message>
+    <message>
         <source>UI Themes</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6920,7 +7057,7 @@ Please enter it below:</source>
     </message>
     <message>
         <source>Inclination</source>
-        <translation type="unfinished"></translation>
+        <translation>Inclinació</translation>
     </message>
     <message>
         <source>Echelon Options</source>
@@ -8328,15 +8465,15 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Cruise</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Creuer</translation>
     </message>
     <message>
         <source>Climb</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Pujada</translation>
     </message>
     <message>
         <source>Sprint</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Esprint</translation>
     </message>
     <message>
         <source>Physical resistance knob controls QZ gears</source>
@@ -8628,7 +8765,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Speed</source>
-        <translation type="unfinished"></translation>
+        <translation>Velocitat</translation>
     </message>
     <message>
         <source>QZ controls your treadmill or bike to keep you within a chosen Heart Rate Zone. The global PID HR actuator setting selects speed or inclination for treadmills; a workout interval can override it in the Workout Editor. The PID HR tile changes only the target HR zone.</source>
@@ -8708,7 +8845,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Heart Rate</source>
-        <translation type="unfinished"></translation>
+        <translation>Freqüència cardíaca</translation>
     </message>
     <message>
         <source>Resistance vs Target Resistance</source>
@@ -8716,11 +8853,11 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Peloton Resistance</source>
-        <translation type="unfinished"></translation>
+        <translation>Resistència Peloton</translation>
     </message>
     <message>
         <source>Cadence</source>
-        <translation type="unfinished"></translation>
+        <translation>Cadència</translation>
     </message>
     <message>
         <source>Power Distribution</source>
@@ -9100,8 +9237,44 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Utilitza només el comandament dret de Zwift</translation>
     </message>
     <message>
-        <source>Doesn't require a Zwift unlock.</source>
+        <source>Doesn&apos;t require a Zwift unlock.</source>
         <translation>No cal desbloquejar Zwift.</translation>
+    </message>
+    <message>
+        <source>Wear OS Watch Heart Rate Sleeps Between Workouts</source>
+        <translation>Pausa de la freqüència cardíaca del rellotge Wear OS entre entrenaments</translation>
+    </message>
+    <message>
+        <source>With the QZ app on a Wear OS watch, the watch measures heart rate only during a workout and sleeps in between, which saves its battery. Turn off to keep it measuring whenever QZ is open on the phone, for example for workouts where the equipment reports no speed or cadence.</source>
+        <translation>Amb l&apos;aplicació QZ en un rellotge Wear OS, el rellotge només mesura la freqüència cardíaca durant l&apos;entrenament i fa una pausa entre entrenaments per estalviar bateria. Desactiva aquesta opció perquè continuï mesurant mentre QZ estigui obert al telèfon, per exemple en entrenaments en què l&apos;equip no envia dades de velocitat o cadència.</translation>
+    </message>
+    <message>
+        <source>Shimano Di2 Options</source>
+        <translation>Opcions de Shimano Di2</translation>
+    </message>
+    <message>
+        <source>Shimano Di2 (D-FLY)</source>
+        <translation>Shimano Di2 (D-FLY)</translation>
+    </message>
+    <message>
+        <source>Use your Di2 hood buttons to change gears on QZ. In E-TUBE Project, assign one button to D-FLY Ch1 (gear up) and one to D-FLY Ch2 (gear down), then close E-TUBE so the derailleur is free to connect.</source>
+        <translation>Fes servir els botons de les manetes Di2 per canviar de marxa a QZ. A E-TUBE Project, assigna un botó a D-FLY Ch1 (pujar de marxa) i l&apos;altre a D-FLY Ch2 (baixar de marxa). Després, tanca E-TUBE perquè el desviador es pugui connectar.</translation>
+    </message>
+    <message>
+        <source>Swap Ch1 / Ch2</source>
+        <translation>Intercanvia Ch1 i Ch2</translation>
+    </message>
+    <message>
+        <source>Ch1 becomes gear down and Ch2 gear up.</source>
+        <translation>Ch1 passa a baixar de marxa i Ch2 a pujar de marxa.</translation>
+    </message>
+    <message>
+        <source>ProForm/NordicTrack Generic (Experimental)</source>
+        <translation>ProForm/NordicTrack genèric (experimental)</translation>
+    </message>
+    <message>
+        <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
+        <translation>Protocol BLE experimental. Reinicieu QZ. Per a la primera prova, situeu-vos al costat de la cinta, col·loqueu la clau de seguretat i utilitzeu el botó físic STOP si falla la comunicació.</translation>
     </message>
 </context>
 <context>
@@ -9259,7 +9432,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Speed</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Velocitat</translation>
     </message>
     <message>
         <source>order index:</source>
@@ -9279,11 +9452,11 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Inclination</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Inclinació</translation>
     </message>
     <message>
         <source>Cadence</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cadència</translation>
     </message>
     <message>
         <source>Enable Cadence color</source>
@@ -9311,7 +9484,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Calories</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Calories</translation>
     </message>
     <message>
         <source>Estimated calories burned during session, calculated on weight, age, and watts.</source>
@@ -9319,7 +9492,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Odometer</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Distància total</translation>
     </message>
     <message>
         <source>Estimated distance traveled during the session.</source>
@@ -9327,7 +9500,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Pace</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Ritme</translation>
     </message>
     <message>
         <source>Average Pace</source>
@@ -9347,7 +9520,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Resistance</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Resistència</translation>
     </message>
     <message>
         <source>Displays your bike’s resistance. The +/- buttons can be used to change resistance, if your bike is compatible.</source>
@@ -9355,7 +9528,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Watt</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Potència</translation>
     </message>
     <message>
         <source>Displays the watts generated by your current effort. Watt is also referred to as output (for example, in Peloton). If your equipment does not communicate watts, QZ will calculate watts using resistance and cadence.</source>
@@ -9371,7 +9544,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>AVG Watt</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Potència mitjana</translation>
     </message>
     <message>
         <source>Average watts produced for the session.</source>
@@ -9399,7 +9572,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Fan</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Ventilador</translation>
     </message>
     <message>
         <source>Built-in treadmill fan speed (Treadmill only)</source>
@@ -9407,7 +9580,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Jouls</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Treball (kJ)</translation>
     </message>
     <message>
         <source>Cumulative power produced during the session in kilojoules.</source>
@@ -9415,7 +9588,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Elapsed</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Temps transcorregut</translation>
     </message>
     <message>
         <source>Total time from start of the session.</source>
@@ -9423,7 +9596,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Moving Time</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Temps en moviment</translation>
     </message>
     <message>
         <source>Total time moving during the session.</source>
@@ -9431,7 +9604,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Peloton Offset</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Desfasament de Peloton</translation>
     </message>
     <message>
         <source>Allows you to sync resistance and cadence target changes with the Peloton coach’s callouts. If the targets are changing in QZ after the coach’s callouts, use the ‘+’ button to add seconds (essentially speeding QZ up). Use the ‘-’ button to slow QZ down. Use this tile in conjunction with the Remaining Time/Row tile (see below).</source>
@@ -9447,11 +9620,11 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Lap Elapsed</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Temps de volta</translation>
     </message>
     <message>
         <source>Peloton Resistance</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Resistència Peloton</translation>
     </message>
     <message>
         <source>Enable Peloton Resistance color</source>
@@ -9463,11 +9636,11 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Target Resistance</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Resistència objectiu</translation>
     </message>
     <message>
         <source>Target Peloton Resistance</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Resistència Peloton objectiu</translation>
     </message>
     <message>
         <source>Displays target resistance converted to the Peloton bike scale of 1 to 100. For example, during a Peloton class, you want the resistance displayed in this tile to match the Peloton Resistance Tile.</source>
@@ -9475,7 +9648,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Target Cadence</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cadència objectiu</translation>
     </message>
     <message>
         <source>Displays target cadence.</source>
@@ -9483,7 +9656,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Target Power</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Potència objectiu</translation>
     </message>
     <message>
         <source>Displays target output (watts) when this information is provided by third-party apps.</source>
@@ -9511,7 +9684,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Watt/Kg</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">W/kg</translation>
     </message>
     <message>
         <source>Calculates your output (watts) divided by your weight. This is the primary metric used by Zwift and similar apps to calculate your virtual speed. NOTE: This is a much better metric to use than Output/Watts when comparing your effort to other users. This is why Peloton’s leaderboard, which uses only Output, is flawed.</source>

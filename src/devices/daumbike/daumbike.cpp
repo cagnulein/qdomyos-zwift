@@ -30,8 +30,14 @@ daumbike::daumbike(bool noWriteResistance, bool noHeartService, int8_t bikeResis
 
     QString serialPort =
         settings.value(QZSettings::daum_serialport, QZSettings::default_daum_serialport).toString();
-    myDaum = new DaumUSB(this, serialPort, 9600);
-    myDaum->start();
+    if (serialPort.trimmed().startsWith(QStringLiteral("tcp://"), Qt::CaseInsensitive)) {
+        max_resistance = 600;
+        premium = new DaumPremiumTCP(this, serialPort.trimmed());
+        premium->start();
+    } else {
+        myDaum = new DaumUSB(this, serialPort, 9600);
+        myDaum->start();
+    }
 
     ergModeSupported = true;
     initRequest = true;
@@ -71,6 +77,8 @@ daumbike::daumbike(bool noWriteResistance, bool noHeartService, int8_t bikeResis
 }
 
 daumbike::~daumbike() {
+    if (premium)
+        premium->stop();
     if (myDaum)
         myDaum->stop();
 }
@@ -95,7 +103,11 @@ void daumbike::forceResistance(double requestResistance) {
         requestResistance = min_resistance;
     if (requestResistance > max_resistance)
         requestResistance = max_resistance;
-    myDaum->setPower(requestResistance);
+    if (premium) {
+        if (!noWriteResistance) premium->setPower(requestResistance);
+    } else if (myDaum) {
+        myDaum->setPower(requestResistance);
+    }
     qDebug() << "daumbike power target" << requestResistance;
 }
 
@@ -147,6 +159,7 @@ void daumbike::innerWriteResistance() {
 
 void daumbike::update() {
     if (initRequest) {
+        if (premium && !premium->connected()) return;
         initRequest = false;
         btinit();
         emit connectedAndDiscovered();
@@ -162,7 +175,22 @@ void daumbike::update() {
     int status;
     uint8_t gear;
     double power, heartRate, cadence, speed, distance;
-    myDaum->getTelemetry(power, heartRate, cadence, speed, distance, gear, status);
+    if (premium) {
+        premium->getTelemetry(power, heartRate, cadence, speed, distance, gear, status);
+        if (!status) {
+            Speed = 0;
+            Cadence = 0;
+            m_watt = 0;
+            Resistance = 0;
+            lastRefreshCharacteristicChanged = QDateTime::currentDateTime();
+            requestPower = -1;
+            requestResistance = -1;
+            requestInclination = -100;
+            return;
+        }
+    } else {
+        myDaum->getTelemetry(power, heartRate, cadence, speed, distance, gear, status);
+    }
 
     // The cockpit reports the physical gear even in Program 0 after the
     // one-time gear-adjustment command. Keep QZ's displayed gear in sync with
@@ -266,7 +294,7 @@ void daumbike::deviceDiscovered(const QBluetoothDeviceInfo &device) {
 }
 
 bool daumbike::connected() {
-    return myDaum && myDaum->connected();
+    return premium ? premium->connected() : (myDaum && myDaum->connected());
 }
 
 uint16_t daumbike::watts() {

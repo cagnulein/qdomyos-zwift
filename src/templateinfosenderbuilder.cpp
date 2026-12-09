@@ -1567,6 +1567,19 @@ void TemplateInfoSenderBuilder::onAutoresistance(const QJsonValue &msgContent, T
     tempSender->send(out.toJson());
 }
 
+// A chart page tells here, not in its title, that a chart is spread over it: the iOS web view of
+// Qt 5.15 sends titleChanged only when a load ends (qtwebview b8573d6247, QTBUG-114495, fixed in
+// Qt 6.5.2). The answer carries the state back, so the page knows which of its messages it answers
+void TemplateInfoSenderBuilder::onChartFullscreen(const QJsonValue &msgContent, TemplateInfoSender *tempSender) {
+    bool fullscreen = msgContent.toBool();
+    emit chartFullscreenChanged(fullscreen);
+    QJsonObject main;
+    main[QStringLiteral("msg")] = QStringLiteral("R_chartfullscreen");
+    main[QStringLiteral("content")] = fullscreen;
+    QJsonDocument out(main);
+    tempSender->send(out.toJson());
+}
+
 void TemplateInfoSenderBuilder::onSaveChart(const QJsonValue &msgContent, TemplateInfoSender *tempSender) {
     QString filename;
     QString image;
@@ -1740,6 +1753,9 @@ void TemplateInfoSenderBuilder::onDataReceived(const QByteArray &data) {
                     return;
                 } else if (msg == QStringLiteral("autoresistance")) {
                     onAutoresistance(jsonObject[QStringLiteral("content")], sender);
+                    return;
+                } else if (msg == QStringLiteral("chartfullscreen")) {
+                    onChartFullscreen(jsonObject[QStringLiteral("content")], sender);
                     return;
                 } else if (msg == QStringLiteral("getsessionarray")) {
                     onGetSessionArray(jsonObject[QStringLiteral("content")], sender);
@@ -2017,6 +2033,8 @@ void TemplateInfoSenderBuilder::buildContext(bool forceReinit) {
             obj.setProperty(QStringLiteral("target_inclination"),
                             ((treadmill *)device)->lastRequestedInclination().value());
             obj.setProperty(QStringLiteral("cadence"), (dep = ((treadmill *)device)->currentCadence()).value());
+            obj.setProperty(QStringLiteral("stepCount"), ((treadmill *)device)->currentStepCount().value());
+            obj.setProperty(QStringLiteral("stepCountLabel"), QCoreApplication::translate("homeform", "Step Count"));
             obj.setProperty(QStringLiteral("cadence_color"), homeform::singleton()->cadence->valueFontColor());
             obj.setProperty(QStringLiteral("cadence_avg"), dep.average());
             obj.setProperty(QStringLiteral("cadence_lapavg"), dep.lapAverage());
@@ -2128,6 +2146,10 @@ void TemplateInfoSenderBuilder::previewSessionOnChart(QList<SessionLine> *sessio
     itemTemplate[QStringLiteral("nickName")] = displayNickName;
     itemTemplate[QStringLiteral("cadence_avg")] = avgCadence;
     itemTemplate[QStringLiteral("cadence_max")] = maxCadence;
+    if (!session->isEmpty() && (sport == FIT_SPORT_RUNNING || sport == FIT_SPORT_WALKING)) {
+        itemTemplate[QStringLiteral("stepCount")] = session->last().stepCount;
+        itemTemplate[QStringLiteral("stepCountLabel")] = QCoreApplication::translate("homeform", "Step Count");
+    }
     itemTemplate[QStringLiteral("workoutStartDate")] = workoutStartDateFormatted;
     
     // Only the history preview uses these FIT fields. Never modify SessionLine's live metrics.

@@ -140,7 +140,8 @@
 - If the log contains a decrypted step-count field, report its timestamp and the simultaneous QZ tile value. This confirms that step data reached the decoded device payload, but does not by itself establish that QZ mapped it into the live tile, workout record, or Apple Health.
 - If the QZ Step Count is correct but Apple Health is not, provide the QZ workout's step total and a screenshot of the matching Apple Health activity/step view and QZ Health permissions. If QZ never shows steps and the log does not identify the source, provide nRF Connect screenshots of the advertised device name and connected services; do not collect BLE captures before confirming the basic identity and QZ-only result.
 
-- If live steps are correct but a completed-workout summary or external export omits them, request the original QZ FIT file (including the backup FIT if available) from the **same session**, with the corresponding summary screenshots and export destination. Check the session's total-cycles/total-strides field before requesting another Bluetooth capture; a FIT file is appropriate for this export question, not a substitute for a connection log.
+- If live steps are correct but a completed-workout summary or external export omits them, request the original QZ FIT file (including the backup FIT if available) from the **same session**, with the corresponding summary screenshots and export destination. Check the session and lap total-cycles/total-strides fields before requesting another Bluetooth capture; a FIT file is appropriate for this export question, not a substitute for a connection log. If available, compare the FIT downloaded from the receiving service with the original.
+- For a build that includes walking/running stride conversion with **Half Cadence on Strava**, compare the exported stride count with the exact native QZ count and Apple Health count. If the total is odd, note that complete strides represent pairs of steps; check the separate exact-count field when present. Record the installed build rather than assuming this conversion is available in every release.
 
 ### Why it matters
 
@@ -148,4 +149,23 @@
 - Comparing the same session across the treadmill app, QZ, and Apple Health separates device telemetry from QZ display/session recording and downstream HealthKit export.
 - In a reviewed WalkingPad report, a test build subsequently restored the live count, but the completed workout summary and Garmin Connect display still needed investigation. This separates the live telemetry fix from session recording and downstream export.
 - QZ's FIT exporter (`src/qfit.cpp`) writes a positive final treadmill step count to the session's total-strides field. A decoded device value or live tile does not prove that the final FIT field was populated or that a receiving service will use it for its daily step total.
-- FIT cadence conversion and the session's total-strides field are separate export paths. A reviewed follow-up reported corrected cadence but a doubled activity step total; the cause of the remaining discrepancy was not confirmed. Inspect both fields and the activity classification in the original FIT before proposing another cadence adjustment or assuming a sensor fault.
+- FIT cadence conversion and total-strides are separate export paths. A reviewed follow-up reported correct cadence but doubled activity steps. A subsequent test build containing the walking/running stride conversion was reported to correct the activity step count. Verify the specific build and export fields before proposing another cadence adjustment or assuming a sensor fault; the receiving platform's daily step counter remains a separate question.
+
+## A physical rower workout is saved or uploaded as cycling
+
+### Provide first
+
+- Exact rower model, Bluetooth name, QZ platform/build and whether QZ identifies the connected machine as a bike or rower.
+- Report which QZ tiles update during rowing (stroke rate, stroke count, distance, watts) and whether the activity is classified as cycling in QZ's history, Garmin Connect or another receiving service.
+- Screenshot the selected physical-device profile and the **Virtual Rower** option. State whether a separate training app receives data through QZ.
+
+### If still unclear
+
+- Record one short QZ-only rowing session. Provide its original FIT file and the matching local and receiving-service summaries. Compare the FIT session and lap sport/subsport fields before changing virtual pairing settings.
+- If the original FIT already identifies cycling and QZ uses a bike handler, collect a startup debug log showing the selected handler, connected services and a short rowing period. A scanner service list can help distinguish a shared bike/rower protocol from correct physical-device classification.
+- When testing a model-specific correction, verify the installed build, the indoor-rowing activity type and the plausibility of live stroke rate/distance separately.
+
+### Why it matters
+
+- QZ's FIT exporter selects sport based on the physical device type. Its Virtual Rower setting changes the profile exposed to receiving apps; enabling it does not itself reclassify the recorded physical activity.
+- In a reviewed rower case, QZ used a bike handler and recorded cycling even with Virtual Rower enabled. The handler and export type therefore need to be checked before investigating Garmin or changing the virtual profile. A corrective test build was supplied, but hardware confirmation was still pending.

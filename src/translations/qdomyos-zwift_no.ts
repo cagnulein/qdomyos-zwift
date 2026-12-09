@@ -1204,6 +1204,14 @@ Vil du oppdatere QZ-innstillingene?</translation>
         <source>Coach S connected!</source>
         <translation>Coach S tilkoblet!</translation>
     </message>
+    <message>
+        <source>Shimano Di2 Connected!</source>
+        <translation>Shimano Di2 er tilkoblet!</translation>
+    </message>
+    <message>
+        <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
+        <translation>Bluetooth-tjenesten til Kingsmith-tredemøllen er utilgjengelig. Prøver å koble til på nytt; start tredemøllen på nytt hvis problemet vedvarer.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -2673,6 +2681,10 @@ Vil du oppdatere QZ-innstillingene?</translation>
         <source>Interval {number}, {field}: {error}</source>
         <translation>Intervall {number}, {field}: {error}</translation>
     </message>
+    <message>
+        <source>Total Elevation Gain</source>
+        <translation>Totalt antall høydemeter</translation>
+    </message>
 </context>
 <context>
     <name>Wizard</name>
@@ -3728,6 +3740,11 @@ Dette kan ta litt tid ved første oppstart.</translation>
         <translation>Varmesone %1</translation>
     </message>
     <message>
+        <source>Zone %1</source>
+        <extracomment>Button of a preset tile: sets the power target to power zone %1 (the default label of the tile)</extracomment>
+        <translation>Sone %1</translation>
+    </message>
+    <message>
         <source>Core Temp</source>
         <extracomment>Tile title: core body temperature, from a CORE sensor</extracomment>
         <translation>Kjernetemp.</translation>
@@ -3811,7 +3828,7 @@ Dette kan ta litt tid ved første oppstart.</translation>
     </message>
     <message>
         <source>N/A</source>
-        <translation>N/A</translation>
+        <translation type="vanished">N/A</translation>
     </message>
     <message>
         <source>, speed </source>
@@ -4188,6 +4205,11 @@ Dette kan ta litt tid ved første oppstart.</translation>
         <source>%1 km</source>
         <extracomment>Android notification: distance in kilometers, %1 is the number</extracomment>
         <translation>%1 km</translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <extracomment>Android 16 Live Update: the status bar chip while the workout is paused. At most 7 characters, else the chip shows only the icon</extracomment>
+        <translation>Pause</translation>
     </message>
     <message>
         <source>Odometer (m)</source>
@@ -4696,6 +4718,26 @@ Vil du se etter dem?
 Tillat tilgang til QZ-mappen i neste vindu.</translation>
     </message>
     <message>
+        <source>This FitShow device looks like a bike. Is it a bike?</source>
+        <translation>Denne FitShow-enheten ser ut som en sykkel. Er det en sykkel?</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;Fit Plus Bike&quot; and closes, open it again to connect to it as a bike.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a bike can still be set by hand: &quot;Fit Plus Bike&quot; in Fitplus Bike Options).</source>
+        <translation>Ja: QZ slår på «Fit Plus-sykkel» og lukkes. Åpne QZ igjen for å koble til enheten som en sykkel.
+Nei: QZ beholder den som tredemølle og spør ikke igjen (du kan fortsatt velge sykkel manuelt: «Fit Plus-sykkel» i «Alternativer for Fitplus-sykkel»).</translation>
+    </message>
+    <message>
+        <source>This FitShow device looks like a rower. Is it a rower?</source>
+        <translation>Denne FitShow-enheten ser ut som en romaskin. Er det en romaskin?</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;FitShow Rower&quot; and closes, open it again to connect to it as a rower.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be set by hand: &quot;FitShow Rower&quot; in Rower Options).</source>
+        <translation>Ja: QZ slår på «FitShow-romaskin» og lukkes. Åpne QZ igjen for å koble til enheten som en romaskin.
+Nei: QZ beholder den som tredemølle og spør ikke igjen (du kan fortsatt velge romaskin manuelt: «FitShow-romaskin» i «Romaskinalternativer»).</translation>
+    </message>
+    <message>
         <source>You are already connected to Peloton. Do you want to log out?</source>
         <translation>Du er allerede koblet til Peloton. Vil du logge av?</translation>
     </message>
@@ -4761,7 +4803,7 @@ Tillat tilgang til QZ-mappen i neste vindu.</translation>
     </message>
     <message>
         <source>Lock tiles</source>
-        <translation>Lås flisene</translation>
+        <translation type="vanished">Lås flisene</translation>
     </message>
     <message>
         <source>Disable auto resistance</source>
@@ -5207,6 +5249,13 @@ Skal QZ få endre denne verdien?
     </message>
 </context>
 <context>
+    <name>proformtreadmill</name>
+    <message>
+        <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
+        <translation>Kommunikasjon via den generiske FitPro-protokollen mislyktes. Bruk tredemøllens fysiske STOP-knapp.</translation>
+    </message>
+</context>
+<context>
     <name>settings</name>
     <message>
         <source>General</source>
@@ -5479,6 +5528,90 @@ Skal QZ få endre denne verdien?
     <message>
         <source>Pace Chart Position</source>
         <translation>Plassering av tempodiagram</translation>
+    </message>
+    <message>
+        <source>Elevation</source>
+        <translation>Høydemeter</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>Kalorier</translation>
+    </message>
+    <message>
+        <source>Odometer</source>
+        <translation>Total distanse</translation>
+    </message>
+    <message>
+        <source>Resistance</source>
+        <translation>Motstand</translation>
+    </message>
+    <message>
+        <source>Watt</source>
+        <translation>Watt</translation>
+    </message>
+    <message>
+        <source>Weight Loss</source>
+        <translation>Vekttap</translation>
+    </message>
+    <message>
+        <source>AVG Watt</source>
+        <translation>Snittwatt</translation>
+    </message>
+    <message>
+        <source>FTP</source>
+        <translation>FTP</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Vifte</translation>
+    </message>
+    <message>
+        <source>Jouls</source>
+        <translation>Arbeid (kJ)</translation>
+    </message>
+    <message>
+        <source>Lap Elapsed</source>
+        <translation>Rundetid</translation>
+    </message>
+    <message>
+        <source>Elapsed</source>
+        <translation>Medgått tid</translation>
+    </message>
+    <message>
+        <source>Moving Time</source>
+        <translation>Tid i bevegelse</translation>
+    </message>
+    <message>
+        <source>Peloton Offset</source>
+        <translation>Peloton-justering</translation>
+    </message>
+    <message>
+        <source>Date Time</source>
+        <translation>Klokkeslett</translation>
+    </message>
+    <message>
+        <source>Target Resistance</source>
+        <translation>Målmotstand</translation>
+    </message>
+    <message>
+        <source>Target Peloton Resistance</source>
+        <translation>Peloton-målmotstand</translation>
+    </message>
+    <message>
+        <source>Target Cadence</source>
+        <translation>Målkadens</translation>
+    </message>
+    <message>
+        <source>Target Power</source>
+        <translation>Måleffekt</translation>
+    </message>
+    <message>
+        <source>Gear</source>
+        <translation>Gir</translation>
+    </message>
+    <message>
+        <source>Watt/Kg</source>
+        <translation>Watt/kg</translation>
     </message>
     <message>
         <source>Reset all</source>
@@ -6440,6 +6573,14 @@ Skal QZ få endre denne verdien?
     <message>
         <source>iOS only: choose which two metrics are shown in the compact Dynamic Island bar for Live Activities. Default is Heart Rate on the left and Watt on the right.</source>
         <translation>Bare iOS: Velg hvilke to måleverdier som skal vises i den kompakte Dynamic Island-linjen for Live Activities. Standard: puls til venstre og watt til høyre.</translation>
+    </message>
+    <message>
+        <source>Android Live Update Metric:</source>
+        <translation>Live Update-måling (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: the metric shown in the status bar chip of the QZ notification during a workout. Without a value (for example no heart rate sensor) the chip shows the workout time. Default is Heart Rate.</source>
+        <translation>Android 16 og nyere: målingen som vises i brikken for QZ-varselet i statuslinjen under en økt. Uten verdi (for eksempel uten pulssensor) viser brikken treningstiden. Standard er puls.</translation>
     </message>
     <message>
         <source>UI Themes</source>
@@ -9230,8 +9371,44 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Bruk bare høyre Zwift-kontroller</translation>
     </message>
     <message>
-        <source>Doesn't require a Zwift unlock.</source>
+        <source>Doesn&apos;t require a Zwift unlock.</source>
         <translation>Krever ikke opplåsing av Zwift.</translation>
+    </message>
+    <message>
+        <source>Wear OS Watch Heart Rate Sleeps Between Workouts</source>
+        <translation>Sett pulsmåling på Wear OS-klokken på pause mellom treningsøkter</translation>
+    </message>
+    <message>
+        <source>With the QZ app on a Wear OS watch, the watch measures heart rate only during a workout and sleeps in between, which saves its battery. Turn off to keep it measuring whenever QZ is open on the phone, for example for workouts where the equipment reports no speed or cadence.</source>
+        <translation>Med QZ-appen på en Wear OS-klokke måler klokken pulsen bare under trening og setter målingen på pause mellom øktene for å spare batteri. Slå av dette valget for å fortsette målingen så lenge QZ er åpen på telefonen, for eksempel når treningsutstyret ikke sender data om hastighet eller kadens.</translation>
+    </message>
+    <message>
+        <source>Shimano Di2 Options</source>
+        <translation>Alternativer for Shimano Di2</translation>
+    </message>
+    <message>
+        <source>Shimano Di2 (D-FLY)</source>
+        <translation>Shimano Di2 (D-FLY)</translation>
+    </message>
+    <message>
+        <source>Use your Di2 hood buttons to change gears on QZ. In E-TUBE Project, assign one button to D-FLY Ch1 (gear up) and one to D-FLY Ch2 (gear down), then close E-TUBE so the derailleur is free to connect.</source>
+        <translation>Bruk Di2-knappene på bremsehendlene for å skifte gir i QZ. Tilordne én knapp til D-FLY Ch1 (gir opp) og én til D-FLY Ch2 (gir ned) i E-TUBE Project. Lukk deretter E-TUBE slik at bakgiret kan koble til.</translation>
+    </message>
+    <message>
+        <source>Swap Ch1 / Ch2</source>
+        <translation>Bytt om på Ch1 og Ch2</translation>
+    </message>
+    <message>
+        <source>Ch1 becomes gear down and Ch2 gear up.</source>
+        <translation>Ch1 girer ned og Ch2 girer opp.</translation>
+    </message>
+    <message>
+        <source>ProForm/NordicTrack Generic (Experimental)</source>
+        <translation>ProForm/NordicTrack generisk (eksperimentell)</translation>
+    </message>
+    <message>
+        <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
+        <translation>Eksperimentell BLE-protokoll. Start QZ på nytt. Ved første test skal du stå ved siden av løpebåndet, feste sikkerhetsnøkkelen og bruke den fysiske STOP-knappen hvis kommunikasjonen svikter.</translation>
     </message>
 </context>
 <context>
