@@ -1031,6 +1031,66 @@ void TemplateInfoSenderBuilder::onWebTranslations(TemplateInfoSender *tempSender
     tempSender->send(out.toJson());
 }
 
+// The theme of the app for a page opened by its address in a browser of another device, where the URL has no
+// theme fragment (floating.htm typed on a PC): the object of window.ui.webTheme in main.qml, as
+// webThemeFragment() gives it to a page opened by QZ; null in the classic look
+void TemplateInfoSenderBuilder::onGetTheme(TemplateInfoSender *tempSender) {
+    QJsonObject main;
+    main[QStringLiteral("content")] = webTheme();
+    main[QStringLiteral("msg")] = QStringLiteral("R_gettheme");
+    QJsonDocument out(main);
+    tempSender->send(out.toJson());
+}
+
+QJsonValue TemplateInfoSenderBuilder::webTheme() {
+    QQmlApplicationEngine *engine = homeform::singleton() ? homeform::singleton()->getEngine() : nullptr;
+    if (engine && !engine->rootObjects().isEmpty()) {
+        QObject *ui = engine->rootObjects().constFirst()->property("ui").value<QObject *>();
+        if (ui) {
+            QVariant value = ui->property("webTheme");
+            // the object of a var property: read as a map, through a QJSValue if it comes as one
+            if (value.userType() == qMetaTypeId<QJSValue>())
+                value = value.value<QJSValue>().toVariant();
+            QVariantMap map = value.toMap();
+            if (!map.isEmpty())
+                return QJsonObject::fromVariantMap(map);
+        }
+    }
+    return QJsonValue();
+}
+
+static QByteArray webThemeKey(const QJsonValue &theme) {
+    return QJsonDocument(QJsonObject{{QStringLiteral("theme"), theme}}).toJson(QJsonDocument::Compact);
+}
+
+// ui of main.qml (homeform): a change of its webTheme goes to the pages, see onWebThemeChanged()
+void TemplateInfoSenderBuilder::followWebTheme(QObject *ui) {
+    lastWebTheme = webThemeKey(webTheme());
+    connect(ui, SIGNAL(webThemeChanged()), this, SLOT(onWebThemeChanged()));
+}
+
+// A change of theme, accent or look (ui.webTheme of main.qml) while a page is open: "theme" to every page, as
+// floating.htm in a browser read its theme only when it loaded (the overlay is opened again by
+// homeform::floatingRestyle()). Sent only when the theme really changed: the binding of webTheme can give
+// the same object again. Only to the web server: a TCP client template gets what its own template writes, not
+// the messages of the pages
+void TemplateInfoSenderBuilder::onWebThemeChanged() {
+    QJsonValue theme = webTheme();
+    QByteArray now = webThemeKey(theme);
+    if (now == lastWebTheme)
+        return;
+    lastWebTheme = now;
+#ifdef Q_HTTPSERVER
+    QJsonObject main;
+    main[QStringLiteral("content")] = theme;
+    main[QStringLiteral("msg")] = QStringLiteral("theme");
+    QString out = QJsonDocument(main).toJson();
+    for (TemplateInfoSender *sender : qAsConst(templateInfoMap))
+        if (sender->inherits("WebServerInfoSender"))
+            sender->send(out);
+#endif
+}
+
 void TemplateInfoSenderBuilder::onAppendActivityDescription(const QJsonValue &msgContent,
                                                             TemplateInfoSender *tempSender) {
     QJsonObject content;
@@ -1690,6 +1750,16 @@ void TemplateInfoSenderBuilder::onDataReceived(const QByteArray &data) {
                     return;
                 } else if (msg == QStringLiteral("webtranslations")) {
                     onWebTranslations(sender);
+                    return;
+                } else if (msg == QStringLiteral("gettheme")) {
+                    onGetTheme(sender);
+                    return;
+                } else if (msg == QStringLiteral("ping")) {
+                    // floating.htm in a browser asks every few seconds: no answer means the link is gone even
+                    // when the socket has not closed (the phone left the network)
+                    QJsonObject main;
+                    main[QStringLiteral("msg")] = QStringLiteral("R_ping");
+                    sender->send(QJsonDocument(main).toJson());
                     return;
                 } else if (msg == QStringLiteral("appendactivitydescription")) {
                     onAppendActivityDescription(jsonObject[QStringLiteral("content")], sender);

@@ -1,4 +1,5 @@
-/* Modern look (ui_modern) of the Android floating window: floating.htm and hfloating.htm.
+/* Modern look (ui_modern) of the Android floating window: floating.htm and hfloating.htm; floating.htm in a
+   browser window – the html.modern.browser section at the end.
    Only rules under html.modern: qz-theme-bridge.js sets the class and the colours (--qz-*) from the URL
    fragment that homeform::floatingOpen() adds in the modern look; the classic look keeps the page as it was.
    Material 3: filled tonal buttons (the accent at 0.24, --qz-tonal from the page), 40 visible and 48 high to touch (::after),
@@ -178,4 +179,612 @@ html.modern .confirm-box h2,
 html.modern .confirm-box p {
   color: var(--qz-text) !important;
   font-family: Roboto, sans-serif !important;
+}
+
+/* ---------------------------------------------------------------------------------------------------------
+   A browser window (Settings, Open Floating on a Browser): html.modern.browser, the class from the page (no
+   Android interface). A page of its own on a PC, a tablet or a phone, not an overlay over another app: the rows
+   are tiles as on the main screen of the app (Home.qml), as many columns as the window is wide; the theme is
+   the one of the app, light or dark: in the URL from homeform::openFloatingWindowBrowser(), or asked from QZ
+   (gettheme) when the address was typed on another device. The overlay of Android never has
+   the class, so these rules may use what an old WebView does not know (grid). The page script sets the classes
+   of a tile: .steps (-/+ shown), .zoned (a zone colour, --zone-bar, --zone-ink on a light page), and .offline
+   on the page (no connection to QZ).
+   --------------------------------------------------------------------------------------------------------- */
+
+/* the margins of the web pages of the app (notes: 12 above, 16 at the sides); the buttons end the page */
+html.modern.browser body {
+  margin: 0;
+  padding: 12px 16px 0;
+  min-height: 100vh;
+  box-sizing: border-box;
+  background-color: var(--qz-bg) !important;
+  /* floating_transparency is for the overlay over another app; a browser window lies over nothing */
+  opacity: 1 !important;
+}
+/* Close toggles the overlay of Android (floatingOpen()), even from a browser on another device; a browser
+   window is closed by the browser */
+html.modern.browser .floating-actions button[onclick="Close()"],
+html.modern.browser button[onclick="Close()"] {
+  display: none;
+}
+
+/* the tiles: 8 between them by their margins (a grid gap is not known by every engine) */
+html.modern.browser #maintable {
+  display: block;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+/* the page hides the table under the Peloton question (hidden): display above must not show it */
+html.modern.browser #maintable[hidden] {
+  display: none;
+}
+html.modern.browser #maintable tbody {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  margin: -4px;
+}
+/* a tile as modernCard of Home.qml: 123 high, corner 16, the border the text colour at 0.06 (--qz-card-stroke
+   from the page); the name on top, the value, the average and the maximum under it; -/+ at the sides of the value */
+html.modern.browser #maintable tr {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(40px, auto) 1fr 1fr minmax(40px, auto);
+  /* the line of the average and the maximum keeps its height (its line-height below) in a tile without them
+     (GEARS, DISTANCE): the values and the -/+ of a row stay at one height */
+  grid-template-rows: auto 1fr minmax(18px, auto);
+  align-items: center;
+  margin: 4px;
+  /* 16 at the sides as a Material 3 card, not 12 of Home.qml: there an icon stands before the name, here the
+     name would touch the zone bar */
+  padding: 12px 16px;
+  min-height: 123px;
+  box-sizing: border-box;
+  background-color: var(--qz-surface);
+  border: 1px solid var(--qz-card-stroke, transparent);
+  border-radius: 16px;
+}
+html.modern.browser #maintable td {
+  display: block;
+  padding: 0;
+  border: none;
+  min-width: 0;
+}
+/* the emoji before the name: every system draws them in its own way; the name says it */
+html.modern.browser #maintable td.icon {
+  display: none;
+}
+html.modern.browser #maintable td:nth-child(2) {
+  grid-row: 1;
+  grid-column: 1 / -1;
+  align-self: start;
+  text-align: left !important;
+  /* 16 (Material 3 Title Medium), not 13 of the phone tiles: the page is read from the trainer, 1-2 m away. The
+     names stay in the capitals of the table: lowercase by CSS breaks Turkish (HIZ, DİRENÇ: the page has no lang)
+     and abbreviations (FC, PEL.) */
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--qz-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* the value, bold as on the tiles of the app: the whole width of the tile, between -/+ when the row shows them;
+   the page shrinks the font of a value that does not fit ("18/20" with a target has no space to wrap at) */
+html.modern.browser #maintable td.values {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  font-size: clamp(44px, 2.8vw + 12px, 68px);
+  line-height: 1.15;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  /* the remaining time ("00:30:47 / 00:10:00") wraps, in two lines, only when one line would be below 24 px
+     (fit() of floating.htm sets white-space) */
+  white-space: normal;
+  overflow: hidden;
+}
+/* the page scaled up on a large screen (scale() of floating.htm): the font of a window 1232 wide, 2.8vw + 12 */
+html.modern.browser.scaled #maintable td.values {
+  font-size: 46px;
+}
+/* under the zoom 100vh grows with it (z times the window): the page would scroll into empty space. The colour
+   below the page stays, the canvas takes the background of body (html has none) */
+html.modern.browser.scaled body {
+  min-height: 0;
+}
+html.modern.browser #maintable td.values b {
+  font-weight: inherit;
+}
+html.modern.browser #maintable tr.steps td.values {
+  grid-column: 2 / 4;
+}
+/* -/+ in a tile: a circle in surfaceHighest with the icons remove/add (floating.htm), as the buttons of the
+   tiles of Home.qml; 40 there 32, as the name 16 for 13 (the page is read from 1-2 m) */
+html.modern.browser #maintable button[onclick$="Minus()"],
+html.modern.browser #maintable button[onclick$="Plus()"] {
+  border-radius: 50%;
+  background-color: var(--qz-surface-highest) !important;
+}
+/* the touch area 48 wide too: the tile has room beside the circle */
+html.modern.browser #maintable button[onclick$="Minus()"]::after,
+html.modern.browser #maintable button[onclick$="Plus()"]::after {
+  left: -4px;
+  right: -4px;
+}
+html.modern.browser #maintable button[onclick$="Minus()"]:active,
+html.modern.browser #maintable button[onclick$="Plus()"]:active {
+  background-color: var(--qz-tonal) !important;
+}
+html.modern.browser #maintable button svg,
+html.modern.browser .floating-actions button svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+  margin: 0 auto;
+}
+/* the bar as the top bar of the main screen (HomeForm.ui.qml): play/pause a filled pill 56 high in the accent
+   (the app: green while stopped, the accent while running - the page does not know which), Stop a pill with the
+   danger colour at 0.45 as its border and the icon in danger, clear (the flag of Lap), the magnet and the full
+   screen circles 48 in surfaceHigh. The words of the two pills only where the bar has room (wider than 640); a pill
+   grows with its word (the app keeps 120 and elides it - a PC has the room) */
+html.modern.browser .floating-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  min-width: 48px;
+  height: 48px;
+  min-height: 48px;
+  padding: 0;
+  margin: 4px 6px;
+  border-radius: 24px;
+  background-color: var(--qz-surface-high) !important;
+  color: var(--qz-text) !important;
+}
+html.modern.browser .floating-actions button[onclick="Start()"],
+html.modern.browser .floating-actions button[onclick="Stop()"] {
+  width: auto;
+  min-width: 120px;
+  height: 56px;
+  padding: 0 24px;
+  border-radius: 28px;
+}
+html.modern.browser .floating-actions button[onclick="Start()"] {
+  background-color: var(--qz-accent) !important;
+  color: var(--qz-accent-ink) !important;
+}
+html.modern.browser .floating-actions button[onclick="Stop()"] {
+  box-shadow: inset 0 0 0 1px var(--qz-danger-line, transparent);
+}
+html.modern.browser .floating-actions button[onclick="Stop()"] svg {
+  color: var(--qz-danger);
+}
+/* the magnet on (auto resistance; aria-pressed from floating.htm): the tonal fill of a selected toggle button of
+   Material 3 */
+html.modern.browser .floating-actions button.autoresistance[aria-pressed="true"] {
+  background-color: var(--qz-tonal) !important;
+}
+html.modern.browser .floating-actions button:active {
+  opacity: 0.8;
+}
+html.modern.browser .floating-actions .qz-icons {
+  display: flex;
+  justify-content: center;
+}
+html.modern.browser .floating-actions button svg {
+  margin: 0;
+}
+html.modern.browser .floating-actions .qz-label {
+  margin-left: 6px;
+  font-size: 16px;
+  font-weight: 600;
+}
+/* a mouse over a button: the state layer of Material 3 (the colour of its content at 0.08 over the button, as a
+   Button of Qt Quick Controls on a PC); only for a mouse, so a touch does not leave a button tinted. ::after is
+   the touch area, the layer is ::before, between the fill and the icon (isolation and z-index -1: the red icon of
+   Stop keeps its colour); the tiles have no action, so they are not tinted */
+@media (hover: hover) and (pointer: fine) {
+  html.modern.browser #maintable button,
+  html.modern.browser .floating-actions button {
+    isolation: isolate;
+  }
+  html.modern.browser #maintable button::before,
+  html.modern.browser .floating-actions button::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    border-radius: inherit;
+    z-index: -1;
+    background-color: currentColor;
+    opacity: 0;
+    pointer-events: none;
+  }
+  html.modern.browser #maintable button:hover::before,
+  html.modern.browser .floating-actions button:hover::before {
+    opacity: 0.08;
+  }
+}
+/* the cells around the value: the AVG/MAX titles of the table (hidden here) or the -/+ buttons */
+html.modern.browser #maintable td:nth-child(3):not(.values) {
+  grid-row: 2;
+  grid-column: 1;
+}
+html.modern.browser #maintable td:nth-child(6),
+html.modern.browser #maintable td:nth-child(5):not(.values):last-child {
+  grid-row: 2;
+  grid-column: 4;
+  text-align: right;
+}
+/* the page shows the titles by jQuery show() (an inline display), hence !important */
+html.modern.browser #maintable td:nth-child(3) small,
+html.modern.browser #maintable td:nth-child(6) small {
+  display: none !important;
+}
+/* the average and the maximum under the value, each with its title (--qz-avg-label, --qz-max-label from the
+   page, translated): one line in the middle, muted, as the second line of the tiles of the app */
+html.modern.browser #maintable td:nth-child(4):not(.values) {
+  grid-row: 3;
+  grid-column: 1 / 3;
+  text-align: right;
+  padding-right: 8px;
+}
+html.modern.browser #maintable td:nth-child(7) {
+  grid-row: 3;
+  grid-column: 3 / 5;
+  text-align: left;
+  padding-left: 8px;
+}
+html.modern.browser #maintable td:nth-child(4):not(.values),
+html.modern.browser #maintable td:nth-child(7) {
+  font-size: 14px;
+  /* fixed, not "normal" (17 with Roboto, 19 with Segoe UI): the empty line of the tiles without them is as high */
+  line-height: 18px;
+  color: var(--qz-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+html.modern.browser #maintable td:nth-child(4):not(.values) b,
+html.modern.browser #maintable td:nth-child(7) b {
+  font-weight: 400;
+}
+html.modern.browser #maintable td:nth-child(4):not(.values) br,
+html.modern.browser #maintable td:nth-child(4):not(.values) small,
+html.modern.browser #maintable td:nth-child(7) br,
+html.modern.browser #maintable td:nth-child(7) small {
+  display: none;
+}
+html.modern.browser #maintable td:nth-child(4):not(.values)::before,
+html.modern.browser #maintable td:nth-child(7)::before {
+  color: var(--qz-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+html.modern.browser #maintable td:nth-child(4):not(.values)::before {
+  content: var(--qz-avg-label, "AVG") "\00a0";
+}
+html.modern.browser #maintable td:nth-child(7)::before {
+  content: var(--qz-max-label, "MAX") "\00a0";
+}
+
+/* the zone as on the tiles of Home.qml: a bar on the left in its colour (--zone-bar), the value in it, darker on
+   a light page (--zone-ink, zoneInk() of main.qml); "white" from QZ is no zone - the text colour of the theme,
+   white would vanish on the card of the light theme */
+html.modern.browser #maintable tr.zoned::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 18px;
+  bottom: 18px;
+  width: 4px;
+  border-radius: 2px;
+  background-color: var(--zone-bar);
+}
+html.modern.browser #maintable td.values[style*="color: white"],
+html.modern.browser #maintable td.values [style*="color: white"] {
+  color: var(--qz-text) !important;
+}
+html.modern.browser.light #maintable td.values[style*="--zone-ink"],
+html.modern.browser.light #maintable td.values [style*="--zone-ink"] {
+  color: var(--zone-ink) !important;
+}
+
+/* the buttons: a bar at the bottom of the window, always in reach */
+html.modern.browser .floating-actions {
+  position: sticky;
+  bottom: 0;
+  max-width: 1200px;
+  margin: 8px auto 0;
+  padding: 8px 0 16px;
+  background-color: var(--qz-bg);
+  justify-content: center;
+}
+html.modern.browser .floating-actions button {
+  flex: 0 0 auto;
+}
+html.modern.browser .qz-fullscreen svg {
+  display: block;
+  margin: 0 auto;
+}
+
+/* no connection to QZ (the socket closed, or a ping unanswered): a chip over the tiles, the values greyed */
+html.modern .qz-offline {
+  display: none;
+}
+html.modern.browser.offline .qz-offline {
+  display: block;
+  position: sticky;
+  top: 8px;
+  z-index: 3;
+  width: -moz-fit-content;
+  width: fit-content;
+  margin: 0 auto 8px;
+  padding: 6px 16px;
+  border-radius: 8px;
+  background-color: var(--qz-surface-highest);
+  color: var(--qz-text);
+  font: 500 14px/20px Roboto, sans-serif;
+}
+html.modern.browser.offline #maintable {
+  opacity: 0.45;
+}
+
+/* a browser window opened by its address alone, waiting for the theme from QZ (2 s at most): the one rule out
+   of html.modern, the page is not modern yet; the overlay and a page opened by QZ in the modern look never have the class */
+html.qz-theme-wait body {
+  visibility: hidden;
+}
+
+/* the Peloton question: a dialog of the page, not a black overlay */
+html.modern.browser .overlay {
+  position: fixed;
+  background-color: var(--qz-bg);
+}
+
+/* a phone browser: two columns; the value 48, a bit above the tiles of the app (36 pt there): the page is read
+   from the handlebar, 1-2 m away. On one line: a long one
+   ("5:43 / 0:00", "00:30:52" in a tile of ~160) is made smaller by fit() in floating.htm, down to 24 on
+   one line, then on two (the remaining time on a phone 360 wide) down to 12 */
+@media (max-width: 520px) {
+  html.modern.browser #maintable tbody {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html.modern.browser #maintable td.values {
+    font-size: 48px;
+    white-space: nowrap;
+  }
+  /* the bar of a phone 360 wide: the two pills share what the three circles leave, icons only */
+  html.modern.browser .floating-actions button {
+    margin: 4px;
+  }
+  html.modern.browser .floating-actions button[onclick="Start()"],
+  html.modern.browser .floating-actions button[onclick="Stop()"] {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 120px;
+    padding: 0 12px;
+  }
+}
+/* the words of the two pills need ~510 with "Start/Pause" (~545 with "Başlat/Duraklat"): icons only up to 640, the
+   bar is centred and would go past both edges of a window a little wider than a phone */
+@media (max-width: 640px) {
+  html.modern.browser .floating-actions .qz-label {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------------------
+   Compact rows (html.compact, the layout selector of floating.htm: Compact, or Auto when the tiles do not fit the
+   height of the window): a line per metric - the name, AVG and MAX, the value with -/+ around it - as dense as the
+   classic table (9 metrics of 10 in a window 480x360, as there), in the colours of the theme. As wide as a row
+   of the table needs (360): two or more columns in a wide window
+   --------------------------------------------------------------------------------------------------------- */
+html.modern.browser.compact body {
+  padding-top: 8px;
+}
+html.modern.browser.compact #maintable tbody {
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  margin: -1px -2px;
+}
+/* a window narrower than a column of 360 and the margins of the page (a phone 360-384 wide): one column as wide
+   as the window, not wider; the row itself fits down to ~270 */
+@media (max-width: 400px) {
+  html.modern.browser.compact #maintable tbody {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+html.modern.browser.compact #maintable tr {
+  grid-template-columns: minmax(0, 1fr) auto auto 28px minmax(72px, auto) 28px;
+  grid-template-rows: auto;
+  column-gap: 8px; /* qz-webview: ok the row is display: grid from the tiles rule above */
+  margin: 1px 2px;
+  padding: 0 6px 0 14px;
+  min-height: 30px;
+  border-radius: 8px;
+}
+html.modern.browser.compact #maintable td:nth-child(2) {
+  grid-row: 1;
+  grid-column: 1;
+  align-self: center;
+  font-size: 14px;
+}
+html.modern.browser.compact #maintable td:nth-child(4):not(.values) {
+  grid-row: 1;
+  grid-column: 2;
+  padding-right: 0;
+}
+html.modern.browser.compact #maintable td:nth-child(7) {
+  grid-row: 1;
+  grid-column: 3;
+  padding-left: 0;
+}
+html.modern.browser.compact #maintable td:nth-child(4):not(.values),
+html.modern.browser.compact #maintable td:nth-child(7) {
+  font-size: 13px;
+}
+html.modern.browser.compact #maintable td:nth-child(3):not(.values) {
+  grid-row: 1;
+  grid-column: 4;
+}
+/* the value: one line, 22 (fit() shrinks a long one down to 12, white-space from there) */
+html.modern.browser.compact #maintable td.values,
+html.modern.browser.compact #maintable tr.steps td.values {
+  grid-row: 1;
+  grid-column: 5;
+  font-size: 22px;
+  line-height: 28px;
+  text-align: center;
+}
+html.modern.browser.compact #maintable tr:not(.steps) td.values {
+  grid-column: 4 / 7;
+  text-align: right;
+}
+html.modern.browser.compact #maintable td:nth-child(6),
+html.modern.browser.compact #maintable td:nth-child(5):not(.values):last-child {
+  grid-row: 1;
+  grid-column: 6;
+}
+/* -/+ 26: above the 24 of WCAG 2.5.8, the touch area (::after) wider at the sides */
+html.modern.browser.compact #maintable button[onclick$="Minus()"],
+html.modern.browser.compact #maintable button[onclick$="Plus()"] {
+  width: 26px !important;
+  min-width: 26px !important;
+  height: 26px !important;
+  min-height: 26px !important;
+  padding: 0;
+}
+html.modern.browser.compact #maintable button svg {
+  width: 18px;
+  height: 18px;
+}
+html.modern.browser.compact #maintable tr.zoned::before {
+  left: 4px;
+  top: 7px;
+  bottom: 7px;
+}
+html.modern.browser.compact .floating-actions {
+  margin-top: 4px;
+  padding: 2px 0 4px;
+}
+html.modern.browser.compact .floating-actions button {
+  width: 36px;
+  min-width: 36px;
+  height: 36px;
+  min-height: 36px;
+  margin: 2px 4px;
+}
+html.modern.browser.compact .floating-actions button[onclick="Start()"],
+html.modern.browser.compact .floating-actions button[onclick="Stop()"] {
+  width: auto;
+  min-width: 72px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 18px;
+}
+html.modern.browser.compact .floating-actions button svg {
+  width: 20px;
+  height: 20px;
+}
+/* the magnet off: crossed out, larger than the other icons so the slash does not crowd it (floating.htm) */
+html.modern.browser .floating-actions button.autoresistance[aria-pressed="false"] svg {
+  width: 28px;
+  height: 28px;
+}
+html.modern.browser.compact .floating-actions button.autoresistance[aria-pressed="false"] svg {
+  width: 24px;
+  height: 24px;
+}
+html.modern.browser.compact .floating-actions .qz-label {
+  font-size: 14px;
+}
+
+/* the layout selector (floating.htm): the menu above its button, as the menus of the modern look of QZ (Material 3:
+   surface container high, corner 8, items 48 high), the current layout checked and tinted. In the classic look a
+   plain list in the colours of the old page */
+.qz-layout-menu {
+  position: fixed;
+  z-index: 10;
+  min-width: 220px;
+  max-width: calc(100vw - 16px);
+  box-sizing: border-box;
+  margin: 0;
+  padding: 8px 0;
+  border-radius: 8px;
+  background-color: var(--qz-surface-high);
+  color: var(--qz-text);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  font-family: Roboto, sans-serif;
+  list-style: none;
+}
+.qz-layout-menu li {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 16px 0 8px;
+  box-sizing: border-box;
+  cursor: pointer;
+  outline: none;
+}
+.qz-layout-menu li[aria-checked="true"] {
+  background-color: var(--qz-tonal);
+}
+.qz-layout-menu li:focus {
+  box-shadow: inset 0 0 0 2px var(--qz-accent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .qz-layout-menu li:hover {
+    background-image: linear-gradient(rgba(127, 127, 127, 0.12), rgba(127, 127, 127, 0.12));
+  }
+}
+.qz-layout-menu .check {
+  flex: 0 0 32px;
+  text-align: center;
+  font-size: 18px;
+  color: var(--qz-accent);
+}
+.qz-layout-menu .text {
+  display: flex;
+  flex-direction: column;
+}
+.qz-layout-menu .name {
+  font-size: 14px;
+  font-weight: 500;
+}
+.qz-layout-menu .hint {
+  font-size: 12px;
+  color: var(--qz-muted);
+}
+html:not(.modern) .qz-layout-menu {
+  min-width: 140px;
+  padding: 2px 0;
+  border: 1px solid #4C70BF;
+  border-radius: 0;
+  background-color: #000;
+  color: #fff;
+  box-shadow: none;
+  font-family: "Radikal", Verdana, Tahoma;
+}
+html:not(.modern) .qz-layout-menu li {
+  min-height: 32px;
+}
+html:not(.modern) .qz-layout-menu li[aria-checked="true"] {
+  background-color: #4C70BF;
+}
+html:not(.modern) .qz-layout-menu li:focus {
+  box-shadow: inset 0 0 0 2px #fff;
+}
+html:not(.modern) .qz-layout-menu .check {
+  color: #fff;
+}
+html:not(.modern) .qz-layout-menu .name {
+  font-size: 16px;
+  font-weight: normal;
+}
+html:not(.modern) .qz-layout-menu .hint {
+  display: none;
 }

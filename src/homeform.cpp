@@ -1092,6 +1092,9 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
     QObject::connect(stack, SIGNAL(keyMediaNext()), this, SLOT(keyMediaNext()));
     QObject::connect(stack, SIGNAL(floatingOpen()), this, SLOT(floatingOpen()));
     QObject::connect(stack, SIGNAL(floatingRestyle()), this, SLOT(floatingRestyle()));
+    // the theme of the web pages (ui.webTheme): a page open in a browser takes a new one from QZ
+    if (QObject *ui = stack->property("ui").value<QObject *>())
+        innerTemplateManager->followWebTheme(ui);
     QObject::connect(stack, SIGNAL(openFloatingWindowBrowser()), this, SLOT(openFloatingWindowBrowser()));
     QObject::connect(stack, SIGNAL(strava_upload_file_prepare()), this, SLOT(strava_upload_file_prepare()));
     QObject::connect(stack, SIGNAL(intervalsicu_connect_clicked()), this, SLOT(intervalsicu_connect_clicked()));
@@ -1754,8 +1757,19 @@ void homeform::openFloatingWindowBrowser() {
             }
         }
     }
+    // Modern look: the theme of the app (light or dark, as the app is now) as the URL fragment, read by
+    // qz-theme-bridge.js, and floating-modern.css lays the page out for a browser window; empty in the classic
+    // look, so the page stays as it was
+    QString theme;
+    if (engine && !engine->rootObjects().isEmpty()) {
+        QObject *ui = engine->rootObjects().constFirst()->property("ui").value<QObject *>();
+        QVariant fragment;
+        if (ui && QMetaObject::invokeMethod(ui, "webThemeFragment", Q_RETURN_ARG(QVariant, fragment)))
+            theme = fragment.toString();
+    }
     QString url = "http://" + localipaddress::getIP(a).toString() + ":" +
-                  QString::number(settings.value("template_inner_QZWS_port", 6666).toInt()) + "/floating/floating.htm";
+                  QString::number(settings.value("template_inner_QZWS_port", 6666).toInt()) + "/floating/floating.htm" +
+                  theme;
     QDesktopServices::openUrl(url);
 }
 
