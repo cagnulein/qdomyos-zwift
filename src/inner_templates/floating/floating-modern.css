@@ -360,6 +360,11 @@ html.modern.browser .floating-actions button[onclick="Stop()"] {
 html.modern.browser .floating-actions button[onclick="Stop()"] svg {
   color: var(--qz-danger);
 }
+/* the magnet on (auto resistance; aria-pressed from floating.htm): the tonal fill of a selected toggle button of
+   Material 3 */
+html.modern.browser .floating-actions button.autoresistance[aria-pressed="true"] {
+  background-color: var(--qz-tonal) !important;
+}
 html.modern.browser .floating-actions button:active {
   opacity: 0.8;
 }
@@ -684,6 +689,15 @@ html.modern.browser.compact .floating-actions button[onclick="Stop()"] {
 html.modern.browser.compact .floating-actions button svg {
   width: 20px;
   height: 20px;
+}
+/* the magnet off: crossed out, larger than the other icons so the slash does not crowd it (floating.htm) */
+html.modern.browser .floating-actions button.autoresistance[aria-pressed="false"] svg {
+  width: 28px;
+  height: 28px;
+}
+html.modern.browser.compact .floating-actions button.autoresistance[aria-pressed="false"] svg {
+  width: 24px;
+  height: 24px;
 }
 html.modern.browser.compact .floating-actions .qz-label {
   font-size: 14px;

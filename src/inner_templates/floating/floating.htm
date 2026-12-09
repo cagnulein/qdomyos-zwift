@@ -960,6 +960,29 @@
         lap.removeAttribute('data-i18n');
         lap.innerHTML = icon('M14.4 6L14 4H5v17h2v-7h5.6l.4 2h7V6z');
       }
+      // the magnet: the page writes a character on each state of auto resistance (the magnet on, ⊘ off), drawn
+      // in the emoji font of the system, in colour and off the centre of the round button. Here a flat magnet as
+      // the other icons of the bar, crossed out when off (as the "off" icons of Material), and the state as
+      // aria-pressed for a screen reader and the tonal fill when on (floating-modern.css): the character the
+      // page writes is read and replaced
+      var magnet = actions && actions.querySelector('.autoresistance');
+      if (magnet && window.MutationObserver) {
+        var poles = 'M3 2h6v4H3zm12 0h6v4h-6zM3 7.5h6V13a3 3 0 0 0 6 0V7.5h6V13a9 9 0 0 1-18 0z';
+        var drawMagnet = function () {
+          var text = magnet.textContent;
+          if (!text) return; // the icon of the last state: nothing new written
+          var on = text.indexOf('⊘') < 0;
+          magnet.innerHTML = on ? icon(poles)
+            // off: larger by 1.2 (the view box 2..22), the slash would crowd the magnet at its size when on
+            : '<svg viewBox="2 2 20 20" aria-hidden="true"><mask id="qz-magnet-off"><rect width="24" height="24" ' +
+              'fill="#fff"/><path d="M2 2l20 20" stroke="#000" stroke-width="5"/></mask><path fill="currentColor" ' +
+              'mask="url(#qz-magnet-off)" d="' + poles + '"/><path d="M3 3l18 18" stroke="currentColor" ' +
+              'stroke-width="2" stroke-linecap="round"/></svg>';
+          magnet.setAttribute('aria-pressed', on ? 'true' : 'false');
+        };
+        drawMagnet();
+        new MutationObserver(drawMagnet).observe(magnet, { childList: true, characterData: true, subtree: true });
+      }
       function named(button, label) {
         if (!button) return;
         button.setAttribute('aria-label', label);
@@ -986,8 +1009,8 @@
         named(start, tr('floating.startPause', 'Start/Pause'));
         named(stop, tr('floating.stop', 'Stop'));
         named(lap, tr('floating.clear', 'CLEAR'));
-        // the magnet keeps its character (the page writes it on each state, on or off): the name of hfloating.htm
-        named(actions && actions.querySelector('.autoresistance'), tr('floating.autoResistance', 'Auto Resistance'));
+        // the magnet: the name of hfloating.htm, its state in aria-pressed (above)
+        named(magnet, tr('floating.autoResistance', 'Auto Resistance'));
         stepNames();
       }
       texts();
