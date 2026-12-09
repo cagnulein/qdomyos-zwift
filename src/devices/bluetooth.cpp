@@ -2489,12 +2489,13 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                         (b.name().toUpper().startsWith("YS_G1MPLUS")) ||                   // Yesoul G1M Plus
                         (b.name().toUpper().startsWith("YS_G1MMAX")) ||                    // Yesoul G1M Max
                         (b.name().toUpper().startsWith("YS_A")) ||                         // Yesoul A6 and A1
-                        // Yesoul C1EV, C1M Plus, J1 Plus, M2, S3, V5 and JAS A3: the vendor app uses FTMS only when the bike has it
-                        ((b.name().toUpper().startsWith("YS_C1EV_") || b.name().toUpper().startsWith("YS_C1MPLUS") ||
-                          b.name().toUpper().startsWith("YS_J1") || b.name().toUpper().startsWith("YS_M2") ||
-                          b.name().toUpper().startsWith("YS_S3") || b.name().toUpper().startsWith("YS_V5_") ||
-                          b.name().toUpper().startsWith("JAS_A3")) &&
-                         deviceHasService(b, QBluetoothUuid((quint16)0x1826))) ||
+                        (b.name().toUpper().startsWith("YS_C1EV_")) ||                     // Yesoul C1EV
+                        (b.name().toUpper().startsWith("YS_C1MPLUS")) ||                   // Yesoul C1M Plus
+                        (b.name().toUpper().startsWith("YS_J1")) ||                        // Yesoul J1 Plus
+                        (b.name().toUpper().startsWith("YS_M2")) ||                        // Yesoul M2
+                        (b.name().toUpper().startsWith("YS_S3")) ||                        // Yesoul S3
+                        (b.name().toUpper().startsWith("YS_V5_")) ||                       // Yesoul V5
+                        (b.name().toUpper().startsWith("JAS_A3")) ||                       // JAS A3 (Yesoul app)
                         (b.name().toUpper().startsWith("DS25-")) ||                        // Bodytone DS25
                         (b.name().toUpper().startsWith("3G CARDIO ")) ||
                         (b.name().toUpper().startsWith("ZWIFT HUB")) || 
@@ -2854,8 +2855,7 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                         b.name().toUpper().startsWith(QStringLiteral("I-ROWER")) ||
                         b.name().toUpper().startsWith(QStringLiteral("FIT-RW-")) || // Sportstech PROwer (e.g. FIT-RW-5500)
                         b.name().toUpper().startsWith(QStringLiteral("YS_R1PLUS")) || // Yesoul R1 Plus
-                        (b.name().toUpper().startsWith(QStringLiteral("YS_R1_")) &&     // Yesoul R1, FTMS only when it has it
-                         deviceHasService(b, QBluetoothUuid((quint16)0x1826))) ||
+                        b.name().toUpper().startsWith(QStringLiteral("YS_R1_")) ||    // Yesoul R1
                         b.name().toUpper().startsWith(QStringLiteral("MRK-CRYDN-")) ||
                         b.name().toUpper().startsWith(QStringLiteral("MRK-R06-")) ||
 						b.name().toUpper().startsWith(QStringLiteral("MRK-R15-")) ||
