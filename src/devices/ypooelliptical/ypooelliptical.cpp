@@ -80,7 +80,16 @@ void ypooelliptical::forceInclination(double inclination) {
 
 void ypooelliptical::forceResistance(resistance_t requestResistance) {
 
-    if(E35 || SCH_590E || SCH_411_510E || KETTLER || CARDIOPOWER_EEGO || MYELLIPTICAL || SKANDIKA || DOMYOS || FEIER || MX_AS || FTMS || SOLE_E25 || TRUE_ELLIPTICAL) {
+    if (FITLOGIC_CT2601T) {
+        // FTMS Set Target Resistance Level: signed 16-bit, little endian, 0.1 units.
+        // Do not truncate the target to one byte (levels 26-32 would wrap).
+        const uint16_t target = static_cast<uint16_t>(qBound(1.0, static_cast<double>(requestResistance),
+                                                             static_cast<double>(fitlogic_max_resistance)) * 10.0);
+        uint8_t write[] = {FTMS_SET_TARGET_RESISTANCE_LEVEL, static_cast<uint8_t>(target & 0xFF),
+                           static_cast<uint8_t>(target >> 8)};
+        writeCharacteristic(&gattFTMSWriteCharControlPointId, gattFTMSService, write, sizeof(write),
+                            QStringLiteral("forceResistance ") + QString::number(requestResistance));
+    } else if(E35 || SCH_590E || SCH_411_510E || KETTLER || CARDIOPOWER_EEGO || MYELLIPTICAL || SKANDIKA || DOMYOS || FEIER || MX_AS || FTMS || SOLE_E25 || TRUE_ELLIPTICAL) {
         uint8_t write[] = {FTMS_SET_TARGET_RESISTANCE_LEVEL, 0x00};
         write[1] = ((uint16_t)requestResistance * 10) & 0xFF;
         writeCharacteristic(&gattFTMSWriteCharControlPointId, gattFTMSService, write, sizeof(write),
@@ -194,8 +203,9 @@ void ypooelliptical::update() {
         }
 
         if (requestResistance != -1) {
-            if (requestResistance > max_resistance) {
-                requestResistance = max_resistance;
+            const uint8_t resistanceLimit = FITLOGIC_CT2601T ? fitlogic_max_resistance : max_resistance;
+            if (requestResistance > resistanceLimit) {
+                requestResistance = resistanceLimit;
             } else if(requestResistance < 1) {
                 requestResistance = 1;
             }
@@ -505,7 +515,8 @@ void ypooelliptical::processCharacteristic(const QBluetoothUuid &uuid, const QBy
             // emit resistanceRead(Resistance.value());
             index += 2;
             emit debug(QStringLiteral("Current Resistance: ") + QString::number(Resistance.value()));
-        } else {
+        } else if (!FITLOGIC_CT2601T) {
+            // CT2601T sends resistance in separate notifications; preserve its last reported value.
             double ac = 0.01243107769;
             double bc = 1.145964912;
             double cc = -23.50977444;
@@ -716,7 +727,7 @@ void ypooelliptical::processCharacteristic(const QBluetoothUuid &uuid, const QBy
                                   (uint16_t)((uint8_t)newvalue.at(index))));
             emit debug(QStringLiteral("Current Resistance (2AD2): ") + QString::number(Resistance.value()));
             index += 2;
-        } else {
+        } else if (!FITLOGIC_CT2601T) {
             // Fallback: Calculate resistance from Peloton equations
             double ac = 0.01243107769;
             double bc = 1.145964912;
@@ -1118,7 +1129,11 @@ void ypooelliptical::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                device.address().toString() + ')');
     {
         bluetoothDevice = device;
-        if(device.name().toUpper().startsWith(QStringLiteral("SCH_590E"))) {
+        FITLOGIC_CT2601T = device.name().compare(QStringLiteral("CT2601T"), Qt::CaseInsensitive) == 0;
+        if (FITLOGIC_CT2601T) {
+            FTMS = true;
+            qDebug() << "FitLogic CT2601T FTMS workaround ON!";
+        } else if(device.name().toUpper().startsWith(QStringLiteral("SCH_590E"))) {
             SCH_590E = true;
             qDebug() << "SCH_590E workaround ON!";
         } else if(device.name().toUpper().startsWith(QStringLiteral("SCH411/510E"))) {
