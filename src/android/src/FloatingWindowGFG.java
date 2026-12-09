@@ -7,6 +7,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.res.Configuration;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.PixelFormat;
 import android.graphics.RectF;
@@ -14,16 +15,19 @@ import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.IBinder;
+import android.net.Uri;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.DisplayMetrics;
 import android.view.Gravity;
+import android.view.InputDevice;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewConfiguration;
 import android.view.ViewGroup;
 import android.view.WindowManager;
+import android.view.accessibility.AccessibilityManager;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
@@ -80,6 +84,10 @@ public class FloatingWindowGFG extends Service {
 	 private ResizeHandleView resizeHandle;
 	 private TextView resizeSizeLabel;
 	 private boolean resizing = false;
+	 // The handle colours: classic - white, the blue of its buttons while dragged; modern - the muted text and
+	 // the accent of the chosen theme, from the URL fragment of the page (main.qml floatingThemeFragment)
+	 private int handleColor = 0xFFFFFFFF;
+	 private int handleActiveColor = 0xFF4C70BF;
 
 	 // the new size in dp, when a resize ends: QZ saves it (homeform.cpp)
 	 private static native void nativeOnFloatingResized(int widthDp, int heightDp);
@@ -107,6 +115,10 @@ public class FloatingWindowGFG extends Service {
 		  // the page may carry the theme of the modern look as its URL fragment (homeform::floatingOpen)
 		  horizontalLayout = FloatingHandler._htmlPage.startsWith("hfloating.htm");
 		  modernLook = FloatingHandler._htmlPage.contains("modern=1");
+		  if (modernLook) {
+		      handleColor = themeColor("muted", 0xFFA2A8B3);
+		      handleActiveColor = themeColor("accent", 0xFFB69DF8);
+		  }
 
 		  // The screen height and width are calculated, cause
 		  // the height and width of the floating window is set depending on this
@@ -506,6 +518,27 @@ public class FloatingWindowGFG extends Service {
 	             + floatWindowLayoutParam.height + " at " + floatWindowLayoutParam.x + "," + floatWindowLayoutParam.y);
 	 }
 
+	 // A colour of the theme in the URL fragment of the page ("floating.htm#modern=1&...&accent=%23B69DF8&..."),
+	 // or the fallback when it is missing or not a colour
+	 private static int themeColor(String key, int fallback) {
+	     String page = FloatingHandler._htmlPage;
+	     int hash = page.indexOf('#');
+	     if (hash < 0) {
+	         return fallback;
+	     }
+	     String fragment = "&" + page.substring(hash + 1) + "&";
+	     int start = fragment.indexOf("&" + key + "=");
+	     if (start < 0) {
+	         return fallback;
+	     }
+	     start += key.length() + 2;
+	     try {
+	         return Color.parseColor(Uri.decode(fragment.substring(start, fragment.indexOf('&', start))));
+	     } catch (IllegalArgumentException e) {
+	         return fallback;
+	     }
+	 }
+
 	 // The resize handle over the bottom right corner of the page, and the size shown while it is dragged
 	 private void addResizeHandle() {
 	     resizeHandle = new ResizeHandleView(this);
@@ -583,10 +616,17 @@ public class FloatingWindowGFG extends Service {
 	     private int oldHeightDp;
 	     private int pointerId;
 	     private boolean restart;
-	     private boolean moved;
+	     // held: a finger is on the handle; the resize starts (resizing) only when it moves past the touch slop,
+	     // so that a tap goes to the page under the handle (the Close button of a page scrolled to its end)
+	     private boolean held;
+	     private float downRawX;
+	     private float downRawY;
+	     private long downTime;
+	     private final int touchSlop;
 
 	     ResizeHandleView(Context context) {
 	         super(context);
+	         touchSlop = ViewConfiguration.get(context).getScaledTouchSlop();
 	         paint.setStyle(Paint.Style.STROKE);
 	         paint.setStrokeCap(Paint.Cap.ROUND);
 	         setContentDescription(FloatingHandler._resizeLabel);
@@ -599,8 +639,7 @@ public class FloatingWindowGFG extends Service {
 	             return;
 	         }
 	         float density = getResources().getDisplayMetrics().density;
-	         // modern: onSurfaceVariant, primary while dragged; classic: white, its button blue while dragged
-	         paint.setColor(resizing ? (modernLook ? 0xFFA8C7FA : 0xFF4C70BF) : (modernLook ? 0xFFC4C7C5 : 0xFFFFFFFF));
+	         paint.setColor(resizing ? handleActiveColor : handleColor);
 	         paint.setStrokeWidth((resizing ? 6 : 4) * density);
 	         // a quarter of a circle in the margin, around the corner of the page
 	         float radius = 14 * density;
@@ -613,7 +652,7 @@ public class FloatingWindowGFG extends Service {
 
 	     // The screen changed while the handle is held: the next move starts from there, not from the old screen
 	     void restartFromHere() {
-	         restart = resizing;
+	         restart = held;
 	     }
 
 	     // The gesture starts or goes on from the finger at the size on the screen: a size bigger than this screen
@@ -634,8 +673,8 @@ public class FloatingWindowGFG extends Service {
 	                 if (!isDraggingEnabled) {
 	                     return false;
 	                 }
-	                 resizing = true;
-	                 moved = false;
+	                 held = true;
+	                 resizing = false;
 	                 restart = false;
 	                 // the margins stay while the handle is held
 	                 if (paddingTimeoutRunnable != null) {
@@ -643,49 +682,85 @@ public class FloatingWindowGFG extends Service {
 	                 }
 	                 pointerId = event.getPointerId(0);
 	                 startFrom(event, 0);
+	                 downRawX = startRawX;
+	                 downRawY = startRawY;
+	                 downTime = event.getDownTime();
 	                 oldWidthDp = startWidthDp;
 	                 oldHeightDp = startHeightDp;
-	                 updateSizeLabel(startWidthDp, startHeightDp);
-	                 resizeSizeLabel.setVisibility(View.VISIBLE);
-	                 invalidate();
 	                 return true;
 	             case MotionEvent.ACTION_MOVE:
 	                 // only the finger that took the handle moves it
-	                 int index = resizing ? event.findPointerIndex(pointerId) : -1;
+	                 int index = held ? event.findPointerIndex(pointerId) : -1;
 	                 if (index >= 0) {
 	                     if (restart) {
 	                         restart = false;
 	                         startFrom(event, index);
+	                         downRawX = startRawX;
+	                         downRawY = startRawY;
 	                     }
-	                     moved = true;
-	                     float density = getResources().getDisplayMetrics().density;
 	                     float rawX = event.getX(index) + event.getRawX() - event.getX();
 	                     float rawY = event.getY(index) + event.getRawY() - event.getY();
-	                     applyResize(startWidthDp + Math.round((rawX - startRawX) / density),
-	                             startHeightDp + Math.round((rawY - startRawY) / density));
+	                     if (!resizing && (Math.abs(rawX - downRawX) > touchSlop || Math.abs(rawY - downRawY) > touchSlop)) {
+	                         resizing = true;
+	                         resizeSizeLabel.setVisibility(View.VISIBLE);
+	                         invalidate();
+	                     }
+	                     if (resizing) {
+	                         float density = getResources().getDisplayMetrics().density;
+	                         applyResize(startWidthDp + Math.round((rawX - startRawX) / density),
+	                                 startHeightDp + Math.round((rawY - startRawY) / density));
+	                     }
 	                 }
-	                 return resizing;
+	                 return held;
 	             case MotionEvent.ACTION_POINTER_UP:
 	                 // another finger lifted: the gesture goes on
 	                 if (event.getPointerId(event.getActionIndex()) != pointerId) {
-	                     return resizing;
+	                     return held;
 	                 }
 	                 // the finger on the handle lifted first: the gesture ends here
 	             case MotionEvent.ACTION_UP:
 	             case MotionEvent.ACTION_CANCEL:
-	                 if (!resizing) {
+	                 if (!held) {
 	                     return false;
 	                 }
-	                 resizing = false;
-	                 resizeSizeLabel.setVisibility(View.GONE);
+	                 held = false;
 	                 enableDraggingTemporarily();
-	                 invalidate();
-	                 if (moved) {
+	                 if (resizing) {
+	                     resizing = false;
+	                     resizeSizeLabel.setVisibility(View.GONE);
+	                     invalidate();
 	                     saveSize(oldWidthDp, oldHeightDp);
+	                 } else if (event.getActionMasked() == MotionEvent.ACTION_UP) {
+	                     tapPage(event.getEventTime());
 	                 }
 	                 return true;
 	         }
-	         return resizing;
+	         return held;
+	     }
+
+	     // A tap on the handle that did not move: the page under it gets it, as without the handle. Not with
+	     // TalkBack: its double tap on the handle comes as a tap on it, and the elements of the page have their own
+	     // nodes there
+	     private void tapPage(long upTime) {
+	         AccessibilityManager accessibility = (AccessibilityManager) getSystemService(Context.ACCESSIBILITY_SERVICE);
+	         if (accessibility != null && accessibility.isTouchExplorationEnabled()) {
+	             return;
+	         }
+	         int[] page = new int[2];
+	         webView.getLocationOnScreen(page);
+	         float x = downRawX - page[0];
+	         float y = downRawY - page[1];
+	         if (x < 0 || y < 0 || x >= webView.getWidth() || y >= webView.getHeight()) {
+	             return;  // on the drag margin
+	         }
+	         MotionEvent down = MotionEvent.obtain(downTime, downTime, MotionEvent.ACTION_DOWN, x, y, 0);
+	         MotionEvent up = MotionEvent.obtain(downTime, upTime, MotionEvent.ACTION_UP, x, y, 0);
+	         down.setSource(InputDevice.SOURCE_TOUCHSCREEN);
+	         up.setSource(InputDevice.SOURCE_TOUCHSCREEN);
+	         webView.dispatchTouchEvent(down);
+	         webView.dispatchTouchEvent(up);
+	         down.recycle();
+	         up.recycle();
 	     }
 
 	     // TalkBack: Larger and Smaller window, by a tenth of the size, as actions of the handle. Custom actions,
