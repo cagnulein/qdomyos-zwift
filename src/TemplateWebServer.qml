@@ -49,6 +49,8 @@ ColumnLayout {
         }
         UiTextField {
             id: textWebServerPort
+            // the label ends with a colon: a space, not another one
+            Accessible.name: labelWebServerPort.text + " " + text
             // modern look: the narrow field of the other number fields
             numberField: true
             text: settings.value("template_"+rootElement.templateId+"_port",6666) + '';

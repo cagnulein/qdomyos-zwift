@@ -346,6 +346,8 @@ ColumnLayout {
                         gpxPage.applyFilter(filterField.displayText)
                     }
                     id: filterField
+                    // the "Filter" label next to it is not tied to the field: without a name the screen reader read only what was typed
+                    Accessible.name: qsTr("Filter") + ": " + text
                     // displayText, not text: also the word still being composed (underlined)
                     onDisplayTextChanged: updateFilter()
                 }

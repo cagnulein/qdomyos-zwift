@@ -185,6 +185,9 @@ ColumnLayout {
 
                     UiTextField {
                         id: filterField
+                        // Qt puts placeholderText into the description, not the name: without a name the
+                        // screen reader read only what was typed (VoiceOver: an empty label)
+                        Accessible.name: qsTr("Filter") + ": " + text
                         Layout.fillWidth: true
                         // Row has no fill: the modern field takes what the up button leaves. In a Row
                         // fillWidth does nothing: the classic field kept its 120 of Material and
