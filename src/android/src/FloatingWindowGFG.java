@@ -787,6 +787,7 @@ public class FloatingWindowGFG extends Service {
 	                 FloatingHandler._largerLabel));
 	         info.addAction(new AccessibilityNodeInfo.AccessibilityAction(R.id.floating_resize_smaller,
 	                 FloatingHandler._smallerLabel));
+	         info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_CLICK);
 	     }
 
 	     @Override
@@ -800,6 +801,14 @@ public class FloatingWindowGFG extends Service {
 	             // without the "×" of the label, that TalkBack reads as "times"
 	             announceForAccessibility(horizontalLayout ? FloatingHandler._width + " dp"
 	                     : FloatingHandler._width + " dp, " + FloatingHandler._height + " dp");
+	             return true;
+	         }
+	         // A double tap of TalkBack on the handle shows it with the drag margins, as a touch on the window does.
+	         // Without the click action the system taps the middle of the handle instead, and at rest (no margins)
+	         // that tap goes to the page under it: the Close button of a page scrolled to its end closed the window
+	         if (action == AccessibilityNodeInfo.ACTION_CLICK) {
+	             enableDraggingTemporarily();
+	             invalidate();
 	             return true;
 	         }
 	         return super.performAccessibilityAction(action, arguments);
