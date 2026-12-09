@@ -258,7 +258,9 @@ ColumnLayout {
                             anchors.centerIn: parent
                             width: 22
                             height: 22
-                            name: "arrow_back"
+                            // As the parent folder button of the GPX list: arrow_back is the Back of
+                            // the page header right above it
+                            name: "drive_folder_upload"
                             color: window.ui.textMain
                         }
                     }
