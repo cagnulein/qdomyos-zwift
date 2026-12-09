@@ -12,10 +12,10 @@ import android.graphics.Paint;
 import android.graphics.PixelFormat;
 import android.graphics.RectF;
 import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.IBinder;
-import android.net.Uri;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.DisplayMetrics;
@@ -532,8 +532,12 @@ public class FloatingWindowGFG extends Service {
 	         return fallback;
 	     }
 	     start += key.length() + 2;
+	     String value = Uri.decode(fragment.substring(start, fragment.indexOf('&', start)));
+	     if (value.isEmpty()) {
+	         return fallback;
+	     }
 	     try {
-	         return Color.parseColor(Uri.decode(fragment.substring(start, fragment.indexOf('&', start))));
+	         return Color.parseColor(value);
 	     } catch (IllegalArgumentException e) {
 	         return fallback;
 	     }
@@ -730,7 +734,8 @@ public class FloatingWindowGFG extends Service {
 	                     resizeSizeLabel.setVisibility(View.GONE);
 	                     invalidate();
 	                     saveSize(oldWidthDp, oldHeightDp);
-	                 } else if (event.getActionMasked() == MotionEvent.ACTION_UP) {
+	                 } else if (event.getActionMasked() == MotionEvent.ACTION_UP && !restart) {
+	                     // (restart: the screen turned under the finger, its down point is from the old one)
 	                     tapPage(event.getEventTime());
 	                 }
 	                 return true;
@@ -753,10 +758,19 @@ public class FloatingWindowGFG extends Service {
 	         if (x < 0 || y < 0 || x >= webView.getWidth() || y >= webView.getHeight()) {
 	             return;  // on the drag margin
 	         }
-	         MotionEvent down = MotionEvent.obtain(downTime, downTime, MotionEvent.ACTION_DOWN, x, y, 0);
-	         MotionEvent up = MotionEvent.obtain(downTime, upTime, MotionEvent.ACTION_UP, x, y, 0);
-	         down.setSource(InputDevice.SOURCE_TOUCHSCREEN);
-	         up.setSource(InputDevice.SOURCE_TOUCHSCREEN);
+	         // a finger on the touchscreen, as the real one
+	         MotionEvent.PointerProperties[] finger = { new MotionEvent.PointerProperties() };
+	         finger[0].id = 0;
+	         finger[0].toolType = MotionEvent.TOOL_TYPE_FINGER;
+	         MotionEvent.PointerCoords[] point = { new MotionEvent.PointerCoords() };
+	         point[0].x = x;
+	         point[0].y = y;
+	         point[0].pressure = 1;
+	         point[0].size = 1;
+	         MotionEvent down = MotionEvent.obtain(downTime, downTime, MotionEvent.ACTION_DOWN, 1, finger, point,
+	                 0, 0, 1, 1, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0);
+	         MotionEvent up = MotionEvent.obtain(downTime, upTime, MotionEvent.ACTION_UP, 1, finger, point,
+	                 0, 0, 1, 1, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0);
 	         webView.dispatchTouchEvent(down);
 	         webView.dispatchTouchEvent(up);
 	         down.recycle();
