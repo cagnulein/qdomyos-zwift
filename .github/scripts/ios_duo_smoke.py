@@ -91,6 +91,16 @@ def instrument_controller():
          '        if observed == target:\n'
          '            return'),
     )
+    # Poll the actual display after each injected orientation, rather than
+    # assuming UIKit has completed the transition after a fixed 600 ms.
+    replacements += (
+        ('        observed = active_display(udid).get("currentOrientation")\n',
+         '        deadline = time.monotonic() + 5\n'
+         '        observed = active_display(udid).get("currentOrientation")\n'
+         '        while observed != target and time.monotonic() < deadline:\n'
+         '            time.sleep(0.5)\n'
+         '            observed = active_display(udid).get("currentOrientation")\n'),
+    )
     for before, after in replacements:
         if instrumented.count(before) != 1:
             raise RuntimeError("pinned duoctl source changed; cannot instrument safely")
@@ -113,7 +123,7 @@ def ensure_foreground(look_dir, name, pid):
         (look_dir / f"{name}-ax-{attempt}.json").write_text(json.dumps(elements, indent=2) + "\n")
         labels = {e.get("label") for e in elements}
         if "Allow" in labels and any("notification" in str(label).lower() for label in labels):
-            duo("tap", "--label", "Allow")
+            run("axe", "tap", "--udid", UDID, "--label", "Allow")
             time.sleep(2)
             continue
         cards = [e for e in elements if str(e.get("identifier") or "").startswith("card:" + BID + ":")]
@@ -212,7 +222,7 @@ def test_look(look, modern):
         elements = duo("elements")
         (look_dir / "first-launch-elements.txt").write_text(elements + "\n")
         if "Allow" in elements and ("Notifications" in elements or "notifications" in elements):
-            duo("tap", "--label", "Allow")
+            run("axe", "tap", "--udid", UDID, "--label", "Allow")
             time.sleep(5)
         (look_dir / "post-launch-elements.txt").write_text(duo("elements") + "\n")
         ensure_foreground(look_dir, "launch", pid)
