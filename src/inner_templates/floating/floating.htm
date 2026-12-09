@@ -968,20 +968,23 @@
       var magnet = actions && actions.querySelector('.autoresistance');
       if (magnet && window.MutationObserver) {
         var poles = 'M3 2h6v4H3zm12 0h6v4h-6zM3 7.5h6V13a3 3 0 0 0 6 0V7.5h6V13a9 9 0 0 1-18 0z';
-        var drawMagnet = function () {
+        // known: the page has written the state. The markup starts with the magnet before QZ says anything, so
+        // until then the magnet without the fill and without aria-pressed (it may be off, or QZ not connected)
+        var drawMagnet = function (known) {
           var text = magnet.textContent;
           if (!text) return; // the icon of the last state: nothing new written
           var on = text.indexOf('⊘') < 0;
+          if (!on) known = true; // ⊘ is never in the markup: the page wrote it
           magnet.innerHTML = on ? icon(poles)
             // off: larger by 1.2 (the view box 2..22), the slash would crowd the magnet at its size when on
             : '<svg viewBox="2 2 20 20" aria-hidden="true"><mask id="qz-magnet-off"><rect width="24" height="24" ' +
               'fill="#fff"/><path d="M2 2l20 20" stroke="#000" stroke-width="5"/></mask><path fill="currentColor" ' +
               'mask="url(#qz-magnet-off)" d="' + poles + '"/><path d="M3 3l18 18" stroke="currentColor" ' +
               'stroke-width="2" stroke-linecap="round"/></svg>';
-          magnet.setAttribute('aria-pressed', on ? 'true' : 'false');
+          if (known) magnet.setAttribute('aria-pressed', on ? 'true' : 'false');
         };
-        drawMagnet();
-        new MutationObserver(drawMagnet).observe(magnet, { childList: true, characterData: true, subtree: true });
+        drawMagnet(false);
+        new MutationObserver(function () { drawMagnet(true); }).observe(magnet, { childList: true, characterData: true, subtree: true });
       }
       function named(button, label) {
         if (!button) return;
