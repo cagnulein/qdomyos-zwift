@@ -1086,7 +1086,7 @@ void TemplateInfoSenderBuilder::onWebThemeChanged() {
     main[QStringLiteral("msg")] = QStringLiteral("theme");
     QString out = QJsonDocument(main).toJson();
     for (TemplateInfoSender *sender : qAsConst(templateInfoMap))
-        if (qobject_cast<WebServerInfoSender *>(sender))
+        if (sender->inherits("WebServerInfoSender"))
             sender->send(out);
 #endif
 }
