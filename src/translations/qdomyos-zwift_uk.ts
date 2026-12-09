@@ -6668,7 +6668,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     </message>
     <message>
         <source>Android Only: width of the floating window.</source>
-        <translation>Лише Android: ширина плаваючого вікна.</translation>
+        <translation type="vanished">Лише Android: ширина плаваючого вікна.</translation>
     </message>
     <message>
         <source>Floating Window Height:</source>
@@ -6676,7 +6676,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     </message>
     <message>
         <source>Android Only: height of the floating window.</source>
-        <translation>Лише Android: висота плаваючого вікна.</translation>
+        <translation type="vanished">Лише Android: висота плаваючого вікна.</translation>
     </message>
     <message>
         <source>Floating Window % Transparency:</source>
@@ -8657,6 +8657,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Power</source>
         <translation>Потужність</translation>
+    </message>
+    <message>
+        <source>Android Only: width of the floating window in dp (density-independent pixels). Default is 370.</source>
+        <translation>Лише Android: ширина плаваючого вікна в dp (пікселях, незалежних від щільності екрана). Типово – 370.</translation>
+    </message>
+    <message>
+        <source>Android Only: height of the floating window in dp (density-independent pixels). Default is 210.</source>
+        <translation>Лише Android: висота плаваючого вікна в dp (пікселях, незалежних від щільності екрана). Типово – 210.</translation>
     </message>
     <message>
         <source>Manual</source>

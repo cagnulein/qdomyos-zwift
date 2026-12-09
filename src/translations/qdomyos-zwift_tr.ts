@@ -6536,7 +6536,7 @@ QZ&apos;nin bu değeri değiştirmesine izin verilsin mi?
     </message>
     <message>
         <source>Android Only: width of the floating window.</source>
-        <translation>Yalnızca Android: kayan pencerenin genişliği.</translation>
+        <translation type="vanished">Yalnızca Android: kayan pencerenin genişliği.</translation>
     </message>
     <message>
         <source>Floating Window Height:</source>
@@ -6544,7 +6544,7 @@ QZ&apos;nin bu değeri değiştirmesine izin verilsin mi?
     </message>
     <message>
         <source>Android Only: height of the floating window.</source>
-        <translation>Yalnızca Android: kayan pencerenin yüksekliği.</translation>
+        <translation type="vanished">Yalnızca Android: kayan pencerenin yüksekliği.</translation>
     </message>
     <message>
         <source>Floating Window % Transparency:</source>
@@ -7740,6 +7740,14 @@ Kodu aşağıya girin:</translation>
     <message>
         <source>Append the Virtual Tag to the Strava Activity</source>
         <translation>Strava aktivitesine sanal aktivite etiketi eklenir</translation>
+    </message>
+    <message>
+        <source>Android Only: width of the floating window in dp (density-independent pixels). Default is 370.</source>
+        <translation>Yalnızca Android: kayan pencerenin dp cinsinden genişliği (yoğunluktan bağımsız piksel). Varsayılan: 370.</translation>
+    </message>
+    <message>
+        <source>Android Only: height of the floating window in dp (density-independent pixels). Default is 210.</source>
+        <translation>Yalnızca Android: kayan pencerenin dp cinsinden yüksekliği (yoğunluktan bağımsız piksel). Varsayılan: 210.</translation>
     </message>
     <message>
         <source>Strava Treadmill Tag</source>

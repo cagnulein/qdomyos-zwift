@@ -6276,7 +6276,7 @@ QZ がこの値を変更することを許可しますか？
     </message>
     <message>
         <source>Android Only: width of the floating window.</source>
-        <translation>Androidのみ：フローティングウィンドウの幅を設定します</translation>
+        <translation type="vanished">Androidのみ：フローティングウィンドウの幅を設定します</translation>
     </message>
     <message>
         <source>Floating Window Height:</source>
@@ -6284,7 +6284,7 @@ QZ がこの値を変更することを許可しますか？
     </message>
     <message>
         <source>Android Only: height of the floating window.</source>
-        <translation>Androidのみ：フローティングウィンドウの高さを設定します</translation>
+        <translation type="vanished">Androidのみ：フローティングウィンドウの高さを設定します</translation>
     </message>
     <message>
         <source>Floating Window % Transparency:</source>
@@ -6937,6 +6937,14 @@ QZ がこの値を変更することを許可しますか？
     <message>
         <source>Reset section</source>
         <translation>セクションをリセット</translation>
+    </message>
+    <message>
+        <source>Android Only: width of the floating window in dp (density-independent pixels). Default is 370.</source>
+        <translation>Androidのみ：フローティングウィンドウの幅をdp（密度非依存ピクセル）で設定します。デフォルトは370です。</translation>
+    </message>
+    <message>
+        <source>Android Only: height of the floating window in dp (density-independent pixels). Default is 210.</source>
+        <translation>Androidのみ：フローティングウィンドウの高さをdp（密度非依存ピクセル）で設定します。デフォルトは210です。</translation>
     </message>
     <message>
         <source>Minimum speed for Peloton walking sessions. Set to 0 to disable. Applied to all speed targets in walking workouts.</source>

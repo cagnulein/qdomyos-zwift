@@ -6340,7 +6340,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     </message>
     <message>
         <source>Android Only: width of the floating window.</source>
-        <translation>仅限 Android：浮动窗口的宽度。</translation>
+        <translation type="vanished">仅限 Android：浮动窗口的宽度。</translation>
     </message>
     <message>
         <source>Floating Window Height:</source>
@@ -6348,7 +6348,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     </message>
     <message>
         <source>Android Only: height of the floating window.</source>
-        <translation>仅限 Android：浮动窗口的高度。</translation>
+        <translation type="vanished">仅限 Android：浮动窗口的高度。</translation>
     </message>
     <message>
         <source>Floating Window % Transparency:</source>
@@ -6890,6 +6890,14 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Enable the special SPORT01 instant power formula only for the Toputure TEB1 bike. Leave disabled to use the standard FTMS instant power reported by the device.</source>
         <translation>仅为 Toputure TEB1 自行车启用特殊的 SPORT01 瞬时功率公式。保持禁用以使用设备报告的标准 FTMS 瞬时功率。</translation>
+    </message>
+    <message>
+        <source>Android Only: width of the floating window in dp (density-independent pixels). Default is 370.</source>
+        <translation>仅限 Android：浮动窗口的宽度，单位为 dp（与密度无关的像素）。默认值为 370。</translation>
+    </message>
+    <message>
+        <source>Android Only: height of the floating window in dp (density-independent pixels). Default is 210.</source>
+        <translation>仅限 Android：浮动窗口的高度，单位为 dp（与密度无关的像素）。默认值为 210。</translation>
     </message>
     <message>
         <source>Open Floating on a Browser</source>

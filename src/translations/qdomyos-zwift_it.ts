@@ -5880,7 +5880,7 @@ Consentire a QZ di modificare questo valore?
     </message>
     <message>
         <source>Android Only: width of the floating window.</source>
-        <translation>Solo Android: larghezza della finestra flottante.</translation>
+        <translation type="vanished">Solo Android: larghezza della finestra flottante.</translation>
     </message>
     <message>
         <source>Floating Window Height:</source>
@@ -5888,7 +5888,7 @@ Consentire a QZ di modificare questo valore?
     </message>
     <message>
         <source>Android Only: height of the floating window.</source>
-        <translation>Solo Android: altezza della finestra flottante.</translation>
+        <translation type="vanished">Solo Android: altezza della finestra flottante.</translation>
     </message>
     <message>
         <source>Floating Window % Transparency:</source>
@@ -8505,6 +8505,14 @@ NOTE IMPORTANTI:
     <message>
         <source>Watt/Kg</source>
         <translation>Watt/kg</translation>
+    </message>
+    <message>
+        <source>Android Only: width of the floating window in dp (density-independent pixels). Default is 370.</source>
+        <translation>Solo Android: larghezza della finestra flottante in dp (pixel indipendenti dalla densità). Il predefinito è 370.</translation>
+    </message>
+    <message>
+        <source>Android Only: height of the floating window in dp (density-independent pixels). Default is 210.</source>
+        <translation>Solo Android: altezza della finestra flottante in dp (pixel indipendenti dalla densità). Il predefinito è 210.</translation>
     </message>
     <message>
         <source>Inclination Delay:</source>

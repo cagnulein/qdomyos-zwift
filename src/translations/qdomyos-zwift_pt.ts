@@ -6284,7 +6284,7 @@ Permitir que o QZ altere esse valor?
     </message>
     <message>
         <source>Android Only: width of the floating window.</source>
-        <translation>Apenas Android: largura da janela flutuante.</translation>
+        <translation type="vanished">Apenas Android: largura da janela flutuante.</translation>
     </message>
     <message>
         <source>Floating Window Height:</source>
@@ -6292,7 +6292,7 @@ Permitir que o QZ altere esse valor?
     </message>
     <message>
         <source>Android Only: height of the floating window.</source>
-        <translation>Apenas Android: altura da janela flutuante.</translation>
+        <translation type="vanished">Apenas Android: altura da janela flutuante.</translation>
     </message>
     <message>
         <source>Floating Window % Transparency:</source>
@@ -8677,6 +8677,14 @@ Padrão: A = -0.96, B = 1.33</translation>
     <message>
         <source>Reset section</source>
         <translation>Redefinir seção</translation>
+    </message>
+    <message>
+        <source>Android Only: width of the floating window in dp (density-independent pixels). Default is 370.</source>
+        <translation>Apenas Android: largura da janela flutuante em dp (pixels independentes de densidade). O padrão é 370.</translation>
+    </message>
+    <message>
+        <source>Android Only: height of the floating window in dp (density-independent pixels). Default is 210.</source>
+        <translation>Apenas Android: altura da janela flutuante em dp (pixels independentes de densidade). O padrão é 210.</translation>
     </message>
     <message>
         <source>Manual</source>
