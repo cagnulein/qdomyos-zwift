@@ -155,7 +155,7 @@ void eliterealaxiomusb::update() {
     if (!noWriteResistance && (requestResistance != -1 || now - lastLevelWrite >= levelIntervalMs)) {
         const int level = requestResistance == -1
                               ? qRound(Resistance.value())
-                              : qBound(RealAxiomProtocol::minimumLevel, qRound(requestResistance),
+                              : qBound(RealAxiomProtocol::minimumLevel, static_cast<int>(requestResistance),
                                        RealAxiomProtocol::maximumTestedLevel);
         if (!sendLevel(level)) {
             resetPort();
