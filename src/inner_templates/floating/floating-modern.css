@@ -92,9 +92,15 @@ html.modern button::after {
   top: calc((100% - 48px) / 2);
   bottom: calc((100% - 48px) / 2);
 }
+/* the controls panel of hfloating.htm: the window can be 250dp wide - small gaps, and min-width auto
+   (the longest word) instead of 48, or the button shrinks under its label and its row does not wrap */
+html.modern .controls-panel {
+  padding: 6px 5px 2px;
+}
 html.modern .control-btn {
-  margin: 4px;
-  padding: 0 12px;
+  margin: 4px 3px;
+  padding: 0 6px;
+  min-width: auto;
   white-space: normal;
 }
 /* Close: the danger colour as its text */
