@@ -23,9 +23,14 @@
 // press (in Qt 5.15 a ComboBox, or an ItemDelegate without Accessible.onPressAction); the node need
 // not be clickable, but must be on the screen. "see:" and a description presses nothing: a node
 // with that description must show within 5 s. "none:" and a text presses nothing either: no node
-// on the screen may read exactly that text (its description or text).
+// on the screen may read exactly that text (its description or text). A press that starts with
+// "told:" first moves the accessibility focus to the button unless it has it, as TalkBack does
+// before a double tap, and the node it must show is the button itself under its new name: a screen
+// reader must be told that name, by an event of QZ about a changed description with it, sent while
+// the press is checked (CustomQtActivity -> focusedNameChanged), not only see it when it reads the
+// node again.
 // Example: Start=First-time_setup Increase_Resistance=Resistance:_1 tap:Settings=Tiles_Options
-//          see:Speed,_order_index:_0 none:0
+//          see:Speed,_order_index:_0 none:0 told:General_Options,_Collapsed=General_Options,_Expanded
 import android.app.UiAutomation;
 import android.graphics.Rect;
 import android.os.HandlerThread;
@@ -33,6 +38,7 @@ import android.os.Looper;
 import android.os.SystemClock;
 import android.view.InputDevice;
 import android.view.MotionEvent;
+import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
 import java.lang.reflect.Constructor;
 import java.util.ArrayList;
@@ -43,6 +49,9 @@ public class AccessibilityTest {
     private static final String PACKAGE = "org.cagnulen.qdomyoszwift";
     private static UiAutomation automation;
     private static boolean scrollRequired;
+    // The names QZ told in a change of a node's description since a "told:" press began (the
+    // listener runs on the thread of the UiAutomation)
+    private static final List<String> toldNames = new ArrayList<>();
 
     public static void main(String[] args) throws Exception {
         // AccessibilityInteractionClient makes a Handler on the main looper, which app_process lacks
@@ -239,6 +248,10 @@ public class AccessibilityTest {
         if (press.startsWith("none:")) {
             return none(press.substring("none:".length()).replace('_', ' '));
         }
+        boolean told = press.startsWith("told:");
+        if (told) {
+            press = press.substring("told:".length());
+        }
         boolean tap = press.startsWith("tap:");
         if (tap) {
             press = press.substring("tap:".length());
@@ -265,6 +278,12 @@ public class AccessibilityTest {
         }
         if (expect != null && findShown(expect) != null) {
             System.out.println("FAIL '" + expect + "' is on screen before '" + button + "' is pressed");
+            return false;
+        }
+        if (told && (expect == null || !focusToTell(target))) {
+            if (expect == null) {
+                System.out.println("FAIL told: needs the new name after '=': " + button);
+            }
             return false;
         }
         if (tap) {
@@ -315,7 +334,59 @@ public class AccessibilityTest {
             return false;
         }
         System.out.println("OK pressed '" + button + "': " + describe(shown));
+        return !told || told(button, expect);
+    }
+
+    // Before a "told:" press: the accessibility focus on the button unless it has it (a second press
+    // of the same button, as TalkBack leaves the focus there; Qt answers false to a focus on the node
+    // that has it), and its node read once more from QZ, as TalkBack reads the node it put the focus
+    // on (QZ keeps the name read then: the name before the press); from here on each change of a
+    // description QZ sends is kept
+    private static boolean focusToTell(AccessibilityNodeInfo target) {
+        target.refresh();
+        if (!target.isAccessibilityFocused()
+                && !target.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS)) {
+            System.out.println("FAIL focus not taken by " + describe(target));
+            return false;
+        }
+        target.refresh();
+        synchronized (toldNames) {
+            toldNames.clear();
+        }
+        automation.setOnAccessibilityEventListener(new UiAutomation.OnAccessibilityEventListener() {
+            @Override
+            public void onAccessibilityEvent(AccessibilityEvent event) {
+                CharSequence source = event.getPackageName();
+                CharSequence name = event.getContentDescription();
+                if (event.getEventType() == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
+                        && (event.getContentChangeTypes() & AccessibilityEvent.CONTENT_CHANGE_TYPE_CONTENT_DESCRIPTION) != 0
+                        && source != null && source.toString().equals(PACKAGE) && name != null) {
+                    synchronized (toldNames) {
+                        toldNames.add(name.toString());
+                    }
+                }
+            }
+        });
         return true;
+    }
+
+    // After a "told:" press: the new name must have come in a change of a description. The clicked
+    // event carries it too, but from that event TalkBack says only the state of a checkable node
+    private static boolean told(String button, String expect) {
+        automation.setOnAccessibilityEventListener(null);
+        List<String> names;
+        synchronized (toldNames) {
+            names = new ArrayList<>(toldNames);
+        }
+        for (String name : names) {
+            if (startsWith(name, expect)) {
+                System.out.println("OK told the new name of '" + button + "': '" + name + "'");
+                return true;
+            }
+        }
+        System.out.println("FAIL pressed '" + button + "': '" + expect + "' shows, but a screen reader was not told"
+                + " (no change of a description with it; told: " + names + ")");
+        return false;
     }
 
     // A node with this description must show within 5 s, nothing is pressed
