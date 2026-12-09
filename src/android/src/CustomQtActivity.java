@@ -265,8 +265,8 @@ public class CustomQtActivity extends QtActivity {
     // false after the press of an item that is not a button and does nothing for a button, and on
     // false TalkBack taps the middle of the node too. When it pressed the node, TalkBack gets true,
     // a clicked event (when the node is still there) and a tree refresh for what the press opened
-    // or added (TalkBack 17 does not say a new switch state from the event: it says the state when
-    // the switch is touched again);
+    // or added (TalkBack says from the event only the new state of a checkable node: a name the
+    // press changed, a section header that now reads "Expanded", is told after it, as Qt 6 does);
     // the event is sent later, as Qt reading the node for it right away would wait for the press,
     // past the 5 s Android waits for the answer. When it did not, false is answered and TalkBack's
     // tap is the press. Other actions go to Qt.
@@ -303,11 +303,22 @@ public class CustomQtActivity extends QtActivity {
             this.host = host;
         }
 
+        // The text TalkBack was given last for the node it focused, and that node: the name before a
+        // press without asking Qt again, as Qt's thread can be busy with an earlier press and the press
+        // itself waits for it up to 3 s of the 5 s Android waits for the answer
+        private int focusedNameId = NO_FOCUS;
+        private String focusedName = null;
+
         @Override
         public AccessibilityNodeInfo createAccessibilityNodeInfo(int virtualViewId) {
             AccessibilityNodeInfo node = qt.createAccessibilityNodeInfo(virtualViewId);
             if (node != null && virtualViewId != View.NO_ID && node.isScrollable() && node.getChildCount() == 0) {
                 node.setClassName("android.widget.SeekBar");
+            }
+            if (node != null && virtualViewId != View.NO_ID && virtualViewId == focusedId) {
+                CharSequence text = node.getContentDescription();
+                focusedNameId = virtualViewId;
+                focusedName = text == null || text.length() == 0 ? null : text.toString();
             }
             return node;
         }
@@ -326,8 +337,9 @@ public class CustomQtActivity extends QtActivity {
         public boolean performAction(int virtualViewId, int action, Bundle arguments) {
             if (action == AccessibilityNodeInfo.ACTION_CLICK && virtualViewId != View.NO_ID) {
                 boolean pressed;
-                // a name the press changes at once is not told, as before (only its clicked event has
-                // it); the window opens again after the clicked event of this press, not of an earlier
+                // the name TalkBack has for the node, to tell one the press changes at once
+                String nameBefore = virtualViewId == focusedNameId ? focusedName : null;
+                // the window opens again after the clicked event of this press, not of an earlier
                 // press of the same node
                 pressedNameId = View.NO_ID;
                 try {
@@ -337,7 +349,7 @@ public class CustomQtActivity extends QtActivity {
                     return qt.performAction(virtualViewId, action, arguments);
                 }
                 if (pressed) {
-                    afterClick(virtualViewId);
+                    afterClick(virtualViewId, nameBefore);
                 }
                 return pressed;
             }
@@ -404,13 +416,14 @@ public class CustomQtActivity extends QtActivity {
             }
         }
 
-        private void afterClick(final int virtualViewId) {
+        private void afterClick(final int virtualViewId, final String nameBefore) {
             clicksWaiting++;
             host.postDelayed(new Runnable() {
                 @Override
                 public void run() {
                     ViewParent parent = host.getParent();
                     AccessibilityNodeInfo node = delayedNode(virtualViewId);
+                    boolean tellName = false;
                     // a press that closed the page leaves Qt an empty node for the id
                     if (node != null && parent != null && (node.isClickable() || node.isCheckable())) {
                         AccessibilityEvent event = AccessibilityEvent.obtain(AccessibilityEvent.TYPE_VIEW_CLICKED);
@@ -423,13 +436,20 @@ public class CustomQtActivity extends QtActivity {
                         parent.requestSendAccessibilityEvent(host, event);
                         // what the press changes (a value in the name of the button) can show later
                         CharSequence text = node.getContentDescription();
-                        toldName = text == null ? null : text.toString();
+                        // TalkBack says the new state of a checkable node from the clicked event and
+                        // nothing else for the others: their name, when the press changed it already
+                        // (a section header that opened), is told now
+                        tellName = !node.isCheckable() && nameBefore != null;
+                        toldName = tellName ? nameBefore : (text == null ? null : text.toString());
                         // the time first: Qt's thread reads the id first
                         pressedNameUntil = SystemClock.uptimeMillis() + PRESSED_NAME_MS;
                         pressedNameId = virtualViewId;
                     }
                     if (node != null) {
                         node.recycle();
+                    }
+                    if (tellName) {
+                        focusedNameChanged(virtualViewId);
                     }
                     accessibilityTreeChanged();
                     clickSent();
