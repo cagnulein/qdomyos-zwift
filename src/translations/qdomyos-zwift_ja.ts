@@ -3574,6 +3574,18 @@ This may take a few moments on first startup.</source>
         <translation>速度 (%1/h)</translation>
     </message>
     <message>
+        <source>Resize window</source>
+        <translation>ウィンドウのサイズを変更</translation>
+    </message>
+    <message>
+        <source>Larger window</source>
+        <translation>ウィンドウを大きくする</translation>
+    </message>
+    <message>
+        <source>Smaller window</source>
+        <translation>ウィンドウを小さくする</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation>傾斜度 (%)</translation>
     </message>

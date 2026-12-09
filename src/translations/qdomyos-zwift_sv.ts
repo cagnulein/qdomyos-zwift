@@ -3558,6 +3558,18 @@ Det kan ta en stund vid första starten.</translation>
         <translation>Hastighet (%1/h)</translation>
     </message>
     <message>
+        <source>Resize window</source>
+        <translation>Ändra fönstrets storlek</translation>
+    </message>
+    <message>
+        <source>Larger window</source>
+        <translation>Gör fönstret större</translation>
+    </message>
+    <message>
+        <source>Smaller window</source>
+        <translation>Gör fönstret mindre</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation>Lutning (%)</translation>
     </message>

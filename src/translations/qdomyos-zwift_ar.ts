@@ -3521,6 +3521,18 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Resize window</source>
+        <translation>تغيير حجم النافذة</translation>
+    </message>
+    <message>
+        <source>Larger window</source>
+        <translation>تكبير النافذة</translation>
+    </message>
+    <message>
+        <source>Smaller window</source>
+        <translation>تصغير النافذة</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation type="unfinished"></translation>
     </message>

@@ -3574,6 +3574,18 @@ This may take a few moments on first startup.</source>
         <translation>속도 (%1/h)</translation>
     </message>
     <message>
+        <source>Resize window</source>
+        <translation>창 크기 조절</translation>
+    </message>
+    <message>
+        <source>Larger window</source>
+        <translation>창 크게</translation>
+    </message>
+    <message>
+        <source>Smaller window</source>
+        <translation>창 작게</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation>경사도 (%)</translation>
     </message>

@@ -3558,6 +3558,18 @@ Dette kan ta litt tid ved første oppstart.</translation>
         <translation>Fart (%1/h)</translation>
     </message>
     <message>
+        <source>Resize window</source>
+        <translation>Endre størrelse på vinduet</translation>
+    </message>
+    <message>
+        <source>Larger window</source>
+        <translation>Gjør vinduet større</translation>
+    </message>
+    <message>
+        <source>Smaller window</source>
+        <translation>Gjør vinduet mindre</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation>Stigning (%)</translation>
     </message>

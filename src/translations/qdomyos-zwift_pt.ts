@@ -3574,6 +3574,18 @@ Isso pode levar alguns instantes na primeira inicialização.</translation>
         <translation>Velocidade (%1/h)</translation>
     </message>
     <message>
+        <source>Resize window</source>
+        <translation>Redimensionar janela</translation>
+    </message>
+    <message>
+        <source>Larger window</source>
+        <translation>Aumentar janela</translation>
+    </message>
+    <message>
+        <source>Smaller window</source>
+        <translation>Diminuir janela</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation>Inclinação (%)</translation>
     </message>
