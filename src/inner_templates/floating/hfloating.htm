@@ -155,21 +155,24 @@
       /* the padding inside the width: the panel was 20px wider than the window, its right labels cut */
       box-sizing: border-box;
       background-color: rgba(0, 0, 0, 0.9);
-      padding: 10px;
+      /* small gaps: the window can be 250dp wide, the buttons keep their height */
+      padding: 6px;
       z-index: 1;
     }
 
+    /* a button that does not fit with its longest word goes to the next line: in a narrow window or a
+       long translation the labels were cut */
     .control-row {
       display: flex;
-      margin-bottom: 5px;
+      flex-wrap: wrap;
     }
 
     .control-btn {
       background-color: #4C70BF;
       color: white;
       border: none;
-      padding: 8px 15px;
-      margin: 5px;
+      padding: 8px 6px;
+      margin: 3px;
       cursor: pointer;
       flex: 1;
     }
