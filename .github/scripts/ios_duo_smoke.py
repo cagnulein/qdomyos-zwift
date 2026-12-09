@@ -101,6 +101,16 @@ def instrument_controller():
          '            time.sleep(0.5)\n'
          '            observed = active_display(udid).get("currentOrientation")\n'),
     )
+    # The cover rejects pud after a landscape injection in the observed run.
+    # Approach the requested rotation from upright, not from landscape-right.
+    # Keep the actual display readback as the sole success criterion.
+    replacements += (
+        ('    for device_orientation in DEVICE_ORIENTATIONS:\n',
+         '    candidates = DEVICE_ORIENTATIONS\n'
+         '    if target == "rot180" and active_display(udid).get("primary"):\n'
+         '        candidates = ["portrait", "pud", "landscape-left", "landscape-right", "pud"]\n'
+         '    for device_orientation in candidates:\n'),
+    )
     for before, after in replacements:
         if instrumented.count(before) != 1:
             raise RuntimeError("pinned duoctl source changed; cannot instrument safely")
@@ -119,11 +129,26 @@ def ensure_foreground(look_dir, name, pid):
     # snapshot, and a notification prompt can arrive after initial launch.
     for attempt in range(4):
         check_running(pid)
-        elements = json.loads(duo("elements"))
+        try:
+            elements = json.loads(duo("elements"))
+        except RuntimeError as exc:
+            if "screens changed" not in str(exc) or attempt == 3:
+                raise
+            # Reacquire the actual active display and app after a fold.
+            sim("launch", UDID, BID)
+            time.sleep(3)
+            continue
         (look_dir / f"{name}-ax-{attempt}.json").write_text(json.dumps(elements, indent=2) + "\n")
         labels = {e.get("label") for e in elements}
         if "Allow" in labels and any("notification" in str(label).lower() for label in labels):
-            run("axe", "tap", "--udid", UDID, "--label", "Allow")
+            try:
+                run("axe", "tap", "--udid", UDID, "--label", "Allow")
+            except RuntimeError as exc:
+                if "input was refused" not in str(exc):
+                    raise
+                # The AX snapshot may have become stale as the alert vanished.
+                # Re-read it; never count a refused tap as foreground success.
+                print(f"notification tap refused; reacquiring AX: {exc}", flush=True)
             time.sleep(2)
             continue
         cards = [e for e in elements if str(e.get("identifier") or "").startswith("card:" + BID + ":")]
@@ -235,6 +260,10 @@ def test_look(look, modern):
                 try:
                     if json.loads(duo("state")).get("activeScreen") != ("cover" if pose == "closed" else "inner"):
                         duo("close" if pose == "closed" else "open")
+                    # Read back the completed hinge transition before asking AXe
+                    # to enumerate a potentially changing display hierarchy.
+                    state = json.loads(duo("state"))
+                    check_state(state, pose, state.get("orientation"))
                     ensure_foreground(look_dir, name + "-before-rotate", pid)
                     try:
                         duo("rotate", orientation)
