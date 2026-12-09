@@ -3386,7 +3386,21 @@ jobs:
   upload_to_release:
     permissions: write-all
     runs-on: ubuntu-22.04 
-    if: github.event_name == 'schedule'
+    # Keep MSVC2022 in needs so any successful matrix artifacts are still collected.
+    if: >-
+      ${{ !cancelled() && github.event_name == 'schedule' &&
+          (needs.window-msvc2022-build.result == 'success' || needs.window-msvc2022-build.result == 'failure') &&
+          needs.window-build.result == 'success' &&
+          needs.android-build.result == 'success' &&
+          needs.raspberry-pi-build.result == 'success' &&
+          needs.nordictrack-build.result == 'success' &&
+          needs.fitpro-build.result == 'success' &&
+          needs.peloton-bike-plus-build.result == 'success' &&
+          needs.peloton-bike-build.result == 'success' &&
+          needs.raspberry-pi-build-and-image-64bit.result == 'success' &&
+          needs.macos-intel-build.result == 'success' &&
+          needs.macos-apple-silicon-build.result == 'success' &&
+          needs.macos-dmg-clean-smoke.result == 'success' }}
     outputs:
       tag: nightly-${{ steps.date.outputs.date }}
     needs: [window-msvc2022-build, window-build, android-build, raspberry-pi-build, nordictrack-build, fitpro-build, peloton-bike-plus-build, peloton-bike-build, raspberry-pi-build-and-image-64bit, macos-intel-build, macos-apple-silicon-build, macos-dmg-clean-smoke]
