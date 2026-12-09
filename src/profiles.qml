@@ -436,6 +436,7 @@ ColumnLayout {
         }
         TextField {
             id: profileNameTextField
+            Accessible.name: labelProfileName.text + ": " + text
             text: settings.profile_name
             horizontalAlignment: Text.AlignRight
             Layout.fillHeight: false

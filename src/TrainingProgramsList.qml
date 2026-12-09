@@ -135,6 +135,8 @@ ColumnLayout {
                         folderModel.nameFilters = [filter + ".zwo", filter + ".xml", filter + ".mrc", filter + ".erg", filter + ".json", filter + ".xsr", filter + ".fit", filter + ".FIT"]
                     }
                     id: filterField
+                    // the "Filter" label next to it is not tied to the field: without a name the screen reader read only what was typed
+                    Accessible.name: qsTr("Filter") + ": " + text
                     // the field kept its 120 of Material and showed less of the hint as the text grew.
                     // The list column has no width of its own here: at most half of the window, so
                     // the back button stays on a narrow screen

@@ -330,6 +330,8 @@ ScrollView {
 
                             TextField {
                                 id: offsetTextField
+                                // the column headers are not tied to the field: "Gear 3, Offset: 1.5"
+                                Accessible.name: qsTr("Gear") + " " + gear + ", " + qsTr("Offset") + ": " + text
                                 Layout.fillWidth: true
                                 Layout.fillHeight: true
                                 text: offset
