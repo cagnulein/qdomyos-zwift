@@ -124,6 +124,10 @@ bluetooth::bluetooth(bool logs, const QString &deviceName, bool noWriteResistanc
                                         !tdf_10_ip_ctor.isEmpty() || !proform_elliptical_ip_ctor.isEmpty() ||
                                         !proform_rower_ip_ctor.isEmpty() || antbike_ctor || android_antbike_ctor ||
                                         waterrower_usb_ctor;
+#ifdef Q_OS_ANDROID
+    reliesOnFakeOrVirtualDevice |=
+        settings.value(QZSettings::elite_realaxiom_usb, QZSettings::default_elite_realaxiom_usb).toBool();
+#endif
 
     if (!gymMode && settings.value(QZSettings::peloton_bike_ocr, QZSettings::default_peloton_bike_ocr).toBool() &&
         !pelotonBike) {
@@ -374,6 +378,18 @@ void bluetooth::finished() {
     bool fakedevice_treadmill =
         settings.value(QZSettings::fakedevice_treadmill, QZSettings::default_fakedevice_treadmill).toBool();
     bool waterrower_usb = settings.value(QZSettings::waterrower_usb, QZSettings::default_waterrower_usb).toBool();
+#ifdef Q_OS_ANDROID
+    if (!onlyFillTheList && !device() && !onlyDiscover && !gymModeEnabled() &&
+        settings.value(QZSettings::elite_realaxiom_usb, QZSettings::default_elite_realaxiom_usb).toBool()) {
+        realAxiomUsb = new eliterealaxiomusb(noWriteResistance, noHeartService);
+        connect(realAxiomUsb, &bluetoothdevice::connectedAndDiscovered, this, &bluetooth::connectedAndDiscovered);
+        emit deviceConnected(QBluetoothDeviceInfo());
+        this->signalBluetoothDeviceConnected(realAxiomUsb);
+        if (!discoveryAgent || !discoveryAgent->isActive())
+            emit searchingStop();
+        return;
+    }
+#endif
     // wifi devices on windows
     if (!onlyFillTheList && (!nordictrack_2950_ip.isEmpty() || !tdf_10_ip.isEmpty() || fake_bike || fakedevice_elliptical || fakedevice_rower || fakedevice_treadmill || !proform_elliptical_ip.isEmpty() || !proform_rower_ip.isEmpty() || antbike || android_antbike || waterrower_usb)) {
         // faking a bluetooth device for non-BLE devices
@@ -1228,6 +1244,12 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
 
     if (onlyDiscover)
         return;
+
+#ifdef Q_OS_ANDROID
+    if (!this->device() && !gymModeEnabled() &&
+        settings.value(QZSettings::elite_realaxiom_usb, QZSettings::default_elite_realaxiom_usb).toBool())
+        return;
+#endif
 
     // Below a device found is connected, and the chain checks only its own type: with no device
     // filter a second trainer nearby would be connected in the middle of a workout
@@ -5488,6 +5510,10 @@ void bluetooth::restart() {
         delete kettlerC12Bike;
         kettlerC12Bike = nullptr;
     }	
+#ifdef Q_OS_ANDROID
+    delete realAxiomUsb;
+    realAxiomUsb = nullptr;
+#endif
     if (kettlerUsbBike) {
 
         delete kettlerUsbBike;
@@ -5678,6 +5704,10 @@ QList<DirconDeviceInfo> bluetooth::dirconDevices() const {
 }
 
 bluetoothdevice *bluetooth::device() {
+#ifdef Q_OS_ANDROID
+    if (realAxiomUsb)
+        return realAxiomUsb;
+#endif
     if (domyos) {
 
         return domyos;

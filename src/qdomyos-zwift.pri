@@ -3,7 +3,12 @@ QT += bluetooth widgets xml positioning quick networkauth websockets texttospeec
 QTPLUGIN += qavfmediaplayer
 QT+= charts core-private sql concurrent
 # Android: Qt's accessibility functions for Java run on the Qt thread (main.cpp, androidAccessibility)
-android: QT += gui-private
+android {
+    QT += gui-private
+    SOURCES += $$PWD/devices/eliterealaxiomusb/eliterealaxiomusb.cpp
+    HEADERS += $$PWD/devices/eliterealaxiomusb/eliterealaxiomusb.h \
+               $$PWD/devices/eliterealaxiomusb/realaxiomprotocol.h
+}
 
 qtHaveModule(httpserver) {
     QT += httpserver

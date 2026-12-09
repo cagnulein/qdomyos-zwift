@@ -37,6 +37,9 @@
 #ifndef Q_OS_IOS
 #include "devices/computrainerbike/computrainerbike.h"
 #include "devices/kettlerusbbike/kettlerusbbike.h"
+#ifdef Q_OS_ANDROID
+#include "devices/eliterealaxiomusb/eliterealaxiomusb.h"
+#endif
 #include "devices/daumbike/daumbike.h"
 #include "devices/freebeatbike/freebeatbike.h"
 #include "devices/csaferower/csaferower.h"
@@ -287,6 +290,9 @@ class bluetooth : public QObject, public SignalHandler {
 #ifndef Q_OS_IOS
     computrainerbike *computrainerBike = nullptr;
     kettlerusbbike *kettlerUsbBike = nullptr;
+#ifdef Q_OS_ANDROID
+    eliterealaxiomusb *realAxiomUsb = nullptr;
+#endif
     daumbike *daumBike = nullptr;
     freebeatbike *freebeatBike = nullptr;
     csaferower *csafeRower = nullptr;
