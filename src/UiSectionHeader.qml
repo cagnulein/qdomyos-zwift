@@ -31,8 +31,9 @@ Rectangle {
          : window.ui.surface
 
     Accessible.role: Accessible.Button
-    Accessible.name: title
-    Accessible.description: chevron === "expand_more" ? (isOpen ? qsTr("Expanded") : qsTr("Collapsed")) : ""
+    // A header that opens in place says its state in the name: on Android Qt reads the description
+    // only when the name is empty (QTBUG-128494, fixed in Qt 6.10 by joining them with ", ")
+    Accessible.name: chevron === "expand_more" ? title + ", " + (isOpen ? qsTr("Expanded") : qsTr("Collapsed")) : title
     Accessible.onPressAction: header.clicked()
 
     Rectangle {

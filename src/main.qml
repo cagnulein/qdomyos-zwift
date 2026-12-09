@@ -928,6 +928,15 @@ ApplicationWindow {
             close.accepted = false
             return
         }
+        // Home page with the tiles unlocked (the edit mode of the modern look): back leaves that
+        // mode as the lock button (Done) does, it does not offer to exit. The tile changes are
+        // already saved. Not in navigateBack: it is one page back and returns false when there is
+        // no page to go back to; the lock is a state of the home page, so it is checked here
+        if (window.lockTiles) {
+            close.accepted = false
+            toolButtonLockTiles.clicked()
+            return
+        }
         if (backToExitTimer.running) {
             return  // second press within the interval: let the app close
         }

@@ -16960,7 +16960,23 @@ import AndroidStatusBar 1.0
 
                     Label {
                         id: stravaLabel
+                        // Classic only: the modern look shows the subheader below, as "Garmin Connect"
+                        visible: !window.ui.modern
                         text: qsTr("Strava")
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                    }
+
+                    Label {
+                        // Modern look: a subheader of the Strava settings, as "Garmin Connect" - Title Small 14,
+                        // Medium, in the accent; in a frame with Strava Upload it read as the name of that row
+                        visible: window.ui.modern
+                        text: stravaLabel.text
+                        font.pixelSize: window.ui.fontLabelLarge
+                        font.weight: Font.Medium
+                        color: window.ui.accent
+                        Layout.fillWidth: true
                         textFormat: Text.PlainText
                         wrapMode: Text.WordWrap
                         verticalAlignment: Text.AlignVCenter

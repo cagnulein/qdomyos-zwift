@@ -74,6 +74,12 @@ Item {
         return c.text !== undefined && c.wrapMode !== undefined && c.checked === undefined && c.readOnly === undefined
             && !isDescription(c)
     }
+    // A subheader of a group of settings ("Gear Controls", "Garmin Connect", "Strava"): a title in
+    // the accent. It names the settings under it, not one control, so it never takes the row below
+    // into its frame. Not a note: with the orange accent the warning colour of a note is the accent
+    function isSubheader(c) {
+        return isTitle(c) && !isNote(c) && c.color !== undefined && Qt.colorEqual(c.color, window.ui.accent)
+    }
     // A note in bold italic, which the modern look keeps in its own colour ("Apple Watch users:
     // leave it disabled!", "0.005 = Clinchers", "IMPORTANT: ... UNIT ID")
     function isNote(c) {
@@ -156,7 +162,7 @@ Item {
                 cur.titleOnly = false
                 cur.plain = cur.plain && !isSetting(c)
             } else {
-                cur = { first: want, last: want, titleOnly: isTitle(c), plain: !isSetting(c) }
+                cur = { first: want, last: want, titleOnly: isTitle(c) && !isSubheader(c), plain: !isSetting(c) }
                 want.group = cur
                 want.groupStart = true
             }
