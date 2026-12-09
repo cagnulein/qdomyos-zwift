@@ -64,35 +64,52 @@ void tacxneo2::writeCharacteristic(uint8_t *data, uint8_t data_len, const QStrin
     loop.exec();
 }
 
+int32_t tacxneo2::calibratedErgTrainerPower(int32_t target, double wattGain, double wattOffset,
+                                                  double bikePowerOffset, bool thinkX,
+                                                  bool externalPowerSensor, double trainerWatts,
+                                                  double externalWatts) {
+    // The Tacx protocol encodes the target in unsigned quarter-watts.
+    // Keep the original gain/offset conversion for all devices on this driver.
+    if (target <= 0)
+        return 0;
+
+    const double validGain = (wattGain > 0.0 && wattGain <= 2.0) ? wattGain : 1.0;
+    const double calibrated = ((target - wattOffset) / validGain) + bikePowerOffset;
+    int32_t trainerTarget = qRound(qBound(0.0, calibrated, 16383.0));
+
+    // ThinkRider's proprietary Tacx-style protocol can report its own power separately
+    // from an external power meter. Match their 5-second averages to maintain a stable
+    // correction when the requested power is resent. Never change native Tacx bikes.
+    if (thinkX && externalPowerSensor) {
+        trainerTarget = qBound(0, bike::powerTargetWithExternalSensorDelta(
+            trainerTarget, trainerWatts, externalWatts, 30.0), 16383);
+    }
+    return trainerTarget;
+}
+
 void tacxneo2::changePower(int32_t power) {
-    // Preserve the target requested by the training app for the QZ UI.
+    // Keep the QZ tile on the original target, not the physical trainer correction.
     RequestedPower = power;
 
-    // m_watt already applies gain and offset in metric::setValue(). Invert that
-    // correction only for the physical ERG command, not for incoming telemetry.
-    // A zero target must still release ERG, regardless of configured offsets.
-    int32_t trainerPower = 0;
-    if (power > 0) {
-        QSettings settings;
-        const double configuredGain =
-            settings.value(QZSettings::watt_gain, QZSettings::default_watt_gain).toDouble();
-        // metric::applySettings() ignores gains above 2 for bikes.
-        // Ignore invalid/non-positive gains here to avoid division by zero.
-        const double wattGain = (configuredGain > 0.0 && configuredGain <= 2.0) ? configuredGain : 1.0;
-        const double wattOffset =
-            settings.value(QZSettings::watt_offset, QZSettings::default_watt_offset).toDouble();
-        const double bikePowerOffset =
-            settings.value(QZSettings::bike_power_offset, QZSettings::default_bike_power_offset).toDouble();
+    QSettings settings;
+    const double wattGain =
+        settings.value(QZSettings::watt_gain, QZSettings::default_watt_gain).toDouble();
+    const double wattOffset =
+        settings.value(QZSettings::watt_offset, QZSettings::default_watt_offset).toDouble();
+    const double bikePowerOffset =
+        settings.value(QZSettings::bike_power_offset, QZSettings::default_bike_power_offset).toDouble();
+    const bool externalPowerSensor =
+        !settings.value(QZSettings::power_sensor_name, QZSettings::default_power_sensor_name)
+             .toString().startsWith(QStringLiteral("Disabled"));
 
-        // The telemetry formula is raw * gain + offset, so the inverse is
-        // (requested - offset) / gain. The bike offset is a physical-target adjustment.
-        const double adjustedPower = ((power - wattOffset) / wattGain) + bikePowerOffset;
-        // The Tacx protocol encodes the target in an unsigned 16-bit quarter-watt field.
-        trainerPower = qRound(qBound(0.0, adjustedPower, 16383.0));
-        if (trainerPower != power) {
-            emit debug(QStringLiteral("ERG target calibrated: ") + QString::number(power) +
-                       QStringLiteral(" W -> ") + QString::number(trainerPower) + QStringLiteral(" W"));
-        }
+    // m_rawWatt: trainer only; m_watt: QZ-selected sensor (Assioma, etc.).
+    // Missing or invalid readings do not enable correction.
+    const int32_t trainerPower = calibratedErgTrainerPower(
+        power, wattGain, wattOffset, bikePowerOffset, THINK_X, externalPowerSensor,
+        m_rawWatt.average5s(), m_watt.average5s());
+    if (trainerPower != power) {
+        emit debug(QStringLiteral("ERG target calibrated: ") + QString::number(power) +
+                   QStringLiteral(" W -> ") + QString::number(trainerPower) + QStringLiteral(" W"));
     }
 
     uint8_t p[] = {0xa4, 0x09, 0x4e, 0x05, 0x31, 0xff, 0xff, 0xff, 0xff, 0xff, 0x14, 0x02, 0x00};
@@ -235,23 +252,29 @@ void tacxneo2::serviceDiscovered(const QBluetoothUuid &gatt) {
 }
 
 void tacxneo2::characteristicChanged(const QLowEnergyCharacteristic &characteristic, const QByteArray &newValue) {
+    processCharacteristic(characteristic.uuid(), newValue);
+}
+
+void tacxneo2::processCharacteristic(const QBluetoothUuid &uuid, const QByteArray &newValue) {
     QDateTime now = QDateTime::currentDateTime();
-    // qDebug() << "characteristicChanged" << characteristic.uuid() << newValue << newValue.length();
-    Q_UNUSED(characteristic);
+    // qDebug() << "characteristicChanged" << uuid << newValue << newValue.length();
     QSettings settings;
-    QString heartRateBeltName =
-        settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name).toString();
     bool tacx_neo2_peloton =
         settings.value(QZSettings::tacx_neo2_peloton, QZSettings::default_tacx_neo2_peloton).toBool();
 
-    qDebug() << QStringLiteral(" << char ") << characteristic.uuid();
+    qDebug() << QStringLiteral(" << char ") << uuid;
     emit debug(QStringLiteral(" << ") + newValue.toHex(' '));
-    uint8_t heart = 0;
+    double heart = 0; // the heart rate in this notification, set at the end of the function
     bool disable_hr_frommachinery =
         settings.value(QZSettings::heart_ignore_builtin, QZSettings::default_heart_ignore_builtin).toBool();
+    // With ANT+ heart rate on (Android) Heart comes from ANT+, below, and not from the device
+    bool antHeart = false;
+#ifdef Q_OS_ANDROID
+    antHeart = settings.value(QZSettings::ant_heart, QZSettings::default_ant_heart).toBool();
+#endif
     static bool validCadenceFrom2ad2 = false;
 
-    if (characteristic.uuid() == QBluetoothUuid((quint16)0x2A5B) && !validCadenceFrom2ad2) {
+    if (uuid == QBluetoothUuid((quint16)0x2A5B) && !validCadenceFrom2ad2) {
         lastPacket = newValue;
 
         uint8_t index = 1;
@@ -376,14 +399,14 @@ void tacxneo2::characteristicChanged(const QLowEnergyCharacteristic &characteris
         emit debug(QStringLiteral("Current Speed: ") + QString::number(Speed.value()));
         emit debug(QStringLiteral("Current Distance: ") + QString::number(Distance.value()));
         emit debug(QStringLiteral("Current KCal: ") + QString::number(KCal.value()));
-    } else if (characteristic.uuid() == QBluetoothUuid::HeartRateMeasurement) {
-        if (newValue.length() > 1 && !disable_hr_frommachinery) {
-            Heart = newValue[1];
-            heart = Heart.value();
+    } else if (uuid == QBluetoothUuid::HeartRateMeasurement) {
+        if (newValue.length() > 1 && !disable_hr_frommachinery && !antHeart) {
+            // Heart is set at the end of the function; unsigned, or a value above 127 is negative where char is signed
+            heart = (uint8_t)newValue.at(1);
         }
 
-        emit debug(QStringLiteral("Current heart: ") + QString::number(Heart.value()));
-    } else if (characteristic.uuid() == QBluetoothUuid::CyclingPowerMeasurement) {
+        emit debug(QStringLiteral("Current heart: ") + QString::number(heart));
+    } else if (uuid == QBluetoothUuid::CyclingPowerMeasurement) {
         uint16_t flags = (((uint16_t)((uint8_t)newValue.at(1)) << 8) | (uint16_t)((uint8_t)newValue.at(0)));
         bool cadence_present = false;
         bool wheel_revs = false;
@@ -573,7 +596,7 @@ void tacxneo2::characteristicChanged(const QLowEnergyCharacteristic &characteris
                 lastRefreshCharacteristicChangedPower = now;
             }
         }
-    } else if (characteristic.uuid() == QBluetoothUuid((quint16)0x2AD2)) {
+    } else if (uuid == QBluetoothUuid((quint16)0x2AD2)) {
 
         union flags {
             struct {
@@ -749,13 +772,13 @@ void tacxneo2::characteristicChanged(const QLowEnergyCharacteristic &characteris
 #endif
         {
             if (Flags.heartRate && !disable_hr_frommachinery && newValue.length() > index) {
-                Heart = ((double)(((uint8_t)newValue.at(index))));
+                // Heart is set at the end of the function, as for 0x2A37
+                heart = ((double)(((uint8_t)newValue.at(index))));
                 // index += 1; // NOTE: clang-analyzer-deadcode.DeadStores
-                emit debug(QStringLiteral("Current Heart: ") + QString::number(Heart.value()));
+                emit debug(QStringLiteral("Current Heart: ") + QString::number(heart));
             } else {
                 Flags.heartRate = false;
             }
-            heart = Flags.heartRate;
         }
 
         if (Flags.metabolic) {
@@ -779,12 +802,11 @@ void tacxneo2::characteristicChanged(const QLowEnergyCharacteristic &characteris
         debug("Current Heart: " + QString::number(Heart.value()));
     }
 #endif
-    if (heartRateBeltName.startsWith(QStringLiteral("Disabled")) && (heart == 0 || disable_hr_frommachinery)) {
-        update_hr_from_external();
-    }
+    // The heart rate comes only in 0x2A37 and 0x2AD2, not in the other notifications
+    updateHeartFromDeviceOrExternal(heart);
 
 
-    if (characteristic.uuid() != QBluetoothUuid((quint16)0xFFF4) && characteristic.uuid() != QBluetoothUuid(QStringLiteral("6e40fec2-b5a3-f393-e0a9-e50e24dcca9e")) && 
+    if (uuid != QBluetoothUuid((quint16)0xFFF4) && uuid != QBluetoothUuid(QStringLiteral("6e40fec2-b5a3-f393-e0a9-e50e24dcca9e")) && 
         THINK_X == false) { // THINK_X sends the crank revs in the power characteristic
         if (Cadence.value() > 0) {
             CrankRevs++;
@@ -807,7 +829,8 @@ void tacxneo2::characteristicChanged(const QLowEnergyCharacteristic &characteris
     emit debug(QStringLiteral("Current CrankRevs: ") + QString::number(CrankRevs));
     emit debug(QStringLiteral("Last CrankEventTime: ") + QString::number(LastCrankEventTime));
 
-    if (m_control->error() != QLowEnergyController::NoError)
+    // m_control is null only when notifications are fed without a controller (regression tests)
+    if (m_control && m_control->error() != QLowEnergyController::NoError)
         qDebug() << QStringLiteral("QLowEnergyController ERROR!!") << m_control->errorString();
 }
 
