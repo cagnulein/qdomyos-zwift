@@ -805,6 +805,7 @@ const QString QZSettings::waterrower_usb = QStringLiteral("waterrower_usb");
 const QString QZSettings::ftms_rower = QStringLiteral("ftms_rower");
 const QString QZSettings::default_ftms_rower = QStringLiteral("Disabled");
 const QString QZSettings::fitshow_rower = QStringLiteral("fitshow_rower");
+const QString QZSettings::rower_estimated_power = QStringLiteral("rower_estimated_power");
 const QString QZSettings::ftms_elliptical = QStringLiteral("ftms_elliptical");
 const QString QZSettings::default_ftms_elliptical = QStringLiteral("Disabled");
 const QString QZSettings::zwift_workout_ocr = QStringLiteral("zwift_workout_ocr");
@@ -2457,6 +2458,7 @@ QVariant allSettings[][2] = {
     {QZSettings::zwiftplay_gear_rb, QZSettings::default_zwiftplay_gear_rb},
     {QZSettings::freebeat_serialport, QZSettings::default_freebeat_serialport},
     {QZSettings::fitshow_rower, QZSettings::default_fitshow_rower},
+    {QZSettings::rower_estimated_power, QZSettings::default_rower_estimated_power},
     {QZSettings::ios_background_keepalive, QZSettings::default_ios_background_keepalive},
     {QZSettings::renpho_bike_knob_gears, QZSettings::default_renpho_bike_knob_gears},
     {QZSettings::watt_max, QZSettings::default_watt_max},

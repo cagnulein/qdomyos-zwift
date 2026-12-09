@@ -33,10 +33,9 @@ bool fitshowrower::isFitshowRowerDeviceName(const QString &name) {
     return name.startsWith(QStringLiteral("FS-"), Qt::CaseInsensitive);
 }
 
-bool fitshowrower::usesEstimatedPower(const QString &name) {
-    // Body Coach Wood Champion reports cadence minus two as power, not independent watts.
-    // Preserve native power on other FitShow devices until their behaviour is verified.
-    return name.compare(QStringLiteral("FS-4B6400"), Qt::CaseInsensitive) == 0;
+bool fitshowrower::usesEstimatedPower(const QSettings &settings) {
+    return settings.value(QZSettings::rower_estimated_power,
+                          QZSettings::default_rower_estimated_power).toBool();
 }
 
 double fitshowrower::estimatedPower(double speedKmh, bool active) {
@@ -306,7 +305,8 @@ void fitshowrower::deviceDiscovered(const QBluetoothDeviceInfo &device) {
     rowingActive = false;
     Speed = 0;
     bluetoothDevice = device;
-    estimatePower = usesEstimatedPower(device.name());
+    QSettings settings;
+    estimatePower = usesEstimatedPower(settings);
     if (estimatePower) {
         strokeTracker.reconnect();
         nativeCadence = 0;

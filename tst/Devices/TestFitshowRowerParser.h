@@ -2,6 +2,9 @@
 
 #include "devices/fitshowrower/fitshowrower.h"
 #include <gtest/gtest.h>
+#include "qzsettings.h"
+#include <QSettings>
+#include <QTemporaryDir>
 
 TEST(FitshowRowerParser, ParsesCapabilities) {
   const auto packet =
@@ -98,11 +101,18 @@ TEST(FitshowRowerDistance, ConsecutiveSessionsPauseResetAndReconnect) {
 }
 
 
-TEST(FitshowRowerPower, EstimatesOnlyKnownUnreliableModel) {
-    EXPECT_TRUE(fitshowrower::usesEstimatedPower(QStringLiteral("FS-4B6400")));
-    EXPECT_TRUE(fitshowrower::usesEstimatedPower(QStringLiteral("fs-4b6400")));
-    EXPECT_FALSE(fitshowrower::usesEstimatedPower(QStringLiteral("FS-442900")));
-    EXPECT_FALSE(fitshowrower::usesEstimatedPower(QStringLiteral("FS-123456")));
+TEST(FitshowRowerPower, EstimatePowerIsOptIn) {
+    QTemporaryDir directory;
+    ASSERT_TRUE(directory.isValid());
+    QSettings settings(directory.filePath("rower.ini"), QSettings::IniFormat);
+    EXPECT_FALSE(fitshowrower::usesEstimatedPower(settings));
+    settings.setValue(QZSettings::rower_estimated_power, true);
+    EXPECT_TRUE(fitshowrower::usesEstimatedPower(settings));
+    settings.setValue(QZSettings::rower_estimated_power, false);
+    EXPECT_FALSE(fitshowrower::usesEstimatedPower(settings));
+}
+
+TEST(FitshowRowerPower, EstimatesPowerFromPace) {
     // 500m in 120 seconds (15 km/h): approximately 202.55 W.
     EXPECT_NEAR(fitshowrower::estimatedPower(15.0, true), 202.5463, 0.001);
     EXPECT_NEAR(fitshowrower::estimatedPower(7.5, true), 25.3183, 0.001);

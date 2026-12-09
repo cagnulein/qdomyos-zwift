@@ -11,6 +11,8 @@
 #include <QLowEnergyService>
 #include <QTimer>
 
+class QSettings;
+
 class fitshowrower : public rower {
     Q_OBJECT
 
@@ -68,7 +70,7 @@ class fitshowrower : public rower {
         }
     };
 
-    // FS-4B6400 can report status=0 while its cumulative stroke count increases.
+    // Some FitShow rowers can report status=0 while their cumulative stroke count increases.
     // Keep the hardware baseline independent of QZ's per-workout metric offset.
     struct StrokeTracker {
         qint64 previous = -1;
@@ -103,7 +105,7 @@ class fitshowrower : public rower {
     static Packet parsePacket(const QByteArray &frame);
     static bool validFrame(const QByteArray &frame);
     static bool isFitshowRowerDeviceName(const QString &name);
-    static bool usesEstimatedPower(const QString &name);
+    static bool usesEstimatedPower(const QSettings &settings);
     static double estimatedPower(double speedKmh, bool active);
 
   public slots:

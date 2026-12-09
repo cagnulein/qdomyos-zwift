@@ -2157,6 +2157,9 @@ class QZSettings {
     static const QString fitshow_rower;
     static constexpr bool default_fitshow_rower = false;
 
+    static const QString rower_estimated_power;
+    static constexpr bool default_rower_estimated_power = false;
+
     static const QString ftms_elliptical;
     static const QString default_ftms_elliptical;
 
