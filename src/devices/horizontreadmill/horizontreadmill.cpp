@@ -2516,13 +2516,13 @@ void horizontreadmill::processCharacteristic(const QBluetoothUuid &uuid, const Q
         }
     }
 
-    cadenceFromAppleWatch();
+    bool watchCadence = cadenceFromAppleWatch();
 
     // Calculate cadence from speed if not available from FTMS/RSC or an external cadence sensor and no external
     // power sensor. They come in separate packets: a cadence received in the last 3 seconds is still current.
     bool deviceCadenceRecent = lastDeviceCadenceMs > 0 && nowMs - lastDeviceCadenceMs < 3000;
     bool sensorCadenceRecent = lastCadenceSensorMs > 0 && nowMs - lastCadenceSensorMs < 3000;
-    if (!cadenceAvailable && !deviceCadenceRecent && !sensorCadenceRecent && Speed.value() > 0) {
+    if (!watchCadence && !cadenceAvailable && !deviceCadenceRecent && !sensorCadenceRecent && Speed.value() > 0) {
         bool garminCompanion =
             settings.value(QZSettings::garmin_companion, QZSettings::default_garmin_companion).toBool();
         bool hasPowerSensor = !settings.value(QZSettings::power_sensor_name, QZSettings::default_power_sensor_name)
