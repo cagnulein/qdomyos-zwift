@@ -57,14 +57,16 @@
 
 - Temporarily remove unnecessary direct machine pairings from the third-party app and retest with a single control path. For the MyWhoosh ERG/gear symptom, compare one short steady ERG segment with the physical trainer removed from the extra **Power Source** role, leaving the QZ virtual trainer paired; keep QZ gain and gear settings unchanged.
 - If the selected device class appears wrong, verify the advertised name and the actual QZ device handler before changing settings; for a confirmed FTMS bike, compare one restart with the correct FTMS Bike selection and record whether external ERG control changes.
-- Provide a QZ debug log covering a short reproduction, including the approximate time and the command that produced the unexpected result.
+- Provide a QZ debug log covering a short reproduction, including the approximate time and the command that produced the unexpected result. For an apparent lower gradient limit, include a route section crossing that limit if practical; compare the incoming FTMS simulation grade, QZ's calculated resistance, and the actual machine response. Record whether subsequent grade commands arrive at all.
+- If resistance initially responds but later stops while watts/cadence continue, compare manual resistance in QZ alone beyond the usual failure time. Inspect the physical FTMS Control Point responses, including any **Control Not Permitted** result, before changing gains. If the known heart-rate isolation comparison applies, record the starting settings and follow the [bike troubleshooting FAQ](../faq/bike-troubleshooting.md#my-bike-loses-resistance-control-or-virtual-shifting-after-a-minute-but-power-and-cadence-still-work-what-should-i-check); do not infer a single HR-related cause from a multi-setting test.
 
 ### Why it matters
 
 - Data sources and control sources are independent in many training apps. Correct metrics do not prove that commands are being sent through QZ.
 - In a confirmed MyWhoosh comparison, removing the physical trainer as a separate power sensor stopped gear changes from disturbing ERG mode. Recording both pairing roles identifies a conflicting path before investigating resistance scaling.
 - A bike misclassified as an elliptical can still respond to some local controls while external ERG control fails. A confirmed FTMS bike case recovered ERG response after selecting the bike profile; see the [device-compatibility FAQ](../faq/device-compatibility.md).
-- A single numerical example makes scaling, rounding, lag, and conflicting-control problems much easier to distinguish in a log.
+- A single numerical example makes scaling, rounding, lag, and conflicting-control problems much easier to distinguish in a log. In a reviewed Kinomap case, the only received grade was exactly 1% even though the rider reported a route below 1%; no lower request was present to be clamped by QZ. That capture does not establish why the receiving app stopped sending updates.
+- In a separate FTMS bike capture, incoming MyWhoosh gradient commands were present, but the physical bike began responding **Control Not Permitted** after initially accepting resistance commands. Continuing telemetry did not establish continued control authorization. A proposed heart-rate isolation retest was still pending.
 
 ## A debug log does not show the reported control or pairing failure
 
@@ -284,7 +286,7 @@ If a QZ option is suspected of changing the behavior, run separate short tests w
 - If QZ metrics also stop, compare one ride with QZ alone in the foreground and the screen awake, with optional Bluetooth accessories disconnected. Then restore the receiving app and accessories one at a time, recording which change first reproduces the failure.
 - Confirm that no manufacturer app or second phone is also connected directly to the physical machine. Record whether the receiving app uses QZ's virtual Bluetooth device or a network connection.
 - Capture one QZ debug log that includes a disconnection, and provide the approximate elapsed time of the failure and whether the QZ metrics stopped. Keep the test configuration unchanged.
-- If QZ continues to receive live metrics, capture the receiving app's pairing/disconnection screen and retry its virtual-device connection separately before changing machine-specific settings.
+- If QZ continues to receive live metrics, capture the receiving app's pairing/disconnection screen and retry its virtual-device connection separately before changing machine-specific settings. If discovery does not recover after forgetting the virtual trainer, record whether fully closing and restarting QZ restores advertising. For a two-phone setup, a later controlled comparison can swap the QZ and receiving-app hosts, then substitute one host at a time if available; keep the machine and other settings unchanged and identify the role of each phone in each log. This is an isolation test, not a confirmed workaround.
 - For a session with missing distance or time in the receiving app, also provide QZ's original FIT recording and the receiving app's workout summary from that **same session**, including units and approximate interruption/recovery times. Compare the QZ recording against the external summary and the QZ debug log's virtual link/subscription events before changing sensor settings. Share files privately. A FIT file supplements, but does not replace, the debug log.
 - If the receiving app initially controls speed but later rejects the virtual treadmill, record the QZ build source and version, the FTMS treadmill selection, and whether QZ's **own** speed/incline buttons still control the machine after the warning. Capture one timed debug log spanning the warning.
 
@@ -387,10 +389,10 @@ If a QZ option is suspected of changing the behavior, run separate short tests w
 ### If still unclear
 
 - Test steering left/right on an ordinary ride and navigation left/right at a route-selection prompt, using the supported controls separately. Keep the existing working pairing and gearing configuration unchanged.
-- Capture a short QZ debug log spanning deliberate press/release events, their approximate times, and the corresponding game response. Check whether the appropriate steering or navigation action was sent; a functioning virtual trainer connection alone does not establish button-event delivery.
+- Capture a short QZ debug log spanning deliberate press/release events, their approximate times, and the corresponding game response. Check the actual OpenBikeControl TCP client connection state at those times as well as which steering or navigation action was generated. If the log reports no connected clients, verify the controller pairing in the game and retry before diagnosing action encoding. A functioning virtual trainer connection alone does not establish button-event delivery.
 - When comparing an experimental implementation, verify the installed revision and retest the previously working steering behavior as well as junction selection. Do not assume sending both actions together is supported by the receiving app.
 
 ### Why it matters
 
 - QZ's OpenBikeControl implementation defines separate navigation and steering actions. Moving the rider laterally is not evidence that the game received a route-selection command.
-- A reviewed MyWhoosh test confirmed working steering while junction choices did not respond. Independent navigation tiles were supplied in a test build, but junction selection and release behavior remained to be verified.
+- A reviewed MyWhoosh test confirmed working steering while junction choices did not respond. Independent navigation tiles were supplied in a test build. A subsequent log showed distinct press/release events but zero connected OpenBikeControl TCP clients; it did not confirm delivery to the game or successful junction selection.
