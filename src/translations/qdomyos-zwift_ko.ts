@@ -2592,6 +2592,51 @@ QZ 설정을 업데이트하시겠습니까?</translation>
         <translation>%1+ / %1-: 타일 크게 또는 작게</translation>
     </message>
     <message>
+        <source>Layout</source>
+        <extracomment>Name of the button and of the menu that choose how the floating window opened in a web browser lays out the metrics (tiles, compact rows or the original table); the tooltip of the button adds the current one: &quot;Layout: Tiles&quot;.</extracomment>
+        <translation>레이아웃</translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: the page picks tiles or compact rows by itself, by the size of the window.</extracomment>
+        <translation>자동</translation>
+    </message>
+    <message>
+        <source>Tiles or compact rows by the size of the window</source>
+        <extracomment>Second line of the Auto item of the Layout menu of the floating window in a web browser.</extracomment>
+        <translation>창 크기에 따라 타일 또는 컴팩트 행</translation>
+    </message>
+    <message>
+        <source>Tiles</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: each metric in a large card, as on the main screen of the app.</extracomment>
+        <translation>타일</translation>
+    </message>
+    <message>
+        <source>Large tiles, as the main screen of QZ</source>
+        <extracomment>Second line of the Tiles item of the Layout menu of the floating window in a web browser.</extracomment>
+        <translation>QZ 메인 화면과 같은 큰 타일</translation>
+    </message>
+    <message>
+        <source>Compact</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: one line per metric, in the colours of the app.</extracomment>
+        <translation>컴팩트</translation>
+    </message>
+    <message>
+        <source>One line per metric, as dense as Classic</source>
+        <extracomment>Second line of the Compact item of the Layout menu of the floating window in a web browser; Classic is the name of the next item.</extracomment>
+        <translation>항목당 한 줄, 클래식만큼 촘촘하게</translation>
+    </message>
+    <message>
+        <source>Classic</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: the original table of the page, as before the modern look.</extracomment>
+        <translation>클래식</translation>
+    </message>
+    <message>
+        <source>The original table</source>
+        <extracomment>Second line of the Classic item of the Layout menu of the floating window in a web browser.</extracomment>
+        <translation>원래 표</translation>
+    </message>
+    <message>
         <source>Select metrics to display</source>
         <translation>표시할 항목 선택</translation>
     </message>

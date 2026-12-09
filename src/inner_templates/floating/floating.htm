@@ -21,6 +21,62 @@
       var browser = typeof Android === 'undefined' && navigator.userAgent.indexOf('; wv)') < 0;
       if (browser) root.classList.add('browser');
 
+      // The layout of a browser window, chosen in the menu of the bottom row (layoutSelector() below) and kept by
+      // the browser, so each device keeps its own: auto (the tiles, compact rows when they do not fit the window),
+      // tiles, compact, or classic (the table of the classic look, as the page is in master without the modern
+      // look). With no choice: auto in the modern look of QZ, classic in the classic look. Classic keeps the
+      // classic page in the modern look of QZ too; the other three bring the modern look to the classic look of
+      // QZ, in its default dark theme (graphite and violet of main.qml). The overlay of Android keeps the look of QZ
+      var LAYOUTS = ['auto', 'tiles', 'compact', 'classic'];
+      var DEFAULT_THEME = {
+        modern: '1', dark: '1', bg: '#111318', surface: '#1B1E24', surfaceHigh: '#23272E', surfaceHighest: '#2D323A',
+        outline: '#3B414B', text: '#E4E6EB', muted: '#A2A8B3', accent: '#B69DF8', accentInk: '#12101A',
+        danger: '#FF8A80'
+      };
+      var chosen = null;
+      if (browser) {
+        try { // localStorage may be refused (a private window, a page from a file)
+          chosen = localStorage.getItem('qz-floating-layout');
+        } catch (e) {}
+        if (LAYOUTS.indexOf(chosen) < 0) chosen = null;
+      }
+      window.qzLayout = {
+        current: null, // the layout of the page, once the theme of QZ is known (takeTheme)
+        // a choice in the menu: kept, and taken at once between auto, tiles and compact ("qz-layout" on the
+        // window, scale() below); to or from classic the page loads again, as the scripts of the modern look set
+        // up the page once
+        choose: function (layout) {
+          if (LAYOUTS.indexOf(layout) < 0) return;
+          try { localStorage.setItem('qz-floating-layout', layout); } catch (e) {}
+          var was = window.qzLayout.current;
+          chosen = layout;
+          if (was === layout) return;
+          if (was === 'classic' || layout === 'classic' || was === null) {
+            location.reload();
+            return;
+          }
+          window.qzLayout.current = layout;
+          layoutChanged();
+        }
+      };
+      // "qz-layout" on the window: the layout is known or changed (the name of the selector button, scale())
+      var layoutChanged = function () {
+        var event = document.createEvent('Event');
+        event.initEvent('qz-layout', false, false);
+        window.dispatchEvent(event);
+      };
+      // theme: the theme of QZ (the fragment, the answer to gettheme), null in its classic look or with no answer
+      var takeTheme = function (theme) {
+        var layout = chosen || (theme ? 'auto' : 'classic');
+        window.qzLayout.current = layout;
+        if (layout === 'classic') {
+          if (root.classList.contains('modern')) window.qzApplyTheme(null);
+        } else {
+          window.qzApplyTheme(theme || DEFAULT_THEME);
+        }
+        layoutChanged();
+      };
+
       // The setup of the modern look (the scripts below): at once when the URL brought the theme (QZ opened
       // the page); in a browser opened by the address alone (a PC) when the theme comes from QZ
       window.qzWhenModern = function (setup) {
@@ -33,11 +89,14 @@
           });
         }
       };
-      // the tonal fill of the buttons: the accent at 0.24 over the surface (Material 3 filled tonal)
-      window.qzWhenModern(function () {
-        var tonal = window.qzAccentTonal && window.qzAccentTonal(0.24);
-        if (tonal) root.style.setProperty('--qz-tonal', tonal);
-      });
+      // the tonal fill of the buttons: the accent at 0.24 over the surface (Material 3 filled tonal); again when
+      // the theme of QZ comes after the default one (takeTheme)
+      var tonal = function () {
+        var fill = window.qzAccentTonal && window.qzAccentTonal(0.24);
+        if (fill) root.style.setProperty('--qz-tonal', fill);
+      };
+      tonal();
+      window.addEventListener('qzthemechange', tonal);
 
       // The theme the page has, as a text to compare with the one of QZ: from the fragment ("dark" is "1"
       // there) or from the answer below (a boolean there); "" for the classic look
@@ -62,20 +121,29 @@
       var pageTheme = themeKey(fromHash);
       var reload = function () { location.replace(location.href.split('#')[0]); };
 
+      // the theme in the URL (QZ opened the page in its modern look; qz-theme-bridge.js has applied it): the
+      // layout from it at once
+      var hashTheme = !!fromHash && fromHash.modern === '1';
+      if (browser && hashTheme) takeTheme(fromHash);
+
       // No theme in the URL in a browser: ask QZ (R_gettheme, null in the classic look). The page waits hidden
       // for the answer, so the old table does not flash before the tiles; shown on the answer, on no answer
       // (the request times out, the socket closes) and, as a guard when QZ is slow to answer or the socket
-      // hangs, after 2 s. A later answer still turns the page to tiles
-      if (browser && !root.classList.contains('modern')) {
+      // hangs, after 2 s - in the chosen layout, with the default theme for tiles or compact rows. A later answer
+      // still turns the page to the layout of the theme of QZ
+      if (browser && !hashTheme) {
         root.classList.add('qz-theme-wait');
-        var shown = function () { root.classList.remove('qz-theme-wait'); };
+        var shown = function () {
+          if (window.qzLayout.current === null) takeTheme(null);
+          root.classList.remove('qz-theme-wait');
+        };
         setTimeout(shown, 2000);
         document.addEventListener('qz-ws-state', function () {
           if (main_ws_closed) shown();
         });
         new MainWSQueueElement({ msg: 'gettheme' }, function (msg) {
           if (msg.msg !== 'R_gettheme') return null;
-          if (msg.content) window.qzApplyTheme(msg.content);
+          if (msg.content || window.qzLayout.current === null) takeTheme(msg.content);
           pageTheme = themeKey(msg.content);
           shown();
           return {};
@@ -333,6 +401,182 @@
     </tr>
   </table>
   <script>
+    // The layout selector of a browser window (window.qzLayout above): a button after CLEAR in the last row of
+    // the table, as its neighbours there - in the cell of CLEAR, which spans the icons and the names and has room
+    // for both: in the cell of Close it would widen the last column and move the MAX column of every row. The
+    // modern look carries it to its bar with the others (moveActionsRow() below; browserWindow() puts it before full
+    // screen) and draws an icon. A menu of the four layouts above it (floating-modern.css, .qz-layout-menu).
+    // A menu of radio items: arrows, Home/End, Enter or Space to choose, Esc, Tab or a click outside to close. Not
+    // in the overlay of Android
+    (function layoutSelector() {
+      var root = document.documentElement;
+      if (!root.classList.contains('browser') || !window.qzLayout) return;
+      var clear = document.querySelector('#maintable tr[sort-order="255"] button[onclick="Lap()"]');
+      if (!clear) return;
+      function tr(key, fallback) {
+        return window.qzTranslate ? window.qzTranslate(key, fallback) : fallback;
+      }
+      var layouts = [
+        { id: 'auto', name: ['floating.layoutAuto', 'Auto'],
+          hint: ['floating.layoutAutoHint', 'Tiles or compact rows by the size of the window'] },
+        { id: 'tiles', name: ['floating.layoutTiles', 'Tiles'],
+          hint: ['floating.layoutTilesHint', 'Large tiles, as the main screen of QZ'] },
+        { id: 'compact', name: ['floating.layoutCompact', 'Compact'],
+          hint: ['floating.layoutCompactHint', 'One line per metric, as dense as Classic'] },
+        { id: 'classic', name: ['floating.layoutClassic', 'Classic'],
+          hint: ['floating.layoutClassicHint', 'The original table'] }
+      ];
+      function text(pair) {
+        return tr(pair[0], pair[1]);
+      }
+
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'qz-layout';
+      button.setAttribute('aria-haspopup', 'menu');
+      button.setAttribute('aria-expanded', 'false');
+      // the classic row: a character on the blue of its neighbours. Out of the flow (absolute, at its place in the
+      // line): its glyph, of another font than CLEAR, would make the cell higher and move CLEAR - the table stays as
+      // in master to the pixel
+      button.setAttribute('style', 'font-size: 16px; color: white; background-color:#4C70BF; position: absolute; ' +
+        'margin-left: 4px');
+      button.textContent = '▦';
+      clear.parentNode.appendChild(button);
+      // the modern look: the icon dashboard of Material, as the other buttons of the bar (floating-modern.css
+      // draws it; the style of the row would keep it out of the bar)
+      window.qzWhenModern(function () {
+        button.removeAttribute('style');
+        button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" ' +
+          'd="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>';
+      });
+      // "Layout: Tiles" - the name, and the tooltip with a mouse
+      function name() {
+        var current = window.qzLayout.current;
+        var label = tr('floating.layout', 'Layout');
+        for (var i = 0; i < layouts.length; i++) {
+          if (layouts[i].id === current) label += ': ' + text(layouts[i].name);
+        }
+        button.setAttribute('aria-label', label);
+        button.title = label;
+      }
+      name();
+      window.addEventListener('qz-layout', name);
+      document.addEventListener('qz-translations-updated', name);
+
+      var menu = null;
+      function shut(focus) {
+        if (!menu) return;
+        menu.parentNode.removeChild(menu);
+        menu = null;
+        button.setAttribute('aria-expanded', 'false');
+        if (focus) button.focus();
+      }
+      function items() {
+        return menu ? menu.querySelectorAll('li') : [];
+      }
+      function open(byKey) {
+        menu = document.createElement('ul');
+        menu.className = 'qz-layout-menu';
+        menu.setAttribute('role', 'menu');
+        menu.setAttribute('aria-label', tr('floating.layout', 'Layout'));
+        var current = window.qzLayout.current;
+        var focused = null;
+        layouts.forEach(function (layout) {
+          var item = document.createElement('li');
+          var on = layout.id === current;
+          item.setAttribute('role', 'menuitemradio');
+          item.setAttribute('aria-checked', on ? 'true' : 'false');
+          item.tabIndex = -1;
+          var check = document.createElement('span');
+          check.className = 'check';
+          check.setAttribute('aria-hidden', 'true');
+          check.textContent = on ? '✓' : '';
+          var words = document.createElement('span');
+          words.className = 'text';
+          var title = document.createElement('span');
+          title.className = 'name';
+          title.textContent = text(layout.name);
+          var hint = document.createElement('span');
+          hint.className = 'hint';
+          hint.textContent = text(layout.hint);
+          words.appendChild(title);
+          words.appendChild(hint);
+          item.appendChild(check);
+          item.appendChild(words);
+          item.onclick = function () {
+            // the focus back on the button (the menu button pattern of WAI-ARIA): the item goes with the menu
+            shut(true);
+            window.qzLayout.choose(layout.id);
+          };
+          menu.appendChild(item);
+          if (on) focused = item;
+        });
+        document.body.appendChild(menu);
+        button.setAttribute('aria-expanded', 'true');
+        // above the button, its right edges in line, inside the window; below it when there is no room above.
+        // Under the zoom of scale() the rects are in zoomed px of the window, the menu in px of the page
+        var zoom = parseFloat(root.style.zoom) || 1;
+        var at = button.getBoundingClientRect();
+        var right = at.right / zoom, top = at.top / zoom, bottom = at.bottom / zoom;
+        var wide = window.innerWidth / zoom;
+        var left = Math.max(8, Math.min(right - menu.offsetWidth, wide - menu.offsetWidth - 8));
+        var y = top - menu.offsetHeight - 6;
+        if (y < 8) y = bottom + 6;
+        menu.style.left = left + 'px';
+        menu.style.top = y + 'px';
+        if (byKey) (focused || items()[0]).focus();
+      }
+      button.onclick = function (e) {
+        if (menu) shut(false);
+        else open(e.detail === 0); // 0: Enter or Space, not a click
+      };
+      button.addEventListener('keydown', function (e) {
+        if (!menu && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+          e.preventDefault();
+          // the keys of the open menu below would take the same press and move past the current item
+          e.stopPropagation();
+          open(true);
+        }
+      });
+      document.addEventListener('keydown', function (e) {
+        if (!menu) return;
+        var list = items();
+        var at = Array.prototype.indexOf.call(list, document.activeElement);
+        var next = -1;
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          shut(true);
+        } else if (e.key === 'Tab') {
+          // from the button, so Tab goes on to what follows it, not past the end of the page with the menu
+          shut(true);
+        } else if (e.key === 'ArrowDown') {
+          next = at < 0 ? 0 : (at + 1) % list.length;
+        } else if (e.key === 'ArrowUp') {
+          next = at <= 0 ? list.length - 1 : at - 1;
+        } else if (e.key === 'Home') {
+          next = 0;
+        } else if (e.key === 'End') {
+          next = list.length - 1;
+        } else if ((e.key === 'Enter' || e.key === ' ') && at >= 0) {
+          e.preventDefault();
+          list[at].click();
+        }
+        if (next >= 0) {
+          e.preventDefault();
+          list[next].focus();
+        }
+      });
+      // a press outside the menu and its button, or a change of the window, closes it
+      document.addEventListener('mousedown', function (e) {
+        if (menu && !menu.contains(e.target) && !button.contains(e.target)) shut(false);
+      }, true);
+      document.addEventListener('touchstart', function (e) {
+        if (menu && !menu.contains(e.target) && !button.contains(e.target)) shut(false);
+      }, true);
+      window.addEventListener('resize', function () { shut(false); });
+    })();
+  </script>
+  <script>
     // Modern look: the last row of the table as a bar of its own under it (floating-modern.css,
     // .floating-actions); in the table its cells follow the columns of the metrics and the buttons on the
     // right go past the edge. The classic look keeps the row.
@@ -381,12 +625,18 @@
         if (el.style.getPropertyValue(name) !== value) el.style.setProperty(name, value);
       }
 
-      // the border of a tile as modernCard of Home.qml: the text colour at 0.06
-      var text = rgb(getComputedStyle(root).getPropertyValue('--qz-text'));
-      if (text) root.style.setProperty('--qz-card-stroke', 'rgba(' + text.join(',') + ',0.06)');
-      // the border of Stop as the stop button of the main screen (HomeForm.ui.qml): the danger colour at 0.45
-      var danger = rgb(getComputedStyle(root).getPropertyValue('--qz-danger'));
-      if (danger) root.style.setProperty('--qz-danger-line', 'rgba(' + danger.join(',') + ',0.45)');
+      // the colours made from the theme; again when the theme of QZ comes after the default one (takeTheme in
+      // the head: QZ answered after 2 s to a page in tiles or compact rows chosen by the person)
+      function themed() {
+        light = root.classList.contains('light');
+        // the border of a tile as modernCard of Home.qml: the text colour at 0.06
+        var text = rgb(getComputedStyle(root).getPropertyValue('--qz-text'));
+        if (text) root.style.setProperty('--qz-card-stroke', 'rgba(' + text.join(',') + ',0.06)');
+        // the border of Stop as the stop button of the main screen (HomeForm.ui.qml): the danger colour at 0.45
+        var danger = rgb(getComputedStyle(root).getPropertyValue('--qz-danger'));
+        if (danger) root.style.setProperty('--qz-danger-line', 'rgba(' + danger.join(',') + ',0.45)');
+      }
+      themed();
 
       // Zone colours: QZ paints the value (the cell, or its spans for power and the power zone) in a named colour
       // of homeform.cpp made for a black page, "white" when there is no zone. As the tiles of Home.qml: a bar on
@@ -474,6 +724,8 @@
       new MutationObserver(update).observe(table, {
         childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['style']
       });
+      // (--zone-ink left from a light theme is read only under html.light, floating-modern.css)
+      window.addEventListener('qzthemechange', function () { themed(); update(); });
       // dragging the edge of the window: once a frame, not on every event
       var resizing = false;
       window.addEventListener('resize', function () {
@@ -551,11 +803,26 @@
         // measured from the buttons alone
         if (!shown || !actions) return;
         // .offline: the chip "No connection" takes a line above the tiles
+        var layout = window.qzLayout.current;
         var key = window.innerWidth + 'x' + window.innerHeight + '|' + shown + '|' + root.classList.contains('offline') +
-          '|' + person;
+          '|' + person + '|' + layout;
         if (key === scaleKey) return;
         scaleKey = key;
         root.style.zoom = '';
+        root.classList.remove('scaled');
+        // compact rows (the layout selector): chosen, or in auto when the tiles are higher than the window (the
+        // page scrolls) - measured with the tiles, each time, so a larger window brings them back
+        var compact = layout === 'compact';
+        if (layout === 'auto') {
+          root.classList.remove('compact');
+          update(); // the values fitted to the tiles, not left at the font fit() gave them in compact rows
+          // without the min-height of 100vh (floating-modern.css): in a phone browser 100vh is the window with its
+          // address bar hidden, innerHeight with it shown - the page would always be higher than the window
+          document.body.style.minHeight = '0';
+          compact = document.documentElement.scrollHeight > window.innerHeight;
+          document.body.style.minHeight = '';
+        }
+        root.classList.toggle('compact', compact);
         // .scaled: the fonts of a window 1232 wide (the value follows the width of the window, 2.8vw) - measured
         // with it, so the zoom does not change the lines
         root.classList.add('scaled');
@@ -573,6 +840,7 @@
       // outerWidth may take the screen after the resize of the full screen
       document.addEventListener('fullscreenchange', scale);
       document.addEventListener('webkitfullscreenchange', scale);
+      window.addEventListener('qz-layout', scale);
       scale();
 
       // No connection: the socket to QZ has closed (QZ closed or not reachable; main_ws_manager.js tries again
@@ -659,8 +927,12 @@
         };
         document.addEventListener('fullscreenchange', fullscreen.update);
         document.addEventListener('webkitfullscreenchange', fullscreen.update);
-        actions.appendChild(fullscreen);
       }
+      // the layout selector (layoutSelector() above, after CLEAR in the row of the table) and full screen end the
+      // bar: they change the page, the others the workout
+      var layoutButton = actions && actions.querySelector('.qz-layout');
+      if (layoutButton) actions.appendChild(layoutButton);
+      if (fullscreen) actions.appendChild(fullscreen);
 
       // Icons instead of the characters, as the buttons of the main screen of the app: -/+ of the tiles (remove,
       // add), play/pause, stop and clear (the flag of the Lap button: Lap() is the same action) of the bar

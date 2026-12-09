@@ -572,3 +572,205 @@ html.modern.browser .overlay {
     display: none;
   }
 }
+
+/* ---------------------------------------------------------------------------------------------------------
+   Compact rows (html.compact, the layout selector of floating.htm: Compact, or Auto when the tiles do not fit the
+   height of the window): a line per metric - the name, AVG and MAX, the value with -/+ around it - as dense as the
+   classic table (9 metrics of 10 in a window 480x360, as there), in the colours of the theme. As wide as a row
+   of the table needs (360): two or more columns in a wide window
+   --------------------------------------------------------------------------------------------------------- */
+html.modern.browser.compact body {
+  padding-top: 8px;
+}
+html.modern.browser.compact #maintable tbody {
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  margin: -1px -2px;
+}
+/* a window narrower than a column of 360 and the margins of the page (a phone 360-384 wide): one column as wide
+   as the window, not wider; the row itself fits down to ~270 */
+@media (max-width: 400px) {
+  html.modern.browser.compact #maintable tbody {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+html.modern.browser.compact #maintable tr {
+  grid-template-columns: minmax(0, 1fr) auto auto 28px minmax(72px, auto) 28px;
+  grid-template-rows: auto;
+  column-gap: 8px; /* qz-webview: ok the row is display: grid from the tiles rule above */
+  margin: 1px 2px;
+  padding: 0 6px 0 14px;
+  min-height: 30px;
+  border-radius: 8px;
+}
+html.modern.browser.compact #maintable td:nth-child(2) {
+  grid-row: 1;
+  grid-column: 1;
+  align-self: center;
+  font-size: 14px;
+}
+html.modern.browser.compact #maintable td:nth-child(4):not(.values) {
+  grid-row: 1;
+  grid-column: 2;
+  padding-right: 0;
+}
+html.modern.browser.compact #maintable td:nth-child(7) {
+  grid-row: 1;
+  grid-column: 3;
+  padding-left: 0;
+}
+html.modern.browser.compact #maintable td:nth-child(4):not(.values),
+html.modern.browser.compact #maintable td:nth-child(7) {
+  font-size: 13px;
+}
+html.modern.browser.compact #maintable td:nth-child(3):not(.values) {
+  grid-row: 1;
+  grid-column: 4;
+}
+/* the value: one line, 22 (fit() shrinks a long one down to 12, white-space from there) */
+html.modern.browser.compact #maintable td.values,
+html.modern.browser.compact #maintable tr.steps td.values {
+  grid-row: 1;
+  grid-column: 5;
+  font-size: 22px;
+  line-height: 28px;
+  text-align: center;
+}
+html.modern.browser.compact #maintable tr:not(.steps) td.values {
+  grid-column: 4 / 7;
+  text-align: right;
+}
+html.modern.browser.compact #maintable td:nth-child(6),
+html.modern.browser.compact #maintable td:nth-child(5):not(.values):last-child {
+  grid-row: 1;
+  grid-column: 6;
+}
+/* -/+ 26: above the 24 of WCAG 2.5.8, the touch area (::after) wider at the sides */
+html.modern.browser.compact #maintable button[onclick$="Minus()"],
+html.modern.browser.compact #maintable button[onclick$="Plus()"] {
+  width: 26px !important;
+  min-width: 26px !important;
+  height: 26px !important;
+  min-height: 26px !important;
+  padding: 0;
+}
+html.modern.browser.compact #maintable button svg {
+  width: 18px;
+  height: 18px;
+}
+html.modern.browser.compact #maintable tr.zoned::before {
+  left: 4px;
+  top: 7px;
+  bottom: 7px;
+}
+html.modern.browser.compact .floating-actions {
+  margin-top: 4px;
+  padding: 2px 0 4px;
+}
+html.modern.browser.compact .floating-actions button {
+  width: 36px;
+  min-width: 36px;
+  height: 36px;
+  min-height: 36px;
+  margin: 2px 4px;
+}
+html.modern.browser.compact .floating-actions button[onclick="Start()"],
+html.modern.browser.compact .floating-actions button[onclick="Stop()"] {
+  width: auto;
+  min-width: 72px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 18px;
+}
+html.modern.browser.compact .floating-actions button svg {
+  width: 20px;
+  height: 20px;
+}
+html.modern.browser.compact .floating-actions .qz-label {
+  font-size: 14px;
+}
+
+/* the layout selector (floating.htm): the menu above its button, as the menus of the modern look of QZ (Material 3:
+   surface container high, corner 8, items 48 high), the current layout checked and tinted. In the classic look a
+   plain list in the colours of the old page */
+.qz-layout-menu {
+  position: fixed;
+  z-index: 10;
+  min-width: 220px;
+  max-width: calc(100vw - 16px);
+  box-sizing: border-box;
+  margin: 0;
+  padding: 8px 0;
+  border-radius: 8px;
+  background-color: var(--qz-surface-high);
+  color: var(--qz-text);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  font-family: Roboto, sans-serif;
+  list-style: none;
+}
+.qz-layout-menu li {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 16px 0 8px;
+  box-sizing: border-box;
+  cursor: pointer;
+  outline: none;
+}
+.qz-layout-menu li[aria-checked="true"] {
+  background-color: var(--qz-tonal);
+}
+.qz-layout-menu li:focus {
+  box-shadow: inset 0 0 0 2px var(--qz-accent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .qz-layout-menu li:hover {
+    background-image: linear-gradient(rgba(127, 127, 127, 0.12), rgba(127, 127, 127, 0.12));
+  }
+}
+.qz-layout-menu .check {
+  flex: 0 0 32px;
+  text-align: center;
+  font-size: 18px;
+  color: var(--qz-accent);
+}
+.qz-layout-menu .text {
+  display: flex;
+  flex-direction: column;
+}
+.qz-layout-menu .name {
+  font-size: 14px;
+  font-weight: 500;
+}
+.qz-layout-menu .hint {
+  font-size: 12px;
+  color: var(--qz-muted);
+}
+html:not(.modern) .qz-layout-menu {
+  min-width: 140px;
+  padding: 2px 0;
+  border: 1px solid #4C70BF;
+  border-radius: 0;
+  background-color: #000;
+  color: #fff;
+  box-shadow: none;
+  font-family: "Radikal", Verdana, Tahoma;
+}
+html:not(.modern) .qz-layout-menu li {
+  min-height: 32px;
+}
+html:not(.modern) .qz-layout-menu li[aria-checked="true"] {
+  background-color: #4C70BF;
+}
+html:not(.modern) .qz-layout-menu li:focus {
+  box-shadow: inset 0 0 0 2px #fff;
+}
+html:not(.modern) .qz-layout-menu .check {
+  color: #fff;
+}
+html:not(.modern) .qz-layout-menu .name {
+  font-size: 16px;
+  font-weight: normal;
+}
+html:not(.modern) .qz-layout-menu .hint {
+  display: none;
+}

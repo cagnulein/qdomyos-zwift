@@ -247,6 +247,24 @@ const WebTranslationEntry entries[] = {
     {"floating.noConnection", QT_TRANSLATE_NOOP("WebTranslations", "No connection to QZ")},
     //: Second line of the tooltip of the full screen button of the floating window opened in a web browser on a computer: the keys that zoom the page, so more or fewer tiles fit. %1 is the key Ctrl (or the Command key symbol on a Mac); keep %1+ and %1- as they are.
     {"floating.zoomHint", QT_TRANSLATE_NOOP("WebTranslations", "%1+ / %1-: larger or smaller tiles")},
+    //: Name of the button and of the menu that choose how the floating window opened in a web browser lays out the metrics (tiles, compact rows or the original table); the tooltip of the button adds the current one: "Layout: Tiles".
+    {"floating.layout", QT_TRANSLATE_NOOP("WebTranslations", "Layout")},
+    //: Item of the Layout menu of the floating window in a web browser: the page picks tiles or compact rows by itself, by the size of the window.
+    {"floating.layoutAuto", QT_TRANSLATE_NOOP("WebTranslations", "Auto")},
+    //: Second line of the Auto item of the Layout menu of the floating window in a web browser.
+    {"floating.layoutAutoHint", QT_TRANSLATE_NOOP("WebTranslations", "Tiles or compact rows by the size of the window")},
+    //: Item of the Layout menu of the floating window in a web browser: each metric in a large card, as on the main screen of the app.
+    {"floating.layoutTiles", QT_TRANSLATE_NOOP("WebTranslations", "Tiles")},
+    //: Second line of the Tiles item of the Layout menu of the floating window in a web browser.
+    {"floating.layoutTilesHint", QT_TRANSLATE_NOOP("WebTranslations", "Large tiles, as the main screen of QZ")},
+    //: Item of the Layout menu of the floating window in a web browser: one line per metric, in the colours of the app.
+    {"floating.layoutCompact", QT_TRANSLATE_NOOP("WebTranslations", "Compact")},
+    //: Second line of the Compact item of the Layout menu of the floating window in a web browser; Classic is the name of the next item.
+    {"floating.layoutCompactHint", QT_TRANSLATE_NOOP("WebTranslations", "One line per metric, as dense as Classic")},
+    //: Item of the Layout menu of the floating window in a web browser: the original table of the page, as before the modern look.
+    {"floating.layoutClassic", QT_TRANSLATE_NOOP("WebTranslations", "Classic")},
+    //: Second line of the Classic item of the Layout menu of the floating window in a web browser.
+    {"floating.layoutClassicHint", QT_TRANSLATE_NOOP("WebTranslations", "The original table")},
     {"floating.selectMetricsToDisplay", QT_TRANSLATE_NOOP("WebTranslations", "Select metrics to display")},
     {"floating.selectMetrics", QT_TRANSLATE_NOOP("WebTranslations", "Select Metrics")},
     {"floating.fullControls", QT_TRANSLATE_NOOP("WebTranslations", "Full Controls")},
