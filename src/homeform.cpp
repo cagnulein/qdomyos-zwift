@@ -1714,8 +1714,9 @@ void homeform::floatingOpen() {
             "org/cagnulen/qdomyoszwift/FloatingHandler", "show", "(Landroid/content/Context;IIIILjava/lang/String;)V",
             QtAndroid::androidContext().object(), 
             settings.value("template_inner_QZWS_port", 6666).toInt(),
-            settings.value(QZSettings::floating_width, QZSettings::default_floating_width).toInt(),
-            settings.value(QZSettings::floating_height, QZSettings::default_floating_height).toInt(),
+            // in dp (migrateFloatingSize())
+            settings.value(QZSettings::floating_width_v2, QZSettings::default_floating_width_v2).toInt(),
+            settings.value(QZSettings::floating_height_v2, QZSettings::default_floating_height_v2).toInt(),
             settings.value(QZSettings::floating_transparency, QZSettings::default_floating_transparency).toInt(),
             javaHtmlFile.object<jstring>());
     } else {
@@ -2297,6 +2298,57 @@ void homeform::startModernForNewInstall() {
         settings.setValue(QZSettings::ui_modern_offer_pending, true);
         qDebug() << "modern look for a new install: used before, the home page will ask";
     }
+}
+
+// The Android floating window is sized in dp by floating_width_v2/floating_height_v2. The old floating_width and
+// floating_height are physical pixels, and stay as they are for older versions. Once, for each new key that is not
+// saved yet: an old value changed by the user becomes the same size on this screen in dp (value / density), an old
+// value left at its default gives the new default. A new key already saved (a downgrade and upgrade, an imported
+// profile) is never overwritten
+void homeform::migrateFloatingSize() {
+#ifdef Q_OS_ANDROID
+    QSettings settings;
+    if (settings.contains(QZSettings::floating_width_v2) && settings.contains(QZSettings::floating_height_v2)) {
+        return;
+    }
+    // the density the floating window uses (FloatingWindowGFG: getResources().getDisplayMetrics().density)
+    float density = 0;
+    QAndroidJniObject context = QtAndroid::androidContext();
+    if (context.isValid()) {
+        QAndroidJniObject metrics =
+            context.callObjectMethod("getResources", "()Landroid/content/res/Resources;")
+                .callObjectMethod("getDisplayMetrics", "()Landroid/util/DisplayMetrics;");
+        if (metrics.isValid()) {
+            density = metrics.getField<jfloat>("density");
+        }
+    }
+    QAndroidJniEnvironment env;
+    if (env->ExceptionCheck()) {
+        env->ExceptionClear();
+    }
+    if (density <= 0) {
+        // not known: try again at the next start rather than guess
+        qDebug() << "floating window size: no display density, not converted";
+        return;
+    }
+    auto convert = [&settings, density](const QString &oldKey, int oldDefault, const QString &newKey, int newDefault) {
+        if (settings.contains(newKey)) {
+            return;
+        }
+        const int oldValue = settings.value(oldKey, oldDefault).toInt();
+        int value = newDefault;
+        if (oldValue != oldDefault && oldValue > 0) {
+            value = qMax(1, qRound(oldValue / density));
+        }
+        settings.setValue(newKey, value);
+        qDebug() << "floating window size:" << oldKey << oldValue << "px ->" << newKey << value << "dp, density"
+                 << density;
+    };
+    convert(QZSettings::floating_width, QZSettings::default_floating_width, QZSettings::floating_width_v2,
+            QZSettings::default_floating_width_v2);
+    convert(QZSettings::floating_height, QZSettings::default_floating_height, QZSettings::floating_height_v2,
+            QZSettings::default_floating_height_v2);
+#endif
 }
 
 void homeform::requestModernOffer(bool fromMenu) {

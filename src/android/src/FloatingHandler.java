@@ -26,6 +26,8 @@ public class FloatingHandler {
     static Context _context;
     static public int _port = 0;
     static Intent _intent = null;
+    // the size the user chose, in dp (floating_width_v2, floating_height_v2); the window is made smaller
+    // while the screen is smaller (FloatingWindowGFG)
     static public int _width;
     static public int _height;
     static public int _alpha;
