@@ -95,11 +95,8 @@ def instrument_controller():
     # assuming UIKit has completed the transition after a fixed 600 ms.
     replacements += (
         ('        observed = active_display(udid).get("currentOrientation")\n',
-         '        deadline = time.monotonic() + 5\n'
-         '        observed = active_display(udid).get("currentOrientation")\n'
-         '        while observed != target and time.monotonic() < deadline:\n'
-         '            time.sleep(0.5)\n'
-         '            observed = active_display(udid).get("currentOrientation")\n'),
+         '        time.sleep(1.5)\n'
+         '        observed = active_display(udid).get("currentOrientation")\n'),
     )
     # The cover rejects pud after a landscape injection in the observed run.
     # Approach the requested rotation from upright, not from landscape-right.
@@ -197,6 +194,14 @@ def collect(look_dir, data, since):
         ERRORS.append(f"{look_dir.name}: evidence collection: {exc}")
 
 
+def checkpoint():
+    report = {"expected": 16, "passed": sum(c["result"] == "passed" for c in CASES),
+              "cases": CASES, "errors": ERRORS}
+    temporary = OUT / "results.tmp"
+    temporary.write_text(json.dumps(report, indent=2) + "\n")
+    temporary.replace(OUT / "results.json")
+
+
 def test_look(look, modern):
     look_dir = OUT / look
     look_dir.mkdir(exist_ok=True)
@@ -288,7 +293,6 @@ def test_look(look, modern):
                     # Reject empty/blank screenshots; screenshots remain visual
                     # evidence, not an automated assertion of all safe-area geometry.
                     run(OUT / "check-screenshot", screenshot)
-                    check_state(json.loads(duo("state")), pose, orientation)
                     ensure_foreground(look_dir, name + "-after-capture", pid)
                     check_state(json.loads(duo("state")), pose, orientation)
                     record["result"] = "passed"
@@ -296,6 +300,7 @@ def test_look(look, modern):
                     record.update(result="failed", error=str(exc))
                     ERRORS.append(f"{look}/{name}: {exc}")
                 CASES.append(record)
+                checkpoint()
         duo("close")
         duo("rotate", "portrait")
         time.sleep(3)
@@ -332,6 +337,7 @@ def main():
     dd, duo_path = map(Path, sys.argv[1:3])
     DUO = duo_path.resolve()
     instrument_controller()
+    checkpoint()
     apps = sorted(app for app in (dd / "Build/Products").glob("*iphonesimulator/*.app")
                   if "watch" not in app.name.lower())
     if len(apps) != 1:
