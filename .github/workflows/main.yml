@@ -18,8 +18,9 @@ on:
     - cron: "0 0 * * *"
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Keep scheduled releases independent of push/PR CI and let an active nightly finish.
+  group: ${{ github.workflow }}-${{ github.ref }}${{ github.event_name == 'schedule' && '-nightly' || '' }}
+  cancel-in-progress: ${{ github.event_name != 'schedule' }}
 
 # A workflow run is made up of one or more jobs that can run sequentially or in parallel
 jobs:
