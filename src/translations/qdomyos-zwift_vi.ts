@@ -3526,11 +3526,11 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Larger window</source>
-        <translation>Phóng to cửa sổ</translation>
+        <translation>Cửa sổ lớn hơn</translation>
     </message>
     <message>
         <source>Smaller window</source>
-        <translation>Thu nhỏ cửa sổ</translation>
+        <translation>Cửa sổ nhỏ hơn</translation>
     </message>
     <message>
         <source>Inclination (%)</source>

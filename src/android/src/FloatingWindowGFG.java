@@ -485,6 +485,11 @@ public class FloatingWindowGFG extends Service {
 	         if (modernLook && floatView.getBackground() instanceof GradientDrawable) {
 	             ((GradientDrawable) floatView.getBackground()).setCornerRadius(MODERN_CORNER_DP * displayMetrics.density);
 	         }
+	         sizeResizeHandle();
+	     }
+	     // a drag of the handle goes on from the new screen
+	     if (resizeHandle != null) {
+	         resizeHandle.restartFromHere();
 	     }
 	     floatWindowLayoutParam.x = sharedPreferences.getInt(PREF_NAME_X, 0);
 	     // the saved y is the horizontal window at rest; while the drag margins show it stays moved up by them
@@ -504,8 +509,7 @@ public class FloatingWindowGFG extends Service {
 	 // The resize handle over the bottom right corner of the page, and the size shown while it is dragged
 	 private void addResizeHandle() {
 	     resizeHandle = new ResizeHandleView(this);
-	     ConstraintLayout.LayoutParams handleParams = new ConstraintLayout.LayoutParams(dpToPx(RESIZE_HANDLE_DP),
-	             dpToPx(RESIZE_HANDLE_DP));
+	     ConstraintLayout.LayoutParams handleParams = new ConstraintLayout.LayoutParams(0, 0);
 	     handleParams.endToEnd = ConstraintLayout.LayoutParams.PARENT_ID;
 	     handleParams.bottomToBottom = ConstraintLayout.LayoutParams.PARENT_ID;
 	     floatView.addView(resizeHandle, handleParams);
@@ -513,19 +517,29 @@ public class FloatingWindowGFG extends Service {
 	     resizeSizeLabel = new TextView(this);
 	     resizeSizeLabel.setTextColor(0xFFFFFFFF);
 	     resizeSizeLabel.setTextSize(14);
-	     resizeSizeLabel.setPadding(dpToPx(12), dpToPx(6), dpToPx(12), dpToPx(6));
-	     GradientDrawable labelBackground = new GradientDrawable();
-	     labelBackground.setColor(0xEB202124);
-	     labelBackground.setCornerRadius(dpToPx(16));
-	     resizeSizeLabel.setBackground(labelBackground);
+	     resizeSizeLabel.setBackground(new GradientDrawable());
+	     ((GradientDrawable) resizeSizeLabel.getBackground()).setColor(0xEB202124);
 	     resizeSizeLabel.setVisibility(View.GONE);
 	     ConstraintLayout.LayoutParams labelParams = new ConstraintLayout.LayoutParams(
 	             ConstraintLayout.LayoutParams.WRAP_CONTENT, ConstraintLayout.LayoutParams.WRAP_CONTENT);
 	     labelParams.startToStart = ConstraintLayout.LayoutParams.PARENT_ID;
 	     labelParams.endToEnd = ConstraintLayout.LayoutParams.PARENT_ID;
 	     labelParams.topToTop = ConstraintLayout.LayoutParams.PARENT_ID;
-	     labelParams.topMargin = dpToPx(4);
 	     floatView.addView(resizeSizeLabel, labelParams);
+	     sizeResizeHandle();
+	 }
+
+	 // The sizes in px of the handle and the size label, for the current density
+	 private void sizeResizeHandle() {
+	     ConstraintLayout.LayoutParams handleParams = (ConstraintLayout.LayoutParams) resizeHandle.getLayoutParams();
+	     handleParams.width = dpToPx(RESIZE_HANDLE_DP);
+	     handleParams.height = dpToPx(RESIZE_HANDLE_DP);
+	     resizeHandle.setLayoutParams(handleParams);
+	     resizeSizeLabel.setPadding(dpToPx(12), dpToPx(6), dpToPx(12), dpToPx(6));
+	     ((GradientDrawable) resizeSizeLabel.getBackground()).setCornerRadius(dpToPx(16));
+	     ConstraintLayout.LayoutParams labelParams = (ConstraintLayout.LayoutParams) resizeSizeLabel.getLayoutParams();
+	     labelParams.topMargin = dpToPx(4);
+	     resizeSizeLabel.setLayoutParams(labelParams);
 	 }
 
 	 // The screen in dp: the largest size the window can take
@@ -564,6 +578,11 @@ public class FloatingWindowGFG extends Service {
 	     private float startRawY;
 	     private int startWidthDp;
 	     private int startHeightDp;
+	     // the size before the gesture, to save only a change; the finger that holds the handle
+	     private int oldWidthDp;
+	     private int oldHeightDp;
+	     private int pointerId;
+	     private boolean restart;
 	     private boolean moved;
 
 	     ResizeHandleView(Context context) {
@@ -592,6 +611,21 @@ public class FloatingWindowGFG extends Service {
 	         canvas.drawArc(arc, 0, 90, false, paint);
 	     }
 
+	     // The screen changed while the handle is held: the next move starts from there, not from the old screen
+	     void restartFromHere() {
+	         restart = resizing;
+	     }
+
+	     // The gesture starts or goes on from the finger at the size on the screen: a size bigger than this screen
+	     // (set for the other orientation) is not saved by a touch that does not move
+	     private void startFrom(MotionEvent event, int index) {
+	         // the raw position of a finger other than the first one (getRawX(int) is API 29+)
+	         startRawX = event.getX(index) + event.getRawX() - event.getX();
+	         startRawY = event.getY(index) + event.getRawY() - event.getY();
+	         startWidthDp = Math.min(FloatingHandler._width, screenWidthDp());
+	         startHeightDp = Math.min(FloatingHandler._height, screenHeightDp());
+	     }
+
 	     @Override
 	     public boolean onTouchEvent(MotionEvent event) {
 	         switch (event.getActionMasked()) {
@@ -602,28 +636,41 @@ public class FloatingWindowGFG extends Service {
 	                 }
 	                 resizing = true;
 	                 moved = false;
+	                 restart = false;
 	                 // the margins stay while the handle is held
 	                 if (paddingTimeoutRunnable != null) {
 	                     handler.removeCallbacks(paddingTimeoutRunnable);
 	                 }
-	                 startRawX = event.getRawX();
-	                 startRawY = event.getRawY();
-	                 // from the size on the screen: a size bigger than this screen (set for the other orientation)
-	                 // is not saved by a touch that does not move
-	                 startWidthDp = Math.min(FloatingHandler._width, screenWidthDp());
-	                 startHeightDp = Math.min(FloatingHandler._height, screenHeightDp());
+	                 pointerId = event.getPointerId(0);
+	                 startFrom(event, 0);
+	                 oldWidthDp = startWidthDp;
+	                 oldHeightDp = startHeightDp;
 	                 updateSizeLabel(startWidthDp, startHeightDp);
 	                 resizeSizeLabel.setVisibility(View.VISIBLE);
 	                 invalidate();
 	                 return true;
 	             case MotionEvent.ACTION_MOVE:
-	                 if (resizing) {
+	                 // only the finger that took the handle moves it
+	                 int index = resizing ? event.findPointerIndex(pointerId) : -1;
+	                 if (index >= 0) {
+	                     if (restart) {
+	                         restart = false;
+	                         startFrom(event, index);
+	                     }
 	                     moved = true;
 	                     float density = getResources().getDisplayMetrics().density;
-	                     applyResize(startWidthDp + Math.round((event.getRawX() - startRawX) / density),
-	                             startHeightDp + Math.round((event.getRawY() - startRawY) / density));
+	                     float rawX = event.getX(index) + event.getRawX() - event.getX();
+	                     float rawY = event.getY(index) + event.getRawY() - event.getY();
+	                     applyResize(startWidthDp + Math.round((rawX - startRawX) / density),
+	                             startHeightDp + Math.round((rawY - startRawY) / density));
 	                 }
 	                 return resizing;
+	             case MotionEvent.ACTION_POINTER_UP:
+	                 // another finger lifted: the gesture goes on
+	                 if (event.getPointerId(event.getActionIndex()) != pointerId) {
+	                     return resizing;
+	                 }
+	                 // the finger on the handle lifted first: the gesture ends here
 	             case MotionEvent.ACTION_UP:
 	             case MotionEvent.ACTION_CANCEL:
 	                 if (!resizing) {
@@ -634,7 +681,7 @@ public class FloatingWindowGFG extends Service {
 	                 enableDraggingTemporarily();
 	                 invalidate();
 	                 if (moved) {
-	                     saveSize(startWidthDp, startHeightDp);
+	                     saveSize(oldWidthDp, oldHeightDp);
 	                 }
 	                 return true;
 	         }
@@ -659,7 +706,9 @@ public class FloatingWindowGFG extends Service {
 	             float factor = action == AccessibilityNodeInfo.ACTION_EXPAND ? 1.1f : 1 / 1.1f;
 	             applyResize(Math.round(oldWidth * factor), Math.round(oldHeight * factor));
 	             saveSize(oldWidth, oldHeight);
-	             announceForAccessibility(resizeSizeLabel.getText());
+	             // without the "×" of the label, that TalkBack reads as "times"
+	             announceForAccessibility(horizontalLayout ? FloatingHandler._width + " dp"
+	                     : FloatingHandler._width + " dp, " + FloatingHandler._height + " dp");
 	             return true;
 	         }
 	         return super.performAccessibilityAction(action, arguments);
@@ -705,7 +754,7 @@ public class FloatingWindowGFG extends Service {
 	         resizeHandle.invalidate();
 	     }
 	 }
-
+	 
 	 // JavaScript interface class
 	 public class WebAppInterface {
 	     @JavascriptInterface

@@ -3579,11 +3579,11 @@ Cela peut prendre quelques instants au premier démarrage.</translation>
     </message>
     <message>
         <source>Larger window</source>
-        <translation>Agrandir la fenêtre</translation>
+        <translation>Fenêtre plus grande</translation>
     </message>
     <message>
         <source>Smaller window</source>
-        <translation>Réduire la fenêtre</translation>
+        <translation>Fenêtre plus petite</translation>
     </message>
     <message>
         <source>Inclination (%)</source>

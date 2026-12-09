@@ -3526,11 +3526,11 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Larger window</source>
-        <translation>ขยายหน้าต่าง</translation>
+        <translation>ขยายขนาดหน้าต่าง</translation>
     </message>
     <message>
         <source>Smaller window</source>
-        <translation>ย่อหน้าต่าง</translation>
+        <translation>ย่อขนาดหน้าต่าง</translation>
     </message>
     <message>
         <source>Inclination (%)</source>
