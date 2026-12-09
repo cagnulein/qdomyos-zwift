@@ -450,9 +450,25 @@ public class FloatingWindowGFG extends Service {
 	             && displayMetrics.densityDpi == screenDensityDpi) {
 	         return;
 	     }
+	     boolean newDensity = displayMetrics.densityDpi != screenDensityDpi;
 	     screenWidthPx = displayMetrics.widthPixels;
 	     screenHeightPx = displayMetrics.heightPixels;
 	     screenDensityDpi = displayMetrics.densityDpi;
+	     if (newDensity) {
+	         // the sizes in px that the window keeps (the WebView margins, the shift of the drag margins, the
+	         // rounded corners) were set for the old density
+	         ConstraintLayout.LayoutParams params = (ConstraintLayout.LayoutParams) webView.getLayoutParams();
+	         int marginPx = (int) (currentMarginDp * displayMetrics.density);
+	         params.setMargins(marginPx, marginPx, marginPx, marginPx);
+	         webView.setLayoutParams(params);
+	         if (marginShiftPx > 0) {
+	             marginShiftPx = Math.max((int) (currentMarginDp * displayMetrics.density)
+	                     - (int) (reducedMargin * displayMetrics.density), 0);
+	         }
+	         if (modernLook && floatView.getBackground() instanceof GradientDrawable) {
+	             ((GradientDrawable) floatView.getBackground()).setCornerRadius(MODERN_CORNER_DP * displayMetrics.density);
+	         }
+	     }
 	     floatWindowLayoutParam.x = sharedPreferences.getInt(PREF_NAME_X, 0);
 	     // the saved y is the horizontal window at rest; while the drag margins show it stays moved up by them
 	     int restY = sharedPreferences.getInt(PREF_NAME_Y, 0);
