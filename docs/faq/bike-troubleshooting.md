@@ -38,6 +38,8 @@ For example, if a bike feels right around resistance 50 on flat ground:
 
 QZ applies a gain and offset to the grade received from the client application, so the offset changes the baseline while the gain scales the response to gradient changes. In a confirmed support case, separating the minimum-resistance limit from the Zwift offset restored the target resistance, and increasing Zwift Resistance Gain then produced the desired stronger response to climbs.
 
+Despite its name, **Zwift Resistance Gain** can also affect MyWhoosh simulation-mode gradient commands. A BH H8705L rider confirmed that reducing the gain from 1 to 0.5 halved the displayed QZ gradient relative to MyWhoosh and moderated resistance changes. Keep the existing offset if the flat-road baseline is already comfortable, restart QZ after changing the gain, and test at a comfortable effort. This is a confirmed short test, not a change to the ERG calibration table or a guarantee of identical behavior with every trainer.
+
 ## QZ cannot connect reliably to my bike even though the bike is supported. What else should I check?
 
 Check whether another nearby phone, tablet, watch, training app, or companion app is already connecting to the bike over Bluetooth.
@@ -259,3 +261,11 @@ Check QZ with the downstream training app closed first. A training app can calcu
 ## What serial-port setting should I use for a classic Daum ergometer connected to Android by USB?
 
 Under **Settings > Bike Options > Daum Bike Options**, set **Serial Port** to `usb`, press **OK**, and restart QZ with the USB-to-RS232 adapter connected. Accept Android's USB access permission if prompted. This is the USB serial setup supported by the current Android implementation; pairing a Bluetooth Classic serial adapter in Android settings does not configure this USB connection. It does not guarantee compatibility with every adapter or Daum model.
+
+## My Toputure TEB5 reports unrealistically high watts in QZ or MyWhoosh. Is there a dedicated power formula?
+
+Yes. On a QZ build containing the Toputure power calculation, open **Settings > Bike Options > Toputure Bikes** and enable **Toputure TEB1**. Despite the setting name, the current FTMS bike driver also uses this switch for recognized Toputure TEB5 models, applying their own cadence/resistance-based formula instead of the standard reported power.
+
+Restart QZ, check the watts at several comfortable cadence and resistance combinations before pairing MyWhoosh, and avoid changing Watt Gain or Watt Offset blindly. If the setting is missing, update to a build that contains it; the Android beta was sufficient in the confirmed case.
+
+A Toputure TEB5 rider confirmed that the beta and dedicated setting produced much more realistic figures. These watts are estimated, not independently measured mechanical power.
