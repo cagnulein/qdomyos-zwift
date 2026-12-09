@@ -252,23 +252,29 @@ void tacxneo2::serviceDiscovered(const QBluetoothUuid &gatt) {
 }
 
 void tacxneo2::characteristicChanged(const QLowEnergyCharacteristic &characteristic, const QByteArray &newValue) {
+    processCharacteristic(characteristic.uuid(), newValue);
+}
+
+void tacxneo2::processCharacteristic(const QBluetoothUuid &uuid, const QByteArray &newValue) {
     QDateTime now = QDateTime::currentDateTime();
-    // qDebug() << "characteristicChanged" << characteristic.uuid() << newValue << newValue.length();
-    Q_UNUSED(characteristic);
+    // qDebug() << "characteristicChanged" << uuid << newValue << newValue.length();
     QSettings settings;
-    QString heartRateBeltName =
-        settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name).toString();
     bool tacx_neo2_peloton =
         settings.value(QZSettings::tacx_neo2_peloton, QZSettings::default_tacx_neo2_peloton).toBool();
 
-    qDebug() << QStringLiteral(" << char ") << characteristic.uuid();
+    qDebug() << QStringLiteral(" << char ") << uuid;
     emit debug(QStringLiteral(" << ") + newValue.toHex(' '));
-    uint8_t heart = 0;
+    double heart = 0; // the heart rate in this notification, set at the end of the function
     bool disable_hr_frommachinery =
         settings.value(QZSettings::heart_ignore_builtin, QZSettings::default_heart_ignore_builtin).toBool();
+    // With ANT+ heart rate on (Android) Heart comes from ANT+, below, and not from the device
+    bool antHeart = false;
+#ifdef Q_OS_ANDROID
+    antHeart = settings.value(QZSettings::ant_heart, QZSettings::default_ant_heart).toBool();
+#endif
     static bool validCadenceFrom2ad2 = false;
 
-    if (characteristic.uuid() == QBluetoothUuid((quint16)0x2A5B) && !validCadenceFrom2ad2) {
+    if (uuid == QBluetoothUuid((quint16)0x2A5B) && !validCadenceFrom2ad2) {
         lastPacket = newValue;
 
         uint8_t index = 1;
@@ -393,14 +399,14 @@ void tacxneo2::characteristicChanged(const QLowEnergyCharacteristic &characteris
         emit debug(QStringLiteral("Current Speed: ") + QString::number(Speed.value()));
         emit debug(QStringLiteral("Current Distance: ") + QString::number(Distance.value()));
         emit debug(QStringLiteral("Current KCal: ") + QString::number(KCal.value()));
-    } else if (characteristic.uuid() == QBluetoothUuid::HeartRateMeasurement) {
-        if (newValue.length() > 1 && !disable_hr_frommachinery) {
-            Heart = newValue[1];
-            heart = Heart.value();
+    } else if (uuid == QBluetoothUuid::HeartRateMeasurement) {
+        if (newValue.length() > 1 && !disable_hr_frommachinery && !antHeart) {
+            // Heart is set at the end of the function; unsigned, or a value above 127 is negative where char is signed
+            heart = (uint8_t)newValue.at(1);
         }
 
-        emit debug(QStringLiteral("Current heart: ") + QString::number(Heart.value()));
-    } else if (characteristic.uuid() == QBluetoothUuid::CyclingPowerMeasurement) {
+        emit debug(QStringLiteral("Current heart: ") + QString::number(heart));
+    } else if (uuid == QBluetoothUuid::CyclingPowerMeasurement) {
         uint16_t flags = (((uint16_t)((uint8_t)newValue.at(1)) << 8) | (uint16_t)((uint8_t)newValue.at(0)));
         bool cadence_present = false;
         bool wheel_revs = false;
@@ -590,7 +596,7 @@ void tacxneo2::characteristicChanged(const QLowEnergyCharacteristic &characteris
                 lastRefreshCharacteristicChangedPower = now;
             }
         }
-    } else if (characteristic.uuid() == QBluetoothUuid((quint16)0x2AD2)) {
+    } else if (uuid == QBluetoothUuid((quint16)0x2AD2)) {
 
         union flags {
             struct {
@@ -766,13 +772,13 @@ void tacxneo2::characteristicChanged(const QLowEnergyCharacteristic &characteris
 #endif
         {
             if (Flags.heartRate && !disable_hr_frommachinery && newValue.length() > index) {
-                Heart = ((double)(((uint8_t)newValue.at(index))));
+                // Heart is set at the end of the function, as for 0x2A37
+                heart = ((double)(((uint8_t)newValue.at(index))));
                 // index += 1; // NOTE: clang-analyzer-deadcode.DeadStores
-                emit debug(QStringLiteral("Current Heart: ") + QString::number(Heart.value()));
+                emit debug(QStringLiteral("Current Heart: ") + QString::number(heart));
             } else {
                 Flags.heartRate = false;
             }
-            heart = Flags.heartRate;
         }
 
         if (Flags.metabolic) {
@@ -796,12 +802,11 @@ void tacxneo2::characteristicChanged(const QLowEnergyCharacteristic &characteris
         debug("Current Heart: " + QString::number(Heart.value()));
     }
 #endif
-    if (heartRateBeltName.startsWith(QStringLiteral("Disabled")) && (heart == 0 || disable_hr_frommachinery)) {
-        update_hr_from_external();
-    }
+    // The heart rate comes only in 0x2A37 and 0x2AD2, not in the other notifications
+    updateHeartFromDeviceOrExternal(heart);
 
 
-    if (characteristic.uuid() != QBluetoothUuid((quint16)0xFFF4) && characteristic.uuid() != QBluetoothUuid(QStringLiteral("6e40fec2-b5a3-f393-e0a9-e50e24dcca9e")) && 
+    if (uuid != QBluetoothUuid((quint16)0xFFF4) && uuid != QBluetoothUuid(QStringLiteral("6e40fec2-b5a3-f393-e0a9-e50e24dcca9e")) && 
         THINK_X == false) { // THINK_X sends the crank revs in the power characteristic
         if (Cadence.value() > 0) {
             CrankRevs++;
@@ -824,7 +829,8 @@ void tacxneo2::characteristicChanged(const QLowEnergyCharacteristic &characteris
     emit debug(QStringLiteral("Current CrankRevs: ") + QString::number(CrankRevs));
     emit debug(QStringLiteral("Last CrankEventTime: ") + QString::number(LastCrankEventTime));
 
-    if (m_control->error() != QLowEnergyController::NoError)
+    // m_control is null only when notifications are fed without a controller (regression tests)
+    if (m_control && m_control->error() != QLowEnergyController::NoError)
         qDebug() << QStringLiteral("QLowEnergyController ERROR!!") << m_control->errorString();
 }
 

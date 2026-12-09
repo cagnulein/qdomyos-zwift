@@ -6,8 +6,10 @@ on:
       - 'src/settings.qml'
       - 'src/settings-treadmill-inclination-override.qml'
       - 'src/settings-tts.qml'
-      - 'src/SettingsNumberField.qml'
-      - 'src/SettingsFormatField.qml'
+      # the field components under test and the Ui* components they are built on
+      - 'src/Settings*Field.qml'
+      - 'src/ValueComboBox.qml'
+      - 'src/Ui*.qml'
       - 'tools/check_settings_fields.py'
       - 'tst/qml/**'
       - '.github/workflows/settings-fields.yml'

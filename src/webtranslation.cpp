@@ -151,6 +151,7 @@ const WebTranslationEntry entries[] = {
     {"chart.value", QT_TRANSLATE_NOOP("WebTranslations", "Value")},
     {"chart.cadenceRpmUpper", QT_TRANSLATE_NOOP("WebTranslations", "Cadence (RPM)")},
     {"chart.inclinationPercent", QT_TRANSLATE_NOOP("WebTranslations", "Inclination (%)")},
+    {"chart.totalElevationGain", QT_TRANSLATE_NOOP("WebTranslations", "Total Elevation Gain")},
     //: Workout charts: before the chips that put the selected metrics together on one chart.
     {"chart.onOneChart", QT_TRANSLATE_NOOP("WebTranslations", "On one chart:")},
     //: Chart summary: average power during the workout, in watts.
@@ -180,6 +181,14 @@ const WebTranslationEntry entries[] = {
     {"chart.cadenceVsTarget", QT_TRANSLATE_NOOP("WebTranslations", "Cadence vs Target Cadence")},
     {"chart.powerDistribution", QT_TRANSLATE_NOOP("WebTranslations", "Power Distribution")},
     {"chart.speedAndInclination", QT_TRANSLATE_NOOP("WebTranslations", "Speed and Inclination")},
+    {"chart.heartDistribution", QT_TRANSLATE_NOOP("WebTranslations", "Heart Rate Distribution")},
+    //: Chart title: the best average power the user held for 5 seconds, 1 minute, 20 minutes and so on.
+    {"chart.powerCurve", QT_TRANSLATE_NOOP("WebTranslations", "Power Curve")},
+    {"chart.pace", QT_TRANSLATE_NOOP("WebTranslations", "Pace")},
+    //: Duration on the power curve axis, for example "15 s". Keep {value}.
+    {"chart.secondsValue", QT_TRANSLATE_NOOP("WebTranslations", "{value} s")},
+    //: Duration on the power curve axis, for example "20 min". Keep {value}.
+    {"chart.minutesValue", QT_TRANSLATE_NOOP("WebTranslations", "{value} min")},
     {"chart.wattAvgValue", QT_TRANSLATE_NOOP("WebTranslations", "Watt AVG: {value}")},
     {"chart.wattMaxValue", QT_TRANSLATE_NOOP("WebTranslations", "Watt MAX: {value}")},
     {"chart.heartRateAvgValue", QT_TRANSLATE_NOOP("WebTranslations", "Heart Rate AVG: {value}")},

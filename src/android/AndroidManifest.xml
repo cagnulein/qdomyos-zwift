@@ -185,6 +185,8 @@
 <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
 <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE"/>
 <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+<!-- Android 16+: the QZ notification as a Live Update (status bar chip) during a workout; not a runtime permission -->
+<uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS"/>
 <uses-permission android:name="android.permission.RECEIVE_MEDIA_BUTTON" />
     <uses-permission android:name="android.permission.ACCESS_CHECKIN_PROPERTIES"/>
     <!-- Qt 5 historically auto-injected these permissions. Keep the legacy

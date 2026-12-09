@@ -23,6 +23,25 @@
 - A machine connected both directly and through QZ can create competing control paths or make it unclear which device is producing the observed behavior.
 - Testing manual control in QZ separates machine-control problems from commands originating in the third-party application.
 
+## A video-class app integration request does not specify what should connect
+
+### Provide first
+
+- Name the class app and class type, the machine, QZ build/platform, and the device playing the video. Distinguish playback on the QZ phone from playback on a TV, streaming box, or second device.
+- Ask which outcome is wanted: **record metrics in QZ while watching**, **show live metrics inside the class app**, or **automatically follow the class's resistance instructions**. These are separate requests, not interchangeable meanings of "sync."
+- For live metrics or automatic control, ask whether the class app actually offers a fitness-device pairing screen and which sensor/control roles it lists. If there is no such screen, record that before asking for Bluetooth diagnostics.
+
+### If still unclear
+
+- Request a cropped screenshot of the class app's equipment-pairing screen only if one exists. Verify support for that app, platform, and requested data/control direction before treating it as a failed existing integration.
+- For QZ-only recording or manual effort changes alongside video, first verify live metrics and QZ's own controls with the class app closed. Compare on-screen gear controls with physical controller buttons separately; note both tile changes and physical effort, not just a changing gear number.
+- Request a short debug log only for the specific QZ connection or control action that fails in that baseline. A missing class-app integration is not itself evidence of a Bluetooth failure.
+
+### Why it matters
+
+- A video player, a receiver of live fitness metrics, and a source of workout control commands have different prerequisites. QZ's local recording and gear controls do not establish that a class app can receive those metrics or send class-synchronized commands.
+- QZ supports local gear controls without a receiving training app; see the [local virtual-gearing FAQ](../faq/zwift.md#can-i-use-qzs-on-screen-virtual-gear-buttons-without-zwift-click-or-running-zwift). Establishing the intended outcome avoids unnecessary pairing instructions, subscriptions, or deep captures when the request is simply to watch a class while using QZ independently.
+
 ## Resistance or incline behaves unexpectedly only when a third-party app controls the machine
 
 ### Provide first
@@ -121,6 +140,26 @@ If a QZ option is suspected of changing the behavior, run separate short tests w
 
 - Gear display synchronization alone does not prove a control command reached the trainer.
 - Controllable pairing and drivetrain scaling can fail independently.
+
+## Two controller buttons shift in the same direction
+
+### Provide first
+
+- Identify the controller model, QZ build/platform, and whether one controller or a left/right pair is connected. State whether the controller is paired to QZ or directly to the training app.
+- Press and release each button separately and report its physical label, the QZ Gears value before and after, and whether the trainer's effort changes. Compare with QZ's on-screen gear up/down controls before changing trainer settings.
+- Report the assigned action for each affected button in QZ's controller settings, including any swap option. A setting named **Right Shifter Down (RS2)** identifies an input; it does not guarantee that its selected action is **Gear Down**.
+
+### If still unclear
+
+- Send a cropped screenshot of the affected button assignments. For a test build with a single-controller option, include that option's value and the exact installed build; do not assume the same button routing exists in every release.
+- Capture a short QZ debug log spanning controller connection and one separate press/release of each affected button, with approximate action times. Support should compare detected inputs, saved assignments, and resulting gear changes before investigating trainer resistance commands.
+- After an assignment change, restart QZ and repeat the same two-button test without other settings changes. If the problem occurs only after idle, report immediate behavior and behavior after waking the controller separately.
+
+### Why it matters
+
+- Distinct detected buttons can deliberately map to the same action. Current QZ shifter settings expose **Disabled**, **Gear Up**, and **Gear Down** independently; an input's name alone is not evidence of its configured direction.
+- In a confirmed support test, both inputs were detected but both assigned to Gear Up. Checking the assignments narrowed the issue before further pairing or trainer-control investigation. This does not establish that every controller model or release uses the same input mapping.
+- Correct gear direction in QZ and physical resistance response are separate checkpoints. If the gear number changes correctly but effort does not, continue with the [trainer resistance intake](#virtual-gear-numbers-update-but-trainer-resistance-does-not-follow).
 
 ## Gradient-controlled accessory does not follow route grade
 
@@ -336,3 +375,22 @@ If a QZ option is suspected of changing the behavior, run separate short tests w
 - A successful connection or an acknowledged command does not establish that physical control works. A reference capture can distinguish an unsupported command format from incorrect scaling or a different control path.
 - In a reviewed comparison, a reference app used target-power commands even during a normal free ride and the machine responded in both directions, while the other control path could not reliably decrease resistance. Asking the actual ride mode was necessary to interpret the trace.
 - A working-app capture also helped investigate a proprietary device without Android access. Neither example implies that all machines use the same commands or that a new driver is already validated.
+
+## Steering works in the game, but the same buttons cannot select a route at a junction
+
+### Provide first
+
+- QZ build/platform, receiving app and version, and whether its OpenBikeControl/MyWhoosh Link connection is active.
+- Identify the exact physical button or QZ tile used, and distinguish lateral steering during a ride from choosing a direction at a junction. State whether each left/right action works in its intended context.
+- If testing separate navigation tiles, report whether they are visible and enabled in the installed build, and whether a press and release produce one selection rather than repeated input.
+
+### If still unclear
+
+- Test steering left/right on an ordinary ride and navigation left/right at a route-selection prompt, using the supported controls separately. Keep the existing working pairing and gearing configuration unchanged.
+- Capture a short QZ debug log spanning deliberate press/release events, their approximate times, and the corresponding game response. Check whether the appropriate steering or navigation action was sent; a functioning virtual trainer connection alone does not establish button-event delivery.
+- When comparing an experimental implementation, verify the installed revision and retest the previously working steering behavior as well as junction selection. Do not assume sending both actions together is supported by the receiving app.
+
+### Why it matters
+
+- QZ's OpenBikeControl implementation defines separate navigation and steering actions. Moving the rider laterally is not evidence that the game received a route-selection command.
+- A reviewed MyWhoosh test confirmed working steering while junction choices did not respond. Independent navigation tiles were supplied in a test build, but junction selection and release behavior remained to be verified.

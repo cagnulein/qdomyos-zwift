@@ -48,6 +48,8 @@ class TemplateInfoSenderBuilder : public QObject {
     void Pause();
     void Stop();
     void autoResistance();
+    // a chart page (chartjs/chartfullscreen.js) spread a chart over the page or put it back
+    void chartFullscreenChanged(bool fullscreen);
 
   private:
     bool validFileTemplateType(const QString &tp) const;
@@ -95,6 +97,7 @@ class TemplateInfoSenderBuilder : public QObject {
     void onPelotonAbortWorkout(const QJsonValue &msgContent, TemplateInfoSender *tempSender);
     void onFloatingClose(const QJsonValue &msgContent, TemplateInfoSender *tempSender);
     void onAutoresistance(const QJsonValue &msgContent, TemplateInfoSender *tempSender);
+    void onChartFullscreen(const QJsonValue &msgContent, TemplateInfoSender *tempSender);
     void onSaveTrainingProgram(const QJsonValue &msgContent, TemplateInfoSender *tempSender);
     void onPasteTrainingProgramFromClipboard(const QJsonValue &msgContent, TemplateInfoSender *tempSender);
     void onDeleteTrainingProgram(const QJsonValue &msgContent, TemplateInfoSender *tempSender);

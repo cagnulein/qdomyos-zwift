@@ -296,7 +296,9 @@
 		87F000012F00000000000006 /* freebeatboombike.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 87F000012F00000000000009 /* freebeatboombike.cpp */; };
 		87F000012F00000000000007 /* moc_freebeatboombike.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 87F000012F0000000000000A /* moc_freebeatboombike.cpp */; };
 		87F000012F00000000000001 /* fitplusrower.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 87F000012F00000000000004 /* fitplusrower.cpp */; };
+		DB0317730D13440F97861E0C /* fitshowrower.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 318D36F3D9BA40B1A5A09FC8 /* fitshowrower.cpp */; };
 		87F000012F00000000000002 /* moc_fitplusrower.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 87F000012F00000000000005 /* moc_fitplusrower.cpp */; };
+		1586866C99234C82843D8034 /* moc_fitshowrower.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = F37E8FAA96F5453FB75C1164 /* moc_fitshowrower.cpp */; };
 		87F000032F00000000000001 /* pafersrower.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 87F000032F00000000000005 /* pafersrower.cpp */; };
 		87F000032F00000000000002 /* moc_pafersrower.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 87F000032F00000000000006 /* moc_pafersrower.cpp */; };
 		8745B2762AFCB4A300991A39 /* android in Copy Bundle Resources */ = {isa = PBXBuildFile; fileRef = 8745B2752AFCB4A300991A39 /* android */; };
@@ -496,6 +498,8 @@
 		87A4B76125AF27CB0027EF3C /* metric.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 87A4B75F25AF27CB0027EF3C /* metric.cpp */; };
 		87A6825A2CE3AB3100586A2A /* moc_sramAXSController.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 87A682592CE3AB3100586A2A /* moc_sramAXSController.cpp */; };
 		87A6825D2CE3AB4000586A2A /* sramAXSController.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 87A6825C2CE3AB4000586A2A /* sramAXSController.cpp */; };
+		9A8AF662C671294195464512 /* shimanoDi2Controller.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 7B22CB337E22862300B67CB9 /* shimanoDi2Controller.cpp */; };
+		368DCB491DE78DEB75A657E8 /* moc_shimanoDi2Controller.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = C1F2641EAC56BDE1781B0B18 /* moc_shimanoDi2Controller.cpp */; };
 		87A892562F0C12EB00811D95 /* deerruntreadmill.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 87A892552F0C12EB00811D95 /* deerruntreadmill.cpp */; };
 		87A892582F0C173600811D95 /* sportsplusrower.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 87A892572F0C173600811D95 /* sportsplusrower.cpp */; };
 		87ACBE9E2E250F7D00F1B6EA /* moc_androidstatusbar.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 87ACBE9D2E250F7D00F1B6EA /* moc_androidstatusbar.cpp */; };
@@ -540,6 +544,8 @@
 		E5147F000000000000000006 /* kettlerclassicbike.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = E5147F000000000000000001 /* kettlerclassicbike.cpp */; };
 		E5147F000000000000000007 /* kettlerclassicprotocol.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = E5147F000000000000000003 /* kettlerclassicprotocol.cpp */; };
 		E5147F000000000000000008 /* moc_kettlerclassicbike.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = E5147F000000000000000005 /* moc_kettlerclassicbike.cpp */; };
+		E5147F00000000000000000C /* kettlerrun7treadmill.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = E5147F000000000000000009 /* kettlerrun7treadmill.cpp */; };
+		E5147F00000000000000000D /* moc_kettlerrun7treadmill.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = E5147F00000000000000000B /* moc_kettlerrun7treadmill.cpp */; };
 		87C5F0B926285E5F0067A1B5 /* mimehtml.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 87C5F0A026285E5C0067A1B5 /* mimehtml.cpp */; };
 		87C5F0BA26285E5F0067A1B5 /* mimefile.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 87C5F0A126285E5C0067A1B5 /* mimefile.cpp */; };
 		87C5F0BB26285E5F0067A1B5 /* mimetext.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 87C5F0A426285E5C0067A1B5 /* mimetext.cpp */; };
@@ -656,6 +662,7 @@
 		87EBB2AA2D39214E00348B15 /* fitdatabaseprocessor.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 87EBB29E2D39214E00348B15 /* fitdatabaseprocessor.cpp */; };
 		87EBB2AB2D39214E00348B15 /* moc_workoutmodel.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 87EBB2A12D39214E00348B15 /* moc_workoutmodel.cpp */; };
 		87EFB56E25BD703D0039DD5A /* proformtreadmill.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 87EFB56C25BD703C0039DD5A /* proformtreadmill.cpp */; };
+		F59530000000000000000001 /* proformtreadmillgeneric.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = F59530000000000000000002 /* proformtreadmillgeneric.cpp */; };
 		87EFB57025BD704A0039DD5A /* moc_proformtreadmill.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 87EFB56F25BD704A0039DD5A /* moc_proformtreadmill.cpp */; };
 		87EFC5662E918D35005BB573 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 87EFC5652E918D35005BB573 /* WidgetKit.framework */; };
 		87EFC5672E918D35005BB573 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 87FA94662B6B89FD00B6AB9A /* SwiftUI.framework */; };
@@ -1309,8 +1316,11 @@
 		87F000012F00000000000009 /* freebeatboombike.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = freebeatboombike.cpp; path = ../src/devices/freebeatboombike/freebeatboombike.cpp; sourceTree = "<group>"; };
 		87F000012F0000000000000A /* moc_freebeatboombike.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = moc_freebeatboombike.cpp; sourceTree = "<group>"; };
 		87F000012F00000000000003 /* fitplusrower.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = fitplusrower.h; path = ../src/devices/fitplusrower/fitplusrower.h; sourceTree = "<group>"; };
+		7C82BC5FF8DB4B18A13701B1 /* fitshowrower.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = fitshowrower.h; path = ../src/devices/fitshowrower/fitshowrower.h; sourceTree = "<group>"; };
 		87F000012F00000000000004 /* fitplusrower.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = fitplusrower.cpp; path = ../src/devices/fitplusrower/fitplusrower.cpp; sourceTree = "<group>"; };
+		318D36F3D9BA40B1A5A09FC8 /* fitshowrower.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = fitshowrower.cpp; path = ../src/devices/fitshowrower/fitshowrower.cpp; sourceTree = "<group>"; };
 		87F000012F00000000000005 /* moc_fitplusrower.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = moc_fitplusrower.cpp; sourceTree = "<group>"; };
+		F37E8FAA96F5453FB75C1164 /* moc_fitshowrower.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = moc_fitshowrower.cpp; sourceTree = "<group>"; };
 		87F000032F00000000000004 /* pafersrower.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = pafersrower.h; path = ../src/devices/pafersrower/pafersrower.h; sourceTree = "<group>"; };
 		87F000032F00000000000005 /* pafersrower.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = pafersrower.cpp; path = ../src/devices/pafersrower/pafersrower.cpp; sourceTree = "<group>"; };
 		87F000032F00000000000006 /* moc_pafersrower.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = moc_pafersrower.cpp; sourceTree = "<group>"; };
@@ -1633,6 +1643,9 @@
 		87A682592CE3AB3100586A2A /* moc_sramAXSController.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = moc_sramAXSController.cpp; sourceTree = "<group>"; };
 		87A6825B2CE3AB4000586A2A /* sramAXSController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = sramAXSController.h; path = ../src/devices/sramAXSController/sramAXSController.h; sourceTree = SOURCE_ROOT; };
 		87A6825C2CE3AB4000586A2A /* sramAXSController.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = sramAXSController.cpp; path = ../src/devices/sramAXSController/sramAXSController.cpp; sourceTree = SOURCE_ROOT; };
+		CCCDA2A909201DFC162D0AE0 /* shimanoDi2Controller.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = shimanoDi2Controller.h; path = ../src/devices/shimanoDi2Controller/shimanoDi2Controller.h; sourceTree = SOURCE_ROOT; };
+		7B22CB337E22862300B67CB9 /* shimanoDi2Controller.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = shimanoDi2Controller.cpp; path = ../src/devices/shimanoDi2Controller/shimanoDi2Controller.cpp; sourceTree = SOURCE_ROOT; };
+		C1F2641EAC56BDE1781B0B18 /* moc_shimanoDi2Controller.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = moc_shimanoDi2Controller.cpp; sourceTree = "<group>"; };
 		87A892552F0C12EB00811D95 /* deerruntreadmill.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = deerruntreadmill.cpp; path = ../src/devices/deeruntreadmill/deerruntreadmill.cpp; sourceTree = SOURCE_ROOT; };
 		87A892572F0C173600811D95 /* sportsplusrower.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = sportsplusrower.cpp; path = ../src/devices/sportsplusrower/sportsplusrower.cpp; sourceTree = SOURCE_ROOT; };
 		87ACBE9B2E250F7D00F1B6EA /* androidstatusbar.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = androidstatusbar.h; path = ../src/androidstatusbar.h; sourceTree = SOURCE_ROOT; };
@@ -1722,6 +1735,9 @@
 		E5147F000000000000000003 /* kettlerclassicprotocol.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = kettlerclassicprotocol.cpp; path = ../src/devices/kettlerclassicbike/kettlerclassicprotocol.cpp; sourceTree = SOURCE_ROOT; };
 		E5147F000000000000000004 /* kettlerclassicprotocol.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = kettlerclassicprotocol.h; path = ../src/devices/kettlerclassicbike/kettlerclassicprotocol.h; sourceTree = SOURCE_ROOT; };
 		E5147F000000000000000005 /* moc_kettlerclassicbike.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = moc_kettlerclassicbike.cpp; sourceTree = "<group>"; };
+		E5147F000000000000000009 /* kettlerrun7treadmill.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = kettlerrun7treadmill.cpp; path = ../src/devices/kettlerrun7treadmill/kettlerrun7treadmill.cpp; sourceTree = SOURCE_ROOT; };
+		E5147F00000000000000000A /* kettlerrun7treadmill.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = kettlerrun7treadmill.h; path = ../src/devices/kettlerrun7treadmill/kettlerrun7treadmill.h; sourceTree = SOURCE_ROOT; };
+		E5147F00000000000000000B /* moc_kettlerrun7treadmill.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = moc_kettlerrun7treadmill.cpp; sourceTree = "<group>"; };
 		87C5F0C726285E7D0067A1B5 /* moc_mimemultipart.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = moc_mimemultipart.cpp; sourceTree = "<group>"; };
 		87C5F0C826285E7D0067A1B5 /* moc_mimecontentformatter.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = moc_mimecontentformatter.cpp; sourceTree = "<group>"; };
 		87C5F0C926285E7D0067A1B5 /* moc_chronobike.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = moc_chronobike.cpp; sourceTree = "<group>"; };
@@ -1865,7 +1881,9 @@
 		87EBB2A42D39214E00348B15 /* workoutmodel.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = workoutmodel.h; path = ../src/workoutmodel.h; sourceTree = SOURCE_ROOT; };
 		87EBB2A52D39214E00348B15 /* workoutmodel.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = workoutmodel.cpp; path = ../src/workoutmodel.cpp; sourceTree = SOURCE_ROOT; };
 		87EFB56C25BD703C0039DD5A /* proformtreadmill.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = proformtreadmill.cpp; path = ../src/devices/proformtreadmill/proformtreadmill.cpp; sourceTree = "<group>"; };
+		F59530000000000000000002 /* proformtreadmillgeneric.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = proformtreadmillgeneric.cpp; path = ../src/devices/proformtreadmill/proformtreadmillgeneric.cpp; sourceTree = "<group>"; };
 		87EFB56D25BD703C0039DD5A /* proformtreadmill.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = proformtreadmill.h; path = ../src/devices/proformtreadmill/proformtreadmill.h; sourceTree = "<group>"; };
+		F59530000000000000000003 /* fitproprotocol.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = fitproprotocol.h; path = ../src/devices/proformtreadmill/fitproprotocol.h; sourceTree = "<group>"; };
 		87EFB56F25BD704A0039DD5A /* moc_proformtreadmill.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = moc_proformtreadmill.cpp; sourceTree = "<group>"; };
 		87EFC5642E918D35005BB573 /* QZWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = QZWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		87EFC5652E918D35005BB573 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
@@ -2428,6 +2446,7 @@
 				87440FBE2640292900E4DC0B /* moc_fitplusbike.cpp */,
 				87F000012F0000000000000A /* moc_freebeatboombike.cpp */,
 				87F000012F00000000000005 /* moc_fitplusrower.cpp */,
+				F37E8FAA96F5453FB75C1164 /* moc_fitshowrower.cpp */,
 				2E4E2A795251497E819A6AC1 /* moc_wahookickruntreadmill.cpp */,
 				875F69BA26342E9A0009FD78 /* moc_spirittreadmill.cpp */,
 				8718CBAA263063CE004BF4EE /* moc_soleelliptical.cpp */,
@@ -2447,6 +2466,7 @@
 				87C5F0C626285E7D0067A1B5 /* moc_stagesbike.cpp */,
 				877486F12FA8E80000A02AFD /* moc_kettlerc12bike.cpp */,
 				E5147F000000000000000005 /* moc_kettlerclassicbike.cpp */,
+				E5147F00000000000000000B /* moc_kettlerrun7treadmill.cpp */,
 				87A0C4BD262329B500121A76 /* moc_cscbike.cpp */,
 				87A0C4BE262329B500121A76 /* moc_npecablebike.cpp */,
 				8781907F261508B10085E656 /* moc_peloton.cpp */,
@@ -2657,6 +2677,9 @@
 				87A6825B2CE3AB4000586A2A /* sramAXSController.h */,
 				87A6825C2CE3AB4000586A2A /* sramAXSController.cpp */,
 				87A682592CE3AB3100586A2A /* moc_sramAXSController.cpp */,
+				CCCDA2A909201DFC162D0AE0 /* shimanoDi2Controller.h */,
+				7B22CB337E22862300B67CB9 /* shimanoDi2Controller.cpp */,
+				C1F2641EAC56BDE1781B0B18 /* moc_shimanoDi2Controller.cpp */,
 				87A083062C73361C00567A4E /* characteristicnotifier2ad9.h */,
 				8772B7F92CB5603A004AB8E9 /* deerruntreadmill.h */,
 				8772B7F32CB55E80004AB8E9 /* moc_deerruntreadmill.cpp */,
@@ -2950,7 +2973,9 @@
 				87F000012F00000000000009 /* freebeatboombike.cpp */,
 				87F000012F00000000000008 /* freebeatboombike.h */,
 				87F000012F00000000000004 /* fitplusrower.cpp */,
+				318D36F3D9BA40B1A5A09FC8 /* fitshowrower.cpp */,
 				87F000012F00000000000003 /* fitplusrower.h */,
+				7C82BC5FF8DB4B18A13701B1 /* fitshowrower.h */,
 				F186284DBE074F048023A0B2 /* wahookickruntreadmill.cpp */,
 				A0A2DB30850549AE8E4BA57B /* wahookickruntreadmill.h */,
 				875F69B826342E8D0009FD78 /* spirittreadmill.cpp */,
@@ -2999,6 +3024,8 @@
 				E5147F000000000000000002 /* kettlerclassicbike.h */,
 				E5147F000000000000000003 /* kettlerclassicprotocol.cpp */,
 				E5147F000000000000000004 /* kettlerclassicprotocol.h */,
+				E5147F000000000000000009 /* kettlerrun7treadmill.cpp */,
+				E5147F00000000000000000A /* kettlerrun7treadmill.h */,
 				87C5F09D26285E5B0067A1B5 /* stagesbike.h */,
 				87A0C4B9262329A600121A76 /* cscbike.cpp */,
 				87A0C4B8262329A600121A76 /* cscbike.h */,
@@ -3044,7 +3071,9 @@
 				3558A90E62897A3F7A543871 /* kettlerc12bike.cpp */,
 				62131FE0D24D0B93E8E1E73D /* kettlerc12bike.h */,
 				87EFB56C25BD703C0039DD5A /* proformtreadmill.cpp */,
+				F59530000000000000000002 /* proformtreadmillgeneric.cpp */,
 				87EFB56D25BD703C0039DD5A /* proformtreadmill.h */,
+				F59530000000000000000003 /* fitproprotocol.h */,
 				87586A4025B8340E00A243C4 /* proformbike.cpp */,
 				87586A3F25B8340D00A243C4 /* proformbike.h */,
 				87E6A85925B5C8B900371D28 /* flywheelbike.cpp */,
@@ -3980,6 +4009,7 @@
 				87F000032F00000000000001 /* pafersrower.cpp in Compile Sources */,
 				87F000032F00000000000002 /* moc_pafersrower.cpp in Compile Sources */,
 				87F000012F00000000000001 /* fitplusrower.cpp in Compile Sources */,
+				DB0317730D13440F97861E0C /* fitshowrower.cpp in Compile Sources */,
 				87F000012F00000000000006 /* freebeatboombike.cpp in Compile Sources */,
 				CA6F83698EA1420883B66D30 /* wahookickruntreadmill.cpp in Compile Sources */,
 				8556B13A3D02D52A21FC5E3E /* bluetooth.cpp in Compile Sources */,
@@ -4157,6 +4187,7 @@
 				87A3BC27265642A300D302E3 /* moc_echelonrower.cpp in Compile Sources */,
 				8768C9092BBC12B80099DBE1 /* socket_local_server.c in Compile Sources */,
 				87EFB56E25BD703D0039DD5A /* proformtreadmill.cpp in Compile Sources */,
+				F59530000000000000000001 /* proformtreadmillgeneric.cpp in Compile Sources */,
 				87DA8465284933D200B550E9 /* fakeelliptical.cpp in Compile Sources */,
 				876E50F52B701C050080FAAF /* moc_zwiftclickremote.cpp in Compile Sources */,
 				87FE5BAF2692F3130056EFC8 /* tacxneo2.cpp in Compile Sources */,
@@ -4183,6 +4214,7 @@
 				FE77C778768741F1A161682E /* fit_mesg_definition.cpp in Compile Sources */,
 				875F69B926342E8D0009FD78 /* spirittreadmill.cpp in Compile Sources */,
 				87A6825D2CE3AB4000586A2A /* sramAXSController.cpp in Compile Sources */,
+				9A8AF662C671294195464512 /* shimanoDi2Controller.cpp in Compile Sources */,
 				87DF68B825E2673B00FCDA46 /* eslinkertreadmill.cpp in Compile Sources */,
 				8720890E2CE65451008C2C17 /* qmqttsubscriptionproperties.cpp in Compile Sources */,
 				8720890F2CE65451008C2C17 /* qmqttconnectionproperties.cpp in Compile Sources */,
@@ -4322,6 +4354,7 @@
 				0F974CB18B3E792B42270F19 /* FitDecode.mm in Compile Sources */,
 				87440FBF2640292900E4DC0B /* moc_fitplusbike.cpp in Compile Sources */,
 				87F000012F00000000000002 /* moc_fitplusrower.cpp in Compile Sources */,
+				1586866C99234C82843D8034 /* moc_fitshowrower.cpp in Compile Sources */,
 				87F000012F00000000000007 /* moc_freebeatboombike.cpp in Compile Sources */,
 				E4AE028BD772470A848883BB /* moc_wahookickruntreadmill.cpp in Compile Sources */,
 				8768C8CA2BBC11C80099DBE1 /* sockets.c in Compile Sources */,
@@ -4465,6 +4498,7 @@
 				874D272229AFA13B0007C079 /* moc_apexbike.cpp in Compile Sources */,
 				8738248127E646C1004F1B46 /* characteristicnotifier2ad2.cpp in Compile Sources */,
 				87A6825A2CE3AB3100586A2A /* moc_sramAXSController.cpp in Compile Sources */,
+				368DCB491DE78DEB75A657E8 /* moc_shimanoDi2Controller.cpp in Compile Sources */,
 				87A0771029B641D600A368BF /* wahookickrheadwind.cpp in Compile Sources */,
 				87EAC3D32D1D8D1D004FE975 /* moc_pitpatbike.cpp in Compile Sources */,
 				8791A8AB25C861BD003B50B2 /* inspirebike.cpp in Compile Sources */,
@@ -4515,6 +4549,8 @@
 				E5147F000000000000000006 /* kettlerclassicbike.cpp in Compile Sources */,
 				E5147F000000000000000007 /* kettlerclassicprotocol.cpp in Compile Sources */,
 				E5147F000000000000000008 /* moc_kettlerclassicbike.cpp in Compile Sources */,
+				E5147F00000000000000000C /* kettlerrun7treadmill.cpp in Compile Sources */,
+				E5147F00000000000000000D /* moc_kettlerrun7treadmill.cpp in Compile Sources */,
 				87FC40BC2D2E74F9008BA736 /* cycleopsphantombike.cpp in Compile Sources */,
 				87FC40BD2D2E74F9008BA736 /* moc_cycleopsphantombike.cpp in Compile Sources */,
 				87C5F0D526285E7E0067A1B5 /* moc_mimehtml.cpp in Compile Sources */,

@@ -162,12 +162,14 @@
 
 - Verify the exact QZ build first, especially if support provided a TestFlight build; send a new log captured **after** installing that build.
 - Capture a short debug log covering console discovery, the profile/login handshake, and the beginning of a workout. Report whether the console itself entered the logged-in workout state.
+- If a Life Fitness **bike** with a similar console/name is routed to a treadmill handler, include the actual selected QZ device class and the connected FTMS characteristic list: Indoor Bike Data (`0x2AD2`) versus Treadmill Data (`0x2ACD`), and whether a standard Control Point exists. Preserve the order of guest-login notifications and the first subsequent initialization error, with tokens and identifiers removed. Do not equate a console login response with a working telemetry parser.
 - Compare guest and account login only when the specific console and QZ build support those modes; change one mode at a time and restart QZ.
 
 ### Why it matters
 
 - On the supported Life Fitness login-based treadmill path, Bluetooth discovery and audio/HR pairing do not establish an authenticated workout session. Telemetry may be unavailable until the console's profile exchange completes.
 - Distinguishing an incomplete login handshake from a failed FTMS data parser prevents troubleshooting the wrong layer. A production-build log also cannot validate a handshake change present only in a test build.
+- A reviewed SE3HD bike test reached the guest-profile response but still failed FTMS initialization in the treadmill handler. The observed characteristic types and handler selection make classification a separate diagnostic checkpoint; a working bike parser was not established by that test.
 - This is model-specific: see the [Life Fitness protocol scope](../../src/devices/lifefitnesstreadmill/LIFE_FITNESS_95T_PROTOCOL.md); do not assume every Life Fitness console requires the same exchange.
 
 ## Android Bluetooth scan finds no devices, not even the expected trainer
@@ -250,3 +252,22 @@
 - Android system Bluetooth pairing and BLE GATT connections are different paths. A Classic/SPP device can be discovered successfully but fail when a BLE/FTMS handler is selected; a BLE connection error alone does not establish a faulty radio or an FTMS protocol defect.
 - A Classic discovery event with no subsequent connection attempt can instead indicate that the device name does not match the selected Classic handler. The complete Bluetooth name and driver selection distinguish these failure stages.
 - The first high-value comparison is **protocol/handler selection**, not third-party pairing or rowing metric parsing. Collecting one controlled discovery log is more informative than repeated full workouts.
+
+## A shared gym machine is visible only in certain console or app states
+
+### Provide first
+
+- Exact commercial machine/console model, advertised Bluetooth name and QZ build/platform. In a gym, report other nearby equipment types and names when they can be identified.
+- State whether the manufacturer's app has an active session, whether the console is on its connection/pairing screen, and whether any console indicator shows a successful connection.
+- With QZ closed, report whether the intended machine is visible in a BLE scan. If it is visible, include its advertisement and, when permitted, the connected GATT service list; note the console state at the time of each observation.
+
+### If still unclear
+
+- With permission to use the equipment, compare discovery after ending your own manufacturer-app session, closing that app and returning the console to its connection screen. Disconnect the scanner before starting QZ. Do not interrupt other people's sessions or change shared equipment configuration.
+- If the nearby devices have similar names or no name, compare their discovered service types (for example, Cycling Power versus Treadmill Data) against the intended machine rather than relying on signal strength alone.
+- Collect one QZ-only debug log from discovery through active movement and compare live metrics with the intended console. Test existing QZ controls separately only after telemetry is stable; do not manually write proprietary characteristics as a first check.
+
+### Why it matters
+
+- In a confirmed gym-machine comparison, the bike disappeared during an active manufacturer-app session but became discoverable and supplied live telemetry once its console returned to the connection screen.
+- Nearby treadmills exposed a different service set and were not alternative interfaces of that bike. Capturing console state and device identity avoids investigating the wrong protocol or assuming that working telemetry also proves control support.
