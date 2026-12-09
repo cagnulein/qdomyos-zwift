@@ -57,6 +57,30 @@ def check_running(pid):
     run("ps", "-p", pid)
 
 
+def ensure_foreground(look_dir, name, pid):
+    # A running PID is insufficient: SpringBoard can display QZ's switcher
+    # snapshot, and a notification prompt can arrive after initial launch.
+    for attempt in range(4):
+        check_running(pid)
+        elements = json.loads(duo("elements"))
+        (look_dir / f"{name}-ax-{attempt}.json").write_text(json.dumps(elements, indent=2) + "\n")
+        labels = {e.get("label") for e in elements}
+        if "Allow" in labels and any("notification" in str(label).lower() for label in labels):
+            duo("tap", "--label", "Allow")
+            time.sleep(2)
+            continue
+        cards = [e for e in elements if str(e.get("identifier") or "").startswith("card:" + BID + ":")]
+        if cards:
+            duo("tap", "--id", cards[0]["identifier"])
+            time.sleep(2)
+            continue
+        apps = {e.get("label") for e in elements if e.get("type") == "Application"}
+        if EXE in apps and "QZ Fitness" in labels and {"Pause", "Stop"} <= labels:
+            return
+        time.sleep(3)
+    raise RuntimeError(f"{name}: QZ foreground / unobstructed controls not verified")
+
+
 def check_state(state, pose, orientation):
     expected_screen, angle = ("cover", 0) if pose == "closed" else ("inner", 180)
     if (state.get("activeScreen") != expected_screen
@@ -144,7 +168,7 @@ def test_look(look, modern):
             duo("tap", "--label", "Allow")
             time.sleep(5)
         (look_dir / "post-launch-elements.txt").write_text(duo("elements") + "\n")
-        check_running(pid)
+        ensure_foreground(look_dir, "launch", pid)
         # Keep QZ running during the fold transition and all rotations. Run
         # the closing transition too, after testing the eight combinations.
         for pose in ("closed", "open"):
@@ -154,9 +178,15 @@ def test_look(look, modern):
                 try:
                     if json.loads(duo("state")).get("activeScreen") != ("cover" if pose == "closed" else "inner"):
                         duo("close" if pose == "closed" else "open")
-                    duo("rotate", orientation)
+                    ensure_foreground(look_dir, name + "-before-rotate", pid)
+                    try:
+                        duo("rotate", orientation)
+                    except (RuntimeError, subprocess.TimeoutExpired):
+                        (look_dir / f"{name}-failed-state.json").write_text(duo("state") + "\n")
+                        duo("screenshot", look_dir / f"{name}-failed.png")
+                        raise
                     time.sleep(3)
-                    check_running(pid)
+                    ensure_foreground(look_dir, name + "-before-capture", pid)
                     state = json.loads(duo("state"))
                     (look_dir / f"{name}.json").write_text(json.dumps(state, indent=2) + "\n")
                     check_state(state, pose, orientation)
@@ -166,7 +196,8 @@ def test_look(look, modern):
                     # evidence, not an automated assertion of all safe-area geometry.
                     run(OUT / "check-screenshot", screenshot)
                     check_state(json.loads(duo("state")), pose, orientation)
-                    check_running(pid)
+                    ensure_foreground(look_dir, name + "-after-capture", pid)
+                    check_state(json.loads(duo("state")), pose, orientation)
                     record["result"] = "passed"
                 except Exception as exc:
                     record.update(result="failed", error=str(exc))
@@ -176,9 +207,12 @@ def test_look(look, modern):
         duo("rotate", "portrait")
         time.sleep(3)
         check_state(json.loads(duo("state")), "closed", "portrait")
+        ensure_foreground(look_dir, "return-closed-before", pid)
+        check_state(json.loads(duo("state")), "closed", "portrait")
         duo("screenshot", look_dir / "return-closed.png")
         run(OUT / "check-screenshot", look_dir / "return-closed.png")
-        check_running(pid)
+        ensure_foreground(look_dir, "return-closed-after", pid)
+        check_state(json.loads(duo("state")), "closed", "portrait")
     except Exception as exc:
         ERRORS.append(f"{look}: {exc}")
     finally:
@@ -213,6 +247,9 @@ def main():
     with plist.open("rb") as file:
         info = plistlib.load(file)
     BID, EXE = info["CFBundleIdentifier"], info["CFBundleExecutable"]
+    # Record the actual built plist, not just the repository source.
+    (OUT / "app-orientations.json").write_text(json.dumps(
+        {k: v for k, v in info.items() if k.startswith("UISupportedInterfaceOrientations")}, indent=2) + "\n")
     if not info.get("CFBundleVersion") or "$" in str(info["CFBundleVersion"]):
         info["CFBundleVersion"] = "1"
         with plist.open("wb") as file:
