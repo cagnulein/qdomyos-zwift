@@ -27,6 +27,8 @@ window.chartColors = {
     lightsteelbluet: 'rgb(176,192,222, 0.55)',
 };
 
+// each chart gets a text for VoiceOver and TalkBack: its title and a summary (qzcharttheme.js)
+window.qzChartLabels = true;
 var ftp = 200;
 var ftpZones = [];
 var maxHeartRate = 190;
@@ -160,11 +162,16 @@ function lastTimeRepeats(config) {
 function makeChart(ctx, config) {
     // by the longer side of the screen, not by the chart: the page turned to landscape keeps
     // the same points
+    // the text of the chart for VoiceOver and TalkBack (qzcharttheme.js) counts the raw values
+    config.data.datasets.forEach(function (d) {
+        d.qzValues = pickingRow(d.data);
+    });
     thinLines(config.data.datasets, Math.max(100, Math.round(Math.max(window.innerWidth, window.innerHeight) / 2)));
     var old = Chart.getChart(ctx.canvas);
     delete pendingLive[ctx.canvas.id];
     if (old && liveRefresh && old.data.datasets.length === config.data.datasets.length) {
         if (livePolling() && offScreen(ctx.canvas)) {
+            qzChartTheme.label(ctx.canvas, config); // a screen reader can go to it before it is drawn
             pendingLive[ctx.canvas.id] = config;
             return old;
         }
@@ -503,6 +510,8 @@ function process_arr(arr) {
         data: {
             datasets: [{
                 label: t('chart.watts', 'Watts'),
+                qzAverage: Math.floor(watts_avg), // the summary for a screen reader, as the text under the chart
+                qzMax: watts_max,
                 backgroundColor: window.chartColors.red,
                 borderColor: window.chartColors.red,
                 cubicInterpolationMode: 'monotone',
@@ -764,6 +773,8 @@ function process_arr(arr) {
         data: {
             datasets: [{
                 label: t('metric.heart', 'Heart'),
+                qzAverage: Math.floor(heart_avg), // the summary for a screen reader, as the text under the chart
+                qzMax: heart_max,
                 backgroundColor: window.chartColors.red,
                 borderColor: window.chartColors.red,
                 //cubicInterpolationMode: 'monotone',
