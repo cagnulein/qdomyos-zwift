@@ -72,10 +72,12 @@ ColumnLayout {
         Layout.preferredHeight: height
 
         Accessible.role: Accessible.Button         
-        Accessible.name: title 
-        // The state follows isOpen; the press action of a screen reader opens or closes the section
-        // like a tap on the header
-        Accessible.description: rootElement.isOpen ? "Expanded" : "Collapsed"
+        // The state follows isOpen and is part of the name: on Android Qt reads the description only
+        // when the name is empty (QTBUG-128494, fixed in Qt 6.10 by joining them with ", "), so
+        // TalkBack never said it. The words are the ones of the modern header, already translated
+        Accessible.name: title + ", " + (rootElement.isOpen ? qsTranslate("UiSectionHeader", "Expanded")
+                                                            : qsTranslate("UiSectionHeader", "Collapsed"))
+        // The press action of a screen reader opens or closes the section like a tap on the header
         Accessible.onPressAction: rootElement.isOpen = !rootElement.isOpen
 
         Rectangle {
