@@ -923,6 +923,14 @@ public:
     bool qzFolderRestorable() const { return m_qzFolderRestorable; }
     int folderRestoreDone() const { return m_folderRestoreDone; }
     int folderRestoreTotal() const { return m_folderRestoreTotal; }
+    // the Android floating window resized by its corner handle (queued from Java): its size in dp is saved, and
+    // the settings page, if open, takes it into its own Settings copy (floatingSizeSaved)
+    Q_INVOKABLE void saveFloatingSize(int widthDp, int heightDp) {
+        QSettings settings;
+        settings.setValue(QZSettings::floating_width_v2, widthDp);
+        settings.setValue(QZSettings::floating_height_v2, heightDp);
+        emit floatingSizeSaved(widthDp, heightDp);
+    }
     // from the restore thread of the Java side (queued); 0, 0 when the restore is over
     Q_INVOKABLE void setFolderRestoreProgress(int done, int total) {
         if (m_folderRestoreDone != done || m_folderRestoreTotal != total) {
@@ -1700,6 +1708,8 @@ public:
     // The bar's answer saved in QSettings from here: a QML page open meanwhile (settings, wizard) holds its own
     // Settings copy of these keys, which does not read QSettings again, so it takes the new value from these
     void heartRateSensorChosenFromOffer(const QString &name);
+    // the same for the size of the floating window (saveFloatingSize), in dp
+    void floatingSizeSaved(int widthDp, int heightDp);
     void heartRateSensorOfferTurnedOff();
     void targetPowerReleaseVisibleChanged(bool value);
     void generalPopupVisibleChanged(bool value);

@@ -6,9 +6,13 @@ import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.Configuration;
+import android.graphics.Canvas;
+import android.graphics.Paint;
 import android.graphics.PixelFormat;
+import android.graphics.RectF;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
+import android.os.Bundle;
 import android.os.IBinder;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -20,9 +24,11 @@ import android.view.View;
 import android.view.ViewConfiguration;
 import android.view.ViewGroup;
 import android.view.WindowManager;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.TextView;
 import android.widget.Toast;
 import android.webkit.WebView;
 import android.webkit.WebSettings;
@@ -67,6 +73,16 @@ public class FloatingWindowGFG extends Service {
 	 private WebView webView;
 	 private int originalMargin = 20; // in dp, matching the XML layout
 	 private int reducedMargin = 2;   // minimal margin when not dragging
+	 // Resize by the bottom right corner: a handle shown with the drag margins (Material 3 drag handle: a 4dp
+	 // stroke, 6dp while dragged, a 48dp touch area). The size goes to floating_width_v2/floating_height_v2.
+	 private static final int RESIZE_HANDLE_DP = 48;
+	 private static final int MIN_SIZE_DP = 150;
+	 private ResizeHandleView resizeHandle;
+	 private TextView resizeSizeLabel;
+	 private boolean resizing = false;
+
+	 // the new size in dp, when a resize ends: QZ saves it (homeform.cpp)
+	 private static native void nativeOnFloatingResized(int widthDp, int heightDp);
 
          // Retrieve the user preference node for the package com.mycompany
          SharedPreferences sharedPreferences;
@@ -198,6 +214,7 @@ public class FloatingWindowGFG extends Service {
 		  // The ViewGroup that inflates the floating_layout.xml is
 		  // added to the WindowManager with all the parameters
 		  windowManager.addView(floatView, floatWindowLayoutParam);
+		  addResizeHandle();
 
 
 		  // Another feature of the floating window is, the window is movable.
@@ -484,6 +501,180 @@ public class FloatingWindowGFG extends Service {
 	             + floatWindowLayoutParam.height + " at " + floatWindowLayoutParam.x + "," + floatWindowLayoutParam.y);
 	 }
 
+	 // The resize handle over the bottom right corner of the page, and the size shown while it is dragged
+	 private void addResizeHandle() {
+	     resizeHandle = new ResizeHandleView(this);
+	     ConstraintLayout.LayoutParams handleParams = new ConstraintLayout.LayoutParams(dpToPx(RESIZE_HANDLE_DP),
+	             dpToPx(RESIZE_HANDLE_DP));
+	     handleParams.endToEnd = ConstraintLayout.LayoutParams.PARENT_ID;
+	     handleParams.bottomToBottom = ConstraintLayout.LayoutParams.PARENT_ID;
+	     floatView.addView(resizeHandle, handleParams);
+
+	     resizeSizeLabel = new TextView(this);
+	     resizeSizeLabel.setTextColor(0xFFFFFFFF);
+	     resizeSizeLabel.setTextSize(14);
+	     resizeSizeLabel.setPadding(dpToPx(12), dpToPx(6), dpToPx(12), dpToPx(6));
+	     GradientDrawable labelBackground = new GradientDrawable();
+	     labelBackground.setColor(0xEB202124);
+	     labelBackground.setCornerRadius(dpToPx(16));
+	     resizeSizeLabel.setBackground(labelBackground);
+	     resizeSizeLabel.setVisibility(View.GONE);
+	     ConstraintLayout.LayoutParams labelParams = new ConstraintLayout.LayoutParams(
+	             ConstraintLayout.LayoutParams.WRAP_CONTENT, ConstraintLayout.LayoutParams.WRAP_CONTENT);
+	     labelParams.startToStart = ConstraintLayout.LayoutParams.PARENT_ID;
+	     labelParams.endToEnd = ConstraintLayout.LayoutParams.PARENT_ID;
+	     labelParams.topToTop = ConstraintLayout.LayoutParams.PARENT_ID;
+	     labelParams.topMargin = dpToPx(4);
+	     floatView.addView(resizeSizeLabel, labelParams);
+	 }
+
+	 // The screen in dp: the largest size the window can take
+	 private int screenWidthDp() {
+	     DisplayMetrics displayMetrics = getResources().getDisplayMetrics();
+	     return (int) (displayMetrics.widthPixels / displayMetrics.density);
+	 }
+
+	 private int screenHeightDp() {
+	     DisplayMetrics displayMetrics = getResources().getDisplayMetrics();
+	     return (int) (displayMetrics.heightPixels / displayMetrics.density);
+	 }
+
+	 // A new size in dp for the window: within MIN_SIZE_DP and the screen; the horizontal window takes the width
+	 // only (its height follows the bar and the open panel). The top left corner stays where it is.
+	 private void applyResize(int widthDp, int heightDp) {
+	     FloatingHandler._width = Math.max(MIN_SIZE_DP, Math.min(widthDp, screenWidthDp()));
+	     if (!horizontalLayout) {
+	         FloatingHandler._height = Math.max(MIN_SIZE_DP, Math.min(heightDp, screenHeightDp()));
+	     }
+	     floatWindowLayoutParam.width = currentWidth();
+	     floatWindowLayoutParam.height = currentHeight();
+	     keepInsideScreen();
+	     windowManager.updateViewLayout(floatView, floatWindowLayoutParam);
+	     updateSizeLabel(FloatingHandler._width, FloatingHandler._height);
+	 }
+
+	 private void updateSizeLabel(int widthDp, int heightDp) {
+	     resizeSizeLabel.setText(horizontalLayout ? widthDp + " dp" : widthDp + " × " + heightDp + " dp");
+	 }
+
+	 private class ResizeHandleView extends View {
+	     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+	     private final RectF arc = new RectF();
+	     private float startRawX;
+	     private float startRawY;
+	     private int startWidthDp;
+	     private int startHeightDp;
+	     private boolean moved;
+
+	     ResizeHandleView(Context context) {
+	         super(context);
+	         paint.setStyle(Paint.Style.STROKE);
+	         paint.setStrokeCap(Paint.Cap.ROUND);
+	         setContentDescription(FloatingHandler._resizeLabel);
+	     }
+
+	     @Override
+	     protected void onDraw(Canvas canvas) {
+	         // only with the drag margins: at rest the corner of the page shows as before
+	         if (!isDraggingEnabled && !resizing) {
+	             return;
+	         }
+	         float density = getResources().getDisplayMetrics().density;
+	         // modern: onSurfaceVariant, primary while dragged; classic: white, its button blue while dragged
+	         paint.setColor(resizing ? (modernLook ? 0xFFA8C7FA : 0xFF4C70BF) : (modernLook ? 0xFFC4C7C5 : 0xFFFFFFFF));
+	         paint.setStrokeWidth((resizing ? 6 : 4) * density);
+	         // a quarter of a circle in the margin, around the corner of the page
+	         float radius = 14 * density;
+	         float inset = 8 * density;
+	         float cx = getWidth() - inset - radius;
+	         float cy = getHeight() - inset - radius;
+	         arc.set(cx - radius, cy - radius, cx + radius, cy + radius);
+	         canvas.drawArc(arc, 0, 90, false, paint);
+	     }
+
+	     @Override
+	     public boolean onTouchEvent(MotionEvent event) {
+	         switch (event.getActionMasked()) {
+	             case MotionEvent.ACTION_DOWN:
+	                 // at rest the touch goes to the page under the handle
+	                 if (!isDraggingEnabled) {
+	                     return false;
+	                 }
+	                 resizing = true;
+	                 moved = false;
+	                 // the margins stay while the handle is held
+	                 if (paddingTimeoutRunnable != null) {
+	                     handler.removeCallbacks(paddingTimeoutRunnable);
+	                 }
+	                 startRawX = event.getRawX();
+	                 startRawY = event.getRawY();
+	                 // from the size on the screen: a size bigger than this screen (set for the other orientation)
+	                 // is not saved by a touch that does not move
+	                 startWidthDp = Math.min(FloatingHandler._width, screenWidthDp());
+	                 startHeightDp = Math.min(FloatingHandler._height, screenHeightDp());
+	                 updateSizeLabel(startWidthDp, startHeightDp);
+	                 resizeSizeLabel.setVisibility(View.VISIBLE);
+	                 invalidate();
+	                 return true;
+	             case MotionEvent.ACTION_MOVE:
+	                 if (resizing) {
+	                     moved = true;
+	                     float density = getResources().getDisplayMetrics().density;
+	                     applyResize(startWidthDp + Math.round((event.getRawX() - startRawX) / density),
+	                             startHeightDp + Math.round((event.getRawY() - startRawY) / density));
+	                 }
+	                 return resizing;
+	             case MotionEvent.ACTION_UP:
+	             case MotionEvent.ACTION_CANCEL:
+	                 if (!resizing) {
+	                     return false;
+	                 }
+	                 resizing = false;
+	                 resizeSizeLabel.setVisibility(View.GONE);
+	                 enableDraggingTemporarily();
+	                 invalidate();
+	                 if (moved) {
+	                     saveSize(startWidthDp, startHeightDp);
+	                 }
+	                 return true;
+	         }
+	         return resizing;
+	     }
+
+	     // TalkBack: Larger and Smaller window, by a tenth of the size, as actions of the handle
+	     @Override
+	     public void onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo info) {
+	         super.onInitializeAccessibilityNodeInfo(info);
+	         info.addAction(new AccessibilityNodeInfo.AccessibilityAction(AccessibilityNodeInfo.ACTION_EXPAND,
+	                 FloatingHandler._largerLabel));
+	         info.addAction(new AccessibilityNodeInfo.AccessibilityAction(AccessibilityNodeInfo.ACTION_COLLAPSE,
+	                 FloatingHandler._smallerLabel));
+	     }
+
+	     @Override
+	     public boolean performAccessibilityAction(int action, Bundle arguments) {
+	         if (action == AccessibilityNodeInfo.ACTION_EXPAND || action == AccessibilityNodeInfo.ACTION_COLLAPSE) {
+	             int oldWidth = Math.min(FloatingHandler._width, screenWidthDp());
+	             int oldHeight = Math.min(FloatingHandler._height, screenHeightDp());
+	             float factor = action == AccessibilityNodeInfo.ACTION_EXPAND ? 1.1f : 1 / 1.1f;
+	             applyResize(Math.round(oldWidth * factor), Math.round(oldHeight * factor));
+	             saveSize(oldWidth, oldHeight);
+	             announceForAccessibility(resizeSizeLabel.getText());
+	             return true;
+	         }
+	         return super.performAccessibilityAction(action, arguments);
+	     }
+	 }
+
+	 // QZ saves the new size, so the settings show it and the next window opens with it
+	 private void saveSize(int oldWidthDp, int oldHeightDp) {
+	     if (FloatingHandler._width == oldWidthDp && FloatingHandler._height == oldHeightDp) {
+	         return;
+	     }
+	     QLog.d("QZ", "Floating window resized to " + FloatingHandler._width + "x" + FloatingHandler._height + " dp");
+	     nativeOnFloatingResized(FloatingHandler._width, FloatingHandler._height);
+	 }
+
 	 // Method to set WebView margin dynamically
 	 private void setWebViewMargin(int marginDp) {
 	     currentMarginDp = marginDp;
@@ -509,8 +700,12 @@ public class FloatingWindowGFG extends Service {
 	         floatWindowLayoutParam.height = currentHeight();
 	         windowManager.updateViewLayout(floatView, floatWindowLayoutParam);
 	     }
+	     // the handle shows with the drag margins only
+	     if (resizeHandle != null) {
+	         resizeHandle.invalidate();
+	     }
 	 }
-	 
+
 	 // JavaScript interface class
 	 public class WebAppInterface {
 	     @JavascriptInterface
