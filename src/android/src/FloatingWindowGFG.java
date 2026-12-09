@@ -688,22 +688,24 @@ public class FloatingWindowGFG extends Service {
 	         return resizing;
 	     }
 
-	     // TalkBack: Larger and Smaller window, by a tenth of the size, as actions of the handle
+	     // TalkBack: Larger and Smaller window, by a tenth of the size, as actions of the handle. Custom actions,
+	     // not ACTION_EXPAND/COLLAPSE: for those TalkBack shows its own names (Expand, Collapse) instead of these
+	     // labels and reads the handle as "collapsed"
 	     @Override
 	     public void onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo info) {
 	         super.onInitializeAccessibilityNodeInfo(info);
-	         info.addAction(new AccessibilityNodeInfo.AccessibilityAction(AccessibilityNodeInfo.ACTION_EXPAND,
+	         info.addAction(new AccessibilityNodeInfo.AccessibilityAction(R.id.floating_resize_larger,
 	                 FloatingHandler._largerLabel));
-	         info.addAction(new AccessibilityNodeInfo.AccessibilityAction(AccessibilityNodeInfo.ACTION_COLLAPSE,
+	         info.addAction(new AccessibilityNodeInfo.AccessibilityAction(R.id.floating_resize_smaller,
 	                 FloatingHandler._smallerLabel));
 	     }
 
 	     @Override
 	     public boolean performAccessibilityAction(int action, Bundle arguments) {
-	         if (action == AccessibilityNodeInfo.ACTION_EXPAND || action == AccessibilityNodeInfo.ACTION_COLLAPSE) {
+	         if (action == R.id.floating_resize_larger || action == R.id.floating_resize_smaller) {
 	             int oldWidth = Math.min(FloatingHandler._width, screenWidthDp());
 	             int oldHeight = Math.min(FloatingHandler._height, screenHeightDp());
-	             float factor = action == AccessibilityNodeInfo.ACTION_EXPAND ? 1.1f : 1 / 1.1f;
+	             float factor = action == R.id.floating_resize_larger ? 1.1f : 1 / 1.1f;
 	             applyResize(Math.round(oldWidth * factor), Math.round(oldHeight * factor));
 	             saveSize(oldWidth, oldHeight);
 	             // without the "×" of the label, that TalkBack reads as "times"
