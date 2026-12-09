@@ -7469,11 +7469,11 @@ Please enter it below:</source>
     </message>
     <message>
         <source>Android Only: width of the floating window in dp (density-independent pixels). Default is 370.</source>
-        <translation>เฉพาะ Android: ความกว้างของ​หน้าต่างลอย หน่วยเป็น dp (พิกเซลที่ไม่ขึ้นกับความหนาแน่น) ค่าเริ่มต้น: 370</translation>
+        <translation>เฉพาะ Android: ความกว้างของหน้าต่างลอย หน่วยเป็น dp (พิกเซลที่ไม่ขึ้นกับความหนาแน่น) ค่าเริ่มต้น: 370</translation>
     </message>
     <message>
         <source>Android Only: height of the floating window in dp (density-independent pixels). Default is 210.</source>
-        <translation>เฉพาะ Android: ความสูงของ​หน้าต่างลอย หน่วยเป็น dp (พิกเซลที่ไม่ขึ้นกับความหนาแน่น) ค่าเริ่มต้น: 210</translation>
+        <translation>เฉพาะ Android: ความสูงของหน้าต่างลอย หน่วยเป็น dp (พิกเซลที่ไม่ขึ้นกับความหนาแน่น) ค่าเริ่มต้น: 210</translation>
     </message>
     <message>
         <source>Strava Treadmill Tag</source>

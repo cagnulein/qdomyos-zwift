@@ -2303,8 +2303,8 @@ void homeform::startModernForNewInstall() {
 // The Android floating window is sized in dp by floating_width_v2/floating_height_v2. The old floating_width and
 // floating_height are physical pixels, and stay as they are for older versions. Once, for each new key that is not
 // saved yet: an old value changed by the user becomes the same size on this screen in dp (value / density), an old
-// value left at its default gives the new default. A new key already saved (a downgrade and upgrade, an imported
-// profile) is never overwritten
+// value left at its default gives the new default. A new key already saved (a downgrade and upgrade, a profile with
+// the new keys) is never overwritten; loadSettings() removes it only for a profile saved by an older version
 void homeform::migrateFloatingSize() {
 #ifdef Q_OS_ANDROID
     QSettings settings;
@@ -2327,7 +2327,7 @@ void homeform::migrateFloatingSize() {
         env->ExceptionClear();
     }
     if (density <= 0) {
-        // not known: try again at the next start rather than guess
+        // not known (not expected on Android): no conversion, the new keys keep their defaults
         qDebug() << "floating window size: no display density, not converted";
         return;
     }
@@ -13530,7 +13530,25 @@ void homeform::loadSettings(const QUrl &filename) {
             }
         }
     }
-    
+#ifdef Q_OS_ANDROID
+    // A profile saved by a version without the floating window size in dp has only the old size in pixels: the
+    // size of that profile, converted as at the first start, rather than the size kept from the profile before
+    bool convertSize = false;
+    if (settings2Load.contains(QZSettings::floating_width) && !settings2Load.contains(QZSettings::floating_width_v2)) {
+        settings.remove(QZSettings::floating_width_v2);
+        convertSize = true;
+    }
+    if (settings2Load.contains(QZSettings::floating_height) &&
+        !settings2Load.contains(QZSettings::floating_height_v2)) {
+        settings.remove(QZSettings::floating_height_v2);
+        convertSize = true;
+    }
+    if (convertSize) {
+        settings.sync();
+        migrateFloatingSize();
+    }
+#endif
+
     // Emit signal when settings are loaded as they might contain user profile changes
     if (homeform::singleton()) {
         emit homeform::singleton()->userProfileChanged();

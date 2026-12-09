@@ -49,6 +49,10 @@ public class FloatingWindowGFG extends Service {
 	 private boolean isDraggingEnabled = false;
 	 private boolean isExpanded = false;
 	 private int expandedExtra = 0;
+	 // the screen size the window was last fitted to (onCreate, onConfigurationChanged)
+	 private int screenWidthPx = 0;
+	 private int screenHeightPx = 0;
+	 private int screenDensityDpi = 0;
 	 // The horizontal layout (hfloating.htm) sizes the window from its bar, in dp, not from the height setting:
 	 // a fixed height left a black area above the bar, or cut it, depending on the page and the screen.
 	 private boolean horizontalLayout = false;
@@ -187,6 +191,9 @@ public class FloatingWindowGFG extends Service {
                   // The window can be taller than when its position was saved, or the screen smaller (rotated,
                   // folded): kept inside it, without saving the position, so it goes back there when it fits
                   keepInsideScreen();
+                  screenWidthPx = getResources().getDisplayMetrics().widthPixels;
+                  screenHeightPx = getResources().getDisplayMetrics().heightPixels;
+                  screenDensityDpi = getResources().getDisplayMetrics().densityDpi;
 
 		  // The ViewGroup that inflates the floating_layout.xml is
 		  // added to the WindowManager with all the parameters
@@ -436,6 +443,16 @@ public class FloatingWindowGFG extends Service {
 	     if (floatView == null || !floatView.isAttachedToWindow()) {
 	         return;
 	     }
+	     // only a new screen size or density: a change of theme, font or language keeps the window where it is (an
+	     // open panel of the horizontal window has moved it from the saved position)
+	     DisplayMetrics displayMetrics = getResources().getDisplayMetrics();
+	     if (displayMetrics.widthPixels == screenWidthPx && displayMetrics.heightPixels == screenHeightPx
+	             && displayMetrics.densityDpi == screenDensityDpi) {
+	         return;
+	     }
+	     screenWidthPx = displayMetrics.widthPixels;
+	     screenHeightPx = displayMetrics.heightPixels;
+	     screenDensityDpi = displayMetrics.densityDpi;
 	     floatWindowLayoutParam.x = sharedPreferences.getInt(PREF_NAME_X, 0);
 	     // the saved y is the horizontal window at rest; while the drag margins show it stays moved up by them
 	     int restY = sharedPreferences.getInt(PREF_NAME_Y, 0);
