@@ -6919,6 +6919,14 @@ Please enter it below:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Send distance on virtual treadmill</source>
+        <translation>Gửi quãng đường trên máy chạy bộ ảo</translation>
+    </message>
+    <message>
+        <source>Enabled by default. Disable if an app such as Peloton reports incorrect distance after a Bluetooth reconnect. This lets the app calculate distance from speed instead. QZ still records distance. Restart QZ after changing this setting.</source>
+        <translation>Được bật theo mặc định. Tắt nếu ứng dụng như Peloton báo quãng đường không chính xác sau khi kết nối lại Bluetooth. Khi đó ứng dụng có thể tính quãng đường dựa trên tốc độ. QZ vẫn ghi lại quãng đường. Khởi động lại QZ sau khi thay đổi cài đặt này.</translation>
+    </message>
+    <message>
         <source>Treadmill as a Bike</source>
         <translation type="unfinished"></translation>
     </message>

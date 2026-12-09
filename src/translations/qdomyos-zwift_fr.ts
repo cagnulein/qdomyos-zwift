@@ -7453,6 +7453,14 @@ Veuillez le saisir ci-dessous :</translation>
         <translation>Options de tapis de course</translation>
     </message>
     <message>
+        <source>Send distance on virtual treadmill</source>
+        <translation>Envoyer la distance sur le tapis de course virtuel</translation>
+    </message>
+    <message>
+        <source>Enabled by default. Disable if an app such as Peloton reports incorrect distance after a Bluetooth reconnect. This lets the app calculate distance from speed instead. QZ still records distance. Restart QZ after changing this setting.</source>
+        <translation>Activé par défaut. Désactivez cette option si une application comme Peloton indique une distance incorrecte après une reconnexion Bluetooth. L’application peut alors calculer la distance à partir de la vitesse. QZ continue d’enregistrer la distance. Redémarrez QZ après avoir modifié ce réglage.</translation>
+    </message>
+    <message>
         <source>Treadmill as a Bike</source>
         <translation>Tapis roulant comme un vélo</translation>
     </message>

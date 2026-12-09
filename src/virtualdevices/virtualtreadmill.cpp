@@ -66,7 +66,9 @@ virtualtreadmill::virtualtreadmill(bluetoothdevice *t, bool noHeartService) {
         return;
     notif2AD9 = new CharacteristicNotifier2AD9(t, this);
     notif2AD2 = new CharacteristicNotifier2AD2(t, this);
-    notif2ACD = new CharacteristicNotifier2ACD(t, this);
+    const bool sendDistance = settings.value(QZSettings::virtual_treadmill_send_distance,
+                                             QZSettings::default_virtual_treadmill_send_distance).toBool();
+    notif2ACD = new CharacteristicNotifier2ACD(t, this, sendDistance);
     notif2A53 = new CharacteristicNotifier2A53(t, this, garminFootPod());
     notif2A37 = new CharacteristicNotifier2A37(t, this);
     writeP2AD9 = new CharacteristicWriteProcessor2AD9(bikeResistanceGain, bikeResistanceOffset, t, notif2AD9, this);
@@ -86,7 +88,7 @@ virtualtreadmill::virtualtreadmill(bluetoothdevice *t, bool noHeartService) {
         // Use the existing "Heart Rate service outside FTMS" switch on the
         // native Swift treadmill, just as on the Qt BLE and virtual-bike paths.
         // Default noHeartService=false keeps the standalone HR service.
-        h->virtualtreadmill_zwift_ios(garmin_bluetooth_compatibility, bike_cadence_sensor, noHeartService);
+        h->virtualtreadmill_zwift_ios(garmin_bluetooth_compatibility, bike_cadence_sensor, noHeartService, sendDistance);
         if (forwardControlPointWrites)
             h->virtualtreadmill_enableControlPointForwarding(control.speedRange, control.inclineRange);
     } else
@@ -247,6 +249,9 @@ virtualtreadmill::virtualtreadmill(bluetoothdevice *t, bool noHeartService) {
                 if (bike_cadence_sensor)
                     value[0] = 0x0c;
             }
+            // Preserve legacy feature bytes with the default enabled; clear only the optional distance bit.
+            if (ftmsTreadmillEnable() && !sendDistance)
+                value[0] = static_cast<char>(static_cast<uint8_t>(value.at(0)) & 0xfb);
             charData.setValue(value);
             charData.setProperties(QLowEnergyCharacteristic::Read);
 

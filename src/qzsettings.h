@@ -3606,6 +3606,9 @@ class QZSettings {
     static const QString proform_treadmill_generic;
     static constexpr bool default_proform_treadmill_generic = false;
 
+    static const QString virtual_treadmill_send_distance;
+    static constexpr bool default_virtual_treadmill_send_distance = true;
+
     /**
      * @brief Write the QSettings values using the constants from this namespace.
      * @param showDefaults Optionally indicates if the default should be shown with the key.

@@ -7177,6 +7177,14 @@ Wprowadź go poniżej:</translation>
         <translation>Opcje bieżni</translation>
     </message>
     <message>
+        <source>Send distance on virtual treadmill</source>
+        <translation>Wysyłaj dystans na wirtualnej bieżni</translation>
+    </message>
+    <message>
+        <source>Enabled by default. Disable if an app such as Peloton reports incorrect distance after a Bluetooth reconnect. This lets the app calculate distance from speed instead. QZ still records distance. Restart QZ after changing this setting.</source>
+        <translation>Domyślnie włączone. Wyłącz, jeśli aplikacja taka jak Peloton podaje nieprawidłowy dystans po ponownym połączeniu Bluetooth. Pozwala to aplikacji obliczać dystans na podstawie prędkości. QZ nadal rejestruje dystans. Uruchom ponownie QZ po zmianie tego ustawienia.</translation>
+    </message>
+    <message>
         <source>Treadmill as a Bike</source>
         <translation>Bieżnia jako rower</translation>
     </message>

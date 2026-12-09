@@ -6919,6 +6919,14 @@ Please enter it below:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Send distance on virtual treadmill</source>
+        <translation>Trimite distanța pe banda de alergare virtuală</translation>
+    </message>
+    <message>
+        <source>Enabled by default. Disable if an app such as Peloton reports incorrect distance after a Bluetooth reconnect. This lets the app calculate distance from speed instead. QZ still records distance. Restart QZ after changing this setting.</source>
+        <translation>Activat implicit. Dezactivați dacă o aplicație precum Peloton raportează o distanță incorectă după reconectarea prin Bluetooth. Astfel, aplicația poate calcula distanța pe baza vitezei. QZ continuă să înregistreze distanța. Reporniți QZ după modificarea acestei setări.</translation>
+    </message>
+    <message>
         <source>Treadmill as a Bike</source>
         <translation type="unfinished"></translation>
     </message>

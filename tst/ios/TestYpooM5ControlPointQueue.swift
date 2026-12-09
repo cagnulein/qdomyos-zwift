@@ -5,7 +5,36 @@ import Foundation
 @main
 struct TestYpooM5ControlPointQueue {
     static func main() {
-        precondition(forwardedTreadmillFTMSFeatures[4] == 0x03) // Speed and incline target support.
+        for forward in [false, true] {
+            for send in [false, true] {
+                let features = virtualTreadmillFTMSFeatures(forwardControl: forward, sendDistance: send)
+                let legacy: [UInt8] = forward ? [0x0d, 0x14, 0, 0, 0x03, 0, 0, 0] : [0x83, 0x14, 0, 0, 0x0c, 0xe0, 0, 0]
+                var expected = legacy
+                if !send { expected[0] &= 0xfb }
+                precondition(features == Data(expected))
+            }
+        }
+        // Both FTMS packet layouts omit the distance field, including after reconnect.
+        for distance: UInt64 in [2720, 3710] {
+            let legacy = encodeVirtualTreadmillData(speed: 500, inclination: 20, heartRate: 80,
+                                                    elapsed: 1800, distanceMeters: distance, includeAverageSpeed: false, sendDistance: false)
+            precondition(legacy == Data([0x08, 0x05, 0xf4, 0x01, 20, 0, 20, 0, 80, 0x08, 0x07]))
+            let modern = encodeVirtualTreadmillData(speed: 500, inclination: 20, heartRate: 80,
+                                                    elapsed: 1800, distanceMeters: distance, includeAverageSpeed: true, sendDistance: false)
+            let average = UInt16(Double(distance) * 3.6 / 1800 * 100)
+            precondition(modern == Data([0x0a, 0x05, 0xf4, 0x01, UInt8(average & 0xff),
+                                         UInt8(average >> 8), 20, 0, 20, 0, 80, 0x08, 0x07]))
+            for includeAverage in [false, true] {
+                let withDistance = encodeVirtualTreadmillData(speed: 500, inclination: 20, heartRate: 80,
+                    elapsed: 1800, distanceMeters: distance, includeAverageSpeed: includeAverage)
+                var expected = includeAverage ? modern : legacy
+                expected[0] |= 0x04
+                let offset = includeAverage ? 6 : 4
+                expected.insert(contentsOf: [UInt8(distance & 0xff), UInt8((distance >> 8) & 0xff),
+                    UInt8((distance >> 16) & 0xff)], at: offset)
+                precondition(withDistance == expected)
+            }
+        }
         // Keep the Objective-C selector used by lockscreen.mm aligned with Swift.
         let forwarding = #selector(virtualtreadmill_zwift.enableControlPointForwarding(speedRange:inclineRange:))
         precondition(NSStringFromSelector(forwarding) == "enableControlPointForwardingWithSpeedRange:inclineRange:")

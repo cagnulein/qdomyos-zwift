@@ -6195,6 +6195,14 @@ Consentire a QZ di modificare questo valore?
         <translation>Opzioni tapis roulant</translation>
     </message>
     <message>
+        <source>Send distance on virtual treadmill</source>
+        <translation>Invia la distanza sul tapis roulant virtuale</translation>
+    </message>
+    <message>
+        <source>Enabled by default. Disable if an app such as Peloton reports incorrect distance after a Bluetooth reconnect. This lets the app calculate distance from speed instead. QZ still records distance. Restart QZ after changing this setting.</source>
+        <translation>Attivo per impostazione predefinita. Disattivalo se un'app come Peloton mostra una distanza errata dopo una riconnessione Bluetooth. In questo modo l'app può calcolare la distanza dalla velocità. QZ continua a registrare la distanza. Riavvia QZ dopo aver modificato questa impostazione.</translation>
+    </message>
+    <message>
         <source>Treadmill as a Bike</source>
         <translation>Tapis roulant come bici</translation>
     </message>
