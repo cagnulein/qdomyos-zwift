@@ -224,8 +224,7 @@ import AndroidStatusBar 1.0
 
         function resetSection(section) {
             var list = changedIn(section)
-            for (var i = 0; i < list.length; i++)
-                resetEntry(list[i])
+            reopenFloatingIf(resetEntries(list))
             showResetDone(qsTr("Settings reset: %1").arg(list.length))
         }
 
@@ -1230,7 +1229,8 @@ import AndroidStatusBar 1.0
         }
 
         // A reset writes the default and does what the control of the setting does besides
-        // storing the value
+        // storing the value. It returns true for a key the open floating window reads only when
+        // it opens: the caller reopens the window once, after all the keys of the reset
         function writeDefault(key, type, value) {
             if (type === "boolean")
                 value = !!value
@@ -1261,11 +1261,9 @@ import AndroidStatusBar 1.0
                 rootItem.setAppLanguage(value)
             else if (key === "heart_rate_belt_name")
                 rootItem.reconnectHeartRateBelt(value)
-            // The open floating window reads these only when it opens: the store already has the
-            // default (setValue above), so it is reopened as on the OK of the field
             else if (key === "floatingwindow_type" || key === "floating_width_v2" ||
                      key === "floating_height_v2" || key === "floating_transparency")
-                window.floatingRestyle()
+                return true
             // The Wahoo Options page stores the circumference of the wheel picked: the default
             // wheel goes back with the default circumference, or the gears keep the old one
             else if (key === "gear_wheel_size")
@@ -1278,8 +1276,10 @@ import AndroidStatusBar 1.0
             }
         }
 
-        // The restart is asked for as the catalog says (restartRequired), not for every setting
+        // The restart is asked for as the catalog says (restartRequired), not for every setting.
+        // It returns true when the open floating window has to be reopened (writeDefault)
         function resetEntry(entry) {
+            var reopen = false
             if (entry.catalogKind === "virtual") {
                 // A model picker goes back by its switches: it has no value of its own
                 for (var o = 0; entry.options && o < entry.options.length; o++) {
@@ -1288,22 +1288,37 @@ import AndroidStatusBar 1.0
                         writeDefault(key, "boolean", settingDefaults[key])
                 }
             } else {
-                writeDefault(entry.key, entry.type, entry.defaultValue)
+                reopen = writeDefault(entry.key, entry.type, entry.defaultValue) === true
             }
             if (entry.restartRequired)
                 window.settings_restart_to_apply = true
+            return reopen
+        }
+
+        function resetEntries(list) {
+            var reopen = false
+            for (var i = 0; i < list.length; i++)
+                if (resetEntry(list[i]))
+                    reopen = true
+            return reopen
+        }
+
+        // The store already has the defaults (setValue in writeDefault), so the open window is
+        // reopened as on the OK of the field; once for a reset of several of its keys
+        function reopenFloatingIf(reopen) {
+            if (reopen)
+                window.floatingRestyle()
         }
 
         function resetSetting(entry) {
-            resetEntry(entry)
+            reopenFloatingIf(resetEntry(entry))
             showResetDone(qsTr("Setting reset"))
         }
 
         // The settings listed now: with a text in the search field, only the ones it matches
         function resetListedSettings() {
             var list = filteredSettings
-            for (var i = 0; i < list.length; i++)
-                resetEntry(list[i])
+            reopenFloatingIf(resetEntries(list))
             showResetDone(qsTr("Settings reset: %1").arg(list.length))
         }
 
