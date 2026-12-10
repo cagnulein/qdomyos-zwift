@@ -2209,6 +2209,8 @@ class QZSettings {
     static constexpr bool default_proform_rower_sport_rl = false;
     static const QString proform_rower_750r;
     static constexpr bool default_proform_rower_750r = false;
+    static const QString proform_rower_sport_rl_pfrw48120;
+    static constexpr bool default_proform_rower_sport_rl_pfrw48120 = false;
 
     static const QString strava_date_prefix;
     static constexpr bool default_strava_date_prefix = false;
