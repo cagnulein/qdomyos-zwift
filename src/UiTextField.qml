@@ -19,7 +19,16 @@ T.TextField {
     readonly property int modernInset: modern ? 6 : 0
     // The placeholder as drawn: a narrow field can show a shorter one ("–" for "None")
     // while placeholderText, which the screen reader reads, keeps the word
-    property string shownPlaceholder: placeholderText
+    property string shownPlaceholder: passwordName !== "" ? "" : placeholderText
+    // The name of a password field for the screen reader. Qt drops Accessible.name of a password field
+    // (QQuickAccessibleAttached::name(), qquickaccessibleattached_p.h:120 v5.15.2, the same in Qt 6), and the
+    // iOS plugin makes no element of an item with no name, value and description (quiview_accessibility.mm:16):
+    // an empty password field was not there for VoiceOver, the double tap opened no keyboard. The TextField
+    // gives its placeholder as the description (qquicktextfield.cpp:552 v5.15.2; an Accessible.description set
+    // here is overwritten by it in componentComplete): passwordName becomes the placeholder, not drawn.
+    // VoiceOver reads it as the hint, TalkBack reads the description when the name is empty
+    property string passwordName: ""
+    placeholderText: passwordName
     // A field for a long free text - an e-mail, a login, a password, an address (set by
     // SettingsTextField and SettingsFormatField "ip"/"host"). In a settings row of the modern look
     // (UiSettingsRow) it goes under the label, across the row (the rows put its text from the left

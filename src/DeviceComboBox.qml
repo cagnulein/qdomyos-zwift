@@ -41,6 +41,13 @@ ValueComboBox {
         }
         currentIndex = current
         measureItems()
+        // UiComboBox may take its selectedItem before this (two handlers of aboutToShow): set again
+        selectedItem = current
+    }
+
+    // the row of the value (fill), not by the shown text: the rows have the signal after the name
+    function shownIndex() {
+        return currentIndex
     }
 
     function addNewDevices() {

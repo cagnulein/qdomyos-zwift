@@ -1331,6 +1331,7 @@ Page {
                         onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
                         Accessible.role: Accessible.EditableText
                         Accessible.name: qsTr("Zwift password")
+                        passwordName: qsTr("Zwift password")
                     }
 
                     Item {

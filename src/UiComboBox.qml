@@ -53,6 +53,38 @@ T.ComboBox {
         // itself already reads its name and value. None of these boxes is editable
         if (!control.editable && control.contentItem)
             control.contentItem.Accessible.ignored = true
+        // VoiceOver: Qt 5.15 gives a combo box no press action (QAccessibleQuickItem::actionNames()),
+        // so accessibilityActivate said NO and VoiceOver touched the middle of the box - on a box
+        // near the edge of the page that touch missed it and the list did not open. With the press
+        // action a double tap opens the list. iOS only: on Android a TalkBack double tap on the box
+        // already opens it, and the press action would route it another way. Connected here, not
+        // with Accessible.onPressAction, as a handler declared in QML would give the action on
+        // every platform
+        if (Qt.platform.os === "ios")
+            control.Accessible.pressAction.connect(function() {
+                // Qt 5.15 does not tell VoiceOver a disabled box (no disabled state), so the action
+                // checks it itself; on an open list a double tap closes it, as a touch on the box does
+                if (!control.enabled)
+                    return
+                if (control.popup.visible)
+                    control.popup.close()
+                else
+                    control.popup.open()
+            })
+    }
+
+    // Screen reader: the item of the shown value, set when the list opens; its item is selected and
+    // VoiceOver starts on it in the open list (libqios, qtbase-qz-a11y-dialog-focus.patch). -1 - none
+    property int selectedItem: -1
+    // The item showing the value: by the shown text, not currentIndex - a list bound to savedText
+    // (ValueComboBox) shows the saved value and leaves currentIndex at 0, the first item.
+    // DeviceComboBox gives its own: its rows have the signal after the name
+    function shownIndex() {
+        for (var i = 0; i < control.count; ++i) {
+            if (control.labelFor(control.textAt(i)) === control.displayText)
+                return i
+        }
+        return -1
     }
 
     // Width of the widest item, measured when the list opens (#5236)
@@ -114,6 +146,7 @@ T.ComboBox {
         target: control.popup
         function onAboutToShow() {
             control.measureItems()
+            control.selectedItem = control.shownIndex()
         }
     }
 
@@ -152,6 +185,10 @@ T.ComboBox {
         // window. The name is set from the text too, as in the menus of the workout history
         Accessible.name: text
         Accessible.onPressAction: clicked()
+        // Screen reader: the item of the shown value is selected, VoiceOver starts on it in the
+        // open list (see selectedItem). Qt 5.15 does not give VoiceOver the selected trait, so
+        // VoiceOver does not say it
+        Accessible.selected: index === control.selectedItem
         Material.foreground: control.modern ? (control.currentIndex === index ? window.ui.accent : window.ui.textMain)
                                             : control.currentIndex === index ? ListView.view.contentItem.Material.accent : ListView.view.contentItem.Material.foreground
         highlighted: control.highlightedIndex === index

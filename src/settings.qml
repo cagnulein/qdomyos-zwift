@@ -9997,6 +9997,7 @@ import AndroidStatusBar 1.0
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
                             Accessible.role: Accessible.EditableText
                             Accessible.name: qsTr("Password")
+                            passwordName: qsTr("Password")
                         }
                         UiButton {
                             id: okPelotonPasswordButton
@@ -10385,6 +10386,7 @@ import AndroidStatusBar 1.0
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
                             Accessible.role: Accessible.EditableText
                             Accessible.name: qsTr("PZP Password")
+                            passwordName: qsTr("PZP Password")
                         }
                         UiButton {
                             id: okPZPPasswordButton
@@ -10977,6 +10979,7 @@ import AndroidStatusBar 1.0
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
                             Accessible.role: Accessible.EditableText
                             Accessible.name: qsTr("Password")
+                            passwordName: qsTr("Password")
                         }
                         UiButton {
                             id: okZwiftPasswordButton
@@ -11571,6 +11574,7 @@ import AndroidStatusBar 1.0
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
                             Accessible.role: Accessible.EditableText
                             Accessible.name: qsTr("Garmin Password")
+                            passwordName: qsTr("Garmin Password")
                         }
                         UiButton {
                             text: qsTr("OK")
@@ -15069,6 +15073,7 @@ import AndroidStatusBar 1.0
                                 SettingsTextField {
                                     id: lifeFitnessPasswordTextField
                                     Accessible.name: qsTr("Life Fitness password")
+                                    passwordName: qsTr("Life Fitness password")
                                     savedText: settings.life_fitness_password
                                     echoMode: TextInput.Password
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
@@ -21235,6 +21240,7 @@ import AndroidStatusBar 1.0
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
                                     Accessible.role: Accessible.EditableText
                                     Accessible.name: qsTr("Password")
+                                    passwordName: qsTr("Password")
                                 }
                                 UiButton {
                                     text: qsTr("OK")
