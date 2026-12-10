@@ -3059,6 +3059,8 @@ import AndroidStatusBar 1.0
             property int floating_height_v2: 210
             property bool tile_required_speed_enabled: false
             property int tile_required_speed_order: 85
+            property real required_speed_target_average_kmh: 10.0
+            property int required_speed_target_duration_minutes: 60
 
         }
 
