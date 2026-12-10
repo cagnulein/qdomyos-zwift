@@ -129,15 +129,32 @@
                                     android:name="com.google.mlkit.vision.DEPENDENCIES"
                                     android:value="ocr" />
 
-				<activity android:name="org.cagnulen.qdomyoszwift.MyActivity" />
+				<!-- Share a temporary gzip debug log with the user's chosen mail app.
+                                     No external storage permission or file:// URLs required. -->
+                                <provider
+                                    android:name="androidx.core.content.FileProvider"
+                                    android:authorities="org.cagnulen.qdomyoszwift.support"
+                                    android:exported="false"
+                                    android:grantUriPermissions="true">
+                                    <meta-data
+                                        android:name="android.support.FILE_PROVIDER_PATHS"
+                                        android:resource="@xml/qz_support_file_paths" />
+                                </provider>
+
+                                <activity android:name="org.cagnulen.qdomyoszwift.MyActivity" />
                                 <activity
                                     android:name=".HealthConnectPermissionActivity"
                                     android:exported="false"
-                                    android:theme="@style/Theme.AppCompat">
+                                    android:theme="@style/Theme.AppCompat" />
+
+                                <activity-alias
+                                    android:name=".HealthConnectRationaleActivity"
+                                    android:exported="true"
+                                    android:targetActivity=".HealthConnectPermissionActivity">
                                     <intent-filter>
                                         <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
                                     </intent-filter>
-                                </activity>
+                                </activity-alias>
 
                                 <activity-alias
                                     android:name="ViewPermissionUsageActivity"
@@ -168,6 +185,8 @@
 <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
 <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE"/>
 <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+<!-- Android 16+: the QZ notification as a Live Update (status bar chip) during a workout; not a runtime permission -->
+<uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS"/>
 <uses-permission android:name="android.permission.RECEIVE_MEDIA_BUTTON" />
     <uses-permission android:name="android.permission.ACCESS_CHECKIN_PROPERTIES"/>
     <!-- Qt 5 historically auto-injected these permissions. Keep the legacy
@@ -189,6 +208,7 @@
     <!-- Android 17: LAN device discovery/control and local TCP/UDP/mDNS servers. -->
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
+    <uses-feature android:name="android.hardware.wifi" android:required="false" />
 	 <uses-permission android:name="com.android.vending.BILLING"/>
 	 <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 	 <uses-permission android:name="com.google.android.things.permission.USE_PERIPHERAL_IO" />

@@ -18,12 +18,27 @@
 //
 // A press is the start of a button's description, optionally with "=" and the start of the
 // description of a node that the press must show within 5 s and that must still be there 2 s later
-// (a second press, e.g. by auto repeat, would replace it). "_" stands for a space.
-// Example: Start=First-time_setup Increase_Resistance=Resistance:_1
+// (a second press, e.g. by auto repeat, would replace it). "_" stands for a space. A press that
+// starts with "tap:" taps the middle of the node instead, as TalkBack does with a node it cannot
+// press (in Qt 5.15 a ComboBox, or an ItemDelegate without Accessible.onPressAction); the node need
+// not be clickable, but must be on the screen. "see:" and a description presses nothing: a node
+// with that description must show within 5 s. "none:" and a text presses nothing either: no node
+// on the screen may read exactly that text (its description or text). A press that starts with
+// "told:" first moves the accessibility focus to the button unless it has it, as TalkBack does
+// before a double tap, and the node it must show is the button itself under its new name: a screen
+// reader must be told that name, by an event of QZ about a changed description with it, sent while
+// the press is checked (CustomQtActivity -> focusedNameChanged), not only see it when it reads the
+// node again.
+// Example: Start=First-time_setup Increase_Resistance=Resistance:_1 tap:Settings=Tiles_Options
+//          see:Speed,_order_index:_0 none:0 told:General_Options,_Collapsed=General_Options,_Expanded
 import android.app.UiAutomation;
 import android.graphics.Rect;
 import android.os.HandlerThread;
 import android.os.Looper;
+import android.os.SystemClock;
+import android.view.InputDevice;
+import android.view.MotionEvent;
+import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
 import java.lang.reflect.Constructor;
 import java.util.ArrayList;
@@ -34,6 +49,9 @@ public class AccessibilityTest {
     private static final String PACKAGE = "org.cagnulen.qdomyoszwift";
     private static UiAutomation automation;
     private static boolean scrollRequired;
+    // The names QZ told in a change of a node's description since a "told:" press began (the
+    // listener runs on the thread of the UiAutomation)
+    private static final List<String> toldNames = new ArrayList<>();
 
     public static void main(String[] args) throws Exception {
         // AccessibilityInteractionClient makes a Handler on the main looper, which app_process lacks
@@ -224,31 +242,56 @@ public class AccessibilityTest {
     }
 
     private static boolean press(String press) throws Exception {
+        if (press.startsWith("see:")) {
+            return see(press.substring("see:".length()).replace('_', ' '));
+        }
+        if (press.startsWith("none:")) {
+            return none(press.substring("none:".length()).replace('_', ' '));
+        }
+        boolean told = press.startsWith("told:");
+        if (told) {
+            press = press.substring("told:".length());
+        }
+        boolean tap = press.startsWith("tap:");
+        if (tap) {
+            press = press.substring("tap:".length());
+        }
         press = press.replace('_', ' ');
         int sign = press.indexOf('=');
         String button = sign < 0 ? press : press.substring(0, sign);
         String expect = sign < 0 ? null : press.substring(sign + 1);
-        AccessibilityNodeInfo target = find(button, true);
+        AccessibilityNodeInfo target = find(button, !tap);
         // the tiles show once the device is connected, later when a window of another app (Health
         // Connect on API 35+) was over QZ: wait for the button up to 30 s, then for its page
         boolean waited = target == null;
         for (int i = 0; i < 60 && target == null; i++) {
             Thread.sleep(500);
-            target = find(button, true);
+            target = find(button, !tap);
         }
         if (waited && target != null) {
             waitForSettledNodes();
-            target = find(button, true);
+            target = find(button, !tap);
         }
         if (target == null) {
             System.out.println("FAIL no button '" + button + "' on screen");
             return false;
         }
-        if (expect != null && find(expect, false) != null) {
+        if (expect != null && findShown(expect) != null) {
             System.out.println("FAIL '" + expect + "' is on screen before '" + button + "' is pressed");
             return false;
         }
-        boolean handled = target.performAction(AccessibilityNodeInfo.ACTION_CLICK);
+        if (told && (expect == null || !focusToTell(target))) {
+            if (expect == null) {
+                System.out.println("FAIL told: needs the new name after '=': " + button);
+            }
+            return false;
+        }
+        if (tap) {
+            if (!tap(target)) {
+                return false;
+            }
+        }
+        boolean handled = tap || target.performAction(AccessibilityNodeInfo.ACTION_CLICK);
         // QZ answers false when its Qt thread is busy for 3 s, as it can be just after a device
         // connected, and then presses nothing: again for 10 s. TalkBack taps the middle of a node
         // it got false for, so a press that ran although false was answered would run twice
@@ -256,7 +299,7 @@ public class AccessibilityTest {
             System.out.println("INFO press refused: " + describe(target) + " enabled=" + target.isEnabled()
                     + " visible=" + target.isVisibleToUser());
             Thread.sleep(1000);
-            if (expect != null && find(expect, false) != null) {
+            if (expect != null && findShown(expect) != null) {
                 System.out.println("FAIL pressed '" + button + "', but QZ answered false: TalkBack would press it again");
                 return false;
             } else {
@@ -276,37 +319,191 @@ public class AccessibilityTest {
             System.out.println("OK pressed " + describe(target));
             return true;
         }
-        AccessibilityNodeInfo shown = null;
-        for (int i = 0; i < 10 && shown == null; i++) {
-            Thread.sleep(500);
-            shown = find(expect, false);
-        }
+        Thread.sleep(500);
+        AccessibilityNodeInfo shown = waitShown(expect);
         if (shown == null) {
             System.out.println("FAIL pressed '" + button + "', but no '" + expect + "' in 5 s");
-            for (AccessibilityNodeInfo node : appNodes()) {
+            for (AccessibilityNodeInfo node : appNodes(true)) {
                 System.out.println("INFO node " + describe(node));
             }
             return false;
         }
         Thread.sleep(2000);
-        if (find(expect, false) == null) {
+        if (findShown(expect) == null) {
             System.out.println("FAIL pressed '" + button + "': '" + expect + "' showed and went away (pressed twice?)");
             return false;
         }
         System.out.println("OK pressed '" + button + "': " + describe(shown));
+        return !told || told(button, expect);
+    }
+
+    // Before a "told:" press: the accessibility focus on the button unless it has it (a second press
+    // of the same button, as TalkBack leaves the focus there; Qt answers false to a focus on the node
+    // that has it), and its node read once more from QZ, as TalkBack reads the node it put the focus
+    // on (QZ keeps the name read then: the name before the press); from here on each change of a
+    // description QZ sends is kept
+    private static boolean focusToTell(AccessibilityNodeInfo target) {
+        target.refresh();
+        if (!target.isAccessibilityFocused()
+                && !target.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS)) {
+            System.out.println("FAIL focus not taken by " + describe(target));
+            return false;
+        }
+        target.refresh();
+        synchronized (toldNames) {
+            toldNames.clear();
+        }
+        automation.setOnAccessibilityEventListener(new UiAutomation.OnAccessibilityEventListener() {
+            @Override
+            public void onAccessibilityEvent(AccessibilityEvent event) {
+                CharSequence source = event.getPackageName();
+                CharSequence name = event.getContentDescription();
+                if (event.getEventType() == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
+                        && (event.getContentChangeTypes() & AccessibilityEvent.CONTENT_CHANGE_TYPE_CONTENT_DESCRIPTION) != 0
+                        && source != null && source.toString().equals(PACKAGE) && name != null) {
+                    synchronized (toldNames) {
+                        toldNames.add(name.toString());
+                    }
+                }
+            }
+        });
+        return true;
+    }
+
+    // After a "told:" press: the new name must have come in a change of a description. The clicked
+    // event carries it too, but from that event TalkBack says only the state of a checkable node
+    private static boolean told(String button, String expect) {
+        automation.setOnAccessibilityEventListener(null);
+        List<String> names;
+        synchronized (toldNames) {
+            names = new ArrayList<>(toldNames);
+        }
+        for (String name : names) {
+            if (startsWith(name, expect)) {
+                System.out.println("OK told the new name of '" + button + "': '" + name + "'");
+                return true;
+            }
+        }
+        System.out.println("FAIL pressed '" + button + "': '" + expect + "' shows, but a screen reader was not told"
+                + " (no change of a description with it; told: " + names + ")");
+        return false;
+    }
+
+    // A node with this description must show within 5 s, nothing is pressed
+    private static boolean see(String text) throws Exception {
+        AccessibilityNodeInfo shown = waitShown(text);
+        if (shown == null) {
+            System.out.println("FAIL no '" + text + "' in 5 s");
+            for (AccessibilityNodeInfo node : appNodes(true)) {
+                System.out.println("INFO node " + describe(node));
+            }
+            return false;
+        }
+        System.out.println("OK seen " + describe(shown));
+        return true;
+    }
+
+    // No node on the screen may read exactly this text, e.g. the bare value of a field, a stop of
+    // its own read without the label of the field
+    private static boolean none(String text) {
+        Rect bounds = new Rect();
+        for (AccessibilityNodeInfo node : appNodes()) {
+            node.getBoundsInScreen(bounds);
+            CharSequence description = node.getContentDescription();
+            CharSequence shownText = node.getText();
+            if (!bounds.isEmpty() && ((description != null && text.equals(description.toString()))
+                    || (shownText != null && text.equals(shownText.toString())))) {
+                System.out.println("FAIL '" + text + "' is a node of its own: " + describe(node)
+                        + " " + bounds.toShortString());
+                return false;
+            }
+        }
+        System.out.println("OK no node '" + text + "'");
+        return true;
+    }
+
+    // A tap of a finger in the middle of the node, which must be on the screen
+    private static boolean tap(AccessibilityNodeInfo node) throws Exception {
+        AccessibilityNodeInfo root = automation.getRootInActiveWindow();
+        Rect screen = new Rect();
+        if (root != null) {
+            root.getBoundsInScreen(screen);
+        }
+        Rect bounds = new Rect();
+        node.getBoundsInScreen(bounds);
+        if (bounds.isEmpty() || !screen.contains(bounds.centerX(), bounds.centerY())) {
+            System.out.println("FAIL cannot tap " + describe(node) + ": its middle is off the screen "
+                    + bounds.toShortString() + ", screen " + screen.toShortString());
+            return false;
+        }
+        long down = SystemClock.uptimeMillis();
+        boolean injected = true;
+        int[] actions = {MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP};
+        for (int action : actions) {
+            if (action == MotionEvent.ACTION_UP) {
+                Thread.sleep(100);
+            }
+            MotionEvent event = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action,
+                    bounds.exactCenterX(), bounds.exactCenterY(), 0);
+            event.setSource(InputDevice.SOURCE_TOUCHSCREEN);
+            injected &= automation.injectInputEvent(event, true);
+            event.recycle();
+        }
+        if (!injected) {
+            System.out.println("FAIL tap not injected on " + describe(node));
+            return false;
+        }
+        System.out.println("INFO tapped " + describe(node) + " at " + bounds.centerX() + "," + bounds.centerY());
         return true;
     }
 
     // The first node whose description starts with the text, and not with a longer number
-    // ("Resistance: 1" is not "Resistance: 12"); a button must be clickable
+    // ("Resistance: 1" is not "Resistance: 12"); a button must be clickable. A node with no
+    // size is not shown: Qt keeps the items of a hidden page (one under the top page of a
+    // StackView) and of a closed section in the tree, with empty bounds. A button with no size
+    // is taken only when no button of that name has one: Qt 5.15 gives no bounds to some items
+    // on the screen too (the Bluetooth icon of the home page, a MouseArea it takes as hidden)
     private static AccessibilityNodeInfo find(String text, boolean clickable) {
-        for (AccessibilityNodeInfo node : appNodes()) {
+        return find(text, clickable, false);
+    }
+
+    // A value ("Resistance: 2") as QZ has it now. Android keeps the nodes it read in a cache and
+    // drops one only on an event about it, and Qt 5.15.0 sends none when a name changes: a read
+    // made just before a tile shows its new value would be kept for good. Each node is read
+    // again from QZ (refresh), so a check sees the value, not the cache
+    private static AccessibilityNodeInfo findShown(String text) {
+        return find(text, false, true);
+    }
+
+    // findShown() until the value shows, for 5 s by the clock: a read of each node from QZ takes
+    // a while on a page with many of them
+    private static AccessibilityNodeInfo waitShown(String text) throws Exception {
+        long until = SystemClock.uptimeMillis() + 5000;
+        AccessibilityNodeInfo shown = findShown(text);
+        while (shown == null && SystemClock.uptimeMillis() < until) {
+            Thread.sleep(500);
+            shown = findShown(text);
+        }
+        return shown;
+    }
+
+    private static AccessibilityNodeInfo find(String text, boolean clickable, boolean fresh) {
+        Rect bounds = new Rect();
+        AccessibilityNodeInfo noSize = null;
+        for (AccessibilityNodeInfo node : appNodes(fresh)) {
             CharSequence description = node.getContentDescription();
-            if ((!clickable || node.isClickable()) && description != null && startsWith(description.toString(), text)) {
-                return node;
+            if ((!clickable || node.isClickable()) && description != null
+                    && startsWith(description.toString(), text)) {
+                node.getBoundsInScreen(bounds);
+                if (!bounds.isEmpty()) {
+                    return node;
+                }
+                if (clickable && noSize == null) {
+                    noSize = node;
+                }
             }
         }
-        return null;
+        return noSize;
     }
 
     private static boolean startsWith(String description, String text) {
@@ -370,16 +567,21 @@ public class AccessibilityTest {
     }
 
     private static List<AccessibilityNodeInfo> appNodes() {
+        return appNodes(false);
+    }
+
+    private static List<AccessibilityNodeInfo> appNodes(boolean fresh) {
         List<AccessibilityNodeInfo> out = new ArrayList<>();
         AccessibilityNodeInfo root = automation.getRootInActiveWindow();
         if (root != null && root.getPackageName() != null && root.getPackageName().toString().equals(PACKAGE)) {
-            collect(root, out);
+            collect(root, out, fresh);
         }
         return out;
     }
 
-    private static void collect(AccessibilityNodeInfo node, List<AccessibilityNodeInfo> out) {
-        if (node == null) {
+    // fresh: each node read again from QZ, past Android's cache (a node gone since is left out)
+    private static void collect(AccessibilityNodeInfo node, List<AccessibilityNodeInfo> out, boolean fresh) {
+        if (node == null || (fresh && !node.refresh())) {
             return;
         }
         CharSequence description = node.getContentDescription();
@@ -387,7 +589,7 @@ public class AccessibilityTest {
             out.add(node);
         }
         for (int i = 0; i < node.getChildCount(); i++) {
-            collect(node.getChild(i), out);
+            collect(node.getChild(i), out, fresh);
         }
     }
 

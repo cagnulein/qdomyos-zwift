@@ -49,6 +49,9 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
     QSettings settings;
     bool strava_virtual_activity =
         settings.value(QZSettings::strava_virtual_activity, QZSettings::default_strava_virtual_activity).toBool();
+    const bool strava_synthetic_gps_track =
+        settings.value(QZSettings::strava_synthetic_gps_track,
+                       QZSettings::default_strava_synthetic_gps_track).toBool();
     bool strava_treadmill =
         settings.value(QZSettings::strava_treadmill, QZSettings::default_strava_treadmill).toBool();
     bool treadmill_force_running_activity =
@@ -80,7 +83,7 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
         }
     }
     double startingDistanceOffset = 0.0;
-    if (!session.isEmpty()) {
+    if (!session.isEmpty() && !(processFlag & QFIT_PROCESS_SESSION_DISTANCE)) {
         startingDistanceOffset = session.at(firstRealIndex).distance;
     }
 
@@ -220,6 +223,10 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
             break;
         }
     }
+    // A synthetic track must never replace or fill gaps in genuine GPS data.
+    // Limit it to sports for which QZ writes the Virtual Activity sub-sport.
+    const bool writeSyntheticGpsTrack = strava_synthetic_gps_track && strava_virtual_activity && !gps_data &&
+                                        (type == TREADMILL || type == BIKE || type == ELLIPTICAL);
     for (int i = firstRealIndex; i < session.length(); i++) {
         if (gps_data) {
             if (session.at(i).coordinate.isValid()) {
@@ -598,9 +605,6 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
 
     // First, set sport and subsport based on device type
     if (type == TREADMILL) {
-        if(session.last().stepCount > 0)
-            sessionMesg.SetTotalStrides(session.last().stepCount);
-
         sessionMesg.SetSport(treadmill_activity_sport);
 
         if (strava_virtual_activity) {
@@ -661,11 +665,30 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
         }
     }
 
+    // Write the native main field, not a sport-dependent subfield. The SDK silently
+    // rejects SetTotalStrides before the sport is set (and for unsupported sports).
+    const auto fitSteps = [](double steps) -> FIT_UINT32 {
+        return std::isfinite(steps) && steps >= 0 && steps < FIT_UINT32_INVALID
+            ? static_cast<FIT_UINT32>(steps) : 0;
+    };
+    const FIT_UINT32 totalSteps = type == TREADMILL ? fitSteps(session.last().stepCount) : 0;
+
     // Then, override the sport if requested (keeping the subsport from above)
     if (overrideSport != FIT_SPORT_INVALID) {
         sessionMesg.SetSport(overrideSport);
         qDebug() << "overriding FIT sport to" << overrideSport << "keeping subsport from device type";
     }
+
+    // In running/walking FITs, one cadence cycle represents two physical steps
+    // when the user has selected half cadence. Convert cumulative totals before
+    // subtracting lap boundaries so odd steps cannot accumulate rounding errors.
+    const bool halfStepCycles = type == TREADMILL && powr_sensor_running_cadence_half_on_strava &&
+        (sessionMesg.GetSport() == FIT_SPORT_RUNNING || sessionMesg.GetSport() == FIT_SPORT_WALKING);
+    const auto cyclesForFit = [halfStepCycles](FIT_UINT32 steps) -> FIT_UINT32 {
+        return halfStepCycles ? steps / 2 : steps;
+    };
+    if (totalSteps > 0)
+        sessionMesg.SetTotalCycles(cyclesForFit(totalSteps));
 
     // Session statistics derived from record data
     if (hr_count > 0) {
@@ -822,6 +845,22 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
         trainingProgramFileField.SetSTRINGValue(toFitString(trainingProgramFile));
     }
 
+    // Keep the exact QZ step count in files that use half-cadence cycles,
+    // including odd totals. Do not depend on the current setting when reopening.
+    fit::FieldDescriptionMesg exactStepsDesc;
+    if (halfStepCycles && totalSteps > 0) {
+        exactStepsDesc.SetDeveloperDataIndex(0);
+        exactStepsDesc.SetFieldDefinitionNumber(12);
+        exactStepsDesc.SetFitBaseTypeId(FIT_BASE_TYPE_UINT32);
+        exactStepsDesc.SetFieldName(0, L"QZ Step Count");
+        exactStepsDesc.SetUnits(0, L"steps");
+        exactStepsDesc.SetNativeMesgNum(FIT_MESG_NUM_SESSION);
+        // No native field override: Garmin must continue to read total_cycles.
+        fit::DeveloperField exactStepsField(exactStepsDesc, devIdMesg);
+        exactStepsField.SetUINT32Value(totalSteps);
+        sessionMesg.AddDeveloperField(exactStepsField);
+    }
+
     auto addCoreTemperatureSummaryFields = [&](fit::Mesg &mesg,
                                                const fit::FieldDescriptionMesg &avgDesc,
                                                const fit::FieldDescriptionMesg &minDesc,
@@ -885,6 +924,8 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
     encode.Write(pelotonWorkoutIdMesg);
     encode.Write(pelotonUrlMesg);
     encode.Write(trainingProgramFileMesg);
+    if (halfStepCycles && totalSteps > 0)
+        encode.Write(exactStepsDesc);
 
     encode.Write(coreTemperatureFieldDesc);
     encode.Write(coreSkinTemperatureFieldDesc);
@@ -1025,6 +1066,7 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
 
     uint32_t lastLapTimer = 0;
     double lastLapOdometer = startingDistanceOffset;
+    FIT_UINT32 lastLapSteps = 0;
     double lapCoreTempSum = 0;
     double lapCoreTempMin = 0;
     double lapCoreTempMax = 0;
@@ -1106,6 +1148,21 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
         } else {
             // With no GPS track, cumulative ascent/descent form the relative altitude profile.
             newRecord.SetAltitude(sl.elevationGain - sl.negativeElevationGain);
+            if (writeSyntheticGpsTrack) {
+                // Watopia is a virtual location. Advance east by the recorded distance in
+                // metres; keep the original relative altitude, never infer it from GPS.
+                constexpr double watopiaLat = -11.64;
+                constexpr double watopiaLon = 166.95;
+                constexpr double degreesToSemicircles = 2147483648.0 / 180.0;
+                constexpr double pi = 3.14159265358979323846;
+                const double metresPerLongitudeDegree = 111320.0 * std::cos(watopiaLat * pi / 180.0);
+                const double relativeMetres = (sl.distance - startingDistanceOffset) * 1000.0;
+                const double distanceMetres = std::isfinite(relativeMetres) && relativeMetres > 0.0
+                                                  ? relativeMetres : 0.0;
+                newRecord.SetPositionLat(watopiaLat * degreesToSemicircles);
+                newRecord.SetPositionLong((watopiaLon + distanceMetres / metresPerLongitudeDegree) *
+                                          degreesToSemicircles);
+            }
         }
 
         // using just the start point as reference in order to avoid pause time
@@ -1155,6 +1212,11 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
             lastLapOdometer = sl.distance;
 
             fit::LapMesg lapMesgToWrite(lapMesg);
+            if (totalSteps > 0) {
+                const FIT_UINT32 steps = qBound(lastLapSteps, fitSteps(sl.stepCount), totalSteps);
+                lapMesgToWrite.SetTotalCycles(cyclesForFit(steps) - cyclesForFit(lastLapSteps));
+                lastLapSteps = steps;
+            }
             if (lapCoreTempCount > 0) {
                 addCoreTemperatureSummaryFields(lapMesgToWrite,
                                                 lapAvgCoreTemperatureFieldDesc,
@@ -1186,6 +1248,8 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
     lapMesg.SetLapTrigger(FIT_LAP_TRIGGER_SESSION_END);
     lapMesg.SetMessageIndex(lap_index++);
     fit::LapMesg lapMesgToWrite(lapMesg);
+    if (totalSteps > 0)
+        lapMesgToWrite.SetTotalCycles(cyclesForFit(totalSteps) - cyclesForFit(lastLapSteps));
     if (lapCoreTempCount > 0) {
         addCoreTemperatureSummaryFields(lapMesgToWrite,
                                         lapAvgCoreTemperatureFieldDesc,
@@ -1455,6 +1519,14 @@ class Listener : public fit::FileIdMesgListener,
             s.heart = record.GetHeartRate();
             s.cadence = record.GetCadence();
             s.distance = record.GetDistance() / 1000;
+            if (record.IsDistanceValid())
+                s.fitPreviewDistance = record.GetDistance();
+            if (record.IsGradeValid())
+                s.fitPreviewGrade = record.GetGrade();
+            if (record.IsEnhancedAltitudeValid())
+                s.fitPreviewAltitude = record.GetEnhancedAltitude();
+            else if (record.IsAltitudeValid())
+                s.fitPreviewAltitude = record.GetAltitude();
             s.speed = record.GetSpeed() * 3.6;
             s.watt = record.GetPower();
             s.resistance = record.GetResistance();
@@ -1493,8 +1565,15 @@ class Listener : public fit::FileIdMesgListener,
         printf("   Field Number: %d\n", desc.GetFieldDefinitionNumber());
     }
 
+    double fitPreviewTotalAscent = std::numeric_limits<double>::quiet_NaN();
+
     void OnMesg(fit::SessionMesg &mesg) override {
         printf("Session Message:\n");
+        if (mesg.IsTotalAscentValid()) {
+            if (!std::isfinite(fitPreviewTotalAscent))
+                fitPreviewTotalAscent = 0.0;
+            fitPreviewTotalAscent += mesg.GetTotalAscent();
+        }
         
         // Extract sport type from SessionMesg
         if (sport != nullptr && mesg.IsSportValid()) {
@@ -1502,6 +1581,29 @@ class Listener : public fit::FileIdMesgListener,
             printf("   Sport type from session: %d\n", static_cast<int>(*sport));
         }
         
+        // Preserve the recorded workout total when reopening a running/walking FIT.
+        // Do not infer steps from cadence or interpret cycling/rowing cycles as steps.
+        if (sessionOpening != nullptr && !sessionOpening->isEmpty() &&
+            mesg.IsSportValid() && (mesg.GetSport() == FIT_SPORT_RUNNING || mesg.GetSport() == FIT_SPORT_WALKING) &&
+            mesg.IsTotalCyclesValid()) {
+            sessionOpening->last().stepCount = mesg.GetTotalCycles();
+            // Legacy files retain their previous interpretation. Only QZ's own
+            // exact-step field can override the native cycle count.
+            const std::vector<FIT_BYTE> qzAppId = {
+                0x37, 0x46, 0xce, 0x54, 0xa9, 0xe9, 0x42, 0xb0,
+                0x9b, 0xe9, 0xb8, 0x67, 0xf8, 0xd2, 0x0f, 0x7d
+            };
+            for (const auto &field : mesg.GetDeveloperFields()) {
+                if (field.GetAppId() == qzAppId && field.GetNum() == 12 &&
+                    field.GetName() == "QZ Step Count" && field.IsValueValid()) {
+                    const FIT_UINT32 exactSteps = field.GetUINT32Value();
+                    if (exactSteps != FIT_UINT32_INVALID)
+                        sessionOpening->last().stepCount = exactSteps;
+                    break;
+                }
+            }
+        }
+
         if (workoutName != nullptr) {
             for (auto devField : mesg.GetDeveloperFields()) {
                 std::string fieldName = devField.GetName();
@@ -1582,6 +1684,8 @@ void qfit::open(const QString &filename, QList<SessionLine> *output, FIT_SPORT *
     mesgBroadcaster.AddListener((fit::SessionMesgListener &)listener);
     mesgBroadcaster.AddListener((fit::MesgListener &)listener);
     decode.Read(&s, &mesgBroadcaster, &mesgBroadcaster, &listener);
+    if (output && !output->isEmpty())
+        output->last().fitPreviewTotalAscent = listener.fitPreviewTotalAscent;
 
     file.close();
 }

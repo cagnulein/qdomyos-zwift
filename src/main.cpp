@@ -45,17 +45,22 @@
 #include <QAccessible>
 #include <QAndroidJniEnvironment>
 #include <QAndroidJniObject>
+#include <QAtomicInt>
 #include <QKeyEvent>
+#include <QPointer>
 #include <QQuickItem>
 #include <QQuickWindow>
 #include <QSemaphore>
+#include <QSet>
 #include <QSharedPointer>
+#include <QTextDocument>
 #include <QThread>
 #include <QTimer>
 #include <QtAndroid>
 #include <QtMath>
 #include <QVector>
 #include <QWindow>
+#include <chrono>
 #include <jni.h>
 #if QT_VERSION < QT_VERSION_CHECK(5, 15, 9)
 #include <QtCore/private/qjni_p.h>
@@ -524,7 +529,8 @@ void initializeLogThread() {
 void myMessageOutput(QtMsgType type, const QMessageLogContext &context, const QString &msg) {
 
     // QSettings only for the first call: this runs for every log line, even with the debug log off
-    static bool logdebug = QSettings().value(QZSettings::log_debug, QZSettings::default_log_debug).toBool();
+    static bool logdebug =
+        QSettings().value(QZSettings::log_debug, QZSettings::default_log_debug).toBool() || homeform::firstSetupLog;
 #if defined(Q_OS_LINUX) // Linux OS does not read settings file for now
     if ( (logs == false && !forceQml) || (logdebug == false && forceQml))
 #else
@@ -585,10 +591,13 @@ void myMessageOutput(QtMsgType type, const QMessageLogContext &context, const QS
 // Android scrolls its own lists to the item TalkBack moves to, Qt 5.15 does not: TalkBack would
 // stop on an item below the screen, draw its frame there and miss it with a double tap. Each
 // Flickable around the item (a ScrollView, a ListView in it) is scrolled just enough to show it.
+// One that is not interactive is left alone, unless the page scrolls it with a MouseArea of its own
+// and says so with scrolledByPage: true (the grid of the home page while its tiles are moved).
 static bool scrollItemIntoView(QQuickItem *item) {
     bool scrolled = false;
     for (QQuickItem *flickable = item->parentItem(); flickable; flickable = flickable->parentItem()) {
-        if (!flickable->inherits("QQuickFlickable") || !flickable->property("interactive").toBool())
+        if (!flickable->inherits("QQuickFlickable") ||
+            !(flickable->property("interactive").toBool() || flickable->property("scrolledByPage").toBool()))
             continue;
         const QRectF rect = item->mapRectToItem(flickable, QRectF(0, 0, item->width(), item->height()));
         const qreal height = flickable->height();
@@ -681,6 +690,19 @@ static void runClick(QAccessibleInterface *iface, ClickKind kind) {
     }
 }
 
+// The object TalkBack pressed last and until when (steady clock, s) a change of its name is passed
+// to CustomQtActivity (androidAccessibilityUpdate): the tiles change their names every second, and
+// only the pressed one is of use there. Seconds in an int: a 64-bit atomic is not sure on the
+// 32-bit ABIs
+static QAtomicInt accessiblePressedId(-1);
+static QAtomicInt accessiblePressedUntil(0);
+
+static int steadySecs() {
+    return int(std::chrono::duration_cast<std::chrono::seconds>(
+                   std::chrono::steady_clock::now().time_since_epoch())
+                   .count());
+}
+
 // CustomQtActivity: TalkBack's double tap on this accessible object (Android UI thread). Qt 5.15.0
 // runs the press of an object that is not a button and answers false even so, and does nothing for
 // a button and answers false; on false TalkBack taps the middle of the node too: such an object was
@@ -720,6 +742,10 @@ Java_org_cagnulen_qdomyoszwift_CustomQtActivity_nativeAccessibleClick(JNIEnv *en
             const ClickKind kind = clickKind(iface);
             pending->kind = kind;
             pending->found.release();
+            if (kind != ClickKind::None) {
+                accessiblePressedId.storeRelease(id);
+                accessiblePressedUntil.storeRelease(steadySecs() + 4);
+            }
             runClick(iface, kind);
         },
         Qt::QueuedConnection);
@@ -868,10 +894,30 @@ static void performEffectiveAction(QAccessibleInterface *iface, const QString &a
     valueIface->setCurrentValue(value + step);
 }
 
+// The name of a text without its markup: a Label takes its text as it is for its accessible name
+// (qquicklabel.cpp), tags and all, and TalkBack read them aloud (QTBUG-67880, open). As Qt Widgets
+// does for a QLabel (QAccessibleDisplay::text): a rich or styled text, or an AutoText that
+// Qt::mightBeRichText(), goes through QTextDocument. A name of its own (other than the text) is kept.
+static QString plainName(QAccessibleInterface *iface, const QString &name) {
+    QObject *object = iface->object();
+    if (!object || name.isEmpty() || object->property("text").toString() != name)
+        return name;
+    const QVariant format = object->property("textFormat");
+    if (!format.isValid())
+        return name;
+    // QQuickText::TextFormat: PlainText 0, RichText 1, AutoText 2, MarkdownText 3, StyledText 4
+    const int value = format.toInt();
+    if (value != 1 && value != 4 && !(value == 2 && Qt::mightBeRichText(name)))
+        return name;
+    QTextDocument document;
+    document.setHtml(name);
+    return document.toPlainText();
+}
+
 static QString accessibleDescription(QAccessibleInterface *iface) {
     QString description;
     if (iface && iface->isValid()) {
-        description = iface->text(QAccessible::Name);
+        description = plainName(iface, iface->text(QAccessible::Name));
         if (description.isEmpty())
             description = iface->text(QAccessible::Description);
         if (description.isEmpty()) {
@@ -901,7 +947,57 @@ struct NodeData {
     bool clickable = false;
     bool increase = false;
     bool decrease = false;
+    bool editableText = false;
 };
+
+// Whether an ancestor of this accessible object is a stop of TalkBack's own: focusable, or pressed by a
+// double tap (clickKind()); the text in it is then read with that ancestor, as Android does with the
+// text of a clickable view's children
+static bool insideActionable(QAccessibleInterface *iface) {
+    for (QAccessibleInterface *parent = iface->parent(); parent && parent->isValid(); parent = parent->parent()) {
+        const QAccessible::Role role = parent->role();
+        if (role == QAccessible::Window || role == QAccessible::Application)
+            return false;
+        if (parent->state().focusable || clickKind(parent) != ClickKind::None)
+            return true;
+    }
+    return false;
+}
+
+// The deepest accessible object under a point of the screen (logical pixels), as a touch finds it
+static QAccessibleInterface *accessibleAt(const QPoint &pos) {
+    QAccessibleInterface *root = interfaceFromId(-1);
+    if (!root || !root->isValid())
+        return nullptr;
+    QAccessibleInterface *child = root->childAt(pos.x(), pos.y());
+    QAccessibleInterface *lastChild = nullptr;
+    while (child && child != lastChild) {
+        lastChild = child;
+        child = child->childAt(pos.x(), pos.y());
+    }
+    return lastChild;
+}
+
+// Whether a touch on the middle of this text finds another object, focusable or pressable (or inside
+// one), laid over it and saying the same words (a MouseArea named as the Label it covers: the profile
+// chip of the side menu). That object is the stop; the text is none, so a swipe stops where a touch
+// does. Another text that a control merely covers (a page under the heart rate sensor bar) stays one.
+static bool coveredByActionable(QAccessibleInterface *iface, const QString &text) {
+    const QRect rect = iface->rect();
+    if (rect.isEmpty())
+        return false;
+    QAccessibleInterface *hit = accessibleAt(rect.center());
+    if (!hit || hit == iface || !hit->isValid())
+        return false;
+    for (QAccessibleInterface *node = hit; node && node->isValid(); node = node->parent()) {
+        const QAccessible::Role role = node->role();
+        if (role == QAccessible::Window || role == QAccessible::Application)
+            return false;
+        if (node->state().focusable || clickKind(node) != ClickKind::None)
+            return accessibleDescription(node).contains(text);
+    }
+    return false;
+}
 
 static NodeData nodeData(jint objectId) {
     NodeData data;
@@ -925,9 +1021,21 @@ static NodeData nodeData(jint objectId) {
     data.enabled = !state.disabled;
     data.checkable = state.checkable;
     data.checked = state.checked;
-    data.focusable = state.focusable;
+    // A text (Text, Label: StaticText) is focusable, as in Qt since 5.15.9 and 6.2.5 (qtdeclarative
+    // 9c5f772b5e, QTBUG-77371): else TalkBack neither stops on a text of its own (the text of the heart
+    // rate sensor bar) nor lets a touch focus it. Unlike Qt, not a text inside a focusable or pressable
+    // item (an entry of the side menu, a tile): TalkBack reads it with that item, and focusable it would
+    // be a second stop with the same words. As in Qt, Accessible.focusable: false does not take a text out
+    // (QAccessibleQuickItem::state() of Qt 6 sets focusable for a text role over it); a text that is to
+    // be passed over takes Accessible.ignored: true. An empty text (a value before the first data) is no stop,
+    // nor a text a touch would not find, under a pressable object of its own (coveredByActionable()).
+    data.focusable = state.focusable || (iface->role() == QAccessible::StaticText && !data.description.isEmpty() &&
+                                         !insideActionable(iface) && !coveredByActionable(iface, data.description));
     data.focused = state.focused;
     data.visible = !state.invisible;
+    QQuickItem *item = qobject_cast<QQuickItem *>(iface->object());
+    data.editableText = iface->role() == QAccessible::EditableText && state.editable && !state.readOnly &&
+                        (!item || item->isEnabled());
     return data;
 }
 
@@ -958,6 +1066,8 @@ static jmethodID setFocusedMethod = nullptr;
 static jmethodID setScrollableMethod = nullptr;
 static jmethodID setTextSelectionMethod = nullptr;
 static jmethodID setVisibleToUserMethod = nullptr;
+static jmethodID setClassNameMethod = nullptr;
+static jmethodID setEditableMethod = nullptr;
 
 // Not waited for (Qt 6.8.10); on the Qt thread (restoreLostAccessibility()) it applies at once
 static void setActive(JNIEnv *, jclass, jboolean active) {
@@ -1032,14 +1142,8 @@ static jint hitTest(JNIEnv *, jclass, jfloat x, jfloat y) {
         QAccessibleInterface *root = interfaceFromId(-1);
         if (root && root->isValid()) {
             const QPoint pos = QHighDpi::fromNativePixels(QPoint(int(x), int(y)), root->window());
-            QAccessibleInterface *child = root->childAt(pos.x(), pos.y());
-            QAccessibleInterface *lastChild = nullptr;
-            while (child && child != lastChild) {
-                lastChild = child;
-                child = child->childAt(pos.x(), pos.y());
-            }
-            if (lastChild)
-                return jint(QAccessible::uniqueId(lastChild));
+            if (QAccessibleInterface *hit = accessibleAt(pos))
+                return jint(QAccessible::uniqueId(hit));
         }
         return jint(-1);
     });
@@ -1100,6 +1204,25 @@ static jboolean populateNode(JNIEnv *env, jclass, jint objectId, jobject node) {
         env->CallVoidMethod(node, addActionMethod, jint(4096)); // ACTION_SCROLL_FORWARD
     if (data.decrease)
         env->CallVoidMethod(node, addActionMethod, jint(8192)); // ACTION_SCROLL_BACKWARD
+    // A text field (TextField, TextArea: EditableText) is an android.widget.EditText that can be edited,
+    // as in Qt since 6.8.4 LTS/6.9.2 (qtbase fd1915aba4, QTBUG-137806: the class by role) and 5.15.3 LTS
+    // (fd20bc2277, QTBUG-79611: setEditable): else TalkBack neither says "edit box" nor that a double
+    // tap edits it. Qt's Java part has set its own class name before this call
+    // (QtAccessibilityDelegate.getNodeForVirtualViewId()), which every other role keeps here.
+    // Accessible sets editable for EditableText itself (qquickaccessibleattached.cpp:399-401, 5.15.0),
+    // but keeps it on a read-only field (only readOnly is set, qquicktextarea.cpp:483-488) and 5.15.0
+    // never reports a disabled item (QAccessibleQuickItem::state()): such a field stays a plain node, not
+    // an edit box it would not let you edit. Unlike Qt 6, editable only for a text field: a SpinBox
+    // (editable too, qquickspinbox.cpp:578) stays the slider it is (CustomQtActivity, SeekBar).
+    if (data.editableText) {
+        if (setClassNameMethod) {
+            jstring className = env->NewStringUTF("android.widget.EditText");
+            env->CallVoidMethod(node, setClassNameMethod, className);
+            env->DeleteLocalRef(className);
+        }
+        if (setEditableMethod)
+            env->CallVoidMethod(node, setEditableMethod, jboolean(true));
+    }
     jstring description =
         env->NewString(reinterpret_cast<const jchar *>(data.description.constData()), jsize(data.description.size()));
     env->CallVoidMethod(node, setContentDescriptionMethod, description);
@@ -1150,6 +1273,9 @@ static void registerOverQt() {
     setScrollableMethod = findMethod(nodeClass, "setScrollable", "(Z)V");
     setTextSelectionMethod = findMethod(nodeClass, "setTextSelection", "(II)V");
     setVisibleToUserMethod = findMethod(nodeClass, "setVisibleToUser", "(Z)V");
+    // not required: without them a text field only stays the plain node of Qt 5.15.0
+    setClassNameMethod = findMethod(nodeClass, "setClassName", "(Ljava/lang/CharSequence;)V");
+    setEditableMethod = findMethod(nodeClass, "setEditable", "(Z)V");
     env->DeleteLocalRef(nodeClass);
     env->DeleteLocalRef(rect);
     if (!rectConstructor || !addActionMethod || !setCheckableMethod || !setCheckedMethod || !setClickableMethod ||
@@ -1194,6 +1320,8 @@ static void registerOverQt() {
 // The timer is made in main() on the Qt thread; Qt 5.15 runs some accessibility actions on the
 // Android UI thread (unless androidAccessibility::registerOverQt() moved them to the Qt thread),
 // so a show or hide that comes from there starts it through a queued call.
+static void popupsOpened();
+
 static QTimer *accessibilityRefreshTimer() {
     static QTimer *timer = nullptr;
     if (!timer) {
@@ -1201,9 +1329,11 @@ static QTimer *accessibilityRefreshTimer() {
         timer->setSingleShot(true);
         timer->setInterval(0);
         QObject::connect(timer, &QTimer::timeout, [] {
-            if (QAccessible::isActive())
-                QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity",
-                                                          "accessibilityTreeChanged", "()V");
+            if (!QAccessible::isActive())
+                return;
+            QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity",
+                                                      "accessibilityTreeChanged", "()V");
+            popupsOpened();
         });
     }
     return timer;
@@ -1219,12 +1349,137 @@ static bool accessibleIgnored(QObject *object) {
     return false;
 }
 
+// Where TalkBack's focus goes when a modal popup opened: its first object, in TalkBack's order, that
+// TalkBack stops on (focusable, or pressed by a double tap) or that is a text of its own (a title, a
+// question: a text inside a stop is read with it, and the walk does not go into a stop), so a dialog
+// is read from its title, as a dialog of Android is. A popup with nothing to press or focus (a notice)
+// keeps no focus: hasStop false.
+struct PopupFocus {
+    jint first = -1;
+    bool hasStop = false;
+};
+
+static void findPopupFocus(QAccessibleInterface *iface, PopupFocus &found, int depth = 0) {
+    if (!iface || !iface->isValid() || depth > 32)
+        return;
+    const int count = iface->childCount();
+    for (int i = 0; i < count && !found.hasStop; ++i) {
+        QAccessibleInterface *child = iface->child(i);
+        if (!child || !child->isValid())
+            continue;
+        const QQuickItem *item = qobject_cast<QQuickItem *>(child->object());
+        if (item && !item->isVisible())
+            continue;
+        if (child->state().focusable || clickKind(child) != ClickKind::None) {
+            found.hasStop = true;
+            if (found.first == -1)
+                found.first = jint(QAccessible::uniqueId(child));
+        } else if (child->role() == QAccessible::StaticText) {
+            if (found.first == -1 && !child->text(QAccessible::Name).isEmpty())
+                found.first = jint(QAccessible::uniqueId(child));
+        } else {
+            findPopupFocus(child, found, depth + 1);
+        }
+    }
+}
+
+// The items of modal popups shown and not opened yet: QQuickPopup emits opened() once its enter
+// transition finished (qquickpopup.cpp:470-477) - the side menu slid in, the rows of a list made - and
+// that starts the refresh timer, which then moves the focus into them (popupsOpened())
+static QList<QPointer<QObject>> &openingPopupItems() {
+    static QList<QPointer<QObject>> items;
+    return items;
+}
+
+// The items of popups shown at least once: a popup removed while open (a Loader switched off, a
+// destroy()) may send no hide - QQuickPopup's destructor closes it (setParentItem(nullptr),
+// qquickpopup.cpp:820-826, 1625-1627), but with an exit transition the item is deleted before
+// that transition hides it - so its destroyed() gives the focus back as a hide would
+static QSet<QObject *> &watchedPopupItems() {
+    static QSet<QObject *> items;
+    return items;
+}
+
+static void popupsOpened() {
+    QList<QPointer<QObject>> &items = openingPopupItems();
+    for (int i = items.size() - 1; i >= 0; --i) {
+        QObject *popupItem = items.at(i);
+        QObject *popup = popupItem ? popupItem->parent() : nullptr;
+        if (popup && !popup->property("opened").toBool())
+            continue;
+        items.removeAt(i);
+        QAccessibleInterface *iface = popupItem ? QAccessible::queryAccessibleInterface(popupItem) : nullptr;
+        if (!iface || !iface->isValid())
+            continue;
+        PopupFocus found;
+        findPopupFocus(iface, found);
+        if (found.hasStop && found.first != -1)
+            QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity",
+                                                      "accessibilityPopupOpened", "(II)V",
+                                                      jint(QAccessible::uniqueId(iface)), found.first);
+    }
+}
+
 static void androidAccessibilityUpdate(QAccessibleEvent *event) {
+    // A new name of the object TalkBack just pressed (nativeAccessibleClick): a button that shows a
+    // value in its name gets the new one from the device about a second after the press, and
+    // CustomQtActivity tells TalkBack, which else says the old name it keeps in its cache
+    if (event->type() == QAccessible::NameChanged || event->type() == QAccessible::DescriptionChanged) {
+        const int pressed = accessiblePressedId.loadAcquire();
+        if (pressed != -1 && steadySecs() <= accessiblePressedUntil.loadAcquire() && event->accessibleInterface()
+            && int(QAccessible::uniqueId(event->accessibleInterface())) == pressed)
+            QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity",
+                                                      "accessibilityNameChanged", "(I)V", jint(pressed));
+        return;
+    }
     if (event->type() != QAccessible::ObjectShow && event->type() != QAccessible::ObjectHide)
         return;
     if (!event->object() || accessibleIgnored(event->object()))
         return;
     QTimer *timer = accessibilityRefreshTimer();
+    // A popup (its item: QQuickPopup shows and hides it, qquickpopup.cpp:441, 484): CustomQtActivity
+    // keeps TalkBack's focus when it shows and gives it back when it hides, and a modal one (a side
+    // menu, a dialog) takes the focus once it opened, as TalkBack does with a dialog of Android: else
+    // the focus stays on the button that opened it, under the popup. A popup that is not modal (a
+    // notice) leaves the focus where it is. The key is the item's accessible id, the same for the show
+    // and the hide; the item's QObject parent is its popup (qquickpopupitem.cpp:164). Its opened() is
+    // connected to the refresh timer by name: QQuickPopup's header is private to Qt.
+    if (event->object()->inherits("QQuickPopupItem") && event->accessibleInterface()) {
+        QObject *popupItem = event->object();
+        const jint key = jint(QAccessible::uniqueId(event->accessibleInterface()));
+        // the popup and the list of popups opening are read and changed on the Qt thread only
+        const bool onQtThread = QThread::currentThread() == timer->thread();
+        if (event->type() == QAccessible::ObjectShow) {
+            QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity",
+                                                      "accessibilityPopupShown", "(I)V", key);
+            if (onQtThread && !watchedPopupItems().contains(popupItem)) {
+                watchedPopupItems().insert(popupItem);
+                QObject::connect(popupItem, &QObject::destroyed, [key](QObject *item) {
+                    watchedPopupItems().remove(item);
+                    if (QAccessible::isActive())
+                        QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity",
+                                                                  "accessibilityPopupHidden", "(I)V", key);
+                });
+            }
+            QObject *popup = onQtThread ? popupItem->parent() : nullptr;
+            if (popup && popup->property("modal").toBool()) {
+                const QMetaObject *meta = popup->metaObject();
+                const int opened = meta->indexOfSignal("opened()");
+                const int start = timer->metaObject()->indexOfSlot("start()");
+                if (opened >= 0 && start >= 0) {
+                    if (!openingPopupItems().contains(popupItem))
+                        openingPopupItems().append(popupItem);
+                    QObject::connect(popup, meta->method(opened), timer, timer->metaObject()->method(start),
+                                     Qt::UniqueConnection);
+                }
+            }
+        } else {
+            if (onQtThread)
+                openingPopupItems().removeAll(popupItem);
+            QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity",
+                                                      "accessibilityPopupHidden", "(I)V", key);
+        }
+    }
     if (QThread::currentThread() == timer->thread())
         timer->start();
     else
@@ -1362,6 +1617,19 @@ int main(int argc, char *argv[]) {
         homeform::loadSettings(profileToLoad);
     }
 
+    // Before myMessageOutput() reads it: a new user's QZ writes the debug log until the first workout with data
+    // (homeform::startFirstSetupLog()). A log on only for this stops growing at 50 MB per run
+#if defined(Q_OS_LINUX) // as in myMessageOutput(): without QML the log follows -no-log, not log_debug
+    const bool logOnAnyway =
+        forceQml ? settings.value(QZSettings::log_debug, QZSettings::default_log_debug).toBool() : logs;
+#else
+    const bool logOnAnyway = settings.value(QZSettings::log_debug, QZSettings::default_log_debug).toBool();
+#endif
+    if (homeform::startFirstSetupLog() && !logOnAnyway) {
+        homeform::firstSetupLog = true;
+        LogWriter::maxFileSize = 50 * 1024 * 1024;
+    }
+
 #if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
 
     if (fit_file_saved_on_quit) {
@@ -1452,16 +1720,29 @@ int main(int argc, char *argv[]) {
         qDebug() << "applicationState at start" << guiApp->applicationState();
     }
 
+    // Before the QML is loaded, so a new install opens in the modern look at once; after the message handler, so
+    // the decision is in the debug log
+    homeform::startModernForNewInstall();
+    // Before the QML is loaded too: settings.qml would save the default floating window size in dp first
+    homeform::migrateFloatingSize();
+
     // myMessageOutput() drops every message when the log is off (same condition as there), so don't
     // build the messages nobody reads: the dump of all the settings and the Qt Bluetooth debug output,
     // which Qt formats for every packet once its category is enabled
-    const bool logdebug = settings.value(QZSettings::log_debug, QZSettings::default_log_debug).toBool();
+    const bool logdebug =
+        settings.value(QZSettings::log_debug, QZSettings::default_log_debug).toBool() || homeform::firstSetupLog;
 #if defined(Q_OS_LINUX) // Linux OS does not read settings file for now
     const bool logEnabled = forceQml ? logdebug : logs;
 #else
     const bool logEnabled = logdebug;
 #endif
     if (logEnabled) {
+        if (homeform::firstSetupLog) {
+            qDebug() << "first-setup debug log on since"
+                     << settings.value(QZSettings::log_debug_first_setup_since,
+                                       QZSettings::default_log_debug_first_setup_since)
+                            .toString();
+        }
         QLoggingCategory::setFilterRules(QStringLiteral("qt.bluetooth* = true"));
         foreach (QString s, settings.allKeys()) {
             if (!QZSettings::isSensitiveSettingKey(s)) {
