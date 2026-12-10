@@ -52,6 +52,8 @@ class jkfitness10800treadmill : public treadmill {
     void writeFrame(const QByteArray &frame, const QString &info);
     void processFrame(const QByteArray &frame);
     void resetConnectionState();
+    void dispatchStartFrame(const QByteArray &frame);
+    void cancelStartSequence();
 
     bool noConsole = false;
     bool noHeartService = false;
@@ -62,6 +64,7 @@ class jkfitness10800treadmill : public treadmill {
     bool runningState = false;
     bool pausedState = false;
     bool startWaitingForRunning = false;
+    bool jk165 = false;
     bool deviceTypeKnown = false;
     bool unitsKnown = false;
     int protocolDeviceType = 2;

@@ -4,7 +4,7 @@ Experimental dedicated driver for `JK-10800` and `JK-165-` names, selected only 
 
 ## JK Fitness Performa 165 (experimental)
 
-The owner of a 2016 JK165 confirmed that `JK-165-191` connects via Bluetooth Classic in a serial terminal, enters smartphone mode and sends unsolicited bytes. The text-rendered data appears to begin with `0x55`; the full binary data and protocol compatibility remain unverified. Reuse the existing RFCOMM driver without changing its startup, parser or control logic. Initial hardware testing on this model is connection and logging only: leave the belt stopped, close the serial terminal and other fitness apps, do not start a workout or issue motion commands, and send the complete QZ debug log. Confirm framing and units before testing motion.
+The owner of a 2016 JK165 confirmed stable Bluetooth Classic RFCOMM and valid zero-speed telemetry in QZ. On explicit Start, the reset/profile/mode/speed/incline/enable sequence reached `55 08 01 01`, with replies `55 c0 02 08 c2` and `55 c0 02 08 c1`, but no running event. The previous implementation timed out without ever sending `55 0a 01 01`. For the exact `JK-165-` prefix only, send the actual Start after enable and arm the bounded running-state wait before Start instead of before enable. The existing PAFERS BLE driver also sends the explicit Start command without waiting for a running state first. This remains an experimental hardware test: the meaning of the C0 response payload is not established (including E2 after the speed command), and neither motion nor units have been validated.
 
 ## Native startup
 
@@ -22,7 +22,7 @@ The APK defaults are source-backed behavior, not physical confirmation of this m
 
 Connection does not start the belt. Requests queued before readiness are discarded. A subsequent user Start sends the type-2 reset/profile/mode/speed/incline/enable sequence, spaced by 600 ms. QZ arms the running-state wait before writing `55 08 01 01`. A valid `55 09 01 01` continues the sequence after 3 seconds, then sends Start and a telemetry query.
 
-Unlike the APK's infinite wait, QZ cancels after 10 seconds without running confirmation and sends Stop. Stop requests cancel delayed start work. Unknown packets cannot unlock this wait.
+Unlike the APK's infinite wait, QZ cancels after 10 seconds without running confirmation and sends Stop. For JK165 only, the wait starts at the explicit Start write rather than the enable write; the JK10800 sequence is unchanged. Stop requests cancel delayed start work. Unknown packets cannot unlock this wait.
 
 ## Regression checks
 

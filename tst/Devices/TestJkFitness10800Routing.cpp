@@ -99,6 +99,68 @@ class JkFitness10800HandshakeTestPeer {
         EXPECT_FALSE(driver.nativeStartupComplete);
         EXPECT_EQ(driver.units, 0);
     }
+    static void modelSpecificStartSequence() {
+        for (const bool jk165 : {false, true}) {
+            jkfitness10800treadmill driver;
+            driver.jk165 = jk165;
+            driver.startSequenceQueue.enqueue(QByteArray::fromHex("550a0101"));
+            driver.startSequenceQueue.enqueue(QByteArray::fromHex("550701ff"));
+            driver.dispatchStartFrame(QByteArray::fromHex("55080101"));
+            EXPECT_EQ(driver.startWaitingForRunning, !jk165);
+            EXPECT_EQ(driver.startSequenceTimer.interval(), jk165 ? 600 : 10000);
+            // The observed JK165 status replies do not confirm movement.
+            driver.processFrame(QByteArray::fromHex("55c00208c2"));
+            driver.processFrame(QByteArray::fromHex("55c00208c1"));
+            EXPECT_EQ(driver.startWaitingForRunning, !jk165);
+            if (!jk165) {
+                driver.processFrame(QByteArray::fromHex("55090101"));
+                EXPECT_FALSE(driver.startWaitingForRunning);
+                EXPECT_EQ(driver.startSequenceTimer.interval(), 3000);
+            }
+            driver.dispatchStartFrame(driver.startSequenceQueue.dequeue());
+            EXPECT_EQ(driver.startWaitingForRunning, jk165);
+            EXPECT_EQ(driver.startSequenceTimer.interval(), jk165 ? 10000 : 600);
+            if (jk165) {
+                driver.processFrame(QByteArray::fromHex("55090101"));
+                EXPECT_FALSE(driver.startWaitingForRunning);
+                EXPECT_EQ(driver.startSequenceTimer.interval(), 3000);
+            }
+            driver.cancelStartSequence(); // same cancellation used by explicit Stop
+            EXPECT_FALSE(driver.startSequenceTimer.isActive());
+            EXPECT_TRUE(driver.startSequenceQueue.isEmpty());
+            EXPECT_FALSE(driver.startWaitingForRunning);
+        }
+    }
+
+    static void jk165StartCancellation() {
+        jkfitness10800treadmill driver;
+        driver.jk165 = true;
+        for (const int cancelMode : {0, 1, 2, 3}) {
+            driver.resetConnectionState();
+            driver.startSequenceQueue.enqueue(QByteArray::fromHex("550701ff"));
+            driver.dispatchStartFrame(QByteArray::fromHex("550a0101"));
+            ASSERT_TRUE(driver.startWaitingForRunning);
+            driver.requestStart = 1;
+            driver.requestSpeed = 4;
+            if (cancelMode == 0) {
+                driver.sendNextStartFrame(); // timeout
+                EXPECT_EQ(driver.requestStart, -1);
+                EXPECT_EQ(driver.requestSpeed, -1);
+            } else if (cancelMode == 1) {
+                driver.processFrame(QByteArray::fromHex("55090102")); // console stopped
+                EXPECT_EQ(driver.requestStart, -1);
+                EXPECT_EQ(driver.requestSpeed, -1);
+            } else if (cancelMode == 2) {
+                driver.resetConnectionState(); // disconnect
+            } else {
+                driver.cancelStartSequence(); // explicit Stop cancellation
+            }
+            EXPECT_FALSE(driver.startWaitingForRunning);
+            EXPECT_FALSE(driver.startSequenceTimer.isActive());
+            EXPECT_TRUE(driver.startSequenceQueue.isEmpty());
+        }
+    }
+
     static void unsupportedTypeAndTimeout() {
         jkfitness10800treadmill driver;
         driver.discoverySettled = true;
@@ -124,4 +186,12 @@ TEST(JkFitness10800Handshake, UsesApkDefaultsOnlyAfterDiscoverySettles) {
 
 TEST(JkFitness10800Handshake, RejectsReportedNonTreadmillAndCancelsTimedOutStart) {
     JkFitness10800HandshakeTestPeer::unsupportedTypeAndTimeout();
+}
+
+TEST(JkFitness10800Handshake, Jk165WaitsAfterStartButJk10800WaitsAfterEnable) {
+    JkFitness10800HandshakeTestPeer::modelSpecificStartSequence();
+}
+
+TEST(JkFitness10800Handshake, Jk165CancelsStartOnTimeoutStopOrDisconnect) {
+    JkFitness10800HandshakeTestPeer::jk165StartCancellation();
 }

@@ -81,6 +81,7 @@ bool jkfitness10800treadmill::autoStartWhenSpeedIsGreaterThenZero() {
 
 void jkfitness10800treadmill::deviceDiscovered(const QBluetoothDeviceInfo &device) {
     bluetoothDevice = device;
+    jk165 = device.name().startsWith(QStringLiteral("JK-165-"), Qt::CaseInsensitive);
     emit debug(QStringLiteral("Found JK Fitness 10800 device: ") + device.name() + QStringLiteral(" (") +
                device.address().toString() + ')');
 
@@ -156,8 +157,7 @@ void jkfitness10800treadmill::sendHeartbeat() {
 
 void jkfitness10800treadmill::sendNextStartFrame() {
     if (startWaitingForRunning) {
-        startWaitingForRunning = false;
-        startSequenceQueue.clear();
+        cancelStartSequence();
         requestStart = -1;
         requestSpeed = -1;
         requestInclination = -100;
@@ -175,16 +175,30 @@ void jkfitness10800treadmill::sendNextStartFrame() {
         startWaitingForRunning = false;
         return;
     }
-    const QByteArray frame = startSequenceQueue.dequeue();
-    if (frame == QByteArray::fromHex("55080101")) {
+    dispatchStartFrame(startSequenceQueue.dequeue());
+}
+
+void jkfitness10800treadmill::dispatchStartFrame(const QByteArray &frame) {
+    // JK165 reports no running event after enable; the actual Start must be sent first.
+    // Keep the native RunOnEarth sequence for JK10800.
+    const bool waitAfterEnable = !jk165 && frame == QByteArray::fromHex("55080101");
+    const bool waitAfterStart = jk165 && frame == jkfitness10800protocol::startFrame() && !runningState;
+    if (waitAfterEnable || waitAfterStart) {
         // Arm before writing so a prompt running reply cannot be lost.
         startWaitingForRunning = true;
         startSequenceTimer.start(10000);
-        writeFrame(frame, QStringLiteral("native type-2 start enable; waiting for running state"));
+        writeFrame(frame, waitAfterStart ? QStringLiteral("JK165 start; waiting for running state")
+                                         : QStringLiteral("native type-2 start enable; waiting for running state"));
         return;
     }
     writeFrame(frame, QStringLiteral("native type-2 start sequence"));
     if (!startSequenceQueue.isEmpty()) startSequenceTimer.start(600);
+}
+
+void jkfitness10800treadmill::cancelStartSequence() {
+    startSequenceTimer.stop();
+    startSequenceQueue.clear();
+    startWaitingForRunning = false;
 }
 
 void jkfitness10800treadmill::updateReadyState() {
@@ -240,9 +254,7 @@ void jkfitness10800treadmill::processFrame(const QByteArray &frame) {
         emit debug(QStringLiteral("Protocol device type discovered: ") + QString::number(protocolDeviceType));
         if (protocolDeviceType != 2) {
             initDone = false;
-            startSequenceTimer.stop();
-            startSequenceQueue.clear();
-            startWaitingForRunning = false;
+            cancelStartSequence();
             emit debug(QStringLiteral("Discovered PAFERS device type is not a treadmill; treadmill controls disabled"));
             return;
         }
@@ -272,9 +284,12 @@ void jkfitness10800treadmill::processFrame(const QByteArray &frame) {
             startWaitingForRunning = false;
             startSequenceTimer.start(3000);
         } else if (!running && startWaitingForRunning) {
-            startWaitingForRunning = false;
-            startSequenceTimer.stop();
-            startSequenceQueue.clear();
+            cancelStartSequence();
+            if (jk165) {
+                requestStart = -1;
+                requestSpeed = -1;
+                requestInclination = -100;
+            }
         }
         // A stop reply while preparing the session can acknowledge our reset.
         // Once running (or explicitly paused), cancel all delayed start writes.
@@ -356,9 +371,7 @@ void jkfitness10800treadmill::update() {
         requestStart = -1;
         requestSpeed = -1;
         requestInclination = -100;
-        startSequenceTimer.stop();
-        startSequenceQueue.clear();
-        startWaitingForRunning = false;
+        cancelStartSequence();
         writeFrame(jkfitness10800protocol::stopFrame(), QStringLiteral("stop"));
         lastStop = QDateTime::currentMSecsSinceEpoch();
         commandSent = true;
@@ -442,9 +455,7 @@ void jkfitness10800treadmill::resetConnectionState() {
     nativeStartupComplete = false;
     discoverySettled = false;
     deviceTypeRetries = 0;
-    startSequenceTimer.stop();
-    startSequenceQueue.clear();
-    startWaitingForRunning = false;
+    cancelStartSequence();
     socketReadBuffer.clear();
     initDone = false;
     connectedSignalEmitted = false;
