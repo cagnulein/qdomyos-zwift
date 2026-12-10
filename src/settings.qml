@@ -8993,7 +8993,7 @@ import AndroidStatusBar 1.0
                             text: qsTr("OK")
                             enabled: floatingWindowTypeComboBox.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.floatingwindow_type = floatingWindowTypeComboBox.currentIndex; toast.show(qsTr("Setting saved!")); }
+                            onClicked: { settings.floatingwindow_type = floatingWindowTypeComboBox.currentIndex; rootItem.floatingSettingChanged("floatingwindow_type", floatingWindowTypeComboBox.currentIndex); toast.show(qsTr("Setting saved!")); }
                         }
                     }
 
@@ -9041,7 +9041,7 @@ import AndroidStatusBar 1.0
                             horizontalAlignment: Text.AlignRight
                             Layout.fillHeight: false
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onAccepted: if (valid) settings.floating_width_v2 = value
+                            onAccepted: if (valid) { settings.floating_width_v2 = value; rootItem.floatingSettingChanged("floating_width_v2", value) }
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
                         }
                         UiButton {
@@ -9049,7 +9049,7 @@ import AndroidStatusBar 1.0
                             text: qsTr("OK")
                             enabled: floatingWidthField.valid && floatingWidthField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.floating_width_v2 = floatingWidthField.value; toast.show(qsTr("Setting saved!")); }
+                            onClicked: { settings.floating_width_v2 = floatingWidthField.value; rootItem.floatingSettingChanged("floating_width_v2", floatingWidthField.value); toast.show(qsTr("Setting saved!")); }
                         }
                     }
 
@@ -9085,7 +9085,7 @@ import AndroidStatusBar 1.0
                             horizontalAlignment: Text.AlignRight
                             Layout.fillHeight: false
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onAccepted: if (valid) settings.floating_height_v2 = value
+                            onAccepted: if (valid) { settings.floating_height_v2 = value; rootItem.floatingSettingChanged("floating_height_v2", value) }
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
                         }
                         UiButton {
@@ -9093,7 +9093,7 @@ import AndroidStatusBar 1.0
                             text: qsTr("OK")
                             enabled: floatingHeightField.valid && floatingHeightField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.floating_height_v2 = floatingHeightField.value; toast.show(qsTr("Setting saved!")); }
+                            onClicked: { settings.floating_height_v2 = floatingHeightField.value; rootItem.floatingSettingChanged("floating_height_v2", floatingHeightField.value); toast.show(qsTr("Setting saved!")); }
                         }
                     }
 
@@ -9128,7 +9128,7 @@ import AndroidStatusBar 1.0
                             horizontalAlignment: Text.AlignRight
                             Layout.fillHeight: false
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onAccepted: if (valid) settings.floating_transparency = value
+                            onAccepted: if (valid) { settings.floating_transparency = value; rootItem.floatingSettingChanged("floating_transparency", value) }
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
                         }
                         UiButton {
@@ -9136,7 +9136,7 @@ import AndroidStatusBar 1.0
                             text: qsTr("OK")
                             enabled: floatingTransparencyField.valid && floatingTransparencyField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.floating_transparency = floatingTransparencyField.value; toast.show(qsTr("Setting saved!")); }
+                            onClicked: { settings.floating_transparency = floatingTransparencyField.value; rootItem.floatingSettingChanged("floating_transparency", floatingTransparencyField.value); toast.show(qsTr("Setting saved!")); }
                         }
                     }
 

@@ -1760,6 +1760,19 @@ void homeform::floatingRestyle() {
 #endif
 }
 
+void homeform::floatingSettingChanged(const QString &key, int value) {
+#ifdef Q_OS_ANDROID
+    if (floating_open) {
+        QSettings settings;
+        settings.setValue(key, value);
+        floatingRestyle();
+    }
+#else
+    Q_UNUSED(key)
+    Q_UNUSED(value)
+#endif
+}
+
 void homeform::openFloatingWindowBrowser() {
     QSettings settings;
     QHostAddress a;
