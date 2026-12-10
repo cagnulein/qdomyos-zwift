@@ -22,7 +22,7 @@ T.TextField {
     property string shownPlaceholder: passwordName !== "" ? "" : placeholderText
     // The name of a password field for the screen reader. Qt drops Accessible.name of a password field
     // (QQuickAccessibleAttached::name(), qquickaccessibleattached_p.h:120 v5.15.2, the same in Qt 6), and the
-    // iOS plugin makes no element of an item with no name, value and description (quiview_accessibility.mm:16):
+    // iOS plugin makes no element of an item with no name, value and description (quiview_accessibility.mm:49 v5.15.2):
     // an empty password field was not there for VoiceOver, the double tap opened no keyboard. The TextField
     // gives its placeholder as the description (qquicktextfield.cpp:552 v5.15.2; an Accessible.description set
     // here is overwritten by it in componentComplete): passwordName becomes the placeholder, not drawn.

@@ -54,9 +54,8 @@ T.ComboBox {
         if (!control.editable && control.contentItem)
             control.contentItem.Accessible.ignored = true
         // VoiceOver: Qt 5.15 gives a combo box no press action (QAccessibleQuickItem::actionNames()),
-        // so accessibilityActivate said NO and VoiceOver touched the middle of the box - on a box
-        // near the edge of the page that touch missed it and the list did not open. With the press
-        // action a double tap opens the list. iOS only: on Android a TalkBack double tap on the box
+        // so accessibilityActivate said NO and VoiceOver fell back to a touch at the middle of the
+        // box: the tester's list did not open. With the press action a double tap opens the list. iOS only: on Android a TalkBack double tap on the box
         // already opens it, and the press action would route it another way. Connected here, not
         // with Accessible.onPressAction, as a handler declared in QML would give the action on
         // every platform
