@@ -106,6 +106,19 @@ public class FloatingWindowGFG extends Service {
 		  return null;
 		}
 
+	 // Not sticky: QZ opens the window itself (FloatingHandler.show). With the default, START_STICKY, the system
+	 // brought back an empty window, with no QZ behind it, after the process was killed (a swipe from Recents is
+	 // covered by stopWithTask in the manifest).
+	 @Override
+	 public int onStartCommand(Intent intent, int flags, int startId) {
+		  if (FloatingHandler._intent == null) {
+		      // a start still pending when the process died, delivered to a new process without QZ
+		      QLog.d("QZ", "floating window restarted without QZ: stopping");
+		      stopSelf(startId);
+		  }
+		  return START_NOT_STICKY;
+		}
+
 	 @Override
 	 public void onCreate() {
 		  super.onCreate();

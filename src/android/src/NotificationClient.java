@@ -14,7 +14,8 @@ public class NotificationClient
 	 private static NotificationManager m_notificationManager;
 	 private static Notification.Builder m_builder;
          private static Context _context;
-         private static Intent serviceIntent = null;
+         // set on the Qt thread, read by ForegroundService on the main thread
+         private static volatile Intent serviceIntent = null;
 
          private static final String EXTRA_FOREGROUND_SERVICE_TYPE = "FOREGROUND_SERVICE_TYPE";
          private static final int FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE = 0x10;
@@ -55,6 +56,15 @@ public class NotificationClient
                 _context.stopService(serviceIntent);
                 serviceIntent = null;
              }
+         }
+
+         /**
+          * True while QZ, in this process, wants the service: notify() was called and hide() was not.
+          * False in a new process the system started only to restart the service (QZ was swiped away from
+          * Recents or killed): nothing of QZ runs there.
+          */
+         static boolean isRequested() {
+             return serviceIntent != null;
          }
 
          static void onDismissed() {
