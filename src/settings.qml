@@ -1261,6 +1261,11 @@ import AndroidStatusBar 1.0
                 rootItem.setAppLanguage(value)
             else if (key === "heart_rate_belt_name")
                 rootItem.reconnectHeartRateBelt(value)
+            // The open floating window reads these only when it opens: the store already has the
+            // default (setValue above), so it is reopened as on the OK of the field
+            else if (key === "floatingwindow_type" || key === "floating_width_v2" ||
+                     key === "floating_height_v2" || key === "floating_transparency")
+                window.floatingRestyle()
             // The Wahoo Options page stores the circumference of the wheel picked: the default
             // wheel goes back with the default circumference, or the gears keep the old one
             else if (key === "gear_wheel_size")
