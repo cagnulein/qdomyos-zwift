@@ -1746,6 +1746,11 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                 this->signalBluetoothDeviceConnected(domyosElliptical);
             } else if ((b.name().toUpper().startsWith(QStringLiteral("YPOO-U3-")) ||
                         b.name().toUpper().startsWith(QStringLiteral("SCH_590E")) ||
+                        // Schwinn 490 and Bowflex Max Trainer SE (FTMS cross trainer); exact names,
+                        // the same names ending in G are the console in firmware recovery mode
+                        b.name().compare(QStringLiteral("SCH_490"), Qt::CaseInsensitive) == 0 ||
+                        b.name().compare(QStringLiteral("SCH_490U"), Qt::CaseInsensitive) == 0 ||
+                        b.name().compare(QStringLiteral("QMSE"), Qt::CaseInsensitive) == 0 ||
                         b.name().toUpper().startsWith(QStringLiteral("SCH411/510E")) ||
                         b.name().toUpper().startsWith(QStringLiteral("KETTLER ")) ||
                         b.name().toUpper().startsWith(QStringLiteral("MRK-E")) ||
@@ -2241,6 +2246,7 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                         b.name().toUpper().startsWith(QStringLiteral("XT285")) ||
                         b.name().toUpper().startsWith(QStringLiteral("FITNESS")) ||
                         b.name().compare(QStringLiteral("FIT3000"), Qt::CaseInsensitive) == 0 || // Go4Fit FIT3000 FTMS
+                        b.name().compare(QStringLiteral("Tread-SE"), Qt::CaseInsensitive) == 0 || // Bowflex BYOD treadmill, FTMS (exact name, Tread-SEG is recovery mode)
                         b.name().toUpper().startsWith(QStringLiteral("WELLFIT TM")) ||
                         b.name().toUpper().startsWith(QStringLiteral("XTERRA TR")) ||
                         b.name().toUpper().startsWith(QStringLiteral("T118_")) ||
