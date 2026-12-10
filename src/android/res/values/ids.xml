@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- TalkBack actions of the floating window resize handle (custom accessibility actions need resource ids) -->
+    <item type="id" name="floating_resize_larger" />
+    <item type="id" name="floating_resize_smaller" />
+</resources>

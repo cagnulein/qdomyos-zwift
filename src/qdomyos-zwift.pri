@@ -1093,6 +1093,7 @@ DISTFILES += \
 	android/gradlew.bat \
    android/res/layout/floating_layout.xml \
 	android/res/values/libs.xml \
+	android/res/values/ids.xml \
 	android/res/drawable/ic_launcher_background.xml \
 	android/res/drawable/ic_launcher_foreground.xml \
 	android/res/drawable/ic_launcher_monochrome.xml \

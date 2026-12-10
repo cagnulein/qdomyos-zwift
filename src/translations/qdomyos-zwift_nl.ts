@@ -3574,6 +3574,18 @@ Bij de eerste start kan dit even duren.</translation>
         <translation>Snelheid (%1/h)</translation>
     </message>
     <message>
+        <source>Resize window</source>
+        <translation>Venstergrootte wijzigen</translation>
+    </message>
+    <message>
+        <source>Larger window</source>
+        <translation>Venster vergroten</translation>
+    </message>
+    <message>
+        <source>Smaller window</source>
+        <translation>Venster verkleinen</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation>Hellingsgraad (%)</translation>
     </message>

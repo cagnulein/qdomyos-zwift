@@ -3574,6 +3574,18 @@ This may take a few moments on first startup.</source>
         <translation>速度 (%1/h)</translation>
     </message>
     <message>
+        <source>Resize window</source>
+        <translation>调整窗口大小</translation>
+    </message>
+    <message>
+        <source>Larger window</source>
+        <translation>放大窗口</translation>
+    </message>
+    <message>
+        <source>Smaller window</source>
+        <translation>缩小窗口</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation>坡度（%）</translation>
     </message>

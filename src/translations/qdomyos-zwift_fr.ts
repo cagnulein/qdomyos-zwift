@@ -3574,6 +3574,18 @@ Cela peut prendre quelques instants au premier démarrage.</translation>
         <translation>Vitesse (%1/h)</translation>
     </message>
     <message>
+        <source>Resize window</source>
+        <translation>Redimensionner la fenêtre</translation>
+    </message>
+    <message>
+        <source>Larger window</source>
+        <translation>Fenêtre plus grande</translation>
+    </message>
+    <message>
+        <source>Smaller window</source>
+        <translation>Fenêtre plus petite</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation>Pente (%)</translation>
     </message>

@@ -3558,6 +3558,18 @@ Det kan tage et øjeblik ved første start.</translation>
         <translation>Hastighed (%1/t)</translation>
     </message>
     <message>
+        <source>Resize window</source>
+        <translation>Tilpas vinduets størrelse</translation>
+    </message>
+    <message>
+        <source>Larger window</source>
+        <translation>Gør vinduet større</translation>
+    </message>
+    <message>
+        <source>Smaller window</source>
+        <translation>Gør vinduet mindre</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation>Hældning (%)</translation>
     </message>

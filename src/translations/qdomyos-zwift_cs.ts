@@ -3574,6 +3574,18 @@ Při prvním spuštění to může chvíli trvat.</translation>
         <translation>Rychlost (%1/h)</translation>
     </message>
     <message>
+        <source>Resize window</source>
+        <translation>Změnit velikost okna</translation>
+    </message>
+    <message>
+        <source>Larger window</source>
+        <translation>Zvětšit okno</translation>
+    </message>
+    <message>
+        <source>Smaller window</source>
+        <translation>Zmenšit okno</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation>Sklon (%)</translation>
     </message>

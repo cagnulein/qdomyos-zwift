@@ -3521,6 +3521,18 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Resize window</source>
+        <translation>調整視窗大小</translation>
+    </message>
+    <message>
+        <source>Larger window</source>
+        <translation>放大視窗</translation>
+    </message>
+    <message>
+        <source>Smaller window</source>
+        <translation>縮小視窗</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation type="unfinished"></translation>
     </message>
