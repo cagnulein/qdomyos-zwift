@@ -261,6 +261,26 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
+      - name: Prepare installation smoke test script
+        run: |
+          cat > "$RUNNER_TEMP/qz-install-smoke.sh" <<'BASH'
+          set -euo pipefail
+          package=org.cagnulen.qdomyoszwift
+          expected_version=$(cat candidate/android-debug.apk.version)
+          echo "Clean install"
+          adb install --no-streaming candidate/android-debug.apk
+          adb shell pm path "$package" | grep -q '^package:'
+          adb shell dumpsys package "$package" | grep -F "versionCode=$expected_version "
+          adb uninstall "$package"
+          echo "Install nightly baseline"
+          adb install --no-streaming baseline/android-debug.apk
+          adb shell dumpsys package "$package" | grep -F "versionCode=$(cat baseline/android-debug.apk.version) "
+          echo "Update in place (no uninstall)"
+          adb install -r --no-streaming candidate/android-debug.apk
+          adb shell dumpsys package "$package" | grep -F "versionCode=$expected_version "
+          adb shell pm path "$package" | grep -q '^package:'
+          BASH
+
       - name: Test clean install and update over nightly
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         timeout-minutes: 25
@@ -270,22 +290,7 @@ jobs:
           arch: ${{ matrix.arch }}
           profile: Nexus 6
           disable-animations: true
-          script: |
-            set -euo pipefail
-            package=org.cagnulen.qdomyoszwift
-            expected_version=$(cat candidate/android-debug.apk.version)
-            echo "Clean install"
-            adb install --no-streaming candidate/android-debug.apk
-            adb shell pm path "$package" | grep -q '^package:'
-            adb shell dumpsys package "$package" | grep -F "versionCode=$expected_version "
-            adb uninstall "$package"
-            echo "Install nightly baseline"
-            adb install --no-streaming baseline/android-debug.apk
-            adb shell dumpsys package "$package" | grep -F "versionCode=$(cat baseline/android-debug.apk.version) "
-            echo "Update in place (no uninstall)"
-            adb install -r --no-streaming candidate/android-debug.apk
-            adb shell dumpsys package "$package" | grep -F "versionCode=$expected_version "
-            adb shell pm path "$package" | grep -q '^package:'
+          script: bash "$RUNNER_TEMP/qz-install-smoke.sh"
 
   publish:
     name: Publish installation-validated signed APK
