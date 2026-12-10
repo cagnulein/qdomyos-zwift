@@ -229,8 +229,17 @@ def test_look(look, modern):
         sim("boot", UDID)
         sim("bootstatus", UDID, "-b", timeout=300)
         os.environ.pop("QZ_VERIFIED_DUO_UDID", None)
-        json.loads(duo("state"))  # upstream verifies booted Duo identity
+        # Verify the exact booted device separately from the display service.
+        # The first display query can hang while CoreDevice registers a new
+        # simulator; enable the UUID shortcut only after independent identity.
+        devices = json.loads(sim("list", "devices", "booted", "-j"))
+        matches = [device for group in devices["devices"].values()
+                   for device in group if device.get("udid") == UDID]
+        if len(matches) != 1 or matches[0].get("state") != "Booted" or "Duo" not in matches[0].get("name", ""):
+            raise RuntimeError(f"booted Duo identity not verified: {matches}")
         os.environ["QZ_VERIFIED_DUO_UDID"] = UDID
+        # The state command still validates real hinge and active display.
+        json.loads(duo("state"))
         sim("install", UDID, APP, timeout=300)
         # CoreSimulator can report installation success before the data
         # container service responds. Retry the actual lookup, not the test.
