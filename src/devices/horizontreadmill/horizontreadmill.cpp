@@ -2867,7 +2867,6 @@ void horizontreadmill::deviceDiscovered(const QBluetoothDeviceInfo &device) {
         QSettings settings;
         bluetoothDevice = device;
         vision_treadmill = device.name().toUpper().startsWith(QStringLiteral("VISION ID "));
-        visionFtmsBeltMoving = false;
         if (vision_treadmill) {
             qDebug() << QStringLiteral("VISION TREADMILL workaround ON!");
         }
@@ -3149,14 +3148,6 @@ bool horizontreadmill::autoPauseWhenSpeedIsZero() {
 }
 
 bool horizontreadmill::autoStartWhenSpeedIsGreaterThenZero() {
-    if (vision_treadmill && gattFTMSService && !gattCustomService) {
-        // Start/resume recording once per belt-motion transition without sending
-        // a Start command to the treadmill or undoing a manual pause/stop.
-        const bool moving = currentSpeed().value() > 0.0;
-        const bool startedMoving = moving && !visionFtmsBeltMoving;
-        visionFtmsBeltMoving = moving;
-        return startedMoving && requestStop == -1;
-    }
     if (run_bt_treadmill) {
         // RUN BT- does not send FTMS 0x04 for the first physical Start.
         // HomeForm polls this method even at zero speed, so require an observed
@@ -3184,7 +3175,7 @@ bool horizontreadmill::autoStartWhenSpeedIsGreaterThenZero() {
 
     // the horizon starts with a strange speed, since that i can auto start (maybe the best way to solve this
     // is to understand why it's starting with this strange speed)
-    if (!horizon_paragon_x && !horizon_treadmill_7_8 && !mobvoi_tmp_treadmill)
+    if (!horizon_paragon_x && !horizon_treadmill_7_8 && !mobvoi_tmp_treadmill && !vision_treadmill)
         return false;
 
     if ((lastStop == 0 || QDateTime::currentMSecsSinceEpoch() > (lastStop + 25000)) && requestStop == -1)
