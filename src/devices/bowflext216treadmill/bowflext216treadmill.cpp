@@ -298,13 +298,18 @@ double bowflext216treadmill::GetDistanceFromPacket(const QByteArray &packet) {
     return data;
 }
 
+double bowflext216treadmill::inclinationFromT128T6Packet(const QByteArray &packet, double lastInclination) {
+    // T128 and T6: [6] is the incline tag (0x62), [7] the incline as a signed byte.
+    // A packet without the tag keeps the last value.
+    if (packet.length() < 8 || (uint8_t)packet.at(6) != 0x62) {
+        return lastInclination;
+    }
+    return (double)((int8_t)packet.at(7));
+}
+
 double bowflext216treadmill::GetInclinationFromPacket(const QByteArray &packet) {
     if (bowflex_T128 || bowflex_t6) {
-        // T128 and T6: [6] is the incline tag (0x62), [7] the incline as a signed byte
-        if ((uint8_t)packet.at(6) == 0x62) {
-            return (double)((int8_t)packet.at(7));
-        }
-        return Inclination.value();
+        return inclinationFromT128T6Packet(packet, Inclination.value());
     }
     if (bowflex_t8j) {
         uint16_t convertedData = packet.at(6);
