@@ -944,6 +944,76 @@ void DeviceTestDataIndex::Initialize() {
         // KingSmith Walking Pad G1
         ->acceptDeviceName("KS-NGCH-G1C", DeviceNameComparison::StartsWithIgnoreCase);
 
+    // KingSmith models from the KS Fit app model list on the FE00 protocol; KS-HT- rowers and the KS-H1 bike
+    // are no longer taken by the "KS-H" treadmill prefix
+    RegisterNewDeviceTestData(DeviceIndex::KingsmithR1ProTreadmillKSFit)
+        ->expectDevice<kingsmithr1protreadmill>()
+        ->acceptDeviceNames({"KS-F1", "KS-RS", "KS-R1S", "KS-SC-R1SA", "KS-SC-R1SC", "KS-SC-BR2G", "KS-SCST-BR1A",
+                             "KS-B12P", "KS-STMK-BK12PF", "KS-STMK-BKPF", "KS-BDC2", "KS-ZY-K15P", "KS-HC-R1ST"},
+                            DeviceNameComparison::StartsWithIgnoreCase)
+        ->acceptDeviceName("KS-S1", DeviceNameComparison::IgnoreCase)
+        ->rejectDeviceName("KS-HT-", DeviceNameComparison::StartsWithIgnoreCase)
+        ->rejectDeviceName("KS-H1", DeviceNameComparison::StartsWithIgnoreCase)
+        ->configureSettingsWith([](const DeviceDiscoveryInfo &info, bool enable,
+                                   std::vector<DeviceDiscoveryInfo> &configurations) {
+            if (enable)
+                configurations.push_back(info);
+        })
+        ->excluding<kingsmithr2treadmill>();
+
+    // KingSmith FTMS treadmills and walking pads from the KS Fit app model list
+    RegisterNewDeviceTestData(DeviceIndex::KingsmithFTMSTreadmill)
+        ->expectDevice<horizontreadmill>()
+        ->acceptDeviceNames({"KS-NACH-X18F3", "KS-NACH-X55", "KS-NACH-ELPO", "KS-NA-G2", "KS-EW-MX16", "KS-EW-Z1",
+                             "KS-EW-ZC3", "KS-EW-ZF3", "KS-MD-Z1H", "KS-MD-BX26K", "KS-MD-BX26W", "KS-DJ-ERS51RU",
+                             "KS-DR-CLS460", "KS-MST-X4", "KS-K20S", "KS-PB001", "KS-K50S", "KS-RT-C2", "KS-SD-H1BF",
+                             "KS-SD-H1MXBF", "KS-SD-M1FUD", "KS-SD-M2FUD", "KS-SK-ZWORK", "KS-SO-G15", "KS-SO-Z1",
+                             "KS-TM-BSS", "KS-TM-H1", "KS-TM-MT1", "KS-TM-W1"},
+                            DeviceNameComparison::StartsWithIgnoreCase)
+        ->configureSettingsWith([](const DeviceDiscoveryInfo &info, bool enable,
+                                   std::vector<DeviceDiscoveryInfo> &configurations) {
+            if (enable)
+                configurations.push_back(info);
+        });
+
+    // KingSmith KS-HD- treadmills: horizontreadmill when FTMS is advertised, kingsmithr1protreadmill otherwise
+    RegisterNewDeviceTestData(DeviceIndex::KingsmithHDFTMSTreadmill)
+        ->expectDevice<horizontreadmill>()
+        ->acceptDeviceNames({"KS-HD-Z1", "KS-HD-R3P", "KS-HD-MX16"}, DeviceNameComparison::StartsWithIgnoreCase)
+        ->configureSettingsWith(QBluetoothUuid((quint16)0x1826));
+
+    // KingSmith FTMS bikes from the KS Fit app model list
+    RegisterNewDeviceTestData(DeviceIndex::KingsmithFTMSBike)
+        ->expectDevice<ftmsbike>()
+        ->acceptDeviceNames({"KS-WT-BW1PI", "KS-WT-BW1PW", "KS-MD-BDC002", "KS-MD-B08SW", "KS-MD-B08SK",
+                             "KS-MST-AI TECH", "KS-TM-MRB1"},
+                            DeviceNameComparison::StartsWithIgnoreCase)
+        ->configureSettingsWith([](const DeviceDiscoveryInfo &info, bool enable,
+                                   std::vector<DeviceDiscoveryInfo> &configurations) {
+            if (enable)
+                configurations.push_back(info);
+        })
+        ->excluding(ftmsBikeConfigureExclusions);
+
+    // KingSmith FTMS rowers from the KS Fit app model list
+    RegisterNewDeviceTestData(DeviceIndex::KingsmithFTMSRower)
+        ->expectDevice<ftmsrower>()
+        ->acceptDeviceNames({"KS-HT-", "KS-HT-WMX-ULTRA", "KS-HT-Y3P", "KS-WM10", "KS-ZJ-WM10PRO",
+                             "KS-MK-WM10PRO", "KS-JD-BRW01", "KS-JD-KRW01", "KS-MST-RW01"},
+                            DeviceNameComparison::StartsWithIgnoreCase)
+        ->configureSettingsWith([](const DeviceDiscoveryInfo &info, bool enable,
+                                   std::vector<DeviceDiscoveryInfo> &configurations) {
+            if (enable) {
+                configurations.push_back(info);
+                // a KS-HT- rower saved as ftms_treadmill by kingsmithr1protreadmill before this change
+                if (info.DeviceName().toUpper().startsWith(QStringLiteral("KS-HT-"))) {
+                    DeviceDiscoveryInfo saved(info);
+                    saved.setValue(QZSettings::ftms_treadmill, info.DeviceName());
+                    configurations.push_back(saved);
+                }
+            }
+        });
+
     // Life Fitness Treadmill
     RegisterNewDeviceTestData(DeviceIndex::LifeFitnessTreadmill)
         ->expectDevice<lifefitnesstreadmill>()
