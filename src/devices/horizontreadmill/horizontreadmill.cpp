@@ -2140,11 +2140,10 @@ void horizontreadmill::processCharacteristic(const QBluetoothUuid &uuid, const Q
                 double incline = (double)((int16_t)(((int16_t)(int8_t)newValue.at(index + 1) << 8) |
                                                    (uint8_t)newValue.at(index))) / 10.0;
                 // Vision T600 reports 6.6, 13.3, 20, 33.3 for 1, 2, 3, 5 percent.
-                if (bluetoothDevice.name().startsWith(QStringLiteral("VISION ID "), Qt::CaseInsensitive))
+                if (vision_treadmill)
                     incline *= 0.15;
                 parseInclination(treadmillInclinationOverride(incline));
-            }
-            else if(ICONCEPT_FTMS_treadmill || T01) {
+            } else if(ICONCEPT_FTMS_treadmill || T01) {
                 uint8_t val1 = (uint8_t)newValue.at(index);
                 uint8_t val2 = (uint8_t)newValue.at(index + 1);
                 if(val1 == 0x3C && val2 == 0x00) {
@@ -2867,6 +2866,11 @@ void horizontreadmill::deviceDiscovered(const QBluetoothDeviceInfo &device) {
     {
         QSettings settings;
         bluetoothDevice = device;
+        vision_treadmill = device.name().toUpper().startsWith(QStringLiteral("VISION ID "));
+        visionFtmsBeltMoving = false;
+        if (vision_treadmill) {
+            qDebug() << QStringLiteral("VISION TREADMILL workaround ON!");
+        }
         ks_esp_treadmill = device.name().toUpper().startsWith(QStringLiteral("KS-ESP-"));
         if (ks_esp_treadmill) {
             maxInclination = 25.0;
@@ -3145,8 +3149,7 @@ bool horizontreadmill::autoPauseWhenSpeedIsZero() {
 }
 
 bool horizontreadmill::autoStartWhenSpeedIsGreaterThenZero() {
-    if (gattFTMSService && !gattCustomService &&
-        bluetoothDevice.name().startsWith(QStringLiteral("VISION ID "), Qt::CaseInsensitive)) {
+    if (vision_treadmill && gattFTMSService && !gattCustomService) {
         // Start/resume recording once per belt-motion transition without sending
         // a Start command to the treadmill or undoing a manual pause/stop.
         const bool moving = currentSpeed().value() > 0.0;
