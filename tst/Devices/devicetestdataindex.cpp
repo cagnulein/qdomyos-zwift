@@ -764,9 +764,6 @@ void DeviceTestDataIndex::Initialize() {
         ->rejectDeviceName("FIT3000X", DeviceNameComparison::IgnoreCase)
         ->acceptDeviceName("Tread-SE", DeviceNameComparison::IgnoreCase)
         ->rejectDeviceName("Tread-SEG", DeviceNameComparison::IgnoreCase)
-        // RENPHO Smart Treadmill: exact name only, longer R-Q names stay with renphobike
-        ->acceptDeviceName("R-Q004", DeviceNameComparison::IgnoreCase)
-        ->rejectDeviceName("R-Q0045", DeviceNameComparison::IgnoreCase)
         ->acceptDeviceNames(
             // FTMS
             {"T318_", "T218_", "TRX3500", "JFTMPARAGON", "PARAGON X", "JFTM", "CT800",
