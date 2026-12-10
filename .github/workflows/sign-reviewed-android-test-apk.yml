@@ -19,6 +19,10 @@ on:
         description: Exact fdroid-android-trial artifact ID from that run
         required: true
         type: string
+      baseline_nightly_tag:
+        description: Existing nightly-YYYY-MM-DD release with the standard signed APK (versionCode no higher than candidate)
+        required: true
+        type: string
 
 permissions:
   actions: read
@@ -109,13 +113,19 @@ jobs:
         run: |
           set -euo pipefail
           build_tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)
-          [[ -x "$build_tools/apksigner" && -x "$build_tools/aapt" ]]
+          [[ -x "$build_tools/apksigner" && -x "$build_tools/aapt" && -x "$build_tools/zipalign" ]]
           printf 'QZ_BUILD_TOOLS=%s\n' "$build_tools" >> "$GITHUB_ENV"
           "$build_tools/apksigner" verify "$QZ_SIGN_WORK/input.apk"
           "$build_tools/aapt" dump badging "$QZ_SIGN_WORK/input.apk" > "$QZ_SIGN_WORK/badging.txt"
           version_code=$(sed -nE "s/^package: name='org[.]cagnulen[.]qdomyoszwift' versionCode='([0-9]+)'.*/\1/p" "$QZ_SIGN_WORK/badging.txt")
           [[ "$version_code" =~ ^[0-9]+$ ]]
           printf 'QZ_VERSION_CODE=%s\n' "$version_code" >> "$GITHUB_ENV"
+
+      - name: Align APK before signing
+        run: |
+          set -euo pipefail
+          "$QZ_BUILD_TOOLS/zipalign" -P 16 -f 4 "$QZ_SIGN_WORK/input.apk" "$QZ_SIGN_WORK/aligned.apk"
+          "$QZ_BUILD_TOOLS/zipalign" -c -P 16 4 "$QZ_SIGN_WORK/aligned.apk"
 
       - name: Sign with the standard QZ CI key
         env:
@@ -136,12 +146,16 @@ jobs:
           "$QZ_BUILD_TOOLS/apksigner" sign --ks "$keyfile" \
             --ks-key-alias "$SIGNING_ALIAS" \
             --ks-pass env:KEY_STORE_PASSWORD --key-pass env:KEY_PASSWORD \
-            --out "$QZ_SIGN_WORK/signed/android-debug.apk" "$QZ_SIGN_WORK/input.apk"
+            --out "$QZ_SIGN_WORK/signed/android-debug.apk" "$QZ_SIGN_WORK/aligned.apk"
 
       - name: Verify nightly certificate and record provenance
         run: |
           set -euo pipefail
           cd "$QZ_SIGN_WORK/signed"
+          "$QZ_BUILD_TOOLS/zipalign" -c -P 16 4 android-debug.apk
+          "$QZ_BUILD_TOOLS/aapt" dump badging android-debug.apk > "$QZ_SIGN_WORK/signed-badging.txt"
+          signed_version=$(sed -nE "s/^package: name='org[.]cagnulen[.]qdomyoszwift' versionCode='([0-9]+)'.*/\\1/p" "$QZ_SIGN_WORK/signed-badging.txt")
+          [[ "$signed_version" == "$QZ_VERSION_CODE" ]]
           if ! "$QZ_BUILD_TOOLS/apksigner" verify --verbose --print-certs android-debug.apk > "$QZ_SIGN_WORK/certs.txt"; then
             echo "::error::apksigner could not verify the signed test APK"
             exit 1
@@ -170,14 +184,140 @@ jobs:
             printf '\nUpdate in place requires the same installed package and signing key, and an equal or higher versionCode.\n'
           } | tee provenance.md >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Upload signed test APK without publishing a release
+      - name: Upload intermediate APK for isolated installation tests (not for distribution)
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: qz-pr-${{ inputs.pr_number }}-signed-apk
+          name: signed-apk-unvalidated
           path: |
             ${{ env.QZ_SIGN_WORK }}/signed/android-debug.apk
             ${{ env.QZ_SIGN_WORK }}/signed/SHA256SUMS
             ${{ env.QZ_SIGN_WORK }}/signed/provenance.md
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+
+  install-test:
+    name: Verify signed APK installation (API ${{ matrix.api-level }})
+    needs: sign
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      actions: read
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - api-level: 24
+            target: default
+            arch: x86
+          - api-level: 35
+            target: google_apis
+            arch: x86_64
+          - api-level: 36
+            target: google_apis
+            arch: x86_64
+    env:
+      QZ_CERT_SHA256: 154add7415a9d7635aa38c109939c8d08ee6ed7fdf0027b84bf7fcb0c8e50262
+      BASELINE_TAG: ${{ inputs.baseline_nightly_tag }}
+    steps:
+      # No source checkout or signing secrets on this runner. Install only reviewed artifacts.
+      - name: Download intermediate signed APK
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: signed-apk-unvalidated
+          path: candidate
+
+      - name: Download and verify the standard nightly baseline
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$BASELINE_TAG" =~ ^nightly-[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]
+          (cd candidate && sha256sum --check SHA256SUMS)
+          mkdir -p baseline
+          gh release download "$BASELINE_TAG" --repo "$GITHUB_REPOSITORY" --pattern android-debug.apk --dir baseline
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)
+          [[ -x "$tools/apksigner" && -x "$tools/aapt" ]]
+          for apk in baseline/android-debug.apk candidate/android-debug.apk; do
+            "$tools/apksigner" verify --verbose --print-certs "$apk" > "$apk.certs"
+            actual=$(sed -nE 's/^(Signer #[0-9]+|V[0-9.]+ Signer( #[0-9]+)?:) certificate SHA-256 digest:[[:space:]]+([[:xdigit:]]{64})[[:space:]]*$/\3/p' "$apk.certs" | tr '[:upper:]' '[:lower:]' | sort -u)
+            [[ "$actual" == "$QZ_CERT_SHA256" ]]
+            "$tools/aapt" dump badging "$apk" > "$apk.badging"
+            sed -nE "s/^package: name='org[.]cagnulen[.]qdomyoszwift' versionCode='([0-9]+)'.*/\1/p" "$apk.badging" > "$apk.version"
+            [[ "$(cat "$apk.version")" =~ ^[0-9]+$ ]]
+          done
+          baseline_version=$(cat baseline/android-debug.apk.version)
+          candidate_version=$(cat candidate/android-debug.apk.version)
+          if (( 10#$baseline_version > 10#$candidate_version )); then
+            echo "::error::Select an older nightly baseline: versionCode $baseline_version exceeds candidate $candidate_version"
+            exit 1
+          fi
+          printf 'Baseline %s versionCode %s; candidate versionCode %s\n' "$BASELINE_TAG" "$baseline_version" "$candidate_version"
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Prepare installation smoke test script
+        run: |
+          cat > "$RUNNER_TEMP/qz-install-smoke.sh" <<'BASH'
+          set -euo pipefail
+          package=org.cagnulen.qdomyoszwift
+          expected_version=$(cat candidate/android-debug.apk.version)
+          echo "Clean install"
+          adb install --no-streaming candidate/android-debug.apk
+          adb shell pm path "$package" | grep -q '^package:'
+          adb shell dumpsys package "$package" | grep -F "versionCode=$expected_version "
+          adb uninstall "$package"
+          echo "Install nightly baseline"
+          adb install --no-streaming baseline/android-debug.apk
+          adb shell dumpsys package "$package" | grep -F "versionCode=$(cat baseline/android-debug.apk.version) "
+          echo "Update in place (no uninstall)"
+          adb install -r --no-streaming candidate/android-debug.apk
+          adb shell dumpsys package "$package" | grep -F "versionCode=$expected_version "
+          adb shell pm path "$package" | grep -q '^package:'
+          BASH
+
+      - name: Test clean install and update over nightly
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        timeout-minutes: 25
+        with:
+          api-level: ${{ matrix.api-level }}
+          target: ${{ matrix.target }}
+          arch: ${{ matrix.arch }}
+          profile: Nexus 6
+          disable-animations: true
+          script: bash "$RUNNER_TEMP/qz-install-smoke.sh"
+
+  publish:
+    name: Publish installation-validated signed APK
+    needs: [sign, install-test]
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    steps:
+      - name: Download tested APK
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: signed-apk-unvalidated
+          path: validated
+
+      - name: Confirm exact tested bytes
+        run: |
+          cd validated
+          sha256sum --check SHA256SUMS
+
+      - name: Upload validated signed APK without publishing a release
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: qz-pr-${{ inputs.pr_number }}-signed-apk
+          path: |
+            validated/android-debug.apk
+            validated/SHA256SUMS
+            validated/provenance.md
           if-no-files-found: error
           retention-days: 7
           compression-level: 0
