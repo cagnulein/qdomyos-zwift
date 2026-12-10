@@ -17054,8 +17054,8 @@
     },
     {
       "key": "treadmill_pid_heart_speed_step",
-      "name": "PID HR speed step (km/h)",
-      "description": "Treadmill only: speed change of each step when the PID on HR adjusts the speed, always in km/h (0.2 km/h = 0.12 mph). From 0.1 to 1.0. Default: 0.2.",
+      "name": "PID HR speed step",
+      "description": "Treadmill only: speed change of each step when the PID on HR adjusts the speed. From 0.1 to 1.0 km/h (0.06 to 0.62 mph). Default: 0.2 km/h (0.12 mph).",
       "parent": "Training Program Options",
       "type": "number",
       "qmlType": "real",

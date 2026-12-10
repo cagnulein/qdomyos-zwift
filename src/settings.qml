@@ -1452,7 +1452,8 @@ import AndroidStatusBar 1.0
                                                "trainprogram_rest_speed"]
         readonly property var searchSpeedKeys: ["treadmill_speed_max", "treadmill_speed_min", "treadmill_step_speed",
                                                 "peloton_treadmill_walking_min_speed",
-                                                "peloton_treadmill_running_min_speed", "autolap_distance"]
+                                                "peloton_treadmill_running_min_speed", "autolap_distance",
+                                                "treadmill_pid_heart_speed_step"]
 
         function searchInPounds() {
             return settings.miles_unit && !settings.weight_kg_unit
@@ -1517,6 +1518,9 @@ import AndroidStatusBar 1.0
                 return String(Number((searchInPounds() ? value * 2.20462 : value).toFixed(2)))
             if (entry.key === "height")
                 return settings.miles_unit ? Math.floor(value / 30.48) + "'" + Math.round((value % 30.48) / 2.54) + '"' : ""
+            // Two decimals in mph, as its field shows it
+            if (entry.key === "treadmill_pid_heart_speed_step")
+                return (settings.miles_unit ? value * 0.621371 : value).toFixed(settings.miles_unit ? 2 : 1)
             if (searchSpeedKeys.indexOf(entry.key) >= 0)
                 return (settings.miles_unit ? value * 0.621371 : value).toFixed(1)
             // The tiles page drops a trailing ".0"
@@ -12727,17 +12731,21 @@ import AndroidStatusBar 1.0
                     RowLayout {
                         spacing: 10
                         Label {
-                            text: qsTr("PID HR speed step (km/h):")
+                            text: qsTr("PID HR speed step") + " (" + (settings.miles_unit ? qsTr("mph") : qsTr("km/h")) + "):"
                             wrapMode: window.labelWrap
                             Layout.fillWidth: true
                         }
+                        // Kept in km/h, shown and entered in mph with miles_unit, as Speed Step. Two decimals
+                        // in mph: 0.2 km/h is 0.12 mph, and one decimal would save 0.1 mph = 0.16 km/h. 0.1 km/h
+                        // shows as 0.06 mph, so that is the mph minimum, and OK keeps the saved value inside the
+                        // 0.1-1.0 km/h that trainprogram::pidHrSpeedStep() accepts (0.06 mph = 0.097 km/h)
                         SettingsNumberField {
                             id: treadmillPidHRSpeedStepTextField
-                            minimum: 0.1
-                            maximum: 1.0
-                            decimals: 1
-                            savedText: settings.treadmill_pid_heart_speed_step
-                            Accessible.name: qsTr("PID HR speed step (km/h)") + ": " + text
+                            minimum: settings.miles_unit ? 0.06 : 0.1
+                            maximum: settings.miles_unit ? 0.62 : 1.0
+                            decimals: settings.miles_unit ? 2 : 1
+                            savedText: (settings.miles_unit ? settings.treadmill_pid_heart_speed_step * 0.621371 : settings.treadmill_pid_heart_speed_step).toFixed(settings.miles_unit ? 2 : 1)
+                            Accessible.name: qsTr("PID HR speed step") + " (" + (settings.miles_unit ? qsTr("mph") : qsTr("km/h")) + "): " + text
                             horizontalAlignment: Text.AlignRight
                             Layout.fillHeight: false
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
@@ -12747,12 +12755,12 @@ import AndroidStatusBar 1.0
                             text: qsTr("OK")
                             enabled: treadmillPidHRSpeedStepTextField.valid && treadmillPidHRSpeedStepTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.treadmill_pid_heart_speed_step = treadmillPidHRSpeedStepTextField.value; toast.show(qsTr("Setting saved!")); }
+                            onClicked: { settings.treadmill_pid_heart_speed_step = Math.min(1.0, Math.max(0.1, settings.miles_unit ? treadmillPidHRSpeedStepTextField.value * 1.60934 : treadmillPidHRSpeedStepTextField.value)); toast.show(qsTr("Setting saved!")); }
                         }
                     }
 
                     Label {
-                        text: qsTr("Treadmill only: speed change of each step when the PID on HR adjusts the speed, always in km/h (0.2 km/h = 0.12 mph). From 0.1 to 1.0. Default: 0.2.")
+                        text: qsTr("Treadmill only: speed change of each step when the PID on HR adjusts the speed. From 0.1 to 1.0 km/h (0.06 to 0.62 mph). Default: 0.2 km/h (0.12 mph).")
                         font.bold: !window.ui.modern
                         font.italic: !window.ui.modern
                         font.pixelSize: window.fontHint
