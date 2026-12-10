@@ -126,6 +126,7 @@ class horizontreadmill : public treadmill {
     // Permit exactly one speed-based recording start, after seeing the belt at rest.
     bool runBtInitialStartPending = true;
     bool runBtSeenZeroSpeed = false;
+    bool vision_treadmill = false;
     bool visionFtmsBeltMoving = false;
     bool tunturi_t60_treadmill = false;
     bool trx3500_treadmill = false;
