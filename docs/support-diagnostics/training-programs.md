@@ -1,5 +1,26 @@
 # GPX and training program control
 
+## Garmin Connect login succeeds but a planned workout does not appear
+
+### Provide first
+
+- QZ platform and exact installed build; distinguish downloading a planned workout into QZ from uploading a completed activity or broadcasting metrics to a Garmin device.
+- Confirm whether the workout is scheduled in the Garmin Connect calendar for **today**, rather than only saved in the workout library. Give its sport and the date shown on the device running QZ; omit account details.
+- Report the current **Fetch Garmin Workouts on Startup** and Garmin integration enablement values, and whether login finished before or after QZ started.
+- Describe the first missing stage: no download notification, a workout saved but no playback prompt, or a program loaded but not controlling the machine. Quote any visible error without credentials or verification codes.
+
+### If still unclear
+
+- With login completed and the workout scheduled, compare one fresh QZ launch, leaving other settings unchanged and allowing the startup download check to run. Report whether a saved-workout notification or playback prompt appears.
+- Provide a QZ debug log spanning launch, authentication, and the download attempt. Support should distinguish a skipped startup check, calendar lookup failure or no workout for today, workout-detail retrieval failure, and file-save success/failure before investigating playback or Bluetooth control.
+- If a workout is saved but its intervals are wrong, supply an anonymized definition of the affected steps and the resulting QZ program instead of repeating account setup. Review logs privately and redact account data and tokens before sharing excerpts publicly.
+
+### Why it matters
+
+- Authentication success alone does not establish that the startup download ran. The current startup check also requires the Garmin integration and workout-fetch option to be enabled and an authenticated connection when the check executes.
+- QZ queries today's calendar using the QZ device's local date; a library-only workout or a date mismatch is distinct from a login failure.
+- Calendar lookup, workout retrieval, XML saving, playback, and physical control are separate stages. A saved-workout notification narrows the next investigation to later stages rather than proving that the machine followed the workout.
+
 ## A GPX route appears to change treadmill speed unexpectedly
 
 ### Provide first
@@ -165,3 +186,42 @@
 
 - ERG target-power control and Free Ride simulation/gear control can use different command paths; a working ERG interval does not prove that the trainer exits ERG mode correctly.
 - In a confirmed short retest after a mode-transition correction, Free Ride gear changes affected resistance and ERG resumed in the following block. The **transition timing**, not merely the final gear number, was the decisive diagnostic evidence.
+
+## A structured treadmill workout changes speed and incline, but a target is skipped or delayed
+
+### Provide first
+
+- Exact treadmill model, QZ build and active driver; provide the short XML or other workout definition with the row durations and requested speed/incline values.
+- Identify the first failing transition, the previous and next targets, the measured speed and incline before and after the transition, and whether the console physically moved. If physical movement was not observed, say so rather than inferring it from a notification.
+- State whether the row changes both actuators, crosses zero incline, or changes speed alone. Report any manual Start, Pause, Resume or Stop action and its approximate time.
+
+### If still unclear
+
+- With the treadmill unoccupied, at the lowest safe speed and with the physical Stop and safety key accessible, use a short reproducible workout. Stop physically if movement is unexpected. Include a debug log covering the preceding row, failing row and next row; include the original workout file and final FIT if the recording or automatic summary is also affected.
+- Compare command issuance, FTMS acknowledgment, measured target confirmation, subsequent telemetry, and physical response. Record whether a target is held or only reported briefly, whether the next row supersedes an unconfirmed target, and whether a dependent speed/incline command was withheld.
+- Report whether the symptom occurs when increasing or decreasing speed, or during negative-to-positive incline changes. For test builds that intentionally sequence commands, measure the delay between the confirmed first target and the next command; do not assume the same sequence or timeout applies to all treadmills.
+
+### Why it matters
+
+- A successful FTMS acknowledgment or a transient target reading does not establish that the actuator reached and maintained the target. An unconfirmed first command can also delay a dependent second command.
+- A reviewed FIT3000 test reproduced an acknowledged incline target that reverted to its previous reading and prevented the next speed command; a subsequent test build completed the rows. The comparison distinguished row scheduling and target confirmation from the workout definition. Later changes to command ordering still required separate validation.
+- See [FTMS physical response intake](treadmill-controls.md#ftms-command-succeeds-but-only-speed-or-incline-responds-physically) for manual control comparisons; do not bypass target confirmation or safety controls to reproduce a fault.
+
+## Telemetry resumes after a treadmill reconnect, but programmed speed and incline stop changing
+
+### Provide first
+
+- Exact machine, driver, QZ build and workout definition. Report the approximate disconnect and reconnect times, whether QZ's live speed/incline resume, and whether the program clock or row index continues advancing.
+- Record which commands worked before and after the interruption: programmed speed, programmed incline, manual controls, Pause, Resume and Stop. Note whether QZ's virtual device or receiving app remained connected.
+- Stop the machine using its physical controls if unexpected motion occurs. Do not continue a workout that no longer responds as expected.
+
+### If still unclear
+
+- Provide the original debug log spanning the last successful command, link loss, service rediscovery and the first missed row. Preserve connection errors and initialization/control-point events, not just the later telemetry.
+- Check whether control initialization is requested and completed after rediscovery, and whether Request Control and subsequent target writes actually occur. Distinguish an absent write from a rejected write or unconfirmed physical movement.
+- If the issue recurs during normal safe use, capture it in a short unoccupied, low-speed session with physical Stop and safety key accessible. Do not deliberately disconnect a moving occupied treadmill. For an experimental reconnect correction, verify both restored target commands and normal stop behavior.
+
+### Why it matters
+
+- Service rediscovery and resumed telemetry do not establish that the control initialization state has recovered. Pause/Resume/Stop may use different command paths from scheduled targets.
+- In a reviewed FIT3000 test, telemetry and program progression resumed after a BLE drop, but scheduled target writes did not; repeated controller errors and missing initialization were diagnostic clues. The Horizon driver has separate initialization flags and a virtual-device initialization condition. A model-specific correction was proposed, but hardware validation of the reconnect fix remained pending.
