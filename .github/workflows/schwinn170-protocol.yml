@@ -1,0 +1,19 @@
+name: Schwinn 170/270 protocol tests
+
+on:
+  pull_request:
+    paths:
+      - 'src/devices/schwinn170bike/**'
+      - 'tests/test_schwinn170_protocol.cpp'
+      - '.github/workflows/schwinn170-protocol.yml'
+  workflow_dispatch:
+
+jobs:
+  protocol:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and run regression tests
+        run: |
+          g++ -std=c++11 -Wall -Wextra -Werror -pedantic -I. tests/test_schwinn170_protocol.cpp -o /tmp/test_schwinn170_protocol
+          /tmp/test_schwinn170_protocol
