@@ -206,3 +206,22 @@
 - A successful FTMS acknowledgment or a transient target reading does not establish that the actuator reached and maintained the target. An unconfirmed first command can also delay a dependent second command.
 - A reviewed FIT3000 test reproduced an acknowledged incline target that reverted to its previous reading and prevented the next speed command; a subsequent test build completed the rows. The comparison distinguished row scheduling and target confirmation from the workout definition. Later changes to command ordering still required separate validation.
 - See [FTMS physical response intake](treadmill-controls.md#ftms-command-succeeds-but-only-speed-or-incline-responds-physically) for manual control comparisons; do not bypass target confirmation or safety controls to reproduce a fault.
+
+## Telemetry resumes after a treadmill reconnect, but programmed speed and incline stop changing
+
+### Provide first
+
+- Exact machine, driver, QZ build and workout definition. Report the approximate disconnect and reconnect times, whether QZ's live speed/incline resume, and whether the program clock or row index continues advancing.
+- Record which commands worked before and after the interruption: programmed speed, programmed incline, manual controls, Pause, Resume and Stop. Note whether QZ's virtual device or receiving app remained connected.
+- Stop the machine using its physical controls if unexpected motion occurs. Do not continue a workout that no longer responds as expected.
+
+### If still unclear
+
+- Provide the original debug log spanning the last successful command, link loss, service rediscovery and the first missed row. Preserve connection errors and initialization/control-point events, not just the later telemetry.
+- Check whether control initialization is requested and completed after rediscovery, and whether Request Control and subsequent target writes actually occur. Distinguish an absent write from a rejected write or unconfirmed physical movement.
+- If the issue recurs during normal safe use, capture it in a short unoccupied, low-speed session with physical Stop and safety key accessible. Do not deliberately disconnect a moving occupied treadmill. For an experimental reconnect correction, verify both restored target commands and normal stop behavior.
+
+### Why it matters
+
+- Service rediscovery and resumed telemetry do not establish that the control initialization state has recovered. Pause/Resume/Stop may use different command paths from scheduled targets.
+- In a reviewed FIT3000 test, telemetry and program progression resumed after a BLE drop, but scheduled target writes did not; repeated controller errors and missing initialization were diagnostic clues. The Horizon driver has separate initialization flags and a virtual-device initialization condition. A model-specific correction was proposed, but hardware validation of the reconnect fix remained pending.
