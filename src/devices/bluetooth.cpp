@@ -1752,7 +1752,8 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                         b.name().compare(QStringLiteral("SCH_490U"), Qt::CaseInsensitive) == 0 ||
                         b.name().compare(QStringLiteral("QMSE"), Qt::CaseInsensitive) == 0 ||
                         b.name().toUpper().startsWith(QStringLiteral("SCH411/510E")) ||
-                        b.name().toUpper().startsWith(QStringLiteral("KETTLER ")) ||
+                        (b.name().toUpper().startsWith(QStringLiteral("KETTLER ")) &&
+                         !b.name().toUpper().startsWith(QStringLiteral("KETTLER TREADMILL"))) ||
                         b.name().toUpper().startsWith(QStringLiteral("MRK-E")) ||
                         b.name().toUpper().startsWith(QStringLiteral("FEIER-EM-")) ||
                         b.name().toUpper().startsWith(QStringLiteral("MX-AS ")) ||
