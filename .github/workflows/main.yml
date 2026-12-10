@@ -18,8 +18,9 @@ on:
     - cron: "0 0 * * *"
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Keep scheduled releases independent of push/PR CI and let an active nightly finish.
+  group: ${{ github.workflow }}-${{ github.ref }}${{ github.event_name == 'schedule' && '-nightly' || '' }}
+  cancel-in-progress: ${{ github.event_name != 'schedule' }}
 
 # A workflow run is made up of one or more jobs that can run sequentially or in parallel
 jobs:
@@ -53,7 +54,7 @@ jobs:
         with:
           repository: google/googletest
           path: "tst/googletest/"
-          ref: "release-1.12.1"
+          ref: "v1.18.0"
       - name: Checkout MSIX-Toolkit
         uses: actions/checkout@v4
         with:
@@ -461,7 +462,7 @@ jobs:
         with:
           repository: google/googletest
           path: "tst/googletest/"
-          ref: "release-1.12.1"
+          ref: "v1.18.0"
       - name: Checkout qHttpServer
         uses: actions/checkout@v4
         with:
@@ -469,7 +470,7 @@ jobs:
           path: "src/qthttpserver"
 
       - name: Install packages required to run QZ inside workflow
-        run: sudo apt update -y && sudo apt-get install -y qtbase5-dev qtchooser qt5-qmake qtbase5-dev-tools qtquickcontrols2-5-dev libqt5bluetooth5 libqt5widgets5 libqt5positioning5 libqt5xml5 qtconnectivity5-dev qtpositioning5-dev libqt5charts5-dev libqt5charts5 libqt5networkauth5-dev libqt5websockets5* libxcb-randr0-dev libxcb-xtest0-dev libxcb-xinerama0-dev libxcb-shape0-dev libxcb-xkb-dev qtbase5-dev libqt5sql5-sqlite libqt5sql5 libqt5sql5-mysql libqt5sql5-psql
+        run: sudo apt update -y && sudo apt-get install -y qtbase5-dev qtchooser qt5-qmake qtbase5-dev-tools qtquickcontrols2-5-dev libqt5bluetooth5 libqt5widgets5 libqt5positioning5 libqt5xml5 qtconnectivity5-dev qtpositioning5-dev libqt5charts5-dev libqt5charts5 libqt5networkauth5-dev libqt5websockets5* libxcb-randr0-dev libxcb-xtest0-dev libxcb-xinerama0-dev libxcb-shape0-dev libxcb-xkb-dev qtbase5-dev libqt5sql5-sqlite libqt5sql5 libqt5sql5-mysql libqt5sql5-psql libqt5serialport5-dev
 
       - name: Install Qt
         uses: jurplel/install-qt-action@v3
@@ -863,7 +864,7 @@ jobs:
           git submodule update --init --recursive 
 
       - name: Install packages required to run QZ inside workflow
-        run: sudo apt update -y && sudo apt-get install -y qtbase5-dev qtchooser qt5-qmake qtbase5-dev-tools qttools5-dev-tools qtquickcontrols2-5-dev libqt5bluetooth5 libqt5widgets5 libqt5positioning5 libqt5xml5 qtconnectivity5-dev qtpositioning5-dev libqt5charts5-dev libqt5charts5 libqt5networkauth5-dev libqt5websockets5* libxcb-randr0-dev libxcb-xtest0-dev libxcb-xinerama0-dev libxcb-shape0-dev libxcb-xkb-dev
+        run: sudo apt update -y && sudo apt-get install -y qtbase5-dev qtchooser qt5-qmake qtbase5-dev-tools qttools5-dev-tools qtquickcontrols2-5-dev libqt5bluetooth5 libqt5widgets5 libqt5positioning5 libqt5xml5 qtconnectivity5-dev qtpositioning5-dev libqt5charts5-dev libqt5charts5 libqt5networkauth5-dev libqt5websockets5* libxcb-randr0-dev libxcb-xtest0-dev libxcb-xinerama0-dev libxcb-shape0-dev libxcb-xkb-dev libqt5serialport5-dev
 
 #      - name: Test Peloton API
 #        if: github.event_name == 'push' || github.event_name == 'schedule'
@@ -947,6 +948,9 @@ jobs:
           if [ -d "$SDK_ROOT/platforms/android-37.0" ] && [ ! -e "$SDK_ROOT/platforms/android-37" ]; then
             ln -s android-37.0 "$SDK_ROOT/platforms/android-37"
           fi
+          QT_BT_JAR="${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/QtAndroidBluetooth.jar"
+          bash "${{ github.workspace }}/qt-patches/android/5.15.0/build_qtandroid_bluetooth_jar.sh" "$QT_BT_JAR" "$SDK_ROOT/platforms/android-37.0/android.jar" "$QT_BT_JAR"
+          python3 "${{ github.workspace }}/qt-patches/android/5.15.0/test_qtandroid_bluetooth_utility.py"
 
       - name: Setup ccache
         run: |
@@ -1124,6 +1128,56 @@ jobs:
           name: fdroid-android-trial
           path: ${{ github.workspace }}/output/android/build/outputs/apk/debug/android-debug.apk
 
+      - name: Archive AAB for split APK regression
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-debug-bundle
+          path: ${{ github.workspace }}/output/android/build/outputs/bundle/debug/android-debug.aab
+          if-no-files-found: error
+
+  # Independent LAN regression for #5830 and #5806; keep the existing UI matrix unchanged.
+  android-mdns-lan-test:
+    runs-on: ubuntu-latest
+    needs: android-build
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        api-level: [31, 36]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: actions/setup-java@v3
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/download-artifact@v4
+        with:
+          name: fdroid-android-trial
+          path: apk-debug
+      - name: Install shared-Wi-Fi emulator and SDK
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libpulse0
+          SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          # sdkmanager may request additional SDK licenses on fresh hosted runners.
+          # Process substitution avoids a SIGPIPE from yes with bash pipefail.
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses < <(yes)
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" "emulator" "platform-tools" "platforms;android-35" "build-tools;35.0.0" "system-images;android-${{ matrix.api-level }};google_apis;x86_64" < <(yes)
+      - name: Test real DNS-SD and TCP protocols across two emulators
+        run: bash .github/scripts/android_mdns_lan_test.sh ${{ matrix.api-level }} apk-debug/android-debug.apk
+      - name: Upload LAN diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-mdns-lan-api-${{ matrix.api-level }}
+          path: mdns-lan-artifacts/*.txt
+          if-no-files-found: warn
+
   android-emulator-test:
     runs-on: ubuntu-latest
     needs: android-build
@@ -1203,6 +1257,17 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Download AAB for split APK regression
+        if: matrix.api-level >= 30
+        uses: actions/download-artifact@v4
+        with:
+          name: android-debug-bundle
+          path: aab-debug
+
+      - name: Install bundletool
+        if: matrix.api-level >= 30
+        run: curl -fL --retry 3 -o bundletool.jar https://github.com/google/bundletool/releases/download/1.18.1/bundletool-all-1.18.1.jar
+
       # The accessibility test runs on the emulator through app_process: compile it to a dex jar
       - name: Build the accessibility test
         run: |
@@ -1239,8 +1304,17 @@ jobs:
             echo "Files in apk-debug directory:"
             ls -la apk-debug/
 
-            # Install the APK
-            adb install apk-debug/android-debug.apk
+            # No "app isn't responding" dialogs of other apps from the start: an ANR of the launcher during the
+            # split test below left its dialog over QZ in the back button test. Applied at once from API 28;
+            # API 24 and 26 do not have this setting
+            adb shell settings put global hide_error_dialogs 1
+
+            # First test real split APKs with no Location permission, then uninstall.
+            if [ "${{ matrix.api-level }}" -ge 30 ]; then bash .github/scripts/android_split_bluetooth_test.sh; fi
+
+            # Install the APK. Not streamed: on API 24 the stream through the adbd pty sometimes loses a few bytes
+            # and the install waits for them until the step limit; adb push and pm install from the file do not
+            adb install --no-streaming apk-debug/android-debug.apk
 
             # Grant runtime (dangerous) permissions
             echo "Granting runtime permissions..."
@@ -1278,8 +1352,9 @@ jobs:
             # Start the main activity and wait for its process (retries a lost start, prints the logcat on failure)
             sh .github/scripts/android_app_start_test.sh
 
-            # A fresh install that has never connected a device writes the debug log by itself (log_debug_first_setup)
-            adb shell "run-as org.cagnulen.qdomyoszwift cat 'files/.config/Roberto Viola/qDomyos-Zwift.conf'" | grep -q -F 'log_debug_first_setup=true' || { echo "first-setup debug log is not on after a fresh install"; exit 1; }
+            # A fresh install that has never connected a device writes the debug log by itself (log_debug_first_setup).
+            # On a failure: the settings, the window on top, the screen and the logcat (the steps below would not save them)
+            adb shell "run-as org.cagnulen.qdomyoszwift cat 'files/.config/Roberto Viola/qDomyos-Zwift.conf'" | grep -q -F 'log_debug_first_setup=true' || { echo "first-setup debug log is not on after a fresh install"; adb shell "run-as org.cagnulen.qdomyoszwift cat 'files/.config/Roberto Viola/qDomyos-Zwift.conf'"; adb shell dumpsys window | grep -m 1 mCurrentFocus; adb shell screencap -p /sdcard/screenshot.png; adb pull /sdcard/screenshot.png; adb logcat -d -b all > full_logcat.txt; exit 1; }
 
             # Take a screenshot for verification
             adb shell screencap -p /sdcard/screenshot.png
@@ -1309,12 +1384,14 @@ jobs:
             sh .github/scripts/android_app_start_test.sh
             sh .github/scripts/android_accessibility_test.sh Bluetooth_connection Start=First-time_setup First-time_setup=Bike
             sh .github/scripts/android_accessibility_test.sh --fake-bike Increase_Resistance=Resistance:_1 Increase_Resistance=Resistance:_2
-            # On the tiles settings (from the menu, as a screen reader gets there): the order field
-            # of a tile is read with its number, and the number shown inside the field is not a stop
-            # of its own (none:0, it was read bare), an item of its list is picked (the field itself
-            # is tapped, as TalkBack does: Qt 5.15 gives a ComboBox no press), and the switch of a
-            # tile that is off turns it on, which shows its order field
-            sh .github/scripts/android_accessibility_test.sh ◄=Settings tap:Settings=Tiles_Options Tiles_Options=Speed,_order_index: see:Speed,_order_index:_0 none:0 tap:Speed,_order_index:_0 2=Speed,_order_index:_2 Gears=Gears,_order_index:_26
+            # On the settings page (from the menu, as a screen reader gets there) the header of a
+            # section is read with its state, and a press with the focus on it opens and closes the
+            # section and tells a screen reader the new state (told:). On the tiles settings: the
+            # order field of a tile is read with its number, and the number shown inside
+            # the field is not a stop of its own (none:0, it was read bare), an item of its list is
+            # picked (the field itself is tapped, as TalkBack does: Qt 5.15 gives a ComboBox no
+            # press), and the switch of a tile that is off turns it on, which shows its order field
+            sh .github/scripts/android_accessibility_test.sh ◄=Settings tap:Settings=Tiles_Options told:General_Options,_Collapsed=General_Options,_Expanded told:General_Options,_Expanded=General_Options,_Collapsed Tiles_Options=Speed,_order_index: see:Speed,_order_index:_0 none:0 tap:Speed,_order_index:_0 2=Speed,_order_index:_2 Gears=Gears,_order_index:_26
             # Accessibility stress test: the tile settings page opened and closed 40 times while the
             # tree is read without pause, then accessibility turned on and off 20 times
             sh .github/scripts/android_accessibility_stress_test.sh 40 20
@@ -1327,7 +1404,7 @@ jobs:
             # preexisting orientation tests leave the emulator sideways.
             adb shell settings put system accelerometer_rotation 0 || true
             adb shell settings put system user_rotation 0 || true
-            adb install -r support-mail-probe.apk
+            adb install -r --no-streaming support-mail-probe.apk
             python3 .github/scripts/android_support_email_test.py
 
             # Check if the package is installed
@@ -1353,6 +1430,7 @@ jobs:
             full_logcat.txt
             qdomyos_logcat.txt
             support_email_evidence/**
+            split_bluetooth_evidence/**
           if-no-files-found: warn                
 
   ios-build:
@@ -1375,7 +1453,7 @@ jobs:
         with:
           repository: google/googletest
           path: "tst/googletest/"
-          ref: "release-1.12.1"
+          ref: "v1.18.0"
 
       - name: Install Qt iOS
         uses: jurplel/install-qt-action@v3
@@ -1513,7 +1591,7 @@ jobs:
         with:
           repository: google/googletest
           path: "tst/googletest/"
-          ref: "release-1.12.1"
+          ref: "v1.18.0"
       - name: Checkout qHttpServer
         uses: actions/checkout@v4
         with:
@@ -1735,7 +1813,7 @@ jobs:
         with:
           repository: google/googletest
           path: "tst/googletest/"
-          ref: "release-1.12.1"
+          ref: "v1.18.0"
       - name: Checkout qHttpServer
         uses: actions/checkout@v4
         with:
@@ -1925,7 +2003,7 @@ jobs:
             bash -c "
               set -ex &&
               for i in 1 2 3; do apt-get update && break || sleep 5; done &&
-              for i in 1 2 3; do apt-get install -y --fix-missing build-essential git cmake qtbase5-dev qtbase5-private-dev qtchooser qt5-qmake qtbase5-dev-tools qttools5-dev-tools libqt5svg5-dev qtmultimedia5-dev libqt5charts5-dev qtpositioning5-dev qtconnectivity5-dev libqt5websockets5-dev libqt5texttospeech5-dev libqt5bluetooth5 libqt5networkauth5-dev qml-module-qtlocation qml-module-qtpositioning qtlocation5-dev libqt5quickcontrols2-5 qtquickcontrols2-5-dev qml-module-qtquick-controls2 qtbase5-dev libqt5sql5-sqlite libqt5sql5 libqt5sql5-mysql libqt5sql5-psql && break || sleep 5; done &&
+              for i in 1 2 3; do apt-get install -y --fix-missing build-essential git cmake qtbase5-dev qtbase5-private-dev qtchooser qt5-qmake qtbase5-dev-tools qttools5-dev-tools libqt5svg5-dev qtmultimedia5-dev libqt5charts5-dev qtpositioning5-dev qtconnectivity5-dev libqt5websockets5-dev libqt5texttospeech5-dev libqt5bluetooth5 libqt5networkauth5-dev qml-module-qtlocation qml-module-qtpositioning qtlocation5-dev libqt5quickcontrols2-5 qtquickcontrols2-5-dev qml-module-qtquick-controls2 qtbase5-dev libqt5sql5-sqlite libqt5sql5 libqt5sql5-mysql libqt5sql5-psql libqt5serialport5-dev && break || sleep 5; done &&
               export QT_SELECT=qt5 &&
               export PATH=/usr/lib/qt5/bin:\$PATH &&
               sed -i '/QtHttpServer/d' qdomyos-zwift.pro &&
@@ -1987,7 +2065,7 @@ jobs:
             rm -f /etc/apt/sources.list.d/* /etc/apt/sources.list &&
             printf '%s\n' 'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20260608T080000Z/ bullseye main' 'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20260608T080000Z/ bullseye-security main' > /etc/apt/sources.list &&
             for i in 1 2 3; do apt-get update && break || sleep 5; done &&
-            for i in 1 2 3; do apt-get install -y --fix-missing build-essential git cmake qtbase5-dev qtbase5-private-dev qtchooser qt5-qmake qtbase5-dev-tools qttools5-dev-tools libqt5svg5-dev qtmultimedia5-dev libqt5charts5-dev qtpositioning5-dev qtconnectivity5-dev libqt5websockets5-dev libqt5texttospeech5-dev libqt5bluetooth5 libqt5networkauth5-dev qml-module-qtlocation qml-module-qtpositioning qtlocation5-dev libqt5quickcontrols2-5 qtquickcontrols2-5-dev qml-module-qtquick-controls2 qtbase5-dev libqt5sql5-sqlite libqt5sql5 libqt5sql5-mysql libqt5sql5-psql && break || sleep 5; done &&
+            for i in 1 2 3; do apt-get install -y --fix-missing build-essential git cmake qtbase5-dev qtbase5-private-dev qtchooser qt5-qmake qtbase5-dev-tools qttools5-dev-tools libqt5svg5-dev qtmultimedia5-dev libqt5charts5-dev qtpositioning5-dev qtconnectivity5-dev libqt5websockets5-dev libqt5texttospeech5-dev libqt5bluetooth5 libqt5networkauth5-dev qml-module-qtlocation qml-module-qtpositioning qtlocation5-dev libqt5quickcontrols2-5 qtquickcontrols2-5-dev qml-module-qtquick-controls2 qtbase5-dev libqt5sql5-sqlite libqt5sql5 libqt5sql5-mysql libqt5sql5-psql libqt5serialport5-dev && break || sleep 5; done &&
             export QT_SELECT=qt5 &&
             export PATH=/usr/lib/qt5/bin:$PATH &&
             cd /github/workspace &&
@@ -2083,7 +2161,7 @@ jobs:
                 libqt5core5a libqt5bluetooth5 libqt5charts5 libqt5widgets5 \
                 libqt5network5 libqt5websockets5 libqt5xml5 libqt5sql5 \
                 libqt5multimedia5 libqt5positioning5 libqt5qml5 libqt5quick5 \
-                libqt5texttospeech5 libqt5networkauth5 libqt5gui5 || true && break || sleep 5; done
+                libqt5texttospeech5 libqt5networkauth5 libqt5gui5 libqt5serialport5-dev || true && break || sleep 5; done
               OUTPUT=\$(/app/qdomyos-zwift-armv6hf -no-gui -smoke-test 2>&1) || true
               echo \"\$OUTPUT\"
               if echo \"\$OUTPUT\" | grep -q 'SMOKE_OK'; then
@@ -2108,7 +2186,7 @@ jobs:
                 libqt5core5a libqt5bluetooth5 libqt5charts5 libqt5widgets5 \
                 libqt5network5 libqt5websockets5 libqt5xml5 libqt5sql5 \
                 libqt5multimedia5 libqt5positioning5 libqt5qml5 libqt5quick5 \
-                libqt5texttospeech5 libqt5networkauth5 libqt5gui5 || true
+                libqt5texttospeech5 libqt5networkauth5 libqt5gui5 libqt5serialport5-dev || true
               OUTPUT=\$(/app/qdomyos-zwift-aarch64 -no-gui -smoke-test 2>&1) || true
               echo \"\$OUTPUT\"
               if echo \"\$OUTPUT\" | grep -q 'SMOKE_OK'; then
@@ -2121,52 +2199,91 @@ jobs:
 
   window-msvc2022-build:
     runs-on: windows-2022
-    if: github.event_name == 'schedule'
+    # Exercise the actual nightly job on its dedicated maintenance PR without publishing.
+    if: github.event_name == 'schedule' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'ci/msvc2022-nightly-qt6')
     strategy:
+      fail-fast: false
       matrix:
         config:
           - {python: true}
           - {python: false}    
 
     steps:
-      - name: Checkout PR code
-        uses: actions/checkout@v2
+      - name: Checkout Qt6 branch
+        uses: actions/checkout@v4
         with:
-          ref: refs/pull/1508/head
+          ref: qt6
           submodules: recursive 
     
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.7'
+          python-version: '3.10'
           cache: 'pip'
           cache-dependency-path: .github/workflows/main.yml
       - name: download python and paddleocr
         run: |
           python -VV
           python -m pip install --upgrade pip
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip install --upgrade setuptools
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip install "protobuf<=3.20.2,>=3.1.0"
-          python -m pip install paddlepaddle==2.5.1
-          python -m pip install paddleocr
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install paddlepaddle==2.6.2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install "paddleocr==2.7.3"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip install imutils
-          python -m pip install "Pillow<10.0.0"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install "Pillow>=10.1,<11"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip install opencv-python
-          python -m pip install numpy
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install "numpy<2"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip install pywin32
-        if: matrix.config.python
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install "opencv-python-headless<4.12"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -c "import paddle; import paddleocr; print(paddle.__version__, paddleocr.__version__)"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        if: matrix.config.python          
 
       - name: Install Qt
         uses: jurplel/install-qt-action@v3
         with:
           version: '6.8.2'
           host: 'windows'
-          modules: 'qtnetworkauth qtcharts qtconnectivity qtspeech qtpositioning qtwebsockets qtlocation qtmultimedia qtwebengine qtwebview qthttpserver qtwebchannel'
+          modules: 'qtnetworkauth qtcharts qtconnectivity qtspeech qtpositioning qtwebsockets qtlocation qtmultimedia qtwebengine qtwebview qthttpserver qtwebchannel qtserialport'
           target: "desktop"
           arch: win64_msvc2022_64
           dir: "${{github.workspace}}/qt/"
           install-deps: "true"
           cache: 'true'
           cache-key-prefix: 'install-qt-action-windows'          
+
+      - name: Generate Windows QML cache sources
+        shell: pwsh
+        run: |
+          $tool = Join-Path $env:Qt6_DIR 'bin/qmlcachegen.exe'
+          $sourceDir = Join-Path $env:GITHUB_WORKSPACE 'src'
+          $qrc = Join-Path $sourceDir 'settings-qmlcache.qrc'
+          $jobs = @(
+            @{ Arguments = @("--resource=$qrc", '-o', (Join-Path $sourceDir 'qmlcache_settings_qml.cpp'), (Join-Path $sourceDir 'settings.qml')); Output = 'qmlcache_settings_qml.cpp' },
+            @{ Arguments = @("--resource=$qrc", '-o', (Join-Path $sourceDir 'qmlcache_settings-tiles_qml.cpp'), (Join-Path $sourceDir 'settings-tiles.qml')); Output = 'qmlcache_settings-tiles_qml.cpp' },
+            @{ Arguments = @("--resource-file-mapping=$qrc", '-o', (Join-Path $sourceDir 'settings_qmlcache_loader.cpp'), $qrc); Output = 'settings_qmlcache_loader.cpp' }
+          )
+          if (-not (Test-Path -LiteralPath $tool -PathType Leaf)) { throw "qmlcachegen not found: $tool" }
+          foreach ($job in $jobs) {
+            $arguments = $job.Arguments
+            & $tool @arguments
+            if ($LASTEXITCODE -ne 0) { throw "qmlcachegen failed for $($job.Output) with $LASTEXITCODE" }
+            $output = Join-Path $sourceDir $job.Output
+            if (-not (Test-Path -LiteralPath $output -PathType Leaf)) { throw "qmlcachegen did not create $output" }
+          }
+
 
       - name: Install MSVC compiler
         uses: ilammy/msvc-dev-cmd@v1
@@ -2239,66 +2356,93 @@ jobs:
            .\vcpkg\vcpkg install --triplet x64-windows --x-install-root=${{ runner.workspace }}\vcpkg\installed
         working-directory: ${{ runner.workspace }}
 
-      - name: Build
-            Copy-Item -Path ${{ runner.workspace }}\vcpkg\installed\x64-windows\lib\*.* -Destination . -Verbose
-            Copy-Item -Path ${{ runner.workspace }}\vcpkg\installed\x64-windows\lib\*.* -Destination src/ -Verbose
-            Copy-Item -Path ${{ runner.workspace }}\vcpkg\installed\x64-windows\include\* -Destination src/ -Recurse -Verbose
+      - name: Build and package Qt6
+        shell: pwsh
         run: |
-            lrelease src/qdomyos-zwift.pri
-            qmake
-            nmake
-            cd src/debug
-            mkdir output
-            mkdir appx
-            cp qdomyos-zwift.* output/
-            cd output
-            windeployqt --qmldir ../../ qdomyos-zwift.exe
-            cp ../../../icons/iOS/iTunesArtwork@2x.png .
-            cp ../../AppxManifest.xml .
-            cp ../../windows/*.py .
-            cp ../../windows/*.bat .
-            cp ../../../windows_openssl/*.* .
-            Copy-Item -Path ${{ runner.workspace }}\vcpkg\installed\x64-windows\bin\*.* -Destination . -Verbose
-            mkdir adb
-            mkdir python
-            Copy-Item -Path C:\hostedtoolcache\windows\Python\3.7.9\x64 -Destination python -Recurse
-            cp ../../adb/* adb/
-            cd ..
-            cd appx
-            #../../MSIX-Toolkit/WindowsSDK/10/10.0.20348.0/x64/makeappx.exe pack /d ../output/ /p qz   
-        if: matrix.config.python
+          $prefix = Join-Path '${{ runner.workspace }}' 'vcpkg/installed/x64-windows'
+          Copy-Item -Path "$prefix/lib/*" -Destination . -Verbose -ErrorAction Stop
+          Copy-Item -Path "$prefix/lib/*" -Destination src/ -Verbose -ErrorAction Stop
+          Copy-Item -Path "$prefix/include/*" -Destination src/ -Recurse -Verbose -ErrorAction Stop
+          lrelease src/qdomyos-zwift.pri
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          qmake -r qdomyos-zwift.pro CONFIG-=debug_and_release CONFIG+=debug
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          nmake
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $exe = @('src/debug/qdomyos-zwift.exe', 'src/qdomyos-zwift.exe') | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
+          if (-not $exe) { throw 'MSVC2022 executable not found after successful build' }
+          New-Item -ItemType Directory -Path src/debug/output -Force | Out-Null
+          Copy-Item -LiteralPath $exe -Destination src/debug/output/qdomyos-zwift.exe -ErrorAction Stop
+          Set-Location src/debug/output
+          windeployqt --qmldir ../../ qdomyos-zwift.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item ../../../icons/iOS/iTunesArtwork@2x.png .
+          Copy-Item ../../AppxManifest.xml .
+          Copy-Item ../../../windows_openssl/*.* .
+          Copy-Item "$prefix/bin/*" . -Verbose
+          New-Item -ItemType Directory -Path adb -Force | Out-Null
+          Copy-Item ../../adb/* adb/
+          if ('${{ matrix.config.python }}' -eq 'true') {
+            Copy-Item ../../windows/*.py .
+            Copy-Item ../../windows/*.bat .
+            New-Item -ItemType Directory -Path python -Force | Out-Null
+            Copy-Item "$env:pythonLocation/*" python/ -Recurse -ErrorAction Stop
+          }
+          # Do not copy Qt5/MSVC2019 Bluetooth DLLs or MinGW runtime DLLs into a Qt6/MSVC2022 package.
 
-            
-      - name: Build without python
-#            Copy-Item -Path ${{ runner.workspace }}\vcpkg\installed\x64-windows\lib\*.* -Destination . -Verbose
-#            Copy-Item -Path ${{ runner.workspace }}\vcpkg\installed\x64-windows\lib\*.* -Destination src/ -Verbose
-#            Copy-Item -Path ${{ runner.workspace }}\vcpkg\installed\x64-windows\include\* -Destination src/ -Recurse -Verbose
+      - name: Check Windows startup and capture screen
+        shell: pwsh
         run: |
-            lrelease src/qdomyos-zwift.pri
-            qmake
-            nmake
-            cd src/debug
-            mkdir output
-            mkdir appx
-            cp qdomyos-zwift.* output/
-            cd output
-            windeployqt --qmldir ../../ qdomyos-zwift.exe
-            cp "C:/mingw64/bin/libwinpthread-1.dll" .
-            cp "C:/mingw64/bin/libgcc_s_seh-1.dll" .
-            cp "C:/mingw64/bin/libstdc++-6.dll" .              
-            cp ../../../icons/iOS/iTunesArtwork@2x.png .
-            cp ../../AppxManifest.xml .
-            cp ../../../windows_openssl/*.* .
-            Copy-Item -Path ${{ runner.workspace }}\vcpkg\installed\x64-windows\bin\*.* -Destination . -Verbose
-            mkdir adb
-            cp ../../adb/* adb/
-            cd ..
-            cd appx
-            #../../MSIX-Toolkit/WindowsSDK/10/10.0.20348.0/x64/makeappx.exe pack /d ../output/ /p qz          
-        if: matrix.config.python == false            
+          $exe = Join-Path $env:GITHUB_WORKSPACE 'src/debug/output/qdomyos-zwift.exe'
+          $stdout = Join-Path $env:RUNNER_TEMP 'qz-stdout.log'
+          $stderr = Join-Path $env:RUNNER_TEMP 'qz-stderr.log'
+          $env:QT_DEBUG_PLUGINS = '1'
+          # Simulate an existing installation so the startup screenshot exercises Home, not the wizard.
+          $settingsKey = 'HKCU:\Software\Roberto Viola\qDomyos-Zwift'
+          New-Item -Path $settingsKey -Force | Out-Null
+          New-ItemProperty -Path $settingsKey -Name 'bluetooth_lastdevice_name' -Value 'CI-home-check' -PropertyType String -Force | Out-Null
+          $proc = Start-Process -FilePath $exe -WorkingDirectory (Split-Path $exe) -RedirectStandardOutput $stdout -RedirectStandardError $stderr -PassThru
+          try {
+            $found = $false
+            for ($i = 0; $i -lt 60; $i++) {
+              Start-Sleep -Seconds 1
+              $proc.Refresh()
+              if ($proc.HasExited) { throw "QZ exited during startup: $($proc.ExitCode)" }
+              if ($proc.MainWindowHandle -ne 0) { $found = $true; break }
+            }
+            if (-not $found) { throw 'QZ did not show a window within 60 seconds' }
+            Start-Sleep -Seconds 5
+            $proc.Refresh()
+            if ($proc.HasExited) { throw "QZ exited after showing a window: $($proc.ExitCode)" }
+            if (Test-Path $stderr) {
+              $qmlFailures = @(Select-String -Path $stderr -Pattern 'initialItem:.*(is not a type|is not available|not installed|Error|failed)', 'QQmlApplicationEngine failed to load component', 'QQmlComponent: Component is not ready')
+              if ($qmlFailures.Count -gt 0) {
+                $qmlFailures | ForEach-Object { Write-Host $_.Line }
+                throw 'QML startup component failed to load'
+              }
+            }
+            Add-Type -AssemblyName System.Windows.Forms
+            Add-Type -AssemblyName System.Drawing
+            $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bitmap = [System.Drawing.Bitmap]::new($bounds.Width, $bounds.Height)
+            $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+            $graphics.CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
+            $bitmap.Save((Join-Path $env:GITHUB_WORKSPACE 'windows-startup.png'), [System.Drawing.Imaging.ImageFormat]::Png)
+            $graphics.Dispose()
+            $bitmap.Dispose()
+          } finally {
+            if (-not $proc.HasExited) { Stop-Process -Id $proc.Id -Force }
+            foreach ($log in @($stdout, $stderr)) { if (Test-Path $log) { Write-Host "--- $log ---"; Get-Content $log } }
+          }
 
-      - name: patching qt for bluetooth
-        run: cp qt-patches/windows/5.15.2/binary/msvc2019/*.* ${{ github.workspace }}/src/debug/output/
+
+      - name: Archive startup screenshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-startup-python-${{ matrix.config.python }}
+          path: windows-startup.png
+          if-no-files-found: error
+
 
       - name: Zip artifact for deployment
         run: Compress-Archive src/debug/output windows-msvc2022-binary.zip
@@ -2325,7 +2469,8 @@ jobs:
 
   window-msvc2022-pr-build:
     runs-on: windows-2022
-    if: github.event_name == 'pull_request'
+    # Opt in once the Qt 6 branch is ready for PR patch testing again.
+    if: github.event_name == 'pull_request' && vars.ENABLE_MSVC2022_PR_BUILD == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -2606,6 +2751,8 @@ jobs:
           if [ -d "$SDK_ROOT/platforms/android-37.0" ] && [ ! -e "$SDK_ROOT/platforms/android-37" ]; then
             ln -s android-37.0 "$SDK_ROOT/platforms/android-37"
           fi
+          QT_BT_JAR="${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/QtAndroidBluetooth.jar"
+          bash "${{ github.workspace }}/qt-patches/android/5.15.0/build_qtandroid_bluetooth_jar.sh" "$QT_BT_JAR" "$SDK_ROOT/platforms/android-37.0/android.jar" "$QT_BT_JAR"
           export ANDROID_NDK="${ANDROID_SDK_ROOT}/ndk-bundle"
           export ANDROID_NDK_ROOT="${ANDROID_NDK}"
           cd src
@@ -2693,6 +2840,44 @@ jobs:
           "$GRADLE_DIST_DIR/bin/gradle" -g "$GRADLE_USER_HOME" --no-daemon -p ${{ github.workspace }}/output/android assembleDebug bundleDebug
           mv ${{ github.workspace }}/output/android/build/outputs/apk/debug/android-debug.apk ${{ github.workspace }}/output/android/build/outputs/apk/debug/android-debug-nordictrack-${{ matrix.variant.name }}.apk
 
+      # Same key as android-debug.apk in android-build: without it every build gets the runner's
+      # new debug key, so the next NordicTrack APK cannot be installed over the previous one.
+      - name: Re-sign nordictrack APK with the CI key
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          SIGNING_ALIAS: ${{ secrets.ALIAS }}
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          APK_PATH: ${{ github.workspace }}/output/android/build/outputs/apk/debug/android-debug-nordictrack-${{ matrix.variant.name }}.apk
+        run: |
+          if [ -z "$SIGNING_KEY" ] || [ -z "$SIGNING_ALIAS" ] || [ -z "$KEY_STORE_PASSWORD" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "Android signing secrets are not available; the APK keeps the runner's debug key."
+            exit 0
+          fi
+
+          KEYSTORE="$RUNNER_TEMP/ci-signing-key.jks"
+          SIGNED_APK_PATH="$RUNNER_TEMP/android-debug-nordictrack-signed.apk"
+          trap 'rm -f "$KEYSTORE" "$SIGNED_APK_PATH"' EXIT
+          if ! printf '%s' "$SIGNING_KEY" | base64 --decode > "$KEYSTORE" || [ ! -s "$KEYSTORE" ]; then
+            echo "Failed to decode Android signing key."
+            exit 1
+          fi
+
+          APKSIGNER=$(find /usr/local/lib/android/sdk/build-tools -name apksigner | sort | tail -n 1)
+          if [ -z "$APKSIGNER" ]; then
+            echo "apksigner not found"
+            exit 1
+          fi
+          "$APKSIGNER" sign \
+            --ks "$KEYSTORE" \
+            --ks-key-alias "$SIGNING_ALIAS" \
+            --ks-pass env:KEY_STORE_PASSWORD \
+            --key-pass env:KEY_PASSWORD \
+            --out "$SIGNED_APK_PATH" \
+            "$APK_PATH"
+          mv "$SIGNED_APK_PATH" "$APK_PATH"
+          "$APKSIGNER" verify --print-certs "$APK_PATH" | grep -F "SHA-256 digest"
+
       - name: Archive nordictrack binary
         uses: actions/upload-artifact@v4
         with:
@@ -2779,6 +2964,8 @@ jobs:
           if [ -d "$SDK_ROOT/platforms/android-37.0" ] && [ ! -e "$SDK_ROOT/platforms/android-37" ]; then
             ln -s android-37.0 "$SDK_ROOT/platforms/android-37"
           fi
+          QT_BT_JAR="${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/QtAndroidBluetooth.jar"
+          bash "${{ github.workspace }}/qt-patches/android/5.15.0/build_qtandroid_bluetooth_jar.sh" "$QT_BT_JAR" "$SDK_ROOT/platforms/android-37.0/android.jar" "$QT_BT_JAR"
           export ANDROID_NDK="${ANDROID_SDK_ROOT}/ndk-bundle"
           export ANDROID_NDK_ROOT="${ANDROID_NDK}"
           cd src
@@ -2955,6 +3142,8 @@ jobs:
           if [ -d "$SDK_ROOT/platforms/android-37.0" ] && [ ! -e "$SDK_ROOT/platforms/android-37" ]; then
             ln -s android-37.0 "$SDK_ROOT/platforms/android-37"
           fi
+          QT_BT_JAR="${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/QtAndroidBluetooth.jar"
+          bash "${{ github.workspace }}/qt-patches/android/5.15.0/build_qtandroid_bluetooth_jar.sh" "$QT_BT_JAR" "$SDK_ROOT/platforms/android-37.0/android.jar" "$QT_BT_JAR"
           export ANDROID_NDK="${ANDROID_SDK_ROOT}/ndk-bundle"
           export ANDROID_NDK_ROOT="${ANDROID_NDK}"
           cd src
@@ -3085,6 +3274,8 @@ jobs:
           if [ -d "$SDK_ROOT/platforms/android-37.0" ] && [ ! -e "$SDK_ROOT/platforms/android-37" ]; then
             ln -s android-37.0 "$SDK_ROOT/platforms/android-37"
           fi
+          QT_BT_JAR="${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/QtAndroidBluetooth.jar"
+          bash "${{ github.workspace }}/qt-patches/android/5.15.0/build_qtandroid_bluetooth_jar.sh" "$QT_BT_JAR" "$SDK_ROOT/platforms/android-37.0/android.jar" "$QT_BT_JAR"
           export ANDROID_NDK="${ANDROID_SDK_ROOT}/ndk-bundle"
           export ANDROID_NDK_ROOT="${ANDROID_NDK}"
           cd src
@@ -3191,10 +3382,19 @@ jobs:
           path: macos-clean-test-evidence/
           if-no-files-found: ignore
 
+  sportstech-f75-build:
+    if: github.event_name == 'schedule'
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: ./.github/workflows/build-sportstech-f75-apk.yml
+
   upload_to_release:
     permissions: write-all
     runs-on: ubuntu-22.04 
     if: github.event_name == 'schedule'
+    outputs:
+      tag: nightly-${{ steps.date.outputs.date }}
     needs: [window-msvc2022-build, window-build, android-build, raspberry-pi-build, nordictrack-build, fitpro-build, peloton-bike-plus-build, peloton-bike-build, raspberry-pi-build-and-image-64bit, macos-intel-build, macos-apple-silicon-build, macos-dmg-clean-smoke]
     steps:
       - name: Checkout code
@@ -3250,6 +3450,9 @@ jobs:
             - **fitpro-elliptical-android-trial**: Elliptical (direct USB-HID FitPro, iFIT must be closed, all iFIT versions)
             - **fitpro-rower-android-trial**: Rower (direct USB-HID FitPro, iFIT must be closed, all iFIT versions)
 
+            ### Sportstech F75
+            - **android-debug-sportstech-f75.apk** (when available): experimental standalone Android-console build from [PR #5324](https://github.com/cagnulein/qdomyos-zwift/pull/5324). Enable **Sportstech F75 Android serial** in Treadmill Options.
+
             ### Peloton / Raspberry Pi
             - **peloton-bike-plus-android-trial**: Peloton Bike Plus build with Grupetto backend
             - **peloton-bike-android-trial**: Peloton Bike build with Grupetto backend
@@ -3279,3 +3482,21 @@ jobs:
             peloton-bike-android-trial/android-debug-peloton-bike.apk
             raspberry-pi-binary-armv6hf/qdomyos-zwift-armv6hf
             raspberry-pi-binary-aarch64/qdomyos-zwift-aar
+
+  publish-sportstech-f75-apk:
+    if: github.event_name == 'schedule'
+    needs: [sportstech-f75-build, upload_to_release]
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Sportstech F75 APK
+        uses: actions/download-artifact@v4
+        with:
+          name: sportstech-f75-android-debug
+      - name: Attach APK to the nightly release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.upload_to_release.outputs.tag }}
+        run: |
+          gh release upload "$RELEASE_TAG" android-debug-sportstech-f75.apk --repo "$GITHUB_REPOSITORY" --clobber

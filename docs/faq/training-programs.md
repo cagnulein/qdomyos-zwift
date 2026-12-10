@@ -13,6 +13,8 @@ To simulate a gradual incline change, split the ramp into consecutive short rows
 <row duration="00:00:30" speed="8.0" inclination="4" forcespeed="1" zonehr="0"/>
 ```
 
+**Important:** Before running fixed-speed incline changes, enable **Settings > Training Program Options > PID Ignore Inclination** and fully restart QZ. With `zonehr="0"`, the current incline compensation can otherwise change the programmed speed unexpectedly (see [#5520](https://github.com/cagnulein/qdomyos-zwift/issues/5520)). Test at a safe low speed with the safety stop accessible.
+
 Use as many steps as needed for the smoothness you want and for what your treadmill can safely accept. This stepped-incline workaround, as well as normal `speedfrom` / `speedto` ramps, has been confirmed working in a real QZ training program.
 
 For the full XML attribute reference and speed-ramp behavior, see [`train-programs-examples/README.md`](../../train-programs-examples/README.md).
@@ -21,15 +23,17 @@ For the full XML attribute reference and speed-ramp behavior, see [`train-progra
 
 For QZ's native XML training format, the workout must use a top-level `<rows>` element and each normal workout step must be a `<row>` element. Do not use a generic `<workout>` root or `<segment>` elements.
 
-A minimal valid structure is:
+A minimal valid structure for a speed/incline-only workout, with HR zone and HR min/max control already disabled, is:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <rows>
-    <row duration="00:05:00" speed="5.0" inclination="1" forcespeed="1" zonehr="0"/>
-    <row duration="00:10:00" speed="7.0" inclination="2" forcespeed="1" zonehr="0"/>
+    <row duration="00:05:00" speed="5.0" inclination="1" forcespeed="1"/>
+    <row duration="00:10:00" speed="7.0" inclination="2" forcespeed="1"/>
 </rows>
 ```
+
+The built-in Workout Editor also omits `zonehr` unless an HR Zone is set. In mixed HR/fixed-speed workouts, explicitly set `zonehr="0"` (HR Zone 0 in Advanced options) to disable a preceding HR zone. Follow the incline-compensation precaution above when changing incline.
 
 If the file is accepted but the treadmill only starts at its minimum speed or the programmed steps do not execute, check these element names before troubleshooting the treadmill connection itself.
 
@@ -58,7 +62,9 @@ On Android, use **Open Train Program > Other folders** to select an XML file in 
 
 ## How do I show the remaining time and next workout interval on the QZ dashboard?
 
-In **QZ Settings > Tiles Options**, enable **Remaining Time/Row** and **Next Rows**. The first shows the time left in the current training step; the second previews the upcoming step and its available target and duration.
+In **QZ Settings > Tiles Options**, enable **Remaining Time/Row** (displayed as **Time to Next** on the dashboard in current builds) and **Next Rows**. The first shows the time left in the current training step; the second previews the upcoming step and its available target and duration.
+
+To skip the rest of the warm-up or current interval during an active time-based training program, press **+** on the Time to Next tile. Press **−** to return to the previous row where available. QZ's current handlers advance by the remaining row time or call the previous-row function, respectively. Be prepared for the next programmed speed, incline or resistance before pressing these buttons; on a treadmill, use the physical safety stop if necessary. This is code-verified functionality; the ZIPRO user's interval-skipping test had not yet been confirmed.
 
 These tiles are implemented in QZ's current tile settings and training-program display code. The support user had not yet confirmed trying them.
 
@@ -136,3 +142,15 @@ When diagnosing a bike that displays cadence, power, and resistance but does not
 **Yes, for a compatible controllable treadmill.** Export the running workout as a `.zwo` file from Nolio (including from its mobile app), then import **the same file into both Zwift and QZ**. Connect the treadmill to QZ, start the workout in QZ to apply its programmed speed targets, and start the matching workout in Zwift to see your running session there. QZ can run on a phone while Zwift runs on a computer; QZ also has desktop builds.
 
 **Starting the workout only in Zwift is not enough:** Zwift does not send its running-workout speed targets to QZ for treadmill control. Both workout timelines must be started and kept aligned manually. Whether speed control works depends on the treadmill model and its QZ driver. This setup was explained in support for a Horizon Paragon X; it is verified usage guidance, not a claim that the prospective buyer had already tested the treadmill.
+
+## Can QZ automatically create a lap for each interval of a structured workout?
+
+Yes. Enable **Auto Lap on Segment** in **Settings > Training Program Options** before starting the workout in QZ. QZ triggers a lap when a program row is completed; intermediate steps of a ramp are skipped so a ramp does not generate a lap every second.
+
+This works with the QZ training-program engine, including compatible imported Garmin workouts. Record and stop the session in QZ and export or upload the resulting activity to inspect its laps. The setting and lap trigger are verified in the current QZ source; the Garmin user's resulting activity had not yet been tested. This does not insert laps into a separate activity recorded independently by a watch or another training app.
+
+## My Horizon 7.4 AT occasionally does not start when I load another QZ training program. Is there a workaround?
+
+On the tested QZ 2.22.0 build, a Horizon 7.4 AT user confirmed that fully restarting QZ **before loading a new training program** made the treadmill start reliably. Reconnect the treadmill and verify that the intended program has loaded before starting. Test at low speed with the physical safety stop accessible.
+
+This is a workaround confirmed on the tested build, not a guarantee that every treadmill startup issue has the same cause. A separate experimental setting was being tested; no claim is made about that setting or other builds.
