@@ -7,6 +7,7 @@
 #include "characteristics/characteristicwriteprocessor2ad9.h"
 #include "characteristics/characteristicwriteprocessore005.h"
 #include "devices/bike.h"
+#include "devices/echelonconnectsport/echelonconnectsport.h"
 #include "devices/ftmsbike/ftmsbike.h"
 #include "virtualdevices/virtualbike.h"
 
@@ -21,6 +22,7 @@ class ReleaseTestBike : public bike {
     bool targetPowerReleaseSupported() override { return supported; }
     resistance_t resistanceFromPowerRequest(uint16_t power) override { return power / 10; }
     resistance_t rawResistance() const { return lastRawRequestedResistanceValue; }
+    int pendingPower() const { return requestPower; }
     bool supported = true;
 };
 
@@ -89,6 +91,69 @@ class TargetPowerReleaseTest : public ::testing::Test {
     }
 };
 } // namespace
+
+TEST_F(TargetPowerReleaseTest, EchelonResumesFlatGradeAndAcceptsErgAgain) {
+    echelonconnectsport echelon(false, false, 0, 1);
+    CharacteristicNotifier0002 primary(&echelon);
+    CharacteristicNotifier0004 response(&echelon);
+    CharacteristicWriteProcessor0003 hub(1, 0, &echelon, &primary, &response);
+    const auto power = QByteArray::fromHex("041864"); // ROUVY ERG at 100 W
+    const auto flat = QByteArray::fromHex("04220a0800100018fb1e209003");
+
+    echelon.clearStats(); // QZ Start before the first ride.
+    ASSERT_EQ(hub.writeProcess(0x0003, power, lastReply), CP_OK);
+    ASSERT_DOUBLE_EQ(echelon.lastRequestedPower().value(), 100);
+    ASSERT_TRUE(ergMode());
+
+    ASSERT_EQ(hub.writeProcess(0x0003, flat, lastReply), CP_OK);
+    EXPECT_FALSE(ergMode());
+    EXPECT_DOUBLE_EQ(echelon.lastRequestedPower().value(), 0);
+
+    ASSERT_EQ(hub.writeProcess(0x0003, power, lastReply), CP_OK);
+    EXPECT_TRUE(ergMode());
+    EXPECT_DOUBLE_EQ(echelon.lastRequestedPower().value(), 100);
+}
+
+TEST_F(TargetPowerReleaseTest, FtmsGradeAndResistanceDropQueuedAppErg) {
+    for (const char *frame : {kGrade5, kLevel5}) {
+        SCOPED_TRACE(frame);
+        write(kPower200);
+        processor.changePower(200); // The controller repeats the existing target.
+        ASSERT_EQ(device.pendingPower(), 200);
+
+        write(frame);
+        EXPECT_DOUBLE_EQ(device.lastRequestedPower().value(), 0);
+        EXPECT_EQ(device.pendingPower(), -1);
+        EXPECT_EQ(device.rawResistance(), referenceResistance(frame));
+    }
+}
+
+TEST_F(TargetPowerReleaseTest, DifferentLocalPowerAndExplicitOverrideArePreserved) {
+    write(kPower200);
+    device.changePower(175);
+    write(kGrade5);
+    EXPECT_DOUBLE_EQ(device.lastRequestedPower().value(), 175);
+
+    write(kPower200);
+    tilePlus(200);
+    write(kGrade5);
+    EXPECT_DOUBLE_EQ(device.lastRequestedPower().value(), 200);
+}
+
+TEST_F(TargetPowerReleaseTest, AutoResistanceOffPreservesTheTarget) {
+    write(kPower200);
+    device.setAutoResistance(false);
+    write(kGrade5);
+    EXPECT_DOUBLE_EQ(device.lastRequestedPower().value(), 200);
+}
+
+TEST_F(TargetPowerReleaseTest, AppGradeWinsAgainstMatchingUnmarkedLocalPower) {
+    write(kPower200);
+    device.changePower(200);
+    write(kGrade5);
+    EXPECT_DOUBLE_EQ(device.lastRequestedPower().value(), 0);
+    EXPECT_EQ(device.pendingPower(), -1);
+}
 
 TEST_F(TargetPowerReleaseTest, AppGradeIsKeptButNotAppliedWhileTileOverrides) {
     write(kGrade5);
