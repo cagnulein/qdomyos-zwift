@@ -998,7 +998,7 @@ public:
     // A setting of the Android floating window changed on the settings page (type, size, transparency):
     // floatingOpen() reads them only when it opens the window, so an open window is opened again with the new
     // value (floatingRestyle()). The value comes as an argument and is saved here, as the Settings copy of the page
-    // writes QSettings later.
+    // writes QSettings later. A value that QSettings already has changes nothing.
     Q_INVOKABLE void floatingSettingChanged(const QString &key, int value);
     static void loadAppTranslation(const QString &language);
     Q_INVOKABLE void moveTile(QString name, int newIndex, int oldIndex);

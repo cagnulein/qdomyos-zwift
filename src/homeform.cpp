@@ -1762,6 +1762,9 @@ void homeform::floatingRestyle() {
 
 void homeform::floatingSettingChanged(const QString &key, int value) {
     QSettings settings;
+    // Enter in a field without a change: the open window already has this value
+    if (settings.contains(key) && settings.value(key).toInt() == value)
+        return;
     settings.setValue(key, value);
     floatingRestyle();
 }
