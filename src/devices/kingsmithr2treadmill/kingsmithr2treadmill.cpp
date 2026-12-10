@@ -1,4 +1,5 @@
 #include "kingsmithr2treadmill.h"
+#include "homeform.h"
 #ifdef Q_OS_ANDROID
 #include "keepawakehelper.h"
 #endif
@@ -312,6 +313,7 @@ void kingsmithr2treadmill::characteristicChanged(const QLowEnergyCharacteristic 
     }
 
     QStringList _props = data.split(QStringLiteral(" "), QString::SkipEmptyParts);
+    bool receivedNativeSteps = false;
     for (int i = 1; i < _props.size(); i += 2) {
         QString key = _props.at(i);
         // Error key only can have error code
@@ -329,17 +331,40 @@ void kingsmithr2treadmill::characteristicChanged(const QLowEnergyCharacteristic 
         }
         QString value = _props.at(i + 1);
         emit debug(key + ": " + value);
-        props[key] = value.toDouble();
+        bool valid = false;
+        const double numericValue = value.toDouble(&valid);
+        if (key == QStringLiteral("RunningSteps") && KS_NACH_MXG) {
+            if (!valid || !std::isfinite(numericValue) || numericValue < 0 || std::floor(numericValue) != numericValue)
+                continue;
+            receivedNativeSteps = true;
+        }
+        props[key] = numericValue;
     }
 
     double speed = props.value("CurrentSpeed", 0);
-    Cadence = props.value("spm", 0);
+    double cadence = props.value("spm", 0);
+    // X25 (KS-NACH-MXG) sends its real cumulative steps, but may omit spm.
+    // Do not integrate estimated cadence as well: StepCount is a session-offset metric.
+    if (KS_NACH_MXG) {
+        if (receivedNativeSteps) {
+            const auto sample = nativeSteps.update(props.value("RunningSteps"),
+                                                   QDateTime::currentMSecsSinceEpoch(), !paused, speed > 0);
+            StepCount += sample.delta;
+            nativeCadence = sample.cadence;
+            emit debug(QStringLiteral("Current StepCount: ") + QString::number(StepCount.value()));
+        }
+        if (speed <= 0)
+            nativeCadence = 0;
+        if (cadence <= 0)
+            cadence = nativeCadence;
+    }
+    Cadence = cadence;
     KINGSMITH_R2_CONTROL_MODE controlMode = (KINGSMITH_R2_CONTROL_MODE)(int)props.value("ControlMode", (double)UNKNOWN_CONTROL_MODE);
     KINGSMITH_R2_RUN_STATE runState = (KINGSMITH_R2_RUN_STATE)(int)props.value("runState", (double)UNKNOWN_RUN_STATE);
 
     // TODO:
     // - RunningDistance (int; meter) : update each 10miters / 0.01 mile
-    // - RunningSteps (int) : update 2 steps
+    // - RunningSteps (int): used by KS-NACH-MXG; other variants not yet verified
     // - BurnCalories (int) : KCal * 1000
     // - RunningTotalTime (int; sec)
     // - spm (int) : steps per minute
@@ -523,6 +548,7 @@ void kingsmithr2treadmill::stateChanged(QLowEnergyService::ServiceState state) {
 void kingsmithr2treadmill::descriptorWritten(const QLowEnergyDescriptor &descriptor, const QByteArray &newValue) {
     emit debug(QStringLiteral("descriptorWritten ") + descriptor.name() + QStringLiteral(" ") + newValue.toHex(' '));
 
+    missingCommunicationServiceCount = 0;
     initRequest = true;
     emit connectedAndDiscovered();
 }
@@ -568,6 +594,17 @@ void kingsmithr2treadmill::serviceScanDone(void) {
         _gattCommunicationChannelServiceId = QBluetoothUuid(QStringLiteral("00021234-0000-1000-8000-00805f9b34fb"));
         gattCommunicationChannelService = m_control->createServiceObject(_gattCommunicationChannelServiceId);
     }
+    if (!gattCommunicationChannelService) {
+        emit debug(QStringLiteral("Kingsmith BLE communication service not found; disconnecting and retrying"));
+        if (missingCommunicationServiceCount < 3 && ++missingCommunicationServiceCount == 3 &&
+            homeform::singleton()) {
+            homeform::singleton()->setToastRequested(
+                QObject::tr("Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill."));
+        }
+        m_control->disconnectFromDevice();
+        return;
+    }
+
     connect(gattCommunicationChannelService, &QLowEnergyService::stateChanged, this,
             &kingsmithr2treadmill::stateChanged);
     gattCommunicationChannelService->discoverDetails();
@@ -640,12 +677,38 @@ void kingsmithr2treadmill::deviceDiscovered(const QBluetoothDeviceInfo &device) 
     }
 }
 
+void kingsmithr2treadmill::clearStats() {
+    treadmill::clearStats();
+    nativeSteps.reset();
+    nativeCadence = 0;
+}
+
+void kingsmithr2treadmill::setPaused(bool p) {
+    if (KS_NACH_MXG && p != paused) {
+        nativeSteps.reset();
+        nativeCadence = 0;
+    }
+    treadmill::setPaused(p);
+}
+
+void kingsmithr2treadmill::cadenceSensor(uint8_t cadence) {
+    if (!KS_NACH_MXG) {
+        treadmill::cadenceSensor(cadence);
+        return;
+    }
+    // Preserve external cadence input without adding estimated steps on top of RunningSteps.
+    lastCadenceSensorMs = QDateTime::currentMSecsSinceEpoch();
+    Cadence.setValue(cadence);
+}
+
 void kingsmithr2treadmill::controllerStateChanged(QLowEnergyController::ControllerState state) {
     qDebug() << QStringLiteral("controllerStateChanged") << state;
     if (state == QLowEnergyController::UnconnectedState && m_control) {
         qDebug() << QStringLiteral("trying to connect back again...");
 
         initDone = false;
+        nativeSteps.reset();
+        nativeCadence = 0;
         connectBackLater();
     }
 }

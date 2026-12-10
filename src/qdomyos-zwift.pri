@@ -114,11 +114,17 @@ SOURCES += \
     $$PWD/devices/sportstechelliptical/sportstechelliptical.cpp \
     $$PWD/devices/cycplusbc2controller/cycplusbc2controller.cpp \
     $$PWD/devices/sramAXSController/sramAXSController.cpp \
+    $$PWD/devices/shimanoDi2Controller/shimanoDi2Controller.cpp \
     $$PWD/devices/thinkridercontroller/thinkridercontroller.cpp \
     $$PWD/devices/stairclimber.cpp \
     $$PWD/devices/echelonstairclimber/echelonstairclimber.cpp \
     $$PWD/devices/sunnyfitstepper/sunnyfitstepper.cpp \
     $$PWD/devices/technogymbike/technogymbike.cpp \
+    $$PWD/devices/trixterxdreambike/activationmonitor.cpp \
+    $$PWD/devices/trixterxdreambike/trixterxdreambike.cpp \
+    $$PWD/devices/trixterxdreambike/trixterxdreamclient.cpp \
+    $$PWD/devices/trixterxdreambike/trixterxdreamserial.cpp \
+    $$PWD/devices/trixterxdreambike/trixterxdreamsettings.cpp \
     $$PWD/devices/trxappgateusbelliptical/trxappgateusbelliptical.cpp \
     $$PWD/fitdatabaseprocessor.cpp \
     $$PWD/devices/trxappgateusbrower/trxappgateusbrower.cpp \
@@ -230,9 +236,12 @@ devices/bowflextreadmill/bowflextreadmill.cpp \
 devices/chronobike/chronobike.cpp \
 devices/concept2skierg/concept2skierg.cpp \
 devices/cscbike/cscbike.cpp \
+devices/dircon/dircondiscovery.cpp \
 devices/dircon/dirconmanager.cpp \
 devices/dircon/dirconpacket.cpp \
 devices/dircon/dirconprocessor.cpp \
+devices/dircon/wahoodirconbike.cpp \
+devices/dircon/wahoodircontreadmill.cpp \
 devices/domyoselliptical/domyoselliptical.cpp \
 devices/domyosrower/domyosrower.cpp \
 devices/domyostreadmill/domyostreadmill.cpp \
@@ -249,6 +258,7 @@ filedownloader.cpp \
 devices/fitmetria_fanfit/fitmetria_fanfit.cpp \
 devices/fitplusbike/fitplusbike.cpp \
 devices/fitplusrower/fitplusrower.cpp \
+devices/fitshowrower/fitshowrower.cpp \
 devices/fitshowtreadmill/fitshowtreadmill.cpp \
 fit-sdk/fit.cpp \
 fit-sdk/fit_accumulated_field.cpp \
@@ -288,7 +298,9 @@ devices/horizontreadmill/horizontreadmill.cpp \
 devices/ypootreadmill/ypootreadmill.cpp \
 devices/iconceptbike/iconceptbike.cpp \
 devices/kettlerclassicbike/kettlerclassicbike.cpp \
+devices/kettlercoachrower/kettlercoachrower.cpp \
 devices/kettlerclassicbike/kettlerclassicprotocol.cpp \
+devices/kettlerrun7treadmill/kettlerrun7treadmill.cpp \
 devices/inspirebike/inspirebike.cpp \
 keepawakehelper.cpp \
 devices/keepbike/keepbike.cpp \
@@ -308,6 +320,7 @@ powerzonepack.cpp \
 devices/proformbike/proformbike.cpp \
 devices/proformelliptical/proformelliptical.cpp \
 devices/proformtreadmill/proformtreadmill.cpp \
+devices/proformtreadmill/proformtreadmillgeneric.cpp \
 qfit.cpp \
 qzsettings.cpp \
 devices/renphobike/renphobike.cpp \
@@ -362,6 +375,8 @@ virtualdevices/virtualrower.cpp \
 devices/wahookickrsnapbike/wahookickrsnapbike.cpp \
 devices/wahookickruntreadmill/wahookickruntreadmill.cpp \
 devices/yesoulbike/yesoulbike.cpp \
+devices/trixterxdreambike/qserialdatasource.cpp \
+devices/trixterxdreambike/serialdatasource.cpp \
 trainprogram.cpp \
 devices/trxappgateusbtreadmill/trxappgateusbtreadmill.cpp \
 virtualdevices/virtualbike.cpp \
@@ -419,9 +434,16 @@ HEADERS += \
     $$PWD/devices/sportstechelliptical/sportstechelliptical.h \
     $$PWD/devices/cycplusbc2controller/cycplusbc2controller.h \
     $$PWD/devices/sramAXSController/sramAXSController.h \
+    $$PWD/devices/shimanoDi2Controller/shimanoDi2Controller.h \
+    $$PWD/devices/shimanoDi2Controller/di2DflyParser.h \
     $$PWD/devices/thinkridercontroller/thinkridercontroller.h \
     $$PWD/devices/stairclimber.h \
     $$PWD/devices/technogymbike/technogymbike.h \
+    $$PWD/devices/trixterxdreambike/activationmonitor.h \
+    $$PWD/devices/trixterxdreambike/trixterxdreambike.h \
+    $$PWD/devices/trixterxdreambike/trixterxdreamclient.h \
+    $$PWD/devices/trixterxdreambike/trixterxdreamserial.h \
+    $$PWD/devices/trixterxdreambike/trixterxdreamsettings.h \
     $$PWD/devices/trxappgateusbelliptical/trxappgateusbelliptical.h \
     $$PWD/devices/trxappgateusbrower/trxappgateusbrower.h \
     $$PWD/ergtable.h \
@@ -459,6 +481,7 @@ HEADERS += \
     $$PWD/mqtt/qmqtttopicname.h \
     $$PWD/mqtt/qmqtttype.h \
     $$PWD/treadmillErgTable.h \
+    $$PWD/rouvygearing.h \
     $$PWD/wheelcircumference.h \
     $$PWD/workoutloaderworker.h \
     $$PWD/workoutmodel.h \
@@ -499,6 +522,8 @@ devices/wahookickrheadwind/wahookickrheadwind.h \
 devices/ypooelliptical/ypooelliptical.h \
 devices/ziprotreadmill/ziprotreadmill.h \
 devices/computrainerbike/Computrainer.h \
+devices/trixterxdreambike/qserialdatasource.h \
+devices/trixterxdreambike/serialdatasource.h \
 devices/kettlerusbbike/KettlerUSB.h \
 devices/daumbike/DaumUSB.h \
 devices/freebeatbike/FreebeatUSB.h \
@@ -573,9 +598,12 @@ devices/bowflextreadmill/bowflextreadmill.h \
 devices/chronobike/chronobike.h \
 devices/concept2skierg/concept2skierg.h \
 devices/cscbike/cscbike.h \
+devices/dircon/dircondiscovery.h \
 devices/dircon/dirconmanager.h \
 devices/dircon/dirconpacket.h \
 devices/dircon/dirconprocessor.h \
+devices/dircon/wahoodirconbike.h \
+devices/dircon/wahoodircontreadmill.h \
 devices/domyoselliptical/domyoselliptical.h \
 devices/domyosrower/domyosrower.h \
 devices/domyostreadmill/domyostreadmill.h \
@@ -592,12 +620,15 @@ filedownloader.h \
 devices/fitmetria_fanfit/fitmetria_fanfit.h \
 devices/fitplusbike/fitplusbike.h \
 devices/fitplusrower/fitplusrower.h \
+devices/fitshowrower/fitshowrower.h \
 devices/ftmsrower/ftmsrower.h \
 homefitnessbuddy.h \
 devices/horizongr7bike/horizongr7bike.h \
 devices/iconceptbike/iconceptbike.h \
 devices/kettlerclassicbike/kettlerclassicbike.h \
+devices/kettlercoachrower/kettlercoachrower.h \
 devices/kettlerclassicbike/kettlerclassicprotocol.h \
+devices/kettlerrun7treadmill/kettlerrun7treadmill.h \
 devices/keepbike/keepbike.h \
 devices/kingsmithr1protreadmill/kingsmithr1protreadmill.h \
 devices/kingsmithr2treadmill/kingsmithr2treadmill.h \
@@ -851,6 +882,7 @@ powerzonepack.h \
 devices/proformbike/proformbike.h \
 devices/proformelliptical/proformelliptical.h \
 devices/proformtreadmill/proformtreadmill.h \
+devices/proformtreadmill/fitproprotocol.h \
 qdebugfixup.h \
 qfit.h \
 qmdnsengine_export.h \
@@ -902,6 +934,7 @@ devices/toorxtreadmill/toorxtreadmill.h \
 devices/iconsolebike/iconsolebike.h \
 gpx.h \
 devices/treadmill.h \
+devices/treadmillcalories.h \
 mainwindow.h \
 trainprogram.h \
 devices/truetreadmill/truetreadmill.h \
@@ -977,6 +1010,52 @@ RESOURCES += \
 	qml.qrc \
 	translations.qrc
 
+# The two largest settings pages (settings.qml about 1.1 MB, settings-tiles.qml about 285 KB)
+# are compiled at build time: otherwise their first open after an install or an update compiles
+# them right then and the app freezes (for seconds with settings.qml). The engine takes a unit
+# compiled ahead by its qrc path before the source (QQmlTypeLoader::getType, Qt 5.15).
+# Not CONFIG += qtquickcompiler: it removes every .qml and .js file from the resources, and the
+# settings search reads qrc:/settings.qml as text, the charts read the templates in
+# inner_templates/. So the pages stay in qml.qrc, at the same paths as in settings-qmlcache.qrc,
+# which only lists them for qmlcachegen: the qrc path of each page and the loader (not a resource).
+# The source in qml.qrc is also what the engine falls back to when the compiled unit does not
+# match the Qt version (no error then, the page is compiled at run time as before).
+# Adding a page: the same file in SETTINGS_QMLCACHE_FILES and in settings-qmlcache.qrc (missing
+# in the first, the link fails; missing in the second, qmlcachegen fails), and in qml.qrc.
+# iOS builds from the committed Xcode project, not from this file: the new qmlcache_<page>_qml.cpp
+# goes into its target next to settings_qmlcache_loader.cpp (missing there, the iOS link fails),
+# and a qmlcachegen line for it into build-qrc-qml.sh (the local iOS build).
+# Do not combine with CONFIG += qtquickcompiler: both would define the same compiled units.
+SETTINGS_QMLCACHE_QRC = $$PWD/settings-qmlcache.qrc
+SETTINGS_QMLCACHE_FILES = $$PWD/settings.qml $$PWD/settings-tiles.qml
+qtPrepareTool(SETTINGS_QMLCACHEGEN, qmlcachegen)
+
+settings_qmlcache.input = SETTINGS_QMLCACHE_FILES
+settings_qmlcache.output = qmlcache_${QMAKE_FILE_BASE}_qml$${first(QMAKE_EXT_CPP)}
+settings_qmlcache.commands = $$SETTINGS_QMLCACHEGEN --resource=$$shell_quote($$SETTINGS_QMLCACHE_QRC) -o ${QMAKE_FILE_OUT} ${QMAKE_FILE_IN}
+settings_qmlcache.depends = $$SETTINGS_QMLCACHE_QRC
+settings_qmlcache.name = qmlcachegen ${QMAKE_FILE_IN}
+settings_qmlcache.variable_out = GENERATED_SOURCES
+settings_qmlcache.dependency_type = TYPE_C
+
+# registers the compiled pages with the engine at start-up; the output name has to end with
+# qmlcache_loader.cpp, that is how qmlcachegen knows it writes the loader
+settings_qmlcache_loader.input = SETTINGS_QMLCACHE_QRC
+settings_qmlcache_loader.output = settings_qmlcache_loader.cpp
+settings_qmlcache_loader.commands = $$SETTINGS_QMLCACHEGEN --resource-file-mapping=$$shell_quote($$SETTINGS_QMLCACHE_QRC) -o ${QMAKE_FILE_OUT} ${QMAKE_FILE_IN}
+settings_qmlcache_loader.name = qmlcachegen loader ${QMAKE_FILE_IN}
+settings_qmlcache_loader.variable_out = SOURCES
+settings_qmlcache_loader.dependency_type = TYPE_C
+settings_qmlcache_loader.CONFIG = combine
+
+# rebuilt by a new qmlcachegen (another Qt), as qtquickcompiler.prf does
+unix {
+    settings_qmlcache.depends += $$SETTINGS_QMLCACHEGEN
+    settings_qmlcache_loader.depends += $$SETTINGS_QMLCACHEGEN
+}
+
+QMAKE_EXTRA_COMPILERS += settings_qmlcache settings_qmlcache_loader
+
 DISTFILES += \
     $$PWD/android/libs/android_antlib_4-16-0.aar \
     $$PWD/android/libs/ciq-companion-app-sdk-2.0.3.aar \
@@ -1014,6 +1093,7 @@ DISTFILES += \
 	android/gradlew.bat \
    android/res/layout/floating_layout.xml \
 	android/res/values/libs.xml \
+	android/res/values/ids.xml \
 	android/res/drawable/ic_launcher_background.xml \
 	android/res/drawable/ic_launcher_foreground.xml \
 	android/res/drawable/ic_launcher_monochrome.xml \
@@ -1075,13 +1155,14 @@ ios {
 
 ios {
     # AVFoundation is used by the background keep alive (silent audio session)
-    LIBS += -framework AVFoundation
+    LIBS += -framework AVFoundation -framework AVKit -framework CoreMedia -framework CoreVideo
 
     OBJECTIVE_SOURCES += ios/lockscreen.mm \
     ios/ios_eliteariafan.mm \
     ios/ios_app_delegate.mm \
     ios/ios_background_keepalive.mm \
     ios/ios_liveactivity.mm \
+    ios/ios_floating_metrics.mm \
 	 fit-sdk/FitDecode.mm \
 	 fit-sdk/FitDeveloperField.mm \
 	 fit-sdk/FitEncode.mm \
@@ -1095,6 +1176,7 @@ ios {
 
     OBJECTIVE_HEADERS += ios/M3iNS.h \
     ios/ios_liveactivity.h \
+    ios/ios_floating_metrics.h \
     ios/ios_background_keepalive.h
 
     QMAKE_INFO_PLIST = ios/Info.plist
@@ -1127,3 +1209,4 @@ INCLUDEPATH += purchasing/inapp
 WINRT_MANIFEST = AppxManifest.xml
 
 VERSION = 2.22.0
+

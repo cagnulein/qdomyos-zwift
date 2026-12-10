@@ -3,6 +3,8 @@
 #include <QByteArray>
 #include <QtGlobal>
 #include <cstdint>
+#include <QSettings>
+#include "devices/rower.h"
 
 // FTMS Rower Data (0x2AD1) and resistance control (0x2AD9).
 namespace virtualrowerftms {
@@ -12,34 +14,28 @@ inline void appendLittleEndian16(QByteArray &data, uint16_t value) {
     data.append(static_cast<char>((value >> 8) & 0xff));
 }
 
-// Keep the notification within the 20-byte ATT payload at the default MTU.
-// Flags 0x03AC include resistance; 0x032C omits it when a device has no telemetry.
-inline QByteArray buildRowerData(uint8_t strokeRate, uint16_t strokeCount, uint32_t distanceMeters,
-                                uint16_t paceSeconds, int powerWatts, int resistanceLevel,
-                                uint16_t calories, uint8_t heartRate, bool hasResistanceTelemetry = true) {
-    QByteArray data;
-    data.reserve(20);
-    appendLittleEndian16(data, hasResistanceTelemetry ? 0x03ac : 0x032c);
-    data.append(static_cast<char>(strokeRate));
-    appendLittleEndian16(data, strokeCount);
-    data.append(static_cast<char>(distanceMeters & 0xff));
-    data.append(static_cast<char>((distanceMeters >> 8) & 0xff));
-    // Legacy rower packets truncated distance to 16 bits before writing the
-    // third byte. Preserve that exact behavior for non-opted-in rowers.
-    data.append(static_cast<char>((hasResistanceTelemetry ? distanceMeters : static_cast<uint16_t>(distanceMeters)) >> 16));
-    appendLittleEndian16(data, paceSeconds);
-    appendLittleEndian16(data, static_cast<uint16_t>(static_cast<int16_t>(qBound(-32768, powerWatts, 32767))));
-    // Unlike 0x2AD9, Rower Data represents resistance as SINT16 with resolution 1.
-    if (hasResistanceTelemetry) {
-        appendLittleEndian16(data, static_cast<uint16_t>(static_cast<int16_t>(qBound(-32768, resistanceLevel, 32767))));
-    }
-    appendLittleEndian16(data, calories);
-    appendLittleEndian16(data, calories); // Energy per hour: preserve the existing QZ value
-    data.append(static_cast<char>(calories & 0xff)); // Energy per minute: preserve the existing QZ value
-    data.append(static_cast<char>(heartRate));
-    if (!hasResistanceTelemetry)
-        data.append(static_cast<char>(0)); // Legacy Bkool HRM offset workaround.
+// Extend the actual legacy packet in place, keeping all other fields (including
+// the master's cumulative stroke/distance encoders and truncation rules).
+inline QByteArray withResistanceTelemetry(QByteArray data, int resistanceLevel, bool hasTelemetry) {
+    if (!hasTelemetry || data.size() != 19 || static_cast<uint8_t>(data.at(0)) != 0x2c ||
+        static_cast<uint8_t>(data.at(1)) != 0x03)
+        return data;
+    data[0] = static_cast<char>(0xac);
+    QByteArray field;
+    appendLittleEndian16(field, static_cast<uint16_t>(static_cast<int16_t>(qBound(-32768, resistanceLevel, 32767))));
+    data.insert(12, field); // resistance follows instantaneous power
+    data.chop(1); // remove only the legacy compatibility padding; keep the ATT payload at 20 bytes
     return data;
+}
+
+// Preserve every unrelated bit from the existing FTMS Feature characteristic.
+inline QByteArray machineFeatures(bool hasTelemetry, bool canControl) {
+    QByteArray features = QByteArray::fromHex("831400000ce00000");
+    if (!hasTelemetry)
+        features[0] = static_cast<char>(static_cast<uint8_t>(features.at(0)) & ~0x80);
+    if (!canControl)
+        features[4] = static_cast<char>(static_cast<uint8_t>(features.at(4)) & ~0x04);
+    return features;
 }
 
 // Advertised 0x2AD6 values use 0.1 resistance-level units.
@@ -81,6 +77,41 @@ inline bool decodeTargetResistance(const QByteArray &command, int minLevel, int 
 // Keep the prior helper signature available for existing callers and tests.
 inline bool decodeTargetResistance(const QByteArray &command, int maxLevel, int *level) {
     return decodeTargetResistance(command, 1, maxLevel, 1, level);
+}
+
+enum class ResistanceResult : uint8_t {
+    Success = 0x01, NotSupported = 0x02, InvalidParameter = 0x03, ControlNotPermitted = 0x05
+};
+
+struct ResistanceRequest {
+    ResistanceResult result;
+    int level;
+    bool accepted() const { return result == ResistanceResult::Success; }
+    QByteArray response() const {
+        QByteArray data = QByteArray::fromHex("8004");
+        data.append(static_cast<char>(result));
+        return data;
+    }
+};
+
+// This is the production control-point dispatch used by virtualrower, not
+// a second implementation for tests. A successful response means queued,
+// not confirmed by the physical machine.
+inline ResistanceRequest applyTargetResistance(rower *device, bool writesAllowed,
+                                                const QByteArray &command, QSettings &settings) {
+    if (!device)
+        return {ResistanceResult::NotSupported, 0};
+    const auto caps = device->ftmsResistanceCapabilities();
+    if (!caps.canControl)
+        return {ResistanceResult::NotSupported, 0};
+    if (!writesAllowed || !device->autoResistance())
+        return {ResistanceResult::ControlNotPermitted, 0};
+    int level = 0;
+    if (!decodeTargetResistance(command, caps.minLevel, caps.maxLevel, caps.stepLevel, &level) ||
+        !device->changeFtmsResistance(level))
+        return {ResistanceResult::InvalidParameter, 0};
+    settings.setValue(QZSettings::zwift_erg, false);
+    return {ResistanceResult::Success, level};
 }
 
 inline QByteArray targetResistanceChangedStatus(int level) {

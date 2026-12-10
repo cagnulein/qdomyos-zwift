@@ -22,6 +22,7 @@ class rower : public bluetoothdevice {
     // Additive capability hook; existing rowers are read-only/unsupported by default
     // until the implementation explicitly advertises verified resistance handling.
     virtual FtmsRowerResistanceCapabilities ftmsResistanceCapabilities() const { return {}; }
+    bool changeFtmsResistance(int level);
     metric lastRequestedResistance();
     metric lastRequestedPelotonResistance();
     metric lastRequestedCadence();
@@ -68,6 +69,7 @@ class rower : public bluetoothdevice {
     void resistanceRead(resistance_t resistance);
 
   protected:
+    void applyResistanceRequest(resistance_t resistance);
     metric Resistance;
     metric RequestedResistance;
     metric RequestedPelotonResistance;

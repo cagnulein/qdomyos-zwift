@@ -486,23 +486,24 @@ void solef80treadmill::serviceDiscovered(const QBluetoothUuid &gatt) {
 
 void solef80treadmill::characteristicChanged(const QLowEnergyCharacteristic &characteristic,
                                              const QByteArray &newValue) {
+    processCharacteristic(characteristic.uuid(), newValue);
+}
+
+void solef80treadmill::processCharacteristic(const QBluetoothUuid &uuid, const QByteArray &newValue) {
     double heart = 0; // NOTE : Should be initialized with a value to shut clang-analyzer's
                       // UndefinedBinaryOperatorResult
-    // qDebug() << "characteristicChanged" << characteristic.uuid() << newValue << newValue.length();
-    Q_UNUSED(characteristic);
+    // qDebug() << "characteristicChanged" << uuid << newValue << newValue.length();
     QSettings settings;
     bool disable_hr_frommachinery =
         settings.value(QZSettings::heart_ignore_builtin, QZSettings::default_heart_ignore_builtin).toBool();
-    QString heartRateBeltName =
-        settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name).toString();
     bool f65 = settings.value(QZSettings::sole_treadmill_f65, QZSettings::default_sole_treadmill_f65).toBool();
     bool f63 = settings.value(QZSettings::sole_treadmill_f63, QZSettings::default_sole_treadmill_f63).toBool();
     bool tt8 = settings.value(QZSettings::sole_treadmill_tt8, QZSettings::default_sole_treadmill_tt8).toBool();
 
-    emit debug(QStringLiteral(" << ") + characteristic.uuid().toString() + " " + QString::number(newValue.length()) +
+    emit debug(QStringLiteral(" << ") + uuid.toString() + " " + QString::number(newValue.length()) +
                " " + newValue.toHex(' '));
 
-    if (characteristic.uuid() == _gattNotifyCharId) {
+    if (uuid == _gattNotifyCharId) {
         emit packetReceived();
         // when treadmill is in the inclination mode and it's in pause it doesn't send at all frames
         // so when you resume it, there is a huge time difference and a weird odometer will result
@@ -513,7 +514,7 @@ void solef80treadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
         }
     }
 
-    if (characteristic.uuid() == _gattNotifyCharId && newValue.length() == 18) {
+    if (uuid == _gattNotifyCharId && newValue.length() == 18) {
 
         // the treadmill send the speed in miles always
         double miles = 1;
@@ -548,14 +549,14 @@ void solef80treadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
 
         lastRefreshCharacteristicChanged = now;
 
-    } else if ((characteristic.uuid() == _gattNotifyCharId && newValue.length() == 5 && newValue.at(0) == 0x5b &&
+    } else if ((uuid == _gattNotifyCharId && newValue.length() == 5 && newValue.at(0) == 0x5b &&
                 newValue.at(1) == 0x02 && newValue.at(2) == 0x03) &&
                !f63) {
         // stop event from the treadmill
         qDebug() << "stop/pause event detected from the treadmill";
         initRequest = true;
 
-    } else if (characteristic.uuid() == QBluetoothUuid((quint16)0x2ACD)) {
+    } else if (uuid == QBluetoothUuid((quint16)0x2ACD)) {
         lastPacket = newValue;
 
         // default flags for this treadmill is 84 04
@@ -640,6 +641,7 @@ void solef80treadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
         }
 
         if (Flags.expEnergy) {
+            caloriesFromConsole = true; // the console reports the calories (treadmill calorie model)
             KCal = ((double)(((uint16_t)((uint8_t)newValue.at(index + 1)) << 8) |
                              (uint16_t)((uint8_t)newValue.at(index))));
             index += 2;
@@ -702,18 +704,13 @@ void solef80treadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
         lastRefreshCharacteristicChanged = now;
     }
 
-    if (heartRateBeltName.startsWith(QStringLiteral("Disabled"))) {
-        if (heart == 0.0 ||
-            settings.value(QZSettings::heart_ignore_builtin, QZSettings::default_heart_ignore_builtin).toBool()) {
-            update_hr_from_external();
-        } else {
-            Heart = heart;
-        }
-    }
+    // The heart rate comes only in the 18-byte packet and in 0x2ACD, not in the other packets
+    updateHeartFromDeviceOrExternal(heart);
 
     cadenceFromAppleWatch();
 
-    if (m_control->error() != QLowEnergyController::NoError) {
+    // m_control is null only when notifications are fed without a controller (regression tests)
+    if (m_control && m_control->error() != QLowEnergyController::NoError) {
         qDebug() << QStringLiteral("QLowEnergyController ERROR!!") << m_control->errorString();
     }
 }

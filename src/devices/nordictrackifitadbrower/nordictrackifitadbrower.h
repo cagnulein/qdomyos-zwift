@@ -67,7 +67,7 @@ class nordictrackifitadbrower : public rower {
     // Telemetry is available, but ADB control is mode-dependent; do not advertise
     // generic FTMS resistance writes until that control path is verified.
     FtmsRowerResistanceCapabilities ftmsResistanceCapabilities() const override {
-        return {true, false, 1, max_resistance, 1};
+        return {true, false, 1, static_cast<int>(max_resistance), 1};
     }
     nordictrackifitadbrower(bool noWriteResistance, bool noHeartService, int8_t bikeResistanceOffset,
                            double bikeResistanceGain);

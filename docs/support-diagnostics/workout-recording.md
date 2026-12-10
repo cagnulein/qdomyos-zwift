@@ -8,18 +8,19 @@
 - Whether QZ elapsed time and distance advanced during the activity.
 - Whether the QZ Play and Stop buttons were used, or only the machine's physical controls.
 - Whether the session is missing from QZ history, the external service, or both.
-- Whether QZ remained in the foreground with the screen awake.
+- Whether QZ remained in the foreground with the screen awake. If the live distance at Stop is correct but the uploaded activity is truncated, report the final live distance/time, the local history distance/time and the receiving activity distance/time for the same workout. Note approximate times when QZ was backgrounded or the screen was locked.
 
 ### If still unclear
 
 - Run a short session, starting and stopping the workout inside QZ.
-- Check QZ history before testing external uploads.
+- Check QZ history before testing external uploads. If the local and receiving summaries differ, inspect the original QZ FIT (including backup if present), its record timestamps, elapsed time and final cumulative distance; compare the receiving-service export if available.
+- If the recording appears to stop during app switching on iOS, compare a short foreground session with a separately labeled session containing a deliberate app switch, using the same build and settings. Report the installed build and iOS Background Keep Alive state if available; use the [iOS FAQ](../faq/ios.md) for supported background-mode setup. Do not assume the background feature fixes recording merely because it supports a continuing virtual connection.
 - Provide a QZ debug log with the approximate start and stop times.
 
 ### Why it matters
 
 - Live telemetry is not proof that a workout was recorded and finalized.
-- Distinguishing local history from external upload failures isolates the affected step.
+- Distinguishing local history from external upload failures isolates the affected step. A reviewed treadmill report described a correct final live distance but only a fraction of that distance/time in the uploaded activity. App switching was suspected, but the original recording and controlled comparison were still required to establish the cause.
 
 ## Running cadence looks correct in QZ but is doubled in Garmin Connect
 
@@ -80,3 +81,92 @@
 - QZ's FIT exporter writes manufacturer, product and serial/device identity according to its Garmin Training Effect and device-selection settings; an unexpected selection can affect how the activity is presented.
 - Uploading a FIT activity to Garmin Connect and broadcasting live data to a Garmin watch are different paths. A successful upload or Training Effect value does **not** by itself prove Garmin will update VO2max for that workout.
 - The [Garmin integration FAQ](../faq/integrations.md) describes the two paths; this intake distinguishes file metadata, missing sensor data and Garmin-side eligibility before recommending a configuration change.
+
+
+## Strava treadmill interval pace graph is erratic despite correct recorded speeds
+
+### Provide first
+
+- Exact treadmill model, QZ platform/build, and a screenshot of the affected Strava activity showing the pace graph and interval times.
+- During one short slow/fast interval test, compare the treadmill console speed with QZ's **Speed** tile at both speeds. State whether the discrepancy is visible in QZ or only after export.
+- Screenshot **Treadmill Options > Treadmill Direct Distance** and identify the cadence source (treadmill, footpod, watch, or QZ speed-based estimate). Report **Cadence Gain**, **Cadence Offset**, **Step Gain**, and the running half-cadence export option if cadence is also abnormal.
+
+### If still unclear
+
+- Send the **original QZ-generated FIT file** for the affected workout and a short QZ debug log spanning one slow-to-fast-to-slow interval, with approximate times. Do not substitute a Strava screenshot or an exported summary for the original FIT.
+- Compare successive FIT **speed** and **distance** records independently. Note whether speed follows each interval while distance remains constant and then advances in coarse steps (for example, 100 m).
+- If the treadmill reports coarse distance increments and **Treadmill Direct Distance** is enabled, compare a **new** short interval recording with that option disabled, keeping the other settings unchanged. Compare the new FIT distance progression and Strava graph; do not assume an old upload is recalculated.
+- If cadence is zero or implausibly doubled, compare FIT cadence samples with the QZ live cadence and the cadence source/settings separately from the pace investigation.
+
+### Why it matters
+
+- Correct live speed and correct FIT speed samples do not guarantee a smooth downstream pace graph: coarse machine-reported distance increments can distort pace calculations independently of speed.
+- A support capture showed valid interval speed changes but distance advancing in large discrete steps with **Treadmill Direct Distance** enabled. The resulting Strava pace issue remained pending a new recording; this is a diagnostic distinction, not a confirmed universal fix.
+- Cadence gain/step settings and the exported cadence convention are a **separate** path from FIT speed/distance. Requesting the original FIT distinguishes QZ recording from downstream display interpretation before changing unrelated settings.
+
+## Step Count continues after Stop and an apparent new workout
+
+### Provide first
+
+- QZ platform/build, treadmill model, and the step/cadence source (treadmill, external running sensor, or estimated cadence).
+- State the **exact controls** used to end and restart the activity: QZ **Stop** and **Start**, or the treadmill's physical controls. Include whether QZ's elapsed-time counter restarted and whether the **Step Count** tile reset.
+- Give the Step Count immediately before stopping and immediately after the attempted new start. Confirm whether speed/cadence continued to update.
+
+### If still unclear
+
+- Repeat one short, controlled session using **Stop and then Start directly in QZ**. Record the time of both presses and the Step Count before and after; do not change sensor settings during the comparison.
+- If the count still carries over, send a QZ debug log spanning both actions and a screenshot of the relevant tiles. Specify whether the log contains a QZ Start event after Stop.
+- Compare with a separate attempt using only the treadmill's physical controls if that was the original sequence. Do not request sensor protocol captures unless the step readings themselves are wrong.
+
+### Why it matters
+
+- Stopping or restarting the treadmill motor does not necessarily start a **new QZ workout session**. A log showing Stop without a subsequent QZ Start cannot establish that session counters failed to reset after a new workout.
+- Distinguishing session state from the incoming cadence/step stream prevents unnecessary sensor or FIT-export troubleshooting. This comparison is diagnostic intake, not a confirmed fix for every Step Count issue.
+
+## Treadmill step count stays at zero while other metrics work
+
+### Provide first
+
+- Exact treadmill and console model, advertised Bluetooth name, QZ platform/build, and operating-system version. Include firmware and manufacturer-app versions if readily available.
+- During one short walk, report which QZ live metrics update and whether the **Step Count** tile is absent, stays at zero, or changes. Compare the step total from the treadmill's manufacturer app for that same session; if the concern is Apple Health, say separately whether QZ shows steps and whether Apple Health records them.
+- State how the session was started and stopped (QZ controls, treadmill controls, or both), its approximate duration, and when each step total was checked.
+- If live Step Count is correct, report the final value immediately before Stop, whether QZ's workout summary/history includes it, and whether the matching Garmin Connect or Apple Health activity shows it. Distinguish activity-level steps from the platform's daily step total.
+- If exported steps are missing or doubled, compare **total steps and cadence separately** for the same workout. Give the QZ final step total, the receiving activity's step total, and its cadence graph/summary values with units; correct cadence does not establish a correct total step count.
+- Record whether the receiving activity is classified as **Walking, Running, or Virtual Run**, how it was imported, and the values of **Strava Virtual Activity Tag**, **Force Running Activity**, and **Half Cadence on Strava** used when the new workout was recorded. Do not change all three again merely because one exported metric remains wrong.
+- Provide screenshots of the relevant QZ dashboard tiles and the manufacturer app's workout summary/details for that same session. Mask names, account identifiers, and unrelated health information.
+
+### If still unclear
+
+- Enable QZ Debug Log before connecting, reproduce one short walk, stop the QZ session to finalize the log, and provide the complete `debug-*.log` file. Include the approximate time at which steps should have changed; a FIT workout export is not a substitute for this connection log.
+- If the log contains a decrypted step-count field, report its timestamp and the simultaneous QZ tile value. This confirms that step data reached the decoded device payload, but does not by itself establish that QZ mapped it into the live tile, workout record, or Apple Health.
+- If the QZ Step Count is correct but Apple Health is not, provide the QZ workout's step total and a screenshot of the matching Apple Health activity/step view and QZ Health permissions. If QZ never shows steps and the log does not identify the source, provide nRF Connect screenshots of the advertised device name and connected services; do not collect BLE captures before confirming the basic identity and QZ-only result.
+
+- If live steps are correct but a completed-workout summary or external export omits them, request the original QZ FIT file (including the backup FIT if available) from the **same session**, with the corresponding summary screenshots and export destination. Check the session and lap total-cycles/total-strides fields before requesting another Bluetooth capture; a FIT file is appropriate for this export question, not a substitute for a connection log. If available, compare the FIT downloaded from the receiving service with the original.
+- For a build that includes walking/running stride conversion with **Half Cadence on Strava**, compare the exported stride count with the exact native QZ count and Apple Health count. If the total is odd, note that complete strides represent pairs of steps; check the separate exact-count field when present. Record the installed build rather than assuming this conversion is available in every release.
+
+### Why it matters
+
+- Speed, distance, and cadence can work while a separate step-count field is absent or not mapped into the QZ workout session. A working Bluetooth connection alone does not establish that step counts are available in QZ's live tiles or exports.
+- Comparing the same session across the treadmill app, QZ, and Apple Health separates device telemetry from QZ display/session recording and downstream HealthKit export.
+- In a reviewed WalkingPad report, a test build subsequently restored the live count, but the completed workout summary and Garmin Connect display still needed investigation. This separates the live telemetry fix from session recording and downstream export.
+- QZ's FIT exporter (`src/qfit.cpp`) writes a positive final treadmill step count to the session's total-strides field. A decoded device value or live tile does not prove that the final FIT field was populated or that a receiving service will use it for its daily step total.
+- FIT cadence conversion and total-strides are separate export paths. A reviewed follow-up reported correct cadence but doubled activity steps. A subsequent test build containing the walking/running stride conversion was reported to correct the activity step count. Verify the specific build and export fields before proposing another cadence adjustment or assuming a sensor fault; the receiving platform's daily step counter remains a separate question.
+
+## A physical rower workout is saved or uploaded as cycling
+
+### Provide first
+
+- Exact rower model, Bluetooth name, QZ platform/build and whether QZ identifies the connected machine as a bike or rower.
+- Report which QZ tiles update during rowing (stroke rate, stroke count, distance, watts) and whether the activity is classified as cycling in QZ's history, Garmin Connect or another receiving service.
+- Screenshot the selected physical-device profile and the **Virtual Rower** option. State whether a separate training app receives data through QZ.
+
+### If still unclear
+
+- Record one short QZ-only rowing session. Provide its original FIT file and the matching local and receiving-service summaries. Compare the FIT session and lap sport/subsport fields before changing virtual pairing settings.
+- If the original FIT already identifies cycling and QZ uses a bike handler, collect a startup debug log showing the selected handler, connected services and a short rowing period. A scanner service list can help distinguish a shared bike/rower protocol from correct physical-device classification.
+- When testing a model-specific correction, verify the installed build, the indoor-rowing activity type and the plausibility of live stroke rate/distance separately.
+
+### Why it matters
+
+- QZ's FIT exporter selects sport based on the physical device type. Its Virtual Rower setting changes the profile exposed to receiving apps; enabling it does not itself reclassify the recorded physical activity.
+- In a reviewed rower case, QZ used a bike handler and recorded cycling even with Virtual Rower enabled. The handler and export type therefore need to be checked before investigating Garmin or changing the virtual profile. A corrective test build was supplied, but hardware confirmation was still pending.

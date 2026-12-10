@@ -8,6 +8,178 @@
   <script src="globals.js"></script>
   <script src="main_ws_manager.js"></script>
   <script src="../i18n/i18n.js"></script>
+  <!-- modern look: the palette from the URL fragment (homeform::floatingOpen), html.modern rules in
+       floating-modern.css -->
+  <script src="../chartjs/qz-theme-bridge.js"></script>
+  <script>
+    (function () {
+      var root = document.documentElement;
+      // a browser window (Settings, Open Floating on a Browser), not the overlay of Android: only the overlay
+      // has the Android interface (FloatingWindowGFG.java, addJavascriptInterface); in the modern look
+      // floating-modern.css lays the page out as tiles there (html.modern.browser). The user agent of an
+      // Android WebView has "; wv)": the overlay keeps its look even if the interface came late
+      var browser = typeof Android === 'undefined' && navigator.userAgent.indexOf('; wv)') < 0;
+      if (browser) root.classList.add('browser');
+
+      // The layout of a browser window, chosen in the menu of the bottom row (layoutSelector() below) and kept by
+      // the browser, so each device keeps its own: auto (the tiles, compact rows when they do not fit the window),
+      // tiles, compact, or classic (the table of the classic look, as the page is in master without the modern
+      // look). With no choice: auto in the modern look of QZ, classic in the classic look. Classic keeps the
+      // classic page in the modern look of QZ too; the other three bring the modern look to the classic look of
+      // QZ, in its default dark theme (graphite and violet of main.qml). The overlay of Android keeps the look of QZ
+      var LAYOUTS = ['auto', 'tiles', 'compact', 'classic'];
+      var DEFAULT_THEME = {
+        modern: '1', dark: '1', bg: '#111318', surface: '#1B1E24', surfaceHigh: '#23272E', surfaceHighest: '#2D323A',
+        outline: '#3B414B', text: '#E4E6EB', muted: '#A2A8B3', accent: '#B69DF8', accentInk: '#12101A',
+        danger: '#FF8A80'
+      };
+      var chosen = null;
+      if (browser) {
+        try { // localStorage may be refused (a private window, a page from a file)
+          chosen = localStorage.getItem('qz-floating-layout');
+        } catch (e) {}
+        if (LAYOUTS.indexOf(chosen) < 0) chosen = null;
+      }
+      window.qzLayout = {
+        current: null, // the layout of the page, once the theme of QZ is known (takeTheme)
+        // a choice in the menu: kept, and taken at once between auto, tiles and compact ("qz-layout" on the
+        // window, scale() below); to or from classic the page loads again, as the scripts of the modern look set
+        // up the page once
+        choose: function (layout) {
+          if (LAYOUTS.indexOf(layout) < 0) return;
+          try { localStorage.setItem('qz-floating-layout', layout); } catch (e) {}
+          var was = window.qzLayout.current;
+          chosen = layout;
+          if (was === layout) return;
+          if (was === 'classic' || layout === 'classic' || was === null) {
+            location.reload();
+            return;
+          }
+          window.qzLayout.current = layout;
+          layoutChanged();
+        }
+      };
+      // "qz-layout" on the window: the layout is known or changed (the name of the selector button, scale())
+      var layoutChanged = function () {
+        var event = document.createEvent('Event');
+        event.initEvent('qz-layout', false, false);
+        window.dispatchEvent(event);
+      };
+      // theme: the theme of QZ (the fragment, the answer to gettheme), null in its classic look or with no answer
+      var takeTheme = function (theme) {
+        var layout = chosen || (theme ? 'auto' : 'classic');
+        window.qzLayout.current = layout;
+        if (layout === 'classic') {
+          if (root.classList.contains('modern')) window.qzApplyTheme(null);
+        } else {
+          window.qzApplyTheme(theme || DEFAULT_THEME);
+        }
+        layoutChanged();
+      };
+
+      // The setup of the modern look (the scripts below): at once when the URL brought the theme (QZ opened
+      // the page); in a browser opened by the address alone (a PC) when the theme comes from QZ
+      window.qzWhenModern = function (setup) {
+        if (root.classList.contains('modern')) {
+          setup();
+        } else if (browser) {
+          window.addEventListener('qzthemechange', function once() {
+            window.removeEventListener('qzthemechange', once);
+            if (root.classList.contains('modern')) setup();
+          });
+        }
+      };
+      // the tonal fill of the buttons: the accent at 0.24 over the surface (Material 3 filled tonal); again when
+      // the theme of QZ comes after the default one (takeTheme)
+      var tonal = function () {
+        var fill = window.qzAccentTonal && window.qzAccentTonal(0.24);
+        if (fill) root.style.setProperty('--qz-tonal', fill);
+      };
+      tonal();
+      window.addEventListener('qzthemechange', tonal);
+
+      // The theme the page has, as a text to compare with the one of QZ: from the fragment ("dark" is "1"
+      // there) or from the answer below (a boolean there); "" for the classic look
+      var themeKey = function (theme) {
+        if (!theme) return '';
+        return Object.keys(theme).sort().map(function (key) {
+          var value = theme[key];
+          return key + '=' + (key === 'dark' ? String(value === true || value === '1') : String(value));
+        }).join('&');
+      };
+      var fromHash = null;
+      if (location.hash.length > 1) {
+        fromHash = {};
+        location.hash.substring(1).split('&').forEach(function (pair) {
+          var i = pair.indexOf('=');
+          // a broken "%" in an address typed by hand: the pair is left out, not the scripts below
+          try {
+            if (i > 0) fromHash[pair.substring(0, i)] = decodeURIComponent(pair.substring(i + 1));
+          } catch (e) {}
+        });
+      }
+      var pageTheme = themeKey(fromHash);
+      var reload = function () { location.replace(location.href.split('#')[0]); };
+
+      // the theme in the URL (QZ opened the page in its modern look; qz-theme-bridge.js has applied it): the
+      // layout from it at once
+      var hashTheme = !!fromHash && fromHash.modern === '1';
+      if (browser && hashTheme) takeTheme(fromHash);
+
+      // No theme in the URL in a browser: ask QZ (R_gettheme, null in the classic look). The page waits hidden
+      // for the answer, so the old table does not flash before the tiles; shown on the answer, on no answer
+      // (the request times out, the socket closes) and, as a guard when QZ is slow to answer or the socket
+      // hangs, after 2 s - in the chosen layout, with the default theme for tiles or compact rows. A later answer
+      // still turns the page to the layout of the theme of QZ
+      if (browser && !hashTheme) {
+        root.classList.add('qz-theme-wait');
+        var shown = function () {
+          if (window.qzLayout.current === null) takeTheme(null);
+          root.classList.remove('qz-theme-wait');
+        };
+        setTimeout(shown, 2000);
+        document.addEventListener('qz-ws-state', function () {
+          if (main_ws_closed) shown();
+        });
+        new MainWSQueueElement({ msg: 'gettheme' }, function (msg) {
+          if (msg.msg !== 'R_gettheme') return null;
+          if (msg.content || window.qzLayout.current === null) takeTheme(msg.content);
+          pageTheme = themeKey(msg.content);
+          shown();
+          return {};
+        }, 5000, 1).enqueue().catch(shown);
+      }
+
+      // A change of theme, accent or look in QZ while the page is open in a browser ("theme" from
+      // TemplateInfoSenderBuilder::onWebThemeChanged()): load the page again without the fragment, so it asks
+      // QZ for the new theme as above. A change while the socket was closed (QZ closed, the phone off the
+      // network) sends nothing to the page: after it opens again the page asks, and loads again if the theme
+      // is not its own; so does a page with a fragment when its socket first opens (a tab the browser brought
+      // back, a bookmark: the theme may have changed since). The overlay is opened again by QZ itself
+      if (browser) {
+        new MainWSQueueElement(null, function (msg) {
+          if (msg.msg === 'theme') reload();
+          return null;
+        }).enqueue();
+        var dropped = !!fromHash;
+        var check = function () {
+          dropped = false;
+          new MainWSQueueElement({ msg: 'gettheme' }, function (msg) {
+            if (msg.msg !== 'R_gettheme') return null;
+            if (themeKey(msg.content) !== pageTheme) reload();
+            return {};
+          }, 5000, 1).enqueue().catch(function () {});
+        };
+        document.addEventListener('qz-ws-state', function () {
+          if (main_ws_closed) dropped = true;
+          else if (dropped && main_ws) check();
+        });
+        // the socket is made by main_ws_manager.js above and may have opened while the scripts after it loaded
+        if (dropped && main_ws) check();
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="floating-modern.css">
   <style>
     td {
       text-align: center;
@@ -228,6 +400,627 @@
       </td>
     </tr>
   </table>
+  <script>
+    // The layout selector of a browser window (window.qzLayout above): a button after CLEAR in the last row of
+    // the table, as its neighbours there - in the cell of CLEAR, which spans the icons and the names and has room
+    // for both: in the cell of Close it would widen the last column and move the MAX column of every row. The
+    // modern look carries it to its bar with the others (moveActionsRow() below; browserWindow() puts it before full
+    // screen) and draws an icon. A menu of the four layouts above it (floating-modern.css, .qz-layout-menu).
+    // A menu of radio items: arrows, Home/End, Enter or Space to choose, Esc, Tab or a click outside to close. Not
+    // in the overlay of Android
+    (function layoutSelector() {
+      var root = document.documentElement;
+      if (!root.classList.contains('browser') || !window.qzLayout) return;
+      var clear = document.querySelector('#maintable tr[sort-order="255"] button[onclick="Lap()"]');
+      if (!clear) return;
+      function tr(key, fallback) {
+        return window.qzTranslate ? window.qzTranslate(key, fallback) : fallback;
+      }
+      var layouts = [
+        { id: 'auto', name: ['floating.layoutAuto', 'Auto'],
+          hint: ['floating.layoutAutoHint', 'Tiles or compact rows by the size of the window'] },
+        { id: 'tiles', name: ['floating.layoutTiles', 'Tiles'],
+          hint: ['floating.layoutTilesHint', 'Large tiles, as the main screen of QZ'] },
+        { id: 'compact', name: ['floating.layoutCompact', 'Compact'],
+          hint: ['floating.layoutCompactHint', 'One line per metric, as dense as Classic'] },
+        { id: 'classic', name: ['floating.layoutClassic', 'Classic'],
+          hint: ['floating.layoutClassicHint', 'The original table'] }
+      ];
+      function text(pair) {
+        return tr(pair[0], pair[1]);
+      }
+
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'qz-layout';
+      button.setAttribute('aria-haspopup', 'menu');
+      button.setAttribute('aria-expanded', 'false');
+      // the classic row: a character on the blue of its neighbours. Out of the flow (absolute, at its place in the
+      // line): its glyph, of another font than CLEAR, would make the cell higher and move CLEAR - the table stays as
+      // in master to the pixel
+      button.setAttribute('style', 'font-size: 16px; color: white; background-color:#4C70BF; position: absolute; ' +
+        'margin-left: 4px');
+      button.textContent = '▦';
+      clear.parentNode.appendChild(button);
+      // the modern look: the icon dashboard of Material, as the other buttons of the bar (floating-modern.css
+      // draws it; the style of the row would keep it out of the bar)
+      window.qzWhenModern(function () {
+        button.removeAttribute('style');
+        button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" ' +
+          'd="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>';
+      });
+      // "Layout: Tiles" - the name, and the tooltip with a mouse
+      function name() {
+        var current = window.qzLayout.current;
+        var label = tr('floating.layout', 'Layout');
+        for (var i = 0; i < layouts.length; i++) {
+          if (layouts[i].id === current) label += ': ' + text(layouts[i].name);
+        }
+        button.setAttribute('aria-label', label);
+        button.title = label;
+      }
+      name();
+      window.addEventListener('qz-layout', name);
+      document.addEventListener('qz-translations-updated', name);
+
+      var menu = null;
+      function shut(focus) {
+        if (!menu) return;
+        menu.parentNode.removeChild(menu);
+        menu = null;
+        button.setAttribute('aria-expanded', 'false');
+        if (focus) button.focus();
+      }
+      function items() {
+        return menu ? menu.querySelectorAll('li') : [];
+      }
+      function open(byKey) {
+        menu = document.createElement('ul');
+        menu.className = 'qz-layout-menu';
+        menu.setAttribute('role', 'menu');
+        menu.setAttribute('aria-label', tr('floating.layout', 'Layout'));
+        var current = window.qzLayout.current;
+        var focused = null;
+        layouts.forEach(function (layout) {
+          var item = document.createElement('li');
+          var on = layout.id === current;
+          item.setAttribute('role', 'menuitemradio');
+          item.setAttribute('aria-checked', on ? 'true' : 'false');
+          item.tabIndex = -1;
+          var check = document.createElement('span');
+          check.className = 'check';
+          check.setAttribute('aria-hidden', 'true');
+          check.textContent = on ? '✓' : '';
+          var words = document.createElement('span');
+          words.className = 'text';
+          var title = document.createElement('span');
+          title.className = 'name';
+          title.textContent = text(layout.name);
+          var hint = document.createElement('span');
+          hint.className = 'hint';
+          hint.textContent = text(layout.hint);
+          words.appendChild(title);
+          words.appendChild(hint);
+          item.appendChild(check);
+          item.appendChild(words);
+          item.onclick = function () {
+            // the focus back on the button (the menu button pattern of WAI-ARIA): the item goes with the menu
+            shut(true);
+            window.qzLayout.choose(layout.id);
+          };
+          menu.appendChild(item);
+          if (on) focused = item;
+        });
+        document.body.appendChild(menu);
+        button.setAttribute('aria-expanded', 'true');
+        // above the button, its right edges in line, inside the window; below it when there is no room above.
+        // Under the zoom of scale() the rects are in zoomed px of the window, the menu in px of the page
+        var zoom = parseFloat(root.style.zoom) || 1;
+        var at = button.getBoundingClientRect();
+        var right = at.right / zoom, top = at.top / zoom, bottom = at.bottom / zoom;
+        var wide = window.innerWidth / zoom;
+        var left = Math.max(8, Math.min(right - menu.offsetWidth, wide - menu.offsetWidth - 8));
+        var y = top - menu.offsetHeight - 6;
+        if (y < 8) y = bottom + 6;
+        menu.style.left = left + 'px';
+        menu.style.top = y + 'px';
+        if (byKey) (focused || items()[0]).focus();
+      }
+      button.onclick = function (e) {
+        if (menu) shut(false);
+        else open(e.detail === 0); // 0: Enter or Space, not a click
+      };
+      button.addEventListener('keydown', function (e) {
+        if (!menu && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+          e.preventDefault();
+          // the keys of the open menu below would take the same press and move past the current item
+          e.stopPropagation();
+          open(true);
+        }
+      });
+      document.addEventListener('keydown', function (e) {
+        if (!menu) return;
+        var list = items();
+        var at = Array.prototype.indexOf.call(list, document.activeElement);
+        var next = -1;
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          shut(true);
+        } else if (e.key === 'Tab') {
+          // from the button, so Tab goes on to what follows it, not past the end of the page with the menu
+          shut(true);
+        } else if (e.key === 'ArrowDown') {
+          next = at < 0 ? 0 : (at + 1) % list.length;
+        } else if (e.key === 'ArrowUp') {
+          next = at <= 0 ? list.length - 1 : at - 1;
+        } else if (e.key === 'Home') {
+          next = 0;
+        } else if (e.key === 'End') {
+          next = list.length - 1;
+        } else if ((e.key === 'Enter' || e.key === ' ') && at >= 0) {
+          e.preventDefault();
+          list[at].click();
+        }
+        if (next >= 0) {
+          e.preventDefault();
+          list[next].focus();
+        }
+      });
+      // a press outside the menu and its button, or a change of the window, closes it
+      document.addEventListener('mousedown', function (e) {
+        if (menu && !menu.contains(e.target) && !button.contains(e.target)) shut(false);
+      }, true);
+      document.addEventListener('touchstart', function (e) {
+        if (menu && !menu.contains(e.target) && !button.contains(e.target)) shut(false);
+      }, true);
+      window.addEventListener('resize', function () { shut(false); });
+    })();
+  </script>
+  <script>
+    // Modern look: the last row of the table as a bar of its own under it (floating-modern.css,
+    // .floating-actions); in the table its cells follow the columns of the metrics and the buttons on the
+    // right go past the edge. The classic look keeps the row.
+    window.qzWhenModern(function moveActionsRow() {
+      var table = document.getElementById('maintable');
+      var row = table.querySelector('tr[sort-order="255"]');
+      if (!row) return;
+      var bar = document.createElement('div');
+      bar.className = 'floating-actions';
+      var buttons = row.querySelectorAll('button');
+      for (var i = 0; i < buttons.length; i++) {
+        // the Close glyph U+1F5D9 shows as an empty box on Android (seen on Android 11); in the classic look
+        // the row runs past the right edge and it is not seen, here it is: U+2715 instead
+        if (buttons[i].getAttribute('onclick') === 'Close()') buttons[i].textContent = '✕';
+        bar.appendChild(buttons[i]);
+      }
+      row.parentNode.removeChild(row);
+      table.parentNode.insertBefore(bar, table.nextSibling);
+    });
+  </script>
+  <script>
+    // Modern look in a browser window (html.modern.browser, floating-modern.css): the rows are tiles as on the
+    // main screen of the app (Home.qml). Here: the AVG/MAX titles of the tiles, the zone as a bar on the left of
+    // a tile, a value that shrinks to fit its tile, a chip when the connection to QZ is lost, and a full screen
+    // button. The overlay of Android and the classic look skip all of it.
+    window.qzWhenModern(function browserWindow() {
+      var root = document.documentElement;
+      if (!root.classList.contains('browser')) return;
+      var table = document.getElementById('maintable');
+      var light = root.classList.contains('light');
+      function tr(key, fallback) {
+        return window.qzTranslate ? window.qzTranslate(key, fallback) : fallback;
+      }
+      function rgb(colour) {
+        var probe = document.createElement('span');
+        probe.style.color = colour;
+        document.body.appendChild(probe);
+        var s = getComputedStyle(probe).color; // "rgb(r, g, b)" or "rgba(r, g, b, a)"
+        probe.parentNode.removeChild(probe);
+        var parts = s.substring(s.indexOf('(') + 1, s.indexOf(')')).split(',').map(Number);
+        return parts.length >= 3 && !isNaN(parts[0] + parts[1] + parts[2]) ? parts.slice(0, 3) : null;
+      }
+      // a write only on a change: the style of the table is watched, a write of the same value would call
+      // update() again
+      function set(el, name, value) {
+        if (el.style.getPropertyValue(name) !== value) el.style.setProperty(name, value);
+      }
+
+      // the colours made from the theme; again when the theme of QZ comes after the default one (takeTheme in
+      // the head: QZ answered after 2 s to a page in tiles or compact rows chosen by the person)
+      function themed() {
+        light = root.classList.contains('light');
+        // the border of a tile as modernCard of Home.qml: the text colour at 0.06
+        var text = rgb(getComputedStyle(root).getPropertyValue('--qz-text'));
+        if (text) root.style.setProperty('--qz-card-stroke', 'rgba(' + text.join(',') + ',0.06)');
+        // the border of Stop as the stop button of the main screen (HomeForm.ui.qml): the danger colour at 0.45
+        var danger = rgb(getComputedStyle(root).getPropertyValue('--qz-danger'));
+        if (danger) root.style.setProperty('--qz-danger-line', 'rgba(' + danger.join(',') + ',0.45)');
+      }
+      themed();
+
+      // Zone colours: QZ paints the value (the cell, or its spans for power and the power zone) in a named colour
+      // of homeform.cpp made for a black page, "white" when there is no zone. As the tiles of Home.qml: a bar on
+      // the left in the colour, the value in it, darker on a light page (zoneInk() in main.qml, Qt.darker(c, 1.7)
+      // scales r, g and b alike); "white" is the text colour of the theme (floating-modern.css)
+      var inks = {};
+      function ink(colour) {
+        if (!inks[colour]) {
+          var c = rgb(colour);
+          inks[colour] = c ? 'rgb(' + c.map(function (v) { return Math.round(v / 1.7); }).join(',') + ')' : colour;
+        }
+        return inks[colour];
+      }
+      function painted(el) {
+        return el.style.color !== '' && el.style.color !== 'white';
+      }
+
+      // A value with a target has no space ("18/20"), and on a phone every value stays on one line
+      // (floating-modern.css): the font shrinks until it fits between -/+ (fontSizeMode: Text.Fit of Home.qml); below
+      // 24 the value wraps where it can (the remaining time after "/") and shrinks again, down to 12
+      // (minimumPixelSize of Qt: "14/20" between -/+ on a phone 360 wide has no place to wrap). Measured again
+      // when the text, the width of the cell or the window changes (the font follows the width of the window, the
+      // tiles stop growing at 1200)
+      function fit(cell) {
+        var key = cell.textContent + '|' + cell.clientWidth + '|' + window.innerWidth + '|' + root.className;
+        if (cell.fitKey === key) return;
+        cell.fitKey = key;
+        cell.style.fontSize = '';
+        var base = parseFloat(getComputedStyle(cell).fontSize);
+        var text = document.createRange();
+        text.selectNodeContents(cell);
+        // too wide, or more than two lines: the height of the text, not of the cell - a cell is as high as the
+        // highest tile of its row. Two lines are a line-height (1.15) and the glyphs, up to ~2.5 font sizes with the
+        // fonts of the systems, three lines at least ~3.3. Under the zoom of scale() a rect is in zoomed px of the
+        // window (about 3 times larger in a full screen 4K), the font is not: the height is taken back to the px
+        // of the page by the cell, whose offsetHeight is in those
+        function over(size) {
+          if (cell.scrollWidth > cell.clientWidth) return true;
+          var box = cell.getBoundingClientRect().height;
+          var height = text.getBoundingClientRect().height * (box > 0 ? cell.offsetHeight / box : 1);
+          return height > size * 2.9;
+        }
+        function shrink(floor) {
+          var size = base;
+          cell.style.fontSize = '';
+          while (size > floor && over(size)) {
+            size = Math.max(floor, size - 2);
+            cell.style.fontSize = size + 'px';
+          }
+        }
+        // on one line down to 24, then on two lines from the start (the remaining time is read from the trainer)
+        cell.style.whiteSpace = 'nowrap';
+        shrink(24);
+        if (cell.scrollWidth > cell.clientWidth) {
+          cell.style.whiteSpace = 'normal';
+          shrink(12);
+        }
+      }
+
+      function update() {
+        var rows = table.querySelectorAll('tr');
+        for (var i = 0; i < rows.length; i++) {
+          var row = rows[i];
+          // -/+ shown: the value between them (the page shows and hides the buttons and their cells by jQuery)
+          var buttons = row.querySelectorAll('td:not(.values) > button');
+          var shown = false;
+          for (var b = 0; b < buttons.length && !shown; b++) shown = buttons[b].getClientRects().length > 0;
+          row.classList.toggle('steps', shown);
+
+          var colours = row.querySelectorAll('td.values[style*="color"], td.values [style*="color"]');
+          var first = colours.length && painted(colours[0]) ? colours[0].style.color : '';
+          row.classList.toggle('zoned', first !== '');
+          if (first) set(row, '--zone-bar', first);
+          if (light) {
+            for (var c = 0; c < colours.length; c++) {
+              // back to "white": the darker colour goes, or it would win over the text colour of the theme
+              if (painted(colours[c])) set(colours[c], '--zone-ink', ink(colours[c].style.color));
+              else if (colours[c].style.getPropertyValue('--zone-ink')) colours[c].style.removeProperty('--zone-ink');
+            }
+          }
+          var value = row.querySelector('td.values');
+          if (value && value.getClientRects().length) fit(value);
+        }
+      }
+      new MutationObserver(update).observe(table, {
+        childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['style']
+      });
+      // (--zone-ink left from a light theme is read only under html.light, floating-modern.css)
+      window.addEventListener('qzthemechange', function () { themed(); update(); });
+      // dragging the edge of the window: once a frame, not on every event
+      var resizing = false;
+      window.addEventListener('resize', function () {
+        if (resizing) return;
+        resizing = true;
+        requestAnimationFrame(function () { resizing = false; update(); scale(); });
+      });
+
+      // A large screen (full screen on a 4K monitor, a TV): the tiles stop growing at 1200 and would take a third
+      // of the width. The whole page is then scaled up (CSS zoom) until it fills the width or the height of the
+      // window, whichever comes first, as a board read from the trainer; never down. Measured again when the
+      // window or the number of shown tiles changes (QZ hides tiles by its settings)
+      // The zoom of the browser (Ctrl+/Ctrl-) must still work (WCAG 1.4.4): the scale is measured on the window
+      // at the zoom the page was opened with, so Ctrl+ adds to it (fewer columns, larger tiles) instead of
+      // being undone by a narrower window. Ctrl+ changes devicePixelRatio, keeps the window as wide on the screen
+      // (innerWidth x devicePixelRatio) and leaves it on the same monitor. A move to a monitor with another
+      // Windows scale changes devicePixelRatio too, and a maximized window may keep its width: the monitor is
+      // told by the corner of its screen (screen.availLeft/availTop: the same under a zoom in Chrome and Safari,
+      // in Firefox divided by the ratio; w3c/csswg-drafts issue 399). Kept for the tab, so a reload of the page (a
+      // new theme in QZ) keeps it. A zoom set before the page first opened (Chrome keeps it for the site) is not
+      // seen in a window: it is taken in the full screen of the page (below) and kept from then on
+      var actions = document.querySelector('.floating-actions');
+      var scaleKey = '';
+      var zoomed = { person: 1 }; // person: the zoom of the browser since the page first opened in the tab
+      function place(ratio) {
+        var s = window.screen || {};
+        return { ratio: ratio, wide: window.innerWidth * ratio, left: s.availLeft, top: s.availTop, screen: s.width };
+      }
+      function sameScreen(a, b) {
+        if (a.left === b.left && a.top === b.top) return true;
+        // Firefox gives whole CSS px: rounded by up to half a px at each ratio; monitors lie hundreds of px apart
+        var near = a.ratio + b.ratio;
+        return Math.abs(a.left * a.ratio - b.left * b.ratio) < near && Math.abs(a.top * a.ratio - b.top * b.ratio) < near;
+      }
+      var kept = ''; // what sessionStorage holds: written only on a change
+      try { // sessionStorage may be refused (a private window, a page from a file)
+        kept = sessionStorage.getItem('qz-floating-zoom') || '';
+        var stored = JSON.parse(kept || 'null');
+        if (stored && stored.person > 0 && stored.last) zoomed = stored;
+      } catch (e) {}
+      if (!zoomed.last) zoomed.last = place(window.devicePixelRatio || 1);
+      function scale() {
+        var now = place(window.devicePixelRatio || 1);
+        var last = zoomed.last;
+        if (now.ratio !== last.ratio && Math.abs(now.wide / last.wide - 1) < 0.03 && sameScreen(now, last)) {
+          zoomed.person *= now.ratio / last.ratio;
+          // the screen kept its width under the zoom (Chrome; Firefox divides it by the zoom): outerWidth below
+          // is in the pixels of the screen, so it tells the zoom
+          if (now.screen === last.screen) zoomed.told = true;
+        }
+        zoomed.last = now;
+        // In the full screen of the page Chrome tells the zoom itself: outerWidth is the screen in its own pixels,
+        // which a zoom does not change, innerWidth the same screen in CSS px. Not in a window: its frame and a side
+        // panel of the browser narrow innerWidth too. Firefox gives outerWidth in CSS px, 1 at any zoom: taken only
+        // when it is not 1 or the zoom above showed Chrome. Only while the window is as wide as the screen (both in
+        // the same pixels in Chrome and Firefox): on the way out of the full screen the window may already be back
+        // while fullscreenElement is still set
+        if ((document.fullscreenElement || document.webkitFullscreenElement) && window.innerWidth > 0 &&
+            Math.abs(window.outerWidth - (window.screen || {}).width) <= 1) {
+          var told = Math.round(window.outerWidth / window.innerWidth * 100) / 100;
+          if (told > 0 && (told !== 1 || zoomed.told)) {
+            zoomed.person = told;
+            zoomed.told = true;
+          }
+        }
+        var keep = JSON.stringify(zoomed);
+        if (keep !== kept) {
+          kept = keep;
+          try { sessionStorage.setItem('qz-floating-zoom', keep); } catch (e) {}
+        }
+        var person = zoomed.person;
+        var shown = 0;
+        for (var r = 0; r < table.rows.length; r++) if (table.rows[r].getClientRects().length) shown++;
+        // no tile shown: the table is hidden under the Peloton question - the scale stays as it was, not
+        // measured from the buttons alone
+        if (!shown || !actions) return;
+        // .offline: the chip "No connection" takes a line above the tiles
+        var layout = window.qzLayout.current;
+        var key = window.innerWidth + 'x' + window.innerHeight + '|' + shown + '|' + root.classList.contains('offline') +
+          '|' + person + '|' + layout;
+        if (key === scaleKey) return;
+        scaleKey = key;
+        root.style.zoom = '';
+        root.classList.remove('scaled');
+        // compact rows (the layout selector): chosen, or in auto when the tiles are higher than the window (the
+        // page scrolls) - measured with the tiles, each time, so a larger window brings them back
+        var compact = layout === 'compact';
+        if (layout === 'auto') {
+          root.classList.remove('compact');
+          update(); // the values fitted to the tiles, not left at the font fit() gave them in compact rows
+          // without the min-height of 100vh (floating-modern.css): in a phone browser 100vh is the window with its
+          // address bar hidden, innerHeight with it shown - the page would always be higher than the window
+          document.body.style.minHeight = '0';
+          compact = document.documentElement.scrollHeight > window.innerHeight;
+          document.body.style.minHeight = '';
+        }
+        root.classList.toggle('compact', compact);
+        // .scaled: the fonts of a window 1232 wide (the value follows the width of the window, 2.8vw) - measured
+        // with it, so the zoom does not change the lines
+        root.classList.add('scaled');
+        // the height of the page at zoom 1: down to the end of the buttons. Sticky: when the page is higher
+        // than the window offsetTop is the stuck place, but then the zoom stays 1 anyway
+        var high = actions.offsetTop + actions.offsetHeight;
+        // the window as at the zoom the page was opened with: the browser adds the zoom of the person on top
+        var z = Math.min(window.innerWidth * person / (1200 + 32), window.innerHeight * person / high);
+        if (z > 1.1) root.style.zoom = z.toFixed(3);
+        else root.classList.remove('scaled');
+        update(); // the values fit again in the font of .scaled (or without it)
+      }
+      // hidden: the table comes back after the Peloton question
+      new MutationObserver(scale).observe(table, { attributes: true, subtree: true, attributeFilter: ['style', 'hidden'] });
+      // outerWidth may take the screen after the resize of the full screen
+      document.addEventListener('fullscreenchange', scale);
+      document.addEventListener('webkitfullscreenchange', scale);
+      window.addEventListener('qz-layout', scale);
+      scale();
+
+      // No connection: the socket to QZ has closed (QZ closed or not reachable; main_ws_manager.js tries again
+      // every 5 s), or the socket looks open but a ping got no answer in 10 s (the phone left the network: the
+      // browser closes such a socket only after minutes) - a chip over the tiles and the values
+      // greyed, instead of numbers that look live. The text is written when the chip shows, so a screen reader
+      // reads it then (role=status)
+      var chip = document.createElement('div');
+      chip.className = 'qz-offline';
+      chip.setAttribute('role', 'status');
+      document.body.insertBefore(chip, document.body.firstChild);
+      var offline = false;
+      var answer = Date.now(); // the last R_ping, or the opening of the socket
+      var silent = false;      // a ping sent after the last answer went unanswered
+      function chipText() {
+        chip.textContent = offline ? tr('floating.noConnection', 'No connection to QZ') : '';
+      }
+      function connection() {
+        // main_ws_closed: the socket closed before this script ran (QZ not reachable at the load)
+        var closed = typeof main_ws_closed !== 'undefined' && main_ws_closed;
+        var now = closed || (!!main_ws && silent);
+        if (now === offline) return; // the chip text only on a change: a screen reader reads it again on a write
+        offline = now;
+        root.classList.toggle('offline', offline);
+        chipText();
+        scale();
+      }
+      document.addEventListener('qz-ws-state', function () {
+        answer = Date.now();
+        silent = false;
+        connection();
+      });
+      connection();
+      // a ping every 5 s while the socket is open, without waiting for the last one: the first answer after a
+      // silence takes the chip away. The chip comes only when a ping leaves the queue unanswered after 10 s and
+      // nothing has answered since it was sent - not from the clock, so a late timer (a tab in the background,
+      // a PC waking up) shows it later, never falsely
+      setInterval(function () {
+        if (typeof main_ws === 'undefined' || !main_ws) return;
+        var sent = Date.now();
+        new MainWSQueueElement({ msg: 'ping' }, function (msg) {
+          if (msg.msg !== 'R_ping') return null;
+          answer = Date.now();
+          silent = false;
+          connection();
+          return {};
+        }, 10000, 1).enqueue().catch(function () {
+          if (answer >= sent) return;
+          silent = true;
+          connection();
+        });
+      }, 5000);
+
+      // full screen, after the other buttons: a phone or a tablet has no F11; not shown where the browser
+      // cannot (Safari on iPhone). The icons are the ones of the charts (chartfullscreen.js)
+      var request = root.requestFullscreen || root.webkitRequestFullscreen;
+      var fullscreen = null;
+      if (request && actions) {
+        fullscreen = document.createElement('button');
+        fullscreen.className = 'qz-fullscreen';
+        var isOn = function () { return !!(document.fullscreenElement || document.webkitFullscreenElement); };
+        fullscreen.update = function () {
+          var on = isOn();
+          var label = on ? tr('chart.exitFullScreen', 'Exit full screen') : tr('chart.fullScreen', 'Full screen');
+          fullscreen.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="' +
+            (on ? 'M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z'
+                : 'M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z') + '"/></svg>';
+          fullscreen.setAttribute('aria-label', label);
+          // with a mouse the tooltip also tells how to fit more or fewer tiles: the zoom of the browser changes
+          // the number of columns (and scale() keeps it in the full screen). Not on a touch screen: a pinch
+          // there magnifies the page without new columns
+          var hint = '';
+          if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+            var key = (navigator.platform || '').indexOf('Mac') === 0 ? '\u2318' : 'Ctrl';
+            hint = '\n' + tr('floating.zoomHint', '%1+ / %1-: larger or smaller tiles').split('%1').join(key);
+          }
+          fullscreen.title = label + hint;
+        };
+        fullscreen.onclick = function () {
+          // a refusal of the browser (no user gesture, a policy) leaves the window as it is
+          var done = isOn() ? (document.exitFullscreen || document.webkitExitFullscreen).call(document)
+                            : request.call(root);
+          if (done && done.catch) done.catch(function () {});
+        };
+        document.addEventListener('fullscreenchange', fullscreen.update);
+        document.addEventListener('webkitfullscreenchange', fullscreen.update);
+      }
+      // the layout selector (layoutSelector() above, after CLEAR in the row of the table) and full screen end the
+      // bar: they change the page, the others the workout
+      var layoutButton = actions && actions.querySelector('.qz-layout');
+      if (layoutButton) actions.appendChild(layoutButton);
+      if (fullscreen) actions.appendChild(fullscreen);
+
+      // Icons instead of the characters, as the buttons of the main screen of the app: -/+ of the tiles (remove,
+      // add), play/pause, stop and clear (the flag of the Lap button: Lap() is the same action) of the bar
+      // (Material icons). The characters render in the fonts of the system, "-" as a short hyphen, the emoji in
+      // colour on some systems. A name in words for a screen reader, with the texts the pages have already:
+      // "Decrease SPEED" as the buttons of the tiles of Home.qml, the titles of hfloating.htm for play/pause and
+      // stop, CLEAR for the flag (without data-i18n, or i18n.js would write the word over the icon). Play/pause
+      // and stop also show the words beside the icons where the bar has room (floating-modern.css), as the
+      // buttons of the main screen
+      function icon(d) {
+        return '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="' + d + '"/></svg>';
+      }
+      var steps = table.querySelectorAll('button[onclick$="Minus()"], button[onclick$="Plus()"]');
+      for (var s = 0; s < steps.length; s++) {
+        var down = steps[s].getAttribute('onclick').slice(-7) === 'Minus()';
+        steps[s].innerHTML = icon(down ? 'M19 13H5v-2h14v2z' : 'M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z');
+      }
+      var start = actions && actions.querySelector('button[onclick="Start()"]');
+      var stop = actions && actions.querySelector('button[onclick="Stop()"]');
+      var lap = actions && actions.querySelector('button[onclick="Lap()"]');
+      var word = '<span class="qz-label"></span>';
+      if (start) start.innerHTML = '<span class="qz-icons">' + icon('M8 5v14l11-7z') + icon('M6 19h4V5H6v14zm8-14v14h4V5h-4z') + '</span>' + word;
+      if (stop) stop.innerHTML = icon('M6 6h12v12H6z') + word;
+      if (lap) {
+        lap.removeAttribute('data-i18n');
+        lap.innerHTML = icon('M14.4 6L14 4H5v17h2v-7h5.6l.4 2h7V6z');
+      }
+      // the magnet: the page writes a character on each state of auto resistance (the magnet on, ⊘ off), drawn
+      // in the emoji font of the system, in colour and off the centre of the round button. Here a flat magnet as
+      // the other icons of the bar, crossed out when off (as the "off" icons of Material), and the state as
+      // aria-pressed for a screen reader and the tonal fill when on (floating-modern.css): the character the
+      // page writes is read and replaced
+      var magnet = actions && actions.querySelector('.autoresistance');
+      if (magnet && window.MutationObserver) {
+        var poles = 'M3 2h6v4H3zm12 0h6v4h-6zM3 7.5h6V13a3 3 0 0 0 6 0V7.5h6V13a9 9 0 0 1-18 0z';
+        // known: the page has written the state. The markup starts with the magnet before QZ says anything, so
+        // until then the magnet without the fill and without aria-pressed (it may be off, or QZ not connected)
+        var drawMagnet = function (known) {
+          var text = magnet.textContent;
+          if (!text) return; // the icon of the last state: nothing new written
+          var on = text.indexOf('⊘') < 0;
+          if (!on) known = true; // ⊘ is never in the markup: the page wrote it
+          magnet.innerHTML = on ? icon(poles)
+            // off: larger by 1.2 (the view box 2..22), the slash would crowd the magnet at its size when on
+            : '<svg viewBox="2 2 20 20" aria-hidden="true"><mask id="qz-magnet-off"><rect width="24" height="24" ' +
+              'fill="#fff"/><path d="M2 2l20 20" stroke="#000" stroke-width="5"/></mask><path fill="currentColor" ' +
+              'mask="url(#qz-magnet-off)" d="' + poles + '"/><path d="M3 3l18 18" stroke="currentColor" ' +
+              'stroke-width="2" stroke-linecap="round"/></svg>';
+          if (known) magnet.setAttribute('aria-pressed', on ? 'true' : 'false');
+        };
+        drawMagnet(false);
+        new MutationObserver(function () { drawMagnet(true); }).observe(magnet, { childList: true, characterData: true, subtree: true });
+      }
+      function named(button, label) {
+        if (!button) return;
+        button.setAttribute('aria-label', label);
+        button.title = label;
+        var shown = button.querySelector('.qz-label');
+        if (shown) shown.textContent = label;
+      }
+      function stepNames() {
+        for (var i = 0; i < steps.length; i++) {
+          var down = steps[i].getAttribute('onclick').slice(-7) === 'Minus()';
+          var title = steps[i].closest('tr').querySelector('td[style*="text-align: left"]');
+          var verb = down ? tr('common.decrease', 'Decrease') : tr('common.increase', 'Increase');
+          named(steps[i], title ? verb + ' ' + title.textContent.trim() : verb);
+        }
+      }
+
+      // the titles before the average and the maximum under the value (CSS ::before reads them), the chip and
+      // the buttons with icons, again when the translations come
+      function texts() {
+        root.style.setProperty('--qz-avg-label', JSON.stringify(tr('floating.avg', 'AVG')));
+        root.style.setProperty('--qz-max-label', JSON.stringify(tr('floating.max', 'MAX')));
+        chipText();
+        if (fullscreen) fullscreen.update();
+        named(start, tr('floating.startPause', 'Start/Pause'));
+        named(stop, tr('floating.stop', 'Stop'));
+        named(lap, tr('floating.clear', 'CLEAR'));
+        // the magnet: the name of hfloating.htm, its state in aria-pressed (above)
+        named(magnet, tr('floating.autoResistance', 'Auto Resistance'));
+        stepNames();
+      }
+      texts();
+      document.addEventListener('qz-translations-updated', texts);
+      update();
+    });
+  </script>
 
   <script>
     var peloton_ask_already_running = false;
@@ -998,7 +1791,7 @@
           if(pace_s.toString() === "-1" || (pace_s.toString() === "0" && pace_m.toString() === "0"))
             $('.pace-value').html("<b>" + qzTranslate('floating.notAvailable', 'N/A') + "</b>");
           else {
-            if(tile_target_pace_enabled && (target_pace_s.toString() === "-1" || (target_pace_s.toString() === "0" && target_pace_m.toString() === "0"))) {
+            if(!tile_target_pace_enabled || target_pace_s.toString() === "-1" || (target_pace_s.toString() === "0" && target_pace_m.toString() === "0")) {
               $('.pace-value').html("<b>" + pace_m.toString().padStart(2, "0") + ":" + pace_s.toString().padStart(2, "0") + "</b>");
               $('.pace-avg').show();
               $('.pace-avg-title').show();

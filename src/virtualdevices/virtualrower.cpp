@@ -198,17 +198,11 @@ virtualrower::virtualrower(bluetoothdevice *t, bool noWriteResistance, bool noHe
                 serviceDataFIT.setType(QLowEnergyServiceData::ServiceTypePrimary);
                 QLowEnergyCharacteristicData charDataFIT;
                 charDataFIT.setUuid((QBluetoothUuid::CharacteristicType)0x2ACC); // FitnessMachineFeatureCharacteristicUuid
-                QByteArray valueFIT;
-
-                valueFIT.append((char)0x83);
-                valueFIT.append((char)0x14);
-                valueFIT.append((char)0x00);
-                valueFIT.append((char)0x00);
-                valueFIT.append((char)0x0C);
-                valueFIT.append((char)0xe0);
-                valueFIT.append((char)0x00);
-                valueFIT.append((char)0x00);
-                charDataFIT.setValue(valueFIT);
+                const auto *physicalRower = qobject_cast<rower *>(Rower);
+                const FtmsRowerResistanceCapabilities caps =
+                    physicalRower ? physicalRower->ftmsResistanceCapabilities() : FtmsRowerResistanceCapabilities{};
+                charDataFIT.setValue(virtualrowerftms::machineFeatures(caps.hasTelemetry,
+                    caps.canControl && ftmsResistanceWritesAllowed));
                 charDataFIT.setProperties(QLowEnergyCharacteristic::Read);
 
                 QLowEnergyCharacteristicData charDataFIT2;
@@ -217,9 +211,7 @@ virtualrower::virtualrower(bluetoothdevice *t, bool noWriteResistance, bool noHe
                 charDataFIT2.setProperties(QLowEnergyCharacteristic::Read);
                 // All rowers expose the same generic FTMS range interface; only
                 // drivers that opt in publish a different range than legacy 1..15.
-                const auto *physicalRower = qobject_cast<rower *>(Rower);
-                const FtmsRowerResistanceCapabilities caps =
-                    physicalRower ? physicalRower->ftmsResistanceCapabilities() : FtmsRowerResistanceCapabilities{};
+
                 charDataFIT2.setValue(virtualrowerftms::supportedResistanceRange(
                     caps.minLevel, caps.maxLevel, caps.stepLevel));
 
@@ -441,6 +433,10 @@ virtualrower::virtualrower(bluetoothdevice *t, bool noWriteResistance, bool noHe
         rowerTimer.start(1s);
 
     //! [Provide Heartbeat]
+    QObject::connect(leController, &QLowEnergyController::connected, this, [this]() {
+        ftmsDistance = FtmsDistance{};
+        ftmsStrokeCount = FtmsStrokeCount{};
+    });
     QObject::connect(leController, &QLowEnergyController::disconnected, this, &virtualrower::reconnect);
     QObject::connect(
         leController,
@@ -460,7 +456,6 @@ void virtualrower::characteristicChanged(const QLowEnergyCharacteristic &charact
         settings.setValue(QZSettings::zwift_erg, true);
     } else if (characteristic.uuid().toUInt16() == 0x2AD9 && !newValue.isEmpty() &&
                (newValue.at(0) == FTMS_SET_TARGET_INCLINATION ||
-                newValue.at(0) == FTMS_SET_TARGET_RESISTANCE_LEVEL ||
                 newValue.at(0) == FTMS_SET_INDOOR_BIKE_SIMULATION_PARAMS)) {
         settings.setValue(QZSettings::zwift_erg, false);
     }
@@ -475,30 +470,11 @@ void virtualrower::characteristicChanged(const QLowEnergyCharacteristic &charact
     case 0x2AD9: // Fitness Machine Control Point
 
         if ((char)newValue.at(0) == FTMS_SET_TARGET_RESISTANCE_LEVEL) {
-            auto *physicalRower = qobject_cast<rower *>(Rower);
-            const FtmsRowerResistanceCapabilities caps =
-                physicalRower ? physicalRower->ftmsResistanceCapabilities() : FtmsRowerResistanceCapabilities{};
-            const bool valid = virtualrowerftms::decodeTargetResistance(
-                newValue, caps.minLevel, caps.maxLevel, caps.stepLevel, &requestedResistance);
-
-            reply.append(static_cast<char>(FTMS_RESPONSE_CODE));
-            reply.append(static_cast<char>(FTMS_SET_TARGET_RESISTANCE_LEVEL));
-            if (!physicalRower || !caps.canControl) {
-                // Do not acknowledge an operation that the underlying rower cannot perform.
-                reply.append(static_cast<char>(FTMS_NOT_SUPPORTED));
-            } else if (!ftmsResistanceWritesAllowed || !physicalRower->autoResistance()) {
-                // Preserve QZ's existing write-disable and manual resistance modes.
-                reply.append(static_cast<char>(FTMS_CONTROL_NOT_PERMITTED));
-            } else if (!valid) {
-                qDebug() << "Invalid FTMS rower resistance request" << newValue.toHex(' ');
-                reply.append(static_cast<char>(FTMS_INVALID_PARAMETER));
-            } else {
-                // Enqueue via the same existing route as QZ's resistance buttons.
-                physicalRower->changeResistance(requestedResistance);
-                qDebug() << "FTMS rower accepted resistance target" << requestedResistance;
-                reply.append(static_cast<char>(FTMS_SUCCESS));
-                notifyResistanceChange = true;
-            }
+            const auto request = virtualrowerftms::applyTargetResistance(
+                qobject_cast<rower *>(Rower), ftmsResistanceWritesAllowed, newValue, settings);
+            reply = request.response();
+            notifyResistanceChange = request.accepted();
+            requestedResistance = request.level;
         } else if ((char)newValue.at(0) == FTMS_SET_INDOOR_BIKE_SIMULATION_PARAMS) // simulation parameter
 
         {
@@ -791,6 +767,48 @@ void virtualrower::reconnect() {
 
 }
 
+QByteArray virtualrower::FtmsDistance::field(bluetoothdevice &device) {
+    const double rawKm = qMax(0.0, device.odometerFromStartup());
+    if (!initialized) {
+        // Preserve the workout distance when a client first connects.
+        totalKm = qMax(0.0, device.odometer());
+        initialized = true;
+    } else {
+        // A reset of the hardware counter starts a new baseline without subtracting distance.
+        totalKm += qMax(0.0, rawKm - lastRawKm);
+    }
+    lastRawKm = rawKm;
+    const uint32_t distance = static_cast<uint32_t>(totalKm * 1000.0);
+    QByteArray field;
+    field.append(static_cast<char>(distance & 0xFF));
+    field.append(static_cast<char>((distance >> 8) & 0xFF));
+    field.append(static_cast<char>((distance >> 16) & 0xFF));
+    return field;
+}
+
+QByteArray virtualrower::FtmsStrokeCount::field(metric strokes, uint32_t fallback) {
+    const double raw = qMax(0.0, strokes.valueRaw());
+    uint32_t count = fallback;
+    if (initialized || raw > 0.0) {
+        if (!initialized) {
+            // Match the current workout count when the FTMS client connects.
+            total = qMax(0.0, strokes.value());
+            initialized = true;
+        } else {
+            // A local workout reset changes the offset, not the raw counter.
+            // A hardware counter reset must not subtract already sent strokes.
+            total += qMax(0.0, raw - lastRaw);
+        }
+        lastRaw = raw;
+        count = static_cast<uint32_t>(total);
+    }
+
+    QByteArray field;
+    field.append(static_cast<char>(count & 0xFF));
+    field.append(static_cast<char>((count >> 8) & 0xFF));
+    return field;
+}
+
 void virtualrower::rowerProvider() {
 
     QSettings settings;
@@ -813,9 +831,11 @@ void virtualrower::rowerProvider() {
     const uint16_t virtualOutputCadence = pm5Mode ? virtualPm5StrokeRate : virtualFtmsStrokeRate;
 
     // Get stroke count based on device type
+    metric strokes;
     uint32_t strokeCount = 0;
     if (Rower->deviceType() == ROWING) {
-        strokeCount = ((rower *)Rower)->currentStrokesCount().value();
+        strokes = static_cast<rower *>(Rower)->currentStrokesCount();
+        strokeCount = strokes.value();
     }
     // If the device doesn't expose stroke count, estimate from cadence × elapsed time.
     // MyWhoosh drives avatar arm animation from an incrementing stroke count, not stroke rate,
@@ -986,16 +1006,36 @@ void virtualrower::rowerProvider() {
                 qDebug() << "PM5 Multiplexed data sent";
             }
         } else {
-            // Preserve legacy 0x2AD1 layout for rowers without resistance telemetry.
+            // FTMS protocol (original code)
+            value.append((char)0x2C);
+            value.append((char)0x03);
+
+            value.append((char)(virtualFtmsStrokeRate & 0xFF)); // Stroke Rate
+
+            value.append(ftmsStrokeCount.field(strokes, strokeCount));
+
+            value.append(ftmsDistance.field(*Rower));
+
+            value.append((char)((uint16_t)(paceSecs & 0xFF)));      // pace
+            value.append((char)(((uint16_t)(paceSecs >> 8) & 0xFF))); // pace
+
+            value.append((char)(((uint16_t)Rower->wattsMetricforUI()) & 0xFF));      // watts
+            value.append((char)(((uint16_t)Rower->wattsMetricforUI()) >> 8) & 0xFF); // watts
+
+            value.append((char)((uint16_t)(Rower->calories().value()) & 0xFF));        // calories
+            value.append((char)(((uint16_t)(Rower->calories().value()) >> 8) & 0xFF)); // calories
+            value.append((char)((uint16_t)(Rower->calories().value()) & 0xFF));        // calories
+            value.append((char)(((uint16_t)(Rower->calories().value()) >> 8) & 0xFF)); // calories
+            value.append((char)((uint16_t)(Rower->calories().value()) & 0xFF));        // calories
+
+            value.append(char(Rower->currentHeart().value())); // Actual value.
+            value.append((char)0);                             // Bkool FTMS protocol HRM offset 1280 fix
+
             const auto *physicalRower = qobject_cast<rower *>(Rower);
-            const FtmsRowerResistanceCapabilities caps =
-                physicalRower ? physicalRower->ftmsResistanceCapabilities() : FtmsRowerResistanceCapabilities{};
-            value = virtualrowerftms::buildRowerData(
-                static_cast<uint8_t>(virtualFtmsStrokeRate), static_cast<uint16_t>(strokeCount),
-                static_cast<uint32_t>(qRound(Rower->odometer() * 1000.0)), paceSecs,
-                qRound(Rower->wattsMetricforUI()), qRound(Rower->currentResistance().value()),
-                static_cast<uint16_t>(qRound(Rower->calories().value())),
-                static_cast<uint8_t>(qRound(Rower->currentHeart().value())), caps.hasTelemetry);
+            const auto caps = physicalRower ? physicalRower->ftmsResistanceCapabilities() : FtmsRowerResistanceCapabilities{};
+            if (caps.hasTelemetry)
+                value = virtualrowerftms::withResistanceTelemetry(value,
+                    qRound(Rower->currentResistance().value()), true);
 
             if (!serviceFIT) {
                 qDebug() << QStringLiteral("serviceFIT not available");

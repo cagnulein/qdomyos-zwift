@@ -38,9 +38,22 @@ class ftmsrower : public rower {
     Q_OBJECT
   public:
 
-    FtmsRowerResistanceCapabilities ftmsResistanceCapabilities() const override { return {!PM5, !PM5, 1, 25, 1}; }
+    FtmsRowerResistanceCapabilities ftmsResistanceCapabilities() const override {
+        const bool manualRower = bluetoothDevice.name().trimmed().startsWith(QStringLiteral("MRK-R26-"), Qt::CaseInsensitive);
+        // A manual-resistance MRK-R26 has no motor-control path; PM5 is excluded.
+        // The existing one-byte physical command limits other FTMS rowers to 25.
+        return {!PM5, !PM5 && !manualRower && !noWriteResistance &&
+                          gattFTMSService && gattWriteCharControlPointId.isValid(),
+                1, manualRower ? 18 : 25, 1};
+    }
     ftmsrower(bool noWriteResistance, bool noHeartService);
     bool connected() override;
+    void clearStats() override;
+
+  protected:
+    void parseConcept2Data(const QBluetoothUuid &uuid, const QByteArray &newValue);
+    enum class PM5StrokeSource { None, Concept2, Ftms };
+    void updatePM5StrokeCount(uint16_t raw, PM5StrokeSource source);
 
   private:
     void writeCharacteristic(uint8_t *data, uint8_t data_len, const QString &info, bool disable_log = false,
@@ -48,7 +61,6 @@ class ftmsrower : public rower {
     void startDiscover();
     uint16_t watts() override;
     void forceResistance(resistance_t requestResistance);
-    void parseConcept2Data(const QLowEnergyCharacteristic &characteristic, const QByteArray &newValue);
 
     QTimer *refresh;
 
@@ -90,6 +102,8 @@ class ftmsrower : public rower {
     double lastStrokesCount = 0;
     
     // PM5 specific variables
+    uint16_t pm5LastRawStrokeCount = 0;
+    PM5StrokeSource pm5StrokeSource = PM5StrokeSource::None;
     uint8_t pm5RowState = 0;
     bool pm5RowStateReceived = false;
 
