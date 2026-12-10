@@ -261,9 +261,15 @@ public class GrpcTreadmillService {
     }
 
     private void adjustSpeedInstance(double delta) {
+        setSpeedInstance(currentSpeed + delta);
+    }
+
+    // Absolute target: a delta computed on the Qt side against a speed read earlier is applied here to a
+    // speed fetched later, so while the belt accelerates repeated requests add up and overshoot the target.
+    private void setSpeedInstance(double kph) {
         executorService.execute(() -> {
             try {
-                double newSpeed = Math.max(0.0, currentSpeed + delta);
+                double newSpeed = Math.max(0.0, kph);
                 
                 Metadata headers = createHeaders();
                 SpeedServiceGrpc.SpeedServiceBlockingStub stubWithHeaders = speedStub.withInterceptors(
@@ -285,9 +291,13 @@ public class GrpcTreadmillService {
     }
 
     private void adjustInclineInstance(double delta) {
+        setInclineInstance(currentIncline + delta);
+    }
+
+    private void setInclineInstance(double percent) {
         executorService.execute(() -> {
             try {
-                double newIncline = Math.max(-50.0, currentIncline + delta);
+                double newIncline = Math.max(-50.0, percent);
                 
                 Metadata headers = createHeaders();
                 InclineServiceGrpc.InclineServiceBlockingStub stubWithHeaders = inclineStub.withInterceptors(
@@ -1130,6 +1140,22 @@ public class GrpcTreadmillService {
         }
     }
     
+    public static void setSpeed(double kph) {
+        if (instance != null) {
+            instance.setSpeedInstance(kph);
+        } else {
+            QLog.e(TAG, "Service not initialized. Call initialize() first.");
+        }
+    }
+
+    public static void setIncline(double percent) {
+        if (instance != null) {
+            instance.setInclineInstance(percent);
+        } else {
+            QLog.e(TAG, "Service not initialized. Call initialize() first.");
+        }
+    }
+
     public static void adjustIncline(double delta) {
         if (instance != null) {
             instance.adjustInclineInstance(delta);
