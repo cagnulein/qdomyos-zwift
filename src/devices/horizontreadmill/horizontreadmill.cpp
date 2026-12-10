@@ -919,6 +919,13 @@ void horizontreadmill::btinit() {
         QThread::msleep(500);
     }
 
+    // RENPHO R-Q004: same unlock characteristic as the YPOO Mini Pro, code taken from the RENPHO Health app
+    if(RENPHO_RQ004 && gattWriteCharControlPointIdYpooMiniPro.isValid()) {
+        uint8_t write[] = {0x01, 0x00, 0x01, 0x02, 0x05, 0x03, 0x04, 0x06};
+        writeCharacteristic(gattFTMSService, gattWriteCharControlPointIdYpooMiniPro, write, sizeof(write), "renphoUnlock", false, false);
+        QThread::msleep(500);
+    }
+
     if (MERACH_TREADMILL && gattMerachUnlockService && gattWriteCharMerachUnlock.isValid() &&
         gattWriteCharMerachUnlock.uuid() == merachUnlockCharId) {
         uint8_t unlock[] = {0xaa, 0x01, 0x00, 0x01, 0x55};
@@ -1365,7 +1372,7 @@ void horizontreadmill::forceSpeed(double requestSpeed) {
         }
     } else if (gattFTMSService) {
         // for the Tecnogym Myrun
-        if(!anplus_treadmill && !trx3500_treadmill && !wellfit_treadmill && !mobvoi_tmp_treadmill && !SW_TREADMILL && !ICONCEPT_FTMS_treadmill && !YPOO_MINI_PRO && !T3G_PRO && !T3G_ELITE && !FS_TREADMILL && !SF_TREADMILL && domyosTcNeedsFtmsPreamble()) {
+        if(!anplus_treadmill && !trx3500_treadmill && !wellfit_treadmill && !mobvoi_tmp_treadmill && !SW_TREADMILL && !ICONCEPT_FTMS_treadmill && !YPOO_MINI_PRO && !RENPHO_RQ004 && !T3G_PRO && !T3G_ELITE && !FS_TREADMILL && !SF_TREADMILL && domyosTcNeedsFtmsPreamble()) {
             if (domyos_tc_treadmill)
                 domyos_tc_ftms_control_requested = true;
             uint8_t write[] = {FTMS_REQUEST_CONTROL};
@@ -1450,7 +1457,7 @@ void horizontreadmill::forceIncline(double requestIncline) {
         }
     } else if (gattFTMSService) {
         // for the Tecnogym Myrun
-        if(!anplus_treadmill && !trx3500_treadmill && !mobvoi_tmp_treadmill && !SW_TREADMILL && !ICONCEPT_FTMS_treadmill && !YPOO_MINI_PRO && !T3G_PRO && !T3G_ELITE && !FS_TREADMILL && domyosTcNeedsFtmsPreamble()) {
+        if(!anplus_treadmill && !trx3500_treadmill && !mobvoi_tmp_treadmill && !SW_TREADMILL && !ICONCEPT_FTMS_treadmill && !YPOO_MINI_PRO && !RENPHO_RQ004 && !T3G_PRO && !T3G_ELITE && !FS_TREADMILL && domyosTcNeedsFtmsPreamble()) {
             if (domyos_tc_treadmill)
                 domyos_tc_ftms_control_requested = true;
             uint8_t write[] = {FTMS_REQUEST_CONTROL};
@@ -2628,7 +2635,7 @@ void horizontreadmill::stateChanged(QLowEnergyService::ServiceState state) {
                     // some treadmills doesn't have the control point and also are Cross Trainer devices so i need
                     // anyway to get the FTMS Service at least
                     gattFTMSService = s;
-                } else if(c.uuid() == _YpooMiniProCharId && YPOO_MINI_PRO) {
+                } else if(c.uuid() == _YpooMiniProCharId && (YPOO_MINI_PRO || RENPHO_RQ004)) {
                     qDebug() << QStringLiteral("YPOO MINI PRO Control Point found");
                     gattWriteCharControlPointIdYpooMiniPro = c;
                 }
@@ -2983,6 +2990,9 @@ void horizontreadmill::deviceDiscovered(const QBluetoothDeviceInfo &device) {
         } else if ((device.name().toUpper().startsWith(QStringLiteral("YPOO-MINI PRO-")))) {
             qDebug() << QStringLiteral("YPOO-MINI PRO found");
             YPOO_MINI_PRO = true;
+        } else if (device.name().toUpper() == QStringLiteral("R-Q004")) {
+            qDebug() << QStringLiteral("RENPHO R-Q004 found");
+            RENPHO_RQ004 = true;
         } else if (device.name().toUpper().startsWith(QStringLiteral("MX-TM "))) {
             qDebug() << QStringLiteral("MX-TM found");
             MX_TM = true;

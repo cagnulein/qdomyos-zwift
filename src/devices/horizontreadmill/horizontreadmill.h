@@ -150,6 +150,7 @@ class horizontreadmill : public treadmill {
     bool SW3925EAI_TREADMILL = false;
     bool BOWFLEX_T9 = false;
     bool YPOO_MINI_PRO = false;
+    bool RENPHO_RQ004 = false;
     bool MX_TM = false;
     bool FIT = false;
     bool FIT_TM = false;
