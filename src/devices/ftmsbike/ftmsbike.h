@@ -133,9 +133,9 @@ class ftmsbike : public bike {
     resistance_t pelotonToBikeResistance(int pelotonResistance) override;
     resistance_t maxResistance() override { return max_resistance; }
     resistance_t resistanceFromPowerRequest(uint16_t power) override;
-    void changePower(int32_t power) override;
     void changeResistance(resistance_t resistance) override;
     void changeResistanceFromApp(resistance_t resistance) override;
+    bool clearAppPower() override;
     bool applyGearModifier() const override;
     bool replayResistanceOnGearChange() const override;
     void changeInclination(double grade, double percentage) override;
@@ -166,6 +166,7 @@ class ftmsbike : public bike {
         bool write_without_response = false;
     };
 
+    void applyTargetPower(int32_t power) override;
     bool writeCharacteristic(uint8_t *data, uint8_t data_len, const QString &info, bool disable_log = false,
                              bool wait_for_response = false);
     void writeCharacteristicZwiftPlay(uint8_t *data, uint8_t data_len, const QString &info, bool disable_log = false,

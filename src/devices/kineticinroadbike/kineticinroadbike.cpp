@@ -118,7 +118,7 @@ void kineticinroadbike::update() {
         
         if (requestPower != -1) {
             qDebug() << QStringLiteral("writing power ") + QString::number(requestPower);
-            changePower(requestPower);
+            applyTargetPower(requestPower);
             requestPower = -1;
             requestResistance = -1; // Clear resistance request when handling power
         }
@@ -152,7 +152,7 @@ void kineticinroadbike::update() {
     }
 }
 
-void kineticinroadbike::changePower(int32_t power) {
+void kineticinroadbike::applyTargetPower(int32_t power) {
     if (noWriteResistance) {
         return;
     }

@@ -62,6 +62,7 @@ bool bike::targetPowerReleaseAvailable() {
 }
 
 void bike::changeResistanceFromApp(resistance_t resistance) {
+    clearAppPower();
     m_lastAppCommand = AppCommand::Resistance;
     m_lastAppResistance = resistance;
     // with auto resistance off changeResistance() only records the request, as before
@@ -73,9 +74,24 @@ void bike::changeResistanceFromApp(resistance_t resistance) {
     changeResistance(resistance);
 }
 
-void bike::rememberAppPower(int32_t power) {
-    m_lastAppCommand = AppCommand::Power;
-    m_lastAppPower = power;
+void bike::setTargetPower(int32_t power, PowerSource source) {
+    if (source != PowerSource::Resend)
+        m_appPowerActive = source == PowerSource::App;
+    if (source == PowerSource::App) {
+        m_lastAppCommand = AppCommand::Power;
+        m_lastAppPower = power;
+    }
+    applyTargetPower(power);
+}
+
+bool bike::clearAppPower() {
+    if (!m_appPowerActive)
+        return false;
+    m_appPowerActive = false;
+    m_targetPowerOverrideActive = false;
+    RequestedPower = 0;
+    requestPower = -1;
+    return true;
 }
 
 bool bike::releaseTargetPowerToApp() {
@@ -90,7 +106,7 @@ bool bike::releaseTargetPowerToApp() {
     if (m_lastAppCommand == AppCommand::Power) {
         qDebug() << QStringLiteral("Return to app: app target power restored") << m_lastAppPower;
         settings.setValue(QZSettings::zwift_erg, true);
-        changePower(m_lastAppPower);
+        setTargetPower(m_lastAppPower, PowerSource::App);
         return true;
     }
     qDebug() << QStringLiteral("Return to app: no app command to restore");
@@ -166,6 +182,10 @@ int32_t bike::powerTargetWithExternalSensorDelta(int32_t target, double referenc
 }
 
 void bike::changePower(int32_t power) {
+    setTargetPower(power, PowerSource::Local);
+}
+
+void bike::applyTargetPower(int32_t power) {
 
     RequestedPower = power; // in order to paint in any case the request power on the charts
 
@@ -444,6 +464,7 @@ void bike::clearStats() {
     RequestedPelotonResistance.clear(false);
     RequestedResistance.clear(false);
     RequestedCadence.clear(false);
+    clearAppPower();
     RequestedPower.clear(false);
     m_pelotonResistance.clear(false);
     Cadence.clear(false);

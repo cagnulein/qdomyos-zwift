@@ -36,11 +36,11 @@ class cycleopsphantombike : public bike {
     Q_OBJECT
   public:
     cycleopsphantombike(bool noWriteResistance, bool noHeartService);
-    void changePower(int32_t power) override;
     bool connected() override;
     resistance_t pelotonToBikeResistance(int pelotonResistance) override;
 
   private:
+    void applyTargetPower(int32_t power) override;
     // The heart rate regression tests feed notifications by UUID: a QLowEnergyCharacteristic with a UUID cannot
     // be created without a controller.
     friend class TreadmillHeartRateTestAccess;

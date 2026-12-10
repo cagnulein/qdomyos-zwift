@@ -37,7 +37,6 @@ class bkoolbike : public bike {
     Q_OBJECT
   public:
     bkoolbike(bool noWriteResistance, bool noHeartService);
-    void changePower(int32_t power) override;
     bool connected() override;
     resistance_t pelotonToBikeResistance(int pelotonResistance);
     // Keep the last explicit QZ resistance for standalone use: BKOOL reports
@@ -48,6 +47,7 @@ class bkoolbike : public bike {
     }
 
   private:
+    void applyTargetPower(int32_t power) override;
     void writeCharacteristic(uint8_t *data, uint8_t data_len, const QString &info, bool disable_log = false,
                              bool wait_for_response = false);
     void startDiscover();

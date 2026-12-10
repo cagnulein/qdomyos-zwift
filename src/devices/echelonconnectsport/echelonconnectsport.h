@@ -42,7 +42,6 @@ class echelonconnectsport : public bike {
     resistance_t pelotonToBikeResistance(int pelotonResistance) override;
     resistance_t maxResistance() override { return max_resistance; }
     resistance_t resistanceFromPowerRequest(uint16_t power) override;
-    void changeResistanceFromApp(resistance_t resistance) override;
     bool connected() override;
     void proxyVirtualBikeCommand(const QByteArray &value);
     void switchToClassicVirtualBikeBridge();

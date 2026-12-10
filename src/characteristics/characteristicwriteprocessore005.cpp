@@ -16,6 +16,8 @@ int CharacteristicWriteProcessorE005::writeProcess(quint16 uuid, const QByteArra
         BLUETOOTH_TYPE dt = Bike->deviceType();
         if (dt == BIKE) {
             char cmd = data.at(0);
+            if (cmd == wahookickrsnapbike::_setSimGrade && data.size() >= 3)
+                static_cast<bike *>(Bike)->clearAppPower();
             emit ftmsCharacteristicChanged(QLowEnergyCharacteristic(), data);
             if (cmd == wahookickrsnapbike::_setSimMode && data.count() >= 7) {
                 weight = ((double)((uint16_t)data.at(1)) + (((uint16_t)data.at(2)) >> 8)) / 100.0;

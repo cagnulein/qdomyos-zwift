@@ -345,6 +345,8 @@ int CharacteristicWriteProcessor0003::writeProcess(quint16 uuid, const QByteArra
         slope[0] = quint8(qint16(slopefloat) & 0xFF);
         slope[1] = quint8((qint16(slopefloat) >> 8) & 0x00FF);
 
+        if (Bike->deviceType() == BIKE)
+            static_cast<bike *>(Bike)->clearAppPower();
         emit ftmsCharacteristicChanged(QLowEnergyCharacteristic(),
                                      QByteArray::fromHex("116901") + slope + QByteArray::fromHex("3228"));
     

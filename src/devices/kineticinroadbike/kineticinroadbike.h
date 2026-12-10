@@ -44,10 +44,10 @@ class kineticinroadbike : public bike {
     resistance_t pelotonToBikeResistance(int pelotonResistance) override;
     resistance_t maxResistance() override { return max_resistance; }
     resistance_t resistanceFromPowerRequest(uint16_t power) override;
-    void changePower(int32_t power) override;
     bool connected() override;
 
   private:
+    void applyTargetPower(int32_t power) override;
     const resistance_t max_resistance = 999;
     double bikeResistanceToPeloton(double resistance);
     double GetDistanceFromPacket(const QByteArray &packet);

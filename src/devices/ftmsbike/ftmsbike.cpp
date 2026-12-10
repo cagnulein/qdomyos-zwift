@@ -607,7 +607,7 @@ uint16_t ftmsbike::wattsFromResistance(double resistance) {
 }
 
 
-void ftmsbike::changePower(int32_t power) {
+void ftmsbike::applyTargetPower(int32_t power) {
     if (domyosKnobEnabled() && power > 0 && lastRequestedPower().value() <= 0) {
         lastPhysicalGearAutomaticBaseValid = false;
         desiredPhysicalResistance = -1;
@@ -621,7 +621,7 @@ void ftmsbike::changePower(int32_t power) {
         RequestedPower = power;
         return;
     }
-    bike::changePower(power);
+    bike::applyTargetPower(power);
 }
 
 bool ftmsbike::usesSlopePowerForDevice(const QString &deviceName) {
@@ -691,17 +691,18 @@ void ftmsbike::changeResistanceFromApp(resistance_t resistance) {
         bike::changeResistanceFromApp(resistance);
         return;
     }
-    if (autoResistance() && lastRequestedPower().value() > 0) {
-        // A non-ERG application resistance request ends the previous power mode.
-        RequestedPower = 0;
-        requestPower = -1;
-        m_lastErgResistance = 0;
-        m_pendingErgResistance = -1;
-        lastPhysicalGearAutomaticBaseValid = false;
-    }
     domyosReceivingAppResistance = true;
     bike::changeResistanceFromApp(resistance);
     domyosReceivingAppResistance = false;
+}
+
+bool ftmsbike::clearAppPower() {
+    if (!bike::clearAppPower())
+        return false;
+    m_lastErgResistance = 0;
+    m_pendingErgResistance = -1;
+    lastPhysicalGearAutomaticBaseValid = false;
+    return true;
 }
 
 void ftmsbike::changeResistance(resistance_t resistance) {
@@ -1084,13 +1085,8 @@ void ftmsbike::update() {
             const bool appConnected = virtualBike && virtualBike->ftmsDeviceConnected();
             if (domyosAppSessionConnected && !appConnected) {
                 lastPhysicalGearAutomaticBaseValid = false;
-                if (lastRequestedPower().value() > 0) {
-                    RequestedPower = 0;
-                    requestPower = -1;
-                    m_lastErgResistance = 0;
-                    m_pendingErgResistance = -1;
+                if (clearAppPower())
                     desiredPhysicalResistance = -1;
-                }
             }
             domyosAppSessionConnected = appConnected;
         } else {
@@ -2869,7 +2865,7 @@ void ftmsbike::ftmsCharacteristicChanged(const QLowEnergyCharacteristic &charact
         } else if (isPowerCommand && !ergModeSupported && resistance_lvl_mode && autoResistance() && newValue.length() > 2) {
             uint16_t power = (((uint8_t)newValue.at(1)) + (newValue.at(2) << 8));
             qDebug() << "routing power command through changePower() for resistance_lvl_mode bike, power:" << power;
-            changePower(power);
+            setTargetPower(power, PowerSource::App);
         } else {
             qDebug() << "ignoring routing FTMS packet to the bike from virtualbike because of auto resistance OFF or resistance lvl mode is on or ergModeNotSupported"
                      << characteristic.uuid() << newValue.toHex(' ') << "ergModeNotSupported:" << ergModeNotSupported

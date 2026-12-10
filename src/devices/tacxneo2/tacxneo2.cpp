@@ -87,7 +87,7 @@ int32_t tacxneo2::calibratedErgTrainerPower(int32_t target, double wattGain, dou
     return trainerTarget;
 }
 
-void tacxneo2::changePower(int32_t power) {
+void tacxneo2::applyTargetPower(int32_t power) {
     // Keep the QZ tile on the original target, not the physical trainer correction.
     RequestedPower = power;
 
@@ -218,7 +218,7 @@ void tacxneo2::update() {
         lastGearValue = gears();
 
         if (requestPower != -1) {
-            changePower(requestPower);
+            applyTargetPower(requestPower);
             requestPower = -1;
         }
         if (requestStart != -1) {
