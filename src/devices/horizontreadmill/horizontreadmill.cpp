@@ -1897,7 +1897,7 @@ void horizontreadmill::processCharacteristic(const QBluetoothUuid &uuid, const Q
     // FIT3000 can occasionally report a corrupt instantaneous speed (e.g. 76.83 km/h).
     // Its physical maximum is 22 km/h; allow a margin and discard the whole notification
     // before it can affect speed, distance, cadence or power. More Data packets have no speed.
-    if (characteristic.uuid() == QBluetoothUuid((quint16)0x2ACD) &&
+    if (uuid == QBluetoothUuid((quint16)0x2ACD) &&
         bluetoothDevice.name().compare(QStringLiteral("FIT3000"), Qt::CaseInsensitive) == 0 &&
         newValue.size() >= 4 && !(static_cast<quint8>(newValue.at(0)) & 0x01)) {
         const quint16 speedHundredths = (static_cast<quint8>(newValue.at(3)) << 8) |
@@ -1911,7 +1911,7 @@ void horizontreadmill::processCharacteristic(const QBluetoothUuid &uuid, const Q
 
     // Cancel pending FIT3000 movement on the console's definitive Stop/Pause.
     // A later explicit Start/Resume or fresh 04 status permits new requests only.
-    if (isFit3000() && characteristic.uuid() == QBluetoothUuid((quint16)0x2ADA)) {
+    if (isFit3000() && uuid == QBluetoothUuid((quint16)0x2ADA)) {
         if (newValue.size() == 2 && static_cast<quint8>(newValue.at(0)) == 0x02) {
             fit3000PhysicalStop = true;
             clearFit3000Targets();
