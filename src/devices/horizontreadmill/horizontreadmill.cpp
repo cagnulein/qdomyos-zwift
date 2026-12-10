@@ -1134,7 +1134,11 @@ void horizontreadmill::update() {
 
     qDebug() << initRequest << firstStateChanged << bluetoothDevice.isValid();
 
-    if (initRequest && firstStateChanged) {
+    // FIT3000 can rediscover FTMS with its virtual device already created.
+    // In that case firstStateChanged stays zero, but descriptorWritten has requested init.
+    if (initRequest && (firstStateChanged || (isFit3000() && connected() && gattFTMSService &&
+                                             gattFTMSService->state() == QLowEnergyService::ServiceDiscovered &&
+                                             gattWriteCharControlPointId.isValid()))) {
         btinit();
         initRequest = false;
     } else if (bluetoothDevice.isValid() //&&
