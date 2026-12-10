@@ -12753,12 +12753,13 @@ import AndroidStatusBar 1.0
                             Layout.fillHeight: false
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            function showSaved() { text = savedText }
                         }
                         UiButton {
                             text: qsTr("OK")
                             enabled: treadmillPidHRSpeedStepTextField.valid && treadmillPidHRSpeedStepTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.treadmill_pid_heart_speed_step = Math.min(1.0, Math.max(0.1, Math.round((settings.miles_unit ? treadmillPidHRSpeedStepTextField.value * 1.60934 : treadmillPidHRSpeedStepTextField.value) * 10) / 10)); treadmillPidHRSpeedStepTextField.text = treadmillPidHRSpeedStepTextField.savedText; toast.show(qsTr("Setting saved!")); }
+                            onClicked: { settings.treadmill_pid_heart_speed_step = Math.min(1.0, Math.max(0.1, Math.round((settings.miles_unit ? treadmillPidHRSpeedStepTextField.value * 1.60934 : treadmillPidHRSpeedStepTextField.value) * 10) / 10)); treadmillPidHRSpeedStepTextField.showSaved(); toast.show(qsTr("Setting saved!")); }
                         }
                     }
 
