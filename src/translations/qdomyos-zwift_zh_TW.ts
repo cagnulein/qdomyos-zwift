@@ -8280,7 +8280,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
-        <translation>要騎乘，請在「資訊磚選項」中開啟 Target Power 資訊磚，然後在主畫面的 T.Power(W) 資訊磚上按 +。</translation>
+        <translation>要騎乘，請在「資訊磚選項」中開啟「目標功率」資訊磚，然後在主畫面的 T.Power(W) 資訊磚上按 +。</translation>
     </message>
     <message>
         <source>If the workout is paused or stopped, press Start first.</source>
@@ -8328,7 +8328,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
-        <translation>要划船，請在「資訊磚選項」中開啟 Target Power 資訊磚，然後在主畫面的 T.Power(W) 資訊磚上按 +。</translation>
+        <translation>要划船，請在「資訊磚選項」中開啟「目標功率」資訊磚，然後在主畫面的 T.Power(W) 資訊磚上按 +。</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>

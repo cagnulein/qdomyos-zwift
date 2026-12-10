@@ -8280,7 +8280,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
-        <translation>Per pedalar, activa la rajola Target Power a Opcions de les rajoles i prem + a la rajola T.Power(W) de la pantalla principal.</translation>
+        <translation>Per pedalar, activa la rajola Potència objectiu a Opcions de les rajoles i prem + a la rajola T.Power(W) de la pantalla principal.</translation>
     </message>
     <message>
         <source>If the workout is paused or stopped, press Start first.</source>
@@ -8328,7 +8328,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
-        <translation>Per remar, activa la rajola Target Power a Opcions de les rajoles i prem + a la rajola T.Power(W) de la pantalla principal.</translation>
+        <translation>Per remar, activa la rajola Potència objectiu a Opcions de les rajoles i prem + a la rajola T.Power(W) de la pantalla principal.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>

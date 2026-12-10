@@ -8280,7 +8280,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
-        <translation>כדי לרכוב, יש להפעיל את האריח Target Power באפשרויות אריחים וללחוץ + על האריח T.Power(W) במסך הראשי.</translation>
+        <translation>כדי לרכוב, יש להפעיל את האריח הספק יעד באפשרויות אריחים וללחוץ + על האריח T.Power(W) במסך הראשי.</translation>
     </message>
     <message>
         <source>If the workout is paused or stopped, press Start first.</source>
@@ -8328,7 +8328,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
-        <translation>כדי לחתור, יש להפעיל את האריח Target Power באפשרויות אריחים וללחוץ + על האריח T.Power(W) במסך הראשי.</translation>
+        <translation>כדי לחתור, יש להפעיל את האריח הספק יעד באפשרויות אריחים וללחוץ + על האריח T.Power(W) במסך הראשי.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>

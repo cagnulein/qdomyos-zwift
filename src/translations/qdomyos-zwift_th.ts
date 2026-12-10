@@ -8280,7 +8280,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
-        <translation>หากต้องการปั่น ให้เปิดไทล์ Target Power ในตัวเลือกไทล์ แล้วกด + บนไทล์ T.Power(W) ที่หน้าจอหลัก</translation>
+        <translation>หากต้องการปั่น ให้เปิดไทล์ กำลังเป้าหมาย ในตัวเลือกไทล์ แล้วกด + บนไทล์ T.Power(W) ที่หน้าจอหลัก</translation>
     </message>
     <message>
         <source>If the workout is paused or stopped, press Start first.</source>
@@ -8328,7 +8328,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
-        <translation>หากต้องการพาย ให้เปิดไทล์ Target Power ในตัวเลือกไทล์ แล้วกด + บนไทล์ T.Power(W) ที่หน้าจอหลัก</translation>
+        <translation>หากต้องการพาย ให้เปิดไทล์ กำลังเป้าหมาย ในตัวเลือกไทล์ แล้วกด + บนไทล์ T.Power(W) ที่หน้าจอหลัก</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>

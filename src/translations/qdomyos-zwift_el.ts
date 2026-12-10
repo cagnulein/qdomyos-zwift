@@ -8280,7 +8280,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
-        <translation>Για ποδηλασία, ενεργοποιήστε το πλακίδιο Target Power στις Επιλογές πλακιδίων και πατήστε + στο πλακίδιο T.Power(W) της κύριας οθόνης.</translation>
+        <translation>Για ποδηλασία, ενεργοποιήστε το πλακίδιο Στόχος ισχύος στις Επιλογές πλακιδίων και πατήστε + στο πλακίδιο T.Power(W) της κύριας οθόνης.</translation>
     </message>
     <message>
         <source>If the workout is paused or stopped, press Start first.</source>
@@ -8328,7 +8328,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
-        <translation>Για κωπηλασία, ενεργοποιήστε το πλακίδιο Target Power στις Επιλογές πλακιδίων και πατήστε + στο πλακίδιο T.Power(W) της κύριας οθόνης.</translation>
+        <translation>Για κωπηλασία, ενεργοποιήστε το πλακίδιο Στόχος ισχύος στις Επιλογές πλακιδίων και πατήστε + στο πλακίδιο T.Power(W) της κύριας οθόνης.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>

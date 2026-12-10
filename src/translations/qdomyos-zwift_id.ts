@@ -8280,7 +8280,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
-        <translation>Untuk bersepeda, aktifkan ubin Target Power di Opsi ubin lalu tekan + pada ubin T.Power(W) di layar utama.</translation>
+        <translation>Untuk bersepeda, aktifkan ubin Target daya di Opsi ubin lalu tekan + pada ubin T.Power(W) di layar utama.</translation>
     </message>
     <message>
         <source>If the workout is paused or stopped, press Start first.</source>
@@ -8328,7 +8328,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
-        <translation>Untuk mendayung, aktifkan ubin Target Power di Opsi ubin lalu tekan + pada ubin T.Power(W) di layar utama.</translation>
+        <translation>Untuk mendayung, aktifkan ubin Target daya di Opsi ubin lalu tekan + pada ubin T.Power(W) di layar utama.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>

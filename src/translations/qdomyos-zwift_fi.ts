@@ -8280,7 +8280,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
-        <translation>Polkeaksesi ota Target Power -ruutu käyttöön Ruutujen asetuksissa ja paina + aloitusnäytön T.Power(W)-ruudussa.</translation>
+        <translation>Polkeaksesi ota Tavoiteteho-ruutu käyttöön Ruutujen asetuksissa ja paina + aloitusnäytön T.Power(W)-ruudussa.</translation>
     </message>
     <message>
         <source>If the workout is paused or stopped, press Start first.</source>
@@ -8328,7 +8328,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
-        <translation>Soutaaksesi ota Target Power -ruutu käyttöön Ruutujen asetuksissa ja paina + aloitusnäytön T.Power(W)-ruudussa.</translation>
+        <translation>Soutaaksesi ota Tavoiteteho-ruutu käyttöön Ruutujen asetuksissa ja paina + aloitusnäytön T.Power(W)-ruudussa.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>

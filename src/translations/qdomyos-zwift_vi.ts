@@ -8280,7 +8280,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
-        <translation>Để đạp, hãy bật ô Target Power trong Tùy chọn các ô rồi nhấn + trên ô T.Power(W) ở màn hình chính.</translation>
+        <translation>Để đạp, hãy bật ô Công suất mục tiêu trong Tùy chọn các ô rồi nhấn + trên ô T.Power(W) ở màn hình chính.</translation>
     </message>
     <message>
         <source>If the workout is paused or stopped, press Start first.</source>
@@ -8328,7 +8328,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
-        <translation>Để chèo, hãy bật ô Target Power trong Tùy chọn các ô rồi nhấn + trên ô T.Power(W) ở màn hình chính.</translation>
+        <translation>Để chèo, hãy bật ô Công suất mục tiêu trong Tùy chọn các ô rồi nhấn + trên ô T.Power(W) ở màn hình chính.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
