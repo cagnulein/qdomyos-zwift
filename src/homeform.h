@@ -995,11 +995,6 @@ public:
     void updateFloatingMetrics();
     // Applies the app language at once, without a restart: "auto", "en" or a translation code
     Q_INVOKABLE void setAppLanguage(const QString &language);
-    // A setting of the Android floating window changed on the settings page (type, size, transparency):
-    // floatingOpen() reads them only when it opens the window, so an open window is opened again with the new
-    // value (floatingRestyle()). The value comes as an argument and is saved here, as the Settings copy of the page
-    // writes QSettings later. A value that QSettings already has changes nothing.
-    Q_INVOKABLE void floatingSettingChanged(const QString &key, int value);
     static void loadAppTranslation(const QString &language);
     Q_INVOKABLE void moveTile(QString name, int newIndex, int oldIndex);
     // Edit mode of the home page: the tiles of this device type that are off, and a tile
