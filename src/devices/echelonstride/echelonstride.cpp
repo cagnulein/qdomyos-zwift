@@ -516,13 +516,18 @@ void echelonstride::error(QLowEnergyController::Error err) {
                m_control->errorString());
 }
 
+bool echelonstride::usesStride4Protocol(const QString &name) {
+    return name.startsWith(QStringLiteral("STRIDE4"), Qt::CaseInsensitive) ||
+           name.startsWith(QStringLiteral("STRIDE-4"), Qt::CaseInsensitive);
+}
+
 void echelonstride::deviceDiscovered(const QBluetoothDeviceInfo &device) {
     {
         resetDirectUnlockState();
         bluetoothDevice = device;
 
-        if(bluetoothDevice.name().toUpper().startsWith("STRIDE4")) {
-            stride4 = true;
+        stride4 = usesStride4Protocol(bluetoothDevice.name());
+        if (stride4) {
             qDebug() << "STRIDE4 workaround enabled!";
         }
 
