@@ -762,6 +762,8 @@ void DeviceTestDataIndex::Initialize() {
         ->acceptDeviceNames({"HORIZON","AFG SPORT","WLT2541"}, DeviceNameComparison::StartsWithIgnoreCase)
         ->acceptDeviceName("FIT3000", DeviceNameComparison::IgnoreCase)
         ->rejectDeviceName("FIT3000X", DeviceNameComparison::IgnoreCase)
+        ->acceptDeviceName("Tread-SE", DeviceNameComparison::IgnoreCase)
+        ->rejectDeviceName("Tread-SEG", DeviceNameComparison::IgnoreCase)
         ->acceptDeviceNames(
             // FTMS
             {"T318_", "T218_", "TRX3500", "JFTMPARAGON", "PARAGON X", "JFTM", "CT800",
@@ -1653,6 +1655,9 @@ void DeviceTestDataIndex::Initialize() {
 
     // Ypoo Elliptical
     RegisterNewDeviceTestData(DeviceIndex::YpooElliptical)
+        ->acceptDeviceNames({"SCH_490", "SCH_490U", "QMSE"}, DeviceNameComparison::IgnoreCase)
+        ->rejectDeviceName("SCH_490G", DeviceNameComparison::IgnoreCase)
+        ->rejectDeviceName("QMSEG", DeviceNameComparison::IgnoreCase)
         ->expectDevice<ypooelliptical>()        
         ->acceptDeviceNames({"YPOO-U3-", "SCH_590E", "KETTLER"}, DeviceNameComparison::StartsWithIgnoreCase);
 

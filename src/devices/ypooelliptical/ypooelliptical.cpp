@@ -1156,6 +1156,12 @@ void ypooelliptical::deviceDiscovered(const QBluetoothDeviceInfo &device) {
         } else if(device.name().toUpper().startsWith(QStringLiteral("E25"))) {
             SOLE_E25 = true;
             qDebug() << "SOLE_E25 workaround ON!";
+        } else if(device.name().compare(QStringLiteral("SCH_490"), Qt::CaseInsensitive) == 0 ||
+                  device.name().compare(QStringLiteral("SCH_490U"), Qt::CaseInsensitive) == 0 ||
+                  device.name().compare(QStringLiteral("QMSE"), Qt::CaseInsensitive) == 0) {
+            // Schwinn 490 (the same console as the 590E) and Max Trainer SE (the same FTMS cross trainer service)
+            SCH_590E = true;
+            qDebug() << "SCH_590E workaround ON!";
         }
 
         QSettings settings;
