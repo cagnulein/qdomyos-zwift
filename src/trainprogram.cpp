@@ -1381,26 +1381,230 @@ void trainprogram::end() {
     }
 }
 
-bool trainprogram::overrideZoneHRForCurrentRow(uint8_t zone) {
-    if (started && currentStep < rows.length() && currentRow().zoneHR != -1) {
-        qDebug() << "overriding zoneHR from" << rows.at(currentStep).zoneHR << "to" << zone;
-        rows[currentStep].zoneHR = zone;
-        return true;
+// A workout with HR targets keeps tile changes for the current step and does not write the settings, on its steps
+// without a target too. A program without HR targets (GPX route, Peloton class) uses the settings like a free ride.
+bool trainprogram::heartRateTargetFromProgram(const heartRateTargetInput &in) {
+    return in.programActive && (in.programHasHeartRateTargets || in.hasStepOverride);
+}
+
+bool trainprogram::hasHeartRateTargets(const QList<trainrow> &rows) {
+    for (const trainrow &row : rows) {
+        if (row.zoneHR >= 0 || (row.HRmin > 0 && row.HRmax > 0))
+            return true;
     }
     return false;
 }
 
-bool trainprogram::overrideHeartRateTargetForCurrentRow(int min, int max) {
-    if (started && currentStep < rows.length() &&
-        (currentRow().zoneHR != -1 || currentRow().HRmin > 0 || currentRow().HRmax > 0)) {
-        qDebug() << "overriding HR target from" << rows.at(currentStep).HRmin << rows.at(currentStep).HRmax
-                 << "to" << min << max;
-        rows[currentStep].zoneHR = -1;
-        rows[currentStep].HRmin = min;
-        rows[currentStep].HRmax = max;
+bool trainprogram::hasHeartRateTargets() const { return hasHeartRateTargets(rows); }
+
+heartRateTarget trainprogram::resolveHeartRateTarget(const heartRateTargetInput &in) {
+    heartRateTarget target;
+    bool skipZoneSetting = false;
+
+    if (in.programActive) {
+        if (in.hasStepOverride) {
+            heartRateTargetInput replaced = in;
+            replaced.hasStepOverride = false;
+            target = in.stepOverride;
+            // The step limits keep applying only if the replaced target belonged to the step.
+            target.fromTrainProgram = resolveHeartRateTarget(replaced).fromTrainProgram;
+            target.manual = true;
+            return target;
+        }
+        if (in.stepZone >= 0) {
+            target.kind = in.stepZone > 0 ? heartRateTarget::Zone : heartRateTarget::Off;
+            target.zone = in.stepZone;
+            target.fromTrainProgram = true;
+            return target;
+        }
+        if (in.stepMin > 0 && in.stepMax > 0) {
+            target.kind = heartRateTarget::Range;
+            target.min = in.stepMin;
+            target.max = in.stepMax;
+            target.fromTrainProgram = true;
+            return target;
+        }
+        // A step without an HR target keeps the zone of the last earlier step that set one.
+        if (in.inheritedZone > 0) {
+            target.kind = heartRateTarget::Zone;
+            target.zone = in.inheritedZone;
+            return target;
+        }
+        // An inherited zonehr="0" turns off only the zone: the global HRmin/HRmax still apply.
+        skipZoneSetting = in.inheritedZone == 0;
+    }
+
+    if (in.settingsOff) {
+        target.kind = heartRateTarget::Off;
+        return target;
+    }
+    if (!skipZoneSetting) {
+        bool ok = false;
+        const int zone = in.settingsZone.toInt(&ok);
+        if (ok && zone > 0) {
+            target.kind = heartRateTarget::Zone;
+            target.zone = zone;
+            return target;
+        }
+    }
+    if (in.settingsMin > 0 && in.settingsMax > 0) {
+        target.kind = heartRateTarget::Range;
+        target.min = in.settingsMin;
+        target.max = in.settingsMax;
+    }
+    return target;
+}
+
+bool trainprogram::heartRateZoneRange(int zone, double maxHeartRate, const double zoneLimits[4], int &min, int &max) {
+    if (zone < 1 || zone > 5)
+        return false;
+
+    const double lowerPercent = zone == 1 ? 0.0 : zoneLimits[zone - 2];
+    const double upperPercent = zone == 5 ? 100.0 : zoneLimits[zone - 1];
+    min = qMax(1, qRound(maxHeartRate * lowerPercent / 100.0));
+    max = qRound(maxHeartRate * upperPercent / 100.0);
+    if (zone < 5)
+        max--;
+    return max >= min;
+}
+
+int trainprogram::heartRateZoneForBpm(int bpm, double maxHeartRate, const double zoneLimits[4]) {
+    for (int zone = 1; zone < 5; zone++) {
+        int min = 0;
+        int max = 0;
+        if (heartRateZoneRange(zone, maxHeartRate, zoneLimits, min, max) && bpm <= max)
+            return zone;
+    }
+    return 5;
+}
+
+int trainprogram::inheritedHeartRateZone(const QList<trainrow> &rows, int currentStep) {
+    for (int i = qMin(currentStep, rows.length()) - 1; i >= 0; i--) {
+        if (rows.at(i).zoneHR >= 0)
+            return rows.at(i).zoneHR;
+    }
+    return -1;
+}
+
+int trainprogram::logicalStepOf(const QList<trainrow> &rows, int step) {
+    int logicalStep = 0;
+    for (int i = 0; i <= step && i < rows.count(); i++) {
+        if (rows.at(i).rampElapsed == QTime(0, 0, 0))
+            logicalStep++;
+    }
+    return logicalStep;
+}
+
+bool trainprogram::heartRateProgramActive() const {
+    return started && !rows.isEmpty() && currentStep < rows.length() && fitWorkoutMatchesDevice();
+}
+
+int trainprogram::inheritedHeartRateZone() const {
+    if (!heartRateProgramActive())
+        return -1;
+    return inheritedHeartRateZone(rows, currentStep);
+}
+
+bool trainprogram::heartRateOverride(heartRateTarget &target) {
+    if (heartRateOverrideStep < 0 || !heartRateProgramActive())
+        return false;
+    if (heartRateOverrideStep != currentLogicalStep()) {
+        // The step the manual change belongs to has ended: going back to it uses its own target again.
+        heartRateOverrideStep = -1;
+        return false;
+    }
+    target = heartRateOverrideTarget;
+    return true;
+}
+
+bool trainprogram::setHeartRateOverride(const heartRateTarget &target) {
+    if (!heartRateProgramActive())
+        return false;
+    qDebug() << "HR target override for step" << currentLogicalStep() << "kind" << target.kind << "zone"
+             << target.zone << "range" << target.min << target.max;
+    heartRateOverrideStep = currentLogicalStep();
+    heartRateOverrideTarget = target;
+    return true;
+}
+
+bool trainprogram::adjustedHeartRateTarget(const heartRateTarget &current, bool zoneTile, int delta,
+                                           double maxHeartRate, const double zoneLimits[4],
+                                           double recoveryZoneLimit, heartRateTarget &adjusted, int rangeWidth) {
+    if (current.kind == heartRateTarget::Off || current.kind == heartRateTarget::None) {
+        // From Off, "+" is handled by resumedHeartRateTarget(); without a target only "+" on the zone tile starts one.
+        if (current.kind == heartRateTarget::None && zoneTile && delta > 0) {
+            adjusted = heartRateTarget();
+            adjusted.kind = heartRateTarget::Zone;
+            adjusted.zone = 1;
+            return true;
+        }
+        return false;
+    }
+
+    int min = current.min;
+    int max = current.max;
+    bool hasRange = current.kind == heartRateTarget::Range;
+    if (current.kind == heartRateTarget::Zone)
+        hasRange = heartRateZoneRange(current.zone, maxHeartRate, zoneLimits, min, max);
+
+    adjusted = current;
+    if (!zoneTile) {
+        if (!hasRange)
+            return false;
+        if (current.kind == heartRateTarget::Zone && current.zone == 1) {
+            // Zone 1 starts at 0% of HR max; as a BPM target the Target HR tile starts it at the recovery limit
+            // that Pushy mode uses as the bottom of zone 1 (trainprogram_pid_hr_recovery_zone_limit). Zone 1
+            // itself, its range shown in zone mode and the PID loop do not change. Bounded as in Pushy: a limit
+            // at or above zone 1 is capped 1% below its top; zero, negative or not a number keeps 0%. A
+            // positive Target HR range below replaces this lower bound.
+            const double lowerPercent = qBound(0.0, recoveryZoneLimit, zoneLimits[0] - 1.0);
+            if (lowerPercent > 0.0)
+                min = qBound(min, qRound(maxHeartRate * lowerPercent / 100.0), max);
+        }
+        adjusted.kind = heartRateTarget::Range;
+        adjusted.zone = 0;
+        adjusted.max = qMax(1, max + delta);
+        // Target HR range (BPM): a positive width puts the lower bound that far below the target, also when the
+        // target comes from a zone; 0 keeps the previous ranges (including the recovery limit of zone 1 above).
+        adjusted.min = rangeWidth > 0 ? qMax(1, adjusted.max - rangeWidth) : qMax(1, min + delta);
         return true;
     }
-    return false;
+
+    int zone = current.kind == heartRateTarget::Zone ? current.zone
+                                                     : heartRateZoneForBpm((min + max) / 2, maxHeartRate, zoneLimits);
+    zone += delta;
+    if (zone < 1) {
+        // Below zone 1 HR control is turned off; the target is kept so that "+" brings it back.
+        adjusted.kind = heartRateTarget::Off;
+        return true;
+    }
+    adjusted.kind = heartRateTarget::Zone;
+    adjusted.zone = qMin(5, zone);
+    adjusted.min = 0;
+    adjusted.max = 0;
+    return true;
+}
+
+// Speed change of one PID HR step on a treadmill: the stored setting when it is finite and from 0.1 to 1 km/h
+// (the range of its settings field), otherwise the previous fixed 0.2 km/h.
+double trainprogram::pidHrSpeedStep(double stored) {
+    const double fallback = 0.2;
+    if (!qIsFinite(stored) || stored < 0.1 || stored > 1.0)
+        return fallback;
+    return stored;
+}
+
+heartRateTarget trainprogram::resumedHeartRateTarget(const heartRateTarget &off) {
+    heartRateTarget target = off;
+    if (off.zone > 0) {
+        target.kind = heartRateTarget::Zone;
+    } else if (off.min > 0 && off.max > 0) {
+        target.kind = heartRateTarget::Range;
+    } else {
+        target.kind = heartRateTarget::Zone;
+        target.zone = 1;
+    }
+    return target;
 }
 
 bool trainprogram::adjustPowerOffsetForTrainingProgram(int32_t delta) {
@@ -1738,14 +1942,7 @@ void trainprogram::goToPreviousRow() {
     applyCurrentStepSettings();
 }
 
-int trainprogram::currentLogicalStep() const {
-    int step = 0;
-    for (int i = 0; i <= (int)currentStep && i < rows.count(); i++) {
-        if (rows.at(i).rampElapsed == QTime(0, 0, 0))
-            step++;
-    }
-    return step;
-}
+int trainprogram::currentLogicalStep() const { return logicalStepOf(rows, currentStep); }
 
 int trainprogram::totalLogicalSteps() const {
     int total = 0;
@@ -1777,6 +1974,7 @@ void trainprogram::restart() {
     offset = 0;
     currentStep = 0;
     currentTimerJitter = 0;
+    heartRateOverrideStep = -1;
     shownTextEvents.clear();  // Reset shown text events when restarting
     started = true;
 }

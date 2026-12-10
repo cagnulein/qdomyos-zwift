@@ -1460,9 +1460,16 @@ public:
     void ten_hz();
     void checkClipboardForWorkout();
     double heartRateMax();
-    bool heartRateTargetRange(int &min, int &max);
+    void heartRateZoneLimits(double zoneLimits[4]);
+    heartRateTarget currentHeartRateTarget();
+    heartRateTargetInput currentHeartRateTargetInput();
+    bool heartRateTargetRange(const heartRateTarget &target, int &min, int &max);
+    void setHeartRateTarget(const heartRateTarget &target);
     void adjustTargetHeartRate(int delta);
-    void updateTargetHeartRateTile();
+    void adjustHeartRateZone(int delta);
+    void adjustHeartRateTarget(bool zoneTile, int delta);
+    void resumeHeartRateControl();
+    void updateHeartRateTargetTiles();
     bool adjustTreadmillPidHeartRate(bool increaseLoad, double minSpeed, double maxSpeed,
                                      const QString &reason);
     void backup();

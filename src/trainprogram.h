@@ -90,6 +90,34 @@ class trainrow {
     QString toString() const;
 };
 
+// Heart-rate target used by the PID HR loop and shown by the PID HR and Target HR tiles.
+struct heartRateTarget {
+    enum Kind { None, Off, Zone, Range };
+    Kind kind = None;
+    int zone = 0;
+    int min = 0;
+    int max = 0;
+    // The target belongs to the current step: its looptimehr and speed/resistance limits apply.
+    bool fromTrainProgram = false;
+    // Set with + or - on the HR tiles for the current step of a workout.
+    bool manual = false;
+};
+
+struct heartRateTargetInput {
+    bool programActive = false; // a started, non-empty program that matches the device
+    int stepZone = -1;          // zonehr of the current step, -1 if not set
+    int stepMin = -1;           // hrmin of the current step
+    int stepMax = -1;           // hrmax of the current step
+    int inheritedZone = -1;     // zonehr of the last earlier step that set one, -1 if none
+    bool programHasHeartRateTargets = false; // some row sets zonehr or hrmin/hrmax (not a GPX route or Peloton class)
+    bool hasStepOverride = false;
+    heartRateTarget stepOverride; // manual change from the tiles for the current logical step
+    QString settingsZone = QStringLiteral("Disabled");
+    int settingsMin = 0;
+    int settingsMax = 0;
+    bool settingsOff = false;   // HR control turned off below zone 1 in a free ride
+};
+
 class trainprogram : public QObject {
     Q_OBJECT
 
@@ -132,8 +160,23 @@ class trainprogram : public QObject {
     int32_t powerOffsetForTrainingProgram() const { return trainingProgramPowerOffset; }
     bool adjustResistanceOffsetForTrainingProgram(int32_t delta);
     int32_t resistanceOffsetForTrainingProgram() const { return trainingProgramResistanceOffset; }
-    bool overrideZoneHRForCurrentRow(uint8_t zone);
-    bool overrideHeartRateTargetForCurrentRow(int min, int max);
+    static heartRateTarget resolveHeartRateTarget(const heartRateTargetInput &in);
+    static bool heartRateTargetFromProgram(const heartRateTargetInput &in);
+    static bool hasHeartRateTargets(const QList<trainrow> &rows);
+    bool hasHeartRateTargets() const;
+    static bool heartRateZoneRange(int zone, double maxHeartRate, const double zoneLimits[4], int &min, int &max);
+    static int heartRateZoneForBpm(int bpm, double maxHeartRate, const double zoneLimits[4]);
+    static bool adjustedHeartRateTarget(const heartRateTarget &current, bool zoneTile, int delta, double maxHeartRate,
+                                        const double zoneLimits[4], double recoveryZoneLimit,
+                                        heartRateTarget &adjusted, int rangeWidth = 0);
+    static double pidHrSpeedStep(double stored);
+    static heartRateTarget resumedHeartRateTarget(const heartRateTarget &off);
+    static int inheritedHeartRateZone(const QList<trainrow> &rows, int currentStep);
+    static int logicalStepOf(const QList<trainrow> &rows, int step);
+    bool heartRateProgramActive() const;
+    int inheritedHeartRateZone() const;
+    bool heartRateOverride(heartRateTarget &target);
+    bool setHeartRateOverride(const heartRateTarget &target);
     bool advanceLapButtonStep();
     static int firstBlockingLapButtonRow(const QList<trainrow> &rows, int currentStep, int candidateStep);
     static int firstBlockingTransitionRow(const QList<trainrow> &rows, int currentStep, int candidateStep);
@@ -236,6 +279,8 @@ private slots:
     int32_t trainingProgramResistanceOffset = 0;
     int lastLapButtonToastStep = -1;
     int lastLapButtonToastTick = -30;
+    int heartRateOverrideStep = -1; // logical step the manual HR change belongs to
+    heartRateTarget heartRateOverrideTarget;
     
     int64_t currentTimerJitter = 0;
     QDateTime lastSchedulerCall = QDateTime::currentDateTime();
