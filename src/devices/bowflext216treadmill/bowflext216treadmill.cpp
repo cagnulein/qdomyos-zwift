@@ -199,16 +199,6 @@ void bowflext216treadmill::characteristicChanged(const QLowEnergyCharacteristic 
     else if ((newValue.length() != 12) && bowflex_t8j == true)
         return;
 
-    if(bowflex_T128 && characteristic.uuid() != QBluetoothUuid(QStringLiteral("a46a4a80-9803-11e3-8f3c-0002a5d5c51b"))) {
-        double incline = GetInclinationFromPacket(value);
-        qDebug() << QStringLiteral("Current incline: ") << incline;
-        if (Inclination.value() != incline) {
-            emit inclinationChanged(0.0, incline);
-        }
-        Inclination = incline;
-        return;
-    }
-
     if ((bowflex_t6 == true || bowflex_T128 == true) && characteristic.uuid() != QBluetoothUuid(QStringLiteral("a46a4a80-9803-11e3-8f3c-0002a5d5c51b")))
         return;
 
@@ -228,7 +218,7 @@ void bowflext216treadmill::characteristicChanged(const QLowEnergyCharacteristic 
         }
     }
     emit debug(QStringLiteral("Current speed: ") + QString::number(speed));
-    // emit debug(QStringLiteral("Current incline: ") + QString::number(incline));
+    emit debug(QStringLiteral("Current incline: ") + QString::number(incline));
     // emit debug(QStringLiteral("Current KCal: ") + QString::number(kcal));
     // debug("Current Distance: " + QString::number(distance));
 
@@ -237,12 +227,10 @@ void bowflext216treadmill::characteristicChanged(const QLowEnergyCharacteristic 
     }
     Speed = speed;
 
-    if(bowflex_T128 == false) {
-        if (Inclination.value() != incline) {
-            emit inclinationChanged(0.0, incline);
-        }
-        Inclination = incline;
+    if (Inclination.value() != incline) {
+        emit inclinationChanged(0.0, incline);
     }
+    Inclination = incline;
 
     // KCal = kcal;
     // Distance = distance;
@@ -311,24 +299,23 @@ double bowflext216treadmill::GetDistanceFromPacket(const QByteArray &packet) {
 }
 
 double bowflext216treadmill::GetInclinationFromPacket(const QByteArray &packet) {
-    if (bowflex_T128) {
-        uint16_t convertedData = packet.at(7);
-        double data = convertedData;
-
-        return data;
+    if (bowflex_T128 || bowflex_t6) {
+        // T128 and T6: [6] is the incline tag (0x62), [7] the incline as a signed byte
+        if ((uint8_t)packet.at(6) == 0x62) {
+            return (double)((int8_t)packet.at(7));
+        }
+        return Inclination.value();
     }
     if (bowflex_t8j) {
         uint16_t convertedData = packet.at(6);
         double data = convertedData;
 
         return data;
-    } else if (bowflex_t6 == false) {
+    } else {
         uint16_t convertedData = packet.at(4);
         double data = convertedData;
 
         return data;
-    } else {
-        return 0;
     }
 }
 
