@@ -9190,6 +9190,10 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
         <translation>走行するには、画面タイル表示設定で「目標パワー（W）」タイルをオンにし、メイン画面の「目標パワー(W)」タイルの + を押してください。</translation>
     </message>
     <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>トレーニングが一時停止中または停止中の場合は、先に「スタート」を押してください。</translation>
+    </message>
+    <message>
         <source>Fake Treadmill</source>
         <translation>仮想トレッドミルのシミュレート</translation>
     </message>

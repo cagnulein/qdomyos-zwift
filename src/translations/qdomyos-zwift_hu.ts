@@ -8525,6 +8525,10 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
         <translation>A tekeréshez kapcsolja be a Célteljesítmény csempét a Csempék beállításaiban, majd nyomja meg a + gombot a főképernyő Céltelj.(W) csempéjén.</translation>
     </message>
     <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>Ha az edzés szüneteltetve van vagy leállt, előbb nyomja meg az Indítás gombot.</translation>
+    </message>
+    <message>
         <source>Fake Treadmill</source>
         <translation>Szimulált futópad</translation>
     </message>

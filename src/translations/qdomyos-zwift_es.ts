@@ -9158,6 +9158,10 @@ Predeterminado: A = -0.96, B = 1.33</translation>
         <translation>Para pedalear, activa el mosaico Potencia objetivo en Opciones de mosaicos y pulsa + en el mosaico Potencia obj.(W) de la pantalla principal.</translation>
     </message>
     <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>Si el entrenamiento está en pausa o detenido, pulsa primero Empezar.</translation>
+    </message>
+    <message>
         <source>Fake Treadmill</source>
         <translation>Cinta de correr falsa</translation>
     </message>

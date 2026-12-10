@@ -8280,7 +8280,11 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
-        <translation>Pentru a pedala, activați panoul Target Power din Opțiuni panouri și apăsați + pe panoul T.Power(W) de pe ecranul principal.</translation>
+        <translation>Pentru a pedala, activează panoul Target Power din Opțiuni panouri și apasă + pe panoul T.Power(W) de pe ecranul principal.</translation>
+    </message>
+    <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>Dacă antrenamentul este în pauză sau oprit, apasă mai întâi Start.</translation>
     </message>
     <message>
         <source>Fake Treadmill</source>
@@ -8292,7 +8296,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>To move, press + on the Speed tile on the main screen.</source>
-        <translation>Pentru a vă deplasa, apăsați + pe panoul Speed de pe ecranul principal.</translation>
+        <translation>Pentru a te deplasa, apasă + pe panoul Speed de pe ecranul principal.</translation>
     </message>
     <message>
         <source>Use Apple Watch Cadence for Fake Treadmill Speed</source>
@@ -8324,7 +8328,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
-        <translation>Pentru a vâsli, activați panoul Target Power din Opțiuni panouri și apăsați + pe panoul T.Power(W) de pe ecranul principal.</translation>
+        <translation>Pentru a vâsli, activează panoul Target Power din Opțiuni panouri și apasă + pe panoul T.Power(W) de pe ecranul principal.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>

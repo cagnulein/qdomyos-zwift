@@ -8283,6 +8283,10 @@ Default: A = -0.96, B = 1.33</source>
         <translation>要騎乘，請在「資訊磚選項」中開啟 Target Power 資訊磚，然後在主畫面的 T.Power(W) 資訊磚上按 +。</translation>
     </message>
     <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>如果訓練已暫停或停止，請先按 Start。</translation>
+    </message>
+    <message>
         <source>Fake Treadmill</source>
         <translation type="unfinished"></translation>
     </message>

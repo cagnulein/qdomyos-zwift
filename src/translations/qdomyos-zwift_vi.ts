@@ -8283,6 +8283,10 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Để đạp, hãy bật ô Target Power trong Tùy chọn các ô rồi nhấn + trên ô T.Power(W) ở màn hình chính.</translation>
     </message>
     <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>Nếu buổi tập đang tạm dừng hoặc đã dừng, hãy nhấn Start trước.</translation>
+    </message>
+    <message>
         <source>Fake Treadmill</source>
         <translation type="unfinished"></translation>
     </message>

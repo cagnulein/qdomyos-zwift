@@ -8283,6 +8283,10 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Polkeaksesi ota Target Power -ruutu käyttöön Ruutujen asetuksissa ja paina + aloitusnäytön T.Power(W)-ruudussa.</translation>
     </message>
     <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>Jos harjoitus on keskeytetty tai pysäytetty, paina ensin Start.</translation>
+    </message>
+    <message>
         <source>Fake Treadmill</source>
         <translation type="unfinished"></translation>
     </message>

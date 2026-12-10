@@ -8283,6 +8283,10 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Untuk bersepeda, aktifkan ubin Target Power di Opsi ubin lalu tekan + pada ubin T.Power(W) di layar utama.</translation>
     </message>
     <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>Jika latihan dijeda atau dihentikan, tekan Start terlebih dahulu.</translation>
+    </message>
+    <message>
         <source>Fake Treadmill</source>
         <translation type="unfinished"></translation>
     </message>

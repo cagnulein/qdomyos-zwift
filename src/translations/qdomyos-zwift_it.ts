@@ -9154,6 +9154,10 @@ Predefinito: A = -0.96, B = 1.33</translation>
         <translation>Per pedalare, attiva il riquadro Potenza target in Opzioni riquadri e premi + sul riquadro T.Potenza(W) nella schermata principale.</translation>
     </message>
     <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>Se l&apos;allenamento è in pausa o fermo, premi prima Inizia.</translation>
+    </message>
+    <message>
         <source>Fake Treadmill</source>
         <translation>Tapis roulant fittizio</translation>
     </message>

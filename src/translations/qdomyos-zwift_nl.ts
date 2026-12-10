@@ -8573,6 +8573,10 @@ Standaard: A = -0.96, B = 1.33</translation>
         <translation>Om te fietsen zet je de tegel ‘Doelvermogen’ aan in Tegelopties en druk je op + op de tegel ‘Doelvermogen (W)’ op het hoofdscherm.</translation>
     </message>
     <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>Staat de training op pauze of gestopt, druk dan eerst op ‘Start’.</translation>
+    </message>
+    <message>
         <source>Fake Treadmill</source>
         <translation>Gesimuleerde loopband</translation>
     </message>

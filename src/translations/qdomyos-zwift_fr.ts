@@ -9167,7 +9167,11 @@ Par défaut : A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
-        <translation>Pour rouler, activez la tuile « Puissance cible » dans Options des tuiles et appuyez sur + sur la tuile « Puissance C.(W) » de l’écran principal.</translation>
+        <translation>Pour rouler, activez la tuile « Puissance cible » dans Options des tuiles et appuyez sur + sur la tuile « Puissance C.(W) » de l&apos;écran principal.</translation>
+    </message>
+    <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>Si l&apos;entraînement est en pause ou arrêté, appuyez d&apos;abord sur « Démarrer ».</translation>
     </message>
     <message>
         <source>Fake Treadmill</source>
@@ -9179,7 +9183,7 @@ Par défaut : A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>To move, press + on the Speed tile on the main screen.</source>
-        <translation>Pour avancer, appuyez sur + sur la tuile « Vitesse » de l’écran principal.</translation>
+        <translation>Pour avancer, appuyez sur + sur la tuile « Vitesse » de l&apos;écran principal.</translation>
     </message>
     <message>
         <source>Use Apple Watch Cadence for Fake Treadmill Speed</source>
@@ -9211,7 +9215,7 @@ Par défaut : A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
-        <translation>Pour ramer, activez la tuile « Puissance cible » dans Options des tuiles et appuyez sur + sur la tuile « Puissance C.(W) » de l’écran principal.</translation>
+        <translation>Pour ramer, activez la tuile « Puissance cible » dans Options des tuiles et appuyez sur + sur la tuile « Puissance C.(W) » de l&apos;écran principal.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>

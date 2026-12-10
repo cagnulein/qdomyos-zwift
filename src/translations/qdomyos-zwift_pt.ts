@@ -9154,6 +9154,10 @@ Padrão: A = -0.96, B = 1.33</translation>
         <translation>Para pedalar, ligue o bloco Potência Alvo em Opções de Blocos e toque em + no bloco Potência alvo (W) da tela principal.</translation>
     </message>
     <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>Se o treino estiver em pausa ou parado, toque primeiro em Iniciar.</translation>
+    </message>
+    <message>
         <source>Fake Treadmill</source>
         <translation>Esteira simulada</translation>
     </message>

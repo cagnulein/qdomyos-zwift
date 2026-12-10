@@ -8283,6 +8283,10 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Para pedalar, ative o bloco Target Power em Opções dos blocos e toque em + no bloco T.Power(W) da tela principal.</translation>
     </message>
     <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>Se o treino estiver pausado ou parado, toque primeiro em Start.</translation>
+    </message>
+    <message>
         <source>Fake Treadmill</source>
         <translation type="unfinished"></translation>
     </message>

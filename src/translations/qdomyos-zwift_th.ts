@@ -8283,6 +8283,10 @@ Default: A = -0.96, B = 1.33</source>
         <translation>หากต้องการปั่น ให้เปิดไทล์ Target Power ในตัวเลือกไทล์ แล้วกด + บนไทล์ T.Power(W) ที่หน้าจอหลัก</translation>
     </message>
     <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>หากการออกกำลังกายหยุดชั่วคราวหรือหยุดอยู่ ให้กด Start ก่อน</translation>
+    </message>
+    <message>
         <source>Fake Treadmill</source>
         <translation type="unfinished"></translation>
     </message>

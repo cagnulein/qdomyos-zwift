@@ -8283,6 +8283,10 @@ Default: A = -0.96, B = 1.33</source>
         <translation>चलाने के लिए, टाइल विकल्प में Target Power टाइल चालू करें और मुख्य स्क्रीन पर T.Power(W) टाइल पर + दबाएँ।</translation>
     </message>
     <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>यदि वर्कआउट रुका हुआ या बंद है, तो पहले Start दबाएँ।</translation>
+    </message>
+    <message>
         <source>Fake Treadmill</source>
         <translation type="unfinished"></translation>
     </message>

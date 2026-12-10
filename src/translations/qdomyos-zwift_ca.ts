@@ -8283,6 +8283,10 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Per pedalar, activa la rajola Target Power a Opcions de les rajoles i prem + a la rajola T.Power(W) de la pantalla principal.</translation>
     </message>
     <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>Si l&apos;entrenament està en pausa o aturat, prem primer Start.</translation>
+    </message>
+    <message>
         <source>Fake Treadmill</source>
         <translation type="unfinished"></translation>
     </message>

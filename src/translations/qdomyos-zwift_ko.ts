@@ -8573,6 +8573,10 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
         <translation>주행하려면 타일 옵션에서 목표 파워 타일을 켜고 메인 화면의 목표 파워(W) 타일에서 +를 누르세요.</translation>
     </message>
     <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>운동이 일시 정지되었거나 중지된 경우 먼저 시작을 누르세요.</translation>
+    </message>
+    <message>
         <source>Fake Treadmill</source>
         <translation>시뮬레이션 트레드밀</translation>
     </message>

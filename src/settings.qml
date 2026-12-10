@@ -21144,7 +21144,7 @@ import AndroidStatusBar 1.0
                     }
 
                     Label {
-                        text: qsTr("Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.") + " " + qsTr("To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.")
+                        text: qsTr("Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.") + " " + qsTr("To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.") + " " + qsTr("If the workout is paused or stopped, press Start first.")
                         font.bold: !window.ui.modern
                         font.italic: !window.ui.modern
                         font.pixelSize: window.fontHint
@@ -21173,7 +21173,7 @@ import AndroidStatusBar 1.0
                     }
 
                     Label {
-                        text: qsTr("Same as Fake Device but instead of simulating a bike it simulates a treadmill.") + " " + qsTr("To move, press + on the Speed tile on the main screen.")
+                        text: qsTr("Same as Fake Device but instead of simulating a bike it simulates a treadmill.") + " " + qsTr("To move, press + on the Speed tile on the main screen.") + " " + qsTr("If the workout is paused or stopped, press Start first.")
                         font.bold: !window.ui.modern
                         font.italic: !window.ui.modern
                         font.pixelSize: window.fontHint
@@ -21259,7 +21259,7 @@ import AndroidStatusBar 1.0
                     }
 
                     Label {
-                        text: qsTr("Same as Fake Device but instead of simulating a bike it simulates a rower.") + " " + qsTr("To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.")
+                        text: qsTr("Same as Fake Device but instead of simulating a bike it simulates a rower.") + " " + qsTr("To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.") + " " + qsTr("If the workout is paused or stopped, press Start first.")
                         font.bold: !window.ui.modern
                         font.italic: !window.ui.modern
                         font.pixelSize: window.fontHint

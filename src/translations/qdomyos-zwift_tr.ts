@@ -8570,7 +8570,11 @@ Varsayılan: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
-        <translation>Sürmek için Kutucuk seçenekleri&apos;nde Hedef güç kutucuğunu açın ve ana ekrandaki Hedef güç (W) kutucuğunda + düğmesine basın.</translation>
+        <translation>Pedal çevirmek için Kutucuk seçenekleri&apos;nde Hedef güç kutucuğunu açın ve ana ekrandaki Hedef güç (W) kutucuğunda + düğmesine basın.</translation>
+    </message>
+    <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>Antrenman duraklatıldıysa veya durdurulduysa önce Başlat&apos;a basın.</translation>
     </message>
     <message>
         <source>Fake Treadmill</source>

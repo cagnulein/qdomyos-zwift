@@ -8573,6 +8573,10 @@ Výchozí: A = -0.96, B = 1.33</translation>
         <translation>Pro jízdu zapněte dlaždici Cílový výkon v Možnostech dlaždic a stiskněte + na dlaždici Cíl. výkon (W) na hlavní obrazovce.</translation>
     </message>
     <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>Pokud je trénink pozastavený nebo zastavený, nejprve stiskněte Start.</translation>
+    </message>
+    <message>
         <source>Fake Treadmill</source>
         <translation>Simulovaný běžecký pás</translation>
     </message>

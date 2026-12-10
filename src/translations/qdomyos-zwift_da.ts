@@ -8525,6 +8525,10 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>For at køre skal du slå feltet Måleffekt til under Indstillinger for felter og trykke på + på feltet Måleffekt (W) på hovedskærmen.</translation>
     </message>
     <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>Hvis træningen er sat på pause eller stoppet, skal du først trykke på Start.</translation>
+    </message>
+    <message>
         <source>Fake Treadmill</source>
         <translation>Simuleret løbebånd</translation>
     </message>

@@ -9150,6 +9150,10 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Zum Fahren schalten Sie in den Kacheloptionen die Kachel „Zielleistung“ ein und drücken auf dem Hauptbildschirm + auf der Kachel „Ziel-Leistung(W)“.</translation>
     </message>
     <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>Ist das Training pausiert oder gestoppt, drücken Sie zuerst „Start“.</translation>
+    </message>
+    <message>
         <source>Fake Treadmill</source>
         <translation>Fake Laufband</translation>
     </message>

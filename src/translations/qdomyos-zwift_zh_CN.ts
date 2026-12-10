@@ -9114,6 +9114,10 @@ Default: A = -0.96, B = 1.33</source>
         <translation>要骑行，请在“卡片选项”中开启“目标功率”卡片，然后在主屏幕的“目标功率 (W)”卡片上按 +。</translation>
     </message>
     <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>如果训练已暂停或停止，请先按“开始”。</translation>
+    </message>
+    <message>
         <source>Fake Treadmill</source>
         <translation>模拟跑步机</translation>
     </message>

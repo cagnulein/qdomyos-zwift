@@ -9134,6 +9134,10 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Чтобы поехать, включите плитку «Целевая мощность» в «Параметрах плиток» и нажмите + на плитке «Ц.мощн. (Вт)» на главном экране.</translation>
     </message>
     <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>Если тренировка на паузе или остановлена, сначала нажмите «Старт».</translation>
+    </message>
+    <message>
         <source>Fake Treadmill</source>
         <translation>Фиктивная беговая дорожка</translation>
     </message>
@@ -9143,7 +9147,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>To move, press + on the Speed tile on the main screen.</source>
-        <translation>Чтобы поехать, нажмите + на плитке «Скорость» на главном экране.</translation>
+        <translation>Чтобы запустить полотно, нажмите + на плитке «Скорость» на главном экране.</translation>
     </message>
     <message>
         <source>Use Apple Watch Cadence for Fake Treadmill Speed</source>

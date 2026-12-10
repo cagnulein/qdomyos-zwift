@@ -8525,6 +8525,10 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>För att cykla slår du på panelen Måleffekt under Panelalternativ och trycker på + på panelen Måleffekt (W) på huvudskärmen.</translation>
     </message>
     <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>Om passet är pausat eller stoppat trycker du först på Starta.</translation>
+    </message>
+    <message>
         <source>Fake Treadmill</source>
         <translation>Simulerat löpband</translation>
     </message>

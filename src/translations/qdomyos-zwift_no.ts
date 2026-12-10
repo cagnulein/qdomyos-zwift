@@ -8525,6 +8525,10 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>For å sykle slår du på flisen Måleffekt under Flisalternativer og trykker på + på flisen Måleffekt (W) på hovedskjermen.</translation>
     </message>
     <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>Hvis økten er satt på pause eller stoppet, trykker du først på Start.</translation>
+    </message>
+    <message>
         <source>Fake Treadmill</source>
         <translation>Simulert tredemølle</translation>
     </message>

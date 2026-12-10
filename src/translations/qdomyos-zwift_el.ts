@@ -8283,6 +8283,10 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Για ποδηλασία, ενεργοποιήστε το πλακίδιο Target Power στις Επιλογές πλακιδίων και πατήστε + στο πλακίδιο T.Power(W) της κύριας οθόνης.</translation>
     </message>
     <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>Αν η προπόνηση είναι σε παύση ή σταματημένη, πατήστε πρώτα Start.</translation>
+    </message>
+    <message>
         <source>Fake Treadmill</source>
         <translation type="unfinished"></translation>
     </message>

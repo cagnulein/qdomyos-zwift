@@ -8573,6 +8573,10 @@ Domyślnie: A = -0.96, B = 1.33</translation>
         <translation>Aby jechać, włącz kafelek „Docelowa moc” w Opcjach kafelków i naciśnij + na kafelku „Doc. moc (W)” na ekranie głównym.</translation>
     </message>
     <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>Jeśli trening jest wstrzymany lub zatrzymany, najpierw naciśnij „Start”.</translation>
+    </message>
+    <message>
         <source>Fake Treadmill</source>
         <translation>Symulowana bieżnia</translation>
     </message>
