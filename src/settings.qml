@@ -9041,7 +9041,7 @@ import AndroidStatusBar 1.0
                             horizontalAlignment: Text.AlignRight
                             Layout.fillHeight: false
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onAccepted: if (valid) { settings.floating_width_v2 = value; rootItem.floatingSettingChanged("floating_width_v2", value) }
+                            onAccepted: if (valid && dirty) { settings.floating_width_v2 = value; rootItem.floatingSettingChanged("floating_width_v2", value) }
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
                         }
                         UiButton {
@@ -9085,7 +9085,7 @@ import AndroidStatusBar 1.0
                             horizontalAlignment: Text.AlignRight
                             Layout.fillHeight: false
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onAccepted: if (valid) { settings.floating_height_v2 = value; rootItem.floatingSettingChanged("floating_height_v2", value) }
+                            onAccepted: if (valid && dirty) { settings.floating_height_v2 = value; rootItem.floatingSettingChanged("floating_height_v2", value) }
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
                         }
                         UiButton {
@@ -9128,7 +9128,7 @@ import AndroidStatusBar 1.0
                             horizontalAlignment: Text.AlignRight
                             Layout.fillHeight: false
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onAccepted: if (valid) { settings.floating_transparency = value; rootItem.floatingSettingChanged("floating_transparency", value) }
+                            onAccepted: if (valid && dirty) { settings.floating_transparency = value; rootItem.floatingSettingChanged("floating_transparency", value) }
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
                         }
                         UiButton {
