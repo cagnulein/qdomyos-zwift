@@ -2280,6 +2280,7 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                         b.name().toUpper().startsWith(QStringLiteral("OF_SNIPE_")) || // Snipe walking pad (Yesoul W2T series)
                         b.name().toUpper().startsWith(QStringLiteral("SPERAX_F1")) || // Sperax F1 walking pad (FTMS in the Yesoul app)
                         b.name().toUpper().startsWith(QStringLiteral("YPOO-MINI PRO-")) ||
+                        b.name().toUpper() == QStringLiteral("R-Q004") ||                                   // RENPHO Smart Treadmill (FTMS + unlock)
                         b.name().toUpper().startsWith(QStringLiteral("BFX_T")) ||
                         (b.name().toUpper().startsWith("3G PRO ")) ||
                         (b.name().toUpper().startsWith("3G ELITE ")) ||
