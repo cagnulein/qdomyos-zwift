@@ -283,9 +283,7 @@ extension WorkoutTracking: WorkoutTrackingProtocol {
         WorkoutTracking.sessionStartDate = Date()
         WorkoutTracking.lastDateMetric = WorkoutTracking.sessionStartDate
         WorkoutTracking.stepsOnlyMode = WorkoutTracking.healthStore.authorizationStatus(for: .workoutType()) == .sharingDenied
-        if WorkoutTracking.stepsOnlyMode {
-            WorkoutTracking.steps = 0
-        }
+        WorkoutTracking.steps = 0
         // Reset flights climbed, elevation gain and previous distance for new workout
         WorkoutTracking.flightsClimbed = 0
         WorkoutTracking.elevationGain = 0
@@ -538,7 +536,6 @@ extension WorkoutTracking: WorkoutTrackingProtocol {
         }
 
         let Speed = speed / 100
-        let previousSteps = WorkoutTracking.steps
 
         WorkoutTracking.kcal = kcal
         WorkoutTracking.totalKcal = totalKcal
@@ -705,20 +702,7 @@ extension WorkoutTracking: WorkoutTrackingProtocol {
                     }
                 }
                 
-                let stepDelta = max(0, steps - previousSteps)
-                if stepDelta > 0,
-                   let stepType = HKQuantityType.quantityType(forIdentifier: .stepCount) {
-                    let stepQuantity = HKQuantity(unit: HKUnit.count(), doubleValue: stepDelta)
-                    let stepSample = HKQuantitySample(type: stepType,
-                                                      quantity: stepQuantity,
-                                                      start: WorkoutTracking.lastDateMetric,
-                                                      end: Date())
-                    WorkoutTracking.workoutBuilder.add([stepSample]) { (success, error) in
-                        if let error = error {
-                            SwiftDebug.qtDebug("WorkoutTracking: " + error.localizedDescription)
-                        }
-                    }
-                }
+                // Steps are saved once as the workout total in stopWorkOut().
             } else {
                 // Fallback on earlier versions
             }
