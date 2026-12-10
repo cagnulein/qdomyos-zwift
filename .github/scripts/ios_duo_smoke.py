@@ -232,11 +232,17 @@ def test_look(look, modern):
         # Verify the exact booted device separately from the display service.
         # The first display query can hang while CoreDevice registers a new
         # simulator; enable the UUID shortcut only after independent identity.
-        devices = json.loads(sim("list", "devices", "booted", "-j"))
-        matches = [device for group in devices["devices"].values()
-                   for device in group if device.get("udid") == UDID]
-        if len(matches) != 1 or matches[0].get("state") != "Booted" or "Duo" not in matches[0].get("name", ""):
-            raise RuntimeError(f"booted Duo identity not verified: {matches}")
+        # bootstatus above verifies the exact UUID is booted. Read its own
+        # CoreSimulator metadata instead of enumerating all booted devices,
+        # which can deadlock after the preceding look is deleted.
+        metadata_path = Path.home() / "Library/Developer/CoreSimulator/Devices" / UDID / "device.plist"
+        with metadata_path.open("rb") as file:
+            metadata = plistlib.load(file)
+        (look_dir / "device-identity.json").write_text(json.dumps(metadata, default=str, indent=2))
+        if (str(metadata.get("UDID", "")).upper() != UDID.upper()
+                or metadata.get("deviceType") != "com.apple.CoreSimulator.SimDeviceType.iPhone-Duo"
+                or metadata.get("runtime") != "com.apple.CoreSimulator.SimRuntime.iOS-27-1"):
+            raise RuntimeError(f"booted Duo identity not verified: {metadata}")
         os.environ["QZ_VERIFIED_DUO_UDID"] = UDID
         # The state command still validates real hinge and active display.
         json.loads(duo("state"))
