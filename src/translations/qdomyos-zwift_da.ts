@@ -7769,6 +7769,14 @@ Indtast den herunder:</translation>
         <translation>Kun Android: højden på det flydende vindue i dp (tæthedsuafhængige pixels). Standard: 210.</translation>
     </message>
     <message>
+        <source>Android Live Update Metric (treadmill):</source>
+        <translation>Live Update-måling for løbebånd (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of the one above. Default is Odometer.</source>
+        <translation>Android 16 og nyere: på et løbebånd vises denne måling i chippen i statuslinjen i stedet for den ovenfor. Standard er samlet distance.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation>Strava-mærke for løbebånd</translation>
     </message>

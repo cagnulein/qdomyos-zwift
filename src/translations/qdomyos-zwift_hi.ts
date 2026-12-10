@@ -7543,6 +7543,14 @@ Please enter it below:</source>
         <translation>केवल Android: फ़्लोटिंग विंडो की ऊँचाई dp (घनत्व-स्वतंत्र पिक्सेल) में। डिफ़ॉल्ट: 210।</translation>
     </message>
     <message>
+        <source>Android Live Update Metric (treadmill):</source>
+        <translation>ट्रेडमिल के लिए Live Update मीट्रिक (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of the one above. Default is Odometer.</source>
+        <translation>Android 16 और नए: ट्रेडमिल पर स्टेटस बार की चिप ऊपर वाले मीट्रिक की जगह यह मीट्रिक दिखाती है। डिफ़ॉल्ट: कुल दूरी।</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation type="unfinished"></translation>
     </message>

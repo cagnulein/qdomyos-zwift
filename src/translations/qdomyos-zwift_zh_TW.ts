@@ -7543,6 +7543,14 @@ Please enter it below:</source>
         <translation>僅限 Android：浮動視窗的高度，單位為 dp（與密度無關的像素）。預設值為 210。</translation>
     </message>
     <message>
+        <source>Android Live Update Metric (treadmill):</source>
+        <translation>跑步機的 Live Update 指標 (Android)：</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of the one above. Default is Odometer.</source>
+        <translation>Android 16 及更新版本：在跑步機上，狀態列膠囊顯示此指標，而不是上面的指標。預設為總里程。</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation type="unfinished"></translation>
     </message>

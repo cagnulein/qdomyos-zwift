@@ -7817,6 +7817,14 @@ Please enter it below:</source>
         <translation>Android 전용: 플로팅 창의 높이(dp, 밀도 독립 픽셀)입니다. 기본값: 210.</translation>
     </message>
     <message>
+        <source>Android Live Update Metric (treadmill):</source>
+        <translation>트레드밀 Live Update 지표 (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of the one above. Default is Odometer.</source>
+        <translation>Android 16 이상: 트레드밀에서는 상태 표시줄 칩에 위 지표 대신 이 지표가 표시됩니다. 기본값은 총 거리입니다.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation>Strava 트레드밀 태그</translation>
     </message>

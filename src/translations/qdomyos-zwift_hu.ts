@@ -7769,6 +7769,14 @@ Please enter it below:</source>
         <translation>Csak Android: a lebegő ablak magassága dp-ben (sűrűségfüggetlen képpont). Alapértelmezett: 210.</translation>
     </message>
     <message>
+        <source>Android Live Update Metric (treadmill):</source>
+        <translation>Live Update mérőszám futópadhoz (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of the one above. Default is Odometer.</source>
+        <translation>Android 16 és újabb: futópadon az állapotsor chipje ezt a mérőszámot mutatja a fenti helyett. Alapértelmezés: össztáv.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation>Strava-címke futópadhoz</translation>
     </message>

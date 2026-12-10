@@ -7543,6 +7543,14 @@ Please enter it below:</source>
         <translation>Doar Android: înălțimea ferestrei flotante în dp (pixeli independenți de densitate). Implicit: 210.</translation>
     </message>
     <message>
+        <source>Android Live Update Metric (treadmill):</source>
+        <translation>Metrică Live Update pentru bandă de alergare (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of the one above. Default is Odometer.</source>
+        <translation>Android 16 și versiunile ulterioare: pe o bandă de alergare, cipul din bara de stare afișează această metrică în locul celei de mai sus. Implicit: distanța totală.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation type="unfinished"></translation>
     </message>

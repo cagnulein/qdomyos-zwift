@@ -6990,6 +6990,14 @@ Autoriser QZ à modifier cette valeur ?
         <translation>Android uniquement : hauteur de la fenêtre flottante en dp (pixels indépendants de la densité). La valeur par défaut est 210.</translation>
     </message>
     <message>
+        <source>Android Live Update Metric (treadmill):</source>
+        <translation>Métrique Live Update pour tapis de course (Android) :</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of the one above. Default is Odometer.</source>
+        <translation>Android 16 et versions ultérieures : sur un tapis de course, la puce de la barre d&apos;état affiche cette métrique au lieu de celle ci-dessus. Par défaut : odomètre.</translation>
+    </message>
+    <message>
         <source>Minimum speed for Peloton walking sessions. Set to 0 to disable. Applied to all speed targets in walking workouts.</source>
         <translation>Vitesse minimale pour les séances de marche Peloton. Régler sur 0 pour désactiver. Appliqué à tous les objectifs de vitesse dans les entraînements de marche.</translation>
     </message>

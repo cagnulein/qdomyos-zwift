@@ -8754,6 +8754,14 @@ Padrão: A = -0.96, B = 1.33</translation>
         <translation>Apenas Android: altura da janela flutuante em dp (pixels independentes de densidade). O padrão é 210.</translation>
     </message>
     <message>
+        <source>Android Live Update Metric (treadmill):</source>
+        <translation>Métrica do Live Update para passadeira (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of the one above. Default is Odometer.</source>
+        <translation>Android 16 e posterior: numa passadeira, o chip da barra de estado mostra esta métrica em vez da anterior. Predefinição: odômetro.</translation>
+    </message>
+    <message>
         <source>Manual</source>
         <translation>Manual</translation>
     </message>

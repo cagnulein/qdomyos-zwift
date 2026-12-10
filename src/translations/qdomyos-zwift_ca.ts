@@ -7543,6 +7543,14 @@ Please enter it below:</source>
         <translation>Només Android: alçada de la finestra flotant en dp (píxels independents de la densitat). Per defecte: 210.</translation>
     </message>
     <message>
+        <source>Android Live Update Metric (treadmill):</source>
+        <translation>Mètrica del Live Update per a la cinta (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of the one above. Default is Odometer.</source>
+        <translation>Android 16 i posteriors: en una cinta de córrer, el xip de la barra d&apos;estat mostra aquesta mètrica en lloc de l&apos;anterior. Per defecte, la distància total.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation type="unfinished"></translation>
     </message>

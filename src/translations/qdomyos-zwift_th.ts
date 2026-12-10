@@ -7543,6 +7543,14 @@ Please enter it below:</source>
         <translation>เฉพาะ Android: ความสูงของหน้าต่างลอย หน่วยเป็น dp (พิกเซลที่ไม่ขึ้นกับความหนาแน่น) ค่าเริ่มต้น: 210</translation>
     </message>
     <message>
+        <source>Android Live Update Metric (treadmill):</source>
+        <translation>ค่าที่แสดงใน Live Update สำหรับลู่วิ่ง (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of the one above. Default is Odometer.</source>
+        <translation>Android 16 ขึ้นไป: บนลู่วิ่ง ชิปบนแถบสถานะจะแสดงค่านี้แทนค่าด้านบน ค่าเริ่มต้นคือระยะทางรวม</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation type="unfinished"></translation>
     </message>

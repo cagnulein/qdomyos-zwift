@@ -8750,6 +8750,14 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Nur Android: Höhe des Floating-Fensters in dp (dichteunabhängige Pixel). Standard ist 210.</translation>
     </message>
     <message>
+        <source>Android Live Update Metric (treadmill):</source>
+        <translation>Android Live Update-Metrik (Laufband):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of the one above. Default is Odometer.</source>
+        <translation>Android 16 und neuer: Auf einem Laufband zeigt der Chip in der Statusleiste diese Metrik statt der obigen. Standard ist der Kilometerzähler.</translation>
+    </message>
+    <message>
         <source>Manual</source>
         <translation>Manuell</translation>
     </message>
