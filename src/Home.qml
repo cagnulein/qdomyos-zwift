@@ -130,6 +130,7 @@ HomeForm {
     Connections {
         target: rootItem
         onTrainingProgramIntervalSoundRequested: trainingProgramSegmentSound.play()
+        onWorkoutSummaryRequested: show_stop_summary()
     }
 
     UiMessageDialog {

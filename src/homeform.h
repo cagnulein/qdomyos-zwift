@@ -1739,6 +1739,7 @@ public:
     void startRequestedChanged(bool value);
     void stopRequestedChanged(bool value);
     void trainingProgramIntervalSoundRequested();
+    void workoutSummaryRequested();
 
     void previewWorkoutPointsChanged(int value);
     void previewWorkoutDescriptionChanged(QString value);

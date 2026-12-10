@@ -1,0 +1,94 @@
+#include <gtest/gtest.h>
+
+#include <QBluetoothAddress>
+#include <QDateTime>
+
+#include "Tools/testsettings.h"
+#include "devices/horizontreadmill/horizontreadmill.h"
+#include "trainprogram.h"
+
+class HorizonTrainingProgramTestAccess {
+  public:
+    static void queueMovement(horizontreadmill &device) {
+        device.requestSpeed = 8.0;
+        device.requestInclination = 4.0;
+        device.targetWatts = 180.0;
+    }
+
+    static void waitForSpeed(horizontreadmill &device) {
+        device.fit3000ExpectedSpeed = 6.0;
+        device.fit3000Deadline = QDateTime::currentMSecsSinceEpoch() + 60000;
+    }
+
+    static double pendingSpeed(const horizontreadmill &device) { return device.requestSpeed; }
+    static double pendingIncline(const horizontreadmill &device) { return device.requestInclination; }
+    static double expectedSpeed(const horizontreadmill &device) { return device.fit3000ExpectedSpeed; }
+    static qint64 deadline(const horizontreadmill &device) { return device.fit3000Deadline; }
+    static bool hasNewRow(const horizontreadmill &device) { return device.fit3000NewProgramRowPending; }
+    static double targetWatts(const horizontreadmill &device) { return device.targetWatts; }
+    static bool hasPendingStop(const horizontreadmill &device) { return device.requestStop != -1; }
+    static bool hasPendingPause(const horizontreadmill &device) { return device.requestPause != -1; }
+};
+
+namespace {
+using Access = HorizonTrainingProgramTestAccess;
+
+class HorizonTrainingProgramTest : public ::testing::Test {
+  protected:
+    TestSettings settings{QStringLiteral("QZTests"), QStringLiteral("HorizonTrainingProgram")};
+    horizontreadmill device{false, false};
+
+    void SetUp() override { settings.activate(); }
+
+    void selectModel(const QString &name) {
+        device.bluetoothDevice = QBluetoothDeviceInfo(QBluetoothAddress(QStringLiteral("00:11:22:33:44:55")), name, 0);
+    }
+};
+} // namespace
+
+TEST_F(HorizonTrainingProgramTest, TransitionReplacesQueuedTargetsAndPreservesInFlightCommand) {
+    selectModel(QStringLiteral("fit3000"));
+    Access::queueMovement(device);
+    Access::waitForSpeed(device);
+    const auto deadline = Access::deadline(device);
+
+    trainprogram program({}, nullptr);
+    QObject::connect(&program, &trainprogram::intervalTransitionApplied, &device,
+                     &treadmill::onTrainingProgramTransition);
+    emit program.intervalTransitionApplied();
+
+    EXPECT_DOUBLE_EQ(Access::pendingSpeed(device), -1.0);
+    EXPECT_DOUBLE_EQ(Access::pendingIncline(device), -100.0);
+    EXPECT_DOUBLE_EQ(Access::expectedSpeed(device), 6.0);
+    EXPECT_EQ(Access::deadline(device), deadline);
+    EXPECT_TRUE(Access::hasNewRow(device));
+    EXPECT_DOUBLE_EQ(Access::targetWatts(device), -1.0);
+}
+
+TEST_F(HorizonTrainingProgramTest, OtherHorizonModelRetainsItsTargetsAndRunsTheBaseTransition) {
+    selectModel(QStringLiteral("FIT3000-OTHER"));
+    Access::queueMovement(device);
+    Access::waitForSpeed(device);
+    treadmill &driver = device;
+    driver.onTrainingProgramTransition();
+
+    EXPECT_DOUBLE_EQ(Access::pendingSpeed(device), 8.0);
+    EXPECT_DOUBLE_EQ(Access::pendingIncline(device), 4.0);
+    EXPECT_FALSE(Access::hasNewRow(device));
+    EXPECT_DOUBLE_EQ(Access::targetWatts(device), -1.0);
+    EXPECT_FALSE(driver.reapplyTrainingProgramStepOnResume());
+    EXPECT_FALSE(driver.showSummaryOnTrainingProgramStop());
+}
+
+TEST_F(HorizonTrainingProgramTest, Fit3000RequestsResumeAndSummaryAndKeepsStopWhenFtmsIsUnavailable) {
+    selectModel(QStringLiteral("FIT3000"));
+    bluetoothdevice &driver = device;
+    EXPECT_TRUE(driver.reapplyTrainingProgramStepOnResume());
+    EXPECT_TRUE(driver.showSummaryOnTrainingProgramStop());
+
+    driver.stop(false);
+    driver.dispatchPendingWorkoutStop();
+
+    EXPECT_TRUE(Access::hasPendingStop(device));
+    EXPECT_FALSE(Access::hasPendingPause(device));
+}

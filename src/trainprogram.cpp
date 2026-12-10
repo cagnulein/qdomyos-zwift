@@ -1527,6 +1527,12 @@ bool trainprogram::fitWorkoutMatchesDevice() const {
            workoutimport::isFitDeviceCompatible(loadedDeviceType, bluetoothManager->device()->deviceType());
 }
 
+void trainprogram::reapplyCurrentStepOnResume() {
+    auto *device = bluetoothManager ? bluetoothManager->device() : nullptr;
+    if (started && device && device->reapplyTrainingProgramStepOnResume())
+        applyCurrentStepSettings();
+}
+
 void trainprogram::applyCurrentStepSettings() {
     if (!bluetoothManager || !bluetoothManager->device() || currentStep >= (uint16_t)rows.length() ||
         !fitWorkoutMatchesDevice())

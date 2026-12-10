@@ -526,6 +526,11 @@ class bluetoothdevice : public QObject {
         return intervals;
     }
 
+    virtual bool reapplyTrainingProgramStepOnResume() const { return false; }
+    virtual bool showSummaryOnTrainingProgramStop() const { return false; }
+    // Drivers that can submit a pending Stop without blocking may do so before workout export.
+    virtual void dispatchPendingWorkoutStop() {}
+
   public Q_SLOTS:
     virtual void start();
     virtual void stop(bool pause);

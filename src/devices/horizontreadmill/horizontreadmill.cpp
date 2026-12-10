@@ -956,7 +956,12 @@ bool horizontreadmill::isFit3000() const {
     return bluetoothDevice.name().compare(QStringLiteral("FIT3000"), Qt::CaseInsensitive) == 0;
 }
 
-void horizontreadmill::beginFit3000ProgramRow() {
+bool horizontreadmill::reapplyTrainingProgramStepOnResume() const { return isFit3000(); }
+
+bool horizontreadmill::showSummaryOnTrainingProgramStop() const { return isFit3000(); }
+
+void horizontreadmill::onTrainingProgramTransition() {
+    treadmill::onTrainingProgramTransition();
     if (!isFit3000() || gattCustomService ||
         (!fit3000NewProgramRowPending &&
          (!fit3000Deadline || (fit3000ExpectedSpeed < 0 && fit3000ExpectedIncline == -100))))
@@ -1096,9 +1101,8 @@ void horizontreadmill::updateFit3000Targets() {
     }
 }
 
-void horizontreadmill::dispatchFit3000ProgramStop() {
-    if (bluetoothDevice.name().compare(QStringLiteral("FIT3000"), Qt::CaseInsensitive) != 0 ||
-        requestStop == -1 || requestPause != -1 || !initDone || !connected() ||
+void horizontreadmill::dispatchPendingWorkoutStop() {
+    if (!isFit3000() || requestStop == -1 || requestPause != -1 || !initDone || !connected() ||
         gattCustomService || !gattFTMSService ||
         gattFTMSService->state() != QLowEnergyService::ServiceDiscovered ||
         !gattWriteCharControlPointId.isValid() ||

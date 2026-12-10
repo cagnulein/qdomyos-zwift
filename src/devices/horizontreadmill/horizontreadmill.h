@@ -40,9 +40,9 @@ class horizontreadmill : public treadmill {
   public:
     horizontreadmill(bool noWriteResistance, bool noHeartService);
     bool connected() override;
-    bool isFit3000() const;
-    void beginFit3000ProgramRow();
-    void dispatchFit3000ProgramStop();
+    bool reapplyTrainingProgramStepOnResume() const override;
+    bool showSummaryOnTrainingProgramStop() const override;
+    void dispatchPendingWorkoutStop() override;
     void forceSpeed(double requestSpeed);
     void forceIncline(double requestIncline);
     double minStepInclination() override;
@@ -52,6 +52,8 @@ class horizontreadmill : public treadmill {
     bool autoStartWhenSpeedIsGreaterThenZero() override;
 
   private:
+    bool isFit3000() const;
+    void onTrainingProgramTransition() override;
     void writeCharacteristic(QLowEnergyService *service, QLowEnergyCharacteristic characteristic, uint8_t *data,
                              uint8_t data_len, QString info, bool disable_log = false, bool wait_for_response = false);
     void waitForAPacket();
@@ -74,6 +76,7 @@ class horizontreadmill : public treadmill {
     // The heart rate regression tests feed FTMS/RSC notifications by UUID: a QLowEnergyCharacteristic with a UUID
     // cannot be created without a controller.
     friend class HorizonTreadmillHeartRateTestAccess;
+    friend class HorizonTrainingProgramTestAccess;
     void processCharacteristic(const QBluetoothUuid &uuid, const QByteArray &newValue);
     ParagonXTelemetry::NotificationResult processParagonNotification(const QByteArray &newValue);
     void applyParagonTelemetry(const ParagonXTelemetry::Metrics &metrics);
