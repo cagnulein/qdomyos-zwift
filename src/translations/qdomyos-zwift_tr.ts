@@ -3574,6 +3574,18 @@ This may take a few moments on first startup.</source>
         <translation>Hız (%1/h)</translation>
     </message>
     <message>
+        <source>Resize window</source>
+        <translation>Pencereyi yeniden boyutlandır</translation>
+    </message>
+    <message>
+        <source>Larger window</source>
+        <translation>Pencereyi büyüt</translation>
+    </message>
+    <message>
+        <source>Smaller window</source>
+        <translation>Pencereyi küçült</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation>Eğim (%)</translation>
     </message>

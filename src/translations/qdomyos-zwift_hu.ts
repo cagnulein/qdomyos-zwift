@@ -3558,6 +3558,18 @@ Az első indításkor ez eltarthat néhány pillanatig.</translation>
         <translation>Sebesség(%1/h)</translation>
     </message>
     <message>
+        <source>Resize window</source>
+        <translation>Ablak átméretezése</translation>
+    </message>
+    <message>
+        <source>Larger window</source>
+        <translation>Ablak nagyítása</translation>
+    </message>
+    <message>
+        <source>Smaller window</source>
+        <translation>Ablak kicsinyítése</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation>Emelkedés (%)</translation>
     </message>

@@ -3574,6 +3574,18 @@ Beim ersten Start kann dies einen Moment dauern.</translation>
         <translation>Geschwindigkeit (%1/h)</translation>
     </message>
     <message>
+        <source>Resize window</source>
+        <translation>Fenstergröße ändern</translation>
+    </message>
+    <message>
+        <source>Larger window</source>
+        <translation>Fenster vergrößern</translation>
+    </message>
+    <message>
+        <source>Smaller window</source>
+        <translation>Fenster verkleinern</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation>Neigung (%)</translation>
     </message>

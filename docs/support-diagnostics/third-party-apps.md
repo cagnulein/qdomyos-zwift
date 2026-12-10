@@ -66,7 +66,7 @@
 - In a confirmed MyWhoosh comparison, removing the physical trainer as a separate power sensor stopped gear changes from disturbing ERG mode. Recording both pairing roles identifies a conflicting path before investigating resistance scaling.
 - A bike misclassified as an elliptical can still respond to some local controls while external ERG control fails. A confirmed FTMS bike case recovered ERG response after selecting the bike profile; see the [device-compatibility FAQ](../faq/device-compatibility.md).
 - A single numerical example makes scaling, rounding, lag, and conflicting-control problems much easier to distinguish in a log. In a reviewed Kinomap case, the only received grade was exactly 1% even though the rider reported a route below 1%; no lower request was present to be clamped by QZ. That capture does not establish why the receiving app stopped sending updates.
-- In a separate FTMS bike capture, incoming MyWhoosh gradient commands were present, but the physical bike began responding **Control Not Permitted** after initially accepting resistance commands. Continuing telemetry did not establish continued control authorization. A proposed heart-rate isolation retest was still pending.
+- In a separate FTMS bike capture, incoming MyWhoosh gradient commands were present, but the physical bike began responding **Control Not Permitted** after initially accepting resistance commands. Continuing telemetry did not establish continued control authorization. A follow-up QZ-only test reproduced the rejection after several initially accepted manual resistance changes, while console changes continued to be reported in QZ. The heart-rate isolation comparison did not resolve that case; the newer beta remained to be tested. Do not attribute all such rejections to a receiving app or heart-rate pairing.
 
 ## A debug log does not show the reported control or pairing failure
 
@@ -150,6 +150,7 @@ If a QZ option is suspected of changing the behavior, run separate short tests w
 - Identify the controller model, QZ build/platform, and whether one controller or a left/right pair is connected. State whether the controller is paired to QZ or directly to the training app.
 - Press and release each button separately and report its physical label, the QZ Gears value before and after, and whether the trainer's effort changes. Compare with QZ's on-screen gear up/down controls before changing trainer settings.
 - Report the assigned action for each affected button in QZ's controller settings, including any swap option. A setting named **Right Shifter Down (RS2)** identifies an input; it does not guarantee that its selected action is **Gear Down**.
+- If one press changes two gears or one direction is missing, identify whether QZ or Zwift owns the gear counter, whether **Get Gears from Zwift** is enabled, and whether both apps have direct controller pairings. Compare the QZ and game gear counters for a single press, and record the debouncing and right-controller-only settings.
 
 ### If still unclear
 
@@ -239,6 +240,7 @@ If a QZ option is suspected of changing the behavior, run separate short tests w
 
 - Fully close QZ, wake the controller and trainer, then restart QZ. Repeat two deliberate button presses and note their approximate times. Do not change other settings during this test.
 - Provide a **QZ debug log from startup through both button presses**, not only a log showing the trainer connected. If the controller is absent from the log, supply an **nRF Connect scan screenshot** showing its advertised name while awake; if visible, include the advertised services (for the VS200 handler, service **0xFEA0**).
+- For a connected Zwift Ride/Click pair, report the firmware of each controller, LED state, whether QZ's on-screen gear changes produce vibration, and whether physical button presses generate input notifications. If applicable, compare the [full Zwift handshake procedure](../faq/zwift.md#zwift-click-v2-disconnects-or-freezes-about-one-minute-after-qz-connects-on-ios-what-should-i-try) with a QZ-only test afterward; successful Companion discovery is not equivalent to this procedure.
 - If QZ connects to the controller but does not update gears, preserve the log around its notification subscription and button presses; for the VS200, QZ expects notifications on characteristic **0xFEA1**. Avoid collecting unrelated trainer resistance logs until controller input is established.
 
 ### Why it matters
@@ -246,7 +248,7 @@ If a QZ option is suspected of changing the behavior, run separate short tests w
 - A trainer may react to buttons through its **own controller link** even when QZ never discovers that controller. A trainer connection and working resistance do not prove that QZ receives button events.
 - In a confirmed VS200 case, the controller was occupied by the manufacturer's utility and absent from QZ discovery logs; disconnecting it from that utility, waking it before QZ startup, and opening the training app afterward restored gear updates. This is a discovery/topology check, not a trainer-resistance calibration.
 - QZ handles VS200 button notifications through a **separate Bluetooth controller path**. Its debug output distinguishes device discovery, connection, service subscription, and actual shift-up/shift-down events. In a support capture, the trainer appeared but neither the controller nor its button events did; confirming the controller's wake/startup state was the next useful check.
-- The installed build and the precise point at which the signal disappears distinguish unsupported/older behavior, discovery timing, and notification parsing without guessing at a resistance-scaling problem.
+- The installed build and the precise point at which the signal disappears distinguish unsupported/older behavior, discovery timing, and notification parsing without guessing at a resistance-scaling problem. A confirmed Zwift Ride pair with solid blue LEDs and working vibration still lacked reliable physical-button input until the full Zwift handshake was completed. This does not establish a general firmware incompatibility.
 
 ## Zwift Click buttons appear connected but do not change gears or the local ERG target
 
@@ -390,6 +392,7 @@ If a QZ option is suspected of changing the behavior, run separate short tests w
 
 - Test steering left/right on an ordinary ride and navigation left/right at a route-selection prompt, using the supported controls separately. Keep the existing working pairing and gearing configuration unchanged.
 - Capture a short QZ debug log spanning deliberate press/release events, their approximate times, and the corresponding game response. Check the actual OpenBikeControl TCP client connection state at those times as well as which steering or navigation action was generated. If the log reports no connected clients, verify the controller pairing in the game and retry before diagnosing action encoding. A functioning virtual trainer connection alone does not establish button-event delivery.
+- Record the receiving app's controller pairing order, including Bluetooth enablement and the network discovery result. If it supports both a Bluetooth controller path and OpenBikeControl over TCP, verify which path remains active after the trainer metrics are paired; a discovery icon or cached controller entry is not proof of TCP delivery. If available, compare navigation using an independent compatible OpenBikeControl controller with QZ closed, changing no other game settings.
 - When comparing an experimental implementation, verify the installed revision and retest the previously working steering behavior as well as junction selection. Do not assume sending both actions together is supported by the receiving app.
 
 ### Why it matters

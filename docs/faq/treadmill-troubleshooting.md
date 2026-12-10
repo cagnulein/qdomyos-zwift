@@ -320,3 +320,13 @@ If QZ on an iPhone already reads and controls your Freemotion 790 Interactive tr
 A Freemotion 790 owner confirmed that both Kinomap and BitGym received live speed after following this configuration. The rider also reported that Kinomap appeared to control the treadmill's incline. The individual contribution of each setting and long-session incline reliability were not isolated.
 
 If the console and receiving apps show 2.8 mph but QZ shows approximately 4.5, first check **General Options > Use Miles unit in UI**: 2.8 mph is about 4.5 km/h. The rider identified this display-unit mismatch in the confirmed setup. Do not change Speed Gain merely to convert the display from km/h to mph.
+
+## Can I manually enter my running speed for Zwift if the gym treadmill has no Bluetooth or footpod?
+
+Yes. QZ's **Fake Treadmill** mode creates a simulated treadmill without a physical fitness-device connection. It accepts manually selected speed and incline and can advertise a virtual treadmill over Bluetooth.
+
+1. In **Settings > Experimental Settings**, enable **Fake Treadmill** and the normal virtual-device and Bluetooth options. Leave **Treadmill as a Bike** disabled when you want running rather than cycling.
+2. Restart QZ, start the QZ session and use its speed and incline tile controls to match the values on the gym treadmill. The values in QZ are simulated; adjust them whenever you change the physical treadmill.
+3. Run Zwift on a second device, select running mode, and pair the virtual running speed source advertised by QZ. Check that the avatar moves at the entered speed.
+
+The manual speed and incline behavior and creation of the virtual treadmill are implemented in QZ's current Fake Treadmill driver. The specific customer's setup had not yet been tested, and compatibility with MyWhoosh Running or simultaneous watch pairing was not confirmed. Fake Treadmill cannot physically control a disconnected treadmill or independently measure belt speed. Use the actual treadmill controls and safety stop.

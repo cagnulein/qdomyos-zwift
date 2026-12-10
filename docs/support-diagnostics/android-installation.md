@@ -29,10 +29,11 @@
 
 - Device model and Android version.
 - Installed QZ version and the source of both the installed version and the attempted test APK.
-- Exact installer error text or screenshot, and available **internal storage**, the APK filename and its size (not just the ZIP size). Record whether Android identifies it as an update and whether the failure occurs during extraction or installation.
+- Exact installer error text or screenshot, and available **internal storage**, the extracted file's exact filename, extension and size (not just the ZIP size). Include the GitHub Actions run and artifact name if applicable. Record whether Android identifies it as an update and whether the failure occurs during extraction or installation.
 
 ### If still unclear
 
+- If the extracted file is an Android App Bundle (.aab) rather than an .apk, verify the matching installable APK artifact from the same run/revision before troubleshooting the device. An AAB is not directly installable as a normal APK; do not recommend uninstalling QZ to resolve this mismatch.
 - If the error says insufficient memory/storage on an embedded console, check whether a smaller device-specific APK exists for the **same required driver and fix revision** before deleting apps or data. See the [console build variants](../faq/nordictrack-ifit.md). Compare the actual APK sizes and confirm that the replacement contains the requested fix.
 - If ADB is already available, collect the Android package manager's full install error code with the same APK. For an invalid-package or update conflict, support can compare the installed and candidate APK package IDs and signing-certificate fingerprints; the generic installer message alone does not establish a signature mismatch.
 - Before any necessary clean installation, export QZ settings to a .qzs file and verify that it is readable outside app storage. Back up workout history and separate profiles, and retain the working installer if available. Do not remove iFIT or other console software to resolve a QZ package conflict. See the [Android FAQ](../faq/android.md) for installation guidance.

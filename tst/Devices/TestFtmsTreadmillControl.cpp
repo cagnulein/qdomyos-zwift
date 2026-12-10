@@ -7,6 +7,7 @@
 #include "devices/elliptical.h"
 #include "devices/ypootreadmill/ypoom5control.h"
 #include "devices/treadmill.h"
+#include "devices/horizontreadmill/horizontreadmill.h"
 #include "devices/kingsmithr2treadmill/kingsmithnativesteps.h"
 
 namespace {
@@ -166,4 +167,52 @@ TEST(KingsmithNativeStepsTest, IgnoresInvalidCountersAndCadenceSpikes) {
     EXPECT_DOUBLE_EQ(tracker.update(108, 3000, true, true).cadence, 0);
     EXPECT_DOUBLE_EQ(tracker.update(120, 4000, true, true).cadence, 0);
     EXPECT_DOUBLE_EQ(tracker.update(121, 5000, true, false).cadence, 0);
+}
+
+// Exercise the actual guard shared by physical speed and incline commands.
+class DomyosTcFtmsControlTestAccess {
+  public:
+    static void select(horizontreadmill &device, bool domyosTc) { device.domyos_tc_treadmill = domyosTc; }
+    static void requested(horizontreadmill &device) { device.domyos_tc_ftms_control_requested = true; }
+    static bool needsPreamble(horizontreadmill &device) { return device.domyosTcNeedsFtmsPreamble(); }
+    static void report(horizontreadmill &device, double machine, double displayed) {
+        device.rawSpeed = machine;
+        device.Speed = displayed;
+    }
+    static void disconnect(horizontreadmill &device) {
+        device.controllerStateChanged(QLowEnergyController::UnconnectedState);
+    }
+};
+
+TEST(DomyosTcFtmsControl, FirstTargetAndReconnectRequirePreambleEvenWhenMoving) {
+    horizontreadmill device(false, false);
+    DomyosTcFtmsControlTestAccess::select(device, true);
+    DomyosTcFtmsControlTestAccess::report(device, 8, 8);
+    EXPECT_TRUE(DomyosTcFtmsControlTestAccess::needsPreamble(device));
+    DomyosTcFtmsControlTestAccess::requested(device);
+    EXPECT_FALSE(DomyosTcFtmsControlTestAccess::needsPreamble(device));
+    DomyosTcFtmsControlTestAccess::disconnect(device);
+    EXPECT_TRUE(DomyosTcFtmsControlTestAccess::needsPreamble(device));
+    DomyosTcFtmsControlTestAccess::requested(device);
+    EXPECT_FALSE(DomyosTcFtmsControlTestAccess::needsPreamble(device));
+}
+
+TEST(DomyosTcFtmsControl, UsesPhysicalSpeedNotExternalSensorSpeed) {
+    horizontreadmill device(false, false);
+    DomyosTcFtmsControlTestAccess::select(device, true);
+    DomyosTcFtmsControlTestAccess::requested(device);
+    DomyosTcFtmsControlTestAccess::report(device, 0, 8);
+    EXPECT_TRUE(DomyosTcFtmsControlTestAccess::needsPreamble(device));
+    DomyosTcFtmsControlTestAccess::report(device, 8, 0);
+    EXPECT_FALSE(DomyosTcFtmsControlTestAccess::needsPreamble(device));
+}
+
+TEST(DomyosTcFtmsControl, OtherModelsKeepLegacyPreambleDecision) {
+    horizontreadmill device(false, false);
+    DomyosTcFtmsControlTestAccess::select(device, false);
+    DomyosTcFtmsControlTestAccess::requested(device);
+    for (double machine : {0.0, 8.0}) {
+        DomyosTcFtmsControlTestAccess::report(device, machine, machine);
+        EXPECT_TRUE(DomyosTcFtmsControlTestAccess::needsPreamble(device));
+    }
 }

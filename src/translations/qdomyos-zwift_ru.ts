@@ -3574,6 +3574,18 @@ This may take a few moments on first startup.</source>
         <translation>Скорость (%1/ч)</translation>
     </message>
     <message>
+        <source>Resize window</source>
+        <translation>Изменить размер окна</translation>
+    </message>
+    <message>
+        <source>Larger window</source>
+        <translation>Увеличить окно</translation>
+    </message>
+    <message>
+        <source>Smaller window</source>
+        <translation>Уменьшить окно</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation>Наклон (%)</translation>
     </message>

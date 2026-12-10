@@ -3521,6 +3521,18 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Resize window</source>
+        <translation>Redimensionează fereastra</translation>
+    </message>
+    <message>
+        <source>Larger window</source>
+        <translation>Mărește fereastra</translation>
+    </message>
+    <message>
+        <source>Smaller window</source>
+        <translation>Micșorează fereastra</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation type="unfinished"></translation>
     </message>

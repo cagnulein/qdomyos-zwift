@@ -11,6 +11,11 @@ env:
 # scheduled nightly, or manual workflow dispatch events.
 on:
   workflow_dispatch:
+    inputs:
+      publish_nightly:
+        description: 'Build and publish the full nightly release (master only)'
+        type: boolean
+        default: false
   push:
     branches: [ master,  github-workflow-playground ]
   pull_request:
@@ -19,8 +24,8 @@ on:
 
 concurrency:
   # Keep scheduled releases independent of push/PR CI and let an active nightly finish.
-  group: ${{ github.workflow }}-${{ github.ref }}${{ github.event_name == 'schedule' && '-nightly' || '' }}
-  cancel-in-progress: ${{ github.event_name != 'schedule' }}
+  group: ${{ github.workflow }}-${{ github.ref }}${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && inputs.publish_nightly)) && '-nightly' || '' }}
+  cancel-in-progress: ${{ !(github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && inputs.publish_nightly)) }}
 
 # A workflow run is made up of one or more jobs that can run sequentially or in parallel
 jobs:
@@ -1478,30 +1483,6 @@ jobs:
       - name: patching qt for bluetooth
         run: cp qt-patches/ios/5.15.2/binary/*.* ${{ github.workspace }}/output/ios/Qt/5.15.2/ios/lib/
 
-      - name: Setup ccache
-        run: |
-          brew install ccache
-          echo "CCACHE_DIR=${{ github.workspace }}/.ccache" >> $GITHUB_ENV
-          ccache --set-config=max_size=2G
-          ccache --set-config=compression=true
-          ccache --set-config=compression_level=6
-          ccache --set-config=base_dir=${{ github.workspace }}
-          ccache --set-config=sloppiness=pch_defines,time_macros,include_file_mtime,file_macro,clang_index_store
-          ccache --zero-stats
-          # Create wrapper scripts for Xcode (which uses absolute compiler paths, ignoring PATH)
-          mkdir -p /tmp/ccache-wrappers
-          printf '#!/bin/bash\nexec /opt/homebrew/bin/ccache clang "$@"\n' > /tmp/ccache-wrappers/clang
-          printf '#!/bin/bash\nexec /opt/homebrew/bin/ccache clang++ "$@"\n' > /tmp/ccache-wrappers/clang++
-          chmod +x /tmp/ccache-wrappers/clang /tmp/ccache-wrappers/clang++
-
-      - name: Restore ccache
-        uses: actions/cache@v4
-        with:
-          path: .ccache
-          key: ccache-ios-${{ hashFiles('src/**/*.cpp', 'src/**/*.h', 'src/*.pro') }}
-          restore-keys: |
-            ccache-ios-
-
       - name: Build
         run: |
           cd src
@@ -1516,10 +1497,6 @@ jobs:
           cd ..
           qmake CONFIG+=debug CONFIG+=iphonesimulator \
             && make -j4
-
-      - name: Show ccache stats
-        if: always()
-        run: ccache --show-stats
 
   ios-simulator-test:
     # Builds the app the way Xcode Cloud builds the App Store version (the scripts in
@@ -2195,7 +2172,7 @@ jobs:
   window-msvc2022-build:
     runs-on: windows-2022
     # Exercise the actual nightly job on its dedicated maintenance PR without publishing.
-    if: github.event_name == 'schedule' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'ci/msvc2022-nightly-qt6')
+    if: (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && inputs.publish_nightly)) || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'ci/msvc2022-nightly-qt6')
     strategy:
       fail-fast: false
       matrix:
@@ -3076,7 +3053,7 @@ jobs:
   peloton-bike-plus-build:
     # The type of runner that the job will run on
     runs-on: ubuntu-22.04
-    if: github.event_name == 'schedule'
+    if: (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && inputs.publish_nightly))
 
     # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
@@ -3208,7 +3185,7 @@ jobs:
   peloton-bike-build:
     # The type of runner that the job will run on
     runs-on: ubuntu-22.04
-    if: github.event_name == 'schedule'
+    if: (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && inputs.publish_nightly))
 
     # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
@@ -3378,7 +3355,7 @@ jobs:
           if-no-files-found: ignore
 
   sportstech-f75-build:
-    if: github.event_name == 'schedule'
+    if: (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && inputs.publish_nightly))
     permissions:
       contents: read
       pull-requests: read
@@ -3387,7 +3364,7 @@ jobs:
   upload_to_release:
     permissions: write-all
     runs-on: ubuntu-22.04 
-    if: github.event_name == 'schedule'
+    if: (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && inputs.publish_nightly))
     outputs:
       tag: nightly-${{ steps.date.outputs.date }}
     needs: [window-msvc2022-build, window-build, android-build, raspberry-pi-build, nordictrack-build, fitpro-build, peloton-bike-plus-build, peloton-bike-build, raspberry-pi-build-and-image-64bit, macos-intel-build, macos-apple-silicon-build, macos-dmg-clean-smoke]
@@ -3479,7 +3456,7 @@ jobs:
             raspberry-pi-binary-aarch64/qdomyos-zwift-aar
 
   publish-sportstech-f75-apk:
-    if: github.event_name == 'schedule'
+    if: (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && inputs.publish_nightly))
     needs: [sportstech-f75-build, upload_to_release]
     permissions:
       contents: write

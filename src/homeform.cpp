@@ -1501,6 +1501,18 @@ Java_org_cagnulen_qdomyoszwift_CustomQtActivity_nativeOnFitImportProgress(JNIEnv
     }
 }
 
+// the floating window was resized by its corner handle (FloatingWindowGFG): its new size in dp
+JNIEXPORT void JNICALL
+Java_org_cagnulen_qdomyoszwift_FloatingWindowGFG_nativeOnFloatingResized(JNIEnv *env, jclass clazz, jint widthDp,
+                                                                         jint heightDp) {
+    Q_UNUSED(env)
+    Q_UNUSED(clazz)
+    if (homeform::singleton()) {
+        QMetaObject::invokeMethod(homeform::singleton(), "saveFloatingSize", Qt::QueuedConnection,
+                                  Q_ARG(int, widthDp), Q_ARG(int, heightDp));
+    }
+}
+
 // a workout import was picked: the copy is about to start, show it is running
 JNIEXPORT void JNICALL
 Java_org_cagnulen_qdomyoszwift_CustomQtActivity_nativeOnFitImportStarted(JNIEnv *env, jclass clazz) {
@@ -1711,6 +1723,14 @@ void homeform::floatingOpen() {
             if (ui && QMetaObject::invokeMethod(ui, "floatingThemeFragment", Q_RETURN_ARG(QVariant, fragment)))
                 htmlFile += fragment.toString();
         }
+
+        // TalkBack labels of the resize handle of the window
+        QAndroidJniObject::callStaticMethod<void>(
+            "org/cagnulen/qdomyoszwift/FloatingHandler", "setResizeLabels",
+            "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V",
+            QAndroidJniObject::fromString(tr("Resize window")).object<jstring>(),
+            QAndroidJniObject::fromString(tr("Larger window")).object<jstring>(),
+            QAndroidJniObject::fromString(tr("Smaller window")).object<jstring>());
 
         QAndroidJniObject javaHtmlFile = QAndroidJniObject::fromString(htmlFile);
         

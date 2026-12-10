@@ -3521,6 +3521,18 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Resize window</source>
+        <translation>विंडो का आकार बदलें</translation>
+    </message>
+    <message>
+        <source>Larger window</source>
+        <translation>विंडो बड़ी करें</translation>
+    </message>
+    <message>
+        <source>Smaller window</source>
+        <translation>विंडो छोटी करें</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation type="unfinished"></translation>
     </message>

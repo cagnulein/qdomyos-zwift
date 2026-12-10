@@ -32,6 +32,16 @@ public class FloatingHandler {
     static public int _height;
     static public int _alpha;
     static public String _htmlPage = "floating.htm";
+    // TalkBack labels of the resize handle (FloatingWindowGFG), translated by QZ (homeform::floatingOpen)
+    static public String _resizeLabel = "Resize window";
+    static public String _largerLabel = "Larger window";
+    static public String _smallerLabel = "Smaller window";
+
+    public static void setResizeLabels(String resize, String larger, String smaller) {
+        _resizeLabel = resize;
+        _largerLabel = larger;
+        _smallerLabel = smaller;
+    }
 
     public static void show(Context context, int port, int width, int height, int transparency, String htmlPage) {
         _context = context;
