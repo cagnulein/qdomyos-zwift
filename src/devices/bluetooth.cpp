@@ -8,6 +8,7 @@
 #include <QFile>
 #include <memory>
 #include <QMetaEnum>
+#include <QPointer>
 
 #include <QtXml>
 #ifdef Q_OS_ANDROID
@@ -15,6 +16,18 @@
 #include "keepawakehelper.h"
 #include <QAndroidJniObject>
 #endif
+
+// RUN 7 and RUN 71 are observed BLE names. Preserve the existing two-digit
+// model matching and accept the exact single-digit RUN 7, with an optional space.
+static bool isKettlerRunBleName(const QString &advertisedName) {
+    QString name = advertisedName;
+    if ((name.size() == 5 || name.size() == 6) && name.at(3) == QLatin1Char(' '))
+        name.remove(3, 1);
+    return name.compare(QStringLiteral("RUN7"), Qt::CaseInsensitive) == 0 ||
+           (name.size() == 5 &&
+            name.startsWith(QStringLiteral("RUN"), Qt::CaseInsensitive) &&
+            name.at(3).isDigit() && name.at(4).isDigit());
+}
 
 static void updateDiscoveredDevice(QList<QBluetoothDeviceInfo> &devices, const QBluetoothDeviceInfo &device) {
     QMutableListIterator<QBluetoothDeviceInfo> i(devices);
@@ -73,7 +86,7 @@ bluetooth::bluetooth(bool logs, const QString &deviceName, bool noWriteResistanc
     rescanTimer.setSingleShot(true);
     connect(&rescanTimer, &QTimer::timeout, this, [this]() {
         nextRescanMs = 0;
-        if (!device() && discoveryAgent && !discoveryAgent->isActive()) {
+        if (!device() && (!discoveryAgent || !discoveryAgent->isActive())) {
             debug(QStringLiteral("BTLE scanning again, no device found yet"));
             this->startDiscovery();
         }
@@ -159,6 +172,12 @@ bluetooth::bluetooth(bool logs, const QString &deviceName, bool noWriteResistanc
         this->discoveryAgent = nullptr;
         return;
     }
+
+    // Discover network equipment independently of BLE, including systems without an adapter.
+    dirconDiscovery = new DirconDiscovery(this);
+    connect(dirconDiscovery, &DirconDiscovery::deviceDiscovered, this, &bluetooth::deviceFound);
+    connect(dirconDiscovery, &DirconDiscovery::deviceDiscovered, this, &bluetooth::onDirconDeviceDiscovered);
+    dirconDiscovery->startDiscovery();
 
 #if !defined(WIN32) && !defined(Q_OS_IOS)
     if (QBluetoothLocalDevice::allDevices().isEmpty()) {
@@ -273,7 +292,33 @@ bluetooth::~bluetooth() {
 
 void bluetooth::signalBluetoothDeviceConnected(bluetoothdevice *b) { emit this->bluetoothDeviceConnected(b); }
 
+void bluetooth::onHomeformReady() {
+    homeformLoaded = true;
+#ifdef Q_OS_ANDROID
+    // Only the bonded Coach S fast path needs this: it can complete inside
+    // bluetooth's constructor, before homeform connects to deviceConnected.
+    // Normal discovery and fake devices retain their original startup path.
+    if (coachSDirectPendingHomeform) {
+        coachSDirectPendingHomeform = false;
+        QTimer::singleShot(0, this, &bluetooth::startDiscovery);
+    }
+#endif
+}
+
 void bluetooth::finished() {
+    // discoveryTimeout may end up here in the middle of a scan
+    bool deviceListScanEnded = false;
+    if (!discoveryAgent || !discoveryAgent->isActive()) {
+        deviceListScanEnded = deviceListScan;
+        deviceListScan = false;
+    }
+    // the search of an opened list with a device connected only fills the list: the fake device below
+    // would take the devices it found through the connection chain
+    const bool onlyFillTheList = deviceListScanEnded && device();
+    // DIRCON can be discovered before or after the BLE scan completes.
+    if (!device() && tryConnectSelectedDirconDevice())
+        return;
+
     if (discoveryFinishedHandled) {
         // The bookkeeping below runs once, but scanning has to go on until the equipment shows up:
         // otherwise discovery stopped for good about 20 s after launch, and equipment that was
@@ -291,13 +336,15 @@ void bluetooth::finished() {
             const qint64 now = QDateTime::currentMSecsSinceEpoch();
             if (!rescanStartedMs)
                 rescanStartedMs = now;
-            if (now - rescanStartedMs > 10 * 60 * 1000) {
+            // the Gym mode window is open: the user waits there for the trainer, the search goes on
+            // with pauses of at most 10 s (the window restarted it every 10 s on its own before)
+            if (!gymModeWindowOpen && now - rescanStartedMs > 10 * 60 * 1000) {
                 debug(QStringLiteral("BTLE scanning stopped, no device found in 10 minutes"));
                 nextRescanMs = 0;
                 rescanStopped = true;
                 return;
             }
-            const int delayMs = qMin(3000 << qMin(rescanCount, 5), 60000);
+            const int delayMs = qMin(3000 << qMin(rescanCount, 5), gymModeWindowOpen ? 10000 : 60000);
             rescanCount++;
             nextRescanMs = now + delayMs;
             rescanTimer.start(delayMs);
@@ -328,7 +375,7 @@ void bluetooth::finished() {
         settings.value(QZSettings::fakedevice_treadmill, QZSettings::default_fakedevice_treadmill).toBool();
     bool waterrower_usb = settings.value(QZSettings::waterrower_usb, QZSettings::default_waterrower_usb).toBool();
     // wifi devices on windows
-    if (!nordictrack_2950_ip.isEmpty() || !tdf_10_ip.isEmpty() || fake_bike || fakedevice_elliptical || fakedevice_rower || fakedevice_treadmill || !proform_elliptical_ip.isEmpty() || !proform_rower_ip.isEmpty() || antbike || android_antbike || waterrower_usb) {
+    if (!onlyFillTheList && (!nordictrack_2950_ip.isEmpty() || !tdf_10_ip.isEmpty() || fake_bike || fakedevice_elliptical || fakedevice_rower || fakedevice_treadmill || !proform_elliptical_ip.isEmpty() || !proform_rower_ip.isEmpty() || antbike || android_antbike || waterrower_usb)) {
         // faking a bluetooth device for non-BLE devices
         qDebug() << "faking a bluetooth device for non-BLE device";
         deviceDiscovered(QBluetoothDeviceInfo());
@@ -388,6 +435,7 @@ void bluetooth::finished() {
         !settings.value(QZSettings::zwift_click, QZSettings::default_zwift_click).toBool() && !settings.value(QZSettings::zwift_play, QZSettings::default_zwift_play).toBool();
 
     bool sramDeviceFound = !settings.value(QZSettings::sram_axs_controller, QZSettings::default_sram_axs_controller).toBool();
+    bool shimanoDi2DeviceFound = !settings.value(QZSettings::shimano_di2_controller, QZSettings::default_shimano_di2_controller).toBool();
 
     bool cycplusBC2DeviceFound =
         !settings.value(QZSettings::cycplus_bc2_controller, QZSettings::default_cycplus_bc2_controller).toBool();
@@ -400,6 +448,7 @@ void bluetooth::finished() {
         (!fitmetriaFanfitFound && !fitmetriaFanfitAvaiable()) ||
         (!zwiftDeviceFound && !zwiftDeviceAvaiable()) ||
         (!sramDeviceFound && !sramDeviceAvaiable()) ||
+        (!shimanoDi2DeviceFound && !shimanoDi2DeviceAvaiable()) ||
         (!cycplusBC2DeviceFound && !cycplusBC2DeviceAvaiable()) ||
         (!thinkriderDeviceFound && !thinkriderDeviceAvaiable())) {
 
@@ -447,10 +496,123 @@ int bluetooth::searchNow() {
     return 0;
 }
 
-void bluetooth::startDiscovery() {
-    // no discoveryAgent without a Bluetooth adapter: nothing to scan with
-    if (!this->useDiscovery || !this->discoveryAgent)
+void bluetooth::searchForDeviceList() {
+    if (!useDiscovery || !discoveryAgent || discoveryAgent->isActive())
         return;
+
+    if (!device()) {
+        searchNow();
+        return;
+    }
+
+    // Android 7.0 and later ignore the 6th scan start in 30 s, and the list already shows the last search.
+    // 4 leaves room for an automatic search (a trainer lost meanwhile), as in searchNow()
+    pruneScanStarts(QDateTime::currentMSecsSinceEpoch());
+    if (QOperatingSystemVersion::current() >= QOperatingSystemVersion::AndroidNougat && scanStartsMs.size() >= 4) {
+        debug(QStringLiteral("BTLE scanning for the device list skipped by the Android limit"));
+        return;
+    }
+
+    debug(QStringLiteral("BTLE scanning for the device list"));
+    deviceListScan = true;
+    startDiscovery();
+}
+
+#ifdef Q_OS_ANDROID
+bool bluetooth::tryConnectBondedCoachS() {
+    if (coachSDirectAttempted || onlyDiscover || gymModeEnabled() ||
+        !useDiscovery || device()) {
+        return false;
+    }
+
+    QSettings settings;
+    if (!settings.value(QZSettings::bh_spada_2, QZSettings::default_bh_spada_2).toBool())
+        return false;
+
+    const QString selectedName = filterDevice.trimmed();
+    const bool coachSSelected =
+        selectedName.compare(QStringLiteral("COACH S"), Qt::CaseInsensitive) == 0 ||
+        selectedName.startsWith(QStringLiteral("COACH S "), Qt::CaseInsensitive);
+    if (!coachSSelected) return false;
+
+    // Connect only to the exact saved, explicitly selected Coach S. Never
+    // use this optimisation for another device or an arbitrary cached MAC.
+    const QString savedName = settings.value(
+        QZSettings::bluetooth_lastdevice_name,
+        QZSettings::default_bluetooth_lastdevice_name).toString();
+    if (savedName.compare(selectedName, Qt::CaseInsensitive) != 0)
+        return false;
+
+    const QBluetoothAddress address(settings.value(
+        QZSettings::bluetooth_lastdevice_address,
+        QZSettings::default_bluetooth_lastdevice_address).toString());
+    if (address.isNull()) return false;
+
+    const QBluetoothLocalDevice localDevice;
+    if (localDevice.pairingStatus(address) == QBluetoothLocalDevice::Unpaired) {
+        debug(QStringLiteral("Coach S saved address is not bonded; using discovery"));
+        return false;
+    }
+
+    if (!homeformLoaded) {
+        // The direct SPP connection can succeed before the QML/UI connects
+        // to deviceConnected(). Defer this *Coach S-specific* operation
+        // instead of changing the scan lifecycle of all other devices.
+        coachSDirectPendingHomeform = true;
+        debug(QStringLiteral("Coach S bonded direct SPP deferred until UI ready"));
+        return true;
+    }
+
+    coachSDirectAttempted = true;
+    coachSDirectInProgress = true;
+    const QBluetoothDeviceInfo info(address, savedName, 0);
+    debug(QStringLiteral("Coach S bonded direct SPP attempt (no device scan): ") +
+          address.toString());
+    kettlerCoachRower = new kettlercoachrower(noWriteResistance, noHeartService);
+    emit deviceConnected(info);
+    connect(kettlerCoachRower, &bluetoothdevice::connectedAndDiscovered,
+            this, &bluetooth::connectedAndDiscovered);
+    connect(kettlerCoachRower, &kettlercoachrower::debug, this, &bluetooth::debug);
+    connect(kettlerCoachRower, &kettlercoachrower::disconnected,
+            this, &bluetooth::restart, Qt::QueuedConnection);
+    this->stopDiscovery();
+    const QPointer<kettlercoachrower> trackedRower(kettlerCoachRower);
+    kettlerCoachRower->connectToBondedDevice(info);
+    this->signalBluetoothDeviceConnected(kettlerCoachRower);
+
+    // SDP/Android socket operations can hang without reporting an error.
+    // An uncompleted handshake/telemetry must fall back to normal discovery.
+    QTimer::singleShot(15000, this, [this, trackedRower]() {
+        if (coachSDirectInProgress && trackedRower &&
+            trackedRower == kettlerCoachRower) {
+            debug(QStringLiteral("Coach S direct connection timed out; falling back to discovery"));
+            coachSDirectInProgress = false;
+            restart();
+        }
+    });
+    return true;
+}
+#endif
+
+void bluetooth::startDiscovery() {
+    if (!this->useDiscovery)
+        return;
+
+    if (dirconDiscovery)
+        dirconDiscovery->startDiscovery();
+
+    // An unavailable Bluetooth adapter must not prevent network discovery.
+    if (!this->discoveryAgent)
+        return;
+
+#ifdef Q_OS_ANDROID
+    // A paired Coach S responds to an RFCOMM connection even when it is
+    // not discoverable and the console is still in manual/ready mode.
+    // On failure restart() performs the normal scan, with this fast path
+    // suppressed until a successful connection.
+    if (tryConnectBondedCoachS())
+        return;
+#endif
 
     // Android 7.0 and later ignore the scan starts after the 5th one in 30 s: searchNow() checks this list.
     // A start while scanning does nothing, so it is not counted.
@@ -483,6 +645,8 @@ void bluetooth::startDiscovery() {
 }
 
 void bluetooth::stopDiscovery() {
+    if (dirconDiscovery)
+        dirconDiscovery->stopDiscovery();
     if (this->discoveryAgent)
         this->discoveryAgent->stop();
     else
@@ -491,6 +655,7 @@ void bluetooth::stopDiscovery() {
 
 void bluetooth::canceled() {
     debug(QStringLiteral("BTLE scanning stops"));
+    deviceListScan = false;
 
     emit searchingStop();
 }
@@ -499,6 +664,72 @@ void bluetooth::debug(const QString &text) {
     if (logs) {
 
         qDebug() << text;
+    }
+}
+
+bool bluetooth::tryConnectSelectedDirconDevice() {
+    if (!dirconDiscovery || filterDevice.isEmpty() || !filterDevice.contains(QStringLiteral("(DirCon)"))) {
+        return false;
+    }
+
+    const DirconDeviceInfo deviceInfo = dirconDiscovery->findDeviceByName(filterDevice);
+    if (deviceInfo.displayName.isEmpty()) {
+        qDebug() << "bluetooth::tryConnectSelectedDirconDevice() DirCon device not found:" << filterDevice;
+        return false;
+    }
+
+    connectDirconDevice(deviceInfo);
+    return true;
+}
+
+void bluetooth::connectDirconDevice(const DirconDeviceInfo &deviceInfo) {
+    qDebug() << "bluetooth::connectDirconDevice() Found DirCon device:"
+             << "name:" << deviceInfo.name
+             << "address:" << deviceInfo.address
+             << "port:" << deviceInfo.port
+             << "isTreadmill:" << deviceInfo.isTreadmill;
+
+    this->stopDiscovery();
+    if (dirconDiscovery) {
+        dirconDiscovery->stopDiscovery();
+    }
+
+    if (deviceInfo.isTreadmill) {
+        if (wahooDirconTreadmill) {
+            return;
+        }
+        wahooDirconTreadmill = new wahoodircontreadmill(deviceInfo, noWriteResistance, noHeartService);
+        emit deviceConnected(QBluetoothDeviceInfo());
+        connect(wahooDirconTreadmill, &bluetoothdevice::connectedAndDiscovered, this,
+                &bluetooth::connectedAndDiscovered);
+        connect(wahooDirconTreadmill, &wahoodircontreadmill::debug, this, &bluetooth::debug);
+        if (this->discoveryAgent && !this->discoveryAgent->isActive()) {
+            emit searchingStop();
+        }
+        this->signalBluetoothDeviceConnected(wahooDirconTreadmill);
+        qDebug() << "bluetooth::connectDirconDevice() WahooDirconTreadmill created and connected";
+        return;
+    }
+
+    if (wahooDirconBike) {
+        return;
+    }
+    wahooDirconBike =
+        new wahoodirconbike(deviceInfo, noWriteResistance, noHeartService, bikeResistanceOffset, bikeResistanceGain);
+    emit deviceConnected(QBluetoothDeviceInfo());
+    connect(wahooDirconBike, &bluetoothdevice::connectedAndDiscovered, this, &bluetooth::connectedAndDiscovered);
+    connect(wahooDirconBike, &wahoodirconbike::debug, this, &bluetooth::debug);
+    if (this->discoveryAgent && !this->discoveryAgent->isActive()) {
+        emit searchingStop();
+    }
+    this->signalBluetoothDeviceConnected(wahooDirconBike);
+    qDebug() << "bluetooth::connectDirconDevice() WahooDirconBike created and connected";
+}
+
+void bluetooth::onDirconDeviceDiscovered(const QString &displayName) {
+    if (filterDevice.compare(displayName, Qt::CaseInsensitive) == 0 &&
+        (!discoveryAgent || !discoveryAgent->isActive())) {
+        tryConnectSelectedDirconDevice();
     }
 }
 
@@ -578,6 +809,16 @@ bool bluetooth::sramDeviceAvaiable() {
 
     Q_FOREACH (QBluetoothDeviceInfo b, devices) {
         if (b.name().toUpper().startsWith("SRAM ")) {
+           return true;
+        }
+    }
+    return false;
+}
+
+bool bluetooth::shimanoDi2DeviceAvaiable() {
+
+    Q_FOREACH (QBluetoothDeviceInfo b, devices) {
+        if (shimanodi2controller::isDi2(b)) {
            return true;
         }
     }
@@ -717,6 +958,10 @@ bool bluetooth::advertisesFitnessMachine(const QList<QBluetoothUuid> &services) 
 void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
 
     QSettings settings;
+
+    // Keep the normal BLE accessory scan active when the fitness machine uses DIRCON.
+    if (filterDevice.contains(QStringLiteral("(DirCon)"), Qt::CaseInsensitive))
+        qDebug() << "bluetooth::deviceDiscovered() scanning BLE accessories for" << filterDevice;
     QString heartRateBeltName =
         settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name).toString();
     QString ftmsAccessoryName =
@@ -724,6 +969,7 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
     bool heartRateBeltFound = heartRateBeltName.startsWith(QStringLiteral("Disabled"));
     bool ftmsAccessoryFound = ftmsAccessoryName.startsWith(QStringLiteral("Disabled"));
     bool sramDeviceFound = !settings.value(QZSettings::sram_axs_controller, QZSettings::default_sram_axs_controller).toBool();
+    bool shimanoDi2DeviceFound = !settings.value(QZSettings::shimano_di2_controller, QZSettings::default_shimano_di2_controller).toBool();
     bool zwiftDeviceFound =
         !settings.value(QZSettings::zwift_click, QZSettings::default_zwift_click).toBool() && !settings.value(QZSettings::zwift_play, QZSettings::default_zwift_play).toBool();
     bool cycplusBC2DeviceFound =
@@ -750,6 +996,7 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
     bool snode_bike = settings.value(QZSettings::snode_bike, QZSettings::default_snode_bike).toBool();
     bool fitplus_bike = settings.value(QZSettings::fitplus_bike, QZSettings::default_fitplus_bike).toBool() ||
                         settings.value(QZSettings::virtufit_etappe, QZSettings::default_virtufit_etappe).toBool();
+    bool fitshow_rower = settings.value(QZSettings::fitshow_rower, QZSettings::default_fitshow_rower).toBool();
     bool bh_spada_2 = settings.value(QZSettings::bh_spada_2, QZSettings::default_bh_spada_2).toBool();
     bool csc_as_bike =
         settings.value(QZSettings::cadence_sensor_as_bike, QZSettings::default_cadence_sensor_as_bike).toBool();
@@ -837,6 +1084,9 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
     bool iconsole_elliptical = settings.value(QZSettings::iconsole_elliptical, QZSettings::default_iconsole_elliptical).toBool();
     bool iconsole_rower = settings.value(QZSettings::iconsole_rower, QZSettings::default_iconsole_rower).toBool();
     bool trx_route_key = settings.value(QZSettings::trx_route_key, QZSettings::default_trx_route_key).toBool();
+#ifndef Q_OS_IOS
+    bool trixter_xdream_bike = settings.value(QZSettings::trixter_xdream_bike_enabled, QZSettings::default_trixter_xdream_bike_enabled).toBool();
+#endif
 
     if (!heartRateBeltFound) {
 
@@ -853,6 +1103,10 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
     if(!sramDeviceFound) {
 
         sramDeviceFound = sramDeviceAvaiable();
+    }
+    if(!shimanoDi2DeviceFound) {
+
+        shimanoDi2DeviceFound = shimanoDi2DeviceAvaiable();
     }
     if(!cycplusBC2DeviceFound) {
 
@@ -885,6 +1139,20 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
 
         eliteSterzoSmartFound = eliteSterzoSmartAvaiable();
     }
+
+
+#ifndef Q_OS_IOS
+    if(trixter_xdream_bike && !this->trixterXDreambike &&
+            (this->trixterXDreambike = trixterxdreambike::tryCreate(noWriteResistance, noHeartService, false))) {
+        emit deviceConnected(this->trixterXDreambike->bluetoothDevice);
+        connect(this->trixterXDreambike, &bluetoothdevice::connectedAndDiscovered, this, &bluetooth::connectedAndDiscovered);
+        if (this->discoveryAgent && !this->discoveryAgent->isActive()) {
+            emit searchingStop();
+        }
+        this->signalBluetoothDeviceConnected(this->trixterXDreambike);
+        return;
+    }
+#endif
 
 #ifdef Q_OS_IOS
     // Schwinn bikes on iOS allows to be connected to several instances, so in this way
@@ -961,6 +1229,11 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
     if (onlyDiscover)
         return;
 
+    // Below a device found is connected, and the chain checks only its own type: with no device
+    // filter a second trainer nearby would be connected in the middle of a workout
+    if (deviceListScan && this->device())
+        return;
+
     if (gymModeEnabled() && gymModeSessionDevice.isEmpty())
         return;
 
@@ -972,7 +1245,7 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
 #endif
 
     bool searchDevices = (heartRateBeltFound && ftmsAccessoryFound && cscFound && powerSensorFound && eliteRizerFound &&
-                          eliteSterzoSmartFound && fitmetriaFanfitFound && zwiftDeviceFound && sramDeviceFound &&
+                          eliteSterzoSmartFound && fitmetriaFanfitFound && zwiftDeviceFound && sramDeviceFound && shimanoDi2DeviceFound &&
                           cycplusBC2DeviceFound && thinkriderDeviceFound) ||
                          forceHeartBeltOffForTimeout;
 
@@ -986,6 +1259,9 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
 
                 filter = (b.name().compare(effectiveFilterDevice, Qt::CaseInsensitive) == 0);
             }
+            // only until it is connected: the search goes on afterwards for the accessories
+            if (!gymModeSessionDevice.isEmpty() && filter && !this->device())
+                debug(QStringLiteral("gym mode: \"%1\" matches the selected device").arg(b.name()));
             const QString deviceName = b.name();
             const QString upperDeviceName = deviceName.toUpper();
             // Some Hammer Speed Race S bikes advertise a four-digit prefix, e.g. "4864 RACER S".
@@ -1484,7 +1760,7 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                          QRegularExpression(QStringLiteral("TRUE ELLIPTICAL \\d{3,}$")).match(b.name().toUpper()).hasMatch()) ||  // TRUE ELLIPTICAL followed by digits
                         (b.name().toUpper().startsWith(QStringLiteral("E35")) && deviceHasService(b, QBluetoothUuid((quint16)0x1826))) ||
                         (b.name().toUpper().startsWith(QStringLiteral("E25")) && deviceHasService(b, QBluetoothUuid((quint16)0x1826))) ||
-                        (b.name().startsWith(QStringLiteral("FS-")) &&
+                        (b.name().startsWith(QStringLiteral("FS-")) && !fitshow_rower &&
                          (iconsole_elliptical || settings.value(QZSettings::gymstick_gx6_0_elliptical,
                                                                QZSettings::default_gymstick_gx6_0_elliptical).toBool())) ||
                         !b.name().compare(ftms_elliptical, Qt::CaseInsensitive)) && !ypooElliptical && !horizonTreadmill && ftms_bike.contains(QZSettings::default_ftms_bike) && filter) {
@@ -1621,7 +1897,14 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                         b.name().toUpper().startsWith(QStringLiteral("E95")) ||
                         b.name().toUpper().startsWith(QStringLiteral("E98")) ||
                         b.name().toUpper().startsWith(QStringLiteral("XG400")) ||
-                        b.name().toUpper().startsWith(QStringLiteral("E98S"))) &&
+                        b.name().toUpper().startsWith(QStringLiteral("E98S")) ||
+                        // Dyaco (Sole/Spirit/Xterra) ellipticals on the same 5B ... 5D protocol, exact names
+                        (QStringList({QStringLiteral("FE500NEW"), QStringLiteral("FE600"), QStringLiteral("FE666"),
+                                      QStringLiteral("FE668"), QStringLiteral("XE395"),
+                                      QStringLiteral("XE895 ELLIPTICAL TRAINER"), QStringLiteral("JB950"),
+                                      QStringLiteral("FS5.3E"), QStringLiteral("FS5.8E")})
+                             .contains(b.name(), Qt::CaseInsensitive) &&
+                         !deviceHasService(b, QBluetoothUuid((quint16)0x1826)))) &&
                        !soleElliptical && ftms_elliptical.contains(QZSettings::default_ftms_elliptical) && filter) {
                 this->setLastBluetoothDevice(b);
                 this->stopDiscovery();
@@ -1797,7 +2080,14 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                         (b.name().toUpper().startsWith(QStringLiteral("ST90")) && !deviceHasService(b, QBluetoothUuid((quint16)0x1826))) ||
                         b.name().toUpper().startsWith(QStringLiteral("TRX7.5")) ||
                         (b.name().toUpper().startsWith(QStringLiteral("S77")) && sole_inclination) ||
-                        (b.name().toUpper().startsWith(QStringLiteral("F85")) && sole_inclination)) &&
+                        (b.name().toUpper().startsWith(QStringLiteral("F85")) && sole_inclination) ||
+                        // Dyaco (Sole/Spirit/Xterra) treadmills on the same 5B ... 5D protocol, exact names
+                        (QStringList({QStringLiteral("SPIRIT BT"), QStringLiteral("XTERRA BT"), QStringLiteral("SOLE BT"),
+                                      QStringLiteral("FUEL BT"), QStringLiteral("TR3.0"), QStringLiteral("TR6.45"),
+                                      QStringLiteral("TR6.65"), QStringLiteral("CT900"), QStringLiteral("F950L-PRO"),
+                                      QStringLiteral("FT500"), QStringLiteral("FT520"), QStringLiteral("T3")})
+                             .contains(b.name(), Qt::CaseInsensitive) &&
+                         !deviceHasService(b, QBluetoothUuid((quint16)0x1826)))) &&
                        ftms_treadmill.contains(QZSettings::default_ftms_treadmill) &&
                        !soleF80 && filter) {
                 this->setLastBluetoothDevice(b);
@@ -1884,7 +2174,7 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                     emit searchingStop();
                 }
                 this->signalBluetoothDeviceConnected(wahooKickRunTreadmill);
-            } else if ((b.name().startsWith(QStringLiteral("YPTM-U0"), Qt::CaseInsensitive) ||
+            } else if ((b.name().startsWith(QStringLiteral("YPTM-U"), Qt::CaseInsensitive) ||
                         b.name().startsWith(QStringLiteral("YP-M1552-"), Qt::CaseInsensitive)) &&
                        !ypooTreadmill && !horizonTreadmill && filter) {
                 this->setLastBluetoothDevice(b);
@@ -1901,7 +2191,24 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                 if (this->discoveryAgent && !this->discoveryAgent->isActive())
                     emit searchingStop();
                 this->signalBluetoothDeviceConnected(ypooTreadmill);
-            } else if ((b.name().toUpper().startsWith(QStringLiteral("HORIZON")) ||
+            }
+            // Check before generic FTMS/Horizon routing: a customer may have
+            // previously selected RUN 71 in the FTMS Treadmill setting.
+            else if (isKettlerRunBleName(b.name()) &&
+                     !kettlerRun7Treadmill && filter) {
+                this->setLastBluetoothDevice(b);
+                this->stopDiscovery();
+                kettlerRun7Treadmill = new kettlerrun7treadmill(noHeartService);
+                emit deviceConnected(b);
+                connect(kettlerRun7Treadmill, &bluetoothdevice::connectedAndDiscovered,
+                        this, &bluetooth::connectedAndDiscovered);
+                connect(kettlerRun7Treadmill, &kettlerrun7treadmill::debug, this, &bluetooth::debug);
+                connect(kettlerRun7Treadmill, &kettlerrun7treadmill::disconnected,
+                        this, &bluetooth::restart, Qt::QueuedConnection);
+                kettlerRun7Treadmill->deviceDiscovered(b);
+                this->signalBluetoothDeviceConnected(kettlerRun7Treadmill);
+            }
+            else if ((b.name().toUpper().startsWith(QStringLiteral("HORIZON")) ||
                         b.name().toUpper().startsWith(QStringLiteral("YPTM-")) ||
                         b.name().toUpper().startsWith(QStringLiteral("HZ_T101-")) ||
                         b.name().toUpper().startsWith(QStringLiteral("HZ_7.0AT-")) ||
@@ -1933,6 +2240,7 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                         b.name().toUpper().startsWith(QStringLiteral("XT685")) ||
                         b.name().toUpper().startsWith(QStringLiteral("XT285")) ||
                         b.name().toUpper().startsWith(QStringLiteral("FITNESS")) ||
+                        b.name().compare(QStringLiteral("FIT3000"), Qt::CaseInsensitive) == 0 || // Go4Fit FIT3000 FTMS
                         b.name().toUpper().startsWith(QStringLiteral("WELLFIT TM")) ||
                         b.name().toUpper().startsWith(QStringLiteral("XTERRA TR")) ||
                         b.name().toUpper().startsWith(QStringLiteral("T118_")) ||
@@ -1941,16 +2249,23 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                         b.name().toUpper().startsWith(QStringLiteral("TM55-")) || // LifeSmart TM55
                         b.name().toUpper().startsWith(QStringLiteral("RUNN ")) ||
                         b.name().toUpper().startsWith(QStringLiteral("YS_T")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("YS_W2")) ||     // Yesoul W2, W2 Pro, W2 Lite, W2T walking pads
+                        b.name().toUpper().startsWith(QStringLiteral("YS_KT30")) ||   // Yesoul KT30
+                        b.name().toUpper().startsWith(QStringLiteral("YS_SW10")) ||   // Yesoul SW10 walking pad
+                        b.name().toUpper().startsWith(QStringLiteral("OF_SNIPE_")) || // Snipe walking pad (Yesoul W2T series)
+                        b.name().toUpper().startsWith(QStringLiteral("SPERAX_F1")) || // Sperax F1 walking pad (FTMS in the Yesoul app)
                         b.name().toUpper().startsWith(QStringLiteral("YPOO-MINI PRO-")) ||
                         b.name().toUpper().startsWith(QStringLiteral("BFX_T")) ||
                         (b.name().toUpper().startsWith("3G PRO ")) ||
                         (b.name().toUpper().startsWith("3G ELITE ")) ||
                         b.name().toUpper().startsWith(QStringLiteral("AB300S-")) ||
-                        b.name().toUpper().startsWith(QStringLiteral("TF04-")) ||                           // Sport Synology Z5 Treadmill #2415
+                        b.name().toUpper().startsWith(QStringLiteral("TF04-S001-")) ||                           // Sport Synology Z5 Treadmill #2415
                         (b.name().toUpper().startsWith(QStringLiteral("TRUE TREADMILL ")) &&
                          b.name().length() > QStringLiteral("TRUE TREADMILL ").length() &&
                          QRegularExpression(QStringLiteral("TRUE TREADMILL \\d{3,}$")).match(b.name().toUpper()).hasMatch()) ||  // TRUE TREADMILL followed by digits
-                        (b.name().toUpper().startsWith(QStringLiteral("FIT-")) && !b.name().toUpper().startsWith(QStringLiteral("FIT-BK-"))) ||                            // FIT-1596 and sports tech f37s treadmill #2412
+                        (b.name().toUpper().startsWith(QStringLiteral("FIT-")) &&
+                          !b.name().toUpper().startsWith(QStringLiteral("FIT-BK-")) &&
+                          !b.name().toUpper().startsWith(QStringLiteral("FIT-RW-"))) ||                            // FIT-1596 and sports tech f37s treadmill #2412
                         b.name().toUpper().startsWith(QStringLiteral("FIT-TM-")) ||                             // FIT-TM- treadmill with real inclination
                         b.name().toUpper().startsWith(QStringLiteral("LJJ-")) ||                            // LJJ-02351A
                         b.name().toUpper().startsWith(QStringLiteral("WLT-EP-")) ||                             // Flow elliptical
@@ -2161,10 +2476,11 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                 // SLOT(inclinationChanged(double)));
                 npeCableBike->deviceDiscovered(b);
                 this->signalBluetoothDeviceConnected(npeCableBike);
-            } else if (((b.name().startsWith("FS-") && hammerRacerS) ||
+            } else if (((b.name().startsWith("FS-") && hammerRacerS && !fitshow_rower) ||
                         b.name().toUpper().startsWith("HS-5000L") ||
                         (b.name().toUpper().startsWith(QStringLiteral("ICONSOLE+")) && toorx_ftms ) ||
                         (b.name().toUpper().startsWith("DI") && b.name().length() == 2) || // Elite smart trainer #1682
+                        (b.name().toUpper().startsWith("AS6-")) ||                         // ART.IS Cross AS6 (ChangYow SM5081E BLE)
                         (b.name().toUpper().startsWith("DHZ-")) ||                         // JK fitness 577
                         (b.name().toUpper().startsWith("MKSM")) ||                         // MKSM3600036
                         (b.name().toUpper().startsWith("YS_C1_")) ||                       // Yesoul C1H
@@ -2173,6 +2489,13 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                         (b.name().toUpper().startsWith("YS_G1MPLUS")) ||                   // Yesoul G1M Plus
                         (b.name().toUpper().startsWith("YS_G1MMAX")) ||                    // Yesoul G1M Max
                         (b.name().toUpper().startsWith("YS_A")) ||                         // Yesoul A6 and A1
+                        (b.name().toUpper().startsWith("YS_C1EV_")) ||                     // Yesoul C1EV
+                        (b.name().toUpper().startsWith("YS_C1MPLUS")) ||                   // Yesoul C1M Plus
+                        (b.name().toUpper().startsWith("YS_J1")) ||                        // Yesoul J1 Plus
+                        (b.name().toUpper().startsWith("YS_M2")) ||                        // Yesoul M2
+                        (b.name().toUpper().startsWith("YS_S3")) ||                        // Yesoul S3
+                        (b.name().toUpper().startsWith("YS_V5_")) ||                       // Yesoul V5
+                        (b.name().toUpper().startsWith("JAS_A3")) ||                       // JAS A3 (Yesoul app)
                         (b.name().toUpper().startsWith("DS25-")) ||                        // Bodytone DS25
                         (b.name().toUpper().startsWith("3G CARDIO ")) ||
                         (b.name().toUpper().startsWith("ZWIFT HUB")) || 
@@ -2269,6 +2592,7 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                         (b.name().toUpper().startsWith(QStringLiteral("PM5")) && !b.name().toUpper().endsWith(QStringLiteral("SKI")) && !b.name().toUpper().endsWith(QStringLiteral("ROW"))) || 
                         (b.name().toUpper().startsWith("L-") && b.name().length() == 11) ||
                         (b.name().toUpper().startsWith("DMASUN-") && b.name().toUpper().endsWith("-BIKE")) ||
+                        (b.name().toUpper().startsWith(QStringLiteral("JOROTO-JH30PRO"))) || // Joroto JH30 PRO FTMS, with optional serial suffix
                         (b.name().toUpper().startsWith(QStringLiteral("FIT-BK-"))) ||
                         (b.name().toUpper().startsWith("VFSPINBIKE")) ||
                         (b.name().toUpper().startsWith("RIVO COG")) ||
@@ -2282,7 +2606,7 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                         (b.name().toUpper().startsWith("DFIT-L-B-")) || // DFIT FTMS bike (e.g. DFIT-L-B-02066)
                         (b.name().toUpper().startsWith("GB3.0-")) || // Gymstick GB3.0 FTMS bike
                         (b.name().toUpper().startsWith(QStringLiteral("ZV-")) && b.name().length() == 9) || // Sportstech SX600 FTMS (e.g. ZV-C47306)
-                        (b.name().toUpper().startsWith("FS-YK-")) ||
+                        (b.name().toUpper().startsWith("FS-YK-") && !fitshow_rower) ||
 						(b.name().toUpper().startsWith("T600E_")) ||
                         (b.name().toUpper().startsWith("SPEEDBIKE S2")) || // Maxxus Speedbike S2
 						(b.name().toUpper().startsWith("B56-")) || // Titan Life B56 bike
@@ -2293,6 +2617,7 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                         (b.name().toUpper().startsWith("NERO")) || (b.name().toUpper().startsWith("SUITO")) || (b.name().toUpper().startsWith("D2RIDE")) ||
                         (b.name().toUpper().startsWith("DIRETO X")) || (b.name().toUpper().startsWith("MERACH-667-")) ||
                         (b.name().toUpper().startsWith("USDC-D700-")) ||
+						(b.name().toUpper().startsWith(QStringLiteral("TF04-S201-"))) ||                           // Salter S30
                         (b.name().toUpper().startsWith("VIFHTR2.1") && !toorx_bike) ||
 						(b.name().toUpper().startsWith("RCR-")) || // Van Rysel RCR (Decathlon)
 						(b.name().toUpper().startsWith(QStringLiteral("S-30"))) || // Salter S-30
@@ -2388,7 +2713,8 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                 //connect(kineticInroadBike, &kineticinroadbike::debug, this, &bluetooth::debug);
                 kineticInroadBike->deviceDiscovered(b);
                 this->signalBluetoothDeviceConnected(kineticInroadBike);
-            } else if ((b.name().toUpper().startsWith(QStringLiteral("ERGO C12")) ||
+            }
+            else if ((b.name().toUpper().startsWith(QStringLiteral("ERGO C12")) ||
                         b.name().toUpper().startsWith(QStringLiteral("KETTLER C12"))) &&
                        !kettlerC12Bike && filter) {
                 this->setLastBluetoothDevice(b);
@@ -2404,12 +2730,26 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
             }
 #ifndef Q_OS_IOS
             else if (bh_spada_2 &&
-                     b.name().toUpper().startsWith("RACER S") &&
-                     !kettlerClassicBike && filter) {
-                // MyHomeFIT's Kettler Classic connector uses BR/EDR SPP.
-                // Route RACER S-prefixed names to this driver when BH SPADA
-                // Compatibility is enabled; otherwise preserve the existing
-                // BLE Stages path below.
+                     (upperDeviceName == QStringLiteral("COACH S") ||
+                      upperDeviceName.startsWith(QStringLiteral("COACH S "))) &&
+                     !kettlerCoachRower && filter) {
+                // Coach S uses Classic SPP but its rowing command set differs
+                // from the Kettler Classic bike. Do not route it as a bike.
+                this->setLastBluetoothDevice(b);
+                this->stopDiscovery();
+                kettlerCoachRower = new kettlercoachrower(noWriteResistance, noHeartService);
+                emit deviceConnected(b);
+                connect(kettlerCoachRower, &bluetoothdevice::connectedAndDiscovered, this,
+                        &bluetooth::connectedAndDiscovered);
+                connect(kettlerCoachRower, &kettlercoachrower::debug, this, &bluetooth::debug);
+                connect(kettlerCoachRower, &kettlercoachrower::disconnected, this, &bluetooth::restart,
+                        Qt::QueuedConnection);
+                kettlerCoachRower->deviceDiscovered(b);
+                this->signalBluetoothDeviceConnected(kettlerCoachRower);
+            } else if (bh_spada_2 &&
+                       upperDeviceName.startsWith(QStringLiteral("RACER S")) &&
+                       !kettlerClassicBike && filter) {
+                // Preserve the unchanged Classic bike route for Racer S.
                 this->setLastBluetoothDevice(b);
                 this->stopDiscovery();
                 kettlerClassicBike = new kettlerclassicbike(noWriteResistance, noHeartService, testResistance,
@@ -2490,10 +2830,13 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                 // connect(concept2Skierg, SIGNAL(inclinationChanged(double)), this, SLOT(inclinationChanged(double)));
                 concept2Skierg->deviceDiscovered(b);
                 this->signalBluetoothDeviceConnected(concept2Skierg);
-            } else if (b.name().toUpper().startsWith(QStringLiteral("MRK-R28-")) &&
+            } else if ((b.name().toUpper().startsWith(QStringLiteral("MRK-R28-")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("MRK-R02-")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("XWROW-"))) && // FitPlus rower protocol (02 44 ... 03)
                        !isConfiguredFtmsRowerDevice && !fitPlusRower && filter) {
                 // Support case: matthieu.f.graveleau@gmail.com, debug-Wed_Sep_9_22_16_00_2026.log.txt.
                 // The R28 advertises FTMS, but QZ 2.20.29 successfully used the proprietary FFF0 Merach protocol.
+                // The R02 also responds to the same proprietary polling commands.
                 this->setLastBluetoothDevice(b);
                 this->stopDiscovery();
                 fitPlusRower = new fitplusrower(noWriteResistance, noHeartService, bikeResistanceOffset,
@@ -2511,6 +2854,8 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                         b.name().toUpper().startsWith(QStringLiteral("KS-WLT")) || // KS-WLT-W1
                         b.name().toUpper().startsWith(QStringLiteral("I-ROWER")) ||
                         b.name().toUpper().startsWith(QStringLiteral("FIT-RW-")) || // Sportstech PROwer (e.g. FIT-RW-5500)
+                        b.name().toUpper().startsWith(QStringLiteral("YS_R1PLUS")) || // Yesoul R1 Plus
+                        b.name().toUpper().startsWith(QStringLiteral("YS_R1_")) ||    // Yesoul R1
                         b.name().toUpper().startsWith(QStringLiteral("MRK-CRYDN-")) ||
                         b.name().toUpper().startsWith(QStringLiteral("MRK-R06-")) ||
 						b.name().toUpper().startsWith(QStringLiteral("MRK-R15-")) ||
@@ -2523,6 +2868,7 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                         b.name().toUpper().startsWith(QStringLiteral("COACH 2")) ||
                         b.name().toUpper().startsWith(QStringLiteral("ROGUE CONSOLE ")) ||
                         b.name().toUpper().startsWith(QStringLiteral("DFIT-L-R")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("AIRBORNE-")) || // Oxygen Fitness Airborne FTMS rower
                         !b.name().compare(ftms_rower, Qt::CaseInsensitive) ||
                         (b.name().toUpper().startsWith(QStringLiteral("PM5")) &&
                          b.name().toUpper().endsWith(QStringLiteral("ROW")))) &&
@@ -2817,6 +3163,16 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                 // SLOT(inclinationChanged(double)));
                 sportsTechElliptical->deviceDiscovered(b);
                 this->signalBluetoothDeviceConnected(sportsTechElliptical);
+            } else if (fitshow_rower && fitshowrower::isFitshowRowerDeviceName(b.name()) && !fitShowRower && filter) {
+                this->setLastBluetoothDevice(b);
+                this->stopDiscovery();
+                fitShowRower = new fitshowrower(noWriteResistance, noHeartService);
+                emit deviceConnected(b);
+                connect(fitShowRower, &bluetoothdevice::connectedAndDiscovered, this,
+                        &bluetooth::connectedAndDiscovered);
+                connect(fitShowRower, &fitshowrower::debug, this, &bluetooth::debug);
+                fitShowRower->deviceDiscovered(b);
+                this->signalBluetoothDeviceConnected(fitShowRower);
             } else if (b.name().toUpper().startsWith(QStringLiteral("EW-ST-")) && !sportsTechRower && filter) {
                 this->setLastBluetoothDevice(b);
                 this->stopDiscovery();
@@ -2832,7 +3188,8 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                         ((b.name().toUpper().startsWith(QStringLiteral("HT")) && b.name().length() == 10) &&
                          ftms_bike.contains(QZSettings::default_ftms_bike)) ||
                         (b.name().toUpper().contains(QStringLiteral("CARE")) &&
-                         b.name().length() == 11) ||
+                         b.name().length() == 11 &&
+                         !b.name().toUpper().startsWith(QStringLiteral("CARE11216+"))) ||
                         sportsplusbike::isCareSportsPlusBike13Name(b.name())) // CARE9040177, CARE113770737
                        && !sportsPlusBike && filter) {
                 this->setLastBluetoothDevice(b);
@@ -2850,7 +3207,8 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                 sportsPlusBike->deviceDiscovered(b);
                 this->signalBluetoothDeviceConnected(sportsPlusBike);
             } else if (((b.name().toUpper().contains(QStringLiteral("CARE")) && b.name().length() >= 12 &&
-                         !sportsplusbike::isCareSportsPlusBike13Name(b.name())) ||  // CARE968300122, CARE10692135
+                         !sportsplusbike::isCareSportsPlusBike13Name(b.name()) &&
+                         !b.name().toUpper().startsWith(QStringLiteral("CARE11216+"))) ||  // CARE968300122, CARE10692135
                        (b.name().toUpper().startsWith(QStringLiteral("VMAX"))))
                        && !sportsPlusRower && filter) {
                 this->setLastBluetoothDevice(b);
@@ -2868,7 +3226,8 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                 sportsPlusRower->deviceDiscovered(b);
                 this->signalBluetoothDeviceConnected(sportsPlusRower);
             } else if ((b.name().startsWith(yesoulbike::bluetoothName) || 
-                        b.name().toUpper().startsWith("YS_G1M_")) && !yesoulBike && filter &&
+                        b.name().toUpper().startsWith("YS_G1M_") ||
+                        b.name().toUpper().startsWith("X_EAGLE_")) && !yesoulBike && filter && // X_EAGLE_: XPLoRER S3, no FTMS
                        b.name().compare(ftms_treadmill, Qt::CaseInsensitive) && b.name().compare(ftms_bike, Qt::CaseInsensitive)) {
                 this->setLastBluetoothDevice(b);
                 this->stopDiscovery();
@@ -2980,6 +3339,7 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                 connect(coreSensor, &coresensor::coreBodyTemperatureChanged, this->device(), &bluetoothdevice::coreBodyTemperature);
                 connect(coreSensor, &coresensor::skinTemperatureChanged, this->device(), &bluetoothdevice::skinTemperature);
                 connect(coreSensor, &coresensor::heatStrainIndexChanged, this->device(), &bluetoothdevice::heatStrainIndex);
+                connect(coreSensor, &coresensor::isCelsiusChanged, this->device(), &bluetoothdevice::coreTemperatureCelsius);
             } else if (b.name().toUpper().startsWith(QStringLiteral("BOWFLEX T")) && !bowflexT216Treadmill && filter) {
                 this->setLastBluetoothDevice(b);
                 this->stopDiscovery();
@@ -3126,7 +3486,9 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                 connect(spiritTreadmill, &spirittreadmill::inclinationChanged, this, &bluetooth::inclinationChanged);
                 spiritTreadmill->deviceDiscovered(b);
                 this->signalBluetoothDeviceConnected(spiritTreadmill);
-            } else if (b.name().toUpper().startsWith(QStringLiteral("RUNNERT")) && !activioTreadmill && filter) {
+            } else if ((b.name().toUpper().startsWith(QStringLiteral("RUNNERT")) ||
+                        deviceHasService(b, QBluetoothUuid(QStringLiteral("e54eaa50-371b-476c-99a3-74d267e3edae")))) && // Activio service, any name
+                       !activioTreadmill && filter) {
                 this->setLastBluetoothDevice(b);
                 this->stopDiscovery();
                 activioTreadmill = new activiotreadmill();
@@ -3168,6 +3530,7 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                         upperDeviceName.startsWith(QStringLiteral("FITHIWAY")) ||
                         upperDeviceName.startsWith(QStringLiteral("FIT HI WAY")) ||
                         upperDeviceName.startsWith(QStringLiteral("BODYSCULPTURE")) ||
+                        upperDeviceName.startsWith(QStringLiteral("CARE11216+")) ||
                         upperDeviceName.startsWith(QStringLiteral("BIKZU_")) ||
                         upperDeviceName.startsWith(QStringLiteral("PASYOU-")) ||
                         upperDeviceName.startsWith(QStringLiteral("VIRTUFIT")) ||
@@ -3223,7 +3586,10 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                 this->signalBluetoothDeviceConnected(keepBike);
             } else if ((b.name().toUpper().startsWith(QStringLiteral("LCB")) ||
                         b.name().toUpper().startsWith("LCR") ||
-                        b.name().toUpper().startsWith(QStringLiteral("R92"))) &&
+                        b.name().toUpper().startsWith(QStringLiteral("R92")) ||
+                        // Spirit XBU55 upright bike on the same 5B ... 5D protocol
+                        (b.name().compare(QStringLiteral("XBU55"), Qt::CaseInsensitive) == 0 &&
+                         !deviceHasService(b, QBluetoothUuid((quint16)0x1826)))) &&
                        ftms_bike.contains(QZSettings::default_ftms_bike) && !soleBike && filter) {
                 this->setLastBluetoothDevice(b);
                 this->stopDiscovery();
@@ -3283,7 +3649,7 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                 connect(pafersBike, SIGNAL(debug(QString)), this, SLOT(debug(QString)));
                 pafersBike->deviceDiscovered(b);
                 this->signalBluetoothDeviceConnected(pafersBike);
-            } else if (((b.name().startsWith(QStringLiteral("FS-")) && snode_bike) ||
+            } else if (((b.name().startsWith(QStringLiteral("FS-")) && snode_bike && !fitshow_rower) ||
                         (b.name().toUpper().startsWith(QStringLiteral("TF-")) && !b.name().toUpper().startsWith(QStringLiteral("TF-T")) &&
                          !horizon_treadmill_force_ftms)) && // TF-769DF2
                        !snodeBike &&
@@ -3297,9 +3663,10 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                 connect(snodeBike, &snodebike::debug, this, &bluetooth::debug);
                 snodeBike->deviceDiscovered(b);
                 this->signalBluetoothDeviceConnected(snodeBike);
-            } else if (((b.name().startsWith(QStringLiteral("FS-")) && fitplus_bike) ||
+            } else if (((b.name().startsWith(QStringLiteral("FS-")) && fitplus_bike && !fitshow_rower) ||
                         b.name().startsWith(QStringLiteral("X100-")) ||
                         (b.name().toUpper().startsWith("H9110 OSAKA")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("YPOO-D3")) ||
                         (b.name().startsWith(QStringLiteral("MRK-")) &&
                          !b.name().toUpper().startsWith(QStringLiteral("MRK-T12-")))) &&
                        !fitPlusBike && !fitPlusRower && !ftmsBike && !ftmsRower && !snodeBike && !horizonTreadmill && !trxappgateusbRower && filter) {
@@ -3315,7 +3682,8 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                 // connect(fitPlusBike, SIGNAL(debug(QString)), this, SLOT(debug(QString)));
                 fitPlusBike->deviceDiscovered(b);
                 this->signalBluetoothDeviceConnected(fitPlusBike);
-            } else if (b.name().toUpper().startsWith(QStringLiteral("EW-TM-")) &&
+            } else if ((b.name().toUpper().startsWith(QStringLiteral("EW-TM-")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("E450"))) &&
                        !focusTreadmill && filter) {
                 this->setLastBluetoothDevice(b);
                 this->stopDiscovery();
@@ -3329,8 +3697,13 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                 if (this->discoveryAgent && !this->discoveryAgent->isActive())
                     emit searchingStop();
                 this->signalBluetoothDeviceConnected(focusTreadmill);
-            } else if (((b.name().startsWith(QStringLiteral("FS-")) && !horizonTreadmill && !snode_bike && !fitplus_bike && !ftmsBike && !iconsole_elliptical) ||
+            } else if (((b.name().startsWith(QStringLiteral("FS-")) && !fitshow_rower && !horizonTreadmill && !snode_bike && !fitplus_bike && !ftmsBike && !iconsole_elliptical) ||
                         (b.name().toUpper().startsWith(QStringLiteral("TR510-T"))) ||
+                        b.name().toUpper().startsWith(QStringLiteral("ZY-")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("ZYBLE-")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("KXD-")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("WT08-")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("WT08C-")) ||
                         b.name().toUpper().startsWith(QStringLiteral("MRK-T12-")) || // Merach T12 Pro uses FitShow control
                         (b.name().toUpper().startsWith(QStringLiteral("NOBLEPRO CONNECT")) && !deviceHasService(b, QBluetoothUuid((quint16)0x1826))) || // FTMS
                         (b.name().startsWith(QStringLiteral("SW")) && b.name().length() == 14 &&
@@ -3427,6 +3800,52 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
 }
 
 void bluetooth::connectedAndDiscovered() {
+#ifdef Q_OS_ANDROID
+    if (coachSDirectInProgress && kettlerCoachRower &&
+        kettlerCoachRower->connected()) {
+        // This slot is shared by every primary/auxiliary device. Do not
+        // declare the Coach S connection successful due to some other
+        // device's connectedAndDiscovered() signal.
+        coachSDirectInProgress = false;
+        // A later disconnect after a successful direct connection should
+        // be allowed to try the bonded SPP path again.
+        coachSDirectAttempted = false;
+        debug(QStringLiteral("Coach S bonded direct SPP connection confirmed by telemetry"));
+        // Unlike deviceConnected(), this fires only after the SPP connection,
+        // handshake, and first valid E0 telemetry have succeeded. Keep the
+        // existing early tile creation behavior shared with other devices.
+        if (homeform::singleton()) {
+            homeform::singleton()->setToastRequested(QObject::tr("Coach S connected!"));
+        }
+
+        // Direct bonded SPP intentionally bypasses the normal device scan.
+        // That scan also discovers the user's *explicitly selected* BLE heart
+        // rate belt; restore only this missing accessory discovery. The usual
+        // discovery / fake devices / other equipment are not affected.
+        const QString selectedHeartRateBelt =
+            QSettings().value(QZSettings::heart_rate_belt_name,
+                              QZSettings::default_heart_rate_belt_name).toString();
+        if (!selectedHeartRateBelt.isEmpty() &&
+            !selectedHeartRateBelt.startsWith(QStringLiteral("Disabled"))) {
+            QTimer::singleShot(1500, this, [this, selectedHeartRateBelt]() {
+                if (!kettlerCoachRower || !kettlerCoachRower->connected() ||
+                    heartRateBelt || hrmDiscoveryAgent)
+                    return;
+                // The user may have changed the selection during startup.
+                const QString currentlySelected =
+                    QSettings().value(QZSettings::heart_rate_belt_name,
+                                      QZSettings::default_heart_rate_belt_name).toString();
+                if (currentlySelected != selectedHeartRateBelt) return;
+                debug(QStringLiteral("Coach S direct SPP: finding selected HR belt ") +
+                      selectedHeartRateBelt);
+                // Use the existing selected-sensor path (including its
+                // Android scan throttling), matching by BLE name instead
+                // of relying on a potentially rotating cached MAC.
+                reconnectHeartRateBelt(selectedHeartRateBelt, QString());
+            });
+        }
+    }
+#endif
 
     qDebug() << "bluetooth::connectedAndDiscovered()";
 
@@ -3729,9 +4148,29 @@ void bluetooth::connectedAndDiscovered() {
         }
     }
 
+    if(settings.value(QZSettings::shimano_di2_controller, QZSettings::default_shimano_di2_controller).toBool()) {
+        for (const QBluetoothDeviceInfo &b : qAsConst(devices)) {
+            if (shimanodi2controller::isDi2(b) && !shimanoDi2Controller && this->device() &&
+                    this->device()->deviceType() == BIKE) {
+
+                shimanoDi2Controller = new shimanodi2controller(
+                    settings.value(QZSettings::shimano_di2_swap, QZSettings::default_shimano_di2_swap).toBool());
+
+                connect(shimanoDi2Controller, &shimanodi2controller::debug, this, &bluetooth::debug);
+                connect(shimanoDi2Controller, &shimanodi2controller::plus, this, &bluetooth::controllerGearUp);
+                connect(shimanoDi2Controller, &shimanodi2controller::minus, this, &bluetooth::controllerGearDown);
+                shimanoDi2Controller->deviceDiscovered(b);
+                if(homeform::singleton())
+                    homeform::singleton()->setToastRequested(QObject::tr("Shimano Di2 Connected!"));
+                break;
+            }
+        }
+    }
+
     if(settings.value(QZSettings::zwift_click, QZSettings::default_zwift_click).toBool() &&
             this->device() && this->device()->deviceType() == BIKE) {
         bool zwiftplay_swap = settings.value(QZSettings::zwiftplay_swap, QZSettings::default_zwiftplay_swap).toBool();
+        const bool zwiftRightOnly = settings.value(QZSettings::zwift_right_controller_only, QZSettings::default_zwift_right_controller_only).toBool();
 
         for (const QBluetoothDeviceInfo &b : qAsConst(devices)) {
             if (!b.name().toUpper().startsWith("ZWIFT CLICK"))
@@ -3744,6 +4183,10 @@ void bluetooth::connectedAndDiscovered() {
             } else {
                 qDebug() << "manufacturer not found for ZWIFT CLICK";
             }
+
+            // Explicit right-only opt-in: never pair the left Click V2, Click V1 or unknown devices.
+            if (zwiftRightOnly && mfgByte != 10)
+                continue;
 
             // byte 11 = v1; -1 (no mfg data) treated as v1 only for the first device found
             if ((mfgByte == 11) || (mfgByte == -1 && !zwiftClickRemote)) {
@@ -3765,6 +4208,8 @@ void bluetooth::connectedAndDiscovered() {
                 AbstractZapDevice::ZWIFT_PLAY_TYPE type;
                 if (mfgByte == 3 || mfgByte == 7)
                     type = AbstractZapDevice::ZWIFT_PLAY_TYPE::LEFT;
+                else if (AbstractZapDevice::useSingleRightClickV2(zwiftRightOnly, mfgByte))
+                    type = AbstractZapDevice::ZWIFT_PLAY_TYPE::RIGHT;
                 else
                     type = zwiftPlayDevice.isEmpty() ? AbstractZapDevice::ZWIFT_PLAY_TYPE::LEFT : AbstractZapDevice::ZWIFT_PLAY_TYPE::RIGHT;
                 zwiftPlayDevice.append(new zwiftclickremote(this->device(), type));
@@ -3785,6 +4230,7 @@ void bluetooth::connectedAndDiscovered() {
                 connect(zwiftPlayDevice.last()->playDevice, &AbstractZapDevice::rightZ, this, &bluetooth::zwiftPlayRightZ);
                 connect(zwiftPlayDevice.last()->playDevice, &AbstractZapDevice::rightA, this, &bluetooth::zwiftPlayRightA);
                 connect(zwiftPlayDevice.last()->playDevice, &AbstractZapDevice::rightB, this, &bluetooth::zwiftPlayRightB);
+                zwiftPlayDevice.last()->playDevice->singleRightClickV2 = AbstractZapDevice::useSingleRightClickV2(zwiftRightOnly, mfgByte);
                 connect(zwiftPlayDevice.last()->playDevice, &AbstractZapDevice::rightShoulder, this, &bluetooth::zwiftPlayRightShoulder);
                 connect(zwiftPlayDevice.last()->playDevice, &AbstractZapDevice::rightPower, this, &bluetooth::zwiftPlayRightPower);
                 connect(zwiftPlayDevice.last()->playDevice, &AbstractZapDevice::rightPaddle, this, &bluetooth::zwiftPlayRightPaddle);
@@ -4165,6 +4611,7 @@ void bluetooth::heartRate(uint8_t heart) { Q_UNUSED(heart) }
 void bluetooth::selectGymModeDevice(const QString &deviceName) {
     QString normalizedDeviceName = deviceName.trimmed();
     normalizedDeviceName.remove(QRegularExpression(QStringLiteral(" \\(\\d+%\\)$")));
+    debug(QStringLiteral("gym mode: device selected \"%1\", searching %2").arg(normalizedDeviceName).arg(isSearching()));
 
     if (normalizedDeviceName.isEmpty() ||
         !normalizedDeviceName.compare(QStringLiteral("Disabled"), Qt::CaseInsensitive) ||
@@ -4492,6 +4939,9 @@ void bluetooth::startHeartRateSensorScan(const QString &heartRateBeltName, bool 
 }
 
 void bluetooth::restart() {
+#ifdef Q_OS_ANDROID
+    coachSDirectInProgress = false;
+#endif
 
     QSettings settings;
 
@@ -4504,9 +4954,15 @@ void bluetooth::restart() {
     if (onlyDiscover) {
 
         onlyDiscover = false;
+        // Refresh during the search of an open list: its devices go on as on master (a MOXY6 or CORE
+        // sensor switched on after the equipment is connected only this way)
+        deviceListScan = false;
         this->startDiscovery();
         return;
     }
+
+    // the trainer is gone: the search still running may connect the next one
+    deviceListScan = false;
 
     if (settings.value(QZSettings::bluetooth_no_reconnection, QZSettings::default_bluetooth_no_reconnection).toBool()) {
         exit(EXIT_SUCCESS);
@@ -4760,6 +5216,14 @@ void bluetooth::restart() {
         delete kettlerClassicBike;
         kettlerClassicBike = nullptr;
     }
+    if (kettlerRun7Treadmill) {
+        delete kettlerRun7Treadmill;
+        kettlerRun7Treadmill = nullptr;
+    }
+    if (kettlerCoachRower) {
+        delete kettlerCoachRower;
+        kettlerCoachRower = nullptr;
+    }
     if (toorx) {
 
         delete toorx;
@@ -5003,6 +5467,10 @@ void bluetooth::restart() {
         delete sportsTechRower;
         sportsTechRower = nullptr;
     }
+    if (fitShowRower) {
+        delete fitShowRower;
+        fitShowRower = nullptr;
+    }
     if (sportsPlusBike) {
 
         delete sportsPlusBike;
@@ -5199,7 +5667,28 @@ void bluetooth::restart() {
         delete eliteSterzoSmart;
         eliteSterzoSmart = nullptr;
     }
+#ifndef Q_OS_IOS
+    if (trixterXDreambike) {
+        delete trixterXDreambike;
+        trixterXDreambike = nullptr;
+    }
+#endif
+    if (wahooDirconBike) {
+        delete wahooDirconBike;
+        wahooDirconBike = nullptr;
+    }
+    if (wahooDirconTreadmill) {
+        delete wahooDirconTreadmill;
+        wahooDirconTreadmill = nullptr;
+    }
     this->startDiscovery();
+}
+
+QList<DirconDeviceInfo> bluetooth::dirconDevices() const {
+    if (dirconDiscovery) {
+        return dirconDiscovery->discoveredDevices();
+    }
+    return QList<DirconDeviceInfo>();
 }
 
 bluetoothdevice *bluetooth::device() {
@@ -5268,6 +5757,10 @@ bluetoothdevice *bluetooth::device() {
         return stagesBike;
     } else if (kettlerClassicBike) {
         return kettlerClassicBike;
+    } else if (kettlerRun7Treadmill) {
+        return kettlerRun7Treadmill;
+    } else if (kettlerCoachRower) {
+        return kettlerCoachRower;
     } else if (toorx) {
         return toorx;
     } else if (iconsole) {
@@ -5402,6 +5895,8 @@ bluetoothdevice *bluetooth::device() {
         return sportsTechElliptical;
     } else if (sportsTechRower) {
         return sportsTechRower;
+    } else if (fitShowRower) {
+        return fitShowRower;
     } else if (sportsPlusBike) {
         return sportsPlusBike;
     } else if (sportsPlusRower) {
@@ -5420,6 +5915,10 @@ bluetoothdevice *bluetooth::device() {
         return ftmsBike;
     } else if (wahooKickrSnapBike) {
         return wahooKickrSnapBike;
+    } else if (wahooDirconBike) {
+        return wahooDirconBike;
+    } else if (wahooDirconTreadmill) {
+        return wahooDirconTreadmill;
     } else if (technogymBike) {
         return technogymBike;
     } else if (horizonGr7Bike) {
@@ -5458,6 +5957,10 @@ bluetoothdevice *bluetooth::device() {
 #endif
     } else if (freebeatBoomBike) {
         return freebeatBoomBike;
+#ifndef Q_OS_IOS
+    } else if (trixterXDreambike){
+        return trixterXDreambike;
+#endif
     }
     return nullptr;
 }
