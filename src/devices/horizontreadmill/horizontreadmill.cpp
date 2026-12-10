@@ -1178,6 +1178,8 @@ void horizontreadmill::update() {
                                         sizeof(initData03_paragon), QStringLiteral("starting"), false, true);
                 }
             } else if (gattFTMSService) {
+                if (domyos_tc_treadmill)
+                    domyos_tc_ftms_control_requested = true;
                 uint8_t write[] = {FTMS_REQUEST_CONTROL};
                 writeCharacteristic(gattFTMSService, gattWriteCharControlPointId, write, sizeof(write),
                                     "requestControl", false, false);
@@ -1244,6 +1246,8 @@ void horizontreadmill::update() {
                     }
                 }
             } else if (gattFTMSService) {
+                if (domyos_tc_treadmill)
+                    domyos_tc_ftms_control_requested = false;
                 if (requestPause == -1) {
                     uint8_t writeS[] = {FTMS_STOP_PAUSE, 0x01};
 
@@ -1300,6 +1304,10 @@ bool horizontreadmill::checkIfForceSpeedNeeding(double requestSpeed) {
 }
 
 // example frame: 55aa320003050400532c00150000
+bool horizontreadmill::domyosTcNeedsFtmsPreamble() {
+    return !domyos_tc_treadmill || !domyos_tc_ftms_control_requested || rawSpeed.value() == 0.0;
+}
+
 void horizontreadmill::forceSpeed(double requestSpeed) {
     QSettings settings;
     const double miles_conversion = 0.621371;
@@ -1357,7 +1365,9 @@ void horizontreadmill::forceSpeed(double requestSpeed) {
         }
     } else if (gattFTMSService) {
         // for the Tecnogym Myrun
-        if(!anplus_treadmill && !trx3500_treadmill && !wellfit_treadmill && !mobvoi_tmp_treadmill && !SW_TREADMILL && !ICONCEPT_FTMS_treadmill && !YPOO_MINI_PRO && !T3G_PRO && !T3G_ELITE && !FS_TREADMILL && !SF_TREADMILL) {
+        if(!anplus_treadmill && !trx3500_treadmill && !wellfit_treadmill && !mobvoi_tmp_treadmill && !SW_TREADMILL && !ICONCEPT_FTMS_treadmill && !YPOO_MINI_PRO && !T3G_PRO && !T3G_ELITE && !FS_TREADMILL && !SF_TREADMILL && domyosTcNeedsFtmsPreamble()) {
+            if (domyos_tc_treadmill)
+                domyos_tc_ftms_control_requested = true;
             uint8_t write[] = {FTMS_REQUEST_CONTROL};
             writeCharacteristic(gattFTMSService, gattWriteCharControlPointId, write, sizeof(write), "requestControl", false,
                                 false);
@@ -1440,7 +1450,9 @@ void horizontreadmill::forceIncline(double requestIncline) {
         }
     } else if (gattFTMSService) {
         // for the Tecnogym Myrun
-        if(!anplus_treadmill && !trx3500_treadmill && !mobvoi_tmp_treadmill && !SW_TREADMILL && !ICONCEPT_FTMS_treadmill && !YPOO_MINI_PRO && !T3G_PRO && !T3G_ELITE && !FS_TREADMILL) {
+        if(!anplus_treadmill && !trx3500_treadmill && !mobvoi_tmp_treadmill && !SW_TREADMILL && !ICONCEPT_FTMS_treadmill && !YPOO_MINI_PRO && !T3G_PRO && !T3G_ELITE && !FS_TREADMILL && domyosTcNeedsFtmsPreamble()) {
+            if (domyos_tc_treadmill)
+                domyos_tc_ftms_control_requested = true;
             uint8_t write[] = {FTMS_REQUEST_CONTROL};
             writeCharacteristic(gattFTMSService, gattWriteCharControlPointId, write, sizeof(write), "requestControl", false,
                                 false);
@@ -2870,6 +2882,8 @@ void horizontreadmill::deviceDiscovered(const QBluetoothDeviceInfo &device) {
         if (vision_treadmill) {
             qDebug() << QStringLiteral("VISION TREADMILL workaround ON!");
         }
+        domyos_tc_treadmill = device.name().toUpper().startsWith(QStringLiteral("DOMYOS-TC-"));
+        domyos_tc_ftms_control_requested = false;
         ks_esp_treadmill = device.name().toUpper().startsWith(QStringLiteral("KS-ESP-"));
         if (ks_esp_treadmill) {
             maxInclination = 25.0;
@@ -3088,6 +3102,8 @@ bool horizontreadmill::connected() {
 
 void horizontreadmill::controllerStateChanged(QLowEnergyController::ControllerState state) {
     qDebug() << QStringLiteral("controllerStateChanged") << state;
+    if (state == QLowEnergyController::UnconnectedState)
+        domyos_tc_ftms_control_requested = false;
     if (state == QLowEnergyController::UnconnectedState && m_control) {
         qDebug() << QStringLiteral("trying to connect back again...");
 

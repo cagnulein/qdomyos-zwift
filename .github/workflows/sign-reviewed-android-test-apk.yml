@@ -1,6 +1,8 @@
 name: Sign reviewed Android test APK
 
 on:
+  issue_comment:
+    types: [created]
   workflow_dispatch:
     inputs:
       pr_number:
@@ -29,8 +31,76 @@ permissions:
   pull-requests: read
 
 jobs:
+  prepare:
+    name: Authorize exact signing request
+    if: >-
+      github.repository == 'cagnulein/qdomyos-zwift' &&
+      github.ref == 'refs/heads/master' &&
+      github.actor == 'cagnulein' &&
+      github.triggering_actor == 'cagnulein' &&
+      (github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'issue_comment' &&
+      github.event.action == 'created' &&
+      github.event.issue.pull_request != null &&
+      github.event.sender.id == 48216 &&
+      github.event.comment.user.id == 48216 &&
+      startsWith(github.event.comment.body, '/sign-reviewed-apk ')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    outputs:
+      pr_number: ${{ steps.request.outputs.pr_number }}
+      reviewed_head_sha: ${{ steps.request.outputs.reviewed_head_sha }}
+      run_id: ${{ steps.request.outputs.run_id }}
+      artifact_id: ${{ steps.request.outputs.artifact_id }}
+      baseline_nightly_tag: ${{ steps.request.outputs.baseline_nightly_tag }}
+    steps:
+      # No checkout, secrets, or interpolation of comment text into shell source.
+      - name: Parse owner-authorized request
+        id: request
+        shell: bash
+        env:
+          REQUEST_PR: ${{ inputs.pr_number }}
+          REQUEST_SHA: ${{ inputs.reviewed_head_sha }}
+          REQUEST_RUN: ${{ inputs.run_id }}
+          REQUEST_ARTIFACT: ${{ inputs.artifact_id }}
+          REQUEST_BASELINE: ${{ inputs.baseline_nightly_tag }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == issue_comment ]]; then
+            # Read the immutable event payload; reject edits, issues, and all other authors.
+            jq -e '.action == "created" and .issue.pull_request != null and
+              .sender.id == 48216 and .comment.user.id == 48216' "$GITHUB_EVENT_PATH" >/dev/null
+            pattern='\A/sign-reviewed-apk (?<sha>[a-f0-9]{40}) (?<run>[1-9][0-9]{0,14}) (?<artifact>[1-9][0-9]{0,14}) (?<baseline>nightly-[0-9]{4}-[0-9]{2}-[0-9]{2})\z'
+            if ! request=$(jq -er --arg pattern "$pattern" '.comment.body | capture($pattern)' "$GITHUB_EVENT_PATH"); then
+              echo "::error::Expected /sign-reviewed-apk FULL_SHA RUN_ID ARTIFACT_ID nightly-YYYY-MM-DD"
+              exit 1
+            fi
+            REQUEST_PR=$(jq -er '.issue.number' "$GITHUB_EVENT_PATH")
+            REQUEST_SHA=$(jq -er '.sha' <<< "$request")
+            REQUEST_RUN=$(jq -er '.run' <<< "$request")
+            REQUEST_ARTIFACT=$(jq -er '.artifact' <<< "$request")
+            REQUEST_BASELINE=$(jq -er '.baseline' <<< "$request")
+          elif [[ "$GITHUB_EVENT_NAME" != workflow_dispatch ]]; then
+            exit 1
+          fi
+          [[ "$REQUEST_PR" =~ ^[1-9][0-9]{0,14}$ &&
+             "$REQUEST_SHA" =~ ^[a-f0-9]{40}$ &&
+             "$REQUEST_RUN" =~ ^[1-9][0-9]{0,14}$ &&
+             "$REQUEST_ARTIFACT" =~ ^[1-9][0-9]{0,14}$ &&
+             "$REQUEST_BASELINE" =~ ^nightly-[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] ||
+            { echo "::error::Invalid signing request parameters"; exit 1; }
+          {
+            printf 'pr_number=%s\n' "$REQUEST_PR"
+            printf 'reviewed_head_sha=%s\n' "$REQUEST_SHA"
+            printf 'run_id=%s\n' "$REQUEST_RUN"
+            printf 'artifact_id=%s\n' "$REQUEST_ARTIFACT"
+            printf 'baseline_nightly_tag=%s\n' "$REQUEST_BASELINE"
+          } >> "$GITHUB_OUTPUT"
+
   sign:
     name: Verify and sign standard Android APK
+    needs: prepare
     if: github.repository == 'cagnulein/qdomyos-zwift' && github.ref == 'refs/heads/master' && github.actor == 'cagnulein' && github.triggering_actor == 'cagnulein'
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -39,10 +109,10 @@ jobs:
         shell: bash
     env:
       QZ_CERT_SHA256: 154add7415a9d7635aa38c109939c8d08ee6ed7fdf0027b84bf7fcb0c8e50262
-      QZ_PR: ${{ inputs.pr_number }}
-      QZ_REVIEWED_HEAD: ${{ inputs.reviewed_head_sha }}
-      QZ_RUN: ${{ inputs.run_id }}
-      QZ_ARTIFACT: ${{ inputs.artifact_id }}
+      QZ_PR: ${{ needs.prepare.outputs.pr_number }}
+      QZ_REVIEWED_HEAD: ${{ needs.prepare.outputs.reviewed_head_sha }}
+      QZ_RUN: ${{ needs.prepare.outputs.run_id }}
+      QZ_ARTIFACT: ${{ needs.prepare.outputs.artifact_id }}
 
     steps:
       # No source checkout, PR scripts, dependency install, cache or artifact execution.
@@ -198,7 +268,7 @@ jobs:
 
   install-test:
     name: Verify signed APK installation (API ${{ matrix.api-level }})
-    needs: sign
+    needs: [prepare, sign]
     runs-on: ubuntu-latest
     timeout-minutes: 35
     permissions:
@@ -219,7 +289,7 @@ jobs:
             arch: x86_64
     env:
       QZ_CERT_SHA256: 154add7415a9d7635aa38c109939c8d08ee6ed7fdf0027b84bf7fcb0c8e50262
-      BASELINE_TAG: ${{ inputs.baseline_nightly_tag }}
+      BASELINE_TAG: ${{ needs.prepare.outputs.baseline_nightly_tag }}
     steps:
       # No source checkout or signing secrets on this runner. Install only reviewed artifacts.
       - name: Download intermediate signed APK
@@ -294,7 +364,7 @@ jobs:
 
   publish:
     name: Publish installation-validated signed APK
-    needs: [sign, install-test]
+    needs: [prepare, sign, install-test]
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -313,7 +383,7 @@ jobs:
       - name: Upload validated signed APK without publishing a release
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: qz-pr-${{ inputs.pr_number }}-signed-apk
+          name: qz-pr-${{ needs.prepare.outputs.pr_number }}-signed-apk
           path: |
             validated/android-debug.apk
             validated/SHA256SUMS
