@@ -195,3 +195,14 @@ Yes, in a confirmed setup with the FitPro bike build running directly on an S15i
 Use the **FitPro USB bike** installation described above, with iFIT fully stopped. Confirm that QZ displays live power, cadence and speed before connecting MyWhoosh. Pair QZ's virtual trainer in MyWhoosh as both **Power Source** and **Controllable Trainer**, not merely as a cadence or speed sensor, and enable **Auto Resistance** in QZ.
 
 The rider confirmed that MyWhoosh could change the physical bike resistance after following the setup guidance. Manual incline control from QZ also worked, but manual resistance changes from the QZ tile did not. The exact setting responsible for restoring MyWhoosh control was not isolated. HOLOFIT and Octonic on a Meta Quest 3 received speed and cadence in this setup, but automatic control from those apps was not confirmed. Receiving metrics does not establish that an app sends trainer-control commands.
+
+## My older Wi-Fi ProForm Pro 7500 treadmill connects but QZ only shows incline. Which IP setting should I use?
+
+For the tested ProForm Pro 7500 (PFTL14214.1, 2015), use the treadmill's Wi-Fi driver rather than the Tour de France bike driver.
+
+1. Keep the treadmill console and the device running QZ on the same local network and identify the console's IP address.
+2. Clear the **TDF4 IP** field under Bike Options > Proform Options, and save the empty field.
+3. Enter the console's IP address in **Settings > Treadmill Options > Proform/Nordictrack Options > Proform IP**, press OK, and completely restart QZ.
+4. Check live treadmill speed and incline while the belt runs at a safe low speed. Do not rely on the connected indicator alone.
+
+The owner confirmed that both incline and speed became available after moving the IP address to the treadmill-specific setting. QZ's current discovery code selects the dedicated ProForm Wi-Fi treadmill driver when that field is populated. This confirms telemetry, not remote Start/Stop or speed control on every console revision.
