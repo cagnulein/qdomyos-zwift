@@ -12651,12 +12651,18 @@ void homeform::updateAndroidNotification(QSettings &settings) {
         if (chip.length() > 7)
             chip.clear();
     } else {
-        chip = androidLiveUpdateChipText(
-            device,
-            settings
-                .value(QZSettings::android_live_update_chip_metric, QZSettings::default_android_live_update_chip_metric)
-                .toString(),
-            miles);
+        // a treadmill has its own metric: its watts are mostly 0, so the distance by default
+        const QString metric =
+            device->deviceType() == TREADMILL
+                ? settings
+                      .value(QZSettings::android_live_update_chip_metric_treadmill,
+                             QZSettings::default_android_live_update_chip_metric_treadmill)
+                      .toString()
+                : settings
+                      .value(QZSettings::android_live_update_chip_metric,
+                             QZSettings::default_android_live_update_chip_metric)
+                      .toString();
+        chip = androidLiveUpdateChipText(device, metric, miles);
     }
 
     // the stopwatch counts by itself, and a paused line does not change: post only when the text changes (the title

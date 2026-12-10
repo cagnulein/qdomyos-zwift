@@ -3615,6 +3615,11 @@ class QZSettings {
     static const QString floating_height_v2;
     static constexpr int default_floating_height_v2 = 210;
 
+    // Android 16 and newer: android_live_update_chip_metric for a treadmill (there the watts are mostly 0 and a
+    // heart rate sensor is often missing, so the distance by default); other machines keep the first setting
+    static const QString android_live_update_chip_metric_treadmill;
+    static const QString default_android_live_update_chip_metric_treadmill;
+
     /**
      * @brief Write the QSettings values using the constants from this namespace.
      * @param showDefaults Optionally indicates if the default should be shown with the key.

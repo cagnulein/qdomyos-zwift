@@ -3097,6 +3097,7 @@ import AndroidStatusBar 1.0
             property bool fitshow_rower_question: true
             property int floating_width_v2: 370
             property int floating_height_v2: 210
+            property string android_live_update_chip_metric_treadmill: "Odometer"
 
         }
 
@@ -9550,6 +9551,46 @@ import AndroidStatusBar 1.0
 
                     Label {
                         text: qsTr("Android 16 and newer: the metric shown in the status bar chip of the QZ notification during a workout. Without a value (for example no heart rate sensor) the chip shows the workout time. Default is Heart Rate.")
+                        font.bold: !window.ui.modern
+                        font.italic: !window.ui.modern
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+
+                    UiSettingsRow {
+                        spacing: 10
+                        Label {
+                            Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+                            text: qsTr("Android Live Update Metric (treadmill):")
+                            wrapMode: window.labelWrap
+                            Layout.fillWidth: true
+                        }
+                        ValueComboBox {
+                            id: androidLiveUpdateChipMetricTreadmillComboBox
+                            model: rootItem.metrics
+                            labels: metricLabels
+                            savedText: settings.android_live_update_chip_metric_treadmill
+                            // the label already ends with ":" - its translation is reused for the screen reader
+                            Accessible.name: qsTr("Android Live Update Metric (treadmill):") + " " + displayText
+                            Layout.fillHeight: false
+                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        }
+                        UiButton {
+                            text: qsTr("OK")
+                            enabled: androidLiveUpdateChipMetricTreadmillComboBox.dirty
+                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                            onClicked: { settings.android_live_update_chip_metric_treadmill = androidLiveUpdateChipMetricTreadmillComboBox.value; toast.show(qsTr("Setting saved!")); }
+                        }
+                    }
+
+                    Label {
+                        text: qsTr("Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of the one above. Default is Odometer.")
                         font.bold: !window.ui.modern
                         font.italic: !window.ui.modern
                         font.pixelSize: window.fontHint
