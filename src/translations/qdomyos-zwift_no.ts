@@ -8513,8 +8513,16 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Simulert enhet</translation>
     </message>
     <message>
+        <source>Fake Device (Bike)</source>
+        <translation>Simulert enhet (sykkel)</translation>
+    </message>
+    <message>
         <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>Simulerer at QZ er koblet til en sykkel. Når dette er på, beregner QZ kcal ut fra pulsen. Eksempler på når du kan bruke innstillingen: ○ For å registrere data fra Peloton-timer uten tilkoblet utstyr (f.eks. en styrke- eller yogaøkt). ○ For å ordne flisene på QZ-dashbordet uten å koble til utstyret. ○ For å bruke QZ-appen for Apple Watch uten å koble til utstyret.</translation>
+    </message>
+    <message>
+        <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>For å sykle slår du på flisen Måleffekt under Flisalternativer og trykker på + på flisen Måleffekt (W) på hovedskjermen.</translation>
     </message>
     <message>
         <source>Fake Treadmill</source>
@@ -8523,6 +8531,10 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a treadmill.</source>
         <translation>Samme som Simulert enhet, men simulerer en tredemølle i stedet for en sykkel.</translation>
+    </message>
+    <message>
+        <source>To move, press + on the Speed tile on the main screen.</source>
+        <translation>For å komme i gang trykker du på + på flisen Fart på hovedskjermen.</translation>
     </message>
     <message>
         <source>Use Apple Watch Cadence for Fake Treadmill Speed</source>
@@ -8541,12 +8553,20 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Samme som Simulert enhet, men simulerer en ellipsemaskin i stedet for en sykkel.</translation>
     </message>
     <message>
+        <source>It does not move by itself.</source>
+        <translation>Den beveger seg ikke av seg selv.</translation>
+    </message>
+    <message>
         <source>Fake Rower</source>
         <translation>Simulert romaskin</translation>
     </message>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a rower.</source>
         <translation>Samme som Simulert enhet, men simulerer en romaskin i stedet for en sykkel.</translation>
+    </message>
+    <message>
+        <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>For å ro slår du på flisen Måleffekt under Flisalternativer og trykker på + på flisen Måleffekt (W) på hovedskjermen.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>

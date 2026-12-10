@@ -8561,8 +8561,16 @@ Domyślnie: A = -0.96, B = 1.33</translation>
         <translation>Symulowane urządzenie</translation>
     </message>
     <message>
+        <source>Fake Device (Bike)</source>
+        <translation>Symulowane urządzenie (rower)</translation>
+    </message>
+    <message>
         <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>Symuluje połączenie QZ z rowerem. Po włączeniu QZ oblicza KCal na podstawie tętna. Przykłady użycia: ○ rejestrowanie danych z zajęć Peloton bez podłączonego sprzętu (np. treningu siłowego lub jogi); ○ rozmieszczanie kafelków na pulpicie QZ bez łączenia ze sprzętem; ○ korzystanie z aplikacji QZ na Apple Watch bez łączenia ze sprzętem.</translation>
+    </message>
+    <message>
+        <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>Aby jechać, włącz kafelek „Docelowa moc” w Opcjach kafelków i naciśnij + na kafelku „Doc. moc (W)” na ekranie głównym.</translation>
     </message>
     <message>
         <source>Fake Treadmill</source>
@@ -8571,6 +8579,10 @@ Domyślnie: A = -0.96, B = 1.33</translation>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a treadmill.</source>
         <translation>Działa tak samo jak „Symulowane urządzenie”, ale zamiast roweru symuluje bieżnię.</translation>
+    </message>
+    <message>
+        <source>To move, press + on the Speed tile on the main screen.</source>
+        <translation>Aby ruszyć, naciśnij + na kafelku „Prędkość” na ekranie głównym.</translation>
     </message>
     <message>
         <source>Use Apple Watch Cadence for Fake Treadmill Speed</source>
@@ -8589,12 +8601,20 @@ Domyślnie: A = -0.96, B = 1.33</translation>
         <translation>Działa tak samo jak „Symulowane urządzenie”, ale zamiast roweru symuluje orbitrek.</translation>
     </message>
     <message>
+        <source>It does not move by itself.</source>
+        <translation>Samo się nie porusza.</translation>
+    </message>
+    <message>
         <source>Fake Rower</source>
         <translation>Symulowany ergometr wioślarski</translation>
     </message>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a rower.</source>
         <translation>Działa tak samo jak „Symulowane urządzenie”, ale zamiast roweru symuluje ergometr wioślarski.</translation>
+    </message>
+    <message>
+        <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>Aby wiosłować, włącz kafelek „Docelowa moc” w Opcjach kafelków i naciśnij + na kafelku „Doc. moc (W)” na ekranie głównym.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>

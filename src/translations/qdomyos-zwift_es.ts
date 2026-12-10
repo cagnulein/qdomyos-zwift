@@ -9146,8 +9146,16 @@ Predeterminado: A = -0.96, B = 1.33</translation>
         <translation>Dispositivo falso</translation>
     </message>
     <message>
+        <source>Fake Device (Bike)</source>
+        <translation>Dispositivo falso (bicicleta)</translation>
+    </message>
+    <message>
         <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>Simula que QZ está conectado a una bicicleta. Cuando esto esté activado, QZ calculará KCal basándose en tu frecuencia cardíaca. Ejemplos de cuándo usar esta configuración: ○ Para capturar datos de clases de Peloton para clases sin equipo conectado (por ejemplo, un entrenamiento de fuerza o yoga).. ○ Para organizar mosaicos en el panel de QZ sin conectar tu equipo. ○ Para usar la aplicación QZ Apple Watch sin conectar tu equipo.</translation>
+    </message>
+    <message>
+        <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>Para pedalear, activa el mosaico Potencia objetivo en Opciones de mosaicos y pulsa + en el mosaico Potencia obj.(W) de la pantalla principal.</translation>
     </message>
     <message>
         <source>Fake Treadmill</source>
@@ -9156,6 +9164,10 @@ Predeterminado: A = -0.96, B = 1.33</translation>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a treadmill.</source>
         <translation>Igual que Dispositivo falso, pero en lugar de simular una bicicleta simula una cinta de correr.</translation>
+    </message>
+    <message>
+        <source>To move, press + on the Speed tile on the main screen.</source>
+        <translation>Para ponerte en marcha, pulsa + en el mosaico Velocidad de la pantalla principal.</translation>
     </message>
     <message>
         <source>Use Apple Watch Cadence for Fake Treadmill Speed</source>
@@ -9174,12 +9186,20 @@ Predeterminado: A = -0.96, B = 1.33</translation>
         <translation>Igual que Dispositivo falso, pero en lugar de simular una bicicleta simula una elíptica.</translation>
     </message>
     <message>
+        <source>It does not move by itself.</source>
+        <translation>No se mueve por sí solo.</translation>
+    </message>
+    <message>
         <source>Fake Rower</source>
         <translation>Remo falso</translation>
     </message>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a rower.</source>
         <translation>Igual que Dispositivo Falso, pero en lugar de simular una bicicleta simula una máquina de remo.</translation>
+    </message>
+    <message>
+        <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>Para remar, activa el mosaico Potencia objetivo en Opciones de mosaicos y pulsa + en el mosaico Potencia obj.(W) de la pantalla principal.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>

@@ -9158,8 +9158,16 @@ Par défaut : A = -0.96, B = 1.33</translation>
         <translation>Périphérique factice</translation>
     </message>
     <message>
+        <source>Fake Device (Bike)</source>
+        <translation>Périphérique factice (vélo)</translation>
+    </message>
+    <message>
         <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>Simule que QZ est connecté à un vélo. Lorsque cette option est activée, QZ calculera les KCal en fonction de votre fréquence cardiaque. Exemples d&apos;utilisation de ce paramètre : ○ Pour enregistrer les données de cours Peloton sans équipement connecté (par exemple, une séance de renforcement ou de yoga). ○ Pour disposer des tuiles sur le tableau de bord QZ sans se connecter à votre équipement. ○ Pour utiliser l&apos;application QZ Apple Watch sans se connecter à votre équipement.</translation>
+    </message>
+    <message>
+        <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>Pour rouler, activez la tuile « Puissance cible » dans Options des tuiles et appuyez sur + sur la tuile « Puissance C.(W) » de l’écran principal.</translation>
     </message>
     <message>
         <source>Fake Treadmill</source>
@@ -9168,6 +9176,10 @@ Par défaut : A = -0.96, B = 1.33</translation>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a treadmill.</source>
         <translation>Identique à « Périphérique factice », mais au lieu de simuler un vélo, il simule un tapis de course.</translation>
+    </message>
+    <message>
+        <source>To move, press + on the Speed tile on the main screen.</source>
+        <translation>Pour avancer, appuyez sur + sur la tuile « Vitesse » de l’écran principal.</translation>
     </message>
     <message>
         <source>Use Apple Watch Cadence for Fake Treadmill Speed</source>
@@ -9186,12 +9198,20 @@ Par défaut : A = -0.96, B = 1.33</translation>
         <translation>Identique à « Périphérique factice », mais au lieu de simuler un vélo, il simule un elliptique.</translation>
     </message>
     <message>
+        <source>It does not move by itself.</source>
+        <translation>Il ne bouge pas tout seul.</translation>
+    </message>
+    <message>
         <source>Fake Rower</source>
         <translation>Rameur factice</translation>
     </message>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a rower.</source>
         <translation>Identique à « Périphérique factice » mais au lieu de simuler un vélo, il simule un rameur.</translation>
+    </message>
+    <message>
+        <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>Pour ramer, activez la tuile « Puissance cible » dans Options des tuiles et appuyez sur + sur la tuile « Puissance C.(W) » de l’écran principal.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>

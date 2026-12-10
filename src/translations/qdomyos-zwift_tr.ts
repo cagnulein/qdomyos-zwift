@@ -8561,8 +8561,16 @@ Varsayılan: A = -0.96, B = 1.33</translation>
         <translation>Simüle cihaz</translation>
     </message>
     <message>
+        <source>Fake Device (Bike)</source>
+        <translation>Simüle cihaz (bisiklet)</translation>
+    </message>
+    <message>
         <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>QZ&apos;nin bir bisiklete bağlıymış gibi davranmasını sağlar. Açık olduğunda QZ kaloriyi nabzınıza göre hesaplar. Bu ayarın kullanım örnekleri: ○ Ekipman gerektirmeyen Peloton derslerinin (ör. kuvvet veya yoga antrenmanı) verilerini kaydetmek için. ○ Cihazınıza bağlanmadan QZ panelindeki kutucukları düzenlemek için. ○ Cihazınıza bağlanmadan QZ Apple Watch uygulamasını kullanmak için.</translation>
+    </message>
+    <message>
+        <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>Sürmek için Kutucuk seçenekleri&apos;nde Hedef güç kutucuğunu açın ve ana ekrandaki Hedef güç (W) kutucuğunda + düğmesine basın.</translation>
     </message>
     <message>
         <source>Fake Treadmill</source>
@@ -8571,6 +8579,10 @@ Varsayılan: A = -0.96, B = 1.33</translation>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a treadmill.</source>
         <translation>&quot;Simüle cihaz&quot; ile aynı, ancak bisiklet yerine koşu bandı simüle eder.</translation>
+    </message>
+    <message>
+        <source>To move, press + on the Speed tile on the main screen.</source>
+        <translation>Hareket etmek için ana ekrandaki Hız kutucuğunda + düğmesine basın.</translation>
     </message>
     <message>
         <source>Use Apple Watch Cadence for Fake Treadmill Speed</source>
@@ -8589,12 +8601,20 @@ Varsayılan: A = -0.96, B = 1.33</translation>
         <translation>&quot;Simüle cihaz&quot; ile aynı, ancak bisiklet yerine eliptik bisiklet simüle eder.</translation>
     </message>
     <message>
+        <source>It does not move by itself.</source>
+        <translation>Kendi kendine hareket etmez.</translation>
+    </message>
+    <message>
         <source>Fake Rower</source>
         <translation>Simüle kürek makinesi</translation>
     </message>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a rower.</source>
         <translation>&quot;Simüle cihaz&quot; ile aynı, ancak bisiklet yerine kürek makinesi simüle eder.</translation>
+    </message>
+    <message>
+        <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>Kürek çekmek için Kutucuk seçenekleri&apos;nde Hedef güç kutucuğunu açın ve ana ekrandaki Hedef güç (W) kutucuğunda + düğmesine basın.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>

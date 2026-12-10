@@ -9122,8 +9122,16 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Фиктивное устройство</translation>
     </message>
     <message>
+        <source>Fake Device (Bike)</source>
+        <translation>Фиктивное устройство (велотренажёр)</translation>
+    </message>
+    <message>
         <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>Имитирует подключение QZ к велотренажёру. Когда включено, QZ считает ккал по пульсу. Когда это нужно: ○ Чтобы записать данные занятия Peloton, для которого не нужно оборудование (например, силовой тренировки или йоги). ○ Чтобы расставить плитки на панели QZ, не подключая тренажёр. ○ Чтобы пользоваться приложением QZ для Apple Watch, не подключая тренажёр.</translation>
+    </message>
+    <message>
+        <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>Чтобы поехать, включите плитку «Целевая мощность» в «Параметрах плиток» и нажмите + на плитке «Ц.мощн. (Вт)» на главном экране.</translation>
     </message>
     <message>
         <source>Fake Treadmill</source>
@@ -9132,6 +9140,10 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a treadmill.</source>
         <translation>То же, что «Фиктивное устройство», но имитирует беговую дорожку, а не велотренажёр.</translation>
+    </message>
+    <message>
+        <source>To move, press + on the Speed tile on the main screen.</source>
+        <translation>Чтобы поехать, нажмите + на плитке «Скорость» на главном экране.</translation>
     </message>
     <message>
         <source>Use Apple Watch Cadence for Fake Treadmill Speed</source>
@@ -9150,12 +9162,20 @@ Default: A = -0.96, B = 1.33</source>
         <translation>То же, что «Фиктивное устройство», но имитирует эллиптический тренажёр, а не велотренажёр.</translation>
     </message>
     <message>
+        <source>It does not move by itself.</source>
+        <translation>Само по себе не движется.</translation>
+    </message>
+    <message>
         <source>Fake Rower</source>
         <translation>Фиктивный гребной тренажёр</translation>
     </message>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a rower.</source>
         <translation>То же, что «Фиктивное устройство», но имитирует гребной тренажёр, а не велотренажёр.</translation>
+    </message>
+    <message>
+        <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>Чтобы грести, включите плитку «Целевая мощность» в «Параметрах плиток» и нажмите + на плитке «Ц.мощн. (Вт)» на главном экране.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>

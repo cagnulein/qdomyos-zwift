@@ -8561,8 +8561,16 @@ Výchozí: A = -0.96, B = 1.33</translation>
         <translation>Simulované zařízení</translation>
     </message>
     <message>
+        <source>Fake Device (Bike)</source>
+        <translation>Simulované zařízení (kolo)</translation>
+    </message>
+    <message>
         <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>Simuluje připojení QZ ke kolu. Po zapnutí QZ počítá kcal podle tepu. Kdy se to hodí: ○ K záznamu dat lekce Peloton, která nevyžaduje připojený trenažér (například posilování nebo jóga). ○ K rozmístění dlaždic na panelu QZ bez připojení trenažéru. ○ K používání aplikace QZ pro Apple Watch bez připojení trenažéru.</translation>
+    </message>
+    <message>
+        <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>Pro jízdu zapněte dlaždici Cílový výkon v Možnostech dlaždic a stiskněte + na dlaždici Cíl. výkon (W) na hlavní obrazovce.</translation>
     </message>
     <message>
         <source>Fake Treadmill</source>
@@ -8571,6 +8579,10 @@ Výchozí: A = -0.96, B = 1.33</translation>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a treadmill.</source>
         <translation>Totéž co „Simulované zařízení“, ale místo kola simuluje běžecký pás.</translation>
+    </message>
+    <message>
+        <source>To move, press + on the Speed tile on the main screen.</source>
+        <translation>Pro pohyb stiskněte + na dlaždici Rychlost na hlavní obrazovce.</translation>
     </message>
     <message>
         <source>Use Apple Watch Cadence for Fake Treadmill Speed</source>
@@ -8589,12 +8601,20 @@ Výchozí: A = -0.96, B = 1.33</translation>
         <translation>Totéž co „Simulované zařízení“, ale místo kola simuluje eliptický trenažér.</translation>
     </message>
     <message>
+        <source>It does not move by itself.</source>
+        <translation>Samo se nepohybuje.</translation>
+    </message>
+    <message>
         <source>Fake Rower</source>
         <translation>Simulovaný veslovací trenažér</translation>
     </message>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a rower.</source>
         <translation>Totéž co „Simulované zařízení“, ale místo kola simuluje veslovací trenažér.</translation>
+    </message>
+    <message>
+        <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>Pro veslování zapněte dlaždici Cílový výkon v Možnostech dlaždic a stiskněte + na dlaždici Cíl. výkon (W) na hlavní obrazovce.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
