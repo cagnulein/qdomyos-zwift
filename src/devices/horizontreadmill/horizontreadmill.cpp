@@ -2136,14 +2136,14 @@ void horizontreadmill::processCharacteristic(const QBluetoothUuid &uuid, const Q
             if(domyos_treadmill_ts100) {
                 // Domyos TS100 has a fixed 15° inclination
                 Inclination = 15;
-            } else if(!tunturi_t60_treadmill && !ICONCEPT_FTMS_treadmill && !T01)
-                parseInclination(treadmillInclinationOverride((double)(
-                                  (int16_t)(
-                                      ((int16_t)(int8_t)newValue.at(index + 1) << 8) |
-                                      (uint8_t)newValue.at(index)
-                                      )
-                                  ) /
-                                                              10.0));
+            } else if(!tunturi_t60_treadmill && !ICONCEPT_FTMS_treadmill && !T01) {
+                double incline = (double)((int16_t)(((int16_t)(int8_t)newValue.at(index + 1) << 8) |
+                                                   (uint8_t)newValue.at(index))) / 10.0;
+                // Vision T600 reports 6.6, 13.3, 20, 33.3 for 1, 2, 3, 5 percent.
+                if (bluetoothDevice.name().startsWith(QStringLiteral("VISION ID "), Qt::CaseInsensitive))
+                    incline *= 0.15;
+                parseInclination(treadmillInclinationOverride(incline));
+            }
             else if(ICONCEPT_FTMS_treadmill || T01) {
                 uint8_t val1 = (uint8_t)newValue.at(index);
                 uint8_t val2 = (uint8_t)newValue.at(index + 1);
@@ -3145,6 +3145,15 @@ bool horizontreadmill::autoPauseWhenSpeedIsZero() {
 }
 
 bool horizontreadmill::autoStartWhenSpeedIsGreaterThenZero() {
+    if (gattFTMSService && !gattCustomService &&
+        bluetoothDevice.name().startsWith(QStringLiteral("VISION ID "), Qt::CaseInsensitive)) {
+        // Start/resume recording once per belt-motion transition without sending
+        // a Start command to the treadmill or undoing a manual pause/stop.
+        const bool moving = currentSpeed().value() > 0.0;
+        const bool startedMoving = moving && !visionFtmsBeltMoving;
+        visionFtmsBeltMoving = moving;
+        return startedMoving && requestStop == -1;
+    }
     if (run_bt_treadmill) {
         // RUN BT- does not send FTMS 0x04 for the first physical Start.
         // HomeForm polls this method even at zero speed, so require an observed
