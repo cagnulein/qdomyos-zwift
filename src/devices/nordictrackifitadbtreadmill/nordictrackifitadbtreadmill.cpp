@@ -800,6 +800,10 @@ void nordictrackifitadbtreadmill::update() {
         if (!firstDataReceived) {
             Distance += ((Speed.value() / (double)3600.0) /
                         ((double)1000.0 / (double)(lastTimeDataReceived.msecsTo(QDateTime::currentDateTime()))));
+            // Same estimate as the OCR/UDP path: the gRPC path never updated KCal, so the tile stayed at 0
+            if (watts(weight))
+                KCal += ((((0.048 * ((double)watts(weight)) + 1.19) * weight * 3.5) / 200.0) /
+                         (60000.0 / ((double)lastTimeDataReceived.msecsTo(QDateTime::currentDateTime()))));
         }
         lastTimeDataReceived = QDateTime::currentDateTime();
         firstDataReceived = false;
@@ -1263,9 +1267,9 @@ void nordictrackifitadbtreadmill::setGrpcSpeed(double speed) {
     if (grpcInitialized) {
         QAndroidJniObject::callStaticMethod<void>(
             "org/cagnulen/qdomyoszwift/GrpcTreadmillService",
-            "adjustSpeed",
+            "setSpeed",
             "(D)V",
-            speed - Speed.value()
+            speed
         );
         emit debug(QString("Set gRPC speed to: %1").arg(speed));
     }
@@ -1277,9 +1281,9 @@ void nordictrackifitadbtreadmill::setGrpcIncline(double incline) {
     if (grpcInitialized) {
         QAndroidJniObject::callStaticMethod<void>(
             "org/cagnulen/qdomyoszwift/GrpcTreadmillService",
-            "adjustIncline",
+            "setIncline",
             "(D)V",
-            incline - Inclination.value()
+            incline
         );
         emit debug(QString("Set gRPC incline to: %1").arg(incline));
     }

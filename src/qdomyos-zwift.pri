@@ -1231,6 +1231,7 @@ DISTFILES += \
     $$PWD/android/src/ContentHelper.java \
     $$PWD/android/src/CustomQtActivity.java \
     $$PWD/android/src/Garmin.java \
+    $$PWD/android/src/GrpcFanLevel.java \
     $$PWD/android/src/GrpcTreadmillService.java \
    $$PWD/android/src/HidBridge.java \
     $$PWD/android/src/IQMessageReceiverWrapper.java \
