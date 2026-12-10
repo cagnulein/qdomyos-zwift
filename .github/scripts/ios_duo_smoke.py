@@ -108,10 +108,22 @@ def instrument_controller():
          '        candidates = ["portrait", "pud", "landscape-left", "landscape-right", "pud"]\n'
          '    for device_orientation in candidates:\n'),
     )
+    # The harness creates and boots the exact Duo UUID itself. Validate it
+    # once using the upstream lookup, then avoid global simulator enumeration
+    # on every AX/display/hinge operation. Actual state reads remain mandatory.
+    replacements += (
+        ('    duos = booted_duos()\n    if requested:', 
+         '    verified = os.environ.get("QZ_VERIFIED_DUO_UDID")\n'
+         '    if verified and requested == verified:\n'
+         '        return verified\n'
+         '    duos = booted_duos()\n    if requested:'),
+    )
     for before, after in replacements:
         if instrumented.count(before) != 1:
             raise RuntimeError("pinned duoctl source changed; cannot instrument safely")
         instrumented = instrumented.replace(before, after)
+    if "import os\n" not in instrumented:
+        instrumented = instrumented.replace("import json\n", "import json\nimport os\n", 1)
     compile(instrumented, str(DUO), "exec")
     DUO.write_text(instrumented)
     (OUT / "duoctl-instrumented.py").write_text(instrumented)
@@ -132,8 +144,9 @@ def ensure_foreground(look_dir, name, pid):
             if "screens changed" not in str(exc) or attempt == 3:
                 raise
             # Reacquire the actual active display and app after a fold.
-            sim("launch", UDID, BID)
-            time.sleep(3)
+            # Do not relaunch during a changing accessibility hierarchy.
+            # Wait for the display to settle, then read the live tree again.
+            time.sleep(5)
             continue
         (look_dir / f"{name}-ax-{attempt}.json").write_text(json.dumps(elements, indent=2) + "\n")
         labels = {e.get("label") for e in elements}
@@ -215,6 +228,9 @@ def test_look(look, modern):
                    "com.apple.CoreSimulator.SimRuntime.iOS-27-1")
         sim("boot", UDID)
         sim("bootstatus", UDID, "-b", timeout=300)
+        os.environ.pop("QZ_VERIFIED_DUO_UDID", None)
+        json.loads(duo("state"))  # upstream verifies booted Duo identity
+        os.environ["QZ_VERIFIED_DUO_UDID"] = UDID
         sim("install", UDID, APP, timeout=300)
         # CoreSimulator can report installation success before the data
         # container service responds. Retry the actual lookup, not the test.
@@ -249,12 +265,6 @@ def test_look(look, modern):
         pid = match.group(1)
         time.sleep(60)  # allow first launch and the system notification prompt
         duo("screenshot", look_dir / "first-launch.png")
-        elements = duo("elements")
-        (look_dir / "first-launch-elements.txt").write_text(elements + "\n")
-        if "Allow" in elements and ("Notifications" in elements or "notifications" in elements):
-            run("axe", "tap", "--udid", UDID, "--label", "Allow")
-            time.sleep(5)
-        (look_dir / "post-launch-elements.txt").write_text(duo("elements") + "\n")
         ensure_foreground(look_dir, "launch", pid)
         # Keep QZ running during the fold transition and all rotations. Run
         # the closing transition too, after testing the eight combinations.
@@ -330,6 +340,7 @@ def test_look(look, modern):
                 except Exception as exc:
                     ERRORS.append(f"{look}: simulator {command}: {exc}")
             UDID = None
+        os.environ.pop("QZ_VERIFIED_DUO_UDID", None)
 
 
 def main():
