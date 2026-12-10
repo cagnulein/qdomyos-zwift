@@ -1529,7 +1529,7 @@ bool trainprogram::setHeartRateOverride(const heartRateTarget &target) {
 
 bool trainprogram::adjustedHeartRateTarget(const heartRateTarget &current, bool zoneTile, int delta,
                                            double maxHeartRate, const double zoneLimits[4],
-                                           double recoveryZoneLimit, heartRateTarget &adjusted) {
+                                           double recoveryZoneLimit, heartRateTarget &adjusted, int rangeWidth) {
     if (current.kind == heartRateTarget::Off || current.kind == heartRateTarget::None) {
         // From Off, "+" is handled by resumedHeartRateTarget(); without a target only "+" on the zone tile starts one.
         if (current.kind == heartRateTarget::None && zoneTile && delta > 0) {
@@ -1555,15 +1555,18 @@ bool trainprogram::adjustedHeartRateTarget(const heartRateTarget &current, bool 
             // Zone 1 starts at 0% of HR max; as a BPM target the Target HR tile starts it at the recovery limit
             // that Pushy mode uses as the bottom of zone 1 (trainprogram_pid_hr_recovery_zone_limit). Zone 1
             // itself, its range shown in zone mode and the PID loop do not change. Bounded as in Pushy: a limit
-            // at or above zone 1 is capped 1% below its top; zero, negative or not a number keeps 0%.
+            // at or above zone 1 is capped 1% below its top; zero, negative or not a number keeps 0%. A
+            // positive Target HR range below replaces this lower bound.
             const double lowerPercent = qBound(0.0, recoveryZoneLimit, zoneLimits[0] - 1.0);
             if (lowerPercent > 0.0)
                 min = qBound(min, qRound(maxHeartRate * lowerPercent / 100.0), max);
         }
         adjusted.kind = heartRateTarget::Range;
         adjusted.zone = 0;
-        adjusted.min = qMax(1, min + delta);
         adjusted.max = qMax(1, max + delta);
+        // Target HR range (BPM): a positive width puts the lower bound that far below the target, also when the
+        // target comes from a zone; 0 keeps the previous ranges (including the recovery limit of zone 1 above).
+        adjusted.min = rangeWidth > 0 ? qMax(1, adjusted.max - rangeWidth) : qMax(1, min + delta);
         return true;
     }
 
@@ -1580,6 +1583,15 @@ bool trainprogram::adjustedHeartRateTarget(const heartRateTarget &current, bool 
     adjusted.min = 0;
     adjusted.max = 0;
     return true;
+}
+
+// Speed change of one PID HR step on a treadmill: the stored setting when it is finite and from 0.1 to 1 km/h
+// (the range of its settings field), otherwise the previous fixed 0.2 km/h.
+double trainprogram::pidHrSpeedStep(double stored) {
+    const double fallback = 0.2;
+    if (!qIsFinite(stored) || stored < 0.1 || stored > 1.0)
+        return fallback;
+    return stored;
 }
 
 heartRateTarget trainprogram::resumedHeartRateTarget(const heartRateTarget &off) {

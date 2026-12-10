@@ -13470,7 +13470,9 @@ bool homeform::adjustTreadmillPidHeartRate(bool increaseLoad, double minSpeed, d
     }
 
     const double currentSpeed = device->currentSpeed().value();
-    const double step = 0.2;
+    const double step = trainprogram::pidHrSpeedStep(
+        settings.value(QZSettings::treadmill_pid_heart_speed_step, QZSettings::default_treadmill_pid_heart_speed_step)
+            .toDouble());
     const double newSpeed = increaseLoad ? std::min(currentSpeed + step, maxSpeed)
                                          : std::max(currentSpeed - step, minSpeed);
     if (qFuzzyCompare(currentSpeed + 1.0, newSpeed + 1.0)) {
@@ -13606,9 +13608,11 @@ void homeform::adjustHeartRateTarget(bool zoneTile, int delta) {
             .value(QZSettings::trainprogram_pid_hr_recovery_zone_limit,
                    QZSettings::default_trainprogram_pid_hr_recovery_zone_limit)
             .toDouble();
+    const int rangeWidth =
+        settings.value(QZSettings::treadmill_pid_heart_range, QZSettings::default_treadmill_pid_heart_range).toInt();
     heartRateTarget target;
     if (trainprogram::adjustedHeartRateTarget(current, zoneTile, delta, heartRateMax(), zoneLimits, recoveryZoneLimit,
-                                              target))
+                                              target, rangeWidth))
         setHeartRateTarget(target);
 }
 

@@ -3055,6 +3055,8 @@ import AndroidStatusBar 1.0
             property bool tile_target_hr_enabled: false
             property int  tile_target_hr_order: 80
             property bool treadmill_pid_heart_off: false
+            property int  treadmill_pid_heart_range: 0
+            property real treadmill_pid_heart_speed_step: 0.2
 
         }
 
@@ -12669,6 +12671,88 @@ import AndroidStatusBar 1.0
 
                     Label {
                         text: qsTr("Alternatively to 'PID on Heart Zone' setting you can use this couple of settings in order to specify a HR range.")
+                        font.bold: !window.ui.modern
+                        font.italic: !window.ui.modern
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+
+                    RowLayout {
+                        spacing: 10
+                        Label {
+                            text: qsTr("Target HR range (BPM):")
+                            wrapMode: window.labelWrap
+                            Layout.fillWidth: true
+                        }
+                        SettingsNumberField {
+                            id: treadmillPidHRRangeTextField
+                            minimum: 0
+                            maximum: 100
+                            decimals: 0
+                            savedText: settings.treadmill_pid_heart_range
+                            Accessible.name: qsTr("Target HR range (BPM)") + ": " + text
+                            horizontalAlignment: Text.AlignRight
+                            Layout.fillHeight: false
+                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                            onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                        }
+                        UiButton {
+                            text: qsTr("OK")
+                            enabled: treadmillPidHRRangeTextField.valid && treadmillPidHRRangeTextField.dirty
+                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                            onClicked: { settings.treadmill_pid_heart_range = treadmillPidHRRangeTextField.value; toast.show(qsTr("Setting saved!")); }
+                        }
+                    }
+
+                    Label {
+                        text: qsTr("Width of the HR range set with +/- on the Target HR tile: the lower limit is the target minus this value (target 128, range 5: 123-128). 0 keeps the previous behaviour. Default: 0.")
+                        font.bold: !window.ui.modern
+                        font.italic: !window.ui.modern
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+
+                    RowLayout {
+                        spacing: 10
+                        Label {
+                            text: qsTr("PID HR speed step (km/h):")
+                            wrapMode: window.labelWrap
+                            Layout.fillWidth: true
+                        }
+                        SettingsNumberField {
+                            id: treadmillPidHRSpeedStepTextField
+                            minimum: 0.1
+                            maximum: 1.0
+                            decimals: 1
+                            savedText: settings.treadmill_pid_heart_speed_step
+                            Accessible.name: qsTr("PID HR speed step (km/h)") + ": " + text
+                            horizontalAlignment: Text.AlignRight
+                            Layout.fillHeight: false
+                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                            onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                        }
+                        UiButton {
+                            text: qsTr("OK")
+                            enabled: treadmillPidHRSpeedStepTextField.valid && treadmillPidHRSpeedStepTextField.dirty
+                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                            onClicked: { settings.treadmill_pid_heart_speed_step = treadmillPidHRSpeedStepTextField.value; toast.show(qsTr("Setting saved!")); }
+                        }
+                    }
+
+                    Label {
+                        text: qsTr("Treadmill only: speed change of each step when the PID on HR adjusts the speed, always in km/h (0.2 km/h = 0.12 mph). From 0.1 to 1.0. Default: 0.2.")
                         font.bold: !window.ui.modern
                         font.italic: !window.ui.modern
                         font.pixelSize: window.fontHint
