@@ -72,7 +72,9 @@ void bike::changeResistanceFromApp(resistance_t resistance) {
                  << resistance;
         return;
     }
-    if (autoResistanceEnable && !m_targetPowerOverrideActive && appErgActive) {
+    // A slope-based driver can already have queued power for the new grade.
+    const bool slopePowerActive = m_slopeControlEnabled && m_lastSlopeTargetPower == RequestedPower.value();
+    if (autoResistanceEnable && !m_targetPowerOverrideActive && appErgActive && !slopePowerActive) {
         // Release the outgoing ERG target before applying the app's new load.
         RequestedPower = 0;
         requestPower = -1;
@@ -81,6 +83,7 @@ void bike::changeResistanceFromApp(resistance_t resistance) {
 }
 
 void bike::rememberAppPower(int32_t power) {
+    m_lastSlopeTargetPower = -1;
     m_lastAppCommand = AppCommand::Power;
     m_lastAppPower = power;
 }

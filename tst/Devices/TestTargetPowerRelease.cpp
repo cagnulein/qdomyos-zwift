@@ -23,11 +23,21 @@ class ReleaseTestBike : public bike {
     resistance_t resistanceFromPowerRequest(uint16_t power) override { return power / 10; }
     resistance_t rawResistance() const { return lastRawRequestedResistanceValue; }
     int pendingPower() const { return requestPower; }
+    double pendingInclination() const { return requestInclination; }
+    resistance_t pendingResistance() const { return requestResistance; }
+    void startSlopeControl(double grade, double speed) {
+        Speed = speed;
+        m_currentSlopePercent = grade;
+        m_slopeControlEnabled = true;
+        updateSlopeTargetPower(true);
+    }
     bool supported = true;
 };
 
 const char *kGrade5 = "110000f4012833";  // simulation parameters, grade 5.00 %
 const char *kGrade10 = "110000e8032833"; // grade 10.00 %
+const char *kGradeFlat = "11000000002833";
+const char *kGradeDownhill = "1100000cfe2833"; // grade -5.00 %
 const char *kLevel5 = "0432";            // target resistance level 5.0
 const char *kPower200 = "05c800";
 const char *kPower150 = "059600";
@@ -115,7 +125,7 @@ TEST_F(TargetPowerReleaseTest, EchelonResumesFlatGradeAndAcceptsErgAgain) {
 }
 
 TEST_F(TargetPowerReleaseTest, FtmsGradeAndResistanceDropQueuedAppErg) {
-    for (const char *frame : {kGrade5, kLevel5}) {
+    for (const char *frame : {kGrade5, kGradeFlat, kGradeDownhill, kLevel5}) {
         SCOPED_TRACE(frame);
         write(kPower200);
         processor.changePower(200); // The controller repeats the existing target.
@@ -133,6 +143,8 @@ TEST_F(TargetPowerReleaseTest, DifferentLocalPowerAndExplicitOverrideArePreserve
     device.changePower(175);
     write(kGrade5);
     EXPECT_DOUBLE_EQ(device.lastRequestedPower().value(), 175);
+    EXPECT_EQ(device.pendingPower(), 175);
+    EXPECT_EQ(device.rawResistance(), referenceResistance(kGrade5));
 
     write(kPower200);
     tilePlus(200);
@@ -153,6 +165,49 @@ TEST_F(TargetPowerReleaseTest, AppGradeWinsAgainstMatchingUnmarkedLocalPower) {
     write(kGrade5);
     EXPECT_DOUBLE_EQ(device.lastRequestedPower().value(), 0);
     EXPECT_EQ(device.pendingPower(), -1);
+}
+
+TEST_F(TargetPowerReleaseTest, DirectQZPowerInclinationAndResistanceStillWork) {
+    device.changePower(180);
+    EXPECT_EQ(device.pendingPower(), 180);
+    EXPECT_DOUBLE_EQ(device.lastRequestedPower().value(), 180);
+
+    device.changeInclination(0.5, 0.5);
+    EXPECT_DOUBLE_EQ(device.pendingInclination(), 0.5);
+
+    device.changeResistance(7);
+    EXPECT_EQ(device.pendingResistance(), 7);
+
+    write(kGrade5);
+    EXPECT_EQ(device.pendingResistance(), referenceResistance(kGrade5));
+    EXPECT_DOUBLE_EQ(device.lastRequestedPower().value(), 180);
+}
+
+TEST_F(TargetPowerReleaseTest, EarlierSimPowerDoesNotKeepAnEqualErgTargetOnResistanceMode) {
+    // A slope-based driver can keep its SIM flag until its next update tick.
+    device.startSlopeControl(5.0, 20.0);
+    const int simPower = device.pendingPower();
+    ASSERT_GT(simPower, 0);
+
+    QByteArray ergFrame = QByteArray::fromHex("050000");
+    ergFrame[1] = static_cast<char>(simPower & 0xff);
+    ergFrame[2] = static_cast<char>((simPower >> 8) & 0xff);
+    write(ergFrame.toHex().constData());
+    ASSERT_EQ(device.pendingPower(), simPower);
+
+    write(kLevel5);
+    EXPECT_EQ(device.pendingPower(), -1);
+    EXPECT_DOUBLE_EQ(device.lastRequestedPower().value(), 0);
+    EXPECT_EQ(device.pendingResistance(), referenceResistance(kLevel5));
+}
+
+TEST_F(TargetPowerReleaseTest, AppGradeWithForcedResistanceDisabledLeavesPowerAlone) {
+    settings.qsettings.setValue(QZSettings::virtualbike_forceresistance, false);
+    write(kPower200);
+    write(kGrade5);
+    EXPECT_FALSE(ergMode());
+    EXPECT_DOUBLE_EQ(device.lastRequestedPower().value(), 200);
+    EXPECT_EQ(device.pendingResistance(), -1);
 }
 
 TEST_F(TargetPowerReleaseTest, AppGradeIsKeptButNotAppliedWhileTileOverrides) {
@@ -306,6 +361,10 @@ TEST_F(TargetPowerReleaseTest, WahooGradeAndErgOverDircon) {
     tilePlus(300);
     EXPECT_TRUE(device.releaseTargetPowerToApp());
     EXPECT_DOUBLE_EQ(device.lastRequestedPower().value(), 200);
+
+    ASSERT_EQ(wahoo.writeProcess(0xE005, grade5, reply), CP_OK);
+    EXPECT_EQ(device.pendingPower(), -1);
+    EXPECT_DOUBLE_EQ(device.lastRequestedPower().value(), 0);
 }
 
 TEST_F(TargetPowerReleaseTest, ZwiftHubGradeAndErg) {
@@ -337,6 +396,10 @@ TEST_F(TargetPowerReleaseTest, ZwiftHubGradeAndErg) {
     tilePlus(300);
     EXPECT_TRUE(device.releaseTargetPowerToApp());
     EXPECT_DOUBLE_EQ(device.lastRequestedPower().value(), 200);
+
+    ASSERT_EQ(hub.writeProcess(0x0003, grade5, reply), CP_OK);
+    EXPECT_EQ(device.pendingPower(), -1);
+    EXPECT_DOUBLE_EQ(device.lastRequestedPower().value(), 0);
 }
 
 TEST_F(TargetPowerReleaseTest, IosBridgeKeepsTileTargetLikeAndroid) {
@@ -440,6 +503,7 @@ TEST_F(TargetPowerReleaseTest, IosBridgeSameErgTargetAfterGradeIsApplied) {
     iosTick(kPower200, kPower200, now, now);
     iosTick(kGrade5, kGrade5, now + 1000, now + 1000);
     EXPECT_FALSE(ergMode());
+    EXPECT_DOUBLE_EQ(device.lastRequestedPower().value(), 0);
 
     // grade 10 (first unread), then ERG 200 again - the same value as before
     iosTick(kGrade10, kPower200, now + 2000, now + 2000);
