@@ -2249,6 +2249,11 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                         b.name().toUpper().startsWith(QStringLiteral("TM55-")) || // LifeSmart TM55
                         b.name().toUpper().startsWith(QStringLiteral("RUNN ")) ||
                         b.name().toUpper().startsWith(QStringLiteral("YS_T")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("YS_W2")) ||     // Yesoul W2, W2 Pro, W2 Lite, W2T walking pads
+                        b.name().toUpper().startsWith(QStringLiteral("YS_KT30")) ||   // Yesoul KT30
+                        b.name().toUpper().startsWith(QStringLiteral("YS_SW10")) ||   // Yesoul SW10 walking pad
+                        b.name().toUpper().startsWith(QStringLiteral("OF_SNIPE_")) || // Snipe walking pad (Yesoul W2T series)
+                        b.name().toUpper().startsWith(QStringLiteral("SPERAX_F1")) || // Sperax F1 walking pad (FTMS in the Yesoul app)
                         b.name().toUpper().startsWith(QStringLiteral("YPOO-MINI PRO-")) ||
                         b.name().toUpper().startsWith(QStringLiteral("BFX_T")) ||
                         (b.name().toUpper().startsWith("3G PRO ")) ||
@@ -2484,6 +2489,13 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                         (b.name().toUpper().startsWith("YS_G1MPLUS")) ||                   // Yesoul G1M Plus
                         (b.name().toUpper().startsWith("YS_G1MMAX")) ||                    // Yesoul G1M Max
                         (b.name().toUpper().startsWith("YS_A")) ||                         // Yesoul A6 and A1
+                        (b.name().toUpper().startsWith("YS_C1EV_")) ||                     // Yesoul C1EV
+                        (b.name().toUpper().startsWith("YS_C1MPLUS")) ||                   // Yesoul C1M Plus
+                        (b.name().toUpper().startsWith("YS_J1")) ||                        // Yesoul J1 Plus
+                        (b.name().toUpper().startsWith("YS_M2")) ||                        // Yesoul M2
+                        (b.name().toUpper().startsWith("YS_S3")) ||                        // Yesoul S3
+                        (b.name().toUpper().startsWith("YS_V5_")) ||                       // Yesoul V5
+                        (b.name().toUpper().startsWith("JAS_A3")) ||                       // JAS A3 (Yesoul app)
                         (b.name().toUpper().startsWith("DS25-")) ||                        // Bodytone DS25
                         (b.name().toUpper().startsWith("3G CARDIO ")) ||
                         (b.name().toUpper().startsWith("ZWIFT HUB")) || 
@@ -2843,6 +2855,7 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                         b.name().toUpper().startsWith(QStringLiteral("I-ROWER")) ||
                         b.name().toUpper().startsWith(QStringLiteral("FIT-RW-")) || // Sportstech PROwer (e.g. FIT-RW-5500)
                         b.name().toUpper().startsWith(QStringLiteral("YS_R1PLUS")) || // Yesoul R1 Plus
+                        b.name().toUpper().startsWith(QStringLiteral("YS_R1_")) ||    // Yesoul R1
                         b.name().toUpper().startsWith(QStringLiteral("MRK-CRYDN-")) ||
                         b.name().toUpper().startsWith(QStringLiteral("MRK-R06-")) ||
 						b.name().toUpper().startsWith(QStringLiteral("MRK-R15-")) ||
@@ -3213,7 +3226,8 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                 sportsPlusRower->deviceDiscovered(b);
                 this->signalBluetoothDeviceConnected(sportsPlusRower);
             } else if ((b.name().startsWith(yesoulbike::bluetoothName) || 
-                        b.name().toUpper().startsWith("YS_G1M_")) && !yesoulBike && filter &&
+                        b.name().toUpper().startsWith("YS_G1M_") ||
+                        b.name().toUpper().startsWith("X_EAGLE_")) && !yesoulBike && filter && // X_EAGLE_: XPLoRER S3, no FTMS
                        b.name().compare(ftms_treadmill, Qt::CaseInsensitive) && b.name().compare(ftms_bike, Qt::CaseInsensitive)) {
                 this->setLastBluetoothDevice(b);
                 this->stopDiscovery();
