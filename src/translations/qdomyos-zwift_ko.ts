@@ -7821,8 +7821,8 @@ Please enter it below:</source>
         <translation>트레드밀 Live Update 지표 (Android):</translation>
     </message>
     <message>
-        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of the one above. Default is Odometer.</source>
-        <translation>Android 16 이상: 트레드밀에서는 상태 표시줄 칩에 위 지표 대신 이 지표가 표시됩니다. 기본값은 총 거리입니다.</translation>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 이상: 트레드밀에서는 상태 표시줄 칩에 “Live Update 지표 (Android)” 대신 이 지표가 표시됩니다. 기본값은 총 거리입니다.</translation>
     </message>
     <message>
         <source>Strava Treadmill Tag</source>

@@ -7821,8 +7821,8 @@ Wprowadź go poniżej:</translation>
         <translation>Wskaźnik Live Update dla bieżni (Android):</translation>
     </message>
     <message>
-        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of the one above. Default is Odometer.</source>
-        <translation>Android 16 i nowsze: na bieżni chip na pasku stanu pokazuje ten wskaźnik zamiast powyższego. Domyślnie przebieg.</translation>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 i nowsze: na bieżni chip na pasku stanu pokazuje ten wskaźnik zamiast „Wskaźnik Live Update (Android)”. Domyślnie przebieg.</translation>
     </message>
     <message>
         <source>Strava Treadmill Tag</source>

@@ -7773,8 +7773,8 @@ Ange den nedan:</translation>
         <translation>Live Update-mätvärde för löpband (Android):</translation>
     </message>
     <message>
-        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of the one above. Default is Odometer.</source>
-        <translation>Android 16 och senare: på ett löpband visar chippet i statusfältet detta mätvärde i stället för det ovan. Standard är vägmätare.</translation>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 och senare: på ett löpband visar chippet i statusfältet detta mätvärde i stället för ”Live Update-mätvärde (Android)”. Standard är vägmätare.</translation>
     </message>
     <message>
         <source>Strava Treadmill Tag</source>

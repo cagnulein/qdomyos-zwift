@@ -8738,8 +8738,8 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Показник Live Update для доріжки (Android):</translation>
     </message>
     <message>
-        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of the one above. Default is Odometer.</source>
-        <translation>Android 16 і новіші: на біговій доріжці значок у рядку стану показує цей показник замість указаного вище. За замовчуванням – пробіг.</translation>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 і новіші: на біговій доріжці значок у рядку стану виводить цей показник замість «Показник Live Update (Android)». За замовчуванням – пробіг.</translation>
     </message>
     <message>
         <source>Manual</source>

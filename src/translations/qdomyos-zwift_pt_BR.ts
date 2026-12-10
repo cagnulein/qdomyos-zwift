@@ -7547,8 +7547,8 @@ Please enter it below:</source>
         <translation>Métrica do Live Update para esteira (Android):</translation>
     </message>
     <message>
-        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of the one above. Default is Odometer.</source>
-        <translation>Android 16 e posterior: em uma esteira, o chip da barra de status mostra esta métrica em vez da anterior. Padrão: odômetro.</translation>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 e posterior: em uma esteira, o chip da barra de status mostra esta métrica em vez de “Android Live Update Metric”. Padrão: odômetro.</translation>
     </message>
     <message>
         <source>Strava Treadmill Tag</source>

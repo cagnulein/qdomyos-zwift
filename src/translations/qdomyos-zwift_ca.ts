@@ -7547,8 +7547,8 @@ Please enter it below:</source>
         <translation>Mètrica del Live Update per a la cinta (Android):</translation>
     </message>
     <message>
-        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of the one above. Default is Odometer.</source>
-        <translation>Android 16 i posteriors: en una cinta de córrer, el xip de la barra d&apos;estat mostra aquesta mètrica en lloc de l&apos;anterior. Per defecte, la distància total.</translation>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 i posteriors: en una cinta de córrer, el xip de la barra d&apos;estat mostra aquesta mètrica en lloc de «Mètrica del Live Update (Android)». Per defecte, la distància total.</translation>
     </message>
     <message>
         <source>Strava Treadmill Tag</source>

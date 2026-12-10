@@ -7773,8 +7773,8 @@ Skriv den inn nedenfor:</translation>
         <translation>Live Update-måling for tredemølle (Android):</translation>
     </message>
     <message>
-        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of the one above. Default is Odometer.</source>
-        <translation>Android 16 og nyere: på en tredemølle viser brikken i statuslinjen denne målingen i stedet for den ovenfor. Standard er total distanse.</translation>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 og nyere: på en tredemølle viser brikken i statuslinjen denne målingen i stedet for «Live Update-måling (Android)». Standard er total distanse.</translation>
     </message>
     <message>
         <source>Strava Treadmill Tag</source>

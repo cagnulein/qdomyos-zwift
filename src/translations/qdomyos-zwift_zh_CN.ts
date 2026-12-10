@@ -6995,8 +6995,8 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation>跑步机的 Live Update 指标 (Android)：</translation>
     </message>
     <message>
-        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of the one above. Default is Odometer.</source>
-        <translation>Android 16 及更高版本：在跑步机上，状态栏胶囊显示此指标，而不是上面的指标。默认为里程。</translation>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 及更高版本：在跑步机上，状态栏胶囊显示此指标，而不是“Live Update 指标 (Android)”。默认为里程。</translation>
     </message>
     <message>
         <source>Please choose a color</source>

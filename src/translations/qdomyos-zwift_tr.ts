@@ -7821,8 +7821,8 @@ Kodu aşağıya girin:</translation>
         <translation>Koşu bandı için Live Update ölçümü (Android):</translation>
     </message>
     <message>
-        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of the one above. Default is Odometer.</source>
-        <translation>Android 16 ve sonrası: koşu bandında durum çubuğundaki çip yukarıdaki ölçüm yerine bunu gösterir. Varsayılan: toplam mesafe.</translation>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 ve sonrası: koşu bandında durum çubuğundaki çip “Live Update ölçümü (Android)” yerine bunu gösterir. Varsayılan: toplam mesafe.</translation>
     </message>
     <message>
         <source>Strava Treadmill Tag</source>

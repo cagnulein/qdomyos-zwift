@@ -7547,8 +7547,8 @@ Please enter it below:</source>
         <translation>Μέτρηση Live Update για διάδρομο (Android):</translation>
     </message>
     <message>
-        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of the one above. Default is Odometer.</source>
-        <translation>Android 16 και νεότερα: σε διάδρομο, το chip της γραμμής κατάστασης δείχνει αυτή τη μέτρηση αντί για την παραπάνω. Προεπιλογή: συνολική απόσταση.</translation>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 και νεότερα: σε διάδρομο, το chip της γραμμής κατάστασης δείχνει αυτή τη μέτρηση αντί για «Μέτρηση Live Update (Android)». Προεπιλογή: συνολική απόσταση.</translation>
     </message>
     <message>
         <source>Strava Treadmill Tag</source>

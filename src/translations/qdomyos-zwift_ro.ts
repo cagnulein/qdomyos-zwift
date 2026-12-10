@@ -7547,8 +7547,8 @@ Please enter it below:</source>
         <translation>Metrică Live Update pentru bandă de alergare (Android):</translation>
     </message>
     <message>
-        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of the one above. Default is Odometer.</source>
-        <translation>Android 16 și versiunile ulterioare: pe o bandă de alergare, cipul din bara de stare afișează această metrică în locul celei de mai sus. Implicit: distanța totală.</translation>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 și versiunile ulterioare: pe o bandă de alergare, cipul din bara de stare afișează această metrică în locul „Metrică Live Update (Android)”. Implicit: distanța totală.</translation>
     </message>
     <message>
         <source>Strava Treadmill Tag</source>

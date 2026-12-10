@@ -7547,8 +7547,8 @@ Please enter it below:</source>
         <translation>ค่าที่แสดงใน Live Update สำหรับลู่วิ่ง (Android):</translation>
     </message>
     <message>
-        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of the one above. Default is Odometer.</source>
-        <translation>Android 16 ขึ้นไป: บนลู่วิ่ง ชิปบนแถบสถานะจะแสดงค่านี้แทนค่าด้านบน ค่าเริ่มต้นคือระยะทางรวม</translation>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 ขึ้นไป: บนลู่วิ่ง ชิปบนแถบสถานะจะแสดงค่านี้แทน “ค่าที่แสดงใน Live Update (Android)” ค่าเริ่มต้นคือระยะทางรวม</translation>
     </message>
     <message>
         <source>Strava Treadmill Tag</source>

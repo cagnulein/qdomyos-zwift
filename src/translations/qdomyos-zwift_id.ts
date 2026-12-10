@@ -7547,8 +7547,8 @@ Please enter it below:</source>
         <translation>Metrik Live Update untuk treadmill (Android):</translation>
     </message>
     <message>
-        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of the one above. Default is Odometer.</source>
-        <translation>Android 16 dan yang lebih baru: pada treadmill, chip di bilah status menampilkan metrik ini, bukan yang di atas. Bawaan: jarak total.</translation>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 dan yang lebih baru: pada treadmill, chip di bilah status menampilkan metrik ini, bukan “Metrik Live Update (Android)”. Bawaan: jarak total.</translation>
     </message>
     <message>
         <source>Strava Treadmill Tag</source>

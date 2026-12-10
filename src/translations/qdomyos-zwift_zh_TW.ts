@@ -7547,8 +7547,8 @@ Please enter it below:</source>
         <translation>跑步機的 Live Update 指標 (Android)：</translation>
     </message>
     <message>
-        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of the one above. Default is Odometer.</source>
-        <translation>Android 16 及更新版本：在跑步機上，狀態列膠囊顯示此指標，而不是上面的指標。預設為總里程。</translation>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 及更新版本：在跑步機上，狀態列膠囊顯示此指標，而不是「Live Update 指標 (Android)」。預設為總里程。</translation>
     </message>
     <message>
         <source>Strava Treadmill Tag</source>

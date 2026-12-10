@@ -8738,8 +8738,8 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Показатель Live Update для дорожки (Android):</translation>
     </message>
     <message>
-        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of the one above. Default is Odometer.</source>
-        <translation>Android 16 и новее: на беговой дорожке значок в строке состояния показывает этот показатель вместо указанного выше. По умолчанию – пробег.</translation>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 и новее: на беговой дорожке значок в строке состояния выводит этот показатель вместо «Показатель Live Update (Android)». По умолчанию – пробег.</translation>
     </message>
     <message>
         <source>Manual</source>

@@ -6994,8 +6994,8 @@ Autoriser QZ à modifier cette valeur ?
         <translation>Métrique Live Update pour tapis de course (Android) :</translation>
     </message>
     <message>
-        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of the one above. Default is Odometer.</source>
-        <translation>Android 16 et versions ultérieures : sur un tapis de course, la puce de la barre d&apos;état affiche cette métrique au lieu de celle ci-dessus. Par défaut : odomètre.</translation>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 et versions ultérieures : sur un tapis de course, la puce de la barre d&apos;état affiche cette métrique au lieu de « Métrique Live Update (Android) ». Par défaut : odomètre.</translation>
     </message>
     <message>
         <source>Minimum speed for Peloton walking sessions. Set to 0 to disable. Applied to all speed targets in walking workouts.</source>

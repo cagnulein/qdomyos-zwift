@@ -7547,8 +7547,8 @@ Please enter it below:</source>
         <translation>מדד Live Update להליכון (Android):</translation>
     </message>
     <message>
-        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of the one above. Default is Odometer.</source>
-        <translation>Android 16 ומעלה: בהליכון, השבב בשורת המצב מציג את המדד הזה במקום המדד שלמעלה. ברירת המחדל: מרחק כולל.</translation>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 ומעלה: בהליכון, השבב בשורת המצב מציג את המדד הזה במקום «מדד Live Update (Android)». ברירת המחדל: מרחק כולל.</translation>
     </message>
     <message>
         <source>Strava Treadmill Tag</source>

@@ -17071,7 +17071,7 @@
     {
       "key": "android_live_update_chip_metric_treadmill",
       "name": "Android Live Update Metric (treadmill)",
-      "description": "Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of the one above. Default is Odometer.",
+      "description": "Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.",
       "parent": "General UI Options",
       "type": "string",
       "qmlType": "string",
