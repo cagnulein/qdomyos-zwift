@@ -7,17 +7,21 @@ TEMPLATE = app
 
 RESOURCES += Devices/ypoom5distance.qrc
 
-CONFIG += console c++11
+CONFIG += console c++17
 CONFIG -= app_bundle
 CONFIG += thread
 CONFIG += androidextras
 
 SOURCES += \
+        Devices/TrixterXDreamBike/TrixterXDreamPacketInterpreterTests.cpp \
+        Devices/TrixterXDreamBike/trixterxdreambikestub.cpp \
+        Devices/TrixterXDreamBike/trixterxdreambiketestsuite.cpp \
         Devices/bluetoothdevicetestdata.cpp \
         Devices/bluetoothdevicetestdatabuilder.cpp \
         Devices/bluetoothdevicetestsuite.cpp \
         Devices/bluetoothsignalreceiver.cpp \
         Devices/devicediscoveryinfo.cpp \
+        Devices/dirconloopbacktestsuite.cpp \
         Devices/deviceindex.cpp \
         Devices/devicenamepatterngroup.cpp \
         Devices/devicetestdataindex.cpp \
@@ -28,7 +32,11 @@ SOURCES += \
         ToolTests/qfittestsuite.cpp \
         ToolTests/metrictestsuite.cpp \
         ToolTests/treadmillrunnclosedlooptests.cpp \
+        ToolTests/treadmillcaloriestests.cpp \
+        ToolTests/ksespinclinationtests.cpp \
         ToolTests/fitshowstartspeedgatetests.cpp \
+        ToolTests/fitshowadvertisementtests.cpp \
+        ToolTests/targetzonetiletests.cpp \
         ToolTests/testsettingstestsuite.cpp \
         ToolTests/testsettingssecuritytestsuite.cpp \
         ToolTests/testtrainingloadtestsuite.cpp \
@@ -37,19 +45,29 @@ SOURCES += \
         Tools/testsettings.cpp \
         Tools/typeidgenerator.cpp \
         Devices/TestSchwinn411510EParser.cpp \
+        Devices/TestSchwinnC7Resistance.cpp \
+        Devices/TestKettlerUSBProtocol.cpp \
         Devices/TestZwiftRideController.cpp \
+        Devices/TestShimanoDi2Controller.cpp \
         Devices/TestApexBikeParser.cpp \
         Devices/TestEchelonUnlock.cpp \
+        Devices/TestFitProProtocol.cpp \
         Devices/TestNautilusTreadmillParser.cpp \
         Devices/TestFtmsBikeResistance.cpp \
+        Devices/TestBkoolBikeCadence.cpp \
         Devices/TestYpooM5Control.cpp \
         Devices/TestYpooTreadmill.cpp \
         Devices/TestYpooM5Distance.cpp \
         Devices/TestFtmsTreadmillControl.cpp \
+        Devices/TestParagonXTelemetry.cpp \
+        Devices/TestHorizonTreadmillHeartRate.cpp \
+        Devices/TestTreadmillHeartRate.cpp \
         Devices/TestTrxAppGateUsBellipticalParser.cpp \
+        Devices/TestTrxAppGateUsBikeParser.cpp \
         Devices/TestTrxAppGateUsTreadmillParser.cpp \
         Devices/TestTrxAppGateUsRowerParser.cpp \
         Devices/TestKeepBikeParser.cpp \
+        Devices/TestFitshowRowerParser.cpp \
         Devices/TestSportsPlusBikeParser.cpp \
         Devices/TestWahooKickrRunParser.cpp \
         Devices/TestLifeFitness95TParser.cpp \
@@ -59,12 +77,17 @@ SOURCES += \
         Devices/TestXcxBikeParser.cpp \
         Devices/TestFtmsBikeParser.cpp \
         Devices/TestRowerTargetResistance.cpp \
+        Devices/TestBkoolStandaloneResistance.cpp \
         Devices/TestPafersRowerRouting.cpp \
         Devices/TestHeartRateSensorOffer.cpp \
         Devices/TestFreebeatBoomBikeParser.cpp \
         Devices/TestKettlerClassicProtocol.cpp \
         Devices/TestFitPlusBikeResistance.cpp \
         Devices/TestTargetPowerOverride.cpp \
+        Devices/TestExternalPowerErg.cpp \
+        Devices/TestTargetPowerRelease.cpp \
+        Devices/TestPausePower.cpp \
+        Devices/TestRowerWorkoutCounters.cpp \
         VirtualRowerCadenceTest.cpp \
         main.cpp
 
@@ -86,15 +109,21 @@ else:win32:!win32-g++:CONFIG(debug, debug|release): PRE_TARGETDEPS += $$OUT_PWD/
 else:unix: PRE_TARGETDEPS += $$OUT_PWD/../src/libqdomyos-zwift.a
 
 HEADERS += \
+    Devices/TrixterXDreamBike/ActivationMonitorTests.h \
+    Devices/TrixterXDreamBike/TrixterXDreamPacketInterpreterTests.h \
+    Devices/TrixterXDreamBike/trixterxdreambikestub.h \
+    Devices/TrixterXDreamBike/trixterxdreambiketestsuite.h \
     Devices/bluetoothdevicetestdata.h \
     Devices/bluetoothdevicetestdatabuilder.h \
     Devices/bluetoothdevicetestsuite.h \
     Devices/bluetoothsignalreceiver.h \
     Devices/devicediscoveryinfo.h \
+    Devices/dirconloopbacktestsuite.h \
     Devices/deviceindex.h \
     Devices/devicenamepatterngroup.h \
     Devices/devicetestdataindex.h \
     Devices/TestSchwinn411510EParser.h \
+    Devices/TestKettlerUSBProtocol.h \
     Devices/TestApexBikeParser.h \
     Devices/TestEchelonUnlock.h \
     Devices/TestNautilusTreadmillParser.h \
@@ -102,6 +131,7 @@ HEADERS += \
     Devices/TestTrxAppGateUsBellipticalParser.h \
     Devices/TestTrxAppGateUsTreadmillParser.h \
     Devices/TestKeepBikeParser.h \
+    Devices/TestFitshowRowerParser.h \
     Devices/TestSportsPlusBikeParser.h \
     Devices/TestWahooKickrRunParser.h \
     Devices/TestLifeFitness95TParser.h \

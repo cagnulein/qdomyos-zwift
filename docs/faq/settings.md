@@ -1,5 +1,9 @@
 # General settings and migration
 
+## How do I delete a workout from QZ Workout History?
+
+Open **Workout History**, swipe the workout row **from right to left**, and confirm deletion. Export or copy any workout you want to keep first: deletion also removes its local FIT file.
+
 ## How can I transfer QZ settings to a new phone?
 
 On the old phone, open **QZ Settings** and use the **down-arrow** button to save a configuration file. Copy the resulting `.qzs` file to the new phone before uninstalling QZ. Open **QZ Settings** there and use the **up-arrow** button to load the copied file, then restart QZ.

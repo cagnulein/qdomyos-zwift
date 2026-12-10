@@ -245,40 +245,8 @@ void trxappgateusbbike::characteristicChanged(const QLowEnergyCharacteristic &ch
     QByteArray packet = newValue;
     bool compactIConsole = false;
     if (bike_type == ICONSOLE || bike_type == ICONSOLE_2) {
-        const QByteArray compactHeader = QByteArray::fromHex("f0b200c8");
-        if (newValue.size() == 21) {
-            // Preserve the pre-existing 21-byte iConsole protocol.
-            compactIConsoleBuffer.clear();
-        } else {
-            const bool compactStart =
-                !newValue.isEmpty() && newValue.size() <= 19 &&
-                compactHeader.startsWith(newValue.left(qMin(newValue.size(), 4)));
-            if (compactStart || !compactIConsoleBuffer.isEmpty()) {
-                if (compactStart) {
-                    compactIConsoleBuffer.clear();
-                }
-                compactIConsoleBuffer.append(newValue);
-                if (compactIConsoleBuffer.size() < 19) {
-                    return;
-                }
-
-                packet = compactIConsoleBuffer;
-                compactIConsoleBuffer.clear();
-                if (packet.size() != 19 || !packet.startsWith(compactHeader)) {
-                    emit debug(QStringLiteral("Ignoring malformed compact iConsole packet"));
-                    return;
-                }
-
-                uint8_t checksum = 0;
-                for (int i = 0; i < 18; ++i) {
-                    checksum += static_cast<uint8_t>(packet.at(i));
-                }
-                if (checksum != static_cast<uint8_t>(packet.at(18))) {
-                    emit debug(QStringLiteral("Ignoring compact iConsole packet with invalid checksum"));
-                    return;
-                }
-                compactIConsole = true;
-            }
+        if (!assembleIConsolePacket(compactIConsoleBuffer, newValue, packet, compactIConsole)) {
+            return;
         }
     }
     lastPacket = packet;
@@ -1368,6 +1336,9 @@ void trxappgateusbbike::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                    upperDeviceName.startsWith(QStringLiteral("FIT HI WAY"))) {
             bike_type = TYPE::FITHIWAY;
             qDebug() << QStringLiteral("FITHIWAY bike found");           
+        } else if (upperDeviceName.startsWith(QStringLiteral("CARE11216+"))) {
+            bike_type = TYPE::ICONSOLE;
+            qDebug() << QStringLiteral("ICONSOLE bike found");
         } else if (device.address().toString().toUpper().startsWith(QStringLiteral("E8"))) {
 
             bike_type = TYPE::CHANGYOW;
