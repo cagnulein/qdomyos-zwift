@@ -85,11 +85,13 @@ public:
     DEFINE_DEVICE(FakeTreadmill, "Fake Treadmill");
     DEFINE_DEVICE(FitPlusBike_MRK_NoSettings, "FitPlus Bike (MRK, no settings)");
     DEFINE_DEVICE(FitPlusRower_MRK_R28, "FitPlus Rower (Merach R28)");
+    DEFINE_DEVICE(FitPlusRower_MRK_R02, "FitPlus Rower (Merach R02)");
     DEFINE_DEVICE(FitPlusF5, "FitPlus F5");
     DEFINE_DEVICE(FitPlusVirtufitEtappeX100, "FitPlus VirtuFit Etappe 2.0i (X100)");
     DEFINE_DEVICE(FitShowBF, "FitShow BF");
     DEFINE_DEVICE(FitShowFS, "FitShow FS");
     DEFINE_DEVICE(FitShowTR510T, "FitShow TR510-T");
+    DEFINE_DEVICE(FitShowMerachT12, "FitShow Merach T12 Pro");
     DEFINE_DEVICE(FitShowSW, "FitShow SW");
     DEFINE_DEVICE(FlywheelBike, "Flywheel Bike");
     DEFINE_DEVICE(FlywheelLifeFitnessIC8, "Flywheel Life Fitness IC8");
@@ -103,6 +105,8 @@ public:
     DEFINE_DEVICE(InspireBike, "Inspire Bike");
     DEFINE_DEVICE(KeepBike, "Keep Bike");
     DEFINE_DEVICE(KettlerClassicBike, "Kettler Classic Bike");
+    DEFINE_DEVICE(KettlerRun7Treadmill, "Kettler RUN 7 BLE Treadmill");
+    DEFINE_DEVICE(KettlerCoachRower, "Kettler Coach S Rower");
     DEFINE_DEVICE(KingsmithR1ProTreadmill, "Kingsmith R1 Pro Treadmill");
     DEFINE_DEVICE(KingsmithR2Treadmill, "Kingsmith R2 Treadmill");
     DEFINE_DEVICE(LifeFitnessTreadmill, "Life Fitness Treadmill");
@@ -165,6 +169,7 @@ public:
     DEFINE_DEVICE(ToorxAppGateUSBTreadmill, "Toorx AppGate USB Treadmill");
     DEFINE_DEVICE(TrxAppGateUSBEllipticalIConsole, "Toorx AppGate USB Elliptical IConsole+");
     DEFINE_DEVICE(ToorxTreadmill, "Toorx Treadmill");
+    DEFINE_DEVICE(TrixterXDreambike, "Trixter X-Dream Bike");
     DEFINE_DEVICE(TrueTreadmill, "True Treadmill");
     DEFINE_DEVICE(TrueTreadmill2, "True Treadmill 2");
     DEFINE_DEVICE(TrxAppGateUSBElliptical, "TrxAppGateUSB Elliptical");

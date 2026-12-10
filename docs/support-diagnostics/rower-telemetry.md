@@ -20,3 +20,100 @@
 - A blue Bluetooth connection or a recognized rower name does not establish that the correct packet format is being decoded. The iConsole-compatible device handlers use protocol-specific services and packet layouts.
 - Distance advancing while stationary, a frozen stroke counter, or implausible power during gentle strokes points to incoming telemetry interpretation; **correct QZ values but zero values in EXR** points instead to the virtual-device path.
 - A confirmed rower comparison progressed from no metrics, to implausible values, to realistic metrics and a working EXR connection after a protocol-specific test build. Capturing the idle-to-rowing transition makes this distinction possible without requesting a long log first.
+
+
+## QZ shows rowing data, but the receiving app has no live watts
+
+### Provide first
+
+- Exact rower model and console, the rower's advertised Bluetooth name, QZ version/build and platform, and the receiving app and its version.
+- State which devices run QZ and the receiving app, and whether the receiving app connects to QZ's advertised rower or directly to the physical machine.
+- In QZ, report **live watts and average watts separately**, plus stroke rate, during a short steady row. Include a screenshot of QZ and the receiving app's pairing screen; note whether power is available there and whether it appears during the activity.
+- State whether the same symptom occurs on every QZ platform/build in the setup or only one. Identify the exact build used for each comparison.
+
+### If still unclear
+
+- Compare one short QZ-only row with a separate run in which the receiving app is paired. If possible, run the receiving app on a second device so the QZ data path is explicit.
+- Record the **Virtual Rower** and **PM5 compatibility** settings for each run. If testing a setting change, change only one option between otherwise comparable runs.
+- Provide a separate complete QZ debug log for each run that shows the missing live value, with approximate start/stop times. Include the QZ dashboard values and receiving-app pairing/telemetry screen from the same run.
+
+### Why it matters
+
+- Average watts and live watts can be derived or exposed through different telemetry paths; seeing one does not prove that the live value is available to a receiving app.
+- Comparing QZ's own live metrics with the receiving app's pairing screen and in-activity values helps distinguish missing source telemetry from a virtual-device or app-interoperability problem.
+- Platform/build and device topology matter when the same rower behaves differently across a native QZ app and a separate bridge host. Recording the exact PM5 mode per run prevents a setting change from being mistaken for a code or platform difference.
+
+## Rower is detected but remains at zero, or Start flashes briefly
+
+### Provide first
+
+- Provide the rower's exact model, advertised BLE name, QZ version/platform, and a screenshot of **Rower Options** showing the physical **FTMS Rower** selection and any **Fake Rower** setting.
+- Confirm whether QZ shows live stroke rate, distance, or power when rowing **without** a receiving app. Describe what happens when Start is pressed, including any brief button flash.
+- State whether the rower is being used as a real Bluetooth machine or whether a simulated rower was intentionally selected.
+
+### If still unclear
+
+- Disable any unintended fake/simulated rower selection, restart QZ, and compare the QZ-only metrics with the intended physical FTMS rower setting. Record the exact setting values before and after.
+- If telemetry is still absent, provide one short debug log from discovery through the first strokes and a BLE scanner screenshot showing the advertised device and services. Continue with the telemetry checks above.
+
+### Why it matters
+
+- A simulated rower profile can mask the intended physical-device selection. In one support log, the enabled fake rower option was identified after a recognized FTMS rower showed no values and Start briefly flashed; the configuration mismatch was confirmed, although a successful retest was not yet established.
+- Verifying the physical-versus-simulated device choice before requesting protocol traces avoids investigating a BLE parser that QZ may not be using.
+
+## Rower power is present but seems too low, or pace and speed disagree
+
+### Provide first
+
+- Exact rower model, QZ build and platform, and whether resistance is manually adjusted or transmitted electronically. Report whether QZ displays measured or estimated watts, and whether an external power source or HR-based estimation is configured (if available for this build and device).
+- During a steady comfortable effort, report live watts, stroke rate, **Pace Last 500m**, and speed in QZ, with the units and the corresponding rower-console values if shown. Identify separately instantaneous, average and other summary fields in the receiving app.
+- State whether a direct connection to a known working app displays similarly low power, or whether the discrepancy appears only with QZ. Do not connect two apps to the physical rower simultaneously for this comparison.
+
+### If still unclear
+
+- Enable the Pace Last 500m tile if not visible, and provide time-matched screenshots or readings from QZ and the receiving app; identify whether the receiving app uses the QZ virtual PM5 or another profile.
+- Send a short QZ debug log of the steady effort. If HR-based power is explicitly being tested on a build that supports it, provide the configured calibration pairs, live HR and displayed estimated watts; keep that separate from the baseline raw-power test.
+
+### Why it matters
+
+- A low watt value reported by both a direct reference app and QZ can originate upstream at the rower, rather than from QZ's virtual-device path. A reviewed case used this comparison to establish similarly low readings.
+- Pace in minutes per 500 m and speed in km/h may describe the same quantity (for example, 1:30/500 m is 20 km/h); comparing like-for-like values prevents a unit conversion from being mistaken for a decoding problem. Different summary or instantaneous fields need not agree, and the receiving app's calculation may be unknown.
+- Estimated power is not measured power. Check the installed build and selected input path before treating a calibration as evidence of a telemetry defect.
+
+## The receiving app shows erratic split pace or keeps rowing after the physical rower stops
+
+### Provide first
+
+- Exact rower model, QZ build/platform, receiving app/version and whether QZ recognizes the physical machine as a rower.
+- During a short row, compare the physical console pace with QZ's 500 m pace and the receiving app's split pace. Record which display is wrong and whether the values represent comparable fields.
+- Stop rowing and report separately when QZ speed, watts and stroke rate reach zero and when the receiving app's avatar stops. Note whether the app shows stale data or continued stroke updates.
+- Report **Virtual Rower** and **Virtual Rower as PM5** settings and the advertised device selected in the receiving app.
+
+### If still unclear
+
+- If QZ's physical telemetry and idle values are correct, compare the two virtual profiles supported by the receiving app: PM5 emulation versus standard FTMS rower (Virtual Rower enabled, PM5 disabled). Restart QZ and re-pair the appropriate advertised device between tests, keeping the physical setup and gain settings unchanged.
+- Provide one short QZ debug log per failing profile, including the transition from steady rowing to no strokes and its approximate time. If available, note whether the virtual stroke count continues to advance after the physical stop.
+- If disabling PM5 still leaves a PM5-named device visible, fully quit QZ (on iOS, from the app switcher), remove the saved virtual-device pairing on the receiving host if present, reopen QZ with the intended profile and capture a fresh BLE scan of its actual service UUIDs. Include the startup log and any pairing prompts on both hosts. Distinguish a cached name from a currently advertised proprietary service; compare the platform/build and each pairing role.
+
+### Why it matters
+
+- Correct incoming telemetry and a virtual stroke stream that continues at idle are separate paths. Changing the physical rower parser or gain settings before identifying the affected path may obscure the issue.
+- QZ has distinct PM5 and FTMS virtual rower implementations. A reviewed iOS scan still exposed proprietary PM5 services despite the reported disabled setting, whereas the Android comparison could pair the rower/cadence roles. This is a reason to verify actual services rather than infer the profile from its saved name; the underlying cause was not confirmed. In a confirmed MyWhoosh comparison, standard FTMS resolved erratic pace and continued avatar motion while QZ's own metrics were already correct. Other app/build combinations may still need PM5, so record the actual profile rather than assuming one mode is universally correct.
+
+## Stroke count or distance advances while the rower reports zero cadence or watts
+
+### Provide first
+
+- Exact rower model, advertised name, QZ build/platform and the console's displayed fields. In a short QZ-only test, report stroke count, stroke rate, distance, speed and watts at rest, while rowing steadily, and after stopping.
+- If the console alternates watts and stroke rate on one display, identify the label and units for each reading. Compare a comfortable effort at approximately the same stroke rate but different pull strength, noting whether distance and reported watts change independently.
+- Report whether the issue is visible in QZ itself or only in an exported file or receiving app.
+
+### If still unclear
+
+- Provide a short startup-to-idle debug log with timestamps of first strokes, steady rowing and stopping. Compare cumulative stroke-count and distance changes against the native cadence, speed, power and status fields before deciding whether any value can be derived.
+- If comparing exported workouts, provide original files from the same timed activity and identify which app recorded each one. Check elapsed duration and session stroke counts before comparing averages; if counts appear cumulative across sessions, report the final count of one session and initial count of the next.
+
+### Why it matters
+
+- A reviewed FitShow rower reported an idle status and zero native cadence/power while cumulative strokes increased. Distance and stroke-count deltas can support estimated speed or cadence, but are not evidence of independently measured mechanical power.
+- A console field that tracks stroke rate rather than effort cannot establish true watts. Different recording durations can also produce different averages even when live data agree. Separate source telemetry, estimates, session resets and virtual transmission before changing gains.

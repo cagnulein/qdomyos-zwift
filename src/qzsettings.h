@@ -751,6 +751,10 @@ class QZSettings {
     static const QString proform_tdf_jonseed_watt;
     static constexpr bool default_proform_tdf_jonseed_watt = false;
 
+    // Opt-in support for physical front/rear gears on ProForm Wi-Fi consoles.
+    static const QString proform_use_console_gears;
+    static constexpr bool default_proform_use_console_gears = false;
+
     static const QString proform_studio;
     static constexpr bool default_proform_studio = false;
 
@@ -868,6 +872,12 @@ class QZSettings {
     static const QString virtufit_etappe;
     static constexpr bool default_virtufit_etappe = false;
 
+    /**
+     *@brief Ask whether an FS- device is a bike when its advertisement says so (or, without that data, when it exposes FTMS Indoor Bike Data). Switched off when the user answers No; not shown in the settings page.
+     */
+    static const QString fitshow_bike_question;
+    static constexpr bool default_fitshow_bike_question = true;
+
     static const QString flywheel_filter;
     static constexpr int default_flywheel_filter = 2;
 
@@ -960,6 +970,9 @@ class QZSettings {
 
     static const QString trainprogram_incline_max;
     static constexpr float default_trainprogram_incline_max = 15;
+
+    static const QString trainprogram_inclination_filter;
+    static constexpr float default_trainprogram_inclination_filter = 0.0;
 
     static const QString trainprogram_resistance_min;
     static constexpr float default_trainprogram_resistance_min = 1;
@@ -1870,6 +1883,9 @@ class QZSettings {
     static const QString kettler_usb_baudrate;
     static constexpr int default_kettler_usb_baudrate = 9600;
 
+    static const QString daum_serialport;
+    static const QString default_daum_serialport;
+
     static const QString freebeat_serialport;
     static const QString default_freebeat_serialport;
 
@@ -2143,6 +2159,15 @@ class QZSettings {
 
     static const QString ftms_rower;
     static const QString default_ftms_rower;
+
+    static const QString fitshow_rower;
+    static constexpr bool default_fitshow_rower = false;
+
+    /**
+     *@brief Ask whether an FS- device is a rower when its advertisement says so. Switched off when the user answers No; not shown in the settings page.
+     */
+    static const QString fitshow_rower_question;
+    static constexpr bool default_fitshow_rower_question = true;
 
     static const QString ftms_elliptical;
     static const QString default_ftms_elliptical;
@@ -2450,6 +2475,9 @@ class QZSettings {
     static const QString dircon_id;
     static constexpr int default_dircon_id = 0;
 
+    static const QString rouvy_virtual_gearing_profile;
+    static constexpr int default_rouvy_virtual_gearing_profile = 0;
+
     static const QString rouvy_compatibility;
     static constexpr bool default_rouvy_compatibility = false;
 
@@ -2523,6 +2551,12 @@ class QZSettings {
     static const QString proform_treadmill_575i;
     static constexpr bool default_proform_treadmill_575i = false;
 
+    static const QString proform_treadmill_sport_55;
+    static constexpr bool default_proform_treadmill_sport_55 = false;
+
+    static const QString proform_treadmill_sport_6_0;
+    static constexpr bool default_proform_treadmill_sport_6_0 = false;
+
     static const QString zwift_play_emulator;
     static constexpr bool default_zwift_play_emulator = false;
 
@@ -2573,6 +2607,12 @@ class QZSettings {
 
     static const QString sram_axs_controller;
     static constexpr bool default_sram_axs_controller = false;
+
+    static const QString shimano_di2_controller;
+    static constexpr bool default_shimano_di2_controller = false;
+
+    static const QString shimano_di2_swap;
+    static constexpr bool default_shimano_di2_swap = false;
 
     static const QString proform_treadmill_c960i;
     static constexpr bool default_proform_treadmill_c960i = false;
@@ -2775,6 +2815,34 @@ class QZSettings {
 
     static const QString domyos_elliptical_fmts;
     static constexpr bool default_domyos_elliptical_fmts = false;
+		
+        // Trixter X-Dream Bike Settings
+    static const QString trixter_xdream_bike_enabled;
+    static constexpr bool default_trixter_xdream_bike_enabled = false;
+
+    static const QString trixter_xdream_bike_heartrate_enabled;
+    static constexpr bool default_trixter_xdream_bike_heartrate_enabled = true;
+
+    static const QString trixter_xdream_bike_steering_enabled;
+    static constexpr bool default_trixter_xdream_bike_steering_enabled= true;
+
+    static const QString trixter_xdream_bike_steering_max;
+    static constexpr int8_t default_trixter_xdream_bike_steering_max= 45;
+
+    static const QString trixter_xdream_bike_steering_l;
+    static constexpr int8_t default_trixter_xdream_bike_steering_l = -default_trixter_xdream_bike_steering_max;
+
+    static const QString trixter_xdream_bike_steering_cl;
+    static constexpr int8_t default_trixter_xdream_bike_steering_cl=-2;
+
+    static const QString trixter_xdream_bike_steering_cr;
+    static constexpr int8_t default_trixter_xdream_bike_steering_cr= 2;
+
+    static const QString trixter_xdream_bike_steering_r;
+    static constexpr int8_t default_trixter_xdream_bike_steering_r = default_trixter_xdream_bike_steering_max;
+
+    static const QString trixter_xdream_bike_connection_timeout_ms;
+    static constexpr uint32_t default_trixter_xdream_bike_connection_timeout_ms= 500;
 
     static const QString proform_xbike;
     static constexpr bool default_proform_xbike = false;
@@ -3345,6 +3413,8 @@ class QZSettings {
     static constexpr bool default_proform_carbon_tl_PFTL59723_6 = false;
     static const QString proform_treadmill_cst_505_pftl59420_0;
     static constexpr bool default_proform_treadmill_cst_505_pftl59420_0 = false;
+    static const QString proform_treadmill_cst_505_pftl59420_2026;
+    static constexpr bool default_proform_treadmill_cst_505_pftl59420_2026 = false;
     static const QString proform_treadmill_105_cst;
     static constexpr bool default_proform_treadmill_105_cst = false;
     static const QString proform_treadmill_305_cst;
@@ -3444,11 +3514,112 @@ class QZSettings {
     static const QString moovio_lynx_konect_2_0;
     static constexpr bool default_moovio_lynx_konect_2_0 = false;
 
+    // The background search of the first 5 minutes while no heart rate comes: connects the chosen sensor or, with
+    // none chosen, offers one found nearby. Off by default (a tap on the heart rate tile or the Bluetooth icon
+    // searches anyway); "Don't ask again" on its bar turns it off
+    static const QString heart_rate_belt_suggest;
+    static constexpr bool default_heart_rate_belt_suggest = false;
+
+    // The debug log of a new user: on until the first workout with data, 7 days at most. Decided once, at the
+    // first start of a QZ that has never connected a device (homeform::startFirstSetupLog()); log_debug and its
+    // switch stay as they are
+    static const QString log_debug_first_setup;
+    static constexpr bool default_log_debug_first_setup = false;
+    // the day the first-setup log was turned on (ISO date), for the 7 days
+    static const QString log_debug_first_setup_since;
+    static const QString default_log_debug_first_setup_since;
+
+    // The modern look of the interface (main.qml window.ui), off by default: with it off every page
+    // keeps its classic look. The theme, the accent and the theme mode apply to the modern look only
+    static const QString ui_modern;
+    static constexpr bool default_ui_modern = false;
+    // colour set of the modern look: graphite, oled, midnight
+    static const QString ui_theme;
+    static const QString default_ui_theme;
+    // accent colour of the modern look: violet, blue, teal, green, orange, pink
+    static const QString ui_accent;
+    static const QString default_ui_accent;
+    // auto (follows the night mode of the phone), dark, light
+    static const QString ui_theme_mode;
+    static const QString default_ui_theme_mode;
+
+    // The user answered whether QZ may write the wheel circumference of a Wahoo trainer (asked at the
+    // first connection). Written at the first discovery of a Wahoo trainer: true when that trainer
+    // already was the last device, so it was connected before the question existed
+    static const QString wahoo_wheel_question_answered;
+    static constexpr bool default_wahoo_wheel_question_answered = false;
+
+    // Optional synthetic coordinates for virtual FIT activities (no real GPS).
+    static const QString strava_synthetic_gps_track;
+    static constexpr bool default_strava_synthetic_gps_track = false;
+
+    // Use FTMS 16-bit resistance levels multiplied by 10 for compatible trainers.
+    static const QString resistance_compatibility;
+    static constexpr bool default_resistance_compatibility = false;
+
+    // Treadmill calories from a published walking/running energy model (belt speed, incline,
+    // weight, height, age, sex) instead of the generic power formula.
+    static const QString treadmill_calories_model;
+    static constexpr bool default_treadmill_calories_model = false;
+
+    // The modern look for a new install, decided once, at the first start of a QZ with this code
+    // (homeform::startModernForNewInstall()): a QZ that has never connected a device turns ui_modern on, any
+    // other one is asked once instead (ui_modern_offer_pending). Set after that start, so the decision is not
+    // taken again, even when the user goes back to the classic look. Both are in allSettings like any other
+    // setting: a new profile with the default settings (restoreAll()) clears them with the rest, and the next
+    // start decides again on those default settings
+    static const QString ui_modern_new_install_checked;
+    static constexpr bool default_ui_modern_new_install_checked = false;
+    // The question "Try the new interface?" on the home page is still to be asked: cleared by the answer
+    static const QString ui_modern_offer_pending;
+    static constexpr bool default_ui_modern_offer_pending = false;
+    // QZ on a Wear OS watch measures heart rate only during a workout (homeform::watchHeartTick);
+    // off keeps it awake whenever QZ runs on the phone
+    static const QString wear_hr_auto_sleep;
+    static constexpr bool default_wear_hr_auto_sleep = true;
+
+    // Smooth Chart Lines: the Charts page (chartjs/dochart.js, also the charts of the workout email) draws
+    // the power, cadence and speed lines as a moving average; the live charts of a workout
+    // (chartjs/livesmooth.js) draw the power and the treadmill speed line as a trailing one. The index
+    // in the list of settings.qml:
+    // 0 Off, 1 Auto, 2..6 a window of 3, 5, 10, 15, 30 seconds. Only the lines: the averages, maximums,
+    // zones and the FIT file stay on the raw values
+    static const QString chart_smooth_lines;
+    static constexpr int default_chart_smooth_lines = 0;
+
+    // Position of the charts added after the first seven in the workout history (see history_chart_power_order)
+    static const QString history_chart_heart_distribution_order;
+    static constexpr int default_history_chart_heart_distribution_order = 7;
+    static const QString history_chart_power_curve_order;
+    static constexpr int default_history_chart_power_curve_order = 8;
+    static const QString history_chart_pace_order;
+    static constexpr int default_history_chart_pace_order = 9;
+
+    static const QString zwift_right_controller_only;
+    static constexpr bool default_zwift_right_controller_only = false;
+
+    // Android 16 and newer: the value in the status bar chip of the QZ notification during a workout (one of
+    // bluetoothdevice::metrics()); with no value (0, e.g. no heart rate sensor) the chip shows the workout time
+    static const QString android_live_update_chip_metric;
+    static const QString default_android_live_update_chip_metric;
+
+    static const QString proform_treadmill_generic;
+    static constexpr bool default_proform_treadmill_generic = false;
+
+    // Android floating window size in dp (density-independent pixels). They replace floating_width and
+    // floating_height, which Android reads as physical pixels and older versions still read: on the first
+    // start of a version with these, a customized old value is converted once (homeform::migrateFloatingSize())
+    static const QString floating_width_v2;
+    static constexpr int default_floating_width_v2 = 370;
+
+    static const QString floating_height_v2;
+    static constexpr int default_floating_height_v2 = 210;
+
     // Optional treadmill tile: pace required to reach a target average at a finish time.
     static const QString tile_required_speed_enabled;
     static constexpr bool default_tile_required_speed_enabled = false;
     static const QString tile_required_speed_order;
-    static constexpr int default_tile_required_speed_order = 34;
+    static constexpr int default_tile_required_speed_order = 85;
     static const QString required_speed_target_average_kmh;
     static constexpr double default_required_speed_target_average_kmh = 10.0;
     static const QString required_speed_target_duration_minutes;

@@ -265,6 +265,10 @@ int trainprogram::firstBlockingTransitionRow(const QList<trainrow> &rows, int cu
     return -1;
 }
 
+bool trainprogram::shouldSendGpxInclination(double lastSentInclination, double nextInclination, double filter) {
+    return filter <= 0.0 || qAbs(nextInclination - lastSentInclination) >= filter;
+}
+
 uint32_t trainprogram::calculateTimeForRow(int32_t row) {
     if (row >= rows.length())
         return 0;
@@ -697,6 +701,9 @@ void trainprogram::scheduler() {
         }
     }
 
+    if (!fitWorkoutMatchesDevice())
+        return;
+
     if (rows.count() == 0 || started == false || enabled == false || bluetoothManager->device() == nullptr ||
         (bluetoothManager->device()->currentSpeed().value() <= 0 &&
          !settings.value(QZSettings::continuous_moving, QZSettings::default_continuous_moving).toBool()) ||
@@ -706,7 +713,7 @@ void trainprogram::scheduler() {
            settings.value(QZSettings::zwift_username, QZSettings::default_zwift_username).toString().length() > 0 && zwift_auth_token &&
            zwift_auth_token->access_token.length() > 0) {
             if(!zwift_world) {
-                zwift_world = new World(1, zwift_auth_token->getAccessToken());
+                zwift_world = new World(1, zwift_auth_token);
                 qDebug() << "creating zwift api world";
             }
             else {
@@ -722,8 +729,11 @@ void trainprogram::scheduler() {
                     QJsonDocument document = QJsonDocument::fromJson(id.toLocal8Bit(), &parseError);
                     QJsonObject ride = document.object();
                     qDebug() << "zwift api player" << ride;
-                    zwift_player_id = ride[QStringLiteral("id")].toInt();
-                    emit zwiftLoginState(true);
+                    const int playerId = ride[QStringLiteral("id")].toInt();
+                    if (playerId > 0) {
+                        zwift_player_id = playerId;
+                        emit zwiftLoginState(true);
+                    }
                 } else {                    
                     static int zwift_counter = 5;
                     int timeout = settings.value(QZSettings::zwift_api_poll, QZSettings::default_zwift_api_poll).toInt();
@@ -732,6 +742,7 @@ void trainprogram::scheduler() {
                     if(zwift_counter++ >= (timeout - 1)) {
                         zwift_counter = 0;
                         QByteArray bb = zwift_world->playerStatus(zwift_player_id);
+                        if (!bb.isEmpty()) { // Skip decoding while authentication is being renewed.
                         qDebug() << " ZWIFT API PROTOBUF << " + bb.toHex(' ');
 #ifdef Q_OS_IOS
 #ifndef IO_UNDER_QT
@@ -816,6 +827,7 @@ void trainprogram::scheduler() {
                         }
                         old_distance = distance;
                         old_alt = alt;
+                        }
                     }
                 }
             }
@@ -1253,6 +1265,16 @@ void trainprogram::scheduler() {
                     inc = weightedInclination(currentStep);
                 }
 
+                const double inclinationFilter =
+                    settings.value(QZSettings::trainprogram_inclination_filter,
+                                   QZSettings::default_trainprogram_inclination_filter)
+                        .toDouble();
+                if (!shouldSendGpxInclination(bluetoothManager->device()->currentInclination().value(), inc,
+                                               inclinationFilter)) {
+                    qDebug() << QStringLiteral("trainprogram filtering gps inclination") << inc
+                             << bluetoothManager->device()->currentInclination().value() << inclinationFilter;
+                } else {
+
                 // Only convert inclination to resistance for bikes WITHOUT hardware inclination support
                 if (bluetoothManager->device()->deviceType() == BIKE && !((bike *)bluetoothManager->device())->inclinationAvailableBySoftware()) {
                     double bikeResistanceOffset =
@@ -1278,6 +1300,7 @@ void trainprogram::scheduler() {
                     emit changeNextInclination300Meters(avgInclinationNext300Meters());
                 else
                     emit changeNextInclination300Meters(inclinationNext300Meters());
+                }
 
                 double ratioDistance = 0.0;
                 double distanceRow = rows.at(currentStep).distance;
@@ -1499,8 +1522,14 @@ void trainprogram::decreaseElapsedTime(int32_t i) {
     ticks -= i;
 }
 
+bool trainprogram::fitWorkoutMatchesDevice() const {
+    return !isFitWorkout || !bluetoothManager || !bluetoothManager->device() ||
+           workoutimport::isFitDeviceCompatible(loadedDeviceType, bluetoothManager->device()->deviceType());
+}
+
 void trainprogram::applyCurrentStepSettings() {
-    if (!bluetoothManager || !bluetoothManager->device() || currentStep >= (uint16_t)rows.length())
+    if (!bluetoothManager || !bluetoothManager->device() || currentStep >= (uint16_t)rows.length() ||
+        !fitWorkoutMatchesDevice())
         return;
 
     QSettings settings;
@@ -1527,9 +1556,20 @@ void trainprogram::applyCurrentStepSettings() {
                 inc = rows.at(currentStep).inclination;
             }
             qDebug() << QStringLiteral("trainprogram change inclination") + QString::number(inc);
-            setErgMode(false);
-            emit changeInclination(inc, inc);
-            emit changeNextInclination300Meters(avgInclinationNext300Meters());
+            const bool isGpx = !isnan(rows.at(currentStep).latitude) && !isnan(rows.at(currentStep).longitude);
+            const double inclinationFilter =
+                settings.value(QZSettings::trainprogram_inclination_filter,
+                               QZSettings::default_trainprogram_inclination_filter)
+                    .toDouble();
+            if (!isGpx || shouldSendGpxInclination(bluetoothManager->device()->currentInclination().value(), inc,
+                                                   inclinationFilter)) {
+                setErgMode(false);
+                emit changeInclination(inc, inc);
+                emit changeNextInclination300Meters(avgInclinationNext300Meters());
+            } else {
+                qDebug() << QStringLiteral("trainprogram filtering gps inclination") << inc
+                         << bluetoothManager->device()->currentInclination().value() << inclinationFilter;
+            }
         }
         if (rows.at(currentStep).power != -1) {
             qDebug() << QStringLiteral("trainprogram change power ") +
@@ -1594,6 +1634,18 @@ void trainprogram::applyCurrentStepSettings() {
             (bluetoothManager->device()->deviceType() == BIKE ||
              bluetoothManager->device()->deviceType() == ELLIPTICAL)) {
             double inc = rows.at(currentStep).inclination;
+            const bool isGpx = !isnan(rows.at(currentStep).latitude) && !isnan(rows.at(currentStep).longitude);
+            const double inclinationFilter =
+                settings.value(QZSettings::trainprogram_inclination_filter,
+                               QZSettings::default_trainprogram_inclination_filter)
+                    .toDouble();
+            const bool sendInclination =
+                !isGpx || shouldSendGpxInclination(bluetoothManager->device()->currentInclination().value(), inc,
+                                                   inclinationFilter);
+            if (!sendInclination) {
+                qDebug() << QStringLiteral("trainprogram filtering gps inclination") << inc
+                         << bluetoothManager->device()->currentInclination().value() << inclinationFilter;
+            }
             bool isElliptical = bluetoothManager->device()->deviceType() == ELLIPTICAL;
             bool ellipticalInclinationByHardware =
                 isElliptical ? ((elliptical *)bluetoothManager->device())->inclinationAvailableByHardware()
@@ -1609,9 +1661,10 @@ void trainprogram::applyCurrentStepSettings() {
                               "inclinationAvailableByHardware=false";
             }
 
-            if ((bluetoothManager->device()->deviceType() == BIKE && !((bike *)bluetoothManager->device())->inclinationAvailableBySoftware()) ||
-                (isElliptical && rows.at(currentStep).resistance == -1 &&
-                 (!ellipticalInclinationByHardware || ellipticalInclinationSeparatedFromResistance))) {
+            if (sendInclination &&
+                ((bluetoothManager->device()->deviceType() == BIKE && !((bike *)bluetoothManager->device())->inclinationAvailableBySoftware()) ||
+                 (isElliptical && rows.at(currentStep).resistance == -1 &&
+                  (!ellipticalInclinationByHardware || ellipticalInclinationSeparatedFromResistance)))) {
                 double bikeResistanceOffset =
                     settings.value(QZSettings::bike_resistance_offset, QZSettings::default_bike_resistance_offset).toInt();
                 double bikeResistanceGain =
@@ -1621,11 +1674,11 @@ void trainprogram::applyCurrentStepSettings() {
                                                              bikeResistanceOffset + 1);
             }
 
-            if (bluetoothManager->device()->deviceType() == BIKE)
+            if (sendInclination && bluetoothManager->device()->deviceType() == BIKE)
                 bluetoothManager->device()->setInclination(inc);
 
-            if (bluetoothManager->device()->deviceType() == BIKE ||
-                (isElliptical && ellipticalInclinationByHardware)) {
+            if (sendInclination && (bluetoothManager->device()->deviceType() == BIKE ||
+                                    (isElliptical && ellipticalInclinationByHardware))) {
                 qDebug() << QStringLiteral("trainprogram change inclination") + QString::number(inc);
                 setErgMode(false);
                 emit changeInclination(inc, inc);
@@ -1960,9 +2013,21 @@ trainprogram *trainprogram::load(const QString &filename, bluetooth *b, QString 
     if (workoutimport::isSupportedFile(filename, Extension)) {
         QString description = "";
         QString tags = "";
-        trainprogram *program =
-            new trainprogram(workoutimport::load(filename, Extension, &description), b, &description, &tags);
-        if (b && b->device()) {
+        BLUETOOTH_TYPE fitDeviceType = UNKNOWN;
+        auto rows = workoutimport::load(filename, Extension, &description, &fitDeviceType);
+        const bool isFit = filename.endsWith(QStringLiteral(".fit"), Qt::CaseInsensitive) ||
+                           Extension.compare(QStringLiteral("FIT"), Qt::CaseInsensitive) == 0;
+        if (isFit && b && b->device() &&
+            !workoutimport::isFitDeviceCompatible(fitDeviceType, b->device()->deviceType())) {
+            qWarning() << "FIT workout sport does not match connected device:" << fitDeviceType
+                       << b->device()->deviceType();
+            rows.clear();
+        }
+        trainprogram *program = new trainprogram(rows, b, &description, &tags);
+        program->isFitWorkout = isFit;
+        if (isFit) {
+            program->loadedDeviceType = fitDeviceType;
+        } else if (b && b->device()) {
             program->loadedDeviceType = b->device()->deviceType();
         }
         return program;
@@ -2356,7 +2421,7 @@ int trainprogram::currentRowElapsedSeconds() const {
 }
 
 trainrow trainprogram::currentRow() {
-    if (started && !rows.isEmpty()) {
+    if (started && !rows.isEmpty() && fitWorkoutMatchesDevice()) {
 
         return rows.at(currentStep);
     }
@@ -2364,7 +2429,7 @@ trainrow trainprogram::currentRow() {
 }
 
 trainrow trainprogram::getRowFromCurrent(uint32_t offset) {
-    if (started && !rows.isEmpty() && (currentStep + offset) < (uint32_t)rows.length()) {
+    if (started && !rows.isEmpty() && (currentStep + offset) < (uint32_t)rows.length() && fitWorkoutMatchesDevice()) {
         return rows.at(currentStep + offset);
     }
     return trainrow();
