@@ -77,7 +77,7 @@ void cycleopsphantombike::setControlMode(ControlMode mode, int16_t parameter1, i
 
 // CycleOps trainers require ~3 seconds between manual target messages
 // -- they also take 4-5 seconds for the brake to actually engage and track towared the target.
-void cycleopsphantombike::applyTargetPower(int32_t power) {
+void cycleopsphantombike::changePower(int32_t power) {
     RequestedPower = power;
 
     if (power < 0)
@@ -151,7 +151,7 @@ void cycleopsphantombike::update() {
         lastGearValue = gears();
 
         if (requestPower != -1) {
-            applyTargetPower(requestPower);
+            changePower(requestPower);
             requestPower = -1;
         }
         if (requestStart != -1) {

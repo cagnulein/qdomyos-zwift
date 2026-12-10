@@ -73,7 +73,7 @@ void bkoolbike::writeCharacteristic(uint8_t *data, uint8_t data_len, const QStri
     loop.exec();
 }
 
-void bkoolbike::applyTargetPower(int32_t power) {
+void bkoolbike::changePower(int32_t power) {
     RequestedPower = power;
 
     if (power < 0) {
@@ -231,7 +231,7 @@ void bkoolbike::update() {
         lastGearValue = gears();
 
         if (requestPower != -1) {
-            applyTargetPower(requestPower);
+            changePower(requestPower);
             requestPower = -1;
         }
         if (requestStart != -1) {

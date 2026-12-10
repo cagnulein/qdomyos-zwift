@@ -16,21 +16,12 @@ int CharacteristicWriteProcessor2AD9::writeProcess(quint16 uuid, const QByteArra
         BLUETOOTH_TYPE dt = Bike->deviceType();
         QSettings settings;
         char cmd = data.at(0);
-        const bool grade = cmd == FTMS_SET_INDOOR_BIKE_SIMULATION_PARAMS;
-        const bool resistance = cmd == FTMS_SET_TARGET_RESISTANCE_LEVEL;
-        const bool inclination = cmd == FTMS_SET_TARGET_INCLINATION;
-        const bool power = cmd == FTMS_SET_TARGET_POWER;
-        if ((dt == BIKE || dt == ROWING) &&
-            ((grade && data.size() < 7) || (resistance && data.size() < 2) ||
-             ((inclination || power) && data.size() < 3))) {
-            return CP_INVALID;
-        }
-        if (power) {
+        if (cmd == FTMS_SET_TARGET_POWER) {
             settings.setValue(QZSettings::zwift_erg, true);
-        } else if (inclination || resistance || grade) {
+        } else if (cmd == FTMS_SET_TARGET_INCLINATION ||
+                   cmd == FTMS_SET_TARGET_RESISTANCE_LEVEL ||
+                   cmd == FTMS_SET_INDOOR_BIKE_SIMULATION_PARAMS) {
             settings.setValue(QZSettings::zwift_erg, false);
-            if (dt == BIKE)
-                static_cast<bike *>(Bike)->clearAppPower();
         }
         if (dt == BIKE || dt == ROWING) {
             emit ftmsCharacteristicChanged(QLowEnergyCharacteristic(), data);

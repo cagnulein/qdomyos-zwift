@@ -63,15 +63,17 @@ CharacteristicWriteProcessor::CharacteristicWriteProcessor(double bikeResistance
                                                            bluetoothdevice *bike, QObject *parent)
     : QObject(parent), bikeResistanceOffset(bikeResistanceOffset), bikeResistanceGain(bikeResistanceGain), Bike(bike) {}
 
-void CharacteristicWriteProcessor::changePower(uint16_t power, bool fromApp) {
+void CharacteristicWriteProcessor::changePower(uint16_t power) {
     QSettings settings;
     settings.setValue(QZSettings::zwift_erg, true);
+    Bike->changePower(power);
+}
+
+void CharacteristicWriteProcessor::changePowerFromApp(uint16_t power) {
     if (Bike->deviceType() == BIKE) {
-        auto source = fromApp ? bike::PowerSource::App : bike::PowerSource::Resend;
-        static_cast<bike *>(Bike)->setTargetPower(power, source);
-    } else {
-        Bike->changePower(power);
+        ((bike *)Bike)->rememberAppPower(power);
     }
+    changePower(power);
 }
 
 void CharacteristicWriteProcessor::changeSlope(int16_t iresistance, uint8_t crr, uint8_t cw) {
@@ -135,7 +137,6 @@ void CharacteristicWriteProcessor::changeSlope(int16_t iresistance, uint8_t crr,
         customResistanceFromInclination(settings, iresistance / 100.0, customResistance);
 
     if (dt == BIKE) {
-        static_cast<bike *>(Bike)->clearAppPower();
 
         // if the bike doesn't have the inclination by hardware, i'm simulating inclination with the value received
         // from Zwift

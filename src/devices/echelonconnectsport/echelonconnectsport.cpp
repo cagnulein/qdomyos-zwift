@@ -165,7 +165,7 @@ void echelonconnectsport::update() {
 
         // Continuous ERG mode support - recalculate resistance as cadence changes when using power zone tiles
         if (RequestedPower.value() > 0) {
-            applyTargetPower(RequestedPower.value());
+            changePower(RequestedPower.value());
         }
 
                // sending poll every 2 seconds

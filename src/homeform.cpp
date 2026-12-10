@@ -8441,12 +8441,12 @@ void homeform::update() {
             this->steeringAngle->setValue(
                 QString::number(((bike *)bluetoothManager->device())->currentSteeringAngle().value(), 'f', 1));
 
-            auto *bikeDevice = static_cast<bike *>(bluetoothManager->device());
-            if (updateTargetPowerOverride(bikeDevice)) {
+            if (updateTargetPowerOverride((bike *)bluetoothManager->device())) {
                 qDebug() << QStringLiteral("using target power tile for ERG workout manually");
-                bikeDevice->setTargetPower(bikeDevice->lastRequestedPower().value(), bike::PowerSource::Resend);
+                ((bike *)bluetoothManager->device())
+                    ->changePower(((bike *)bluetoothManager->device())->lastRequestedPower().value());
 
-                virtualbike *virtualBike = bikeDevice->VirtualBike();
+                virtualbike *virtualBike = ((bike *)bluetoothManager->device())->VirtualBike();
                 if (!m_overridePowerWarned &&
                     bike::targetPowerOverridesExternalApp(
                         virtualBike ? virtualBike->whenLastFTMSFrameReceived() : 0,

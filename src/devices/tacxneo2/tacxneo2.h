@@ -36,6 +36,7 @@ class tacxneo2 : public bike {
     Q_OBJECT
   public:
     tacxneo2(bool noWriteResistance, bool noHeartService);
+    void changePower(int32_t power) override;
     // Pure computation also used by the regression tests (no Bluetooth hardware required).
     static int32_t calibratedErgTrainerPower(int32_t target, double wattGain, double wattOffset,
                                              double bikePowerOffset, bool thinkX,
@@ -46,7 +47,6 @@ class tacxneo2 : public bike {
     bool inclinationAvailableBySoftware() override { return true; }
 
   private:
-    void applyTargetPower(int32_t power) override;
     // The heart rate regression tests feed notifications by UUID: a QLowEnergyCharacteristic with a UUID cannot
     // be created without a controller.
     friend class TreadmillHeartRateTestAccess;

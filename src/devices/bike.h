@@ -79,10 +79,8 @@ class bike : public bluetoothdevice {
     bool targetPowerReleaseAvailable();
     // resistance from the app's grade or resistance level (FTMS, Wahoo, Zwift Hub, iOS bridge)
     virtual void changeResistanceFromApp(resistance_t resistance);
-    // A resend keeps the origin of the active command, independent of the stored app command.
-    enum class PowerSource { Local, App, Resend };
-    void setTargetPower(int32_t power, PowerSource source);
-    virtual bool clearAppPower();
+    // target power sent by the app (ERG); the tile's own target doesn't come through here
+    void rememberAppPower(int32_t power);
     // stops the override and re-applies the app's last command; false if the app sent none
     bool releaseTargetPowerToApp();
     // the app's client disconnected (BLE, DIRCON, iOS bridge): drops the stored command, so another app that
@@ -92,7 +90,7 @@ class bike : public bluetoothdevice {
   public Q_SLOTS:
     void changeResistance(resistance_t res) override;
     virtual void changeCadence(int16_t cad);
-    void changePower(int32_t power) final;
+    void changePower(int32_t power) override;
     virtual void changeRequestedPelotonResistance(int8_t resistance);
     void cadenceSensor(uint8_t cadence) override;
     void powerSensor(uint16_t power) override;
@@ -125,8 +123,6 @@ class bike : public bluetoothdevice {
     void gearFailedDown(); // Signal when gear down hits min
 
   protected:
-    virtual void applyTargetPower(int32_t power);
-
     metric RequestedResistance;
     metric RequestedPelotonResistance;
     metric RequestedCadence;
@@ -176,7 +172,6 @@ class bike : public bluetoothdevice {
     resistance_t m_lastAppResistance = 0;
     int32_t m_lastAppPower = 0;
     bool m_targetPowerOverrideActive = false;
-    bool m_appPowerActive = false;
 };
 
 #endif // BIKE_H

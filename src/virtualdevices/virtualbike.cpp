@@ -68,19 +68,6 @@ virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHear
     writeP2AD9 = new CharacteristicWriteProcessor2AD9(bikeResistanceGain, bikeResistanceOffset, Bike, notif2AD9, this);
     writeP0003 = new CharacteristicWriteProcessor0003(bikeResistanceGain, bikeResistanceOffset, Bike, notif0002, notif0004, this);
     connect(writeP2AD9, SIGNAL(changeInclination(double, double)), this, SIGNAL(changeInclination(double, double)));
-    if (Bike->deviceType() == BIKE) {
-        connect(writeP2AD9, &CharacteristicWriteProcessor2AD9::ftmsCharacteristicChanged, this,
-                [this](const QLowEnergyCharacteristic &, const QByteArray &frame) {
-                    const QSettings settings;
-                    if (isEchelonVirtualEnabled() ||
-                        settings.value(QZSettings::virtual_device_ifit, QZSettings::default_virtual_device_ifit).toBool())
-                        return;
-                    const auto controlPoint = serviceFIT
-                        ? serviceFIT->characteristic(QBluetoothUuid(quint16(0x2AD9)))
-                        : QLowEnergyCharacteristic();
-                    emit ftmsCharacteristicChanged(controlPoint, frame);
-                });
-    }
     Q_UNUSED(noWriteResistance)
 
 #ifdef Q_OS_IOS
@@ -1128,8 +1115,7 @@ void virtualbike::characteristicChanged(const QLowEnergyCharacteristic &characte
     case 0x2AD9: // Fitness Machine Control Point
         if (!echelon && !ifit) {
             lastFTMSFrameReceived = QDateTime::currentMSecsSinceEpoch();
-            if (Bike->deviceType() != BIKE)
-                emit ftmsCharacteristicChanged(characteristic, newValue);
+            emit ftmsCharacteristicChanged(characteristic, newValue);
         }
         if (writeP2AD9->writeProcess(0x2AD9, newValue, reply) == CP_OK) {
 
@@ -2003,10 +1989,9 @@ void virtualbike::bikeProvider() {
         const bool iosConnected = h->virtualbike_updateFTMS(normalizeSpeed, (char)Bike->currentResistance().value(),
                                       (uint16_t)Bike->currentCadence().value() * 2, (uint16_t)normalizeWattage,
                                       Bike->currentCrankRevolutions(), Bike->lastCrankEventTime(), ((bike*)Bike)->gears(), Bike->calories().value(), Bike->odometer() * 1000.0, static_cast<uint8_t>(Bike->deviceType()));
-        const bool isBike = Bike->deviceType() == BIKE;
         if (iosAppConnected && !iosConnected) {
             appClientDisconnected();
-            if (isBike) {
+            if (Bike->deviceType() == BIKE && ((bike *)Bike)->targetPowerReleaseSupported()) {
                 // a command the leaving app wrote before this tick must not reach the next app
                 uint8_t stale[255];
                 h->virtualbike_getLastFTMSMessage(stale);
@@ -2020,32 +2005,29 @@ void virtualbike::bikeProvider() {
             uint8_t ftms_message[255];
             int ret = h->virtualbike_getLastFTMSMessage(ftms_message);
             if (ret > 0) {
-                const auto opcode = ftms_message[0];
-                const bool power = opcode == FTMS_SET_TARGET_POWER;
-                const bool loadCommand = power || opcode == FTMS_SET_TARGET_INCLINATION ||
-                    opcode == FTMS_SET_TARGET_RESISTANCE_LEVEL ||
-                    opcode == FTMS_SET_INDOOR_BIKE_SIMULATION_PARAMS;
-                if (!isBike && loadCommand) {
-                    erg_mode = power;
-                    settings.setValue(QZSettings::zwift_erg, erg_mode);
+                QSettings settings;
+                if (ftms_message[0] == FTMS_SET_TARGET_POWER) {
+                    settings.setValue(QZSettings::zwift_erg, true);
+                    erg_mode = true;
+                } else if (ftms_message[0] == FTMS_SET_TARGET_INCLINATION ||
+                           ftms_message[0] == FTMS_SET_TARGET_RESISTANCE_LEVEL ||
+                           ftms_message[0] == FTMS_SET_INDOOR_BIKE_SIMULATION_PARAMS) {
+                    settings.setValue(QZSettings::zwift_erg, false);
+                    erg_mode = false;
                 }
                 lastFTMSFrameReceived = QDateTime::currentMSecsSinceEpoch();
                 qDebug() << "FTMS rcv << " << QByteArray::fromRawData((char *)ftms_message, ret).toHex(' ');
-                // On bikes the latest load frame is forwarded by the shared FTMS parser.
-                if (!isBike || !loadCommand)
-                    emit ftmsCharacteristicChanged(QLowEnergyCharacteristic(),
-                                                   QByteArray::fromRawData((char *)ftms_message, ret));
+                emit ftmsCharacteristicChanged(QLowEnergyCharacteristic(),
+                                               QByteArray::fromRawData((char *)ftms_message, ret));
             }
             qDebug() << "last FTMS rcv" << lastFTMSFrameReceived;
-            if (isBike) {
+            if (lastFTMSFrameReceived > 0 && Bike->deviceType() == BIKE &&
+                ((bike *)Bike)->targetPowerReleaseSupported()) {
                 uint8_t latest_message[255];
                 int latest = h->virtualbike_getLatestFTMSMessage(latest_message);
-                const qint64 now = QDateTime::currentMSecsSinceEpoch();
-                if (latest > 0)
-                    lastFTMSFrameReceived = now;
-                applyIosAppCommands(writeP2AD9, static_cast<bike *>(Bike),
+                applyIosAppCommands(writeP2AD9, (bike *)Bike,
                                     latest > 0 ? QByteArray((const char *)latest_message, latest) : QByteArray(),
-                                    lastFTMSFrameReceived, now);
+                                    lastFTMSFrameReceived, QDateTime::currentMSecsSinceEpoch());
             } else if (lastFTMSFrameReceived > 0) {
                 if (!erg_mode)
                     writeP2AD9->changeSlope(h->virtualbike_getCurrentSlope(), h->virtualbike_getCurrentCRR(),
