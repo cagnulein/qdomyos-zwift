@@ -20,6 +20,46 @@ If the Click changes resistance in QZ but the gear shown inside MyWhoosh does no
 
 If MyWhoosh does not discover the OpenBikeControl service at all, verify local-network permissions, that both devices are on the same network, and then restart both QZ and MyWhoosh before collecting a QZ debug log.
 
+## QZ detects my Domyos knob movements, but MyWhoosh's gear number does not change. What should I check?
+
+If **MyWhoosh Link / OpenBikeControl** is connected, **Change gears using knob** is enabled and **Align Gear** is off, set **Settings > Bike Options > Gears Gain** to **1.0**, then test individual up/down steps.
+
+In this mode, QZ rounds each gear-change amount to a whole-number count of MyWhoosh shift events. A fractional change such as **0.25** rounds to zero, so no event is sent. A rider explicitly confirmed that MyWhoosh's gear number began changing after setting the gain to 1.0. That confirms shift delivery, not the physical resistance response, which should be checked separately.
+
+This applies to forwarding shifts to MyWhoosh, not QZ-local virtual gearing, where fractional gain can be intentional.
+
+## Can I use QZ's own virtual gears with Zwift Ride and KICKR CORE in MyWhoosh, instead of MyWhoosh's MyShift?
+
+Yes. This is a different configuration from the OpenBikeControl setup above: QZ owns the gear number and applies the resistance change to the physical trainer.
+
+1. Connect the physical KICKR CORE to QZ. Enable **Zwift Play** under **Accessories**, and leave **Get Gears from Zwift** disabled.
+2. In **Bike Options > Wahoo Options**, select **Reality Bender (24 even spaced)** if you want 24 virtual gears instead of the 13-gear Explorer preset. Set the physical chainring and cog sizes to match the actual drivetrain; see the [Wahoo gearing FAQ](zwift.md).
+3. Enable **Buttons debouncing** if one press skips multiple gears. Disable **MyWhoosh Link / OpenBikeControl** for this QZ-local shifting configuration, restart QZ with the handlebars awake, and enable the **Gears** tile.
+4. On a second device, pair MyWhoosh to QZ's virtual trainer as power, cadence and controllable trainer, rather than pairing the physical KICKR directly.
+
+A rider confirmed single-step shifting after configuring the controller and later confirmed that physical effort changed while shifting on a nearly flat MyWhoosh route. In this mode, read the current gear in QZ; MyWhoosh's own gear display is not necessarily synchronized.
+
+## HAMMER SX8 BT connects to QZ, but MyWhoosh cannot find QZ or the metrics stop. What setup worked?
+
+A rider confirmed a two-device Android setup with a **HAMMER SX8 BT**. QZ connected to the bike through its i-Console Bluetooth service (the tested session advertised `i-Console+0716`; the suffix can vary). Starting the bike from its console and using the following QZ options restored live values in QZ and allowed the MyWhoosh avatar to move:
+
+| QZ setting | Confirmed value |
+| --- | --- |
+| Heart Rate service outside FTMS | **ON** (switch it from OFF for this case) |
+| Enable Virtual Device | **ON** |
+| Virtual Device Bluetooth | **ON** |
+| Zwift Force Resistance | **ON** |
+| Wahoo direct connect | **ON** |
+| MyWhoosh Compatibility | **ON** |
+
+Apply the settings, fully restart QZ, and press **Start** on the SX8 BT console. Run QZ and MyWhoosh on separate devices for this tested setup. In MyWhoosh, select QZ's advertised virtual trainer (the Wahoo-compatible trainer), not the physical SX8 BT. Keep both devices on the same local network when using Wahoo direct connect.
+
+**Confirmed result:** with this configuration, the rider reported that QZ values rose and fell with pedaling, returned to zero when pedaling stopped, and MyWhoosh's avatar moved. The initial successful log still had the bike's i-Console entry selected as the heart-rate belt, but the connection later dropped during a longer session.
+
+If the metrics subsequently freeze or the connection drops, try setting **QZ Settings > Heart Rate Options > Heart Rate Belt Name** to **Disabled** when it is set to the bike itself, then restart QZ. With that change and the other settings left unchanged, the same rider reported two MyWhoosh sessions without freezes. This is one observed result, not a guarantee for every bike; disabling the selection also prevents QZ from connecting directly to a separate selected Bluetooth heart-rate belt.
+
+This is one tested setup, not proof that every listed switch is individually required on every bike. **MyWhoosh Compatibility** is MyWhoosh-specific; disable it when switching to Zwift.
+
 ## My Elite Rizer connects to QZ but does not follow hills in MyWhoosh. What should I check?
 
 **Check MyWhoosh's own Gradient / trainer difficulty setting before changing QZ's incline mapping.** If that setting is at **0%**, MyWhoosh may not send the route's actual grade changes to QZ, even though the course visibly climbs and descends.
@@ -55,3 +95,11 @@ If **QZ is the bridge to your Wahoo KICKR** and changing QZ's virtual gears unex
 4. Start a short ERG interval, shift QZ's virtual gears and check whether the ERG target/effort remains stable.
 
 **Confirmed workaround:** A rider found that gear changes interfered with ERG mode while the KICKR was also paired directly as a power sensor in MyWhoosh. After removing that separate power-sensor pairing, the rider explicitly confirmed that gear changes no longer affected ERG mode. This does not establish that duplicate pairing is the cause of every ERG issue.
+
+## QZ reads my Domyos bike correctly, but MyWhoosh cannot discover its virtual bike or receives no data. What else can I check?
+
+On an Android setup with QZ already receiving live watts and cadence, keep the physical bike connection unchanged. Verify that **Virtual Device**, **Virtual Device Bluetooth**, and the appropriate **MyWhoosh Compatibility** option are enabled, then restart QZ.
+
+If available in your installed build, check **Settings > Heart Rate Options > Heart Rate service outside FTMS**. In a confirmed OnePlus Nord 2T / Domyos support case, the virtual trainer became visible after a separate Bluetooth scan, but MyWhoosh still showed no data. The rider then enabled this heart-rate-service option and confirmed that MyWhoosh worked apart from heart rate. This sequence does not isolate a universal cause; the option's availability and behavior vary by platform and build. Current QZ help text also notes Android-version restrictions on this setting.
+
+When heart rate is the only missing metric, try pairing the physical heart-rate sensor directly to MyWhoosh rather than relying on the same virtual trainer connection for both power and heart rate. That separate pairing was suggested but not yet confirmed in this case.

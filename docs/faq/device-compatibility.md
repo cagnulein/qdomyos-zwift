@@ -206,3 +206,30 @@ An Android rider whose treadmill appeared as a ProForm 525 CT in iFIT explicitly
 In **QZ Settings > Bike Options > Skandika Bike Options**, turn **Skandika X-2000 Protocol** **OFF** if it is enabled, then reconnect the ergometer and pedal to check the Speed and Watt tiles. This option is intended for the X-2000 protocol and should not be assumed to suit every Skandika model.
 
 A Skandika Morpheus owner using QZ on an iPhone reported that the ergometer connected but both speed and watts stayed at zero. After being asked to toggle **Skandika X-2000 Protocol**, the owner confirmed that it worked. The Skandika driver supports distinct protocol variants, so this is a model-specific troubleshooting step; keep the setting enabled if your actual bike uses the X-2000 protocol.
+
+## Is the ART.IS Cross AS6 (ChangYow SM5081E BLE) compatible with QZ and ROUVY?
+
+**Yes, for a confirmed AS6 configuration.** An ART.IS Cross AS6 with **ChangYow SM5081E BLE electronics (firmware 21)**, broadcasting as `AS6-0185`, was successfully connected to QZ on an Android phone. QZ showed **live power, cadence, and speed**. ROUVY on a separate Android tablet then worked through **QZ's Wi-Fi virtual trainer** rather than connecting directly to the bike.
+
+The bike advertised the standard **FTMS Fitness Machine Service (0x1826)**, with **Indoor Bike Data (0x2AD2)**, **Fitness Machine Control Point (0x2AD9)**, **Supported Resistance Level Range (0x2AD6)**, and **Supported Power Range (0x2AD8)**. Other firmware variants should be checked individually.
+
+The important ROUVY detail is to pair QZ's virtual **ELITE AVANTI** Wi-Fi trainer under **both Smart Trainer and Power**; otherwise the route can open while the avatar remains stationary. See the [complete AS6 + ROUVY setup, QZ settings, and startup sequence](integrations.md#how-do-i-connect-an-artis-cross-as6-changyow-sm5081e-ble-to-rouvy-through-qz-over-wi-fi).
+
+## My Technogym SKILLBIKE is not visible to QZ or a Bluetooth scanner. How can I connect?
+
+End any active workout session in the Technogym app, close the app and open the bike console's **CONNECTIONS** screen. Close any Bluetooth diagnostic scanner before connecting QZ. Enable the **Technogym Bike** option in QZ, restart it and select the bike if necessary.
+
+In a confirmed gym test, the SKILLBIKE was not discoverable during an active Technogym app session. After the session ended and the console displayed CONNECTIONS, QZ found the bike under a Bluetooth name such as `Bike 819` (the number varies) and received live power, cadence and resistance. The console displayed a green connection checkmark.
+
+Nearby unnamed Fitness devices may be other machines, such as Skill Mill treadmills, rather than another interface of the bike. This test confirms discovery and telemetry, not automatic resistance or ERG control on the tested bike.
+
+## My Oreka O5 (Bike Trainer O7) is visible in Bluetooth scans but QZ keeps searching for equipment. What should I try?
+
+The self-powered Oreka O5 trainer can advertise as **Bike Trainer O7**. Keep pedalling to keep its Bluetooth interface awake.
+
+1. Close ROUVY and other apps connected to the trainer. Temporarily disable Zwift Click in QZ to isolate the trainer.
+2. Under **QZ Settings > Advanced Settings**, leave **Manual Device** disabled. Instead, select **Bike Trainer O7** under **Bike Options > FTMS Bike** and press OK.
+3. Fully restart QZ while continuing to pedal. Verify that power and cadence update.
+4. For QZ-managed virtual shifting, enable Zwift Click in QZ's accessory settings, restart QZ and test whether shifting changes physical resistance before reconnecting ROUVY.
+
+A rider confirmed successful connection and physical resistance changes using Zwift Click on an iPhone after this guidance. The rider also reported an initial successful ROUVY test. The same trainer was discovered but still did not provide metrics in QZ on Windows 10, so this is not a confirmed Windows workaround or a guarantee of ROUVY connection stability.

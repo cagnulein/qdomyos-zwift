@@ -47,6 +47,22 @@ void faketreadmill::update() {
 
     update_metrics(true, _watts);
 
+    // a real treadmill stops the belt while the workout is paused or stopped:
+    // keep the speed to restore it on resume and ignore speed changes until then
+    if (paused) {
+        if (Speed.value() > 0) {
+            speedBeforePause = Speed.value();
+            Speed = 0;
+            emit debug(QStringLiteral("paused, belt stopped"));
+        }
+        requestSpeed = -1;
+    } else if (speedBeforePause > 0) {
+        // the saved value already has the speed gain and offset
+        Speed.setValue(speedBeforePause, false);
+        speedBeforePause = 0;
+        emit debug(QStringLiteral("resumed, speed ") + QString::number(Speed.value()));
+    }
+
     if (requestSpeed != -1) {
         Speed = requestSpeed;
         emit debug(QStringLiteral("writing speed ") + QString::number(requestSpeed));
@@ -63,14 +79,17 @@ void faketreadmill::update() {
         requestInclination = -100;
     }
     
-    StepCount = StepCount.value() + 0.5;
+    if (!paused)
+        StepCount = StepCount.value() + 0.5;
 
     _ergTable.collectTreadmillData(Speed.value(), _watts, Inclination.value());
 
     cadenceFromAppleWatch();
 
-    Distance += ((Speed.value() / (double)3600.0) /
-                 ((double)1000.0 / (double)(lastRefreshCharacteristicChanged.msecsTo(now))));
+    // the Apple Watch cadence (iOS) or a speed sensor (Stryd) can set Speed again while paused
+    if (!paused)
+        Distance += ((Speed.value() / (double)3600.0) /
+                     ((double)1000.0 / (double)(lastRefreshCharacteristicChanged.msecsTo(now))));
     lastRefreshCharacteristicChanged = now;
 
     // ******************************************* virtual treadmill init *************************************
