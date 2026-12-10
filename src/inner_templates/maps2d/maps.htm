@@ -16,6 +16,12 @@
         height: 100%;
         width: 100%;
       }
+      /* Two-finger zoom and rotation are for the map only: OpenLayers 6 sets no touch-action, so
+         the web view could take a pinch over and zoom the whole page (blurred marker, the zoom and
+         rotation buttons off the screen). OpenLayers 7.5 added the same rule to ol.css (PR 14906) */
+      .ol-viewport {
+        touch-action: none;
+      }
     </style>
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="globals.js"></script>
@@ -23,6 +29,44 @@
     <script src="../i18n/i18n.js"></script>
     <script src="https://cdn.jsdelivr.net/gh/openlayers/openlayers.github.io@8babde6bd1f6b85d26e7db1fe710e9887bec18ea/en/v6.14.1/build/ol.js"></script>
     <title>OpenLayers example</title>
+  <!-- Modern look of the app: GoogleMap.qml passes its theme in the URL fragment and calls
+       qzApplyTheme() when it changes (qz-theme-bridge.js). Without the fragment - the classic
+       look - the page keeps its own look. -->
+  <script src="../chartjs/qz-theme-bridge.js"></script>
+  <style>
+    /* The page behind the tiles while they load; the tiles keep their own colours */
+    html.modern, html.modern body { background: var(--qz-bg, #111); }
+    /* The zoom buttons and the reset-rotation one (shown after a two-finger rotation) as the small
+       floating buttons of the app instead of the blue of OpenLayers: 40 px, corner 12, the surface
+       with a 16 % accent tone (28 % pressed), the sign in the accent colour, a shadow that lifts them
+       off the tiles. The touch area is the button itself, 40 px: larger than the ~33 px of OpenLayers
+       on a touch screen, and there is nothing else to hit in that corner of the map. Only these two
+       groups: the OpenStreetMap attribution keeps its light strip, the text would be hard to read on
+       the tiles */
+    html.modern .ol-zoom, html.modern .ol-rotate { background: transparent; }
+    html.modern .ol-zoom button, html.modern .ol-rotate button {
+      position: relative; z-index: 0; width: 40px; height: 40px; font-size: 26px; border-radius: 12px;
+      background: var(--qz-surface); color: var(--qz-accent); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+    }
+    html.modern.light .ol-zoom button, html.modern.light .ol-rotate button { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+    html.modern .ol-zoom .ol-zoom-in { margin-bottom: 8px; }
+    /* The accent tone over the surface: the variables are opaque "#rrggbb", so it is a layer with
+       opacity under the sign rather than a mixed colour */
+    html.modern .ol-zoom button::before, html.modern .ol-rotate button::before {
+      content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: -1;
+      border-radius: inherit; background: var(--qz-accent); opacity: 0.16;
+    }
+    html.modern .ol-zoom button:active::before, html.modern .ol-rotate button:active::before { opacity: 0.28; }
+    /* The thin outline arrow of the reset-rotation button is hard to see on the tone: a filled
+       arrowhead instead (Material Icons "navigation") in the accent colour. It is drawn inside
+       .ol-compass, which OpenLayers turns with the map; without the line of the hidden sign
+       (line-height 0) the arrowhead sits on the centre of the turn */
+    html.modern .ol-rotate .ol-compass { font-size: 0; line-height: 0; }
+    html.modern .ol-rotate .ol-compass::after {
+      content: ""; display: block; margin: 0 auto; width: 22px; height: 22px; background: var(--qz-accent);
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z'/%3E%3C/svg%3E") center / contain no-repeat;
+    }
+  </style>
   </head>
   <body>
     <div id="map" class="map"></div>
@@ -48,6 +92,7 @@
     let lon = parseFloat(msg.split(",")[1]);
     map.getView().animate({center: ol.proj.fromLonLat([lon, lat])});
 	markers.getSource().getFeatures()[0].getGeometry().setCoordinates(ol.proj.fromLonLat([lon, lat]));
+    trackProgress(ol.proj.fromLonLat([lon, lat]));
     setTimeout(a,2000);
     }
 
@@ -81,6 +126,181 @@
 	let marker = new ol.Feature(new ol.geom.Point(ol.proj.fromLonLat([37.41, 8.82])));
 	markers.getSource().addFeature(marker);
   
+    // The GPX track of the workout with its start and finish, as the 3D map draws them (googlemaps/maps.htm):
+    // the same request, once when the page opens; QZ sends the whole file as "data:...;base64,<file>".
+    // The layer goes under the marker of the current place. One colour in both looks and themes: the tiles
+    // stay light in the dark theme too, where the light accent of the app would not show on them
+    const TRACK_COLOR = '#1565C0';
+    // The start and finish icons of the 3D map: a green circle with a tick and a red one with a square
+    const START_ICON = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMTYiIGN5PSIxNiIgcj0iMTYiIGZpbGw9IiMwMEZGMDAiLz4KPHN2ZyB4PSI4IiB5PSI4IiB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI0ZGRkZGRiI+CjxwYXRoIGQ9Im04IDEyIDQgNCA4LTgiLz4KPC9zdmc+Cjwvc3ZnPgo=';
+    const FINISH_ICON = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMTYiIGN5PSIxNiIgcj0iMTYiIGZpbGw9IiNGRjAwMDAiLz4KPHN2ZyB4PSI4IiB5PSI4IiB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI0ZGRkZGRiI+CjxwYXRoIGQ9Ik02IDZoMTJ2MTJINnoiLz4KPC9zdmc+Cjwvc3ZnPgo=';
+
+    function endStyle(src) {
+        return new ol.style.Style({
+            image: new ol.style.Icon({ anchor: [0.5, 0.5], scale: 0.75, src: src })
+        });
+    }
+
+    // A line with a white edge under it, which keeps it apart from the roads of the same tone on the tiles
+    function lineStyle(color, edge) {
+        return [
+            new ol.style.Style({ stroke: new ol.style.Stroke({ color: edge, width: 8, lineCap: 'round', lineJoin: 'round' }) }),
+            new ol.style.Style({ stroke: new ol.style.Stroke({ color: color, width: 5, lineCap: 'round', lineJoin: 'round' }) })
+        ];
+    }
+    // The part already ridden is solid, the part ahead is the same line see-through. Not a dashed line:
+    // the tiles draw paths, tracks and borders dashed
+    const PASSED_STYLE = lineStyle(TRACK_COLOR, '#FFFFFF');
+    const AHEAD_STYLE = lineStyle('rgba(21, 101, 192, 0.4)', 'rgba(255, 255, 255, 0.5)');
+
+    let track = new ol.layer.Vector({ source: new ol.source.Vector() });
+    map.getLayers().insertAt(map.getLayers().getLength() - 1, track);
+
+    // The track split at the current place: the part already ridden and the part ahead. The line is the one
+    // QZ rides (gpx::open in gpx.cpp): the trkpt points of the file in order, one line through all its
+    // segments, with what QZ adds itself - the way back with "gpx_loop", the piece from the finish to the start
+    // when they are less than 300 m apart (QZ does not add this piece with "treadmill_force_speed" on any
+    // device but a bike: the page does not know the device, and the piece then stays see-through). The place
+    // is looked for on the pieces just past the last one found, so that the start and the finish of a loop, or
+    // the two ways of an out-and-back route, are not mixed up; on the whole line only when it is not there (a
+    // part of the workout skipped)
+    const LOOP_LIMIT_M = 300;   // meter_limit_for_auto_loop of gpx.cpp
+    const TRACK_AHEAD = 200;    // pieces looked at past the last one
+    const TRACK_NEAR_M = 100;   // the current place is on the line when it is this near to it
+    let trackPoints = [];
+    let trackIndex = -1;        // the piece where the current place was found last; -1 - not found yet
+    let trackPlace = null;
+    // The part ridden is drawn over the part ahead where they lie on one road (an out-and-back route): features
+    // of one layer are drawn in the order they were made
+    let aheadFeature = new ol.Feature(new ol.geom.LineString([]));
+    let passedFeature = new ol.Feature(new ol.geom.LineString([]));
+    aheadFeature.setStyle(AHEAD_STYLE);
+    passedFeature.setStyle(PASSED_STYLE);
+
+    // The nearest point to p on the pieces from..to - 1: { index, point, dist2 }, or null
+    function trackNearest(p, from, to) {
+        let best = null;
+        for (let i = from; i < to; i++) {
+            let a = trackPoints[i], b = trackPoints[i + 1];
+            let dx = b[0] - a[0], dy = b[1] - a[1];
+            let len2 = dx * dx + dy * dy;
+            let t = len2 > 0 ? ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / len2 : 0;
+            // Not back on the piece of the last place: at the turn of "gpx_loop" the last piece there and the first
+            // one back lie on one another, and the way back is the next piece
+            let low = 0;
+            if (i === trackIndex && trackPlace && len2 > 0)
+                low = ((trackPlace[0] - a[0]) * dx + (trackPlace[1] - a[1]) * dy) / len2;
+            t = Math.max(low, Math.min(1, t));
+            let q = [a[0] + t * dx, a[1] + t * dy];
+            let d2 = (p[0] - q[0]) * (p[0] - q[0]) + (p[1] - q[1]) * (p[1] - q[1]);
+            if (!best || d2 < best.dist2)
+                best = { index: i, point: q, dist2: d2 };
+        }
+        return best;
+    }
+
+    function trackProgress(p) {
+        let n = trackPoints.length;
+        // "nan" from QZ before it has a place
+        if (n < 2 || isNaN(p[0]) || isNaN(p[1]))
+            return;
+        // Web Mercator stretches a metre by 1 / cos(latitude) = cosh(y / R)
+        let near = TRACK_NEAR_M * Math.cosh(p[1] / 6378137);
+        let from = Math.max(trackIndex, 0);
+        let found = trackNearest(p, from, Math.min(from + TRACK_AHEAD, n - 1));
+        if (!found || found.dist2 > near * near) {
+            found = trackNearest(p, 0, n - 1);
+            if (!found || found.dist2 > near * near)
+                return;
+        }
+        // The same place (a pause): the lines stay as they are
+        if (found.index === trackIndex && trackPlace &&
+                Math.abs(found.point[0] - trackPlace[0]) < 1 && Math.abs(found.point[1] - trackPlace[1]) < 1)
+            return;
+        trackIndex = found.index;
+        trackPlace = found.point;
+        passedFeature.getGeometry().setCoordinates(trackPoints.slice(0, found.index + 1).concat([found.point]));
+        aheadFeature.getGeometry().setCoordinates([found.point].concat(trackPoints.slice(found.index + 1)));
+    }
+
+    function lineMetres(a, b) {
+        return ol.sphere.getDistance(ol.proj.toLonLat(a), ol.proj.toLonLat(b));
+    }
+
+    // gpxLoop: the "gpx_loop" setting of QZ
+    function process_gpxbase64(content, gpxLoop) {
+        let comma = content.indexOf(',');
+        let bytes = atob(content.substring(comma + 1));
+        let text = bytes;
+        // atob gives the bytes of the file one per character; the names in it are UTF-8
+        try {
+            text = decodeURIComponent(escape(bytes));
+        } catch (e) {
+        }
+        let points = [];
+        // The tracks (trk) of the file give MultiLineString, one line a segment; the routes (rte) and the
+        // waypoints QZ does not ride
+        new ol.format.GPX().readFeatures(text, { featureProjection: map.getView().getProjection() }).forEach(function(feature) {
+            let geometry = feature.getGeometry();
+            if (geometry && geometry.getType() === 'MultiLineString')
+                geometry.getCoordinates().forEach(function(line) { points = points.concat(line); });
+        });
+        if (points.length < 2)
+            return;
+        let fileStart = points[0];
+        let fileFinish = points[points.length - 1];
+        if (gpxLoop && points.length > 2 && lineMetres(fileStart, fileFinish) >= LOOP_LIMIT_M)
+            points = points.concat(points.slice(0, points.length - 1).reverse());
+        if (lineMetres(points[0], points[points.length - 1]) < LOOP_LIMIT_M)
+            points.push(points[0]);
+        trackPoints = points;
+        // Nothing ridden yet: all of the line is ahead
+        aheadFeature.getGeometry().setCoordinates(points);
+        let source = track.getSource();
+        source.addFeature(aheadFeature);
+        source.addFeature(passedFeature);
+        // The start and the finish of the file, as on the 3D map
+        let finish = new ol.Feature(new ol.geom.Point(fileFinish));
+        finish.setStyle(endStyle(FINISH_ICON));
+        // The start after the finish: on a loop they are at one place, and the start is on top
+        let start = new ol.Feature(new ol.geom.Point(fileStart));
+        start.setStyle(endStyle(START_ICON));
+        source.addFeature(finish);
+        source.addFeature(start);
+    }
+
+    // The "gpx_loop" setting first: it changes the line. A reply goes to every open page, so only the one
+    // with this key is taken; no reply - the default of QZ, off
+    let gpxLoop = new MainWSQueueElement({
+        msg: 'getsettings',
+        content: { keys: ['gpx_loop'] }
+    }, function(msg) {
+        if (msg.msg === 'R_getsettings' && msg.content && 'gpx_loop' in msg.content) {
+            return { value: msg.content.gpx_loop };
+        }
+        return null;
+    }, 15000, 3);
+    gpxLoop.enqueue().then(function(reply) {
+        // QSettings gives a bool or, from the settings file, the string "true"
+        return reply.value === true || reply.value === 'true';
+    }, function() {
+        return false;
+    }).then(function(loop) {
+        let gpx = new MainWSQueueElement({
+            msg: 'getgpxbase64'
+        }, function(msg) {
+            if (msg.msg === 'R_getgpxbase64') {
+                return msg.content;
+            }
+            return null;
+        }, 15000, 3);
+        return gpx.enqueue().then(function(content) {
+            process_gpxbase64(content, loop);
+        });
+    }).catch(function(err) {
+        console.error('Error is ' + err);
+    });
+
       setTimeout(a,0);
     </script>
   </body>

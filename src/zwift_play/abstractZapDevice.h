@@ -27,6 +27,12 @@ class AbstractZapDevice: public QObject {
         RIGHT
     };
 
+    // Special right-only mapping and idle reset require the explicit user setting.
+    static bool useSingleRightClickV2(bool settingEnabled, int manufacturerType) {
+        return settingEnabled && manufacturerType == 10;
+    }
+    bool singleRightClickV2 = false;
+
     QByteArray RIDE_ON;
     QByteArray REQUEST_START;
     QByteArray RESPONSE_START;
@@ -52,20 +58,22 @@ class AbstractZapDevice: public QObject {
     // one command per press rather than accelerating on a held key.
     void setAutoRepeatEnabled(bool enabled) {
         m_autoRepeatEnabled = enabled;
+        m_discreteRisingEdge = 0;
         if (!enabled && autoRepeatTimer)
             autoRepeatTimer->stop();
     }
 
     int processCharacteristic(const QString& characteristicName, const QByteArray& bytes, ZWIFT_PLAY_TYPE zapType) {
         if (bytes.isEmpty()) return 0;
+        volatile int8_t &edge = m_autoRepeatEnabled ? risingEdge : m_discreteRisingEdge;
 
         QSettings settings;
         bool gears_volume_debouncing = settings.value(QZSettings::gears_volume_debouncing, QZSettings::default_gears_volume_debouncing).toBool();
         bool zwiftplay_swap = settings.value(QZSettings::zwiftplay_swap, QZSettings::default_zwiftplay_swap).toBool();
 
-        qDebug() << zapType << characteristicName << bytes.toHex() << zwiftplay_swap << gears_volume_debouncing << risingEdge << lastFrame;
+        qDebug() << zapType << characteristicName << bytes.toHex() << zwiftplay_swap << gears_volume_debouncing << edge << lastFrame;
 
-#define DEBOUNCE (m_autoRepeatEnabled ? (!gears_volume_debouncing || risingEdge <= 0) : risingEdge <= 0)
+#define DEBOUNCE (m_autoRepeatEnabled ? (!gears_volume_debouncing || edge <= 0) : edge <= 0)
 
         switch(bytes[0]) {
         case 0x37:
@@ -73,42 +81,42 @@ class AbstractZapDevice: public QObject {
             if(bytes.length() == 5) {
                 if(bytes[2] == 0) {
                     if(DEBOUNCE) {
-                        risingEdge = 2;
+                        edge = 2;
                         if(!zwiftplay_swap) {
                             emit plus();
                             lastButtonPlus = true;
-                            autoRepeatTimer->start();
+                            if (m_autoRepeatEnabled) autoRepeatTimer->start();
                         }
                         else {
                             emit minus();
                             lastButtonPlus = false;
-                            autoRepeatTimer->start();
+                            if (m_autoRepeatEnabled) autoRepeatTimer->start();
                         }
                     }
                 } else if(bytes[4] == 0) {
                     if(DEBOUNCE) {
-                        risingEdge = 2;
+                        edge = 2;
                         if(!zwiftplay_swap) {
                             emit minus();
                             lastButtonPlus = false;
-                            autoRepeatTimer->start();
+                            if (m_autoRepeatEnabled) autoRepeatTimer->start();
                         }
                         else {
                             emit plus();
                             lastButtonPlus = true;
-                            autoRepeatTimer->start();
+                            if (m_autoRepeatEnabled) autoRepeatTimer->start();
                         }
                     }
                 } else {
                     // A treadmill button must be released before a new change.
                     if (!m_autoRepeatEnabled)
-                        risingEdge = 0;
+                        edge = 0;
                     else {
-                        risingEdge--;
-                        if (risingEdge < 0)
-                            risingEdge = 0;
+                        edge--;
+                        if (edge < 0)
+                            edge = 0;
                     }
-                    if (risingEdge == 0)
+                    if (edge == 0)
                         autoRepeatTimer->stop();
                 }
             }
@@ -122,73 +130,73 @@ class AbstractZapDevice: public QObject {
                     ) && bytes[bytes.length() - 3] == 0x01) {
                 if(zapType == LEFT) {
                     if(DEBOUNCE) {
-                        risingEdge = 2;
+                        edge = 2;
                         if(!zwiftplay_swap) {
                             emit plus();
                             lastButtonPlus = true;
-                            autoRepeatTimer->start();
+                            if (m_autoRepeatEnabled) autoRepeatTimer->start();
                         }
                         else {
                             emit minus();
                             lastButtonPlus = false;
-                            autoRepeatTimer->start();
+                            if (m_autoRepeatEnabled) autoRepeatTimer->start();
                         }
                     }
                 } else {
                     if(DEBOUNCE) {
-                        risingEdge = 2;
+                        edge = 2;
                         if(!zwiftplay_swap) {
                             emit minus();
                             lastButtonPlus = false;
-                            autoRepeatTimer->start();
+                            if (m_autoRepeatEnabled) autoRepeatTimer->start();
                         }
                         else {
                             emit plus();
                             lastButtonPlus = true;
-                            autoRepeatTimer->start();
+                            if (m_autoRepeatEnabled) autoRepeatTimer->start();
                         }
                     }
                 }
             } else if(bytes.length() > 14 && bytes[11] == 0x30 && bytes[12] == 0x00) {
                 if(zapType == LEFT) {
                     if(DEBOUNCE) {
-                        risingEdge = 2;
+                        edge = 2;
                         if(!zwiftplay_swap) {
                             emit plus();
                             lastButtonPlus = true;
-                            autoRepeatTimer->start();
+                            if (m_autoRepeatEnabled) autoRepeatTimer->start();
                         }
                         else {
                             emit minus();
                             lastButtonPlus = false;
-                            autoRepeatTimer->start();
+                            if (m_autoRepeatEnabled) autoRepeatTimer->start();
                         }
                     }
                 } else {
                     if(DEBOUNCE) {
-                        risingEdge = 2;
+                        edge = 2;
                         if(!zwiftplay_swap) {
                             emit minus();
                             lastButtonPlus = false;
-                            autoRepeatTimer->start();
+                            if (m_autoRepeatEnabled) autoRepeatTimer->start();
                         }
                         else {
                             emit plus();
                             lastButtonPlus = true;
-                            autoRepeatTimer->start();
+                            if (m_autoRepeatEnabled) autoRepeatTimer->start();
                         }
                     }
                 }
             } else {
                 // A treadmill button must be released before a new change.
                 if (!m_autoRepeatEnabled)
-                    risingEdge = 0;
+                    edge = 0;
                 else {
-                    risingEdge--;
-                    if (risingEdge < 0)
-                        risingEdge = 0;
+                    edge--;
+                    if (edge < 0)
+                        edge = 0;
                 }
-                if (risingEdge == 0)
+                if (edge == 0)
                     autoRepeatTimer->stop();
             }
             break;
@@ -197,11 +205,11 @@ class AbstractZapDevice: public QObject {
             return 1;
         case 0x23: // zwift ride
             lastFrame = QDateTime::currentDateTime();
-            if (processRideControllerNotification(bytes, zwiftplay_swap, gears_volume_debouncing)) {
-                risingEdge--;
-                if(risingEdge < 0)
-                    risingEdge = 0;
-                if(risingEdge == 0)
+            if (processRideControllerNotification(bytes, zwiftplay_swap, gears_volume_debouncing || !m_autoRepeatEnabled)) {
+                edge--;
+                if(edge < 0)
+                    edge = 0;
+                if(edge == 0)
                     autoRepeatTimer->stop();
                 break;
             }
@@ -211,101 +219,99 @@ class AbstractZapDevice: public QObject {
                 ) {
                 if(zapType == LEFT) {
                     if(DEBOUNCE) {
-                        risingEdge = 2;
+                        edge = 2;
                         if(!zwiftplay_swap) {
                             emit plus();
                             lastButtonPlus = true;
-                            autoRepeatTimer->start();
+                            if (m_autoRepeatEnabled) autoRepeatTimer->start();
                         }
                         else {
                             emit minus();
                             lastButtonPlus = false;
-                            autoRepeatTimer->start();
+                            if (m_autoRepeatEnabled) autoRepeatTimer->start();
                         }
                     }
                 } else {
                     if(DEBOUNCE) {
-                        risingEdge = 2;
+                        edge = 2;
                         if(!zwiftplay_swap) {
                             emit minus();
                             lastButtonPlus = false;
-                            autoRepeatTimer->start();
+                            if (m_autoRepeatEnabled) autoRepeatTimer->start();
                         }
                         else {
                             emit plus();
                             lastButtonPlus = true;
-                            autoRepeatTimer->start();
+                            if (m_autoRepeatEnabled) autoRepeatTimer->start();
                         }
                     }
                 }
             } else if(bytes.length() > 19 && ((uint8_t)bytes[18]) == 0xc8) {
                 if(DEBOUNCE) {
-                    risingEdge = 2;
+                    edge = 2;
                     if(!zwiftplay_swap) {
                         emit plus();
                         lastButtonPlus = true;
-                        autoRepeatTimer->start();
+                        if (m_autoRepeatEnabled) autoRepeatTimer->start();
                     }
                     else {
                         emit minus();
                         lastButtonPlus = false;
-                        autoRepeatTimer->start();
+                        if (m_autoRepeatEnabled) autoRepeatTimer->start();
                     }
                 }
             } else if(bytes.length() > 3 &&
                        ((((uint8_t)bytes[3]) == 0xdf) || // right top button
                         (((uint8_t)bytes[3]) == 0xbf))) { // right bottom button
                 if(DEBOUNCE) {
-                    risingEdge = 2;
+                    edge = 2;
                     if(!zwiftplay_swap) {
                         emit plus();
                         lastButtonPlus = true;
-                        autoRepeatTimer->start();
+                        if (m_autoRepeatEnabled) autoRepeatTimer->start();
                     }
                     else {
                         emit minus();
                         lastButtonPlus = false;
-                        autoRepeatTimer->start();
+                        if (m_autoRepeatEnabled) autoRepeatTimer->start();
                     }
                 }
             } else if(bytes.length() > 3 &&
                        ((((uint8_t)bytes[3]) == 0xfd) || // left top button
                         (((uint8_t)bytes[3]) == 0xfb))) { // left bottom button
                 if(DEBOUNCE) {
-                    risingEdge = 2;
+                    edge = 2;
                     if(!zwiftplay_swap) {
                         emit minus();
                         lastButtonPlus = false;
-                        autoRepeatTimer->start();
+                        if (m_autoRepeatEnabled) autoRepeatTimer->start();
                     }
                     else {
                         emit plus();
                         lastButtonPlus = true;
-                        autoRepeatTimer->start();
+                        if (m_autoRepeatEnabled) autoRepeatTimer->start();
                     }
                 }
             } else if(bytes.length() > 5 &&
                        ((((uint8_t)bytes[4]) == 0xfd) || // left top button
                         (((uint8_t)bytes[4]) == 0xfb))) { // left bottom button
                 if(DEBOUNCE) {
-                    risingEdge = 2;
+                    edge = 2;
                     if(!zwiftplay_swap) {
                         emit minus();
                         lastButtonPlus = false;
-                        autoRepeatTimer->start();
+                        if (m_autoRepeatEnabled) autoRepeatTimer->start();
                     }
                     else {
                         emit plus();
                         lastButtonPlus = true;
-                        autoRepeatTimer->start();
+                        if (m_autoRepeatEnabled) autoRepeatTimer->start();
                     }
                 }
             } else {
-                risingEdge--;
-                if(risingEdge < 0)
-                    risingEdge = 0;
-                if(risingEdge == 0)
-                    autoRepeatTimer->stop();
+                if (!m_autoRepeatEnabled) edge = 0;
+                else if (--edge < 0) edge = 0;
+                if (edge == 0) autoRepeatTimer->stop();
             }
             break;
         }
@@ -550,6 +556,7 @@ class AbstractZapDevice: public QObject {
         const bool previousLeftShiftDown = lastRideButtonStateValid ? lastRideButtonState.leftShiftDown : false;
         const bool previousRightShiftUp = lastRideButtonStateValid ? lastRideButtonState.rightShiftUp : false;
         const bool previousRightShiftDown = lastRideButtonStateValid ? lastRideButtonState.rightShiftDown : false;
+        const bool previousRightB = lastRideButtonStateValid ? lastRideButtonState.rightB : false;
         const bool previousLeftPowerUp = lastRideButtonStateValid ? lastRideButtonState.leftPowerUp : false;
         const bool previousRightPowerUp = lastRideButtonStateValid ? lastRideButtonState.rightPowerUp : false;
 
@@ -565,6 +572,9 @@ class AbstractZapDevice: public QObject {
         if (state.rightShiftDown && (!gears_volume_debouncing || !previousRightShiftDown)) {
             applyGearButtonSetting(QZSettings::zwiftplay_gear_rs2, QZSettings::default_zwiftplay_gear_rs2, zwiftplay_swap);
         }
+        if (singleRightClickV2 && state.rightB && (!gears_volume_debouncing || !previousRightB)) {
+            applyGearButtonSetting(QZSettings::zwiftplay_gear_rs2, QZSettings::default_zwiftplay_gear_rs2, zwiftplay_swap);
+        }
         if (state.leftPowerUp && (!gears_volume_debouncing || !previousLeftPowerUp)) {
             applyGearButtonSetting(QZSettings::zwiftplay_gear_lb, QZSettings::default_zwiftplay_gear_lb, zwiftplay_swap);
         }
@@ -575,6 +585,12 @@ class AbstractZapDevice: public QObject {
 
     void emitRidePaddleGear(bool plusAction, bool zwiftplay_swap) {
         const bool emitPlus = zwiftplay_swap ? !plusAction : plusAction;
+        if (!m_autoRepeatEnabled) {
+            // Caller supplies press edges in discrete mode; no static repeat state.
+            if (emitPlus) emit plus();
+            else emit minus();
+            return;
+        }
         QSettings settings;
         const bool gears_volume_debouncing = settings.value(QZSettings::gears_volume_debouncing, QZSettings::default_gears_volume_debouncing).toBool();
         const QDateTime now = QDateTime::currentDateTime();
@@ -745,6 +761,7 @@ class AbstractZapDevice: public QObject {
     }
 
     bool m_autoRepeatEnabled = true;
+    int8_t m_discreteRisingEdge = 0;
     static volatile int8_t risingEdge;
     static QTimer* autoRepeatTimer;    // Static timer for auto-repeat
     static bool lastButtonPlus;  // Static track of which button was last pressed

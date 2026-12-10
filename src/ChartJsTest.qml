@@ -23,6 +23,31 @@ ColumnLayout {
     // its surface), the page was laid out for a wrong width and opened zoomed in
     property bool pageShown: !window.ui.modern
     readonly property real offScreen: pageShown ? 0 : Screen.width + Screen.height
+    // A chart spread over the page (chartfullscreen.js): the page tells it to QZ in a message. The
+    // app header folds away then (main.qml, headerToolbar.folded) and the page takes its room too
+    property bool chartFullscreen: false
+
+    // Not from the page title: the iOS web view of Qt 5.15 sends titleChanged only when a load ends
+    // (fixed in Qt 6.5.2, QTBUG-114495). The message does not say which page sent it: only the page
+    // shown takes it
+    Connections {
+        target: rootItem
+        function onChartFullscreenChanged(fullscreen) {
+            if (column1.StackView.status === StackView.Active)
+                column1.chartFullscreen = fullscreen
+        }
+    }
+
+    // The back key (main.qml navigateBack; the toolbar with its arrow is folded away) closes the
+    // spread chart first instead of the page. Cleared at once: a second back before the page
+    // answers leaves the page as usual
+    function handleBack() {
+        if (!chartFullscreen)
+            return false
+        chartFullscreen = false
+        webView.runJavaScript("window.qzChartFullscreen && window.qzChartFullscreen.exit()")
+        return true
+    }
 
     // The theme the page has, as JSON: that of the fragment of the first load, then of each script sent
     property string sentTheme: ""
@@ -45,6 +70,10 @@ ColumnLayout {
         anchors.fill: parent
         anchors.leftMargin: -column1.offScreen
         anchors.rightMargin: column1.offScreen
+        // Classic look: down to the Close button, not over it. On Android and iOS the web view is
+        // a native view drawn over everything QML draws: it hid the button, and on iOS VoiceOver
+        // still read it and sent its double tap to the button, which did nothing
+        anchors.bottomMargin: closeButton.visible ? closeButton.height : 0
         visible: true
         onLoadingChanged: {
             if (loadRequest.errorString) {
@@ -96,16 +125,18 @@ ColumnLayout {
 
     // Modern look: no Close button at the bottom (the back arrow of the toolbar does it), the
     // page runs down to the edge like the other pages
-    Button {
+    // UiButton: in the classic look the same Material button, and a screen reader's press clicks it
+    UiButton {
         id: closeButton
         visible: !window.ui.modern
         height: 50
         width: parent.width
-        text: "Close"
+        text: qsTr("Close")
         Layout.alignment: Qt.AlignCenter | Qt.AlignVCenter
-        // nothing listens to popupclose(): back the same way as the toolbar arrow
+        // nothing listens to popupclose(): back the same way as the back key - a chart spread over
+        // the page folds first (handleBack), as the button is no longer under the web view
         onClicked: {
-            window.navigateBack(false);
+            window.navigateBack(true);
         }
         anchors {
             bottom: parent.bottom

@@ -564,6 +564,54 @@ TEST(ZwiftRideControllerTest, HeldRidePaddlesRepeatGearActionsOnlyWithDebouncing
     settings.remove(QZSettings::gears_volume_debouncing);
 }
 
+TEST(ZwiftRideControllerTest, SingleRightClickRequiresOptIn) {
+    QSettings settings;
+    const QVariant saved = settings.value(QZSettings::zwift_right_controller_only);
+    settings.remove(QZSettings::zwift_right_controller_only);
+    EXPECT_FALSE(settings.value(QZSettings::zwift_right_controller_only, QZSettings::default_zwift_right_controller_only).toBool());
+    EXPECT_FALSE(AbstractZapDevice::useSingleRightClickV2(false, 10));
+    EXPECT_TRUE(AbstractZapDevice::useSingleRightClickV2(true, 10));
+    EXPECT_FALSE(AbstractZapDevice::useSingleRightClickV2(true, 3));
+    EXPECT_FALSE(AbstractZapDevice::useSingleRightClickV2(true, 7));
+    EXPECT_FALSE(AbstractZapDevice::useSingleRightClickV2(true, 11));
+    EXPECT_FALSE(AbstractZapDevice::useSingleRightClickV2(true, -1));
+    if (saved.isValid()) settings.setValue(QZSettings::zwift_right_controller_only, saved);
+}
+
+TEST(ZwiftRideControllerTest, RightBMapsToGearDownOnlyInOptInMode) {
+    QSettings settings;
+    const QVariant savedMap = settings.value(QZSettings::zwiftplay_gear_rs2);
+    const QVariant savedSwap = settings.value(QZSettings::zwiftplay_swap);
+    const QVariant savedDebounce = settings.value(QZSettings::gears_volume_debouncing);
+    settings.setValue(QZSettings::zwiftplay_gear_rs2, 2);
+    settings.setValue(QZSettings::zwiftplay_swap, false);
+    // Keep this mapping test independent of the static 250ms debounce state from earlier tests.
+    // Debouncing behavior is already tested separately above.
+    settings.setValue(QZSettings::gears_volume_debouncing, false);
+    ZwiftPlayDevice legacy;
+    ButtonEvents legacyEvents;
+    connectButtonEvents(legacy, legacyEvents);
+    processRideFrame(legacy, kIdle);
+    pressAndRelease(legacy, 0xffffffdf);
+    EXPECT_EQ(legacyEvents.gearPlus, 0);
+    EXPECT_EQ(legacyEvents.gearMinus, 0);
+    EXPECT_EQ(legacyEvents.rightBPressed, 1);
+    ZwiftPlayDevice optIn;
+    optIn.singleRightClickV2 = AbstractZapDevice::useSingleRightClickV2(true, 10);
+    ButtonEvents enabledEvents;
+    connectButtonEvents(optIn, enabledEvents);
+    processRideFrame(optIn, kIdle);
+    pressAndRelease(optIn, 0xffffffdf);
+    EXPECT_EQ(enabledEvents.gearPlus, 0);
+    EXPECT_EQ(enabledEvents.gearMinus, 1);
+    if (savedMap.isValid()) settings.setValue(QZSettings::zwiftplay_gear_rs2, savedMap);
+    else settings.remove(QZSettings::zwiftplay_gear_rs2);
+    if (savedSwap.isValid()) settings.setValue(QZSettings::zwiftplay_swap, savedSwap);
+    else settings.remove(QZSettings::zwiftplay_swap);
+    if (savedDebounce.isValid()) settings.setValue(QZSettings::gears_volume_debouncing, savedDebounce);
+    else settings.remove(QZSettings::gears_volume_debouncing);
+}
+
 
 // Click v1 has only +/-; the treadmill mapping must never depend on
 // directional buttons that this controller does not provide.
@@ -627,4 +675,25 @@ TEST(ZwiftClickTreadmillTest, V2DirectionalButtonsEmitOnlyPressAndReleaseEdges) 
     EXPECT_EQ(events.leftDownReleased, 1);
     EXPECT_EQ(events.gearPlus, 0);
     EXPECT_EQ(events.gearMinus, 0);
+}
+
+TEST(ZwiftClickTreadmillTest, DiscretePressStateIsIndependentBetweenControllers) {
+    ZwiftPlayDevice left;
+    ZwiftPlayDevice right;
+    ButtonEvents leftEvents;
+    ButtonEvents rightEvents;
+    connectButtonEvents(left, leftEvents);
+    connectButtonEvents(right, rightEvents);
+    left.setAutoRepeatEnabled(false);
+    right.setAutoRepeatEnabled(false);
+    const QByteArray plus = QByteArray::fromHex("3701000101");
+    const QByteArray neutral = QByteArray::fromHex("3701010101");
+    left.processCharacteristic(QStringLiteral("Async"), neutral, AbstractZapDevice::NONE);
+    right.processCharacteristic(QStringLiteral("Async"), neutral, AbstractZapDevice::NONE);
+    left.processCharacteristic(QStringLiteral("Async"), plus, AbstractZapDevice::NONE);
+    right.processCharacteristic(QStringLiteral("Async"), neutral, AbstractZapDevice::NONE);
+    left.processCharacteristic(QStringLiteral("Async"), plus, AbstractZapDevice::NONE);
+    EXPECT_EQ(leftEvents.gearPlus + leftEvents.gearMinus, 1);
+    right.processCharacteristic(QStringLiteral("Async"), plus, AbstractZapDevice::NONE);
+    EXPECT_EQ(rightEvents.gearPlus + rightEvents.gearMinus, 1);
 }
