@@ -2148,15 +2148,14 @@ void horizontreadmill::processCharacteristic(const QBluetoothUuid &uuid, const Q
             if(domyos_treadmill_ts100) {
                 // Domyos TS100 has a fixed 15° inclination
                 Inclination = 15;
-            } else if(!tunturi_t60_treadmill && !ICONCEPT_FTMS_treadmill && !T01)
-                parseInclination(treadmillInclinationOverride((double)(
-                                  (int16_t)(
-                                      ((int16_t)(int8_t)newValue.at(index + 1) << 8) |
-                                      (uint8_t)newValue.at(index)
-                                      )
-                                  ) /
-                                                              10.0));
-            else if(ICONCEPT_FTMS_treadmill || T01) {
+            } else if(!tunturi_t60_treadmill && !ICONCEPT_FTMS_treadmill && !T01) {
+                double incline = (double)((int16_t)(((int16_t)(int8_t)newValue.at(index + 1) << 8) |
+                                                   (uint8_t)newValue.at(index))) / 10.0;
+                // Vision T600 reports 6.6, 13.3, 20, 33.3 for 1, 2, 3, 5 percent.
+                if (vision_treadmill)
+                    incline *= 0.15;
+                parseInclination(treadmillInclinationOverride(incline));
+            } else if(ICONCEPT_FTMS_treadmill || T01) {
                 uint8_t val1 = (uint8_t)newValue.at(index);
                 uint8_t val2 = (uint8_t)newValue.at(index + 1);
                 if(val1 == 0x3C && val2 == 0x00) {
@@ -2879,6 +2878,10 @@ void horizontreadmill::deviceDiscovered(const QBluetoothDeviceInfo &device) {
     {
         QSettings settings;
         bluetoothDevice = device;
+        vision_treadmill = device.name().toUpper().startsWith(QStringLiteral("VISION ID "));
+        if (vision_treadmill) {
+            qDebug() << QStringLiteral("VISION TREADMILL workaround ON!");
+        }
         domyos_tc_treadmill = device.name().toUpper().startsWith(QStringLiteral("DOMYOS-TC-"));
         domyos_tc_ftms_control_requested = false;
         ks_esp_treadmill = device.name().toUpper().startsWith(QStringLiteral("KS-ESP-"));
@@ -3188,7 +3191,7 @@ bool horizontreadmill::autoStartWhenSpeedIsGreaterThenZero() {
 
     // the horizon starts with a strange speed, since that i can auto start (maybe the best way to solve this
     // is to understand why it's starting with this strange speed)
-    if (!horizon_paragon_x && !horizon_treadmill_7_8 && !mobvoi_tmp_treadmill)
+    if (!horizon_paragon_x && !horizon_treadmill_7_8 && !mobvoi_tmp_treadmill && !vision_treadmill)
         return false;
 
     if ((lastStop == 0 || QDateTime::currentMSecsSinceEpoch() > (lastStop + 25000)) && requestStop == -1)
