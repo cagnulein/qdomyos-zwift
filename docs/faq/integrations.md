@@ -53,6 +53,19 @@ In a confirmed support case, selecting the external cadence sensor in QZ restore
 
 If QZ receives cadence and calculates speed but MyWhoosh cannot discover its virtual trainer, verify **Enable Virtual Device** and **Virtual Device Bluetooth** are both enabled in QZ's virtual-device settings. Save and restart QZ, then look for QZ under **Power Source** in MyWhoosh rather than **Speed Sensor**. In a confirmed support case, enabling the previously disabled virtual device restored the connection.
 
+## My CYCPLUS C3 cadence sensor stops reconnecting to QZ when I use Incyclist. What should I do?
+
+If you use a CYCPLUS C3 in cadence mode on an older elliptical or cross-trainer, connect the physical sensor to QZ first and use QZ as the bridge to Incyclist.
+
+1. Fully close Incyclist on the computer and any other app that might connect directly to the C3.
+2. Wake the sensor by moving the machine, then start QZ. For a sensor-only setup, select the sensor under **Settings > Accessories > Cadence Sensor Options** and enable **Cadence Sensor as a Bike**.
+3. Wait until QZ displays live cadence before starting Incyclist.
+4. Open Incyclist and connect it to QZ's virtual bike rather than directly to the C3. If the downstream connection does not complete, restart Incyclist without interrupting the working QZ-to-sensor connection.
+
+In a confirmed support case, fully closing Incyclist before connecting QZ eliminated the C3 reconnection problem and the sensor connection remained stable without removing its battery. Incyclist occasionally still needed a restart to establish its own connection. This is a confirmed startup-order workaround, not proof of a defect in either app.
+
+If Incyclist continues moving after cadence reaches zero, it may be simulating coasting independently. See [the cadence-sensor speed FAQ](bike-troubleshooting.md#why-can-qz-speed-fall-slowly-after-i-stop-pedalling-with-a-cadence-sensor) to distinguish QZ's speed calculation from the downstream app's virtual speed. A rider also confirmed that increasing the power reported by QZ made the simulated speed more suitable for their elliptical; this is a simulation preference, not a measured power calibration.
+
 ## Can I use a Bluetooth power meter or trainer power service as the bike source in QZ?
 
 Yes. If the Bluetooth device is fundamentally being detected as an external power sensor rather than as a complete bike, QZ can promote that sensor to the bike data source.
