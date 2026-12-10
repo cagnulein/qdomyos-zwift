@@ -1295,12 +1295,21 @@ import AndroidStatusBar 1.0
             return reopen
         }
 
+        // The look goes last: a new theme of the floating window reopens it at once (main.qml,
+        // onFloatingThemeChanged), and so after the keys of the window are in the store; that
+        // reopen then is the only one
         function resetEntries(list) {
+            var theme = window.ui.floatingTheme
             var reopen = false
-            for (var i = 0; i < list.length; i++)
-                if (resetEntry(list[i]))
-                    reopen = true
-            return reopen
+            for (var pass = 0; pass < 2; pass++) {
+                for (var i = 0; i < list.length; i++) {
+                    if (isUiOption(list[i].key) !== (pass === 1))
+                        continue
+                    if (resetEntry(list[i]))
+                        reopen = true
+                }
+            }
+            return reopen && window.ui.floatingTheme === theme
         }
 
         // The store already has the defaults (setValue in writeDefault), so the open window is
