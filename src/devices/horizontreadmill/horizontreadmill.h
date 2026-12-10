@@ -127,7 +127,6 @@ class horizontreadmill : public treadmill {
     bool runBtInitialStartPending = true;
     bool runBtSeenZeroSpeed = false;
     bool vision_treadmill = false;
-    bool visionFtmsBeltMoving = false;
     bool tunturi_t60_treadmill = false;
     bool trx3500_treadmill = false;
     bool sole_f85_treadmill = false;
