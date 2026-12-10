@@ -68,7 +68,7 @@
 
 ### Why it matters
 
-- A successful Bluetooth connection does not guarantee that the correct protocol handler was selected. A reviewed bike case supplied zero motion metrics on two phones even after power-cycling, while manual resistance still worked. A stalled GPX route was therefore not sufficient evidence of a route-parser fault; independent manufacturer-app telemetry was still needed to distinguish a machine-side problem from QZ initialization.
+- A successful Bluetooth connection does not guarantee that the correct protocol handler was selected. A reviewed bike case supplied zero motion metrics on two phones even after power-cycling, while manual resistance still worked. A stalled GPX route was therefore not sufficient evidence of a route-parser fault; a follow-up reproduced the missing telemetry in the official app as well. That comparison narrowed the issue toward the machine/shared telemetry path, without identifying a failed component; the rider contacted the manufacturer.
 - In a confirmed case, selecting an unrelated Wi-Fi mode under Manual Device prevented bike metrics; choosing the matching bike mode restored the data. Recording the exact selected value is more useful than knowing only that a manual device was configured.
 - Conflicting model-specific and generic settings can route a device to an unsuitable parser.
 - Confirmed Bluetooth bike cases on both Android and iOS recovered their metrics after disabling ANT Bike Garmin. Collecting that option value helps distinguish an unintended device-selection path from a missing Bluetooth advertisement; linking Garmin Connect alone does not mean that ANT Bike Garmin is needed.
