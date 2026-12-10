@@ -12737,8 +12737,11 @@ import AndroidStatusBar 1.0
                         }
                         // Kept in km/h, shown and entered in mph with miles_unit, as Speed Step. Two decimals
                         // in mph: 0.2 km/h is 0.12 mph, and one decimal would save 0.1 mph = 0.16 km/h. 0.1 km/h
-                        // shows as 0.06 mph, so that is the mph minimum, and OK keeps the saved value inside the
-                        // 0.1-1.0 km/h that trainprogram::pidHrSpeedStep() accepts (0.06 mph = 0.097 km/h)
+                        // shows as 0.06 mph, so that is the mph minimum. OK saves km/h rounded to 0.1, the step
+                        // of the km/h field, so 0.12 mph saves the default 0.2 and not 0.193, and keeps it inside
+                        // the 0.1-1.0 km/h that trainprogram::pidHrSpeedStep() accepts (0.06 mph = 0.097 km/h).
+                        // The field then shows the saved value: 0.13 mph rounds to the 0.2 already saved, and
+                        // savedText does not change to rewrite it
                         SettingsNumberField {
                             id: treadmillPidHRSpeedStepTextField
                             minimum: settings.miles_unit ? 0.06 : 0.1
@@ -12755,7 +12758,7 @@ import AndroidStatusBar 1.0
                             text: qsTr("OK")
                             enabled: treadmillPidHRSpeedStepTextField.valid && treadmillPidHRSpeedStepTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.treadmill_pid_heart_speed_step = Math.min(1.0, Math.max(0.1, settings.miles_unit ? treadmillPidHRSpeedStepTextField.value * 1.60934 : treadmillPidHRSpeedStepTextField.value)); toast.show(qsTr("Setting saved!")); }
+                            onClicked: { settings.treadmill_pid_heart_speed_step = Math.min(1.0, Math.max(0.1, Math.round((settings.miles_unit ? treadmillPidHRSpeedStepTextField.value * 1.60934 : treadmillPidHRSpeedStepTextField.value) * 10) / 10)); treadmillPidHRSpeedStepTextField.text = treadmillPidHRSpeedStepTextField.savedText; toast.show(qsTr("Setting saved!")); }
                         }
                     }
 
