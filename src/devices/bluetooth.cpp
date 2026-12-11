@@ -1756,6 +1756,15 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                          !b.name().toUpper().startsWith(QStringLiteral("KETTLER TREADMILL"))) ||
                         b.name().toUpper().startsWith(QStringLiteral("MRK-E")) ||
                         b.name().toUpper().startsWith(QStringLiteral("FEIER-EM-")) ||
+                        // FED Fitness app (Feier / YOSUDA) FTMS ellipticals, names from its elliptical name list;
+                        // ypooelliptical treats them like FEIER-EM- (FTMS control point)
+                        b.name().toUpper().startsWith(QStringLiteral("YOSUDA-EM")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("NICEDAY-EM")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("UPGO-EM")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("YSD-EM")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("ND-EM")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("FED_EM")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("FED-TYJ-EV")) ||
                         b.name().toUpper().startsWith(QStringLiteral("MX-AS ")) ||
                         (b.name().startsWith(QStringLiteral("Domyos-EL"), Qt::CaseInsensitive) && settings.value(QZSettings::domyos_elliptical_fmts, QZSettings::default_domyos_elliptical_fmts).toBool()) ||
                         (b.name().toUpper().startsWith("SF-") && b.name().midRef(3).toInt() > 0) ||
@@ -2253,6 +2262,13 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                         b.name().toUpper().startsWith(QStringLiteral("TRX4500")) ||    // FTMS
                         b.name().toUpper().startsWith(QStringLiteral("MATRIXTF50")) || // FTMS
                         b.name().toUpper().startsWith(QStringLiteral("T01_")) ||       // FTMS
+                        // FED Fitness app (Feier / YOSUDA) FTMS treadmills, names from its treadmill name list
+                        b.name().toUpper().startsWith(QStringLiteral("YOSUDA-TM")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("FEIER-TM")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("YSD-TM")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("ND-TM")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("FED_TM")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("FED_TREADMILL")) ||
                         (b.name().startsWith(QStringLiteral("SW")) && b.name().length() == 14 &&
                          !b.name().contains('(') && !b.name().contains(')') && deviceHasService(b, QBluetoothUuid((quint16)0x1826))) ||
                         (b.name().toUpper().startsWith(QStringLiteral("TF-")) &&
@@ -2613,6 +2629,14 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                         (b.name().toUpper().startsWith("T2 ")) ||                        
                         (b.name().compare(QStringLiteral("S18"), Qt::CaseInsensitive) == 0) ||
                         (b.name().toUpper().startsWith("RC-MAX-")) ||
+                        // FED Fitness app (Feier / YOSUDA) FTMS bikes, names from its bike name list
+                        (b.name().toUpper().startsWith("YOSUDA-BK")) ||
+                        (b.name().toUpper().startsWith("YOSUDA-MBK")) ||
+                        (b.name().toUpper().startsWith("YOSUDA-XBK")) ||
+                        (b.name().toUpper().startsWith("FEIER-BK")) ||
+                        (b.name().toUpper().startsWith("FED-FLC")) ||
+                        (b.name().toUpper().startsWith("FED_BK")) ||
+                        (b.name().toUpper().startsWith("ND-BK")) ||
                         (b.name().toUpper().startsWith("TPS-SPBIKE-2.0")) ||
                         (b.name().toUpper().startsWith("NEO BIKE SMART")) ||
                         (b.name().toUpper().startsWith("ZDRIVE")) ||
@@ -2919,6 +2943,11 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                         b.name().toUpper().startsWith(QStringLiteral("KAYAKPRO")) ||
                         b.name().toUpper().startsWith(QStringLiteral("WHIPR")) ||
                         b.name().toUpper().startsWith(QStringLiteral("H-181-")) ||
+                        // FED Fitness app (Feier / YOSUDA) FTMS rowers, names from its rower name list
+                        b.name().toUpper().startsWith(QStringLiteral("YOSUDA-RM")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("FEIER-RM")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("NICEDAY-RM")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("YSD-RM")) ||
                         b.name().toUpper().startsWith(QStringLiteral("S4 COMMS")) ||
                         b.name().toUpper().startsWith(QStringLiteral("KS-WLT")) || // KS-WLT-W1
                         // KingSmith FTMS rowers, names from the KS Fit app model list

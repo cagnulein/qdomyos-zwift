@@ -640,7 +640,15 @@ void DeviceTestDataIndex::Initialize() {
         "SMB1",
         "UBIKE FTMS",
         "TX-500MB IRON",
-        "INRIDE"
+        "INRIDE",
+        // FED Fitness app (Feier / YOSUDA) bike name list
+        "YOSUDA-BK",
+        "YOSUDA-MBK",
+        "YOSUDA-XBK",
+        "FEIER-BK",
+        "FED-FLC",
+        "FED_BK",
+        "ND-BK"
     };
     RegisterNewDeviceTestData(DeviceIndex::FTMSBike)
         ->expectDevice<ftmsbike>()
@@ -740,6 +748,8 @@ void DeviceTestDataIndex::Initialize() {
     RegisterNewDeviceTestData(DeviceIndex::FTMSRower)
         ->expectDevice<ftmsrower>()        
         ->acceptDeviceNames({"CR 00","KAYAKPRO","WHIPR", "KS-WLT", "I-ROWER", "S4 COMMS", "FIT-RW-", "YS_R1PLUS"}, DeviceNameComparison::StartsWithIgnoreCase)
+        // FED Fitness app (Feier / YOSUDA) rower name list
+        ->acceptDeviceNames({"YOSUDA-RM", "FEIER-RM", "NICEDAY-RM", "YSD-RM"}, DeviceNameComparison::StartsWithIgnoreCase)
         ->acceptDeviceNames({"PM5ROW","PM5XROW","SF-RW"}, DeviceNameComparison::IgnoreCase);
 
     // Horizon GR7 Bike
@@ -769,6 +779,8 @@ void DeviceTestDataIndex::Initialize() {
             {"T318_", "T218_", "TRX3500", "JFTMPARAGON", "PARAGON X", "JFTM", "CT800",
              "MOBVOI TM", "DK202000725", "CTM780102C6BB32D62", "MX-TM ", "MATRIXTF50", "MOBVOI TM",
              "KETTLER TREADMILL", "ASSAULTRUNNER", "TM55-", "YPTM-", "YPOO-MINI PRO-"}, DeviceNameComparison::StartsWithIgnoreCase)
+        // FED Fitness app (Feier / YOSUDA) treadmill name list
+        ->acceptDeviceNames({"YOSUDA-TM", "FEIER-TM", "YSD-TM", "ND-TM", "FED_TM", "FED_TREADMILL"}, DeviceNameComparison::StartsWithIgnoreCase)
         ->acceptDeviceName("KETTLER TREADMILL", DeviceNameComparison::IgnoreCase)
         ->acceptDeviceName("KETTLER TREADMILL 1234", DeviceNameComparison::IgnoreCase);
 
@@ -1732,6 +1744,8 @@ void DeviceTestDataIndex::Initialize() {
         ->rejectDeviceName("QMSEG", DeviceNameComparison::IgnoreCase)
         ->expectDevice<ypooelliptical>()        
         ->acceptDeviceNames({"YPOO-U3-", "SCH_590E", "KETTLER ELLIPTICAL"}, DeviceNameComparison::StartsWithIgnoreCase)
+        // FED Fitness app (Feier / YOSUDA) elliptical name list
+        ->acceptDeviceNames({"FEIER-EM-", "YOSUDA-EM", "NICEDAY-EM", "UPGO-EM", "YSD-EM", "ND-EM", "FED_EM", "FED-TYJ-EV"}, DeviceNameComparison::StartsWithIgnoreCase)
         ->rejectDeviceName("KETTLER TREADMILL", DeviceNameComparison::IgnoreCase)
         ->rejectDeviceName("KETTLER TREADMILL 1234", DeviceNameComparison::IgnoreCase);
 
