@@ -32,15 +32,15 @@ void routeWith(TestSettings &testSettings, bool toorxBike, bool iconsoleElliptic
     bluetooth bluetoothDevice(options);
     bluetoothDevice.homeformLoaded = true;
     bluetoothDevice.deviceDiscovered(deviceInfo);
-    ASSERT_NE(bluetoothDevice.device(), nullptr) << name.toStdString();
+    ASSERT_NE(bluetoothDevice.device(), nullptr) << qPrintable(name);
     EXPECT_EQ(dynamic_cast<trxappgateusbtreadmill *>(bluetoothDevice.device()) != nullptr,
               expected == Route::Treadmill)
-        << name.toStdString();
+        << qPrintable(name);
     EXPECT_EQ(dynamic_cast<trxappgateusbbike *>(bluetoothDevice.device()) != nullptr, expected == Route::Bike)
-        << name.toStdString();
+        << qPrintable(name);
     EXPECT_EQ(dynamic_cast<trxappgateusbelliptical *>(bluetoothDevice.device()) != nullptr,
               expected == Route::Elliptical)
-        << name.toStdString();
+        << qPrintable(name);
     bluetoothDevice.restart();
 }
 
@@ -120,12 +120,12 @@ TEST(IConsoleTypeHint, OnlyIConsoleNames) {
                                 QStringLiteral("REEBOK"), QString()}) {
         EXPECT_EQ(trxappgateusbtreadmill::consoleTypeHint(answer(0x01), name),
                   trxappgateusbtreadmill::NoConsoleTypeHint)
-            << name.toStdString();
+            << qPrintable(name);
     }
     for (const QString &name : iconsoleNames) {
         EXPECT_EQ(trxappgateusbtreadmill::consoleTypeHint(answer(0x01), name.toLower()),
                   trxappgateusbtreadmill::BikeOrEllipticalConsole)
-            << name.toStdString();
+            << qPrintable(name);
     }
 }
 
