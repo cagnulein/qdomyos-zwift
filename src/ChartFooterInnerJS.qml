@@ -23,8 +23,9 @@ ColumnLayout {
         url: "http://localhost:" + settings.value("template_inner_QZWS_port") + "/chartjs/" +
              (rootItem.chartTreadmillMode ? "treadmillchartlive.htm" : "chartlive.htm")
         // Hidden while the drawer is open or being dragged: the native WebView of Android and iOS
-        // is drawn over everything in the QML scene, the drawer included (QTBUG-58365, QTBUG-98574)
-        visible: rootItem.chartFooterVisible && drawer.position === 0
+        // is drawn over everything in the QML scene, the drawer included (QTBUG-58365, QTBUG-98574).
+        // The same while the "More options" menu of the top bar is open
+        visible: rootItem.chartFooterVisible && drawer.position === 0 && !headerToolbar.moreMenuOpen
         onLoadingChanged: {
             if (loadRequest.errorString) {
                 console.error(loadRequest.errorString);

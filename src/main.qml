@@ -1770,7 +1770,7 @@ ApplicationWindow {
         readonly property bool workoutButtonsShown: stackView.depth === 1 && !(window.ui.modern && window.lockTiles)
         // The "⋮" menu at the right edge holds what were buttons of the bar: the floating window,
         // the chart, the map, the video and the tile lock. The items are on the home page only, in
-        // both looks (the classic buttons were on every page): a page with a WebView (charts, map, workout preview,
+        // both looks (the classic buttons were on most pages): a page with a WebView (charts, map, workout preview,
         // editor) is a native Android view drawn over the QML scene, and a menu opened under the
         // bar would be hidden behind it (ChartFooterInnerJS hides its WebView for the drawer for
         // the same reason). Elsewhere chart, map, video and the lock toggled what is under the
@@ -1839,6 +1839,10 @@ ApplicationWindow {
         // when the menu is gone (moreMenuClosed() from onClosed of both menus); the
         // floating window and the lock run at once. A menu already closed runs the action at once
         property string morePending: ""
+        // True from the opening of either menu to the end of its exit transition: the chart footer
+        // (ChartFooterInnerJS) hides its native WebView meanwhile, as for the drawer, or it would be
+        // drawn over the menu (landscape) and take the taps meant to close it
+        readonly property bool moreMenuOpen: moreMenuClassic.visible || moreMenuModern.visible
         function moreChosen(key, menu) {
             if ((key === "chart" || key === "maps" || key === "video") && menu.visible)
                 morePending = key
