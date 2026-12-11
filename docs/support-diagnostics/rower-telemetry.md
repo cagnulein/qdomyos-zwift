@@ -117,3 +117,21 @@
 
 - A reviewed FitShow rower reported an idle status and zero native cadence/power while cumulative strokes increased. Distance and stroke-count deltas can support estimated speed or cadence, but are not evidence of independently measured mechanical power.
 - A console field that tracks stroke rate rather than effort cannot establish true watts. Different recording durations can also produce different averages even when live data agree. Separate source telemetry, estimates, session resets and virtual transmission before changing gains.
+
+## Rower telemetry works, but QZ resistance buttons or workout targets do not move the motor
+
+### Provide first
+
+- Exact rower and console model, QZ build/platform, active rower profile and relevant FTMS selections. Report whether the console displays electronic resistance and whether its physical controls and manufacturer app can actually change the load.
+- Report the QZ Auto Resistance (magnet icon) state and compare the requested resistance, QZ's reported value, console value and felt load for a small comfortable increase and decrease.
+- State separately whether a QZ-only resistance workout starts, its interval clock advances, and the programmed targets are applied at row boundaries.
+
+### If still unclear
+
+- With the manufacturer app closed, repeat a brief QZ-only manual and short structured resistance test at comfortable levels, using the supported control setting for that build. Stop if the physical response is unexpected. Provide the workout definition and one timed debug log showing requested and reported levels.
+- If the manufacturer's app genuinely controls the motor but QZ does not, a short manufacturer-app Bluetooth capture with QZ closed can help compare the command path. Request it only after confirming the physical response and selected profile.
+
+### Why it matters
+
+- A changing target or a working telemetry parser does not prove that the motor moves. The Auto Resistance state can gate control, including manual tile actions on specific drivers.
+- A reviewed ProForm Sport RL test confirmed both manual and structured resistance changes in a model-specific build with Auto Resistance enabled. An earlier test had reported no response with the magnet disabled. Confirm the actual state and repeat a short structured test before treating manual and programmed control as separate defects.

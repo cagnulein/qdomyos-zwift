@@ -93,7 +93,7 @@ If a QZ option is suspected of changing the behavior, run separate short tests w
 
 ### Why it matters
 
-- A log that ends before the machine connects or before the third-party app sends a command cannot show the failure being investigated.
+- A log that ends before the machine connects or before the third-party app sends a command cannot show the failure being investigated. For an intermittent frozen-power report, a short successful ride is a useful baseline but cannot exclude a fault during longer sessions. Record the usual time to failure, whether it occurs in group or solo rides, and whether both QZ and the receiving app retain a nonzero reading after pedaling stops; use a non-competitive ride for reproduction where possible.
 - Starting from a known state makes the connection order visible and reduces ambiguity from stale Bluetooth sessions.
 - One controlled action creates a clear point in the log where the expected command can be compared with what QZ actually received and sent.
 - Changing one setting at a time makes A/B logs directly comparable and helps distinguish configuration effects from intermittent connection behavior.
@@ -136,12 +136,12 @@ If a QZ option is suspected of changing the behavior, run separate short tests w
 ### If still unclear
 
 - For Wahoo trainers, capture the Without Wheel Diameter Protocol setting, virtual gearing configuration, and actual drivetrain tooth counts.
-- Provide a short QZ debug log with two deliberate shifts on flat terrain. Stop if resistance becomes excessive.
+- Provide a short QZ debug log with two deliberate shifts on flat terrain. Stop if resistance becomes excessive. For simulation-grade-based gearing, record the last raw grade received from the training app, the gear before/after each shift, the adjusted grade sent to the machine and its response. Include a shift while the route grade is constant to test whether QZ reapplies the adjusted target without waiting for a new external request.
 
 ### Why it matters
 
 - Gear display synchronization alone does not prove a control command reached the trainer.
-- Controllable pairing and drivetrain scaling can fail independently.
+- Controllable pairing and drivetrain scaling can fail independently. In a reviewed Kinomap case, the gear counter advanced but no revised grade was sent until a subsequent simulation request. Separately, a downhill ride supplied only positive raw grades; the gear-adjusted grade and reported resistance changed when a new request arrived. Compare incoming grade, adjusted command and actual resistance independently; a route label or high simulated speed does not establish that a negative grade reached QZ.
 
 ## Two controller buttons shift in the same direction
 
