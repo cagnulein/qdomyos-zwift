@@ -1,0 +1,49 @@
+From 5c4766ce2d5d879056908b5643cfb87d0246f4ee Mon Sep 17 00:00:00 2001
+From: Mike Achtelik <mike.achtelik@gmail.com>
+Date: Thu, 24 Mar 2022 23:23:52 +0100
+Subject: [PATCH] iOS A11Y: Set more accessibilityTraits
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Set traits for roles that have a direct mapping between QAccessible::Role
+and UIAccessibilityTraits. This allows the screen reader to pick up on
+them and give additional info e.g. for links.
+
+Change-Id: I0f85e525fef390dcdf1ea664a0d325ce54f5b25b
+Reviewed-by: Tor Arne Vestbø <tor.arne.vestbo@qt.io>
+(cherry picked from commit 5677d79bf28ba526bdee8851be3c5781ef8736f6)
+Reviewed-by: Qt Cherry-pick Bot <cherrypick_bot@qt-project.org>
+---
+ src/plugins/platforms/ios/quiaccessibilityelement.mm | 11 +++++++++++
+ 1 file changed, 11 insertions(+)
+
+diff --git a/src/plugins/platforms/ios/quiaccessibilityelement.mm b/src/plugins/platforms/ios/quiaccessibilityelement.mm
+index d2792838c0bb..6bfa2361fb14 100644
+--- a/src/plugins/platforms/ios/quiaccessibilityelement.mm
++++ b/src/plugins/platforms/ios/quiaccessibilityelement.mm
+@@ -157,6 +157,9 @@ - (UIAccessibilityTraits)accessibilityTraits
+     if (state.searchEdit)
+         traits |= UIAccessibilityTraitSearchField;
+ 
++    if (state.selected)
++        traits |= UIAccessibilityTraitSelected;
++
+     const auto accessibleRole = iface->role();
+     if (accessibleRole == QAccessible::Button) {
+         traits |= UIAccessibilityTraitButton;
+@@ -166,6 +169,14 @@ - (UIAccessibilityTraits)accessibilityTraits
+             return textField.accessibilityTraits;
+         }();
+         traits |= defaultTextFieldTraits;
++    } else if (accessibleRole == QAccessible::Graphic) {
++        traits |= UIAccessibilityTraitImage;
++    } else if (accessibleRole == QAccessible::Heading) {
++        traits |= UIAccessibilityTraitHeader;
++    } else if (accessibleRole == QAccessible::Link) {
++        traits |= UIAccessibilityTraitLink;
++    } else if (accessibleRole == QAccessible::StaticText) {
++        traits |= UIAccessibilityTraitStaticText;
+     }
+ 
+     if (iface->valueInterface())
