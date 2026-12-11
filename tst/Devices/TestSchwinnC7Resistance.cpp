@@ -53,3 +53,20 @@ TEST(SchwinnC7ResistanceRegression, LeavesOtherSchwinnModelsOnLegacyEstimate) {
     EXPECT_FALSE(schwinnic4bike::shouldUseBikeFtmsResistance(QStringLiteral("C9/C10"), true, 40));
     EXPECT_FALSE(schwinnic4bike::shouldUseBikeFtmsResistance(QStringLiteral("C7"), true, 40));
 }
+
+// Regression: IC Bike stopped notifying at 17:29:19 with 95 W, 74 RPM
+// and nonzero speed, but the BLE controller and QZ update loop stayed active.
+TEST(SchwinnTelemetryWatchdogRegression, RecoversOnlyAfterFiveSecondsOfMovingTelemetrySilence) {
+    EXPECT_FALSE(schwinnic4bike::shouldRecoverStalledTelemetry(0, true));
+    EXPECT_FALSE(schwinnic4bike::shouldRecoverStalledTelemetry(1000, true));
+    EXPECT_FALSE(schwinnic4bike::shouldRecoverStalledTelemetry(4999, true));
+    EXPECT_TRUE(schwinnic4bike::shouldRecoverStalledTelemetry(5000, true));
+    EXPECT_TRUE(schwinnic4bike::shouldRecoverStalledTelemetry(999000, true));
+}
+
+TEST(SchwinnTelemetryWatchdogRegression, DoesNotReconnectAnIdleBikeOrFreshTelemetry) {
+    EXPECT_FALSE(schwinnic4bike::shouldRecoverStalledTelemetry(5000, false));
+    EXPECT_FALSE(schwinnic4bike::shouldRecoverStalledTelemetry(999000, false));
+    EXPECT_TRUE(schwinnic4bike::shouldRecoverStalledTelemetry(5000, true));
+    EXPECT_FALSE(schwinnic4bike::shouldRecoverStalledTelemetry(0, true));
+}
