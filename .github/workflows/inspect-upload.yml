@@ -1,0 +1,32 @@
+name: Inspect Android upload comparison frames
+on:
+  push:
+    branches: [ci/inspect-upload-6226]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48748017863
+          artifact-ids: 16506631360
+          merge-multiple: true
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg imagemagick >/dev/null
+          set -eu
+          cat results.json
+          for folder in modern_garmin classic_garmin modern_skip classic_skip; do
+            cat "$folder"/after-uploads.json
+            echo
+            length=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$folder"/before-after.mp4)
+            ffmpeg -v error -i "$folder"/before-after.mp4 -vf "fps=10/$length,scale=344:-1,tile=5x2" -frames:v 1 -q:v 4 "$folder.jpg"
+            for file in "$folder.jpg" "$folder/after-question.png"; do
+              convert "$file" -resize '1600x830>' -quality 82 jpg:- | base64 -w 1800 | sed "s|^|FRAME:$file:|"
+            done
+          done
