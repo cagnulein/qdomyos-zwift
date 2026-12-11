@@ -1120,7 +1120,11 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
         }
         newRecord.SetDistance((sl.distance - startingDistanceOffset) * 1000.0); // meters
         newRecord.SetSpeed(sl.speed / 3.6);                                     // meter per second
-        newRecord.SetPower(sl.watt);
+        // Omit unavailable power for the known FitShow console, but preserve
+        // real power (e.g. an external sensor) if it was recorded.
+        if (type != ROWING || watt_count > 0 ||
+            bluetooth_device_name.compare(QStringLiteral("FS-4B6400"), Qt::CaseInsensitive) != 0)
+            newRecord.SetPower(sl.watt);
         newRecord.SetResistance(sl.resistance);
         newRecord.SetCalories(sl.calories);
         if (type == TREADMILL) {

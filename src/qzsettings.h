@@ -2163,9 +2163,6 @@ class QZSettings {
     static const QString fitshow_rower;
     static constexpr bool default_fitshow_rower = false;
 
-    static const QString rower_estimated_power;
-    static constexpr bool default_rower_estimated_power = false;
-
     /**
      *@brief Ask whether an FS- device is a rower when its advertisement says so. Switched off when the user answers No; not shown in the settings page.
      */

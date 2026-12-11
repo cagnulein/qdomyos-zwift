@@ -11,8 +11,6 @@
 #include <QLowEnergyService>
 #include <QTimer>
 
-class QSettings;
-
 class fitshowrower : public rower {
     Q_OBJECT
 
@@ -105,8 +103,7 @@ class fitshowrower : public rower {
     static Packet parsePacket(const QByteArray &frame);
     static bool validFrame(const QByteArray &frame);
     static bool isFitshowRowerDeviceName(const QString &name);
-    static bool usesEstimatedPower(const QSettings &settings);
-    static double estimatedPower(double speedKmh, bool active);
+    static double nativePower(const QString &name, const Packet &packet);
 
   public slots:
     void deviceDiscovered(const QBluetoothDeviceInfo &device);
@@ -129,13 +126,12 @@ class fitshowrower : public rower {
     void writeFrame(const QByteArray &frame, const QString &description);
     void applyPacket(const Packet &packet);
     void createVirtualDevice();
-    void updateEstimatedMetrics(qint64 now);
+    void updateRowingMetrics(qint64 now);
 
     QTimer refresh;
     QElapsedTimer distanceClock;
     DistanceTracker distanceTracker;
     bool rowingActive = false;
-    bool estimatePower = false;
     StrokeTracker strokeTracker;
     quint16 nativeCadence = 0;
     QLowEnergyService *communicationService = nullptr;

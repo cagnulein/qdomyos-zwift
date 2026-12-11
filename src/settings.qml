@@ -3055,7 +3055,6 @@ import AndroidStatusBar 1.0
             property bool proform_treadmill_generic: false
             property bool fitshow_bike_question: true
             property bool fitshow_rower_question: true
-            property bool rower_estimated_power: false
 
         }
 
@@ -16098,36 +16097,6 @@ import AndroidStatusBar 1.0
                         font.bold: true
                         font.italic: true
                         font.pixelSize: Qt.application.font.pixelSize - 2
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    IndicatorOnlySwitch {
-                        id: rowerEstimatedPowerDelegate
-                        text: qsTr("Estimate Power from Pace")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.rower_estimated_power
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        Accessible.onPressAction: { toggle(); clicked(); }
-                        onClicked: { settings.rower_estimated_power = checked; window.settings_restart_to_apply = true; }
-                    }
-
-                    Label {
-                        text: qsTr("Use estimated rowing watts based on pace instead of the power reported by the rower. Currently supported by FitShow rowers. Enable only if native power is unreliable. Restart QZ to apply.")
-                        font.bold: true
-                        font.italic: true
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
                         textFormat: Text.PlainText
                         wrapMode: Text.WordWrap
                         verticalAlignment: Text.AlignVCenter

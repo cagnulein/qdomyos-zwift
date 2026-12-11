@@ -2,9 +2,6 @@
 
 #include "devices/fitshowrower/fitshowrower.h"
 #include <gtest/gtest.h>
-#include "qzsettings.h"
-#include <QSettings>
-#include <QTemporaryDir>
 
 TEST(FitshowRowerParser, ParsesCapabilities) {
   const auto packet =
@@ -101,32 +98,17 @@ TEST(FitshowRowerDistance, ConsecutiveSessionsPauseResetAndReconnect) {
 }
 
 
-TEST(FitshowRowerPower, EstimatePowerIsOptIn) {
-    QTemporaryDir directory;
-    ASSERT_TRUE(directory.isValid());
-    QSettings settings(directory.filePath("rower.ini"), QSettings::IniFormat);
-    EXPECT_FALSE(fitshowrower::usesEstimatedPower(settings));
-    settings.setValue(QZSettings::rower_estimated_power, true);
-    EXPECT_TRUE(fitshowrower::usesEstimatedPower(settings));
-    settings.setValue(QZSettings::rower_estimated_power, false);
-    EXPECT_FALSE(fitshowrower::usesEstimatedPower(settings));
-}
-
-TEST(FitshowRowerPower, EstimatesPowerFromPace) {
-    // 500m in 120 seconds (15 km/h): approximately 202.55 W.
-    EXPECT_NEAR(fitshowrower::estimatedPower(15.0, true), 202.5463, 0.001);
-    EXPECT_NEAR(fitshowrower::estimatedPower(7.5, true), 25.3183, 0.001);
-    EXPECT_DOUBLE_EQ(fitshowrower::estimatedPower(0, true), 0);
-    EXPECT_DOUBLE_EQ(fitshowrower::estimatedPower(-1, true), 0);
-    EXPECT_DOUBLE_EQ(fitshowrower::estimatedPower(31, true), 0);
-    EXPECT_DOUBLE_EQ(fitshowrower::estimatedPower(15, false), 0);
-    fitshowrower::DistanceTracker tracker;
-    tracker.update(0, 0, true);
-    tracker.update(10, 5000, true);
-    EXPECT_NEAR(fitshowrower::estimatedPower(tracker.speed(5000), true), 22.4, 0.001);
-    EXPECT_DOUBLE_EQ(fitshowrower::estimatedPower(tracker.speed(15001), true), 0);
-    tracker.resetSpeed();
-    EXPECT_DOUBLE_EQ(fitshowrower::estimatedPower(tracker.speed(5000), true), 0);
+TEST(FitshowRowerPower, KeepsNativePowerExceptKnownUnreliableModel) {
+    fitshowrower::Packet packet;
+    packet.status = 0x02;
+    packet.cadence = 21;
+    packet.power = 19;
+    EXPECT_DOUBLE_EQ(fitshowrower::nativePower(QStringLiteral("FS-4B6400"), packet), 0);
+    EXPECT_DOUBLE_EQ(fitshowrower::nativePower(QStringLiteral("fs-4b6400"), packet), 0);
+    packet.power = 125;
+    EXPECT_DOUBLE_EQ(fitshowrower::nativePower(QStringLiteral("FS-442900"), packet), 125);
+    packet.status = 0;
+    EXPECT_DOUBLE_EQ(fitshowrower::nativePower(QStringLiteral("FS-442900"), packet), 0);
 }
 
 TEST(FitshowRowerStrokeTracker, CounterOnlyCadenceExpiresAndResumes) {
