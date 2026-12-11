@@ -64,7 +64,17 @@ def run(ui, case):
     tap("Stop")
     candidate = ui.variant == "after"
     dismiss = "Skip" if candidate else "No"
-    wait_for(lambda: visible(dismiss), "upload question")
+    # On a fresh API 36 emulator Health Connect can open over QZ after Stop.
+    # Dismiss only its system activity, never the upload question underneath.
+    def question():
+        focus = next((line for line in shell("dumpsys", "window").splitlines()
+                      if "mCurrentFocus" in line), "")
+        if "healthconnect.controller" in focus:
+            shell("input", "keyevent", "KEYCODE_BACK")
+            return False
+        return visible(dismiss)
+
+    wait_for(question, "upload question", 30)
     if candidate:
         for label in ("Strava", "Garmin Connect", "Intervals.icu", "Upload"):
             assert visible(label), label
@@ -87,7 +97,7 @@ def run(ui, case):
     after = uploads()
     expected = [0, 1, 0] if candidate and case[1] == "garmin" else before
     assert after == expected, after
-    fits = shell("find /sdcard/Documents/QZ/fit -type f -name '*.fit' -size +0c")
+    fits = shell('for f in /sdcard/Documents/QZ/fit/*.fit; do if [ -s "$f" ]; then echo "$f"; fi; done')
     assert fits, "missing local FIT"
     (ui.out / (ui.variant + "-uploads.json")).write_text(json.dumps(
         {"before_answer": before, "after_answer": after, "fits": fits}, indent=2))
