@@ -1765,15 +1765,17 @@ ApplicationWindow {
         // Opacity, not visible: some pages set headerToolbar.visible themselves
         opacity: window.rootReady ? 1 : 0
         property bool settingsPageActive: stackView.currentItem && typeof stackView.currentItem.showSettingsSearch === "function"
-        // The map, video and chart buttons: everywhere in the classic look, on the home page only
-        // in the modern one, and not in its edit mode of the tiles (Done only)
-        readonly property bool workoutButtonsShown: !window.ui.modern || (stackView.depth === 1 && !window.lockTiles)
+        // The map, video and chart items: on the home page only, and not in the edit mode of the
+        // tiles of the modern look (Done only)
+        readonly property bool workoutButtonsShown: stackView.depth === 1 && !(window.ui.modern && window.lockTiles)
         // The "⋮" menu at the right edge holds what were buttons of the bar: the floating window,
-        // the chart, the map, the video and the tile lock. Each item is shown where its button was:
-        // the iOS PiP on the home page only; chart, map and video not where load and save are
-        // shown (settings, profiles), and in the modern look on the home page only - elsewhere
-        // chart and video toggled what is under the tiles, out of sight
-        readonly property bool floatingShown: OS_VERSION === "Android" ? (!window.ui.modern || stackView.depth === 1)
+        // the chart, the map, the video and the tile lock. The items are on the home page only, in
+        // both looks (the classic buttons were on every page): a page with a WebView (charts, map, workout preview,
+        // editor) is a native Android view drawn over the QML scene, and a menu opened under the
+        // bar would be hidden behind it (ChartFooterInnerJS hides its WebView for the drawer for
+        // the same reason). Elsewhere chart, map, video and the lock toggled what is under the
+        // home page, out of sight
+        readonly property bool floatingShown: OS_VERSION === "Android" ? stackView.depth === 1
             : OS_VERSION === "iOS" && window.rootReady && stackView.depth === 1 && rootItem.floatingMetricsSupported()
         readonly property bool chartShown: rootItem.chartIconVisible && workoutButtonsShown && !toolButtonSaveSettings.visible
         readonly property bool mapsShown: rootItem.mapsVisible && workoutButtonsShown && !toolButtonSaveSettings.visible
@@ -1783,7 +1785,7 @@ ApplicationWindow {
         // (toolButtonLockTiles) is the only button of the bar, the menu goes with the rest
         readonly property bool lockShown: window.ui.modern
             ? stackView.depth === 1 && typeof rootItem !== "undefined" && !rootItem.labelHelp && !window.lockTiles
-            : !toolButtonSaveSettings.visible
+            : stackView.depth === 1
         readonly property bool moreShown: (floatingShown || chartShown || mapsShown || videoShown || lockShown)
                                           && !(window.ui.modern && window.lockTiles)
 
@@ -2358,7 +2360,25 @@ ApplicationWindow {
         modal: true
         dim: false
 
+        // The Material menu is 200 wide whatever its items (the implicitWidth of its background),
+        // and a longer text, as the iOS PiP item or a translation, ended in "…": as wide as the
+        // longest item instead, with the 16 of padding on each side of a MenuItem
+        TextMetrics {
+            id: moreMenuClassicMetrics
+            font: moreMenuClassic.font
+        }
+
         function openUnder(item) {
+            var list = headerToolbar.moreItems()
+            var widest = 0
+            for (var i = 0; i < list.length; ++i) {
+                moreMenuClassicMetrics.text = list[i].label
+                widest = Math.max(widest, moreMenuClassicMetrics.advanceWidth)
+            }
+            width = Math.min(Math.max(Math.ceil(widest) + 32, 200), parent.width - 16)
+            // The menu keeps the row of the last item pressed highlighted at the next opening,
+            // which read as one more "on" item
+            currentIndex = -1
             var p = item.mapToItem(parent, 0, item.height)
             x = Math.max(8, Math.min(p.x + item.width - width, parent.width - width - 8))
             y = p.y
