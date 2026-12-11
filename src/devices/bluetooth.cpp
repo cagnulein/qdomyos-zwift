@@ -2128,9 +2128,8 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                         Qt::QueuedConnection);
                 jkFitness10800Treadmill->deviceDiscovered(b);
                 this->signalBluetoothDeviceConnected(jkFitness10800Treadmill);
-            }
 #endif
-            else if ((b.name().toUpper().startsWith(QStringLiteral("MYRUN ")) ||
+            } else if ((b.name().toUpper().startsWith(QStringLiteral("MYRUN ")) ||
                         b.name().toUpper().startsWith(QStringLiteral("MERACH-U3")) // FTMS
                         ) &&
                        !technogymmyrunTreadmill 
