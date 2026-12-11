@@ -5973,6 +5973,17 @@ void homeform::deviceConnected(QBluetoothDeviceInfo b) {
     if (bluetoothManager->device() == nullptr)
         return;
 
+    // an iConsole console connected as a treadmill that says it is a bike or an elliptical. Before the guard
+    // below: the driver is created again in the same session (Bluetooth off and on), and a bar about the previous
+    // device doesn't stay
+    if (!m_consoleTypeHint.isEmpty()) {
+        m_consoleTypeHint.clear();
+        emit consoleTypeHintChanged();
+    }
+    if (trxappgateusbtreadmill *trx = qobject_cast<trxappgateusbtreadmill *>(bluetoothManager->device()))
+        connect(trx, &trxappgateusbtreadmill::consoleTypeHintFound, this, &homeform::consoleTypeHintFound,
+                Qt::UniqueConnection);
+
     // if the device reconnects in the same session, the tiles shouldn't be created again
     static bool first = false;
     if (first) {
@@ -5982,10 +5993,6 @@ void homeform::deviceConnected(QBluetoothDeviceInfo b) {
 
     if (b.isValid())
         deviceFound(b.name());
-
-    // an iConsole console connected as a treadmill that says it is a bike or an elliptical
-    if (trxappgateusbtreadmill *trx = qobject_cast<trxappgateusbtreadmill *>(bluetoothManager->device()))
-        connect(trx, &trxappgateusbtreadmill::consoleTypeHintFound, this, &homeform::consoleTypeHintFound);
 
     m_labelHelp = false;
     emit changeLabelHelp(m_labelHelp);

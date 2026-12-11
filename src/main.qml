@@ -2333,10 +2333,13 @@ ApplicationWindow {
 
     // Drawer entries, shared by the classic and the modern drawer
     // The settings opened at one setting, by its key (settings-catalog.json), as a search result opens it
+    // (the settings page already on top: only the jump, not a second page)
     function openSetting(key) {
-        toolButtonLoadSettings.visible = true;
-        toolButtonSaveSettings.visible = true;
-        stackView.push("settings.qml")
+        if (!(stackView.currentItem && stackView.currentItem.openSetting)) {
+            toolButtonLoadSettings.visible = true;
+            toolButtonSaveSettings.visible = true;
+            stackView.push("settings.qml")
+        }
         if (stackView.currentItem && stackView.currentItem.openSetting)
             stackView.currentItem.openSetting(key)
     }
