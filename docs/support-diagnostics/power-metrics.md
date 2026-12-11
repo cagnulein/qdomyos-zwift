@@ -13,11 +13,11 @@
 ### If still unclear
 
 - Record a short QZ debug log while pedaling steadily.
-- Note the approximate time and expected versus observed watts.
+- Note the approximate time and expected versus observed watts. If the console shows nonzero watts but QZ remains at zero while cadence, speed and actual resistance update, compare the native power field in the received packets with the simultaneous console display. Check whether a working manufacturer-app capture also reports zero in the transmitted power field before altering gains or implementing a power formula.
 
 ### Why it matters
 
-- QZ can scale received power using gain and offset.
+- QZ can scale received power using gain and offset. A reviewed generic FitPro bike test confirmed speed, cadence, distance and console resistance while the received power field remained zero; the console itself displayed watts. Reading other metrics correctly does not establish that measured power is transmitted. An external power sensor or clearly labeled estimate is a separate path from decoding native power.
 - FTP affects power-zone classification separately from watts.
 
 ## Power is implausibly high and cadence may also be wrong
