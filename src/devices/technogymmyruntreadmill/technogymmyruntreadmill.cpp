@@ -257,21 +257,22 @@ void technogymmyruntreadmill::serviceDiscovered(const QBluetoothUuid &gatt) {
 
 void technogymmyruntreadmill::characteristicChanged(const QLowEnergyCharacteristic &characteristic,
                                                     const QByteArray &newValue) {
+    processCharacteristic(characteristic.uuid(), newValue);
+}
+
+void technogymmyruntreadmill::processCharacteristic(const QBluetoothUuid &uuid, const QByteArray &newValue) {
     double heart = 0; // NOTE : Should be initialized with a value to shut clang-analyzer's
                       // UndefinedBinaryOperatorResult
-    // qDebug() << "characteristicChanged" << characteristic.uuid() << newValue << newValue.length();
-    Q_UNUSED(characteristic);
+    // qDebug() << "characteristicChanged" << uuid << newValue << newValue.length();
     QSettings settings;
-    QString heartRateBeltName =
-        settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name).toString();
 
-    if (characteristic.uuid() == QBluetoothUuid((quint16)0x2AD9))
+    if (uuid == QBluetoothUuid((quint16)0x2AD9))
         emit packetReceived();
 
-    emit debug(QStringLiteral(" << ") + characteristic.uuid().toString() + " " + QString::number(newValue.length()) +
+    emit debug(QStringLiteral(" << ") + uuid.toString() + " " + QString::number(newValue.length()) +
                " " + newValue.toHex(' ') + newValue);
 
-    if (characteristic.uuid() == QBluetoothUuid((quint16)0x2ACD)) {
+    if (uuid == QBluetoothUuid((quint16)0x2ACD)) {
         lastPacket = newValue;
 
         // default flags for this treadmill is 84 04
@@ -361,6 +362,7 @@ void technogymmyruntreadmill::characteristicChanged(const QLowEnergyCharacterist
         }
 
         if (Flags.expEnergy) {
+            caloriesFromConsole = true; // the console reports the calories (treadmill calorie model)
             KCal = ((double)(((uint16_t)((uint8_t)newValue.at(index + 1)) << 8) |
                              (uint16_t)((uint8_t)newValue.at(index))));
             index += 2;
@@ -422,7 +424,7 @@ void technogymmyruntreadmill::characteristicChanged(const QLowEnergyCharacterist
 
         lastRefreshCharacteristicChanged = QDateTime::currentDateTime();
 
-    } else if (characteristic.uuid() == QBluetoothUuid::RSCMeasurement) {
+    } else if (uuid == QBluetoothUuid::RSCMeasurement) {
         uint8_t flags = (uint8_t)newValue.at(0);
         bool InstantaneousStrideLengthPresent = (flags & 0x01);
         bool TotalDistancePresent = (flags & 0x02) ? true : false;
@@ -445,16 +447,11 @@ void technogymmyruntreadmill::characteristicChanged(const QLowEnergyCharacterist
         emit debug(QStringLiteral("Current Cadence: ") + QString::number(cadence));
     }
 
-    if (heartRateBeltName.startsWith(QStringLiteral("Disabled"))) {
-        if (heart == 0.0 ||
-            settings.value(QZSettings::heart_ignore_builtin, QZSettings::default_heart_ignore_builtin).toBool()) {
-            update_hr_from_external();
-        } else {
-            Heart = heart;
-        }
-    }
+    // The heart rate comes only in 0x2ACD, not in RSC
+    updateHeartFromDeviceOrExternal(heart);
 
-    if (m_control->error() != QLowEnergyController::NoError) {
+    // m_control is null only when notifications are fed without a controller (regression tests)
+    if (m_control && m_control->error() != QLowEnergyController::NoError) {
         qDebug() << QStringLiteral("QLowEnergyController ERROR!!") << m_control->errorString();
     }
 }
@@ -706,7 +703,7 @@ void technogymmyruntreadmill::controllerStateChanged(QLowEnergyController::Contr
         qDebug() << QStringLiteral("trying to connect back again...");
 
         initDone = false;
-        m_control->connectToDevice();
+        connectBackLater();
     }
 }
 

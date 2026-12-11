@@ -153,8 +153,27 @@ void fitshowtreadmill::forceSpeedOrIncline(double requestSpeed, double requestIn
     }
 }
 
+void fitshowtreadmill::cancelPendingStartTarget(const QString &reason) {
+    if (!m_startSpeedGate.waitingForRunning())
+        return;
+
+    emit debug(QStringLiteral("FitShow startup: discarding deferred speed/incline (%1)").arg(reason));
+    requestSpeed = -1;
+    requestInclination = -100;
+    m_runnController.reset();
+    m_startSpeedGate.cancel();
+}
+
+void fitshowtreadmill::stop(bool pause) {
+    // Clear a previous pending Pause when a real Stop supersedes it.
+    pauseFallbackAllowed = pause;
+    requestPause = pause ? 1 : -1;
+    treadmill::stop(pause);
+}
+
 void fitshowtreadmill::update() {
     if (!m_control || m_control->state() == QLowEnergyController::UnconnectedState) {
+        cancelPendingStartTarget(QStringLiteral("disconnected"));
         emit disconnected();
         return;
     }
@@ -187,8 +206,19 @@ void fitshowtreadmill::update() {
 
         update_metrics(true, watts(settings.value(QZSettings::weight, QZSettings::default_weight).toFloat()));
 
-        if (requestSpeed != -1) {
-            if (requestSpeed != currentSpeed().value()) {
+        // The FitShow controller acknowledges speed commands during START
+        // countdown without applying them. Keep the most recent requested
+        // workout speed/incline until physical RUNNING status is confirmed.
+        // Stop always wins over a pending target.
+        if (requestStop != -1) {
+            cancelPendingStartTarget(QStringLiteral("stop or pause requested"));
+            requestSpeed = -1;
+            requestInclination = -100;
+        }
+        const bool canSendTarget = m_startSpeedGate.canSendTarget(requestStart != -1, requestStop != -1);
+
+        if (requestSpeed != -1 && canSendTarget) {
+            if (requestSpeed != rawSpeed.value()) {
                 emit debug(QStringLiteral("writing speed ") + QString::number(requestSpeed));
                 double inc = rawInclination.value();
                 if (requestInclination != -100) {
@@ -202,7 +232,7 @@ void fitshowtreadmill::update() {
             requestSpeed = -1;
         }
 
-        if (requestInclination != -100) {
+        if (requestInclination != -100 && canSendTarget) {
             double inc = rawInclination.value();
             // only 0.5 or 1 changes otherwise it beeps forever
             double a = 1.0 / minStepInclination();
@@ -210,7 +240,7 @@ void fitshowtreadmill::update() {
             if (requestInclination != inc) {
                 emit debug(QStringLiteral("writing incline ") + QString::number(requestInclination));
                 inc = requestInclination;
-                double speed = currentSpeed().valueRaw();
+                double speed = rawSpeed.value();
                 if (requestSpeed != -1) {
                     speed = requestSpeed;
                     requestSpeed = -1;
@@ -220,6 +250,7 @@ void fitshowtreadmill::update() {
             requestInclination = -100;
         }
         if (requestStart != -1) {
+            pauseFallbackAllowed = false;
             emit debug(QStringLiteral("starting..."));
             if (lastSpeed == 0.0) {
                 lastSpeed = 0.5;
@@ -237,35 +268,54 @@ void fitshowtreadmill::update() {
                 0x00,
                 0x00 // mode-dependent value (u16le)
             };       // to verify
+            m_startSpeedGate.startSent();
             scheduleWrite(startTape1, sizeof(startTape1), QStringLiteral("init_start"));
             forceSpeedOrIncline(lastSpeed, lastInclination);
+            emit debug(QStringLiteral("FitShow startup: waiting for RUNNING before applying workout speed"));
 
             lastStart = QDateTime::currentMSecsSinceEpoch();
             requestStart = -1;
             emit tapeStarted();
         }
         if (requestStop != -1) {
-            if (paused) {
-                lastStop = QDateTime::currentMSecsSinceEpoch();
-                uint8_t pauseTape[] = {FITSHOW_SYS_CONTROL, FITSHOW_CONTROL_PAUSE}; // to verify
-                emit debug(QStringLiteral("pausing..."));
-                scheduleWrite(pauseTape, sizeof(pauseTape), QStringLiteral("pause tape"));
-            } else {
-                uint8_t stopTape[] = {FITSHOW_SYS_CONTROL, FITSHOW_CONTROL_STOP};
-                emit debug(QStringLiteral("stopping..."));
-                lastStop = QDateTime::currentMSecsSinceEpoch();
-                scheduleWrite(stopTape, sizeof(stopTape), QStringLiteral("stop tape"));
-            }
+            // The workout's paused state is not the requested action:
+            // Stop pressed after Pause must still send the physical Stop command.
+            const bool pauseRequested = requestPause != -1;
+            requestPause = -1;
             requestStop = -1;
+
+            pauseFallbackAllowed = pauseRequested;
+            const uint8_t command = fitshowStopCommand(pauseRequested, merach_t12_connected);
+            const bool sendStop = command == FITSHOW_CONTROL_STOP;
+            lastStop = QDateTime::currentMSecsSinceEpoch();
+            const uint8_t tape[] = {FITSHOW_SYS_CONTROL, command};
+            emit debug(sendStop ? QStringLiteral("stopping...") : QStringLiteral("pausing..."));
+            scheduleWrite(tape, sizeof(tape), sendStop ? QStringLiteral("stop tape") : QStringLiteral("pause tape"));
         }
 
-        if (retrySend >= 6) { // 3 retries
+        if (retrySend >= 6 && bufferWrite.size() >= 3 && !debugMsgs.isEmpty()) { // 3 attempts
             emit debug(QStringLiteral("WARNING: answer not received for command "
                                       "%1 / %2 (%3)")
                            .arg(((uint8_t)bufferWrite.at(1)), 2, 16, QChar('0'))
                            .arg(((uint8_t)bufferWrite.at(2)), 2, 16, QChar('0'))
                            .arg(debugMsgs.at(0)));
-            removeFromBuffer();
+            // A controller may advertise Pause support but ignore the command.
+            // Replace only the timed-out Pause at the queue head, keeping FIFO
+            // ordering and the existing retry policy. A later Start/Stop
+            // supersedes this fallback; never turn a Merach Pause into Stop.
+            if (static_cast<uint8_t>(bufferWrite.at(0)) == 2 &&
+                static_cast<uint8_t>(bufferWrite.at(1)) == FITSHOW_SYS_CONTROL &&
+                fitshowShouldFallbackToStop(static_cast<uint8_t>(bufferWrite.at(2)),
+                                            pauseFallbackAllowed && requestStart == -1 && requestStop == -1)) {
+                bufferWrite[2] = static_cast<char>(FITSHOW_CONTROL_STOP);
+                debugMsgs[0] = QStringLiteral("stop tape (pause fallback)");
+                pauseFallbackAllowed = false;
+                retrySend = 0;
+                lastStop = QDateTime::currentMSecsSinceEpoch();
+                emit debug(QStringLiteral("FitShow Pause not acknowledged; falling back to Stop"));
+            } else {
+                removeFromBuffer();
+            }
         }
         if (!bufferWrite.isEmpty()) {
             retrySend++;
@@ -299,12 +349,12 @@ void fitshowtreadmill::serviceDiscovered(const QBluetoothUuid &gatt) {
         qDebug() << "adding" << gatt.toString() << "as the default service";
         serviceId = gatt; // NOTE: clazy-rule-of-tow
     }
-    if(gatt == QBluetoothUuid((quint16)0x1826) && !fs_connected && !tunturi_t80_connected) {
+    if(gatt == QBluetoothUuid((quint16)0x1826) && !fs_connected && !tunturi_t80_connected && !merach_t12_connected) {
         QSettings settings;
         settings.setValue(QZSettings::ftms_treadmill, bluetoothDevice.name());
         qDebug() << "forcing FTMS treadmill since it has FTMS";
         if(homeform::singleton())
-            homeform::singleton()->setToastRequested("FTMS treadmill found, restart the app to apply the change");
+            homeform::singleton()->setToastRequested(QObject::tr("FTMS treadmill found, restart the app to apply the change"));
     }
 }
 
@@ -351,6 +401,8 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
             evaluateStepCount();
             parseCadence((uint8_t)value.at(3));
             cadenceAvailable = true;
+            if ((uint8_t)value.at(3) > 0)
+                lastRscCadenceMs = QDateTime::currentMSecsSinceEpoch();
             emit debug(QStringLiteral("Current cadence: ") + QString::number(Cadence.value()));
         } else {
             emit debug(QStringLiteral("Current cadence from treadmill ignored due to settings/external source"));
@@ -455,9 +507,16 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
         } else if (par == FITSHOW_STATUS_RUNNING || par == FITSHOW_STATUS_STOP || par == FITSHOW_STATUS_PAUSED ||
                    par == FITSHOW_STATUS_END) {
             if (full_len >= 16) {
-                if (par == FITSHOW_STATUS_RUNNING)
+                if (par == FITSHOW_STATUS_RUNNING) {
                     IS_RUNNING = true;
-                else {
+                    if (m_startSpeedGate.waitingForRunning()) {
+                        m_startSpeedGate.runningConfirmed();
+                        emit debug(QStringLiteral("FitShow startup: RUNNING confirmed; releasing deferred workout target"));
+                    }
+                } else {
+                    if (par == FITSHOW_STATUS_STOP || par == FITSHOW_STATUS_PAUSED ||
+                        par == FITSHOW_STATUS_END)
+                        cancelPendingStartTarget(QStringLiteral("stopped before RUNNING"));
                     IS_STATUS_STUDY = false;
                     IS_STATUS_ERRO = false;
                     IS_STATUS_SAFETY = false;
@@ -527,12 +586,17 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
                         .toBool())
                     miles = 1.60934;
 
-                if(IS_RUNNING)
-                    Speed = speed * miles;
-                else
-                    Speed = 0;
+                // Always update the treadmill speed used for motor control and corrections.
+                // When a Runn/Stryd sensor is selected, keep its speed in Speed instead.
+                const double machineSpeed = IS_RUNNING ? speed * miles : 0.0;
+                parseSpeed(machineSpeed);
+                if (!IS_RUNNING) {
+                    Speed = 0.0;
+                }
 
-                if (Speed.value() != speed) {
+                if (!settings.value(QZSettings::stryd_speed_instead_treadmill,
+                                    QZSettings::default_stryd_speed_instead_treadmill).toBool() &&
+                    Speed.value() != speed) {
                     emit speedChanged(speed);
                 }
 
@@ -585,18 +649,22 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
             } else if (par == FITSHOW_STATUS_STUDY) {
                 IS_STATUS_STUDY = true;
             } else if (par == FITSHOW_STATUS_ERROR) {
+                cancelPendingStartTarget(QStringLiteral("treadmill error"));
                 if (len > 2) {
                     IS_STATUS_ERRO = true;
                     ERRNO = array[2];
                     sendSportData();
                 }
             } else if (par == FITSHOW_STATUS_SAFETY) {
+                cancelPendingStartTarget(QStringLiteral("safety key removed"));
                 ERRNO = 100;
                 IS_STATUS_SAFETY = true;
                 sendSportData();
             }
-            if (Speed.value() != 0.0) {
-                Speed = 0.0;
+            const bool wasMoving = Speed.value() != 0.0;
+            parseSpeed(0.0);
+            Speed = 0.0;
+            if (wasMoving) {
                 emit speedChanged(0.0);
             }
             if (Inclination.value() != 0.0) {
@@ -660,17 +728,19 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
         }
     }
 
-    if (!cadenceFromAppleWatch() && !cadenceAvailable && Speed.value() > 0) {
+    // The RSC and the external sensor cadence come in separate packets: a value received in the last 3 seconds
+    // is still current.
+    qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
+    bool rscCadenceRecent = lastRscCadenceMs > 0 && nowMs - lastRscCadenceMs < 3000;
+    bool sensorCadenceRecent = lastCadenceSensorMs > 0 && nowMs - lastCadenceSensorMs < 3000;
+    if (!cadenceFromAppleWatch() && !cadenceAvailable && !rscCadenceRecent && !sensorCadenceRecent &&
+        Speed.value() > 0) {
         bool garminCompanion =
             settings.value(QZSettings::garmin_companion, QZSettings::default_garmin_companion).toBool();
         bool hasPowerSensor = !settings.value(QZSettings::power_sensor_name, QZSettings::default_power_sensor_name)
                                   .toString()
                                   .startsWith(QStringLiteral("Disabled"));
-        bool hasCadenceSensor =
-            !settings.value(QZSettings::cadence_sensor_name, QZSettings::default_cadence_sensor_name)
-                 .toString()
-                 .startsWith(QStringLiteral("Disabled"));
-        if (!hasPowerSensor && !hasCadenceSensor && !garminCompanion) {
+        if (!hasPowerSensor && !garminCompanion) {
             double calculatedCadence = calculateCadenceFromSpeed(Speed.value());
             if (calculatedCadence > 0) {
                 if (!stepCountAvailable)
@@ -684,6 +754,24 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
 }
 
 void fitshowtreadmill::btinit(bool startTape) {
+    if (merach_t12_connected) {
+        // Replay the official Merach app initialization before using FitShow control.
+        if (!gattMerachUnlockService || !gattMerachUnlockCharacteristic.isValid()) {
+            emit debug(QStringLiteral("Merach T12 unlock characteristic missing"));
+            return;
+        }
+        const QByteArray unlock = QByteArray::fromHex("aa01000155");
+        gattMerachUnlockService->writeCharacteristic(gattMerachUnlockCharacteristic, unlock);
+        emit debug(QStringLiteral(" >> ") + unlock.toHex(' ') + QStringLiteral(" // Merach unlock"));
+        const uint8_t model[] = {FITSHOW_SYS_INFO, FITSHOW_INFO_MODEL};
+        const uint8_t incline[] = {FITSHOW_SYS_INFO, FITSHOW_INFO_INCLINE};
+        const uint8_t prepare[] = {FITSHOW_SYS_CONTROL, 0x09};
+        scheduleWrite(model, sizeof(model), QStringLiteral("Merach model"));
+        scheduleWrite(incline, sizeof(incline), QStringLiteral("Merach incline limits"));
+        scheduleWrite(prepare, sizeof(prepare), QStringLiteral("Merach prepare"));
+        initDone = true;
+        return;
+    }
     uint8_t initInfos[] = {FITSHOW_INFO_SPEED, FITSHOW_INFO_INCLINE, FITSHOW_INFO_TOTAL, FITSHOW_INFO_DATE};
     uint8_t initDataStart1[] = {FITSHOW_SYS_INFO, FITSHOW_INFO_UNKNOWN};
 
@@ -733,6 +821,7 @@ void fitshowtreadmill::btinit(bool startTape) {
     }
 
     if (startTape) {
+        m_startSpeedGate.startSent();
         scheduleWrite(startTape1, sizeof(startTape1), QStringLiteral("init_start"));
         forceSpeedOrIncline(lastSpeed, lastInclination);
     }
@@ -752,6 +841,14 @@ void fitshowtreadmill::stateChanged(QLowEnergyService::ServiceState state) {
         gattCommunicationChannelService->state() != QLowEnergyService::ServiceDiscovered)) {
         qDebug() << QStringLiteral("not all services discovered");
         return;        
+    }
+
+    if (merach_t12_connected) {
+        if (gattCommunicationChannelService->state() != QLowEnergyService::ServiceDiscovered ||
+            !gattMerachUnlockService || gattMerachUnlockService->state() != QLowEnergyService::ServiceDiscovered)
+            return;
+        gattMerachUnlockCharacteristic = gattMerachUnlockService->characteristic(
+            QBluetoothUuid(QStringLiteral("59554c55-0000-6666-8888-4d4552414348")));
     }
 
     if (state == QLowEnergyService::ServiceDiscovered) {
@@ -842,6 +939,30 @@ void fitshowtreadmill::characteristicWritten(const QLowEnergyCharacteristic &cha
     emit debug(QStringLiteral("characteristicWritten ") + newValue.toHex(' '));
 }
 
+void fitshowtreadmill::askFitshowBikeQuestion(const QString &reason) {
+    QSettings settings;
+    if (fitshowBikeQuestionAsked ||
+        settings.value(QZSettings::fitplus_bike, QZSettings::default_fitplus_bike).toBool() ||
+        !settings.value(QZSettings::fitshow_bike_question, QZSettings::default_fitshow_bike_question).toBool())
+        return;
+    fitshowBikeQuestionAsked = true;
+    qDebug() << reason << "- asking whether it is a bike";
+    if (homeform::singleton())
+        homeform::singleton()->requestFitshowBikeQuestion();
+}
+
+void fitshowtreadmill::askFitshowRowerQuestion() {
+    QSettings settings;
+    if (fitshowRowerQuestionAsked ||
+        settings.value(QZSettings::fitshow_rower, QZSettings::default_fitshow_rower).toBool() ||
+        !settings.value(QZSettings::fitshow_rower_question, QZSettings::default_fitshow_rower_question).toBool())
+        return;
+    fitshowRowerQuestionAsked = true;
+    qDebug() << "FitShow advertisement says it is a rower - asking whether it is a rower";
+    if (homeform::singleton())
+        homeform::singleton()->requestFitshowRowerQuestion();
+}
+
 void fitshowtreadmill::serviceScanDone(void) {
     emit debug(QStringLiteral("serviceScanDone"));
 
@@ -857,6 +978,58 @@ void fitshowtreadmill::serviceScanDone(void) {
 #else
     gattCommunicationChannelService->discoverDetails();
 #endif
+
+    // FitShow bikes use FS- names too, so don't switch on our own: ask the user once per session; No turns the
+    // question off for good. The module says in its advertisement whether it is a treadmill, a bike or a rower:
+    // ask about a bike only when it says bike, about a rower only when it says rower (below), never for any other
+    // type (treadmill, elliptical, ...). Without
+    // that data (no manufacturer data in the advertisement) fall back to FTMS Indoor Bike Data (2AD2), which some
+    // FitShow treadmills expose as well.
+    int advertisedType = FITSHOW_TYPE_UNKNOWN;
+    if (fs_connected) {
+        const QVector<quint16> manufacturerIds = bluetoothDevice.manufacturerIds();
+        for (quint16 id : manufacturerIds) {
+            advertisedType = fitshowAdvertisedType(id, bluetoothDevice.manufacturerData(id));
+            if (advertisedType != FITSHOW_TYPE_UNKNOWN)
+                break;
+        }
+        qDebug() << "FitShow advertised type" << advertisedType;
+        if (fitshowAdvertisedTypeIsBike(advertisedType))
+            askFitshowBikeQuestion(QStringLiteral("FitShow advertisement says it is a bike"));
+        // FitShow rowers end up here too unless "FitShow Rower" is on: the same question, only from the
+        // advertisement (no fallback when the type is unknown)
+        else if (fitshowAdvertisedTypeIsRower(advertisedType))
+            askFitshowRowerQuestion();
+    }
+    if (fs_connected && !fitshowBikeQuestionAsked && advertisedType == FITSHOW_TYPE_UNKNOWN) {
+        gattFTMSProbeService = m_control->createServiceObject(QBluetoothUuid((quint16)0x1826));
+        if (gattFTMSProbeService) {
+            connect(gattFTMSProbeService, &QLowEnergyService::stateChanged, this,
+                    [this](QLowEnergyService::ServiceState state) {
+                        if (state != QLowEnergyService::ServiceDiscovered ||
+                            !gattFTMSProbeService->characteristic(QBluetoothUuid((quint16)0x2AD2)).isValid())
+                            return;
+                        askFitshowBikeQuestion(QStringLiteral("FitShow device with FTMS Indoor Bike Data"));
+                    });
+#ifdef _MSC_VER
+            QTimer::singleShot(0, [=]() { gattFTMSProbeService->discoverDetails(); });
+#else
+            gattFTMSProbeService->discoverDetails();
+#endif
+        }
+    }
+
+    if (merach_t12_connected) {
+        gattMerachUnlockService = m_control->createServiceObject(
+            QBluetoothUuid(QStringLiteral("59554c55-8000-6666-8888-4d4552414348")));
+        if (!gattMerachUnlockService) {
+            emit debug(QStringLiteral("Merach T12 unlock service missing"));
+            return;
+        }
+        connect(gattMerachUnlockService, &QLowEnergyService::stateChanged, this, &fitshowtreadmill::stateChanged);
+        gattMerachUnlockService->discoverDetails();
+        return;
+    }
 
     // useful for the cadence
     gattCommunicationRSCService = m_control->createServiceObject(QBluetoothUuid((quint16)0x1814));
@@ -888,7 +1061,9 @@ void fitshowtreadmill::error(QLowEnergyController::Error err) {
 void fitshowtreadmill::deviceDiscovered(const QBluetoothDeviceInfo &device) {
     emit debug(QStringLiteral("Found new device: ") + device.name() + QStringLiteral(" (") +
                device.address().toString() + ')');
-    if (device.name().toUpper().startsWith(QStringLiteral("FS-")) ||
+    if (device.name().toUpper().startsWith(QStringLiteral("MRK-T12-"))) {
+        merach_t12_connected = true;
+    } else if (device.name().toUpper().startsWith(QStringLiteral("FS-")) ||
         device.name().toUpper().startsWith(QStringLiteral("TR510-T"))) {
         qDebug() << "FS FIX!";
         fs_connected = true;
@@ -950,9 +1125,11 @@ void fitshowtreadmill::searchingStop() { searchStopped = true; }
 void fitshowtreadmill::controllerStateChanged(QLowEnergyController::ControllerState state) {
     qDebug() << QStringLiteral("controllerStateChanged") << state;
     if (state == QLowEnergyController::UnconnectedState && m_control) {
+        pauseFallbackAllowed = false;
+        cancelPendingStartTarget(QStringLiteral("connection lost"));
         qDebug() << QStringLiteral("trying to connect back again...");
         initDone = false;
-        m_control->connectToDevice();
+        connectBackLater();
     }
 }
 

@@ -1,6 +1,8 @@
 #include "faketreadmill.h"
 #include "virtualdevices/virtualbike.h"
+#include "homeform.h"
 #include <QBluetoothLocalDevice>
+#include <QCoreApplication>
 #include <QDateTime>
 #include <QFile>
 #include <QMetaEnum>
@@ -26,6 +28,14 @@ faketreadmill::faketreadmill(bool noWriteResistance, bool noHeartService, bool n
     initDone = false;
     connect(refresh, &QTimer::timeout, this, &faketreadmill::update);
     refresh->start(200ms);
+
+    QTimer::singleShot(5000, this, []() {
+        if (homeform::singleton()) {
+            homeform::singleton()->setToastRequested(
+                QCoreApplication::translate("main", "Fake device (%1) is active. If this was unintentional, disable it in Settings.")
+                    .arg(QCoreApplication::translate("main", "Treadmill")));
+        }
+    });
 }
 
 void faketreadmill::update() {
@@ -36,6 +46,22 @@ void faketreadmill::update() {
     float _watts = watts(settings.value(QZSettings::weight, QZSettings::default_weight).toFloat());
 
     update_metrics(true, _watts);
+
+    // a real treadmill stops the belt while the workout is paused or stopped:
+    // keep the speed to restore it on resume and ignore speed changes until then
+    if (paused) {
+        if (Speed.value() > 0) {
+            speedBeforePause = Speed.value();
+            Speed = 0;
+            emit debug(QStringLiteral("paused, belt stopped"));
+        }
+        requestSpeed = -1;
+    } else if (speedBeforePause > 0) {
+        // the saved value already has the speed gain and offset
+        Speed.setValue(speedBeforePause, false);
+        speedBeforePause = 0;
+        emit debug(QStringLiteral("resumed, speed ") + QString::number(Speed.value()));
+    }
 
     if (requestSpeed != -1) {
         Speed = requestSpeed;
@@ -53,14 +79,17 @@ void faketreadmill::update() {
         requestInclination = -100;
     }
     
-    StepCount = StepCount.value() + 0.5;
+    if (!paused)
+        StepCount = StepCount.value() + 0.5;
 
     _ergTable.collectTreadmillData(Speed.value(), _watts, Inclination.value());
 
     cadenceFromAppleWatch();
 
-    Distance += ((Speed.value() / (double)3600.0) /
-                 ((double)1000.0 / (double)(lastRefreshCharacteristicChanged.msecsTo(now))));
+    // the Apple Watch cadence (iOS) or a speed sensor (Stryd) can set Speed again while paused
+    if (!paused)
+        Distance += ((Speed.value() / (double)3600.0) /
+                     ((double)1000.0 / (double)(lastRefreshCharacteristicChanged.msecsTo(now))));
     lastRefreshCharacteristicChanged = now;
 
     // ******************************************* virtual treadmill init *************************************
@@ -108,7 +137,9 @@ void faketreadmill::update() {
             settings.value(QZSettings::bike_cadence_sensor, QZSettings::default_bike_cadence_sensor).toBool();
         bool ios_peloton_workaround =
             settings.value(QZSettings::ios_peloton_workaround, QZSettings::default_ios_peloton_workaround).toBool();
-        if (ios_peloton_workaround && cadence && h && firstStateChanged) {
+        bool virtual_device_echelon =
+            settings.value(QZSettings::virtual_device_echelon, QZSettings::default_virtual_device_echelon).toBool();
+        if (ios_peloton_workaround && cadence && h && firstStateChanged && !virtual_device_echelon) {
             h->virtualbike_setCadence(currentCrankRevolutions(), lastCrankEventTime());
             h->virtualbike_setHeartRate((uint8_t)metrics_override_heartrate());
         }

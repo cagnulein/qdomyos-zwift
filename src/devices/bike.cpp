@@ -46,6 +46,64 @@ int bike::powerZoneValueToWatts(double zoneValue, double ftp) {
     return qRound(ftp * powerZoneValueToFtpPercentage(zoneValue));
 }
 
+bool bike::targetPowerOverridesExternalApp(qint64 lastAppFrame, qint64 now, bool appErgMode,
+                                           bool autoResistance) {
+    // an app that sends its own target power (ERG) is followed by the tile, so there is nothing to warn about;
+    // the conflict is an app driving slope or resistance while the tile keeps re-sending its power.
+    // With auto resistance off the app's grade and resistance are dropped (changeInclination/changeResistance),
+    // so the tile has nothing to fight.
+    const bool externalControllerActive = lastAppFrame > 0 && now <= lastAppFrame + 2000;
+    return autoResistance && externalControllerActive && !appErgMode;
+}
+
+bool bike::targetPowerReleaseAvailable() {
+    return targetPowerReleaseSupported() && m_targetPowerOverrideActive && autoResistanceEnable &&
+           m_lastAppCommand != AppCommand::None;
+}
+
+void bike::changeResistanceFromApp(resistance_t resistance) {
+    m_lastAppCommand = AppCommand::Resistance;
+    m_lastAppResistance = resistance;
+    // with auto resistance off changeResistance() only records the request, as before
+    if (targetPowerReleaseSupported() && m_targetPowerOverrideActive && autoResistanceEnable) {
+        qDebug() << QStringLiteral("app resistance kept for Return to app, target power tile in control")
+                 << resistance;
+        return;
+    }
+    changeResistance(resistance);
+}
+
+void bike::rememberAppPower(int32_t power) {
+    m_lastAppCommand = AppCommand::Power;
+    m_lastAppPower = power;
+}
+
+bool bike::releaseTargetPowerToApp() {
+    m_targetPowerOverrideActive = false;
+    QSettings settings;
+    if (m_lastAppCommand == AppCommand::Resistance) {
+        qDebug() << QStringLiteral("Return to app: app resistance restored") << m_lastAppResistance;
+        settings.setValue(QZSettings::zwift_erg, false);
+        changeResistance(m_lastAppResistance);
+        return true;
+    }
+    if (m_lastAppCommand == AppCommand::Power) {
+        qDebug() << QStringLiteral("Return to app: app target power restored") << m_lastAppPower;
+        settings.setValue(QZSettings::zwift_erg, true);
+        changePower(m_lastAppPower);
+        return true;
+    }
+    qDebug() << QStringLiteral("Return to app: no app command to restore");
+    return false;
+}
+
+void bike::forgetAppCommand() {
+    if (m_lastAppCommand != AppCommand::None) {
+        qDebug() << QStringLiteral("app disconnected: stored app command dropped");
+    }
+    m_lastAppCommand = AppCommand::None;
+}
+
 virtualbike *bike::VirtualBike() { return dynamic_cast<virtualbike*>(this->VirtualDevice()); }
 
 void bike::changeResistance(resistance_t resistance) {
@@ -58,8 +116,9 @@ void bike::changeResistance(resistance_t resistance) {
     qDebug() << QStringLiteral("bike::changeResistance") << autoResistanceEnable << resistance;
 
     lastRawRequestedResistanceValue = resistance;
+    const double gearModifier = applyGearModifier() ? gearsModifier() : 0.0;
     if (autoResistanceEnable) {
-        double v = (resistance * m_difficult) + gearsModifier();
+        double v = (resistance * m_difficult) + gearModifier;
         if ((double)v > zwift_erg_resistance_up) {
             qDebug() << "zwift_erg_resistance_up filter enabled!";
             v = (resistance_t)zwift_erg_resistance_up;
@@ -70,13 +129,13 @@ void bike::changeResistance(resistance_t resistance) {
         requestResistance = v;
         emit resistanceChanged(requestResistance);
     }
-    RequestedResistance = resistance * m_difficult + gearsModifier();
+    RequestedResistance = resistance * m_difficult + gearModifier;
 }
 
 void bike::changeInclination(double grade, double percentage) {
     qDebug() << QStringLiteral("bike::changeInclination") << autoResistanceEnable << grade << percentage;
     lastRawRequestedInclinationValue = grade;
-    if (autoResistanceEnable) {
+    if (autoResistanceEnable) {        
         requestInclination = grade;
     }
     emit inclinationChanged(grade, percentage);
@@ -93,6 +152,19 @@ uint16_t bike::powerFromResistanceRequest(resistance_t requestResistance) {
 
 void bike::changeRequestedPelotonResistance(int8_t resistance) { RequestedPelotonResistance = resistance; }
 void bike::changeCadence(int16_t cadence) { RequestedCadence = cadence; }
+int32_t bike::powerTargetWithExternalSensorDelta(int32_t target, double referencePower,
+                                                  double externalPower, double maxDifference) {
+    if (target <= 0 || referencePower <= 0 || externalPower <= 0 || maxDifference <= 0 ||
+        !std::isfinite(referencePower) || !std::isfinite(externalPower)) {
+        return target;
+    }
+
+    const double delta = referencePower - externalPower;
+    if (std::abs(delta) >= maxDifference)
+        return target;
+    return static_cast<int32_t>(target + delta);
+}
+
 void bike::changePower(int32_t power) {
 
     RequestedPower = power; // in order to paint in any case the request power on the charts
@@ -110,14 +182,14 @@ void bike::changePower(int32_t power) {
         settings.value(QZSettings::zwift_erg_filter, QZSettings::default_zwift_erg_filter).toDouble();
     double erg_filter_lower =
         settings.value(QZSettings::zwift_erg_filter_down, QZSettings::default_zwift_erg_filter_down).toDouble();
-
+    
     // Apply bike power offset
     int bike_power_offset = settings.value(QZSettings::bike_power_offset, QZSettings::default_bike_power_offset).toInt();
     power += bike_power_offset;
     qDebug() << QStringLiteral("changePower: original power with offset applied: ") + QString::number(power) + QStringLiteral(" (offset: ") + QString::number(bike_power_offset) + QStringLiteral(")");
 
     requestPower = power; // used by some bikes that have ERG mode builtin
-
+    
     // With native ERG plus an external power meter, compensate the systematic
     // difference between the external meter and the trainer's own power reading.
     // Using external-vs-raw bias avoids chasing rider/transient power directly.
@@ -249,11 +321,29 @@ void bike::setGears(double gears) {
     }
     qDebug() << "setGears" << gears;
 
+    virtualbike *virtualBike = VirtualBike();
+    const qint64 lastFtmsFrame = virtualBike ? virtualBike->whenLastFTMSFrameReceived() : 0;
+    const bool externalControllerActive =
+        lastFtmsFrame > 0 && QDateTime::currentMSecsSinceEpoch() <= lastFtmsFrame + 2000;
+    const bool ergModeActive =
+        settings.value(QZSettings::zwift_erg, QZSettings::default_zwift_erg).toBool();
+    if (!externalControllerActive && ergModeActive && RequestedPower.value() > 0 && homeform::singleton()) {
+        if (gears > m_gears) {
+            qDebug() << "Standalone ERG: translating gear up to target power jog";
+            homeform::singleton()->keyboardPlus(QStringLiteral("target_power"));
+            return;
+        } else if (gears < m_gears) {
+            qDebug() << "Standalone ERG: translating gear down to target power jog";
+            homeform::singleton()->keyboardMinus(QStringLiteral("target_power"));
+            return;
+        }
+    }
+
     // Gear boundary handling with smart clamping logic:
     // - If we're trying to set a gear outside valid range AND we're already at a valid gear,
     //   reject the change (normal case: user at gear 1 tries to go to 0.5, should fail)
     // - If we're trying to set a gear outside valid range BUT we're currently below minimum,
-    //   clamp to valid range (startup case: system starts at 0, first gearUp with 0.5 gain
+    //   clamp to valid range (startup case: system starts at 0, first gearUp with 0.5 gain 
     //   goes to 0.5, should be clamped to 1 to allow the system to reach valid state)
     // This prevents the system from getting stuck below minGears due to fractional gains
     // while preserving normal boundary rejection behavior for users at valid gear positions
@@ -316,6 +406,7 @@ void bike::setGears(double gears) {
         homeform::singleton()->updateGearsValue();
     }
 
+    
     if (MyWhooshLink::instance() && MyWhooshLink::instance()->isEnabled() &&
         !qFuzzyCompare(previousGears + 1.0, m_gears + 1.0)) {
         const bool uiAligned = settings.value(QZSettings::zwift_gear_ui_aligned,
@@ -337,7 +428,7 @@ void bike::setGears(double gears) {
     if (settings.value(QZSettings::gears_restore_value, QZSettings::default_gears_restore_value).toBool())
         settings.setValue(QZSettings::gears_current_value, m_gears);
 
-    if (lastRawRequestedResistanceValue != -1) {
+    if (replayResistanceOnGearChange() && lastRawRequestedResistanceValue != -1) {
         changeResistance(lastRawRequestedResistanceValue);
     }
 }
@@ -385,7 +476,7 @@ void bike::clearStats() {
     WattKg.clear(false);
     for(int i=0; i<maxHeartZone(); i++) {
         hrZonesSeconds[i].clear(false);
-    }
+    }    
 }
 
 void bike::setPaused(bool p) {
@@ -412,7 +503,7 @@ void bike::setPaused(bool p) {
     WattKg.setPaused(p);
     for(int i=0; i<maxHeartZone(); i++) {
         hrZonesSeconds[i].setPaused(p);
-    }
+    }    
 }
 
 void bike::setLap() {
@@ -439,13 +530,14 @@ void bike::setLap() {
     Resistance.setLap(false);
     for(int i=0; i<maxHeartZone(); i++) {
         hrZonesSeconds[i].setLap(false);
-    }
+    }    
 }
 
 int bike::metricValueForSetting(const QString &setting) {
     if (!setting.compare(QStringLiteral("Heart Rate"))) {
         return qRound(currentHeart().value());
     } else if (!setting.compare(QStringLiteral("Speed"))) {
+
         return qRound(currentSpeed().value());
     } else if (!setting.compare(QStringLiteral("Inclination"))) {
 
@@ -719,10 +811,13 @@ void bike::updateSlopeTargetPower(bool force) {
         return;
     }
 
-    // Apply gear offset to grade (0.5 scaling factor)
-    double grade = m_currentSlopePercent + (gearsModifier() / 2.0);
+    // Apply virtual gear offset to grade (0.5 scaling factor). Physical
+    // gearboxes already apply their ratio mechanically and must not be
+    // counted a second time in the software physics model.
+    const double gearModifier = applyGearModifier() ? gearsModifier() : 0.0;
+    double grade = m_currentSlopePercent + (gearModifier / 2.0);
 
-    // Get current speed (with fallback to cadence-based estimation)
+    // Get current speed for slope calculations with fallback to cadence-based estimation
     double speedKmh = getCurrentSpeedForSlope();
 
     // Compute required power using physics model
