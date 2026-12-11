@@ -4666,8 +4666,12 @@ Do you want to do it now?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Do you want to upload the workout to Strava?</source>
-        <translation type="unfinished"></translation>
+        <source>Upload workout?</source>
+        <translation>上傳訓練紀錄？</translation>
+    </message>
+    <message>
+        <source>Upload</source>
+        <translation>上傳</translation>
     </message>
     <message>
         <source>Garmin Workout Planned</source>
@@ -7499,8 +7503,12 @@ Please enter it below:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Strava Upload:</source>
-        <translation type="unfinished"></translation>
+        <source>Workout Upload:</source>
+        <translation>訓練上傳:</translation>
+    </message>
+    <message>
+        <source>Request lets you choose where to upload each workout. Disabled only turns off Strava uploads.</source>
+        <translation>開啟詢問後，每次訓練都可選擇上傳目標。停用僅適用於 Strava。</translation>
     </message>
     <message>
         <source>Suffix activity:</source>

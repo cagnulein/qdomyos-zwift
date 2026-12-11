@@ -4666,8 +4666,12 @@ Do you want to do it now?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Do you want to upload the workout to Strava?</source>
-        <translation type="unfinished"></translation>
+        <source>Upload workout?</source>
+        <translation>Vols pujar l’entrenament?</translation>
+    </message>
+    <message>
+        <source>Upload</source>
+        <translation>Puja</translation>
     </message>
     <message>
         <source>Garmin Workout Planned</source>
@@ -7499,8 +7503,12 @@ Please enter it below:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Strava Upload:</source>
-        <translation type="unfinished"></translation>
+        <source>Workout Upload:</source>
+        <translation>Pujada dels entrenaments:</translation>
+    </message>
+    <message>
+        <source>Request lets you choose where to upload each workout. Disabled only turns off Strava uploads.</source>
+        <translation>Si es demana confirmació, pots triar les destinacions de cada entrenament. La desactivació només afecta Strava.</translation>
     </message>
     <message>
         <source>Suffix activity:</source>

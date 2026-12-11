@@ -4666,8 +4666,12 @@ Do you want to do it now?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Do you want to upload the workout to Strava?</source>
-        <translation type="unfinished"></translation>
+        <source>Upload workout?</source>
+        <translation>อัปโหลดการออกกำลังกายไหม</translation>
+    </message>
+    <message>
+        <source>Upload</source>
+        <translation>อัปโหลด</translation>
     </message>
     <message>
         <source>Garmin Workout Planned</source>
@@ -7499,8 +7503,12 @@ Please enter it below:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Strava Upload:</source>
-        <translation type="unfinished"></translation>
+        <source>Workout Upload:</source>
+        <translation>การอัปโหลดการออกกำลังกาย:</translation>
+    </message>
+    <message>
+        <source>Request lets you choose where to upload each workout. Disabled only turns off Strava uploads.</source>
+        <translation>เมื่อขอให้ยืนยัน คุณจะเลือกปลายทางได้ในแต่ละครั้ง การปิดใช้งานมีผลกับ Strava เท่านั้น</translation>
     </message>
     <message>
         <source>Suffix activity:</source>

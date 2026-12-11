@@ -4767,8 +4767,12 @@ Deseja fazer agora?</translation>
         <translation>Strava</translation>
     </message>
     <message>
-        <source>Do you want to upload the workout to Strava?</source>
-        <translation>Deseja enviar o treino para o Strava?</translation>
+        <source>Upload workout?</source>
+        <translation>Carregar o treino?</translation>
+    </message>
+    <message>
+        <source>Upload</source>
+        <translation>Carregar</translation>
     </message>
     <message>
         <source>Garmin Workout Planned</source>
@@ -8138,8 +8142,12 @@ Insira-o abaixo:</translation>
         <translation>Strava</translation>
     </message>
     <message>
-        <source>Strava Upload:</source>
-        <translation>Upload do Strava:</translation>
+        <source>Workout Upload:</source>
+        <translation>Carregamento de treinos:</translation>
+    </message>
+    <message>
+        <source>Request lets you choose where to upload each workout. Disabled only turns off Strava uploads.</source>
+        <translation>Com confirmação, podes escolher os destinos de cada treino. A desativação só se aplica ao Strava.</translation>
     </message>
     <message>
         <source>Always</source>

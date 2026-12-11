@@ -4743,8 +4743,12 @@ Do you want to do it now?</source>
         <translation>Strava</translation>
     </message>
     <message>
-        <source>Do you want to upload the workout to Strava?</source>
-        <translation>운동을 Strava에 업로드하시겠습니까?</translation>
+        <source>Upload workout?</source>
+        <translation>운동을 업로드할까요?</translation>
+    </message>
+    <message>
+        <source>Upload</source>
+        <translation>업로드</translation>
     </message>
     <message>
         <source>Garmin Workout Planned</source>
@@ -7773,8 +7777,12 @@ Please enter it below:</source>
         <translation>Strava</translation>
     </message>
     <message>
-        <source>Strava Upload:</source>
-        <translation>Strava 업로드:</translation>
+        <source>Workout Upload:</source>
+        <translation>운동 업로드:</translation>
+    </message>
+    <message>
+        <source>Request lets you choose where to upload each workout. Disabled only turns off Strava uploads.</source>
+        <translation>확인 요청 시 운동마다 업로드할 서비스를 선택할 수 있습니다. 비활성화는 Strava에만 적용됩니다.</translation>
     </message>
     <message>
         <source>Suffix activity:</source>

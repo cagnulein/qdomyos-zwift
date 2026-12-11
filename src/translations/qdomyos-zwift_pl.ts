@@ -4743,8 +4743,12 @@ Uruchomić ją ponownie teraz?</translation>
         <translation>Strava</translation>
     </message>
     <message>
-        <source>Do you want to upload the workout to Strava?</source>
-        <translation>Przesłać trening do serwisu Strava?</translation>
+        <source>Upload workout?</source>
+        <translation>Przesłać trening?</translation>
+    </message>
+    <message>
+        <source>Upload</source>
+        <translation>Prześlij</translation>
     </message>
     <message>
         <source>Garmin Workout Planned</source>
@@ -7773,8 +7777,12 @@ Wprowadź go poniżej:</translation>
         <translation>Strava</translation>
     </message>
     <message>
-        <source>Strava Upload:</source>
-        <translation>Przesyłanie do serwisu Strava:</translation>
+        <source>Workout Upload:</source>
+        <translation>Przesyłanie treningów:</translation>
+    </message>
+    <message>
+        <source>Request lets you choose where to upload each workout. Disabled only turns off Strava uploads.</source>
+        <translation>Przy potwierdzaniu wybierasz miejsca docelowe dla każdego treningu. Wyłączenie dotyczy tylko serwisu Strava.</translation>
     </message>
     <message>
         <source>Suffix activity:</source>

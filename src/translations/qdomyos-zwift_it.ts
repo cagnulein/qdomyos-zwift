@@ -4775,8 +4775,12 @@ Vuoi farlo ora?</translation>
         <translation>Strava</translation>
     </message>
     <message>
-        <source>Do you want to upload the workout to Strava?</source>
-        <translation>Vuoi caricare l&apos;allenamento su Strava?</translation>
+        <source>Upload workout?</source>
+        <translation>Caricare l’allenamento?</translation>
+    </message>
+    <message>
+        <source>Upload</source>
+        <translation>Carica</translation>
     </message>
     <message>
         <source>Workout found:
@@ -8386,8 +8390,12 @@ NOTE IMPORTANTI:
         <translation>Strava</translation>
     </message>
     <message>
-        <source>Strava Upload:</source>
-        <translation>Strava Caricamento:</translation>
+        <source>Workout Upload:</source>
+        <translation>Caricamento allenamento:</translation>
+    </message>
+    <message>
+        <source>Request lets you choose where to upload each workout. Disabled only turns off Strava uploads.</source>
+        <translation>Con «Su richiesta» scegli dove caricare ogni allenamento. «Disattivato» blocca solo i caricamenti su Strava.</translation>
     </message>
     <message>
         <source>Suffix activity:</source>

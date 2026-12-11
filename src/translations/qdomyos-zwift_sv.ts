@@ -4727,8 +4727,12 @@ Vill du göra det nu?</translation>
         <translation>Strava</translation>
     </message>
     <message>
-        <source>Do you want to upload the workout to Strava?</source>
-        <translation>Vill du ladda upp träningspasset till Strava?</translation>
+        <source>Upload workout?</source>
+        <translation>Ladda upp passet?</translation>
+    </message>
+    <message>
+        <source>Upload</source>
+        <translation>Ladda upp</translation>
     </message>
     <message>
         <source>Garmin Workout Planned</source>
@@ -7725,8 +7729,12 @@ Ange den nedan:</translation>
         <translation>Strava</translation>
     </message>
     <message>
-        <source>Strava Upload:</source>
-        <translation>Strava-uppladdning:</translation>
+        <source>Workout Upload:</source>
+        <translation>Uppladdning av pass:</translation>
+    </message>
+    <message>
+        <source>Request lets you choose where to upload each workout. Disabled only turns off Strava uploads.</source>
+        <translation>Med bekräftelse väljer du vart varje pass laddas upp. Avstängningen gäller bara Strava.</translation>
     </message>
     <message>
         <source>Suffix activity:</source>

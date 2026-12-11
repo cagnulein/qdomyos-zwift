@@ -17006,7 +17006,7 @@ import AndroidStatusBar 1.0
                     RowLayout {
                         spacing: 10
                         Label {
-                            text: qsTr("Strava Upload:")
+                            text: qsTr("Workout Upload:")
                             wrapMode: window.labelWrap
                             Layout.fillWidth: true
                         }
@@ -17028,6 +17028,12 @@ import AndroidStatusBar 1.0
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.strava_upload_mode = stravaUploadMode.value; toast.show(qsTr("Setting saved!")); }
                         }
+                    }
+
+                    Label {
+                        Layout.fillWidth: true
+                        wrapMode: Text.Wrap
+                        text: qsTr("Request lets you choose where to upload each workout. Disabled only turns off Strava uploads.")
                     }
 
                     UiSettingsRow {

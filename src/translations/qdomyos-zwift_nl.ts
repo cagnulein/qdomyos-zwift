@@ -4743,8 +4743,12 @@ Wil je dat nu doen?</translation>
         <translation>Strava</translation>
     </message>
     <message>
-        <source>Do you want to upload the workout to Strava?</source>
-        <translation>Training naar Strava uploaden?</translation>
+        <source>Upload workout?</source>
+        <translation>Training uploaden?</translation>
+    </message>
+    <message>
+        <source>Upload</source>
+        <translation>Uploaden</translation>
     </message>
     <message>
         <source>Garmin Workout Planned</source>
@@ -7773,8 +7777,12 @@ Voer de code hieronder in:</translation>
         <translation>Strava</translation>
     </message>
     <message>
-        <source>Strava Upload:</source>
-        <translation>Uploaden naar Strava:</translation>
+        <source>Workout Upload:</source>
+        <translation>Training uploaden:</translation>
+    </message>
+    <message>
+        <source>Request lets you choose where to upload each workout. Disabled only turns off Strava uploads.</source>
+        <translation>Bij een bevestigingsvraag kies je per training de bestemmingen. Uitschakelen geldt alleen voor Strava.</translation>
     </message>
     <message>
         <source>Suffix activity:</source>

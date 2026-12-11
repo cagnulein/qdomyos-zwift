@@ -4727,8 +4727,12 @@ Vil du gøre det nu?</translation>
         <translation>Strava</translation>
     </message>
     <message>
-        <source>Do you want to upload the workout to Strava?</source>
-        <translation>Vil du uploade træningspasset til Strava?</translation>
+        <source>Upload workout?</source>
+        <translation>Upload træning?</translation>
+    </message>
+    <message>
+        <source>Upload</source>
+        <translation>Upload</translation>
     </message>
     <message>
         <source>Garmin Workout Planned</source>
@@ -7725,8 +7729,12 @@ Indtast den herunder:</translation>
         <translation>Strava</translation>
     </message>
     <message>
-        <source>Strava Upload:</source>
-        <translation>Strava-upload:</translation>
+        <source>Workout Upload:</source>
+        <translation>Upload af træning:</translation>
+    </message>
+    <message>
+        <source>Request lets you choose where to upload each workout. Disabled only turns off Strava uploads.</source>
+        <translation>Med bekræftelse vælger du destinationer for hver træning. Deaktivering gælder kun Strava.</translation>
     </message>
     <message>
         <source>Suffix activity:</source>

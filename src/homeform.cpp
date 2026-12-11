@@ -1096,7 +1096,6 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
     if (QObject *ui = stack->property("ui").value<QObject *>())
         innerTemplateManager->followWebTheme(ui);
     QObject::connect(stack, SIGNAL(openFloatingWindowBrowser()), this, SLOT(openFloatingWindowBrowser()));
-    QObject::connect(stack, SIGNAL(strava_upload_file_prepare()), this, SLOT(strava_upload_file_prepare()));
     QObject::connect(stack, SIGNAL(intervalsicu_connect_clicked()), this, SLOT(intervalsicu_connect_clicked()));
     QObject::connect(stack, SIGNAL(intervalsicu_upload_file_prepare()), this, SLOT(intervalsicu_upload_file_prepare()));
     QObject::connect(stack, SIGNAL(intervalsicu_download_todays_workout_clicked()), this, SLOT(intervalsicu_download_todays_workout_clicked()));
@@ -11417,18 +11416,22 @@ void homeform::fit_save_clicked() {
             }
         }
 
-        if (!settings.value(QZSettings::strava_accesstoken, QZSettings::default_strava_accesstoken)
-                 .toString()
-                 .isEmpty()) {
-
-            QString mode = settings.value(QZSettings::strava_upload_mode, QZSettings::default_strava_upload_mode).toString();
-            if(mode.startsWith("Always")) { // always
-                strava_upload_file_prepare();
-            } else if(mode.startsWith("Request")) {
-                setStravaUploadRequested(true);
-                emit stravaUploadRequestedChanged(true);
+        pendingWorkoutUpload.clear();
+        const QString mode = settings.value(QZSettings::strava_upload_mode, QZSettings::default_strava_upload_mode).toString();
+        if (mode.startsWith(QStringLiteral("Request"))) {
+            const bool strava = isStravaLoggedIn();
+            const bool garmin = isGarminUploadConfigured();
+            const bool intervals = isIntervalsICUUploadConfigured();
+            if (strava || garmin || intervals) {
+                pendingWorkoutUpload = filename;
+                emit workoutUploadRequested(strava, garmin, intervals);
             }
+            return;
         }
+
+        // Disabled historically applies only to Strava.
+        if (mode.startsWith(QStringLiteral("Always")) && isStravaLoggedIn())
+            strava_upload_file_prepare();
 
         // Garmin Connect upload (if enabled)
         bool garmin_enabled = settings.value(QZSettings::garmin_upload_enabled, QZSettings::default_garmin_upload_enabled).toBool();
@@ -11446,6 +11449,21 @@ void homeform::fit_save_clicked() {
             }
         }
     }
+}
+
+void homeform::answerWorkoutUpload(bool strava, bool garmin, bool intervals) {
+    if (pendingWorkoutUpload.isEmpty() || pendingWorkoutUpload != lastFitFileSaved)
+        return;
+
+    // Consume this answer before any uploader can enter a nested event loop.
+    const QString file = pendingWorkoutUpload;
+    pendingWorkoutUpload.clear();
+    if (strava && isStravaLoggedIn())
+        strava_upload_file_prepare();
+    if (intervals && file == lastFitFileSaved && isIntervalsICUUploadConfigured())
+        intervalsicu_upload_file_prepare();
+    if (garmin && file == lastFitFileSaved && isGarminUploadConfigured())
+        garmin_upload_file_prepare();
 }
 
 void homeform::strava_upload_file_prepare() {
@@ -12879,7 +12897,8 @@ void homeform::clearWebViewCache() {
 }
 
 void homeform::garmin_upload_file_prepare() {
-    qDebug() << "Garmin upload file prepare" << lastFitFileSaved;
+    const QString file = lastFitFileSaved;
+    qDebug() << "Garmin upload file prepare" << file;
 
     QSettings settings;
     bool uploadEnabled = settings.value(QZSettings::garmin_upload_enabled, QZSettings::default_garmin_upload_enabled).toBool();
@@ -12916,10 +12935,10 @@ void homeform::garmin_upload_file_prepare() {
     }
 
     // Upload to Garmin Connect using new uploadFitFile method
-    qDebug() << "Garmin: Starting upload of" << lastFitFileSaved;
+    qDebug() << "Garmin: Starting upload of" << file;
     setToastRequested(QObject::tr("Uploading to Garmin Connect..."));
 
-    bool success = garminConnect->uploadFitFile(lastFitFileSaved);
+    bool success = garminConnect->uploadFitFile(file);
     if (success) {
         qDebug() << "Garmin: Upload successful";
         setToastRequested(QObject::tr("Garmin: Upload successful!"));

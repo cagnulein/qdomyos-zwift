@@ -4727,8 +4727,12 @@ Szeretné most újraindítani?</translation>
         <translation>Strava</translation>
     </message>
     <message>
-        <source>Do you want to upload the workout to Strava?</source>
-        <translation>Szeretné feltölteni az edzést a Stravára?</translation>
+        <source>Upload workout?</source>
+        <translation>Feltöltöd az edzést?</translation>
+    </message>
+    <message>
+        <source>Upload</source>
+        <translation>Feltöltés</translation>
     </message>
     <message>
         <source>Garmin Workout Planned</source>
@@ -7725,8 +7729,12 @@ Please enter it below:</source>
         <translation>Strava</translation>
     </message>
     <message>
-        <source>Strava Upload:</source>
-        <translation>Strava-feltöltés:</translation>
+        <source>Workout Upload:</source>
+        <translation>Edzések feltöltése:</translation>
+    </message>
+    <message>
+        <source>Request lets you choose where to upload each workout. Disabled only turns off Strava uploads.</source>
+        <translation>Megerősítéskor edzésenként kiválaszthatod a célokat. A letiltás csak a Stravára vonatkozik.</translation>
     </message>
     <message>
         <source>Suffix activity:</source>

@@ -214,7 +214,6 @@ ApplicationWindow {
     // the theme of the floating window changed (ui.floatingTheme): homeform opens an open window again
     signal floatingRestyle()
     signal openFloatingWindowBrowser();
-    signal strava_upload_file_prepare();
 
     property bool lockTiles: false
     // The support button "?" (SupportHelpButton) is in the bottom right corner of the home page
@@ -1461,14 +1460,82 @@ ApplicationWindow {
         function onFitshowRowerQuestionRequested() { popupFitshowRowerQuestion.visible = true; }
     }
 
-    UiMessageDialog {
-        text: qsTr("Strava")
-        informativeText: qsTr("Do you want to upload the workout to Strava?")
-        buttons: (MessageDialog.Yes | MessageDialog.No)
-        onYesClicked: {strava_upload_file_prepare(); rootItem.stravaUploadRequested = false;}
-        onNoClicked: {rootItem.stravaUploadRequested = false;}
-        backAnswersNo: window.ui.modern
-        visible: rootItem.stravaUploadRequested
+    UiPopup {
+        id: uploadDialog
+        Material.theme: window.ui.dark ? Material.Dark : Material.Light
+        parent: Overlay.overlay
+        modal: true
+        focus: true
+        closePolicy: Popup.CloseOnEscape
+        modernRadius: 28
+        width: Math.min(parent.width - 32, 400)
+        height: Math.min(choices.implicitHeight + 2 * padding, parent.height - 32)
+        x: Math.round((parent.width - width) / 2)
+        y: Math.round((parent.height - height) / 2)
+        padding: 16
+        property bool answered: false
+
+        Connections {
+            target: rootItem
+            function onWorkoutUploadRequested(strava, garmin, intervals) {
+                uploadDialog.answered = false
+                stravaChoice.visible = stravaChoice.checked = strava
+                garminChoice.visible = garminChoice.checked = garmin
+                intervalsChoice.visible = intervalsChoice.checked = intervals
+                uploadDialog.open()
+            }
+        }
+
+        function answer(upload) {
+            if (answered) return
+            answered = true
+            close()
+            rootItem.answerWorkoutUpload(upload && stravaChoice.checked,
+                                         upload && garminChoice.checked,
+                                         upload && intervalsChoice.checked)
+        }
+        onAboutToHide: {
+            if (!answered) {
+                answered = true
+                rootItem.answerWorkoutUpload(false, false, false)
+            }
+        }
+
+        contentItem: Flickable {
+            clip: true
+            contentHeight: choices.implicitHeight
+            boundsBehavior: Flickable.StopAtBounds
+            Column {
+                id: choices
+                width: parent.width
+                Label {
+                    width: parent.width
+                    text: qsTr("Upload workout?")
+                    font.pixelSize: window.ui.fontTitle
+                    font.weight: Font.DemiBold
+                    wrapMode: Text.Wrap
+                }
+                CheckBox { id: stravaChoice; width: parent.width; text: "Strava" }
+                CheckBox { id: garminChoice; width: parent.width; text: "Garmin Connect" }
+                CheckBox { id: intervalsChoice; width: parent.width; text: "Intervals.icu" }
+                Flow {
+                    width: parent.width
+                    spacing: 8
+                    layoutDirection: Qt.RightToLeft
+                    UiButton {
+                        text: qsTr("Upload")
+                        highlighted: true
+                        enabled: stravaChoice.checked || garminChoice.checked || intervalsChoice.checked
+                        onClicked: uploadDialog.answer(true)
+                    }
+                    UiButton {
+                        text: qsTr("Skip")
+                        flat: true
+                        onClicked: uploadDialog.answer(false)
+                    }
+                }
+            }
+        }
     }
 
     UiMessageDialog {
