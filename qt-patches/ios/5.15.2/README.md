@@ -28,6 +28,7 @@ git apply -p1 qt-patches/ios/5.15.2/qtbase-qz-a11y-dialog-focus.patch
 git apply -p1 qt-patches/ios/5.15.2/qtbase-qz-a11y-native-subviews.patch
 git apply -p1 qt-patches/ios/5.15.2/qtbase-qz-a11y-password-value.patch
 git apply -p1 qt-patches/ios/5.15.2/qtbase-5c4766ce2d-a11y-more-traits.patch
+git apply -p1 qt-patches/ios/5.15.2/qtbase-qz-a11y-not-enabled.patch
 ```
 
 - `743f4c7ca3` (QTBUG-93494): an editable text field has the text field traits
@@ -73,6 +74,11 @@ git apply -p1 qt-patches/ios/5.15.2/qtbase-5c4766ce2d-a11y-more-traits.patch
   6.7.1 and 6.5.6 LTS by cherry-picks).
 - `5c4766ce2d` (Qt 5.15 branch): VoiceOver gets more accessibility traits
   (Selected, Header, Image, Link and StaticText).
+- `qtbase-qz-a11y-not-enabled.patch` is a QDomyos-Zwift change: a disabled
+  Qt Quick item gets the NotEnabled trait, so VoiceOver reads it as "dimmed".
+  Qt Quick 5.15 does not set the disabled state of an item; Qt 6 does since
+  qtdeclarative `20fd2902a6`, so the patch reads the `enabled` property of the
+  object instead.
 
 Build the plugin with `tools/build_qios_uiscene.sh`. Set `BUILD_CONFIG=debug`
 to create the debug variant. The script defaults to the local Qt 5.15.2 iOS
