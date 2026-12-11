@@ -9,15 +9,18 @@ The source patch is based on Qt's UIScene work in commit
 `76ebf51bc08f6af624a8540e7af88b9129b22ae1`.
 
 The patches and their order are listed in `series`: the UIScene patch first,
-then the VoiceOver fixes below. The device archives and the simulator Qt built
-in CI both use this list, so a new patch is added there. Apply them from the Qt
-base source root:
+then the VoiceOver fixes below. The device `libqios` archives are built from
+this list, and the simulator Qt built in CI will use it too, so a new patch is
+added there. Apply them from the Qt base source root (the loop stops with an
+error at the first patch that fails):
 
 ```sh
-while read -r p; do
+(
+while read -r p || [ -n "$p" ]; do
   case "$p" in ''|'#'*) continue ;; esac
-  git apply -p1 "qt-patches/ios/5.15.2/$p" || { echo "failed: $p" >&2; break; }
+  git apply -p1 "qt-patches/ios/5.15.2/$p" || { echo "failed: $p" >&2; exit 1; }
 done < qt-patches/ios/5.15.2/series
+)
 ```
 
 The VoiceOver fixes (`qtbase-<hash>-…` is a Qt commit backported to 5.15.2,

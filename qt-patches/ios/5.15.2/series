@@ -1,6 +1,6 @@
 # Patches for qtbase 5.15.2, applied in this order from the qtbase source root
-# with `git apply -p1` (see README.md). The device archives under binary/ and
-# the simulator Qt built in CI both use this list.
+# with `git apply -p1` (see README.md). The libqios archives under binary/ are
+# built from this list; the simulator Qt built in CI will use it too.
 qios-uiscene.patch
 qtbase-743f4c7ca3-a11y-editable-text-traits.patch
 qtbase-c5d381a592-a11y-text-last-character.patch
