@@ -2,6 +2,8 @@
 
 #include "Tools/testsettings.h"
 #include "devices/bluetooth.h"
+#include "devices/ftmsbike/ftmsbike.h"
+#include "devices/renphobike/renphobike.h"
 #include "devices/trxappgateusbbike/trxappgateusbbike.h"
 #include "devices/trxappgateusbelliptical/trxappgateusbelliptical.h"
 #include "devices/trxappgateusbtreadmill/trxappgateusbtreadmill.h"
@@ -17,12 +19,18 @@ namespace {
 const QStringList iconsoleNames = {QStringLiteral("TOORX-1234"), QStringLiteral("I-CONSOLE+0023"),
                                    QStringLiteral("iConsole+0001")};
 
-enum class Route { Treadmill, Bike, Elliptical };
+enum class Route { Treadmill, Bike, Elliptical, FtmsBike, RenphoBike, NoIConsoleDriver };
 
-void routeWith(TestSettings &testSettings, bool toorxBike, bool iconsoleElliptical, const QString &name,
-               Route expected) {
-    testSettings.qsettings.setValue(QZSettings::toorx_bike, toorxBike);
-    testSettings.qsettings.setValue(QZSettings::iconsole_elliptical, iconsoleElliptical);
+// the settings the bar opens or names; one of them on (or none), the others off. A function, not a list of this
+// file: the keys are statics of qzsettings.cpp, set up in an order the linker chooses
+QStringList routeSettings() {
+    return {QZSettings::toorx_bike, QZSettings::jll_IC400_bike, QZSettings::iconsole_elliptical,
+            QZSettings::toorx_ftms};
+}
+
+void routeWith(TestSettings &testSettings, const QString &setting, const QString &name, Route expected) {
+    for (const QString &key : routeSettings())
+        testSettings.qsettings.setValue(key, key == setting);
 
     discoveryoptions options;
     options.startDiscovery = false;
@@ -32,15 +40,17 @@ void routeWith(TestSettings &testSettings, bool toorxBike, bool iconsoleElliptic
     bluetooth bluetoothDevice(options);
     bluetoothDevice.homeformLoaded = true;
     bluetoothDevice.deviceDiscovered(deviceInfo);
-    ASSERT_NE(bluetoothDevice.device(), nullptr) << qPrintable(name);
-    EXPECT_EQ(dynamic_cast<trxappgateusbtreadmill *>(bluetoothDevice.device()) != nullptr,
-              expected == Route::Treadmill)
-        << qPrintable(name);
-    EXPECT_EQ(dynamic_cast<trxappgateusbbike *>(bluetoothDevice.device()) != nullptr, expected == Route::Bike)
-        << qPrintable(name);
-    EXPECT_EQ(dynamic_cast<trxappgateusbelliptical *>(bluetoothDevice.device()) != nullptr,
-              expected == Route::Elliptical)
-        << qPrintable(name);
+    bluetoothdevice *device = bluetoothDevice.device();
+    const QString what = name + QStringLiteral(" with ") + (setting.isEmpty() ? QStringLiteral("none") : setting);
+    if (expected != Route::NoIConsoleDriver)
+        ASSERT_NE(device, nullptr) << qPrintable(what);
+    EXPECT_EQ(dynamic_cast<trxappgateusbtreadmill *>(device) != nullptr, expected == Route::Treadmill)
+        << qPrintable(what);
+    EXPECT_EQ(dynamic_cast<trxappgateusbbike *>(device) != nullptr, expected == Route::Bike) << qPrintable(what);
+    EXPECT_EQ(dynamic_cast<trxappgateusbelliptical *>(device) != nullptr, expected == Route::Elliptical)
+        << qPrintable(what);
+    EXPECT_EQ(dynamic_cast<ftmsbike *>(device) != nullptr, expected == Route::FtmsBike) << qPrintable(what);
+    EXPECT_EQ(dynamic_cast<renphobike *>(device) != nullptr, expected == Route::RenphoBike) << qPrintable(what);
     bluetoothDevice.restart();
 }
 
@@ -67,12 +77,19 @@ TEST(IConsoleTypeHint, RoutingByTheSettings) {
 
     for (const QString &name : iconsoleNames) {
         // no setting: a treadmill, as before
-        routeWith(testSettings, false, false, name, Route::Treadmill);
+        routeWith(testSettings, QString(), name, Route::Treadmill);
         // the Bike button opens Toorx/iConsole Bike
-        routeWith(testSettings, true, false, name, Route::Bike);
+        routeWith(testSettings, QZSettings::toorx_bike, name, Route::Bike);
+        // the bar of meter C8 opens JLL IC400 Bike: the same iConsole bike
+        routeWith(testSettings, QZSettings::jll_IC400_bike, name, Route::Bike);
         // the Elliptical button opens iConsole Elliptical: ICONSOLE+ didn't reach the elliptical before
-        routeWith(testSettings, false, true, name, Route::Elliptical);
+        routeWith(testSettings, QZSettings::iconsole_elliptical, name, Route::Elliptical);
     }
+    // the tip "Toorx FTMS Bike": an FTMS bike for TOORX and ICONSOLE+ ...
+    routeWith(testSettings, QZSettings::toorx_ftms, QStringLiteral("TOORX-1234"), Route::RenphoBike);
+    routeWith(testSettings, QZSettings::toorx_ftms, QStringLiteral("iConsole+0001"), Route::FtmsBike);
+    // ... none for I-CONSOLE+, so its bar doesn't name it (consoleTypeHintOffersFtms)
+    routeWith(testSettings, QZSettings::toorx_ftms, QStringLiteral("I-CONSOLE+0023"), Route::NoIConsoleDriver);
 
     testSettings.deactivate();
 }

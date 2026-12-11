@@ -2331,7 +2331,6 @@ ApplicationWindow {
         }
     }
 
-    // Drawer entries, shared by the classic and the modern drawer
     // The settings opened at one setting, by its key (settings-catalog.json), as a search result opens it
     // (the settings page already on top: only the jump, not a second page)
     function openSetting(key) {
@@ -2344,6 +2343,7 @@ ApplicationWindow {
             stackView.currentItem.openSetting(key)
     }
 
+    // Drawer entries, shared by the classic and the modern drawer
     function drawerAction(key) {
         switch (key) {
         case "profile":

@@ -335,6 +335,7 @@ import AndroidStatusBar 1.0
             // A setting the index does not place on any page (a page or the whole index could not
             // be read): the results stay, the tap says why
             if (!where) {
+                jumpFromOutside = false
                 toast.show(qsTr("This setting was not found on the settings pages"))
                 return
             }
@@ -359,7 +360,8 @@ import AndroidStatusBar 1.0
             settingsSearchActive = false
             settingsSearchPending = false
             dropTextFocus()
-            searchReturn = kept
+            searchReturn = jumpFromOutside ? null : kept
+            jumpFromOutside = false
 
             var container = page.contentItem
             var switchedOff = null
@@ -413,9 +415,9 @@ import AndroidStatusBar 1.0
             if (!target && findItem(container, named)) {
                 for (var k = 0; k < opened.length; k++)
                     opened[k].isOpen = false
-                if (searchReturn.viaPush)
+                if (kept.viaPush)
                     stackView.pop()
-                else
+                else if (searchReturn)
                     restoreSearch()
                 toast.show(qsTr("Hidden on its page with the current settings"))
                 return
@@ -709,7 +711,10 @@ import AndroidStatusBar 1.0
         // Opened from outside (the hint that an iConsole console is a bike or an elliptical): one setting by its
         // key, as a search result opens it. The catalog comes in the background: the key waits for it
         property string pendingSettingKey: ""
+        // The jump on its way came from outside, not from a search: back leaves the page, no search to bring up
+        property bool jumpFromOutside: false
         function openSetting(key) {
+            jumpFromOutside = true
             if (!settingsCatalogLoaded) {
                 pendingSettingKey = key
                 loadSettingsCatalog()
@@ -722,6 +727,7 @@ import AndroidStatusBar 1.0
                     return
                 }
             }
+            jumpFromOutside = false
             toast.show(qsTr("This setting was not found on the settings pages"))
         }
 
@@ -873,6 +879,11 @@ import AndroidStatusBar 1.0
                         pendingSettingKey = ""
                         openSetting(key)
                     }
+                } else if (pendingSettingKey.length > 0) {
+                    // No catalog, no place of the setting: said, not a page opened at its top in silence
+                    pendingSettingKey = ""
+                    jumpFromOutside = false
+                    toast.show(qsTr("This setting was not found on the settings pages"))
                 }
             }
             xhr.send()
