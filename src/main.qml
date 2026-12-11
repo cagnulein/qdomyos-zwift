@@ -1460,6 +1460,7 @@ ApplicationWindow {
         function onFitshowRowerQuestionRequested() { popupFitshowRowerQuestion.visible = true; }
     }
 
+    readonly property alias workoutUploadDialog: uploadDialog
     UiPopup {
         id: uploadDialog
         Material.theme: window.ui.dark ? Material.Dark : Material.Light

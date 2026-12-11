@@ -75,9 +75,14 @@ def run(ui, case):
         return visible(dismiss)
 
     wait_for(question, "upload question", 30)
+    def checked():
+        return {node.get("content-desc") for node in ui.tree().iter("node")
+                if node.get("checked") == "true" and node.get("content-desc") in
+                ("Strava", "Garmin Connect", "Intervals.icu")}
+
     if candidate:
-        for label in ("Strava", "Garmin Connect", "Intervals.icu", "Upload"):
-            assert visible(label), label
+        assert checked() == {"Strava", "Garmin Connect", "Intervals.icu"}
+        assert visible("Upload")
     else:
         assert visible("Yes") and not visible("Skip")
     ui.shot("question")
@@ -86,13 +91,20 @@ def run(ui, case):
     if candidate and case[1] == "garmin":
         tap("Strava")
         tap("Intervals.icu")
+        assert checked() == {"Garmin Connect"}
     if case[1] == "garmin":
         ui.shot("selection")
     if candidate and case[1] == "garmin":
         tap("Upload")
+    elif not candidate and case[0] == "modern":
+        # The baseline WebView covers the old QML question. Back answers No.
+        shell("input", "keyevent", "KEYCODE_BACK")
     else:
         tap(dismiss)
-    wait_for(lambda: not visible(dismiss), "question closed")
+    wait_for(lambda: not visible(dismiss), "question closed", 15)
+    if candidate:
+        wait_for(lambda: any(n.get("class") == "android.webkit.WebView"
+                             for n in ui.tree().iter("node")), "workout summary", 20)
     time.sleep(3)
     after = uploads()
     expected = [0, 1, 0] if candidate and case[1] == "garmin" else before

@@ -10,10 +10,10 @@ jobs:
     uses: ./.github/workflows/ui-comparison.yml
     with:
       scenario: workout_upload
-      before_run: '48625800107'
-      before_sha: '89d396a3150fdb1a25b33ca4022af64b8570981b'
-      before_source_sha: '89d396a3150fdb1a25b33ca4022af64b8570981b'
-      after_run: '48739016217'
-      after_sha: '90a02a6503ee21c52ade82a2f44f31f7aa441455'
-      after_source_sha: '3c37c26be4b8b2f66aa996b7dae6de85190dc06c'
+      before_run: '48744184829'
+      before_sha: '65f3921d4c01403f8eec291792b594e7326d64b7'
+      before_source_sha: '65f3921d4c01403f8eec291792b594e7326d64b7'
+      after_run: '48747959644'
+      after_sha: 'dc9a21016d71bbb186ef8575e862343cedfab6c2'
+      after_source_sha: 'ce69ff569898d0b065ab9b59008a0beb2319ebcc'
       api_level: 36
