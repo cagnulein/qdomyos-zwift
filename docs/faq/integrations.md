@@ -458,7 +458,7 @@ To run a scheduled Garmin workout in QZ itself, also enable **Fetch Garmin Worko
 
 If QZ retrieves and converts the workout successfully, it saves the training program and offers to start it. Check the imported targets and enable automatic resistance if the connected equipment supports the requested control. Successful login alone does not establish that a workout was downloaded or that the machine can execute its targets.
 
-This is verified against the current QZ settings and Garmin download/upload implementation; the specific cycling support reports prompting this guidance had not yet confirmed a successful download or upload. For missing workouts, see the [Garmin planned-workout diagnostic intake](../support-diagnostics/training-programs.md#garmin-connect-login-succeeds-but-a-planned-workout-does-not-appear).
+This is verified against the current QZ settings and Garmin download/upload implementation. A BKOOL rider subsequently confirmed that scheduled workouts loaded after enabling **Enable Garmin Upload**, even though Garmin authentication and **Fetch Garmin Workouts on Startup** had already succeeded or been enabled. Completed Garmin activities are not imported as training programs. If the startup-fetch option is missing, check whether your installed QZ build contains it before troubleshooting authentication. Enabling Garmin Upload also enables completed-activity uploads. For missing workouts, see the [Garmin planned-workout diagnostic intake](../support-diagnostics/training-programs.md#garmin-connect-login-succeeds-but-a-planned-workout-does-not-appear).
 
 ## Can I keep the treadmill's speed but use cadence from a separate running sensor?
 
@@ -466,4 +466,16 @@ Yes, with a compatible sensor handled by QZ's power sensor integration. Under **
 
 The current settings and treadmill parsing code support choosing these sources independently. A subsequent ZwiftPod support test confirmed that cadence reached QZ, although the readings were still lower than expected and reliable reconnection had not been established.
 
-If a compatible running sensor reports approximately half your actual step cadence, check **Accessories > Power Sensor Options > Doubling Cadence for Run**. This option is specifically described in the current settings as correcting sensors that send half-cadence values. Start with Cadence Gain and Step Count Gain at 1; Step Count Gain adjusts accumulated steps rather than serving as a direct correction for the displayed sensor cadence. Compare with a separately measured cadence before applying any further gain. The ZwiftPod owner's test of this correction was still pending. Do not assume every footpod provides compatible data.
+If a compatible running sensor reports approximately half your actual step cadence, check **Accessories > Power Sensor Options > Doubling Cadence for Run**. This option is specifically described in the current settings as correcting sensors that send half-cadence values. Start with Cadence Gain and Step Count Gain at 1; Step Count Gain adjusts accumulated steps rather than serving as a direct correction for the displayed sensor cadence. Compare with a separately measured cadence before applying any further gain. The ZwiftPod owner subsequently confirmed that the readings were correct after applying this configuration. Another confirmed example is the BTC-1 footpod advertising as RUNNING SENSOR V11: select it as a **Power Sensor**, disable the separate Cadence Sensor selection, keep Power Sensor as a Treadmill off, and enable Doubling Cadence for Run. A 30-minute walking test produced realistic cadence, stride length and step totals matching manual counting, with step counting stopping while standing on the side rails. Intermittent sensor startup delays were still reported separately. Do not assume every footpod provides compatible data.
+
+## Can I choose whether QZ uploads each workout to Strava, or let Zwift upload the ride instead?
+
+Yes. After connecting your Strava account, open **Settings > Advanced Settings > Strava Upload**, select the desired mode and press OK:
+
+- **Always** uploads completed QZ activities automatically.
+- **Request** asks whether to upload the activity when it is finished. Choose No for a practice session you want to keep locally without uploading.
+- **Disabled** prevents automatic Strava uploads from QZ without requiring you to disconnect your Strava account.
+
+These modes affect the upload, not local FIT recording. If you want the virtual route, map and elevation from a Zwift ride, disable QZ's Strava upload and keep the Zwift-to-Strava connection enabled. Finish and save the ride in Zwift. This also avoids two competing activity uploads.
+
+The current QZ code saves the workout and then applies the Strava upload mode. Garmin Connect uses its own Enable Garmin Upload switch; in the reviewed build, that integration does not have the same per-workout request mode. Disabling Garmin Upload also prevents the automatic Garmin workout fetch described above.
