@@ -335,7 +335,6 @@ import AndroidStatusBar 1.0
             // A setting the index does not place on any page (a page or the whole index could not
             // be read): the results stay, the tap says why
             if (!where) {
-                jumpFromOutside = false
                 toast.show(qsTr("This setting was not found on the settings pages"))
                 return
             }
@@ -360,8 +359,8 @@ import AndroidStatusBar 1.0
             settingsSearchActive = false
             settingsSearchPending = false
             dropTextFocus()
-            searchReturn = jumpFromOutside ? null : kept
-            jumpFromOutside = false
+            // Opened from outside (openSetting): back leaves the page, there is no search to bring up
+            searchReturn = entry.fromOutside ? null : kept
 
             var container = page.contentItem
             var switchedOff = null
@@ -711,10 +710,7 @@ import AndroidStatusBar 1.0
         // Opened from outside (the hint that an iConsole console is a bike or an elliptical): one setting by its
         // key, as a search result opens it. The catalog comes in the background: the key waits for it
         property string pendingSettingKey: ""
-        // The jump on its way came from outside, not from a search: back leaves the page, no search to bring up
-        property bool jumpFromOutside: false
         function openSetting(key) {
-            jumpFromOutside = true
             if (!settingsCatalogLoaded) {
                 pendingSettingKey = key
                 loadSettingsCatalog()
@@ -723,11 +719,12 @@ import AndroidStatusBar 1.0
             var list = settingsCatalog.settings || []
             for (var i = 0; i < list.length; i++) {
                 if (list[i].key === key) {
-                    jumpToSetting(list[i])
+                    // A copy that says where it came from: the mark goes with the jump, also when the jump waits
+                    // for the index (pendingJump) and is dropped there
+                    jumpToSetting(Object.assign({}, list[i], { fromOutside: true }))
                     return
                 }
             }
-            jumpFromOutside = false
             toast.show(qsTr("This setting was not found on the settings pages"))
         }
 
@@ -882,7 +879,6 @@ import AndroidStatusBar 1.0
                 } else if (pendingSettingKey.length > 0) {
                     // No catalog, no place of the setting: said, not a page opened at its top in silence
                     pendingSettingKey = ""
-                    jumpFromOutside = false
                     toast.show(qsTr("This setting was not found on the settings pages"))
                 }
             }
@@ -3322,12 +3318,15 @@ import AndroidStatusBar 1.0
                     onTextEdited: {
                         settingsPane.searchReturn = null
                         settingsPane.pendingJump = null
+                        // nor the setting opened from outside before the catalog came
+                        settingsPane.pendingSettingKey = ""
                     }
                     // textEdited does not come for a word still being composed
                     onPreeditTextChanged: {
                         if (preeditText.length > 0) {
                             settingsPane.searchReturn = null
                             settingsPane.pendingJump = null
+                            settingsPane.pendingSettingKey = ""
                         }
                     }
                     // The text the search below was last started for
@@ -3383,6 +3382,7 @@ import AndroidStatusBar 1.0
                         function clear() {
                             settingsPane.searchReturn = null
                             settingsPane.pendingJump = null
+                            settingsPane.pendingSettingKey = ""
                             // clear(), not text = "": with only a word being composed text is already
                             // "", setting it does nothing and the word stays. clear() resets the input
                             // method first (on Android that commits the word into text) and then
