@@ -71,13 +71,56 @@ public class ProfileImportTestInstrumentation extends Instrumentation {
             check("copy failed: old file kept", OTHER_PROFILE.equals(read(inProfiles)));
             check("copy failed: no file left behind", count(profiles) == 1);
 
-            // 5. A copy left by an interrupted import is reused by the next import, not left behind
+            // 5. Copies left by an interrupted import (under the fixed name and under a free name)
+            // are removed by the next import that copies, not left behind
             write(new File(profiles, ".qz-import_rider.qzs.part"), "interrupted");
+            write(new File(profiles, ".qz-import_1234567890.part"), "interrupted");
             File again = write(new File(elsewhere, "rider.qzs"), PROFILE);
             path = ContentHelper.importContentToAppDir(context, Uri.fromFile(again), profilesDir);
             check("leftover copy: same path, got '" + path + "'", inProfiles.getAbsolutePath().equals(path));
             check("leftover copy: replaced", PROFILE.equals(read(inProfiles)));
             check("leftover copy: no file left behind", count(profiles) == 1);
+
+            // 6. A checked copy kept with its marker after the old file was deleted (the move
+            // failed): the next import, of any file, gives it its real name
+            write(new File(profiles, ".qz-import_kept.qzs.part"), OTHER_PROFILE);
+            write(new File(profiles, ".qz-import_kept.qzs.ok"), "");
+            File second = write(new File(elsewhere, "second.qzs"), PROFILE);
+            path = ContentHelper.importContentToAppDir(context, Uri.fromFile(second), profilesDir);
+            check("marked copy: the picked file imported, got '" + path + "'",
+                  new File(profiles, "second.qzs").getAbsolutePath().equals(path));
+            check("marked copy: recovered under its real name",
+                  OTHER_PROFILE.equals(read(new File(profiles, "kept.qzs"))));
+            check("marked copy: no copy or marker left", leftovers(profiles) == 0);
+
+            // 7. A copy without a marker (an import cut short) is never used, only removed
+            write(new File(profiles, ".qz-import_cut.qzs.part"), "[Gen");
+            File third = write(new File(elsewhere, "third.qzs"), PROFILE);
+            ContentHelper.importContentToAppDir(context, Uri.fromFile(third), profilesDir);
+            check("unmarked copy: not used", !new File(profiles, "cut.qzs").exists());
+            check("unmarked copy: removed", leftovers(profiles) == 0);
+
+            // 8. A marked copy whose real name is taken by other content (a newer file, or one cut
+            // short): the file stays as it is, the copy goes under a free name, nothing is lost
+            write(new File(profiles, ".qz-import_rider.qzs.part"), OTHER_PROFILE);
+            write(new File(profiles, ".qz-import_rider.qzs.ok"), "");
+            File fourth = write(new File(elsewhere, "fourth.qzs"), PROFILE);
+            ContentHelper.importContentToAppDir(context, Uri.fromFile(fourth), profilesDir);
+            check("marked copy, name taken: the file kept", PROFILE.equals(read(inProfiles)));
+            check("marked copy, name taken: the copy under a free name",
+                  OTHER_PROFILE.equals(read(new File(profiles, "rider_1.qzs"))));
+            check("marked copy, name taken: no copy or marker left", leftovers(profiles) == 0);
+
+            // 9. A marked copy whose real name holds the same content: the copy is dropped
+            write(new File(profiles, ".qz-import_rider.qzs.part"), PROFILE);
+            write(new File(profiles, ".qz-import_rider.qzs.ok"), "");
+            File fifth = write(new File(elsewhere, "fifth.qzs"), PROFILE);
+            ContentHelper.importContentToAppDir(context, Uri.fromFile(fifth), profilesDir);
+            check("marked copy, same content: the file kept", PROFILE.equals(read(inProfiles)));
+            check("marked copy, same content: no second file", !new File(profiles, "rider_2.qzs").exists());
+            check("marked copy, same content: no copy or marker left", leftovers(profiles) == 0);
+            // rider, kept, second, third, fourth, rider_1, fifth
+            check("all cases: the expected files only, got " + count(profiles), count(profiles) == 7);
 
             result.putString("qz_profile_import", "PASS");
             finish(Activity.RESULT_OK, result);
@@ -128,6 +171,18 @@ public class ProfileImportTestInstrumentation extends Instrumentation {
     private static int count(File dir) {
         File[] files = dir.listFiles();
         return files == null ? 0 : files.length;
+    }
+
+    private static int leftovers(File dir) {
+        int n = 0;
+        File[] files = dir.listFiles();
+        if (files != null) {
+            for (File file : files) {
+                if (file.getName().startsWith(".qz-import_"))
+                    n++;
+            }
+        }
+        return n;
     }
 
     private static void deleteTree(File file) {
