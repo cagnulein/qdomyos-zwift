@@ -548,11 +548,21 @@ HomeForm {
     }
 
     function finish_stop() {
+        // The native chart WebView sits above QML popups and intercepts their taps.
+        if (window.workoutUploadDialog.visible) {
+            window.workoutUploadDialog.closed.connect(finishAfterUpload)
+            return
+        }
         rootItem.save_screenshot();
         if(CHARTJS)
             stackView.push("ChartJsTest.qml")
         else
             stackView.push("ChartsEndWorkout.qml")
+    }
+
+    function finishAfterUpload() {
+        window.workoutUploadDialog.closed.disconnect(finishAfterUpload)
+        finish_stop()
     }
 
     start.onClicked: { start_clicked(); }

@@ -64,10 +64,25 @@ def run(ui, case):
     tap("Stop")
     candidate = ui.variant == "after"
     dismiss = "Skip" if candidate else "No"
-    wait_for(lambda: visible(dismiss), "upload question")
+    # On a fresh API 36 emulator Health Connect can open over QZ after Stop.
+    # Dismiss only its system activity, never the upload question underneath.
+    def question():
+        focus = next((line for line in shell("dumpsys", "window").splitlines()
+                      if "mCurrentFocus" in line), "")
+        if "healthconnect.controller" in focus:
+            shell("input", "keyevent", "KEYCODE_BACK")
+            return False
+        return visible(dismiss)
+
+    wait_for(question, "upload question", 30)
+    def checked():
+        return {node.get("content-desc") for node in ui.tree().iter("node")
+                if node.get("checked") == "true" and node.get("content-desc") in
+                ("Strava", "Garmin Connect", "Intervals.icu")}
+
     if candidate:
-        for label in ("Strava", "Garmin Connect", "Intervals.icu", "Upload"):
-            assert visible(label), label
+        assert checked() == {"Strava", "Garmin Connect", "Intervals.icu"}
+        assert visible("Upload")
     else:
         assert visible("Yes") and not visible("Skip")
     ui.shot("question")
@@ -76,18 +91,25 @@ def run(ui, case):
     if candidate and case[1] == "garmin":
         tap("Strava")
         tap("Intervals.icu")
+        assert checked() == {"Garmin Connect"}
     if case[1] == "garmin":
         ui.shot("selection")
     if candidate and case[1] == "garmin":
         tap("Upload")
+    elif not candidate and case[0] == "modern":
+        # The baseline WebView covers the old QML question. Back answers No.
+        shell("input", "keyevent", "KEYCODE_BACK")
     else:
         tap(dismiss)
-    wait_for(lambda: not visible(dismiss), "question closed")
+    wait_for(lambda: not visible(dismiss), "question closed", 15)
+    if candidate:
+        wait_for(lambda: any(n.get("class") == "android.webkit.WebView"
+                             for n in ui.tree().iter("node")), "workout summary", 20)
     time.sleep(3)
     after = uploads()
     expected = [0, 1, 0] if candidate and case[1] == "garmin" else before
     assert after == expected, after
-    fits = shell("find /sdcard/Documents/QZ/fit -type f -name '*.fit' -size +0c")
+    fits = shell('for f in /sdcard/Documents/QZ/fit/*.fit; do if [ -s "$f" ]; then echo "$f"; fi; done')
     assert fits, "missing local FIT"
     (ui.out / (ui.variant + "-uploads.json")).write_text(json.dumps(
         {"before_answer": before, "after_answer": after, "fits": fits}, indent=2))
