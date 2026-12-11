@@ -551,6 +551,24 @@ void DeviceTestDataIndex::Initialize() {
         })
         ->excluding(ftmsBikeConfigureExclusions);
 
+    // FTMS Bike Pooboo: bike names from the ThinkFIT app list (HaoBoo-75FB is the Pooboo D262 from issue 2219)
+    RegisterNewDeviceTestData(DeviceIndex::FTMSBikePooboo)
+        ->expectDevice<ftmsbike>()
+        ->acceptDeviceNames({"POOBOO", "HAOBOO-", "POOBO-", "BOOPOO-DA", "PB-D518", "PB-D525-", "PB-D576-", "PB-D618",
+                             "PB-S319-", "PB-S320-", "PB-S329", "PB-W215-", "PB-W216-", "PB-W217", "PB-W21502-",
+                             "PB-W226-", "PB-W239-", "PB-W806-", "PB-W875-"},
+                            DeviceNameComparison::StartsWithIgnoreCase)
+        ->acceptDeviceName("HaoBoo-75FB", DeviceNameComparison::IgnoreCase)
+        ->rejectDeviceName("HAOBOO", DeviceNameComparison::IgnoreCase)
+        ->rejectDeviceName("PB-D52", DeviceNameComparison::IgnoreCase)
+        ->rejectDeviceName("PB-E390-", DeviceNameComparison::StartsWithIgnoreCase) // elliptical in the ThinkFIT list
+        ->configureSettingsWith([](const DeviceDiscoveryInfo &info, bool enable,
+                                   std::vector<DeviceDiscoveryInfo> &configurations) {
+            if (enable)
+                configurations.push_back(info);
+        })
+        ->excluding(ftmsBikeConfigureExclusions);
+
     // FTMS Bike Hammer 64123
     RegisterNewDeviceTestData(DeviceIndex::FTMSBikeHammer)
         ->expectDevice<ftmsbike>()

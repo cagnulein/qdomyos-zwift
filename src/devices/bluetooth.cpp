@@ -2650,6 +2650,25 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                         isNumericRacerS ||
                         (b.name().toUpper().startsWith("SPEEDRACEX")) ||
                         (b.name().toUpper().startsWith("POOBOO")) ||
+                        // Pooboo bikes, names from the ThinkFIT app device list (HAOBOO- is the Pooboo D262)
+                        (b.name().toUpper().startsWith("HAOBOO-")) ||
+                        (b.name().toUpper().startsWith("POOBO-")) ||
+                        (b.name().toUpper().startsWith("BOOPOO-DA")) ||
+                        (b.name().toUpper().startsWith("PB-D518")) ||
+                        (b.name().toUpper().startsWith("PB-D525-")) ||
+                        (b.name().toUpper().startsWith("PB-D576-")) ||
+                        (b.name().toUpper().startsWith("PB-D618")) ||
+                        (b.name().toUpper().startsWith("PB-S319-")) ||
+                        (b.name().toUpper().startsWith("PB-S320-")) ||
+                        (b.name().toUpper().startsWith("PB-S329")) ||
+                        (b.name().toUpper().startsWith("PB-W215-")) ||
+                        (b.name().toUpper().startsWith("PB-W216-")) ||
+                        (b.name().toUpper().startsWith("PB-W217")) ||
+                        (b.name().toUpper().startsWith("PB-W21502-")) ||
+                        (b.name().toUpper().startsWith("PB-W226-")) ||
+                        (b.name().toUpper().startsWith("PB-W239-")) ||
+                        (b.name().toUpper().startsWith("PB-W806-")) ||
+                        (b.name().toUpper().startsWith("PB-W875-")) ||
                         (b.name().toUpper().startsWith("ZYCLE ZPRO")) ||
                         (b.name().toUpper().startsWith("SM720I")) ||
                         (b.name().toUpper().startsWith("H9115 LYON")) ||
