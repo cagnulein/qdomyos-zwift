@@ -2345,7 +2345,8 @@ ApplicationWindow {
     // checked: Qt 5.15 writes them over Accessible.checkable/checked when the reader starts
     // (QQuickAbstractButton::accessibilityActiveChanged, qquickabstractbutton.cpp v5.15.0:1155-1166;
     // the same in 6.8). The Material check mark is removed (indicator: null), the accent shows it.
-    // A click toggles checked and breaks the binding, so onTriggered binds it again
+    // A click toggles checked; when the action leaves active as it was (Video without a video to
+    // show), nothing re-evaluates the binding, so onTriggered sets it again
     Menu {
         id: moreMenuClassic
         parent: Overlay.overlay
@@ -2479,8 +2480,9 @@ ApplicationWindow {
                     height: Math.max(48, moreModernText.implicitHeight + 16)
                     // "Checked" for a screen reader comes from the button's own checkable and
                     // checked (Qt 5.15 writes them, and the role, over Accessible.*: see the
-                    // classic menu above). A click toggles checked, but the menu closes and the
-                    // next opening makes new items from moreItems()
+                    // classic menu above). A click toggles checked, and the next opening keeps
+                    // these items when moreItems() gives the same list (the Repeater compares
+                    // the values), so onClicked sets the binding again
                     checkable: modelData.toggle
                     checked: modelData.active
                     Accessible.name: modelData.label
@@ -2503,6 +2505,7 @@ ApplicationWindow {
                         Accessible.ignored: true
                     }
                     onClicked: {
+                        checked = Qt.binding(function() { return modelData.active })
                         moreMenuModern.close()
                         headerToolbar.moreAction(modelData.key)
                     }
