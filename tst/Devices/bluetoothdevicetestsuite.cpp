@@ -231,7 +231,9 @@ void BluetoothDeviceTestSuite::test_recognizeMachine() {
                 failMessage = QString("The %1 from valid name: \"%2\" and enabling configuration: %3 was recognized as type %4 and connected as a {typeName} of type %5")
                                   .arg(testData->Name()).arg(deviceName).arg(i).arg(recognized).arg(device->deviceType());
                 EXPECT_EQ(recognized, device->deviceType()) << this->formatString(failMessage.toStdString(), device);
-                EXPECT_EQ(recognized, bt.recognizedMachine(deviceInfo.name())) << "Not kept for the lists of devices";
+                // The lists show only named devices, so a machine found by its address alone has no line to label
+                if(!deviceInfo.name().trimmed().isEmpty())
+                    EXPECT_EQ(recognized, bt.recognizedMachine(deviceInfo.name())) << "Not kept for the lists of devices";
             }
 
             bt.restart();
