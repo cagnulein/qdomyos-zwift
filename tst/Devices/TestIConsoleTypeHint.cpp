@@ -42,8 +42,9 @@ void routeWith(TestSettings &testSettings, const QString &setting, const QString
     bluetoothDevice.deviceDiscovered(deviceInfo);
     bluetoothdevice *device = bluetoothDevice.device();
     const QString what = name + QStringLiteral(" with ") + (setting.isEmpty() ? QStringLiteral("none") : setting);
-    if (expected != Route::NoIConsoleDriver)
+    if (expected != Route::NoIConsoleDriver) {
         ASSERT_NE(device, nullptr) << qPrintable(what);
+    }
     EXPECT_EQ(dynamic_cast<trxappgateusbtreadmill *>(device) != nullptr, expected == Route::Treadmill)
         << qPrintable(what);
     EXPECT_EQ(dynamic_cast<trxappgateusbbike *>(device) != nullptr, expected == Route::Bike) << qPrintable(what);
