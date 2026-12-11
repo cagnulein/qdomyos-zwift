@@ -1142,6 +1142,7 @@ ApplicationWindow {
                 width: parent.width
                 // "Disabled" and "Wifi" of the settings list mean nothing here
                 hidden: ["Disabled", "Wifi"]
+                recognizedFirst: true
                 displayText: popupGymMode.pickedDevice !== "" ? popupGymMode.pickedDevice : qsTr("Select a device")
                 // The size of master; a text wider than the box (a long name, a bigger text, de at 170 %
                 // was cut to "Wählen Sie ein Ge") is made smaller to fit, down to the size of the

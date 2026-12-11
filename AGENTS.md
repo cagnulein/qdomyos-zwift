@@ -81,6 +81,16 @@ When adding a new device pattern to `src/devices/bluetooth.cpp`, you **MUST** fo
    - Will it incorrectly match other devices? (e.g., "KS-NGCH-X21C")
    - Are there existing patterns that would match your device first?
 
+6. **Start the Branch with Its Guard**: the lists of devices show the machines QZ recognizes first
+   (`bluetooth::recognizeMachine()` runs the chain for one device and must connect nothing), so the first
+   lines of a new branch are, with the class it creates:
+   ```cpp
+                   if (recognized<nordictrackelliptical>())
+                       break;
+   ```
+   (`if (recognizeOnly) break;` for a machine chosen in the settings whatever its name). `tools/check_bluetooth_recognize.py`
+   fails CI for a branch without it.
+
 **Example Verification Process:**
 
 ```bash

@@ -300,6 +300,27 @@ class homeform : public QObject {
         if (bluetoothManager)
             bluetoothManager->searchForDeviceList();
     }
+    // The kind of fitness machine QZ recognizes from a Bluetooth name of the list of devices (without the signal):
+    // "bike", "treadmill", "elliptical", "rower", "stairclimber", "jumprope", or "" for any other device (see
+    // bluetooth::recognizedMachine())
+    Q_INVOKABLE QString recognizedMachine(const QString &deviceName) const {
+        switch (bluetoothManager ? bluetoothManager->recognizedMachine(deviceName) : UNKNOWN) {
+        case BIKE:
+            return QStringLiteral("bike");
+        case TREADMILL:
+            return QStringLiteral("treadmill");
+        case ELLIPTICAL:
+            return QStringLiteral("elliptical");
+        case ROWING:
+            return QStringLiteral("rower");
+        case STAIRCLIMBER:
+            return QStringLiteral("stairclimber");
+        case JUMPROPE:
+            return QStringLiteral("jumprope");
+        default:
+            return QString();
+        }
+    }
     // Heart rate sensor chosen in the settings (name) or a tap on the heart rate tile or the Bluetooth icon (no
     // name, the saved one): connect it without a restart. With none chosen and the machine connected, the tap
     // searches for one to offer, also with heart_rate_belt_suggest off, and offers again the sensors hidden with Not
