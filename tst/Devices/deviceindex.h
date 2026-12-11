@@ -101,6 +101,7 @@ public:
     DEFINE_DEVICE(HorizonTreadmill_Bodytone, "Horizon Treadmill (Bodytone)");
     DEFINE_DEVICE(HorizonTreadmill_DomyosTC, "Horizon Treadmill (Domyos TC)");
     DEFINE_DEVICE(HorizonTreadmill_Toorx, "Horizon Treadmill (Toorx)");
+    DEFINE_DEVICE(HorizonTreadmill_UrevoS2, "Horizon Treadmill (Urevo SpaceWalk S2)");
     DEFINE_DEVICE(HorizonTreadmill, "Horizon Treadmill");
     DEFINE_DEVICE(InspireBike, "Inspire Bike");
     DEFINE_DEVICE(KeepBike, "Keep Bike");

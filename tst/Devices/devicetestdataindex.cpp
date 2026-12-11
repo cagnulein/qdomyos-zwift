@@ -784,6 +784,16 @@ void DeviceTestDataIndex::Initialize() {
         ->acceptDeviceName("KETTLER TREADMILL", DeviceNameComparison::IgnoreCase)
         ->acceptDeviceName("KETTLER TREADMILL 1234", DeviceNameComparison::IgnoreCase);
 
+    // Urevo SpaceWalk S2 walking pad (model SYWP006): FTMS like the URTM models.
+    RegisterNewDeviceTestData(DeviceIndex::HorizonTreadmill_UrevoS2)
+        ->expectDevice<horizontreadmill>()
+        ->acceptDeviceName("SYWP", DeviceNameComparison::StartsWithIgnoreCase)
+        ->configureSettingsWith([](const DeviceDiscoveryInfo &info, bool enable,
+                                   std::vector<DeviceDiscoveryInfo> &configurations) {
+            if (enable)
+                configurations.push_back(info);
+        });
+
 
     // Adidas treadmills explicitly configured for FTMS must use Horizon, not AppGate USB.
     RegisterNewDeviceTestData(DeviceIndex::HorizonTreadmill_AdidasFTMS)
