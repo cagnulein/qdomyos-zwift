@@ -9,6 +9,9 @@ import org.cagnulein.qdomyoszwift 1.0
 import QtQuick.Window 2.12
 import Qt.labs.platform 1.1
 import AndroidStatusBar 1.0
+// Menu and MenuItem of Qt Quick Controls: Qt.labs.platform above has its own (native) Menu and
+// MenuItem, and as the later import it wins for the plain names
+import QtQuick.Controls 2.5 as Controls2
 
 ApplicationWindow {
     id: window
@@ -2347,7 +2350,7 @@ ApplicationWindow {
     // the same in 6.8). The Material check mark is removed (indicator: null), the accent shows it.
     // A click toggles checked; when the action leaves active as it was (Video without a video to
     // show), nothing re-evaluates the binding, so onTriggered sets it again
-    Menu {
+    Controls2.Menu {
         id: moreMenuClassic
         parent: Overlay.overlay
         // Modal without a dim, as the menus of the workout history: otherwise a screen reader
@@ -2366,7 +2369,7 @@ ApplicationWindow {
         // MenuItem): it is read, but a double tap does nothing without the handler. The name is
         // set as well: the one Qt takes from the text was empty for TalkBack on a phone. A hidden
         // item has no height, or the list keeps an empty row for it
-        MenuItem {
+        Controls2.MenuItem {
             text: OS_VERSION === "iOS" ? qsTr("Floating Metrics (Picture in Picture)") : qsTr("Floating window")
             Accessible.name: text
             Accessible.onPressAction: triggered()
@@ -2374,7 +2377,7 @@ ApplicationWindow {
             height: visible ? implicitHeight : 0
             onTriggered: headerToolbar.moreAction("floating")
         }
-        MenuItem {
+        Controls2.MenuItem {
             readonly property bool active: rootItem.chartFooterVisible
             text: qsTr("Chart")
             checkable: true
@@ -2390,7 +2393,7 @@ ApplicationWindow {
                 checked = Qt.binding(function() { return active })
             }
         }
-        MenuItem {
+        Controls2.MenuItem {
             text: qsTr("Map")
             Accessible.name: text
             Accessible.onPressAction: triggered()
@@ -2398,7 +2401,7 @@ ApplicationWindow {
             height: visible ? implicitHeight : 0
             onTriggered: headerToolbar.moreAction("maps")
         }
-        MenuItem {
+        Controls2.MenuItem {
             readonly property bool active: rootItem.videoVisible
             text: qsTr("Video")
             checkable: true
@@ -2414,7 +2417,7 @@ ApplicationWindow {
                 checked = Qt.binding(function() { return active })
             }
         }
-        MenuItem {
+        Controls2.MenuItem {
             readonly property bool active: window.lockTiles
             text: qsTr("Unlock tiles")
             checkable: true
