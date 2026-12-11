@@ -2341,7 +2341,11 @@ ApplicationWindow {
     // The "⋮" menu of the top bar (toolButtonMore), classic look: the Material menu, as the menus
     // of the workout history. Under the button, its right edge on the button's. An item that
     // turns a view on or off has its text in the accent while the view is on, as the chosen item
-    // of a list (UiComboBox), and tells a screen reader it is checked
+    // of a list (UiComboBox). A screen reader hears "checked" from the item's own checkable and
+    // checked: Qt 5.15 writes them over Accessible.checkable/checked when the reader starts
+    // (QQuickAbstractButton::accessibilityActiveChanged, qquickabstractbutton.cpp v5.15.0:1155-1166;
+    // the same in 6.8). The Material check mark is removed (indicator: null), the accent shows it.
+    // A click toggles checked and breaks the binding, so onTriggered binds it again
     Menu {
         id: moreMenuClassic
         parent: Overlay.overlay
@@ -2372,14 +2376,18 @@ ApplicationWindow {
         MenuItem {
             readonly property bool active: rootItem.chartFooterVisible
             text: qsTr("Chart")
+            checkable: true
+            checked: active
+            indicator: null
             Accessible.name: text
-            Accessible.checkable: true
-            Accessible.checked: active
             Accessible.onPressAction: triggered()
             Material.foreground: active ? moreMenuClassic.Material.accent : moreMenuClassic.Material.foreground
             visible: headerToolbar.chartShown
             height: visible ? implicitHeight : 0
-            onTriggered: headerToolbar.moreAction("chart")
+            onTriggered: {
+                headerToolbar.moreAction("chart")
+                checked = Qt.binding(function() { return active })
+            }
         }
         MenuItem {
             text: qsTr("Map")
@@ -2392,26 +2400,34 @@ ApplicationWindow {
         MenuItem {
             readonly property bool active: rootItem.videoVisible
             text: qsTr("Video")
+            checkable: true
+            checked: active
+            indicator: null
             Accessible.name: text
-            Accessible.checkable: true
-            Accessible.checked: active
             Accessible.onPressAction: triggered()
             Material.foreground: active ? moreMenuClassic.Material.accent : moreMenuClassic.Material.foreground
             visible: headerToolbar.videoShown
             height: visible ? implicitHeight : 0
-            onTriggered: headerToolbar.moreAction("video")
+            onTriggered: {
+                headerToolbar.moreAction("video")
+                checked = Qt.binding(function() { return active })
+            }
         }
         MenuItem {
             readonly property bool active: window.lockTiles
             text: qsTr("Unlock tiles")
+            checkable: true
+            checked: active
+            indicator: null
             Accessible.name: text
-            Accessible.checkable: true
-            Accessible.checked: active
             Accessible.onPressAction: triggered()
             Material.foreground: active ? moreMenuClassic.Material.accent : moreMenuClassic.Material.foreground
             visible: headerToolbar.lockShown
             height: visible ? implicitHeight : 0
-            onTriggered: headerToolbar.moreAction("lock")
+            onTriggered: {
+                headerToolbar.moreAction("lock")
+                checked = Qt.binding(function() { return active })
+            }
         }
     }
 
@@ -2461,10 +2477,13 @@ ApplicationWindow {
                     id: moreModernItem
                     width: moreMenuModern.itemWidth
                     height: Math.max(48, moreModernText.implicitHeight + 16)
-                    Accessible.role: Accessible.MenuItem
+                    // "Checked" for a screen reader comes from the button's own checkable and
+                    // checked (Qt 5.15 writes them, and the role, over Accessible.*: see the
+                    // classic menu above). A click toggles checked, but the menu closes and the
+                    // next opening makes new items from moreItems()
+                    checkable: modelData.toggle
+                    checked: modelData.active
                     Accessible.name: modelData.label
-                    Accessible.checkable: modelData.toggle
-                    Accessible.checked: modelData.active
                     Accessible.onPressAction: clicked()
                     // On: the accent at 14 %; pressed: the state layer of the text colour (10 %)
                     background: Rectangle {
