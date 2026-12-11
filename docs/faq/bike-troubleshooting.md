@@ -16,7 +16,7 @@ If QZ recognizes the bike but cadence, power, speed, or other bike data are not 
 3. Fully close and restart QZ.
 4. Reconnect the bike and start pedaling.
 
-This can restore the normal bike data stream when the Garmin ANT bike option interferes with the connection.
+This can restore the normal bike data stream when the Garmin ANT bike option interferes with the connection. In current builds the option is named **Ant+ Bike Over Garmin Watch**. A Wahoo KICKR v4 owner confirmed that turning it off and restarting QZ restored the previously missing dashboard metrics, even though the trainer's power, cadence and speed had already appeared in the debug log. Do not enable this alternative bike source merely to upload completed workouts to Garmin Connect.
 
 If QZ is connected but **the bike itself is transmitting zeros for all metrics**, stop the session and restart the physical bike according to its normal power/reset procedure before reconnecting QZ. In a confirmed **Zipro Rave** case, resetting the bike restored live metrics after QZ had connected but received only zeros. This was separate from a resistance-control code change being tested; restarting the bike is not a fix for every resistance-control problem.
 
@@ -269,3 +269,15 @@ Yes. On a QZ build containing the Toputure power calculation, open **Settings > 
 Restart QZ, check the watts at several comfortable cadence and resistance combinations before pairing MyWhoosh, and avoid changing Watt Gain or Watt Offset blindly. If the setting is missing, update to a build that contains it; the Android beta was sufficient in the confirmed case.
 
 A Toputure TEB5 rider confirmed that the beta and dedicated setting produced much more realistic figures. These watts are estimated, not independently measured mechanical power.
+
+## My Schwinn IC3.5 is discovered but QZ shows no live exercise data. Which setting should I check?
+
+Select the bike's advertised Bluetooth name under **Settings > Bike Options > FTMS Bike**, press OK, and completely close and reopen QZ. Keep other training apps disconnected during this test.
+
+An iPhone user with a Schwinn IC3.5 confirmed that explicitly selecting the FTMS Bike resolved the missing data even though the correct bike was already selected in Manual Device. The FTMS Bike setting chooses the protocol/device configuration; Manual Device alone does not necessarily select the correct driver.
+
+## Why does QZ show cadence and speed while pedalling but no watts until I press Start?
+
+If the power reading works normally after starting the QZ session, check **Settings > Advanced Settings > Instant Power on Pause**. Enable it if you want watts to be calculated while the session is paused as well. The setting is off by default, as documented in the current settings UI.
+
+This does not start workout recording or fix missing power packets from a trainer. If watts also remain zero during an active session, troubleshoot the physical device connection separately.
