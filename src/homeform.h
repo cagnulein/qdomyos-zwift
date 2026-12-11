@@ -327,6 +327,8 @@ class homeform : public QObject {
     // The hint closes on any answer: a button that opens the settings, "Not now" (dontAskAgain false: shown again
     // on the next connection) or "Don't ask again" (dontAskAgain true: never again for this console)
     Q_INVOKABLE void consoleTypeHintDismiss(bool dontAskAgain);
+    // firstSetup: log_debug_first_setup, the first-setup period of a new install (startFirstSetupLog())
+    static bool consoleTypeHintShown(bool firstSetup, const QString &dismissed, const QString &deviceName);
     // console_type_hint_dismissed: the names separated by ","
     static bool consoleTypeHintDismissed(const QString &dismissed, const QString &deviceName);
     static QString consoleTypeHintDismissedWith(const QString &dismissed, const QString &deviceName);

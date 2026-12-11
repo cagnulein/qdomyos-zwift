@@ -2284,9 +2284,11 @@ void homeform::consoleTypeHintFound(int hint, const QString &deviceName) {
     const QString dismissed =
         settings.value(QZSettings::console_type_hint_dismissed, QZSettings::default_console_type_hint_dismissed)
             .toString();
-    qDebug() << "console type hint" << hint << deviceName << "dismissed before"
+    const bool firstSetup =
+        settings.value(QZSettings::log_debug_first_setup, QZSettings::default_log_debug_first_setup).toBool();
+    qDebug() << "console type hint" << hint << deviceName << "first setup" << firstSetup << "dismissed before"
              << consoleTypeHintDismissed(dismissed, deviceName);
-    if (consoleTypeHintDismissed(dismissed, deviceName))
+    if (!consoleTypeHintShown(firstSetup, dismissed, deviceName))
         return;
     QVariantMap value;
     value.insert(QStringLiteral("hint"), hint);
@@ -2308,6 +2310,13 @@ void homeform::consoleTypeHintDismiss(bool dontAskAgain) {
                 .toString();
         settings.setValue(QZSettings::console_type_hint_dismissed, consoleTypeHintDismissedWith(dismissed, deviceName));
     }
+}
+
+// Only a new install still being set up asks (the first-setup period of startFirstSetupLog(): never connected a
+// device before, until the first workout with data or for 7 days): who uses QZ already has the console working or
+// set by hand, and is not asked
+bool homeform::consoleTypeHintShown(bool firstSetup, const QString &dismissed, const QString &deviceName) {
+    return firstSetup && !consoleTypeHintDismissed(dismissed, deviceName);
 }
 
 bool homeform::consoleTypeHintDismissed(const QString &dismissed, const QString &deviceName) {

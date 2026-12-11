@@ -136,6 +136,17 @@ TEST(IConsoleTypeHint, FtmsTipNotForIConsolePlusWithDash) {
     EXPECT_TRUE(trxappgateusbtreadmill::consoleTypeHintOffersFtms(QStringLiteral("iConsole+0001")));
 }
 
+TEST(IConsoleTypeHint, OnlyANewInstallIsAsked) {
+    const QString name = QStringLiteral("TOORX-1234");
+    // the first-setup period of a new install
+    EXPECT_TRUE(homeform::consoleTypeHintShown(true, QString(), name));
+    // an existing install, or the first setup is over: QZ keeps working as before
+    EXPECT_FALSE(homeform::consoleTypeHintShown(false, QString(), name));
+    // Don't ask again for this console
+    EXPECT_FALSE(homeform::consoleTypeHintShown(true, name, name));
+    EXPECT_TRUE(homeform::consoleTypeHintShown(true, name, QStringLiteral("TOORX-5678")));
+}
+
 TEST(IConsoleTypeHint, DontAskAgainIsPerDevice) {
     QString dismissed;
     EXPECT_FALSE(homeform::consoleTypeHintDismissed(dismissed, QStringLiteral("TOORX-1234")));
