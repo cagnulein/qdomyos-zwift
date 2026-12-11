@@ -1321,6 +1321,9 @@ jobs:
             # and the install waits for them until the step limit; adb push and pm install from the file do not
             adb install --no-streaming apk-debug/android-debug.apk
 
+            # Training program import keeps the files of the training folder (no QZ UI needed)
+            bash .github/scripts/android_training_import_test.sh
+
             # Grant runtime (dangerous) permissions
             echo "Granting runtime permissions..."
             adb shell pm grant org.cagnulen.qdomyoszwift android.permission.ACCESS_FINE_LOCATION || true
@@ -1436,6 +1439,7 @@ jobs:
             qdomyos_logcat.txt
             support_email_evidence/**
             split_bluetooth_evidence/**
+            training_import_evidence/**
           if-no-files-found: warn                
 
   ios-build:

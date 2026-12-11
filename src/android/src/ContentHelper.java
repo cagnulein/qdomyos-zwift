@@ -141,6 +141,11 @@ public class ContentHelper {
         return destinationFile.getAbsolutePath();
     }
 
+    // Copies a workout program picked with "Other folders" into the training folder.
+    public static String importTrainingProgram(Context context, Uri uri, String destinationDirPath) {
+        return importContentToAppDir(context, uri, destinationDirPath);
+    }
+
     // Copies a picked file into destinationDirPath without replacing anything there: a file with
     // the same name and size is taken as already imported, otherwise a free name gets a "_N"
     // suffix. A name taken by a file this install cannot see (left by an uninstalled copy of the
