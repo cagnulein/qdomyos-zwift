@@ -1833,6 +1833,24 @@ ApplicationWindow {
             else if (key === "video") loadVideo()
             else if (key === "lock") toggleLockTiles()
         }
+        // Chart and Map create a native WebView, Video opens the same footer with a MediaPlayer.
+        // Creating the chart held the UI thread for a second or two on the emulator, and the menu
+        // stayed on the screen (half faded in the modern look) for that time. These three run
+        // when the menu is gone (moreMenuClosed() from onClosed of both menus); the
+        // floating window and the lock run at once. A menu already closed runs the action at once
+        property string morePending: ""
+        function moreChosen(key, menu) {
+            if ((key === "chart" || key === "maps" || key === "video") && menu.visible)
+                morePending = key
+            else
+                moreAction(key)
+        }
+        function moreMenuClosed() {
+            var key = morePending
+            morePending = ""
+            if (key !== "")
+                moreAction(key)
+        }
         // The items of the menu as it opens, in this order. toggle: the item turns a view on or
         // off; active: that view is on now (drawn in the accent, as the chosen item of a list)
         function moreItems() {
@@ -2359,6 +2377,7 @@ ApplicationWindow {
         // touching an item got the tile under the menu
         modal: true
         dim: false
+        onClosed: headerToolbar.moreMenuClosed()
 
         // The Material menu is 200 wide whatever its items (the implicitWidth of its background),
         // and a longer text, as the iOS PiP item or a translation, ended in "…": as wide as the
@@ -2409,7 +2428,7 @@ ApplicationWindow {
             visible: headerToolbar.chartShown
             height: visible ? implicitHeight : 0
             onTriggered: {
-                headerToolbar.moreAction("chart")
+                headerToolbar.moreChosen("chart", moreMenuClassic)
                 checked = Qt.binding(function() { return active })
             }
         }
@@ -2419,7 +2438,7 @@ ApplicationWindow {
             Accessible.onPressAction: triggered()
             visible: headerToolbar.mapsShown
             height: visible ? implicitHeight : 0
-            onTriggered: headerToolbar.moreAction("maps")
+            onTriggered: headerToolbar.moreChosen("maps", moreMenuClassic)
         }
         Controls2.MenuItem {
             readonly property bool active: rootItem.videoVisible
@@ -2433,7 +2452,7 @@ ApplicationWindow {
             visible: headerToolbar.videoShown
             height: visible ? implicitHeight : 0
             onTriggered: {
-                headerToolbar.moreAction("video")
+                headerToolbar.moreChosen("video", moreMenuClassic)
                 checked = Qt.binding(function() { return active })
             }
         }
@@ -2466,6 +2485,7 @@ ApplicationWindow {
         modal: true
         dim: false
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+        onClosed: headerToolbar.moreMenuClosed()
 
         // headerToolbar.moreItems(), taken as the menu opens
         property var items: []
@@ -2529,8 +2549,8 @@ ApplicationWindow {
                     }
                     onClicked: {
                         checked = Qt.binding(function() { return modelData.active })
+                        headerToolbar.moreChosen(modelData.key, moreMenuModern)
                         moreMenuModern.close()
-                        headerToolbar.moreAction(modelData.key)
                     }
                 }
             }
