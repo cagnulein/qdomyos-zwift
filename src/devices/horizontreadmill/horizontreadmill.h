@@ -27,6 +27,7 @@
 #include <QDateTime>
 #include <QObject>
 #include <QString>
+#include <optional>
 
 #include "treadmill.h"
 #include "paragonxtelemetry.h"
@@ -41,6 +42,7 @@ class horizontreadmill : public treadmill {
     horizontreadmill(bool noWriteResistance, bool noHeartService);
     bool connected() override;
     bool reapplyTrainingProgramStepOnResume() const override;
+    void workoutEventStateChanged(WORKOUT_EVENT_STATE state) override;
     bool showSummaryOnTrainingProgramStop() const override;
     void dispatchPendingWorkoutStop() override;
     void forceSpeed(double requestSpeed);
@@ -59,6 +61,14 @@ class horizontreadmill : public treadmill {
     void waitForAPacket();
     void updateFit3000Targets();
     void clearFit3000Targets();
+    static constexpr qint64 fit3000CommandSpacingMs = 10000;
+    struct Fit3000ResumeIncline {
+        double command;
+        double initialSpeed;
+        double initialIncline;
+    };
+    bool fit3000RestoringResumeIncline = false;
+    std::optional<Fit3000ResumeIncline> fit3000ResumeInclineRetry;
     qint64 fit3000NotBefore = 0;
     qint64 fit3000Deadline = 0;
     qint64 fit3000LastSpeedTelemetry = 0;

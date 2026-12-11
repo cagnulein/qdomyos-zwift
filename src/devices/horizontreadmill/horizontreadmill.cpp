@@ -958,13 +958,26 @@ bool horizontreadmill::isFit3000() const {
 
 bool horizontreadmill::reapplyTrainingProgramStepOnResume() const { return isFit3000(); }
 
+void horizontreadmill::workoutEventStateChanged(WORKOUT_EVENT_STATE state) {
+    treadmill::workoutEventStateChanged(state);
+    if (isFit3000())
+        fit3000RestoringResumeIncline = state == RESUMED && requestStart != -1;
+}
+
 bool horizontreadmill::showSummaryOnTrainingProgramStop() const { return isFit3000(); }
 
 void horizontreadmill::onTrainingProgramTransition() {
     treadmill::onTrainingProgramTransition();
-    if (!isFit3000() || gattCustomService ||
-        (!fit3000NewProgramRowPending &&
-         (!fit3000Deadline || (fit3000ExpectedSpeed < 0 && fit3000ExpectedIncline == -100))))
+    if (!isFit3000() || gattCustomService)
+        return;
+
+    // Applying the active row on Resume happens while Start is still queued.
+    if (requestStart == -1)
+        fit3000RestoringResumeIncline = false;
+    fit3000ResumeInclineRetry.reset();
+
+    if (!fit3000NewProgramRowPending &&
+        (!fit3000Deadline || (fit3000ExpectedSpeed < 0 && fit3000ExpectedIncline == -100)))
         return;
 
     // A program transition supersedes the queued portion of the previous row,
@@ -983,6 +996,8 @@ void horizontreadmill::clearFit3000Targets() {
     fit3000ExpectedIncline = -100;
     fit3000NewProgramRowPending = false;
     fit3000DeceleratingBeforeIncline = false;
+    fit3000RestoringResumeIncline = false;
+    fit3000ResumeInclineRetry.reset();
 }
 
 void horizontreadmill::updateFit3000Targets() {
@@ -1035,6 +1050,21 @@ void horizontreadmill::updateFit3000Targets() {
             clearFit3000Targets();
             return;
         }
+        if (fit3000ResumeInclineRetry) {
+            const auto retry = *fit3000ResumeInclineRetry;
+            if ((freshIncline && qAbs(incline - retry.initialIncline) >= 0.25) ||
+                (freshSpeed && qAbs(speed - retry.initialSpeed) >= 0.15)) {
+                fit3000ResumeInclineRetry.reset();
+            } else if (freshSpeed && speed > 0 && freshIncline && now >= fit3000NotBefore) {
+                // Retry once after a full command interval with no measured movement.
+                // Keep the original deadline and require the actual incline before restoring speed.
+                fit3000ResumeInclineRetry.reset();
+                fit3000NotBefore = now + fit3000CommandSpacingMs;
+                emit debug(QStringLiteral("FIT3000: retrying Resume incline after unchanged telemetry"));
+                forceIncline(retry.command);
+                return;
+            }
+        }
         if (!reached || now < fit3000NotBefore)
             return;
         fit3000Deadline = 0;
@@ -1050,6 +1080,8 @@ void horizontreadmill::updateFit3000Targets() {
     }
 
     fit3000NewProgramRowPending = false;
+    const bool restoringResumeIncline = fit3000RestoringResumeIncline;
+    fit3000RestoringResumeIncline = false;
 
     // The console acknowledged overlapping commands but reverted the speed.
     // Keep the 10 s separation and measured confirmation. Decelerate first
@@ -1066,7 +1098,7 @@ void horizontreadmill::updateFit3000Targets() {
                 requestSpeed = -1;
                 fit3000ExpectedSpeed = targetSpeed;
                 fit3000DeceleratingBeforeIncline = true;
-                fit3000NotBefore = now + 10000;
+                fit3000NotBefore = now + fit3000CommandSpacingMs;
                 fit3000Deadline = now + 60000;
                 forceSpeed(targetSpeed);
                 return;
@@ -1082,8 +1114,10 @@ void horizontreadmill::updateFit3000Targets() {
             requestInclination = -100;
         if (qAbs(incline - treadmillInclinationOverride(command)) >= 0.25) {
             fit3000ExpectedIncline = treadmillInclinationOverride(command);
-            fit3000NotBefore = now + 10000;
+            fit3000NotBefore = now + fit3000CommandSpacingMs;
             fit3000Deadline = now + 60000;
+            if (restoringResumeIncline && requestSpeed >= 0 && !crossZero)
+                fit3000ResumeInclineRetry = Fit3000ResumeIncline{command, speed, incline};
             forceIncline(command);
             return;
         }
@@ -1094,7 +1128,7 @@ void horizontreadmill::updateFit3000Targets() {
         requestSpeed = -1;
         if (target >= 0 && target <= 22 && qAbs(speed - target) >= 0.09) {
             fit3000ExpectedSpeed = target;
-            fit3000NotBefore = now + 10000;
+            fit3000NotBefore = now + fit3000CommandSpacingMs;
             fit3000Deadline = now + 60000;
             forceSpeed(target);
         }
