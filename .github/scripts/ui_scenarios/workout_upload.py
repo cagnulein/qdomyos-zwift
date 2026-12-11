@@ -76,7 +76,9 @@ def run(ui, case):
     if candidate and case[1] == "garmin":
         tap("Strava")
         tap("Intervals.icu")
-        ui.shot("selected")
+    if case[1] == "garmin":
+        ui.shot("selection")
+    if candidate and case[1] == "garmin":
         tap("Upload")
     else:
         tap(dismiss)
