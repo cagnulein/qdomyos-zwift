@@ -43,3 +43,13 @@ If QZ detects multiple supported Bluetooth fitness machines in the same room, se
 QZ may still **discover** other Bluetooth devices in its debug log; discovery alone does not mean they were connected as the main fitness machine. If the target is unavailable, QZ may keep looking for the selected name. Remove or change the Manual Device filter when switching to a different main machine.
 
 **Confirmed result:** A treadmill was previously displaced by a nearby Tacx Neo 2T bike trainer despite an explicit **FTMS Treadmill** selection. After setting **Manual Device** to the treadmill's exact advertised name, QZ still discovered the Tacx but selected the treadmill as its main device and successfully started and stopped the belt. The trainer no longer needed to be powered off.
+
+## How do I finish a QZ workout rather than pause it?
+
+Press **Stop** in QZ to finish the current workout. QZ marks the session stopped and saves its FIT file; if the effort/feel popup is enabled, complete or skip that popup to finalize the save. You can check the saved activity in Workout History.
+
+The **Start/Pause** button instead pauses or resumes an ongoing session. Pressing Start after a completed Stop begins a new session and resets its statistics; it does not continue the already finished workout.
+
+Uploading the saved activity depends on the configured services. For Strava, you can choose Always, Request or Disabled as described in the [Strava upload FAQ](integrations.md#can-i-choose-whether-qz-uploads-each-workout-to-strava-or-let-zwift-upload-the-ride-instead).
+
+These session and save behaviors are verified in the current QZ code. Stopping QZ's recording is not a guarantee that every connected treadmill will physically stop; use its own stop control if needed.
