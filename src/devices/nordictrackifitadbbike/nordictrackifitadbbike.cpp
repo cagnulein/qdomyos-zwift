@@ -951,7 +951,8 @@ resistance_t nordictrackifitadbbike::resistanceFromPowerRequest(uint16_t power) 
             if (s22i && getGrpcIncline() == 0.0 &&
                 QAndroidJniObject::callStaticMethod<jboolean>(
                     "org/cagnulen/qdomyoszwift/FitProDeviceService", "usesS22i2117PowerCurve", "()Z")) {
-                const int gear = S22i2117PowerCurve::resistance(qRound(Cadence.value()), power, softwareLimit);
+                const int gear = S22i2117PowerCurve::resistance(
+                    qRound(Cadence.value()), power, softwareLimit, qRound(getGrpcResistance()));
                 if (gear > 0) {
                     qDebug() << "FitPro S22i 2117: static ERG resistance" << gear << "target watts" << power;
                     return static_cast<resistance_t>(gear);

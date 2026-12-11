@@ -31,18 +31,34 @@ int main() {
     assert(FitProErgControl::learnedResistance(s22i, 80, 220, 22) == -1);
     assert(FitProErgControl::learnedResistance(s22i, 95, 65, 24) == -1);
 
-    // Flat readbacks from model 2117, including the original 190 W complaint.
+    // Flat readbacks from model 2117, including the reported 190 W oscillation.
     using namespace S22i2117PowerCurve;
     assert(wattsAt(16, 80) == 148);
     assert(wattsAt(16, 90) == 179);
     assert(wattsAt(17, 90) == 211);
     assert(wattsAt(16, 85) == 164);
+    assert(wattsAt(15, 73) == 110);
+    assert(wattsAt(9, 70) == 31);
+    assert(wattsAt(11, 90) == 72);
+    assert(wattsAt(14, 72) == 89);
     assert(resistance(90, 190, 24) == 16);
     assert(resistance(92, 190, 24) == 16);
     assert(resistance(90, 205, 24) == 17);
     assert(resistance(80, 148, 24) == 16);
-    assert(wattsAt(9, 80) == -1);
+    // Keep either adjacent gear near the midpoint, but switch for a clear improvement.
+    assert(resistance(88, 190, 24, 16) == 16);
+    assert(resistance(88, 190, 24, 17) == 17);
+    assert(resistance(89, 190, 24, 16) == 16);
+    assert(resistance(89, 190, 24, 17) == 17);
+    assert(resistance(90, 190, 24, 17) == 16);
+    assert(resistance(87, 160, 24, 15) == 15);
+    assert(resistance(87, 160, 24, 16) == 16);
+    assert(resistance(88, 160, 24, 15) == 15);
+    assert(resistance(88, 160, 24, 16) == 16);
+    assert(resistance(90, 205, 24, 16) == 17);
+    assert(resistance(90, 190, 24, 10) == 16);
     assert(wattsAt(16, 50) == -1);
+    assert(wattsAt(12, 70) == -1);
     assert(resistance(80, 75, 24) == -1);
     assert(resistance(90, 190, 16) == -1);
     assert(resistance(0, 190, 24) == -1);
