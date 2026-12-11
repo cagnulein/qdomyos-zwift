@@ -1345,6 +1345,9 @@ jobs:
 
             echo "All permissions granted successfully"
 
+            # Profile and settings import keeps a file picked from the QZ folder itself (no QZ UI needed)
+            bash .github/scripts/android_profile_import_test.sh
+
             # Turn on location services, otherwise the "Permissions Required" dialog covers the app
             adb shell settings put secure location_mode 3 || true
             adb shell settings put secure location_providers_allowed +gps,+network || true
@@ -1437,6 +1440,7 @@ jobs:
             accessibility_stress_test.txt
             full_logcat.txt
             qdomyos_logcat.txt
+            profile_import_evidence/**
             support_email_evidence/**
             split_bluetooth_evidence/**
             training_import_evidence/**
