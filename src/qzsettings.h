@@ -3615,6 +3615,11 @@ class QZSettings {
     static const QString floating_height_v2;
     static constexpr int default_floating_height_v2 = 210;
 
+    // iConsole consoles (TOORX, I-CONSOLE+, ICONSOLE+) for which "Don't ask again" was tapped on the hint that the
+    // console is a bike or an elliptical, not a treadmill (homeform::consoleTypeHintFound): names separated by ","
+    static const QString console_type_hint_dismissed;
+    static const QString default_console_type_hint_dismissed;
+
     /**
      * @brief Write the QSettings values using the constants from this namespace.
      * @param showDefaults Optionally indicates if the default should be shown with the key.

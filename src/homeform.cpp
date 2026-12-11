@@ -2279,6 +2279,57 @@ void homeform::heartRateSensorSuggestionDismiss(bool dontAskAgain) {
     }
 }
 
+void homeform::consoleTypeHintFound(int hint, const QString &deviceName) {
+    QSettings settings;
+    const QString dismissed =
+        settings.value(QZSettings::console_type_hint_dismissed, QZSettings::default_console_type_hint_dismissed)
+            .toString();
+    qDebug() << "console type hint" << hint << deviceName << "dismissed before"
+             << consoleTypeHintDismissed(dismissed, deviceName);
+    if (consoleTypeHintDismissed(dismissed, deviceName))
+        return;
+    QVariantMap value;
+    value.insert(QStringLiteral("hint"), hint);
+    value.insert(QStringLiteral("name"), deviceName);
+    value.insert(QStringLiteral("ftms"), trxappgateusbtreadmill::consoleTypeHintOffersFtms(deviceName));
+    m_consoleTypeHint = value;
+    emit consoleTypeHintChanged();
+}
+
+void homeform::consoleTypeHintDismiss(bool dontAskAgain) {
+    const QString deviceName = m_consoleTypeHint.value(QStringLiteral("name")).toString();
+    qDebug() << "console type hint:" << deviceName << (dontAskAgain ? "Don't ask again" : "closed");
+    m_consoleTypeHint.clear();
+    emit consoleTypeHintChanged();
+    if (dontAskAgain && !deviceName.isEmpty()) {
+        QSettings settings;
+        const QString dismissed =
+            settings.value(QZSettings::console_type_hint_dismissed, QZSettings::default_console_type_hint_dismissed)
+                .toString();
+        settings.setValue(QZSettings::console_type_hint_dismissed, consoleTypeHintDismissedWith(dismissed, deviceName));
+    }
+}
+
+bool homeform::consoleTypeHintDismissed(const QString &dismissed, const QString &deviceName) {
+    if (deviceName.isEmpty())
+        return false;
+    const QStringList names = dismissed.split(QLatin1Char(','), Qt::SkipEmptyParts);
+    for (const QString &name : names) {
+        if (name.compare(deviceName, Qt::CaseInsensitive) == 0)
+            return true;
+    }
+    return false;
+}
+
+QString homeform::consoleTypeHintDismissedWith(const QString &dismissed, const QString &deviceName) {
+    if (deviceName.isEmpty() || consoleTypeHintDismissed(dismissed, deviceName))
+        return dismissed;
+    // a name with a comma can't be kept in the list: it is not asked again in this session only
+    if (deviceName.contains(QLatin1Char(',')))
+        return dismissed;
+    return dismissed.isEmpty() ? deviceName : dismissed + QLatin1Char(',') + deviceName;
+}
+
 bool homeform::firstSetupLog = false;
 
 // A new user who can't get the machine working has no debug log to send with the support email: a QZ that has
@@ -5922,6 +5973,10 @@ void homeform::deviceConnected(QBluetoothDeviceInfo b) {
 
     if (b.isValid())
         deviceFound(b.name());
+
+    // an iConsole console connected as a treadmill that says it is a bike or an elliptical
+    if (trxappgateusbtreadmill *trx = qobject_cast<trxappgateusbtreadmill *>(bluetoothManager->device()))
+        connect(trx, &trxappgateusbtreadmill::consoleTypeHintFound, this, &homeform::consoleTypeHintFound);
 
     m_labelHelp = false;
     emit changeLabelHelp(m_labelHelp);

@@ -1,0 +1,157 @@
+#include <gtest/gtest.h>
+
+#include "Tools/testsettings.h"
+#include "devices/bluetooth.h"
+#include "devices/trxappgateusbbike/trxappgateusbbike.h"
+#include "devices/trxappgateusbelliptical/trxappgateusbelliptical.h"
+#include "devices/trxappgateusbtreadmill/trxappgateusbtreadmill.h"
+#include "homeform.h"
+#include "qzsettings.h"
+
+// iConsole consoles (TOORX, I-CONSOLE+, ICONSOLE+) connect as a treadmill unless a setting says otherwise. The
+// console's answer to the first command (F0 B0 <client> <meter> <sum>) names its meter: QZ offers to open the
+// matching setting only for the meters the iConsole+ app maps to a bike (Const.getTypeByMeterID).
+
+namespace {
+
+const QStringList iconsoleNames = {QStringLiteral("TOORX-1234"), QStringLiteral("I-CONSOLE+0023"),
+                                   QStringLiteral("iConsole+0001")};
+
+enum class Route { Treadmill, Bike, Elliptical };
+
+void routeWith(TestSettings &testSettings, bool toorxBike, bool iconsoleElliptical, const QString &name,
+               Route expected) {
+    testSettings.qsettings.setValue(QZSettings::toorx_bike, toorxBike);
+    testSettings.qsettings.setValue(QZSettings::iconsole_elliptical, iconsoleElliptical);
+
+    discoveryoptions options;
+    options.startDiscovery = false;
+    options.logs = false;
+    QBluetoothDeviceInfo deviceInfo(QBluetoothUuid(QStringLiteral("b8f79bac-32e5-11ed-a261-0242ac120002")), name, 0);
+
+    bluetooth bluetoothDevice(options);
+    bluetoothDevice.homeformLoaded = true;
+    bluetoothDevice.deviceDiscovered(deviceInfo);
+    ASSERT_NE(bluetoothDevice.device(), nullptr) << name.toStdString();
+    EXPECT_EQ(dynamic_cast<trxappgateusbtreadmill *>(bluetoothDevice.device()) != nullptr,
+              expected == Route::Treadmill)
+        << name.toStdString();
+    EXPECT_EQ(dynamic_cast<trxappgateusbbike *>(bluetoothDevice.device()) != nullptr, expected == Route::Bike)
+        << name.toStdString();
+    EXPECT_EQ(dynamic_cast<trxappgateusbelliptical *>(bluetoothDevice.device()) != nullptr,
+              expected == Route::Elliptical)
+        << name.toStdString();
+    bluetoothDevice.restart();
+}
+
+// F0 B0 <client> <meter> <sum of the first four bytes>
+QByteArray answer(quint8 meter) {
+    QByteArray frame;
+    frame.append(char(0xf0));
+    frame.append(char(0xb0));
+    frame.append(char(0x01));
+    frame.append(char(meter));
+    frame.append(char((0xf0 + 0xb0 + 0x01 + meter) & 0xff));
+    return frame;
+}
+
+} // namespace
+
+TEST(IConsoleTypeHint, RoutingByTheSettings) {
+    TestSettings testSettings(QStringLiteral("Roberto Viola"), QStringLiteral("QDomyos-Zwift iConsole Routing"));
+    testSettings.activate();
+    testSettings.qsettings.clear();
+    testSettings.qsettings.setValue(QZSettings::virtual_device_enabled, false);
+    testSettings.qsettings.setValue(QZSettings::virtual_device_bluetooth, false);
+    testSettings.qsettings.setValue(QZSettings::dircon_yes, false);
+
+    for (const QString &name : iconsoleNames) {
+        // no setting: a treadmill, as before
+        routeWith(testSettings, false, false, name, Route::Treadmill);
+        // the Bike button opens Toorx/iConsole Bike
+        routeWith(testSettings, true, false, name, Route::Bike);
+        // the Elliptical button opens iConsole Elliptical: ICONSOLE+ didn't reach the elliptical before
+        routeWith(testSettings, false, true, name, Route::Elliptical);
+    }
+
+    testSettings.deactivate();
+}
+
+TEST(IConsoleTypeHint, MetersOfTheApp) {
+    const QString name = QStringLiteral("I-CONSOLE+0023");
+    // meter 0 (01 on the wire): the app makes it a bike, the console may be an elliptical as well
+    EXPECT_EQ(trxappgateusbtreadmill::consoleTypeHint(answer(0x01), name),
+              trxappgateusbtreadmill::BikeOrEllipticalConsole);
+    // meter 199 (C8): a bike
+    EXPECT_EQ(trxappgateusbtreadmill::consoleTypeHint(answer(0xc8), name), trxappgateusbtreadmill::BikeConsole);
+    // meter 210 (D3): the treadmill QZ already connected
+    EXPECT_EQ(trxappgateusbtreadmill::consoleTypeHint(answer(0xd3), name), trxappgateusbtreadmill::NoConsoleTypeHint);
+}
+
+TEST(IConsoleTypeHint, OnlyKnownMeters) {
+    const QString name = QStringLiteral("TOORX-1234");
+    // the other meters of the app (200, 230, 48, 128) and anything unknown: no hint
+    for (int meter : {0x00, 0x02, 0xc9, 0xe7, 0x31, 0x81, 0xff}) {
+        EXPECT_EQ(trxappgateusbtreadmill::consoleTypeHint(answer(quint8(meter)), name),
+                  trxappgateusbtreadmill::NoConsoleTypeHint)
+            << meter;
+    }
+}
+
+TEST(IConsoleTypeHint, OnlyAValidAnswer) {
+    const QString name = QStringLiteral("iConsole+0001");
+    QByteArray badSum = answer(0x01);
+    badSum[4] = char(badSum.at(4) + 1);
+    EXPECT_EQ(trxappgateusbtreadmill::consoleTypeHint(badSum, name), trxappgateusbtreadmill::NoConsoleTypeHint);
+    EXPECT_EQ(trxappgateusbtreadmill::consoleTypeHint(answer(0x01).left(4), name),
+              trxappgateusbtreadmill::NoConsoleTypeHint);
+    EXPECT_EQ(trxappgateusbtreadmill::consoleTypeHint(answer(0x01) + QByteArray(1, char(0)), name),
+              trxappgateusbtreadmill::NoConsoleTypeHint);
+    QByteArray otherCommand = answer(0x01);
+    otherCommand[1] = char(0xb1);
+    otherCommand[4] = char(otherCommand.at(4) + 1);
+    EXPECT_EQ(trxappgateusbtreadmill::consoleTypeHint(otherCommand, name), trxappgateusbtreadmill::NoConsoleTypeHint);
+    EXPECT_EQ(trxappgateusbtreadmill::consoleTypeHint(QByteArray(), name), trxappgateusbtreadmill::NoConsoleTypeHint);
+}
+
+TEST(IConsoleTypeHint, OnlyIConsoleNames) {
+    // the other treadmills of this driver (V-RUN, I-RUNNING, DKN RUN, Reebok, Flow Fitness) keep no hint
+    for (const QString &name : {QStringLiteral("V-RUN"), QStringLiteral("I-RUNNING"), QStringLiteral("DKN RUN"),
+                                QStringLiteral("REEBOK"), QString()}) {
+        EXPECT_EQ(trxappgateusbtreadmill::consoleTypeHint(answer(0x01), name),
+                  trxappgateusbtreadmill::NoConsoleTypeHint)
+            << name.toStdString();
+    }
+    for (const QString &name : iconsoleNames) {
+        EXPECT_EQ(trxappgateusbtreadmill::consoleTypeHint(answer(0x01), name.toLower()),
+                  trxappgateusbtreadmill::BikeOrEllipticalConsole)
+            << name.toStdString();
+    }
+}
+
+TEST(IConsoleTypeHint, FtmsTipNotForIConsolePlusWithDash) {
+    // Toorx FTMS Bike doesn't route I-CONSOLE+ consoles
+    EXPECT_FALSE(trxappgateusbtreadmill::consoleTypeHintOffersFtms(QStringLiteral("I-CONSOLE+0023")));
+    EXPECT_TRUE(trxappgateusbtreadmill::consoleTypeHintOffersFtms(QStringLiteral("TOORX-1234")));
+    EXPECT_TRUE(trxappgateusbtreadmill::consoleTypeHintOffersFtms(QStringLiteral("iConsole+0001")));
+}
+
+TEST(IConsoleTypeHint, DontAskAgainIsPerDevice) {
+    QString dismissed;
+    EXPECT_FALSE(homeform::consoleTypeHintDismissed(dismissed, QStringLiteral("TOORX-1234")));
+    dismissed = homeform::consoleTypeHintDismissedWith(dismissed, QStringLiteral("TOORX-1234"));
+    EXPECT_TRUE(homeform::consoleTypeHintDismissed(dismissed, QStringLiteral("TOORX-1234")));
+    EXPECT_TRUE(homeform::consoleTypeHintDismissed(dismissed, QStringLiteral("toorx-1234")));
+    // another console still asks
+    EXPECT_FALSE(homeform::consoleTypeHintDismissed(dismissed, QStringLiteral("TOORX-5678")));
+    EXPECT_FALSE(homeform::consoleTypeHintDismissed(dismissed, QStringLiteral("TOORX")));
+
+    dismissed = homeform::consoleTypeHintDismissedWith(dismissed, QStringLiteral("I-CONSOLE+0023"));
+    EXPECT_TRUE(homeform::consoleTypeHintDismissed(dismissed, QStringLiteral("TOORX-1234")));
+    EXPECT_TRUE(homeform::consoleTypeHintDismissed(dismissed, QStringLiteral("I-CONSOLE+0023")));
+    // the same name twice is kept once, an empty name or a name with a comma is not kept
+    EXPECT_EQ(homeform::consoleTypeHintDismissedWith(dismissed, QStringLiteral("toorx-1234")), dismissed);
+    EXPECT_EQ(homeform::consoleTypeHintDismissedWith(dismissed, QString()), dismissed);
+    EXPECT_EQ(homeform::consoleTypeHintDismissedWith(dismissed, QStringLiteral("A,B")), dismissed);
+    EXPECT_FALSE(homeform::consoleTypeHintDismissed(dismissed, QString()));
+}

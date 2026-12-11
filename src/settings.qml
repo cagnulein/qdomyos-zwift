@@ -706,6 +706,25 @@ import AndroidStatusBar 1.0
             scrollTimer.start()
         }
 
+        // Opened from outside (the hint that an iConsole console is a bike or an elliptical): one setting by its
+        // key, as a search result opens it. The catalog comes in the background: the key waits for it
+        property string pendingSettingKey: ""
+        function openSetting(key) {
+            if (!settingsCatalogLoaded) {
+                pendingSettingKey = key
+                loadSettingsCatalog()
+                return
+            }
+            var list = settingsCatalog.settings || []
+            for (var i = 0; i < list.length; i++) {
+                if (list[i].key === key) {
+                    jumpToSetting(list[i])
+                    return
+                }
+            }
+            toast.show(qsTr("This setting was not found on the settings pages"))
+        }
+
         // A section that opens by itself: the open state of a section with a switch
         // (AccordionCheckElement) is the value of its setting, which the new page reads anew
         function isPlainSection(item) {
@@ -848,6 +867,11 @@ import AndroidStatusBar 1.0
                     } catch (e) {
                         settingsCatalogError = "Unable to build the settings list"
                         console.log(settingsCatalogError + ": " + e)
+                    }
+                    if (pendingSettingKey.length > 0) {
+                        var key = pendingSettingKey
+                        pendingSettingKey = ""
+                        openSetting(key)
                     }
                 }
             }
@@ -3097,6 +3121,7 @@ import AndroidStatusBar 1.0
             property bool fitshow_rower_question: true
             property int floating_width_v2: 370
             property int floating_height_v2: 210
+            property string console_type_hint_dismissed: ""
 
         }
 

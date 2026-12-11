@@ -51,6 +51,39 @@ bool trxappgateusbtreadmill::isFlowFitnessDeviceName(const QString &deviceName) 
     return true;
 }
 
+trxappgateusbtreadmill::ConsoleTypeHint trxappgateusbtreadmill::consoleTypeHint(const QByteArray &frame,
+                                                                                const QString &deviceName) {
+    const QString upperName = deviceName.toUpper();
+    if (!upperName.startsWith(QStringLiteral("TOORX")) && !upperName.startsWith(QStringLiteral("I-CONSOLE+")) &&
+        !upperName.startsWith(QStringLiteral("ICONSOLE+"))) {
+        return NoConsoleTypeHint;
+    }
+    if (frame.size() != 5 || static_cast<uint8_t>(frame.at(0)) != 0xf0 || static_cast<uint8_t>(frame.at(1)) != 0xb0) {
+        return NoConsoleTypeHint;
+    }
+    // the last byte is the sum of the others
+    uint8_t sum = 0;
+    for (int i = 0; i < 4; i++) {
+        sum += static_cast<uint8_t>(frame.at(i));
+    }
+    if (sum != static_cast<uint8_t>(frame.at(4))) {
+        return NoConsoleTypeHint;
+    }
+    // the bytes on the wire are the IDs + 1: 01 is meter ID 0, C8 is 199
+    switch (static_cast<uint8_t>(frame.at(3))) {
+    case 0x01:
+        return BikeOrEllipticalConsole;
+    case 0xc8:
+        return BikeConsole;
+    default:
+        return NoConsoleTypeHint;
+    }
+}
+
+bool trxappgateusbtreadmill::consoleTypeHintOffersFtms(const QString &deviceName) {
+    return !deviceName.toUpper().startsWith(QStringLiteral("I-CONSOLE+"));
+}
+
 void trxappgateusbtreadmill::writeCharacteristic(uint8_t *data, uint8_t data_len, const QString &info, bool disable_log,
                                                  bool wait_for_response) {
     QEventLoop loop;
@@ -267,6 +300,16 @@ void trxappgateusbtreadmill::characteristicChanged(const QLowEnergyCharacteristi
     emit packetReceived();
 
     emit debug(QStringLiteral(" << ") + newValue.toHex(' '));
+
+    // the answer to the first F0 A0 comes alone, before any telemetry: a console that says it is not a treadmill
+    if (!consoleTypeHintSent) {
+        const ConsoleTypeHint hint = consoleTypeHint(newValue, bluetoothDevice.name());
+        if (hint != NoConsoleTypeHint) {
+            consoleTypeHintSent = true;
+            emit debug(QStringLiteral("console type hint ") + QString::number(hint));
+            emit consoleTypeHintFound(hint, bluetoothDevice.name());
+        }
+    }
 
     lastPacket.append(newValue);
 

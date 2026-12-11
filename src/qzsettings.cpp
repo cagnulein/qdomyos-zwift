@@ -1404,6 +1404,8 @@ const QString QZSettings::history_chart_pace_order = QStringLiteral("history_cha
 const QString QZSettings::proform_treadmill_generic = QStringLiteral("proform_treadmill_generic");
 const QString QZSettings::floating_width_v2 = QStringLiteral("floating_width_v2");
 const QString QZSettings::floating_height_v2 = QStringLiteral("floating_height_v2");
+const QString QZSettings::console_type_hint_dismissed = QStringLiteral("console_type_hint_dismissed");
+const QString QZSettings::default_console_type_hint_dismissed = QStringLiteral("");
 
 QVariant allSettings[][2] = {
     {QZSettings::cryptoKeySettingsProfiles, QZSettings::default_cryptoKeySettingsProfiles},
@@ -2524,6 +2526,7 @@ QVariant allSettings[][2] = {
     {QZSettings::proform_treadmill_generic, QZSettings::default_proform_treadmill_generic},
     {QZSettings::floating_width_v2, QZSettings::default_floating_width_v2},
     {QZSettings::floating_height_v2, QZSettings::default_floating_height_v2},
+    {QZSettings::console_type_hint_dismissed, QZSettings::default_console_type_hint_dismissed},
 };
 
 // Keep the count in sync with the actual array entries when new settings are added.
