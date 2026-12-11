@@ -91,6 +91,7 @@ DEFINE_DEVICE(FitShowMerachT12, "FitShow Merach T12 Pro");
 DEFINE_DEVICE(FitShowSW, "FitShow SW");
 DEFINE_DEVICE(FlywheelBike, "Flywheel Bike");
 DEFINE_DEVICE(FlywheelLifeFitnessIC8, "Flywheel Life Fitness IC8");
+DEFINE_DEVICE(FlywheelTomahawkIC7, "Flywheel Tomahawk IC7");
 DEFINE_DEVICE(FocusTreadmill, "Focus Treadmill");
 DEFINE_DEVICE(HorizonGR7Bike, "Horizon GR7 Bike");
 DEFINE_DEVICE(HorizonTreadmill_AdidasFTMS, "Horizon Treadmill (Adidas FTMS)");

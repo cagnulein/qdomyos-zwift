@@ -3515,6 +3515,8 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                 nautilusTreadmill->deviceDiscovered(b);
                 this->signalBluetoothDeviceConnected(nautilusTreadmill);
             } else if ((b.name().startsWith(QStringLiteral("Flywheel")) ||
+                        // Tomahawk IC7: IC7-BIKE-1... advertises only the ICG (Nordic UART) service
+                        b.name().toUpper().startsWith(QStringLiteral("IC7-BIKE-")) ||
                         // BIKE 1, BIKE 2, BIKE 3...
                         (b.name().toUpper().startsWith(QStringLiteral("BIKE")) && (flywheel_life_fitness_ic8 || life_fitness_ic5) == true &&
                          b.name().length() == 6)) &&
