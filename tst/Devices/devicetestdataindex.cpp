@@ -521,6 +521,16 @@ void DeviceTestDataIndex::Initialize() {
         ->acceptDeviceName("BIKE", DeviceNameComparison::StartsWithIgnoreCase, 6)
         ->configureSettingsWith(QZSettings::flywheel_life_fitness_ic8);
 
+    // Flywheel Tomahawk IC7: the console advertises IC7-BIKE-<n> with only the ICG (Nordic UART) service
+    RegisterNewDeviceTestData(DeviceIndex::FlywheelTomahawkIC7)
+        ->expectDevice<flywheelbike>()
+        ->acceptDeviceName("IC7-BIKE-", DeviceNameComparison::StartsWithIgnoreCase)
+        ->configureSettingsWith([](const DeviceDiscoveryInfo &info, bool enable,
+                                   std::vector<DeviceDiscoveryInfo> &configurations) {
+            if (enable)
+                configurations.push_back(info);
+        });
+
     // Focus Treadmill
     RegisterNewDeviceTestData(DeviceIndex::FocusTreadmill)
         ->expectDevice<focustreadmill>()
