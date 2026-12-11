@@ -2,6 +2,7 @@
 #include <cassert>
 #include <vector>
 #include "../../src/devices/nordictrackifitadbbike/fitproergcontrol.h"
+#include "../../src/devices/nordictrackifitadbbike/s22i2117powercurve.h"
 
 int main() {
     // Slope and resistance must both survive an FTMS simulation command.
@@ -29,4 +30,21 @@ int main() {
     assert(FitProErgControl::learnedResistance(s22i, 80, 220, 24) == 24);
     assert(FitProErgControl::learnedResistance(s22i, 80, 220, 22) == -1);
     assert(FitProErgControl::learnedResistance(s22i, 95, 65, 24) == -1);
+
+    // Flat readbacks from model 2117, including the original 190 W complaint.
+    using namespace S22i2117PowerCurve;
+    assert(wattsAt(16, 80) == 148);
+    assert(wattsAt(16, 90) == 179);
+    assert(wattsAt(17, 90) == 211);
+    assert(wattsAt(16, 85) == 164);
+    assert(resistance(90, 190, 24) == 16);
+    assert(resistance(92, 190, 24) == 16);
+    assert(resistance(90, 205, 24) == 17);
+    assert(resistance(80, 148, 24) == 16);
+    assert(wattsAt(9, 80) == -1);
+    assert(wattsAt(16, 50) == -1);
+    assert(resistance(80, 75, 24) == -1);
+    assert(resistance(90, 190, 16) == -1);
+    assert(resistance(0, 190, 24) == -1);
+    assert(resistance(90, 0, 24) == -1);
 }
