@@ -8271,8 +8271,20 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Fake Device (Bike)</source>
+        <translation>Fake Device (bicicletă)</translation>
+    </message>
+    <message>
         <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>Pentru a pedala, activează panoul Putere țintă din Opțiuni panouri și apasă + pe panoul T.Power(W) de pe ecranul principal.</translation>
+    </message>
+    <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>Dacă antrenamentul este în pauză sau oprit, apasă mai întâi Start.</translation>
     </message>
     <message>
         <source>Fake Treadmill</source>
@@ -8281,6 +8293,10 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a treadmill.</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>To move, press + on the Speed tile on the main screen.</source>
+        <translation>Pentru a te deplasa, apasă + pe panoul Speed de pe ecranul principal.</translation>
     </message>
     <message>
         <source>Use Apple Watch Cadence for Fake Treadmill Speed</source>
@@ -8299,12 +8315,20 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>It does not move by itself.</source>
+        <translation>Nu se mișcă de la sine.</translation>
+    </message>
+    <message>
         <source>Fake Rower</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a rower.</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>Pentru a vâsli, activează panoul Putere țintă din Opțiuni panouri și apasă + pe panoul T.Power(W) de pe ecranul principal.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>

@@ -9178,8 +9178,20 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
         <translation>仮想デバイス（バイク）のシミュレート</translation>
     </message>
     <message>
+        <source>Fake Device (Bike)</source>
+        <translation>仮想デバイス（バイク）のシミュレート</translation>
+    </message>
+    <message>
         <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>QZが自転車に接続されている状態をシミュレートします。これをオンにすると、QZは心拍数に基づいてKCalを計算します。この設定を使用する例：○ 機器を使わないPelotonクラスのデータを取得する場合（例：筋力またはヨガのワークアウト）。○ 機器に接続せずにQZダッシュボードのタイルを配置する場合。○ 機器に接続せずにQZ Apple Watchアプリを使用する場合。</translation>
+    </message>
+    <message>
+        <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>走行するには、画面タイル表示設定で「目標パワー（W）」タイルをオンにし、メイン画面の「目標パワー(W)」タイルの + を押してください。</translation>
+    </message>
+    <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>トレーニングが一時停止中または停止中の場合は、先に「スタート」を押してください。</translation>
     </message>
     <message>
         <source>Fake Treadmill</source>
@@ -9188,6 +9200,10 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a treadmill.</source>
         <translation>上記の仮想デバイス設定と同様ですが&#x3000;バイクの代わりにトレッドミルが接続されている状態をシミュレートします</translation>
+    </message>
+    <message>
+        <source>To move, press + on the Speed tile on the main screen.</source>
+        <translation>動かすには、メイン画面の「速度」タイルの + を押してください。</translation>
     </message>
     <message>
         <source>Use Apple Watch Cadence for Fake Treadmill Speed</source>
@@ -9206,12 +9222,20 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
         <translation>上記の仮想デバイス設定と同様ですが&#x3000;バイクの代わりにエリプティカルが接続されている状態をシミュレートします</translation>
     </message>
     <message>
+        <source>It does not move by itself.</source>
+        <translation>自動では動きません。</translation>
+    </message>
+    <message>
         <source>Fake Rower</source>
         <translation>仮想ローイングマシンのシミュレート</translation>
     </message>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a rower.</source>
         <translation>上記の仮想デバイス設定と同様ですが&#x3000;バイクの代わりにローイングマシンが接続されている状態をシミュレートします</translation>
+    </message>
+    <message>
+        <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>漕ぐには、画面タイル表示設定で「目標パワー（W）」タイルをオンにし、メイン画面の「目標パワー(W)」タイルの + を押してください。</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
