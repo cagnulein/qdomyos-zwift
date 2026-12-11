@@ -68,6 +68,33 @@ class fitshowrower : public rower {
         }
     };
 
+    // Some FitShow rowers can report status=0 while their cumulative stroke count increases.
+    // Keep the hardware baseline independent of QZ's per-workout metric offset.
+    struct StrokeTracker {
+        qint64 previous = -1;
+        qint64 lastChangeMs = -1;
+        double spm = 0;
+        void resetRate() { lastChangeMs = -1; spm = 0; }
+        void reconnect() { previous = -1; resetRate(); }
+        bool active(qint64 now) const { return lastChangeMs >= 0 && now - lastChangeMs <= 8000; }
+        double cadence(qint64 now) const { return active(now) ? spm : 0; }
+        quint32 update(quint16 strokes, qint64 now, bool enabled) {
+            const qint64 old = previous;
+            previous = strokes;
+            if (old < 0 || strokes < old || !enabled) {
+                resetRate();
+                return 0;
+            }
+            if (strokes == old) return 0;
+            const quint32 delta = quint32(strokes - old);
+            const qint64 interval = lastChangeMs < 0 ? 0 : now - lastChangeMs;
+            const double estimate = interval > 0 ? delta * 60000.0 / interval : 0;
+            spm = interval <= 8000 && estimate <= 120.0 ? estimate : 0;
+            lastChangeMs = now;
+            return delta;
+        }
+    };
+
     fitshowrower(bool noWriteResistance, bool noHeartService);
     void clearStats() override;
     void setPaused(bool p) override;
@@ -76,6 +103,7 @@ class fitshowrower : public rower {
     static Packet parsePacket(const QByteArray &frame);
     static bool validFrame(const QByteArray &frame);
     static bool isFitshowRowerDeviceName(const QString &name);
+    static double nativePower(const QString &name, const Packet &packet);
 
   public slots:
     void deviceDiscovered(const QBluetoothDeviceInfo &device);
@@ -98,11 +126,14 @@ class fitshowrower : public rower {
     void writeFrame(const QByteArray &frame, const QString &description);
     void applyPacket(const Packet &packet);
     void createVirtualDevice();
+    void updateRowingMetrics(qint64 now);
 
     QTimer refresh;
     QElapsedTimer distanceClock;
     DistanceTracker distanceTracker;
     bool rowingActive = false;
+    StrokeTracker strokeTracker;
+    quint16 nativeCadence = 0;
     QLowEnergyService *communicationService = nullptr;
     QLowEnergyCharacteristic writeCharacteristic;
     QLowEnergyCharacteristic notifyCharacteristic;
