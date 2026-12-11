@@ -8,28 +8,20 @@ below. It changes only Qt's platform plugins; QDomyos-Zwift sources and
 The source patch is based on Qt's UIScene work in commit
 `76ebf51bc08f6af624a8540e7af88b9129b22ae1`.
 
-Apply the patch from the Qt base source root:
+The patches and their order are listed in `series`: the UIScene patch first,
+then the VoiceOver fixes below. The device archives and the simulator Qt built
+in CI both use this list, so a new patch is added there. Apply them from the Qt
+base source root:
 
 ```sh
-git apply -p1 qt-patches/ios/5.15.2/qios-uiscene.patch
+while read -r p; do
+  case "$p" in ''|'#'*) continue ;; esac
+  git apply -p1 "qt-patches/ios/5.15.2/$p" || { echo "failed: $p" >&2; break; }
+done < qt-patches/ios/5.15.2/series
 ```
 
-Then the VoiceOver fixes, in this order (the first three are Qt commits,
-backported to 5.15.2):
-
-```sh
-git apply -p1 qt-patches/ios/5.15.2/qtbase-743f4c7ca3-a11y-editable-text-traits.patch
-git apply -p1 qt-patches/ios/5.15.2/qtbase-c5d381a592-a11y-text-last-character.patch
-git apply -p1 qt-patches/ios/5.15.2/qtbase-b006d6d9de-a11y-layout-changed.patch
-git apply -p1 qt-patches/ios/5.15.2/qtbase-qz-a11y-no-role-on-show.patch
-git apply -p1 qt-patches/ios/5.15.2/qtbase-9a6c32bed1-a11y-stable-elements.patch
-git apply -p1 qt-patches/ios/5.15.2/qtbase-7a512d1267-a11y-focus.patch
-git apply -p1 qt-patches/ios/5.15.2/qtbase-qz-a11y-dialog-focus.patch
-git apply -p1 qt-patches/ios/5.15.2/qtbase-qz-a11y-native-subviews.patch
-git apply -p1 qt-patches/ios/5.15.2/qtbase-qz-a11y-password-value.patch
-git apply -p1 qt-patches/ios/5.15.2/qtbase-5c4766ce2d-a11y-more-traits.patch
-git apply -p1 qt-patches/ios/5.15.2/qtbase-qz-a11y-not-enabled.patch
-```
+The VoiceOver fixes (`qtbase-<hash>-…` is a Qt commit backported to 5.15.2,
+`qtbase-qz-…` a QDomyos-Zwift change):
 
 - `743f4c7ca3` (QTBUG-93494): an editable text field has the text field traits
   for VoiceOver.
