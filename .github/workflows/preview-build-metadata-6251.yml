@@ -1,0 +1,19 @@
+name: Android version footer preview (#6251)
+on:
+  push:
+    branches: [qz-preview-build-metadata-6251]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    uses: ./.github/workflows/ui-comparison.yml
+    with:
+      scenario: build_metadata
+      before_run: '48990642233'
+      before_sha: 'd4a43ffccdb2069373fa2875ed6dd6339615ee8f'
+      before_source_sha: 'd4a43ffccdb2069373fa2875ed6dd6339615ee8f'
+      after_run: '48991898126'
+      after_sha: '670c91134a5deeaf01b0c8261740faaa75097cd8'
+      after_source_sha: 'ed3d5949abc36846e2ec4a4fe2da421f14c7c945'
+      api_level: 36
