@@ -598,11 +598,16 @@ void proformtreadmill::update() {
                     requestInclination = -100;
                 }
                 if (requestSpeed != -1) {
-                    const bool speedWriteAllowed = !isPaused() || currentSpeed().value() <= 0;
-                    if (speedWriteAllowed && requestSpeed != currentSpeed().value() &&
-                        requestSpeed >= 0 && requestSpeed <= 22) {
-                        emit debug(QStringLiteral("writing speed ") + QString::number(requestSpeed));
-                        forceSpeed(requestSpeed);
+                    constexpr double minimumRunningSpeed = 1.60; // km/h, observed after Start in #5126.
+                    const double beltSpeed = currentSpeed().value();
+                    const bool speedWriteAllowed = !isPaused() || beltSpeed <= 0;
+                    double targetSpeed = requestSpeed;
+                    if (beltSpeed >= minimumRunningSpeed && targetSpeed > 0 && targetSpeed < minimumRunningSpeed) {
+                        targetSpeed = minimumRunningSpeed;
+                    }
+                    if (speedWriteAllowed && targetSpeed != beltSpeed && targetSpeed >= 0 && targetSpeed <= 22) {
+                        emit debug(QStringLiteral("writing speed ") + QString::number(targetSpeed));
+                        forceSpeed(targetSpeed);
                     } else if (!speedWriteAllowed) {
                         emit debug(QStringLiteral("ignoring speed request while treadmill is paused"));
                     }
