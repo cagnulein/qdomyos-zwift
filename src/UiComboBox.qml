@@ -59,7 +59,7 @@ T.ComboBox {
     property real widestItem: 0
 
     // Roles of the model (DeviceComboBox's lists of the fitness machine), "" - none, the list as before:
-    // noteRole - a second line under the item, in the size of the hints of the settings ("recognized as an
+    // noteRole - a second line under the item, in the size and colour of the hints of the settings ("recognized as an
     // elliptical"); sectionRole - a header above the first item of each group of items with the same text there
     // ("" - no header)
     property string noteRole: ""
@@ -215,8 +215,9 @@ T.ComboBox {
                 control.downItemIndex = -1
         }
 
-        // noteRole: the note under the text, in the colour of the accent; the screen reader reads it with the
-        // text (Accessible.name)
+        // noteRole: the note under the text, in the colour of the header (sectionRole): the accent is the chosen
+        // item's, so a machine recognized but not chosen does not read as chosen. The screen reader reads it with
+        // the text (Accessible.name)
         Label {
             visible: menuItem.note !== ""
             x: menuItem.leftPadding
@@ -225,7 +226,7 @@ T.ComboBox {
             height: control.noteHeight
             text: menuItem.note
             font.pixelSize: window.fontHint
-            color: control.modern ? window.ui.accent : menuItem.Material.accent
+            color: control.modern ? window.ui.textMuted : Material.hintTextColor
             elide: Text.ElideRight
             Accessible.ignored: true
         }
