@@ -490,6 +490,7 @@ void bluetoothdevice::clearStats() {
     Cadence.clear(false);
     for(int i=0; i<maxHeartZone(); i++) {
         hrZonesSeconds[i].clear(false);
+        hrZonesSeconds[i].setValue(0);
     }
     for(int i=0; i<maxHeatZone(); i++) {
         heatZonesSeconds[i].clear(false);
