@@ -1500,6 +1500,7 @@ public:
     bool getDevice();
     bool getLap();
     void Start_inner(bool send_event_to_device);
+    void stopWorkout(bool fromTrainProgram);
 
     void speak(const QString &text);
     QTextToSpeech m_speech;
@@ -1738,6 +1739,7 @@ public:
     void startRequestedChanged(bool value);
     void stopRequestedChanged(bool value);
     void trainingProgramIntervalSoundRequested();
+    void workoutSummaryRequested();
 
     void previewWorkoutPointsChanged(int value);
     void previewWorkoutDescriptionChanged(QString value);

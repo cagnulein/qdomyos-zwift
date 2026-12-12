@@ -1,0 +1,360 @@
+#!/usr/bin/env python3
+"""Replay the FIT3000 Resume trace from 2026-12-11 against production queue code.
+
+Run from a full repository checkout:
+    python3 tst/Tools/fit3000_resume_replay.py 556a5c1 d8dd175
+
+This is a diagnostic characterization harness, not a Qt/BLE integration test.
+It extracts the actual queue methods from each git revision and compiles them
+with a deterministic clock and transport/telemetry stubs. The replay compares
+the historical timeout with the one-shot retry, including when telemetry
+confirms the incline after the retry. No actual treadmill is controlled.
+"""
+import argparse
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+
+SOURCE = "src/devices/horizontreadmill/horizontreadmill.cpp"
+
+
+def method(source, name):
+    marker = "void horizontreadmill::" + name + "("
+    start = source.index(marker)
+    brace = source.index("{", start)
+    depth = 1
+    end = brace + 1
+    while depth and end < len(source):
+        depth += (source[end] == "{") - (source[end] == "}")
+        end += 1
+    if depth:
+        raise ValueError("Unbalanced braces in " + name)
+    return source[start:end]
+
+
+HARNESS = r"""
+#include <algorithm>
+#include <cassert>
+#include <cmath>
+#include <iostream>
+#include <optional>
+#include <string>
+#include <vector>
+using qint64 = long long;
+#define emit
+#define QStringLiteral(x) x
+static double qAbs(double v) { return std::abs(v); }
+static double qBound(double lo, double val, double hi) { return std::clamp(val, lo, hi); }
+static double float_one_point_round(double v) { return std::round(v * 10) / 10; }
+struct QDateTime {
+    static inline qint64 time = 0;
+    static qint64 currentMSecsSinceEpoch() { return time; }
+};
+struct QLowEnergyService {
+    enum State { ServiceDiscovered };
+    State state() { return ServiceDiscovered; }
+};
+struct Characteristic { bool isValid() { return true; } };
+struct Metric { double v = 0; double value() { return v; } };
+struct treadmill {
+    enum WORKOUT_EVENT_STATE { STARTED, PAUSED, RESUMED, STOPPED };
+    void onTrainingProgramTransition() {} // base power-follow reset is outside this replay
+    void workoutEventStateChanged(WORKOUT_EVENT_STATE) {}
+};
+struct horizontreadmill : treadmill {
+    double requestSpeed = -1, requestInclination = -100;
+    double fit3000ExpectedSpeed = -1, fit3000ExpectedIncline = -100;
+    int requestStart = -1, requestStop = -1;
+    bool paused = false, autoResistanceEnable = true, initDone = true;
+    bool fit3000PhysicalStop = false, fit3000NewProgramRowPending = false;
+    bool fit3000DeceleratingBeforeIncline = false;
+    static constexpr qint64 fit3000CommandSpacingMs = 10000;
+    struct Fit3000ResumeStart {
+        bool acknowledged = false;
+        qint64 movingSince = 0;
+    };
+    std::optional<Fit3000ResumeStart> fit3000ResumeStart;
+    struct Fit3000ResumeIncline {
+        double command;
+        double initialSpeed;
+        double initialIncline;
+        qint64 baselineReportedSince = 0;
+        qint64 targetReportedSince = 0;
+        bool retryAvailable = true;
+    };
+    bool fit3000RestoringResumeIncline = false;
+    std::optional<Fit3000ResumeIncline> fit3000ResumeInclineRetry;
+    qint64 fit3000Deadline = 0, fit3000NotBefore = 0;
+    qint64 fit3000LastSpeedTelemetry = 0, fit3000LastInclineTelemetry = 0;
+    double minInclination = -6, maxInclination = 48;
+    QLowEnergyService service, *gattFTMSService = &service, *gattCustomService = nullptr;
+    Characteristic gattWriteCharControlPointId;
+    Metric rawSpeed, rawInclination;
+    std::vector<std::pair<char, double>> commands;
+    std::vector<std::string> messages;
+    bool isPaused() { return paused; }
+    bool connected() { return true; }
+    bool isFit3000() { return true; }
+    double treadmillInclinationOverride(double d) { return d; }
+    double treadmillInclinationOverrideReverse(double d, double) { return d; }
+    void forceIncline(double v) { commands.push_back({'I', v}); }
+    void forceSpeed(double v) { commands.push_back({'S', v}); }
+    void debug(const std::string &v) { messages.push_back(v); }
+    void updateFit3000Targets();
+    void clearFit3000Targets();
+    void recordFit3000SpeedTelemetry(double speed, qint64 sampleTime);
+    void beginFit3000ProgramRow();
+    void onTrainingProgramTransition();
+    void workoutEventStateChanged(WORKOUT_EVENT_STATE state);
+    void telemetry(qint64 t, double s, double i) {
+        QDateTime::time = t;
+        rawSpeed.v = s;
+        rawInclination.v = i;
+        fit3000LastInclineTelemetry = t;
+#if HAS_RESUME_START_GATE
+        recordFit3000SpeedTelemetry(s, t);
+#else
+        fit3000LastSpeedTelemetry = t;
+#endif
+        updateFit3000Targets();
+    }
+    void row(double s, double i) {
+#if NEW_REV
+        onTrainingProgramTransition();
+#else
+        beginFit3000ProgramRow();
+#endif
+        requestSpeed = s;
+        requestInclination = i;
+    }
+};
+#include "queue.cpp"
+#include "transition.cpp"
+
+static void resume(horizontreadmill &d, bool restoringWorkout = true, bool waitForMotion = false) {
+    d.telemetry(1000, 4, 6);
+    d.paused = true;
+    d.telemetry(2000, 0, 0);
+    d.paused = false;
+    d.requestStart = 1;
+#if HAS_RESUME_RETRY
+    d.workoutEventStateChanged(restoringWorkout ? treadmill::RESUMED : treadmill::STARTED);
+#else
+    (void)restoringWorkout;
+#endif
+    d.row(4, 6);
+    d.telemetry(3000, 0, 0);
+    assert(d.commands.empty());
+
+    // Seed the fields set by the production FIT3000 Start handler.
+    d.requestStart = -1;
+    d.fit3000PhysicalStop = false;
+    d.fit3000LastSpeedTelemetry = d.fit3000LastInclineTelemetry = 0;
+    d.fit3000NotBefore = 5000;
+    d.fit3000Deadline = 18000;
+    d.fit3000ExpectedSpeed = -1;
+    d.fit3000ExpectedIncline = -100;
+    d.fit3000DeceleratingBeforeIncline = false;
+    if (waitForMotion)
+        d.fit3000ResumeStart.emplace();
+    d.telemetry(4000, 0, 0);
+    d.telemetry(6000, 0, 0);
+    assert(d.commands.empty());
+    d.telemetry(7000, 1, 0);
+    if (waitForMotion) {
+        assert(d.commands.empty());
+        return;
+    }
+    assert(d.commands.size() == 1 && d.commands[0].first == 'I' && d.commands[0].second == 6);
+}
+
+int main() {
+    constexpr size_t inclineWrites = HAS_RESUME_RETRY ? 2 : 1;
+    const std::pair<char, double> restoreIncline{'I', 6.0};
+#if HAS_RESUME_START_GATE
+    {
+        horizontreadmill d;
+        resume(d, true, true);
+        d.telemetry(7500, 1, 0);
+        assert(d.commands.empty());
+        d.fit3000ResumeStart->acknowledged = true;
+        d.telemetry(8000, 1, 0);
+        d.telemetry(8150, 0, 0);
+        assert(d.commands.empty());
+        d.telemetry(9200, 1, 0);
+        d.telemetry(9200, 1, 0);
+        assert(d.commands.empty());
+        d.telemetry(9700, 1, 0);
+        assert(d.commands.size() == 1 && d.commands.back() == restoreIncline);
+        assert(!d.fit3000ResumeStart);
+        std::cout << "PASS Resume waits for ACK and two positive samples after the zero glitch\n";
+    }
+    {
+        horizontreadmill d;
+        resume(d, true, true);
+        d.telemetry(18000, 1, 0);
+        assert(d.commands.empty() && d.requestSpeed == -1 && !d.fit3000ResumeStart);
+        std::cout << "PASS missing Resume acknowledgment times out without sending movement\n";
+    }
+#endif
+    {
+        horizontreadmill d;
+        resume(d);
+        d.telemetry(8000, 1, 6);
+        d.telemetry(16999, 1, 6);
+        assert(d.commands.size() == 1);
+        d.telemetry(17000, 1, 6);
+        assert(d.commands.size() == 2 && d.commands[1].first == 'S' && d.commands[1].second == 4);
+        std::cout << "PASS normal Resume: confirmed 6%, then 4 km/h after 10s\n";
+    }
+    {
+        horizontreadmill d;
+        resume(d);
+        // Transport accepts the write; actual incline stays 0. No BLE ACK
+        // is parsed here because the production queue uses physical telemetry.
+        for (int t = 7500; t < 67000; t += 500) {
+            if (t == 40500) d.requestSpeed = 4.5;
+            if (t == 41500) d.requestSpeed = 5;
+            if (t == 42500) d.requestSpeed = 5.5;
+            d.telemetry(t, 1, 0);
+        }
+        assert(d.commands.size() == inclineWrites && d.commands.back() == restoreIncline);
+        assert(d.requestSpeed == 5.5);
+        d.telemetry(67000, 1, 0);
+        assert(d.requestSpeed == -1 && d.commands.size() == inclineWrites && d.fit3000Deadline == 0);
+        assert(d.messages.back().find("dropping queued movement") != std::string::npos);
+        d.row(2.5, 0);
+        d.telemetry(111000, 1, 0);
+        assert(d.commands.size() == inclineWrites + 1 && d.commands.back().first == 'S' && d.commands.back().second == 2.5);
+        std::cout << "PASS unconfirmed incline: expected write count, no speed until next row\n";
+    }
+#if HAS_RESUME_RETRY
+    {
+        horizontreadmill d;
+        resume(d);
+        d.telemetry(16999, 1, 0);
+        assert(d.commands.size() == 1);
+        d.telemetry(17000, 1, 0);
+        assert(d.commands.size() == 2 && d.commands.back() == restoreIncline);
+        d.telemetry(18000, 1, 6);
+        d.telemetry(26999, 1, 6);
+        assert(d.commands.size() == 2);
+        d.telemetry(27000, 1, 6);
+        assert(d.commands.size() == 3 && d.commands.back().first == 'S' && d.commands.back().second == 4);
+        std::cout << "PASS retry restores speed only after measured incline and another 10s\n";
+    }
+    {
+        horizontreadmill d;
+        resume(d, false);
+        d.telemetry(17000, 1, 0);
+        assert(d.commands.size() == 1);
+        std::cout << "PASS ordinary Start never retries\n";
+    }
+    {
+        horizontreadmill d;
+        resume(d);
+        d.telemetry(9000, 1, 1);
+        d.telemetry(17000, 1, 0);
+        assert(d.commands.size() == 1);
+        std::cout << "PASS retry waits for incline to settle after measured movement\n";
+    }
+#if HAS_STABLE_RESUME_INCLINE
+    {
+        horizontreadmill d;
+        resume(d);
+        d.telemetry(7500, 1, 6);
+        d.telemetry(8050, 1, 0);
+        d.telemetry(16999, 1, 0);
+        assert(d.commands.size() == 1);
+        d.telemetry(17000, 1, 0);
+        assert(d.commands.size() == 2 && d.commands.back() == restoreIncline);
+
+        d.telemetry(27000, 1, 6);
+        d.telemetry(27550, 1, 0);
+        d.telemetry(28500, 1, 0);
+        assert(d.commands.size() == 2);
+        d.telemetry(29000, 1, 6);
+        d.telemetry(29500, 1, 6);
+        assert(d.commands.size() == 2);
+        d.telemetry(30000, 1, 6);
+        assert(d.commands.size() == 3 && d.commands.back().first == 'S' && d.commands.back().second == 4);
+        std::cout << "PASS FIT3000 transient 6% then 0% still retries, stable 6% required for speed\n";
+    }
+#endif
+    for (bool stop : {true, false}) {
+        horizontreadmill d;
+        resume(d);
+        if (stop)
+            d.requestStop = 1;
+        else
+            d.initDone = false;
+        d.telemetry(17000, 1, 0);
+        assert(d.commands.size() == 1 && d.fit3000Deadline == 0);
+        assert(!d.fit3000ResumeInclineRetry);
+    }
+    std::cout << "PASS Stop and unavailable FTMS cancel the retry\n";
+#endif
+    {
+        horizontreadmill d;
+        resume(d);
+        d.paused = true;
+        d.telemetry(9000, 1, 0);
+        assert(d.requestSpeed == -1 && d.fit3000Deadline == 0);
+        d.telemetry(100000, 0, 0);
+        assert(d.commands.size() == 1);
+        std::cout << "PASS Pause cancels queued movement\n";
+    }
+    {
+        horizontreadmill d;
+        resume(d);
+        d.row(2.5, 0);
+        d.telemetry(17000, 1, 0);
+        assert(d.commands.size() == 1);
+        d.telemetry(67000, 1, 0);
+        assert(d.requestSpeed == 2.5 && d.fit3000Deadline == 0);
+        d.telemetry(67500, 1, 0);
+        assert(d.commands.size() == 2 && d.commands.back().second == 2.5);
+        std::cout << "PASS newer row survives timeout\n";
+    }
+}
+"""
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("revisions", nargs="+", help="Git revisions available locally")
+    args = parser.parse_args()
+    for rev in args.revisions:
+        source = subprocess.check_output(["git", "show", rev + ":" + SOURCE], text=True)
+        new = "void horizontreadmill::onTrainingProgramTransition(" in source
+        retry = "fit3000ResumeInclineRetry" in source
+        stable_resume_incline = "targetReportedSince" in source
+        resume_start_gate = "void horizontreadmill::recordFit3000SpeedTelemetry(" in source
+        transition = "onTrainingProgramTransition" if new else "beginFit3000ProgramRow"
+        with tempfile.TemporaryDirectory(prefix="fit3000-replay-") as directory:
+            tmp = Path(directory)
+            (tmp / "queue.cpp").write_text(
+                method(source, "updateFit3000Targets") + "\n" +
+                method(source, "clearFit3000Targets") + "\n", encoding="utf-8"
+            )
+            transitions = [method(source, transition)]
+            if retry:
+                transitions.append(method(source, "workoutEventStateChanged"))
+            if resume_start_gate:
+                transitions.append(method(source, "recordFit3000SpeedTelemetry"))
+            (tmp / "transition.cpp").write_text("\n".join(transitions) + "\n", encoding="utf-8")
+            (tmp / "replay.cpp").write_text(HARNESS, encoding="utf-8")
+            print("Revision " + rev, flush=True)
+            subprocess.run([
+                os.environ.get("CXX", "g++"), "-std=c++17", "-Wall", "-Wextra",
+                "-DNEW_REV=" + str(int(new)), "-DHAS_RESUME_RETRY=" + str(int(retry)),
+                "-DHAS_STABLE_RESUME_INCLINE=" + str(int(stable_resume_incline)),
+                "-DHAS_RESUME_START_GATE=" + str(int(resume_start_gate)), str(tmp / "replay.cpp"),
+                "-o", str(tmp / "replay")
+            ], check=True)
+            subprocess.run([str(tmp / "replay")], check=True)
+
+
+if __name__ == "__main__":
+    main()

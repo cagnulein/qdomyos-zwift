@@ -130,6 +130,7 @@ HomeForm {
     Connections {
         target: rootItem
         onTrainingProgramIntervalSoundRequested: trainingProgramSegmentSound.play()
+        onWorkoutSummaryRequested: show_stop_summary()
     }
 
     UiMessageDialog {
@@ -536,6 +537,10 @@ HomeForm {
 
     function inner_stop() {
         stop_clicked();
+        show_stop_summary();
+    }
+
+    function show_stop_summary() {
         if (rootItem.rpeFeelPopupEnabled()) {
             rpeFeelPopup.selectedRpe = 5;
             rpeFeelPopup.selectedFeel = 50;

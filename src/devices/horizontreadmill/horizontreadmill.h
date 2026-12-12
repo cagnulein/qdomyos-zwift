@@ -27,6 +27,7 @@
 #include <QDateTime>
 #include <QObject>
 #include <QString>
+#include <optional>
 
 #include "treadmill.h"
 #include "paragonxtelemetry.h"
@@ -40,6 +41,10 @@ class horizontreadmill : public treadmill {
   public:
     horizontreadmill(bool noWriteResistance, bool noHeartService);
     bool connected() override;
+    bool reapplyTrainingProgramStepOnResume() const override;
+    void workoutEventStateChanged(WORKOUT_EVENT_STATE state) override;
+    bool showSummaryOnTrainingProgramStop() const override;
+    void dispatchPendingWorkoutStop() override;
     void forceSpeed(double requestSpeed);
     void forceIncline(double requestIncline);
     double minStepInclination() override;
@@ -49,9 +54,39 @@ class horizontreadmill : public treadmill {
     bool autoStartWhenSpeedIsGreaterThenZero() override;
 
   private:
+    bool isFit3000() const;
+    void onTrainingProgramTransition() override;
     void writeCharacteristic(QLowEnergyService *service, QLowEnergyCharacteristic characteristic, uint8_t *data,
                              uint8_t data_len, QString info, bool disable_log = false, bool wait_for_response = false);
     void waitForAPacket();
+    void updateFit3000Targets();
+    void clearFit3000Targets();
+    void recordFit3000SpeedTelemetry(double speed, qint64 sampleTime);
+    static constexpr qint64 fit3000CommandSpacingMs = 10000;
+    struct Fit3000ResumeStart {
+        bool acknowledged = false;
+        qint64 movingSince = 0;
+    };
+    std::optional<Fit3000ResumeStart> fit3000ResumeStart;
+    struct Fit3000ResumeIncline {
+        double command;
+        double initialSpeed;
+        double initialIncline;
+        qint64 baselineReportedSince = 0;
+        qint64 targetReportedSince = 0;
+        bool retryAvailable = true;
+    };
+    bool fit3000RestoringResumeIncline = false;
+    std::optional<Fit3000ResumeIncline> fit3000ResumeInclineRetry;
+    qint64 fit3000NotBefore = 0;
+    qint64 fit3000Deadline = 0;
+    qint64 fit3000LastSpeedTelemetry = 0;
+    qint64 fit3000LastInclineTelemetry = 0;
+    bool fit3000PhysicalStop = false;
+    bool fit3000NewProgramRowPending = false;
+    bool fit3000DeceleratingBeforeIncline = false;
+    double fit3000ExpectedSpeed = -1;
+    double fit3000ExpectedIncline = -100;
     void startDiscover();
     void btinit();
     void setDirectDistance(double treadmillDistance, bool increment);
@@ -60,6 +95,7 @@ class horizontreadmill : public treadmill {
     // The heart rate regression tests feed FTMS/RSC notifications by UUID: a QLowEnergyCharacteristic with a UUID
     // cannot be created without a controller.
     friend class HorizonTreadmillHeartRateTestAccess;
+    friend class HorizonTrainingProgramTestAccess;
     void processCharacteristic(const QBluetoothUuid &uuid, const QByteArray &newValue);
     ParagonXTelemetry::NotificationResult processParagonNotification(const QByteArray &newValue);
     void applyParagonTelemetry(const ParagonXTelemetry::Metrics &metrics);

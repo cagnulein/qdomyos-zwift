@@ -2603,7 +2603,6 @@ void homeform::aboutToQuit() {
 void homeform::trainProgramSignals() {
     if (bluetoothManager->device()) {
         disconnect(trainProgram, &trainprogram::start, bluetoothManager->device(), &bluetoothdevice::start);
-        disconnect(trainProgram, &trainprogram::stop, bluetoothManager->device(), &bluetoothdevice::stop);
         disconnect(trainProgram, &trainprogram::stop, this, &homeform::StopFromTrainProgram);
         disconnect(trainProgram, &trainprogram::lap, this, &homeform::Lap);
         disconnect(trainProgram, &trainprogram::changeSpeed, ((treadmill *)bluetoothManager->device()),
@@ -2665,7 +2664,6 @@ void homeform::trainProgramSignals() {
         disconnect(trainProgram, &trainprogram::zwiftLoginState, this, &homeform::zwiftLoginState);
 
         connect(trainProgram, &trainprogram::start, bluetoothManager->device(), &bluetoothdevice::start);
-        connect(trainProgram, &trainprogram::stop, bluetoothManager->device(), &bluetoothdevice::stop);
         connect(trainProgram, &trainprogram::stop, this, &homeform::StopFromTrainProgram);
         connect(trainProgram, &trainprogram::lap, this, &homeform::Lap);
         connect(trainProgram, &trainprogram::toastRequest, this, &homeform::onToastRequested);
@@ -7226,6 +7224,8 @@ void homeform::Start_inner(bool send_event_to_device) {
                 trainProgram->restart();
             }
             emit workoutEventStateChanged(bluetoothdevice::RESUMED);
+            if (send_event_to_device)
+                trainProgram->reapplyCurrentStepOnResume();
             // Resume Video if visible
             if ((trainProgram) && (videoVisible() == true)) {
                 QObject *rootObject = engine->rootObjects().constFirst();
@@ -7308,10 +7308,21 @@ void homeform::StopRequested() {
 }
 
 void homeform::StopFromTrainProgram(bool paused) {
-    Stop();
+    auto *device = bluetoothManager ? bluetoothManager->device() : nullptr;
+    const bool showSummary = !stopped && device && device->showSummaryOnTrainingProgramStop();
+    // Keep the hardware request even if there is no recorded workout to finish.
+    if (device)
+        device->stop(paused);
+    stopWorkout(true);
+    if (showSummary && stopped)
+        QMetaObject::invokeMethod(this, &homeform::workoutSummaryRequested, Qt::QueuedConnection);
 }
 
 void homeform::Stop() {
+    stopWorkout(false);
+}
+
+void homeform::stopWorkout(bool fromTrainProgram) {
     QSettings settings;
 
     m_startRequested = false;
@@ -7366,8 +7377,13 @@ void homeform::Stop() {
         //: Text-to-speech: spoken when the workout is stopped with the Stop button.
         speak(tr("Stop pressed"));
 
-    if (bluetoothManager->device()) {
-        bluetoothManager->device()->stop(false);
+    if (device) {
+        // StopFromTrainProgram has already queued the hardware request.
+        if (fromTrainProgram) {
+            device->dispatchPendingWorkoutStop();
+        } else {
+            device->stop(false);
+        }
     }
 
     // Capture the last hardware distance before freezing the session for immediate or deferred FIT saving.
