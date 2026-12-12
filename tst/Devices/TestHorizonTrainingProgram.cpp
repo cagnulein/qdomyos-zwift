@@ -1,6 +1,8 @@
 #include <gtest/gtest.h>
 
 #include <QBluetoothAddress>
+#include <QBluetoothUuid>
+#include <QByteArray>
 #include <QDateTime>
 
 #include "Tools/testsettings.h"
@@ -28,6 +30,15 @@ class HorizonTrainingProgramTestAccess {
     static double targetWatts(const horizontreadmill &device) { return device.targetWatts; }
     static bool hasPendingStop(const horizontreadmill &device) { return device.requestStop != -1; }
     static bool hasPendingPause(const horizontreadmill &device) { return device.requestPause != -1; }
+
+    static void setStartAge(horizontreadmill &device, qint64 milliseconds) {
+        device.requestStart = -1;
+        device.lastStart = QDateTime::currentMSecsSinceEpoch() - milliseconds;
+    }
+
+    static void feed(horizontreadmill &device, quint16 uuid, const QByteArray &packet) {
+        device.processCharacteristic(QBluetoothUuid(uuid), packet);
+    }
 };
 
 namespace {
@@ -42,6 +53,14 @@ class HorizonTrainingProgramTest : public ::testing::Test {
 
     void selectModel(const QString &name) {
         device.bluetoothDevice = QBluetoothDeviceInfo(QBluetoothAddress(QStringLiteral("00:11:22:33:44:55")), name, 0);
+    }
+
+    void feedResumeSpeedGlitch() {
+        // FTMS Treadmill Data captured on Resume: 1 km/h, then 0 km/h.
+        Access::feed(device, 0x2ACD, QByteArray::fromHex("8c0564000401000000ff7f1600ffffff005001"));
+        ASSERT_DOUBLE_EQ(device.currentSpeed().value(), 1.0);
+        Access::feed(device, 0x2ACD, QByteArray::fromHex("8c0500000401000000ff7f1600ffffff005001"));
+        ASSERT_DOUBLE_EQ(device.currentSpeed().value(), 0.0);
     }
 };
 } // namespace
@@ -91,4 +110,32 @@ TEST_F(HorizonTrainingProgramTest, Fit3000RequestsResumeAndSummaryAndKeepsStopWh
 
     EXPECT_TRUE(Access::hasPendingStop(device));
     EXPECT_FALSE(Access::hasPendingPause(device));
+}
+
+TEST_F(HorizonTrainingProgramTest, Fit3000IgnoresTransientZeroDuringStartupGrace) {
+    selectModel(QStringLiteral("FIT3000"));
+    Access::setStartAge(device, 4000);
+    ASSERT_NO_FATAL_FAILURE(feedResumeSpeedGlitch());
+    EXPECT_FALSE(device.autoPauseWhenSpeedIsZero());
+
+    Access::setStartAge(device, 11000);
+    EXPECT_TRUE(device.autoPauseWhenSpeedIsZero());
+}
+
+TEST_F(HorizonTrainingProgramTest, Fit3000ConsoleStopEndsStartupGraceAndClearsMovement) {
+    selectModel(QStringLiteral("FIT3000"));
+    Access::setStartAge(device, 4000);
+    Access::queueMovement(device);
+    Access::feed(device, 0x2ADA, QByteArray::fromHex("0201"));
+
+    EXPECT_TRUE(device.autoPauseWhenSpeedIsZero());
+    EXPECT_DOUBLE_EQ(Access::pendingSpeed(device), -1.0);
+    EXPECT_DOUBLE_EQ(Access::pendingIncline(device), -100.0);
+}
+
+TEST_F(HorizonTrainingProgramTest, OtherHorizonModelStillEndsStartupGraceOnFirstMovement) {
+    selectModel(QStringLiteral("FIT3000-OTHER"));
+    Access::setStartAge(device, 4000);
+    ASSERT_NO_FATAL_FAILURE(feedResumeSpeedGlitch());
+    EXPECT_TRUE(device.autoPauseWhenSpeedIsZero());
 }

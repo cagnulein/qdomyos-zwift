@@ -1354,6 +1354,8 @@ void horizontreadmill::update() {
 
                 lastSpeed = 0.5;
             }
+            if (fit3000Control)
+                fit3000PhysicalStop = false;
             requestStart = -1;
             emit tapeStarted();
             if (gattCustomService) {
@@ -1425,7 +1427,6 @@ void horizontreadmill::update() {
             horizonPaused = false;
             lastStart = QDateTime::currentMSecsSinceEpoch();
             if (fit3000Control) {
-                fit3000PhysicalStop = false;
                 fit3000LastSpeedTelemetry = 0;
                 fit3000LastInclineTelemetry = 0;
                 fit3000NotBefore = lastStart + 2000;
@@ -1978,6 +1979,7 @@ void horizontreadmill::processCharacteristic(const QBluetoothUuid &uuid, const Q
     if (isFit3000() && uuid == QBluetoothUuid((quint16)0x2ADA)) {
         if (newValue.size() == 2 && static_cast<quint8>(newValue.at(0)) == 0x02) {
             fit3000PhysicalStop = true;
+            lastStart = 0;
             clearFit3000Targets();
         } else if (newValue.size() == 1 && static_cast<quint8>(newValue.at(0)) == 0x04) {
             fit3000PhysicalStop = false;
@@ -2833,7 +2835,10 @@ void horizontreadmill::processCharacteristic(const QBluetoothUuid &uuid, const Q
 
     if (Speed.value() > 0) {
         lastNonZeroSpeedTimestamp = QDateTime::currentMSecsSinceEpoch();
-        lastStart = 0;
+        // The FIT3000 can report motion and then a transient zero during the
+        // same restart. Keep the existing startup grace until it expires.
+        if (!isFit3000() || gattCustomService)
+            lastStart = 0;
     } else
         lastStop = 0;
 
@@ -3428,6 +3433,9 @@ bool horizontreadmill::autoPauseWhenSpeedIsZero() {
         return false;
     if(disableAutoPause == true)
         return false;
+
+    if (isFit3000() && !gattCustomService && fit3000PhysicalStop && requestStart == -1)
+        return true;
 
     // Merach sometimes emits a single transient FTMS speed=0 frame while the treadmill is still running.
     // Without a small debounce QZ treats that glitch as a real pause and starts blinking the start button.
