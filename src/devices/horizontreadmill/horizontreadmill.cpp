@@ -1051,22 +1051,36 @@ void horizontreadmill::updateFit3000Targets() {
             return;
         }
         if (fit3000ResumeInclineRetry) {
-            const auto retry = *fit3000ResumeInclineRetry;
-            if ((freshIncline && qAbs(incline - retry.initialIncline) >= 0.25) ||
-                (freshSpeed && qAbs(speed - retry.initialSpeed) >= 0.15)) {
-                fit3000ResumeInclineRetry.reset();
-            } else if (freshSpeed && speed > 0 && freshIncline && now >= fit3000NotBefore) {
-                // Retry once after a full command interval with no measured movement.
-                // Keep the original deadline and require the actual incline before restoring speed.
-                fit3000ResumeInclineRetry.reset();
+            auto &resume = *fit3000ResumeInclineRetry;
+            const bool atBaseline = freshIncline && qAbs(incline - resume.initialIncline) < 0.25;
+            if (!atBaseline)
+                resume.baselineReportedSince = 0;
+            else if (!resume.baselineReportedSince)
+                resume.baselineReportedSince = fit3000LastInclineTelemetry;
+            if (freshSpeed && qAbs(speed - resume.initialSpeed) >= 0.15)
+                resume.retryAvailable = false;
+
+            // The console can report the target once and then revert to baseline.
+            if (!freshIncline || qAbs(incline - fit3000ExpectedIncline) >= 0.25)
+                resume.targetReportedSince = 0;
+            else if (!resume.targetReportedSince)
+                resume.targetReportedSince = fit3000LastInclineTelemetry;
+
+            const bool settledAtBaseline = atBaseline &&
+                fit3000LastInclineTelemetry - resume.baselineReportedSince >= 3000;
+            if (resume.retryAvailable && settledAtBaseline && freshSpeed && speed > 0 && now >= fit3000NotBefore) {
+                resume.retryAvailable = false;
                 fit3000NotBefore = now + fit3000CommandSpacingMs;
-                emit debug(QStringLiteral("FIT3000: retrying Resume incline after unchanged telemetry"));
-                forceIncline(retry.command);
+                emit debug(QStringLiteral("FIT3000: retrying Resume incline after stable baseline telemetry"));
+                forceIncline(resume.command);
                 return;
             }
+            if (reached && fit3000LastInclineTelemetry - resume.targetReportedSince < 1000)
+                return;
         }
         if (!reached || now < fit3000NotBefore)
             return;
+        fit3000ResumeInclineRetry.reset();
         fit3000Deadline = 0;
         fit3000ExpectedSpeed = -1;
         fit3000ExpectedIncline = -100;
@@ -1117,7 +1131,7 @@ void horizontreadmill::updateFit3000Targets() {
             fit3000NotBefore = now + fit3000CommandSpacingMs;
             fit3000Deadline = now + 60000;
             if (restoringResumeIncline && requestSpeed >= 0 && !crossZero)
-                fit3000ResumeInclineRetry = Fit3000ResumeIncline{command, speed, incline};
+                fit3000ResumeInclineRetry = Fit3000ResumeIncline{command, speed, incline, now};
             forceIncline(command);
             return;
         }

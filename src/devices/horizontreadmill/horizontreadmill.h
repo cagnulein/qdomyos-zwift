@@ -66,6 +66,9 @@ class horizontreadmill : public treadmill {
         double command;
         double initialSpeed;
         double initialIncline;
+        qint64 baselineReportedSince = 0;
+        qint64 targetReportedSince = 0;
+        bool retryAvailable = true;
     };
     bool fit3000RestoringResumeIncline = false;
     std::optional<Fit3000ResumeIncline> fit3000ResumeInclineRetry;

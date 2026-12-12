@@ -74,6 +74,9 @@ struct horizontreadmill : treadmill {
         double command;
         double initialSpeed;
         double initialIncline;
+        qint64 baselineReportedSince = 0;
+        qint64 targetReportedSince = 0;
+        bool retryAvailable = true;
     };
     bool fit3000RestoringResumeIncline = false;
     std::optional<Fit3000ResumeIncline> fit3000ResumeInclineRetry;
@@ -212,8 +215,31 @@ int main() {
         d.telemetry(9000, 1, 1);
         d.telemetry(17000, 1, 0);
         assert(d.commands.size() == 1);
-        std::cout << "PASS measured incline movement cancels the retry\n";
+        std::cout << "PASS retry waits for incline to settle after measured movement\n";
     }
+#if HAS_STABLE_RESUME_INCLINE
+    {
+        horizontreadmill d;
+        resume(d);
+        d.telemetry(7500, 1, 6);
+        d.telemetry(8050, 1, 0);
+        d.telemetry(16999, 1, 0);
+        assert(d.commands.size() == 1);
+        d.telemetry(17000, 1, 0);
+        assert(d.commands.size() == 2 && d.commands.back() == restoreIncline);
+
+        d.telemetry(27000, 1, 6);
+        d.telemetry(27550, 1, 0);
+        d.telemetry(28500, 1, 0);
+        assert(d.commands.size() == 2);
+        d.telemetry(29000, 1, 6);
+        d.telemetry(29500, 1, 6);
+        assert(d.commands.size() == 2);
+        d.telemetry(30000, 1, 6);
+        assert(d.commands.size() == 3 && d.commands.back().first == 'S' && d.commands.back().second == 4);
+        std::cout << "PASS FIT3000 transient 6% then 0% still retries, stable 6% required for speed\n";
+    }
+#endif
     for (bool stop : {true, false}) {
         horizontreadmill d;
         resume(d);
@@ -261,6 +287,7 @@ def main():
         source = subprocess.check_output(["git", "show", rev + ":" + SOURCE], text=True)
         new = "void horizontreadmill::onTrainingProgramTransition(" in source
         retry = "fit3000ResumeInclineRetry" in source
+        stable_resume_incline = "targetReportedSince" in source
         transition = "onTrainingProgramTransition" if new else "beginFit3000ProgramRow"
         with tempfile.TemporaryDirectory(prefix="fit3000-replay-") as directory:
             tmp = Path(directory)
@@ -276,7 +303,8 @@ def main():
             print("Revision " + rev, flush=True)
             subprocess.run([
                 os.environ.get("CXX", "g++"), "-std=c++17", "-Wall", "-Wextra",
-                "-DNEW_REV=" + str(int(new)), "-DHAS_RESUME_RETRY=" + str(int(retry)), str(tmp / "replay.cpp"),
+                "-DNEW_REV=" + str(int(new)), "-DHAS_RESUME_RETRY=" + str(int(retry)),
+                "-DHAS_STABLE_RESUME_INCLINE=" + str(int(stable_resume_incline)), str(tmp / "replay.cpp"),
                 "-o", str(tmp / "replay")
             ], check=True)
             subprocess.run([str(tmp / "replay")], check=True)
