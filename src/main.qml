@@ -2492,6 +2492,11 @@ ApplicationWindow {
         rightPadding: window.ui.modern ? 0 : getRightPadding()
         Accessible.ignored: !drawer.opened
 
+        readonly property string buildDetails: qzBuildUtc.length
+            ? (qzBuildCommit.length ? qsTr("Build %1 · %2 UTC").arg(qzBuildCommit).arg(qzBuildUtc)
+                                    : qsTr("Build %1 UTC").arg(qzBuildUtc))
+            : qzBuildCommit
+
         // Classic look: the background of the style, untouched. Modern look: it is hidden (with
         // it its shadow) and the sheet below takes its place
         background.visible: !window.ui.modern
@@ -2662,6 +2667,17 @@ ApplicationWindow {
                     id: drawerVersion
                     text: "version 2.22.0"
                     width: parent.width
+                }
+
+                Label {
+                    visible: text.length > 0
+                    width: parent.width
+                    leftPadding: drawerVersion.leftPadding
+                    rightPadding: drawerVersion.rightPadding
+                    text: drawer.buildDetails
+                    textFormat: Text.PlainText
+                    wrapMode: Text.Wrap
+                    font.pixelSize: window.ui.fontPx(11)
                 }
 
                 ItemDelegate {
@@ -2972,6 +2988,19 @@ ApplicationWindow {
                     topPadding: 16
                     text: drawerVersion.text
                     font.pixelSize: window.ui.fontCaption
+                    color: window.ui.textMuted
+                }
+
+                Label {
+                    visible: text.length > 0
+                    width: parent.width
+                    leftPadding: 28
+                    rightPadding: 16
+                    topPadding: 3
+                    text: drawer.buildDetails
+                    textFormat: Text.PlainText
+                    wrapMode: Text.Wrap
+                    font.pixelSize: window.ui.fontPx(11)
                     color: window.ui.textMuted
                 }
             }

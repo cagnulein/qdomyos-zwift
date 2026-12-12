@@ -3765,6 +3765,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 6CC3B5D2136C7CD6A5CF5A59 /* Build configuration list for PBXNativeTarget "qdomyoszwift" */;
 			buildPhases = (
+				6B5F8CDC2A9F4D72B51A0231 /* Generate Build Metadata */,
 				F7E50F631C51CD5B5DC0BC43 /* Compile Sources */,
 				D1C883685E82D5676953459A /* Link Binary With Libraries */,
 				30414803F31797EB689AE508 /* Copy Bundle Resources */,
@@ -3946,6 +3947,23 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		6B5F8CDC2A9F4D72B51A0231 /* Generate Build Metadata */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			name = "Generate Build Metadata";
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/qz_build_info.h",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -eu\ncommit=$(git -C \"$PROJECT_DIR\" rev-parse --short=12 HEAD 2>/dev/null || true)\ntimestamp=$(date -u '+%Y-%m-%d %H:%M:%S')\nprintf '#define QZ_BUILD_COMMIT \"%s\"\\n#define QZ_BUILD_UTC \"%s\"\\n' \"$commit\" \"$timestamp\" > \"$SCRIPT_OUTPUT_FILE_0\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		876E4E162594748000BD5714 /* Sources */ = {
@@ -4919,6 +4937,7 @@
 				"EXCLUDED_SOURCE_FILE_NAMES[sdk=iphoneos*]" = "adb_auth_host_simulator.c qdomyoszwift_plugin_import_simulator.cpp";
 				"EXCLUDED_SOURCE_FILE_NAMES[sdk=iphonesimulator*]" = "adb_auth_host.c qdomyoszwift_plugin_import.cpp";
 				HEADER_SEARCH_PATHS = (
+					"$(DERIVED_FILE_DIR)",
 					../src,
 					.,
 					../../Qt/5.15.2/ios/mkspecs/common/uikit,
@@ -5128,6 +5147,7 @@
 				"EXCLUDED_SOURCE_FILE_NAMES[sdk=iphoneos*]" = "adb_auth_host_simulator.c qdomyoszwift_plugin_import_simulator.cpp";
 				"EXCLUDED_SOURCE_FILE_NAMES[sdk=iphonesimulator*]" = "adb_auth_host.c qdomyoszwift_plugin_import.cpp";
 				HEADER_SEARCH_PATHS = (
+					"$(DERIVED_FILE_DIR)",
 					../src,
 					.,
 					../../Qt/5.15.2/ios/mkspecs/common/uikit,
