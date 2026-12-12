@@ -55,9 +55,7 @@ fitshowtreadmill::~fitshowtreadmill() {
 }
 
 void fitshowtreadmill::scheduleWrite(const uint8_t *data, uint8_t data_len, const QString &info) {
-    bufferWrite.append((char)data_len);
-    bufferWrite.append(QByteArray((const char *)data, data_len));
-    debugMsgs.append(info);
+    m_writeQueue.enqueue(data, data_len, std::string(info.toUtf8().constData()));
 }
 
 void fitshowtreadmill::writeCharacteristic(const uint8_t *data, uint8_t data_len, const QString &info) {
@@ -165,8 +163,6 @@ void fitshowtreadmill::cancelPendingStartTarget(const QString &reason) {
 }
 
 void fitshowtreadmill::stop(bool pause) {
-    // Clear a previous pending Pause when a real Stop supersedes it.
-    pauseFallbackAllowed = pause;
     requestPause = pause ? 1 : -1;
     treadmill::stop(pause);
 }
@@ -174,6 +170,7 @@ void fitshowtreadmill::stop(bool pause) {
 void fitshowtreadmill::update() {
     if (!m_control || m_control->state() == QLowEnergyController::UnconnectedState) {
         cancelPendingStartTarget(QStringLiteral("disconnected"));
+        cancelPendingPause(QStringLiteral("disconnected"));
         emit disconnected();
         return;
     }
@@ -250,7 +247,7 @@ void fitshowtreadmill::update() {
             requestInclination = -100;
         }
         if (requestStart != -1) {
-            pauseFallbackAllowed = false;
+            cancelPendingPause(QStringLiteral("start requested"));
             emit debug(QStringLiteral("starting..."));
             if (lastSpeed == 0.0) {
                 lastSpeed = 0.5;
@@ -284,60 +281,37 @@ void fitshowtreadmill::update() {
             requestPause = -1;
             requestStop = -1;
 
-            pauseFallbackAllowed = pauseRequested;
-            const uint8_t command = fitshowStopCommand(pauseRequested, merach_t12_connected);
-            const bool sendStop = command == FITSHOW_CONTROL_STOP;
+            // A new Pause or an explicit Stop replaces a pending Pause at once:
+            // Stop must not wait for the Pause ladder to time out.
+            cancelPendingPause(pauseRequested ? QStringLiteral("pause requested again")
+                                              : QStringLiteral("stop requested"));
             lastStop = QDateTime::currentMSecsSinceEpoch();
-            const uint8_t tape[] = {FITSHOW_SYS_CONTROL, command};
-            emit debug(sendStop ? QStringLiteral("stopping...") : QStringLiteral("pausing..."));
-            scheduleWrite(tape, sizeof(tape), sendStop ? QStringLiteral("stop tape") : QStringLiteral("pause tape"));
+            if (pauseRequested) {
+                emit debug(QStringLiteral("pausing..."));
+                m_writeQueue.enqueuePause(merach_t12_connected);
+            } else {
+                const uint8_t tape[] = {FITSHOW_SYS_CONTROL, FITSHOW_CONTROL_STOP};
+                emit debug(QStringLiteral("stopping..."));
+                scheduleWrite(tape, sizeof(tape), QStringLiteral("stop tape"));
+            }
         }
 
-        if (retrySend >= 6 && bufferWrite.size() >= 3 && !debugMsgs.isEmpty()) { // 3 attempts
-            emit debug(QStringLiteral("WARNING: answer not received for command "
-                                      "%1 / %2 (%3)")
-                           .arg(((uint8_t)bufferWrite.at(1)), 2, 16, QChar('0'))
-                           .arg(((uint8_t)bufferWrite.at(2)), 2, 16, QChar('0'))
-                           .arg(debugMsgs.at(0)));
-            // A controller may advertise Pause support but ignore the command.
-            // Replace only the timed-out Pause at the queue head, keeping FIFO
-            // ordering and the existing retry policy. A later Start/Stop
-            // supersedes this fallback; never turn a Merach Pause into Stop.
-            if (static_cast<uint8_t>(bufferWrite.at(0)) == 2 &&
-                static_cast<uint8_t>(bufferWrite.at(1)) == FITSHOW_SYS_CONTROL &&
-                fitshowShouldFallbackToStop(static_cast<uint8_t>(bufferWrite.at(2)),
-                                            pauseFallbackAllowed && requestStart == -1 && requestStop == -1)) {
-                bufferWrite[2] = static_cast<char>(FITSHOW_CONTROL_STOP);
-                debugMsgs[0] = QStringLiteral("stop tape (pause fallback)");
-                pauseFallbackAllowed = false;
-                retrySend = 0;
-                lastStop = QDateTime::currentMSecsSinceEpoch();
-                emit debug(QStringLiteral("FitShow Pause not acknowledged; falling back to Stop"));
-            } else {
-                removeFromBuffer();
-            }
-        }
-        if (!bufferWrite.isEmpty()) {
-            retrySend++;
-            if (retrySend % 2) { // retry only on odd values: on even values wait some more time for response
-                const uint8_t *write_pld = (const uint8_t *)bufferWrite.constData();
-                writePayload(write_pld + 1, write_pld[0], debugMsgs.at(0));
-            }
-        } else {
-            uint8_t status = FITSHOW_SYS_STATUS;
-            writePayload(&status, 1);
+        const FitShowCommandQueue::Tick tick = m_writeQueue.tick();
+        for (const std::string &line : tick.log)
+            emit debug(QString::fromUtf8(line.c_str()));
+        if (tick.fellBackToStop)
+            lastStop = QDateTime::currentMSecsSinceEpoch();
+        if (tick.action == FitShowCommandQueue::Action::Write) {
+            writePayload(tick.payload.data(), static_cast<uint8_t>(tick.payload.size()), QString::fromUtf8(tick.info.c_str()));
+        } else if (tick.action == FitShowCommandQueue::Action::PollStatus) {
+            writePayload(tick.payload.data(), static_cast<uint8_t>(tick.payload.size()));
         }
     }
 }
 
-void fitshowtreadmill::removeFromBuffer() {
-    if (!bufferWrite.isEmpty()) {
-        bufferWrite.remove(0, ((uint8_t)bufferWrite.at(0)) + 1);
-    }
-    if (!debugMsgs.isEmpty()) {
-        debugMsgs.removeFirst();
-    }
-    retrySend = 0;
+void fitshowtreadmill::cancelPendingPause(const QString &reason) {
+    if (m_writeQueue.cancelPause())
+        emit debug(QStringLiteral("FitShow Pause cancelled (%1)").arg(reason));
 }
 
 void fitshowtreadmill::serviceDiscovered(const QBluetoothUuid &gatt) {
@@ -421,11 +395,10 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
     const uint8_t cmd = array[0];
     const uint8_t par = array[1];
 
-    const uint8_t *array_expected = (const uint8_t *)bufferWrite.constData() + 1;
     uint8_t len = full_len - 3;
-    if (cmd != FITSHOW_SYS_STATUS && !bufferWrite.isEmpty() && *array_expected == cmd && *(array_expected + 1) == par) {
-        removeFromBuffer();
-    }
+    const std::string answered = m_writeQueue.onFrame(array, len);
+    if (!answered.empty())
+        emit debug(QString::fromUtf8(answered.c_str()));
     if (cmd == FITSHOW_SYS_INFO) {
         if (par == FITSHOW_INFO_SPEED) {
             if (full_len > 6) {
@@ -1125,7 +1098,7 @@ void fitshowtreadmill::searchingStop() { searchStopped = true; }
 void fitshowtreadmill::controllerStateChanged(QLowEnergyController::ControllerState state) {
     qDebug() << QStringLiteral("controllerStateChanged") << state;
     if (state == QLowEnergyController::UnconnectedState && m_control) {
-        pauseFallbackAllowed = false;
+        cancelPendingPause(QStringLiteral("connection lost"));
         cancelPendingStartTarget(QStringLiteral("connection lost"));
         qDebug() << QStringLiteral("trying to connect back again...");
         initDone = false;

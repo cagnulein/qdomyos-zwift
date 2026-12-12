@@ -1,0 +1,222 @@
+#ifndef FITSHOWCOMMANDQUEUE_H
+#define FITSHOWCOMMANDQUEUE_H
+
+#include <cstddef>
+#include <cstdint>
+#include <deque>
+#include <string>
+#include <vector>
+
+#include "fitshowstopcommand.h"
+
+// Write queue of the FitShow treadmill driver. The driver calls tick() on
+// every poll and onFrame() for every valid packet from the treadmill.
+//
+// Ordinary commands keep the existing policy: written on every other tick,
+// three writes, then dropped. A command is answered when the treadmill echoes
+// its first two bytes. With an empty queue every tick polls the status.
+//
+// Standard Pause is a ladder:
+//   53 06 - the original FitShow Pause. Some controllers apply it without an
+//           echo and only report the pause in a status frame (Fassi F 9.4 HRC
+//           with the Anyrun app: no echo, then 02 51 08 59 03, see #646);
+//   53 0A - the Pause of the FitShow 5.6.0 and Merach 5.5.1.0 apps;
+//   53 03 - Stop, for controllers that ignore both (Blacklord, #5986).
+// Each Pause step is written once and the status is polled on the next five
+// ticks: a second write of a Pause the controller already applied silently
+// could resume it if the command toggles. The echo of a written step, or a
+// paused status (10, or 8 in the short frame) answering a poll sent after the
+// write, completes the Pause. The Merach T12 Pause (53 0A) keeps the ordinary
+// policy and never becomes Stop. A later Start, Stop or a disconnect removes
+// the pending Pause from the queue (cancelPause()).
+class FitShowCommandQueue {
+  public:
+    enum class Action { Wait, Write, PollStatus };
+
+    struct Tick {
+        Action action = Action::Wait;
+        std::vector<uint8_t> payload; // Write: payload without header/checksum/footer
+        std::string info;             // Write: log label
+        std::vector<std::string> log; // what the queue decided on this tick
+        bool fellBackToStop = false;  // the Pause ladder turned into Stop on this tick
+    };
+
+    static constexpr int TICKS_PER_COMMAND = 6; // ordinary: 3 writes, 2 ticks apart; Pause step: 1 write, 5 polls
+    static constexpr uint8_t CONTROL = 0x53;
+    static constexpr uint8_t STATUS_POLL = 0x51;
+
+    void enqueue(const uint8_t *payload, size_t len, const std::string &info) {
+        Entry e;
+        e.payload.assign(payload, payload + len);
+        e.info = info;
+        m_queue.push_back(e);
+    }
+
+    // Queue a Pause, replacing a pending one.
+    void enqueuePause(bool merachT12) {
+        cancelPause();
+        Entry e;
+        e.payload = {CONTROL, fitshowStopCommand(true, merachT12)};
+        e.info = "pause tape";
+        e.pause = true;
+        e.ladder = !merachT12;
+        m_queue.push_back(e);
+    }
+
+    // Remove a pending Pause (or its ladder) from the queue. Returns true if one was removed.
+    bool cancelPause() {
+        bool removed = false;
+        for (size_t i = 0; i < m_queue.size();) {
+            if (m_queue[i].pause) {
+                if (i == 0)
+                    m_retry = 0;
+                m_queue.erase(m_queue.begin() + static_cast<std::ptrdiff_t>(i));
+                removed = true;
+            } else {
+                ++i;
+            }
+        }
+        return removed;
+    }
+
+    bool pausePending() const {
+        for (const Entry &e : m_queue)
+            if (e.pause)
+                return true;
+        return false;
+    }
+
+    bool isEmpty() const { return m_queue.empty(); }
+    size_t size() const { return m_queue.size(); }
+    const std::vector<uint8_t> &headPayload() const { return m_queue.front().payload; }
+
+    // A valid frame from the treadmill, without the 02 header, checksum and
+    // 03 footer: body[0] is the command, body[1] its parameter.
+    // Returns a log line when the frame completed a pending Pause, otherwise "".
+    std::string onFrame(const uint8_t *body, size_t len) {
+        if (m_queue.empty() || len < 2)
+            return std::string();
+        Entry &head = m_queue.front();
+        const uint8_t cmd = body[0];
+        const uint8_t par = body[1];
+
+        if (cmd == STATUS_POLL) {
+            // Only a status read after this Pause was written: count frames from
+            // the second poll on, when the first poll after the write has gone
+            // out, so a reply already in flight cannot complete the Pause. A
+            // status never completes another command. Status 8 is known only
+            // from the short frame 02 51 08 59 03.
+            if (head.ladder && head.pollsSinceWrite >= 2 &&
+                (par == FITSHOW_STATUS_PAUSED || (par == FITSHOW_STATUS_PAUSED_SHORT && len == 2))) {
+                const std::string line = "FitShow Pause confirmed by status " + std::to_string(par) + " (" + head.info + ")";
+                removeHead();
+                return line;
+            }
+            return std::string();
+        }
+
+        if (head.ladder) {
+            // A late echo of a Pause step already written also completes the ladder.
+            if (cmd == CONTROL &&
+                ((par == FITSHOW_CONTROL_PAUSE && head.wrotePause06) ||
+                 (par == FITSHOW_CONTROL_PAUSE_V2 && head.wrotePause0A))) {
+                const std::string line = "FitShow Pause acknowledged (" + head.info + ")";
+                removeHead();
+                return line;
+            }
+            return std::string();
+        }
+
+        if (head.payload.size() >= 2 && head.payload[0] == cmd && head.payload[1] == par)
+            removeHead();
+        return std::string();
+    }
+
+    Tick tick() {
+        Tick t;
+        if (!m_queue.empty() && m_retry >= TICKS_PER_COMMAND) {
+            Entry &head = m_queue.front();
+            t.log.push_back("WARNING: answer not received for command " + hex(head.payload) + " (" + head.info + ")");
+            if (head.ladder && head.payload[1] == FITSHOW_CONTROL_PAUSE) {
+                head.payload[1] = FITSHOW_CONTROL_PAUSE_V2;
+                head.info = "pause tape (53 0A)";
+                m_retry = 0;
+                t.log.push_back("FitShow Pause 53 06 not confirmed; trying 53 0A");
+            } else if (head.ladder) {
+                head.payload[1] = FITSHOW_CONTROL_STOP;
+                head.info = "stop tape (pause fallback)";
+                head.pause = false;
+                head.ladder = false;
+                m_retry = 0;
+                t.fellBackToStop = true;
+                t.log.push_back("FitShow Pause not confirmed; falling back to Stop");
+            } else {
+                removeHead();
+            }
+        }
+
+        if (m_queue.empty()) {
+            t.action = Action::PollStatus;
+            t.payload = {STATUS_POLL};
+            return t;
+        }
+
+        Entry &head = m_queue.front();
+        m_retry++;
+        if (head.ladder) {
+            if (m_retry == 1) {
+                if (head.payload[1] == FITSHOW_CONTROL_PAUSE)
+                    head.wrotePause06 = true;
+                else
+                    head.wrotePause0A = true;
+                head.pollsSinceWrite = 0;
+                t.action = Action::Write;
+                t.payload = head.payload;
+                t.info = head.info;
+            } else {
+                head.pollsSinceWrite++;
+                t.action = Action::PollStatus;
+                t.payload = {STATUS_POLL};
+            }
+        } else if (m_retry % 2) { // write on odd ticks: on even ticks wait some more time for the answer
+            t.action = Action::Write;
+            t.payload = head.payload;
+            t.info = head.info;
+        }
+        return t;
+    }
+
+    static std::string hex(const std::vector<uint8_t> &bytes) {
+        static const char digits[] = "0123456789abcdef";
+        std::string s;
+        for (size_t i = 0; i < bytes.size(); ++i) {
+            if (i)
+                s += ' ';
+            s += digits[bytes[i] >> 4];
+            s += digits[bytes[i] & 0x0f];
+        }
+        return s;
+    }
+
+  private:
+    struct Entry {
+        std::vector<uint8_t> payload;
+        std::string info;
+        bool pause = false;  // removed by cancelPause()
+        bool ladder = false; // standard Pause: status completes it, 53 0A and Stop on timeout
+        int pollsSinceWrite = 0; // ladder: status polls since the latest Pause write
+        bool wrotePause06 = false;
+        bool wrotePause0A = false;
+    };
+
+    void removeHead() {
+        if (!m_queue.empty())
+            m_queue.pop_front();
+        m_retry = 0;
+    }
+
+    std::deque<Entry> m_queue;
+    int m_retry = 0;
+};
+
+#endif // FITSHOWCOMMANDQUEUE_H
