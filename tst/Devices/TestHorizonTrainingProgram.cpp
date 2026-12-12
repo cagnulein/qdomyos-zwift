@@ -39,6 +39,12 @@ class HorizonTrainingProgramTestAccess {
     static void feed(horizontreadmill &device, quint16 uuid, const QByteArray &packet) {
         device.processCharacteristic(QBluetoothUuid(uuid), packet);
     }
+
+    static void awaitResumeStart(horizontreadmill &device) { device.fit3000ResumeStart.emplace(); }
+    static bool awaitingResumeStart(const horizontreadmill &device) { return device.fit3000ResumeStart.has_value(); }
+    static bool resumeStartAcknowledged(const horizontreadmill &device) {
+        return device.fit3000ResumeStart && device.fit3000ResumeStart->acknowledged;
+    }
 };
 
 namespace {
@@ -138,4 +144,25 @@ TEST_F(HorizonTrainingProgramTest, OtherHorizonModelStillEndsStartupGraceOnFirst
     Access::setStartAge(device, 4000);
     ASSERT_NO_FATAL_FAILURE(feedResumeSpeedGlitch());
     EXPECT_TRUE(device.autoPauseWhenSpeedIsZero());
+}
+
+TEST_F(HorizonTrainingProgramTest, Fit3000ResumeGateAcceptsOnlyTheStartResponse) {
+    selectModel(QStringLiteral("FIT3000"));
+    Access::awaitResumeStart(device);
+    Access::feed(device, 0x2ADA, QByteArray::fromHex("04"));
+    Access::feed(device, 0x2AD9, QByteArray::fromHex("800001"));
+    EXPECT_FALSE(Access::resumeStartAcknowledged(device));
+
+    Access::feed(device, 0x2AD9, QByteArray::fromHex("800701"));
+    EXPECT_TRUE(Access::resumeStartAcknowledged(device));
+}
+
+TEST_F(HorizonTrainingProgramTest, Fit3000RejectedStartDropsQueuedTargets) {
+    selectModel(QStringLiteral("FIT3000"));
+    Access::awaitResumeStart(device);
+    Access::queueMovement(device);
+    Access::feed(device, 0x2AD9, QByteArray::fromHex("800705"));
+    EXPECT_FALSE(Access::awaitingResumeStart(device));
+    EXPECT_DOUBLE_EQ(Access::pendingSpeed(device), -1.0);
+    EXPECT_DOUBLE_EQ(Access::pendingIncline(device), -100.0);
 }

@@ -997,7 +997,18 @@ void horizontreadmill::clearFit3000Targets() {
     fit3000NewProgramRowPending = false;
     fit3000DeceleratingBeforeIncline = false;
     fit3000RestoringResumeIncline = false;
+    fit3000ResumeStart.reset();
     fit3000ResumeInclineRetry.reset();
+}
+
+void horizontreadmill::recordFit3000SpeedTelemetry(double speed, qint64 sampleTime) {
+    if (fit3000ResumeStart && fit3000ResumeStart->acknowledged) {
+        if (speed <= 0)
+            fit3000ResumeStart->movingSince = 0;
+        else if (!fit3000ResumeStart->movingSince || sampleTime - fit3000LastSpeedTelemetry > 3000)
+            fit3000ResumeStart->movingSince = sampleTime;
+    }
+    fit3000LastSpeedTelemetry = sampleTime;
 }
 
 void horizontreadmill::updateFit3000Targets() {
@@ -1080,6 +1091,15 @@ void horizontreadmill::updateFit3000Targets() {
         }
         if (!reached || now < fit3000NotBefore)
             return;
+        if (fit3000ResumeStart) {
+            const auto &start = *fit3000ResumeStart;
+            // A single positive sample during startup can be followed by zero.
+            if (!start.acknowledged || !start.movingSince ||
+                fit3000LastSpeedTelemetry - start.movingSince < 300 || !freshIncline)
+                return;
+            emit debug(QStringLiteral("FIT3000: Resume Start acknowledged and belt motion confirmed"));
+            fit3000ResumeStart.reset();
+        }
         fit3000ResumeInclineRetry.reset();
         fit3000Deadline = 0;
         fit3000ExpectedSpeed = -1;
@@ -1421,6 +1441,9 @@ void horizontreadmill::update() {
                 writeCharacteristic(gattFTMSService, gattWriteCharControlPointId, write, sizeof(write),
                                     "requestControl", false, false);
                 write[0] = {FTMS_START_RESUME};
+                if (fit3000Control && fit3000RestoringResumeIncline &&
+                    requestInclination != -100 && qAbs(requestInclination) >= 0.25)
+                    fit3000ResumeStart.emplace();
                 writeCharacteristic(gattFTMSService, gattWriteCharControlPointId, write, sizeof(write),
                                     "start simulation", false, false);
             }
@@ -1974,6 +1997,15 @@ void horizontreadmill::processCharacteristic(const QBluetoothUuid &uuid, const Q
         }
     }
 
+    if (fit3000ResumeStart && uuid == QBluetoothUuid((quint16)0x2AD9) &&
+        newValue.size() == 3 && static_cast<quint8>(newValue.at(0)) == FTMS_RESPONSE_CODE &&
+        static_cast<quint8>(newValue.at(1)) == FTMS_START_RESUME) {
+        if (static_cast<quint8>(newValue.at(2)) == FTMS_SUCCESS)
+            fit3000ResumeStart->acknowledged = true;
+        else
+            clearFit3000Targets();
+    }
+
     // Cancel pending FIT3000 movement on the console's definitive Stop/Pause.
     // A later explicit Start/Resume or fresh 04 status permits new requests only.
     if (isFit3000() && uuid == QBluetoothUuid((quint16)0x2ADA)) {
@@ -2392,7 +2424,7 @@ void horizontreadmill::processCharacteristic(const QBluetoothUuid &uuid, const Q
             if(!mobvoi_tmp_treadmill || (mobvoi_tmp_treadmill && !horizonPaused))
                 parseSpeed(speed);
             if (isFit3000())
-                fit3000LastSpeedTelemetry = now.toMSecsSinceEpoch();
+                recordFit3000SpeedTelemetry(speed, now.toMSecsSinceEpoch());
             index += 2;
             emit debug(QStringLiteral("Current Speed: ") + QString::number(Speed.value()));
         }

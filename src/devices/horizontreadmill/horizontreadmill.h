@@ -61,7 +61,13 @@ class horizontreadmill : public treadmill {
     void waitForAPacket();
     void updateFit3000Targets();
     void clearFit3000Targets();
+    void recordFit3000SpeedTelemetry(double speed, qint64 sampleTime);
     static constexpr qint64 fit3000CommandSpacingMs = 10000;
+    struct Fit3000ResumeStart {
+        bool acknowledged = false;
+        qint64 movingSince = 0;
+    };
+    std::optional<Fit3000ResumeStart> fit3000ResumeStart;
     struct Fit3000ResumeIncline {
         double command;
         double initialSpeed;
