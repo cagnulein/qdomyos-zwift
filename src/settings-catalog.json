@@ -13561,7 +13561,7 @@
       "defaultValue": false,
       "defaultExpression": "false",
       "options": null,
-      "restartRequired": false
+      "restartRequired": true
     },
     {
       "key": "ios_live_activity_compact_leading_metric",
