@@ -76,6 +76,7 @@ class nordictrackifitadbbike : public bike {
     resistance_t resistanceFromPowerRequest(uint16_t power) override;
     bool ifitCompatible() override;
     void changePower(int32_t power) override;
+    void clearAppTargetPower() override;
     bool changeFanSpeed(uint8_t speed) override;
 
   private:
@@ -100,8 +101,10 @@ class nordictrackifitadbbike : public bike {
     void setGrpcIncline(double inclination);
     void setGrpcWatts(double watts);
     void disableGrpcWatts();
+    int getX24ErgResistanceLimit() const;
     void setGrpcFanSpeed(int fanSpeed);
     int getGrpcFanSpeed();
+    void updateContinuousErg(const QDateTime &now);
     
     // Gear change debouncing
     void processPendingGearChange();
@@ -124,6 +127,10 @@ class nordictrackifitadbbike : public bike {
     bool grpcInitialized = false;
     bool lastErgMode = true;
     bool hasActiveWattsTarget = false;
+    QDateTime lastErgAdjustment = QDateTime::currentDateTime();
+    int lastErgMeasuredResistance = -1;
+    int ergResistanceAttempts = 0;
+    int lastErgTargetPower = 0;
 
     bool gearsAvailable = false;
     double lastGearValue = 0;
