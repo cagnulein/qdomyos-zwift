@@ -116,7 +116,7 @@
 ### Why it matters
 
 - A reviewed FitShow rower reported an idle status and zero native cadence/power while cumulative strokes increased. Distance and stroke-count deltas can support estimated speed or cadence, but are not evidence of independently measured mechanical power.
-- A console field that tracks stroke rate rather than effort cannot establish true watts. Different recording durations can also produce different averages even when live data agree. Separate source telemetry, estimates, session resets and virtual transmission before changing gains.
+- A console field that tracks stroke rate rather than effort cannot establish true watts. If native watts are mostly zero or repeatedly track a fixed offset from strokes/min, compare several time-matched values at different pull strengths. In a reviewed FitShow case the reported watts tracked cadence minus two even when nonzero. A pace-based estimation experiment also produced implausible values; do not infer mechanical power from those fields. Preserve separately validated stroke count, cadence and distance recovery, and check whether an unavailable power field is omitted or recorded as zero in the original FIT before interpreting a receiving app's display. Model-specific changes to omit unreliable power were still being tested. Different recording durations can also produce different averages even when live data agree. Separate source telemetry, estimates, session resets and virtual transmission before changing gains.
 
 ## Rower telemetry works, but QZ resistance buttons or workout targets do not move the motor
 

@@ -5,14 +5,14 @@
 ### Provide first
 
 - QZ version, operating system, and machine model.
-- Whether QZ elapsed time and distance advanced during the activity.
+- Whether QZ elapsed time and distance advanced during the activity. If speed and elapsed time are plausible but QZ distance is zero, compare the treadmill's own distance and report **Direct Distance from Treadmill**, if present for the selected driver.
 - Whether the QZ Play and Stop buttons were used, or only the machine's physical controls.
 - Whether the session is missing from QZ history, the external service, or both.
 - Whether QZ remained in the foreground with the screen awake. If the live distance at Stop is correct but the uploaded activity is truncated, report the final live distance/time, the local history distance/time and the receiving activity distance/time for the same workout. Note approximate times when QZ was backgrounded or the screen was locked.
 
 ### If still unclear
 
-- Run a short session, starting and stopping the workout inside QZ.
+- Run a short session, starting and stopping the workout inside QZ. If a supported treadmill driver can integrate speed instead of using the console distance field, compare a short session with only Direct Distance from Treadmill disabled and QZ restarted. Check QZ's local distance before investigating Apple Health, Garmin or Strava.
 - Check QZ history before testing external uploads. If the local and receiving summaries differ, inspect the original QZ FIT (including backup if present), its record timestamps, elapsed time and final cumulative distance; compare the receiving-service export if available.
 - If the recording appears to stop during app switching on iOS, compare a short foreground session with a separately labeled session containing a deliberate app switch, using the same build and settings. Report the installed build and iOS Background Keep Alive state if available; use the [iOS FAQ](../faq/ios.md) for supported background-mode setup. Do not assume the background feature fixes recording merely because it supports a continuing virtual connection.
 - Provide a QZ debug log with the approximate start and stop times.
@@ -170,3 +170,21 @@
 
 - QZ's FIT exporter selects sport based on the physical device type. Its Virtual Rower setting changes the profile exposed to receiving apps; enabling it does not itself reclassify the recorded physical activity.
 - In a reviewed rower case, QZ used a bike handler and recorded cycling even with Virtual Rower enabled. The handler and export type therefore need to be checked before investigating Garmin or changing the virtual profile. A corrective test build was supplied, but hardware confirmation was still pending.
+
+## Heart-rate zone timers carry over into a second workout
+
+### Provide first
+
+- QZ build/platform, fitness machine, heart-rate source and how each workout is started (QZ Start, physical controls or a detected class).
+- Describe the exact Stop-to-Start sequence for two consecutive sessions without restarting QZ. Record elapsed time, the individual HR-zone timers and other session counters immediately before Stop and after the second Start.
+- State whether the heart-rate source was disconnected and reconnected between sessions, and whether the incorrect totals appear in the live tiles, workout summary or both.
+
+### If still unclear
+
+- Capture one debug log spanning both sessions, with the time of each Stop/Start and the detected class prompts if applicable. Compare the second session's elapsed time and summed zone durations against the first and second workout summaries.
+- If a test build changes reset behavior, repeat the same two short sessions without altering heart-rate settings. Compare a QZ-only Start/Stop sequence separately if the failure depends on class detection.
+
+### Why it matters
+
+- Live heart-rate measurement and cumulative time in each zone are independent. Resetting elapsed time or other counters does not establish that zone accumulators reset.
+- A reviewed back-to-back cycling class report showed HR-zone durations continuing from the preceding activity while other tiles reset. The build in which it was noticed does not establish when the defect was introduced. A correction was supplied for testing, not yet validated in that report.
