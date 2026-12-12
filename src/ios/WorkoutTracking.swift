@@ -193,6 +193,15 @@ extension WorkoutTracking: WorkoutTrackingProtocol {
         // comes at once (Apple documents this). Apple does not say when
         // it comes while the question of the launch is still on screen, so the app being active is
         // checked too (whenActive below)
+        #if targetEnvironment(simulator)
+        // Simulator smoke tests (QZ_DUO_SMOKE) must not show the notifications alert over the app
+        // under test: with VoiceOver on it cannot be dismissed. Same guard as the launch requests in
+        // ios_app_delegate.mm and AppDelegate.swift (the iPhone Duo CI and its VoiceOver job)
+        if ProcessInfo.processInfo.environment["QZ_DUO_SMOKE"] != nil {
+            whenActive { authorizeHealthKit(onlyIfNeeded: true) }
+            return
+        }
+        #endif
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .badge, .sound]) { _, _ in
             DispatchQueue.main.async {
                 whenActive { authorizeHealthKit(onlyIfNeeded: true) }
