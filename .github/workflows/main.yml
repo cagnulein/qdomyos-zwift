@@ -1549,7 +1549,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: /tmp/Qt-5.15.2/ios-simulator-arm64
-          key: qt-5.15.2-duo-arm64-${{ steps.sdk.outputs.version }}-${{ steps.sdk.outputs.httpserver }}-${{ hashFiles('.github/scripts/build_qt_ios_simulator_arm64.sh', '.github/scripts/verify_qt_ios_simulator_arm64.sh', 'qt-patches/ios/5.15.2/*.patch', 'qt-patches/ios/5.15.2/qtconnectivity/**') }}
+          key: qt-5.15.2-duo-arm64-${{ steps.sdk.outputs.version }}-${{ steps.sdk.outputs.httpserver }}-${{ hashFiles('.github/scripts/build_qt_ios_simulator_arm64.sh', '.github/scripts/verify_qt_ios_simulator_arm64.sh', 'qt-patches/ios/5.15.2/series', 'qt-patches/ios/5.15.2/*.patch', 'qt-patches/ios/5.15.2/qtconnectivity/**') }}
 
       - name: Build Qt 5.15.2 from source
         if: steps.qt-cache.outputs.cache-hit != 'true'
@@ -1645,6 +1645,103 @@ jobs:
             ios-test/duo-binary-platform.txt
             ios-test/duo/
             !ios-test/duo/check-screenshot
+          if-no-files-found: warn
+
+  ios-voiceover:
+    # Real VoiceOver on the native simulator Qt (vofocus); independent of iphone-duo.
+    # About an hour on a macOS runner, so nightly and on demand only, not on every PR.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    permissions:
+      contents: read
+    needs: qt-ios-simulator-arm64
+    runs-on: xcode-27
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      # The VoiceOver checks need the Qt patches and QML of the VoiceOver branch; its
+      # qt-patches/ios/5.15.2/series is the sign that they are here. Without it the job passes
+      # with a note and the test starts by itself once that branch is merged.
+      - name: VoiceOver patches present
+        id: vo
+        run: |
+          if [ -f qt-patches/ios/5.15.2/series ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "ios-voiceover skipped: qt-patches/ios/5.15.2/series is missing (the VoiceOver patches are not merged yet)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Select Xcode 27.1
+        if: steps.vo.outputs.run == 'true'
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.1.app/Contents/Developer
+          xcodebuild -version
+
+      - name: Install pinned vofocus
+        if: steps.vo.outputs.run == 'true'
+        run: |
+          git clone --no-checkout https://github.com/marybm-dev/vofocus.git "$RUNNER_TEMP/vofocus"
+          git -C "$RUNNER_TEMP/vofocus" checkout --detach b360109f2260bade34484e4273b48b4757a76319
+          brew install xcodegen
+          python3 -m py_compile .github/scripts/ios_voiceover_smoke.py
+
+      - name: Xcode Cloud scripts
+        if: steps.vo.outputs.run == 'true'
+        run: |
+          export CI_PRIMARY_REPOSITORY_PATH="$GITHUB_WORKSPACE"
+          sudo mkdir -p /Volumes/workspace
+          sudo ln -sfn "$GITHUB_WORKSPACE" /Volumes/workspace/repository
+          cd build-qdomyos-zwift-Qt_5_15_2_for_iOS-Debug/ci_scripts
+          bash ci_post_clone.sh
+          bash ci_pre_xcodebuild.sh
+
+      - name: Download native simulator Qt
+        if: steps.vo.outputs.run == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: qt-ios-simulator-arm64
+          path: ${{ runner.temp }}/voiceover-qt
+
+      - name: Install and verify native simulator Qt
+        if: steps.vo.outputs.run == 'true'
+        run: |
+          mkdir -p /tmp/Qt-5.15.2
+          rm -rf /tmp/Qt-5.15.2/ios-simulator-arm64
+          tar -C /tmp/Qt-5.15.2 -xzf "$RUNNER_TEMP/voiceover-qt/qt-ios-simulator-arm64.tar.gz"
+          bash .github/scripts/verify_qt_ios_simulator_arm64.sh
+
+      - name: Build once for the native simulator
+        if: steps.vo.outputs.run == 'true'
+        run: |
+          QZ_IOS_SIMULATOR_ARCH=arm64 bash .github/scripts/build_ios_simulator.sh ios-test/xcodebuild.log
+
+      # The app is built with the Xcode of the simulator Qt; VoiceOver runs on iOS 27.2 with an
+      # iPhone 17, the setup these checks were written and tested on.
+      - name: Select Xcode 27.2 for the simulator and vofocus
+        if: steps.vo.outputs.run == 'true'
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.2.app/Contents/Developer
+          xcodebuild -version
+          xcrun simctl list runtimes
+
+      - name: VoiceOver in both looks
+        if: steps.vo.outputs.run == 'true'
+        run: |
+          python3 .github/scripts/ios_voiceover_smoke.py dd "$RUNNER_TEMP/vofocus"
+
+      - name: Upload VoiceOver answers, screenshots and logs
+        if: always() && steps.vo.outputs.run == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-voiceover-test-evidence
+          path: |
+            ios-test/xcodebuild.log
+            ios-test/voiceover/
+            !ios-test/voiceover/vofocus-build
           if-no-files-found: warn
 
   window-msvc2019-build:

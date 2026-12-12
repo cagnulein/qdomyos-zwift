@@ -23,17 +23,17 @@ git -C "$WORK" submodule update --init --recursive --depth 1 --jobs 4 \
 
 # Use the same source backports as the device QPA, not its precompiled archive.
 PATCHES="$ROOT/qt-patches/ios/5.15.2"
-git -C "$WORK/qtbase" apply --check "$PATCHES/qios-uiscene.patch"
-git -C "$WORK/qtbase" apply "$PATCHES/qios-uiscene.patch"
-# These are present on the VoiceOver branch; apply only if present in this checkout.
-for patch in qtbase-743f4c7ca3-a11y-editable-text-traits.patch \
-             qtbase-c5d381a592-a11y-text-last-character.patch \
-             qtbase-b006d6d9de-a11y-layout-changed.patch \
-             qtbase-qz-a11y-no-role-on-show.patch; do
-  if [[ -f "$PATCHES/$patch" ]]; then
-    git -C "$WORK/qtbase" apply "$PATCHES/$patch"
-  fi
-done
+# The patch list and order are in series, the same list the device libqios
+# archives are built from (see qt-patches/ios/5.15.2/README.md). A checkout
+# without series has only the UIScene patch. A patch that fails stops the build.
+if [[ -f "$PATCHES/series" ]]; then
+  while read -r patch || [[ -n "$patch" ]]; do
+    case "$patch" in ''|'#'*) continue ;; esac
+    git -C "$WORK/qtbase" apply -p1 "$PATCHES/$patch"
+  done < "$PATCHES/series"
+else
+  git -C "$WORK/qtbase" apply "$PATCHES/qios-uiscene.patch"
+fi
 
 # Duo's active UIWindow scene changes size independently of UIScreen.bounds.
 # Restrict this experimental QPA change to the native simulator SDK. The
