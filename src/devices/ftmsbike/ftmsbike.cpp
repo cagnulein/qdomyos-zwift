@@ -106,6 +106,16 @@ bool ftmsbike::parseFsIb50Resistance(const QByteArray &packet, resistance_t *res
     return true;
 }
 
+bool ftmsbike::isBodycoreOlun(const QString &deviceName) {
+    // Advertised name in #6245 uses a capital I, not an L.
+    return deviceName.compare(QStringLiteral("Bodycore OIun"), Qt::CaseInsensitive) == 0;
+}
+
+bool ftmsbike::parseBodycoreOlunResistance(const QString &deviceName, const QByteArray &packet,
+                                          resistance_t *resistance) {
+    return isBodycoreOlun(deviceName) && parseFsIb50Resistance(packet, resistance);
+}
+
 bool ftmsbike::fsIb50ResistanceGearDelta(resistance_t previousResistance, resistance_t currentResistance,
                                          qint64 msecsSinceInclinationCommand,
                                          qint64 msecsSinceInclinationMetricChange, resistance_t *delta) {
@@ -790,6 +800,17 @@ void ftmsbike::forceResistance(resistance_t requestResistance) {
         lastDomyosRequestedResistance = requestResistance;
     }
     enableManualResistancePowerAdjustment(requestResistance);
+
+    if (isBodycoreOlun(bluetoothDevice.name())) {
+        // #6245: one-byte 0x04 targets 26..28 all result in level 2.
+        // Try standard FTMS little-endian tenths; clamp to the physical range.
+        QByteArray packet = ftmsResistanceTargetPacket(requestResistance, 1, 32);
+        writeCharacteristic(reinterpret_cast<uint8_t *>(packet.data()),
+                            static_cast<uint8_t>(packet.size()),
+                            QStringLiteral("forceResistance Bodycore Olun ") +
+                                QString::number(qBound<resistance_t>(1, requestResistance, 32)));
+        return;
+    }
 
     // This 0x04 FTMS format is currently enabled ONLY for the BI9200 with
     // gears_from_bike=true and resistance-level mode. Keep all other bikes'
@@ -1501,7 +1522,7 @@ void ftmsbike::serviceDiscovered(const QBluetoothUuid &gatt) {
 }
 
 bool ftmsbike::shouldUseCalculatedResistanceFallback(const QDateTime &now) {
-    if (native_resistance_received) {
+    if (native_resistance_received || isBodycoreOlun(bluetoothDevice.name())) {
         return false;
     }
 
@@ -1554,6 +1575,23 @@ void ftmsbike::processCharacteristic(const QBluetoothUuid &uuid, const QByteArra
     qDebug() << uuid << newValue.length() << QStringLiteral(" << ") << newValue.toHex(' ');
 
     lastPacket = newValue;
+
+    if (isBodycoreOlun(bluetoothDevice.name()) && uuid == fsIb50Fff1Uuid) {
+        resistance_t nativeResistance = 0;
+        if (!parseBodycoreOlunResistance(bluetoothDevice.name(), newValue, &nativeResistance)) {
+            qDebug() << QStringLiteral("Bodycore Olun unexpected FFF1 packet") << newValue.toHex(' ');
+            return;
+        }
+        // Unlike FS-IB50, these are physical resistance levels, not virtual gear events.
+        resistance_received = true;
+        native_resistance_received = true;
+        calculatedResistanceFallbackSince = QDateTime();
+        Resistance = nativeResistance;
+        emit resistanceRead(Resistance.value());
+        emit debug(QStringLiteral("Current Resistance (Bodycore Olun FFF1): ") +
+                   QString::number(Resistance.value()));
+        return;
+    }
 
     if (FS_IB50 && uuid == fsIb50Fff1Uuid) {
         resistance_t fsIb50Resistance = 0;
@@ -1888,7 +1926,8 @@ void ftmsbike::processCharacteristic(const QBluetoothUuid &uuid, const QByteArra
                 if(BIKE_)
                     d = d / 10.0;
                 // for this bike, i will use the resistance that I set directly because the bike sends a different ratio.
-                if(!SL010 && !TITAN_7000 && !SPORT01 && !TOPUTURE_TEB5 && !FS_YK && !FS_IB50 && !isManualResistanceBike()) {
+                if(!SL010 && !TITAN_7000 && !SPORT01 && !TOPUTURE_TEB5 && !FS_YK && !FS_IB50 &&
+                   !isBodycoreOlun(bluetoothDevice.name()) && !isManualResistanceBike()) {
                     Resistance = normalizedResistanceForDevice(bluetoothDevice.name(), d);
                     native_resistance_received = true;
                     calculatedResistanceFallbackSince = QDateTime();
@@ -2234,7 +2273,8 @@ void ftmsbike::processCharacteristic(const QBluetoothUuid &uuid, const QByteArra
 
                 qDebug() << QStringLiteral("Current Peloton Resistance: ") + QString::number(m_pelotonResistance.value());
 
-                if (!FS_YK && !FS_IB50 && !FS_SB_RCR && !isManualResistanceBike()) {
+                if (!FS_YK && !FS_IB50 && !FS_SB_RCR && !isBodycoreOlun(bluetoothDevice.name()) &&
+                    !isManualResistanceBike()) {
                     if (settings.value(QZSettings::schwinn_bike_resistance, QZSettings::default_schwinn_bike_resistance)
                             .toBool())
                         Resistance = pelotonToBikeResistance(m_pelotonResistance.value());
@@ -2452,7 +2492,8 @@ void ftmsbike::processCharacteristic(const QBluetoothUuid &uuid, const QByteArra
                 physicalGearChangePending = false;
             }
 
-            if(!TITAN_7000 && !FS_YK && !FS_IB50 && !isManualResistanceBike()) {
+            if(!TITAN_7000 && !FS_YK && !FS_IB50 && !isBodycoreOlun(bluetoothDevice.name()) &&
+               !isManualResistanceBike()) {
                 Resistance = ((double)(((uint16_t)((uint8_t)newValue.at(index + 1)) << 8) |
                                        (uint16_t)((uint8_t)newValue.at(index))));
                 emit resistanceRead(Resistance.value());
@@ -3360,6 +3401,13 @@ void ftmsbike::deviceDiscovered(const QBluetoothDeviceInfo &device) {
             resistance_lvl_mode = true;
             ergModeSupported = false; // this bike doesn't have ERG mode natively
             max_resistance = 24;
+        } else if (isBodycoreOlun(device.name())) {
+            qDebug() << QStringLiteral("Bodycore Olun found - using FFF1 resistance and FTMS level control");
+            max_resistance = 32;
+            resistance_lvl_mode = true;
+            // Native target power is not established by the available logs.
+            // Use the existing software ERG path until hardware testing confirms support.
+            ergModeSupported = false;
         } else if (device.name().compare(QStringLiteral("FS-IB50"), Qt::CaseInsensitive) == 0) {
             qDebug() << QStringLiteral("FS-IB50 found");
             FS_IB50 = true;
