@@ -170,6 +170,19 @@ TEST_F(TargetPowerReleaseTest, GradeClearsErgWithoutSendingZeroPower) {
     EXPECT_EQ(device.powerCommands, 2);
 }
 
+TEST_F(TargetPowerReleaseTest, StopAndDisconnectClearErgWithoutSendingZeroPower) {
+    device.clearPowerOnSimulation = true;
+    write(kPower200);
+    write("0802"); // FTMS stop
+    EXPECT_DOUBLE_EQ(device.lastRequestedPower().value(), 0);
+    EXPECT_EQ(device.powerCommands, 1);
+
+    write(kPower150);
+    device.forgetAppCommand();
+    EXPECT_DOUBLE_EQ(device.lastRequestedPower().value(), 0);
+    EXPECT_EQ(device.powerCommands, 2);
+}
+
 TEST_F(TargetPowerReleaseTest, ErgFrameReplacesStoredGrade) {
     write(kGrade5);
     write(kPower150);

@@ -101,6 +101,7 @@ class nordictrackifitadbbike : public bike {
     void setGrpcIncline(double inclination);
     void setGrpcWatts(double watts);
     void disableGrpcWatts();
+    int getX24ErgResistanceLimit() const;
     void setGrpcFanSpeed(int fanSpeed);
     int getGrpcFanSpeed();
     void updateContinuousErg(const QDateTime &now);
