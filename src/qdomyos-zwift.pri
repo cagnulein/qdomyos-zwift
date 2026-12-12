@@ -35,10 +35,10 @@ CONFIG += c++17 console app_bundle optimize_full ltcg
 
 # Embed the checkout and UTC time when qmake configures the build.
 QZ_BUILD_COMMIT = $$system(git -C $$system_quote($$PWD) rev-parse --short=12 HEAD 2>$$QMAKE_SYSTEM_NULL_DEVICE)
-win32 {
-    QZ_BUILD_UTC = $$system(powershell -NoProfile -Command "[DateTime]::UtcNow.ToString('yyyy-MM-dd HH:mm:ss')")
+equals(QMAKE_HOST.os, Windows) {
+    QZ_BUILD_UTC = $$system(powershell -NoProfile -Command $$system_quote("[DateTime]::UtcNow.ToString('yyyy-MM-dd HH:mm:ss')"))
 } else {
-    QZ_BUILD_UTC = $$system(date -u "+%Y-%m-%d %H:%M:%S")
+    QZ_BUILD_UTC = $$system(date -u $$system_quote("+%Y-%m-%d %H:%M:%S"))
 }
 QZ_BUILD_INFO = "$${LITERAL_HASH}define QZ_BUILD_COMMIT \"$${QZ_BUILD_COMMIT}\""
 QZ_BUILD_INFO += "$${LITERAL_HASH}define QZ_BUILD_UTC \"$${QZ_BUILD_UTC}\""
