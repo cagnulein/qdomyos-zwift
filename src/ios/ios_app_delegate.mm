@@ -1,3 +1,6 @@
+#import <TargetConditionals.h>
+#include <QCoreApplication>
+
 #ifndef IO_UNDER_QT
 #import <ConnectIQ/ConnectIQ.h>
 #import "UIKit/UIKit.h"
@@ -74,13 +77,20 @@
     didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
     qDebug() << "QZ iOS launch";
 
-    UNUserNotificationCenter* center = [UNUserNotificationCenter currentNotificationCenter];
-    [center requestAuthorizationWithOptions:UNAuthorizationOptionBadge
-      completionHandler:^(BOOL granted, NSError *error){
-          if(granted == YES) {
-              [[UIApplication sharedApplication] setMinimumBackgroundFetchInterval:UIApplicationBackgroundFetchIntervalMinimum];
-          };
-      }];
+#if TARGET_OS_SIMULATOR
+    // Layout smoke tests do not exercise notifications. Leave all real
+    // devices and other simulator launches on the normal permission path.
+    if (!qEnvironmentVariableIsSet("QZ_DUO_SMOKE"))
+#endif
+    {
+        UNUserNotificationCenter* center = [UNUserNotificationCenter currentNotificationCenter];
+        [center requestAuthorizationWithOptions:UNAuthorizationOptionBadge
+          completionHandler:^(BOOL granted, NSError *error){
+              if(granted == YES) {
+                  [[UIApplication sharedApplication] setMinimumBackgroundFetchInterval:UIApplicationBackgroundFetchIntervalMinimum];
+              };
+          }];
+    }
 		if (@available(iOS 13.0, *)) {
 	    [self setupDynamicQuickActions];
 		}
