@@ -3097,6 +3097,7 @@ import AndroidStatusBar 1.0
             property bool fitshow_rower_question: true
             property int floating_width_v2: 370
             property int floating_height_v2: 210
+            property bool nordictrack_tseries8_treadmill: false
 
         }
 
@@ -14180,6 +14181,7 @@ import AndroidStatusBar 1.0
                                     "Proform Sport 6.0",
                                      "ProForm 505 CST PFTL59420 (iFIT 2026)",
                                     qsTr("ProForm/NordicTrack Generic (Experimental)"),
+                                    qsTr("Nordictrack T Series 8"),
                                 ]
 
                                 // Initialize when the accordion content becomes visible
@@ -14267,7 +14269,8 @@ import AndroidStatusBar 1.0
                                                     settings.proform_treadmill_sport_55 ? 68 :
                                                     settings.proform_treadmill_sport_6_0 ? 69 :
                                                      settings.proform_treadmill_cst_505_pftl59420_2026 ? 70 :
-                                                    settings.proform_treadmill_generic ? 71 : 0;
+                                                    settings.proform_treadmill_generic ? 71 :
+                                                    settings.nordictrack_tseries8_treadmill ? 72 : 0;
 
                                     console.log("treadmillModelComboBox selected model: " + selectedModel);
                                     if (selectedModel >= 0) {
@@ -14353,6 +14356,7 @@ import AndroidStatusBar 1.0
                                     settings.proform_treadmill_sport_6_0 = false;
                                      settings.proform_treadmill_cst_505_pftl59420_2026 = false;
                                     settings.proform_treadmill_generic = false;
+                                    settings.nordictrack_tseries8_treadmill = false;
 
                                     // Set new setting based on selection
                                     switch (currentIndex) {
@@ -14427,6 +14431,7 @@ import AndroidStatusBar 1.0
                                         case 69: settings.proform_treadmill_sport_6_0 = true; break;
                                          case 70: settings.proform_treadmill_cst_505_pftl59420_2026 = true; break;
                                         case 71: settings.proform_treadmill_generic = true; break;
+                                        case 72: settings.nordictrack_tseries8_treadmill = true; break;
                                     }
 
                                     window.settings_restart_to_apply = true;

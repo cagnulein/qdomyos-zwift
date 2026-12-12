@@ -292,6 +292,7 @@ const QString QZSettings::nordictrack_treadmill_commercial_le = QStringLiteral("
 const QString QZSettings::proform_treadmill_carbon_tls = QStringLiteral("proform_treadmill_carbon_tls");
 const QString QZSettings::proform_treadmill_995i = QStringLiteral("proform_treadmill_995i");
 const QString QZSettings::nordictrack_series_7 = QStringLiteral("nordictrack_series_7");
+const QString QZSettings::nordictrack_tseries8_treadmill = QStringLiteral("nordictrack_tseries8_treadmill");
 const QString QZSettings::nordictrack_se7i = QStringLiteral("nordictrack_se7i");
 const QString QZSettings::proform_treadmill_sport_3_0 = QStringLiteral("proform_treadmill_sport_3_0");
 const QString QZSettings::toorx_3_0 = QStringLiteral("toorx_3_0");
@@ -2524,6 +2525,7 @@ QVariant allSettings[][2] = {
     {QZSettings::proform_treadmill_generic, QZSettings::default_proform_treadmill_generic},
     {QZSettings::floating_width_v2, QZSettings::default_floating_width_v2},
     {QZSettings::floating_height_v2, QZSettings::default_floating_height_v2},
+    {QZSettings::nordictrack_tseries8_treadmill, QZSettings::default_nordictrack_tseries8_treadmill},
 };
 
 // Keep the count in sync with the actual array entries when new settings are added.
