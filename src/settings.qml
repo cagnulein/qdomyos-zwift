@@ -3097,6 +3097,7 @@ import AndroidStatusBar 1.0
             property bool fitshow_rower_question: true
             property int floating_width_v2: 370
             property int floating_height_v2: 210
+            property bool toputure_teb5_fitshow: false
 
         }
 
@@ -8393,6 +8394,35 @@ import AndroidStatusBar 1.0
 
                             Label {
                                 text: qsTr("Enable the special SPORT01 instant power formula only for the Toputure TEB1 bike. Leave disabled to use the standard FTMS instant power reported by the device.")
+                                font.bold: !window.ui.modern
+                                font.italic: !window.ui.modern
+                                font.pixelSize: window.fontHint
+                                bottomPadding: window.hintGap
+                                textFormat: Text.PlainText
+                                wrapMode: Text.WordWrap
+                                verticalAlignment: Text.AlignVCenter
+                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                                Layout.fillWidth: true
+                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                            }
+
+                            IndicatorOnlySwitch {
+                                id: toputureFitShowDelegate
+                                text: qsTr("Toputure TEB5 FitShow Resistance Control")
+                                spacing: 0
+                                bottomPadding: 0
+                                topPadding: 0
+                                rightPadding: 0
+                                leftPadding: 0
+                                clip: false
+                                checked: settings.toputure_teb5_fitshow
+                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                                Layout.fillWidth: true
+                                onClicked: { settings.toputure_teb5_fitshow = checked; window.settings_restart_to_apply = true; }
+                            }
+
+                            Label {
+                                text: qsTr("Use FitShow instead of native FTMS control only on the Toputure TEB5/TBE5. Keep Force Resistance enabled. Restart QZ after changing this setting.")
                                 font.bold: !window.ui.modern
                                 font.italic: !window.ui.modern
                                 font.pixelSize: window.fontHint

@@ -1,6 +1,7 @@
 #include "TestFtmsBikeParser.h"
 
 #include "devices/ftmsbike/ftmsbike.h"
+#include "devices/ftmsbike/toputurefitshow.h"
 #include "devices/daumbike/daumbike.h"
 #include "Tools/testsettings.h"
 #include "characteristics/characteristicwriteprocessor2ad9.h"
@@ -543,4 +544,107 @@ TEST(BodytoneSlopePowerModelTest, OnlyMatchesActive500ModelNames) {
     EXPECT_FALSE(ftmsbike::usesSlopePowerForDevice(QStringLiteral("Bodytone XS08")));
     EXPECT_FALSE(ftmsbike::usesSlopePowerForDevice(QStringLiteral("MX-RB 123")));
     EXPECT_FALSE(ftmsbike::usesSlopePowerForDevice(QStringLiteral("SUITO")));
+}
+
+
+namespace {
+QByteArray topFitBytes(const ToputureFitShow::Frame &frame) {
+    return QByteArray(reinterpret_cast<const char *>(frame.bytes.data()), int(frame.size));
+}
+}
+
+TEST(ToputureFitShow, CapturedResistanceCommandsAndEveryLevel) {
+    EXPECT_EQ(QByteArray::fromHex("02440506004703"), topFitBytes(ToputureFitShow::resistanceCommand(6)));
+    EXPECT_EQ(QByteArray::fromHex("02440507014703"), topFitBytes(ToputureFitShow::resistanceCommand(7, 1)));
+    for (int level = 1; level <= 32; ++level) {
+        const auto frame = ToputureFitShow::resistanceCommand(level);
+        ASSERT_EQ(7u, frame.size);
+        EXPECT_EQ(level, frame.bytes[3]);
+        EXPECT_EQ(0, frame.bytes[4]);
+        EXPECT_TRUE(ToputureFitShow::validFrame(frame.bytes.data(), frame.size));
+    }
+    EXPECT_EQ(1, ToputureFitShow::resistanceCommand(-5).bytes[3]);
+    EXPECT_EQ(32, ToputureFitShow::resistanceCommand(99).bytes[3]);
+}
+
+TEST(ToputureFitShow, ValidatesRealStatusAndAck) {
+    const auto statusBytes = QByteArray::fromHex("024202a807064c0000cc0900006003");
+    ToputureFitShow::Status status;
+    ASSERT_TRUE(ToputureFitShow::parseStatus(reinterpret_cast<const uint8_t *>(statusBytes.constData()),
+                                           std::size_t(statusBytes.size()), status));
+    EXPECT_EQ(1960, status.speedHundredths);
+    EXPECT_EQ(6, status.resistance);
+    EXPECT_EQ(76, status.cadence);
+    EXPECT_EQ(2508, status.powerTenths);
+    QByteArray corrupt = statusBytes;
+    corrupt[5] = char(7);
+    EXPECT_FALSE(ToputureFitShow::parseStatus(reinterpret_cast<const uint8_t *>(corrupt.constData()),
+                                            std::size_t(corrupt.size()), status));
+    EXPECT_FALSE(ToputureFitShow::parseStatus(reinterpret_cast<const uint8_t *>(statusBytes.constData()), 14, status));
+    const auto ack = QByteArray::fromHex("0244054103");
+    EXPECT_TRUE(ToputureFitShow::isResistanceAck(reinterpret_cast<const uint8_t *>(ack.constData()), std::size_t(ack.size())));
+    EXPECT_FALSE(ToputureFitShow::isResistanceAck(reinterpret_cast<const uint8_t *>(statusBytes.constData()), std::size_t(statusBytes.size())));
+}
+
+TEST(ToputureFitShow, RequiresLiveStatusAndAckPlusObservedLevel) {
+    ToputureFitShow::Control control;
+    EXPECT_FALSE(control.request(6, 0));
+    EXPECT_EQ(QByteArray::fromHex("02424203"), topFitBytes(control.tick(0, true)));
+    control.observe(1, 200);
+    ASSERT_TRUE(control.request(6, 200));
+    EXPECT_EQ(QByteArray::fromHex("02440506004703"), topFitBytes(control.tick(250, true)));
+    control.ack();
+    EXPECT_EQ(6, control.inFlightLevel());
+    control.observe(6, 500);
+    EXPECT_EQ(0, control.inFlightLevel());
+    control.request(6, 500);
+    EXPECT_NE(7u, control.tick(500, true).size);
+}
+
+TEST(ToputureFitShow, CoalescesTargetsAndCancelsWhenAutomaticOff) {
+    ToputureFitShow::Control control;
+    control.observe(4, 0);
+    control.request(6, 0);
+    control.request(7, 0);
+    EXPECT_EQ(7, control.tick(0, true).bytes[3]);
+    control.request(5, 100);
+    control.request(3, 150);
+    EXPECT_NE(7u, control.tick(250, true).size);
+    control.observe(7, 350);
+    control.ack();
+    EXPECT_EQ(3, control.tick(500, true).bytes[3]);
+    control.request(9, 600);
+    EXPECT_NE(7u, control.tick(750, false).size);
+    EXPECT_NE(7u, control.tick(1000, true).size);
+    EXPECT_EQ(0, control.inFlightLevel());
+    control.reset();
+    EXPECT_FALSE(control.request(8, 0));
+}
+
+TEST(ToputureFitShow, DoesNotBlindlyRetryUnconfirmedTarget) {
+    ToputureFitShow::Control control;
+    control.observe(4, 0);
+    control.request(6, 0);
+    ASSERT_EQ(7u, control.tick(0, true).size);
+    control.observe(4, 1500);
+    control.request(6, 1750);
+    EXPECT_NE(7u, control.tick(2000, true).size);
+    EXPECT_EQ(6, control.failedLevel());
+    control.request(6, 2100);
+    EXPECT_NE(7u, control.tick(2250, true).size);
+    control.request(7, 2300);
+    EXPECT_EQ(7, control.tick(2500, true).bytes[3]);
+    EXPECT_FALSE(control.request(8, 5000));
+    EXPECT_NE(7u, control.tick(5000, true).size);
+}
+
+TEST(ToputureFitShow, OptInAndExactModelIsolation) {
+    EXPECT_TRUE(ftmsbike::usesToputureFitShowForDevice("Toputure TEB5", true));
+    EXPECT_TRUE(ftmsbike::usesToputureFitShowForDevice("Toputure TBE5-1234", true));
+    EXPECT_FALSE(ftmsbike::usesToputureFitShowForDevice("Toputure TEB5", false));
+    EXPECT_FALSE(ftmsbike::usesToputureFitShowForDevice("Toputure TEB50", true));
+    EXPECT_FALSE(ftmsbike::usesToputureFitShowForDevice("Toputure TEB1", true));
+    EXPECT_FALSE(ftmsbike::usesToputureFitShowForDevice("Sport01", true));
+    EXPECT_FALSE(ftmsbike::usesToputureFitShowForDevice("FS-IB50", true));
+    EXPECT_FALSE(ftmsbike::usesToputureFitShowForDevice("BI9200", true));
 }
