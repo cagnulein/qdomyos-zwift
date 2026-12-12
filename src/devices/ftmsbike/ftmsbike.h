@@ -24,12 +24,14 @@
 #include <QtCore/qtimer.h>
 
 #include <QDateTime>
+#include <QElapsedTimer>
 #include <QObject>
 #include <QString>
 
 #include "wheelcircumference.h"
 #include "devices/bike.h"
 #include "inclinationresistancetable.h"
+#include "toputurefitshow.h"
 
 #ifdef Q_OS_IOS
 #include "ios/lockscreen.h"
@@ -336,6 +338,18 @@ class ftmsbike : public bike {
     bool USDC_D700 = false;
     bool WLT_BK = false;
     bool TOPUTURE_TEB5 = false;
+    bool toputureFitShowMode = false;
+    bool toputureFitShowSubscribed = false;
+    QLowEnergyService *toputureFitShowService = nullptr;
+    QLowEnergyCharacteristic toputureFitShowWrite;
+    QLowEnergyCharacteristic toputureFitShowNotify;
+    QElapsedTimer toputureFitShowClock;
+    ToputureFitShow::Control toputureFitShowControl;
+    bool toputureFitShowStatusSeen = false;
+    void cancelToputureFitShowRequests();
+    void resetToputureFitShow();
+    void updateToputureFitShow();
+    void processToputureFitShow(const QByteArray &frame);
     bool SMARTBIKE_3DIGIT = false;
     bool TX_500MB_IRON = false;
     bool MOK_FITNESS = false;
