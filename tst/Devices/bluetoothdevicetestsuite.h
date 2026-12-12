@@ -132,6 +132,13 @@ public:
      */
     void test_deviceDetection_invalidNames_enabled();
 
+    /**
+     * @brief Test that recognizing a device with a valid name and an enabling configuration (the lists of devices show
+     * the machines recognized first) connects nothing, and that the machine then connected for it is of the kind
+     * recognized.
+     */
+    void test_recognizeMachine();
+
 };
 
 #define ALLDEVICES
@@ -164,4 +171,8 @@ TEST_P(BluetoothDeviceTestSuite, TestDeviceNotDetectedValidNamesSettingsDisabled
 
 TEST_P(BluetoothDeviceTestSuite, TestDeviceNotDetectedInvalidNamesSettingsEnabled) {
     this->test_deviceDetection_invalidNames_enabled();
+}
+
+TEST_P(BluetoothDeviceTestSuite, TestDeviceRecognizedWithoutConnecting) {
+    this->test_recognizeMachine();
 }

@@ -201,6 +201,46 @@ void BluetoothDeviceTestSuite::test_deviceDetection_invalidNames_enabled()
     this->test_deviceDetection(false, true);
 }
 
+void BluetoothDeviceTestSuite::test_recognizeMachine() {
+    auto testData = this->testParam;
+
+    bluetooth bt(this->defaultDiscoveryOptions);
+
+    for(QString deviceName : this->names)
+    {
+        auto configurations = this->getConfigurations(testData, deviceName, true);
+
+        for(size_t i=0; i<configurations.size(); i++) {
+            DeviceDiscoveryInfo discoveryInfo = configurations[i];
+            this->testSettings.loadFrom(discoveryInfo);
+            this->applyCiSafeRuntimeSettings();
+            const QBluetoothDeviceInfo &deviceInfo = *discoveryInfo.DeviceInfo();
+
+            const BLUETOOTH_TYPE recognized = bt.recognizeMachine(deviceInfo);
+
+            QString failMessage = QString("Recognizing the %1 from valid name: \"%2\" and enabling configuration: %3 connected a {typeName}")
+                                      .arg(testData->Name()).arg(deviceName).arg(i);
+            EXPECT_EQ(nullptr, bt.device()) << this->formatString(failMessage.toStdString(), bt.device());
+
+            this->tryDetectDevice(bt, deviceInfo);
+            bluetoothdevice *device = bt.device();
+
+            // A machine chosen in the settings (fake, serial, ANT+, Wi-Fi) is connected whatever the name: not
+            // recognized from it
+            if(recognized != UNKNOWN && testData->IsExpectedDevice(device)) {
+                failMessage = QString("The %1 from valid name: \"%2\" and enabling configuration: %3 was recognized as type %4 and connected as a {typeName} of type %5")
+                                  .arg(testData->Name()).arg(deviceName).arg(i).arg(recognized).arg(device->deviceType());
+                EXPECT_EQ(recognized, device->deviceType()) << this->formatString(failMessage.toStdString(), device);
+                // The lists show only named devices, so a machine found by its address alone has no line to label
+                if(!deviceInfo.name().trimmed().isEmpty())
+                    EXPECT_EQ(recognized, bt.recognizedMachine(deviceInfo.name())) << "Not kept for the lists of devices";
+            }
+
+            bt.restart();
+        }
+    }
+}
+
 void BluetoothDeviceTestSuite::test_deviceDetection_exclusions() {
     auto testData = this->testParam;
 
