@@ -315,6 +315,7 @@ const QString QZSettings::m3i_bike_kcal = QStringLiteral("m3i_bike_kcal");
 const QString QZSettings::snode_bike = QStringLiteral("snode_bike");
 const QString QZSettings::fitplus_bike = QStringLiteral("fitplus_bike");
 const QString QZSettings::virtufit_etappe = QStringLiteral("virtufit_etappe");
+const QString QZSettings::fitshow_bike_question = QStringLiteral("fitshow_bike_question");
 const QString QZSettings::flywheel_filter = QStringLiteral("flywheel_filter");
 const QString QZSettings::flywheel_life_fitness_ic8 = QStringLiteral("flywheel_life_fitness_ic8");
 const QString QZSettings::life_fitness_ic5 = QStringLiteral("life_fitness_ic5");
@@ -805,6 +806,8 @@ const QString QZSettings::default_csafe_elliptical_port = QStringLiteral("");
 const QString QZSettings::waterrower_usb = QStringLiteral("waterrower_usb");
 const QString QZSettings::ftms_rower = QStringLiteral("ftms_rower");
 const QString QZSettings::default_ftms_rower = QStringLiteral("Disabled");
+const QString QZSettings::fitshow_rower = QStringLiteral("fitshow_rower");
+const QString QZSettings::fitshow_rower_question = QStringLiteral("fitshow_rower_question");
 const QString QZSettings::ftms_elliptical = QStringLiteral("ftms_elliptical");
 const QString QZSettings::default_ftms_elliptical = QStringLiteral("Disabled");
 const QString QZSettings::zwift_workout_ocr = QStringLiteral("zwift_workout_ocr");
@@ -916,6 +919,7 @@ const QString QZSettings::nordictrackadbbike_resistance = QStringLiteral("nordic
 const QString QZSettings::proform_treadmill_carbon_t7 = QStringLiteral("proform_treadmill_carbon_t7");
 const QString QZSettings::nordictrack_treadmill_exp_5i = QStringLiteral("nordictrack_treadmill_exp_5i");
 const QString QZSettings::dircon_id = QStringLiteral("dircon_id");
+const QString QZSettings::rouvy_virtual_gearing_profile = QStringLiteral("rouvy_virtual_gearing_profile");
 const QString QZSettings::rouvy_compatibility = QStringLiteral("rouvy_compatibility");
 const QString QZSettings::proform_elliptical_ip = QStringLiteral("proform_elliptical_ip");
 const QString QZSettings::default_proform_elliptical_ip = QStringLiteral("");
@@ -969,6 +973,8 @@ const QString QZSettings::proform_performance_300i = QStringLiteral("proform_per
 const QString QZSettings::proform_performance_400i = QStringLiteral("proform_performance_400i");
 const QString QZSettings::proform_treadmill_c700 = QStringLiteral("proform_treadmill_c700");
 const QString QZSettings::sram_axs_controller = QStringLiteral("sram_axs_controller");
+const QString QZSettings::shimano_di2_controller = QStringLiteral("shimano_di2_controller");
+const QString QZSettings::shimano_di2_swap = QStringLiteral("shimano_di2_swap");
 const QString QZSettings::proform_treadmill_c960i = QStringLiteral("proform_treadmill_c960i");
 const QString QZSettings::mqtt_host = QStringLiteral("mqtt_host");
 const QString QZSettings::default_mqtt_host = QStringLiteral("");
@@ -1003,6 +1009,15 @@ const QString QZSettings::proform_treadmill_705_cst_V80_44 = QStringLiteral("pro
 const QString QZSettings::nordictrack_treadmill_1750_adb = QStringLiteral("nordictrack_treadmill_1750_adb");
 const QString QZSettings::proform_trainer_9_0 = QStringLiteral("proform_trainer_9_0");
 
+const QString QZSettings::trixter_xdream_bike_enabled = QStringLiteral("trixter_xdream_bike_enabled");
+const QString QZSettings::trixter_xdream_bike_heartrate_enabled = QStringLiteral("trixter_xdream_bike_heartrate_enabled");
+const QString QZSettings::trixter_xdream_bike_steering_enabled = QStringLiteral("trixter_xdream_bike_steering_enabled");
+const QString QZSettings::trixter_xdream_bike_steering_l = QStringLiteral("trixter_xdream_bike_steering_l");
+const QString QZSettings::trixter_xdream_bike_steering_cl = QStringLiteral("trixter_xdream_bike_steering_cl");
+const QString QZSettings::trixter_xdream_bike_steering_cr = QStringLiteral("trixter_xdream_bike_steering_cr");
+const QString QZSettings::trixter_xdream_bike_steering_r = QStringLiteral("trixter_xdream_bike_steering_r");
+const QString QZSettings::trixter_xdream_bike_steering_max = QStringLiteral("trixter_xdream_bike_steering_max");
+const QString QZSettings::trixter_xdream_bike_connection_timeout_ms = QStringLiteral("trixter_xdream_bike_connection_timeout_ms");
 const QString QZSettings::tile_preset_powerzone_1_enabled = QStringLiteral("tile_preset_powerzone_1_enabled");
 const QString QZSettings::tile_preset_powerzone_1_order = QStringLiteral("tile_preset_powerzone_1_order");
 const QString QZSettings::tile_preset_powerzone_1_value = QStringLiteral("tile_preset_powerzone_1_value");
@@ -1175,6 +1190,10 @@ const QString QZSettings::proform_treadmill_305_cst = QStringLiteral("proform_tr
 const QString QZSettings::applewatch_as_treadmill_speed = QStringLiteral("applewatch_as_treadmill_speed");
 const QString QZSettings::horizon_treadmill_omega_z = QStringLiteral("horizon_treadmill_omega_z");
 const QString QZSettings::nordictrack_elliptical_s700 = QStringLiteral("nordictrack_elliptical_s700");
+
+const QString QZSettings::zwift_right_controller_only = QStringLiteral("zwift_right_controller_only");
+const QString QZSettings::android_live_update_chip_metric = QStringLiteral("android_live_update_chip_metric");
+const QString QZSettings::default_android_live_update_chip_metric = QStringLiteral("Heart Rate");
 
 // Zwift Play/Ride per-button gear mapping
 const QString QZSettings::zwiftplay_gear_ls1 = QStringLiteral("zwiftplay_gear_ls1");
@@ -1369,9 +1388,25 @@ const QString QZSettings::default_ui_theme_mode = QStringLiteral("auto");
 
 const QString QZSettings::wahoo_wheel_question_answered = QStringLiteral("wahoo_wheel_question_answered");
 
-const uint32_t allSettingsCount = 1057;
+const QString QZSettings::resistance_compatibility = QStringLiteral("resistance_compatibility");
 
-QVariant allSettings[allSettingsCount][2] = {
+const QString QZSettings::strava_synthetic_gps_track = QStringLiteral("strava_synthetic_gps_track");
+const QString QZSettings::treadmill_calories_model = QStringLiteral("treadmill_calories_model");
+
+const QString QZSettings::ui_modern_new_install_checked = QStringLiteral("ui_modern_new_install_checked");
+const QString QZSettings::ui_modern_offer_pending = QStringLiteral("ui_modern_offer_pending");
+const QString QZSettings::wear_hr_auto_sleep = QStringLiteral("wear_hr_auto_sleep");
+
+const QString QZSettings::chart_smooth_lines = QStringLiteral("chart_smooth_lines");
+const QString QZSettings::history_chart_heart_distribution_order = QStringLiteral("history_chart_heart_distribution_order");
+const QString QZSettings::history_chart_power_curve_order = QStringLiteral("history_chart_power_curve_order");
+const QString QZSettings::history_chart_pace_order = QStringLiteral("history_chart_pace_order");
+
+const QString QZSettings::proform_treadmill_generic = QStringLiteral("proform_treadmill_generic");
+const QString QZSettings::floating_width_v2 = QStringLiteral("floating_width_v2");
+const QString QZSettings::floating_height_v2 = QStringLiteral("floating_height_v2");
+
+QVariant allSettings[][2] = {
     {QZSettings::cryptoKeySettingsProfiles, QZSettings::default_cryptoKeySettingsProfiles},
     {QZSettings::bluetooth_no_reconnection, QZSettings::default_bluetooth_no_reconnection},
     {QZSettings::bike_wheel_revs, QZSettings::default_bike_wheel_revs},
@@ -1610,6 +1645,7 @@ QVariant allSettings[allSettingsCount][2] = {
     {QZSettings::fitplus_bike, QZSettings::default_fitplus_bike},
     {QZSettings::lifespan_bike, QZSettings::default_lifespan_bike},
     {QZSettings::virtufit_etappe, QZSettings::default_virtufit_etappe},
+    {QZSettings::fitshow_bike_question, QZSettings::default_fitshow_bike_question},
     {QZSettings::flywheel_filter, QZSettings::default_flywheel_filter},
     {QZSettings::flywheel_life_fitness_ic8, QZSettings::default_flywheel_life_fitness_ic8},
     {QZSettings::life_fitness_ic5, QZSettings::default_life_fitness_ic5},
@@ -2028,13 +2064,13 @@ QVariant allSettings[allSettingsCount][2] = {
     {QZSettings::saris_trainer, QZSettings::default_saris_trainer},
     {QZSettings::proform_studio_NTEX71021, QZSettings::default_proform_studio_NTEX71021},
     {QZSettings::nordictrack_x22i, QZSettings::default_nordictrack_x22i},
-    {QZSettings::iconsole_elliptical, QZSettings::default_iconsole_elliptical},    
+    {QZSettings::iconsole_elliptical, QZSettings::default_iconsole_elliptical},
     {QZSettings::autolap_distance, QZSettings::default_autolap_distance},
     {QZSettings::nordictrack_s20_treadmill, QZSettings::default_nordictrack_s20_treadmill},
     {QZSettings::freemotion_coachbike_b22_7, QZSettings::default_freemotion_coachbike_b22_7},
     {QZSettings::proform_cycle_trainer_300_ci, QZSettings::default_proform_cycle_trainer_300_ci},
     {QZSettings::nordictrack_gx_4_5_pro, QZSettings::default_nordictrack_gx_4_5_pro},
-    {QZSettings::kingsmith_encrypt_g1_walking_pad, QZSettings::default_kingsmith_encrypt_g1_walking_pad},    
+    {QZSettings::kingsmith_encrypt_g1_walking_pad, QZSettings::default_kingsmith_encrypt_g1_walking_pad},
     {QZSettings::proform_bike_225_csx, QZSettings::default_proform_bike_225_csx},
     {QZSettings::proform_treadmill_l6_0s, QZSettings::default_proform_treadmill_l6_0s},
     {QZSettings::proformtdf1ip, QZSettings::default_proformtdf1ip},
@@ -2061,7 +2097,7 @@ QVariant allSettings[allSettingsCount][2] = {
     {QZSettings::domyos_treadmill_sync_start, QZSettings::default_domyos_treadmill_sync_start},
     {QZSettings::enerfit_SPX_9500, QZSettings::default_enerfit_SPX_9500},
     {QZSettings::proform_treadmill_505_cst, QZSettings::default_proform_treadmill_505_cst},
-    {QZSettings::nordictrack_treadmill_t8_5s, QZSettings::default_nordictrack_treadmill_t8_5s},    
+    {QZSettings::nordictrack_treadmill_t8_5s, QZSettings::default_nordictrack_treadmill_t8_5s},
     {QZSettings::proform_treadmill_705_cst, QZSettings::default_proform_treadmill_705_cst},
     {QZSettings::zwift_click, QZSettings::default_zwift_click},
     {QZSettings::thinkrider_controller, QZSettings::default_thinkrider_controller},
@@ -2179,6 +2215,16 @@ QVariant allSettings[allSettingsCount][2] = {
     {QZSettings::nordictrack_treadmill_1750_adb, QZSettings::default_nordictrack_treadmill_1750_adb},
     {QZSettings::proform_trainer_9_0, QZSettings::default_proform_trainer_9_0},
 
+    {QZSettings::trixter_xdream_bike_enabled, QZSettings::default_trixter_xdream_bike_enabled},
+    {QZSettings::trixter_xdream_bike_heartrate_enabled, QZSettings::default_trixter_xdream_bike_heartrate_enabled},
+    {QZSettings::trixter_xdream_bike_steering_enabled, QZSettings::default_trixter_xdream_bike_steering_enabled},
+    {QZSettings::trixter_xdream_bike_steering_l, QZSettings::default_trixter_xdream_bike_steering_l},
+    {QZSettings::trixter_xdream_bike_steering_cl, QZSettings::default_trixter_xdream_bike_steering_cl},
+    {QZSettings::trixter_xdream_bike_steering_cr, QZSettings::default_trixter_xdream_bike_steering_cr},
+    {QZSettings::trixter_xdream_bike_steering_r, QZSettings::default_trixter_xdream_bike_steering_r},
+    {QZSettings::trixter_xdream_bike_steering_max, QZSettings::default_trixter_xdream_bike_steering_max},
+    {QZSettings::trixter_xdream_bike_connection_timeout_ms, QZSettings::default_trixter_xdream_bike_connection_timeout_ms},
+
     {QZSettings::tile_preset_powerzone_1_enabled, QZSettings::default_tile_preset_powerzone_1_enabled},
     {QZSettings::tile_preset_powerzone_1_order, QZSettings::default_tile_preset_powerzone_1_order},
     {QZSettings::tile_preset_powerzone_1_value, QZSettings::default_tile_preset_powerzone_1_value},
@@ -2193,7 +2239,7 @@ QVariant allSettings[allSettingsCount][2] = {
 
     {QZSettings::tile_preset_powerzone_3_enabled, QZSettings::default_tile_preset_powerzone_3_enabled},
     {QZSettings::tile_preset_powerzone_3_order, QZSettings::default_tile_preset_powerzone_3_order},
-    {QZSettings::tile_preset_powerzone_3_value, QZSettings::default_tile_preset_powerzone_3_value}, 
+    {QZSettings::tile_preset_powerzone_3_value, QZSettings::default_tile_preset_powerzone_3_value},
     {QZSettings::tile_preset_powerzone_3_label, QZSettings::default_tile_preset_powerzone_3_label},
     {QZSettings::tile_preset_powerzone_3_color, QZSettings::default_tile_preset_powerzone_3_color},
 
@@ -2212,14 +2258,14 @@ QVariant allSettings[allSettingsCount][2] = {
     {QZSettings::tile_preset_powerzone_6_enabled, QZSettings::default_tile_preset_powerzone_6_enabled},
     {QZSettings::tile_preset_powerzone_6_order, QZSettings::default_tile_preset_powerzone_6_order},
     {QZSettings::tile_preset_powerzone_6_value, QZSettings::default_tile_preset_powerzone_6_value},
-    {QZSettings::tile_preset_powerzone_6_label, QZSettings::default_tile_preset_powerzone_6_label}, 
+    {QZSettings::tile_preset_powerzone_6_label, QZSettings::default_tile_preset_powerzone_6_label},
     {QZSettings::tile_preset_powerzone_6_color, QZSettings::default_tile_preset_powerzone_6_color},
 
     {QZSettings::tile_preset_powerzone_7_enabled, QZSettings::default_tile_preset_powerzone_7_enabled},
     {QZSettings::tile_preset_powerzone_7_order, QZSettings::default_tile_preset_powerzone_7_order},
     {QZSettings::tile_preset_powerzone_7_value, QZSettings::default_tile_preset_powerzone_7_value},
     {QZSettings::tile_preset_powerzone_7_label, QZSettings::default_tile_preset_powerzone_7_label},
-    {QZSettings::tile_preset_powerzone_7_color, QZSettings::default_tile_preset_powerzone_7_color},    
+    {QZSettings::tile_preset_powerzone_7_color, QZSettings::default_tile_preset_powerzone_7_color},
 
     {QZSettings::proform_bike_PFEVEX71316_0, QZSettings::default_proform_bike_PFEVEX71316_0},
     {QZSettings::real_inclination_to_virtual_treamill_bridge, QZSettings::default_real_inclination_to_virtual_treamill_bridge},
@@ -2420,6 +2466,8 @@ QVariant allSettings[allSettingsCount][2] = {
     {QZSettings::zwiftplay_gear_lb, QZSettings::default_zwiftplay_gear_lb},
     {QZSettings::zwiftplay_gear_rb, QZSettings::default_zwiftplay_gear_rb},
     {QZSettings::freebeat_serialport, QZSettings::default_freebeat_serialport},
+    {QZSettings::fitshow_rower, QZSettings::default_fitshow_rower},
+    {QZSettings::fitshow_rower_question, QZSettings::default_fitshow_rower_question},
     {QZSettings::ios_background_keepalive, QZSettings::default_ios_background_keepalive},
     {QZSettings::renpho_bike_knob_gears, QZSettings::default_renpho_bike_knob_gears},
     {QZSettings::watt_max, QZSettings::default_watt_max},
@@ -2452,8 +2500,36 @@ QVariant allSettings[allSettingsCount][2] = {
     {QZSettings::ui_theme_mode, QZSettings::default_ui_theme_mode},
     {QZSettings::wahoo_wheel_question_answered, QZSettings::default_wahoo_wheel_question_answered},
     {QZSettings::proform_use_console_gears, QZSettings::default_proform_use_console_gears},
+    {QZSettings::resistance_compatibility, QZSettings::default_resistance_compatibility},
+    {QZSettings::rouvy_virtual_gearing_profile, QZSettings::default_rouvy_virtual_gearing_profile},
+    {QZSettings::strava_synthetic_gps_track, QZSettings::default_strava_synthetic_gps_track},
+    {QZSettings::treadmill_calories_model, QZSettings::default_treadmill_calories_model},
+    {QZSettings::ui_modern_new_install_checked, QZSettings::default_ui_modern_new_install_checked},
+    {QZSettings::ui_modern_offer_pending, QZSettings::default_ui_modern_offer_pending},
+    {QZSettings::tile_avg_pace_enabled, QZSettings::default_tile_avg_pace_enabled},
+    {QZSettings::tile_avg_pace_order, QZSettings::default_tile_avg_pace_order},
+    {QZSettings::proform_treadmill_995i, QZSettings::default_proform_treadmill_995i},
+    {QZSettings::nordictrack_series_7, QZSettings::default_nordictrack_series_7},
+    {QZSettings::nordictrack_se7i, QZSettings::default_nordictrack_se7i},
+    {QZSettings::wahoo_without_wheel_diameter, QZSettings::default_wahoo_without_wheel_diameter},
+    {QZSettings::nordictrack_vr21, QZSettings::default_nordictrack_vr21},
+    {QZSettings::chart_smooth_lines, QZSettings::default_chart_smooth_lines},
+    {QZSettings::history_chart_heart_distribution_order, QZSettings::default_history_chart_heart_distribution_order},
+    {QZSettings::history_chart_power_curve_order, QZSettings::default_history_chart_power_curve_order},
+    {QZSettings::history_chart_pace_order, QZSettings::default_history_chart_pace_order},
+    {QZSettings::wear_hr_auto_sleep, QZSettings::default_wear_hr_auto_sleep},
+    {QZSettings::shimano_di2_controller, QZSettings::default_shimano_di2_controller},
+    {QZSettings::shimano_di2_swap, QZSettings::default_shimano_di2_swap},
+    {QZSettings::zwift_right_controller_only, QZSettings::default_zwift_right_controller_only},
+    {QZSettings::android_live_update_chip_metric, QZSettings::default_android_live_update_chip_metric},
+    {QZSettings::proform_treadmill_generic, QZSettings::default_proform_treadmill_generic},
+    {QZSettings::floating_width_v2, QZSettings::default_floating_width_v2},
+    {QZSettings::floating_height_v2, QZSettings::default_floating_height_v2},
     {QZSettings::nordictrack_tseries8_treadmill, QZSettings::default_nordictrack_tseries8_treadmill},
 };
+
+// Keep the count in sync with the actual array entries when new settings are added.
+const uint32_t allSettingsCount = sizeof(allSettings) / sizeof(allSettings[0]);
 
 void QZSettings::qDebugAllSettings(bool showDefaults) {
     QSettings settings;

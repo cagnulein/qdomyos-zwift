@@ -9,6 +9,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.util.SparseArray;
 import android.util.Log;
 import android.view.KeyEvent;
@@ -31,8 +32,12 @@ import android.view.Window;
 import android.view.WindowInsetsController;
 import android.view.DisplayCutout;
 import android.graphics.Insets;
+import org.qtproject.qt5.android.QtActivityDelegate;
+import org.qtproject.qt5.android.QtNative;
 import org.qtproject.qt5.android.bindings.QtActivity;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Set;
 import java.util.WeakHashMap;
@@ -123,6 +128,12 @@ public class CustomQtActivity extends QtActivity {
     // (a back gesture or press the user aborted) is dropped too, so it no longer goes back.
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
+        if (event.getKeyCode() == KeyEvent.KEYCODE_BACK && event.getAction() == KeyEvent.ACTION_DOWN) {
+            // A keyboard on the screen takes Back before the activity; here it is gone, unless the
+            // insets still show it. Tell Qt before it decides whether this Back only hides it
+            // (see the keyboard listener in onCreate)
+            keyboardHiddenByInsets();
+        }
         if (event.getKeyCode() == KeyEvent.KEYCODE_BACK && !injectingBackKey) {
             if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
                 backDownSentToQt = true;
@@ -137,6 +148,21 @@ public class CustomQtActivity extends QtActivity {
             }
         }
         return super.dispatchKeyEvent(event);
+    }
+
+    // API 30+: when the window insets show no keyboard, Qt is told it is hidden
+    private void keyboardHiddenByInsets() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+            return;
+        }
+        WindowInsets insets = getWindow().getDecorView().getRootWindowInsets();
+        if (insets == null || insets.isVisible(WindowInsets.Type.ime())) {
+            return;
+        }
+        QtActivityDelegate delegate = QtNative.activityDelegate();
+        if (delegate != null) {
+            delegate.setKeyboardVisibility(false, System.nanoTime());
+        }
     }
 
     private void registerBackCallback() {
@@ -185,6 +211,14 @@ public class CustomQtActivity extends QtActivity {
         return manager != null && manager.isEnabled();
     }
 
+    // A screen reader (TalkBack) is on: it turns touch exploration on. isEnabled() is true with any
+    // accessibility service (a password manager, a launcher, a screen time app), which moves no focus
+    // and says nothing
+    private boolean screenReaderOn() {
+        AccessibilityManager manager = (AccessibilityManager) getSystemService(ACCESSIBILITY_SERVICE);
+        return manager != null && manager.isEnabled() && manager.isTouchExplorationEnabled();
+    }
+
     private void sendAccessibilityTreeChanged() {
         if (!accessibilityEnabled()) {
             return;
@@ -231,8 +265,8 @@ public class CustomQtActivity extends QtActivity {
     // false after the press of an item that is not a button and does nothing for a button, and on
     // false TalkBack taps the middle of the node too. When it pressed the node, TalkBack gets true,
     // a clicked event (when the node is still there) and a tree refresh for what the press opened
-    // or added (TalkBack 17 does not say a new switch state from the event: it says the state when
-    // the switch is touched again);
+    // or added (TalkBack says from the event only the new state of a checkable node: a name the
+    // press changed, a section header that now reads "Expanded", is told after it, as Qt 6 does);
     // the event is sent later, as Qt reading the node for it right away would wait for the press,
     // past the 5 s Android waits for the answer. When it did not, false is answered and TalkBack's
     // tap is the press. Other actions go to Qt.
@@ -240,21 +274,51 @@ public class CustomQtActivity extends QtActivity {
     // is a View to TalkBack, which lets only a seek bar change its value with a swipe up or down;
     // it is called one, the swipe sends the scroll actions Qt handles, and the new name, which
     // ends with the value, is announced, as Qt 5.15 sends nothing. The rest goes to Qt unchanged.
+    // A popup that closes takes TalkBack's focus with it (a double tap on its Cancel): Qt 5.15.0 neither
+    // tells TalkBack the focused node is gone nor gives the focus back, so the focus falls to the whole
+    // window and the place on the screen is lost. Later Qt clears the focus of a hidden node (qtbase
+    // f6ddb3e921, QTBUG-93393) and moves TalkBack's focus with the keyboard focus (fd20bc2277,
+    // QTBUG-79611); that would not bring it back here: a double tap presses a button with a key event
+    // sent to it (main.cpp, pressWithSpace()), which gives it no keyboard focus, so the focus would go
+    // wherever the keyboard focus is when the popup closes. The node TalkBack had focused when a popup
+    // showed is kept, and once the popup hid, if the focused node went with it, the focus is put back
+    // there (when it is still on the screen), as a dialog of Android does. A modal popup that opens
+    // takes the focus to its first stop, as TalkBack does with a dialog of Android. Both only with a
+    // screen reader on (onAccessibilityProvider).
     private static final class ScrollToFocusProvider extends AccessibilityNodeProvider {
         private static final long VALUE_ANNOUNCE_DELAY_MS = 150;
+        // Qt never gives an object this id (-1: QAccessibleCache::acquireId skips it,
+        // qaccessiblecache.cpp:89-95)
+        private static final int NO_FOCUS = View.NO_ID;
         private final AccessibilityNodeProvider qt;
         private final View host;
+        // the node with TalkBack's focus, as TalkBack asked for it through this provider
+        private int focusedId = NO_FOCUS;
+        // the focused node when each open popup showed, by the key of the popup (main.cpp,
+        // androidAccessibilityUpdate)
+        private final HashMap<Integer, Integer> popupOpeners = new HashMap<>();
 
         ScrollToFocusProvider(AccessibilityNodeProvider qt, View host) {
             this.qt = qt;
             this.host = host;
         }
 
+        // The text TalkBack was given last for the node it focused, and that node: the name before a
+        // press without asking Qt again, as Qt's thread can be busy with an earlier press and the press
+        // itself waits for it up to 3 s of the 5 s Android waits for the answer
+        private int focusedNameId = NO_FOCUS;
+        private String focusedName = null;
+
         @Override
         public AccessibilityNodeInfo createAccessibilityNodeInfo(int virtualViewId) {
             AccessibilityNodeInfo node = qt.createAccessibilityNodeInfo(virtualViewId);
             if (node != null && virtualViewId != View.NO_ID && node.isScrollable() && node.getChildCount() == 0) {
                 node.setClassName("android.widget.SeekBar");
+            }
+            if (node != null && virtualViewId != View.NO_ID && virtualViewId == focusedId) {
+                CharSequence text = node.getContentDescription();
+                focusedNameId = virtualViewId;
+                focusedName = text == null || text.length() == 0 ? null : text.toString();
             }
             return node;
         }
@@ -273,6 +337,11 @@ public class CustomQtActivity extends QtActivity {
         public boolean performAction(int virtualViewId, int action, Bundle arguments) {
             if (action == AccessibilityNodeInfo.ACTION_CLICK && virtualViewId != View.NO_ID) {
                 boolean pressed;
+                // the name TalkBack has for the node, to tell one the press changes at once
+                String nameBefore = virtualViewId == focusedNameId ? focusedName : null;
+                // the window opens again after the clicked event of this press, not of an earlier
+                // press of the same node
+                pressedNameId = View.NO_ID;
                 try {
                     pressed = nativeAccessibleClick(virtualViewId);
                 } catch (UnsatisfiedLinkError e) {
@@ -280,11 +349,18 @@ public class CustomQtActivity extends QtActivity {
                     return qt.performAction(virtualViewId, action, arguments);
                 }
                 if (pressed) {
-                    afterClick(virtualViewId);
+                    afterClick(virtualViewId, nameBefore);
                 }
                 return pressed;
             }
             boolean handled = qt.performAction(virtualViewId, action, arguments);
+            if (action == AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS) {
+                focusedId = virtualViewId;
+                // TalkBack reads the node anew on the focus
+                toldName = null;
+            } else if (action == AccessibilityNodeInfo.ACTION_CLEAR_ACCESSIBILITY_FOCUS && focusedId == virtualViewId) {
+                focusedId = NO_FOCUS;
+            }
             if (action == AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS && virtualViewId != View.NO_ID) {
                 try {
                     nativeScrollToAccessibleObject(virtualViewId);
@@ -313,12 +389,41 @@ public class CustomQtActivity extends QtActivity {
             return qt.createAccessibilityNodeInfo(virtualViewId);
         }
 
-        private void afterClick(final int virtualViewId) {
+        // A focus move of a popup (into it, back to its opener) waits for the clicked events of the presses
+        // before it (afterClick), so TalkBack says what was pressed first, then where the focus went;
+        // with none waiting it is made at once
+        private int clicksWaiting = 0;
+        private final ArrayList<Runnable> afterClicks = new ArrayList<>();
+
+        private void afterTheClicks(Runnable move) {
+            if (clicksWaiting > 0) {
+                afterClicks.add(move);
+            } else {
+                move.run();
+            }
+        }
+
+        private void clickSent() {
+            if (clicksWaiting > 0) {
+                clicksWaiting--;
+            }
+            if (clicksWaiting == 0) {
+                ArrayList<Runnable> moves = new ArrayList<>(afterClicks);
+                afterClicks.clear();
+                for (Runnable move : moves) {
+                    move.run();
+                }
+            }
+        }
+
+        private void afterClick(final int virtualViewId, final String nameBefore) {
+            clicksWaiting++;
             host.postDelayed(new Runnable() {
                 @Override
                 public void run() {
                     ViewParent parent = host.getParent();
                     AccessibilityNodeInfo node = delayedNode(virtualViewId);
+                    boolean tellName = false;
                     // a press that closed the page leaves Qt an empty node for the id
                     if (node != null && parent != null && (node.isClickable() || node.isCheckable())) {
                         AccessibilityEvent event = AccessibilityEvent.obtain(AccessibilityEvent.TYPE_VIEW_CLICKED);
@@ -329,13 +434,132 @@ public class CustomQtActivity extends QtActivity {
                         event.setChecked(node.isChecked());
                         event.setEnabled(node.isEnabled());
                         parent.requestSendAccessibilityEvent(host, event);
+                        // what the press changes (a value in the name of the button) can show later
+                        CharSequence text = node.getContentDescription();
+                        // TalkBack says the new state of a checkable node from the clicked event and
+                        // nothing else for the others: their name, when the press changed it already
+                        // (a section header that opened), is told now
+                        tellName = !node.isCheckable() && nameBefore != null;
+                        toldName = tellName ? nameBefore : (text == null ? null : text.toString());
+                        // the time first: Qt's thread reads the id first
+                        pressedNameUntil = SystemClock.uptimeMillis() + PRESSED_NAME_MS;
+                        pressedNameId = virtualViewId;
                     }
                     if (node != null) {
                         node.recycle();
                     }
+                    if (tellName) {
+                        focusedNameChanged(virtualViewId);
+                    }
                     accessibilityTreeChanged();
+                    clickSent();
                 }
             }, VALUE_ANNOUNCE_DELAY_MS);
+        }
+
+        void popupShown(int popup) {
+            popupOpeners.put(popup, focusedId);
+        }
+
+        // A modal popup opened (main.cpp, popupsOpened): the focus to first, its title or its first stop
+        void popupOpened(int popup, final int first) {
+            afterTheClicks(new Runnable() {
+                @Override
+                public void run() {
+                    if (onScreen(first)) {
+                        performAction(first, AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null);
+                    }
+                }
+            });
+        }
+
+        void popupHidden(int popup) {
+            final Integer opener = popupOpeners.remove(popup);
+            if (opener == null || opener == NO_FOCUS) {
+                return;
+            }
+            afterTheClicks(new Runnable() {
+                @Override
+                public void run() {
+                    // the focus is on a node still on the screen (outside the popup, or moved there by
+                    // the user meanwhile): left where it is
+                    if (focusedId != NO_FOCUS && onScreen(focusedId)) {
+                        return;
+                    }
+                    if (onScreen(opener)) {
+                        performAction(opener, AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null);
+                    }
+                }
+            });
+        }
+
+        // The focus to a node the page asked for (homeform::accessibilityFocus): the node TalkBack was on
+        // is gone, as a list made its rows again. After the clicked event of the press, as for a popup; a
+        // node off the screen is scrolled to by the focus itself (nativeScrollToAccessibleObject)
+        void focusNode(final int virtualViewId) {
+            afterTheClicks(new Runnable() {
+                @Override
+                public void run() {
+                    AccessibilityNodeInfo node = delayedNode(virtualViewId);
+                    if (node == null) {
+                        return;
+                    }
+                    node.recycle();
+                    performAction(virtualViewId, AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null);
+                }
+            });
+        }
+
+        private boolean onScreen(int virtualViewId) {
+            AccessibilityNodeInfo node = delayedNode(virtualViewId);
+            if (node == null) {
+                return false;
+            }
+            boolean shown = node.isVisibleToUser();
+            node.recycle();
+            return shown;
+        }
+
+        // The text of the pressed node TalkBack has: at its clicked event, then from each change told;
+        // null after a focus move (UI thread only)
+        private String toldName = null;
+
+        // The name of the node TalkBack is on changed: the event Qt 6 sends for it (qtbase e1b83898a7).
+        // Without it TalkBack keeps the name it read in its cache and says the old value again;
+        // Qt 5.15.0 sends no event at all
+        private void focusedNameChanged(int virtualViewId) {
+            ViewParent parent = host.getParent();
+            // the window again here: a press of the same node can come between Qt's thread and this
+            if (virtualViewId != focusedId || parent == null || virtualViewId != pressedNameId
+                    || SystemClock.uptimeMillis() > pressedNameUntil) {
+                return;
+            }
+            AccessibilityNodeInfo node = createAccessibilityNodeInfo(virtualViewId);
+            if (node == null) {
+                return;
+            }
+            // the page of the node closed: Qt gives an empty node for its id
+            if (node.getContentDescription() == null || node.getContentDescription().length() == 0) {
+                node.recycle();
+                return;
+            }
+            // Qt changes the name and the description of a button together, and a description is
+            // the text of the node only when the name is empty: the same text is told once
+            String name = node.getContentDescription().toString();
+            if (name.equals(toldName)) {
+                node.recycle();
+                return;
+            }
+            toldName = name;
+            AccessibilityEvent event = AccessibilityEvent.obtain(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
+            event.setContentChangeTypes(AccessibilityEvent.CONTENT_CHANGE_TYPE_CONTENT_DESCRIPTION);
+            event.setSource(host, virtualViewId);
+            event.setPackageName(host.getContext().getPackageName());
+            event.setClassName(node.getClassName());
+            event.setContentDescription(node.getContentDescription());
+            event.setEnabled(node.isEnabled());
+            node.recycle();
+            parent.requestSendAccessibilityEvent(host, event);
         }
 
         private void announceValue(final int virtualViewId) {
@@ -372,6 +596,122 @@ public class CustomQtActivity extends QtActivity {
             @Override
             public void run() {
                 activity.sendAccessibilityTreeChanged();
+            }
+        });
+    }
+
+    // Called by Qt from its own thread when a popup shows, a modal one opened (its enter transition
+    // finished) and a popup hides (ScrollToFocusProvider: TalkBack's focus moved into a modal popup and
+    // given back to its opener); popup - a key of the popup, the same for its show, its opening and its
+    // hide; first - the node the focus goes to
+    public static void accessibilityPopupShown(final int popup) {
+        onAccessibilityProvider(new ProviderCall() {
+            @Override
+            public void run(ScrollToFocusProvider provider) {
+                provider.popupShown(popup);
+            }
+        });
+    }
+
+    public static void accessibilityPopupOpened(final int popup, final int first) {
+        onAccessibilityProvider(new ProviderCall() {
+            @Override
+            public void run(ScrollToFocusProvider provider) {
+                provider.popupOpened(popup, first);
+            }
+        });
+    }
+
+    public static void accessibilityPopupHidden(final int popup) {
+        onAccessibilityProvider(new ProviderCall() {
+            @Override
+            public void run(ScrollToFocusProvider provider) {
+                provider.popupHidden(popup);
+            }
+        });
+    }
+
+    // The node TalkBack pressed last (afterClick) and until when (uptime, ms) a change of its name is
+    // told to TalkBack: a button that shows a value in its name ("Increase Resistance, current value
+    // 1") gets the new value from the device about a second after the press (0.45 and 1.2 s seen on
+    // a phone), so 3 s leave a margin, and nothing waits for them. Only then: Qt 6
+    // (qtbase e1b83898a7) tells each change of the focused node, so a running value the focus is on
+    // (a tile with the elapsed time, the speed) would be told again every second
+    private static final long PRESSED_NAME_MS = 3000;
+    private static volatile int pressedNameId = View.NO_ID;
+    private static volatile long pressedNameUntil = 0;
+
+    // Called by Qt from any thread (main.cpp, androidAccessibilityUpdate) when the name or the
+    // description of the item TalkBack pressed last changed; id - its accessible id
+    public static void accessibilityNameChanged(final int id) {
+        if (id != pressedNameId || SystemClock.uptimeMillis() > pressedNameUntil) {
+            return;
+        }
+        onAccessibilityProvider(new ProviderCall() {
+            @Override
+            public void run(ScrollToFocusProvider provider) {
+                provider.focusedNameChanged(id);
+            }
+        });
+    }
+
+    // Called by Qt from its own thread (homeform::accessibilityFocus): TalkBack's focus to this node
+    public static void accessibilityFocus(final int id) {
+        onAccessibilityProvider(new ProviderCall() {
+            @Override
+            public void run(ScrollToFocusProvider provider) {
+                provider.focusNode(id);
+            }
+        });
+    }
+
+    // Called by Qt from its own thread (homeform::announceForAccessibility) for a toast, which QML draws and
+    // TalkBack does not see. The same TYPE_ANNOUNCEMENT event Qt 6.9.2 sends for QAccessibleAnnouncementEvent;
+    // only with a screen reader on
+    public static void announceForAccessibility(final String text) {
+        final CustomQtActivity activity = accessibilityActivity;
+        if (activity == null || text == null || text.isEmpty()) {
+            return;
+        }
+        activity.accessibilityHandler.post(new Runnable() {
+            @Override
+            public void run() {
+                if (!activity.screenReaderOn()) {
+                    return;
+                }
+                View view = activity.qtAccessibilityView();
+                if (view == null) {
+                    view = activity.getWindow().getDecorView();
+                }
+                view.announceForAccessibility(text);
+            }
+        });
+    }
+
+    private interface ProviderCall {
+        void run(ScrollToFocusProvider provider);
+    }
+
+    // The call on the Android UI thread, with the provider that wraps Qt's (none while accessibility is off),
+    // and only with a screen reader on: with another service the focus moved into a popup still scrolled
+    // the item into view (nativeScrollToAccessibleObject), and a long list opened at its current item
+    // jumped back to its top a moment later
+    private static void onAccessibilityProvider(final ProviderCall call) {
+        final CustomQtActivity activity = accessibilityActivity;
+        if (activity == null) {
+            return;
+        }
+        activity.accessibilityHandler.post(new Runnable() {
+            @Override
+            public void run() {
+                if (!activity.screenReaderOn()) {
+                    return;
+                }
+                View view = activity.qtAccessibilityView();
+                AccessibilityNodeProvider provider = view != null ? view.getAccessibilityNodeProvider() : null;
+                if (provider instanceof ScrollToFocusProvider) {
+                    call.run((ScrollToFocusProvider) provider);
+                }
             }
         });
     }
@@ -519,15 +859,81 @@ public class CustomQtActivity extends QtActivity {
                     }
                 });
 
+        // Qt 5.15 learns that the user closed the keyboard (its own hide key, or the back key, which
+        // the keyboard takes) only from a guess: 100 ms after finishComposingText, which Qt takes as
+        // the connection closing, the screen height minus the visible frame must be under 100 px
+        // (HideKeyboardRunnable, QtInputConnection.java). The guess misses on Android 15 and 16 and
+        // on some older devices; then Qt keeps the keyboard "visible" and spends the next Back on
+        // hiding it (QtActivityDelegate onKeyDown/onKeyUp): the user has to press Back twice.
+        // Qt 6 follows the keyboard by WindowInsets.isVisible(ime()) on API 30+ (qtbase 33cf82c13d,
+        // QTBUG-98984), from a global layout listener (f3a51f8b38, QTBUG-141908); the same here, in
+        // both directions. Qt 5.15's own updates stay (they cannot be switched off as in Qt 6,
+        // 21616e1447) and the time stamps keep the latest; a late one of them saying "visible" is
+        // undone on the next Back (keyboardHiddenByInsets() in dispatchKeyEvent).
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            final View imeRoot = getWindow().getDecorView();
+            imeRoot.getViewTreeObserver().addOnGlobalLayoutListener(
+                    new ViewTreeObserver.OnGlobalLayoutListener() {
+                        private boolean imeWasVisible = false;
+
+                        @Override
+                        public void onGlobalLayout() {
+                            WindowInsets insets = imeRoot.getRootWindowInsets();
+                            if (insets == null) {
+                                return;
+                            }
+                            boolean imeVisible = insets.isVisible(WindowInsets.Type.ime());
+                            if (imeVisible == imeWasVisible) {
+                                return;
+                            }
+                            imeWasVisible = imeVisible;
+                            QtActivityDelegate delegate = QtNative.activityDelegate();
+                            if (delegate != null) {
+                                delegate.setKeyboardVisibility(imeVisible, System.nanoTime());
+                            }
+                        }
+                    });
+        }
+
+        // The window background (black; the page colour in the modern look, setSystemBars) shows where
+        // Qt doesn't render. On API 28-30, in landscape, the window reaches into the cutout (SHORT_EDGES,
+        // below) but the decor view fits the insets, so Qt's content keeps clear of it and the window
+        // background shows in the strip beside it. Qt 5.15 replaces the background with the theme's
+        // when it creates its first surface (QtActivityDelegate.createSurface: the light gradient of
+        // Theme_Holo_Light, which QtActivity uses), then adds the surface to its layout in the same call;
+        // so the background goes back to ours as soon as a surface is added, before anything is drawn.
+        // Qt 6.7+ sets the theme's background once, when the activity is created
+        // (setActivityBackgroundDrawable).
+        applyWindowBackground();
+        final ViewGroup content = (ViewGroup) findViewById(android.R.id.content);
+        ViewGroup.OnHierarchyChangeListener surfaceAdded = new ViewGroup.OnHierarchyChangeListener() {
+            @Override
+            public void onChildViewAdded(View parent, View child) {
+                if (child instanceof SurfaceView) {
+                    applyWindowBackground();
+                } else if (parent == content && child instanceof ViewGroup) {
+                    ((ViewGroup) child).setOnHierarchyChangeListener(this);
+                }
+            }
+
+            @Override
+            public void onChildViewRemoved(View parent, View child) {
+            }
+        };
+        content.setOnHierarchyChangeListener(surfaceAdded);
+        for (int i = 0; i < content.getChildCount(); i++) {
+            if (content.getChildAt(i) instanceof ViewGroup) {
+                ((ViewGroup) content.getChildAt(i)).setOnHierarchyChangeListener(surfaceAdded);
+            }
+        }
+
         // Make the window truly edge-to-edge so the app renders into ALL screen areas
         // including the display cutout (punch-hole/notch) on all 4 rotation variants.
         // setDecorFitsSystemWindows(false) prevents the system from shrinking
         // the content area around insets — we handle insets ourselves via onApplyWindowInsets.
         // LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS extends into the cutout on every edge.
-        // Dark window background ensures no white strip is visible in areas Qt may not render.
         // API 31+ only, like the QML paddings (main.qml getTopPadding() and the others):
         // below 31 they are 0, so on Android 11 (API 30) the system bars covered the app (#5484).
-        getWindow().setBackgroundDrawable(new ColorDrawable(Color.BLACK));
         if (Build.VERSION.SDK_INT >= 31) {
             getWindow().setDecorFitsSystemWindows(false);
             getWindow().getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
@@ -701,7 +1107,11 @@ public class CustomQtActivity extends QtActivity {
     // through (the drawer sheet too, with its rounded top corner). API 23-30 keep the window below the
     // bars, so they take the page colour (the navigation bar from API 26, the first with dark buttons).
     // The icons follow the page: dark on a light one. API 21-22 have no dark icons: nothing changes.
-    // Classic look (modern false): the flags, colours and icons from before the first call come back.
+    // The window background takes the page colour too: on API 28-30 the strip beside the cutout in
+    // landscape (onCreate), and an edge Qt's surface may leave uncovered (on the emulator the last pixel
+    // row and column of the window).
+    // Classic look (modern false): the flags, colours and icons from before the first call come back,
+    // the window background is black again.
     // Called from QML (applySystemBars) at start-up, on every return to the foreground and when the
     // look or its theme changes, so a reset by the system is put right on the next return.
     private static boolean systemBarsSaved = false;
@@ -710,6 +1120,12 @@ public class CustomQtActivity extends QtActivity {
     private static int savedNavigationBarColor;
     private static boolean savedLightStatus;
     private static boolean savedLightNavigation;
+    // the window background: what shows where Qt's content doesn't cover the window (onCreate, setSystemBars)
+    private static int windowBackgroundColor = Color.BLACK;
+
+    private void applyWindowBackground() {
+        getWindow().setBackgroundDrawable(new ColorDrawable(windowBackgroundColor));
+    }
 
     public static void setSystemBars(final int color, final boolean modern, final boolean dark) {
         final CustomQtActivity activity = accessibilityActivity;
@@ -738,6 +1154,7 @@ public class CustomQtActivity extends QtActivity {
                 }
                 if (modern) {
                     int bars = Build.VERSION.SDK_INT >= 31 ? Color.TRANSPARENT : (color | 0xFF000000);
+                    windowBackgroundColor = color | 0xFF000000;
                     window.addFlags(drawsBars);
                     if (colors)
                         window.setStatusBarColor(bars);
@@ -748,6 +1165,7 @@ public class CustomQtActivity extends QtActivity {
                         setLightBar(window, false, !dark);
                     }
                 } else {
+                    windowBackgroundColor = Color.BLACK;
                     if (!savedDrawsBars)
                         window.clearFlags(drawsBars);
                     if (colors) {
@@ -758,6 +1176,7 @@ public class CustomQtActivity extends QtActivity {
                     if (Build.VERSION.SDK_INT >= 26)
                         setLightBar(window, false, savedLightNavigation);
                 }
+                activity.applyWindowBackground();
             }
         });
     }
@@ -1519,6 +1938,12 @@ public class CustomQtActivity extends QtActivity {
                     localPath = ContentHelper.importContentToAppDirKeepExisting(this, uri, "",
                                                                                 ContentHelper.getFileSize(this, uri),
                                                                                 destinationDir);
+                } else if (resultCode == RESULT_OK && requestCode == DOCUMENT_PICKER_GPX_REQUEST_CODE) {
+                    // OsmAnd shares every route as route.gpx: a new track must not replace the
+                    // previous one. Size -1: only a file with the same content is the same track
+                    localPath = ContentHelper.importContentToAppDirKeepExisting(this, uri, "", -1, destinationDir);
+                } else if (resultCode == RESULT_OK && requestCode == DOCUMENT_PICKER_TRAINING_REQUEST_CODE) {
+                    localPath = ContentHelper.importTrainingProgram(this, uri, destinationDir);
                 } else if (resultCode == RESULT_OK) {
                     localPath = ContentHelper.importContentToAppDir(this, uri, destinationDir);
                 }

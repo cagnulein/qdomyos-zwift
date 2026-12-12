@@ -1,5 +1,11 @@
 # Heart rate
 
+## My heart rate from a Garmin HRM-Pro drops to zero during a workout. What setting should I check?
+
+Open **QZ Settings > Heart Rate Options > Heart Rate Belt Name** and select the detected **HRM-Pro** as the heart-rate source. Then repeat the workout and check whether the heart-rate tile stays live.
+
+In a confirmed support case, selecting the HRM-Pro in this setting stopped recurring zero-value heart-rate dropouts that had appeared around treadmill speed changes. This records the successful setting change; it does not establish that the speed commands caused the dropouts.
+
 ## My bike or treadmill connects to QZ as a heart-rate monitor, and QZ stops receiving its data. What should I try?
 
 Some bikes and treadmills automatically connect to any nearby Bluetooth heart-rate service. If QZ is also advertising its separate virtual heart-rate service, the machine may connect to QZ as if it were a heart-rate monitor, which can interfere with its normal data connection to QZ.
@@ -7,6 +13,12 @@ Some bikes and treadmills automatically connect to any nearby Bluetooth heart-ra
 As a diagnostic step, open **QZ Settings > Heart Rate Options** and turn **off** **Heart Rate service outside FTMS**, then fully close and restart QZ. This suppresses QZ's separate virtual heart-rate service. The virtual FTMS connection remains available; on the iOS virtual treadmill, heart rate is still included in FTMS Treadmill Data.
 
 If another app gets heart rate by pairing to QZ's separate virtual HR sensor, that sensor will no longer be available while this setting is off. If the bike or treadmill still does not send data, restore your previous setting and send a QZ debug log.
+
+**If the machine's metrics freeze only when Virtual Bluetooth Device is enabled:** Keep the virtual trainer enabled for the next diagnostic test rather than permanently disabling it (otherwise a Bluetooth training app cannot discover QZ). With the training app closed, change **Heart Rate service outside FTMS** to suppress the separate HR service, restart QZ completely, and test whether live power/cadence or speed updates when you start and stop moving. If the switch already appears to be in the desired position, record its current state, toggle it, restart, and collect a new debug log to verify the effective configuration.
+
+Also check **Heart Rate Belt Name**. If it is set to the physical fitness machine itself rather than an independent heart-rate sensor, try setting it to **Disabled** as a separate test and restart QZ. QZ's selected-belt discovery path can otherwise attempt an additional BLE connection to the machine. Change one HR setting at a time where possible; only reconnect the training app after confirming that QZ's own metrics remain live.
+
+For diagnosis on the Qt BLE virtual-bike path, `bike_heartrate_service` is passed as `noHeartService` in `main.cpp`: raw `true` suppresses the standalone BLE HR service, while raw `false` permits it in normal virtual-bike mode. This is the internal polarity, not necessarily the UI switch polarity. A log showing an incoming subscription to Heart Rate Measurement (`0x2A37`, service `0x180D`) before the training app subscribes to FTMS Indoor Bike Data (`0x2AD2`) is a useful clue, but it does not by itself identify the connecting device or establish causation. The extra belt-selection test is diagnostic guidance based on the connection code, not a confirmed fix for every machine.
 
 **Confirmed diagnostic result:** In one Domyos Run 500 case, the treadmill automatically selected an available Bluetooth heart-rate service; turning off QZ's separate HR service was part of the configuration in which treadmill data resumed. Another HR-related setting was also changed during that test, so this is a useful troubleshooting step, not proof that it is always the only cause.
 
@@ -47,6 +59,8 @@ Garmin Companion supplies watch data such as heart rate to QZ; it does not mirro
 
 This is **watch → QZ** heart-rate input, not live transmission of bike data from an iPhone to Garmin over ANT+ (which iOS does not support). For the completed workout, use QZ's **Garmin Connect integration** separately. A rider with a Garmin Enduro 3 and QZ on iPhone explicitly confirmed that heart rate appeared in QZ after following the broadcast setup.
 
+A Garmin Forerunner 265 owner using QZ with a LifeSmart treadmill also confirmed successful heart-rate reception after switching from Garmin Companion to direct Bluetooth broadcasting. For this alternative, turn **Garmin Options > Enable Companion App** off, start broadcasting on the watch, enable **Disable HRM from the machinery**, refresh the device list in Heart Rate Options, select the watch under **Heart Belt Name**, and press OK. Fully restart QZ while the watch is still broadcasting. This is separate from completed-activity uploads to Garmin Connect; no change to the upload settings is required.
+
 ## Can QZ on an iPad use heart rate from an Apple Watch paired to an iPhone?
 
 **Yes.** Run QZ on both the watch's paired **iPhone** and the **iPad**. The watch sends heart rate to QZ on the iPhone, and the iPad can receive that data from the other QZ instance over the local network while the iPad connects to the fitness machine.
@@ -56,6 +70,8 @@ This is **watch → QZ** heart-rate input, not live transmission of bike data fr
 3. Open the **QZ app on Apple Watch**, grant the needed Health permissions and start a workout. Confirm that live heart rate first appears on the watch and then in QZ's Heart tile on the iPhone.
 4. Open QZ on the iPad and connect it to the physical bike/trainer. Keep the iPhone's QZ running and check whether the iPad's **Heart** tile receives the same heart rate. The two QZ instances should discover each other over the LAN; do not try to pair the watch directly to the iPad as a Bluetooth belt.
 5. If the machine's own heart-rate value takes precedence on the iPad, enable **Disable HRM from the machinery** there. Keep the iPhone from connecting to the same physical trainer as the iPad.
+
+**Apple Fitness+ exception:** Starting a Fitness+ workout on the Apple Watch can interrupt the active QZ Watch workout and consequently stop live heart-rate forwarding to the iPhone and iPad. This is a workout-session limitation, not necessarily a LAN or Bluetooth fault. For Fitness+ cycling, use the [QZ virtual cycling sensor workflow](integrations.md#can-qz-send-live-cycling-cadence-and-power-to-an-apple-fitness-workout-using-an-apple-watch) instead: run QZ on the separate iPad, pair its virtual sensor with the watch, and let Fitness+ record the workout and heart rate. This does not guarantee that the watch's heart rate appears on the QZ iPad dashboard.
 
 Only after heart rate appears in QZ on the iPad should you connect Zwift/MyWhoosh or another training app to the iPad's QZ virtual trainer. **Confirmed result:** an iPhone/Apple Watch-to-iPad QZ setup began working after Local Network permission was enabled on the QZ instance that lacked it. This confirms the heart-rate relay, not unrelated trainer-discovery or MyWhoosh pairing problems.
 
@@ -69,3 +85,20 @@ QZ can expose a **separate virtual heart-rate sensor** in addition to its virtua
 4. Verify the heart-rate value updates in Zwift during the activity.
 
 In a confirmed treadmill setup, QZ already displayed the chest-strap heart rate and passed it to the treadmill console, but Zwift showed none. Selecting QZ's **virtual HR sensor** in Zwift made heart rate visible in **all three** places. This is a pairing issue, not evidence of a three-device heart-rate limit.
+
+## My Polar H10 was working in QZ on iPad, but heart rate suddenly disappeared. What can I try?
+
+First check that the chest strap is awake and not connected exclusively to another app. If QZ still cannot find the Polar H10, reset the iPad's Bluetooth connection and pair the strap again, then confirm the **Heart** tile updates in QZ before starting ROUVY or another training app.
+
+A rider confirmed that resetting Bluetooth on the iPad and reconnecting the Polar H10 restored heart rate in QZ. This does not establish a fix for unrelated virtual trainer, gearing, or ROUVY connection problems.
+
+## Can QZ automatically adjust my bike's resistance using Apple Watch heart rate, without another training app?
+
+**Yes, with a bike whose resistance QZ can control.** QZ's heart-rate controller can use live heart rate from the QZ Apple Watch app; a separate chest strap or external training app is not required.
+
+1. Connect the bike to QZ on the iPhone and first verify that the **Resistance + / -** controls physically change its resistance.
+2. Start a workout in the **QZ Apple Watch app**, grant the requested Health permissions and confirm that the iPhone's **Heart** tile updates. Leave **Heart Rate Belt Name** set to **Disabled** when using the watch. If the bike's own HR reading takes precedence, enable **Disable HRM from the machinery**.
+3. In **Settings > Training Program Options**, set **PID on Heart Zone** to the desired zone. Check your age/maximum heart rate and zone boundaries in QZ before choosing the target.
+4. Optionally enable the **PID HR Zone** tile under **Tile Options**. Start the iPhone QZ session and pedal; the controller requires an active, unpaused session, valid heart rate and nonzero speed.
+
+Depending on the bike's capabilities, QZ adjusts a power target, simulated incline or resistance to change effort. This is **code-verified capability guidance**, not a guarantee of control on every bike or an exact medical heart-rate limit. Watch and iPhone Start/Stop remain separate; see the [Apple Watch workflow](ios.md).

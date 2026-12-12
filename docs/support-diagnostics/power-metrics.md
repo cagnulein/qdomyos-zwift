@@ -13,11 +13,11 @@
 ### If still unclear
 
 - Record a short QZ debug log while pedaling steadily.
-- Note the approximate time and expected versus observed watts.
+- Note the approximate time and expected versus observed watts. If the console shows nonzero watts but QZ remains at zero while cadence, speed and actual resistance update, compare the native power field in the received packets with the simultaneous console display. Check whether a working manufacturer-app capture also reports zero in the transmitted power field before altering gains or implementing a power formula.
 
 ### Why it matters
 
-- QZ can scale received power using gain and offset.
+- QZ can scale received power using gain and offset. A reviewed generic FitPro bike test confirmed speed, cadence, distance and console resistance while the received power field remained zero; the console itself displayed watts. Reading other metrics correctly does not establish that measured power is transmitted. An external power sensor or clearly labeled estimate is a separate path from decoding native power.
 - FTP affects power-zone classification separately from watts.
 
 ## Power is implausibly high and cadence may also be wrong
@@ -61,3 +61,60 @@
 - The bike's reported power, QZ's processed power, the virtual power sent to a training app, and the app's ERG target are distinct signals. A mismatch visible already in QZ points upstream, whereas a mismatch only in the receiving app points downstream.
 - In a USB ergometer investigation, QZ-only and MyWhoosh-controlled captures exposed a discrepancy that was initially attributed to outbound power but was subsequently traced to intermittent low power values coming from the machine. This illustrates why synchronized readings and paired A/B logs are more informative than changing ERG filters first.
 - Averaging can conceal brief invalid readings without establishing their source; retain the original capture and avoid treating an unconfirmed filter adjustment as a resolved fix.
+
+## ERG target cannot be reached even at the highest resistance
+
+### Provide first
+
+- Exact ergometer model, QZ build, the machine's maximum **physical console resistance level**, and the highest level QZ can actually command. Report the ERG target and the observed steady watts, cadence, and resistance at the same moment.
+- Confirm whether the power ceiling is also present when the machine is operated **from its own console with QZ and other controlling apps disconnected**. In the console's manual-resistance mode (not constant-watt mode), use a comfortable high level and report console resistance, cadence, and watts after a brief steady effort; do not force an unsafe maximum.
+- State whether the target was tested after an ERG calibration reset, and whether a **QZ-only free ride** with several resistance levels was performed before returning to ERG. Include the selected Power Sensor source and whether automatic target-power control was active during calibration.
+
+### If still unclear
+
+- Provide two separately labeled short QZ debug logs: a **free ride** with a few safe, manually selected resistance levels and steady cadence, followed by a **modest target-power workout** without clearing the calibration in between. Note resistance, cadence, and watts at each step, plus the QZ settings controlling the allowed resistance range.
+- If QZ power drops to zero or shows implausible spikes at low resistance, record which level and cadence produce those readings. Keep the raw log rather than relying on the filtered Power tile.
+- Compare the console-only physical effort with QZ commanding a similar resistance. A photo of the console showing resistance, cadence, and watts is helpful only if the machine can display those values while not connected to QZ.
+
+### Why it matters
+
+- A target above the machine's achievable power at the rider's cadence cannot be solved by expanding QZ's resistance limit alone. The independent console test distinguishes a genuine mechanical/physical ceiling from incorrect command scaling or telemetry.
+- An empty learned ERG calibration table can prevent reliable target selection. A free-ride calibration test distinguishes missing learned points from an ERG control defect; do not infer that a reset alone fixes target tracking.
+- Implausible or zero power at low resistance can mislead calibration and ERG feedback. Separating raw telemetry, resistance commands, and physical console output avoids treating a filtering artifact as proof of an achievable target.
+
+## ERG target reaches QZ, but the machine remains at its lowest resistance
+
+### Provide first
+
+- Exact machine and console revision, installed QZ build and APK variant, receiving app and platform. For embedded consoles, record whether iFIT is running and whether QZ uses direct USB-HID (FitPro) or the iFIT gRPC path, as identified in the startup log rather than inferred from the APK description.
+- During two modest ERG intervals at a comfortable steady cadence, report target watts, actual watts, QZ Target Resistance, actual reported resistance and physical pedal effort. State whether incline/decline and QZ manual resistance work separately.
+- State whether Automatic Virtual Shifting is enabled and whether resistance or ERG settings have changed since the last test.
+
+### If still unclear
+
+- Keep settings unchanged and provide one short debug log containing two target-power steps and their approximate times. Check the actual driver, incoming ERG requests, outgoing resistance commands and reported machine response before adjusting filters or gain. For a gRPC console, record whether the native workout is actually RUNNING rather than merely whether iFIT is open. If a resistance write returns STATE_INVALID while the native session is IDLE, compare a small manual resistance change with QZ alone after starting a supported native manual workout, before collecting further ERG calibration data.
+- If the correct driver has an experimental ERG correction, verify the installed revision first. Compare target tracking at steady cadence, a comfortable cadence change, then the transition back to free riding and normal gradient control. Stop if resistance becomes unexpected.
+
+### Why it matters
+
+- Incoming target watts, a calculated target resistance, transmitted commands and actual physical resistance are separate checkpoints. Working incline does not prove that the resistance command path works.
+- A reviewed console case received valid ERG targets but stayed at resistance level one; the startup log identified gRPC even though the initial report referred to FitPro. A driver-specific experimental correction was identified. A later capture showed explicit native-session IDLE rejections even with Zwift disconnected and ERG disabled; that established an unmet control-state requirement for those writes, not the cause of every earlier regulation problem. The native-workout comparison was still pending at the time of that capture.
+- The [console integration FAQ](../faq/nordictrack-ifit.md) distinguishes FitPro and gRPC requirements. Do not stop iFIT on the gRPC path merely to reproduce a direct-USB test.
+
+## ERG calibration learns new points, but resistance selection does not change until restart
+
+### Provide first
+
+- Exact machine/driver and QZ build, whether ERG previously worked with an existing calibration, and whether settings were restored or changed recently.
+- Report target and actual watts, cadence, requested/actual resistance, Watt Gain/Offset and configured resistance limits during a comfortable steady interval. State whether native or estimated watts are used.
+- If a calibration ride was performed, report whether newly learned points appear in the log and whether ERG was retested in the same QZ session or after a restart.
+
+### If still unclear
+
+- Preserve the existing calibration and settings. Compare a small comfortable target at similar cadence before and after collecting a few valid calibration points, then after restarting QZ. Keep gains and limits unchanged; stop if resistance is unexpected.
+- Inspect the calibration update and the table actually consulted by the resistance lookup. Compare the timestamp of each learned point with the next lookup; do not assume persisted calibration and the live lookup use identical state.
+
+### Why it matters
+
+- An incomplete calibration, a stale in-memory table, configured resistance limits and power scaling can all change the calculated target. A restart can mask a live-state defect.
+- In a reviewed Pafers investigation, new calibration points were recorded while the ERG lookup used a separate table that was refreshed at restart. A correction was prepared; hardware confirmation was still pending.

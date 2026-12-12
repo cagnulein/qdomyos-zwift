@@ -1,5 +1,9 @@
 # General settings and migration
 
+## How do I delete a workout from QZ Workout History?
+
+Open **Workout History**, swipe the workout row **from right to left**, and confirm deletion. Export or copy any workout you want to keep first: deletion also removes its local FIT file.
+
 ## How can I transfer QZ settings to a new phone?
 
 On the old phone, open **QZ Settings** and use the **down-arrow** button to save a configuration file. Copy the resulting `.qzs` file to the new phone before uninstalling QZ. Open **QZ Settings** there and use the **up-arrow** button to load the copied file, then restart QZ.
@@ -39,3 +43,21 @@ If QZ detects multiple supported Bluetooth fitness machines in the same room, se
 QZ may still **discover** other Bluetooth devices in its debug log; discovery alone does not mean they were connected as the main fitness machine. If the target is unavailable, QZ may keep looking for the selected name. Remove or change the Manual Device filter when switching to a different main machine.
 
 **Confirmed result:** A treadmill was previously displaced by a nearby Tacx Neo 2T bike trainer despite an explicit **FTMS Treadmill** selection. After setting **Manual Device** to the treadmill's exact advertised name, QZ still discovered the Tacx but selected the treadmill as its main device and successfully started and stopped the belt. The trainer no longer needed to be powered off.
+
+## How do I finish a QZ workout rather than pause it?
+
+Press **Stop** in QZ to finish the current workout. QZ marks the session stopped and saves its FIT file; if the effort/feel popup is enabled, complete or skip that popup to finalize the save. You can check the saved activity in Workout History.
+
+The **Start/Pause** button instead pauses or resumes an ongoing session. Pressing Start after a completed Stop begins a new session and resets its statistics; it does not continue the already finished workout.
+
+Uploading the saved activity depends on the configured services. For Strava, you can choose Always, Request or Disabled as described in the [Strava upload FAQ](integrations.md#can-i-choose-whether-qz-uploads-each-workout-to-strava-or-let-zwift-upload-the-ride-instead).
+
+These session and save behaviors are verified in the current QZ code. Stopping QZ's recording is not a guarantee that every connected treadmill will physically stop; use its own stop control if needed.
+
+## Can I change QZ's text size independently of my phone's text size?
+
+Yes, on builds with the new text-scaling controls. Open **Settings > General UI Options**. On a device that supports system text scaling, **Use System Text Size** is enabled by default and follows the operating system text size up to 150%.
+
+To choose a separate size for QZ, turn **Use System Text Size** off, then set **Text size** to a value between 80% and 170% and confirm the change. Start at 100% if labels or switches do not fit comfortably on the screen. If the setting is missing, check whether your installed build includes the newer UI text-scaling controls.
+
+The options and supported range are verified in the current settings UI. This is a general configuration feature, not a confirmed workaround for every layout or accessibility issue.
