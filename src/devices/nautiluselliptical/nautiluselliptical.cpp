@@ -105,18 +105,11 @@ void nautiluselliptical::changeInclinationRequested(double grade, double percent
 
 void nautiluselliptical::update() {
 
-    if (!m_control)
-        return;
-
     if (m_control->state() == QLowEnergyController::UnconnectedState) {
 
         emit disconnected();
         return;
     }
-
-    // Until the 470 packet format and initialization are verified, collect BLE data only.
-    if (schwinn470)
-        return;
 
     if (initRequest) {
 
@@ -227,12 +220,6 @@ void nautiluselliptical::serviceDiscovered(const QBluetoothUuid &gatt) {
 
 void nautiluselliptical::characteristicChanged(const QLowEnergyCharacteristic &characteristic,
                                                const QByteArray &newValue) {
-
-    if (schwinn470) {
-        emit debug(QStringLiteral("Schwinn 470 RX ") + characteristic.uuid().toString() +
-                   QStringLiteral(" << ") + newValue.toHex(' '));
-        return;
-    }
 
     // qDebug() << "characteristicChanged" << characteristic.uuid() << newValue << newValue.length();
     Q_UNUSED(characteristic);
@@ -437,43 +424,6 @@ void nautiluselliptical::stateChanged(QLowEnergyService::ServiceState state) {
     QMetaEnum metaEnum = QMetaEnum::fromType<QLowEnergyService::ServiceState>();
     emit debug(QStringLiteral("BTLE stateChanged ") + QString::fromLocal8Bit(metaEnum.valueToKey(state)));
 
-    if (state == QLowEnergyService::ServiceDiscovered && schwinn470) {
-        // The 470 uses a different proprietary service/control characteristic.
-        // Subscribe to every advertised notification characteristic; do not send
-        // the legacy Nautilus initialization or interpret unverified payloads.
-        auto *service = gattCommunicationChannelService;
-        connect(service, &QLowEnergyService::characteristicChanged, this,
-                &nautiluselliptical::characteristicChanged);
-        connect(service, &QLowEnergyService::descriptorWritten, this,
-                &nautiluselliptical::descriptorWritten);
-        connect(service,
-                static_cast<void (QLowEnergyService::*)(QLowEnergyService::ServiceError)>(&QLowEnergyService::error),
-                this, &nautiluselliptical::errorService);
-        bool subscribed = false;
-        for (const auto &characteristic : service->characteristics()) {
-            emit debug(QStringLiteral("Schwinn 470 characteristic ") + characteristic.uuid().toString() +
-                       QStringLiteral(" properties ") + QString::number(static_cast<int>(characteristic.properties()), 16));
-            QByteArray cccd;
-            if (characteristic.properties() & QLowEnergyCharacteristic::Notify)
-                cccd = QByteArray::fromHex("0100");
-            else if (characteristic.properties() & QLowEnergyCharacteristic::Indicate)
-                cccd = QByteArray::fromHex("0200");
-            else
-                continue;
-            const auto descriptor = characteristic.descriptor(QBluetoothUuid::ClientCharacteristicConfiguration);
-            if (!descriptor.isValid()) {
-                emit debug(QStringLiteral("Schwinn 470 missing CCCD: ") + characteristic.uuid().toString());
-                continue;
-            }
-            service->writeDescriptor(descriptor, cccd);
-            subscribed = true;
-            emit debug(QStringLiteral("Schwinn 470 subscribing: ") + characteristic.uuid().toString());
-        }
-        if (!subscribed)
-            emit debug(QStringLiteral("Schwinn 470: no usable notification characteristics"));
-        return;
-    }
-
     if (state == QLowEnergyService::ServiceDiscovered) {
 
         auto characteristics_list = gattCommunicationChannelService->characteristics();
@@ -486,8 +436,20 @@ void nautiluselliptical::stateChanged(QLowEnergyService::ServiceState state) {
         }
 
         gattWriteCharacteristic = gattCommunicationChannelService->characteristic(_gattWriteCharacteristicId);
+        if (bluetoothDevice.name().compare(QStringLiteral("SCHWINN 470"), Qt::CaseInsensitive) == 0 &&
+            !gattWriteCharacteristic.isValid()) {
+            gattWriteCharacteristic = gattCommunicationChannelService->characteristic(
+                QBluetoothUuid(QStringLiteral("5ec4e520-9804-11e3-b4b9-0002a5d5c51b")));
+        }
         gattNotify1Characteristic = gattCommunicationChannelService->characteristic(_gattNotify1CharacteristicId);
         gattNotify2Characteristic = gattCommunicationChannelService->characteristic(_gattNotify2CharacteristicId);
+
+        if (bluetoothDevice.name().compare(QStringLiteral("SCHWINN 470"), Qt::CaseInsensitive) == 0 &&
+            (!gattWriteCharacteristic.isValid() || !(gattWriteCharacteristic.properties() & QLowEnergyCharacteristic::Write) ||
+             !gattNotify1Characteristic.isValid() || !gattNotify2Characteristic.isValid())) {
+            emit debug(QStringLiteral("Schwinn 470: required BLE characteristics missing"));
+            return;
+        }
 
         Q_ASSERT(gattWriteCharacteristic.isValid());
         Q_ASSERT(gattNotify1Characteristic.isValid());
@@ -520,15 +482,6 @@ void nautiluselliptical::searchingStop() { searchStopped = true; }
 void nautiluselliptical::descriptorWritten(const QLowEnergyDescriptor &descriptor, const QByteArray &newValue) {
     emit debug(QStringLiteral("descriptorWritten ") + descriptor.name() + QStringLiteral(" ") + newValue.toHex(' '));
 
-    if (schwinn470) {
-        if (!initDone && descriptor.uuid() == QBluetoothUuid::ClientCharacteristicConfiguration &&
-            (newValue == QByteArray::fromHex("0100") || newValue == QByteArray::fromHex("0200"))) {
-            initDone = true;
-            emit connectedAndDiscovered();
-        }
-        return;
-    }
-
     initRequest = true;
     emit connectedAndDiscovered();
 }
@@ -543,20 +496,10 @@ void nautiluselliptical::characteristicWritten(const QLowEnergyCharacteristic &c
 void nautiluselliptical::serviceScanDone(void) {
     emit debug(QStringLiteral("serviceScanDone"));
 
-    if (schwinn470) {
-        const QBluetoothUuid serviceUuid(QStringLiteral("98186d60-2f47-11e6-8899-0002a5d5c51b"));
-        gattCommunicationChannelService = m_control->createServiceObject(serviceUuid);
-        if (!gattCommunicationChannelService) {
-            emit debug(QStringLiteral("Schwinn 470: proprietary service not found"));
-            return;
-        }
-        connect(gattCommunicationChannelService, &QLowEnergyService::stateChanged, this,
-                &nautiluselliptical::stateChanged);
-        gattCommunicationChannelService->discoverDetails();
-        return;
-    }
-
     QBluetoothUuid _gattCommunicationChannelServiceId(QStringLiteral("3a1a1d3f-3d83-4c43-aa7b-81664ed75ec8"));
+    if (bluetoothDevice.name().compare(QStringLiteral("SCHWINN 470"), Qt::CaseInsensitive) == 0) {
+        _gattCommunicationChannelServiceId = QBluetoothUuid(QStringLiteral("98186d60-2f47-11e6-8899-0002a5d5c51b"));
+    }
 
     gattCommunicationChannelService = m_control->createServiceObject(_gattCommunicationChannelServiceId);
 
@@ -618,7 +561,6 @@ void nautiluselliptical::deviceDiscovered(const QBluetoothDeviceInfo &device) {
 
     {
         bluetoothDevice = device;
-        schwinn470 = device.name().compare(QStringLiteral("SCHWINN 470"), Qt::CaseInsensitive) == 0;
 
         m_control = QLowEnergyController::createCentral(bluetoothDevice, this);
         connect(m_control, &QLowEnergyController::serviceDiscovered, this, &nautiluselliptical::serviceDiscovered);
@@ -660,7 +602,7 @@ bool nautiluselliptical::connected() {
 
         return false;
     }
-    return m_control->state() == QLowEnergyController::DiscoveredState && (!schwinn470 || initDone);
+    return m_control->state() == QLowEnergyController::DiscoveredState;
 }
 
 void nautiluselliptical::controllerStateChanged(QLowEnergyController::ControllerState state) {

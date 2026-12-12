@@ -58,7 +58,6 @@ class nautiluselliptical : public elliptical {
     QLowEnergyCharacteristic gattNotify1Characteristic;
     QLowEnergyCharacteristic gattNotify2Characteristic;
 
-    bool schwinn470 = false;
     bool initDone = false;
     bool initRequest = false;
     bool noWriteResistance = false;
