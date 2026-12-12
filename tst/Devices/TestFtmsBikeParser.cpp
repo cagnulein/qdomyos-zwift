@@ -637,3 +637,14 @@ TEST(ToputureFitShow, DoesNotBlindlyRetryUnconfirmedTarget) {
     EXPECT_FALSE(control.request(8, 5000));
     EXPECT_NE(7u, control.tick(5000, true).size);
 }
+
+TEST(ToputureFitShow, OptInAndExactModelIsolation) {
+    EXPECT_TRUE(ftmsbike::usesToputureFitShowForDevice("Toputure TEB5", true));
+    EXPECT_TRUE(ftmsbike::usesToputureFitShowForDevice("Toputure TBE5-1234", true));
+    EXPECT_FALSE(ftmsbike::usesToputureFitShowForDevice("Toputure TEB5", false));
+    EXPECT_FALSE(ftmsbike::usesToputureFitShowForDevice("Toputure TEB50", true));
+    EXPECT_FALSE(ftmsbike::usesToputureFitShowForDevice("Toputure TEB1", true));
+    EXPECT_FALSE(ftmsbike::usesToputureFitShowForDevice("Sport01", true));
+    EXPECT_FALSE(ftmsbike::usesToputureFitShowForDevice("FS-IB50", true));
+    EXPECT_FALSE(ftmsbike::usesToputureFitShowForDevice("BI9200", true));
+}
