@@ -348,6 +348,7 @@ class ftmsbike : public bike {
     ToputureFitShow::Control toputureFitShowControl;
     bool toputureFitShowStatusSeen = false;
     bool toputureFitShowBaseValid = false;
+    bool toputureFitShowAppConnected = false;
     resistance_t toputureFitShowBase = 0;
     void cancelToputureFitShowRequests();
     void resetToputureFitShow();
