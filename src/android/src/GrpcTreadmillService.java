@@ -137,6 +137,8 @@ public class GrpcTreadmillService {
     private volatile double currentResistance = 0.0;
     // Experimental X24 probe; all access is serialized on executorService.
     private boolean gearProbeDone = false;
+    private boolean x24SessionControl = false;
+    private final X24WorkoutSession x24Session = new X24WorkoutSession();
     private boolean x24GearWritable = false;
     private boolean x24GearReadable = false;
     private int x24MinGear = 0;
@@ -344,6 +346,13 @@ public class GrpcTreadmillService {
                     + " type=" + info.getMachineType() + " gear=" + info.getCanSetGear()
                     + " resistance=" + info.getCanSetResistance()
                     + " range=" + info.getMinGear() + ".." + info.getMaxGear());
+            // The observed X24 advertises a model identifier, not the marketing name.
+            // Keep ResistanceService for this diagnostic: do not switch actuators.
+            x24SessionControl = X24WorkoutSession.matches(bike, name);
+            if (x24SessionControl) {
+                QLog.d(TAG, "X24 workout session diagnostics enabled; retaining ResistanceService");
+                return;
+            }
             if (!bike || !name.contains("X24")) return;
             x24MinGear = info.getMinGear();
             x24MaxGear = info.getMaxGear();
@@ -439,6 +448,67 @@ public class GrpcTreadmillService {
         // Normal polling observes both channels without assuming acceptance means motion.
     }
 
+    private X24WorkoutSession.Rpc x24WorkoutRpc(Metadata headers) {
+        WorkoutServiceGrpc.WorkoutServiceBlockingStub stub = workoutStub.withInterceptors(
+                MetadataUtils.newAttachHeadersInterceptor(headers));
+        Empty empty = Empty.newBuilder().build();
+        return new X24WorkoutSession.Rpc() {
+            @Override public X24WorkoutSession.State state() {
+                WorkoutState state = stub.withDeadlineAfter(1, TimeUnit.SECONDS)
+                        .getWorkoutState(empty).getWorkoutState();
+                QLog.d(TAG, "X24 GetWorkoutState=" + state);
+                switch (state) {
+                    case WORKOUT_STATE_IDLE: return X24WorkoutSession.State.IDLE;
+                    case WORKOUT_STATE_RUNNING: return X24WorkoutSession.State.RUNNING;
+                    case WORKOUT_STATE_PAUSED: return X24WorkoutSession.State.PAUSED;
+                    default: return X24WorkoutSession.State.OTHER;
+                }
+            }
+
+            @Override public String start() {
+                StartWorkoutResponse response = stub.withDeadlineAfter(3, TimeUnit.SECONDS)
+                        .startNewWorkout(empty);
+                QLog.d(TAG, "X24 StartNewWorkout result=" + response.getResult());
+                return response.hasResult() && response.getResult().getSuccess()
+                        ? response.getWorkoutID() : "";
+            }
+
+            @Override public String currentId() {
+                return stub.withDeadlineAfter(1, TimeUnit.SECONDS)
+                        .getCurrentWorkout(empty).getWorkoutID();
+            }
+
+            @Override public boolean stop() {
+                WorkoutResult result = stub.withDeadlineAfter(3, TimeUnit.SECONDS).stop(empty);
+                QLog.d(TAG, "X24 Stop workout result=" + result);
+                return result.getSuccess();
+            }
+        };
+    }
+
+    private void x24WorkoutRequest(boolean start) {
+        executorService.execute(() -> {
+            try {
+                Metadata headers = createHeaders();
+                probeX24Gear(headers, Empty.newBuilder().build());
+                if (!x24SessionControl) return;
+                X24WorkoutSession.Rpc rpc = x24WorkoutRpc(headers);
+                if (start) x24Session.start(rpc);
+                else x24Session.stop(rpc);
+            } catch (Exception e) {
+                QLog.e(TAG, "X24 workout request failed", e);
+            }
+        });
+    }
+
+    public static void startX24Workout() {
+        if (instance != null) instance.x24WorkoutRequest(true);
+    }
+
+    public static void stopX24Workout() {
+        if (instance != null) instance.x24WorkoutRequest(false);
+    }
+
     private void setResistanceInstance(double resistance, boolean relative) {
         executorService.execute(() -> {
             try {
@@ -449,6 +519,11 @@ public class GrpcTreadmillService {
                         MetadataUtils.newAttachHeadersInterceptor(headers)
                 );
                 
+                if (x24SessionControl && !x24Session.canWriteResistance(x24WorkoutRpc(headers))) {
+                    QLog.d(TAG, "X24 resistance command skipped: GlassOS workout is not RUNNING");
+                    return;
+                }
+
                 if (!relative && x24GearWritable) {
                     setX24GearStep(newResistance, headers);
                     return;

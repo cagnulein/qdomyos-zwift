@@ -696,13 +696,22 @@ void nordictrackifitadbbike::update() {
     if (requestStart != -1) {
         emit debug(QStringLiteral("starting..."));
 
-        // btinit();
-
+#ifdef Q_OS_ANDROID
+        if (grpcInitialized) {
+            QAndroidJniObject::callStaticMethod<void>(
+                "org/cagnulen/qdomyoszwift/GrpcTreadmillService", "startX24Workout", "()V");
+        }
+#endif
         requestStart = -1;
     }
     if (requestStop != -1) {
         emit debug(QStringLiteral("stopping..."));
-        // writeCharacteristic(initDataF0C800B8, sizeof(initDataF0C800B8), "stop tape");
+#ifdef Q_OS_ANDROID
+        if (grpcInitialized) {
+            QAndroidJniObject::callStaticMethod<void>(
+                "org/cagnulen/qdomyoszwift/GrpcTreadmillService", "stopX24Workout", "()V");
+        }
+#endif
         requestStop = -1;
     }
 
