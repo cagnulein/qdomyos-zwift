@@ -90,6 +90,7 @@ class echelonstride : public treadmill {
     bool directUnlockSucceeded = false;
 
     bool stride4 = false;
+    bool stride40Sport = false;
 
 #ifdef Q_OS_IOS
     lockscreen *h = 0;
