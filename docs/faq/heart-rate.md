@@ -59,6 +59,8 @@ Garmin Companion supplies watch data such as heart rate to QZ; it does not mirro
 
 This is **watch → QZ** heart-rate input, not live transmission of bike data from an iPhone to Garmin over ANT+ (which iOS does not support). For the completed workout, use QZ's **Garmin Connect integration** separately. A rider with a Garmin Enduro 3 and QZ on iPhone explicitly confirmed that heart rate appeared in QZ after following the broadcast setup.
 
+A Garmin Forerunner 265 owner using QZ with a LifeSmart treadmill also confirmed successful heart-rate reception after switching from Garmin Companion to direct Bluetooth broadcasting. For this alternative, turn **Garmin Options > Enable Companion App** off, start broadcasting on the watch, enable **Disable HRM from the machinery**, refresh the device list in Heart Rate Options, select the watch under **Heart Belt Name**, and press OK. Fully restart QZ while the watch is still broadcasting. This is separate from completed-activity uploads to Garmin Connect; no change to the upload settings is required.
+
 ## Can QZ on an iPad use heart rate from an Apple Watch paired to an iPhone?
 
 **Yes.** Run QZ on both the watch's paired **iPhone** and the **iPad**. The watch sends heart rate to QZ on the iPhone, and the iPad can receive that data from the other QZ instance over the local network while the iPad connects to the fitness machine.
