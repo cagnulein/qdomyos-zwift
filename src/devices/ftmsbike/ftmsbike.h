@@ -142,6 +142,7 @@ class ftmsbike : public bike {
     bool replayResistanceOnGearChange() const override;
     void changeInclination(double grade, double percentage) override;
     static bool usesSlopePowerForDevice(const QString &deviceName);
+    static bool usesToputureFitShowForDevice(const QString &deviceName, bool optionEnabled);
     double maxGears() override;
     double minGears() override;
     void enableManualResistancePowerAdjustment(resistance_t resistance);
@@ -346,6 +347,8 @@ class ftmsbike : public bike {
     QElapsedTimer toputureFitShowClock;
     ToputureFitShow::Control toputureFitShowControl;
     bool toputureFitShowStatusSeen = false;
+    bool toputureFitShowBaseValid = false;
+    resistance_t toputureFitShowBase = 0;
     void cancelToputureFitShowRequests();
     void resetToputureFitShow();
     void updateToputureFitShow();
