@@ -1405,6 +1405,11 @@ const QString QZSettings::proform_treadmill_generic = QStringLiteral("proform_tr
 const QString QZSettings::floating_width_v2 = QStringLiteral("floating_width_v2");
 const QString QZSettings::floating_height_v2 = QStringLiteral("floating_height_v2");
 
+const QString QZSettings::tile_required_speed_enabled = QStringLiteral("tile_required_speed_enabled");
+const QString QZSettings::tile_required_speed_order = QStringLiteral("tile_required_speed_order");
+const QString QZSettings::required_speed_target_average_kmh = QStringLiteral("required_speed_target_average_kmh");
+const QString QZSettings::required_speed_target_duration_minutes = QStringLiteral("required_speed_target_duration_minutes");
+
 QVariant allSettings[][2] = {
     {QZSettings::cryptoKeySettingsProfiles, QZSettings::default_cryptoKeySettingsProfiles},
     {QZSettings::bluetooth_no_reconnection, QZSettings::default_bluetooth_no_reconnection},
@@ -2524,6 +2529,10 @@ QVariant allSettings[][2] = {
     {QZSettings::proform_treadmill_generic, QZSettings::default_proform_treadmill_generic},
     {QZSettings::floating_width_v2, QZSettings::default_floating_width_v2},
     {QZSettings::floating_height_v2, QZSettings::default_floating_height_v2},
+    {QZSettings::tile_required_speed_enabled, QZSettings::default_tile_required_speed_enabled},
+    {QZSettings::tile_required_speed_order, QZSettings::default_tile_required_speed_order},
+    {QZSettings::required_speed_target_average_kmh, QZSettings::default_required_speed_target_average_kmh},
+    {QZSettings::required_speed_target_duration_minutes, QZSettings::default_required_speed_target_duration_minutes},
 };
 
 // Keep the count in sync with the actual array entries when new settings are added.

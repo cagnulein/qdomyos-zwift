@@ -58,6 +58,110 @@ HomeForm {
     signal minus_clicked(string name)
     signal largeButton_clicked(string name)
 
+    function editRequiredSpeedGoal() {
+        var factor = rootItem.requiredSpeedUsesMiles() ? 0.621371 : 1
+        averageField.text = (rootItem.requiredSpeedTargetAverageKmh() * factor).toFixed(1)
+        durationField.text = rootItem.requiredSpeedTargetDurationMinutes().toString()
+        speedGoalPopup.open()
+    }
+    UiPopup {
+        id: speedGoalPopup
+        objectName: "requiredSpeedGoalPopup"
+        parent: Overlay.overlay
+        modernRadius: 28
+        readonly property real roomTop: 12 + window.getTopPadding()
+        readonly property real roomBottom: 12 + window.getBottomPadding()
+        readonly property real roomLeft: window.getLeftPadding()
+        readonly property real roomRight: window.getRightPadding()
+        x: Math.round(roomLeft + (parent.width - roomLeft - roomRight - width) / 2)
+        y: Math.round(roomTop + (parent.height - roomTop - roomBottom - height) / 2)
+        width: Math.min(420, parent.width - roomLeft - roomRight - 32)
+        height: Math.min(goalColumn.implicitHeight + topPadding + bottomPadding, parent.height - roomTop - roomBottom)
+        padding: 20
+        modal: true
+        focus: true
+        contentItem: Flickable {
+            contentHeight: goalColumn.implicitHeight
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            Column {
+                id: goalColumn
+                width: parent.width
+                spacing: 10
+                Label {
+                    width: parent.width
+                    text: qsTr("Required Speed Goal")
+                    font.pixelSize: speedGoalPopup.modern ? window.ui.fontTitle : window.fontPx(18)
+                    font.weight: Font.DemiBold
+                    color: window.ui.ink(Material.foreground)
+                    wrapMode: Text.WordWrap
+                    Accessible.role: Accessible.Heading
+                    Accessible.name: text
+                }
+                Label {
+                    width: parent.width
+                    text: qsTr("Target average (%1/h)").arg(rootItem.requiredSpeedUsesMiles() ? "mi" : "km")
+                    color: window.ui.ink(Material.foreground)
+                    wrapMode: Text.WordWrap
+                }
+                UiTextField {
+                    id: averageField
+                    objectName: "requiredSpeedAverageField"
+                    width: parent.width
+                    inputMethodHints: Qt.ImhFormattedNumbersOnly
+                    Accessible.name: qsTr("Target average speed")
+                }
+                Label {
+                    width: parent.width
+                    text: qsTr("Total duration (minutes)")
+                    color: window.ui.ink(Material.foreground)
+                    wrapMode: Text.WordWrap
+                }
+                UiTextField {
+                    id: durationField
+                    objectName: "requiredSpeedDurationField"
+                    width: parent.width
+                    inputMethodHints: Qt.ImhDigitsOnly
+                    Accessible.name: qsTr("Total duration in minutes")
+                }
+                Label {
+                    width: parent.width
+                    text: qsTr("Advisory only. Does not change treadmill speed.")
+                    color: speedGoalPopup.modern ? window.ui.textMuted : Material.foreground
+                    wrapMode: Text.WordWrap
+                }
+                Row {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    spacing: 8
+                    UiButton {
+                        text: qsTr("Cancel")
+                        cardSurface: true
+                        onClicked: speedGoalPopup.close()
+                    }
+                    UiButton {
+                        text: qsTr("Save")
+                        objectName: "requiredSpeedSave"
+                        highlighted: true
+                        enabled: {
+                            var avg = Number(averageField.text.replace(",", "."))
+                            var factor = rootItem.requiredSpeedUsesMiles() ? 0.621371 : 1
+                            var mins = Number(durationField.text)
+                            return isFinite(avg) && avg > 0 && avg / factor <= 1000 &&
+                                   isFinite(mins) && mins >= 1 && mins <= 1439 && Math.floor(mins) === mins
+                        }
+                        onClicked: {
+                            var factor = rootItem.requiredSpeedUsesMiles() ? 0.621371 : 1
+                            rootItem.configureRequiredSpeedTarget(Number(averageField.text.replace(",", ".")) / factor,
+                                                                  Number(durationField.text))
+                            speedGoalPopup.close()
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+
     // Tile buttons. With Auto Resistance off the Resistance and Target R. tiles and the resistance presets
     // would do nothing on a bike or a rower: the rider is asked until Apply, then not again until Auto Resistance
     // is toggled (homeform::resistanceTilePressed)
@@ -1528,6 +1632,20 @@ HomeForm {
                 Accessible.focusable: true
                 Accessible.ignored: !enabled
                 Accessible.onPressAction: { if (enabled) { rootItem.bluetoothSearchNow(); rootItem.reconnectHeartRateBelt(); } }
+            }
+
+            MouseArea {
+                id: requiredSpeedTap
+                objectName: "requiredSpeedTap"
+                width: id1.width - 2 * settings.ui_zoom / 100
+                height: 123 * settings.ui_zoom / 100
+                enabled: identificator === "required_speed" && !window.lockTiles
+                onClicked: editRequiredSpeedGoal()
+                Accessible.role: Accessible.Button
+                Accessible.name: name + ": " + value + ". " + qsTr("Edit speed goal")
+                Accessible.focusable: true
+                Accessible.ignored: !enabled
+                Accessible.onPressAction: { if (enabled) editRequiredSpeedGoal() }
             }
 
             // Modern tile: a card with the label and a small icon on top, the value in the
