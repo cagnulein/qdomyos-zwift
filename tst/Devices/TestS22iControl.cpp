@@ -58,8 +58,18 @@ int main() {
     assert(resistance(90, 205, 24, 16) == 17);
     assert(resistance(90, 190, 24, 10) == 16);
     assert(wattsAt(16, 50) == -1);
-    assert(wattsAt(12, 70) == -1);
-    assert(resistance(80, 75, 24) == -1);
+    // The extended flat ride fills the coverage needed for the 95 W block.
+    assert(wattsAt(12, 70) == 54);
+    assert(wattsAt(12, 88) == 82);
+    assert(wattsAt(14, 90) == 128);
+    for (int cadence = 85; cadence <= 91; ++cadence) {
+        assert(resistance(cadence, 95, 24, 13) == 13);
+    }
+    assert(resistance(88, 95, 24, 12) == 13);
+    assert(resistance(91, 95, 24, 12) == 12);
+    assert(wattsAt(12, 50) == -1);
+    assert(resistance(80, 75, 24) == 12);
+    assert(resistance(50, 75, 24) == -1);
     assert(resistance(90, 190, 16) == -1);
     assert(resistance(0, 190, 24) == -1);
     assert(resistance(90, 0, 24) == -1);
