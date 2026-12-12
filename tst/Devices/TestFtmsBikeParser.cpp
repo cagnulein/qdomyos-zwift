@@ -7,6 +7,112 @@
 #include <QBluetoothAddress>
 #include <QMetaObject>
 
+// Exercise the actual notification handler without a BLE controller.
+class BodycoreOlunTestAccess {
+  public:
+    static void identify(ftmsbike &device, const QString &name) {
+        device.bluetoothDevice = QBluetoothDeviceInfo(
+            QBluetoothAddress(QStringLiteral("C4:33:36:33:50:3F")), name, 0);
+    }
+    static void receive(ftmsbike &device, const QByteArray &packet) {
+        device.processCharacteristic(QBluetoothUuid(quint16(0xfff1)), packet);
+    }
+    static bool calculatedFallback(ftmsbike &device, const QDateTime &now) {
+        return device.shouldUseCalculatedResistanceFallback(now);
+    }
+    static bool nativeReceived(const ftmsbike &device) {
+        return device.native_resistance_received;
+    }
+};
+
+TEST(FtmsBikeParserTest, BodycoreOlunMatchesOnlyReportedBluetoothName) {
+    EXPECT_TRUE(ftmsbike::isBodycoreOlun(QStringLiteral("Bodycore OIun")));
+    EXPECT_TRUE(ftmsbike::isBodycoreOlun(QStringLiteral("BODYCORE OIUN")));
+    for (const QString &name : {QStringLiteral("Bodycore"), QStringLiteral("Bodycore Olun"),
+                                QStringLiteral("Bodycore OIun Pro"), QStringLiteral("FS-IB50"),
+                                QStringLiteral("MX-RB 123"), QStringLiteral("Rave")}) {
+        EXPECT_FALSE(ftmsbike::isBodycoreOlun(name));
+    }
+}
+
+TEST(FtmsBikeParserTest, BodycoreOlunDecodesRecordedResistanceFrames) {
+    const QString name = QStringLiteral("Bodycore OIun");
+    // Actual FFF1 frames from the two filtered logs attached to #6245.
+    const struct { const char *packet; int level; } frames[] = {
+        {"024202b70613300000e40200003403", 19},
+        {"0242026a0710350000440200004e03", 16},
+        {"0242028e070d3600009a0100006903", 13},
+        {"024202b2070a3700000e010000c703", 10},
+        {"0242022d0c0c5700008a020000b203", 12},
+        {"0242022d05032500003c0000007203", 3},
+        {"024202e6040a230000820000000903", 10},
+        {"02420299050228000046000000b003", 2},
+    };
+    for (const auto &frame : frames) {
+        resistance_t level = -1;
+        ASSERT_TRUE(ftmsbike::parseBodycoreOlunResistance(
+            name, QByteArray::fromHex(frame.packet), &level));
+        EXPECT_EQ(frame.level, level);
+    }
+    resistance_t level = -1;
+    const QByteArray valid = QByteArray::fromHex(frames[0].packet);
+    EXPECT_FALSE(ftmsbike::parseBodycoreOlunResistance(QStringLiteral("FS-IB50"), valid, &level));
+    EXPECT_FALSE(ftmsbike::parseBodycoreOlunResistance(name, valid.left(14), &level));
+    EXPECT_FALSE(ftmsbike::parseBodycoreOlunResistance(name, valid, nullptr));
+    for (const char invalid : {char(0), char(33)}) {
+        QByteArray packet = valid;
+        packet[5] = invalid;
+        EXPECT_FALSE(ftmsbike::parseBodycoreOlunResistance(name, packet, &level));
+    }
+    QByteArray invalidHeader = valid;
+    invalidHeader[1] = char(0x44);
+    EXPECT_FALSE(ftmsbike::parseBodycoreOlunResistance(name, invalidHeader, &level));
+    EXPECT_EQ(-1, level);
+}
+
+TEST(FtmsBikeParserTest, BodycoreOlunNativeNotificationsDoNotBecomeVirtualGears) {
+    TestSettings settings{QStringLiteral("QZTests"), QStringLiteral("BodycoreOlun")};
+    settings.activate();
+    settings.qsettings.clear();
+    ftmsbike device(false, false, 4, 1.0);
+    BodycoreOlunTestAccess::identify(device, QStringLiteral("Bodycore OIun"));
+    const QDateTime now = QDateTime::currentDateTime();
+    const double initialGears = device.gears();
+    EXPECT_FALSE(BodycoreOlunTestAccess::calculatedFallback(device, now));
+    EXPECT_FALSE(BodycoreOlunTestAccess::calculatedFallback(device, now.addSecs(10)));
+    BodycoreOlunTestAccess::receive(device, QByteArray::fromHex("024202e6040a230000820000000903"));
+    EXPECT_TRUE(BodycoreOlunTestAccess::nativeReceived(device));
+    EXPECT_EQ(10, device.currentResistance().value());
+    BodycoreOlunTestAccess::receive(device, QByteArray::fromHex("02420299050228000046000000b003"));
+    EXPECT_EQ(2, device.currentResistance().value());
+    EXPECT_EQ(initialGears, device.gears());
+    BodycoreOlunTestAccess::receive(device, QByteArray::fromHex("02420299052128000046000000b003"));
+    EXPECT_EQ(2, device.currentResistance().value());
+    EXPECT_FALSE(BodycoreOlunTestAccess::calculatedFallback(device, now.addSecs(20)));
+}
+
+TEST(FtmsBikeParserTest, BodycoreOlunLeavesGenericCalculatedFallbackAvailable) {
+    TestSettings settings{QStringLiteral("QZTests"), QStringLiteral("BodycoreOlunGeneric")};
+    settings.activate();
+    settings.qsettings.clear();
+    ftmsbike device(false, false, 4, 1.0);
+    BodycoreOlunTestAccess::identify(device, QStringLiteral("Generic FTMS"));
+    const QDateTime now = QDateTime::currentDateTime();
+    EXPECT_FALSE(BodycoreOlunTestAccess::calculatedFallback(device, now));
+    EXPECT_TRUE(BodycoreOlunTestAccess::calculatedFallback(device, now.addSecs(4)));
+}
+
+TEST(FtmsBikeParserTest, BodycoreOlunTargetsAreClampedAndEncodedInTenths) {
+    const struct { int level; const char *packet; } targets[] = {
+        {-1, "040a00"}, {0, "040a00"}, {1, "040a00"}, {10, "046400"},
+        {20, "04c800"}, {26, "040401"}, {27, "040e01"}, {28, "041801"},
+        {32, "044001"}, {33, "044001"}, {100, "044001"},
+    };
+    for (const auto &target : targets)
+        EXPECT_EQ(QByteArray::fromHex(target.packet),
+                  ftmsbike::ftmsResistanceTargetPacket(target.level, 1, 32));
+}
+
 TEST(FtmsBikeParserTest, DecodesFsIb50Resistance) {
     resistance_t resistance = -1;
     const QByteArray packet = QByteArray::fromHex("02 42 02 47 07 1e 34 00 00 00 00 00 00 00 00");
