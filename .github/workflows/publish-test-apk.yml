@@ -136,7 +136,16 @@ jobs:
 
           Last upload: $url
           Built by CI run $run_url. SHA-256: $sum"
-          backup="export your settings in QZ Settings with the down-arrow button, keep the .qzs file outside QZ, then uninstall QZ, install this APK and import the .qzs file with the up-arrow button in QZ Settings."
+          # Uninstalling QZ deletes its folder on Android 13 and older, unless the
+          # Android Force Documents/QZ Folder setting is on (homeform.cpp,
+          # getWritableAppDir). On Android 14 and newer the folder stays, but a new
+          # install cannot use the files of the old one in place: they are added
+          # back with Other folders, and the history with Import from QZ Folder.
+          # Settings go last: opening a profile loads its settings
+          # (profile_open_clicked). The .qzs export does not carry passwords and
+          # tokens to a new install: they are encrypted with a key of the install
+          # (cryptoKeySettingsProfiles).
+          backup="before uninstalling QZ, save your settings with the Save settings button in QZ Settings (down arrow), then copy the whole QZ folder outside QZ: it holds the saved settings, profiles, workout programs, GPX routes and the workout history. On Android 13 and older it is Android/data/org.cagnulen.qdomyoszwift/files and is deleted with QZ (on Android 11 to 13 copy it to a computer over USB); on Android 14 and newer, or with Android Force Documents/QZ Folder on, it is Documents/QZ. Then uninstall QZ, install this APK and add the files back from the copy: profiles, workout programs and GPX routes with Other folders on their lists, the workout history with Import workouts, Import from QZ Folder in Workouts History, and last the settings with Other folders under Load settings (up arrow) in QZ Settings, because opening a profile replaces the current settings. Passwords and sign-ins (for example Strava) are not restored: sign in again."
           if [ "$OTHER_KEY" = "true" ]; then
             install="This APK is signed with a key of its own, so Android will not install it over an installed QZ: $backup"
           else
