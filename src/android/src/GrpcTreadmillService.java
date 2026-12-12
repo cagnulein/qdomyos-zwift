@@ -103,7 +103,7 @@ public class GrpcTreadmillService {
     private Runnable metricsUpdateRunnable;
 
     // gRPC components
-    private ManagedChannel channel;
+    private volatile ManagedChannel channel;
     private SpeedServiceGrpc.SpeedServiceBlockingStub speedStub;
     private InclineServiceGrpc.InclineServiceBlockingStub inclineStub;
     private WattsServiceGrpc.WattsServiceBlockingStub wattsStub;
@@ -122,8 +122,7 @@ public class GrpcTreadmillService {
     // Control flags and current values
     private volatile boolean isUpdating = false;
     private volatile boolean bikeMode = false;
-    private int bikeConsoleInfoAttempts = 0;
-    private boolean bikeConsoleInfoRead = false;
+    private volatile boolean bikeConsoleProbeScheduled = false;
     private volatile boolean rowerMode = false;
     private volatile boolean rowerSpmUnsupported = false;
     private volatile boolean rowerSplitUnsupported = false;
@@ -134,7 +133,8 @@ public class GrpcTreadmillService {
     private volatile double currentSpeed = 0.0;
     private volatile double currentIncline = 0.0;
     private volatile double currentResistance = 0.0;
-    private volatile int x24ErgResistanceLimit = 0;
+    private int x24ErgResistanceLimit;
+    private volatile ManagedChannel x24ConsoleChannel;
     private volatile double currentWatts = 0.0;
     private volatile double currentCadence = 0.0;
     private volatile double currentRpm = 0.0;
@@ -329,7 +329,8 @@ public class GrpcTreadmillService {
                 ResistanceRequest request = ResistanceRequest.newBuilder().setResistance(newResistance).build();
                 WorkoutResult result = stubWithHeaders.setResistance(request);
 
-                QLog.d(TAG, String.format("Set resistance to %.0f level", newResistance) + " result=" + result);
+                String message = String.format("Set resistance to %.0f level", newResistance);
+                QLog.d(TAG, relative ? message : message + " result=" + result);
                 
             } catch (Exception e) {
                 QLog.e(TAG, "Failed to set resistance", e);
@@ -476,9 +477,8 @@ public class GrpcTreadmillService {
 
     private void initializeGrpcConnection() throws Exception {
         bikeMode = false;
-        bikeConsoleInfoAttempts = 0;
-        bikeConsoleInfoRead = false;
-        x24ErgResistanceLimit = 0;
+        bikeConsoleProbeScheduled = false;
+        x24ConsoleChannel = null;
         rowerSpmUnsupported = false;
         rowerSplitUnsupported = false;
         paceServiceUnsupported = false;
@@ -711,8 +711,11 @@ public class GrpcTreadmillService {
                 QLog.d(TAG, "Resistance gRPC call took: " + (resistanceCallTime - resistanceInterceptorTime) + "ms");
                 
                 currentResistance = resistanceResponse.getLastResistance();
-                if (bikeMode && !bikeConsoleInfoRead && bikeConsoleInfoAttempts < MAX_BIKE_CONSOLE_INFO_ATTEMPTS) {
-                    readBikeConsoleInfo();
+                if (bikeMode && !bikeConsoleProbeScheduled) {
+                    bikeConsoleProbeScheduled = true;
+                    ManagedChannel probeChannel = channel;
+                    // Model discovery must not delay metrics or resistance writes.
+                    workoutStateExecutor.execute(() -> readBikeConsoleInfo(probeChannel));
                 }
                 
                 if (metricsListener != null) {
@@ -1052,28 +1055,37 @@ public class GrpcTreadmillService {
         startMetricsUpdates();
     }
 
-    private void readBikeConsoleInfo() {
-        ++bikeConsoleInfoAttempts;
-        try {
-            ConsoleInfo info = ConsoleServiceGrpc.newBlockingStub(channel)
-                    .withInterceptors(MetadataUtils.newAttachHeadersInterceptor(createHeaders()))
-                    .withDeadlineAfter(1, TimeUnit.SECONDS).getConsole(Empty.getDefaultInstance());
-            bikeConsoleInfoRead = true;
-            if (info.getModelNumber() == 2425 && info.getMachineType() == ConsoleType.SPIN_BIKE
-                    && "EBNT02425".equalsIgnoreCase(info.getName()) && info.getCanSetResistance()) {
-                double limit = info.getMaxResistance();
-                // Some consoles omit the resistance range. Retain the driver's
-                // existing upper limit in that case, without using the gear range.
-                x24ErgResistanceLimit = limit >= 13 && limit <= 24 ? (int) limit : 20;
-                QLog.i(TAG, "X24 Gen 7 ERG calibration selected, resistance limit=" + x24ErgResistanceLimit);
+    private void readBikeConsoleInfo(ManagedChannel probeChannel) {
+        ConsoleServiceGrpc.ConsoleServiceBlockingStub console = ConsoleServiceGrpc.newBlockingStub(probeChannel)
+                .withInterceptors(MetadataUtils.newAttachHeadersInterceptor(createHeaders()));
+        for (int attempt = 1; attempt <= MAX_BIKE_CONSOLE_INFO_ATTEMPTS && channel == probeChannel; ++attempt) {
+            try {
+                ConsoleInfo info = console.withDeadlineAfter(1, TimeUnit.SECONDS).getConsole(Empty.getDefaultInstance());
+                if (info.getModelNumber() == 2425 && info.getMachineType() == ConsoleType.SPIN_BIKE
+                        && "EBNT02425".equalsIgnoreCase(info.getName()) && info.getCanSetResistance()) {
+                    double limit = info.getMaxResistance();
+                    // Some consoles omit the resistance range. Retain the driver's
+                    // existing upper limit in that case, without using the gear range.
+                    x24ErgResistanceLimit = limit >= 13 && limit <= 24 ? (int) limit : 20;
+                    x24ConsoleChannel = probeChannel;
+                    QLog.i(TAG, "X24 Gen 7 ERG calibration selected, resistance limit=" + x24ErgResistanceLimit);
+                }
+                return;
+            } catch (Exception e) {
+                if (attempt == MAX_BIKE_CONSOLE_INFO_ATTEMPTS) {
+                    QLog.w(TAG, "Could not read bike console model for ERG calibration", e);
+                }
             }
-        } catch (Exception e) {
-            QLog.w(TAG, "Could not read bike console model for ERG calibration", e);
         }
     }
 
     public static int getX24ErgResistanceLimit() {
-        return instance != null ? instance.x24ErgResistanceLimit : 0;
+        GrpcTreadmillService service = instance;
+        if (service == null) {
+            return 0;
+        }
+        ManagedChannel consoleChannel = service.x24ConsoleChannel;
+        return consoleChannel != null && consoleChannel == service.channel ? service.x24ErgResistanceLimit : 0;
     }
     
     public static void stopMetricsUpdates() {

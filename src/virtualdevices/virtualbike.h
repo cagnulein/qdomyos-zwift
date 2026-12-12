@@ -51,7 +51,7 @@ class virtualbike : public virtualdevice {
     double currentGear();
 
     // FTMS BLE, DIRCON and the iOS bridge: in ERG with no app frame for 2 s the bike's last target is re-sent
-    static bool resendLastTargetPower(qint64 lastFrame, qint64 now, bool ergMode, int targetPower);
+    static bool resendLastTargetPower(qint64 lastFrame, qint64 now, bool ergMode);
 
     // Used by bikeProvider() on bikes that support the T.Power release (issue 5316). latestFrame is the app's latest
     // control point command since the previous tick (empty if none), from Swift's getLatestFTMSMessage(): it goes

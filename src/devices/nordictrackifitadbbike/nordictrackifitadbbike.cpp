@@ -12,7 +12,6 @@
 #include <QScopedValueRollback>
 #include <QThread>
 #include <chrono>
-#include <limits>
 #include <math.h>
 
 #ifdef Q_OS_ANDROID
@@ -883,40 +882,12 @@ void nordictrackifitadbbike::changeInclinationRequested(double grade, double per
 bool nordictrackifitadbbike::connected() { return true; }
 
 resistance_t nordictrackifitadbbike::resistanceFromPowerRequest(uint16_t power) {
+    // actually it's using inclination for the s22i
     qDebug() << QStringLiteral("resistanceFromPowerRequest") << Cadence.value();
 
     if (Cadence.value() == 0)
         return 0;
 
-    // NordicTrack bikes without native ERG support already contribute their
-    // measured cadence, wattage and resistance to bluetoothdevice::_ergTable.
-    // Prefer that learned table when it contains data so target-power commands
-    // use the actual bike curve. This changes only ERG target selection; the
-    // simulation-grade/inclination path remains unchanged.
-    const uint16_t learnedMaxResistance = _ergTable.getMaxResistance();
-    if (learnedMaxResistance > 1) {
-        const uint16_t tableLimit = qMin<uint16_t>(learnedMaxResistance, max_resistance);
-        resistance_t learnedResistance = 1;
-        double smallestDifference = std::numeric_limits<double>::max();
-
-        // The X24 has discrete resistance steps. Pick the step whose learned
-        // wattage is closest to the request instead of always choosing the
-        // lower side of a bracket.
-        for (resistance_t resistance = 1; resistance <= tableLimit; ++resistance) {
-            const double estimatedWatts = _ergTable.estimateWattage(Cadence.value(), resistance);
-            const double difference = std::abs(estimatedWatts - power);
-            if (difference < smallestDifference) {
-                smallestDifference = difference;
-                learnedResistance = resistance;
-            }
-        }
-
-        qDebug() << QStringLiteral("resistanceFromPowerRequest learned ERG table")
-                 << learnedResistance << power << Cadence.value() << smallestDifference;
-        return learnedResistance;
-    }
-
-    // Fall back to the historical S22i curve until enough learned data exists.
     for (resistance_t i = 0; i < max_resistance; i++) {
         if (wattsFromResistance(i, Cadence.value()) <= power && wattsFromResistance(i + 1, Cadence.value()) >= power) {
             qDebug() << QStringLiteral("resistanceFromPowerRequest") << wattsFromResistance(i, Cadence.value())
@@ -1204,11 +1175,12 @@ double nordictrackifitadbbike::getGrpcHeartRate() {
 void nordictrackifitadbbike::setGrpcResistance(double resistance) {
 #ifdef Q_OS_ANDROID
     if (grpcInitialized) {
+        const bool absolute = getX24ErgResistanceLimit() > 0;
         QAndroidJniObject::callStaticMethod<void>(
             "org/cagnulen/qdomyoszwift/GrpcTreadmillService",
-            "setResistance",
+            absolute ? "setResistance" : "adjustResistance",
             "(D)V",
-            resistance
+            absolute ? resistance : resistance - Resistance.value()
         );
         emit debug(QString("Set gRPC resistance to: %1").arg(resistance));
     }
@@ -1259,7 +1231,7 @@ void nordictrackifitadbbike::disableGrpcWatts() {
 }
 
 void nordictrackifitadbbike::clearAppTargetPower() {
-    if (!grpcInitialized || (RequestedPower.value() <= 0 && !hasActiveWattsTarget)) {
+    if (getX24ErgResistanceLimit() <= 0) {
         return;
     }
 
@@ -1275,23 +1247,17 @@ void nordictrackifitadbbike::clearAppTargetPower() {
 }
 
 void nordictrackifitadbbike::changePower(int32_t power) {
-    // Keep the base power bookkeeping, but do not let its generic force-resistance
-    // path compete with the continuous gRPC controller.
 #ifdef Q_OS_ANDROID
-    const bool continuousErg = grpcInitialized && power > 0 &&
-        (getX24ErgResistanceLimit() > 0 || _ergTable.getMaxResistance() > 1);
-    {
-        QScopedValueRollback<bool> hardwareErg(ergModeSupported, ergModeSupported || continuousErg);
-        bike::changePower(power);
-    }
-#else
-    bike::changePower(power);
-#endif
-
-    // GlassOS' ConstantWatts service only selects resistance when the target is
-    // sent, so cadence changes otherwise leave resistance fixed.
-#ifdef Q_OS_ANDROID
-    if (continuousErg) {
+    if (getX24ErgResistanceLimit() > 0) {
+        if (power <= 0) {
+            clearAppTargetPower();
+            return;
+        }
+        // Keep the target bookkeeping without queueing generic resistance.
+        {
+            QScopedValueRollback<bool> hardwareErg(ergModeSupported, true);
+            bike::changePower(power);
+        }
         if (hasActiveWattsTarget) {
             disableGrpcWatts();
         }
@@ -1305,17 +1271,16 @@ void nordictrackifitadbbike::changePower(int32_t power) {
             ergResistanceAttempts = 0;
             emit debug(QString("changePower: Armed continuous ERG control for %1W").arg(power));
         }
-    } else if (grpcInitialized && power > 0) {
-        lastErgTargetPower = 0;
-        ergResistanceAttempts = 0;
+        return;
+    }
+#endif
+
+    bike::changePower(power);
+#ifdef Q_OS_ANDROID
+    if (grpcInitialized && power > 0) {
         setGrpcWatts(static_cast<double>(power));
         emit debug(QString("changePower: Set power to %1W via gRPC").arg(power));
     } else {
-        if (grpcInitialized && hasActiveWattsTarget) {
-            disableGrpcWatts();
-        }
-        lastErgTargetPower = 0;
-        ergResistanceAttempts = 0;
         emit debug(QString("changePower: Power request %1W (gRPC not available or power <= 0)").arg(power));
     }
 #else
@@ -1325,11 +1290,12 @@ void nordictrackifitadbbike::changePower(int32_t power) {
 
 int nordictrackifitadbbike::getX24ErgResistanceLimit() const {
 #ifdef Q_OS_ANDROID
-    return QAndroidJniObject::callStaticMethod<jint>(
-        "org/cagnulen/qdomyoszwift/GrpcTreadmillService", "getX24ErgResistanceLimit", "()I");
-#else
-    return 0;
+    if (grpcInitialized) {
+        return QAndroidJniObject::callStaticMethod<jint>(
+            "org/cagnulen/qdomyoszwift/GrpcTreadmillService", "getX24ErgResistanceLimit", "()I");
+    }
 #endif
+    return 0;
 }
 
 void nordictrackifitadbbike::updateContinuousErg(const QDateTime &now) {
@@ -1340,15 +1306,11 @@ void nordictrackifitadbbike::updateContinuousErg(const QDateTime &now) {
         return;
     }
 
-    const int x24Limit = getX24ErgResistanceLimit();
-    const bool x24 = x24Limit > 0;
-    const int resistanceLimit = x24 ? x24Limit : qMin<int>(max_resistance, _ergTable.getMaxResistance());
-    if (resistanceLimit <= 1) {
-        lastErgTargetPower = 0;
-        ergResistanceAttempts = 0;
+    const int resistanceLimit = getX24ErgResistanceLimit();
+    if (resistanceLimit <= 0) {
         return;
     }
-    if (x24 && hasActiveWattsTarget) {
+    if (hasActiveWattsTarget) {
         // A target received before console identification used native watts.
         // Release it before the continuous controller can send resistance.
         disableGrpcWatts();
@@ -1365,11 +1327,10 @@ void nordictrackifitadbbike::updateContinuousErg(const QDateTime &now) {
         ergResistanceAttempts = 0;
     }
 
-    if (x24 && Resistance.value() < 1) {
+    if (Resistance.value() < 1) {
         return;
     }
-    const int reportedResistance = qRound(Resistance.value());
-    const int currentResistance = x24 ? reportedResistance : qBound(1, reportedResistance, resistanceLimit);
+    const int currentResistance = qRound(Resistance.value());
     if (currentResistance != lastErgMeasuredResistance) {
         lastErgMeasuredResistance = currentResistance;
         ergResistanceAttempts = 0;
@@ -1388,15 +1349,13 @@ void nordictrackifitadbbike::updateContinuousErg(const QDateTime &now) {
     int desiredResistance = currentResistance;
     // The X24 curve is a starting estimate at level incline. Outside the
     // measured cadence or incline, keep regulating from actual wattage.
-    const int x24Estimate = x24 && std::abs(Inclination.value()) < 0.1
+    const int x24Estimate = std::abs(Inclination.value()) < 0.1
         ? x24ergcurve::closestResistance(cadence, targetPower) : 0;
     const int curveResistance = x24Estimate > 0 ? x24Estimate : currentResistance;
     if (measuredPower < targetPower - upperDeadband) {
-        desiredResistance = qMax<int>(
-            x24 ? curveResistance : resistanceFromPowerRequest(targetPower), currentResistance + 1);
+        desiredResistance = qMax(curveResistance, currentResistance + 1);
     } else if (measuredPower > targetPower + lowerDeadband) {
-        desiredResistance = qMin<int>(
-            x24 ? curveResistance : resistanceFromPowerRequest(targetPower), currentResistance - 1);
+        desiredResistance = qMin(curveResistance, currentResistance - 1);
     } else {
         lastErgAdjustment = now;
         emit debug(QString("continuous ERG: target %1W, measured %2W within deadband at resistance %3")
@@ -1406,8 +1365,7 @@ void nordictrackifitadbbike::updateContinuousErg(const QDateTime &now) {
 
     // If native controls selected a higher level, retain the actual reading
     // for step sizing, and only reduce load in response to measured power.
-    desiredResistance = qBound(1, desiredResistance,
-                               x24 ? qMax(resistanceLimit, currentResistance) : resistanceLimit);
+    desiredResistance = qBound(1, desiredResistance, qMax(resistanceLimit, currentResistance));
 
     // Avoid sudden load changes while still allowing cadence-based feed-forward.
     int nextResistance = qBound(

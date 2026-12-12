@@ -1936,8 +1936,8 @@ void virtualbike::reconnect() {
 #endif
 }
 
-bool virtualbike::resendLastTargetPower(qint64 lastFrame, qint64 now, bool ergMode, int targetPower) {
-    return targetPower > 0 && lastFrame > 0 && now > lastFrame + 2000 && ergMode;
+bool virtualbike::resendLastTargetPower(qint64 lastFrame, qint64 now, bool ergMode) {
+    return lastFrame > 0 && now > lastFrame + 2000 && ergMode;
 }
 
 void virtualbike::applyIosAppCommands(CharacteristicWriteProcessor2AD9 *writeP, bike *device,
@@ -1949,10 +1949,9 @@ void virtualbike::applyIosAppCommands(CharacteristicWriteProcessor2AD9 *writeP, 
     }
     QSettings settings;
     const bool ergMode = settings.value(QZSettings::zwift_erg, QZSettings::default_zwift_erg).toBool();
-    const int targetPower = device->lastRequestedPower().value();
-    if (resendLastTargetPower(lastFrame, now, ergMode, targetPower)) {
+    if (resendLastTargetPower(lastFrame, now, ergMode)) {
         qDebug() << QStringLiteral("zwift is not sending the power anymore, let's continue with the last value");
-        writeP->changePower(targetPower);
+        writeP->changePower(device->lastRequestedPower().value());
     }
 }
 
@@ -2061,10 +2060,9 @@ void virtualbike::bikeProvider() {
              << (qint64)(whenLastFTMSFrameReceived() + ((qint64)2000)) << erg_mode;
     // zwift with the last update, seems to sending power request only when it actually wants to change it
     // so i need to keep this on to the bike
-    const int targetPower = Bike->deviceType() == BIKE ? static_cast<bike *>(Bike)->lastRequestedPower().value() : 0;
-    if (resendLastTargetPower(whenLastFTMSFrameReceived(), QDateTime::currentMSecsSinceEpoch(), erg_mode, targetPower)) {
+    if (resendLastTargetPower(whenLastFTMSFrameReceived(), QDateTime::currentMSecsSinceEpoch(), erg_mode)) {
         qDebug() << QStringLiteral("zwift is not sending the power anymore, let's continue with the last value");
-        writeP2AD9->changePower(targetPower);
+        writeP2AD9->changePower(((bike *)Bike)->lastRequestedPower().value());
     }
 
     if (leController->state() != QLowEnergyController::ConnectedState) {

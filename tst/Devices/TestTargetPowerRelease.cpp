@@ -159,8 +159,6 @@ TEST_F(TargetPowerReleaseTest, GradeClearsErgWithoutSendingZeroPower) {
     EXPECT_EQ(device.rawResistance(), referenceResistance(kGrade5));
 
     const qint64 lastFrame = 100000;
-    // Even if the setting is re-enabled, there is no target to resend.
-    settings.qsettings.setValue(QZSettings::zwift_erg, true);
     iosTick("", "", lastFrame, lastFrame + 3000);
     EXPECT_EQ(device.powerCommands, 1);
 
@@ -180,6 +178,25 @@ TEST_F(TargetPowerReleaseTest, StopAndDisconnectClearErgWithoutSendingZeroPower)
     write(kPower150);
     device.forgetAppCommand();
     EXPECT_DOUBLE_EQ(device.lastRequestedPower().value(), 0);
+    EXPECT_EQ(device.powerCommands, 2);
+}
+
+TEST_F(TargetPowerReleaseTest, StopAndDisconnectKeepErgOnOtherBikes) {
+    write(kPower200);
+    write("0802"); // FTMS stop
+    EXPECT_DOUBLE_EQ(device.lastRequestedPower().value(), 200);
+
+    device.forgetAppCommand();
+    EXPECT_DOUBLE_EQ(device.lastRequestedPower().value(), 200);
+    EXPECT_EQ(device.powerCommands, 1);
+}
+
+TEST_F(TargetPowerReleaseTest, OtherBikesStillReplayZeroWattTargets) {
+    write("050000"); // FTMS target power 0 W
+    ASSERT_TRUE(ergMode());
+
+    const qint64 lastFrame = 100000;
+    iosTick("", "", lastFrame, lastFrame + 3000);
     EXPECT_EQ(device.powerCommands, 2);
 }
 
