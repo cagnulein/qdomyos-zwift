@@ -104,6 +104,10 @@ To create intervals that follow resistance levels instead of a watt target, open
 
 The **Open GPX** menu and GPX/map support are present in QZ's current UI and README. A treadmill user explicitly confirmed that an externally created GPX route loaded and displayed correctly on the map during a workout.
 
+**Can the treadmill follow the GPX elevation automatically?** Yes, if QZ can control the machine's physical incline. Leave automatic control enabled (the locked state of the main-screen control); unlocking it for manual adjustment disables automatic incline requests. Use a GPX file containing elevation data, start a QZ session and test a route with an uphill section at a comfortable walking speed. Set the minimum incline to 0% if the machine cannot decline. QZ averages the upcoming route gradient over approximately 100 metres and applies the configured inclination filter and treadmill limits.
+
+A ProForm Sport 7.0 support log showed the incline dropping from 1% to 0% at the start of a downhill route. A short test that ends before the first uphill section may therefore show little or no incline increase even though GPX processing is working. The uphill retest in this particular case was still pending. Keep the treadmill's physical stop control accessible.
+
 ## Why does my treadmill not stop automatically when a QZ interval program finishes?
 
 By default, QZ **does not send an automatic Stop command** when the training program reaches its end. The program can finish its intervals without displaying an obvious completion message or stopping the treadmill motor. **Use the treadmill's physical controls when needed and press Stop in QZ** to finish and save the workout.
