@@ -37,6 +37,15 @@
 class ftmsrower : public rower {
     Q_OBJECT
   public:
+
+    FtmsRowerResistanceCapabilities ftmsResistanceCapabilities() const override {
+        const bool manualRower = bluetoothDevice.name().trimmed().startsWith(QStringLiteral("MRK-R26-"), Qt::CaseInsensitive);
+        // A manual-resistance MRK-R26 has no motor-control path; PM5 is excluded.
+        // The existing one-byte physical command limits other FTMS rowers to 25.
+        return {!PM5, !PM5 && !manualRower && !noWriteResistance &&
+                          gattFTMSService && gattWriteCharControlPointId.isValid(),
+                1, manualRower ? 18 : 25, 1};
+    }
     ftmsrower(bool noWriteResistance, bool noHeartService);
     bool connected() override;
     void clearStats() override;
