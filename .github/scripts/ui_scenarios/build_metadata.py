@@ -13,6 +13,7 @@ def cases(fixtures):
 def prepare(ui, modern):
     ui.configure(
         "[General]\nskipLocationServicesDialog=true\napp_language=en\n"
+        "applewatch_fakedevice=true\nbluetooth_lastdevice_name=Fake\n"
         f"ui_modern={'true' if modern else 'false'}\nui_modern_new_install_checked=true\n"
     )
 
@@ -30,6 +31,7 @@ def footer(ui):
 
 def run(ui, modern):
     ui.tap(lambda text: text in ("◄", "Main menu"), "main menu")
+    wait_for(lambda: ui.node_point(lambda text: text.startswith("Profile: ")), "open drawer")
     width, height = map(int, ui.size.split("x"))
     for _ in range(8):
         version, details = footer(ui)
@@ -49,7 +51,7 @@ def run(ui, modern):
 
     (ui.out / f"{ui.variant}-version.json").write_text(json.dumps({"version": version, "details": details}))
     ui.shot("version-footer")
-    shell("input", "keyevent", "KEYCODE_BACK")
+    shell("input", "tap", width * 95 // 100, height // 2)
     wait_for(lambda: not footer(ui)[0], "drawer closed")
 
 
