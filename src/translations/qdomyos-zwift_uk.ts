@@ -4755,8 +4755,12 @@ Do you want to do it now?</source>
         <translation>Strava</translation>
     </message>
     <message>
-        <source>Do you want to upload the workout to Strava?</source>
-        <translation>Вивантажити тренування в Strava?</translation>
+        <source>Upload workout?</source>
+        <translation>Завантажити тренування?</translation>
+    </message>
+    <message>
+        <source>Upload</source>
+        <translation>Завантажити</translation>
     </message>
     <message>
         <source>Garmin Workout Planned</source>
@@ -8226,8 +8230,12 @@ Please enter it below:</source>
         <translation>Strava</translation>
     </message>
     <message>
-        <source>Strava Upload:</source>
-        <translation>Вивантаження в Strava:</translation>
+        <source>Workout Upload:</source>
+        <translation>Завантаження тренувань:</translation>
+    </message>
+    <message>
+        <source>Request lets you choose where to upload each workout. Disabled only turns off Strava uploads.</source>
+        <translation>Під час підтвердження можна вибрати сервіси для кожного тренування. Вимкнення стосується лише Strava.</translation>
     </message>
     <message>
         <source>Always</source>

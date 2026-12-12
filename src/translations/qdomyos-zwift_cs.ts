@@ -4743,8 +4743,12 @@ Restartovat nyní?</translation>
         <translation>Strava</translation>
     </message>
     <message>
-        <source>Do you want to upload the workout to Strava?</source>
-        <translation>Nahrát trénink do Stravy?</translation>
+        <source>Upload workout?</source>
+        <translation>Nahrát trénink?</translation>
+    </message>
+    <message>
+        <source>Upload</source>
+        <translation>Nahrát</translation>
     </message>
     <message>
         <source>Garmin Workout Planned</source>
@@ -7773,8 +7777,12 @@ Zadejte ho níže:</translation>
         <translation>Strava</translation>
     </message>
     <message>
-        <source>Strava Upload:</source>
-        <translation>Nahrávání do Stravy:</translation>
+        <source>Workout Upload:</source>
+        <translation>Nahrávání tréninků:</translation>
+    </message>
+    <message>
+        <source>Request lets you choose where to upload each workout. Disabled only turns off Strava uploads.</source>
+        <translation>Při potvrzení si u každého tréninku zvolíte cílové služby. Vypnutí se týká pouze služby Strava.</translation>
     </message>
     <message>
         <source>Suffix activity:</source>

@@ -4771,8 +4771,12 @@ Do you want to do it now?</source>
         <translation>Strava</translation>
     </message>
     <message>
-        <source>Do you want to upload the workout to Strava?</source>
-        <translation>是否要将训练记录上传到 Strava？</translation>
+        <source>Upload workout?</source>
+        <translation>上传训练记录？</translation>
+    </message>
+    <message>
+        <source>Upload</source>
+        <translation>上传</translation>
     </message>
     <message>
         <source>Garmin Workout Planned</source>
@@ -8122,8 +8126,12 @@ Please enter it below:</source>
         <translation>Strava</translation>
     </message>
     <message>
-        <source>Strava Upload:</source>
-        <translation>Strava 上传:</translation>
+        <source>Workout Upload:</source>
+        <translation>训练上传:</translation>
+    </message>
+    <message>
+        <source>Request lets you choose where to upload each workout. Disabled only turns off Strava uploads.</source>
+        <translation>开启询问后，每次训练都可选择上传目标。禁用仅对 Strava 生效。</translation>
     </message>
     <message>
         <source>Always</source>

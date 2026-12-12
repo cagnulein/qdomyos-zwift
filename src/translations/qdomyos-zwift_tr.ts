@@ -4743,8 +4743,12 @@ Do you want to do it now?</source>
         <translation>Strava</translation>
     </message>
     <message>
-        <source>Do you want to upload the workout to Strava?</source>
-        <translation>Antrenman Strava&apos;ya yüklensin mi?</translation>
+        <source>Upload workout?</source>
+        <translation>Antrenman yüklensin mi?</translation>
+    </message>
+    <message>
+        <source>Upload</source>
+        <translation>Yükle</translation>
     </message>
     <message>
         <source>Garmin Workout Planned</source>
@@ -7773,8 +7777,12 @@ Kodu aşağıya girin:</translation>
         <translation>Strava</translation>
     </message>
     <message>
-        <source>Strava Upload:</source>
-        <translation>Strava&apos;ya yükleme:</translation>
+        <source>Workout Upload:</source>
+        <translation>Antrenman yükleme:</translation>
+    </message>
+    <message>
+        <source>Request lets you choose where to upload each workout. Disabled only turns off Strava uploads.</source>
+        <translation>Onay istendiğinde her antrenman için hedefleri seçebilirsiniz. Devre dışı bırakma yalnızca Strava için geçerlidir.</translation>
     </message>
     <message>
         <source>Suffix activity:</source>
