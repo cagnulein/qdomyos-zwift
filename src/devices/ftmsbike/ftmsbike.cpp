@@ -619,6 +619,12 @@ uint16_t ftmsbike::wattsFromResistance(double resistance) {
 
 
 void ftmsbike::changePower(int32_t power) {
+    if (toputureFitShowMode && autoResistance() && power > 0 && lastRequestedPower().value() <= 0) {
+        toputureFitShowControl.cancel();
+        toputureFitShowBaseValid = false;
+        requestResistance = -1;
+        requestInclination = -100;
+    }
     if (domyosKnobEnabled() && power > 0 && lastRequestedPower().value() <= 0) {
         lastPhysicalGearAutomaticBaseValid = false;
         desiredPhysicalResistance = -1;
@@ -633,6 +639,17 @@ void ftmsbike::changePower(int32_t power) {
         return;
     }
     bike::changePower(power);
+}
+
+bool ftmsbike::usesToputureFitShowForDevice(const QString &deviceName, bool optionEnabled) {
+    if (!optionEnabled)
+        return false;
+    const QString name = deviceName.trimmed().toUpper();
+    return name == QStringLiteral("TOPUTURE TEB5") || name == QStringLiteral("TOPUTURE TBE5") ||
+           name.startsWith(QStringLiteral("TOPUTURE TEB5-")) ||
+           name.startsWith(QStringLiteral("TOPUTURE TBE5-")) ||
+           name.startsWith(QStringLiteral("TOPUTURE TEB5 ")) ||
+           name.startsWith(QStringLiteral("TOPUTURE TBE5 "));
 }
 
 bool ftmsbike::usesSlopePowerForDevice(const QString &deviceName) {
@@ -694,7 +711,9 @@ bool ftmsbike::applyGearModifier() const {
 }
 
 bool ftmsbike::replayResistanceOnGearChange() const {
-    return !domyosKnobEnabled();
+    // The Toputure branch replays its saved (possibly negative) raw grade
+    // level in update(), including raw -1 which is the base-class sentinel.
+    return !toputureFitShowMode && !domyosKnobEnabled();
 }
 
 void ftmsbike::changeResistanceFromApp(resistance_t resistance) {
@@ -724,11 +743,14 @@ void ftmsbike::changeResistanceFromApp(resistance_t resistance) {
 
 void ftmsbike::changeResistance(resistance_t resistance) {
     if (toputureFitShowMode) {
-        // -1 is the base class's no-request sentinel. Keep a real level
-        // request valid even when downhill plus virtual gears goes below 1.
-        bike::changeResistance(qMax<resistance_t>(1, resistance));
-        if (autoResistance())
-            requestResistance = ToputureFitShow::clampLevel(qRound(requestResistance));
+        // Preserve the shared grade/gear calculation, clamping only the final
+        // motor target. Raw -1 is a legitimate downhill base in this mode.
+        bike::changeResistance(resistance);
+        if (autoResistance()) {
+            toputureFitShowBase = resistance;
+            toputureFitShowBaseValid = true;
+            requestResistance = ToputureFitShow::clampLevel(requestResistance);
+        }
         return;
     }
     bike::changeResistance(resistance);
@@ -805,7 +827,7 @@ void ftmsbike::observeDomyosPhysicalResistance(resistance_t nativeLevel, const Q
 void ftmsbike::forceResistance(resistance_t requestResistance) {
     if (toputureFitShowMode) {
         if (autoResistance() && toputureFitShowSubscribed && toputureFitShowClock.isValid()) {
-            const int level = ToputureFitShow::clampLevel(qRound(requestResistance));
+            const int level = ToputureFitShow::clampLevel(requestResistance);
             if (!toputureFitShowControl.request(level, toputureFitShowClock.elapsed()))
                 emit debug(QStringLiteral("Toputure FitShow: ignoring target until fresh status arrives"));
         }
@@ -1117,6 +1139,11 @@ void ftmsbike::update() {
             cancelToputureFitShowRequests();
 
         const bool gearChanged = !R200_nativeGearObserved && lastGearValue != gears();
+        if (toputureFitShowMode && gearChanged && lastGearValue != -1 &&
+            autoResistance() && requestResistance == -1 && toputureFitShowBaseValid &&
+            lastRequestedPower().value() <= 0) {
+            changeResistance(toputureFitShowBase);
+        }
         const bool physicalGearOption = settings.value(QZSettings::gears_from_bike,
                                                        QZSettings::default_gears_from_bike).toBool();
         const bool domyosKnob = domyosPhysicalResistanceGearsEnabled(bluetoothDevice.name(), physicalGearOption);
@@ -1536,6 +1563,7 @@ void ftmsbike::update() {
 
 void ftmsbike::cancelToputureFitShowRequests() {
     toputureFitShowControl.cancel();
+    toputureFitShowBaseValid = false;
     requestResistance = -1;
     requestInclination = -100;
     requestPower = -1;
@@ -2123,7 +2151,8 @@ void ftmsbike::processCharacteristic(const QBluetoothUuid &uuid, const QByteArra
                 emit debug(QStringLiteral("Current Watt (SPORT01 formula - R%1 x%2): %3")
                     .arg(resistance_level).arg(k[resistance_level - 1]).arg(m_watt.value()));
             } else if (TOPUTURE_TEB5 && settings.value(QZSettings::toputure_teb1, QZSettings::default_toputure_teb1).toBool()) {
-                applyToputureTEB5Watt();
+                if (!toputureFitShowMode || !externalPowerSensorEnabled)
+                    applyToputureTEB5Watt();
             } else if (MRK_S26C) {
                 m_watt = Cadence.value() * (Resistance.value() * 1.16);
                 emit debug(QStringLiteral("Current Watt (MRK-S26C formula): ") + QString::number(m_watt.value()));
@@ -2836,6 +2865,13 @@ void ftmsbike::stateChanged(QLowEnergyService::ServiceState state) {
 
             qDebug() << s->serviceUuid() << QStringLiteral("connected!");
 
+            // Mirror the captured FitShow client: subscribe to proprietary
+            // status and HR only. Do not start a parallel FTMS session.
+            if (toputureFitShowMode &&
+                s->serviceUuid() != QBluetoothUuid((quint16)0xfff0) &&
+                s->serviceUuid() != QBluetoothUuid((quint16)0x180d))
+                continue;
+
             if (ICSE) {
                 QBluetoothUuid ftmsService((quint16)0x1826);
                 QBluetoothUuid CSCService((quint16)0x1816);
@@ -3498,8 +3534,9 @@ void ftmsbike::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                   device.name().toUpper().startsWith("TOPUTURE TEB5")) {
             qDebug() << QStringLiteral("TOPUTURE TEB5 found");
             TOPUTURE_TEB5 = true;
-            toputureFitShowMode = settings.value(QZSettings::toputure_teb5_fitshow,
-                                                QZSettings::default_toputure_teb5_fitshow).toBool();
+            toputureFitShowMode = usesToputureFitShowForDevice(device.name(),
+                settings.value(QZSettings::toputure_teb5_fitshow,
+                               QZSettings::default_toputure_teb5_fitshow).toBool());
             if (toputureFitShowMode) {
                 resistance_lvl_mode = true;
                 resetToputureFitShow();
