@@ -1,0 +1,62 @@
+"""Check the version footer in the real classic and modern Android drawers."""
+from datetime import datetime
+import json
+
+from android_ui_test import bounds_coordinates, shell, wait_for
+
+
+def cases(fixtures):
+    yield "classic", False
+    yield "modern", True
+
+
+def prepare(ui, modern):
+    ui.configure(
+        "[General]\nskipLocationServicesDialog=true\napp_language=en\n"
+        f"ui_modern={'true' if modern else 'false'}\nui_modern_new_install_checked=true\n"
+    )
+
+
+def footer(ui):
+    labels = set()
+    for node in ui.tree().iter("node"):
+        bounds = bounds_coordinates(node.get("bounds", ""))
+        if len(bounds) == 4 and bounds[2] > bounds[0] and bounds[3] > bounds[1]:
+            labels.update((node.get("text", ""), node.get("content-desc", "")))
+    version = next((label for label in sorted(labels) if label.startswith("version ")), "")
+    details = next((label for label in sorted(labels) if label.startswith("Build ") and label.endswith(" UTC")), "")
+    return version, details
+
+
+def run(ui, modern):
+    ui.tap(lambda text: text in ("◄", "Main menu"), "main menu")
+    width, height = map(int, ui.size.split("x"))
+    for _ in range(8):
+        version, details = footer(ui)
+        if version and (details or ui.variant == "before"):
+            break
+        shell("input", "swipe", width // 3, height * 8 // 10, width // 3, height // 4, 500)
+    else:
+        raise AssertionError(f"Could not find the version footer: {version!r}, {details!r}")
+
+    if ui.variant == "after":
+        provenance = json.loads((ui.out.parent / "builds.json").read_text())
+        commit, timestamp = details.removeprefix("Build ").removesuffix(" UTC").split(" · ")
+        assert commit == provenance["after"]["checkout_sha"][:12], details
+        datetime.strptime(timestamp, "%Y-%m-%d %H:%M:%S")
+    else:
+        assert not details, details
+
+    (ui.out / f"{ui.variant}-version.json").write_text(json.dumps({"version": version, "details": details}))
+    ui.shot("version-footer")
+    shell("input", "keyevent", "KEYCODE_BACK")
+    wait_for(lambda: not footer(ui)[0], "drawer closed")
+
+
+def compare(root):
+    for look in ("classic", "modern"):
+        before, after = [
+            json.loads((root / look / f"{variant}-version.json").read_text())
+            for variant in ("before", "after")
+        ]
+        assert before["version"] == after["version"], (look, before, after)
