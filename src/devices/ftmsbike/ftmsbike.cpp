@@ -113,7 +113,12 @@ bool ftmsbike::isBodycoreOlun(const QString &deviceName) {
 
 bool ftmsbike::parseBodycoreOlunResistance(const QString &deviceName, const QByteArray &packet,
                                           resistance_t *resistance) {
-    return isBodycoreOlun(deviceName) && parseFsIb50Resistance(packet, resistance);
+    resistance_t level = 0;
+    if (!resistance || !isBodycoreOlun(deviceName) ||
+        !parseFsIb50Resistance(packet, &level) || level < 1)
+        return false;
+    *resistance = level;
+    return true;
 }
 
 bool ftmsbike::fsIb50ResistanceGearDelta(resistance_t previousResistance, resistance_t currentResistance,
@@ -3404,6 +3409,8 @@ void ftmsbike::deviceDiscovered(const QBluetoothDeviceInfo &device) {
         } else if (isBodycoreOlun(device.name())) {
             qDebug() << QStringLiteral("Bodycore Olun found - using FFF1 resistance and FTMS level control");
             max_resistance = 32;
+            // Avoid an unsolicited resistance write from the initial gear baseline.
+            lastGearValue = gears();
             resistance_lvl_mode = true;
             // Native target power is not established by the available logs.
             // Use the existing software ERG path until hardware testing confirms support.
