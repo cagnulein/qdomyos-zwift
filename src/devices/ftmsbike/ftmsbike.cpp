@@ -1135,8 +1135,13 @@ void ftmsbike::update() {
             }
         }
 
-        if (toputureFitShowMode && (!autoResistance() || requestStop != -1))
-            cancelToputureFitShowRequests();
+        if (toputureFitShowMode) {
+            const bool appConnected = virtualBike && virtualBike->ftmsDeviceConnected();
+            if (!autoResistance() || requestStop != -1 ||
+                (toputureFitShowAppConnected && !appConnected))
+                cancelToputureFitShowRequests();
+            toputureFitShowAppConnected = appConnected;
+        }
 
         const bool gearChanged = !R200_nativeGearObserved && lastGearValue != gears();
         if (toputureFitShowMode && gearChanged && lastGearValue != -1 &&
@@ -1584,6 +1589,7 @@ void ftmsbike::resetToputureFitShow() {
     toputureFitShowWrite = QLowEnergyCharacteristic();
     toputureFitShowNotify = QLowEnergyCharacteristic();
     toputureFitShowStatusSeen = false;
+    toputureFitShowAppConnected = false;
 }
 
 void ftmsbike::updateToputureFitShow() {
