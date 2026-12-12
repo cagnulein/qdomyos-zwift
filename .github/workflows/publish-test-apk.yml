@@ -1,0 +1,223 @@
+name: Publish test APK
+
+# Puts the APK from a finished CI run on a GitHub pre-release, so a tester can
+# install it from a direct link: no GitHub sign-in, no ZIP to extract.
+#
+# Run it from the Actions tab: enter the ID of the CI run that built the APK
+# (the number in the run URL; main.yml, or build-sportstech-f75-apk.yml for a
+# manual F75 build), pick the APK and enter the issue or PR number. The direct
+# link is shown in the run summary. Publishing again for the same issue and APK
+# replaces the file, so the link stays the same.
+#
+# Once a week the pre-releases of closed issues and PRs are deleted, unless an
+# APK was uploaded to them in the last 7 days.
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: CI run ID (the number in the run URL)
+        type: string
+        required: true
+      artifact:
+        description: APK to publish
+        type: choice
+        required: true
+        default: fdroid-android-trial
+        options:
+          - fdroid-android-trial
+          - nordictrack-treadmill-android-trial
+          - nordictrack-bike-android-trial
+          - nordictrack-rower-android-trial
+          - fitpro-treadmill-android-trial
+          - fitpro-bike-android-trial
+          - fitpro-elliptical-android-trial
+          - fitpro-rower-android-trial
+          - peloton-bike-android-trial
+          - peloton-bike-plus-android-trial
+          - sportstech-f75-android-debug
+      issue:
+        description: Issue or PR number the test build is for
+        type: number
+        required: true
+  schedule:
+    - cron: '0 3 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: github.event_name == 'workflow_dispatch' && github.actor == 'cagnulein'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Check the inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+          ISSUE: ${{ inputs.issue }}
+        run: |
+          set -euo pipefail
+          case "$RUN_ID" in
+            ''|*[!0-9]*)
+              echo "::error::The run ID must be a number, for example 47779732259."
+              exit 1 ;;
+          esac
+          case "$ISSUE" in
+            ''|*[!0-9]*)
+              echo "::error::The issue number must be a whole number, for example 6068."
+              exit 1 ;;
+          esac
+          if ! gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE" > /dev/null; then
+            echo "::error::#$ISSUE was not found in $GITHUB_REPOSITORY."
+            exit 1
+          fi
+
+      - name: Download the APK from the CI run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+          ARTIFACT: ${{ inputs.artifact }}
+        run: |
+          set -euo pipefail
+          if ! gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name "$ARTIFACT" --dir apk; then
+            echo "::error::Run $RUN_ID was not found, has no artifact '$ARTIFACT', or the artifact has expired. The Artifacts section of the run page lists what it built."
+            exit 1
+          fi
+          count=$(find apk -type f -name '*.apk' | wc -l)
+          if [ "$count" -ne 1 ]; then
+            echo "::error::Expected one APK in '$ARTIFACT', found $count."
+            exit 1
+          fi
+
+      - name: Check the APK signature
+        id: signature
+        run: |
+          set -euo pipefail
+          apk=$(find apk -type f -name '*.apk')
+          signer=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)
+          if ! "$signer" verify --verbose --print-certs "$apk" > signer.txt; then
+            cat signer.txt
+            echo "::error::$apk does not pass apksigner verify, Android will not install it."
+            exit 1
+          fi
+          grep -F 'certificate SHA-256 digest' signer.txt
+          # Certificate of the CI signing key: main.yml re-signs android-debug.apk
+          # (the nightly releases) and, since PR 6179, the NordicTrack APKs with
+          # it. The FitPro, Peloton and Sportstech F75 APKs, and NordicTrack APKs
+          # built before PR 6179, keep the debug key of the runner, new in every
+          # build.
+          if grep -qF 'certificate SHA-256 digest: 154add7415a9d7635aa38c109939c8d08ee6ed7fdf0027b84bf7fcb0c8e50262' signer.txt; then
+            echo "other_key=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::This APK is not signed with the key of the nightly android-debug.apk, so it does not install over an installed QZ: the tester has to uninstall QZ first. The release notes say so."
+            echo "other_key=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish the pre-release
+        id: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+          ISSUE: ${{ inputs.issue }}
+          OTHER_KEY: ${{ steps.signature.outputs.other_key }}
+        run: |
+          set -euo pipefail
+          apk=$(find apk -type f -name '*.apk')
+          name=$(basename "$apk")
+          tag="test-$ISSUE"
+          url="https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/$name"
+          run_url="https://github.com/$GITHUB_REPOSITORY/actions/runs/$RUN_ID"
+          sum=$(sha256sum "$apk" | cut -d ' ' -f 1)
+          notes="Test APK for #$ISSUE. This is not a regular release: a newer upload of the same APK replaces the file, and the weekly cleanup deletes the release once #$ISSUE is closed and no APK has been uploaded to it for 7 days.
+
+          Last upload: $url
+          Built by CI run $run_url. SHA-256: $sum"
+          backup="export your settings in QZ Settings with the down-arrow button, keep the .qzs file outside QZ, then uninstall QZ, install this APK and import the .qzs file with the up-arrow button in QZ Settings."
+          if [ "$OTHER_KEY" = "true" ]; then
+            install="This APK is signed with a key of its own, so Android will not install it over an installed QZ: $backup"
+          else
+            install="Android installs this APK as an update over QZ from the nightly android-debug.apk. Over a newer QZ or QZ with another signature (for example from Google Play) it does not: $backup"
+          fi
+          notes="$notes
+
+          $install
+
+          The source code archives below are not the code of this build: see the CI run for it."
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --notes "$notes"
+          else
+            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --prerelease --latest=false \
+              --title "Test build for #$ISSUE" --notes "$notes"
+          fi
+          gh release upload "$tag" "$apk" --repo "$GITHUB_REPOSITORY" --clobber
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+          {
+            echo "### Test APK for #$ISSUE"
+            echo
+            echo "Direct link: $url"
+            echo
+            echo "- CI run: $run_url"
+            echo "- SHA-256: $sum"
+            if [ "$OTHER_KEY" = "true" ]; then
+              echo "- Not signed with the key of the nightly android-debug.apk: the tester has to uninstall QZ first."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Check the direct link without signing in
+        env:
+          URL: ${{ steps.publish.outputs.url }}
+        run: |
+          set -euo pipefail
+          curl --fail --location --silent --show-error --retry 4 --retry-all-errors \
+            --range 0-0 --output /dev/null "$URL"
+
+  cleanup:
+    if: github.event_name == 'schedule' && github.repository == 'cagnulein/qdomyos-zwift'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: read
+    steps:
+      - name: Delete test pre-releases of closed issues
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # An APK uploaded in the last 7 days is kept even if its issue is
+          # closed, so a test build posted in a closed issue keeps its link.
+          cutoff=$(date -u -d '7 days ago' +%Y-%m-%dT%H:%M:%SZ)
+          gh release list --repo "$GITHUB_REPOSITORY" --limit 1000 --json tagName,isPrerelease \
+            --jq '.[] | select(.isPrerelease) | .tagName' |
+          while read -r tag; do
+            case "$tag" in
+              test-*) ;;
+              *) continue ;;
+            esac
+            number="${tag#test-}"
+            case "$number" in
+              ''|*[!0-9]*) continue ;;
+            esac
+            if ! state=$(gh api "repos/$GITHUB_REPOSITORY/issues/$number" --jq .state); then
+              echo "::warning::Could not read #$number, keeping $tag."
+              continue
+            fi
+            if [ "$state" = "closed" ]; then
+              if ! last=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets \
+                --jq '[.assets[].createdAt] | max // ""'); then
+                echo "::warning::Could not read the files of $tag, keeping it."
+                continue
+              fi
+              if [[ "$last" > "$cutoff" ]]; then
+                echo "Keeping $tag: #$number is closed, but an APK was uploaded at $last"
+                continue
+              fi
+              echo "Deleting $tag: #$number is closed"
+              gh release delete "$tag" --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes ||
+                echo "::warning::Could not delete $tag."
+            fi
+          done
