@@ -3095,9 +3095,9 @@ import AndroidStatusBar 1.0
             property bool proform_treadmill_generic: false
             property bool fitshow_bike_question: true
             property bool fitshow_rower_question: true
-            property bool life_fitness_se3hd_bike: false
             property int floating_width_v2: 370
             property int floating_height_v2: 210
+            property bool life_fitness_se3hd_bike: false
 
         }
 
