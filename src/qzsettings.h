@@ -1010,6 +1010,9 @@ class QZSettings {
     static const QString toputure_teb1;
     static constexpr bool default_toputure_teb1 = false;
 
+    static const QString toputure_teb5_fitshow;
+    static constexpr bool default_toputure_teb5_fitshow = false;
+
     /**
      * @brief Adjusts value in a metric object that's configured specifically for measuring SPEED.
      */
