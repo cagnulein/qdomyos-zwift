@@ -2570,6 +2570,61 @@ Deseja atualizar as configurações do QZ?</translation>
         <translation>MARCHA +</translation>
     </message>
     <message>
+        <source>No connection to QZ</source>
+        <extracomment>Status chip over the metrics of the floating window opened in a web browser: the page has lost its connection to QZ (for example, QZ was closed), so the numbers shown are not live.</extracomment>
+        <translation>Sem conexão com o QZ</translation>
+    </message>
+    <message>
+        <source>%1+ / %1-: larger or smaller tiles</source>
+        <extracomment>Second line of the tooltip of the full screen button of the floating window opened in a web browser on a computer: the keys that zoom the page, so more or fewer tiles fit. %1 is the key Ctrl (or the Command key symbol on a Mac); keep %1+ and %1- as they are.</extracomment>
+        <translation>%1+ / %1-: blocos maiores ou menores</translation>
+    </message>
+    <message>
+        <source>Layout</source>
+        <extracomment>Name of the button and of the menu that choose how the floating window opened in a web browser lays out the metrics (tiles, compact rows or the original table); the tooltip of the button adds the current one: &quot;Layout: Tiles&quot;.</extracomment>
+        <translation>Disposição</translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: the page picks tiles or compact rows by itself, by the size of the window.</extracomment>
+        <translation>Automático</translation>
+    </message>
+    <message>
+        <source>Tiles or compact rows by the size of the window</source>
+        <extracomment>Second line of the Auto item of the Layout menu of the floating window in a web browser.</extracomment>
+        <translation>Blocos ou linhas compactas conforme o tamanho da janela</translation>
+    </message>
+    <message>
+        <source>Tiles</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: each metric in a large card, as on the main screen of the app.</extracomment>
+        <translation>Blocos</translation>
+    </message>
+    <message>
+        <source>Large tiles, as the main screen of QZ</source>
+        <extracomment>Second line of the Tiles item of the Layout menu of the floating window in a web browser.</extracomment>
+        <translation>Blocos grandes, como no ecrã principal do QZ</translation>
+    </message>
+    <message>
+        <source>Compact</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: one line per metric, in the colours of the app.</extracomment>
+        <translation>Compacto</translation>
+    </message>
+    <message>
+        <source>One line per metric, as dense as Classic</source>
+        <extracomment>Second line of the Compact item of the Layout menu of the floating window in a web browser; Classic is the name of the next item.</extracomment>
+        <translation>Uma linha por métrica, tão denso como o Clássico</translation>
+    </message>
+    <message>
+        <source>Classic</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: the original table of the page, as before the modern look.</extracomment>
+        <translation>Clássico</translation>
+    </message>
+    <message>
+        <source>The original table</source>
+        <extracomment>Second line of the Classic item of the Layout menu of the floating window in a web browser.</extracomment>
+        <translation>A tabela original</translation>
+    </message>
+    <message>
         <source>Select metrics to display</source>
         <translation>Selecione as métricas a exibir</translation>
     </message>
@@ -3517,6 +3572,18 @@ Isso pode levar alguns instantes na primeira inicialização.</translation>
     <message>
         <source>Speed (%1/h)</source>
         <translation>Velocidade (%1/h)</translation>
+    </message>
+    <message>
+        <source>Resize window</source>
+        <translation>Redimensionar janela</translation>
+    </message>
+    <message>
+        <source>Larger window</source>
+        <translation>Aumentar janela</translation>
+    </message>
+    <message>
+        <source>Smaller window</source>
+        <translation>Diminuir janela</translation>
     </message>
     <message>
         <source>Inclination (%)</source>
@@ -6284,7 +6351,7 @@ Permitir que o QZ altere esse valor?
     </message>
     <message>
         <source>Android Only: width of the floating window.</source>
-        <translation>Apenas Android: largura da janela flutuante.</translation>
+        <translation type="vanished">Apenas Android: largura da janela flutuante.</translation>
     </message>
     <message>
         <source>Floating Window Height:</source>
@@ -6292,7 +6359,7 @@ Permitir que o QZ altere esse valor?
     </message>
     <message>
         <source>Android Only: height of the floating window.</source>
-        <translation>Apenas Android: altura da janela flutuante.</translation>
+        <translation type="vanished">Apenas Android: altura da janela flutuante.</translation>
     </message>
     <message>
         <source>Floating Window % Transparency:</source>
@@ -8679,6 +8746,14 @@ Padrão: A = -0.96, B = 1.33</translation>
         <translation>Redefinir seção</translation>
     </message>
     <message>
+        <source>Android Only: width of the floating window in dp (density-independent pixels). Default is 370.</source>
+        <translation>Apenas Android: largura da janela flutuante em dp (pixels independentes de densidade). O padrão é 370.</translation>
+    </message>
+    <message>
+        <source>Android Only: height of the floating window in dp (density-independent pixels). Default is 210.</source>
+        <translation>Apenas Android: altura da janela flutuante em dp (pixels independentes de densidade). O padrão é 210.</translation>
+    </message>
+    <message>
         <source>Manual</source>
         <translation>Manual</translation>
     </message>
@@ -9067,8 +9142,20 @@ Padrão: A = -0.96, B = 1.33</translation>
         <translation>Dispositivo simulado</translation>
     </message>
     <message>
+        <source>Fake Device (Bike)</source>
+        <translation>Dispositivo simulado (bicicleta)</translation>
+    </message>
+    <message>
         <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>Simula a conexão do QZ a uma bicicleta. Quando ativado, o QZ calcula kcal com base na frequência cardíaca. Use, por exemplo, para: ○ Registrar dados de aulas Peloton sem equipamento conectado, como aulas de força ou ioga. ○ Organizar os blocos no painel do QZ sem conectar o equipamento. ○ Usar o aplicativo QZ para Apple Watch sem conectar o equipamento.</translation>
+    </message>
+    <message>
+        <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>Para pedalar, ligue o bloco Potência Alvo em Opções de Blocos e toque em + no bloco Potência alvo (W) da tela principal.</translation>
+    </message>
+    <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>Se o treino estiver em pausa ou parado, toque primeiro em Iniciar.</translation>
     </message>
     <message>
         <source>Fake Treadmill</source>
@@ -9077,6 +9164,10 @@ Padrão: A = -0.96, B = 1.33</translation>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a treadmill.</source>
         <translation>Igual ao dispositivo simulado, mas simula uma esteira em vez de uma bicicleta.</translation>
+    </message>
+    <message>
+        <source>To move, press + on the Speed tile on the main screen.</source>
+        <translation>Para se mover, toque em + no bloco Velocidade da tela principal.</translation>
     </message>
     <message>
         <source>Use Apple Watch Cadence for Fake Treadmill Speed</source>
@@ -9095,12 +9186,20 @@ Padrão: A = -0.96, B = 1.33</translation>
         <translation>Igual ao dispositivo simulado, mas simula um elíptico em vez de uma bicicleta.</translation>
     </message>
     <message>
+        <source>It does not move by itself.</source>
+        <translation>Ele não se move sozinho.</translation>
+    </message>
+    <message>
         <source>Fake Rower</source>
         <translation>Remo simulado</translation>
     </message>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a rower.</source>
         <translation>Igual ao dispositivo simulado, mas simula um remo em vez de uma bicicleta.</translation>
+    </message>
+    <message>
+        <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>Para remar, ligue o bloco Potência Alvo em Opções de Blocos e toque em + no bloco Potência alvo (W) da tela principal.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>

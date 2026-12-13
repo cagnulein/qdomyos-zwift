@@ -2566,6 +2566,61 @@ Szeretné frissíteni a QZ beállításait?</translation>
         <translation>FOKOZAT +</translation>
     </message>
     <message>
+        <source>No connection to QZ</source>
+        <extracomment>Status chip over the metrics of the floating window opened in a web browser: the page has lost its connection to QZ (for example, QZ was closed), so the numbers shown are not live.</extracomment>
+        <translation>Nincs kapcsolat a QZ-vel</translation>
+    </message>
+    <message>
+        <source>%1+ / %1-: larger or smaller tiles</source>
+        <extracomment>Second line of the tooltip of the full screen button of the floating window opened in a web browser on a computer: the keys that zoom the page, so more or fewer tiles fit. %1 is the key Ctrl (or the Command key symbol on a Mac); keep %1+ and %1- as they are.</extracomment>
+        <translation>%1+ / %1-: nagyobb vagy kisebb csempék</translation>
+    </message>
+    <message>
+        <source>Layout</source>
+        <extracomment>Name of the button and of the menu that choose how the floating window opened in a web browser lays out the metrics (tiles, compact rows or the original table); the tooltip of the button adds the current one: &quot;Layout: Tiles&quot;.</extracomment>
+        <translation>Elrendezés</translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: the page picks tiles or compact rows by itself, by the size of the window.</extracomment>
+        <translation>Automatikus</translation>
+    </message>
+    <message>
+        <source>Tiles or compact rows by the size of the window</source>
+        <extracomment>Second line of the Auto item of the Layout menu of the floating window in a web browser.</extracomment>
+        <translation>Csempék vagy tömör sorok az ablak méretétől függően</translation>
+    </message>
+    <message>
+        <source>Tiles</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: each metric in a large card, as on the main screen of the app.</extracomment>
+        <translation>Csempék</translation>
+    </message>
+    <message>
+        <source>Large tiles, as the main screen of QZ</source>
+        <extracomment>Second line of the Tiles item of the Layout menu of the floating window in a web browser.</extracomment>
+        <translation>Nagy csempék, mint a QZ főképernyőjén</translation>
+    </message>
+    <message>
+        <source>Compact</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: one line per metric, in the colours of the app.</extracomment>
+        <translation>Tömör</translation>
+    </message>
+    <message>
+        <source>One line per metric, as dense as Classic</source>
+        <extracomment>Second line of the Compact item of the Layout menu of the floating window in a web browser; Classic is the name of the next item.</extracomment>
+        <translation>Mérésenként egy sor, olyan sűrűn, mint a Klasszikus</translation>
+    </message>
+    <message>
+        <source>Classic</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: the original table of the page, as before the modern look.</extracomment>
+        <translation>Klasszikus</translation>
+    </message>
+    <message>
+        <source>The original table</source>
+        <extracomment>Second line of the Classic item of the Layout menu of the floating window in a web browser.</extracomment>
+        <translation>Az eredeti táblázat</translation>
+    </message>
+    <message>
         <source>Select metrics to display</source>
         <translation>Válassza ki a megjelenítendő mérőszámokat</translation>
     </message>
@@ -3501,6 +3556,18 @@ Az első indításkor ez eltarthat néhány pillanatig.</translation>
     <message>
         <source>Speed (%1/h)</source>
         <translation>Sebesség(%1/h)</translation>
+    </message>
+    <message>
+        <source>Resize window</source>
+        <translation>Ablak átméretezése</translation>
+    </message>
+    <message>
+        <source>Larger window</source>
+        <translation>Ablak nagyítása</translation>
+    </message>
+    <message>
+        <source>Smaller window</source>
+        <translation>Ablak kicsinyítése</translation>
     </message>
     <message>
         <source>Inclination (%)</source>
@@ -6496,7 +6563,7 @@ Engedélyezi, hogy a QZ módosítsa ezt az értéket?
     </message>
     <message>
         <source>Android Only: width of the floating window.</source>
-        <translation>Csak Android: a lebegő ablak szélessége</translation>
+        <translation type="vanished">Csak Android: a lebegő ablak szélessége</translation>
     </message>
     <message>
         <source>Floating Window Height:</source>
@@ -6504,7 +6571,7 @@ Engedélyezi, hogy a QZ módosítsa ezt az értéket?
     </message>
     <message>
         <source>Android Only: height of the floating window.</source>
-        <translation>Csak Android: a lebegő ablak magassága</translation>
+        <translation type="vanished">Csak Android: a lebegő ablak magassága</translation>
     </message>
     <message>
         <source>Floating Window % Transparency:</source>
@@ -7694,6 +7761,14 @@ Please enter it below:</source>
         <translation>Hozzáadja a virtuális címkét a Strava-tevékenységhez.</translation>
     </message>
     <message>
+        <source>Android Only: width of the floating window in dp (density-independent pixels). Default is 370.</source>
+        <translation>Csak Android: a lebegő ablak szélessége dp-ben (sűrűségfüggetlen képpont). Alapértelmezett: 370.</translation>
+    </message>
+    <message>
+        <source>Android Only: height of the floating window in dp (density-independent pixels). Default is 210.</source>
+        <translation>Csak Android: a lebegő ablak magassága dp-ben (sűrűségfüggetlen képpont). Alapértelmezett: 210.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation>Strava-címke futópadhoz</translation>
     </message>
@@ -8438,8 +8513,20 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
         <translation>Szimulált eszköz</translation>
     </message>
     <message>
+        <source>Fake Device (Bike)</source>
+        <translation>Szimulált eszköz (kerékpár)</translation>
+    </message>
+    <message>
         <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>Azt szimulálja, hogy a QZ egy kerékpárhoz csatlakozik. Ha be van kapcsolva, a QZ a pulzus alapján számítja a kalóriát. Mikor hasznos ez a beállítás: ○ Ha Peloton-órák adatait szeretné rögzíteni edzőgép nélküli óráknál (pl. erősítő edzésnél vagy jógánál). ○ Ha a csempéket szeretné elrendezni a QZ irányítópultján anélkül, hogy csatlakozna az edzőgéphez. ○ Ha a QZ Apple Watch alkalmazást szeretné használni anélkül, hogy csatlakozna az edzőgéphez.</translation>
+    </message>
+    <message>
+        <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>A tekeréshez kapcsolja be a Célteljesítmény csempét a Csempék beállításaiban, majd nyomja meg a + gombot a főképernyő Céltelj.(W) csempéjén.</translation>
+    </message>
+    <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>Ha az edzés szüneteltetve van vagy leállt, előbb nyomja meg az Indítás gombot.</translation>
     </message>
     <message>
         <source>Fake Treadmill</source>
@@ -8448,6 +8535,10 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a treadmill.</source>
         <translation>Ugyanaz, mint a Szimulált eszköz, de kerékpár helyett futópadot szimulál.</translation>
+    </message>
+    <message>
+        <source>To move, press + on the Speed tile on the main screen.</source>
+        <translation>Az elinduláshoz nyomja meg a + gombot a főképernyő Sebesség csempéjén.</translation>
     </message>
     <message>
         <source>Use Apple Watch Cadence for Fake Treadmill Speed</source>
@@ -8466,12 +8557,20 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
         <translation>Ugyanaz, mint a Szimulált eszköz, de kerékpár helyett elliptikus trénert szimulál.</translation>
     </message>
     <message>
+        <source>It does not move by itself.</source>
+        <translation>Magától nem mozog.</translation>
+    </message>
+    <message>
         <source>Fake Rower</source>
         <translation>Szimulált evezőgép</translation>
     </message>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a rower.</source>
         <translation>Ugyanaz, mint a Szimulált eszköz, de kerékpár helyett evezőgépet szimulál.</translation>
+    </message>
+    <message>
+        <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>Az evezéshez kapcsolja be a Célteljesítmény csempét a Csempék beállításaiban, majd nyomja meg a + gombot a főképernyő Céltelj.(W) csempéjén.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>

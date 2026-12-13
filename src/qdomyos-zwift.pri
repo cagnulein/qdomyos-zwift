@@ -33,6 +33,18 @@ ios: {
 
 CONFIG += c++17 console app_bundle optimize_full ltcg
 
+# Embed the checkout and UTC time when qmake configures the build.
+QZ_BUILD_COMMIT = $$system(git -C $$system_quote($$PWD) rev-parse --short=12 HEAD 2>$$QMAKE_SYSTEM_NULL_DEVICE)
+equals(QMAKE_HOST.os, Windows) {
+    QZ_BUILD_UTC = $$system(powershell -NoProfile -Command $$system_quote("[DateTime]::UtcNow.ToString('yyyy-MM-dd HH:mm:ss')"))
+} else {
+    QZ_BUILD_UTC = $$system(date -u $$system_quote("+%Y-%m-%d %H:%M:%S"))
+}
+QZ_BUILD_INFO = "$${LITERAL_HASH}define QZ_BUILD_COMMIT \"$${QZ_BUILD_COMMIT}\""
+QZ_BUILD_INFO += "$${LITERAL_HASH}define QZ_BUILD_UTC \"$${QZ_BUILD_UTC}\""
+!write_file($$OUT_PWD/qz_build_info.h, QZ_BUILD_INFO): error(Cannot write qz_build_info.h)
+INCLUDEPATH += $$OUT_PWD
+
 CONFIG += qmltypes
 
 #win32: CONFIG += webengine
@@ -1095,6 +1107,7 @@ DISTFILES += \
 	android/gradlew.bat \
    android/res/layout/floating_layout.xml \
 	android/res/values/libs.xml \
+	android/res/values/ids.xml \
 	android/res/drawable/ic_launcher_background.xml \
 	android/res/drawable/ic_launcher_foreground.xml \
 	android/res/drawable/ic_launcher_monochrome.xml \

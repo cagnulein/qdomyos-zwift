@@ -95,3 +95,11 @@ If **QZ is the bridge to your Wahoo KICKR** and changing QZ's virtual gears unex
 4. Start a short ERG interval, shift QZ's virtual gears and check whether the ERG target/effort remains stable.
 
 **Confirmed workaround:** A rider found that gear changes interfered with ERG mode while the KICKR was also paired directly as a power sensor in MyWhoosh. After removing that separate power-sensor pairing, the rider explicitly confirmed that gear changes no longer affected ERG mode. This does not establish that duplicate pairing is the cause of every ERG issue.
+
+## QZ reads my Domyos bike correctly, but MyWhoosh cannot discover its virtual bike or receives no data. What else can I check?
+
+On an Android setup with QZ already receiving live watts and cadence, keep the physical bike connection unchanged. Verify that **Virtual Device**, **Virtual Device Bluetooth**, and the appropriate **MyWhoosh Compatibility** option are enabled, then restart QZ.
+
+If available in your installed build, check **Settings > Heart Rate Options > Heart Rate service outside FTMS**. In a confirmed OnePlus Nord 2T / Domyos support case, the virtual trainer became visible after a separate Bluetooth scan, but MyWhoosh still showed no data. The rider then enabled this heart-rate-service option and confirmed that MyWhoosh worked apart from heart rate. This sequence does not isolate a universal cause; the option's availability and behavior vary by platform and build. Current QZ help text also notes Android-version restrictions on this setting.
+
+When heart rate is the only missing metric, try pairing the physical heart-rate sensor directly to MyWhoosh rather than relying on the same virtual trainer connection for both power and heart rate. That separate pairing was suggested but not yet confirmed in this case.

@@ -2582,6 +2582,61 @@ Aktualizovat nastavení QZ?</translation>
         <translation>PŘEVOD +</translation>
     </message>
     <message>
+        <source>No connection to QZ</source>
+        <extracomment>Status chip over the metrics of the floating window opened in a web browser: the page has lost its connection to QZ (for example, QZ was closed), so the numbers shown are not live.</extracomment>
+        <translation>Žádné spojení s QZ</translation>
+    </message>
+    <message>
+        <source>%1+ / %1-: larger or smaller tiles</source>
+        <extracomment>Second line of the tooltip of the full screen button of the floating window opened in a web browser on a computer: the keys that zoom the page, so more or fewer tiles fit. %1 is the key Ctrl (or the Command key symbol on a Mac); keep %1+ and %1- as they are.</extracomment>
+        <translation>%1+ / %1-: větší nebo menší dlaždice</translation>
+    </message>
+    <message>
+        <source>Layout</source>
+        <extracomment>Name of the button and of the menu that choose how the floating window opened in a web browser lays out the metrics (tiles, compact rows or the original table); the tooltip of the button adds the current one: &quot;Layout: Tiles&quot;.</extracomment>
+        <translation>Rozvržení</translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: the page picks tiles or compact rows by itself, by the size of the window.</extracomment>
+        <translation>Automaticky</translation>
+    </message>
+    <message>
+        <source>Tiles or compact rows by the size of the window</source>
+        <extracomment>Second line of the Auto item of the Layout menu of the floating window in a web browser.</extracomment>
+        <translation>Dlaždice nebo kompaktní řádky podle velikosti okna</translation>
+    </message>
+    <message>
+        <source>Tiles</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: each metric in a large card, as on the main screen of the app.</extracomment>
+        <translation>Dlaždice</translation>
+    </message>
+    <message>
+        <source>Large tiles, as the main screen of QZ</source>
+        <extracomment>Second line of the Tiles item of the Layout menu of the floating window in a web browser.</extracomment>
+        <translation>Velké dlaždice jako na hlavní obrazovce QZ</translation>
+    </message>
+    <message>
+        <source>Compact</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: one line per metric, in the colours of the app.</extracomment>
+        <translation>Kompaktní</translation>
+    </message>
+    <message>
+        <source>One line per metric, as dense as Classic</source>
+        <extracomment>Second line of the Compact item of the Layout menu of the floating window in a web browser; Classic is the name of the next item.</extracomment>
+        <translation>Jeden řádek na údaj, hustě jako Klasické</translation>
+    </message>
+    <message>
+        <source>Classic</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: the original table of the page, as before the modern look.</extracomment>
+        <translation>Klasické</translation>
+    </message>
+    <message>
+        <source>The original table</source>
+        <extracomment>Second line of the Classic item of the Layout menu of the floating window in a web browser.</extracomment>
+        <translation>Původní tabulka</translation>
+    </message>
+    <message>
         <source>Select metrics to display</source>
         <translation>Vyberte zobrazené údaje</translation>
     </message>
@@ -3517,6 +3572,18 @@ Při prvním spuštění to může chvíli trvat.</translation>
     <message>
         <source>Speed (%1/h)</source>
         <translation>Rychlost (%1/h)</translation>
+    </message>
+    <message>
+        <source>Resize window</source>
+        <translation>Změnit velikost okna</translation>
+    </message>
+    <message>
+        <source>Larger window</source>
+        <translation>Zvětšit okno</translation>
+    </message>
+    <message>
+        <source>Smaller window</source>
+        <translation>Zmenšit okno</translation>
     </message>
     <message>
         <source>Inclination (%)</source>
@@ -6536,7 +6603,7 @@ Povolit QZ tuto hodnotu měnit?
     </message>
     <message>
         <source>Android Only: width of the floating window.</source>
-        <translation>Jen Android: šířka plovoucího okna.</translation>
+        <translation type="vanished">Jen Android: šířka plovoucího okna.</translation>
     </message>
     <message>
         <source>Floating Window Height:</source>
@@ -6544,7 +6611,7 @@ Povolit QZ tuto hodnotu měnit?
     </message>
     <message>
         <source>Android Only: height of the floating window.</source>
-        <translation>Jen Android: výška plovoucího okna.</translation>
+        <translation type="vanished">Jen Android: výška plovoucího okna.</translation>
     </message>
     <message>
         <source>Floating Window % Transparency:</source>
@@ -7742,6 +7809,14 @@ Zadejte ho níže:</translation>
         <translation>Přidat k aktivitě Strava štítek virtuální aktivity</translation>
     </message>
     <message>
+        <source>Android Only: width of the floating window in dp (density-independent pixels). Default is 370.</source>
+        <translation>Jen Android: šířka plovoucího okna v dp (pixely nezávislé na hustotě). Výchozí: 370.</translation>
+    </message>
+    <message>
+        <source>Android Only: height of the floating window in dp (density-independent pixels). Default is 210.</source>
+        <translation>Jen Android: výška plovoucího okna v dp (pixely nezávislé na hustotě). Výchozí: 210.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation>Štítek běžeckého pásu Strava</translation>
     </message>
@@ -8486,8 +8561,20 @@ Výchozí: A = -0.96, B = 1.33</translation>
         <translation>Simulované zařízení</translation>
     </message>
     <message>
+        <source>Fake Device (Bike)</source>
+        <translation>Simulované zařízení (kolo)</translation>
+    </message>
+    <message>
         <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>Simuluje připojení QZ ke kolu. Po zapnutí QZ počítá kcal podle tepu. Kdy se to hodí: ○ K záznamu dat lekce Peloton, která nevyžaduje připojený trenažér (například posilování nebo jóga). ○ K rozmístění dlaždic na panelu QZ bez připojení trenažéru. ○ K používání aplikace QZ pro Apple Watch bez připojení trenažéru.</translation>
+    </message>
+    <message>
+        <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>Pro jízdu zapněte dlaždici Cílový výkon v Možnostech dlaždic a stiskněte + na dlaždici Cíl. výkon (W) na hlavní obrazovce.</translation>
+    </message>
+    <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>Pokud je trénink pozastavený nebo zastavený, nejprve stiskněte Start.</translation>
     </message>
     <message>
         <source>Fake Treadmill</source>
@@ -8496,6 +8583,10 @@ Výchozí: A = -0.96, B = 1.33</translation>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a treadmill.</source>
         <translation>Totéž co „Simulované zařízení“, ale místo kola simuluje běžecký pás.</translation>
+    </message>
+    <message>
+        <source>To move, press + on the Speed tile on the main screen.</source>
+        <translation>Pro pohyb stiskněte + na dlaždici Rychlost na hlavní obrazovce.</translation>
     </message>
     <message>
         <source>Use Apple Watch Cadence for Fake Treadmill Speed</source>
@@ -8514,12 +8605,20 @@ Výchozí: A = -0.96, B = 1.33</translation>
         <translation>Totéž co „Simulované zařízení“, ale místo kola simuluje eliptický trenažér.</translation>
     </message>
     <message>
+        <source>It does not move by itself.</source>
+        <translation>Samo se nepohybuje.</translation>
+    </message>
+    <message>
         <source>Fake Rower</source>
         <translation>Simulovaný veslovací trenažér</translation>
     </message>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a rower.</source>
         <translation>Totéž co „Simulované zařízení“, ale místo kola simuluje veslovací trenažér.</translation>
+    </message>
+    <message>
+        <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>Pro veslování zapněte dlaždici Cílový výkon v Možnostech dlaždic a stiskněte + na dlaždici Cíl. výkon (W) na hlavní obrazovce.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>

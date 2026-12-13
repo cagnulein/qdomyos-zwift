@@ -543,6 +543,10 @@ class homeform : public QObject {
 
     // Static for main.cpp, which calls it before the QML is loaded, so the window opens in the look written here
     static void startModernForNewInstall();
+    // Android: floating_width_v2/floating_height_v2 (dp) from the old floating_width/floating_height (pixels), once.
+    // Static for main.cpp, which calls it before the QML is loaded: the Settings of settings.qml would write the
+    // defaults of the new keys first
+    static void migrateFloatingSize();
     // The home page asks once, at its start: raises modernOfferRequested while the question is pending and the look
     // is classic (the home page starts once, at the start of QZ, before any workout). fromMenu: the entry of the classic side menu, which asks every time
     Q_INVOKABLE void requestModernOffer(bool fromMenu = false);
@@ -919,6 +923,14 @@ public:
     bool qzFolderRestorable() const { return m_qzFolderRestorable; }
     int folderRestoreDone() const { return m_folderRestoreDone; }
     int folderRestoreTotal() const { return m_folderRestoreTotal; }
+    // the Android floating window resized by its corner handle (queued from Java): its size in dp is saved, and
+    // the settings page, if open, takes it into its own Settings copy (floatingSizeSaved)
+    Q_INVOKABLE void saveFloatingSize(int widthDp, int heightDp) {
+        QSettings settings;
+        settings.setValue(QZSettings::floating_width_v2, widthDp);
+        settings.setValue(QZSettings::floating_height_v2, heightDp);
+        emit floatingSizeSaved(widthDp, heightDp);
+    }
     // from the restore thread of the Java side (queued); 0, 0 when the restore is over
     Q_INVOKABLE void setFolderRestoreProgress(int done, int total) {
         if (m_folderRestoreDone != done || m_folderRestoreTotal != total) {
@@ -1642,6 +1654,8 @@ public:
     void androidDocumentPicked(QString kind, QUrl localUrl);
     // setAppLanguage() applied a new language
     void appLanguageChanged();
+    // a chart page (ChartJsTest.qml, PreviewChart.qml) spread a chart over the page or put it back
+    void chartFullscreenChanged(bool fullscreen);
     // a new history database was started and the workouts of a previous install may be
     // hidden in the QZ folder: QML asks whether to look for them (importFitFolder())
     void historyRecoveryOfferRequested();
@@ -1694,6 +1708,8 @@ public:
     // The bar's answer saved in QSettings from here: a QML page open meanwhile (settings, wizard) holds its own
     // Settings copy of these keys, which does not read QSettings again, so it takes the new value from these
     void heartRateSensorChosenFromOffer(const QString &name);
+    // the same for the size of the floating window (saveFloatingSize), in dp
+    void floatingSizeSaved(int widthDp, int heightDp);
     void heartRateSensorOfferTurnedOff();
     void targetPowerReleaseVisibleChanged(bool value);
     void generalPopupVisibleChanged(bool value);

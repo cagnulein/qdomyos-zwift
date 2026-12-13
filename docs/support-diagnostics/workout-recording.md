@@ -5,21 +5,22 @@
 ### Provide first
 
 - QZ version, operating system, and machine model.
-- Whether QZ elapsed time and distance advanced during the activity.
+- Whether QZ elapsed time and distance advanced during the activity. If speed and elapsed time are plausible but QZ distance is zero, compare the treadmill's own distance and report **Direct Distance from Treadmill**, if present for the selected driver.
 - Whether the QZ Play and Stop buttons were used, or only the machine's physical controls.
 - Whether the session is missing from QZ history, the external service, or both.
-- Whether QZ remained in the foreground with the screen awake.
+- Whether QZ remained in the foreground with the screen awake. If the live distance at Stop is correct but the uploaded activity is truncated, report the final live distance/time, the local history distance/time and the receiving activity distance/time for the same workout. Note approximate times when QZ was backgrounded or the screen was locked.
 
 ### If still unclear
 
-- Run a short session, starting and stopping the workout inside QZ.
-- Check QZ history before testing external uploads.
+- Run a short session, starting and stopping the workout inside QZ. If a supported treadmill driver can integrate speed instead of using the console distance field, compare a short session with only Direct Distance from Treadmill disabled and QZ restarted. Check QZ's local distance before investigating Apple Health, Garmin or Strava.
+- Check QZ history before testing external uploads. If the local and receiving summaries differ, inspect the original QZ FIT (including backup if present), its record timestamps, elapsed time and final cumulative distance; compare the receiving-service export if available.
+- If the recording appears to stop during app switching on iOS, compare a short foreground session with a separately labeled session containing a deliberate app switch, using the same build and settings. Report the installed build and iOS Background Keep Alive state if available; use the [iOS FAQ](../faq/ios.md) for supported background-mode setup. Do not assume the background feature fixes recording merely because it supports a continuing virtual connection.
 - Provide a QZ debug log with the approximate start and stop times.
 
 ### Why it matters
 
 - Live telemetry is not proof that a workout was recorded and finalized.
-- Distinguishing local history from external upload failures isolates the affected step.
+- Distinguishing local history from external upload failures isolates the affected step. A reviewed treadmill report described a correct final live distance but only a fraction of that distance/time in the uploaded activity. App switching was suspected, but the original recording and controlled comparison were still required to establish the cause.
 
 ## Running cadence looks correct in QZ but is doubled in Garmin Connect
 
@@ -150,3 +151,40 @@
 - In a reviewed WalkingPad report, a test build subsequently restored the live count, but the completed workout summary and Garmin Connect display still needed investigation. This separates the live telemetry fix from session recording and downstream export.
 - QZ's FIT exporter (`src/qfit.cpp`) writes a positive final treadmill step count to the session's total-strides field. A decoded device value or live tile does not prove that the final FIT field was populated or that a receiving service will use it for its daily step total.
 - FIT cadence conversion and total-strides are separate export paths. A reviewed follow-up reported correct cadence but doubled activity steps. A subsequent test build containing the walking/running stride conversion was reported to correct the activity step count. Verify the specific build and export fields before proposing another cadence adjustment or assuming a sensor fault; the receiving platform's daily step counter remains a separate question.
+
+## A physical rower workout is saved or uploaded as cycling
+
+### Provide first
+
+- Exact rower model, Bluetooth name, QZ platform/build and whether QZ identifies the connected machine as a bike or rower.
+- Report which QZ tiles update during rowing (stroke rate, stroke count, distance, watts) and whether the activity is classified as cycling in QZ's history, Garmin Connect or another receiving service.
+- Screenshot the selected physical-device profile and the **Virtual Rower** option. State whether a separate training app receives data through QZ.
+
+### If still unclear
+
+- Record one short QZ-only rowing session. Provide its original FIT file and the matching local and receiving-service summaries. Compare the FIT session and lap sport/subsport fields before changing virtual pairing settings.
+- If the original FIT already identifies cycling and QZ uses a bike handler, collect a startup debug log showing the selected handler, connected services and a short rowing period. A scanner service list can help distinguish a shared bike/rower protocol from correct physical-device classification.
+- When testing a model-specific correction, verify the installed build, the indoor-rowing activity type and the plausibility of live stroke rate/distance separately.
+
+### Why it matters
+
+- QZ's FIT exporter selects sport based on the physical device type. Its Virtual Rower setting changes the profile exposed to receiving apps; enabling it does not itself reclassify the recorded physical activity.
+- In a reviewed rower case, QZ used a bike handler and recorded cycling even with Virtual Rower enabled. The handler and export type therefore need to be checked before investigating Garmin or changing the virtual profile. A corrective test build was supplied, but hardware confirmation was still pending.
+
+## Heart-rate zone timers carry over into a second workout
+
+### Provide first
+
+- QZ build/platform, fitness machine, heart-rate source and how each workout is started (QZ Start, physical controls or a detected class).
+- Describe the exact Stop-to-Start sequence for two consecutive sessions without restarting QZ. Record elapsed time, the individual HR-zone timers and other session counters immediately before Stop and after the second Start.
+- State whether the heart-rate source was disconnected and reconnected between sessions, and whether the incorrect totals appear in the live tiles, workout summary or both.
+
+### If still unclear
+
+- Capture one debug log spanning both sessions, with the time of each Stop/Start and the detected class prompts if applicable. Compare the second session's elapsed time and summed zone durations against the first and second workout summaries.
+- If a test build changes reset behavior, repeat the same two short sessions without altering heart-rate settings. Compare a QZ-only Start/Stop sequence separately if the failure depends on class detection.
+
+### Why it matters
+
+- Live heart-rate measurement and cumulative time in each zone are independent. Resetting elapsed time or other counters does not establish that zone accumulators reset.
+- A reviewed back-to-back cycling class report showed HR-zone durations continuing from the preceding activity while other tiles reset. The build in which it was noticed does not establish when the defect was introduced. A correction was supplied for testing, not yet validated in that report.

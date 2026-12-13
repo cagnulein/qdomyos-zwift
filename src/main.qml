@@ -197,6 +197,10 @@ ApplicationWindow {
     // raises its change on Save, "+", Load and Enter. The Settings copy below reads the store only once,
     // when it is made, so it kept the old name until a restart. rootItem comes after the window is made
     readonly property string currentProfileName: rootReady ? rootItem.profileName : settings.profile_name
+    // The same name for the drawer text: one line, with no spaces at the ends. A line break stored at the
+    // end of the name made the label two lines high, and the name sat half a line above the middle of the
+    // profile chip. The profiles page still compares with currentProfileName, the name as stored
+    readonly property string currentProfileLabel: currentProfileName.split("\r\n").join(" ").split("\r").join(" ").split("\n").join(" ").trim()
     // Sent by the settings page when a key of the home page copy changes (Home.qml)
     signal tileSettingChanged(string key, var value)
     // Sent by the home page each time it reads the state of the Bluetooth search (once a second): the
@@ -924,6 +928,15 @@ ApplicationWindow {
             close.accepted = false
             return
         }
+        // Home page with the tiles unlocked (the edit mode of the modern look): back leaves that
+        // mode as the lock button (Done) does, it does not offer to exit. The tile changes are
+        // already saved. Not in navigateBack: it is one page back and returns false when there is
+        // no page to go back to; the lock is a state of the home page, so it is checked here
+        if (window.lockTiles) {
+            close.accepted = false
+            toolButtonLockTiles.clicked()
+            return
+        }
         if (backToExitTimer.running) {
             return  // second press within the interval: let the app close
         }
@@ -1382,13 +1395,14 @@ ApplicationWindow {
             popupFolderRestore.visible = true
         }
         function onChangeOfdevice() {
-            window.equipmentConnected = window.ui.modern && rootItem.supportDeviceConnected()
+            window.equipmentConnected = rootItem.supportDeviceConnected()
         }
     }
 
-    // Modern look: equipment connected, for the header and the drawer, set by onChangeOfdevice
-    // above. Not rootItem.device: with no equipment its getter flips on every read to blink the
-    // Bluetooth icon of the home page, and one more binding reading it would stop the blinking
+    // Equipment connected, set by onChangeOfdevice above, for both looks: the header, the drawer
+    // and the Bluetooth card of the modern look, the Bluetooth label and the status line of the
+    // classic home page. Not rootItem.device: with no equipment its getter flips on every read to
+    // blink the Bluetooth icon of the home page, and one more binding reading it would stop the blinking
     property bool equipmentConnected: false
 
     // after a reinstall the training programs, GPX routes, settings files and profiles of the
@@ -1771,7 +1785,7 @@ ApplicationWindow {
         property real barShift: 0
         // A chart spread over the page shown (ChartJsTest, PreviewChart: chartFullscreen): the toolbar
         // is gone and the page takes its room as well. Bound to the current page, so a page left with
-        // a spread chart (or a title of it coming late) does not fold the toolbar of the next one
+        // a spread chart (or a message of it coming late) does not fold the toolbar of the next one
         readonly property bool folded: !!(stackView.currentItem && stackView.currentItem.chartFullscreen === true)
         // Moving the tiles keeps it shown: the lock button is on the toolbar. So does any other page
         // (the tile grid can still be gliding or snapping under it when one is opened); back on the
@@ -2478,6 +2492,11 @@ ApplicationWindow {
         rightPadding: window.ui.modern ? 0 : getRightPadding()
         Accessible.ignored: !drawer.opened
 
+        readonly property string buildDetails: qzBuildUtc.length
+            ? (qzBuildCommit.length ? qsTr("Build %1 · %2 UTC").arg(qzBuildCommit).arg(qzBuildUtc)
+                                    : qsTr("Build %1 UTC").arg(qzBuildUtc))
+            : qzBuildCommit
+
         // Classic look: the background of the style, untouched. Modern look: it is hidden (with
         // it its shadow) and the sheet below takes its place
         background.visible: !window.ui.modern
@@ -2515,7 +2534,7 @@ ApplicationWindow {
                 spacing: 3
 
                 ItemDelegate {
-                    text: qsTr("Profile: ") + currentProfileName
+                    text: qsTr("Profile: ") + currentProfileLabel
                     width: parent.width
                     onClicked: drawerAction("profile")
                 }
@@ -2648,6 +2667,17 @@ ApplicationWindow {
                     id: drawerVersion
                     text: "version 2.22.0"
                     width: parent.width
+                }
+
+                Label {
+                    visible: text.length > 0
+                    width: parent.width
+                    leftPadding: drawerVersion.leftPadding
+                    rightPadding: drawerVersion.rightPadding
+                    text: drawer.buildDetails
+                    textFormat: Text.PlainText
+                    wrapMode: Text.Wrap
+                    font.pixelSize: window.ui.fontPx(11)
                 }
 
                 ItemDelegate {
@@ -2853,7 +2883,7 @@ ApplicationWindow {
                             Label {
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: Math.min(implicitWidth, drawer.width - 110)
-                                text: qsTr("Profile: ") + currentProfileName
+                                text: qsTr("Profile: ") + currentProfileLabel
                                 font.pixelSize: window.ui.fontLabel
                                 font.weight: Font.Medium
                                 color: window.ui.textMain
@@ -2865,7 +2895,7 @@ ApplicationWindow {
                             anchors.fill: parent
                             onClicked: drawerAction("profile")
                             Accessible.role: Accessible.Button
-                            Accessible.name: qsTr("Profile: ") + currentProfileName
+                            Accessible.name: qsTr("Profile: ") + currentProfileLabel
                             Accessible.onPressAction: drawerAction("profile")
                         }
                     }
@@ -2958,6 +2988,19 @@ ApplicationWindow {
                     topPadding: 16
                     text: drawerVersion.text
                     font.pixelSize: window.ui.fontCaption
+                    color: window.ui.textMuted
+                }
+
+                Label {
+                    visible: text.length > 0
+                    width: parent.width
+                    leftPadding: 28
+                    rightPadding: 16
+                    topPadding: 3
+                    text: drawer.buildDetails
+                    textFormat: Text.PlainText
+                    wrapMode: Text.Wrap
+                    font.pixelSize: window.ui.fontPx(11)
                     color: window.ui.textMuted
                 }
             }

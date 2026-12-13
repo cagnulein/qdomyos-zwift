@@ -517,7 +517,10 @@ void ftmsbike::zwiftPlayInit() {
     QSettings settings;
     bool gears_zwift_ratio = settings.value(QZSettings::gears_zwift_ratio, QZSettings::default_gears_zwift_ratio).toBool();
 
-    if(zwiftPlayService && gears_zwift_ratio) {
+    if(zwiftPlayService && gears_zwift_ratio && !zwiftPlayInitQueued &&
+       zwiftPlayWriteChar.isValid() && zwiftPlayService->state() == QLowEnergyService::ServiceDiscovered) {
+        // Multiple CCCD callbacks may request initialization in one BLE connection.
+        zwiftPlayInitQueued = true;
         uint8_t rideOn[] = {0x52, 0x69, 0x64, 0x65, 0x4f, 0x6e, 0x02, 0x01};
         writeCharacteristicZwiftPlay(rideOn, sizeof(rideOn), "rideOn", false, true);
 
@@ -538,13 +541,14 @@ void ftmsbike::zwiftPlayInit() {
         uint8_t init5[] = {0x04, 0x2a, 0x0a, 0x10, 0xc0, 0xbb, 0x01, 0x20, 0xbf, 0x06, 0x28, 0xb4, 0x42};
         writeCharacteristicZwiftPlay(init5, sizeof(init5), "init5", false, true);
 
-        uint8_t init6[] = {0x04, 0x22, 0x0b, 0x08, 0x00, 0x10, 0xda, 0x02, 0x18, 0xec, 0x27, 0x20, 0x90, 0x03};
+        // Preserve the simulation coefficients, but never replay captured nonzero grades at startup.
+        uint8_t init6[] = {0x04, 0x22, 0x0a, 0x08, 0x00, 0x10, 0x00, 0x18, 0xec, 0x27, 0x20, 0x90, 0x03};
         writeCharacteristicZwiftPlay(init6, sizeof(init6), "init6", false, true);
 
         writeCharacteristicZwiftPlay(init2, sizeof(init2), "init2", false, true);
         writeCharacteristicZwiftPlay(init4, sizeof(init4), "init4", false, true);
 
-        uint8_t init7[] = {0x04, 0x22, 0x03, 0x10, 0xa9, 0x01};
+        uint8_t init7[] = {0x04, 0x22, 0x02, 0x10, 0x00};
         writeCharacteristicZwiftPlay(init7, sizeof(init7), "init7", false, true);
 
         writeCharacteristicZwiftPlay(init2, sizeof(init2), "init2", false, true);
@@ -906,7 +910,9 @@ void ftmsbike::forceResistance(resistance_t requestResistance) {
             requestResistance = 1;
         }
 
-        if(max_resistance > 0 && requestResistance > max_resistance) {
+        // DrumFit accepts the 0x01xx FTMS range needed with higher offsets.
+        // Clamp its encoded target separately below instead of using 32.
+        if(max_resistance > 0 && requestResistance > max_resistance && !DRUMFIT) {
             qDebug() << "Resistance" << requestResistance << "exceeds max_resistance" << max_resistance << "- clamping";
             requestResistance = max_resistance;
         }
@@ -924,8 +930,17 @@ void ftmsbike::forceResistance(resistance_t requestResistance) {
             if (uses16BitResistanceForDevice(bluetoothDevice.name()))
                 matrixLastResistanceCommand = requestResistance;
             uint8_t write[] = {FTMS_SET_TARGET_RESISTANCE_LEVEL, 0x00, 0x00};
-            write[1] = ((uint16_t)requestResistance * 10) & 0xFF;
-            write[2] = ((uint16_t)requestResistance * 10) >> 8;
+            uint16_t encodedResistance = static_cast<uint16_t>(requestResistance) * 10;
+            // DrumFit appears to apply only the low byte to physical resistance.
+            // 0x01F4 (50.0) still increases resistance, but 0x0226 (55.0)
+            // wraps it down. Cap at 0x01FF, not 0x00FF, to preserve the
+            // working 0x01xx range (physical maximum 25.5).
+            if (DRUMFIT && encodedResistance > 0x01FF) {
+                qDebug() << "DRUMFIT FTMS resistance exceeds 51.1, clamping" << requestResistance;
+                encodedResistance = 0x01FF;
+            }
+            write[1] = encodedResistance & 0xFF;
+            write[2] = encodedResistance >> 8;
             writeCharacteristic(write, sizeof(write),
                                 QStringLiteral("forceResistance ") + QString::number(requestResistance));
         } else {
@@ -1333,8 +1348,8 @@ void ftmsbike::update() {
         if(zwiftPlayService && gears_zwift_ratio && lastGearValue != gears()) {
             // Workaround: gear commands don't work until an inclination command has been sent first
             if (!gearInclinationSent) {
-                qDebug() << "Sending initial inclination command (0.4%) before first gear command";
-                sendZwiftPlayInclination(0.4);
+                qDebug() << "Sending neutral initial inclination command before first gear command";
+                sendZwiftPlayInclination(0.0);
             }
 
             QSettings settings;
@@ -2321,10 +2336,14 @@ void ftmsbike::processCharacteristic(const QBluetoothUuid &uuid, const QByteArra
             if (!ensureBytesAvailable(3, QStringLiteral("total distance")))
                 return;
 
-            Distance = ((double)((((uint32_t)((uint8_t)newValue.at(index + 2)) << 16) |
-                                  (uint32_t)((uint8_t)newValue.at(index + 1)) << 8) |
-                                 (uint32_t)((uint8_t)newValue.at(index)))) /
-                       (TUNTURI_E50_168 ? 10000.0 : 1000.0);
+            // The JH30 PRO also sends Indoor Bike Data, which already integrates session
+            // distance. Its Cross Trainer total can include an earlier console workout.
+            if (!JOROTO_JH30PRO) {
+                Distance = ((double)((((uint32_t)((uint8_t)newValue.at(index + 2)) << 16) |
+                                      (uint32_t)((uint8_t)newValue.at(index + 1)) << 8) |
+                                     (uint32_t)((uint8_t)newValue.at(index)))) /
+                           (TUNTURI_E50_168 ? 10000.0 : 1000.0);
+            }
             index += 3;
         } else {
             // Only calculate distance if 2AD2 hasn't already done it recently (within 2000ms)
@@ -3096,6 +3115,7 @@ void ftmsbike::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                device.address().toString() + ')');
     {
         bluetoothDevice = device;
+        JOROTO_JH30PRO = device.name().startsWith(QStringLiteral("JOROTO-JH30PRO"), Qt::CaseInsensitive);
         domyosGearBaselineValid = false;
         domyosAppSessionConnected = false;
         domyosReceivingAppResistance = false;
@@ -3284,7 +3304,7 @@ void ftmsbike::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                 DRUMFIT = true;
                 max_resistance = 32;
                 resistance_lvl_mode = true;
-                ergModeSupported = false;
+                ergModeSupported = true;
             }
         } else if(device.name().toUpper().startsWith("YPBM") && device.name().length() == 10) {
             qDebug() << QStringLiteral("YPBM found");
@@ -3475,6 +3495,7 @@ void ftmsbike::controllerStateChanged(QLowEnergyController::ControllerState stat
         domyosRecoveryRequestAt = QDateTime();
         domyosRejectedTarget = -1;
         initDone = false;
+        zwiftPlayInitQueued = false;
         gearInclinationSent = false;
         if (R200_nativeGearObserved) {
             // The trainer can reset its native gear after reconnecting.

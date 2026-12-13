@@ -988,6 +988,8 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
     connect(this->innerTemplateManager, &TemplateInfoSenderBuilder::floatingClose, this, &homeform::floatingOpen);
     connect(this->innerTemplateManager, &TemplateInfoSenderBuilder::autoResistance, this,
             &homeform::toggleAutoResistance);
+    connect(this->innerTemplateManager, &TemplateInfoSenderBuilder::chartFullscreenChanged, this,
+            &homeform::chartFullscreenChanged);
     connect(this->innerTemplateManager, &TemplateInfoSenderBuilder::pelotonOffset_Plus, this,
             &homeform::pelotonOffset_Plus);
     connect(this->innerTemplateManager, &TemplateInfoSenderBuilder::pelotonOffset_Minus, this,
@@ -1090,6 +1092,9 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
     QObject::connect(stack, SIGNAL(keyMediaNext()), this, SLOT(keyMediaNext()));
     QObject::connect(stack, SIGNAL(floatingOpen()), this, SLOT(floatingOpen()));
     QObject::connect(stack, SIGNAL(floatingRestyle()), this, SLOT(floatingRestyle()));
+    // the theme of the web pages (ui.webTheme): a page open in a browser takes a new one from QZ
+    if (QObject *ui = stack->property("ui").value<QObject *>())
+        innerTemplateManager->followWebTheme(ui);
     QObject::connect(stack, SIGNAL(openFloatingWindowBrowser()), this, SLOT(openFloatingWindowBrowser()));
     QObject::connect(stack, SIGNAL(strava_upload_file_prepare()), this, SLOT(strava_upload_file_prepare()));
     QObject::connect(stack, SIGNAL(intervalsicu_connect_clicked()), this, SLOT(intervalsicu_connect_clicked()));
@@ -1495,6 +1500,18 @@ Java_org_cagnulen_qdomyoszwift_CustomQtActivity_nativeOnFitImportProgress(JNIEnv
     }
 }
 
+// the floating window was resized by its corner handle (FloatingWindowGFG): its new size in dp
+JNIEXPORT void JNICALL
+Java_org_cagnulen_qdomyoszwift_FloatingWindowGFG_nativeOnFloatingResized(JNIEnv *env, jclass clazz, jint widthDp,
+                                                                         jint heightDp) {
+    Q_UNUSED(env)
+    Q_UNUSED(clazz)
+    if (homeform::singleton()) {
+        QMetaObject::invokeMethod(homeform::singleton(), "saveFloatingSize", Qt::QueuedConnection,
+                                  Q_ARG(int, widthDp), Q_ARG(int, heightDp));
+    }
+}
+
 // a workout import was picked: the copy is about to start, show it is running
 JNIEXPORT void JNICALL
 Java_org_cagnulen_qdomyoszwift_CustomQtActivity_nativeOnFitImportStarted(JNIEnv *env, jclass clazz) {
@@ -1706,14 +1723,23 @@ void homeform::floatingOpen() {
                 htmlFile += fragment.toString();
         }
 
+        // TalkBack labels of the resize handle of the window
+        QAndroidJniObject::callStaticMethod<void>(
+            "org/cagnulen/qdomyoszwift/FloatingHandler", "setResizeLabels",
+            "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V",
+            QAndroidJniObject::fromString(tr("Resize window")).object<jstring>(),
+            QAndroidJniObject::fromString(tr("Larger window")).object<jstring>(),
+            QAndroidJniObject::fromString(tr("Smaller window")).object<jstring>());
+
         QAndroidJniObject javaHtmlFile = QAndroidJniObject::fromString(htmlFile);
         
         QAndroidJniObject::callStaticMethod<void>(
             "org/cagnulen/qdomyoszwift/FloatingHandler", "show", "(Landroid/content/Context;IIIILjava/lang/String;)V",
             QtAndroid::androidContext().object(), 
             settings.value("template_inner_QZWS_port", 6666).toInt(),
-            settings.value(QZSettings::floating_width, QZSettings::default_floating_width).toInt(),
-            settings.value(QZSettings::floating_height, QZSettings::default_floating_height).toInt(),
+            // in dp (migrateFloatingSize())
+            settings.value(QZSettings::floating_width_v2, QZSettings::default_floating_width_v2).toInt(),
+            settings.value(QZSettings::floating_height_v2, QZSettings::default_floating_height_v2).toInt(),
             settings.value(QZSettings::floating_transparency, QZSettings::default_floating_transparency).toInt(),
             javaHtmlFile.object<jstring>());
     } else {
@@ -1751,8 +1777,19 @@ void homeform::openFloatingWindowBrowser() {
             }
         }
     }
+    // Modern look: the theme of the app (light or dark, as the app is now) as the URL fragment, read by
+    // qz-theme-bridge.js, and floating-modern.css lays the page out for a browser window; empty in the classic
+    // look, so the page stays as it was
+    QString theme;
+    if (engine && !engine->rootObjects().isEmpty()) {
+        QObject *ui = engine->rootObjects().constFirst()->property("ui").value<QObject *>();
+        QVariant fragment;
+        if (ui && QMetaObject::invokeMethod(ui, "webThemeFragment", Q_RETURN_ARG(QVariant, fragment)))
+            theme = fragment.toString();
+    }
     QString url = "http://" + localipaddress::getIP(a).toString() + ":" +
-                  QString::number(settings.value("template_inner_QZWS_port", 6666).toInt()) + "/floating/floating.htm";
+                  QString::number(settings.value("template_inner_QZWS_port", 6666).toInt()) + "/floating/floating.htm" +
+                  theme;
     QDesktopServices::openUrl(url);
 }
 
@@ -2295,6 +2332,57 @@ void homeform::startModernForNewInstall() {
         settings.setValue(QZSettings::ui_modern_offer_pending, true);
         qDebug() << "modern look for a new install: used before, the home page will ask";
     }
+}
+
+// The Android floating window is sized in dp by floating_width_v2/floating_height_v2. The old floating_width and
+// floating_height are physical pixels, and stay as they are for older versions. Once, for each new key that is not
+// saved yet: an old value changed by the user becomes the same size on this screen in dp (value / density), an old
+// value left at its default gives the new default. A new key already saved (a downgrade and upgrade, a profile with
+// the new keys) is never overwritten; loadSettings() removes it only for a profile saved by an older version
+void homeform::migrateFloatingSize() {
+#ifdef Q_OS_ANDROID
+    QSettings settings;
+    if (settings.contains(QZSettings::floating_width_v2) && settings.contains(QZSettings::floating_height_v2)) {
+        return;
+    }
+    // the density the floating window uses (FloatingWindowGFG: getResources().getDisplayMetrics().density)
+    float density = 0;
+    QAndroidJniObject context = QtAndroid::androidContext();
+    if (context.isValid()) {
+        QAndroidJniObject metrics =
+            context.callObjectMethod("getResources", "()Landroid/content/res/Resources;")
+                .callObjectMethod("getDisplayMetrics", "()Landroid/util/DisplayMetrics;");
+        if (metrics.isValid()) {
+            density = metrics.getField<jfloat>("density");
+        }
+    }
+    QAndroidJniEnvironment env;
+    if (env->ExceptionCheck()) {
+        env->ExceptionClear();
+    }
+    if (density <= 0) {
+        // not known (not expected on Android): no conversion, the new keys keep their defaults
+        qDebug() << "floating window size: no display density, not converted";
+        return;
+    }
+    auto convert = [&settings, density](const QString &oldKey, int oldDefault, const QString &newKey, int newDefault) {
+        if (settings.contains(newKey)) {
+            return;
+        }
+        const int oldValue = settings.value(oldKey, oldDefault).toInt();
+        int value = newDefault;
+        if (oldValue != oldDefault && oldValue > 0) {
+            value = qMax(1, qRound(oldValue / density));
+        }
+        settings.setValue(newKey, value);
+        qDebug() << "floating window size:" << oldKey << oldValue << "px ->" << newKey << value << "dp, density"
+                 << density;
+    };
+    convert(QZSettings::floating_width, QZSettings::default_floating_width, QZSettings::floating_width_v2,
+            QZSettings::default_floating_width_v2);
+    convert(QZSettings::floating_height, QZSettings::default_floating_height, QZSettings::floating_height_v2,
+            QZSettings::default_floating_height_v2);
+#endif
 }
 
 void homeform::requestModernOffer(bool fromMenu) {
@@ -13476,7 +13564,25 @@ void homeform::loadSettings(const QUrl &filename) {
             }
         }
     }
-    
+#ifdef Q_OS_ANDROID
+    // A profile saved by a version without the floating window size in dp has only the old size in pixels: the
+    // size of that profile, converted as at the first start, rather than the size kept from the profile before
+    bool convertSize = false;
+    if (settings2Load.contains(QZSettings::floating_width) && !settings2Load.contains(QZSettings::floating_width_v2)) {
+        settings.remove(QZSettings::floating_width_v2);
+        convertSize = true;
+    }
+    if (settings2Load.contains(QZSettings::floating_height) &&
+        !settings2Load.contains(QZSettings::floating_height_v2)) {
+        settings.remove(QZSettings::floating_height_v2);
+        convertSize = true;
+    }
+    if (convertSize) {
+        settings.sync();
+        migrateFloatingSize();
+    }
+#endif
+
     // Emit signal when settings are loaded as they might contain user profile changes
     if (homeform::singleton()) {
         emit homeform::singleton()->userProfileChanged();

@@ -130,7 +130,7 @@ Set **Inclination Step** in QZ's advanced treadmill settings to match the smalle
 
 QZ uses this setting to round requested incline values to a supported step before sending them to the treadmill. For example, with a 1% step, half-percent targets are rounded to whole-percent commands instead of repeatedly requesting an unsupported intermediate value.
 
-This was confirmed in a support case where treadmill incline control was working but 0.5% changes were not: the treadmill itself only adjusted in 1% intervals, so setting the QZ inclination step to 1 matched the hardware behavior.
+This was confirmed in a support case where treadmill incline control was working but 0.5% changes were not: the treadmill itself only adjusted in 1% intervals, so setting the QZ inclination step to 1 matched the hardware behavior. A LifeSmart treadmill owner also confirmed that changing Inclination Step from 0.5 to 1, saving and restarting QZ restored physical incline control. Previously QZ repeatedly requested 0.5% while the treadmill reported 0%. The separate Garmin heart-rate connection was not resolved by this setting.
 
 ## Can Zwift automatically control both treadmill incline and speed through QZ?
 
@@ -307,3 +307,34 @@ The tested Capital Sports Infinity Track uses a FitShow Bluetooth protocol varia
 **Confirmed result:** In a short support test, this configuration restored live treadmill data in both QZ and MyWhoosh. Longer-session stability, including whether unexpected stops are fully resolved, and remote speed/incline control have not yet been confirmed.
 
 Test at the lowest speed while standing clear of the belt, with the physical stop controls accessible. If metrics remain missing or unexpected stops recur, share a fresh QZ debug log. Do not enable AnyRun indiscriminately for unrelated treadmill models. See [issue #6030](https://github.com/cagnulein/qdomyos-zwift/issues/6030).
+
+## My Wi-Fi Freemotion 790 works in QZ, but Kinomap or BitGym on an iPad receives no speed. What should I check?
+
+If QZ on an iPhone already reads and controls your Freemotion 790 Interactive treadmill over Wi-Fi, keep that working machine connection. The connection from QZ to the training app is a separate virtual Bluetooth connection.
+
+- Enable **Enable Virtual Device**, **Virtual Device Bluetooth**, and **iOS Peloton Workaround** (the latter is an iOS setting, not a requirement to use Peloton).
+- Disable **Garmin Bluetooth Sensor**, **Treadmill as a Bike**, and **Virtual Heart Only** for this normal treadmill-bridge setup.
+- Fully close and restart QZ. Close other receiving apps, connect QZ to the treadmill, start the QZ session and keep QZ in the foreground.
+- On the iPad, open Kinomap and select QZ's virtual FTMS treadmill rather than the physical treadmill. Test BitGym separately and select QZ's running sensor if offered.
+
+A Freemotion 790 owner confirmed that both Kinomap and BitGym received live speed after following this configuration. The rider also reported that Kinomap appeared to control the treadmill's incline. The individual contribution of each setting and long-session incline reliability were not isolated.
+
+If the console and receiving apps show 2.8 mph but QZ shows approximately 4.5, first check **General Options > Use Miles unit in UI**: 2.8 mph is about 4.5 km/h. The rider identified this display-unit mismatch in the confirmed setup. Do not change Speed Gain merely to convert the display from km/h to mph.
+
+## Can I manually enter my running speed for Zwift if the gym treadmill has no Bluetooth or footpod?
+
+Yes. QZ's **Fake Treadmill** mode creates a simulated treadmill without a physical fitness-device connection. It accepts manually selected speed and incline and can advertise a virtual treadmill over Bluetooth.
+
+1. In **Settings > Experimental Settings**, enable **Fake Treadmill** and the normal virtual-device and Bluetooth options. Leave **Treadmill as a Bike** disabled when you want running rather than cycling.
+2. Restart QZ, start the QZ session and use its speed and incline tile controls to match the values on the gym treadmill. The values in QZ are simulated; adjust them whenever you change the physical treadmill.
+3. Run Zwift on a second device, select running mode, and pair the virtual running speed source advertised by QZ. Check that the avatar moves at the entered speed.
+
+The manual speed and incline behavior and creation of the virtual treadmill are implemented in QZ's current Fake Treadmill driver. The specific customer's setup had not yet been tested, and compatibility with MyWhoosh Running or simultaneous watch pairing was not confirmed. Fake Treadmill cannot physically control a disconnected treadmill or independently measure belt speed. Use the actual treadmill controls and safety stop.
+
+## Can I estimate treadmill calories using a walking/running model instead of estimated watts?
+
+Yes, in builds that include **Treadmill Calories from Walking/Running Model**. Search QZ Settings for this option and enable it, then check your profile's weight, height, age and sex and verify the live speed and incline. The option is disabled by default.
+
+When applicable, QZ estimates energy expenditure using belt speed, incline and those personal parameters, selecting a walking or running model according to a height-dependent transition speed. Turning the option off restores the default power-based calculation. If the console supplies calories or an external sensor supplies measured power, those sources retain priority; heart-rate-based calorie calculation also takes priority when enabled and valid heart rate is available.
+
+This is verified in the current settings and treadmill calorie implementation. It does not guarantee that the result matches the treadmill's own calorie counter or actual energy expenditure. The Horizon 7.0AT-02 support case that prompted this question had not yet confirmed the results of changing this setting.
