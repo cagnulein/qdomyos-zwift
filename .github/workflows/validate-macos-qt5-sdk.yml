@@ -1,0 +1,61 @@
+name: Validate macOS Qt 5 SDK
+
+on:
+  workflow_call:
+    inputs:
+      attempt:
+        required: true
+        type: number
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Native QZ DMG (${{ matrix.arch }}, build ${{ inputs.attempt }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {arch: x86_64, runner: macos-15-intel}
+          - {arch: arm64, runner: macos-15}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    env:
+      SDK_ARCH: ${{ matrix.arch }}
+      BUILD_ATTEMPT: ${{ inputs.attempt }}
+      DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: qt5-sdk-${{ matrix.arch }}
+          path: ${{ runner.temp }}/qt-transfer
+
+      - name: Verify and extract SDK at a new path
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/qt-transfer"
+          shasum -a 256 -c "qt5-macos-$SDK_ARCH.sha256"
+          sdk_parent=$(mktemp -d "$RUNNER_TEMP/qt-validation-$BUILD_ATTEMPT.XXXXXX")
+          tar --zstd -xf "qt5-macos-$SDK_ARCH.tar.zst" -C "$sdk_parent"
+          echo "SDK_ROOT=$sdk_parent/qt5-macos" >> "$GITHUB_ENV"
+
+      - name: Build QtHttpServer and QZ, sign and test the mounted DMG
+        run: bash .github/scripts/macos-qt5-sdk/validate.sh "$SDK_ROOT" "$SDK_ARCH"
+
+      - name: Transfer test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-sdk-evidence-${{ matrix.arch }}-${{ inputs.attempt }}
+          path: macos-sdk-evidence/
+          if-no-files-found: ignore
