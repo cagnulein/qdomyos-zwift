@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+package=org.cagnulen.qdomyoszwift
+activity="$package/$package.CustomQtActivity"
+sha=$(cat apk-debug/peloton-replay-sha.txt)
+adb shell am force-stop "$package"
+adb logcat -c
+adb shell am start -W -n "$activity" --ez qz_peloton_cadence_ci true
+for attempt in $(seq 1 60); do
+    adb logcat -d -s QZPelotonV1CI:I > peloton-cadence-ci.log
+    if grep -Fq 'FAIL ' peloton-cadence-ci.log; then
+        cat peloton-cadence-ci.log
+        exit 1
+    fi
+    if grep -Fq "PASS sha=$sha" peloton-cadence-ci.log; then
+        cat peloton-cadence-ci.log
+        grep -Fq 'REPLAY_OK samples=85' peloton-cadence-ci.log
+        grep -Fq 'TIMER_OK' peloton-cadence-ci.log
+        adb shell am force-stop "$package"
+        exit 0
+    fi
+    sleep 2
+done
+cat peloton-cadence-ci.log
+adb logcat -d -t 300
+echo "No matching PASS for $sha"
+exit 1
