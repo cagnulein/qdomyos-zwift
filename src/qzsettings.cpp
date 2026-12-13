@@ -1412,6 +1412,8 @@ const QString QZSettings::android_live_update_chip_metric_treadmill =
     QStringLiteral("android_live_update_chip_metric_treadmill");
 const QString QZSettings::default_android_live_update_chip_metric_treadmill = QStringLiteral("Odometer");
 
+const QString QZSettings::dkn_h2o_ar_tc174 = QStringLiteral("dkn_h2o_ar_tc174");
+
 QVariant allSettings[][2] = {
     {QZSettings::cryptoKeySettingsProfiles, QZSettings::default_cryptoKeySettingsProfiles},
     {QZSettings::bluetooth_no_reconnection, QZSettings::default_bluetooth_no_reconnection},
@@ -2536,6 +2538,7 @@ QVariant allSettings[][2] = {
     {QZSettings::floating_height_v2, QZSettings::default_floating_height_v2},
     {QZSettings::android_live_update_chip_metric_treadmill,
      QZSettings::default_android_live_update_chip_metric_treadmill},
+    {QZSettings::dkn_h2o_ar_tc174, QZSettings::default_dkn_h2o_ar_tc174},
 };
 
 // Keep the count in sync with the actual array entries when new settings are added.

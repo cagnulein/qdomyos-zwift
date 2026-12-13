@@ -3101,6 +3101,7 @@ import AndroidStatusBar 1.0
             property string volava_usb_serialport: ""
             property int volava_usb_adc_high_resistance: 580
             property int volava_usb_adc_low_resistance: 1820
+            property bool dkn_h2o_ar_tc174: false
 
         }
 
@@ -16177,6 +16178,24 @@ import AndroidStatusBar 1.0
                 color: Material.backgroundColor
                 accordionContent: ColumnLayout {
                     spacing: 0
+                    IndicatorOnlySwitch {
+                        text: qsTr("DKN H2O AR (TC174, experimental)")
+                        checked: settings.dkn_h2o_ar_tc174
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        onClicked: { settings.dkn_h2o_ar_tc174 = checked; window.settings_restart_to_apply = true; }
+                        Accessible.onPressAction: { toggle(); settings.dkn_h2o_ar_tc174 = checked; window.settings_restart_to_apply = true; }
+                    }
+                    Label {
+                        text: qsTr("Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.")
+                        font.bold: !window.ui.modern
+                        font.italic: !window.ui.modern
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        wrapMode: Text.WordWrap
+                        Layout.fillWidth: true
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
                     AccordionElement {
                         title: qsTr("PM3, PM4 Options")
                         indicatRectColor: Material.color(Material.Grey)

@@ -53,3 +53,78 @@ TEST(TrxAppGateUsbRowerParserTest, RejectsNonTelemetryAndShortPackets) {
     EXPECT_FALSE(trxappgateusbrower::iConsoleRowerMetricsFromPacket(
         QByteArray::fromHex("f0b201e80101010101010101010101010101010102029e")).valid);
 }
+
+// The seven-byte identity was captured from the DKN H2O AR; it is not the
+// twelve-byte FINNLO identity. The subsequent commands use the captured DKN sequence.
+TEST(DknTc174ProtocolTest, RequiresOptInAndExactName) {
+    EXPECT_FALSE(DknTc174Protocol::matches(QStringLiteral("TC174"), false));
+    EXPECT_TRUE(DknTc174Protocol::matches(QStringLiteral("TC174"), true));
+    EXPECT_TRUE(DknTc174Protocol::matches(QStringLiteral("tc174"), true));
+    EXPECT_FALSE(DknTc174Protocol::matches(QStringLiteral("TC175"), true));
+    EXPECT_FALSE(DknTc174Protocol::matches(QStringLiteral("TC1740"), true));
+    EXPECT_FALSE(DknTc174Protocol::matches(QStringLiteral("I-CONSOLE+"), true));
+}
+
+TEST(DknTc174ProtocolTest, CapturedHandshakeAndStreaming) {
+    using Cmd = DknTc174Protocol::Command;
+    DknTc174Protocol p;
+    const auto id = QByteArray::fromHex("5b81077401fd5d");
+    const auto c2 = QByteArray::fromHex("5bc20631f95d");
+    const auto telemetry = QByteArray::fromHex("5b830d0000000000000000905d");
+    EXPECT_EQ(Cmd::None, p.receive(telemetry, 0));
+    EXPECT_FALSE(p.streaming());
+    EXPECT_EQ(Cmd::IdentityAck, p.receive(id, 0));
+    EXPECT_EQ(QByteArray::fromHex("5bc10631f85d"), p.encode(Cmd::IdentityAck));
+    EXPECT_EQ(Cmd::IdentityAck, p.receive(id, 100));
+    EXPECT_EQ(Cmd::None, p.tick(899));
+    EXPECT_EQ(Cmd::Initialize, p.tick(900));
+    EXPECT_EQ(QByteArray::fromHex("5b820630b85d"), p.encode(Cmd::Initialize));
+    EXPECT_EQ(Cmd::None, p.receive(c2, 1170));
+    EXPECT_FALSE(p.streaming());
+    EXPECT_EQ(Cmd::None, p.receive(telemetry, 1250));
+    EXPECT_TRUE(p.streaming());
+    EXPECT_EQ(Cmd::None, p.tick(10000));
+    p.reset();
+    EXPECT_FALSE(p.streaming());
+    EXPECT_EQ(Cmd::None, p.tick(20000));
+}
+
+TEST(DknTc174ProtocolTest, DecodesCapturedTelemetryAndIdle) {
+    auto m = DknTc174Protocol::decode(QByteArray::fromHex("5b830d15021d00520000445a5d"));
+    ASSERT_TRUE(m.valid);
+    EXPECT_EQ(141, m.paceSeconds);
+    EXPECT_EQ(29, m.cadence);
+    EXPECT_EQ(82, m.distanceMeters);
+    EXPECT_EQ(68, m.heart);
+    EXPECT_NEAR(1800.0 / 141, m.speed, 0.001);
+    m = DknTc174Protocol::decode(QByteArray::fromHex("5b830d2e0117002b010000025d"));
+    ASSERT_TRUE(m.valid);
+    EXPECT_EQ(299, m.distanceMeters);
+    EXPECT_EQ(106, m.paceSeconds);
+    m = DknTc174Protocol::decode(QByteArray::fromHex("5b830d00000000df020000715d"));
+    ASSERT_TRUE(m.valid);
+    EXPECT_EQ(735, m.distanceMeters);
+    EXPECT_EQ(0, m.cadence);
+    EXPECT_EQ(0, m.speed);
+    EXPECT_EQ(0, m.heart);
+    EXPECT_FALSE(DknTc174Protocol::decode(QByteArray::fromHex("5bc20631f95d")).valid);
+    EXPECT_FALSE(DknTc174Protocol::decode(QByteArray::fromHex("5b830d15021d00520000445b5d")).valid);
+    EXPECT_FALSE(DknTc174Protocol::decode(QByteArray::fromHex("5b830d15021d00520000445a")).valid);
+}
+
+TEST(DknTc174ProtocolTest, RejectsInvalidAndFinnloIdentityAndBoundsRetries) {
+    using Cmd = DknTc174Protocol::Command;
+    DknTc174Protocol p;
+    EXPECT_EQ(Cmd::None, p.receive(QByteArray::fromHex("5b81077401fd"), 0));
+    EXPECT_EQ(Cmd::None, p.receive(QByteArray::fromHex("bb81077401fd5d"), 0));
+    EXPECT_EQ(Cmd::None, p.receive(QByteArray::fromHex("5b81077401fc5d"), 0));
+    EXPECT_EQ(Cmd::None, p.receive(QByteArray::fromHex("5b810c74011490010128d05d"), 0));
+    EXPECT_EQ(Cmd::None, p.tick(100));
+    EXPECT_EQ(Cmd::IdentityAck, p.receive(QByteArray::fromHex("5b81077401fd5d"), 100));
+    EXPECT_EQ(Cmd::Initialize, p.tick(1000));
+    EXPECT_EQ(Cmd::Initialize, p.tick(4000));
+    EXPECT_EQ(Cmd::Initialize, p.tick(7000));
+    EXPECT_EQ(Cmd::None, p.tick(10000));
+    EXPECT_EQ(Cmd::None, p.tick(20000));
+    EXPECT_FALSE(p.streaming());
+}

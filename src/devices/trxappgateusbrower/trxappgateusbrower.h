@@ -23,6 +23,7 @@
 #include <QtCore/qtimer.h>
 
 #include <QDateTime>
+#include <QElapsedTimer>
 #include <QObject>
 #include <QString>
 
@@ -35,11 +36,109 @@
 #include "ios/lockscreen.h"
 #endif
 
+// Experimental DKN protocol based on the TC174 identity and 2209 valid
+// telemetry notifications captured while using Kinomap (2026-12-13).
+class DknTc174Protocol {
+public:
+    enum class Command { None, IdentityAck, Initialize };
+    struct Metrics {
+        bool valid = false;
+        int paceSeconds = 0;
+        int cadence = 0;
+        int distanceMeters = 0;
+        int heart = 0;
+        double speed = 0;
+    };
+
+    static bool matches(const QString &name, bool enabled) {
+        return enabled && name.compare(QStringLiteral("TC174"), Qt::CaseInsensitive) == 0;
+    }
+
+    static bool validFrame(const QByteArray &frame) {
+        const auto size = frame.size();
+        if (size < 5 || size > 255 || quint8(frame.at(0)) != 0x5b ||
+            quint8(frame.at(2)) != size || quint8(frame.at(size - 1)) != 0x5d)
+            return false;
+        quint8 checksum = 0;
+        for (int i = 1; i < size - 2; ++i)
+            checksum = quint8(checksum + quint8(frame.at(i)));
+        return checksum == quint8(frame.at(size - 2));
+    }
+
+    // Inferred from rowing/idle periods and distance rollover in the trace.
+    // Confirm against the console before merging.
+    static Metrics decode(const QByteArray &frame) {
+        Metrics metrics;
+        if (frame.size() != 13 || !validFrame(frame) || quint8(frame.at(1)) != 0x83)
+            return metrics;
+        const int seconds = quint8(frame.at(3));
+        const int minutes = quint8(frame.at(4));
+        if (seconds >= 60)
+            return metrics;
+        metrics.paceSeconds = minutes * 60 + seconds;
+        metrics.cadence = quint8(frame.at(5));
+        metrics.distanceMeters = quint8(frame.at(7)) | (quint8(frame.at(8)) << 8);
+        metrics.heart = quint8(frame.at(10));
+        metrics.speed = metrics.cadence > 0 && metrics.paceSeconds >= 30
+                            ? 1800.0 / metrics.paceSeconds : 0;
+        metrics.valid = true;
+        return metrics;
+    }
+
+    static QByteArray encode(Command command) {
+        switch (command) {
+        case Command::IdentityAck: return QByteArray::fromHex("5bc10631f85d");
+        case Command::Initialize: return QByteArray::fromHex("5b820630b85d");
+        case Command::None: return {};
+        }
+        return {};
+    }
+
+    void reset() { state = State::WaitingIdentity; due = 0; retries = 0; }
+    bool streaming() const { return state == State::Streaming; }
+
+    Command receive(const QByteArray &frame, qint64 now) {
+        if (!validFrame(frame))
+            return Command::None;
+        if (frame == QByteArray::fromHex("5b81077401fd5d")) {
+            if (state == State::WaitingIdentity) {
+                state = State::InitDelay;
+                due = now + 900;
+                retries = 0;
+            }
+            return Command::IdentityAck;
+        }
+        // C2 is an acknowledgement only. Valid 83 telemetry confirms streaming.
+        if (state == State::AwaitInitAck && decode(frame).valid)
+            state = State::Streaming;
+        return Command::None;
+    }
+
+    Command tick(qint64 now) {
+        if (now < due)
+            return Command::None;
+        if (state == State::InitDelay || state == State::AwaitInitAck) {
+            if (retries >= 3) { reset(); return Command::None; }
+            state = State::AwaitInitAck;
+            ++retries;
+            due = now + 3000;
+            return Command::Initialize;
+        }
+        return Command::None;
+    }
+
+private:
+    enum class State { WaitingIdentity, InitDelay, AwaitInitAck, Streaming };
+    State state = State::WaitingIdentity;
+    qint64 due = 0;
+    unsigned retries = 0;
+};
+
 class trxappgateusbrower : public rower {
     Q_OBJECT
   public:
     trxappgateusbrower(bool noWriteResistance = false, bool noHeartService = false, int8_t bikeResistanceOffset = 4,
-                   double bikeResistanceGain = 1.0);
+                   double bikeResistanceGain = 1.0, bool dknTc174 = false);
     bool connected() override;
     resistance_t maxResistance() override;
 
@@ -71,7 +170,7 @@ class trxappgateusbrower : public rower {
 
     QTimer *refresh;
 
-    QLowEnergyService* gattCommunicationChannelService;
+    QLowEnergyService* gattCommunicationChannelService = nullptr;
     QLowEnergyCharacteristic gattWriteCharacteristic;
     QLowEnergyCharacteristic gattNotify1Characteristic;
 
@@ -83,6 +182,12 @@ class trxappgateusbrower : public rower {
     double bikeResistanceGain = 1.0;
     const uint8_t max_resistance = 72; // 24;
     const uint8_t default_resistance = 6;
+
+    const bool dknTc174;
+    DknTc174Protocol dknProtocol;
+    QElapsedTimer dknClock;
+    qint64 dknLastTelemetry = -1;
+    void sendDknCommand(DknTc174Protocol::Command command);
 
     bool initDone = false;
     bool initRequest = false;
