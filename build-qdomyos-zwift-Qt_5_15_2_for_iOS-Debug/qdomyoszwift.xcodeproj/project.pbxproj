@@ -4689,7 +4689,7 @@
 					"-pipe",
 					"-stdlib=libc++",
 					"-g",
-					"-std=gnu++11",
+					"-std=gnu++17",
 					"-fobjc-nonfragile-abi",
 					"-fobjc-legacy-dispatch",
 					"-Wall",
@@ -4847,7 +4847,7 @@
 					"-pipe",
 					"-stdlib=libc++",
 					"-g",
-					"-std=gnu++11",
+					"-std=gnu++17",
 					"-fobjc-nonfragile-abi",
 					"-fobjc-legacy-dispatch",
 					"-Wall",
@@ -4905,6 +4905,7 @@
 		6666AA5E688052234F6758D8 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++17";
 				APPLICATION_EXTENSION_API_ONLY = NO;
 				"ARCHS[sdk=iphoneos*]" = arm64;
 				"ARCHS[sdk=iphonesimulator*]" = arm64;
@@ -5034,7 +5035,7 @@
 					"-pipe",
 					"-stdlib=libc++",
 					"-g",
-					"-std=gnu++14",
+					"-std=gnu++17",
 					"-fobjc-nonfragile-abi",
 					"-fobjc-legacy-dispatch",
 					"-Wall",
@@ -5112,6 +5113,7 @@
 		77418F46922677BB04ED38DD /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++17";
 				APPLICATION_EXTENSION_API_ONLY = NO;
 				"ARCHS[sdk=iphoneos*]" = arm64;
 				"ARCHS[sdk=iphonesimulator*]" = arm64;
@@ -5244,7 +5246,7 @@
 					"-pipe",
 					"-stdlib=libc++",
 					"-g",
-					"-std=gnu++14",
+					"-std=gnu++17",
 					"-fobjc-nonfragile-abi",
 					"-fobjc-legacy-dispatch",
 					"-Wall",
