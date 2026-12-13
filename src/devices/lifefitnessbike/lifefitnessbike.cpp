@@ -159,14 +159,21 @@ void lifefitnessbike::discover() {
             }
         });
     }
-    operationTimer.start(10000);
-    for (auto *service : services) service->discoverDetails();
+    // CoreBluetooth serializes ATT requests. Discover one service at a time
+    // and give each its own deadline instead of sharing a single 10 s budget.
+    checkServices();
 }
 
 void lifefitnessbike::checkServices() {
     if (phase != Phase::Discovering) return;
     for (auto *service : services) {
         if (service->state() == QLowEnergyService::InvalidService) { fail("invalid service"); return; }
+        if (service->state() == QLowEnergyService::DiscoveryRequired) {
+            qDebug() << "Life Fitness bike: discovering service" << service->serviceUuid();
+            operationTimer.start(15000);
+            service->discoverDetails();
+            return;
+        }
         if (service->state() != QLowEnergyService::ServiceDiscovered) return;
     }
     // Never use the guest protocol on a treadmill selected by mistake.
@@ -190,6 +197,7 @@ bool lifefitnessbike::queueSubscription(QLowEnergyService *service, const QBluet
     const auto descriptor = c.descriptor(QBluetoothUuid::ClientCharacteristicConfiguration);
     if (!c.isValid() || !(c.properties() & QLowEnergyCharacteristic::Notify) || !descriptor.isValid())
         return !required;
+    qDebug() << "Life Fitness bike: queued subscription" << service->serviceUuid() << uuid;
     subscriptions.enqueue({service, descriptor});
     return true;
 }
@@ -198,6 +206,8 @@ void lifefitnessbike::subscribeNext() {
     if (!subscriptions.isEmpty()) {
         operationTimer.start(10000);
         const auto s = subscriptions.head();
+        qDebug() << "Life Fitness bike: subscribing" << s.service->serviceUuid()
+                 << "remaining" << subscriptions.size();
         s.service->writeDescriptor(s.descriptor, QByteArray::fromHex("0100"));
     } else if (phase == Phase::StateSubscription) {
         sendCommand(char(1), QByteArray::fromHex("07"), Phase::Start);
@@ -223,6 +233,8 @@ void lifefitnessbike::writeNext() {
         fail("required guest profile write unavailable"); return;
     }
     operationTimer.start(10000);
+    qDebug() << "Life Fitness bike: writing characteristic" << w.service->serviceUuid()
+             << w.characteristic.uuid();
     w.service->writeCharacteristic(w.characteristic, w.value, QLowEnergyService::WriteWithResponse);
 }
 
@@ -266,10 +278,33 @@ void lifefitnessbike::ready() {
 
 void lifefitnessbike::fail(const char *reason) {
     operationTimer.stop();
+    const char *phaseName = "unknown";
+    switch (phase) {
+    case Phase::Idle: phaseName = "idle"; break;
+    case Phase::Discovering: phaseName = "discovering"; break;
+    case Phase::StateSubscription: phaseName = "state subscription"; break;
+    case Phase::Start: phaseName = "start login"; break;
+    case Phase::Profile: phaseName = "guest profile"; break;
+    case Phase::Finish: phaseName = "finish login"; break;
+    case Phase::DataSubscription: phaseName = "data subscription"; break;
+    case Phase::Ready: phaseName = "ready"; break;
+    case Phase::Failed: phaseName = "failed"; break;
+    }
+    qWarning() << "Life Fitness bike:" << reason << "phase:" << phaseName;
+    if (phase == Phase::Discovering) {
+        for (auto *service : services)
+            qWarning() << "Life Fitness bike: service state" << service->serviceUuid() << service->state();
+    }
+    if (!subscriptions.isEmpty())
+        qWarning() << "Life Fitness bike: pending subscription service" << subscriptions.head().service->serviceUuid();
+    if (!writes.isEmpty())
+        qWarning() << "Life Fitness bike: pending write" << writes.head().characteristic.uuid();
+    if (phase == Phase::Start || phase == Phase::Finish)
+        qWarning() << "Life Fitness bike: login exchange ack" << exchange.acknowledged
+                   << "notification" << exchange.notified;
     subscriptions.clear();
     writes.clear();
     phase = Phase::Failed;
-    qWarning() << "Life Fitness bike:" << reason;
 }
 
 bool lifefitnessbike::connected() { return phase == Phase::Ready; }
