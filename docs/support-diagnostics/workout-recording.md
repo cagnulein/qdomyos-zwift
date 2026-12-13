@@ -187,4 +187,4 @@
 ### Why it matters
 
 - Live heart-rate measurement and cumulative time in each zone are independent. Resetting elapsed time or other counters does not establish that zone accumulators reset.
-- A reviewed back-to-back cycling class report showed HR-zone durations continuing from the preceding activity while other tiles reset. The build in which it was noticed does not establish when the defect was introduced. A correction was supplied for testing, not yet validated in that report.
+- A reviewed back-to-back cycling class report showed HR-zone durations continuing from the preceding activity while other tiles reset. The build in which it was noticed does not establish when the defect was introduced. A subsequent test of the correction confirmed that the HR-zone tiles reset as intended; the exact introduction date of the defect remains unestablished.
