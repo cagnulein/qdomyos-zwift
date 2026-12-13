@@ -8777,6 +8777,14 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Только Android: высота плавающего окна в dp (пикселях, не зависящих от плотности экрана). По умолчанию – 210.</translation>
     </message>
     <message>
+        <source>Android Live Update Metric (treadmill):</source>
+        <translation>Показатель Live Update для дорожки (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 и новее: на беговой дорожке значок в строке состояния выводит этот показатель вместо «Показатель Live Update (Android)». По умолчанию – пробег.</translation>
+    </message>
+    <message>
         <source>Manual</source>
         <translation>Вручную</translation>
     </message>

@@ -7860,6 +7860,14 @@ Zadejte ho níže:</translation>
         <translation>Jen Android: výška plovoucího okna v dp (pixely nezávislé na hustotě). Výchozí: 210.</translation>
     </message>
     <message>
+        <source>Android Live Update Metric (treadmill):</source>
+        <translation>Metrika Live Update pro běžecký pás (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 a novější: na běžeckém pásu se v čipu na stavovém řádku zobrazuje tato metrika místo „Metrika Live Update (Android)“. Výchozí je celková vzdálenost.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation>Štítek běžeckého pásu Strava</translation>
     </message>

@@ -7586,6 +7586,14 @@ Please enter it below:</source>
         <translation>Chỉ Android: chiều cao của cửa sổ nổi tính bằng dp (pixel không phụ thuộc mật độ). Mặc định: 210.</translation>
     </message>
     <message>
+        <source>Android Live Update Metric (treadmill):</source>
+        <translation>Chỉ số Live Update cho máy chạy bộ (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 trở lên: trên máy chạy bộ, chip trên thanh trạng thái hiển thị chỉ số này thay cho “Chỉ số Live Update (Android)”. Mặc định là tổng quãng đường.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation type="unfinished"></translation>
     </message>
