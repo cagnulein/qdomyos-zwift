@@ -45,6 +45,7 @@ class HorizonTrainingProgramTestAccess {
     static bool resumeStartAcknowledged(const horizontreadmill &device) {
         return device.fit3000ResumeStart && device.fit3000ResumeStart->acknowledged;
     }
+    static bool shouldSequenceFtmsTargets(horizontreadmill &device) { return device.shouldSequenceFtmsTargets(); }
 };
 
 namespace {
@@ -165,4 +166,30 @@ TEST_F(HorizonTrainingProgramTest, Fit3000RejectedStartDropsQueuedTargets) {
     EXPECT_FALSE(Access::awaitingResumeStart(device));
     EXPECT_DOUBLE_EQ(Access::pendingSpeed(device), -1.0);
     EXPECT_DOUBLE_EQ(Access::pendingIncline(device), -100.0);
+}
+
+TEST_F(HorizonTrainingProgramTest, Dd05SequencesCombinedProgramRowsOnly) {
+    selectModel(QStringLiteral("BGYM-DD05"));
+    Access::queueMovement(device);
+    EXPECT_FALSE(Access::shouldSequenceFtmsTargets(device));
+
+    treadmill &driver = device;
+    driver.onTrainingProgramTransition();
+    Access::queueMovement(device);
+    EXPECT_TRUE(Access::shouldSequenceFtmsTargets(device));
+
+    Access::feed(device, 0x2ADA, QByteArray::fromHex("0201"));
+    EXPECT_FALSE(Access::shouldSequenceFtmsTargets(device));
+    EXPECT_DOUBLE_EQ(Access::pendingSpeed(device), -1.0);
+    EXPECT_DOUBLE_EQ(Access::pendingIncline(device), -100.0);
+}
+
+TEST_F(HorizonTrainingProgramTest, SimilarBluetoothNameDoesNotUseDd05Sequence) {
+    selectModel(QStringLiteral("BGYM-DD05-OTHER"));
+    treadmill &driver = device;
+    driver.onTrainingProgramTransition();
+    Access::queueMovement(device);
+    EXPECT_FALSE(Access::shouldSequenceFtmsTargets(device));
+    EXPECT_DOUBLE_EQ(Access::pendingSpeed(device), 8.0);
+    EXPECT_DOUBLE_EQ(Access::pendingIncline(device), 4.0);
 }

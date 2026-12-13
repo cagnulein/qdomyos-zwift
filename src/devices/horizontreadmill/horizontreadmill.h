@@ -55,13 +55,15 @@ class horizontreadmill : public treadmill {
 
   private:
     bool isFit3000() const;
+    bool isBgymDd05() const;
     void onTrainingProgramTransition() override;
     void writeCharacteristic(QLowEnergyService *service, QLowEnergyCharacteristic characteristic, uint8_t *data,
                              uint8_t data_len, QString info, bool disable_log = false, bool wait_for_response = false);
     void waitForAPacket();
-    void updateFit3000Targets();
-    void clearFit3000Targets();
-    void recordFit3000SpeedTelemetry(double speed, qint64 sampleTime);
+    void updateFtmsTargetSequence();
+    void clearFtmsTargetSequence();
+    bool shouldSequenceFtmsTargets();
+    void recordSequencedFtmsSpeedTelemetry(double speed, qint64 sampleTime);
     static constexpr qint64 fit3000CommandSpacingMs = 10000;
     struct Fit3000ResumeStart {
         bool acknowledged = false;
@@ -77,6 +79,8 @@ class horizontreadmill : public treadmill {
         bool retryAvailable = true;
     };
     bool fit3000RestoringResumeIncline = false;
+    bool bgymDd05ProgramRowPending = false;
+    bool bgymDd05SequenceActive = false;
     std::optional<Fit3000ResumeIncline> fit3000ResumeInclineRetry;
     qint64 fit3000NotBefore = 0;
     qint64 fit3000Deadline = 0;
