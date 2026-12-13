@@ -2301,7 +2301,6 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                         b.name().toUpper().startsWith(QStringLiteral("BFX_T")) ||
                         (b.name().toUpper().startsWith("3G PRO ")) ||
                         (b.name().toUpper().startsWith("3G ELITE ")) ||
-                        b.name().toUpper().startsWith(QStringLiteral("AB300S-")) ||
                         b.name().toUpper().startsWith(QStringLiteral("TF04-S001-")) ||                           // Sport Synology Z5 Treadmill #2415
                         (b.name().toUpper().startsWith(QStringLiteral("TRUE TREADMILL ")) &&
                          b.name().length() > QStringLiteral("TRUE TREADMILL ").length() &&
@@ -2735,7 +2734,7 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
 						(b.name().toUpper().startsWith("RCR-")) || // Van Rysel RCR (Decathlon)
 						(b.name().toUpper().startsWith(QStringLiteral("S-30"))) || // Salter S-30
 						!b.name().compare(ftms_bike, Qt::CaseInsensitive) || (b.name().toUpper().startsWith("SMB1")) ||
-                        (b.name().toUpper().startsWith("AB350S-")) || (b.name().toUpper().startsWith("AB400S-")) || // Bodytone Active Bike 350/400
+                        (b.name().toUpper().startsWith("AB300S-")) || (b.name().toUpper().startsWith("AB350S-")) || (b.name().toUpper().startsWith("AB400S-")) || // Bodytone Active Bike 300/350/400
                         (b.name().toUpper().startsWith("AB500SMS-")) || !b.name().compare(QStringLiteral("AB500SMS"), Qt::CaseInsensitive) || // Bodytone Active Bike 500, as in ftmsbike.cpp
                         (b.name().toUpper().startsWith("UBIKE FTMS")) || (b.name().toUpper().startsWith("INRIDE")) ||
                         (b.name().toUpper().startsWith("INCONDI")) || // inCondi S150i

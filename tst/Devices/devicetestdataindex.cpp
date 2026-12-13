@@ -1771,9 +1771,10 @@ void DeviceTestDataIndex::Initialize() {
         ->rejectDeviceName("XQ0101118141", DeviceNameComparison::IgnoreCase)
         ->configureSettingsWith(noSettingsNeeded);
 
-    // Bodytone Active Bike 350/400/500 (FTMS); AB500SMS exact or AB500SMS-, as in ftmsbike.cpp
+    // Bodytone Active Bike 300/350/400/500 (FTMS); AB500SMS exact or AB500SMS-, as in ftmsbike.cpp
     RegisterNewDeviceTestData(DeviceIndex::BodytoneActiveBike)
         ->expectDevice<ftmsbike>()
+        ->acceptDeviceName("AB300S-", DeviceNameComparison::StartsWithIgnoreCase)
         ->acceptDeviceName("AB350S-", DeviceNameComparison::StartsWithIgnoreCase)
         ->acceptDeviceName("AB400S-", DeviceNameComparison::StartsWithIgnoreCase)
         ->acceptDeviceName("AB500SMS-", DeviceNameComparison::StartsWithIgnoreCase)
