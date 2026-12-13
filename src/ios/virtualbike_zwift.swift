@@ -148,10 +148,12 @@ class BLEPeripheralManagerZwift: NSObject, CBPeripheralManagerDelegate {
     self.zwift_play_emulator = zwift_play_emulator
     self.watt_bike_emulator = watt_bike_emulator
 
+    SwiftDebug.qtDebug("virtualbike_zwift BLE init garmin=\(garmin_bluetooth_compatibility) disableHR=\(disable_hr) zwiftPlay=\(zwift_play_emulator) wattBike=\(watt_bike_emulator) tacx=\(tacx)")
     peripheralManager = CBPeripheralManager(delegate: self, queue: nil)
   }
   
   func peripheralManagerDidUpdateState(_ peripheral: CBPeripheralManager) {
+    SwiftDebug.qtDebug("virtualbike_zwift BLE state=\(peripheral.state.rawValue) advertising=\(peripheral.isAdvertising)")
     switch peripheral.state {
     case .poweredOn:
       print("Peripheral manager is up and running")
@@ -357,6 +359,8 @@ class BLEPeripheralManagerZwift: NSObject, CBPeripheralManagerDelegate {
     }
     
   func peripheralManager(_ peripheral: CBPeripheralManager, didAdd service: CBService, error: Error?) {
+    let characteristics = service.characteristics?.map { "\($0.uuid.uuidString):properties=\($0.properties.rawValue)" }.joined(separator: ",") ?? "none"
+    SwiftDebug.qtDebug("virtualbike_zwift BLE didAdd service=\(service.uuid.uuidString) characteristics=\(characteristics) error=\(String(describing: error)) advertising=\(peripheral.isAdvertising)")
     if let uwError = error {
       print("Failed to add service with error: \(uwError.localizedDescription)")
       return
@@ -366,19 +370,23 @@ class BLEPeripheralManagerZwift: NSObject, CBPeripheralManagerDelegate {
       if(garmin_bluetooth_compatibility) {
           let advertisementData = [CBAdvertisementDataLocalNameKey: "QZ",
                                 CBAdvertisementDataServiceUUIDsKey: [PowerServiceUUID]] as [String : Any]
+          SwiftDebug.qtDebug("virtualbike_zwift BLE startAdvertising requested=\(advertisementData) alreadyAdvertising=\(peripheralManager.isAdvertising)")
           peripheralManager.startAdvertising(advertisementData)
       } else if(tacx) {
           let advertisementData = [CBAdvertisementDataLocalNameKey: "Tacx Neo 17867",
                                 CBAdvertisementDataServiceUUIDsKey: [PowerServiceUUID, CSCServiceUUID]] as [String : Any]
+          SwiftDebug.qtDebug("virtualbike_zwift BLE startAdvertising requested=\(advertisementData) alreadyAdvertising=\(peripheralManager.isAdvertising)")
           peripheralManager.startAdvertising(advertisementData)
       } else if(disable_hr) {
           // useful in order to hide HR from Garmin devices
           let advertisementData = [CBAdvertisementDataLocalNameKey: "QZ",
                                     CBAdvertisementDataServiceUUIDsKey: [FitnessMachineServiceUuid, CSCServiceUUID, PowerServiceUUID]] as [String : Any]
+          SwiftDebug.qtDebug("virtualbike_zwift BLE startAdvertising requested=\(advertisementData) alreadyAdvertising=\(peripheralManager.isAdvertising)")
           peripheralManager.startAdvertising(advertisementData)
       } else {
           let advertisementData = [CBAdvertisementDataLocalNameKey: "QZ",
                                   CBAdvertisementDataServiceUUIDsKey: [heartRateServiceUUID, FitnessMachineServiceUuid, CSCServiceUUID, PowerServiceUUID]] as [String : Any]
+          SwiftDebug.qtDebug("virtualbike_zwift BLE startAdvertising requested=\(advertisementData) alreadyAdvertising=\(peripheralManager.isAdvertising)")
           peripheralManager.startAdvertising(advertisementData)
       }
     
@@ -387,6 +395,7 @@ class BLEPeripheralManagerZwift: NSObject, CBPeripheralManagerDelegate {
   
   
   func peripheralManagerDidStartAdvertising(_ peripheral: CBPeripheralManager, error: Error?) {
+    SwiftDebug.qtDebug("virtualbike_zwift BLE didStartAdvertising advertising=\(peripheral.isAdvertising) error=\(String(describing: error))")
     if let uwError = error {
       print("Failed to advertise with error: \(uwError.localizedDescription)")
       return
@@ -727,29 +736,36 @@ class BLEPeripheralManagerZwift: NSObject, CBPeripheralManagerDelegate {
     }
     
   func peripheralManager(_ peripheral: CBPeripheralManager, didReceiveRead request: CBATTRequest) {
-    SwiftDebug.qtDebug("virtualbike_zwift didReceiveRead: " + String(describing: request.characteristic))
+    SwiftDebug.qtDebug("virtualbike_zwift BLE read central=\(request.central.identifier) uuid=\(request.characteristic.uuid.uuidString) offset=\(request.offset)")
     if request.characteristic == self.heartRateCharacteristic {
       request.value = self.calculateHeartRate()
       self.peripheralManager.respond(to: request, withResult: .success)
+      SwiftDebug.qtDebug("virtualbike_zwift BLE read response uuid=\(request.characteristic.uuid.uuidString) result=success value=\(request.value?.map { String(format: "%02x", $0) }.joined(separator: " ") ?? "nil")")
       print("Responded successfully to a read request")
     }
     else if request.characteristic == self.CSCMeasurementCharacteristic {
       request.value = self.calculateCadence()
       self.peripheralManager.respond(to: request, withResult: .success)
+      SwiftDebug.qtDebug("virtualbike_zwift BLE read response uuid=\(request.characteristic.uuid.uuidString) result=success value=\(request.value?.map { String(format: "%02x", $0) }.joined(separator: " ") ?? "nil")")
       print("Responded successfully to a read request")
     }
     else if request.characteristic == self.indoorbikeCharacteristic {
         request.value = self.calculateIndoorBike()
         self.peripheralManager.respond(to: request, withResult: .success)
+        SwiftDebug.qtDebug("virtualbike_zwift BLE read response uuid=\(request.characteristic.uuid.uuidString) result=success value=\(request.value?.map { String(format: "%02x", $0) }.joined(separator: " ") ?? "nil")")
         print("Responded successfully to a read request")
     } else if request.characteristic == self.PowerMeasurementCharacteristic {
         request.value = self.calculatePower()
         self.peripheralManager.respond(to: request, withResult: .success)
+        SwiftDebug.qtDebug("virtualbike_zwift BLE read response uuid=\(request.characteristic.uuid.uuidString) result=success value=\(request.value?.map { String(format: "%02x", $0) }.joined(separator: " ") ?? "nil")")
         print("Responded successfully to a read request")
+    } else {
+        SwiftDebug.qtDebug("virtualbike_zwift BLE unhandled read uuid=\(request.characteristic.uuid.uuidString); no explicit response")
     }
   }
   
   func peripheralManager(_ peripheral: CBPeripheralManager, central: CBCentral, didSubscribeTo characteristic: CBCharacteristic) {
+    SwiftDebug.qtDebug("virtualbike_zwift BLE subscribed central=\(central.identifier) uuid=\(characteristic.uuid.uuidString) maxUpdateLength=\(central.maximumUpdateValueLength)")
     print("Successfully subscribed")
 	 self.connected = true
     updateSubscribers();
@@ -759,6 +775,7 @@ class BLEPeripheralManagerZwift: NSObject, CBPeripheralManagerDelegate {
   func peripheralManager(_ peripheral: CBPeripheralManager, central: CBCentral, didUnsubscribeFrom characteristic: CBCharacteristic) {
     //self.notificationTimer.invalidate()
 	 self.connected = false
+    SwiftDebug.qtDebug("virtualbike_zwift BLE unsubscribed central=\(central.identifier) uuid=\(characteristic.uuid.uuidString)")
     print("Successfully unsubscribed")
   }
 
@@ -773,6 +790,7 @@ class BLEPeripheralManagerZwift: NSObject, CBPeripheralManagerDelegate {
   }
 
   func peripheralManagerIsReady(toUpdateSubscribers peripheral: CBPeripheralManager) {
+    SwiftDebug.qtDebug("virtualbike_zwift BLE ready to update subscribers")
     print("Peripheral manager is ready to update subscribers")
     updateSubscribers();
     self.startSendingDataToSubscribers()
@@ -882,6 +900,8 @@ class BLEPeripheralManagerZwift: NSObject, CBPeripheralManagerDelegate {
       return indoorBikeData
     }
   
+    private var lastPowerNotificationLogTime: TimeInterval = 0
+    private var lastPowerNotificationResult: Bool?
     var WattBikeSequence: UInt8 = 0
     
   @objc func updateSubscribers() {
@@ -889,6 +909,16 @@ class BLEPeripheralManagerZwift: NSObject, CBPeripheralManagerDelegate {
       {
           let powerData = self.calculatePower()
           let ok = self.peripheralManager.updateValue(powerData, for: self.PowerMeasurementCharacteristic, onSubscribedCentrals: nil)
+          if garmin_bluetooth_compatibility {
+              let now = ProcessInfo.processInfo.systemUptime
+              if lastPowerNotificationResult != ok || now - lastPowerNotificationLogTime >= 10 {
+                  let hex = powerData.map { String(format: "%02x", $0) }.joined(separator: " ")
+                  let subscribers = self.PowerMeasurementCharacteristic.subscribedCentrals?.count ?? 0
+                  SwiftDebug.qtDebug("virtualbike_zwift BLE power notify uuid=\(self.PowerMeasurementCharacteristic.uuid.uuidString) accepted=\(ok) subscribers=\(subscribers) value=\(hex)")
+                  lastPowerNotificationLogTime = now
+                  lastPowerNotificationResult = ok
+              }
+          }
           if(ok) {
               self.serviceToggle = 0
           }
