@@ -1034,6 +1034,7 @@ void horizontreadmill::updateFit3000Targets() {
         clearFit3000Targets();
         return;
     }
+    bool resumeStartConfirmed = false;
     if (fit3000Deadline) {
         const bool reached = freshSpeed && speed > 0 &&
             (fit3000ExpectedSpeed < 0 || qAbs(speed - fit3000ExpectedSpeed) < 0.15) &&
@@ -1063,6 +1064,8 @@ void horizontreadmill::updateFit3000Targets() {
         }
         if (fit3000ResumeInclineRetry) {
             auto &resume = *fit3000ResumeInclineRetry;
+            if (resume.awaitingInclineResponse)
+                return;
             const bool atBaseline = freshIncline && qAbs(incline - resume.initialIncline) < 0.25;
             if (!atBaseline)
                 resume.baselineReportedSince = 0;
@@ -1083,7 +1086,8 @@ void horizontreadmill::updateFit3000Targets() {
                 resume.retryAvailable = false;
                 fit3000NotBefore = now + fit3000CommandSpacingMs;
                 emit debug(QStringLiteral("FIT3000: retrying Resume incline after stable baseline telemetry"));
-                forceIncline(resume.command);
+                resume.awaitingInclineResponse = resume.reuseFtmsControl;
+                forceIncline(resume.command, resume.reuseFtmsControl);
                 return;
             }
             if (reached && fit3000LastInclineTelemetry - resume.targetReportedSince < 1000)
@@ -1098,6 +1102,7 @@ void horizontreadmill::updateFit3000Targets() {
                 fit3000LastSpeedTelemetry - start.movingSince < 300 || !freshIncline)
                 return;
             emit debug(QStringLiteral("FIT3000: Resume Start acknowledged and belt motion confirmed"));
+            resumeStartConfirmed = true;
             fit3000ResumeStart.reset();
         }
         fit3000ResumeInclineRetry.reset();
@@ -1150,9 +1155,14 @@ void horizontreadmill::updateFit3000Targets() {
             fit3000ExpectedIncline = treadmillInclinationOverride(command);
             fit3000NotBefore = now + fit3000CommandSpacingMs;
             fit3000Deadline = now + 60000;
-            if (restoringResumeIncline && requestSpeed >= 0 && !crossZero)
+            const bool confirmedResumeIncline = restoringResumeIncline && requestSpeed >= 0 && !crossZero;
+            const bool reuseFtmsControl = resumeStartConfirmed && confirmedResumeIncline;
+            if (confirmedResumeIncline) {
                 fit3000ResumeInclineRetry = Fit3000ResumeIncline{command, speed, incline, now};
-            forceIncline(command);
+                fit3000ResumeInclineRetry->reuseFtmsControl = reuseFtmsControl;
+                fit3000ResumeInclineRetry->awaitingInclineResponse = reuseFtmsControl;
+            }
+            forceIncline(command, reuseFtmsControl);
             return;
         }
         // Already at the requested grade; no second command is required.
@@ -1673,7 +1683,7 @@ void horizontreadmill::forceSpeed(double requestSpeed) {
 }
 
 // example frame: 55aa3800030603005d0b0a0000
-void horizontreadmill::forceIncline(double requestIncline) {
+void horizontreadmill::forceIncline(double requestIncline, bool reuseFtmsControl) {
     QSettings settings;
     bool horizon_treadmill_omega_z =
         settings.value(QZSettings::horizon_treadmill_omega_z, QZSettings::default_horizon_treadmill_omega_z).toBool();
@@ -1722,7 +1732,9 @@ void horizontreadmill::forceIncline(double requestIncline) {
         }
     } else if (gattFTMSService) {
         // for the Tecnogym Myrun
-        if(!anplus_treadmill && !trx3500_treadmill && !mobvoi_tmp_treadmill && !SW_TREADMILL && !ICONCEPT_FTMS_treadmill && !YPOO_MINI_PRO && !T3G_PRO && !T3G_ELITE && !FS_TREADMILL && domyosTcNeedsFtmsPreamble()) {
+        if (reuseFtmsControl) {
+            emit debug(QStringLiteral("FIT3000: sending Resume incline with existing FTMS control"));
+        } else if(!anplus_treadmill && !trx3500_treadmill && !mobvoi_tmp_treadmill && !SW_TREADMILL && !ICONCEPT_FTMS_treadmill && !YPOO_MINI_PRO && !T3G_PRO && !T3G_ELITE && !FS_TREADMILL && domyosTcNeedsFtmsPreamble()) {
             if (domyos_tc_treadmill)
                 domyos_tc_ftms_control_requested = true;
             uint8_t write[] = {FTMS_REQUEST_CONTROL};
@@ -2005,6 +2017,15 @@ void horizontreadmill::processCharacteristic(const QBluetoothUuid &uuid, const Q
         else
             clearFit3000Targets();
     }
+    if (fit3000ResumeInclineRetry && fit3000ResumeInclineRetry->awaitingInclineResponse &&
+        uuid == QBluetoothUuid((quint16)0x2AD9) && newValue.size() == 3 &&
+        static_cast<quint8>(newValue.at(0)) == FTMS_RESPONSE_CODE &&
+        static_cast<quint8>(newValue.at(1)) == FTMS_SET_TARGET_INCLINATION) {
+        if (static_cast<quint8>(newValue.at(2)) == FTMS_SUCCESS)
+            fit3000ResumeInclineRetry->awaitingInclineResponse = false;
+        else
+            clearFit3000Targets();
+    }
 
     // Cancel pending FIT3000 movement on the console's definitive Stop/Pause.
     // A later explicit Start/Resume or fresh 04 status permits new requests only.
@@ -2015,6 +2036,9 @@ void horizontreadmill::processCharacteristic(const QBluetoothUuid &uuid, const Q
             clearFit3000Targets();
         } else if (newValue.size() == 1 && static_cast<quint8>(newValue.at(0)) == 0x04) {
             fit3000PhysicalStop = false;
+        } else if ((fit3000ResumeStart || fit3000ResumeInclineRetry) && newValue.size() == 1 &&
+                   (static_cast<quint8>(newValue.at(0)) == 0xff || static_cast<quint8>(newValue.at(0)) == 0x01)) {
+            clearFit3000Targets();
         }
     }
 

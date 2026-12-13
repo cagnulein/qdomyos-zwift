@@ -46,7 +46,7 @@ class horizontreadmill : public treadmill {
     bool showSummaryOnTrainingProgramStop() const override;
     void dispatchPendingWorkoutStop() override;
     void forceSpeed(double requestSpeed);
-    void forceIncline(double requestIncline);
+    void forceIncline(double requestIncline, bool reuseFtmsControl = false);
     double minStepInclination() override;
     double minStepSpeed() override;
 
@@ -75,6 +75,8 @@ class horizontreadmill : public treadmill {
         qint64 baselineReportedSince = 0;
         qint64 targetReportedSince = 0;
         bool retryAvailable = true;
+        bool reuseFtmsControl = false;
+        bool awaitingInclineResponse = false;
     };
     bool fit3000RestoringResumeIncline = false;
     std::optional<Fit3000ResumeIncline> fit3000ResumeInclineRetry;
