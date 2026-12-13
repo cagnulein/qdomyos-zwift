@@ -1201,6 +1201,10 @@ Do you want to update QZ settings?</source>
         <source>Shimano Di2 Connected!</source>
         <translation>Shimano Di2 מחובר!</translation>
     </message>
+    <message>
+        <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
+        <translation>שירות ה-Bluetooth של הליכון Kingsmith אינו זמין. מתבצע ניסיון חיבור מחדש; אם הבעיה נמשכת, יש להפעיל מחדש את ההליכון.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -2521,6 +2525,61 @@ Do you want to update QZ settings?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>No connection to QZ</source>
+        <extracomment>Status chip over the metrics of the floating window opened in a web browser: the page has lost its connection to QZ (for example, QZ was closed), so the numbers shown are not live.</extracomment>
+        <translation>אין חיבור ל-QZ</translation>
+    </message>
+    <message>
+        <source>%1+ / %1-: larger or smaller tiles</source>
+        <extracomment>Second line of the tooltip of the full screen button of the floating window opened in a web browser on a computer: the keys that zoom the page, so more or fewer tiles fit. %1 is the key Ctrl (or the Command key symbol on a Mac); keep %1+ and %1- as they are.</extracomment>
+        <translation>%1+ / %1-: אריחים גדולים או קטנים יותר</translation>
+    </message>
+    <message>
+        <source>Layout</source>
+        <extracomment>Name of the button and of the menu that choose how the floating window opened in a web browser lays out the metrics (tiles, compact rows or the original table); the tooltip of the button adds the current one: &quot;Layout: Tiles&quot;.</extracomment>
+        <translation>פריסה</translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: the page picks tiles or compact rows by itself, by the size of the window.</extracomment>
+        <translation>אוטומטי</translation>
+    </message>
+    <message>
+        <source>Tiles or compact rows by the size of the window</source>
+        <extracomment>Second line of the Auto item of the Layout menu of the floating window in a web browser.</extracomment>
+        <translation>אריחים או שורות צפופות לפי גודל החלון</translation>
+    </message>
+    <message>
+        <source>Tiles</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: each metric in a large card, as on the main screen of the app.</extracomment>
+        <translation>אריחים</translation>
+    </message>
+    <message>
+        <source>Large tiles, as the main screen of QZ</source>
+        <extracomment>Second line of the Tiles item of the Layout menu of the floating window in a web browser.</extracomment>
+        <translation>אריחים גדולים, כמו במסך הראשי של QZ</translation>
+    </message>
+    <message>
+        <source>Compact</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: one line per metric, in the colours of the app.</extracomment>
+        <translation>צפוף</translation>
+    </message>
+    <message>
+        <source>One line per metric, as dense as Classic</source>
+        <extracomment>Second line of the Compact item of the Layout menu of the floating window in a web browser; Classic is the name of the next item.</extracomment>
+        <translation>שורה אחת לכל מדד, צפוף כמו קלאסי</translation>
+    </message>
+    <message>
+        <source>Classic</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: the original table of the page, as before the modern look.</extracomment>
+        <translation>קלאסי</translation>
+    </message>
+    <message>
+        <source>The original table</source>
+        <extracomment>Second line of the Classic item of the Layout menu of the floating window in a web browser.</extracomment>
+        <translation>הטבלה המקורית</translation>
+    </message>
+    <message>
         <source>Select metrics to display</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3462,6 +3521,18 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Resize window</source>
+        <translation>שינוי גודל החלון</translation>
+    </message>
+    <message>
+        <source>Larger window</source>
+        <translation>הגדלת החלון</translation>
+    </message>
+    <message>
+        <source>Smaller window</source>
+        <translation>הקטנת החלון</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3697,6 +3768,11 @@ The following questions will customize QZ for your equipment and goals.</source>
         <source>Heat Zone %1</source>
         <extracomment>Tile title: time spent in heat zone %1, from a CORE body temperature sensor</extracomment>
         <translation>אזור חום %1</translation>
+    </message>
+    <message>
+        <source>Zone %1</source>
+        <extracomment>Button of a preset tile: sets the power target to power zone %1 (the default label of the tile)</extracomment>
+        <translation>אזור %1</translation>
     </message>
     <message>
         <source>Core Temp</source>
@@ -4633,6 +4709,26 @@ In the next window, allow access to the QZ folder.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>This FitShow device looks like a bike. Is it a bike?</source>
+        <translation>נראה שמכשיר FitShow זה הוא אופניים. האם אלה אופניים?</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;Fit Plus Bike&quot; and closes, open it again to connect to it as a bike.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a bike can still be set by hand: &quot;Fit Plus Bike&quot; in Fitplus Bike Options).</source>
+        <translation>כן: QZ מפעיל את &quot;Fit Plus Bike&quot; ונסגר; פתחו אותו שוב כדי להתחבר למכשיר כאופניים.
+לא: QZ ימשיך להתייחס אליו כהליכון ולא ישאל שוב (עדיין אפשר להגדיר אופניים ידנית: &quot;Fit Plus Bike&quot; ב-Fitplus Bike Options).</translation>
+    </message>
+    <message>
+        <source>This FitShow device looks like a rower. Is it a rower?</source>
+        <translation>נראה שמכשיר FitShow זה הוא מכשיר חתירה. האם זה מכשיר חתירה?</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;FitShow Rower&quot; and closes, open it again to connect to it as a rower.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be set by hand: &quot;FitShow Rower&quot; in Rower Options).</source>
+        <translation>כן: QZ מפעיל את &quot;מכשיר חתירה FitShow&quot; ונסגר; פתחו אותו שוב כדי להתחבר למכשיר כמכשיר חתירה.
+לא: QZ ימשיך להתייחס אליו כהליכון ולא ישאל שוב (עדיין אפשר להגדיר מכשיר חתירה ידנית: &quot;מכשיר חתירה FitShow&quot; ב-Rower Options).</translation>
+    </message>
+    <message>
         <source>You are already connected to Peloton. Do you want to log out?</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5110,6 +5206,13 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Load</source>
         <translation>טען</translation>
+    </message>
+</context>
+<context>
+    <name>proformtreadmill</name>
+    <message>
+        <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
+        <translation>התקשורת באמצעות פרוטוקול FitPro הכללי נכשלה. השתמשו בכפתור STOP הפיזי של ההליכון.</translation>
     </message>
 </context>
 <context>
@@ -6258,15 +6361,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Android Only: width of the floating window.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Floating Window Height:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Android Only: height of the floating window.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -7440,6 +7535,22 @@ Please enter it below:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Android Only: width of the floating window in dp (density-independent pixels). Default is 370.</source>
+        <translation>Android בלבד: רוחב החלון הצף ב-dp (פיקסלים שאינם תלויים בצפיפות). ברירת מחדל: 370.</translation>
+    </message>
+    <message>
+        <source>Android Only: height of the floating window in dp (density-independent pixels). Default is 210.</source>
+        <translation>Android בלבד: גובה החלון הצף ב-dp (פיקסלים שאינם תלויים בצפיפות). ברירת מחדל: 210.</translation>
+    </message>
+    <message>
+        <source>Android Live Update Metric (treadmill):</source>
+        <translation>מדד Live Update להליכון (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 ומעלה: בהליכון, השבב בשורת המצב מציג את המדד הזה במקום «מדד Live Update (Android)». ברירת המחדל: מרחק כולל.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8168,8 +8279,20 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Fake Device (Bike)</source>
+        <translation>Fake Device (אופניים)</translation>
+    </message>
+    <message>
         <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>כדי לרכוב, יש להפעיל את האריח הספק יעד באפשרויות אריחים וללחוץ + על האריח T.Power(W) במסך הראשי.</translation>
+    </message>
+    <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>אם האימון מושהה או נעצר, יש ללחוץ קודם על Start.</translation>
     </message>
     <message>
         <source>Fake Treadmill</source>
@@ -8178,6 +8301,10 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a treadmill.</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>To move, press + on the Speed tile on the main screen.</source>
+        <translation>כדי לזוז, יש ללחוץ + על האריח Speed במסך הראשי.</translation>
     </message>
     <message>
         <source>Use Apple Watch Cadence for Fake Treadmill Speed</source>
@@ -8196,12 +8323,20 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>It does not move by itself.</source>
+        <translation>הוא לא זז מעצמו.</translation>
+    </message>
+    <message>
         <source>Fake Rower</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a rower.</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>כדי לחתור, יש להפעיל את האריח הספק יעד באפשרויות אריחים וללחוץ + על האריח T.Power(W) במסך הראשי.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
@@ -9231,6 +9366,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Ch1 becomes gear down and Ch2 gear up.</source>
         <translation>Ch1 יוריד הילוך ו-Ch2 יעלה הילוך.</translation>
+    </message>
+    <message>
+        <source>ProForm/NordicTrack Generic (Experimental)</source>
+        <translation>ProForm/NordicTrack כללי (ניסיוני)</translation>
+    </message>
+    <message>
+        <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
+        <translation>פרוטוקול BLE ניסיוני. הפעילו מחדש את QZ. בבדיקה הראשונה עמדו לצד רצועת ההליכון, חברו את מפתח הבטיחות והשתמשו בכפתור STOP הפיזי במקרה של כשל בתקשורת.</translation>
     </message>
 </context>
 <context>

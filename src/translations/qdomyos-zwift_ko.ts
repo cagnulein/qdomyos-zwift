@@ -1224,6 +1224,10 @@ QZ 설정을 업데이트하시겠습니까?</translation>
         <source>Shimano Di2 Connected!</source>
         <translation>Shimano Di2에 연결되었습니다!</translation>
     </message>
+    <message>
+        <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
+        <translation>Kingsmith 러닝머신의 Bluetooth 서비스를 사용할 수 없습니다. 연결을 다시 시도합니다. 문제가 계속되면 러닝머신을 재시작하세요.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -2578,6 +2582,61 @@ QZ 설정을 업데이트하시겠습니까?</translation>
         <translation>기어 +</translation>
     </message>
     <message>
+        <source>No connection to QZ</source>
+        <extracomment>Status chip over the metrics of the floating window opened in a web browser: the page has lost its connection to QZ (for example, QZ was closed), so the numbers shown are not live.</extracomment>
+        <translation>QZ 연결 안 됨</translation>
+    </message>
+    <message>
+        <source>%1+ / %1-: larger or smaller tiles</source>
+        <extracomment>Second line of the tooltip of the full screen button of the floating window opened in a web browser on a computer: the keys that zoom the page, so more or fewer tiles fit. %1 is the key Ctrl (or the Command key symbol on a Mac); keep %1+ and %1- as they are.</extracomment>
+        <translation>%1+ / %1-: 타일 크게 또는 작게</translation>
+    </message>
+    <message>
+        <source>Layout</source>
+        <extracomment>Name of the button and of the menu that choose how the floating window opened in a web browser lays out the metrics (tiles, compact rows or the original table); the tooltip of the button adds the current one: &quot;Layout: Tiles&quot;.</extracomment>
+        <translation>레이아웃</translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: the page picks tiles or compact rows by itself, by the size of the window.</extracomment>
+        <translation>자동</translation>
+    </message>
+    <message>
+        <source>Tiles or compact rows by the size of the window</source>
+        <extracomment>Second line of the Auto item of the Layout menu of the floating window in a web browser.</extracomment>
+        <translation>창 크기에 따라 타일 또는 컴팩트 행</translation>
+    </message>
+    <message>
+        <source>Tiles</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: each metric in a large card, as on the main screen of the app.</extracomment>
+        <translation>타일</translation>
+    </message>
+    <message>
+        <source>Large tiles, as the main screen of QZ</source>
+        <extracomment>Second line of the Tiles item of the Layout menu of the floating window in a web browser.</extracomment>
+        <translation>QZ 메인 화면과 같은 큰 타일</translation>
+    </message>
+    <message>
+        <source>Compact</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: one line per metric, in the colours of the app.</extracomment>
+        <translation>컴팩트</translation>
+    </message>
+    <message>
+        <source>One line per metric, as dense as Classic</source>
+        <extracomment>Second line of the Compact item of the Layout menu of the floating window in a web browser; Classic is the name of the next item.</extracomment>
+        <translation>항목당 한 줄, 클래식만큼 촘촘하게</translation>
+    </message>
+    <message>
+        <source>Classic</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: the original table of the page, as before the modern look.</extracomment>
+        <translation>클래식</translation>
+    </message>
+    <message>
+        <source>The original table</source>
+        <extracomment>Second line of the Classic item of the Layout menu of the floating window in a web browser.</extracomment>
+        <translation>원래 표</translation>
+    </message>
+    <message>
         <source>Select metrics to display</source>
         <translation>표시할 항목 선택</translation>
     </message>
@@ -3515,6 +3574,18 @@ This may take a few moments on first startup.</source>
         <translation>속도 (%1/h)</translation>
     </message>
     <message>
+        <source>Resize window</source>
+        <translation>창 크기 조절</translation>
+    </message>
+    <message>
+        <source>Larger window</source>
+        <translation>창 크게</translation>
+    </message>
+    <message>
+        <source>Smaller window</source>
+        <translation>창 작게</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation>경사도 (%)</translation>
     </message>
@@ -3750,6 +3821,11 @@ This may take a few moments on first startup.</source>
         <source>Heat Zone %1</source>
         <extracomment>Tile title: time spent in heat zone %1, from a CORE body temperature sensor</extracomment>
         <translation>열 존 %1</translation>
+    </message>
+    <message>
+        <source>Zone %1</source>
+        <extracomment>Button of a preset tile: sets the power target to power zone %1 (the default label of the tile)</extracomment>
+        <translation>존 %1</translation>
     </message>
     <message>
         <source>Core Temp</source>
@@ -4725,6 +4801,26 @@ In the next window, allow access to the QZ folder.</source>
 다음 창에서 QZ 폴더 접근을 허용하세요.</translation>
     </message>
     <message>
+        <source>This FitShow device looks like a bike. Is it a bike?</source>
+        <translation>이 FitShow 기기는 자전거로 보입니다. 자전거입니까?</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;Fit Plus Bike&quot; and closes, open it again to connect to it as a bike.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a bike can still be set by hand: &quot;Fit Plus Bike&quot; in Fitplus Bike Options).</source>
+        <translation>예: QZ가 [Fit Plus 자전거]를 켜고 종료됩니다. QZ를 다시 열면 자전거로 연결됩니다.
+아니요: QZ가 계속 트레드밀로 사용하며 다시 묻지 않습니다(자전거는 [Fitplus 자전거 옵션]의 [Fit Plus 자전거]에서 직접 설정할 수 있습니다).</translation>
+    </message>
+    <message>
+        <source>This FitShow device looks like a rower. Is it a rower?</source>
+        <translation>이 FitShow 기기는 로잉 머신으로 보입니다. 로잉 머신입니까?</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;FitShow Rower&quot; and closes, open it again to connect to it as a rower.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be set by hand: &quot;FitShow Rower&quot; in Rower Options).</source>
+        <translation>예: QZ가 [FitShow 로잉 머신]을 켜고 종료됩니다. QZ를 다시 열면 로잉 머신으로 연결됩니다.
+아니요: QZ가 계속 트레드밀로 사용하며 다시 묻지 않습니다(로잉 머신은 [로잉 머신 옵션]의 [FitShow 로잉 머신]에서 직접 설정할 수 있습니다).</translation>
+    </message>
+    <message>
         <source>You are already connected to Peloton. Do you want to log out?</source>
         <translation>이미 Peloton에 연결되어 있습니다. 로그아웃하시겠습니까?</translation>
     </message>
@@ -5233,6 +5329,13 @@ QZ가 이 값을 변경하도록 허용하시겠습니까?
     <message>
         <source>Other folders</source>
         <translation>다른 폴더</translation>
+    </message>
+</context>
+<context>
+    <name>proformtreadmill</name>
+    <message>
+        <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
+        <translation>범용 FitPro 프로토콜 통신에 실패했습니다. 트레드밀의 물리적 STOP 버튼을 사용하세요.</translation>
     </message>
 </context>
 <context>
@@ -6500,7 +6603,7 @@ QZ가 이 값을 변경하도록 허용하시겠습니까?
     </message>
     <message>
         <source>Android Only: width of the floating window.</source>
-        <translation>Android 전용: 플로팅 창의 너비입니다.</translation>
+        <translation type="vanished">Android 전용: 플로팅 창의 너비입니다.</translation>
     </message>
     <message>
         <source>Floating Window Height:</source>
@@ -6508,7 +6611,7 @@ QZ가 이 값을 변경하도록 허용하시겠습니까?
     </message>
     <message>
         <source>Android Only: height of the floating window.</source>
-        <translation>Android 전용: 플로팅 창의 높이입니다.</translation>
+        <translation type="vanished">Android 전용: 플로팅 창의 높이입니다.</translation>
     </message>
     <message>
         <source>Floating Window % Transparency:</source>
@@ -7706,6 +7809,22 @@ Please enter it below:</source>
         <translation>Strava 활동에 가상 태그 추가</translation>
     </message>
     <message>
+        <source>Android Only: width of the floating window in dp (density-independent pixels). Default is 370.</source>
+        <translation>Android 전용: 플로팅 창의 너비(dp, 밀도 독립 픽셀)입니다. 기본값: 370.</translation>
+    </message>
+    <message>
+        <source>Android Only: height of the floating window in dp (density-independent pixels). Default is 210.</source>
+        <translation>Android 전용: 플로팅 창의 높이(dp, 밀도 독립 픽셀)입니다. 기본값: 210.</translation>
+    </message>
+    <message>
+        <source>Android Live Update Metric (treadmill):</source>
+        <translation>트레드밀 Live Update 지표 (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 이상: 트레드밀에서는 상태 표시줄 칩에 “Live Update 지표 (Android)” 대신 이 지표가 표시됩니다. 기본값은 총 거리입니다.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation>Strava 트레드밀 태그</translation>
     </message>
@@ -8450,8 +8569,20 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
         <translation>시뮬레이션 기기</translation>
     </message>
     <message>
+        <source>Fake Device (Bike)</source>
+        <translation>시뮬레이션 기기(자전거)</translation>
+    </message>
+    <message>
         <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>QZ가 자전거에 연결된 것처럼 시뮬레이션합니다. 켜면 QZ가 심박수를 바탕으로 kcal를 계산합니다. 이 설정이 필요한 경우: ○ 기구 없이 하는 Peloton 클래스(예: 근력 운동이나 요가)의 데이터를 기록할 때. ○ 기구를 연결하지 않고 QZ 대시보드의 타일을 배치할 때. ○ 기구를 연결하지 않고 QZ Apple Watch 앱을 사용할 때.</translation>
+    </message>
+    <message>
+        <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>주행하려면 타일 옵션에서 목표 파워 타일을 켜고 메인 화면의 목표 파워(W) 타일에서 +를 누르세요.</translation>
+    </message>
+    <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>운동이 일시 정지되었거나 중지된 경우 먼저 시작을 누르세요.</translation>
     </message>
     <message>
         <source>Fake Treadmill</source>
@@ -8460,6 +8591,10 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a treadmill.</source>
         <translation>[시뮬레이션 기기]와 같지만 자전거 대신 트레드밀을 시뮬레이션합니다.</translation>
+    </message>
+    <message>
+        <source>To move, press + on the Speed tile on the main screen.</source>
+        <translation>움직이려면 메인 화면의 속도 타일에서 +를 누르세요.</translation>
     </message>
     <message>
         <source>Use Apple Watch Cadence for Fake Treadmill Speed</source>
@@ -8478,12 +8613,20 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
         <translation>[시뮬레이션 기기]와 같지만 자전거 대신 일립티컬을 시뮬레이션합니다.</translation>
     </message>
     <message>
+        <source>It does not move by itself.</source>
+        <translation>스스로 움직이지 않습니다.</translation>
+    </message>
+    <message>
         <source>Fake Rower</source>
         <translation>시뮬레이션 로잉 머신</translation>
     </message>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a rower.</source>
         <translation>[시뮬레이션 기기]와 같지만 자전거 대신 로잉 머신을 시뮬레이션합니다.</translation>
+    </message>
+    <message>
+        <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>로잉하려면 타일 옵션에서 목표 파워 타일을 켜고 메인 화면의 목표 파워(W) 타일에서 +를 누르세요.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
@@ -9389,6 +9532,14 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
     <message>
         <source>Ch1 becomes gear down and Ch2 gear up.</source>
         <translation>Ch1은 기어를 내리고 Ch2는 기어를 올립니다.</translation>
+    </message>
+    <message>
+        <source>ProForm/NordicTrack Generic (Experimental)</source>
+        <translation>ProForm/NordicTrack 범용(실험적)</translation>
+    </message>
+    <message>
+        <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
+        <translation>실험적 BLE 프로토콜입니다. QZ를 다시 시작하세요. 처음 테스트할 때는 벨트 옆에 서서 안전 키를 장착하고, 통신에 실패하면 물리적 STOP 버튼을 사용하세요.</translation>
     </message>
 </context>
 <context>

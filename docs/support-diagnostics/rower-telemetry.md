@@ -93,8 +93,45 @@
 
 - If QZ's physical telemetry and idle values are correct, compare the two virtual profiles supported by the receiving app: PM5 emulation versus standard FTMS rower (Virtual Rower enabled, PM5 disabled). Restart QZ and re-pair the appropriate advertised device between tests, keeping the physical setup and gain settings unchanged.
 - Provide one short QZ debug log per failing profile, including the transition from steady rowing to no strokes and its approximate time. If available, note whether the virtual stroke count continues to advance after the physical stop.
+- If disabling PM5 still leaves a PM5-named device visible, fully quit QZ (on iOS, from the app switcher), remove the saved virtual-device pairing on the receiving host if present, reopen QZ with the intended profile and capture a fresh BLE scan of its actual service UUIDs. Include the startup log and any pairing prompts on both hosts. Distinguish a cached name from a currently advertised proprietary service; compare the platform/build and each pairing role.
 
 ### Why it matters
 
 - Correct incoming telemetry and a virtual stroke stream that continues at idle are separate paths. Changing the physical rower parser or gain settings before identifying the affected path may obscure the issue.
-- QZ has distinct PM5 and FTMS virtual rower implementations. In a confirmed MyWhoosh comparison, standard FTMS resolved erratic pace and continued avatar motion while QZ's own metrics were already correct. Other app/build combinations may still need PM5, so record the actual profile rather than assuming one mode is universally correct.
+- QZ has distinct PM5 and FTMS virtual rower implementations. A reviewed iOS scan still exposed proprietary PM5 services despite the reported disabled setting, whereas the Android comparison could pair the rower/cadence roles. This is a reason to verify actual services rather than infer the profile from its saved name; the underlying cause was not confirmed. In a confirmed MyWhoosh comparison, standard FTMS resolved erratic pace and continued avatar motion while QZ's own metrics were already correct. Other app/build combinations may still need PM5, so record the actual profile rather than assuming one mode is universally correct.
+
+## Stroke count or distance advances while the rower reports zero cadence or watts
+
+### Provide first
+
+- Exact rower model, advertised name, QZ build/platform and the console's displayed fields. In a short QZ-only test, report stroke count, stroke rate, distance, speed and watts at rest, while rowing steadily, and after stopping.
+- If the console alternates watts and stroke rate on one display, identify the label and units for each reading. Compare a comfortable effort at approximately the same stroke rate but different pull strength, noting whether distance and reported watts change independently.
+- Report whether the issue is visible in QZ itself or only in an exported file or receiving app.
+
+### If still unclear
+
+- Provide a short startup-to-idle debug log with timestamps of first strokes, steady rowing and stopping. Compare cumulative stroke-count and distance changes against the native cadence, speed, power and status fields before deciding whether any value can be derived.
+- If comparing exported workouts, provide original files from the same timed activity and identify which app recorded each one. Check elapsed duration and session stroke counts before comparing averages; if counts appear cumulative across sessions, report the final count of one session and initial count of the next.
+
+### Why it matters
+
+- A reviewed FitShow rower reported an idle status and zero native cadence/power while cumulative strokes increased. Distance and stroke-count deltas can support estimated speed or cadence, but are not evidence of independently measured mechanical power.
+- A console field that tracks stroke rate rather than effort cannot establish true watts. If native watts are mostly zero or repeatedly track a fixed offset from strokes/min, compare several time-matched values at different pull strengths. In a reviewed FitShow case the reported watts tracked cadence minus two even when nonzero. A pace-based estimation experiment also produced implausible values; do not infer mechanical power from those fields. Preserve separately validated stroke count, cadence and distance recovery, and check whether an unavailable power field is omitted or recorded as zero in the original FIT before interpreting a receiving app's display. Model-specific changes to omit unreliable power were still being tested. Different recording durations can also produce different averages even when live data agree. Separate source telemetry, estimates, session resets and virtual transmission before changing gains.
+
+## Rower telemetry works, but QZ resistance buttons or workout targets do not move the motor
+
+### Provide first
+
+- Exact rower and console model, QZ build/platform, active rower profile and relevant FTMS selections. Report whether the console displays electronic resistance and whether its physical controls and manufacturer app can actually change the load.
+- Report the QZ Auto Resistance (magnet icon) state and compare the requested resistance, QZ's reported value, console value and felt load for a small comfortable increase and decrease.
+- State separately whether a QZ-only resistance workout starts, its interval clock advances, and the programmed targets are applied at row boundaries.
+
+### If still unclear
+
+- With the manufacturer app closed, repeat a brief QZ-only manual and short structured resistance test at comfortable levels, using the supported control setting for that build. Stop if the physical response is unexpected. Provide the workout definition and one timed debug log showing requested and reported levels.
+- If the manufacturer's app genuinely controls the motor but QZ does not, a short manufacturer-app Bluetooth capture with QZ closed can help compare the command path. Request it only after confirming the physical response and selected profile.
+
+### Why it matters
+
+- A changing target or a working telemetry parser does not prove that the motor moves. The Auto Resistance state can gate control, including manual tile actions on specific drivers.
+- A reviewed ProForm Sport RL test confirmed both manual and structured resistance changes in a model-specific build with Auto Resistance enabled. An earlier test had reported no response with the magnet disabled. Confirm the actual state and repeat a short structured test before treating manual and programmed control as separate defects.
