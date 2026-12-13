@@ -1240,6 +1240,7 @@ void nordictrackifitadbbike::clearAppTargetPower() {
     RequestedPower = 0;
     requestPower = -1;
     lastErgTargetPower = 0;
+    lastErgMeasuredResistance = -1;
     ergResistanceAttempts = 0;
     if (hasActiveWattsTarget) {
         disableGrpcWatts();
@@ -1265,7 +1266,7 @@ void nordictrackifitadbbike::changePower(int32_t power) {
             // Arm immediately only when entering continuous ERG. Even a new target
             // must respect the settling time of an already-issued command.
             if (lastErgTargetPower <= 0) {
-                lastErgAdjustment = QDateTime::currentDateTime().addMSecs(-3000);
+                lastErgAdjustment = QDateTime::currentDateTime().addMSecs(-x24ergcurve::settlingMs);
             }
             lastErgTargetPower = power;
             ergResistanceAttempts = 0;
@@ -1302,6 +1303,7 @@ void nordictrackifitadbbike::updateContinuousErg(const QDateTime &now) {
 #ifdef Q_OS_ANDROID
     if (!grpcInitialized || !autoResistance() || lastRequestedPower().value() <= 0) {
         lastErgTargetPower = 0;
+        lastErgMeasuredResistance = -1;
         ergResistanceAttempts = 0;
         return;
     }
@@ -1317,7 +1319,7 @@ void nordictrackifitadbbike::updateContinuousErg(const QDateTime &now) {
     }
 
     const double cadence = Cadence.value();
-    if (cadence < 30 || lastErgAdjustment.msecsTo(now) < 2500) {
+    if (cadence < 30) {
         return;
     }
 
@@ -1332,8 +1334,15 @@ void nordictrackifitadbbike::updateContinuousErg(const QDateTime &now) {
     }
     const int currentResistance = qRound(Resistance.value());
     if (currentResistance != lastErgMeasuredResistance) {
+        // Start settling on telemetry confirmation, not only on RPC dispatch.
+        if (lastErgMeasuredResistance >= 1) {
+            lastErgAdjustment = now;
+        }
         lastErgMeasuredResistance = currentResistance;
         ergResistanceAttempts = 0;
+    }
+    if (lastErgAdjustment.msecsTo(now) < x24ergcurve::settlingMs) {
+        return;
     }
     const int measuredPower = qRound(m_watt.average5s());
     if (measuredPower <= 0) {
@@ -1346,36 +1355,16 @@ void nordictrackifitadbbike::updateContinuousErg(const QDateTime &now) {
     const double lowerDeadband = settings.value(
         QZSettings::zwift_erg_filter_down, QZSettings::default_zwift_erg_filter_down).toDouble();
 
-    int desiredResistance = currentResistance;
-    // The X24 curve is a starting estimate at level incline. Outside the
-    // measured cadence or incline, keep regulating from actual wattage.
-    const int x24Estimate = std::abs(Inclination.value()) < 0.1
-        ? x24ergcurve::closestResistance(cadence, targetPower) : 0;
-    const int curveResistance = x24Estimate > 0 ? x24Estimate : currentResistance;
-    if (measuredPower < targetPower - upperDeadband) {
-        desiredResistance = qMax(curveResistance, currentResistance + 1);
-    } else if (measuredPower > targetPower + lowerDeadband) {
-        desiredResistance = qMin(curveResistance, currentResistance - 1);
-    } else {
+    // One resistance level per correction makes target transitions progressive.
+    // Quantization-aware feedback is restricted to the calibrated cadence,
+    // resistance and incline range. Outside that range use the configured filters.
+    const int nextResistance = x24ergcurve::nextResistance(
+        cadence, std::abs(Inclination.value()) < 0.1, targetPower, measuredPower,
+        currentResistance, resistanceLimit, upperDeadband, lowerDeadband);
+    if (nextResistance == currentResistance) {
         lastErgAdjustment = now;
-        emit debug(QString("continuous ERG: target %1W, measured %2W within deadband at resistance %3")
+        emit debug(QString("continuous ERG: target %1W, measured %2W, holding resistance %3")
                        .arg(targetPower).arg(measuredPower).arg(currentResistance));
-        return;
-    }
-
-    // If native controls selected a higher level, retain the actual reading
-    // for step sizing, and only reduce load in response to measured power.
-    desiredResistance = qBound(1, desiredResistance, qMax(resistanceLimit, currentResistance));
-
-    // Avoid sudden load changes while still allowing cadence-based feed-forward.
-    int nextResistance = qBound(
-        currentResistance - 2, desiredResistance, currentResistance + 2);
-
-    // ERG death-spiral protection: never add load below 50 rpm.
-    if (cadence < 50 && nextResistance > currentResistance) {
-        emit debug(QString("continuous ERG: cadence %1 below 50 rpm; blocked resistance increase %2 -> %3")
-                       .arg(cadence).arg(currentResistance).arg(nextResistance));
-        lastErgAdjustment = now;
         return;
     }
 

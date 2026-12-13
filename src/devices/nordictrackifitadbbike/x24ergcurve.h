@@ -1,6 +1,7 @@
 #ifndef X24ERGCURVE_H
 #define X24ERGCURVE_H
 
+#include <algorithm>
 #include <cmath>
 #include <limits>
 
@@ -48,6 +49,53 @@ inline int closestResistance(double cadence, int watts) {
         previousEstimate = estimate;
     }
     return closest;
+}
+
+// Match the five-second feedback average after a resistance change.
+constexpr int settlingMs = 5000;
+
+inline double estimatedWatts(double cadence, int resistance) {
+    if (!std::isfinite(cadence) || cadence < 70 || cadence > 90 ||
+        resistance < 1 || resistance > 13) {
+        return 0;
+    }
+    const int column = cadence < 80 ? 0 : 1;
+    const double fraction = (cadence - (70 + 10 * column)) / 10.0;
+    const int row = (resistance - 1) / 2;
+    const double lower = measuredWatts[row][column] +
+        fraction * (measuredWatts[row][column + 1] - measuredWatts[row][column]);
+    if (resistance % 2 != 0) {
+        return lower;
+    }
+    const double upper = measuredWatts[row + 1][column] +
+        fraction * (measuredWatts[row + 1][column + 1] - measuredWatts[row + 1][column]);
+    return (lower + upper) / 2.0;
+}
+
+inline int nextResistance(double cadence, bool levelIncline, int target, int measured,
+                          int current, int limit, double increaseDeadband, double decreaseDeadband) {
+    if (!std::isfinite(cadence) || cadence < 30 || target <= 0 ||
+        measured <= 0 || current < 1 || limit < 1) {
+        return current;
+    }
+    const int direction = target > measured ? 1 : target < measured ? -1 : 0;
+    if (direction == 0 || (direction > 0 && (cadence < 50 || current >= limit)) ||
+        (direction < 0 && current <= 1)) {
+        return current;
+    }
+    const int next = current + direction;
+    double deadband = direction > 0 ? increaseDeadband : decreaseDeadband;
+    if (levelIncline) {
+        const double currentEstimate = estimatedWatts(cadence, current);
+        const double nextEstimate = estimatedWatts(cadence, next);
+        if (currentEstimate > 0 && nextEstimate > 0) {
+            // Suppress hunting between discrete levels near the target, but
+            // never widen the configured deadband by more than this small tolerance.
+            const double halfStep = std::abs(nextEstimate - currentEstimate) / 2.0;
+            deadband = std::max(deadband, std::min(8.0, halfStep + 1.0));
+        }
+    }
+    return std::abs(target - measured) > deadband ? next : current;
 }
 
 } // namespace x24ergcurve
