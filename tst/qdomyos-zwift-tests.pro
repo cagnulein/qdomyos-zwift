@@ -46,6 +46,7 @@ SOURCES += \
         Tools/typeidgenerator.cpp \
         Devices/TestSchwinn411510EParser.cpp \
         Devices/TestSchwinnC7Resistance.cpp \
+        Devices/TestVolavaUSBProtocol.cpp \
         Devices/TestKettlerUSBProtocol.cpp \
         Devices/TestZwiftRideController.cpp \
         Devices/TestShimanoDi2Controller.cpp \
@@ -85,6 +86,7 @@ SOURCES += \
         Devices/TestTargetPowerOverride.cpp \
         Devices/TestExternalPowerErg.cpp \
         Devices/TestTargetPowerRelease.cpp \
+        Devices/TestHeartZoneCounters.cpp \
         Devices/TestPausePower.cpp \
         Devices/TestRowerWorkoutCounters.cpp \
         VirtualRowerCadenceTest.cpp \

@@ -12,23 +12,23 @@
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
-        <translation type="unfinished"></translation>
+        <translation>Teho</translation>
     </message>
     <message>
         <source>Heart Rate</source>
-        <translation type="unfinished">Syke</translation>
+        <translation>Syke</translation>
     </message>
     <message>
         <source>Cadence</source>
-        <translation type="unfinished">Kadenssi</translation>
+        <translation>Kadenssi</translation>
     </message>
     <message>
         <source>Resistance</source>
-        <translation type="unfinished">Vastus</translation>
+        <translation>Vastus</translation>
     </message>
     <message>
         <source>Peloton Resistance</source>
-        <translation type="unfinished">Peloton-vastus</translation>
+        <translation>Peloton-vastus</translation>
     </message>
 </context>
 <context>
@@ -42,42 +42,42 @@
     <name>Credits</name>
     <message>
         <source>Credits</source>
-        <translation type="unfinished"></translation>
+        <translation>Kiitokset</translation>
     </message>
     <message>
         <source>A very big thanks to&lt;br&gt;all the developers&lt;br&gt;(alphabetical sorted):</source>
-        <translation type="unfinished"></translation>
+        <translation>Suuret kiitokset&lt;br&gt;kaikille kehittäjille&lt;br&gt;(aakkosjärjestyksessä):</translation>
     </message>
 </context>
 <context>
     <name>GPXList</name>
     <message>
         <source>Please choose a file</source>
-        <translation type="unfinished"></translation>
+        <translation>Valitse tiedosto</translation>
     </message>
     <message>
         <source>GPX files (*.gpx *.GPX)</source>
-        <translation type="unfinished"></translation>
+        <translation>GPX-tiedostot (*.gpx *.GPX)</translation>
     </message>
     <message>
         <source>All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaikki tiedostot (*)</translation>
     </message>
     <message>
         <source>Filter</source>
-        <translation type="unfinished"></translation>
+        <translation>Suodatin</translation>
     </message>
     <message>
         <source>Distance %1 km Elevation Gain: %2 meters</source>
-        <translation type="unfinished"></translation>
+        <translation>Matka %1 km, nousu: %2 metriä</translation>
     </message>
     <message>
         <source>Other folders</source>
-        <translation type="unfinished"></translation>
+        <translation>Muut kansiot</translation>
     </message>
     <message>
         <source>Restore files</source>
-        <translation type="unfinished"></translation>
+        <translation>Palauta tiedostot</translation>
     </message>
     <message>
         <source>Parent folder</source>
@@ -151,128 +151,129 @@
     <name>Home</name>
     <message>
         <source>Peloton Workout in progress</source>
-        <translation type="unfinished"></translation>
+        <translation>Peloton-harjoitus käynnissä</translation>
     </message>
     <message>
         <source>Do you want to follow the resistance? </source>
-        <translation type="unfinished"></translation>
+        <translation>Haluatko seurata vastusta? </translation>
     </message>
     <message>
         <source>New lap started!</source>
-        <translation type="unfinished"></translation>
+        <translation>Uusi kierros alkoi!</translation>
     </message>
     <message>
         <source>Stop Workout</source>
-        <translation type="unfinished"></translation>
+        <translation>Lopeta harjoitus</translation>
     </message>
     <message>
         <source>Do you really want to stop the current workout?</source>
-        <translation type="unfinished"></translation>
+        <translation>Haluatko varmasti lopettaa nykyisen harjoituksen?</translation>
     </message>
     <message>
         <source>Permissions Required</source>
-        <translation type="unfinished"></translation>
+        <translation>Käyttöoikeuksia tarvitaan</translation>
     </message>
     <message>
         <source>Reminder Preference</source>
-        <translation type="unfinished"></translation>
+        <translation>Muistutus</translation>
     </message>
     <message>
         <source>Restart the app</source>
-        <translation type="unfinished"></translation>
+        <translation>Käynnistä sovellus uudelleen</translation>
     </message>
     <message>
         <source>To apply the changes, you need to restart the app.
 Would you like to do that now?</source>
-        <translation type="unfinished"></translation>
+        <translation>Muutokset tulevat voimaan, kun sovellus käynnistetään uudelleen.
+Haluatko käynnistää sen uudelleen nyt?</translation>
     </message>
     <message>
         <source>Adjustable. Current value: </source>
-        <translation type="unfinished"></translation>
+        <translation>Säädettävä. Nykyinen arvo: </translation>
     </message>
     <message>
         <source>Current value: </source>
-        <translation type="unfinished"></translation>
+        <translation>Nykyinen arvo: </translation>
     </message>
     <message>
         <source>Decrease </source>
-        <translation type="unfinished"></translation>
+        <translation>Pienennä </translation>
     </message>
     <message>
         <source>Decrease the value of </source>
-        <translation type="unfinished"></translation>
+        <translation>Pienennä arvoa – </translation>
     </message>
     <message>
         <source>Increase </source>
-        <translation type="unfinished"></translation>
+        <translation>Suurenna </translation>
     </message>
     <message>
         <source>Increase the value of </source>
-        <translation type="unfinished"></translation>
+        <translation>Suurenna arvoa – </translation>
     </message>
     <message>
         <source>Rest</source>
-        <translation type="unfinished"></translation>
+        <translation>Lepo</translation>
     </message>
     <message>
         <source>Very Light</source>
-        <translation type="unfinished"></translation>
+        <translation>Hyvin kevyt</translation>
     </message>
     <message>
         <source>Light</source>
-        <translation>Vaalea</translation>
+        <translation>Kevyt</translation>
     </message>
     <message>
         <source>Moderate</source>
-        <translation type="unfinished"></translation>
+        <translation>Kohtalainen</translation>
     </message>
     <message>
         <source>Somewhat Hard</source>
-        <translation type="unfinished"></translation>
+        <translation>Melko raskas</translation>
     </message>
     <message>
         <source>Hard</source>
-        <translation type="unfinished"></translation>
+        <translation>Raskas</translation>
     </message>
     <message>
         <source>Harder</source>
-        <translation type="unfinished"></translation>
+        <translation>Raskaampi</translation>
     </message>
     <message>
         <source>Very Hard</source>
-        <translation type="unfinished"></translation>
+        <translation>Hyvin raskas</translation>
     </message>
     <message>
         <source>Very Very Hard</source>
-        <translation type="unfinished"></translation>
+        <translation>Erittäin raskas</translation>
     </message>
     <message>
         <source>Extremely Hard</source>
-        <translation type="unfinished"></translation>
+        <translation>Äärimmäisen raskas</translation>
     </message>
     <message>
         <source>Maximum Effort</source>
-        <translation type="unfinished"></translation>
+        <translation>Maksimaalinen ponnistus</translation>
     </message>
     <message>
         <source>How was this workout?</source>
-        <translation type="unfinished"></translation>
+        <translation>Millainen harjoitus oli?</translation>
     </message>
     <message>
         <source>Perceived Exertion (RPE): </source>
-        <translation type="unfinished"></translation>
+        <translation>Koettu kuormittavuus (RPE): </translation>
     </message>
     <message>
         <source>How did you feel?</source>
-        <translation type="unfinished"></translation>
+        <translation>Miltä tuntui?</translation>
     </message>
     <message>
         <source>Very Bad</source>
-        <translation type="unfinished"></translation>
+        <translation>Erittäin huono</translation>
     </message>
     <message>
         <source>Bad</source>
-        <translation type="unfinished"></translation>
+        <translation>Huono</translation>
     </message>
     <message>
         <source>OK</source>
@@ -280,29 +281,31 @@ Would you like to do that now?</source>
     </message>
     <message>
         <source>Good</source>
-        <translation type="unfinished"></translation>
+        <translation>Hyvä</translation>
     </message>
     <message>
         <source>Very Good</source>
-        <translation type="unfinished"></translation>
+        <translation>Erittäin hyvä</translation>
     </message>
     <message>
         <source>Skip</source>
-        <translation type="unfinished"></translation>
+        <translation>Ohita</translation>
     </message>
     <message>
         <source>Save</source>
-        <translation type="unfinished"></translation>
+        <translation>Tallenna</translation>
     </message>
     <message>
         <source>QZ needs Bluetooth enabled to discover fitness equipment. On Android 11 and earlier, Android also requires Location permission and Location Services for Bluetooth discovery. QZ does not use your location data. On Android 12 and later, Nearby devices permission allows Bluetooth discovery without Location.
 
 Would you like to enable the required services?</source>
-        <translation type="unfinished"></translation>
+        <translation>QZ tarvitsee Bluetoothin löytääkseen kuntolaitteet. Android 11:ssä ja sitä vanhemmissa Android vaatii Bluetooth-haussa lisäksi sijaintiluvan ja sijaintipalvelut. QZ ei käytä sijaintitietojasi. Android 12:ssa ja sitä uudemmissa Lähellä olevat laitteet -lupa sallii Bluetooth-haun ilman sijaintia.
+
+Haluatko ottaa tarvittavat palvelut käyttöön?</translation>
     </message>
     <message>
         <source>Would you like to be reminded about enabling Bluetooth or Location Services next time?</source>
-        <translation type="unfinished"></translation>
+        <translation>Haluatko muistutuksen Bluetoothin tai sijaintipalvelujen käyttöönotosta ensi kerralla?</translation>
     </message>
     <message>
         <source>Stop</source>
@@ -381,39 +384,39 @@ Would you like to enable the required services?</source>
     <name>HomeForm.ui</name>
     <message>
         <source>QZ Fitness</source>
-        <translation type="unfinished"></translation>
+        <translation>QZ Fitness</translation>
     </message>
     <message>
         <source>Bluetooth connection</source>
-        <translation type="unfinished"></translation>
+        <translation>Bluetooth-yhteys</translation>
     </message>
     <message>
         <source>Device connected</source>
-        <translation type="unfinished"></translation>
+        <translation>Laite yhdistetty</translation>
     </message>
     <message>
         <source>Device not connected</source>
-        <translation type="unfinished"></translation>
+        <translation>Laitetta ei ole yhdistetty</translation>
     </message>
     <message>
         <source>Start workout</source>
-        <translation type="unfinished"></translation>
+        <translation>Aloita harjoitus</translation>
     </message>
     <message>
         <source>Stop workout</source>
-        <translation type="unfinished"></translation>
+        <translation>Lopeta harjoitus</translation>
     </message>
     <message>
         <source>Lap</source>
-        <translation type="unfinished"></translation>
+        <translation>Kierros</translation>
     </message>
     <message>
         <source>Record a new lap</source>
-        <translation type="unfinished"></translation>
+        <translation>Aloita uusi kierros</translation>
     </message>
     <message>
         <source>This app should automatically connect to your bike/treadmill/rower. &lt;b&gt;If it doesn&apos;t, please check&lt;/b&gt;:&lt;br&gt;1) your Echelon/Domyos App MUST be closed while qdomyos-zwift is running;&lt;br&gt;2) both Bluetooth and Bluetooth permissions MUST be enabled&lt;br&gt;3) your bike/treadmill/rower should be turned on BEFORE starting this app&lt;br&gt;4) try to restart your device&lt;br&gt;&lt;br&gt;If your bike/treadmill disconnects every 30 seconds try to disable the &apos;virtual device&apos; setting on the left bar.&lt;br&gt;&lt;br&gt;In case of issues, please feel free to contact me at roberto.viola83@gmail.com.&lt;br&gt;&lt;br&gt;&lt;b&gt;Have a nice ride!&lt;/b&gt;&lt;br/ &gt;&lt;i&gt;QZ specifically disclaims liability for&lt;br&gt;incidental or consequential damages and assumes&lt;br&gt;no responsibility or liability for any loss&lt;br&gt;or damage suffered by any person as a result of&lt;br&gt;the use or misuse of the app.&lt;/i&gt;&lt;br&gt;&lt;br&gt;Roberto Viola</source>
-        <translation type="unfinished"></translation>
+        <translation>Sovelluksen pitäisi yhdistää automaattisesti pyörään, juoksumattoon tai soutulaitteeseen. &lt;b&gt;Jos näin ei käy, tarkista&lt;/b&gt;:&lt;br&gt;1) Echelon- tai Domyos-sovelluksen ON OLTAVA suljettuna, kun qdomyos-zwift on käynnissä;&lt;br&gt;2) sekä Bluetoothin että Bluetooth-käyttöoikeuksien ON OLTAVA käytössä&lt;br&gt;3) pyörä, juoksumatto tai soutulaite on käynnistettävä ENNEN tämän sovelluksen käynnistämistä&lt;br&gt;4) kokeile käynnistää laite uudelleen&lt;br&gt;&lt;br&gt;Jos pyörän tai juoksumaton yhteys katkeaa 30 sekunnin välein, kokeile poistaa käytöstä vasemman palkin asetus ”virtuaalilaite”.&lt;br&gt;&lt;br&gt;Jos ongelmia ilmenee, ota rohkeasti yhteyttä osoitteeseen roberto.viola83@gmail.com.&lt;br&gt;&lt;br&gt;&lt;b&gt;Hyvää ajoa!&lt;/b&gt;&lt;br/ &gt;&lt;i&gt;QZ kiistää nimenomaisesti vastuunsa&lt;br&gt;satunnaisista ja välillisistä vahingoista eikä ota&lt;br&gt;mitään vastuuta menetyksistä&lt;br&gt;tai vahingoista, joita kenelle tahansa aiheutuu&lt;br&gt;sovelluksen käytöstä tai väärinkäytöstä.&lt;/i&gt;&lt;br&gt;&lt;br&gt;Roberto Viola</translation>
     </message>
     <message>
         <source>Looking for your equipment…</source>
@@ -440,19 +443,19 @@ Would you like to enable the required services?</source>
     <name>MainWindow</name>
     <message>
         <source>qDoymos-Zwift</source>
-        <translation type="unfinished"></translation>
+        <translation>qDoymos-Zwift</translation>
     </message>
     <message>
         <source>Connection Status</source>
-        <translation type="unfinished"></translation>
+        <translation>Yhteyden tila</translation>
     </message>
     <message>
         <source>Treadmill Connection Status</source>
-        <translation type="unfinished"></translation>
+        <translation>Juoksumaton yhteyden tila</translation>
     </message>
     <message>
         <source>Zwift Connection Status</source>
-        <translation type="unfinished"></translation>
+        <translation>Zwift-yhteyden tila</translation>
     </message>
     <message>
         <source>Chart</source>
@@ -460,177 +463,177 @@ Would you like to enable the required services?</source>
     </message>
     <message>
         <source>Treadmill Status</source>
-        <translation type="unfinished"></translation>
+        <translation>Juoksumaton tila</translation>
     </message>
     <message>
         <source>-</source>
-        <translation type="unfinished"></translation>
+        <translation>-</translation>
     </message>
     <message>
         <source>+</source>
-        <translation type="unfinished"></translation>
+        <translation>+</translation>
     </message>
     <message>
         <source>Speed:</source>
-        <translation type="unfinished"></translation>
+        <translation>Nopeus:</translation>
     </message>
     <message>
         <source>0</source>
-        <translation type="unfinished"></translation>
+        <translation>0</translation>
     </message>
     <message>
         <source>Inclination (degrees):</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaltevuus (astetta):</translation>
     </message>
     <message>
         <source>Heart rate (bpm)</source>
-        <translation type="unfinished"></translation>
+        <translation>Syke (bpm)</translation>
     </message>
     <message>
         <source>Odometer (km):</source>
-        <translation type="unfinished"></translation>
+        <translation>Kokonaismatka (km):</translation>
     </message>
     <message>
         <source>0.0</source>
-        <translation type="unfinished"></translation>
+        <translation>0.0</translation>
     </message>
     <message>
         <source>Elevation Gain (meters):</source>
-        <translation type="unfinished"></translation>
+        <translation>Nousu (metriä):</translation>
     </message>
     <message>
         <source>Calories (kcal):</source>
-        <translation type="unfinished"></translation>
+        <translation>Kalorit (kcal):</translation>
     </message>
     <message>
         <source>Cadence:</source>
-        <translation type="unfinished"></translation>
+        <translation>Kadenssi:</translation>
     </message>
     <message>
         <source>Resistance:</source>
-        <translation type="unfinished"></translation>
+        <translation>Vastus:</translation>
     </message>
     <message>
         <source>Watt:</source>
-        <translation type="unfinished"></translation>
+        <translation>Teho:</translation>
     </message>
     <message>
         <source>Pace (min/km):</source>
-        <translation type="unfinished"></translation>
+        <translation>Vauhti (min/km):</translation>
     </message>
     <message>
         <source>Train me!</source>
-        <translation type="unfinished"></translation>
+        <translation>Valmenna minua!</translation>
     </message>
     <message>
         <source>Durantion (s)</source>
-        <translation type="unfinished"></translation>
+        <translation>Kesto (s)</translation>
     </message>
     <message>
         <source>Speed (km/h)</source>
-        <translation type="unfinished"></translation>
+        <translation>Nopeus (km/h)</translation>
     </message>
     <message>
         <source>Inclination (degrees)</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaltevuus (astetta)</translation>
     </message>
     <message>
         <source>Force Speed</source>
-        <translation type="unfinished"></translation>
+        <translation>Aseta nopeus</translation>
     </message>
     <message>
         <source>Total Elapsed Time: </source>
-        <translation type="unfinished"></translation>
+        <translation>Kulunut aika yhteensä: </translation>
     </message>
     <message>
         <source>00:00:00</source>
-        <translation type="unfinished"></translation>
+        <translation>00:00:00</translation>
     </message>
     <message>
         <source>Current Row Elapsed Time:</source>
-        <translation type="unfinished"></translation>
+        <translation>Nykyisen rivin kulunut aika:</translation>
     </message>
     <message>
         <source>Program Duration:</source>
-        <translation type="unfinished"></translation>
+        <translation>Ohjelman kesto:</translation>
     </message>
     <message>
         <source>Total Distance (km):</source>
-        <translation type="unfinished"></translation>
+        <translation>Kokonaismatka (km):</translation>
     </message>
     <message>
         <source>Difficulty:</source>
-        <translation type="unfinished"></translation>
+        <translation>Vaikeustaso:</translation>
     </message>
     <message>
         <source>50%</source>
-        <translation type="unfinished"></translation>
+        <translation>50%</translation>
     </message>
     <message>
         <source>Player Weight (kg):</source>
-        <translation type="unfinished"></translation>
+        <translation>Käyttäjän paino (kg):</translation>
     </message>
     <message>
         <source>70.0</source>
-        <translation type="unfinished"></translation>
+        <translation>70.0</translation>
     </message>
     <message>
         <source>&amp;Reset</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Nollaa</translation>
     </message>
     <message>
         <source>&amp;Load</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Lataa</translation>
     </message>
     <message>
         <source>&amp;Save</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Tallenna</translation>
     </message>
     <message>
         <source>Start</source>
-        <translation type="unfinished"></translation>
+        <translation>Aloita</translation>
     </message>
     <message>
         <source>S&amp;top</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Pysäytä</translation>
     </message>
     <message>
         <source>Save File</source>
-        <translation type="unfinished"></translation>
+        <translation>Tallenna tiedosto</translation>
     </message>
     <message>
         <source>Train Program (*.xml)</source>
-        <translation type="unfinished"></translation>
+        <translation>Harjoitusohjelma (*.xml)</translation>
     </message>
     <message>
         <source>Open File</source>
-        <translation type="unfinished"></translation>
+        <translation>Avaa tiedosto</translation>
     </message>
     <message>
         <source>Train Program (*.xml *.gpx)</source>
-        <translation type="unfinished"></translation>
+        <translation>Harjoitusohjelma (*.xml *.gpx)</translation>
     </message>
 </context>
 <context>
     <name>Page1Form.ui</name>
     <message>
         <source>Page 1</source>
-        <translation type="unfinished"></translation>
+        <translation>Sivu 1</translation>
     </message>
     <message>
         <source>You are on Page 1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Olet sivulla 1.</translation>
     </message>
 </context>
 <context>
     <name>Page2Form.ui</name>
     <message>
         <source>Page 2</source>
-        <translation type="unfinished"></translation>
+        <translation>Sivu 2</translation>
     </message>
     <message>
         <source>You are on Page 2.</source>
-        <translation type="unfinished"></translation>
+        <translation>Olet sivulla 2.</translation>
     </message>
 </context>
 <context>
@@ -648,7 +651,7 @@ Would you like to enable the required services?</source>
     </message>
     <message>
         <source>Yes to All</source>
-        <translation type="unfinished"></translation>
+        <translation>Kyllä kaikkiin</translation>
     </message>
     <message>
         <source>No</source>
@@ -656,306 +659,306 @@ Would you like to enable the required services?</source>
     </message>
     <message>
         <source>No to All</source>
-        <translation type="unfinished"></translation>
+        <translation>Ei kaikkiin</translation>
     </message>
 </context>
 <context>
     <name>QObject</name>
     <message>
         <source>%1 (HR sensor) connected!</source>
-        <translation type="unfinished"></translation>
+        <translation>Yhdistetty: %1 (sykesensori)!</translation>
     </message>
     <message>
         <source>%1 (cadence sensor) connected!</source>
-        <translation type="unfinished"></translation>
+        <translation>Yhdistetty: %1 (kadenssianturi)!</translation>
     </message>
     <message>
         <source>%1 (power sensor) connected!</source>
-        <translation type="unfinished"></translation>
+        <translation>Yhdistetty: %1 (tehoanturi)!</translation>
     </message>
     <message>
         <source>SRAM Connected!</source>
-        <translation type="unfinished"></translation>
+        <translation>SRAM yhdistetty!</translation>
     </message>
     <message>
         <source>Zwift Click Connected!</source>
-        <translation type="unfinished"></translation>
+        <translation>Zwift Click yhdistetty!</translation>
     </message>
     <message>
         <source>Zwift Click v2 Connected!</source>
-        <translation type="unfinished"></translation>
+        <translation>Zwift Click v2 yhdistetty!</translation>
     </message>
     <message>
         <source>Thinkrider Controller Connected!</source>
-        <translation type="unfinished"></translation>
+        <translation>Thinkrider-ohjain yhdistetty!</translation>
     </message>
     <message>
         <source>CYCPLUS BC2 Connected!</source>
-        <translation type="unfinished"></translation>
+        <translation>CYCPLUS BC2 yhdistetty!</translation>
     </message>
     <message>
         <source>Elite Square Connected!</source>
-        <translation type="unfinished"></translation>
+        <translation>Elite Square yhdistetty!</translation>
     </message>
     <message>
         <source>Zwift Play/Ride Connected!</source>
-        <translation type="unfinished"></translation>
+        <translation>Zwift Play/Ride yhdistetty!</translation>
     </message>
     <message>
         <source>%1 connected!</source>
-        <translation type="unfinished"></translation>
+        <translation>Yhdistetty: %1!</translation>
     </message>
     <message>
         <source>Manual resistance power adjustment enabled: power now scales with the Resistance tile value.</source>
-        <translation type="unfinished"></translation>
+        <translation>Vastukseen perustuva manuaalinen tehon säätö on käytössä: teho skaalautuu nyt Vastus-ruudun arvon mukaan.</translation>
     </message>
     <message>
         <source>Custom CSC power table enabled: power now follows the configured resistance/watt points.</source>
-        <translation type="unfinished"></translation>
+        <translation>Oma CSC-tehotaulukko on käytössä: teho määräytyy nyt asetettujen vastus- ja wattipisteiden mukaan.</translation>
     </message>
     <message>
         <source>%1 Battery Level %2 %</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: akun varaus %2&#xa0;%</translation>
     </message>
     <message>
         <source>FTMS bike found, restart the app to apply the change</source>
-        <translation type="unfinished"></translation>
+        <translation>FTMS-pyörä löytyi, käynnistä sovellus uudelleen, jotta muutos tulee voimaan</translation>
     </message>
     <message>
         <source>Domyos Elliptial it&apos;s a FTMS. Restart QZ to apply the fix, thanks.</source>
-        <translation type="unfinished"></translation>
+        <translation>Domyos-crosstrainer on FTMS-laite. Käynnistä QZ uudelleen, jotta korjaus tulee voimaan.</translation>
     </message>
     <message>
         <source>FTMS rower found, restart the app to apply the change</source>
-        <translation type="unfinished"></translation>
+        <translation>FTMS-soutulaite löytyi, käynnistä sovellus uudelleen, jotta muutos tulee voimaan</translation>
     </message>
     <message>
         <source>Bluetooth Service Error! Restart the bike!</source>
-        <translation type="unfinished"></translation>
+        <translation>Bluetooth-palvelun virhe! Käynnistä pyörä uudelleen!</translation>
     </message>
     <message>
         <source>Switching to classic Bluetooth bridge</source>
-        <translation type="unfinished"></translation>
+        <translation>Vaihdetaan perinteiseen Bluetooth-virtuaalilaitteeseen</translation>
     </message>
     <message>
         <source>Virtual Echelon enabled for this bike</source>
-        <translation type="unfinished"></translation>
+        <translation>Tälle pyörälle on otettu käyttöön virtuaalinen Echelon</translation>
     </message>
     <message>
         <source>FTMS treadmill found, restart the app to apply the change</source>
-        <translation type="unfinished"></translation>
+        <translation>FTMS-juoksumatto löytyi, käynnistä sovellus uudelleen, jotta muutos tulee voimaan</translation>
     </message>
     <message>
         <source>Init completed, you can use the treadmill now!</source>
-        <translation type="unfinished"></translation>
+        <translation>Alustus valmis, voit nyt käyttää juoksumattoa!</translation>
     </message>
     <message>
         <source>QZ has detected the data format of this bike and enabled &quot;Virtufit Etappe 2.0 Bike&quot; in the settings. QZ must be restarted to read the bike data.</source>
-        <translation type="unfinished"></translation>
+        <translation>QZ tunnisti tämän pyörän datamuodon ja otti asetuksissa käyttöön asetuksen ”Virtufit Etappe 2.0 -pyörä”. QZ on käynnistettävä uudelleen, jotta pyörän tiedot voidaan lukea.</translation>
     </message>
     <message>
         <source>FTMS bike found, restart the app to apply the change!</source>
-        <translation type="unfinished"></translation>
+        <translation>FTMS-pyörä löytyi, käynnistä sovellus uudelleen, jotta muutos tulee voimaan!</translation>
     </message>
     <message>
         <source>FTMS rower found, restart the app to apply the change!</source>
-        <translation type="unfinished"></translation>
+        <translation>FTMS-soutulaite löytyi, käynnistä sovellus uudelleen, jotta muutos tulee voimaan!</translation>
     </message>
     <message>
         <source>Domyos bike presents itself like a FTMS but it&apos;s not. Restart QZ to apply the fix, thanks.</source>
-        <translation type="unfinished"></translation>
+        <translation>Domyos-pyörä esittäytyy FTMS-laitteena, vaikka ei ole sellainen. Käynnistä QZ uudelleen, jotta korjaus tulee voimaan.</translation>
     </message>
     <message>
         <source>PM5 rower found. Restart QZ to apply the fix, thanks.</source>
-        <translation type="unfinished"></translation>
+        <translation>PM5-soutulaite löytyi. Käynnistä QZ uudelleen, jotta korjaus tulee voimaan.</translation>
     </message>
     <message>
         <source>Treadmill initialization in progress...%1%</source>
-        <translation type="unfinished"></translation>
+        <translation>Juoksumattoa alustetaan…%1%</translation>
     </message>
     <message>
         <source>Enable the &apos;Force Using FTMS&apos; setting under the Settings-&gt;Treadmill Options-&gt;Horizon Treadmill options and restart the app</source>
-        <translation type="unfinished"></translation>
+        <translation>Ota käyttöön asetus ”Käytä aina FTMS:ää” kohdassa Asetukset-&gt;Juoksumaton asetukset-&gt;Horizon-juoksumaton asetukset ja käynnistä sovellus uudelleen</translation>
     </message>
     <message>
         <source>Treadmill initialization completed!</source>
-        <translation type="unfinished"></translation>
+        <translation>Juoksumaton alustus valmis!</translation>
     </message>
     <message>
         <source>Domyos Treadmill presents itself like a FTMS but it&apos;s not. Restart QZ to apply the fix, thanks.</source>
-        <translation type="unfinished"></translation>
+        <translation>Domyos-juoksumatto esittäytyy FTMS-laitteena, vaikka ei ole sellainen. Käynnistä QZ uudelleen, jotta korjaus tulee voimaan.</translation>
     </message>
     <message>
         <source>Treadmill ready</source>
-        <translation type="unfinished"></translation>
+        <translation>Juoksumatto valmis</translation>
     </message>
     <message>
         <source>T01_ device detected. If you see strange inclination values, enable &apos;IConcept FTMS Treadmill&apos; in Treadmill Options settings.</source>
-        <translation type="unfinished"></translation>
+        <translation>Laite T01_ tunnistettu. Jos kaltevuusarvot näyttävät oudoilta, ota käyttöön ”IConcept FTMS -juoksumatto” juoksumaton asetuksissa.</translation>
     </message>
     <message>
         <source>Current SmO2: %1% Previous SmO2: %2% THb: %3 g/dL</source>
-        <translation type="unfinished"></translation>
+        <translation>Nykyinen SmO2: %1% Edellinen SmO2: %2% THb: %3 g/dL</translation>
     </message>
     <message>
         <source>SE7i init completed!</source>
-        <translation type="unfinished"></translation>
+        <translation>SE7i:n alustus valmis!</translation>
     </message>
     <message>
         <source>Starting treadmill before applying requested speed %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Käynnistetään juoksumatto ennen pyydetyn nopeuden asettamista: %1</translation>
     </message>
     <message>
         <source>Applying cached speed request %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Asetetaan odottava nopeuspyyntö: %1</translation>
     </message>
     <message>
         <source>no service found, contact me to roberto.viola83@gmail.com!</source>
-        <translation type="unfinished"></translation>
+        <translation>Palvelua ei löytynyt, ota yhteyttä osoitteeseen roberto.viola83@gmail.com!</translation>
     </message>
     <message>
         <source>Zwift Hub device found, please restart the app to enjoy virtual gearing!</source>
-        <translation type="unfinished"></translation>
+        <translation>Zwift Hub -laite löytyi, käynnistä sovellus uudelleen, niin voit käyttää virtuaalivaihteita!</translation>
     </message>
     <message>
         <source>Sending workout email...</source>
-        <translation type="unfinished"></translation>
+        <translation>Lähetetään harjoitus sähköpostilla…</translation>
     </message>
     <message>
         <source>Workout email sent successfully</source>
-        <translation type="unfinished"></translation>
+        <translation>Harjoitus lähetetty sähköpostilla</translation>
     </message>
     <message>
         <source>Failed to send workout email</source>
-        <translation type="unfinished"></translation>
+        <translation>Harjoituksen lähettäminen sähköpostilla epäonnistui</translation>
     </message>
     <message>
         <source>QZ is looking for %1. Please wake it up or change this device under the Manual Device setting in Advanced Settings.</source>
-        <translation type="unfinished"></translation>
+        <translation>QZ etsii laitetta %1. Herätä laite tai vaihda se Lisäasetusten kohdassa Manuaalinen laite.</translation>
     </message>
     <message>
         <source>Bluetooth name too long, change it to a 4 letters one in the android settings and use only A-Z or 0-9 characters</source>
-        <translation type="unfinished"></translation>
+        <translation>Bluetooth-nimi on liian pitkä. Vaihda se Androidin asetuksissa 4 merkin nimeksi ja käytä vain merkkejä A–Z tai 0–9</translation>
     </message>
     <message>
         <source>Peloton Login Error!</source>
-        <translation type="unfinished"></translation>
+        <translation>Peloton-kirjautumisvirhe!</translation>
     </message>
     <message>
         <source>Zwift Login Error!</source>
-        <translation type="unfinished"></translation>
+        <translation>Zwift-kirjautumisvirhe!</translation>
     </message>
     <message>
         <source>Peloton workout auto started! It will start automatically after the intro! %1 - %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Peloton-harjoitus käynnistyi automaattisesti! Se alkaa itsestään johdannon jälkeen! %1 – %2</translation>
     </message>
     <message>
         <source>Peloton workout auto started skipping the intro! %1 - %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Peloton-harjoitus käynnistyi automaattisesti johdanto ohitettuna! %1 – %2</translation>
     </message>
     <message>
         <source>AVG: </source>
-        <translation type="unfinished"></translation>
+        <translation>KESKIM.: </translation>
     </message>
     <message>
         <source> MAX: </source>
-        <translation type="unfinished"></translation>
+        <translation> MAKS.: </translation>
     </message>
     <message>
         <source>MAX: </source>
-        <translation type="unfinished"></translation>
+        <translation>MAKS.: </translation>
     </message>
     <message>
         <source> AVG: </source>
-        <translation type="unfinished"></translation>
+        <translation> KESKIM.: </translation>
     </message>
     <message>
         <source>AutoLap %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Autokierros %1</translation>
     </message>
     <message>
         <source>Strava Auth Failed!</source>
-        <translation type="unfinished"></translation>
+        <translation>Strava-todennus epäonnistui!</translation>
     </message>
     <message>
         <source>Strava Login OK!</source>
-        <translation type="unfinished"></translation>
+        <translation>Strava-kirjautuminen onnistui!</translation>
     </message>
     <message>
         <source>Strava Upload Failed: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Lähetys Stravaan epäonnistui: %1</translation>
     </message>
     <message>
         <source>Strava Upload Failed</source>
-        <translation type="unfinished"></translation>
+        <translation>Lähetys Stravaan epäonnistui</translation>
     </message>
     <message>
         <source>Strava Upload Completed!</source>
-        <translation type="unfinished"></translation>
+        <translation>Lähetys Stravaan valmis!</translation>
     </message>
     <message>
         <source>Garmin credentials not configured. Please set email and password in settings.</source>
-        <translation type="unfinished"></translation>
+        <translation>Garmin-kirjautumistietoja ei ole määritetty. Anna sähköpostiosoite ja salasana asetuksissa.</translation>
     </message>
     <message>
         <source>Garmin Connect: Authentication successful!</source>
-        <translation type="unfinished"></translation>
+        <translation>Garmin Connect: todennus onnistui!</translation>
     </message>
     <message>
         <source>Garmin Connect Login Failed: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Kirjautuminen Garmin Connectiin epäonnistui: %1</translation>
     </message>
     <message>
         <source>Garmin Connect: Upload successful!</source>
-        <translation type="unfinished"></translation>
+        <translation>Garmin Connect: lähetys onnistui!</translation>
     </message>
     <message>
         <source>Garmin Connect Upload Failed: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Lähetys Garmin Connectiin epäonnistui: %1</translation>
     </message>
     <message>
         <source>Garmin workout saved: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Garmin-harjoitus tallennettu: %1</translation>
     </message>
     <message>
         <source>Garmin Connect: Authenticated!</source>
-        <translation type="unfinished"></translation>
+        <translation>Garmin Connect: todennettu!</translation>
     </message>
     <message>
         <source>Garmin Connect: Login failed - %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Garmin Connect: kirjautuminen epäonnistui – %1</translation>
     </message>
     <message>
         <source>Garmin Connect not initialized</source>
-        <translation type="unfinished"></translation>
+        <translation>Garmin Connectia ei ole alustettu</translation>
     </message>
     <message>
         <source>Please enter a valid MFA code</source>
-        <translation type="unfinished"></translation>
+        <translation>Anna kelvollinen MFA-koodi</translation>
     </message>
     <message>
         <source>Submitting MFA code...</source>
-        <translation type="unfinished"></translation>
+        <translation>Lähetetään MFA-koodia…</translation>
     </message>
     <message>
         <source>No Garmin workout file available</source>
-        <translation type="unfinished"></translation>
+        <translation>Garmin-harjoitustiedostoa ei ole saatavilla</translation>
     </message>
     <message>
         <source>Failed to load Garmin workout: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Garmin-harjoituksen lataaminen epäonnistui: %1</translation>
     </message>
     <message>
         <source>Starting Garmin workout: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Aloitetaan Garmin-harjoitus: %1</translation>
     </message>
     <message>
         <source>Cycling FTP: %1 -&gt; %2 W</source>
-        <translation type="unfinished"></translation>
+        <translation>Pyöräilyn FTP: %1 -&gt; %2 W</translation>
     </message>
     <message>
         <source>Running FTP: %1 -&gt; %2 W</source>
-        <translation type="unfinished"></translation>
+        <translation>Juoksun FTP: %1 -&gt; %2 W</translation>
     </message>
     <message>
         <source>Garmin Connect has newer FTP values:
@@ -963,215 +966,219 @@ Would you like to enable the required services?</source>
 %1
 
 Do you want to update QZ settings?</source>
-        <translation type="unfinished"></translation>
+        <translation>Garmin Connectissa on uudemmat FTP-arvot:
+
+%1
+
+Haluatko päivittää QZ:n asetukset?</translation>
     </message>
     <message>
         <source>cycling FTP</source>
-        <translation type="unfinished"></translation>
+        <translation>pyöräilyn FTP</translation>
     </message>
     <message>
         <source>running FTP</source>
-        <translation type="unfinished"></translation>
+        <translation>juoksun FTP</translation>
     </message>
     <message>
         <source>Updated Garmin %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Päivitetty Garminista: %1</translation>
     </message>
     <message>
         <source> and </source>
-        <translation type="unfinished"></translation>
+        <translation> ja </translation>
     </message>
     <message>
         <source>No active Echelon device found</source>
-        <translation type="unfinished"></translation>
+        <translation>Aktiivista Echelon-laitetta ei löytynyt</translation>
     </message>
     <message>
         <source>The connected device is neither an Echelon Connect Sport nor a fakebike</source>
-        <translation type="unfinished"></translation>
+        <translation>Yhdistetty laite ei ole Echelon Connect Sport eikä fakebike</translation>
     </message>
     <message>
         <source>The connected device is not an Echelon Connect Sport</source>
-        <translation type="unfinished"></translation>
+        <translation>Yhdistetty laite ei ole Echelon Connect Sport</translation>
     </message>
     <message>
         <source>Android notification enabled</source>
-        <translation type="unfinished"></translation>
+        <translation>Android-ilmoitus käytössä</translation>
     </message>
     <message>
         <source>Strava: unable to open FIT file</source>
-        <translation type="unfinished"></translation>
+        <translation>Strava: FIT-tiedostoa ei voitu avata</translation>
     </message>
     <message>
         <source>Garmin: FIT file not found</source>
-        <translation type="unfinished"></translation>
+        <translation>Garmin: FIT-tiedostoa ei löytynyt</translation>
     </message>
     <message>
         <source>Garmin is not configured</source>
-        <translation type="unfinished"></translation>
+        <translation>Garminia ei ole määritetty</translation>
     </message>
     <message>
         <source>Garmin: Not authenticated. Please login first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Garmin: ei todennettu. Kirjaudu ensin sisään.</translation>
     </message>
     <message>
         <source>Uploading to Garmin Connect...</source>
-        <translation type="unfinished"></translation>
+        <translation>Lähetetään Garmin Connectiin…</translation>
     </message>
     <message>
         <source>Garmin: Upload failed - %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Garmin: lähetys epäonnistui – %1</translation>
     </message>
     <message>
         <source>Intervals.icu: unable to open FIT file</source>
-        <translation type="unfinished"></translation>
+        <translation>Intervals.icu: FIT-tiedostoa ei voitu avata</translation>
     </message>
     <message>
         <source>Garmin: Upload successful!</source>
-        <translation type="unfinished"></translation>
+        <translation>Garmin: lähetys onnistui!</translation>
     </message>
     <message>
         <source>Downloading Garmin daily workout...</source>
-        <translation type="unfinished"></translation>
+        <translation>Ladataan Garminin päivän harjoitusta…</translation>
     </message>
     <message>
         <source>Intervals.icu: Authentication failed</source>
-        <translation type="unfinished"></translation>
+        <translation>Intervals.icu: todennus epäonnistui</translation>
     </message>
     <message>
         <source>Intervals.icu: Error %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Intervals.icu: virhe %1</translation>
     </message>
     <message>
         <source>Intervals.icu error: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Intervals.icu-virhe: %1</translation>
     </message>
     <message>
         <source>Intervals.icu: Not authenticated</source>
-        <translation type="unfinished"></translation>
+        <translation>Intervals.icu: ei todennettu</translation>
     </message>
     <message>
         <source>Intervals.icu: No athlete ID configured</source>
-        <translation type="unfinished"></translation>
+        <translation>Intervals.icu: urheilijan tunnusta ei ole määritetty</translation>
     </message>
     <message>
         <source>Intervals.icu upload successful!</source>
-        <translation type="unfinished"></translation>
+        <translation>Lähetys Intervals.icu-palveluun onnistui!</translation>
     </message>
     <message>
         <source>Intervals.icu upload failed (HTTP %1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Lähetys Intervals.icu-palveluun epäonnistui (HTTP %1)</translation>
     </message>
     <message>
         <source>Intervals.icu upload failed: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Lähetys Intervals.icu-palveluun epäonnistui: %1</translation>
     </message>
     <message>
         <source>Intervals.icu upload failed</source>
-        <translation type="unfinished"></translation>
+        <translation>Lähetys Intervals.icu-palveluun epäonnistui</translation>
     </message>
     <message>
         <source>Intervals.icu: Configure athlete ID first</source>
-        <translation type="unfinished"></translation>
+        <translation>Intervals.icu: määritä ensin urheilijan tunnus</translation>
     </message>
     <message>
         <source>Intervals.icu: Please authenticate first</source>
-        <translation type="unfinished"></translation>
+        <translation>Intervals.icu: kirjaudu ensin sisään</translation>
     </message>
     <message>
         <source>Downloading workout from Intervals.icu...</source>
-        <translation type="unfinished"></translation>
+        <translation>Ladataan harjoitusta Intervals.icu-palvelusta…</translation>
     </message>
     <message>
         <source>Intervals.icu: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Intervals.icu: %1</translation>
     </message>
     <message>
         <source>Failed to get workouts (HTTP %1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Harjoitusten hakeminen epäonnistui (HTTP %1)</translation>
     </message>
     <message>
         <source>Intervals.icu: Invalid response</source>
-        <translation type="unfinished"></translation>
+        <translation>Intervals.icu: virheellinen vastaus</translation>
     </message>
     <message>
         <source>No workouts planned for today on Intervals.icu</source>
-        <translation type="unfinished"></translation>
+        <translation>Intervals.icu-palvelussa ei ole tälle päivälle suunniteltuja harjoituksia</translation>
     </message>
     <message>
         <source>Workout saved: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Harjoitus tallennettu: %1</translation>
     </message>
     <message>
         <source>Failed to save workout file</source>
-        <translation type="unfinished"></translation>
+        <translation>Harjoitustiedoston tallentaminen epäonnistui</translation>
     </message>
     <message>
         <source>Peloton Auth Failed!</source>
-        <translation type="unfinished"></translation>
+        <translation>Peloton-todennus epäonnistui!</translation>
     </message>
     <message>
         <source>Welcome %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Tervetuloa, %1</translation>
     </message>
     <message>
         <source>Error: Failed to load workout data after 3 attempts</source>
-        <translation type="unfinished"></translation>
+        <translation>Virhe: harjoitustietojen lataaminen epäonnistui 3 yrityksen jälkeen</translation>
     </message>
     <message>
         <source>Peloton desktop relay failed!</source>
-        <translation type="unfinished"></translation>
+        <translation>Peloton-kirjautumisen valmistelu selaimen kautta epäonnistui!</translation>
     </message>
     <message>
         <source>Peloton Login OK!</source>
-        <translation type="unfinished"></translation>
+        <translation>Peloton-kirjautuminen onnistui!</translation>
     </message>
     <message>
         <source>Peloton Syncing! Skipping intro...</source>
-        <translation type="unfinished"></translation>
+        <translation>Synkronoidaan Pelotonin kanssa! Ohitetaan johdanto…</translation>
     </message>
     <message>
         <source>Peloton Syncing!</source>
-        <translation type="unfinished"></translation>
+        <translation>Synkronoidaan Pelotonin kanssa!</translation>
     </message>
     <message>
         <source>Heart rate target reached. Continuing workout.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tavoitesyke saavutettu. Harjoitus jatkuu.</translation>
     </message>
     <message>
         <source>Waiting for heart rate target</source>
-        <translation type="unfinished"></translation>
+        <translation>Odotetaan tavoitesykettä</translation>
     </message>
     <message>
         <source>Ride until heart rate is above %1 bpm</source>
-        <translation type="unfinished"></translation>
+        <translation>Aja, kunnes syke on yli %1 bpm</translation>
     </message>
     <message>
         <source>Ride until heart rate is below %1 bpm</source>
-        <translation type="unfinished"></translation>
+        <translation>Aja, kunnes syke on alle %1 bpm</translation>
     </message>
     <message>
         <source>Lap received. Continuing workout.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kierros vastaanotettu. Harjoitus jatkuu.</translation>
     </message>
     <message>
         <source>Zwift Login OK!</source>
-        <translation type="unfinished"></translation>
+        <translation>Zwift-kirjautuminen onnistui!</translation>
     </message>
     <message>
         <source>Zwift Auth Failed!</source>
-        <translation type="unfinished"></translation>
+        <translation>Zwift-todennus epäonnistui!</translation>
     </message>
     <message>
         <source>Zwift device: UPGRADE THE FIRMWARE!</source>
-        <translation type="unfinished"></translation>
+        <translation>Zwift-laite: PÄIVITÄ LAITEOHJELMISTO!</translation>
     </message>
     <message>
         <source>YPOO M5 ready</source>
-        <translation type="unfinished"></translation>
+        <translation>YPOO M5 valmis</translation>
     </message>
     <message>
         <source>YPOO M5 initialization failed; reconnect required</source>
-        <translation type="unfinished"></translation>
+        <translation>YPOO M5:n alustus epäonnistui; yhdistä uudelleen</translation>
     </message>
     <message>
         <source>%1 (HR sensor): no heart rate. Make sure it is broadcasting heart rate.</source>
@@ -1210,47 +1217,47 @@ Do you want to update QZ settings?</source>
     <name>QPlatformTheme</name>
     <message>
         <source>OK</source>
-        <translation type="unfinished">OK</translation>
+        <translation>OK</translation>
     </message>
     <message>
         <source>Save</source>
-        <translation type="unfinished"></translation>
+        <translation>Tallenna</translation>
     </message>
     <message>
         <source>Save All</source>
-        <translation type="unfinished"></translation>
+        <translation>Tallenna kaikki</translation>
     </message>
     <message>
         <source>Open</source>
-        <translation type="unfinished">Avaa</translation>
+        <translation>Avaa</translation>
     </message>
     <message>
         <source>&amp;Yes</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Kyllä</translation>
     </message>
     <message>
         <source>Yes to &amp;All</source>
-        <translation type="unfinished"></translation>
+        <translation>Kyllä k&amp;aikkiin</translation>
     </message>
     <message>
         <source>&amp;No</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Ei</translation>
     </message>
     <message>
         <source>N&amp;o to All</source>
-        <translation type="unfinished"></translation>
+        <translation>E&amp;i kaikkiin</translation>
     </message>
     <message>
         <source>Abort</source>
-        <translation type="unfinished"></translation>
+        <translation>Keskeytä</translation>
     </message>
     <message>
         <source>Retry</source>
-        <translation type="unfinished"></translation>
+        <translation>Yritä uudelleen</translation>
     </message>
     <message>
         <source>Ignore</source>
-        <translation type="unfinished"></translation>
+        <translation>Ohita</translation>
     </message>
     <message>
         <source>Close</source>
@@ -1262,11 +1269,11 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Discard</source>
-        <translation type="unfinished"></translation>
+        <translation>Hylkää</translation>
     </message>
     <message>
         <source>Help</source>
-        <translation type="unfinished"></translation>
+        <translation>Ohje</translation>
     </message>
     <message>
         <source>Apply</source>
@@ -1274,53 +1281,53 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Reset</source>
-        <translation type="unfinished"></translation>
+        <translation>Palauta</translation>
     </message>
     <message>
         <source>Restore Defaults</source>
-        <translation type="unfinished"></translation>
+        <translation>Palauta oletukset</translation>
     </message>
 </context>
 <context>
     <name>SettingsFormatField</name>
     <message>
         <source>Enter an IP address, e.g. 192.168.1.10</source>
-        <translation type="unfinished"></translation>
+        <translation>Anna IP-osoite, esim. 192.168.1.10</translation>
     </message>
     <message>
         <source>Enter an IP address or a host name, e.g. 192.168.1.10</source>
-        <translation type="unfinished"></translation>
+        <translation>Anna IP-osoite tai isäntänimi, esim. 192.168.1.10</translation>
     </message>
     <message>
         <source>Enter the height in centimetres</source>
-        <translation type="unfinished"></translation>
+        <translation>Anna pituus senttimetreinä</translation>
     </message>
     <message>
         <source>Enter the height as feet&apos;inches, e.g. 5&apos;10&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>Anna pituus muodossa jalat&apos;tuumat, esim. 5&apos;10&quot;</translation>
     </message>
     <message>
         <source>Enter the time as hh:mm:ss</source>
-        <translation type="unfinished"></translation>
+        <translation>Anna aika muodossa hh:mm:ss</translation>
     </message>
 </context>
 <context>
     <name>SettingsList</name>
     <message>
         <source>Settings folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Asetuskansio</translation>
     </message>
     <message>
         <source>Please choose a file</source>
-        <translation type="unfinished"></translation>
+        <translation>Valitse tiedosto</translation>
     </message>
     <message>
         <source>Other folders</source>
-        <translation type="unfinished"></translation>
+        <translation>Muut kansiot</translation>
     </message>
     <message>
         <source>Restore files</source>
-        <translation type="unfinished"></translation>
+        <translation>Palauta tiedostot</translation>
     </message>
     <message>
         <source>Tap a file to select it, then Load.</source>
@@ -1339,27 +1346,27 @@ Do you want to update QZ settings?</source>
     <name>SettingsNumberField</name>
     <message>
         <source>The value cannot be negative</source>
-        <translation type="unfinished"></translation>
+        <translation>Arvo ei voi olla negatiivinen</translation>
     </message>
     <message>
         <source>Enter a whole number</source>
-        <translation type="unfinished"></translation>
+        <translation>Anna kokonaisluku</translation>
     </message>
     <message>
         <source>Enter a number</source>
-        <translation type="unfinished"></translation>
+        <translation>Anna luku</translation>
     </message>
     <message>
         <source>Allowed range: %1 to %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Sallittu alue: %1–%2</translation>
     </message>
     <message>
         <source>Minimum: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Vähintään: %1</translation>
     </message>
     <message>
         <source>Maximum: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Enintään: %1</translation>
     </message>
 </context>
 <context>
@@ -1444,72 +1451,72 @@ Do you want to update QZ settings?</source>
     <name>SwagBagView</name>
     <message>
         <source>Hi! Do you know that QZ is just an Open Source Indie App?&lt;br&gt;&lt;br&gt;No Big Companies are running this!&lt;br&gt;The &quot;Swag Bag&quot; is a way to support the ongoing development, maintenance and support of QZ Fitness!</source>
-        <translation type="unfinished"></translation>
+        <translation>Hei! Tiesitkö, että QZ on vain itsenäinen avoimen lähdekoodin sovellus?&lt;br&gt;&lt;br&gt;Sen takana ei ole suuria yrityksiä!&lt;br&gt;”Swag Bag” on tapa tukea QZ Fitnessin jatkuvaa kehitystä, ylläpitoa ja tukea!</translation>
     </message>
     <message>
         <source>&lt;html&gt;&lt;style type=&apos;text/css&apos;&gt;&lt;/style&gt;Swag bag feature:&lt;br&gt;• an auto-renewable subscription&lt;br&gt;• 1 month ($1.99)&lt;br&gt;• Your subscription will be charged to your iTunes account at confirmation of purchase and will automatically renew (at the duration selected) unless auto-renew is turned off at least 24 hours before the end of the current period.&lt;br&gt;• Current subscription may not be cancelled during the active subscription period; however, you can manage your subscription and/or turn off auto-renewal by visiting your iTunes Account Settings after purchase.&lt;br&gt;• Privacy policy: &lt;a href=&apos;https://robertoviola.cloud/privacy-policy-qdomyos-zwift/&apos;&gt;https://robertoviola.cloud/privacy-policy-qdomyos-zwift/&lt;/a&gt;&lt;br&gt;• Licensed Application end user license agreement: &lt;a href=&apos;https://www.apple.com/legal/internet-services/itunes/dev/stdeula/&apos;&gt;https://www.apple.com/legal/internet-services/itunes/dev/stdeula/&lt;/a&gt;&lt;br&gt;&lt;/html&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;html&gt;&lt;style type=&apos;text/css&apos;&gt;&lt;/style&gt;Swag Bag -ominaisuus:&lt;br&gt;• automaattisesti uusiutuva tilaus&lt;br&gt;• 1 kuukausi ($1.99)&lt;br&gt;• Tilaus veloitetaan iTunes-tililtäsi, kun vahvistat oston, ja se uusiutuu automaattisesti (valitun jakson mittaiseksi), ellei automaattista uusimista poisteta käytöstä vähintään 24 tuntia ennen nykyisen jakson päättymistä.&lt;br&gt;• Voimassa olevaa tilausta ei voi peruuttaa kesken aktiivisen tilausjakson, mutta voit hallita tilausta ja/tai poistaa automaattisen uusimisen käytöstä iTunes-tilisi asetuksissa oston jälkeen.&lt;br&gt;• Tietosuojakäytäntö: &lt;a href=&apos;https://robertoviola.cloud/privacy-policy-qdomyos-zwift/&apos;&gt;https://robertoviola.cloud/privacy-policy-qdomyos-zwift/&lt;/a&gt;&lt;br&gt;• Lisensoidun sovelluksen käyttöoikeussopimus: &lt;a href=&apos;https://www.apple.com/legal/internet-services/itunes/dev/stdeula/&apos;&gt;https://www.apple.com/legal/internet-services/itunes/dev/stdeula/&lt;/a&gt;&lt;br&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <source>Restore Purchases</source>
-        <translation type="unfinished"></translation>
+        <translation>Palauta ostot</translation>
     </message>
     <message>
         <source>Restoring...</source>
-        <translation type="unfinished"></translation>
+        <translation>Palautetaan…</translation>
     </message>
 </context>
 <context>
     <name>TemplateTcpClient</name>
     <message>
         <source>%1 Host:</source>
-        <translation type="unfinished"></translation>
+        <translation>Isäntä %1:</translation>
     </message>
     <message>
         <source>%1 Port:</source>
-        <translation type="unfinished"></translation>
+        <translation>Portti %1:</translation>
     </message>
 </context>
 <context>
     <name>TemplateWebServer</name>
     <message>
         <source>Server addresses:</source>
-        <translation type="unfinished"></translation>
+        <translation>Palvelimen osoitteet:</translation>
     </message>
     <message>
         <source>%1 Port:</source>
-        <translation type="unfinished"></translation>
+        <translation>Portti %1:</translation>
     </message>
 </context>
 <context>
     <name>TrainingProgramsList</name>
     <message>
         <source>Delete workout?</source>
-        <translation type="unfinished"></translation>
+        <translation>Poistetaanko harjoitus?</translation>
     </message>
     <message>
         <source>This cannot be undone.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tätä ei voi kumota.</translation>
     </message>
     <message>
         <source>Please choose a file</source>
-        <translation type="unfinished"></translation>
+        <translation>Valitse tiedosto</translation>
     </message>
     <message>
         <source>All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaikki tiedostot (*)</translation>
     </message>
     <message>
         <source>Filter</source>
-        <translation type="unfinished"></translation>
+        <translation>Suodatin</translation>
     </message>
     <message>
         <source>Power</source>
-        <translation type="unfinished"></translation>
+        <translation>Teho</translation>
     </message>
     <message>
         <source>Start Workout</source>
-        <translation type="unfinished"></translation>
+        <translation>Aloita harjoitus</translation>
     </message>
     <message>
         <source>Delete</source>
@@ -1517,7 +1524,7 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Other folders</source>
-        <translation type="unfinished"></translation>
+        <translation>Muut kansiot</translation>
     </message>
     <message>
         <source>Training programs</source>
@@ -1528,47 +1535,47 @@ Do you want to update QZ settings?</source>
     <name>TrainingProgramsListJS</name>
     <message>
         <source>Please choose a file</source>
-        <translation type="unfinished"></translation>
+        <translation>Valitse tiedosto</translation>
     </message>
     <message>
         <source>All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaikki tiedostot (*)</translation>
     </message>
     <message>
         <source>Delete workout?</source>
-        <translation type="unfinished"></translation>
+        <translation>Poistetaanko harjoitus?</translation>
     </message>
     <message>
         <source>This cannot be undone.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tätä ei voi kumota.</translation>
     </message>
     <message>
         <source>Filter</source>
-        <translation type="unfinished"></translation>
+        <translation>Suodatin</translation>
     </message>
     <message>
         <source>Search (recursive)...</source>
-        <translation type="unfinished"></translation>
+        <translation>Hae (myös alikansioista)…</translation>
     </message>
     <message>
         <source>Other folders</source>
-        <translation type="unfinished"></translation>
+        <translation>Muut kansiot</translation>
     </message>
     <message>
         <source>Restore files</source>
-        <translation type="unfinished"></translation>
+        <translation>Palauta tiedostot</translation>
     </message>
     <message>
         <source>← Back</source>
-        <translation type="unfinished"></translation>
+        <translation>← Takaisin</translation>
     </message>
     <message>
         <source>Delete</source>
-        <translation type="unfinished">Poista</translation>
+        <translation>Poista</translation>
     </message>
     <message>
         <source>Start Workout</source>
-        <translation type="unfinished"></translation>
+        <translation>Aloita harjoitus</translation>
     </message>
     <message>
         <source>Parent folder</source>
@@ -1618,11 +1625,11 @@ Do you want to update QZ settings?</source>
     <name>UiProgress</name>
     <message>
         <source>Restoring files of the previous installation</source>
-        <translation type="unfinished"></translation>
+        <translation>Palautetaan edellisen asennuksen tiedostoja</translation>
     </message>
     <message>
         <source>Restoring files of the previous installation: %1 of %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Palautetaan edellisen asennuksen tiedostoja: %1/%2</translation>
     </message>
 </context>
 <context>
@@ -1655,52 +1662,52 @@ Do you want to update QZ settings?</source>
     <name>WebIntervalsICUAuth</name>
     <message>
         <source>Your Intervals.icu account is now connected!&lt;br&gt;&lt;br&gt;When you will press STOP on QZ a file&lt;br&gt;will be automatically uploaded to Intervals.icu!</source>
-        <translation type="unfinished"></translation>
+        <translation>Intervals.icu-tilisi on nyt yhdistetty!&lt;br&gt;&lt;br&gt;Kun lopetat harjoituksen QZ:ssa, tiedosto&lt;br&gt;lähetetään automaattisesti Intervals.icu-palveluun!</translation>
     </message>
 </context>
 <context>
     <name>WebPelotonAuth</name>
     <message>
         <source>Your Peloton account is now connected!</source>
-        <translation type="unfinished"></translation>
+        <translation>Peloton-tilisi on nyt yhdistetty!</translation>
     </message>
 </context>
 <context>
     <name>WebStravaAuth</name>
     <message>
         <source>Your Strava account is now connected!&lt;br&gt;&lt;br&gt;When you will press STOP on QZ a file&lt;br&gt;will be automatically uploaded to Strava!</source>
-        <translation type="unfinished"></translation>
+        <translation>Strava-tilisi on nyt yhdistetty!&lt;br&gt;&lt;br&gt;Kun lopetat harjoituksen QZ:ssa, tiedosto&lt;br&gt;lähetetään automaattisesti Stravaan!</translation>
     </message>
 </context>
 <context>
     <name>WebTranslations</name>
     <message>
         <source>OK</source>
-        <translation type="unfinished">OK</translation>
+        <translation>OK</translation>
     </message>
     <message>
         <source>Cancel</source>
-        <translation type="unfinished">Peruuta</translation>
+        <translation>Peruuta</translation>
     </message>
     <message>
         <source>Confirm</source>
-        <translation type="unfinished"></translation>
+        <translation>Vahvista</translation>
     </message>
     <message>
         <source>Input</source>
-        <translation type="unfinished"></translation>
+        <translation>Syöte</translation>
     </message>
     <message>
         <source>Alert</source>
-        <translation type="unfinished"></translation>
+        <translation>Huomio</translation>
     </message>
     <message>
         <source>Save</source>
-        <translation type="unfinished"></translation>
+        <translation>Tallenna</translation>
     </message>
     <message>
         <source>Delete</source>
-        <translation type="unfinished">Poista</translation>
+        <translation>Poista</translation>
     </message>
     <message>
         <source>Load</source>
@@ -1708,15 +1715,15 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Refresh</source>
-        <translation type="unfinished"></translation>
+        <translation>Päivitä</translation>
     </message>
     <message>
         <source>Clear</source>
-        <translation type="unfinished"></translation>
+        <translation>Tyhjennä</translation>
     </message>
     <message>
         <source>New</source>
-        <translation type="unfinished"></translation>
+        <translation>Uusi</translation>
     </message>
     <message>
         <source>Back</source>
@@ -1724,512 +1731,512 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Copy</source>
-        <translation type="unfinished"></translation>
+        <translation>Kopioi</translation>
     </message>
     <message>
         <source>copy</source>
-        <translation type="unfinished"></translation>
+        <translation>kopio</translation>
     </message>
     <message>
         <source>Del</source>
-        <translation type="unfinished"></translation>
+        <translation>Poista</translation>
     </message>
     <message>
         <source>Decrease</source>
-        <translation type="unfinished"></translation>
+        <translation>Pienennä</translation>
     </message>
     <message>
         <source>Increase</source>
-        <translation type="unfinished"></translation>
+        <translation>Suurenna</translation>
     </message>
     <message>
         <source>Yes</source>
-        <translation type="unfinished">Kyllä</translation>
+        <translation>Kyllä</translation>
     </message>
     <message>
         <source>No</source>
-        <translation type="unfinished">Ei</translation>
+        <translation>Ei</translation>
     </message>
     <message>
         <source>Bike</source>
-        <translation type="unfinished">Kuntopyörä</translation>
+        <translation>Kuntopyörä</translation>
     </message>
     <message>
         <source>Treadmill</source>
-        <translation type="unfinished">Juoksumatto</translation>
+        <translation>Juoksumatto</translation>
     </message>
     <message>
         <source>Elliptical</source>
-        <translation type="unfinished">Crosstrainer</translation>
+        <translation>Crosstrainer</translation>
     </message>
     <message>
         <source>Rower</source>
-        <translation type="unfinished">Soutulaite</translation>
+        <translation>Soutulaite</translation>
     </message>
     <message>
         <source>Workout Editor</source>
-        <translation type="unfinished"></translation>
+        <translation>Harjoituseditori</translation>
     </message>
     <message>
         <source>Name</source>
-        <translation type="unfinished"></translation>
+        <translation>Nimi</translation>
     </message>
     <message>
         <source>New workout</source>
-        <translation type="unfinished"></translation>
+        <translation>Uusi harjoitus</translation>
     </message>
     <message>
         <source>Device</source>
-        <translation type="unfinished"></translation>
+        <translation>Laite</translation>
     </message>
     <message>
         <source>Paste XML</source>
-        <translation type="unfinished"></translation>
+        <translation>Liitä XML</translation>
     </message>
     <message>
         <source>Save &amp; Start</source>
-        <translation type="unfinished"></translation>
+        <translation>Tallenna ja aloita</translation>
     </message>
     <message>
         <source>Advanced</source>
-        <translation type="unfinished"></translation>
+        <translation>Lisäasetukset</translation>
     </message>
     <message>
         <source>Add Interval</source>
-        <translation type="unfinished"></translation>
+        <translation>Lisää intervalli</translation>
     </message>
     <message>
         <source>Repeat Selection</source>
-        <translation type="unfinished"></translation>
+        <translation>Toista valinta</translation>
     </message>
     <message>
         <source>Select consecutive rows to repeat them quickly.</source>
-        <translation type="unfinished"></translation>
+        <translation>Valitse peräkkäiset rivit, niin voit toistaa ne nopeasti.</translation>
     </message>
     <message>
         <source>Workout Preview</source>
-        <translation type="unfinished"></translation>
+        <translation>Harjoituksen esikatselu</translation>
     </message>
     <message>
         <source>Total:</source>
-        <translation type="unfinished"></translation>
+        <translation>Yhteensä:</translation>
     </message>
     <message>
         <source>Intervals:</source>
-        <translation type="unfinished"></translation>
+        <translation>Intervallit:</translation>
     </message>
     <message>
         <source>Offline mode: changes not saved</source>
-        <translation type="unfinished"></translation>
+        <translation>Offline-tila: muutoksia ei tallennettu</translation>
     </message>
     <message>
         <source>Select saved workout</source>
-        <translation type="unfinished"></translation>
+        <translation>Valitse tallennettu harjoitus</translation>
     </message>
     <message>
         <source>No saved workouts</source>
-        <translation type="unfinished"></translation>
+        <translation>Ei tallennettuja harjoituksia</translation>
     </message>
     <message>
         <source>Label</source>
-        <translation type="unfinished"></translation>
+        <translation>Nimiö</translation>
     </message>
     <message>
         <source>Duration</source>
-        <translation type="unfinished"></translation>
+        <translation>Kesto</translation>
     </message>
     <message>
         <source>Distance</source>
-        <translation type="unfinished"></translation>
+        <translation>Matka</translation>
     </message>
     <message>
         <source>Speed</source>
-        <translation type="unfinished">Nopeus</translation>
+        <translation>Nopeus</translation>
     </message>
     <message>
         <source>Pace</source>
-        <translation type="unfinished">Vauhti</translation>
+        <translation>Vauhti</translation>
     </message>
     <message>
         <source>Incline</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaltevuus</translation>
     </message>
     <message>
         <source>Resistance</source>
-        <translation type="unfinished">Vastus</translation>
+        <translation>Vastus</translation>
     </message>
     <message>
         <source>Cadence</source>
-        <translation type="unfinished">Kadenssi</translation>
+        <translation>Kadenssi</translation>
     </message>
     <message>
         <source>Power</source>
-        <translation type="unfinished"></translation>
+        <translation>Teho</translation>
     </message>
     <message>
         <source>Force Speed</source>
-        <translation type="unfinished"></translation>
+        <translation>Aseta nopeus</translation>
     </message>
     <message>
         <source>Fan</source>
-        <translation type="unfinished">Tuuletin</translation>
+        <translation>Tuuletin</translation>
     </message>
     <message>
         <source>Peloton Res.</source>
-        <translation type="unfinished"></translation>
+        <translation>Peloton-vast.</translation>
     </message>
     <message>
         <source>HR Loop (s)</source>
         <extracomment>Workout editor field: interval in seconds between heart-rate based adjustments of the machine (1-60 s). Avoid technical words like &quot;loop&quot;.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Sykesäätöväli (s)</translation>
     </message>
     <message>
         <source>HR Zone</source>
-        <translation type="unfinished"></translation>
+        <translation>Sykealue</translation>
     </message>
     <message>
         <source>HR Min</source>
-        <translation type="unfinished"></translation>
+        <translation>Minimisyke</translation>
     </message>
     <message>
         <source>HR Max</source>
-        <translation type="unfinished"></translation>
+        <translation>Maksimisyke</translation>
     </message>
     <message>
         <source>Min Speed</source>
-        <translation type="unfinished"></translation>
+        <translation>Miniminopeus</translation>
     </message>
     <message>
         <source>Max Speed</source>
-        <translation type="unfinished"></translation>
+        <translation>Maksiminopeus</translation>
     </message>
     <message>
         <source>Max Resistance</source>
-        <translation type="unfinished"></translation>
+        <translation>Maksimivastus</translation>
     </message>
     <message>
         <source>Ramp</source>
-        <translation type="unfinished"></translation>
+        <translation>Ramppi</translation>
     </message>
     <message>
         <source>Stroke Rate</source>
-        <translation type="unfinished">Vetotiheys</translation>
+        <translation>Vetotiheys</translation>
     </message>
     <message>
         <source>Strokes/min</source>
-        <translation type="unfinished"></translation>
+        <translation>Vetoa/min</translation>
     </message>
     <message>
         <source>Speed (mph)</source>
-        <translation type="unfinished"></translation>
+        <translation>Nopeus (mph)</translation>
     </message>
     <message>
         <source>Speed (km/h)</source>
-        <translation type="unfinished"></translation>
+        <translation>Nopeus (km/h)</translation>
     </message>
     <message>
         <source>Incline (%)</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaltevuus (%)</translation>
     </message>
     <message>
         <source>Cadence (rpm)</source>
-        <translation type="unfinished"></translation>
+        <translation>Kadenssi (rpm)</translation>
     </message>
     <message>
         <source>Power (W)</source>
-        <translation type="unfinished"></translation>
+        <translation>Teho (W)</translation>
     </message>
     <message>
         <source>Ramp (%)</source>
-        <translation type="unfinished"></translation>
+        <translation>Ramppi (%)</translation>
     </message>
     <message>
         <source>Offline mode: load/save/start disabled</source>
-        <translation type="unfinished"></translation>
+        <translation>Offline-tila: lataus, tallennus ja aloitus eivät ole käytettävissä</translation>
     </message>
     <message>
         <source>Interval added</source>
-        <translation type="unfinished"></translation>
+        <translation>Intervalli lisätty</translation>
     </message>
     <message>
         <source>Remove all intervals?</source>
-        <translation type="unfinished"></translation>
+        <translation>Poistetaanko kaikki intervallit?</translation>
     </message>
     <message>
         <source>Offline: cannot delete workouts</source>
-        <translation type="unfinished"></translation>
+        <translation>Offline: harjoituksia ei voi poistaa</translation>
     </message>
     <message>
         <source>Offline: cannot load workouts</source>
-        <translation type="unfinished"></translation>
+        <translation>Offline: harjoituksia ei voi ladata</translation>
     </message>
     <message>
         <source>Offline: cannot save workouts</source>
-        <translation type="unfinished"></translation>
+        <translation>Offline: harjoituksia ei voi tallentaa</translation>
     </message>
     <message>
         <source>Offline: cannot start workouts</source>
-        <translation type="unfinished"></translation>
+        <translation>Offline: harjoituksia ei voi aloittaa</translation>
     </message>
     <message>
         <source>Offline: cannot read clipboard</source>
-        <translation type="unfinished"></translation>
+        <translation>Offline: leikepöytää ei voi lukea</translation>
     </message>
     <message>
         <source>Select a workout to load</source>
-        <translation type="unfinished"></translation>
+        <translation>Valitse ladattava harjoitus</translation>
     </message>
     <message>
         <source>Select a workout to delete</source>
-        <translation type="unfinished"></translation>
+        <translation>Valitse poistettava harjoitus</translation>
     </message>
     <message>
         <source>Offline: cannot refresh list</source>
-        <translation type="unfinished"></translation>
+        <translation>Offline: luetteloa ei voi päivittää</translation>
     </message>
     <message>
         <source>Environment not available</source>
-        <translation type="unfinished"></translation>
+        <translation>Editorin tietoja ei voitu ladata</translation>
     </message>
     <message>
         <source>Cannot load program list</source>
-        <translation type="unfinished"></translation>
+        <translation>Ohjelmaluetteloa ei voi ladata</translation>
     </message>
     <message>
         <source>Cannot find workout file</source>
-        <translation type="unfinished"></translation>
+        <translation>Harjoitustiedostoa ei löydy</translation>
     </message>
     <message>
         <source>New workout ready</source>
-        <translation type="unfinished"></translation>
+        <translation>Uusi harjoitus valmis</translation>
     </message>
     <message>
         <source>Workout is empty or cannot be read</source>
-        <translation type="unfinished"></translation>
+        <translation>Harjoitus on tyhjä tai sitä ei voi lukea</translation>
     </message>
     <message>
         <source>Unable to load workout</source>
-        <translation type="unfinished"></translation>
+        <translation>Harjoitusta ei voi ladata</translation>
     </message>
     <message>
         <source>Unable to paste XML from clipboard</source>
-        <translation type="unfinished"></translation>
+        <translation>XML:ää ei voi liittää leikepöydältä</translation>
     </message>
     <message>
         <source>Clipboard XML is empty or cannot be read</source>
-        <translation type="unfinished"></translation>
+        <translation>Leikepöydän XML on tyhjä tai sitä ei voi lukea</translation>
     </message>
     <message>
         <source>Workout pasted from clipboard</source>
-        <translation type="unfinished"></translation>
+        <translation>Harjoitus liitetty leikepöydältä</translation>
     </message>
     <message>
         <source>Are you sure you want to delete &quot;{name}&quot;? This cannot be undone.</source>
-        <translation type="unfinished"></translation>
+        <translation>Haluatko varmasti poistaa harjoituksen ”{name}”? Tätä ei voi kumota.</translation>
     </message>
     <message>
         <source>Delete Workout</source>
-        <translation type="unfinished"></translation>
+        <translation>Poista harjoitus</translation>
     </message>
     <message>
         <source>Failed to delete workout</source>
-        <translation type="unfinished"></translation>
+        <translation>Harjoituksen poistaminen epäonnistui</translation>
     </message>
     <message>
         <source>Unable to delete workout</source>
-        <translation type="unfinished"></translation>
+        <translation>Harjoitusta ei voi poistaa</translation>
     </message>
     <message>
         <source>Select interval</source>
-        <translation type="unfinished"></translation>
+        <translation>Valitse intervalli</translation>
     </message>
     <message>
         <source>Interval {number}</source>
-        <translation type="unfinished"></translation>
+        <translation>Intervalli {number}</translation>
     </message>
     <message>
         <source>Cannot remove the only interval</source>
-        <translation type="unfinished"></translation>
+        <translation>Ainoaa intervallia ei voi poistaa</translation>
     </message>
     <message>
         <source>Save failed</source>
-        <translation type="unfinished"></translation>
+        <translation>Tallennus epäonnistui</translation>
     </message>
     <message>
         <source>Saved {name}</source>
-        <translation type="unfinished"></translation>
+        <translation>Tallennettu: {name}</translation>
     </message>
     <message>
         <source>Workout file not ready, please try again</source>
-        <translation type="unfinished"></translation>
+        <translation>Harjoitustiedosto ei ole valmis, yritä uudelleen</translation>
     </message>
     <message>
         <source>Unable to save workout</source>
-        <translation type="unfinished"></translation>
+        <translation>Harjoitusta ei voi tallentaa</translation>
     </message>
     <message>
         <source>Workout started</source>
-        <translation type="unfinished"></translation>
+        <translation>Harjoitus aloitettu</translation>
     </message>
     <message>
         <source>Add at least one interval</source>
-        <translation type="unfinished"></translation>
+        <translation>Lisää vähintään yksi intervalli</translation>
     </message>
     <message>
         <source>Invalid duration in intervals</source>
-        <translation type="unfinished"></translation>
+        <translation>Virheellinen kesto intervalleissa</translation>
     </message>
     <message>
         <source>Enable duration or enter a valid distance</source>
-        <translation type="unfinished"></translation>
+        <translation>Ota kesto käyttöön tai anna kelvollinen matka</translation>
     </message>
     <message>
         <source>Select one or more consecutive intervals first</source>
-        <translation type="unfinished"></translation>
+        <translation>Valitse ensin yksi tai useampi peräkkäinen intervalli</translation>
     </message>
     <message>
         <source>Selection must be consecutive</source>
-        <translation type="unfinished"></translation>
+        <translation>Valittujen intervallien on oltava peräkkäisiä</translation>
     </message>
     <message>
         <source>Repeat block how many times (total cycles)?</source>
-        <translation type="unfinished"></translation>
+        <translation>Montako kertaa lohko toistetaan (toistoja yhteensä)?</translation>
     </message>
     <message>
         <source>Repeat cancelled</source>
-        <translation type="unfinished"></translation>
+        <translation>Toisto peruutettu</translation>
     </message>
     <message>
         <source>Enter a number greater than 1</source>
-        <translation type="unfinished"></translation>
+        <translation>Anna lukua 1 suurempi luku</translation>
     </message>
     <message>
         <source>Error repeating selection: {message}</source>
-        <translation type="unfinished"></translation>
+        <translation>Valinnan toistaminen epäonnistui: {message}</translation>
     </message>
     <message>
         <source>Training Programs Browser</source>
-        <translation type="unfinished"></translation>
+        <translation>Harjoitusohjelmien selain</translation>
     </message>
     <message>
         <source>Filter:</source>
-        <translation type="unfinished"></translation>
+        <translation>Suodatin:</translation>
     </message>
     <message>
         <source>Search...</source>
-        <translation type="unfinished"></translation>
+        <translation>Hae…</translation>
     </message>
     <message>
         <source>Select a workout to preview</source>
-        <translation type="unfinished"></translation>
+        <translation>Valitse esikatseltava harjoitus</translation>
     </message>
     <message>
         <source>Other Folders</source>
-        <translation type="unfinished"></translation>
+        <translation>Muut kansiot</translation>
     </message>
     <message>
         <source>Start Workout?</source>
-        <translation type="unfinished"></translation>
+        <translation>Aloitetaanko harjoitus?</translation>
     </message>
     <message>
         <source>Do you want to automatically start this workout?</source>
-        <translation type="unfinished"></translation>
+        <translation>Haluatko aloittaa tämän harjoituksen automaattisesti?</translation>
     </message>
     <message>
         <source>Line Chart</source>
-        <translation type="unfinished"></translation>
+        <translation>Viivakaavio</translation>
     </message>
     <message>
         <source>Time (seconds)</source>
-        <translation type="unfinished"></translation>
+        <translation>Aika (sekuntia)</translation>
     </message>
     <message>
         <source>Value</source>
-        <translation type="unfinished"></translation>
+        <translation>Arvo</translation>
     </message>
     <message>
         <source>Cadence (RPM)</source>
-        <translation type="unfinished"></translation>
+        <translation>Kadenssi (RPM)</translation>
     </message>
     <message>
         <source>Inclination (%)</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaltevuus (%)</translation>
     </message>
     <message>
         <source>On one chart:</source>
         <extracomment>Workout charts: before the chips that put the selected metrics together on one chart.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Samassa kaaviossa:</translation>
     </message>
     <message>
         <source>Avg Output</source>
         <extracomment>Chart summary: average power during the workout, in watts.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Keskiteho</translation>
     </message>
     <message>
         <source>Max Output</source>
         <extracomment>Chart summary: maximum power during the workout, in watts.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Maksimiteho</translation>
     </message>
     <message>
         <source>Total Output</source>
         <extracomment>Chart summary: total work done during the workout, shown in kJ (energy), not power in watts.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Kokonaistyö</translation>
     </message>
     <message>
         <source>Calories</source>
-        <translation type="unfinished">Kalorit</translation>
+        <translation>Kalorit</translation>
     </message>
     <message>
         <source>AVG Cadence</source>
-        <translation type="unfinished"></translation>
+        <translation>Keskikadenssi</translation>
     </message>
     <message>
         <source>Max Cadence</source>
-        <translation type="unfinished"></translation>
+        <translation>Maksimikadenssi</translation>
     </message>
     <message>
         <source>AVG Resistance</source>
-        <translation type="unfinished"></translation>
+        <translation>Keskivastus</translation>
     </message>
     <message>
         <source>AVG Heart Rate</source>
-        <translation type="unfinished"></translation>
+        <translation>Keskisyke</translation>
     </message>
     <message>
         <source>Max Heart Rate</source>
-        <translation type="unfinished"></translation>
+        <translation>Maksimisyke</translation>
     </message>
     <message>
         <source>AVG Speed</source>
-        <translation type="unfinished"></translation>
+        <translation>Keskinopeus</translation>
     </message>
     <message>
         <source>Watts</source>
-        <translation type="unfinished"></translation>
+        <translation>Teho</translation>
     </message>
     <message>
         <source>Req. Watts</source>
-        <translation type="unfinished"></translation>
+        <translation>Pyydetty teho</translation>
     </message>
     <message>
         <source>Target R.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tavoitevastus</translation>
     </message>
     <message>
         <source>Target C.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tavoitekad.</translation>
     </message>
     <message>
         <source>Target Speed (km/h)</source>
-        <translation type="unfinished"></translation>
+        <translation>Tavoitenopeus (km/h)</translation>
     </message>
     <message>
         <source>Target Speed (mph)</source>
-        <translation type="unfinished"></translation>
+        <translation>Tavoitenopeus (mph)</translation>
     </message>
     <message>
         <source>Target Incline</source>
-        <translation type="unfinished"></translation>
+        <translation>Tavoitekaltevuus</translation>
     </message>
     <message>
         <source>Heart Rate Distribution</source>
@@ -2252,277 +2259,277 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Peloton Workout in progress!</source>
-        <translation type="unfinished"></translation>
+        <translation>Peloton-harjoitus käynnissä!</translation>
     </message>
     <message>
         <source>Do you want to follow the resistance?</source>
-        <translation type="unfinished"></translation>
+        <translation>Haluatko seurata vastusta?</translation>
     </message>
     <message>
         <source>SPEED</source>
-        <translation type="unfinished"></translation>
+        <translation>NOPEUS</translation>
     </message>
     <message>
         <source>INCLINE</source>
-        <translation type="unfinished"></translation>
+        <translation>KALTEVUUS</translation>
     </message>
     <message>
         <source>PACE</source>
-        <translation type="unfinished"></translation>
+        <translation>VAUHTI</translation>
     </message>
     <message>
         <source>ELEV.</source>
-        <translation type="unfinished"></translation>
+        <translation>NOUSU</translation>
     </message>
     <message>
         <source>CADENCE</source>
-        <translation type="unfinished"></translation>
+        <translation>KADENSSI</translation>
     </message>
     <message>
         <source>PULSE</source>
-        <translation type="unfinished"></translation>
+        <translation>SYKE</translation>
     </message>
     <message>
         <source>POWER</source>
-        <translation type="unfinished"></translation>
+        <translation>TEHO</translation>
     </message>
     <message>
         <source>RESISTANCE</source>
-        <translation type="unfinished"></translation>
+        <translation>VASTUS</translation>
     </message>
     <message>
         <source>CALORIES</source>
-        <translation type="unfinished"></translation>
+        <translation>KALORIT</translation>
     </message>
     <message>
         <source>DISTANCE</source>
-        <translation type="unfinished"></translation>
+        <translation>MATKA</translation>
     </message>
     <message>
         <source>Heart</source>
-        <translation type="unfinished"></translation>
+        <translation>Syke</translation>
     </message>
     <message>
         <source>Odometer</source>
-        <translation type="unfinished">Kokonaismatka</translation>
+        <translation>Kokonaismatka</translation>
     </message>
     <message>
         <source>Watt</source>
-        <translation type="unfinished">Teho</translation>
+        <translation>Teho</translation>
     </message>
     <message>
         <source>Elapsed</source>
-        <translation type="unfinished">Kulunut aika</translation>
+        <translation>Kulunut aika</translation>
     </message>
     <message>
         <source>Inclination</source>
-        <translation type="unfinished">Kaltevuus</translation>
+        <translation>Kaltevuus</translation>
     </message>
     <message>
         <source>Altitude</source>
-        <translation type="unfinished"></translation>
+        <translation>Korkeus</translation>
     </message>
     <message>
         <source>Elevation</source>
-        <translation type="unfinished">Nousumetrit</translation>
+        <translation>Nousumetrit</translation>
     </message>
     <message>
         <source>Jump Rope</source>
-        <translation type="unfinished"></translation>
+        <translation>Hyppynaru</translation>
     </message>
     <message>
         <source>Stair Climber</source>
-        <translation type="unfinished"></translation>
+        <translation>Porraskone</translation>
     </message>
     <message>
         <source>Ramp Unit</source>
-        <translation type="unfinished"></translation>
+        <translation>Rampin yksikkö</translation>
     </message>
     <message>
         <source>Ramp From</source>
-        <translation type="unfinished"></translation>
+        <translation>Rampin alku</translation>
     </message>
     <message>
         <source>Ramp To</source>
-        <translation type="unfinished"></translation>
+        <translation>Rampin loppu</translation>
     </message>
     <message>
         <source>Block repeated {times} times</source>
-        <translation type="unfinished"></translation>
+        <translation>Lohko toistettu {times} kertaa</translation>
     </message>
     <message>
         <source>Loaded {name}</source>
-        <translation type="unfinished"></translation>
+        <translation>Ladattu: {name}</translation>
     </message>
     <message>
         <source>Deleted {name}</source>
-        <translation type="unfinished"></translation>
+        <translation>Poistettu: {name}</translation>
     </message>
     <message>
         <source>Untitled Workout</source>
-        <translation type="unfinished"></translation>
+        <translation>Nimetön harjoitus</translation>
     </message>
     <message>
         <source>Time</source>
-        <translation type="unfinished"></translation>
+        <translation>Aika</translation>
     </message>
     <message>
         <source>Duration {value}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kesto: {value}</translation>
     </message>
     <message>
         <source>{count} intervals</source>
-        <translation type="unfinished"></translation>
+        <translation>Intervalleja: {count}</translation>
     </message>
     <message>
         <source>Heart Rate</source>
-        <translation type="unfinished">Syke</translation>
+        <translation>Syke</translation>
     </message>
     <message>
         <source>Resistance vs Target Resistance</source>
-        <translation type="unfinished"></translation>
+        <translation>Vastus ja tavoitevastus</translation>
     </message>
     <message>
         <source>Peloton Resistance vs Target Peloton Resistance</source>
-        <translation type="unfinished"></translation>
+        <translation>Peloton-vastus ja Peloton-tavoitevastus</translation>
     </message>
     <message>
         <source>Cadence vs Target Cadence</source>
-        <translation type="unfinished"></translation>
+        <translation>Kadenssi ja tavoitekadenssi</translation>
     </message>
     <message>
         <source>Power Distribution</source>
-        <translation type="unfinished"></translation>
+        <translation>Tehojakauma</translation>
     </message>
     <message>
         <source>Speed and Inclination</source>
-        <translation type="unfinished"></translation>
+        <translation>Nopeus ja kaltevuus</translation>
     </message>
     <message>
         <source>Watt AVG: {value}</source>
-        <translation type="unfinished"></translation>
+        <translation>Keskiteho: {value}</translation>
     </message>
     <message>
         <source>Watt MAX: {value}</source>
-        <translation type="unfinished"></translation>
+        <translation>Maksimiteho: {value}</translation>
     </message>
     <message>
         <source>Heart Rate AVG: {value}</source>
-        <translation type="unfinished"></translation>
+        <translation>Keskisyke: {value}</translation>
     </message>
     <message>
         <source>Heart Rate MAX: {value}</source>
-        <translation type="unfinished"></translation>
+        <translation>Maksimisyke: {value}</translation>
     </message>
     <message>
         <source>zone {number}</source>
-        <translation type="unfinished"></translation>
+        <translation>alue {number}</translation>
     </message>
     <message>
         <source>power z{number}</source>
-        <translation type="unfinished"></translation>
+        <translation>teho z{number}</translation>
     </message>
     <message>
         <source>heart z{number}</source>
-        <translation type="unfinished"></translation>
+        <translation>syke z{number}</translation>
     </message>
     <message>
         <source>HR &gt;{value} bpm</source>
-        <translation type="unfinished"></translation>
+        <translation>Syke &gt;{value} bpm</translation>
     </message>
     <message>
         <source>HR &lt;{value} bpm</source>
-        <translation type="unfinished"></translation>
+        <translation>Syke &lt;{value} bpm</translation>
     </message>
     <message>
         <source>Marathon</source>
-        <translation type="unfinished"></translation>
+        <translation>Maraton</translation>
     </message>
     <message>
         <source>Half Marathon</source>
-        <translation type="unfinished"></translation>
+        <translation>Puolimaraton</translation>
     </message>
     <message>
         <source>10K</source>
-        <translation type="unfinished"></translation>
+        <translation>10K</translation>
     </message>
     <message>
         <source>5K</source>
-        <translation type="unfinished"></translation>
+        <translation>5K</translation>
     </message>
     <message>
         <source>1 Mile</source>
-        <translation type="unfinished"></translation>
+        <translation>1 maili</translation>
     </message>
     <message>
         <source>AVG</source>
-        <translation type="unfinished"></translation>
+        <translation>KESKIM.</translation>
     </message>
     <message>
         <source>MAX</source>
-        <translation type="unfinished"></translation>
+        <translation>MAKS.</translation>
     </message>
     <message>
         <source>TOTAL</source>
-        <translation type="unfinished"></translation>
+        <translation>YHT.</translation>
     </message>
     <message>
         <source>OFFSET</source>
         <extracomment>Short uppercase label between the - and + buttons in the floating window: Peloton time offset (shift against the Peloton class timeline).</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>SIIRTO</translation>
     </message>
     <message>
         <source>N/A</source>
-        <translation type="unfinished"></translation>
+        <translation>–</translation>
     </message>
     <message>
         <source>P.ZONE</source>
         <extracomment>Short uppercase tile label in the floating window: Peloton power zone. &quot;P.&quot; stands for Peloton.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>TEHOALUE</translation>
     </message>
     <message>
         <source>P.RESISTANCE</source>
         <extracomment>Short uppercase tile label in the floating window: Peloton resistance. &quot;P.&quot; stands for Peloton.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>P.VASTUS</translation>
     </message>
     <message>
         <source>TOT.OUTPUT</source>
         <extracomment>Short uppercase tile label in the floating window: total work done during the workout, shown in kJ (energy), not power in watts.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>KOK.TYÖ</translation>
     </message>
     <message>
         <source>ELAPSED</source>
-        <translation type="unfinished"></translation>
+        <translation>KULUNUT</translation>
     </message>
     <message>
         <source>REM.TIME</source>
-        <translation type="unfinished"></translation>
+        <translation>JÄLJELLÄ</translation>
     </message>
     <message>
         <source>P.OFFSET</source>
         <extracomment>Short uppercase tile label in the floating window: Peloton time offset (how far QZ is shifted against the Peloton class timeline). &quot;P.&quot; stands for Peloton.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>P.SIIRTO</translation>
     </message>
     <message>
         <source>GEARS</source>
-        <translation type="unfinished"></translation>
+        <translation>VAIHTEET</translation>
     </message>
     <message>
         <source>NEXT</source>
-        <translation type="unfinished"></translation>
+        <translation>SEURAAVA</translation>
     </message>
     <message>
         <source>CLEAR</source>
         <extracomment>Short uppercase button label in the floating window: starts a new lap (calls Lap()), it does not clear or reset anything.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>KIERROS</translation>
     </message>
     <message>
         <source>GEAR -</source>
-        <translation type="unfinished"></translation>
+        <translation>VAIHDE -</translation>
     </message>
     <message>
         <source>GEAR +</source>
-        <translation type="unfinished"></translation>
+        <translation>VAIHDE +</translation>
     </message>
     <message>
         <source>No connection to QZ</source>
@@ -2567,12 +2574,12 @@ Do you want to update QZ settings?</source>
     <message>
         <source>One line per metric, as dense as Classic</source>
         <extracomment>Second line of the Compact item of the Layout menu of the floating window in a web browser; Classic is the name of the next item.</extracomment>
-        <translation>Yksi rivi mittaria kohden, yhtä tiivis kuin Perinteinen</translation>
+        <translation>Yksi rivi mittaria kohden, yhtä tiivis kuin Klassinen</translation>
     </message>
     <message>
         <source>Classic</source>
         <extracomment>Item of the Layout menu of the floating window in a web browser: the original table of the page, as before the modern look.</extracomment>
-        <translation>Perinteinen</translation>
+        <translation>Klassinen</translation>
     </message>
     <message>
         <source>The original table</source>
@@ -2581,15 +2588,15 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Select metrics to display</source>
-        <translation type="unfinished"></translation>
+        <translation>Valitse näytettävät mittarit</translation>
     </message>
     <message>
         <source>Select Metrics</source>
-        <translation type="unfinished"></translation>
+        <translation>Valitse mittarit</translation>
     </message>
     <message>
         <source>Full Controls</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaikki säätimet</translation>
     </message>
     <message>
         <source>Close</source>
@@ -2597,108 +2604,108 @@ Do you want to update QZ settings?</source>
     </message>
     <message>
         <source>Start/Pause</source>
-        <translation type="unfinished"></translation>
+        <translation>Aloitus/tauko</translation>
     </message>
     <message>
         <source>Stop</source>
-        <translation type="unfinished">Pysäytä</translation>
+        <translation>Pysäytä</translation>
     </message>
     <message>
         <source>Auto Resistance</source>
-        <translation type="unfinished"></translation>
+        <translation>Automaattinen vastus</translation>
     </message>
     <message>
         <source>Max Incline</source>
-        <translation type="unfinished"></translation>
+        <translation>Maksimikaltevuus</translation>
     </message>
     <message>
         <source>W</source>
-        <translation type="unfinished"></translation>
+        <translation>W</translation>
     </message>
     <message>
         <source>kJ</source>
-        <translation type="unfinished"></translation>
+        <translation>kJ</translation>
     </message>
     <message>
         <source>kcal</source>
-        <translation type="unfinished"></translation>
+        <translation>kcal</translation>
     </message>
     <message>
         <source>km</source>
-        <translation type="unfinished"></translation>
+        <translation>km</translation>
     </message>
     <message>
         <source>mi</source>
-        <translation type="unfinished"></translation>
+        <translation>mi</translation>
     </message>
     <message>
         <source>rpm</source>
-        <translation type="unfinished"></translation>
+        <translation>rpm</translation>
     </message>
     <message>
         <source>bpm</source>
-        <translation type="unfinished"></translation>
+        <translation>bpm</translation>
     </message>
     <message>
         <source>km/h</source>
-        <translation type="unfinished"></translation>
+        <translation>km/h</translation>
     </message>
     <message>
         <source>mph</source>
-        <translation type="unfinished"></translation>
+        <translation>mph</translation>
     </message>
     <message>
         <source>min/km</source>
-        <translation type="unfinished"></translation>
+        <translation>min/km</translation>
     </message>
     <message>
         <source>min/mi</source>
-        <translation type="unfinished"></translation>
+        <translation>min/mi</translation>
     </message>
     <message>
         <source>lvl</source>
-        <translation type="unfinished"></translation>
+        <translation>taso</translation>
     </message>
     <message>
         <source>spm</source>
-        <translation type="unfinished"></translation>
+        <translation>vetoa/min</translation>
     </message>
     <message>
         <source>Enter a number</source>
-        <translation type="unfinished"></translation>
+        <translation>Anna luku</translation>
     </message>
     <message>
         <source>Allowed range: {min} to {max}</source>
-        <translation type="unfinished"></translation>
+        <translation>Sallittu alue: {min}–{max}</translation>
     </message>
     <message>
         <source>Minimum: {min}</source>
-        <translation type="unfinished"></translation>
+        <translation>Vähintään: {min}</translation>
     </message>
     <message>
         <source>Maximum: {max}</source>
-        <translation type="unfinished"></translation>
+        <translation>Enintään: {max}</translation>
     </message>
     <message>
         <source>Enter the duration as hh:mm:ss</source>
-        <translation type="unfinished"></translation>
+        <translation>Anna kesto muodossa hh:mm:ss</translation>
     </message>
     <message>
         <source>The duration must be longer than 0</source>
-        <translation type="unfinished"></translation>
+        <translation>Keston on oltava suurempi kuin 0</translation>
     </message>
     <message>
         <source>Enter the pace as mm:ss, at least 1:00</source>
-        <translation type="unfinished"></translation>
+        <translation>Anna vauhti muodossa mm:ss, vähintään 1:00</translation>
     </message>
     <message>
         <source>Interval {number}, {field}: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Intervalli {number}, {field}: {error}</translation>
     </message>
     <message>
         <source>HR PID actuator</source>
         <extracomment>Workout editor field (treadmill): what the machine changes to keep the heart rate in the target zone during this interval.</extracomment>
-        <translation>Sykkeen PID-ohjauksen toimilaite</translation>
+        <translation>Sykkeen pidon säätökohde</translation>
     </message>
     <message>
         <source>Default</source>
@@ -2726,141 +2733,143 @@ Do you want to update QZ settings?</source>
     <name>Wizard</name>
     <message>
         <source>Welcome to QZ</source>
-        <translation type="unfinished"></translation>
+        <translation>Tervetuloa QZ:aan</translation>
     </message>
     <message>
         <source>Created by Roberto Viola</source>
-        <translation type="unfinished"></translation>
+        <translation>Tekijä: Roberto Viola</translation>
     </message>
     <message>
         <source>QZ is designed to maximize your workout experience on a range of fitness equipment, including indoor bikes, treadmills, ellipticals, and rower. By connecting seamlessly with your devices, QZ provides realtime data, personalized workout plans, and interactive elements to keep you motivated.
 
 The following questions will customize QZ for your equipment and goals.</source>
-        <translation type="unfinished"></translation>
+        <translation>QZ on suunniteltu tekemään harjoittelusta mahdollisimman antoisaa monenlaisilla kuntolaitteilla, kuten kuntopyörillä, juoksumatoilla, crosstrainereilla ja soutulaitteilla. QZ yhdistyy saumattomasti laitteisiisi ja tarjoaa reaaliaikaiset tiedot, henkilökohtaiset harjoitussuunnitelmat ja vuorovaikutteisia elementtejä, jotka pitävät motivaation yllä.
+
+Seuraavien kysymysten avulla QZ mukautetaan laitteeseesi ja tavoitteisiisi.</translation>
     </message>
     <message>
         <source>Start</source>
-        <translation type="unfinished"></translation>
+        <translation>Aloita</translation>
     </message>
     <message>
         <source>How can I help you?</source>
-        <translation type="unfinished"></translation>
+        <translation>Miten voin auttaa?</translation>
     </message>
     <message>
         <source>First-time setup</source>
-        <translation type="unfinished"></translation>
+        <translation>Ensimmäinen määritys</translation>
     </message>
     <message>
         <source>Help with a specific feature</source>
-        <translation type="unfinished"></translation>
+        <translation>Apua tiettyyn toimintoon</translation>
     </message>
     <message>
         <source>I&apos;m fine, thanks.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaikki hyvin, kiitos.</translation>
     </message>
     <message>
         <source>What&apos;s your fitness device?</source>
-        <translation type="unfinished"></translation>
+        <translation>Mikä kuntolaite sinulla on?</translation>
     </message>
     <message>
         <source>Back</source>
-        <translation type="unfinished">Takaisin</translation>
+        <translation>Takaisin</translation>
     </message>
     <message>
         <source>Choose your preferred app</source>
-        <translation type="unfinished"></translation>
+        <translation>Valitse haluamasi sovellus</translation>
     </message>
     <message>
         <source>QZ allows you to connect to both of them, even simultaneously if you want!</source>
-        <translation type="unfinished"></translation>
+        <translation>QZ voi yhdistää molempiin, halutessasi jopa samanaikaisesti!</translation>
     </message>
     <message>
         <source>Connect to Peloton</source>
-        <translation type="unfinished"></translation>
+        <translation>Yhdistä Pelotoniin</translation>
     </message>
     <message>
         <source>Click the button below to connect your Peloton account</source>
-        <translation type="unfinished"></translation>
+        <translation>Yhdistä Peloton-tilisi napauttamalla alla olevaa painiketta</translation>
     </message>
     <message>
         <source>Peloton Difficulty</source>
-        <translation type="unfinished"></translation>
+        <translation>Pelotonin vaikeustaso</translation>
     </message>
     <message>
         <source>Typically, Peloton coaches call out a range for target incline, resistance and/or speed. Use this setting to choose the difficulty of the target QZ communicates. Difficulty level can be set to lower, upper or average</source>
-        <translation type="unfinished"></translation>
+        <translation>Pelotonin ohjaajat ilmoittavat yleensä tavoitekaltevuudelle, -vastukselle ja/tai -nopeudelle vaihteluvälin. Tällä asetuksella valitset, kuinka vaativan tavoitteen QZ välittää. Vaikeustasoksi voi valita alarajan, ylärajan tai keskiarvon</translation>
     </message>
     <message>
         <source>Difficulty</source>
-        <translation type="unfinished"></translation>
+        <translation>Vaikeustaso</translation>
     </message>
     <message>
         <source>Finish</source>
-        <translation type="unfinished"></translation>
+        <translation>Valmis</translation>
     </message>
     <message>
         <source>Bike Resistance Level</source>
-        <translation type="unfinished"></translation>
+        <translation>Pyörän vastustaso</translation>
     </message>
     <message>
         <source>What resistance level feels like a flat road on your bike?</source>
-        <translation type="unfinished"></translation>
+        <translation>Mikä vastustaso tuntuu pyörälläsi tasaiselta tieltä?</translation>
     </message>
     <message>
         <source>Next</source>
-        <translation type="unfinished"></translation>
+        <translation>Seuraava</translation>
     </message>
     <message>
         <source>Custom Configurations</source>
-        <translation type="unfinished"></translation>
+        <translation>Mukautetut asetukset</translation>
     </message>
     <message>
         <source>Here you will see custom configurations based on your previous choices.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tässä näet aiempien valintojesi perusteella mukautetut asetukset.</translation>
     </message>
     <message>
         <source>Select a feature</source>
-        <translation type="unfinished"></translation>
+        <translation>Valitse toiminto</translation>
     </message>
     <message>
         <source>Auto-incline with treadmill and Zwift</source>
-        <translation type="unfinished"></translation>
+        <translation>Automaattinen kaltevuus juoksumatolla ja Zwiftillä</translation>
     </message>
     <message>
         <source>Auto-resistance with Peloton</source>
-        <translation type="unfinished"></translation>
+        <translation>Automaattinen vastus Pelotonilla</translation>
     </message>
     <message>
         <source>Zwift Click or Zwift Play</source>
-        <translation type="unfinished"></translation>
+        <translation>Zwift Click tai Zwift Play</translation>
     </message>
     <message>
         <source>Virtual Shifting</source>
-        <translation type="unfinished"></translation>
+        <translation>Virtuaalivaihteet</translation>
     </message>
     <message>
         <source>Zwift Credentials</source>
-        <translation type="unfinished"></translation>
+        <translation>Zwift-kirjautumistiedot</translation>
     </message>
     <message>
         <source>QZ will read the inclination in real time from the Zwift app and will adjust the inclination on your treadmill. It doesn&apos;t work on workout</source>
-        <translation type="unfinished"></translation>
+        <translation>QZ lukee kaltevuuden reaaliajassa Zwift-sovelluksesta ja säätää juoksumattosi kaltevuutta sen mukaan. Ei toimi Zwiftin strukturoiduissa harjoituksissa</translation>
     </message>
     <message>
         <source>Username</source>
-        <translation type="unfinished"></translation>
+        <translation>Käyttäjänimi</translation>
     </message>
     <message>
         <source>Password</source>
-        <translation type="unfinished"></translation>
+        <translation>Salasana</translation>
     </message>
     <message>
         <source>Zwift Play and Click</source>
-        <translation type="unfinished"></translation>
+        <translation>Zwift Play ja Click</translation>
     </message>
     <message>
         <source>Enable the one that you would like to use directly with QZ. Remember to update their firmware before using it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ota käyttöön laite, jota haluat käyttää suoraan QZ:n kanssa. Muista päivittää sen laiteohjelmisto ennen käyttöä.</translation>
     </message>
     <message>
         <source>Zwift Click</source>
@@ -2878,23 +2887,29 @@ The following questions will customize QZ for your equipment and goals.</source>
 3. wake up your trainer
 4. open qz
 5. now if you change gear on your Zwift device you will see a reaction in the gear tile on qz and so on your trainer.</source>
-        <translation type="unfinished"></translation>
+        <translation>Oikea käynnistysjärjestys:
+
+1. sulje kaikki sovellukset, jotka voivat yhdistää Zwift-laitteisiisi
+2. herätä Zwift-laitteet
+3. herätä trainer
+4. avaa QZ
+5. kun nyt vaihdat vaihdetta Zwift-laitteella, näet muutoksen QZ:n vaihderuudussa ja siten myös trainerissa.</translation>
     </message>
     <message>
         <source>Virtual shifting enabled! You can change gears using the gears tile in QZ directly, or you can also add a bluetooth remote or a Zwift Play or a Zwift Click to control it!</source>
-        <translation type="unfinished"></translation>
+        <translation>Virtuaalivaihteet käytössä! Voit vaihtaa vaihteita suoraan QZ:n vaihderuudusta tai lisätä ohjaukseen Bluetooth-kaukosäätimen, Zwift Playn tai Zwift Clickin!</translation>
     </message>
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tässä näet valitulle toiminnolle mukautetut asetukset.</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>
-        <translation type="unfinished"></translation>
+        <translation>Kiitos, että määritit QZ:n!</translation>
     </message>
     <message>
         <source>If you have any questions or need further assistance, feel free to write to me at roberto.viola83@gmail.com. You can also restart this wizard from the left side bar menu. To apply some changes, you may need to restart the app.</source>
-        <translation type="unfinished"></translation>
+        <translation>Jos sinulla on kysyttävää tai tarvitset lisäapua, voit kirjoittaa minulle osoitteeseen roberto.viola83@gmail.com. Voit myös käynnistää tämän ohjatun toiminnon uudelleen vasemman sivupalkin valikosta. Jotkin muutokset voivat edellyttää sovelluksen uudelleenkäynnistystä.</translation>
     </message>
     <message>
         <source>Close</source>
@@ -2902,127 +2917,127 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Select Your Fitness Device</source>
-        <translation type="unfinished"></translation>
+        <translation>Valitse kuntolaitteesi</translation>
     </message>
     <message>
         <source>Unit System</source>
-        <translation type="unfinished"></translation>
+        <translation>Mittayksiköt</translation>
     </message>
     <message>
         <source>Select your preferred unit system</source>
-        <translation type="unfinished"></translation>
+        <translation>Valitse haluamasi mittayksiköt</translation>
     </message>
     <message>
         <source>User Information</source>
-        <translation type="unfinished"></translation>
+        <translation>Käyttäjän tiedot</translation>
     </message>
     <message>
         <source>Age</source>
-        <translation type="unfinished"></translation>
+        <translation>Ikä</translation>
     </message>
     <message>
         <source>Gender</source>
-        <translation type="unfinished"></translation>
+        <translation>Sukupuoli</translation>
     </message>
     <message>
         <source>Select Your Heart Rate Device</source>
-        <translation type="unfinished"></translation>
+        <translation>Valitse sykemittari</translation>
     </message>
     <message>
         <source>Choose your heart rate belt or select a smartwatch option:</source>
-        <translation type="unfinished"></translation>
+        <translation>Valitse sykevyö tai älykellovaihtoehto:</translation>
     </message>
     <message>
         <source>Or select a smartwatch option:</source>
-        <translation type="unfinished"></translation>
+        <translation>Tai valitse älykellovaihtoehto:</translation>
     </message>
     <message>
         <source>Apple Watch</source>
-        <translation type="unfinished"></translation>
+        <translation>Apple Watch</translation>
     </message>
     <message>
         <source>Download the QZ Companion App there</source>
-        <translation type="unfinished"></translation>
+        <translation>Lataa kelloon QZ Companion -sovellus</translation>
     </message>
     <message>
         <source>Wear OS watch</source>
-        <translation type="unfinished"></translation>
+        <translation>Wear OS -kello</translation>
     </message>
     <message>
         <source>Garmin watch</source>
-        <translation type="unfinished"></translation>
+        <translation>Garmin-kello</translation>
     </message>
     <message>
         <source>Bike</source>
-        <translation type="unfinished">Kuntopyörä</translation>
+        <translation>Kuntopyörä</translation>
     </message>
     <message>
         <source>Treadmill</source>
-        <translation type="unfinished">Juoksumatto</translation>
+        <translation>Juoksumatto</translation>
     </message>
     <message>
         <source>Rower</source>
-        <translation type="unfinished">Soutulaite</translation>
+        <translation>Soutulaite</translation>
     </message>
     <message>
         <source>Elliptical</source>
-        <translation type="unfinished">Crosstrainer</translation>
+        <translation>Crosstrainer</translation>
     </message>
     <message>
         <source>Other app</source>
-        <translation type="unfinished"></translation>
+        <translation>Muu sovellus</translation>
     </message>
     <message>
         <source>QZ Standalone</source>
-        <translation type="unfinished"></translation>
+        <translation>Pelkkä QZ</translation>
     </message>
     <message>
         <source>lower</source>
-        <translation type="unfinished"></translation>
+        <translation>alaraja</translation>
     </message>
     <message>
         <source>upper</source>
-        <translation type="unfinished"></translation>
+        <translation>yläraja</translation>
     </message>
     <message>
         <source>average</source>
-        <translation type="unfinished"></translation>
+        <translation>keskiarvo</translation>
     </message>
     <message>
         <source>Disabled</source>
-        <translation type="unfinished"></translation>
+        <translation>Pois käytöstä</translation>
     </message>
     <message>
         <source>Refresh</source>
-        <translation type="unfinished"></translation>
+        <translation>Päivitä</translation>
     </message>
     <message>
         <source>Metric</source>
-        <translation type="unfinished"></translation>
+        <translation>Metriset yksiköt</translation>
     </message>
     <message>
         <source>Imperial</source>
-        <translation type="unfinished"></translation>
+        <translation>Brittiläiset yksiköt</translation>
     </message>
     <message>
         <source>Weight (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Paino (%1)</translation>
     </message>
     <message>
         <source>Male</source>
-        <translation type="unfinished"></translation>
+        <translation>Mies</translation>
     </message>
     <message>
         <source>Female</source>
-        <translation type="unfinished"></translation>
+        <translation>Nainen</translation>
     </message>
     <message>
         <source>lbs</source>
-        <translation type="unfinished"></translation>
+        <translation>lbs</translation>
     </message>
     <message>
         <source>kg</source>
-        <translation type="unfinished"></translation>
+        <translation>kg</translation>
     </message>
     <message>
         <source>Your equipment, units and profile, step by step</source>
@@ -3041,213 +3056,213 @@ The following questions will customize QZ for your equipment and goals.</source>
     <name>WorkoutEditor</name>
     <message>
         <source>Workout Editor</source>
-        <translation type="unfinished"></translation>
+        <translation>Harjoituseditori</translation>
     </message>
 </context>
 <context>
     <name>WorkoutModel</name>
     <message>
         <source>Let&apos;s create a streak!</source>
-        <translation type="unfinished"></translation>
+        <translation>Aloitetaan putki!</translation>
     </message>
     <message>
         <source>Great start! 🚀</source>
-        <translation type="unfinished"></translation>
+        <translation>Hieno alku! 🚀</translation>
     </message>
     <message>
         <source>Building momentum! 💪</source>
-        <translation type="unfinished"></translation>
+        <translation>Vauhti kiihtyy! 💪</translation>
     </message>
     <message>
         <source>Three days strong! 🎯</source>
-        <translation type="unfinished"></translation>
+        <translation>Kolme vahvaa päivää! 🎯</translation>
     </message>
     <message>
         <source>Amazing dedication! ⭐</source>
-        <translation type="unfinished"></translation>
+        <translation>Upeaa sitoutumista! ⭐</translation>
     </message>
     <message>
         <source>One week warrior! 🏆</source>
-        <translation type="unfinished"></translation>
+        <translation>Viikon soturi! 🏆</translation>
     </message>
     <message>
         <source>Unstoppable force! 🔥</source>
-        <translation type="unfinished"></translation>
+        <translation>Pysäyttämätön voima! 🔥</translation>
     </message>
     <message>
         <source>Two weeks champion! 👑</source>
-        <translation type="unfinished"></translation>
+        <translation>Kahden viikon mestari! 👑</translation>
     </message>
     <message>
         <source>Legendary consistency! ⚡</source>
-        <translation type="unfinished"></translation>
+        <translation>Legendaarista johdonmukaisuutta! ⚡</translation>
     </message>
     <message>
         <source>Fitness machine! 🤖</source>
-        <translation type="unfinished"></translation>
+        <translation>Kuntokone! 🤖</translation>
     </message>
     <message>
         <source>One month master! 🎊</source>
-        <translation type="unfinished"></translation>
+        <translation>Kuukauden mestari! 🎊</translation>
     </message>
     <message>
         <source>Discipline incarnate! 💎</source>
-        <translation type="unfinished"></translation>
+        <translation>Kurinalaisuus henkilöitynä! 💎</translation>
     </message>
     <message>
         <source>Two months titan! 🏅</source>
-        <translation type="unfinished"></translation>
+        <translation>Kahden kuukauden titaani! 🏅</translation>
     </message>
     <message>
         <source>Workout legend! 🌟</source>
-        <translation type="unfinished"></translation>
+        <translation>Harjoituslegenda! 🌟</translation>
     </message>
     <message>
         <source>Three months beast! 🦁</source>
-        <translation type="unfinished"></translation>
+        <translation>Kolmen kuukauden peto! 🦁</translation>
     </message>
     <message>
         <source>Fitness deity! ✨</source>
-        <translation type="unfinished"></translation>
+        <translation>Kuntojumala! ✨</translation>
     </message>
     <message>
         <source>Half-year hero! 🎖️</source>
-        <translation type="unfinished"></translation>
+        <translation>Puolen vuoden sankari! 🎖️</translation>
     </message>
     <message>
         <source>Unstoppable legend! 🔱</source>
-        <translation type="unfinished"></translation>
+        <translation>Pysäyttämätön legenda! 🔱</translation>
     </message>
     <message>
         <source>FULL YEAR CHAMPION! 👑🔥</source>
-        <translation type="unfinished"></translation>
+        <translation>KOKO VUODEN MESTARI! 👑🔥</translation>
     </message>
     <message>
         <source>Beyond legendary! 🌟✨</source>
-        <translation type="unfinished"></translation>
+        <translation>Legendaakin parempi! 🌟✨</translation>
     </message>
 </context>
 <context>
     <name>WorkoutsHistory</name>
     <message>
         <source>Workout History</source>
-        <translation type="unfinished"></translation>
+        <translation>Harjoitushistoria</translation>
     </message>
     <message>
         <source>Filtered: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Suodatettu: %1</translation>
     </message>
     <message>
         <source>Clear Filter</source>
-        <translation type="unfinished"></translation>
+        <translation>Tyhjennä suodatin</translation>
     </message>
     <message>
         <source>Delete</source>
-        <translation type="unfinished">Poista</translation>
+        <translation>Poista</translation>
     </message>
     <message>
         <source>Success</source>
-        <translation type="unfinished"></translation>
+        <translation>Onnistui</translation>
     </message>
     <message>
         <source>Training program loaded successfully!</source>
-        <translation type="unfinished"></translation>
+        <translation>Harjoitusohjelma ladattu!</translation>
     </message>
     <message>
         <source>Error</source>
-        <translation type="unfinished"></translation>
+        <translation>Virhe</translation>
     </message>
     <message>
         <source>Failed to load training program. Please check if the file exists.</source>
-        <translation type="unfinished"></translation>
+        <translation>Harjoitusohjelman lataaminen epäonnistui. Tarkista, että tiedosto on olemassa.</translation>
     </message>
     <message>
         <source>Import FIT File...</source>
-        <translation type="unfinished"></translation>
+        <translation>Tuo FIT-tiedosto…</translation>
     </message>
     <message>
         <source>Import from QZ Folder...</source>
-        <translation type="unfinished"></translation>
+        <translation>Tuo QZ-kansiosta…</translation>
     </message>
     <message>
         <source>Please choose a file</source>
-        <translation type="unfinished"></translation>
+        <translation>Valitse tiedosto</translation>
     </message>
     <message>
         <source>FIT files (*.fit *.FIT)</source>
-        <translation type="unfinished"></translation>
+        <translation>FIT-tiedostot (*.fit *.FIT)</translation>
     </message>
     <message>
         <source>All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaikki tiedostot (*)</translation>
     </message>
     <message>
         <source>Upload to Strava</source>
-        <translation type="unfinished"></translation>
+        <translation>Lähetä Stravaan</translation>
     </message>
     <message>
         <source>Upload to Garmin</source>
-        <translation type="unfinished"></translation>
+        <translation>Lähetä Garminiin</translation>
     </message>
     <message>
         <source>Upload to Intervals.icu</source>
-        <translation type="unfinished"></translation>
+        <translation>Lähetä Intervals.icu-palveluun</translation>
     </message>
     <message>
         <source>Upload to Apple Health</source>
-        <translation type="unfinished"></translation>
+        <translation>Lähetä Apple Health -sovellukseen</translation>
     </message>
     <message>
         <source>Delete Workout</source>
-        <translation type="unfinished"></translation>
+        <translation>Poista harjoitus</translation>
     </message>
     <message>
         <source>Are you sure you want to delete &apos;%1&apos;?</source>
-        <translation type="unfinished"></translation>
+        <translation>Haluatko varmasti poistaa kohteen ”%1”?</translation>
     </message>
     <message>
         <source>%1 days streak</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 päivää putkeen</translation>
     </message>
     <message>
         <source>%1 day streak</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 päivä putkeen</translation>
     </message>
     <message>
         <source>Personal best: %1 days</source>
-        <translation type="unfinished"></translation>
+        <translation>Oma ennätys: %1 päivää</translation>
     </message>
     <message>
         <source>Personal best: %1 day</source>
-        <translation type="unfinished"></translation>
+        <translation>Oma ennätys: %1 päivä</translation>
     </message>
     <message>
         <source>Sun</source>
-        <translation type="unfinished"></translation>
+        <translation>su</translation>
     </message>
     <message>
         <source>Mon</source>
-        <translation type="unfinished"></translation>
+        <translation>ma</translation>
     </message>
     <message>
         <source>Tue</source>
-        <translation type="unfinished"></translation>
+        <translation>ti</translation>
     </message>
     <message>
         <source>Wed</source>
-        <translation type="unfinished"></translation>
+        <translation>ke</translation>
     </message>
     <message>
         <source>Thu</source>
-        <translation type="unfinished"></translation>
+        <translation>to</translation>
     </message>
     <message>
         <source>Fri</source>
-        <translation type="unfinished"></translation>
+        <translation>pe</translation>
     </message>
     <message>
         <source>Sat</source>
-        <translation type="unfinished"></translation>
+        <translation>la</translation>
     </message>
     <message>
         <source>Close</source>
@@ -3255,63 +3270,63 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Filter by date</source>
-        <translation type="unfinished"></translation>
+        <translation>Suodata päivämäärän mukaan</translation>
     </message>
     <message>
         <source>Import workouts</source>
-        <translation type="unfinished"></translation>
+        <translation>Tuo harjoituksia</translation>
     </message>
     <message>
         <source>Adding workouts to the history</source>
-        <translation type="unfinished"></translation>
+        <translation>Harjoituksia lisätään historiaan</translation>
     </message>
     <message>
         <source>Copying workout files</source>
-        <translation type="unfinished"></translation>
+        <translation>Harjoitustiedostoja kopioidaan</translation>
     </message>
     <message>
         <source>Adding workouts to the history: %1 of %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Harjoituksia lisätään historiaan: %1/%2</translation>
     </message>
     <message>
         <source>Copying workout files: %1 of %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Harjoitustiedostoja kopioidaan: %1/%2</translation>
     </message>
     <message>
         <source>Open on Peloton</source>
-        <translation type="unfinished"></translation>
+        <translation>Avaa Pelotonissa</translation>
     </message>
     <message>
         <source>Load training program</source>
-        <translation type="unfinished"></translation>
+        <translation>Lataa harjoitusohjelma</translation>
     </message>
     <message>
         <source>mi</source>
-        <translation type="unfinished"></translation>
+        <translation>mi</translation>
     </message>
     <message>
         <source>km</source>
-        <translation type="unfinished"></translation>
+        <translation>km</translation>
     </message>
     <message>
         <source>kcal</source>
-        <translation type="unfinished"></translation>
+        <translation>kcal</translation>
     </message>
     <message>
         <source>Share FIT file</source>
-        <translation type="unfinished"></translation>
+        <translation>Jaa FIT-tiedosto</translation>
     </message>
     <message>
         <source>Previous month</source>
-        <translation type="unfinished"></translation>
+        <translation>Edellinen kuukausi</translation>
     </message>
     <message>
         <source>Next month</source>
-        <translation type="unfinished"></translation>
+        <translation>Seuraava kuukausi</translation>
     </message>
     <message>
         <source>has a workout</source>
-        <translation type="unfinished"></translation>
+        <translation>harjoitus tehty</translation>
     </message>
     <message>
         <source>Calendar</source>
@@ -3334,58 +3349,58 @@ The following questions will customize QZ for your equipment and goals.</source>
     <name>charts</name>
     <message>
         <source>Charts</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaaviot</translation>
     </message>
     <message>
         <source>Speed</source>
-        <translation type="unfinished">Nopeus</translation>
+        <translation>Nopeus</translation>
     </message>
     <message>
         <source>Inclination</source>
-        <translation type="unfinished">Kaltevuus</translation>
+        <translation>Kaltevuus</translation>
     </message>
     <message>
         <source>Watt</source>
-        <translation type="unfinished">Teho</translation>
+        <translation>Teho</translation>
     </message>
     <message>
         <source>Resistance</source>
-        <translation type="unfinished">Vastus</translation>
+        <translation>Vastus</translation>
     </message>
     <message>
         <source>Heart</source>
-        <translation type="unfinished"></translation>
+        <translation>Syke</translation>
     </message>
     <message>
         <source>Pace</source>
-        <translation type="unfinished">Vauhti</translation>
+        <translation>Vauhti</translation>
     </message>
     <message>
         <source>Value on Chart</source>
-        <translation type="unfinished"></translation>
+        <translation>Arvo kaaviossa</translation>
     </message>
 </context>
 <context>
     <name>customgears</name>
     <message>
         <source>Enable Custom Gear Table</source>
-        <translation type="unfinished"></translation>
+        <translation>Ota käyttöön oma vaihdetaulukko</translation>
     </message>
     <message>
         <source>Each gear uses the offset below instead of the raw gear value. QZ applies it automatically to resistance, inclination, or slope depending on the trainer path. Default is linear.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kukin vaihde käyttää vaihteen raaka-arvon sijaan alla olevaa korjausta. QZ soveltaa sitä automaattisesti vastukseen tai kaltevuuteen sen mukaan, miten traineria ohjataan. Oletus: lineaarinen.</translation>
     </message>
     <message>
         <source>Reset to Linear Defaults</source>
-        <translation type="unfinished"></translation>
+        <translation>Palauta lineaariset oletusarvot</translation>
     </message>
     <message>
         <source>Gear</source>
-        <translation type="unfinished">Vaihde</translation>
+        <translation>Vaihde</translation>
     </message>
     <message>
         <source>Offset</source>
-        <translation type="unfinished"></translation>
+        <translation>Korjaus</translation>
     </message>
     <message>
         <source>Decrease the offset of gear %1</source>
@@ -3400,27 +3415,27 @@ The following questions will customize QZ for your equipment and goals.</source>
     <name>custominclinationresistance</name>
     <message>
         <source>Enable Custom Inclination to Resistance Table</source>
-        <translation type="unfinished"></translation>
+        <translation>Ota käyttöön oma kaltevuus–vastustaulukko</translation>
     </message>
     <message>
         <source>Set the resistance QZ should target at each incline. QZ interpolates automatically between points and uses the nearest endpoint outside the configured range. Changes are saved automatically.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aseta vastus, johon QZ:n tulee pyrkiä kullakin kaltevuudella. QZ laskee pisteiden väliset arvot automaattisesti ja käyttää asetetun alueen ulkopuolella lähintä päätepistettä. Muutokset tallennetaan automaattisesti.</translation>
     </message>
     <message>
         <source>Inclination (%)</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaltevuus (%)</translation>
     </message>
     <message>
         <source>Resistance</source>
-        <translation type="unfinished">Vastus</translation>
+        <translation>Vastus</translation>
     </message>
     <message>
         <source>Add Point</source>
-        <translation type="unfinished"></translation>
+        <translation>Lisää piste</translation>
     </message>
     <message>
         <source>Reset Example</source>
-        <translation type="unfinished"></translation>
+        <translation>Palauta esimerkki</translation>
     </message>
     <message>
         <source>Decrease %1</source>
@@ -3439,75 +3454,75 @@ The following questions will customize QZ for your equipment and goals.</source>
     <name>gears</name>
     <message>
         <source>Without Wheel Diameter Protocol</source>
-        <translation type="unfinished"></translation>
+        <translation>Ilman pyörän halkaisijaa käyttävää protokollaa</translation>
     </message>
     <message>
         <source>Enable this for simplified Wahoo protocol that adds gears directly to grade instead of using wheel diameter changes. Default is false.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ota käyttöön yksinkertaistettu Wahoo-protokolla, joka lisää vaihteet suoraan kaltevuuteen pyörän halkaisijan muuttamisen sijaan. Oletus: pois.</translation>
     </message>
     <message>
         <source>Wahoo Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Wahoo-asetukset</translation>
     </message>
     <message>
         <source>Chainring Size</source>
-        <translation type="unfinished"></translation>
+        <translation>Eturattaan koko</translation>
     </message>
     <message>
         <source>Tooth count of your chainring on the bike you are currently riding on your trainer - enter 42 for Zwift Ride</source>
-        <translation type="unfinished"></translation>
+        <translation>Eturattaan hammasluku siinä pyörässä, jolla ajat nyt trainerilla. Zwift Ride: syötä 42.</translation>
     </message>
     <message>
         <source>Cog Size</source>
-        <translation type="unfinished"></translation>
+        <translation>Takarattaan koko</translation>
     </message>
     <message>
         <source>Tooth count of your rear cog on your trainer - enter 14 if you have the Zwift Cog</source>
-        <translation type="unfinished"></translation>
+        <translation>Trainerin takarattaan hammasluku. Jos sinulla on Zwift Cog, syötä 14.</translation>
     </message>
     <message>
         <source>Virtual Wheel Size</source>
-        <translation type="unfinished"></translation>
+        <translation>Virtuaalipyörän koko</translation>
     </message>
     <message>
         <source>Restore Default Setting to the Trainer</source>
-        <translation type="unfinished"></translation>
+        <translation>Palauta trainerin oletusasetus</translation>
     </message>
     <message>
         <source>Preset Gear Profiles</source>
-        <translation type="unfinished"></translation>
+        <translation>Esiasetetut vaihdeprofiilit</translation>
     </message>
     <message>
         <source>Select a profile...</source>
-        <translation type="unfinished"></translation>
+        <translation>Valitse profiili…</translation>
     </message>
     <message>
         <source>Virtual Gear Table</source>
-        <translation type="unfinished"></translation>
+        <translation>Virtuaalinen vaihdetaulukko</translation>
     </message>
     <message>
         <source>Add Gear</source>
-        <translation type="unfinished"></translation>
+        <translation>Lisää vaihde</translation>
     </message>
     <message>
         <source>Clear Selected Gear and Following</source>
-        <translation type="unfinished"></translation>
+        <translation>Poista valittu ja seuraavat vaihteet</translation>
     </message>
     <message>
         <source>Reset All Gears</source>
-        <translation type="unfinished"></translation>
+        <translation>Palauta kaikki vaihteet</translation>
     </message>
     <message>
         <source>Gear</source>
-        <translation type="unfinished">Vaihde</translation>
+        <translation>Vaihde</translation>
     </message>
     <message>
         <source>Chainring</source>
-        <translation type="unfinished"></translation>
+        <translation>Eturatas</translation>
     </message>
     <message>
         <source>Rear Cog</source>
-        <translation type="unfinished"></translation>
+        <translation>Takaratas</translation>
     </message>
 </context>
 <context>
@@ -3518,7 +3533,7 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Speed (%1/h)</source>
-        <translation type="unfinished"></translation>
+        <translation>Nopeus (%1/h)</translation>
     </message>
     <message>
         <source>Resize window</source>
@@ -3534,180 +3549,180 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Inclination (%)</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaltevuus (%)</translation>
     </message>
     <message>
         <source>Descent (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Lasku (%1)</translation>
     </message>
     <message>
         <source>Cadence (rpm)</source>
-        <translation type="unfinished"></translation>
+        <translation>Kadenssi (rpm)</translation>
     </message>
     <message>
         <source>Elev. Gain (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Nousu (%1)</translation>
     </message>
     <message>
         <source>Calories (KCal)</source>
-        <translation type="unfinished"></translation>
+        <translation>Kalorit (kcal)</translation>
     </message>
     <message>
         <source>Odometer (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Kokonaismatka (%1)</translation>
     </message>
     <message>
         <source>Pace (m/%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Vauhti (min/%1)</translation>
     </message>
     <message>
         <source>Avg Pace (m/%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Keskivauhti (min/%1)</translation>
     </message>
     <message>
         <source>GAP (m/%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>GAP (min/%1)</translation>
     </message>
     <message>
         <source>T.Pace(m/%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Tavoitevauhti (min/%1)</translation>
     </message>
     <message>
         <source>Pace 500m (m/%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Vauhti 500&#xa0;m (min/%1)</translation>
     </message>
     <message>
         <source>Resistance</source>
-        <translation type="unfinished">Vastus</translation>
+        <translation>Vastus</translation>
     </message>
     <message>
         <source>Peloton R(%)</source>
-        <translation type="unfinished"></translation>
+        <translation>Peloton-vastus (%)</translation>
     </message>
     <message>
         <source>Target R.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tavoitevastus</translation>
     </message>
     <message>
         <source>T.Peloton R(%)</source>
-        <translation type="unfinished"></translation>
+        <translation>Peloton-tavoitevastus (%)</translation>
     </message>
     <message>
         <source>T.Cadence(rpm)</source>
-        <translation type="unfinished"></translation>
+        <translation>Tavoitekadenssi (rpm)</translation>
     </message>
     <message>
         <source>T.Power(W)</source>
-        <translation type="unfinished"></translation>
+        <translation>Tavoiteteho (W)</translation>
     </message>
     <message>
         <source>T.Zone</source>
-        <translation type="unfinished"></translation>
+        <translation>Tavoitealue</translation>
     </message>
     <message>
         <source>T.Speed (%1/h)</source>
-        <translation type="unfinished"></translation>
+        <translation>Tavoitenopeus (%1/h)</translation>
     </message>
     <message>
         <source>T.Incline (%)</source>
-        <translation type="unfinished"></translation>
+        <translation>Tavoitekaltevuus (%)</translation>
     </message>
     <message>
         <source>Weight Loss(%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Painonpudotus (%1)</translation>
     </message>
     <message>
         <source>AVG Watt Lap</source>
-        <translation type="unfinished"></translation>
+        <translation>Kierroksen keskiteho</translation>
     </message>
     <message>
         <source>Watt/Kg</source>
-        <translation type="unfinished">W/kg</translation>
+        <translation>W/kg</translation>
     </message>
     <message>
         <source>FTP Zone</source>
-        <translation type="unfinished"></translation>
+        <translation>FTP-alue</translation>
     </message>
     <message>
         <source>Heart (bpm)</source>
-        <translation type="unfinished"></translation>
+        <translation>Syke (bpm)</translation>
     </message>
     <message>
         <source>Fan Speed</source>
-        <translation type="unfinished"></translation>
+        <translation>Tuuletin</translation>
     </message>
     <message>
         <source>KJouls</source>
-        <translation type="unfinished"></translation>
+        <translation>Työ (kJ)</translation>
     </message>
     <message>
         <source>Elapsed</source>
-        <translation type="unfinished">Kulunut aika</translation>
+        <translation>Kulunut aika</translation>
     </message>
     <message>
         <source>Moving T.</source>
-        <translation type="unfinished"></translation>
+        <translation>Liikkumisaika</translation>
     </message>
     <message>
         <source>Clock</source>
-        <translation type="unfinished"></translation>
+        <translation>Kello</translation>
     </message>
     <message>
         <source>Lap Elapsed</source>
-        <translation type="unfinished">Kierrosaika</translation>
+        <translation>Kierrosaika</translation>
     </message>
     <message>
         <source>Time to Next</source>
-        <translation type="unfinished"></translation>
+        <translation>Aikaa seuraavaan</translation>
     </message>
     <message>
         <source>Next Rows</source>
         <extracomment>Tile title: the next steps (rows) of the loaded workout program, not a table row and not rowing.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Seuraavat vaiheet</translation>
     </message>
     <message>
         <source>METS</source>
-        <translation type="unfinished"></translation>
+        <translation>METS</translation>
     </message>
     <message>
         <source>Target METS</source>
-        <translation type="unfinished"></translation>
+        <translation>Tavoite-METS</translation>
     </message>
     <message>
         <source>RSS</source>
-        <translation type="unfinished"></translation>
+        <translation>RSS</translation>
     </message>
     <message>
         <source>Steering</source>
-        <translation type="unfinished"></translation>
+        <translation>Ohjaus</translation>
     </message>
     <message>
         <source>Peloton Offset</source>
-        <translation type="unfinished">Peloton-aikasiirto</translation>
+        <translation>Peloton-aikasiirto</translation>
     </message>
     <message>
         <source>Peloton Rem.</source>
-        <translation type="unfinished"></translation>
+        <translation>Peloton jälj.</translation>
     </message>
     <message>
         <source>Strokes Count</source>
-        <translation type="unfinished"></translation>
+        <translation>Vetojen määrä</translation>
     </message>
     <message>
         <source>Strokes Length</source>
-        <translation type="unfinished"></translation>
+        <translation>Vedon pituus</translation>
     </message>
     <message>
         <source>Gears</source>
-        <translation type="unfinished"></translation>
+        <translation>Vaihteet</translation>
     </message>
     <message>
         <source>GearsPlus</source>
-        <translation type="unfinished"></translation>
+        <translation>Vaihde ylös</translation>
     </message>
     <message>
         <source>GearsMinus</source>
-        <translation type="unfinished"></translation>
+        <translation>Vaihde alas</translation>
     </message>
     <message>
         <source>Cruise</source>
@@ -3738,31 +3753,31 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Power Avg</source>
-        <translation type="unfinished"></translation>
+        <translation>Tehon tasoitus</translation>
     </message>
     <message>
         <source>PID Heart</source>
-        <translation type="unfinished"></translation>
+        <translation>Sykkeen pito (PID)</translation>
     </message>
     <message>
         <source>Ext.Inclin.(%)</source>
-        <translation type="unfinished"></translation>
+        <translation>Ulk. kalt. (%)</translation>
     </message>
     <message>
         <source>Stride L.(%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Askelpituus (%1)</translation>
     </message>
     <message>
         <source>Ground C.(ms)</source>
-        <translation type="unfinished"></translation>
+        <translation>Maakosketus (ms)</translation>
     </message>
     <message>
         <source>Vert.Osc.(mm)</source>
-        <translation type="unfinished"></translation>
+        <translation>Pystyliikehdintä (mm)</translation>
     </message>
     <message>
         <source>Step Count</source>
-        <translation type="unfinished"></translation>
+        <translation>Askelmäärä</translation>
     </message>
     <message>
         <source>Heat Zone %1</source>
@@ -3804,384 +3819,384 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Stop</source>
-        <translation type="unfinished">Pysäytä</translation>
+        <translation>Pysäytä</translation>
     </message>
     <message>
         <source>Start</source>
-        <translation type="unfinished"></translation>
+        <translation>Aloita</translation>
     </message>
     <message>
         <source>Pause</source>
-        <translation type="unfinished"></translation>
+        <translation>Tauko</translation>
     </message>
     <message>
         <source>Rec.</source>
         <extracomment>Short tile value: Peloton running/walking pace target zone &quot;Recovery&quot; (not &quot;record&quot;); zones: (Recovery, Easy, Brisk, Moderate, Challenging, Very Hard, Max). Keep it short; abbreviations with a dot.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Palaut.</translation>
     </message>
     <message>
         <source>Easy</source>
         <extracomment>Short tile value: Peloton running/walking pace target zone (Recovery, Easy, Brisk, Moderate, Challenging, Very Hard, Max). Keep it short; abbreviations with a dot.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Kevyt</translation>
     </message>
     <message>
         <source>Brisk</source>
         <extracomment>Short tile value: Peloton running/walking pace target zone (Recovery, Easy, Brisk, Moderate, Challenging, Very Hard, Max). Keep it short; abbreviations with a dot.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Reipas</translation>
     </message>
     <message>
         <source>Moder.</source>
         <extracomment>Short tile value: Peloton running/walking pace target zone (Recovery, Easy, Brisk, Moderate, Challenging, Very Hard, Max). Keep it short; abbreviations with a dot.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Kohtal.</translation>
     </message>
     <message>
         <source>Power</source>
-        <translation type="unfinished"></translation>
+        <translation>Teho</translation>
     </message>
     <message>
         <source>Chall.</source>
         <extracomment>Short tile value: Peloton running/walking pace target zone (Recovery, Easy, Brisk, Moderate, Challenging, Very Hard, Max). Keep it short; abbreviations with a dot.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Vaativa</translation>
     </message>
     <message>
         <source>Max</source>
-        <translation type="unfinished"></translation>
+        <translation>Maks.</translation>
     </message>
     <message>
         <source>Hard</source>
-        <translation type="unfinished"></translation>
+        <translation>Kova</translation>
     </message>
     <message>
         <source>V.Hard</source>
         <extracomment>Short tile value: Peloton running/walking pace target zone (Recovery, Easy, Brisk, Moderate, Challenging, Very Hard, Max). Keep it short; abbreviations with a dot.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Hyvin kova</translation>
     </message>
     <message>
         <source>, speed </source>
-        <translation type="unfinished"></translation>
+        <translation>, nopeus </translation>
     </message>
     <message>
         <source> kilometers per hour</source>
-        <translation type="unfinished"></translation>
+        <translation> kilometriä tunnissa</translation>
     </message>
     <message>
         <source> miles per hour</source>
-        <translation type="unfinished"></translation>
+        <translation> mailia tunnissa</translation>
     </message>
     <message>
         <source>, Average speed </source>
-        <translation type="unfinished"></translation>
+        <translation>, keskinopeus </translation>
     </message>
     <message>
         <source>kilometers per hour</source>
-        <translation type="unfinished"></translation>
+        <translation> kilometriä tunnissa</translation>
     </message>
     <message>
         <source>, Max speed </source>
-        <translation type="unfinished"></translation>
+        <translation>, maksiminopeus </translation>
     </message>
     <message>
         <source>, inclination </source>
-        <translation type="unfinished"></translation>
+        <translation>, kaltevuus </translation>
     </message>
     <message>
         <source>, cadence </source>
-        <translation type="unfinished"></translation>
+        <translation>, kadenssi </translation>
     </message>
     <message>
         <source>, Average cadence </source>
-        <translation type="unfinished"></translation>
+        <translation>, keskikadenssi </translation>
     </message>
     <message>
         <source>, Max cadence </source>
-        <translation type="unfinished"></translation>
+        <translation>, maksimikadenssi </translation>
     </message>
     <message>
         <source>, elevation </source>
-        <translation type="unfinished"></translation>
+        <translation>, nousu </translation>
     </message>
     <message>
         <source> meters</source>
-        <translation type="unfinished"></translation>
+        <translation> metriä</translation>
     </message>
     <message>
         <source> feet</source>
-        <translation type="unfinished"></translation>
+        <translation> jalkaa</translation>
     </message>
     <message>
         <source>, calories burned </source>
-        <translation type="unfinished"></translation>
+        <translation>, kulutetut kalorit </translation>
     </message>
     <message>
         <source>, distance </source>
-        <translation type="unfinished"></translation>
+        <translation>, matka </translation>
     </message>
     <message>
         <source>kilometers</source>
-        <translation type="unfinished"></translation>
+        <translation> kilometriä</translation>
     </message>
     <message>
         <source> miles</source>
-        <translation type="unfinished"></translation>
+        <translation> mailia</translation>
     </message>
     <message>
         <source>, pace </source>
-        <translation type="unfinished"></translation>
+        <translation>, vauhti </translation>
     </message>
     <message>
         <source>, resistance </source>
-        <translation type="unfinished"></translation>
+        <translation>, vastus </translation>
     </message>
     <message>
         <source>, average resistance </source>
-        <translation type="unfinished"></translation>
+        <translation>, keskivastus </translation>
     </message>
     <message>
         <source>, max resistance </source>
-        <translation type="unfinished"></translation>
+        <translation>, maksimivastus </translation>
     </message>
     <message>
         <source>, watt </source>
-        <translation type="unfinished"></translation>
+        <translation>, teho </translation>
     </message>
     <message>
         <source>, average watt </source>
-        <translation type="unfinished"></translation>
+        <translation>, keskiteho </translation>
     </message>
     <message>
         <source>, max watt </source>
-        <translation type="unfinished"></translation>
+        <translation>, maksimiteho </translation>
     </message>
     <message>
         <source>, heart rate </source>
-        <translation type="unfinished"></translation>
+        <translation>, syke </translation>
     </message>
     <message>
         <source>, average heart rate </source>
-        <translation type="unfinished"></translation>
+        <translation>, keskisyke </translation>
     </message>
     <message>
         <source>, max heart rate </source>
-        <translation type="unfinished"></translation>
+        <translation>, maksimisyke </translation>
     </message>
     <message>
         <source>, jouls </source>
-        <translation type="unfinished"></translation>
+        <translation>, joulet </translation>
     </message>
     <message>
         <source>, elapsed </source>
-        <translation type="unfinished"></translation>
+        <translation>, kulunut aika </translation>
     </message>
     <message>
         <source> minutes </source>
-        <translation type="unfinished"></translation>
+        <translation> minuuttia </translation>
     </message>
     <message>
         <source> seconds</source>
-        <translation type="unfinished"></translation>
+        <translation> sekuntia</translation>
     </message>
     <message>
         <source>, peloton resistance </source>
-        <translation type="unfinished"></translation>
+        <translation>, Peloton-vastus </translation>
     </message>
     <message>
         <source>, average peloton resistance </source>
-        <translation type="unfinished"></translation>
+        <translation>, Peloton-keskivastus </translation>
     </message>
     <message>
         <source>, max peloton resistance </source>
-        <translation type="unfinished"></translation>
+        <translation>, Peloton-maksimivastus </translation>
     </message>
     <message>
         <source>, target peloton resistance </source>
-        <translation type="unfinished"></translation>
+        <translation>, Peloton-tavoitevastus </translation>
     </message>
     <message>
         <source>, target cadence </source>
-        <translation type="unfinished"></translation>
+        <translation>, tavoitekadenssi </translation>
     </message>
     <message>
         <source>, target power </source>
-        <translation type="unfinished"></translation>
+        <translation>, tavoiteteho </translation>
     </message>
     <message>
         <source>, target zone </source>
-        <translation type="unfinished"></translation>
+        <translation>, tavoitealue </translation>
     </message>
     <message>
         <source>, target speed </source>
-        <translation type="unfinished"></translation>
+        <translation>, tavoitenopeus </translation>
     </message>
     <message>
         <source>, target incline </source>
-        <translation type="unfinished"></translation>
+        <translation>, tavoitekaltevuus </translation>
     </message>
     <message>
         <source>, watt for kilograms </source>
-        <translation type="unfinished"></translation>
+        <translation>, watit kiloa kohden </translation>
     </message>
     <message>
         <source>, average watt for kilograms</source>
-        <translation type="unfinished"></translation>
+        <translation>, keskimääräiset watit kiloa kohden </translation>
     </message>
     <message>
         <source>, max watt for kilograms</source>
-        <translation type="unfinished"></translation>
+        <translation>, maksimiwatit kiloa kohden </translation>
     </message>
     <message>
         <source>speed changed to</source>
         <extracomment>Text-to-speech: spoken before the new speed value, e.g. &quot;speed changed to&quot; + &quot;12.5&quot; + &quot; kilometers per hour&quot;. Must read naturally when the number follows.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>uusi nopeus </translation>
     </message>
     <message>
         <source>Start pressed</source>
         <extracomment>Text-to-speech: spoken when the workout is started or resumed with the Start button.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Harjoitus käynnistetty</translation>
     </message>
     <message>
         <source>Stop pressed</source>
         <extracomment>Text-to-speech: spoken when the workout is stopped with the Stop button.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Harjoitus pysäytetty</translation>
     </message>
     <message>
         <source>en</source>
         <comment>TTS voice language</comment>
         <extracomment>Text-to-speech: not a word to translate - the code of the language of this translation, such as &quot;de&quot;, &quot;pt_BR&quot; or &quot;zh_CN&quot;. The voice that reads the translated texts aloud is chosen by it.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>fi</translation>
     </message>
     <message>
         <source>Files of a previous installation restored: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Edellisen asennuksen tiedostoja palautettu: %1.</translation>
     </message>
     <message>
         <source>No files of a previous installation were found.</source>
-        <translation type="unfinished"></translation>
+        <translation>Edellisen asennuksen tiedostoja ei löytynyt.</translation>
     </message>
     <message>
         <source>JSON parser error</source>
-        <translation type="unfinished"></translation>
+        <translation>JSON-jäsennysvirhe</translation>
     </message>
     <message>
         <source>Error retrieving access token, %1 (%2)</source>
-        <translation type="unfinished"></translation>
+        <translation>Käyttöoikeustunnuksen haku epäonnistui, %1 (%2)</translation>
     </message>
     <message>
         <source>Share FIT file</source>
-        <translation type="unfinished"></translation>
+        <translation>Jaa FIT-tiedosto</translation>
     </message>
     <message>
         <source>The FIT file of this workout could not be shared</source>
-        <translation type="unfinished"></translation>
+        <translation>Tämän harjoituksen FIT-tiedostoa ei voitu jakaa</translation>
     </message>
     <message>
         <source>Watts</source>
-        <translation type="unfinished"></translation>
+        <translation>Teho</translation>
     </message>
     <message>
         <source>AVG Watts</source>
-        <translation type="unfinished"></translation>
+        <translation>Keskiteho</translation>
     </message>
     <message>
         <source>The workout history database could not be opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>Harjoitushistorian tietokantaa ei voitu avata.</translation>
     </message>
     <message>
         <source>Workouts imported: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tuotuja harjoituksia: %1.</translation>
     </message>
     <message>
         <source>The file could not be copied to the QZ folder.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tiedostoa ei voitu kopioida QZ-kansioon.</translation>
     </message>
     <message>
         <source>Already in the history: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Jo historiassa: %1.</translation>
     </message>
     <message>
         <source>Without workout data: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ilman harjoitustietoja: %1.</translation>
     </message>
     <message>
         <source>The workout file could not be opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>Harjoitustiedostoa ei voitu avata.</translation>
     </message>
     <message>
         <source>The workout file could not be copied.</source>
-        <translation type="unfinished"></translation>
+        <translation>Harjoitustiedostoa ei voitu kopioida.</translation>
     </message>
     <message>
         <source>No workout files (.fit) found.</source>
-        <translation type="unfinished"></translation>
+        <translation>Harjoitustiedostoja (.fit) ei löytynyt.</translation>
     </message>
     <message>
         <source>License Approved!</source>
-        <translation type="unfinished"></translation>
+        <translation>Lisenssi hyväksytty!</translation>
     </message>
     <message>
         <source>License not found</source>
-        <translation type="unfinished"></translation>
+        <translation>Lisenssiä ei löytynyt</translation>
     </message>
     <message>
         <source>km</source>
-        <translation type="unfinished"></translation>
+        <translation>km</translation>
     </message>
     <message>
         <source>m</source>
         <comment>unit: meters</comment>
-        <translation type="unfinished"></translation>
+        <translation>m</translation>
     </message>
     <message>
         <source>Kg</source>
-        <translation type="unfinished"></translation>
+        <translation>kg</translation>
     </message>
     <message>
         <source>cm</source>
-        <translation type="unfinished"></translation>
+        <translation>cm</translation>
     </message>
     <message>
         <source>mi</source>
-        <translation type="unfinished"></translation>
+        <translation>mi</translation>
     </message>
     <message>
         <source>ft</source>
-        <translation type="unfinished"></translation>
+        <translation>ft</translation>
     </message>
     <message>
         <source>in</source>
         <comment>unit: inches</comment>
-        <translation type="unfinished"></translation>
+        <translation>in</translation>
     </message>
     <message>
         <source>Oz</source>
-        <translation type="unfinished"></translation>
+        <translation>oz</translation>
     </message>
     <message>
         <source>Off</source>
-        <translation type="unfinished"></translation>
+        <translation>Pois</translation>
     </message>
     <message>
         <source>HRV (ms)</source>
-        <translation type="unfinished"></translation>
+        <translation>HRV (ms)</translation>
     </message>
     <message>
         <source>Searching for the device...</source>
-        <translation type="unfinished"></translation>
+        <translation>Etsitään laitetta…</translation>
     </message>
     <message>
         <source>%1 found</source>
-        <translation type="unfinished"></translation>
+        <translation>Löytyi: %1</translation>
     </message>
     <message>
         <source>Search stopped, tap the Bluetooth icon</source>
-        <translation type="unfinished"></translation>
+        <translation>Haku pysäytetty, napauta Bluetooth-kuvaketta</translation>
     </message>
     <message>
         <source>Next search in %1 s</source>
-        <translation type="unfinished"></translation>
+        <translation>Seuraava haku %1&#xa0;s kuluttua</translation>
     </message>
     <message>
         <source>Android allows 5 Bluetooth searches in 30 s, the next one starts in %1 s</source>
-        <translation type="unfinished"></translation>
+        <translation>Android sallii 5 Bluetooth-hakua 30 sekunnissa, seuraava alkaa %1&#xa0;s kuluttua</translation>
     </message>
     <message>
         <source>paused</source>
@@ -4235,207 +4250,207 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>Odometer (m)</source>
-        <translation type="unfinished"></translation>
+        <translation>Kokonaismatka (m)</translation>
     </message>
     <message>
         <source>Pace (m/500m)</source>
-        <translation type="unfinished"></translation>
+        <translation>Vauhti (min/500&#xa0;m)</translation>
     </message>
     <message>
         <source>Avg Pace (m/500m)</source>
-        <translation type="unfinished"></translation>
+        <translation>Keskivauhti (min/500&#xa0;m)</translation>
     </message>
     <message>
         <source>T.Pace(m/500m)</source>
-        <translation type="unfinished"></translation>
+        <translation>Tavoitevauhti (min/500&#xa0;m)</translation>
     </message>
     <message>
         <source>offset </source>
-        <translation type="unfinished"></translation>
+        <translation>korj. </translation>
     </message>
     <message>
         <source> /min</source>
-        <translation type="unfinished"></translation>
+        <translation> /min</translation>
     </message>
     <message>
         <source> sec.</source>
-        <translation type="unfinished"></translation>
+        <translation> s</translation>
     </message>
     <message>
         <source>Incl: </source>
-        <translation type="unfinished"></translation>
+        <translation>Kalt.: </translation>
     </message>
     <message>
         <source>%1%2W</source>
-        <translation type="unfinished"></translation>
+        <translation>%1%2W</translation>
     </message>
     <message>
         <source>3s avg</source>
-        <translation type="unfinished"></translation>
+        <translation>3&#xa0;s keskim.</translation>
     </message>
     <message>
         <source>5s avg</source>
-        <translation type="unfinished"></translation>
+        <translation>5&#xa0;s keskim.</translation>
     </message>
     <message>
         <source>Gain: </source>
-        <translation type="unfinished"></translation>
+        <translation>Kerroin: </translation>
     </message>
     <message>
         <source>MIN: </source>
-        <translation type="unfinished"></translation>
+        <translation>MIN.: </translation>
     </message>
     <message>
         <source>W </source>
-        <translation type="unfinished"></translation>
+        <translation>W </translation>
     </message>
     <message>
         <source>meters</source>
-        <translation type="unfinished"></translation>
+        <translation>metriä</translation>
     </message>
     <message>
         <source>feet</source>
-        <translation type="unfinished"></translation>
+        <translation>jalkaa</translation>
     </message>
     <message>
         <source>Great workout!</source>
-        <translation type="unfinished"></translation>
+        <translation>Hieno harjoitus!</translation>
     </message>
     <message>
         <source>Average Speed: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Keskinopeus: %1</translation>
     </message>
     <message>
         <source>Max Speed: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Maksiminopeus: %1</translation>
     </message>
     <message>
         <source>Calories burned: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Kulutetut kalorit: %1</translation>
     </message>
     <message>
         <source>Distance: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Matka: %1</translation>
     </message>
     <message>
         <source>Elevation Gain (%1): %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Nousu (%1): %2</translation>
     </message>
     <message>
         <source>Average Watt: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Keskiteho: %1</translation>
     </message>
     <message>
         <source>Max Watt: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Maksimiteho: %1</translation>
     </message>
     <message>
         <source>Average Watt/Kg: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Keskiteho (W/kg): %1</translation>
     </message>
     <message>
         <source>Max Watt/Kg: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Maksimiteho (W/kg): %1</translation>
     </message>
     <message>
         <source>Average Heart Rate: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Keskisyke: %1</translation>
     </message>
     <message>
         <source>Max Heart Rate: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Maksimisyke: %1</translation>
     </message>
     <message>
         <source>Heart Rate Z%1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Aika sykealueella %1: %2</translation>
     </message>
     <message>
         <source>Total Output: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Kokonaistyö (kJ): %1</translation>
     </message>
     <message>
         <source>Elapsed Time: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Kulunut aika: %1</translation>
     </message>
     <message>
         <source>Moving Time: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Liikkumisaika: %1</translation>
     </message>
     <message>
         <source>Weight Loss (%1): %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Painonpudotus (%1): %2</translation>
     </message>
     <message>
         <source>Estimated VO2Max: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Arvioitu VO2max: %1</translation>
     </message>
     <message>
         <source>Running Stress Score: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Juoksun kuormitus (RSS): %1</translation>
     </message>
     <message>
         <source>5 Seconds Power: %1W %2W/Kg</source>
-        <translation type="unfinished"></translation>
+        <translation>5 sekunnin teho: %1&#xa0;W, %2&#xa0;W/kg</translation>
     </message>
     <message>
         <source>1 Minute Power: %1W %2W/Kg</source>
-        <translation type="unfinished"></translation>
+        <translation>1 minuutin teho: %1&#xa0;W, %2&#xa0;W/kg</translation>
     </message>
     <message>
         <source>5 Minutes Power: %1W %2W/Kg</source>
-        <translation type="unfinished"></translation>
+        <translation>5 minuutin teho: %1&#xa0;W, %2&#xa0;W/kg</translation>
     </message>
     <message>
         <source>Estimated FTP: %1W</source>
-        <translation type="unfinished"></translation>
+        <translation>Arvioitu FTP: %1&#xa0;W</translation>
     </message>
     <message>
         <source>FTP IMPROVED +%1W!</source>
-        <translation type="unfinished"></translation>
+        <translation>FTP PARANI +%1&#xa0;W!</translation>
     </message>
     <message>
         <source>Average Cadence: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Keskikadenssi: %1</translation>
     </message>
     <message>
         <source>Max Cadence: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Maksimikadenssi: %1</translation>
     </message>
     <message>
         <source>Average Resistance: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Keskivastus: %1</translation>
     </message>
     <message>
         <source>Max Resistance: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Maksimivastus: %1</translation>
     </message>
     <message>
         <source>Average Peloton Resistance: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Peloton-keskivastus: %1</translation>
     </message>
     <message>
         <source>Max Peloton Resistance: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Peloton-maksimivastus: %1</translation>
     </message>
     <message>
         <source>Average Pace: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Keskivauhti: %1</translation>
     </message>
     <message>
         <source>Max Pace: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Maksimivauhti: %1</translation>
     </message>
     <message>
         <source>Average Strokes Length: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Keskimääräinen vedon pituus: %1</translation>
     </message>
     <message>
         <source>QZ target power is overriding the app&apos;s commands. Pause QZ and resume it to give control back to the app.</source>
-        <translation type="unfinished"></translation>
+        <translation>QZ:n tavoiteteho ohittaa sovelluksen komennot. Paina QZ:ssa Tauko ja jatka sitten, niin ohjaus palaa sovellukselle.</translation>
     </message>
     <message>
         <source>Spotify songs:</source>
-        <translation type="unfinished"></translation>
+        <translation>Spotify-kappaleet:</translation>
     </message>
     <message>
         <source>Support request</source>
@@ -4587,21 +4602,23 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
     <message>
         <source>qDomyos-Zwift</source>
-        <translation type="unfinished"></translation>
+        <translation>qDomyos-Zwift</translation>
     </message>
     <message>
         <source>Program has been loaded correctly. Press start to begin!</source>
-        <translation type="unfinished"></translation>
+        <translation>Ohjelma on ladattu. Paina Aloita, niin harjoitus alkaa!</translation>
     </message>
     <message>
         <source>Peloton Authentication Change</source>
-        <translation type="unfinished"></translation>
+        <translation>Pelotonin kirjautumistapa muuttui</translation>
     </message>
     <message>
         <source>Peloton has moved to a new authentication system. Username and password are no longer required.
 
 Would you like to switch to the new authentication method now?</source>
-        <translation type="unfinished"></translation>
+        <translation>Peloton on siirtynyt uuteen tunnistautumisjärjestelmään. Käyttäjätunnusta ja salasanaa ei enää tarvita.
+
+Haluatko vaihtaa uuteen kirjautumistapaan nyt?</translation>
     </message>
     <message>
         <source>QZ Classifica is a realtime viewer about the actual
@@ -4610,103 +4627,116 @@ choose a nickname in the general settings
 and enable the QZ Classifica setting in the
 experimental settings section and
 restart the app.</source>
-        <translation type="unfinished"></translation>
+        <translation>QZ Classifica näyttää reaaliajassa kaikkien
+QZ-käyttäjien rasituksen! Jos haluat mukaan,
+valitse nimimerkki yleisistä asetuksista,
+ota QZ Classifica -asetus käyttöön
+osiossa Kokeelliset toiminnot ja
+käynnistä sovellus uudelleen.</translation>
     </message>
     <message>
         <source>Select Your Gym Device</source>
-        <translation type="unfinished"></translation>
+        <translation>Valitse kuntolaite</translation>
     </message>
     <message>
         <source>QZ found the nearby Bluetooth trainers. Choose the machine you want to use for this session.</source>
-        <translation type="unfinished"></translation>
+        <translation>QZ löysi lähellä olevia Bluetooth-kuntolaitteita. Valitse laite, jolla harjoittelet tällä kertaa.</translation>
     </message>
     <message>
         <source>Select a device</source>
-        <translation type="unfinished"></translation>
+        <translation>Valitse laite</translation>
     </message>
     <message>
         <source>Skip</source>
-        <translation type="unfinished"></translation>
+        <translation>Ohita</translation>
     </message>
     <message>
         <source>Browse the What&apos;s on Zwift workout library&lt;br&gt;and choose your workout. It will&lt;br&gt; be automatically loaded on QZ when you will&lt;br&gt;press the load button on the top!&lt;br&gt;&lt;br&gt;QZ is not affiliated with Zwift&lt;br&gt;or https://whatsonzwift.com/ website.</source>
-        <translation type="unfinished"></translation>
+        <translation>Selaa What&apos;s on Zwift -sivuston harjoituskirjastoa&lt;br&gt;ja valitse harjoitus. Se ladataan&lt;br&gt; automaattisesti QZ:aan, kun painat&lt;br&gt;yläreunan latauspainiketta!&lt;br&gt;&lt;br&gt;QZ ei ole sidoksissa Zwiftiin&lt;br&gt;eikä https://whatsonzwift.com/-sivustoon.</translation>
     </message>
     <message>
         <source>Settings has been loaded correctly. Restart the app!</source>
-        <translation type="unfinished"></translation>
+        <translation>Asetukset on ladattu. Käynnistä sovellus uudelleen!</translation>
     </message>
     <message>
         <source>Saved! Check your private folder (Android)&lt;br&gt;or Files App (iOS)</source>
-        <translation type="unfinished"></translation>
+        <translation>Tallennettu! Katso yksityisestä kansiosta (Android)&lt;br&gt;tai Tiedostot-sovelluksesta (iOS)</translation>
     </message>
     <message>
         <source>Your Strava account is now connected!&lt;br&gt;&lt;br&gt;When you will save a FIT file it will&lt;br&gt;automatically uploaded to Strava!</source>
-        <translation type="unfinished"></translation>
+        <translation>Strava-tilisi on nyt yhdistetty!&lt;br&gt;&lt;br&gt;Kun tallennat FIT-tiedoston, se&lt;br&gt;lähetetään Stravaan automaattisesti!</translation>
     </message>
     <message>
         <source>Your Peloton account is now connected!&lt;br&gt;&lt;br&gt;Restart the app to apply this change!</source>
-        <translation type="unfinished"></translation>
+        <translation>Peloton-tilisi on nyt yhdistetty!&lt;br&gt;&lt;br&gt;Ota muutos käyttöön käynnistämällä sovellus uudelleen!</translation>
     </message>
     <message>
         <source>Trial time expired!&lt;br&gt;&lt;br&gt;Please join the QZ Patreon Membership to unlock the full license!&lt;br&gt;https://www.patreon.com/bePatron?u=45290147&lt;br&gt;&lt;br&gt;Then add your patreon email in the email field in the general settings.&lt;br&gt;The App will now close.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kokeilujakso on päättynyt!&lt;br&gt;&lt;br&gt;Liity QZ:n Patreon-jäseneksi ja avaa täysi lisenssi!&lt;br&gt;https://www.patreon.com/bePatron?u=45290147&lt;br&gt;&lt;br&gt;Lisää sitten Patreonin sähköpostiosoitteesi yleisten asetusten sähköpostikenttään.&lt;br&gt;Sovellus sulkeutuu nyt.</translation>
     </message>
     <message>
         <source>Settings changed</source>
-        <translation type="unfinished"></translation>
+        <translation>Asetukset muuttuivat</translation>
     </message>
     <message>
         <source>In order to apply the changes you need to restart the app.
 Do you want to do it now?</source>
-        <translation type="unfinished"></translation>
+        <translation>Muutokset tulevat voimaan, kun käynnistät sovelluksen uudelleen.
+Haluatko tehdä sen nyt?</translation>
     </message>
     <message>
         <source>Strava</source>
-        <translation type="unfinished"></translation>
+        <translation>Strava</translation>
     </message>
     <message>
         <source>Do you want to upload the workout to Strava?</source>
-        <translation type="unfinished"></translation>
+        <translation>Haluatko lähettää harjoituksen Stravaan?</translation>
     </message>
     <message>
         <source>Garmin Workout Planned</source>
-        <translation type="unfinished"></translation>
+        <translation>Garmin-harjoitus suunniteltu</translation>
     </message>
     <message>
         <source>Workout found:
 </source>
-        <translation type="unfinished"></translation>
+        <translation>Harjoitus löytyi:
+</translation>
     </message>
     <message>
         <source>
 Date: </source>
-        <translation type="unfinished"></translation>
+        <translation>
+Päivämäärä: </translation>
     </message>
     <message>
         <source>
 
 Do you want to start it now?</source>
-        <translation type="unfinished"></translation>
+        <translation>
+
+Haluatko aloittaa sen nyt?</translation>
     </message>
     <message>
         <source>You are already connected to Strava. Do you want to log out?</source>
-        <translation type="unfinished"></translation>
+        <translation>Strava-tilisi on jo yhdistetty. Haluatko kirjautua ulos?</translation>
     </message>
     <message>
         <source>Peloton</source>
-        <translation type="unfinished"></translation>
+        <translation>Peloton</translation>
     </message>
     <message>
         <source>Restore files</source>
-        <translation type="unfinished"></translation>
+        <translation>Palauta tiedostot</translation>
     </message>
     <message>
         <source>Training programs, GPX routes, settings files and profiles of a previous installation may still be in the QZ folder.
 Do you want to look for them?
 
 In the next window, allow access to the QZ folder.</source>
-        <translation type="unfinished"></translation>
+        <translation>QZ-kansiossa voi vielä olla edellisen asennuksen harjoitusohjelmia, GPX-reittejä, asetustiedostoja ja profiileja.
+Haluatko etsiä niitä?
+
+Salli seuraavassa ikkunassa pääsy QZ-kansioon.</translation>
     </message>
     <message>
         <source>This FitShow device looks like a bike. Is it a bike?</source>
@@ -4715,8 +4745,8 @@ In the next window, allow access to the QZ folder.</source>
     <message>
         <source>Yes: QZ enables &quot;Fit Plus Bike&quot; and closes, open it again to connect to it as a bike.
 No: QZ keeps it as a treadmill and won&apos;t ask again (a bike can still be set by hand: &quot;Fit Plus Bike&quot; in Fitplus Bike Options).</source>
-        <translation>Kyllä: QZ ottaa käyttöön asetuksen ”Fit Plus Bike” ja sulkeutuu. Avaa QZ uudelleen, niin se yhdistää laitteeseen pyöränä.
-Ei: QZ pitää laitteen juoksumattona eikä kysy uudelleen (pyörän voi yhä asettaa käsin: ”Fit Plus Bike” kohdassa Fitplus Bike Options).</translation>
+        <translation>Kyllä: QZ ottaa käyttöön asetuksen ”Fit Plus -pyörä” ja sulkeutuu. Avaa QZ uudelleen, niin se yhdistää laitteeseen pyöränä.
+Ei: QZ pitää laitteen juoksumattona eikä kysy uudelleen (pyörän voi yhä asettaa käsin: ”Fit Plus -pyörä” kohdassa Fitplus-pyörän asetukset).</translation>
     </message>
     <message>
         <source>This FitShow device looks like a rower. Is it a rower?</source>
@@ -4726,216 +4756,237 @@ Ei: QZ pitää laitteen juoksumattona eikä kysy uudelleen (pyörän voi yhä as
         <source>Yes: QZ enables &quot;FitShow Rower&quot; and closes, open it again to connect to it as a rower.
 No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be set by hand: &quot;FitShow Rower&quot; in Rower Options).</source>
         <translation>Kyllä: QZ ottaa käyttöön asetuksen ”FitShow-soutulaite” ja sulkeutuu. Avaa QZ uudelleen, niin se yhdistää laitteeseen soutulaitteena.
-Ei: QZ pitää laitteen juoksumattona eikä kysy uudelleen (soutulaitteen voi yhä asettaa käsin: ”FitShow-soutulaite” kohdassa Rower Options).</translation>
+Ei: QZ pitää laitteen juoksumattona eikä kysy uudelleen (soutulaitteen voi yhä asettaa käsin: ”FitShow-soutulaite” kohdassa Soutulaitteen asetukset).</translation>
     </message>
     <message>
         <source>You are already connected to Peloton. Do you want to log out?</source>
-        <translation type="unfinished"></translation>
+        <translation>Peloton-tilisi on jo yhdistetty. Haluatko kirjautua ulos?</translation>
     </message>
     <message>
         <source>Intervals.icu</source>
-        <translation type="unfinished"></translation>
+        <translation>Intervals.icu</translation>
     </message>
     <message>
         <source>You are already connected to Intervals.icu. Do you want to log out?</source>
-        <translation type="unfinished"></translation>
+        <translation>Intervals.icu-tilisi on jo yhdistetty. Haluatko kirjautua ulos?</translation>
     </message>
     <message>
         <source>You can move the tiles!</source>
-        <translation type="unfinished"></translation>
+        <translation>Voit siirtää ruutuja!</translation>
     </message>
     <message>
         <source>The tiles are locked now</source>
-        <translation type="unfinished"></translation>
+        <translation>Ruudut on nyt lukittu</translation>
     </message>
     <message>
         <source>Search settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Hae asetuksista</translation>
     </message>
     <message>
         <source>Share FIT file</source>
-        <translation type="unfinished"></translation>
+        <translation>Jaa FIT-tiedosto</translation>
     </message>
     <message>
         <source>Profile: </source>
-        <translation type="unfinished"></translation>
+        <translation>Profiili: </translation>
     </message>
     <message>
         <source>Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Asetukset</translation>
     </message>
     <message>
         <source>Workouts History</source>
-        <translation type="unfinished"></translation>
+        <translation>Harjoitushistoria</translation>
     </message>
     <message>
         <source>Swag Bag</source>
-        <translation type="unfinished"></translation>
+        <translation>Swag Bag</translation>
     </message>
     <message>
         <source>Charts</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaaviot</translation>
     </message>
     <message>
         <source>Open GPX</source>
-        <translation type="unfinished"></translation>
+        <translation>Avaa GPX</translation>
     </message>
     <message>
         <source>Open Train Program</source>
-        <translation type="unfinished"></translation>
+        <translation>Avaa harjoitusohjelma</translation>
     </message>
     <message>
         <source>Workout Editor</source>
-        <translation type="unfinished"></translation>
+        <translation>Harjoituseditori</translation>
     </message>
     <message>
         <source>Save GPX</source>
-        <translation type="unfinished"></translation>
+        <translation>Tallenna GPX</translation>
     </message>
     <message>
         <source>Save FIT</source>
-        <translation type="unfinished"></translation>
+        <translation>Tallenna FIT</translation>
     </message>
     <message>
         <source>Wizard</source>
-        <translation type="unfinished"></translation>
+        <translation>Ohjattu toiminto</translation>
     </message>
     <message>
         <source>Help</source>
-        <translation type="unfinished"></translation>
+        <translation>Ohje</translation>
     </message>
     <message>
         <source>Community</source>
-        <translation type="unfinished"></translation>
+        <translation>Yhteisö</translation>
     </message>
     <message>
         <source>Credits</source>
-        <translation type="unfinished"></translation>
+        <translation>Kiitokset</translation>
     </message>
     <message>
         <source>Quit</source>
-        <translation type="unfinished"></translation>
+        <translation>Lopeta</translation>
     </message>
     <message>
         <source>QDomyos-Zwift - Fitness Equipment Bridge</source>
-        <translation type="unfinished"></translation>
+        <translation>QDomyos-Zwift – kuntolaitteiden silta</translation>
     </message>
     <message>
         <source>Remember to save profile &quot;%1&quot; if you want to keep these changes in this profile.</source>
-        <translation type="unfinished"></translation>
+        <translation>Muista tallentaa profiili ”%1”, jos haluat säilyttää muutokset siinä.</translation>
     </message>
     <message>
         <source>Press back again to exit</source>
-        <translation type="unfinished"></translation>
+        <translation>Poistu painamalla Takaisin uudelleen</translation>
     </message>
     <message>
         <source>Camera Cutout</source>
-        <translation type="unfinished"></translation>
+        <translation>Kameran lovi</translation>
     </message>
     <message>
         <source>In landscape, QZ keeps a margin on the camera side so the camera hole does not cover the content.
 Do you want to use the full screen width instead?
 
 You can change it later in Settings &gt; General UI Options &gt; Keep Content Clear of the Camera Cutout.</source>
-        <translation type="unfinished"></translation>
+        <translation>Vaakasuunnassa QZ jättää kameran puolelle reunuksen, jotta kameran aukko ei peitä sisältöä.
+Haluatko käyttää sen sijaan koko näytön leveyttä?
+
+Voit muuttaa tätä myöhemmin kohdassa Asetukset &gt; Käyttöliittymän yleiset asetukset &gt; Pidä sisältö pois kameran loven alta.</translation>
     </message>
     <message>
         <source>Workout History</source>
-        <translation type="unfinished"></translation>
+        <translation>Harjoitushistoria</translation>
     </message>
     <message>
         <source>Workouts of a previous installation may still be in the QZ folder.
 Do you want to look for them?
 
 In the next window, allow access to the QZ folder.</source>
-        <translation type="unfinished"></translation>
+        <translation>QZ-kansiossa voi vielä olla edellisen asennuksen harjoituksia.
+Haluatko etsiä niitä?
+
+Salli seuraavassa ikkunassa pääsy QZ-kansioon.</translation>
     </message>
     <message>
         <source>Restart now?</source>
-        <translation type="unfinished"></translation>
+        <translation>Käynnistetäänkö uudelleen nyt?</translation>
     </message>
     <message>
         <source>Garmin FTP Update</source>
-        <translation type="unfinished"></translation>
+        <translation>FTP-päivitys Garminista</translation>
     </message>
     <message>
         <source>Clipboard Workout</source>
-        <translation type="unfinished"></translation>
+        <translation>Leikepöydän harjoitus</translation>
     </message>
     <message>
         <source>Workout found in clipboard:
 %1
 
 Do you want to open the workout preview?</source>
-        <translation type="unfinished"></translation>
+        <translation>Leikepöydältä löytyi harjoitus:
+%1
+
+Haluatko avata harjoituksen esikatselun?</translation>
     </message>
     <message>
         <source>The clipboard workout has ended.
 
 Do you want to delete the file?</source>
-        <translation type="unfinished"></translation>
+        <translation>Leikepöydän harjoitus on päättynyt.
+
+Haluatko poistaa tiedoston?</translation>
     </message>
     <message>
         <source>Echelon Unlock</source>
-        <translation type="unfinished"></translation>
+        <translation>Echelonin lukituksen avaus</translation>
     </message>
     <message>
         <source>The bike has been unlocked and cadence is flowing.
 
 Do you want to switch to the classic Bluetooth bridge for this session?</source>
-        <translation type="unfinished"></translation>
+        <translation>Pyörän lukitus on avattu ja kadenssitiedot kulkevat.
+
+Haluatko vaihtaa tämän harjoituskerran ajaksi perinteiseen Bluetooth-virtuaalilaitteeseen?</translation>
     </message>
     <message>
         <source>Echelon Locked Bike</source>
-        <translation type="unfinished"></translation>
+        <translation>Echelonin lukitsema pyörä</translation>
     </message>
     <message>
         <source>Your bike is locked by Echelon, but QZ can unlock it.
 
 </source>
-        <translation type="unfinished"></translation>
+        <translation>Echelon on lukinnut pyöräsi, mutta QZ voi avata lukituksen.
+
+</translation>
     </message>
     <message>
         <source>Enable Virtual Echelon in the experimental settings and restart qz, then open the official Echelon app on a separate device and connect to the bike once.
 
 </source>
-        <translation type="unfinished"></translation>
+        <translation>Ota Virtuaalinen Echelon käyttöön kohdassa Kokeelliset toiminnot ja käynnistä QZ uudelleen. Avaa sitten virallinen Echelon-sovellus toisella laitteella ja yhdistä pyörään kerran.
+
+</translation>
     </message>
     <message>
         <source>After initialization, return to QZ and everything will work normally.
 
 </source>
-        <translation type="unfinished"></translation>
+        <translation>Kun alustus on valmis, palaa QZ:aan, niin kaikki toimii normaalisti.
+
+</translation>
     </message>
     <message>
         <source>You have to repeat this for each session, would you like to enable the Virtual Echelon setting now for this?</source>
-        <translation type="unfinished"></translation>
+        <translation>Tämä on toistettava joka harjoituskerralla. Haluatko ottaa Virtuaalinen Echelon -asetuksen käyttöön nyt?</translation>
     </message>
     <message>
         <source>Yes</source>
-        <translation type="unfinished">Kyllä</translation>
+        <translation>Kyllä</translation>
     </message>
     <message>
         <source>No</source>
-        <translation type="unfinished">Ei</translation>
+        <translation>Ei</translation>
     </message>
     <message>
         <source>Connection lost in the background</source>
-        <translation type="unfinished"></translation>
+        <translation>Yhteys katkesi taustalla</translation>
     </message>
     <message>
         <source>Android cut QZ&apos;s network while it was in the background, so the app connected to QZ over Wi-Fi (Zwift, for example) lost it.
 
 </source>
-        <translation type="unfinished"></translation>
+        <translation>Android katkaisi QZ:n verkkoyhteyden sen ollessa taustalla, joten QZ:aan Wi-Fin kautta yhdistetty sovellus (esim. Zwift) menetti yhteyden.
+
+</translation>
     </message>
     <message>
         <source>The Android notification keeps QZ running in the background. Enable it now? The workout keeps going, no restart needed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Android-ilmoitus pitää QZ:n käynnissä taustalla. Otetaanko se käyttöön nyt? Harjoitus jatkuu, eikä uudelleenkäynnistystä tarvita.</translation>
     </message>
     <message>
         <source>Enable</source>
-        <translation type="unfinished"></translation>
+        <translation>Ota käyttöön</translation>
     </message>
     <message>
         <source>Not now</source>
@@ -4947,15 +4998,15 @@ Do you want to switch to the classic Bluetooth bridge for this session?</source>
     </message>
     <message>
         <source>Auto Resistance enabled</source>
-        <translation type="unfinished"></translation>
+        <translation>Automaattinen vastus käytössä</translation>
     </message>
     <message>
         <source>Auto Resistance disabled</source>
-        <translation type="unfinished"></translation>
+        <translation>Automaattinen vastus pois käytöstä</translation>
     </message>
     <message>
         <source>Please choose a file</source>
-        <translation type="unfinished"></translation>
+        <translation>Valitse tiedosto</translation>
     </message>
     <message>
         <source>Saved! Look in the Files app.</source>
@@ -4979,7 +5030,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
 
 Saako QZ muuttaa arvoa?
 
-Jos valitset Ei, QZ ottaa käyttöön asetuksen Without Wheel Diameter Protocol (Asetukset &gt; Pyörän asetukset &gt; Wahoo-asetukset), ja virtuaalivaihteet toimivat kaltevuuden avulla. Jos valitset Kyllä, voit perua muutoksen myöhemmin: ota kyseinen asetus käyttöön ja valitse harjoitusvastuksen ollessa yhdistettynä Restore Default Setting to the Trainer.</translation>
+Jos valitset Ei, QZ ottaa käyttöön asetuksen ”Ilman pyörän halkaisijaa käyttävää protokollaa” (Asetukset &gt; Pyörän asetukset &gt; Wahoo-asetukset), ja virtuaalivaihteet toimivat kaltevuuden avulla. Jos valitset Kyllä, voit perua muutoksen myöhemmin: ota kyseinen asetus käyttöön ja valitse harjoitusvastuksen ollessa yhdistettynä ”Palauta trainerin oletusasetus”.</translation>
     </message>
     <message>
         <source>Back</source>
@@ -5102,86 +5153,86 @@ Jos valitset Ei, QZ ottaa käyttöön asetuksen Without Wheel Diameter Protocol 
     <name>peloton</name>
     <message>
         <source>Error retrieving access token, %1 (%2)</source>
-        <translation type="unfinished"></translation>
+        <translation>Käyttöoikeustunnuksen haku epäonnistui, %1 (%2)</translation>
     </message>
     <message>
         <source>JSON parser error</source>
-        <translation type="unfinished"></translation>
+        <translation>JSON-jäsennysvirhe</translation>
     </message>
 </context>
 <context>
     <name>profiles</name>
     <message>
         <source>Please choose a file</source>
-        <translation type="unfinished"></translation>
+        <translation>Valitse tiedosto</translation>
     </message>
     <message>
         <source>Profile loaded</source>
-        <translation type="unfinished"></translation>
+        <translation>Profiili ladattu</translation>
     </message>
     <message>
         <source>Would you like to quit?</source>
-        <translation type="unfinished"></translation>
+        <translation>Haluatko lopettaa?</translation>
     </message>
     <message>
         <source>You must quit and restart for changes to take effect.</source>
-        <translation type="unfinished"></translation>
+        <translation>Muutokset tulevat voimaan, kun suljet sovelluksen ja käynnistät sen uudelleen.</translation>
     </message>
     <message>
         <source>Delete profile</source>
-        <translation type="unfinished"></translation>
+        <translation>Poista profiili</translation>
     </message>
     <message>
         <source>Would you like to delete this profile?</source>
-        <translation type="unfinished"></translation>
+        <translation>Haluatko poistaa tämän profiilin?</translation>
     </message>
     <message>
         <source>Profile Saved</source>
-        <translation type="unfinished"></translation>
+        <translation>Profiili tallennettu</translation>
     </message>
     <message>
         <source>Profile saved correctly!</source>
-        <translation type="unfinished"></translation>
+        <translation>Profiili on tallennettu!</translation>
     </message>
     <message>
         <source>New Profile</source>
-        <translation type="unfinished"></translation>
+        <translation>Uusi profiili</translation>
     </message>
     <message>
         <source>New Profile Created with default values. Save it with a name and restart the app to apply them.</source>
-        <translation type="unfinished"></translation>
+        <translation>Uusi profiili luotiin oletusarvoilla. Tallenna se nimellä ja ota arvot käyttöön käynnistämällä sovellus uudelleen.</translation>
     </message>
     <message>
         <source>Save Current Profile?</source>
-        <translation type="unfinished"></translation>
+        <translation>Tallennetaanko nykyinen profiili?</translation>
     </message>
     <message>
         <source>You&apos;re creating a new profile with the default values, would you like to save the current one before?</source>
-        <translation type="unfinished"></translation>
+        <translation>Olet luomassa uutta profiilia oletusarvoilla. Haluatko tallentaa nykyisen profiilin ensin?</translation>
     </message>
     <message>
         <source>OldProfile</source>
-        <translation type="unfinished"></translation>
+        <translation>Vanha profiili</translation>
     </message>
     <message>
         <source>Profile name</source>
-        <translation type="unfinished"></translation>
+        <translation>Profiilin nimi</translation>
     </message>
     <message>
         <source>Profiles</source>
-        <translation type="unfinished"></translation>
+        <translation>Profiilit</translation>
     </message>
     <message>
         <source>Restore files</source>
-        <translation type="unfinished"></translation>
+        <translation>Palauta tiedostot</translation>
     </message>
     <message>
         <source>Save</source>
-        <translation type="unfinished"></translation>
+        <translation>Tallenna</translation>
     </message>
     <message>
         <source>Other folders</source>
-        <translation type="unfinished"></translation>
+        <translation>Muut kansiot</translation>
     </message>
     <message>
         <source>Delete</source>
@@ -5219,191 +5270,191 @@ Jos valitset Ei, QZ ottaa käyttöön asetuksen Without Wheel Diameter Protocol 
     <name>settings</name>
     <message>
         <source>General</source>
-        <translation type="unfinished"></translation>
+        <translation>Yleiset</translation>
     </message>
     <message>
         <source>Auto (System)</source>
-        <translation type="unfinished"></translation>
+        <translation>Auto (järjestelmä)</translation>
     </message>
     <message>
         <source>English</source>
-        <translation type="unfinished"></translation>
+        <translation>Englanti</translation>
     </message>
     <message>
         <source>Italian</source>
-        <translation type="unfinished"></translation>
+        <translation>Italia</translation>
     </message>
     <message>
         <source>German</source>
-        <translation type="unfinished"></translation>
+        <translation>Saksa</translation>
     </message>
     <message>
         <source>French</source>
-        <translation type="unfinished"></translation>
+        <translation>Ranska</translation>
     </message>
     <message>
         <source>Spanish</source>
-        <translation type="unfinished"></translation>
+        <translation>Espanja</translation>
     </message>
     <message>
         <source>Portuguese</source>
-        <translation type="unfinished"></translation>
+        <translation>Portugali</translation>
     </message>
     <message>
         <source>Portuguese (Brazil)</source>
-        <translation type="unfinished"></translation>
+        <translation>Portugali (Brasilia)</translation>
     </message>
     <message>
         <source>Russian</source>
-        <translation type="unfinished"></translation>
+        <translation>Venäjä</translation>
     </message>
     <message>
         <source>Chinese (Simplified)</source>
-        <translation type="unfinished"></translation>
+        <translation>Kiina (yksinkertaistettu)</translation>
     </message>
     <message>
         <source>Chinese (Traditional)</source>
-        <translation type="unfinished"></translation>
+        <translation>Kiina (perinteinen)</translation>
     </message>
     <message>
         <source>Japanese</source>
-        <translation type="unfinished"></translation>
+        <translation>Japani</translation>
     </message>
     <message>
         <source>Korean</source>
-        <translation type="unfinished"></translation>
+        <translation>Korea</translation>
     </message>
     <message>
         <source>Arabic</source>
-        <translation type="unfinished"></translation>
+        <translation>Arabia</translation>
     </message>
     <message>
         <source>Turkish</source>
-        <translation type="unfinished"></translation>
+        <translation>Turkki</translation>
     </message>
     <message>
         <source>Vietnamese</source>
-        <translation type="unfinished"></translation>
+        <translation>Vietnam</translation>
     </message>
     <message>
         <source>Polish</source>
-        <translation type="unfinished"></translation>
+        <translation>Puola</translation>
     </message>
     <message>
         <source>Ukrainian</source>
-        <translation type="unfinished"></translation>
+        <translation>Ukraina</translation>
     </message>
     <message>
         <source>Dutch</source>
-        <translation type="unfinished"></translation>
+        <translation>Hollanti</translation>
     </message>
     <message>
         <source>Thai</source>
-        <translation type="unfinished"></translation>
+        <translation>Thai</translation>
     </message>
     <message>
         <source>Indonesian</source>
-        <translation type="unfinished"></translation>
+        <translation>Indonesia</translation>
     </message>
     <message>
         <source>Romanian</source>
-        <translation type="unfinished"></translation>
+        <translation>Romania</translation>
     </message>
     <message>
         <source>Czech</source>
-        <translation type="unfinished"></translation>
+        <translation>Tšekki</translation>
     </message>
     <message>
         <source>Greek</source>
-        <translation type="unfinished"></translation>
+        <translation>Kreikka</translation>
     </message>
     <message>
         <source>Swedish</source>
-        <translation type="unfinished"></translation>
+        <translation>Ruotsi</translation>
     </message>
     <message>
         <source>Hungarian</source>
-        <translation type="unfinished"></translation>
+        <translation>Unkari</translation>
     </message>
     <message>
         <source>Finnish</source>
-        <translation type="unfinished"></translation>
+        <translation>Suomi</translation>
     </message>
     <message>
         <source>Norwegian</source>
-        <translation type="unfinished"></translation>
+        <translation>Norja</translation>
     </message>
     <message>
         <source>Danish</source>
-        <translation type="unfinished"></translation>
+        <translation>Tanska</translation>
     </message>
     <message>
         <source>Hebrew</source>
-        <translation type="unfinished"></translation>
+        <translation>Heprea</translation>
     </message>
     <message>
         <source>Catalan</source>
-        <translation type="unfinished"></translation>
+        <translation>Katalaani</translation>
     </message>
     <message>
         <source>Search settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Hae asetuksista</translation>
     </message>
     <message>
         <source>Clear</source>
-        <translation type="unfinished"></translation>
+        <translation>Tyhjennä</translation>
     </message>
     <message>
         <source>Loading settings...</source>
-        <translation type="unfinished"></translation>
+        <translation>Ladataan asetuksia…</translation>
     </message>
     <message>
         <source>Searching...</source>
-        <translation type="unfinished"></translation>
+        <translation>Haetaan…</translation>
     </message>
     <message>
         <source>No settings found</source>
-        <translation type="unfinished"></translation>
+        <translation>Asetuksia ei löytynyt</translation>
     </message>
     <message>
         <source>Search results</source>
-        <translation type="unfinished"></translation>
+        <translation>Hakutulokset</translation>
     </message>
     <message>
         <source>Changed</source>
-        <translation type="unfinished"></translation>
+        <translation>Muutetut</translation>
     </message>
     <message>
         <source>No changed settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Ei muutettuja asetuksia</translation>
     </message>
     <message>
         <source>Changed settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Muutetut asetukset</translation>
     </message>
     <message>
         <source>General Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Yleiset asetukset</translation>
     </message>
     <message>
         <source>OK</source>
-        <translation type="unfinished">OK</translation>
+        <translation>OK</translation>
     </message>
     <message>
         <source>Setting saved!</source>
-        <translation type="unfinished"></translation>
+        <translation>Asetus tallennettu!</translation>
     </message>
     <message>
         <source>App Language:</source>
-        <translation type="unfinished"></translation>
+        <translation>Sovelluksen kieli:</translation>
     </message>
     <message>
         <source>Setting reset</source>
-        <translation type="unfinished"></translation>
+        <translation>Asetus palautettu</translation>
     </message>
     <message>
         <source>Settings reset: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Asetuksia palautettu: %1</translation>
     </message>
     <message>
         <source>Heart Rate Distribution Chart Position</source>
@@ -5503,834 +5554,836 @@ Jos valitset Ei, QZ ottaa käyttöön asetuksen Without Wheel Diameter Protocol 
     </message>
     <message>
         <source>Reset all</source>
-        <translation type="unfinished"></translation>
+        <translation>Palauta kaikki</translation>
     </message>
     <message>
         <source>Reset changed settings?</source>
-        <translation type="unfinished"></translation>
+        <translation>Palautetaanko muutetut asetukset?</translation>
     </message>
     <message>
         <source>Settings that go back to their default values: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Oletusarvoihin palautuvat asetukset: %1</translation>
     </message>
     <message>
         <source>Reset</source>
-        <translation type="unfinished"></translation>
+        <translation>Palauta</translation>
     </message>
     <message>
         <source>Choose Auto to follow your device language, or pick a specific language for QZ.</source>
-        <translation type="unfinished"></translation>
+        <translation>Valitse Auto, jos haluat käyttää laitteen kieltä, tai valitse QZ:lle tietty kieli.</translation>
     </message>
     <message>
         <source>Player Weight</source>
-        <translation type="unfinished"></translation>
+        <translation>Paino</translation>
     </message>
     <message>
         <source>Enter your weight in kilograms so QZ can more accurately calculate calories burned. NOTE: If you choose to use miles as the unit for distance traveled, you will be asked to enter your weight in pounds (lbs) unless you enable &apos;Use kg for weight&apos;.</source>
-        <translation type="unfinished"></translation>
+        <translation>Anna painosi kilogrammoina, jotta QZ voi laskea kulutetut kalorit tarkemmin. HUOM.: Jos valitset matkan yksiköksi mailit, paino kysytään paunoina (lbs), ellei ”Paino kilogrammoina” ole käytössä.</translation>
     </message>
     <message>
         <source>Player Height</source>
-        <translation type="unfinished"></translation>
+        <translation>Pituus</translation>
     </message>
     <message>
         <source>Invalid format! Use feet&apos;inches (e.g., 6&apos;2&quot;)</source>
-        <translation type="unfinished"></translation>
+        <translation>Virheellinen muoto! Käytä muotoa jalat&apos;tuumat (esim. 6&apos;2&quot;)</translation>
     </message>
     <message>
         <source>Enter your height for more accurate BMR and active calories calculation. Use centimeters for metric or feet&apos;inches&quot; format (e.g., 5&apos;10&quot;) for imperial units.</source>
-        <translation type="unfinished"></translation>
+        <translation>Anna pituutesi, jotta perusaineenvaihdunta (BMR) ja aktiiviset kalorit voidaan laskea tarkemmin. Käytä metrijärjestelmässä senttimetrejä tai brittiläisissä yksiköissä muotoa jalat&apos;tuumat&quot; (esim. 5&apos;10&quot;).</translation>
     </message>
     <message>
         <source>Player Age:</source>
-        <translation type="unfinished"></translation>
+        <translation>Ikä:</translation>
     </message>
     <message>
         <source>Enter your age so that calories burned can be more accurately calculated.</source>
-        <translation type="unfinished"></translation>
+        <translation>Anna ikäsi, jotta kulutetut kalorit voidaan laskea tarkemmin.</translation>
     </message>
     <message>
         <source>Gender:</source>
-        <translation type="unfinished"></translation>
+        <translation>Sukupuoli:</translation>
     </message>
     <message>
         <source>Select your gender so that calories burned can be more accurately calculated.</source>
-        <translation type="unfinished"></translation>
+        <translation>Valitse sukupuolesi, jotta kulutetut kalorit voidaan laskea tarkemmin.</translation>
     </message>
     <message>
         <source>FTP value:</source>
-        <translation type="unfinished"></translation>
+        <translation>FTP-arvo:</translation>
     </message>
     <message>
         <source>If you train to specific output (or watts) levels, for example in Peloton Power Zone classes,and have taken an FTP test (Functional Threshold Power), enter your FTP here. This number is used to calculate your Power Zones (Zones 1 to 7 for Peloton and 1 to 6 for Zwift).</source>
-        <translation type="unfinished"></translation>
+        <translation>Jos harjoittelet tietyillä tehotasoilla (watteina), esimerkiksi Pelotonin Power Zone -tunneilla, ja olet tehnyt FTP-testin (Functional Threshold Power), anna FTP:si tähän. Arvon perusteella lasketaan tehoalueesi (Pelotonissa alueet 1–7 ja Zwiftissä 1–6).</translation>
     </message>
     <message>
         <source>Critical Power Run value:</source>
-        <translation type="unfinished"></translation>
+        <translation>Kriittinen teho juoksussa:</translation>
     </message>
     <message>
         <source>If you train to specific output (or watts) levels, for example with Stryd,and have taken an CP test (Critical Power Test), enter your CP here. This number is used to calculate your RSS.</source>
-        <translation type="unfinished"></translation>
+        <translation>Jos harjoittelet tietyillä tehotasoilla (watteina), esimerkiksi Strydin kanssa, ja olet tehnyt CP-testin (Critical Power Test), anna CP-arvosi tähän. Arvon perusteella lasketaan RSS-arvosi.</translation>
     </message>
     <message>
         <source>Nickname:</source>
-        <translation type="unfinished"></translation>
+        <translation>Nimimerkki:</translation>
     </message>
     <message>
         <source>No need to enter data here. It is for a possible future QZ feature.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tähän ei tarvitse syöttää mitään. Kenttä on QZ:n mahdollista tulevaa toimintoa varten.</translation>
     </message>
     <message>
         <source>Email:</source>
-        <translation type="unfinished"></translation>
+        <translation>Sähköposti:</translation>
     </message>
     <message>
         <source>Enter your email address to receive an automated email with stats and charts when you hit STOP at the end of each workout. Make sure there are no spaces before or after the email address; this is the most common reason the automated email is not sent. Privacy Note: Email addresses are not collected by the developer and are only saved locally on your device.</source>
-        <translation type="unfinished"></translation>
+        <translation>Anna sähköpostiosoitteesi, niin saat automaattisen viestin tilastoineen ja kaavioineen, kun painat Pysäytä-painiketta jokaisen harjoituksen lopussa. Varmista, ettei osoitteen edessä tai perässä ole välilyöntejä: se on yleisin syy siihen, ettei viestiä lähetetä. Tietosuoja: kehittäjä ei kerää sähköpostiosoitteita, vaan ne tallennetaan vain laitteellesi.</translation>
     </message>
     <message>
         <source>Use Miles unit in UI</source>
-        <translation type="unfinished"></translation>
+        <translation>Käytä maileja käyttöliittymässä</translation>
     </message>
     <message>
         <source>Turn on if you want QZ to display distance traveled in miles. Default is off and set to kilometers.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ota käyttöön, jos haluat QZ:n näyttävän matkan maileina. Oletus: pois (kilometrit).</translation>
     </message>
     <message>
         <source>Use kg for weight</source>
-        <translation type="unfinished"></translation>
+        <translation>Paino kilogrammoina</translation>
     </message>
     <message>
         <source>Turn on if you want to use kilograms (kg) for weight instead of pounds (lbs). Useful for UK users who use miles for distance but kg for weight.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ota käyttöön, jos haluat antaa painon kilogrammoina (kg) paunojen (lbs) sijaan. Hyödyllinen esimerkiksi Isossa-Britanniassa, jossa matka ilmoitetaan maileina mutta paino kiloina.</translation>
     </message>
     <message>
         <source>Pause when App Starts</source>
-        <translation type="unfinished"></translation>
+        <translation>Tauko sovelluksen käynnistyessä</translation>
     </message>
     <message>
         <source>Turn on to set QZ to always open in PAUSE mode. This is important for Peloton classes so that you can sync the start of your QZ workout with the start of the Peloton class. Turn off to have QZ start tracking and timing your workout as soon as it opens.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ota käyttöön, jos haluat QZ:n avautuvan aina taukotilassa. Tämä on tärkeää Peloton-tunneilla, jotta voit tahdistaa QZ-harjoituksen alun Peloton-tunnin alkuun. Poista käytöstä, jos haluat QZ:n alkavan seurata harjoitusta ja ottaa aikaa heti, kun se avautuu.</translation>
     </message>
     <message>
         <source>Continuous Moving</source>
-        <translation type="unfinished"></translation>
+        <translation>Jatkuva tallennus</translation>
     </message>
     <message>
         <source>Turn this on for: - Peloton Bootcamp classes or other workouts that are on and off the bike or treadmill. QZ will continue to track your workout even when you step away from your equipment. - Capturing non-equipment-based workouts, such as yoga or strength training. NOTE: All such workouts are labeled as “Rides” in Strava, but you can edit the label in Strava.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ota käyttöön: - Peloton Bootcamp -tunneilla tai muissa harjoituksissa, joissa välillä poistut pyörän tai juoksumaton ääreltä. QZ jatkaa harjoituksen tallentamista, vaikka astuisit pois laitteelta. - Kun tallennat harjoituksia ilman kuntolaitetta, kuten joogaa tai voimaharjoittelua. HUOM.: Kaikki tällaiset harjoitukset merkitään Stravassa nimellä ”Rides”, mutta voit muuttaa merkinnän Stravassa.</translation>
     </message>
     <message>
         <source>Heart Rate Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Sykeasetukset</translation>
     </message>
     <message>
         <source>Heart Rate service outside FTMS</source>
-        <translation type="unfinished"></translation>
+        <translation>Sykepalvelu FTMS:n ulkopuolella</translation>
     </message>
     <message>
         <source>(For Android Version 10 and above, this setting cannot be changed. This setting can be changed for Android Version 9 and below and for iOS.) When this setting is turned off, QZ sends heart rate data in a format designed to improve compatibility with third-party apps, such as Zwift and Peloton. Default is off.</source>
-        <translation type="unfinished"></translation>
+        <translation>(Android 10:ssä ja uudemmissa tätä asetusta ei voi muuttaa. Asetusta voi muuttaa Android 9:ssä ja vanhemmissa sekä iOS:ssä.) Kun asetus on pois käytöstä, QZ lähettää syketiedot muodossa, joka parantaa yhteensopivuutta kolmansien osapuolten sovellusten, kuten Zwiftin ja Pelotonin, kanssa. Oletus: pois.</translation>
     </message>
     <message>
         <source>Disable HRM from Machinery</source>
-        <translation type="unfinished"></translation>
+        <translation>Poista laitteen sykemittari käytöstä</translation>
     </message>
     <message>
         <source>Turn this on to prevent a built-in heart rate monitor (HRM) on your exercise equipment from sending that data to QZ. This allows QZ to connect to your external HRM, such as a chest band or Apple Watch.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ota käyttöön, jos et halua kuntolaitteen sisäänrakennetun sykemittarin (HRM) lähettävän tietoja QZ:lle. Silloin QZ voi yhdistää ulkoiseen sykemittariin, kuten sykevyöhön tai Apple Watchiin.</translation>
     </message>
     <message>
         <source>Disable KCal from Machinery</source>
-        <translation type="unfinished"></translation>
+        <translation>Poista laitteen kalorit käytöstä</translation>
     </message>
     <message>
         <source>This prevents your bike or treadmill from sending its calories-burned calculation to QZ and defaults to QZ&apos;s more accurate calculation.</source>
-        <translation type="unfinished"></translation>
+        <translation>Estää pyörää tai juoksumattoa lähettämästä omaa kalorilaskelmaansa QZ:lle. Sen sijaan käytetään QZ:n tarkempaa laskentaa.</translation>
     </message>
     <message>
         <source>Calculate Active Calories Only</source>
-        <translation type="unfinished"></translation>
+        <translation>Laske vain aktiiviset kalorit</translation>
     </message>
     <message>
         <source>Enable to calculate only active calories (excluding basal metabolic rate) similar to Apple Watch. When disabled, total calories including BMR are calculated. This affects both display and Apple Health integration.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ota käyttöön, jos haluat laskea vain aktiiviset kalorit (ilman perusaineenvaihduntaa) Apple Watchin tapaan. Kun asetus on pois käytöstä, lasketaan kokonaiskalorit perusaineenvaihdunta (BMR) mukaan lukien. Tämä vaikuttaa sekä näyttöön että Apple Health -integraatioon.</translation>
     </message>
     <message>
         <source>Calculate Calories from Heart Rate</source>
-        <translation type="unfinished"></translation>
+        <translation>Laske kalorit sykkeestä</translation>
     </message>
     <message>
         <source>Enable to calculate calories based on heart rate data instead of power. Requires heart rate sensor connection for accurate calorie estimation.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ota käyttöön, jos haluat laskea kalorit syketietojen eikä tehon perusteella. Tarkka kaloriarvio edellyttää yhdistettyä sykesensoria.</translation>
     </message>
     <message>
         <source>Heart Belt Name:</source>
-        <translation type="unfinished"></translation>
+        <translation>Sykevyön nimi:</translation>
     </message>
     <message>
         <source>Apple Watch users: leave it disabled! Just open the app on your watch</source>
-        <translation type="unfinished"></translation>
+        <translation>Apple Watch -käyttäjät: jätä tämä pois käytöstä! Avaa vain kellon sovellus</translation>
     </message>
     <message>
         <source>Refresh Devices List</source>
-        <translation type="unfinished"></translation>
+        <translation>Päivitä laiteluettelo</translation>
     </message>
     <message>
         <source>Heart Rate Zone Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Sykealueiden asetukset</translation>
     </message>
     <message>
         <source>Zone 1 %:</source>
-        <translation type="unfinished"></translation>
+        <translation>Alue 1&#xa0;%:</translation>
     </message>
     <message>
         <source>Zone 2 %:</source>
-        <translation type="unfinished"></translation>
+        <translation>Alue 2&#xa0;%:</translation>
     </message>
     <message>
         <source>Zone 3 %:</source>
-        <translation type="unfinished"></translation>
+        <translation>Alue 3&#xa0;%:</translation>
     </message>
     <message>
         <source>Zone 4 %:</source>
-        <translation type="unfinished"></translation>
+        <translation>Alue 4&#xa0;%:</translation>
     </message>
     <message>
         <source>Zone 5 will be calculated automatically based on Zone 4 end percentage and max HR.</source>
-        <translation type="unfinished"></translation>
+        <translation>Alue 5 lasketaan automaattisesti alueen 4 ylärajan prosenttiosuuden ja maksimisykkeen perusteella.</translation>
     </message>
     <message>
         <source>Choose the percentages for where you want your zones 1-4 to end and click OK.</source>
-        <translation type="unfinished"></translation>
+        <translation>Valitse prosenttiosuudet, joihin alueet 1–4 päättyvät, ja napauta OK.</translation>
     </message>
     <message>
         <source>Heart Rate Max Override</source>
-        <translation type="unfinished"></translation>
+        <translation>Oma maksimisyke</translation>
     </message>
     <message>
         <source>Override Heart Rate Max Calc.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aseta maksimisyke itse</translation>
     </message>
     <message>
         <source>Max Heart Rate</source>
-        <translation type="unfinished"></translation>
+        <translation>Maksimisyke</translation>
     </message>
     <message>
         <source>QZ uses a standard age-based calculation for maximum heart rate and then sets the heart rate zones based on that max heart rate. If you know your actual max heart rate (the highest your heart rate is known to reach), turn this option on and enter your actual max heart rate. Then click OK.</source>
-        <translation type="unfinished"></translation>
+        <translation>QZ laskee maksimisykkeen tavallisella ikään perustuvalla kaavalla ja määrittää sykealueet sen perusteella. Jos tiedät todellisen maksimisykkeesi (korkeimman sykkeen, jonka saavutat), ota tämä asetus käyttöön ja anna todellinen maksimisykkeesi. Napauta sitten OK.</translation>
     </message>
     <message>
         <source>Resting Heart Rate</source>
-        <translation type="unfinished"></translation>
+        <translation>Leposyke</translation>
     </message>
     <message>
         <source>Enter your resting heart rate (the lowest your heart rate reaches when fully rested). This is used for accurate training load calculations. Default is 60 bpm.</source>
-        <translation type="unfinished"></translation>
+        <translation>Anna leposykkeesi (matalin syke, kun olet täysin levännyt). Sitä käytetään harjoituskuorman tarkkaan laskemiseen. Oletus: 60&#xa0;bpm.</translation>
     </message>
     <message>
         <source>Power from Heart Rate Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Sykkeestä lasketun tehon asetukset</translation>
     </message>
     <message>
         <source>Session 1 Watt:</source>
-        <translation type="unfinished"></translation>
+        <translation>Mittaus 1, watit:</translation>
     </message>
     <message>
         <source>Session 1 HR:</source>
-        <translation type="unfinished"></translation>
+        <translation>Mittaus 1, syke:</translation>
     </message>
     <message>
         <source>Session 2 Watt:</source>
-        <translation type="unfinished"></translation>
+        <translation>Mittaus 2, watit:</translation>
     </message>
     <message>
         <source>Session 2 HR:</source>
-        <translation type="unfinished"></translation>
+        <translation>Mittaus 2, syke:</translation>
     </message>
     <message>
         <source>Expand the bars to the right to display the options under this setting. These settings are used to calculate power (watts) for bikes that do not have power meters. Instead QZ estimates power from your cadence and heart rate. You can calibrate how QZ calculates your power from heart rate as follows: If you know that at a stable pace you produce 100W of power at a heart rate of 150 BPM and 150W at 170 BPM, you can add these values under Sessions 1 and 2 Watt and HR and QZ will calculate your power based on that trend line.</source>
-        <translation type="unfinished"></translation>
+        <translation>Laajenna osio oikealla olevasta kuvakkeesta, niin näet tämän asetuksen vaihtoehdot. Näillä asetuksilla lasketaan teho (watit) pyörille, joissa ei ole tehomittaria. QZ arvioi tehon sen sijaan kadenssin ja sykkeen perusteella. Voit kalibroida sykkeestä lasketun tehon näin: jos tiedät, että tasaisella vauhdilla tuotat 100&#xa0;W tehoa sykkeellä 150&#xa0;bpm ja 150&#xa0;W sykkeellä 170&#xa0;bpm, anna nämä arvot kohtiin Mittaus 1 ja 2 (watit ja syke), niin QZ laskee tehosi tämän trendiviivan perusteella.</translation>
     </message>
     <message>
         <source>Bike Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Pyörän asetukset</translation>
     </message>
     <message>
         <source>Speed calculates on Power</source>
-        <translation type="unfinished"></translation>
+        <translation>Laske nopeus tehosta</translation>
     </message>
     <message>
         <source>QZ calculates speed based on your pedal cadence (RPMs). Enable this setting if you want your speed to be calculated based on your power output (watts), as Zwift and some other apps do. Default is off.</source>
-        <translation type="unfinished"></translation>
+        <translation>QZ laskee nopeuden polkimien kadenssista (rpm). Ota tämä asetus käyttöön, jos haluat nopeuden laskettavan tehon (watit) perusteella, kuten Zwift ja jotkin muut sovellukset tekevät. Oletus: pois.</translation>
     </message>
     <message>
         <source>Restore Gears on Startup</source>
-        <translation type="unfinished"></translation>
+        <translation>Palauta vaihde käynnistyksessä</translation>
     </message>
     <message>
         <source>QZ will remember the last Gears value and it will restore on startup</source>
-        <translation type="unfinished"></translation>
+        <translation>QZ muistaa viimeisimmän vaihteen ja palauttaa sen käynnistyksessä</translation>
     </message>
     <message>
         <source>Restore Specific Gear Value</source>
-        <translation type="unfinished"></translation>
+        <translation>Palauta tietty vaihde</translation>
     </message>
     <message>
         <source>Gear Value:</source>
-        <translation type="unfinished"></translation>
+        <translation>Vaihde:</translation>
     </message>
     <message>
         <source>Specify a particular gear value to be restored at startup. This will override the &apos;Restore Gears on Startup&apos; setting.</source>
-        <translation type="unfinished"></translation>
+        <translation>Määritä vaihde, joka palautetaan käynnistyksessä. Tämä asetus ohittaa asetuksen ”Palauta vaihde käynnistyksessä”.</translation>
     </message>
     <message>
         <source>Rolling Resistance Factor</source>
-        <translation type="unfinished"></translation>
+        <translation>Vierintävastuskerroin</translation>
     </message>
     <message>
         <source>0.005 = Clinchers
 0.004 = Tubulars
 0.012 = MTB</source>
-        <translation type="unfinished"></translation>
+        <translation>0.005 = tavalliset renkaat (clincher)
+0.004 = putkirenkaat
+0.012 = MTB</translation>
     </message>
     <message>
         <source>Enables QZ to include the weight of your bike when calculating speed. For example, if you are competing against yourself on VZfit, adding bike weight will &apos;level the playing field&apos; against your virtual self. If you have set QZ to calculate distance in miles, enter the bike weight in pounds (lbs) unless you enable &apos;Use kg for weight&apos;. Default unit is kilograms (kgs).</source>
-        <translation type="unfinished"></translation>
+        <translation>QZ ottaa pyörän painon huomioon nopeutta laskiessaan. Jos esimerkiksi kilpailet itseäsi vastaan VZfitissä, pyörän paino tasoittaa asetelmat virtuaalista itseäsi vastaan. Jos QZ on asetettu laskemaan matka maileina, anna pyörän paino paunoina (lbs), ellei ”Paino kilogrammoina” ole käytössä. Oletusyksikkö: kilogrammat (kg).</translation>
     </message>
     <message>
         <source>Rolling Res. Gain</source>
-        <translation type="unfinished"></translation>
+        <translation>Vierintävastuksen korjauskerroin</translation>
     </message>
     <message>
         <source>Wind Res. Gain</source>
-        <translation type="unfinished"></translation>
+        <translation>Ilmanvastuksen korjauskerroin</translation>
     </message>
     <message>
         <source>Zwift Workout/Erg Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Zwift-harjoitus / ERG-tila</translation>
     </message>
     <message>
         <source>Enable this setting ONLY when using Zwift in ERG (workout) Mode. QZ will communicate the target resistance (or automatically adjust your resistance if your bike has this capability) to match the target watts based on your cadence (RPM). In ERG Mode, the changes in road slope will not affect target resistance, as is the case in Simulation Mode. Default is off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ota tämä asetus käyttöön VAIN, kun käytät Zwiftiä ERG-tilassa (harjoitus). QZ välittää tavoitevastuksen (tai säätää vastusta automaattisesti, jos pyörä tukee sitä), jotta tavoiteteho saavutetaan kadenssillasi (rpm). ERG-tilassa tien kaltevuuden muutokset eivät vaikuta tavoitevastukseen toisin kuin simulaatiotilassa. Oletus: pois.</translation>
     </message>
     <message>
         <source>Zwift Resistance Offset:</source>
-        <translation type="unfinished"></translation>
+        <translation>Zwift-vastuksen korjaus:</translation>
     </message>
     <message>
         <source>This setting sets your “flat road” in Zwift. All communicated resistance changes will be based on this setting. The value entered is personal preference and will be dependent on your level of fitness. The suggested value for Echelon bikes is between 18 and 20. Default is 4.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tämä asetus määrittää ”tasaisen tien” Zwiftissä. Kaikki välitetyt vastuksen muutokset perustuvat tähän asetukseen. Arvo on henkilökohtainen valinta ja riippuu kunnostasi. Echelon-pyörille suositeltu arvo on 18–20. Oletus: 4.</translation>
     </message>
     <message>
         <source>Zwift Power Offset (W):</source>
-        <translation type="unfinished"></translation>
+        <translation>Zwift-tehon korjaus (W):</translation>
     </message>
     <message>
         <source>Add an offset in watts to the requested power from apps like Zwift. Positive values increase power, negative values decrease it. Default is 0.</source>
-        <translation type="unfinished"></translation>
+        <translation>Lisää watteina annettu korjaus tehoon, jota esimerkiksi Zwift pyytää. Positiiviset arvot lisäävät tehoa, negatiiviset vähentävät sitä. Oletus: 0.</translation>
     </message>
     <message>
         <source>Zwift Resistance Gain:</source>
-        <translation type="unfinished"></translation>
+        <translation>Zwiftin vastuskerroin:</translation>
     </message>
     <message>
         <source>(for bikes and treadmills when using “treadmill as a bike” setting). This setting scales the resistance from your bike or the speed from your treadmill before sending it to Zwift. Default is 1.</source>
-        <translation type="unfinished"></translation>
+        <translation>(pyörille sekä juoksumatoille, kun asetus ”Juoksumatto pyöränä” on käytössä). Asetus skaalaa pyörän vastuksen tai juoksumaton nopeuden ennen kuin se lähetetään Zwiftiin. Oletus: 1.</translation>
     </message>
     <message>
         <source>Zwift ERG Watt Up Filter:</source>
-        <translation type="unfinished"></translation>
+        <translation>Zwift ERG: tehon nousun suodatin:</translation>
     </message>
     <message>
         <source>In ERG Mode or during a Power Zone workout on Peloton, the app sends a “target output” request. If the output requested doesn’t match your current output (calculated using cadence and resistance level), your target resistance will change to help you get closer to the target output. If the filter is set to higher values, you will get less adjustment of the target resistance and you will have to increase your cadence to match the target output. The Up and Down Watt Filter settings are the upper and lower margin before the adjustment of resistance is communicated. Example: if the up and down filters are set to 10 and the target output is 100 watts, a change of your resistance will only be communicated if your bike produces less than 90 watts or more than 110 watts. Default is 10.</source>
-        <translation type="unfinished"></translation>
+        <translation>ERG-tilassa tai Pelotonin Power Zone -harjoituksessa sovellus lähettää pyynnön ”tavoitetehosta”. Jos pyydetty teho ei vastaa nykyistä tehoasi (laskettu kadenssista ja vastustasosta), tavoitevastus muuttuu, jotta pääset lähemmäs tavoitetehoa. Mitä suurempi suodattimen arvo, sitä vähemmän tavoitevastusta säädetään ja sitä enemmän sinun on nostettava kadenssia tavoitetehon saavuttamiseksi. Tehon nousun ja laskun suodattimet määrittävät ylä- ja alamarginaalin, jonka ylittyessä vastuksen muutos välitetään. Esimerkki: jos molemmat suodattimet ovat 10 ja tavoiteteho on 100 wattia, vastuksen muutos välitetään vain, jos pyörä tuottaa alle 90 tai yli 110 wattia. Oletus: 10.</translation>
     </message>
     <message>
         <source>Zwift ERG Watt Down Filter:</source>
-        <translation type="unfinished"></translation>
+        <translation>Zwift ERG: tehon laskun suodatin:</translation>
     </message>
     <message>
         <source>See above. Default is 10.</source>
-        <translation type="unfinished"></translation>
+        <translation>Katso yllä. Oletus: 10.</translation>
     </message>
     <message>
         <source>Min. Resistance:</source>
-        <translation type="unfinished"></translation>
+        <translation>Minimivastus:</translation>
     </message>
     <message>
         <source>Use this setting to set a minimum target resistance. For example, if you do not want to ride at a resistance below 25, enter a value of 25 and QZ will not set a target resistance below 25. Default is 0.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tällä asetuksella määritetään pienin tavoitevastus. Jos et esimerkiksi halua ajaa alle 25:n vastuksella, syötä arvo 25, jolloin QZ ei aseta tavoitevastusta alle 25:n. Oletus: 0.</translation>
     </message>
     <message>
         <source>Max. Resistance:</source>
-        <translation type="unfinished"></translation>
+        <translation>Maksimivastus:</translation>
     </message>
     <message>
         <source>Similar to the above, but sets a maximum target resistance. Default is 999.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kuten edellä, mutta asettaa suurimman tavoitevastuksen. Oletus: 999.</translation>
     </message>
     <message>
         <source>Resistance at Startup:</source>
-        <translation type="unfinished"></translation>
+        <translation>Vastus käynnistettäessä:</translation>
     </message>
     <message>
         <source>(only for bikes with electronically-controlled resistance): Enter the resistance level you want QZ to set at startup. Default is 1.</source>
-        <translation type="unfinished"></translation>
+        <translation>(vain pyörille, joissa on sähköisesti säädettävä vastus): syötä vastustaso, jonka QZ asettaa käynnistyksen yhteydessä. Oletus: 1.</translation>
     </message>
     <message>
         <source>Gears Gain:</source>
-        <translation type="unfinished"></translation>
+        <translation>Vaihteiden kerroin:</translation>
     </message>
     <message>
         <source>Applies a multiplier to the gears. Default is 1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kertoo vaihdearvon kertoimella. Oletus: 1.</translation>
     </message>
     <message>
         <source>Custom Gear Table</source>
-        <translation type="unfinished"></translation>
+        <translation>Oma vaihdetaulukko</translation>
     </message>
     <message>
         <source>Gears Offset:</source>
-        <translation type="unfinished"></translation>
+        <translation>Vaihteiden korjaus:</translation>
     </message>
     <message>
         <source>Applies an offset to the gears. Default is 0.</source>
-        <translation type="unfinished"></translation>
+        <translation>Lisää vaihdearvoon korjauksen. Oletus: 0.</translation>
     </message>
     <message>
         <source>Automatic Virtual Shifting</source>
-        <translation type="unfinished"></translation>
+        <translation>Automaattiset virtuaalivaihteet</translation>
     </message>
     <message>
         <source>Enable Automatic Virtual Shifting</source>
-        <translation type="unfinished"></translation>
+        <translation>Ota automaattiset virtuaalivaihteet käyttöön</translation>
     </message>
     <message>
         <source>Enable automatic gear shifting based on cadence thresholds. When enabled, QZ will automatically shift gears up or down based on your pedaling cadence.</source>
-        <translation type="unfinished"></translation>
+        <translation>Vaihtaa vaihdetta automaattisesti kadenssirajojen perusteella. Kun asetus on käytössä, QZ vaihtaa vaihdetta automaattisesti ylös tai alas polkemiskadenssisi mukaan.</translation>
     </message>
     <message>
         <source>Profile:</source>
-        <translation type="unfinished"></translation>
+        <translation>Profiili:</translation>
     </message>
     <message>
         <source>Cruise Profile Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Matkavauhtiprofiilin asetukset</translation>
     </message>
     <message>
         <source>Cruise - Gear Up Cadence (RPM):</source>
-        <translation type="unfinished"></translation>
+        <translation>Matkavauhti – vaihde ylös, kadenssi (rpm):</translation>
     </message>
     <message>
         <source>Cruise - Gear Up Time (seconds):</source>
-        <translation type="unfinished"></translation>
+        <translation>Matkavauhti – vaihde ylös, aika (s):</translation>
     </message>
     <message>
         <source>Cruise - Gear Down Cadence (RPM):</source>
-        <translation type="unfinished"></translation>
+        <translation>Matkavauhti – vaihde alas, kadenssi (rpm):</translation>
     </message>
     <message>
         <source>Cruise - Gear Down Time (seconds):</source>
-        <translation type="unfinished"></translation>
+        <translation>Matkavauhti – vaihde alas, aika (s):</translation>
     </message>
     <message>
         <source>Climb Profile Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Nousuprofiilin asetukset</translation>
     </message>
     <message>
         <source>Climb - Gear Up Cadence (RPM):</source>
-        <translation type="unfinished"></translation>
+        <translation>Nousu – vaihde ylös, kadenssi (rpm):</translation>
     </message>
     <message>
         <source>Climb - Gear Up Time (seconds):</source>
-        <translation type="unfinished"></translation>
+        <translation>Nousu – vaihde ylös, aika (s):</translation>
     </message>
     <message>
         <source>Climb - Gear Down Cadence (RPM):</source>
-        <translation type="unfinished"></translation>
+        <translation>Nousu – vaihde alas, kadenssi (rpm):</translation>
     </message>
     <message>
         <source>Climb - Gear Down Time (seconds):</source>
-        <translation type="unfinished"></translation>
+        <translation>Nousu – vaihde alas, aika (s):</translation>
     </message>
     <message>
         <source>Sprint Profile Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Spurttiprofiilin asetukset</translation>
     </message>
     <message>
         <source>Sprint - Gear Up Cadence (RPM):</source>
-        <translation type="unfinished"></translation>
+        <translation>Spurtti – vaihde ylös, kadenssi (rpm):</translation>
     </message>
     <message>
         <source>Sprint - Gear Up Time (seconds):</source>
-        <translation type="unfinished"></translation>
+        <translation>Spurtti – vaihde ylös, aika (s):</translation>
     </message>
     <message>
         <source>Sprint - Gear Down Cadence (RPM):</source>
-        <translation type="unfinished"></translation>
+        <translation>Spurtti – vaihde alas, kadenssi (rpm):</translation>
     </message>
     <message>
         <source>Sprint - Gear Down Time (seconds):</source>
-        <translation type="unfinished"></translation>
+        <translation>Spurtti – vaihde alas, aika (s):</translation>
     </message>
     <message>
         <source>FTMS Bike:</source>
-        <translation type="unfinished"></translation>
+        <translation>FTMS-pyörä:</translation>
     </message>
     <message>
         <source>If you have a generic FTMS bike and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
-        <translation type="unfinished"></translation>
+        <translation>Jos sinulla on tavallinen FTMS-pyörä eivätkä ruudut näy QZ:n päänäkymässä, valitse tästä pyöräsi Bluetooth-nimi.</translation>
     </message>
     <message>
         <source>Expand the bars to the right to display the options under this setting. Select your specific model (if it is listed) and leave all other settings on default. If you encounter problems or have a question about the QZ settings for your equipment, open a support ticket on GitHub or ask the QZ community on the QZ Facebook Group.</source>
-        <translation type="unfinished"></translation>
+        <translation>Laajenna osio oikealla olevasta kuvakkeesta, niin näet tämän asetuksen vaihtoehdot. Valitse oma mallisi (jos se on luettelossa) ja jätä muut asetukset oletusarvoihin. Jos kohtaat ongelmia tai sinulla on kysyttävää laitteesi QZ-asetuksista, avaa tukipyyntö GitHubissa tai kysy QZ-yhteisöltä QZ:n Facebook-ryhmässä.</translation>
     </message>
     <message>
         <source>Wahoo Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Wahoo-asetukset</translation>
     </message>
     <message>
         <source>Schwinn Bike Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Schwinn-pyörän asetukset</translation>
     </message>
     <message>
         <source>Calc. Resistance</source>
-        <translation type="unfinished"></translation>
+        <translation>Laske vastus</translation>
     </message>
     <message>
         <source>Res. Alternative Calc. v2</source>
-        <translation type="unfinished"></translation>
+        <translation>Vaihtoehtoinen vastuslaskenta v2</translation>
     </message>
     <message>
         <source>Res. Alternative Calc. v3</source>
-        <translation type="unfinished"></translation>
+        <translation>Vaihtoehtoinen vastuslaskenta v3</translation>
     </message>
     <message>
         <source>Resistance Smoothing:</source>
-        <translation type="unfinished"></translation>
+        <translation>Vastuksen tasoitus:</translation>
     </message>
     <message>
         <source>Since this bike doesn&apos;t send resistance over Bluetooth, QZ is calculating it using cadence and wattage. The result could be a little &apos;jumpy&apos; and so, with this setting, you can filter the resistance tile value. The unit is a pure resistance level, so putting 5 means that you will see a resistance changes only when the resistance is changing by 5 levels.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tämä pyörä ei lähetä vastusta Bluetoothin kautta, joten QZ laskee sen kadenssista ja tehosta. Tulos voi olla hieman ”hyppivä”, ja tällä asetuksella voit suodattaa vastusruudun arvoa. Yksikkönä on vastustaso: arvo 5 tarkoittaa, että näet vastuksen muuttuvan vasta, kun vastus muuttuu 5 tasoa.</translation>
     </message>
     <message>
         <source>Horizon Bike Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Horizon-pyörän asetukset</translation>
     </message>
     <message>
         <source>GR7 Cadence Multiplier:</source>
-        <translation type="unfinished"></translation>
+        <translation>GR7:n kadenssikerroin:</translation>
     </message>
     <message>
         <source>Echelon Bike Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Echelon-pyörän asetukset</translation>
     </message>
     <message>
         <source>Watt Profile:</source>
-        <translation type="unfinished"></translation>
+        <translation>Tehoprofiili:</translation>
     </message>
     <message>
         <source>Resistance Gain:</source>
-        <translation type="unfinished"></translation>
+        <translation>Vastuskerroin:</translation>
     </message>
     <message>
         <source>Resistance Offset:</source>
-        <translation type="unfinished"></translation>
+        <translation>Vastuksen korjaus:</translation>
     </message>
     <message>
         <source>Change gears using knob (Experimental)</source>
-        <translation type="unfinished"></translation>
+        <translation>Vaihda vaihdetta säätimellä (kokeellinen)</translation>
     </message>
     <message>
         <source>Inspire Bike Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Inspire-pyörän asetukset</translation>
     </message>
     <message>
         <source>Advanced Formula (15/3/2021)</source>
-        <translation type="unfinished"></translation>
+        <translation>Edistynyt kaava (15/3/2021)</translation>
     </message>
     <message>
         <source>Advanced Formula (14/7/2021)</source>
-        <translation type="unfinished"></translation>
+        <translation>Edistynyt kaava (14/7/2021)</translation>
     </message>
     <message>
         <source>Renpho Bike Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Renpho-pyörän asetukset</translation>
     </message>
     <message>
         <source>New Peloton Formula (11/02/2022)</source>
-        <translation type="unfinished"></translation>
+        <translation>Uusi Peloton-kaava (11/02/2022)</translation>
     </message>
     <message>
         <source>Use 0.5 resistance lvls</source>
-        <translation type="unfinished"></translation>
+        <translation>Vastusaskel 0.5</translation>
     </message>
     <message>
         <source>Hammer Racer Bike Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Hammer Racer -pyörän asetukset</translation>
     </message>
     <message>
         <source>Enable support</source>
-        <translation type="unfinished"></translation>
+        <translation>Ota tuki käyttöön</translation>
     </message>
     <message>
         <source>Saris/Cycleops Hammer trainer Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Saris/Cycleops Hammer -älytrainerin asetukset</translation>
     </message>
     <message>
         <source>CardioFIT Bike Options</source>
-        <translation type="unfinished"></translation>
+        <translation>CardioFIT-pyörän asetukset</translation>
     </message>
     <message>
         <source>Yesoul Bike Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Yesoul-pyörän asetukset</translation>
     </message>
     <message>
         <source>Yesoul New Peloton Formula</source>
-        <translation type="unfinished"></translation>
+        <translation>Yesoul: uusi Peloton-kaava</translation>
     </message>
     <message>
         <source>Snode Bike Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Snode-pyörän asetukset</translation>
     </message>
     <message>
         <source>Skandika Bike Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Skandika-pyörän asetukset</translation>
     </message>
     <message>
         <source>Skandika X-2000 Protocol</source>
-        <translation type="unfinished"></translation>
+        <translation>Skandika X-2000 -protokolla</translation>
     </message>
     <message>
         <source>Enable this for Skandika X-2000 bikes. Disable for other Skandika models (e.g., HT211212095)</source>
-        <translation type="unfinished"></translation>
+        <translation>Ota käyttöön Skandika X-2000 -pyörille. Poista käytöstä muilla Skandika-malleilla (esim. HT211212095)</translation>
     </message>
     <message>
         <source>Fitplus Bike Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Fitplus-pyörän asetukset</translation>
     </message>
     <message>
         <source>Fit Plus Bike</source>
-        <translation type="unfinished"></translation>
+        <translation>Fit Plus -pyörä</translation>
     </message>
     <message>
         <source>Virtufit Etappe 2.0 Bike</source>
-        <translation type="unfinished"></translation>
+        <translation>Virtufit Etappe 2.0 -pyörä</translation>
     </message>
     <message>
         <source>Sportstech SX600 bike</source>
-        <translation type="unfinished"></translation>
+        <translation>Sportstech SX600 -pyörä</translation>
     </message>
     <message>
         <source>Sportstech ESX500 bike</source>
-        <translation type="unfinished"></translation>
+        <translation>Sportstech ESX500 -pyörä</translation>
     </message>
     <message>
         <source>LifeSpan Bike Options</source>
-        <translation type="unfinished"></translation>
+        <translation>LifeSpan-pyörän asetukset</translation>
     </message>
     <message>
         <source>Flywheel Bike Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Flywheel-pyörän asetukset</translation>
     </message>
     <message>
         <source>Samples Filter:</source>
-        <translation type="unfinished"></translation>
+        <translation>Nollamittausten suodatin:</translation>
     </message>
     <message>
         <source>Domyos Bike Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Domyos-pyörän asetukset</translation>
     </message>
     <message>
         <source>Cadence Filter:</source>
-        <translation type="unfinished"></translation>
+        <translation>Kadenssisuodatin:</translation>
     </message>
     <message>
         <source>Ignore FTMS</source>
-        <translation type="unfinished"></translation>
+        <translation>Ohita FTMS</translation>
     </message>
     <message>
         <source>Fix Calories/Km to Console</source>
         <extracomment>Domyos bike switch: QZ sends its own calories and distance values to the bike console display.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>QZ:n kalorit ja km konsoliin</translation>
     </message>
     <message>
         <source>Bike 500 wattage profile</source>
-        <translation type="unfinished"></translation>
+        <translation>Bike 500 -tehoprofiili</translation>
     </message>
     <message>
         <source>Bike 500 wattage profile v2</source>
-        <translation type="unfinished"></translation>
+        <translation>Bike 500 -tehoprofiili v2</translation>
     </message>
     <message>
         <source>Tacx Neo Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Tacx Neo -asetukset</translation>
     </message>
     <message>
         <source>Peloton Configuration</source>
-        <translation type="unfinished"></translation>
+        <translation>Peloton-määritys</translation>
     </message>
     <message>
         <source>Disable Negative Inclination due to gear</source>
-        <translation type="unfinished"></translation>
+        <translation>Ei vaihteiden aiheuttamaa negatiivista kaltevuutta</translation>
     </message>
     <message>
         <source>Enabling this QZ will ignore changing gears if the value is too low for this trainer. Default: disabled.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kun asetus on käytössä, QZ ei huomioi vaihteenvaihtoja, jos arvo on liian pieni tälle trainerille. Oletus: pois.</translation>
     </message>
     <message>
         <source>Proform/Norditrack Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Proform/Nordictrack-asetukset</translation>
     </message>
     <message>
         <source>Wheel Ratio:</source>
-        <translation type="unfinished"></translation>
+        <translation>Pyörän välityssuhde:</translation>
     </message>
     <message>
         <source>Specific Model:</source>
-        <translation type="unfinished"></translation>
+        <translation>Malli:</translation>
     </message>
     <message>
         <source>TDF CBC Jonseed watt table</source>
-        <translation type="unfinished"></translation>
+        <translation>TDF CBC Jonseed -tehotaulukko</translation>
     </message>
     <message>
         <source>TDF1 IP:</source>
-        <translation type="unfinished"></translation>
+        <translation>TDF1:n IP-osoite:</translation>
     </message>
     <message>
         <source>TDF4 IP:</source>
-        <translation type="unfinished"></translation>
+        <translation>TDF4:n IP-osoite:</translation>
     </message>
     <message>
         <source>TDF Companion IP:</source>
-        <translation type="unfinished"></translation>
+        <translation>TDF Companionin IP-osoite:</translation>
     </message>
     <message>
         <source>ADB Remote</source>
-        <translation type="unfinished"></translation>
+        <translation>ADB-etäyhteys</translation>
     </message>
     <message>
         <source>Use Resistance instead of Inc.</source>
-        <translation type="unfinished"></translation>
+        <translation>Vastus kaltevuuden sijaan</translation>
     </message>
     <message>
         <source>Computrainer Bike Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Computrainer-pyörän asetukset</translation>
     </message>
     <message>
         <source>Serial Port:</source>
-        <translation type="unfinished"></translation>
+        <translation>Sarjaportti:</translation>
     </message>
     <message>
         <source>Kettler USB Bike Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Kettler USB -pyörän asetukset</translation>
     </message>
     <message>
         <source>M3i Bike Options</source>
-        <translation type="unfinished"></translation>
+        <translation>M3i-pyörän asetukset</translation>
     </message>
     <message>
         <source>Use QT search on Android / iOS</source>
-        <translation type="unfinished"></translation>
+        <translation>Käytä Qt-hakua Androidissa / iOS:ssä</translation>
     </message>
     <message>
         <source>Bike ID:</source>
-        <translation type="unfinished"></translation>
+        <translation>Pyörän tunnus:</translation>
     </message>
     <message>
         <source>Speed Buffer Size:</source>
-        <translation type="unfinished"></translation>
+        <translation>Nopeuden tasoitus (mittauksia):</translation>
     </message>
     <message>
         <source>Use KCal from the Bike</source>
-        <translation type="unfinished"></translation>
+        <translation>Käytä pyörän kalorilukemaa</translation>
     </message>
     <message>
         <source>Sole Bike Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Sole-pyörän asetukset</translation>
     </message>
     <message>
         <source>Miles unit from the device</source>
-        <translation type="unfinished"></translation>
+        <translation>Laite lähettää maileja</translation>
     </message>
     <message>
         <source>Technogym Bike Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Technogym-pyörän asetukset</translation>
     </message>
     <message>
         <source>Technogym Bike (BIKE 1, BIKE 2, etc)</source>
-        <translation type="unfinished"></translation>
+        <translation>Technogym-pyörä (BIKE 1, BIKE 2 jne.)</translation>
     </message>
     <message>
         <source>Group Cycle</source>
-        <translation type="unfinished"></translation>
+        <translation>Group Cycle</translation>
     </message>
     <message>
         <source>ANT+ Bike Device Number (0=Auto):</source>
-        <translation type="unfinished"></translation>
+        <translation>Pyörän ANT+-laitenumero (0=Auto):</translation>
     </message>
     <message>
         <source>Toputure Bikes</source>
-        <translation type="unfinished"></translation>
+        <translation>Toputure-pyörät</translation>
     </message>
     <message>
         <source>Enable the special SPORT01 instant power formula only for the Toputure TEB1 bike. Leave disabled to use the standard FTMS instant power reported by the device.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ottaa käyttöön erityisen SPORT01-kaavan hetkelliselle teholle vain Toputure TEB1 -pyörässä. Jätä pois käytöstä, jos haluat käyttää laitteen ilmoittamaa tavallista hetkellistä FTMS-tehoa.</translation>
     </message>
     <message>
         <source>Ant+ Options (only for some Android)</source>
-        <translation type="unfinished"></translation>
+        <translation>ANT+-asetukset (vain joissakin Android-laitteissa)</translation>
     </message>
     <message>
         <source>Set 100mm as wheel circumference in settings of ant+ speed sensor</source>
-        <translation type="unfinished"></translation>
+        <translation>Aseta ANT+-nopeusanturin asetuksiin pyörän ympärysmitaksi 100&#xa0;mm</translation>
     </message>
     <message>
         <source>Ant+ Cadence</source>
-        <translation type="unfinished"></translation>
+        <translation>ANT+-kadenssi</translation>
     </message>
     <message>
         <source>Turn this on if you need to use ANT+ along with Bluetooth. Power is also sent.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ota käyttöön, jos tarvitset ANT+:aa Bluetoothin rinnalla. Myös teho lähetetään.</translation>
     </message>
     <message>
         <source>ANT+ Speed Offset</source>
-        <translation type="unfinished"></translation>
+        <translation>ANT+-nopeuden korjaus</translation>
     </message>
     <message>
         <source>You can increase/decrease your speed sent over ANT+. The number you enter as an Offset adds that amount to your speed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Voit suurentaa tai pienentää ANT+:n kautta lähetettävää nopeutta. Korjaukseksi syöttämäsi luku lisätään nopeuteesi.</translation>
     </message>
     <message>
         <source>ANT+ Speed Gain:</source>
-        <translation type="unfinished"></translation>
+        <translation>ANT+-nopeuskerroin:</translation>
     </message>
     <message>
         <source>You can increase/decrease your speed output sent over ANT+. For example, to use a rower to cycle in Zwift, you could double your speed output to better match your cycling speed. The number you enter is a multiplier applied to your actual speed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Voit suurentaa tai pienentää ANT+:n kautta lähetettävää nopeutta. Jos esimerkiksi ajat Zwiftissä soutulaitteella, voit kaksinkertaistaa nopeuden, jotta se vastaa paremmin pyöräilynopeutta. Syöttämäsi luku on kerroin, jolla todellinen nopeutesi kerrotaan.</translation>
     </message>
     <message>
         <source>Ant+ Heart</source>
-        <translation type="unfinished"></translation>
+        <translation>ANT+-syke</translation>
     </message>
     <message>
         <source>ANT+ Heart Device Number (0=Auto):</source>
-        <translation type="unfinished"></translation>
+        <translation>ANT+-sykemittarin laitenumero (0=Auto):</translation>
     </message>
     <message>
         <source>This setting enables receiving the heart rate from an external HRM over ANT+ instead of from QZ.</source>
-        <translation type="unfinished"></translation>
+        <translation>Asetus ottaa sykkeen vastaan ulkoisesta sykemittarista ANT+:n kautta QZ:n sijaan.</translation>
     </message>
     <message>
         <source>Ant+ Bike</source>
-        <translation type="unfinished"></translation>
+        <translation>ANT+-pyörä</translation>
     </message>
     <message>
         <source>Use this to connect to your bike using ANT+ instead of Bluetooth. Default: Disabled</source>
-        <translation type="unfinished"></translation>
+        <translation>Yhdistä pyörään ANT+:n kautta Bluetoothin sijaan. Oletus: pois</translation>
     </message>
     <message>
         <source>Tiles Options</source>
@@ -6338,59 +6391,59 @@ Jos valitset Ei, QZ ottaa käyttöön asetuksen Without Wheel Diameter Protocol 
     </message>
     <message>
         <source>General UI Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Käyttöliittymän yleiset asetukset</translation>
     </message>
     <message>
         <source>Top Bar Enabled</source>
-        <translation type="unfinished"></translation>
+        <translation>Yläpalkki käytössä</translation>
     </message>
     <message>
         <source>Floating Window Type:</source>
-        <translation type="unfinished"></translation>
+        <translation>Kelluvan ikkunan tyyppi:</translation>
     </message>
     <message>
         <source>Choose the floating window layout type. Classic uses the standard floating.htm file, while Horizontal uses the hfloating.htm file for horizontal layout.</source>
-        <translation type="unfinished"></translation>
+        <translation>Valitse kelluvan ikkunan asettelu. Klassinen käyttää tavallista floating.htm-tiedostoa, Vaakasuora käyttää vaakasuuntaista asettelua varten hfloating.htm-tiedostoa.</translation>
     </message>
     <message>
         <source>Allows continuous display of the Start/Pause and Stop buttons across the top of the screen during your workouts. Default is on.</source>
-        <translation type="unfinished"></translation>
+        <translation>Näyttää Aloita/Tauko- ja Pysäytä-painikkeet jatkuvasti näytön yläreunassa harjoituksen aikana. Oletus: päällä.</translation>
     </message>
     <message>
         <source>Floating Window Width:</source>
-        <translation type="unfinished"></translation>
+        <translation>Kelluvan ikkunan leveys:</translation>
     </message>
     <message>
         <source>Floating Window Height:</source>
-        <translation type="unfinished"></translation>
+        <translation>Kelluvan ikkunan korkeus:</translation>
     </message>
     <message>
         <source>Floating Window % Transparency:</source>
-        <translation type="unfinished"></translation>
+        <translation>Kelluvan ikkunan läpinäkyvyys (%):</translation>
     </message>
     <message>
         <source>Android Only: transparency percentage of the floating window.</source>
-        <translation type="unfinished"></translation>
+        <translation>Vain Android: kelluvan ikkunan läpinäkyvyys prosentteina.</translation>
     </message>
     <message>
         <source>Floating Window Startup</source>
-        <translation type="unfinished"></translation>
+        <translation>Kelluva ikkuna käynnistettäessä</translation>
     </message>
     <message>
         <source>Android Only: if enabled the floating window will start as soon as the fitness devices is connected.</source>
-        <translation type="unfinished"></translation>
+        <translation>Vain Android: kun asetus on käytössä, kelluva ikkuna avautuu heti, kun kuntolaite on yhdistetty.</translation>
     </message>
     <message>
         <source>Open Floating on a Browser</source>
-        <translation type="unfinished"></translation>
+        <translation>Avaa kelluva ikkuna selaimessa</translation>
     </message>
     <message>
         <source>Chart Display Mode:</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaavioiden näyttötila:</translation>
     </message>
     <message>
         <source>Choose which charts to display in the footer: both heart rate and power charts, only heart rate chart, or only power chart.</source>
-        <translation type="unfinished"></translation>
+        <translation>Valitse, mitkä kaaviot näytetään alareunassa: syke- ja tehokaavio, vain sykekaavio tai vain tehokaavio.</translation>
     </message>
     <message>
         <source>Heart Rate Distribution</source>
@@ -6406,15 +6459,15 @@ Jos valitset Ei, QZ ottaa käyttöön asetuksen Without Wheel Diameter Protocol 
     </message>
     <message>
         <source>iOS Live Activity Left Metric:</source>
-        <translation type="unfinished"></translation>
+        <translation>iOS:n Live-toiminnon vasen mittari:</translation>
     </message>
     <message>
         <source>iOS Live Activity Right Metric:</source>
-        <translation type="unfinished"></translation>
+        <translation>iOS:n Live-toiminnon oikea mittari:</translation>
     </message>
     <message>
         <source>iOS only: choose which two metrics are shown in the compact Dynamic Island bar for Live Activities. Default is Heart Rate on the left and Watt on the right.</source>
-        <translation type="unfinished"></translation>
+        <translation>Vain iOS: valitse, mitkä kaksi mittaria näytetään Live-toimintojen kompaktissa Dynamic Island -palkissa. Oletus: syke vasemmalla ja teho oikealla.</translation>
     </message>
     <message>
         <source>Android Live Update Metric:</source>
@@ -6422,697 +6475,698 @@ Jos valitset Ei, QZ ottaa käyttöön asetuksen Without Wheel Diameter Protocol 
     </message>
     <message>
         <source>Android 16 and newer: the metric shown in the status bar chip of the QZ notification during a workout. Without a value (for example no heart rate sensor) the chip shows the workout time. Default is Heart Rate.</source>
-        <translation>Android 16 ja uudemmat: mittari, joka näkyy QZ-ilmoituksen sirussa tilapalkissa harjoituksen aikana. Ilman arvoa (esimerkiksi ilman sykeanturia) siru näyttää harjoitusajan. Oletus on syke.</translation>
+        <translation>Android 16 ja uudemmat: mittari, joka näkyy QZ-ilmoituksen sirussa tilapalkissa harjoituksen aikana. Ilman arvoa (esimerkiksi ilman sykesensoria) siru näyttää harjoitusajan. Oletus: syke.</translation>
     </message>
     <message>
         <source>UI Themes</source>
-        <translation type="unfinished"></translation>
+        <translation>Käyttöliittymän teemat</translation>
     </message>
     <message>
         <source>Tiles Icons</source>
-        <translation type="unfinished"></translation>
+        <translation>Ruutujen kuvakkeet</translation>
     </message>
     <message>
         <source>Background Color:</source>
-        <translation type="unfinished"></translation>
+        <translation>Taustaväri:</translation>
     </message>
     <message>
         <source>Please choose a color</source>
-        <translation type="unfinished"></translation>
+        <translation>Valitse väri</translation>
     </message>
     <message>
         <source>Tiles Background Color:</source>
-        <translation type="unfinished"></translation>
+        <translation>Ruutujen taustaväri:</translation>
     </message>
     <message>
         <source>Tiles Shadow</source>
-        <translation type="unfinished"></translation>
+        <translation>Ruutujen varjo</translation>
     </message>
     <message>
         <source>Tiles Shadow Color:</source>
-        <translation type="unfinished"></translation>
+        <translation>Ruutujen varjon väri:</translation>
     </message>
     <message>
         <source>Statusbar Background Color:</source>
-        <translation type="unfinished"></translation>
+        <translation>Tilarivin taustaväri:</translation>
     </message>
     <message>
         <source>2nd line tile text size:</source>
-        <translation type="unfinished"></translation>
+        <translation>Ruudun 2. rivin tekstikoko:</translation>
     </message>
     <message>
         <source>Peloton Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Peloton-asetukset</translation>
     </message>
     <message>
         <source>Difficulty:</source>
-        <translation type="unfinished"></translation>
+        <translation>Vaikeustaso:</translation>
     </message>
     <message>
         <source>Typically, Peloton coaches call out a range for target incline, resistance and/or speed. Use this setting to choose the difficulty of the target QZ communicates. Difficulty level can be set to lower, upper or average. Click OK.</source>
-        <translation type="unfinished"></translation>
+        <translation>Pelotonin ohjaajat ilmoittavat yleensä tavoitekaltevuudelle, -vastukselle ja/tai -nopeudelle vaihteluvälin. Tällä asetuksella valitset, kuinka vaativan tavoitteen QZ välittää. Vaikeustasoksi voi valita alarajan, ylärajan tai keskiarvon. Napauta OK.</translation>
     </message>
     <message>
         <source>Treadmill Level:</source>
-        <translation type="unfinished"></translation>
+        <translation>Juoksumaton taso:</translation>
     </message>
     <message>
         <source>Difficulty level for Peloton treadmill classes. 1 is easy 10 is hard.</source>
-        <translation type="unfinished"></translation>
+        <translation>Pelotonin juoksumattotuntien vaikeustaso. 1 on helppo, 10 on vaikea.</translation>
     </message>
     <message>
         <source>Treadmill Walk Level:</source>
-        <translation type="unfinished"></translation>
+        <translation>Juoksumaton kävelytaso:</translation>
     </message>
     <message>
         <source>Difficulty level for Peloton treadmill walking classes. 1 is easy 10 is hard.</source>
-        <translation type="unfinished"></translation>
+        <translation>Pelotonin juoksumaton kävelytuntien vaikeustaso. 1 on helppo, 10 on vaikea.</translation>
     </message>
     <message>
         <source>Walking Min Speed:</source>
-        <translation type="unfinished"></translation>
+        <translation>Kävelyn miniminopeus:</translation>
     </message>
     <message>
         <source>Minimum speed for Peloton walking sessions. Set to 0 to disable. Applied to all speed targets in walking workouts.</source>
-        <translation type="unfinished"></translation>
+        <translation>Pelotonin kävelyharjoitusten miniminopeus. Poista käytöstä asettamalla 0. Koskee kaikkia kävelyharjoitusten tavoitenopeuksia.</translation>
     </message>
     <message>
         <source>Running Min Speed:</source>
-        <translation type="unfinished"></translation>
+        <translation>Juoksun miniminopeus:</translation>
     </message>
     <message>
         <source>Minimum speed for Peloton running sessions. Set to 0 to disable. Applied to all speed targets in running workouts.</source>
-        <translation type="unfinished"></translation>
+        <translation>Pelotonin juoksuharjoitusten miniminopeus. Poista käytöstä asettamalla 0. Koskee kaikkia juoksuharjoitusten tavoitenopeuksia.</translation>
     </message>
     <message>
         <source>Rower Level:</source>
-        <translation type="unfinished"></translation>
+        <translation>Soutulaitteen taso:</translation>
     </message>
     <message>
         <source>Difficulty level for Peloton rower classes. 1 is easy 10 is hard.</source>
-        <translation type="unfinished"></translation>
+        <translation>Pelotonin soutulaitetuntien vaikeustaso. 1 on helppo, 10 on vaikea.</translation>
     </message>
     <message>
         <source>PZP Username:</source>
-        <translation type="unfinished"></translation>
+        <translation>PZP-käyttäjänimi:</translation>
     </message>
     <message>
         <source>As of 4/1/2022, this feature is broken due to a Power Zone Pack (PZP) website change. Leave (or change back to) the default of “username” (without quotation marks, all lowercase and all one word) until further notice.</source>
-        <translation type="unfinished"></translation>
+        <translation>1.4.2022 alkaen tämä toiminto ei toimi Power Zone Pack (PZP) -sivuston muutoksen vuoksi. Jätä toistaiseksi oletusarvo ”username” (tai palauta se): ilman lainausmerkkejä, pienin kirjaimin ja yhteen kirjoitettuna.</translation>
     </message>
     <message>
         <source>PZP Password:</source>
-        <translation type="unfinished"></translation>
+        <translation>PZP-salasana:</translation>
     </message>
     <message>
         <source>As of 4/1/2022, this feature is broken due to a Power Zone Pack (PZP) website change. Leave this setting blank until further notice.</source>
-        <translation type="unfinished"></translation>
+        <translation>1.4.2022 alkaen tämä toiminto ei toimi Power Zone Pack (PZP) -sivuston muutoksen vuoksi. Jätä tämä asetus toistaiseksi tyhjäksi.</translation>
     </message>
     <message>
         <source>Conversion Gain:</source>
-        <translation type="unfinished"></translation>
+        <translation>Muunnoskerroin:</translation>
     </message>
     <message>
         <source>Conversion gain is a multiplier. Use this setting to align the Peloton resistance calculated by QZ with the relative effort required by your bike. In most cases the default values will be correct.</source>
-        <translation type="unfinished"></translation>
+        <translation>Muunnoskerroin on kerroin, jolla laskettu vastus kerrotaan. Tällä asetuksella sovitat QZ:n laskeman Peloton-vastuksen pyöräsi vaatimaan suhteelliseen ponnistukseen. Useimmiten oletusarvot ovat oikeat.</translation>
     </message>
     <message>
         <source>Conversion Offset:</source>
-        <translation type="unfinished"></translation>
+        <translation>Muunnoksen korjaus:</translation>
     </message>
     <message>
         <source>Increases the resistance that QZ displays in the Peloton Resistance tile. If QZ’s calculated conversion from your bike’s resistance scale to Peloton’s seems too low, the number you enter here will be added to the calculated resistance without increasing your effort or actual resistance. (Example: If QZ displays Peloton resistance of 30 and you enter 5, QZ will display 35.)</source>
-        <translation type="unfinished"></translation>
+        <translation>Suurentaa vastusta, jonka QZ näyttää Peloton-vastuksen ruudussa. Jos QZ:n laskema muunnos pyöräsi vastusasteikolta Pelotonin asteikolle tuntuu liian pieneltä, tähän syöttämäsi luku lisätään laskettuun vastukseen lisäämättä ponnistustasi tai todellista vastusta. (Esimerkki: jos QZ näyttää Peloton-vastukseksi 30 ja syötät 5, QZ näyttää 35.)</translation>
     </message>
     <message>
         <source>Cycling/Running Sensor (Peloton compatibility)</source>
-        <translation type="unfinished"></translation>
+        <translation>Pyöräily-/juoksuanturi (Peloton-yhteensopivuus)</translation>
     </message>
     <message>
         <source>Turn this on compatibility to Peloton over Bluetooth. Default is off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ottaa käyttöön Peloton-yhteensopivuuden Bluetoothin kautta. Oletus: pois.</translation>
     </message>
     <message>
         <source>Auto Start (with intro)</source>
-        <translation type="unfinished"></translation>
+        <translation>Automaattinen aloitus (introineen)</translation>
     </message>
     <message>
         <source>Turn this on to start a workout automatically when you start a workout on Peloton (waiting the intro). Default is off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ota käyttöön, jos haluat harjoituksen alkavan automaattisesti, kun aloitat harjoituksen Pelotonissa (intron jälkeen). Oletus: pois.</translation>
     </message>
     <message>
         <source>Auto Start (without intro)</source>
-        <translation type="unfinished"></translation>
+        <translation>Automaattinen aloitus (ilman introa)</translation>
     </message>
     <message>
         <source>Turn this on to start a workout automatically when you start a workout on Peloton (skipping the intro). Default is off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ota käyttöön, jos haluat harjoituksen alkavan automaattisesti, kun aloitat harjoituksen Pelotonissa (intro ohitetaan). Oletus: pois.</translation>
     </message>
     <message>
         <source>Override HR Metric:</source>
-        <translation type="unfinished"></translation>
+        <translation>Lähetä sykkeen sijaan:</translation>
     </message>
     <message>
         <source>By default, QZ communicates heart rate to Peloton. Use this setting to change the metric that appears on the Peloton screen.</source>
-        <translation type="unfinished"></translation>
+        <translation>Oletuksena QZ välittää Pelotoniin sykkeen. Tällä asetuksella voit vaihtaa Pelotonin näytöllä näkyvän mittarin.</translation>
     </message>
     <message>
         <source>Date on Strava:</source>
-        <translation type="unfinished"></translation>
+        <translation>Päivämäärä Stravassa:</translation>
     </message>
     <message>
         <source>Allows you to choose whether you would like the Peloton class air date to display before or after the class title on Strava.</source>
-        <translation type="unfinished"></translation>
+        <translation>Valitse, näytetäänkö Stravassa Peloton-tunnin lähetyspäivä ennen tunnin nimeä vai sen jälkeen.</translation>
     </message>
     <message>
         <source>Date Format:</source>
-        <translation type="unfinished"></translation>
+        <translation>Päivämäärän muoto:</translation>
     </message>
     <message>
         <source>Activity Link in Strava</source>
-        <translation type="unfinished"></translation>
+        <translation>Tunnin linkki Stravaan</translation>
     </message>
     <message>
         <source>Turn this on if you want QZ to capture a link to the Peloton class and display it in Strava.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ota käyttöön, jos haluat QZ:n tallentavan linkin Peloton-tuntiin ja näyttävän sen Stravassa.</translation>
     </message>
     <message>
         <source>Spinups Autoresistance</source>
-        <translation type="unfinished"></translation>
+        <translation>Automaattinen vastus Spin-Upsissa</translation>
     </message>
     <message>
         <source>By default, QZ treats Spin-UPS in Power Zone rides as an increasing ramp to warm you up. You can disable this, to leave the resistance up to you.</source>
-        <translation type="unfinished"></translation>
+        <translation>Oletuksena QZ käsittelee Power Zone -ajojen Spin-Ups-osuudet nousevana kuormana lämmittelyä varten. Voit poistaa tämän käytöstä ja säätää vastusta itse.</translation>
     </message>
     <message>
         <source>Peloton Auto Sync (Experimental)</source>
-        <translation type="unfinished"></translation>
+        <translation>Pelotonin automaattinen synkronointi (kokeellinen)</translation>
     </message>
     <message>
         <source>Only for Android where QZ is running on the same Peloton device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Peloton workout screen and will adjust the Peloton offset in order to stay in sync in realtime with your Peloton workout. A popup about screen recording will appear in order to notify this.</source>
-        <translation type="unfinished"></translation>
+        <translation>Vain Androidissa, kun QZ on käynnissä samassa Peloton-laitteessa. Asetus ottaa käyttöön QZ:n tekoälyn (AI), joka lukee Pelotonin harjoitusnäyttöä ja säätää Pelotonin aikasiirtoa, jotta pysyt reaaliajassa tahdissa Peloton-harjoituksesi kanssa. Tästä ilmoitetaan näytön tallennusta koskevalla ponnahdusikkunalla.</translation>
     </message>
     <message>
         <source>Peloton Auto Sync Companion (Exp.)</source>
-        <translation type="unfinished"></translation>
+        <translation>Pelotonin autom. synkronointi, Companion (kokeellinen)</translation>
     </message>
     <message>
         <source>This setting enables the AI (Artificial Intelligence) on the QZ Companion AI app that will read the Peloton workout screen and will adjust the Peloton offset in order to stay in sync in realtime with your Peloton workout.</source>
-        <translation type="unfinished"></translation>
+        <translation>Asetus ottaa käyttöön QZ Companion AI -sovelluksen tekoälyn (AI), joka lukee Pelotonin harjoitusnäyttöä ja säätää Pelotonin aikasiirtoa, jotta pysyt reaaliajassa tahdissa Peloton-harjoituksesi kanssa.</translation>
     </message>
     <message>
         <source>Zwift Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Zwift-asetukset</translation>
     </message>
     <message>
         <source>Username:</source>
-        <translation type="unfinished"></translation>
+        <translation>Käyttäjänimi:</translation>
     </message>
     <message>
         <source>Enter the email address you use to login to Zwift. Ensure there are no spaces before or after your email. Click OK.</source>
-        <translation type="unfinished"></translation>
+        <translation>Syötä sähköpostiosoite, jolla kirjaudut Zwiftiin. Varmista, ettei osoitteen edessä tai perässä ole välilyöntejä. Napauta OK.</translation>
     </message>
     <message>
         <source>Password:</source>
-        <translation type="unfinished"></translation>
+        <translation>Salasana:</translation>
     </message>
     <message>
         <source>Enter the password you use to login to Zwift. Click OK.</source>
-        <translation type="unfinished"></translation>
+        <translation>Syötä salasana, jolla kirjaudut Zwiftiin. Napauta OK.</translation>
     </message>
     <message>
         <source>Zwift Play &amp; Click Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Zwift Playn ja Clickin asetukset</translation>
     </message>
     <message>
         <source>Would you like to disable Zwift Play and Zwift Click settings? Having them enabled together with &apos;Get gears from Zwift&apos; may cause conflicts.</source>
-        <translation type="unfinished"></translation>
+        <translation>Haluatko poistaa Zwift Play- ja Zwift Click -asetukset käytöstä? Jos ne ovat käytössä yhtä aikaa asetuksen ”Hae vaihteet Zwiftistä” kanssa, voi syntyä ristiriitoja.</translation>
     </message>
     <message>
         <source>Get Gears from Zwift</source>
-        <translation type="unfinished"></translation>
+        <translation>Hae vaihteet Zwiftistä</translation>
     </message>
     <message>
         <source>This setting bring virtual gearing from zwift to all the bikes directly from the Zwift interface. You have to configure Zwift: Wahoo virtual device from QZ as for power and cadence, and your QZ device as resistance. MUST be disabled for Mywhoosh app. Default: disabled.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tämä asetus tuo Zwiftin virtuaalivaihteet kaikkiin pyöriin suoraan Zwiftin käyttöliittymästä. Zwift on määritettävä näin: QZ:n virtuaalinen Wahoo-laite teho- ja kadenssilähteeksi ja QZ-laitteesi vastuslaitteeksi. Asetuksen PITÄÄ olla pois käytöstä MyWhoosh-sovelluksen kanssa. Oletus: pois.</translation>
     </message>
     <message>
         <source>Align Gear Value on Both Zwift and QZ</source>
-        <translation type="unfinished"></translation>
+        <translation>Sama vaihdearvo Zwiftissä ja QZ:ssa</translation>
     </message>
     <message>
         <source>By default QZ is showing the actual gears from the bike. Enabling this, QZ will show the same gears that you see on Zwift. This doesn&apos;t affect the real gear value one the bike. Default: disabled.</source>
-        <translation type="unfinished"></translation>
+        <translation>Oletuksena QZ näyttää pyörän todelliset vaihteet. Kun tämä on käytössä, QZ näyttää samat vaihteet kuin Zwiftissä. Tämä ei vaikuta pyörän todelliseen vaihdearvoon. Oletus: pois.</translation>
     </message>
     <message>
         <source>Poll Time:</source>
-        <translation type="unfinished"></translation>
+        <translation>Päivitysväli:</translation>
     </message>
     <message>
         <source>Define the number of delay seconds between each inclination change from Zwift. This value can&apos;t be less than 5. Default: 5</source>
-        <translation type="unfinished"></translation>
+        <translation>Määritä viive sekunteina Zwiftistä tulevien kaltevuusmuutosten välillä. Arvo ei voi olla pienempi kuin 5. Oletus: 5</translation>
     </message>
     <message>
         <source>Zwift Treadmill Auto Inclination</source>
-        <translation type="unfinished"></translation>
+        <translation>Zwift: juoksumaton automaattinen kaltevuus</translation>
     </message>
     <message>
         <source>Only for Android and iOS: QZ will read the inclination in real time from the Zwift app and will adjust the inclination on your treadmill. It doesn&apos;t work on workout</source>
-        <translation type="unfinished"></translation>
+        <translation>Vain Android ja iOS: QZ lukee kaltevuuden reaaliajassa Zwift-sovelluksesta ja säätää juoksumattosi kaltevuutta. Ei toimi Zwiftin strukturoiduissa harjoituksissa</translation>
     </message>
     <message>
         <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
-        <translation type="unfinished"></translation>
+        <translation>Vain PC:llä, kun QZ on käynnissä samassa laitteessa kuin Zwift. Asetus ottaa käyttöön QZ:n tekoälyn (AI), joka lukee kaltevuuden Zwift-sovelluksesta ja säätää juoksumattosi kaltevuutta. Tästä ilmoitetaan näytön tallennusta koskevalla ponnahdusikkunalla.</translation>
     </message>
     <message>
         <source>Zwift Treadmill Climb Portal</source>
-        <translation type="unfinished"></translation>
+        <translation>Zwift: juoksumaton Climb Portal</translation>
     </message>
     <message>
         <source>Zwift Treadmill Auto Workout</source>
-        <translation type="unfinished"></translation>
+        <translation>Zwift: juoksumaton automaattinen harjoitus</translation>
     </message>
     <message>
         <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination and speed from the Zwift app during a workout and will adjust the inclination and the speed on your treadmill. A popup about screen recording will appear in order to notify this.</source>
-        <translation type="unfinished"></translation>
+        <translation>Vain PC:llä, kun QZ on käynnissä samassa laitteessa kuin Zwift. Asetus ottaa käyttöön QZ:n tekoälyn (AI), joka lukee harjoituksen aikana kaltevuuden ja nopeuden Zwift-sovelluksesta ja säätää juoksumattosi kaltevuutta ja nopeutta. Tästä ilmoitetaan näytön tallennusta koskevalla ponnahdusikkunalla.</translation>
     </message>
     <message>
         <source>Rouvy Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Rouvy-asetukset</translation>
     </message>
     <message>
         <source>Rouvy Compatibility</source>
-        <translation type="unfinished"></translation>
+        <translation>Rouvy-yhteensopivuus</translation>
     </message>
     <message>
         <source>Wifi Compatibility for Rouvy</source>
-        <translation type="unfinished"></translation>
+        <translation>Wi-Fi-yhteensopivuus Rouvylle</translation>
     </message>
     <message>
         <source>Garmin Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Garmin-asetukset</translation>
     </message>
     <message>
         <source>Garmin Bluetooth Sensor</source>
-        <translation type="unfinished"></translation>
+        <translation>Bluetooth-anturi Garminille</translation>
     </message>
     <message>
         <source>Lets your Garmin or another sports watch use QZ as a Bluetooth sensor: a foot pod with a treadmill, a power meter with a bike (on Android, also turn on Bike Power Sensor). The watch needs a Bluetooth pairing with the phone or tablet that runs QZ: if it does not find QZ, pair them once, then add the sensor on the watch and accept the pairing request. If Garmin Connect on the same phone is linked to the watch, force stop it two or three times while the watch is connecting; a separate phone or tablet without Garmin Connect is easier. While QZ works as a sensor for the watch, Zwift over Bluetooth sees it only as a foot pod or a power meter, not as a machine it can control.</source>
-        <translation type="unfinished"></translation>
+        <translation>Garmin-kello tai muu urheilukello voi käyttää QZ:aa Bluetooth-anturina: juoksumaton kanssa jalka-anturina, pyörän kanssa tehomittarina (Androidissa ota käyttöön myös ”Pyörän tehoanturi”). Kellolla on oltava Bluetooth-laitepari sen puhelimen tai tabletin kanssa, jossa QZ on käynnissä: jos kello ei löydä QZ:aa, muodosta laitepari kerran, lisää sitten anturi kellossa ja hyväksy laiteparipyyntö. Jos saman puhelimen Garmin Connect on yhdistetty kelloon, pakota se lopettamaan (Pakota lopetus) kaksi tai kolme kertaa, kun kello muodostaa yhteyttä; erillinen puhelin tai tabletti ilman Garmin Connectia on helpompi. Kun QZ toimii kellon anturina, Zwift näkee sen Bluetoothin kautta vain jalka-anturina tai tehomittarina, ei laitteena, jota se voi ohjata.</translation>
     </message>
     <message>
         <source>Enable Companion App</source>
-        <translation type="unfinished"></translation>
+        <translation>Ota Companion-sovellus käyttöön</translation>
     </message>
     <message>
         <source>You have to install the QZ Companion App on your Garmin Watch/Computer first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Asenna ensin QZ Companion -sovellus Garmin-kelloon tai -pyörätietokoneeseen.</translation>
     </message>
     <message>
         <source>Ant+ Bike Over Garmin Watch</source>
-        <translation type="unfinished"></translation>
+        <translation>ANT+-pyörä Garmin-kellon kautta</translation>
     </message>
     <message>
         <source>Use your garmin watch to get the ANT+ metrics from a bike</source>
-        <translation type="unfinished"></translation>
+        <translation>Hae pyörän ANT+-mittarit Garmin-kellon kautta</translation>
     </message>
     <message>
         <source>Enable Garmin Upload</source>
-        <translation type="unfinished"></translation>
+        <translation>Ota lähetys Garminiin käyttöön</translation>
     </message>
     <message>
         <source>Enable automatic upload of FIT files to Garmin Connect after workouts.</source>
-        <translation type="unfinished"></translation>
+        <translation>Lähettää FIT-tiedostot automaattisesti Garmin Connectiin harjoitusten jälkeen.</translation>
     </message>
     <message>
         <source>Fetch Garmin Workouts on Startup</source>
-        <translation type="unfinished"></translation>
+        <translation>Hae Garmin-harjoitukset käynnistyksessä</translation>
     </message>
     <message>
         <source>Enable automatic download of today&apos;s Garmin workout when QZ starts. Default: enabled.</source>
-        <translation type="unfinished"></translation>
+        <translation>Lataa automaattisesti päivän Garmin-harjoituksen, kun QZ käynnistyy. Oletus: päällä.</translation>
     </message>
     <message>
         <source>Garmin Email:</source>
-        <translation type="unfinished"></translation>
+        <translation>Garmin-sähköposti:</translation>
     </message>
     <message>
         <source>Test Garmin Login</source>
-        <translation type="unfinished"></translation>
+        <translation>Testaa Garmin-kirjautuminen</translation>
     </message>
     <message>
         <source>Garmin MFA Required</source>
-        <translation type="unfinished"></translation>
+        <translation>Garmin vaatii vahvistuskoodin</translation>
     </message>
     <message>
         <source>Garmin has sent a verification code to your email.
 Please enter it below:</source>
-        <translation type="unfinished"></translation>
+        <translation>Garmin lähetti vahvistuskoodin sähköpostiisi.
+Syötä se alle:</translation>
     </message>
     <message>
         <source>If you don&apos;t receive the code, please enable 2FA in your Garmin profile privacy settings.</source>
-        <translation type="unfinished"></translation>
+        <translation>Jos koodia ei tule, ota 2FA käyttöön Garmin-profiilisi tietosuoja-asetuksissa.</translation>
     </message>
     <message>
         <source>Enter MFA code</source>
-        <translation type="unfinished"></translation>
+        <translation>Syötä vahvistuskoodi</translation>
     </message>
     <message>
         <source>Cancel</source>
-        <translation type="unfinished">Peruuta</translation>
+        <translation>Peruuta</translation>
     </message>
     <message>
         <source>Submit</source>
-        <translation type="unfinished"></translation>
+        <translation>Lähetä</translation>
     </message>
     <message>
         <source>Enter your Garmin Connect credentials to enable automatic upload. Your password is stored locally and securely.</source>
-        <translation type="unfinished"></translation>
+        <translation>Syötä Garmin Connectin kirjautumistiedot, jotta automaattinen lähetys voidaan ottaa käyttöön. Salasana tallennetaan paikallisesti ja turvallisesti.</translation>
     </message>
     <message>
         <source>Use Garmin device in the FIT file</source>
-        <translation type="unfinished"></translation>
+        <translation>Käytä Garmin-laitetta FIT-tiedostossa</translation>
     </message>
     <message>
         <source>With this enabled, QZ will write the FIT file as a Garmin device so Garmin will consider this fit file for the training effect. Default: disabled.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kun tämä on käytössä, QZ kirjoittaa FIT-tiedoston Garmin-laitteena, jolloin Garmin huomioi tiedoston harjoitusvaikutuksen laskennassa. Oletus: pois.</translation>
     </message>
     <message>
         <source>Garmin device for FIT file</source>
-        <translation type="unfinished"></translation>
+        <translation>FIT-tiedoston Garmin-laite</translation>
     </message>
     <message>
         <source>Garmin device UNIT ID</source>
-        <translation type="unfinished"></translation>
+        <translation>Garmin-laitteen UNIT ID</translation>
     </message>
     <message>
         <source>IMPORTANT: You must set your real Garmin device UNIT ID here to see your actual device in Garmin Connect. You can find your device UNIT ID in the Garmin Connect app. The default value (3313379353) is just a placeholder. If you want to see also the Acute load in Garmin Connect leave the default Unit ID here.</source>
-        <translation type="unfinished"></translation>
+        <translation>TÄRKEÄÄ: syötä tähän Garmin-laitteesi todellinen UNIT ID, jotta näet oikean laitteesi Garmin Connectissa. Laitteen UNIT ID:n löydät Garmin Connect -sovelluksesta. Oletusarvo (3313379353) on vain paikkamerkki. Jos haluat nähdä Garmin Connectissa myös akuutin kuormituksen (Acute Load), jätä tähän oletusarvoinen Unit ID.</translation>
     </message>
     <message>
         <source>Training Program Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Harjoitusohjelman asetukset</translation>
     </message>
     <message>
         <source>Stop Treadmill at the End</source>
-        <translation type="unfinished"></translation>
+        <translation>Pysäytä juoksumatto lopussa</translation>
     </message>
     <message>
         <source>Treadmill only: enabling this if you want that QZ will stop the tape at the end of the current train program.</source>
-        <translation type="unfinished"></translation>
+        <translation>Vain juoksumatto: ota käyttöön, jos haluat QZ:n pysäyttävän juoksumaton nykyisen harjoitusohjelman lopussa.</translation>
     </message>
     <message>
         <source>Enable Clipboard Workouts</source>
-        <translation type="unfinished"></translation>
+        <translation>Harjoitukset leikepöydältä</translation>
     </message>
     <message>
         <source>Enable detection of ZWO/XML workouts copied to the clipboard. Default: disabled.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tunnistaa leikepöydälle kopioidut ZWO/XML-harjoitukset. Oletus: pois.</translation>
     </message>
     <message>
         <source>Auto Lap on Segment</source>
-        <translation type="unfinished"></translation>
+        <translation>Automaattinen kierros segmentin lopussa</translation>
     </message>
     <message>
         <source>Automatically trigger a lap when completing each workout segment/row. For ramp segments, lap is triggered only at the end of the ramp to avoid creating a lap every second.</source>
-        <translation type="unfinished"></translation>
+        <translation>Merkitsee kierroksen automaattisesti, kun harjoituksen kukin segmentti tai rivi päättyy. Ramppisegmenteissä kierros merkitään vasta rampin lopussa, jottei kierrosta synny joka sekunti.</translation>
     </message>
     <message>
         <source>Treadmill Auto-adjust speed by power</source>
-        <translation type="unfinished"></translation>
+        <translation>Juoksumatto: nopeuden säätö tehon mukaan</translation>
     </message>
     <message>
         <source>Treadmill only: Automatically adjusts speed to maintain consistent power output. Speed adjustments occur on incline changes and adapt to manual speed modifications.</source>
-        <translation type="unfinished"></translation>
+        <translation>Vain juoksumatto: säätää nopeutta automaattisesti, jotta teho pysyy tasaisena. Nopeutta säädetään kaltevuuden muuttuessa, ja säätö mukautuu käsin tehtyihin nopeusmuutoksiin.</translation>
     </message>
     <message>
         <source>PID on Heart Zone:</source>
-        <translation type="unfinished"></translation>
+        <translation>Sykealueen pito (PID):</translation>
     </message>
     <message>
         <source>PID on HR min:</source>
-        <translation type="unfinished"></translation>
+        <translation>Sykkeen pito, min. (PID):</translation>
     </message>
     <message>
         <source>PID on HR max:</source>
-        <translation type="unfinished"></translation>
+        <translation>Sykkeen pito, maks. (PID):</translation>
     </message>
     <message>
         <source>Alternatively to &apos;PID on Heart Zone&apos; setting you can use this couple of settings in order to specify a HR range.</source>
-        <translation type="unfinished"></translation>
+        <translation>Asetuksen ”Sykealueen pito (PID)” sijaan voit määrittää sykkeen vaihteluvälin näillä kahdella asetuksella.</translation>
     </message>
     <message>
         <source>PID &apos;Pushy&apos;</source>
-        <translation type="unfinished"></translation>
+        <translation>Sykkeen pito (PID): patistava</translation>
     </message>
     <message>
         <source>Enabling this the PID is trying to motivate yourself to always increase a little the effort trying anyway to keep you in the zone. Default: Enabled.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kun tämä on käytössä, PID yrittää motivoida sinua lisäämään ponnistusta aina hieman, mutta pyrkii silti pitämään sinut alueella. Oletus: päällä.</translation>
     </message>
     <message>
         <source>PID Ignore Inclination</source>
-        <translation type="unfinished"></translation>
+        <translation>Sykkeen pito (PID): ohita kaltevuus</translation>
     </message>
     <message>
         <source>Enabling this the PID will ignore the inclination changes. Default: Disabled.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kun tämä on käytössä, PID ei huomioi kaltevuuden muutoksia. Oletus: pois.</translation>
     </message>
     <message>
         <source>1 mile pace (total time):</source>
-        <translation type="unfinished"></translation>
+        <translation>1 mailin vauhti (kokonaisaika):</translation>
     </message>
     <message>
         <source>Enter your 1 mile time goal, click OK. This setting will be used when you’re following a training program with the speed control. These settings should also match the Zwift app settings. More info: https://github.com/cagnulein/qdomyos-zwift/issues/609.</source>
-        <translation type="unfinished"></translation>
+        <translation>Syötä tavoiteaikasi 1 mailille ja napauta OK. Asetusta käytetään, kun seuraat harjoitusohjelmaa nopeudensäädöllä. Arvojen tulisi myös vastata Zwift-sovelluksen asetuksia. Lisätietoja: https://github.com/cagnulein/qdomyos-zwift/issues/609.</translation>
     </message>
     <message>
         <source>5 km pace (total time):</source>
-        <translation type="unfinished"></translation>
+        <translation>5&#xa0;km:n vauhti (kokonaisaika):</translation>
     </message>
     <message>
         <source>See 1 Mile Pace above; same except 5 km instead of 1 mile.</source>
-        <translation type="unfinished"></translation>
+        <translation>Katso yllä ”1 mailin vauhti”; sama, mutta 5&#xa0;km:n matkalle 1 mailin sijaan.</translation>
     </message>
     <message>
         <source>10 km pace (total time):</source>
-        <translation type="unfinished"></translation>
+        <translation>10&#xa0;km:n vauhti (kokonaisaika):</translation>
     </message>
     <message>
         <source>See 1 Mile Pace above; same except 10 km instead of 1 mile.</source>
-        <translation type="unfinished"></translation>
+        <translation>Katso yllä ”1 mailin vauhti”; sama, mutta 10&#xa0;km:n matkalle 1 mailin sijaan.</translation>
     </message>
     <message>
         <source>Half Marathon pace (total time):</source>
-        <translation type="unfinished"></translation>
+        <translation>Puolimaratonin vauhti (kokonaisaika):</translation>
     </message>
     <message>
         <source>See 1 Mile Pace above; same except half marathon distance instead of 1 mile.</source>
-        <translation type="unfinished"></translation>
+        <translation>Katso yllä ”1 mailin vauhti”; sama, mutta puolimaratonin matkalle 1 mailin sijaan.</translation>
     </message>
     <message>
         <source>Marathon pace (total time):</source>
-        <translation type="unfinished"></translation>
+        <translation>Maratonin vauhti (kokonaisaika):</translation>
     </message>
     <message>
         <source>See 1 Mile Pace above; same except marathon distance instead of 1 mile.</source>
-        <translation type="unfinished"></translation>
+        <translation>Katso yllä ”1 mailin vauhti”; sama, mutta maratonin matkalle 1 mailin sijaan.</translation>
     </message>
     <message>
         <source>Default Pace:</source>
-        <translation type="unfinished"></translation>
+        <translation>Oletusvauhti:</translation>
     </message>
     <message>
         <source>Select the default Pace to be used when the ZWO file does not indicate a precise pace.</source>
-        <translation type="unfinished"></translation>
+        <translation>Valitse oletusvauhti, jota käytetään, kun ZWO-tiedosto ei määritä tarkkaa vauhtia.</translation>
     </message>
     <message>
         <source>ERG Mode Watt Step:</source>
-        <translation type="unfinished"></translation>
+        <translation>ERG-tilan tehoaskel:</translation>
     </message>
     <message>
         <source>Set the wattage step increment for ERG mode heart rate zone training. Default: 5 watts.</source>
-        <translation type="unfinished"></translation>
+        <translation>Määritä tehoaskel ERG-tilan sykealueharjoittelussa. Oletus: 5 wattia.</translation>
     </message>
     <message>
         <source>Training Program Random</source>
-        <translation type="unfinished"></translation>
+        <translation>Satunnainen harjoitusohjelma</translation>
     </message>
     <message>
         <source>Duration (minutes):</source>
-        <translation type="unfinished"></translation>
+        <translation>Kesto (minuuttia):</translation>
     </message>
     <message>
         <source>Period (seconds):</source>
-        <translation type="unfinished"></translation>
+        <translation>Jakso (sekuntia):</translation>
     </message>
     <message>
         <source>Speed min.:</source>
-        <translation type="unfinished"></translation>
+        <translation>Nopeus, min.:</translation>
     </message>
     <message>
         <source>Speed max.:</source>
-        <translation type="unfinished"></translation>
+        <translation>Nopeus, maks.:</translation>
     </message>
     <message>
         <source>Incline min.:</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaltevuus, min.:</translation>
     </message>
     <message>
         <source>Incline max.:</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaltevuus, maks.:</translation>
     </message>
     <message>
         <source>Resistance min.:</source>
-        <translation type="unfinished"></translation>
+        <translation>Minimivastus:</translation>
     </message>
     <message>
         <source>Resistance max.:</source>
-        <translation type="unfinished"></translation>
+        <translation>Maksimivastus:</translation>
     </message>
     <message>
         <source>Turn on and enter your choices for workout time (in minutes and seconds) and the maximum and minimum speed, incline (treadmill), and resistance (bike) and QZ will randomly change your speed and resistance or incline accordingly for the period of time you have selected.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ota käyttöön ja anna harjoituksen kesto (minuutteina ja sekunteina) sekä nopeuden, kaltevuuden (juoksumatto) ja vastuksen (pyörä) maksimi- ja minimiarvot, niin QZ muuttaa nopeutta ja vastusta tai kaltevuutta satunnaisesti valitsemasi ajanjakson ajan.</translation>
     </message>
     <message>
         <source>Treadmill Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Juoksumaton asetukset</translation>
     </message>
     <message>
         <source>Treadmill as a Bike</source>
-        <translation type="unfinished"></translation>
+        <translation>Juoksumatto pyöränä</translation>
     </message>
     <message>
         <source>Turn on to convert your treadmill output to bike output when riding on Zwift. QZ sends your treadmill metrics to Zwift over Bluetooth so that you can participate as a bike rider. Default is off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ota käyttöön, jos haluat muuntaa juoksumaton arvot pyörän arvoiksi Zwiftissä ajaessasi. QZ lähettää juoksumaton mittarit Zwiftiin Bluetoothin kautta, jotta voit osallistua pyöräilijänä. Oletus: pois.</translation>
     </message>
     <message>
         <source>Treadmill Speed Forcing</source>
-        <translation type="unfinished"></translation>
+        <translation>Juoksumaton nopeuden ohjaus</translation>
     </message>
     <message>
         <source>Turn this on to have QZ control the speed of your treadmill during, for example, Peloton classes based on the coach’s speed callouts. Your speed will be in the low, upper or average range based on your Peloton Options &gt; Difficulty setting. Default is off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kun tämä on päällä, QZ ohjaa juoksumaton nopeutta esimerkiksi Peloton-tuntien aikana ohjaajan nopeusohjeiden mukaan. Nopeus on alueen alaosassa, yläosassa tai keskellä asetuksen Peloton-asetukset &gt; Vaikeustaso mukaan. Oletus: pois.</translation>
     </message>
     <message>
         <source>Turn this on to have QZ go into Pause mode upon opening when using a treadmill. This is for treadmills only. Default is off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kun tämä on päällä, QZ siirtyy käynnistyessään taukotilaan, kun käytät juoksumattoa. Koskee vain juoksumattoja. Oletus: pois.</translation>
     </message>
     <message>
         <source>Direct Distance from Treadmill</source>
-        <translation type="unfinished"></translation>
+        <translation>Matka suoraan juoksumatolta</translation>
     </message>
     <message>
         <source>Turn this on to read the distance directly from the treadmill instead of calculating it from speed. Some treadmills report distance more accurately than the speed-based calculation. Default is off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kun tämä on päällä, matka luetaan suoraan juoksumatolta sen sijaan, että se laskettaisiin nopeudesta. Jotkin juoksumatot ilmoittavat matkan tarkemmin kuin nopeuteen perustuva laskenta. Oletus: pois.</translation>
     </message>
     <message>
         <source>Difficulty offset based</source>
-        <translation type="unfinished"></translation>
+        <translation>Kiinteä vaikeuden säätö</translation>
     </message>
     <message>
         <source>Target Speed and Target Incline tile offer a way to increase/decrease the current difficulty with the plus/minus buttons. By default, with this setting disabled, the speed and the inclination change with a 3% gain for every pressure. Switching this ON, QZ will add a 0.1 speed offset or a 0.5 incline offset instead.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tavoitenopeus- ja tavoitekaltevuusruuduissa voit nostaa tai laskea nykyistä vaikeustasoa plus- ja miinuspainikkeilla. Oletuksena, kun tämä asetus on pois käytöstä, nopeus ja kaltevuus muuttuvat jokaisella painalluksella 3&#xa0;%. Kun asetus on päällä, QZ lisää sen sijaan nopeuteen 0.1 tai kaltevuuteen 0.5.</translation>
     </message>
     <message>
         <source>Speed Step:</source>
-        <translation type="unfinished"></translation>
+        <translation>Nopeusaskel:</translation>
     </message>
     <message>
         <source>(Speed Tile) This controls the amount of the increase or decrease in the speed (in kph/mph) when you press the plus or minus button in the Speed Tile. Default is 0.5 kph.</source>
-        <translation type="unfinished"></translation>
+        <translation>(Nopeusruutu) Määrittää, kuinka paljon nopeus kasvaa tai pienenee (km/h tai mph), kun painat nopeusruudun plus- tai miinuspainiketta. Oletus: 0.5&#xa0;km/h.</translation>
     </message>
     <message>
         <source>Min. Inclination:</source>
-        <translation type="unfinished"></translation>
+        <translation>Minimikaltevuus:</translation>
     </message>
     <message>
         <source>This overrides the minimum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
-        <translation type="unfinished"></translation>
+        <translation>Käyttää tätä arvoa juoksumaton pienimmän kaltevuuden sijaan (kaltevuusliikkeen vähentämiseksi). Oletus: -100.</translation>
     </message>
     <message>
         <source>Max. Inclination:</source>
-        <translation type="unfinished"></translation>
+        <translation>Maksimikaltevuus:</translation>
     </message>
     <message>
         <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
-        <translation type="unfinished"></translation>
+        <translation>Käyttää tätä arvoa juoksumaton suurimman kaltevuuden sijaan (kaltevuusliikkeen vähentämiseksi). Oletus: -100.</translation>
     </message>
     <message>
         <source>Max. Speed:</source>
-        <translation type="unfinished"></translation>
+        <translation>Maksiminopeus:</translation>
     </message>
     <message>
         <source>This overrides the maximum speed value of your treadmill (in order to limit the max speed). Default is 100 km/h (62.1 mph)</source>
-        <translation type="unfinished"></translation>
+        <translation>Käyttää tätä arvoa juoksumaton suurimman nopeuden sijaan (nopeuden rajoittamiseksi). Oletus: 100&#xa0;km/h (62.1&#xa0;mph).</translation>
     </message>
     <message>
         <source>Min. Speed:</source>
-        <translation type="unfinished"></translation>
+        <translation>Miniminopeus:</translation>
     </message>
     <message>
         <source>This overrides the minimum speed value of your treadmill (in order to limit the min speed). Default is 0 km/h (0 mph)</source>
-        <translation type="unfinished"></translation>
+        <translation>Käyttää tätä arvoa juoksumaton pienimmän nopeuden sijaan (nopeuden rajoittamiseksi). Oletus: 0&#xa0;km/h (0&#xa0;mph).</translation>
     </message>
     <message>
         <source>Step Count Gain:</source>
-        <translation type="unfinished"></translation>
+        <translation>Askelmäärän kerroin:</translation>
     </message>
     <message>
         <source>Multiplier applied to the step count calculated from cadence for calibration. Increase above 1.0 to count more steps, decrease below 1.0 to count fewer steps. Default is 1.0.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kerroin, jolla kadenssista laskettu askelmäärä kalibroidaan. Yli 1.0 laskee enemmän askelia, alle 1.0 vähemmän. Oletus: 1.0.</translation>
     </message>
     <message>
         <source>Inclination Overrides</source>
         <extracomment>Section title: table that replaces each incline value the treadmill receives with a user-defined value. Avoid the technical word &quot;override&quot;.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Omat kaltevuusarvot</translation>
     </message>
     <message>
         <source>Overrides the default inclination values sent from the treadmill</source>
-        <translation type="unfinished"></translation>
+        <translation>Käyttää omia kaltevuusarvoja juoksumaton lähettämien oletusarvojen sijaan.</translation>
     </message>
     <message>
         <source>Simulate Inclination with Speed</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaltevuuden simulointi nopeudella</translation>
     </message>
     <message>
         <source>For treadmills without inclination: turning this on and QZ will transform inclination requests into speed changes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Juoksumatoille, joissa ei ole kaltevuutta: kun tämä on päällä, QZ muuttaa kaltevuuspyynnöt nopeuden muutoksiksi.</translation>
     </message>
     <message>
         <source>FTMS Treadmill:</source>
-        <translation type="unfinished"></translation>
+        <translation>FTMS-juoksumatto:</translation>
     </message>
     <message>
         <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
-        <translation type="unfinished"></translation>
+        <translation>Jos sinulla on tavallinen FTMS-juoksumatto eivätkä ruudut näy QZ:n päänäytöllä, valitse tästä juoksumaton Bluetooth-nimi.</translation>
     </message>
     <message>
         <source>Expand the bars to the right to display the options under this setting. Select your specific model (if it is listed) and leave all other settings on default. If you encounter problems or have a question about settings for your specific equipment with QZ, click here to open a support ticket on GitHub or ask the QZ community on the QZ Facebook Group.</source>
-        <translation type="unfinished"></translation>
+        <translation>Laajenna osio oikealla olevasta kuvakkeesta, niin näet sen asetukset. Valitse mallisi (jos se on luettelossa) ja jätä muut asetukset oletusarvoihin. Jos kohtaat ongelmia tai sinulla on kysyttävää laitteesi asetuksista QZ:ssa, napauta tästä ja avaa tukipyyntö GitHubissa tai kysy QZ-yhteisöltä QZ:n Facebook-ryhmässä.</translation>
     </message>
     <message>
         <source>Proform/Nordictrack Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Proform/Nordictrack-asetukset</translation>
     </message>
     <message>
         <source>Proform IP:</source>
-        <translation type="unfinished"></translation>
+        <translation>IP-osoite (Proform):</translation>
     </message>
     <message>
         <source>Nordictrack 2950 IP:</source>
-        <translation type="unfinished"></translation>
+        <translation>IP-osoite (Nordictrack 2950):</translation>
     </message>
     <message>
         <source>Pafers Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Pafers-asetukset</translation>
     </message>
     <message>
         <source>Pafers Treadmill</source>
-        <translation type="unfinished"></translation>
+        <translation>Pafers-juoksumatto</translation>
     </message>
     <message>
         <source>GEM Module Options</source>
-        <translation type="unfinished"></translation>
+        <translation>GEM-moduulin asetukset</translation>
     </message>
     <message>
         <source>Inclination</source>
@@ -7120,407 +7174,407 @@ Please enter it below:</source>
     </message>
     <message>
         <source>Echelon Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Echelon-asetukset</translation>
     </message>
     <message>
         <source>KingSmith Options</source>
-        <translation type="unfinished"></translation>
+        <translation>KingSmith-asetukset</translation>
     </message>
     <message>
         <source>Hardware Buttons</source>
-        <translation type="unfinished"></translation>
+        <translation>Fyysiset painikkeet</translation>
     </message>
     <message>
         <source>Enable handling of physical Start/Pause/Stop buttons on the treadmill hardware</source>
-        <translation type="unfinished"></translation>
+        <translation>Ottaa käyttöön juoksumaton fyysiset käynnistys-, tauko- ja pysäytyspainikkeet.</translation>
     </message>
     <message>
         <source>RunnerT Options</source>
-        <translation type="unfinished"></translation>
+        <translation>RunnerT-asetukset</translation>
     </message>
     <message>
         <source>Domyos Treadmill Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Domyos-juoksumaton asetukset</translation>
     </message>
     <message>
         <source>Speed/Inclination Buttons</source>
-        <translation type="unfinished"></translation>
+        <translation>Nopeus- ja kaltevuuspainikkeet</translation>
     </message>
     <message>
         <source>TS100 (Fixed 15° Inclination)</source>
-        <translation type="unfinished"></translation>
+        <translation>TS100 (kiinteä 15° kaltevuus)</translation>
     </message>
     <message>
         <source>RUN100E (Use Requested Inclination)</source>
-        <translation type="unfinished"></translation>
+        <translation>RUN100E (pyydetty kaltevuus)</translation>
     </message>
     <message>
         <source>Sync Start (Old Behavior)</source>
-        <translation type="unfinished"></translation>
+        <translation>Synkronoitu käynnistys (vanha toiminta)</translation>
     </message>
     <message>
         <source>Distance on Console</source>
-        <translation type="unfinished"></translation>
+        <translation>Matka konsolissa</translation>
     </message>
     <message>
         <source>Fix Distance on Display</source>
-        <translation type="unfinished"></translation>
+        <translation>Matkan korjaus näytöllä</translation>
     </message>
     <message>
         <source>Remap 5 km/h button:</source>
-        <translation type="unfinished"></translation>
+        <translation>5&#xa0;km/h -painikkeen nopeus:</translation>
     </message>
     <message>
         <source>Remap 10 km/h button:</source>
-        <translation type="unfinished"></translation>
+        <translation>10&#xa0;km/h -painikkeen nopeus:</translation>
     </message>
     <message>
         <source>Remap 16 km/h button:</source>
-        <translation type="unfinished"></translation>
+        <translation>16&#xa0;km/h -painikkeen nopeus:</translation>
     </message>
     <message>
         <source>Remap 22 km/h button:</source>
-        <translation type="unfinished"></translation>
+        <translation>22&#xa0;km/h -painikkeen nopeus:</translation>
     </message>
     <message>
         <source>Pool time (ms):</source>
-        <translation type="unfinished"></translation>
+        <translation>Kyselyväli (ms):</translation>
     </message>
     <message>
         <source>Default: 200. Change this only if you have random issues with speed or inclination (try to put 300)</source>
-        <translation type="unfinished"></translation>
+        <translation>Oletus: 200. Muuta vain, jos nopeudessa tai kaltevuudessa on satunnaisia ongelmia (kokeile arvoa 300).</translation>
     </message>
     <message>
         <source>Sole Treadmill Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Sole-juoksumaton asetukset</translation>
     </message>
     <message>
         <source>Inclination (experimental)</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaltevuus (kokeellinen)</translation>
     </message>
     <message>
         <source>Fast Inclination (experimental)</source>
-        <translation type="unfinished"></translation>
+        <translation>Nopea kaltevuus (kokeellinen)</translation>
     </message>
     <message>
         <source>Technogym Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Technogym-asetukset</translation>
     </message>
     <message>
         <source>MyRun Experimental</source>
-        <translation type="unfinished"></translation>
+        <translation>MyRun (kokeellinen)</translation>
     </message>
     <message>
         <source>Fitshow Treadmill Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Fitshow-juoksumaton asetukset</translation>
     </message>
     <message>
         <source>True timer</source>
-        <translation type="unfinished"></translation>
+        <translation>Juoksumaton ajastin</translation>
     </message>
     <message>
         <source>User ID:</source>
-        <translation type="unfinished"></translation>
+        <translation>Käyttäjä-ID:</translation>
     </message>
     <message>
         <source>ESLinker Treadmill Options</source>
-        <translation type="unfinished"></translation>
+        <translation>ESLinker-juoksumaton asetukset</translation>
     </message>
     <message>
         <source>Cadenza Treadmill (Bodytone)</source>
-        <translation type="unfinished"></translation>
+        <translation>Cadenza-juoksumatto (Bodytone)</translation>
     </message>
     <message>
         <source>YPOO Mini Change</source>
-        <translation type="unfinished"></translation>
+        <translation>YPOO Mini Change</translation>
     </message>
     <message>
         <source>Costaway Folding</source>
-        <translation type="unfinished"></translation>
+        <translation>Costaway Folding</translation>
     </message>
     <message>
         <source>Horizon Treadmill Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Horizon-juoksumaton asetukset</translation>
     </message>
     <message>
         <source>Force Using FTMS</source>
-        <translation type="unfinished"></translation>
+        <translation>Käytä aina FTMS:ää</translation>
     </message>
     <message>
         <source>Horizon 7.8 start issue</source>
-        <translation type="unfinished"></translation>
+        <translation>Horizon 7.8: käynnistysongelma</translation>
     </message>
     <message>
         <source>Disable Pause</source>
-        <translation type="unfinished"></translation>
+        <translation>Tauko pois käytöstä</translation>
     </message>
     <message>
         <source>Supends stats while paused</source>
-        <translation type="unfinished"></translation>
+        <translation>Pysäyttää tilastot tauon ajaksi</translation>
     </message>
     <message>
         <source>User 1:</source>
-        <translation type="unfinished"></translation>
+        <translation>Käyttäjä 1:</translation>
     </message>
     <message>
         <source>User 2:</source>
-        <translation type="unfinished"></translation>
+        <translation>Käyttäjä 2:</translation>
     </message>
     <message>
         <source>User 3:</source>
-        <translation type="unfinished"></translation>
+        <translation>Käyttäjä 3:</translation>
     </message>
     <message>
         <source>User 4:</source>
-        <translation type="unfinished"></translation>
+        <translation>Käyttäjä 4:</translation>
     </message>
     <message>
         <source>User 5:</source>
-        <translation type="unfinished"></translation>
+        <translation>Käyttäjä 5:</translation>
     </message>
     <message>
         <source>Bodytone Treadmill Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Bodytone-juoksumaton asetukset</translation>
     </message>
     <message>
         <source>Bowflex Treadmill Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Bowflex-juoksumaton asetukset</translation>
     </message>
     <message>
         <source>T9 mi/h speed</source>
-        <translation type="unfinished"></translation>
+        <translation>T9: nopeus mi/h</translation>
     </message>
     <message>
         <source>Toorx/iConsole Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Toorx/iConsole-asetukset</translation>
     </message>
     <message>
         <source>TRX ROUTE KEY Compatibility</source>
-        <translation type="unfinished"></translation>
+        <translation>TRX ROUTE KEY -yhteensopivuus</translation>
     </message>
     <message>
         <source>BH SPADA Compatibility</source>
-        <translation type="unfinished"></translation>
+        <translation>BH SPADA -yhteensopivuus</translation>
     </message>
     <message>
         <source>BH SPADA wattage</source>
-        <translation type="unfinished"></translation>
+        <translation>BH SPADA -teho</translation>
     </message>
     <message>
         <source>JTX Fitness Sprint Treadmill</source>
-        <translation type="unfinished"></translation>
+        <translation>JTX Fitness Sprint -juoksumatto</translation>
     </message>
     <message>
         <source>Reebok FR30 Treadmill</source>
-        <translation type="unfinished"></translation>
+        <translation>Reebok FR30 -juoksumatto</translation>
     </message>
     <message>
         <source>Toorx 3.0 Compatibility</source>
-        <translation type="unfinished"></translation>
+        <translation>Toorx 3.0 -yhteensopivuus</translation>
     </message>
     <message>
         <source>Toorx FTMS Treadmill</source>
-        <translation type="unfinished"></translation>
+        <translation>Toorx FTMS -juoksumatto</translation>
     </message>
     <message>
         <source>IConcept FTMS Treadmill</source>
-        <translation type="unfinished"></translation>
+        <translation>IConcept FTMS -juoksumatto</translation>
     </message>
     <message>
         <source>Toorx FTMS Bike</source>
-        <translation type="unfinished"></translation>
+        <translation>Toorx FTMS -pyörä</translation>
     </message>
     <message>
         <source>Fytter RI08 Bike</source>
-        <translation type="unfinished"></translation>
+        <translation>Fytter RI08 -pyörä</translation>
     </message>
     <message>
         <source>Asviva Bike</source>
-        <translation type="unfinished"></translation>
+        <translation>Asviva-pyörä</translation>
     </message>
     <message>
         <source>iConsole Elliptical</source>
-        <translation type="unfinished"></translation>
+        <translation>iConsole-crosstrainer</translation>
     </message>
     <message>
         <source>iConsole Rower</source>
-        <translation type="unfinished"></translation>
+        <translation>iConsole-soutulaite</translation>
     </message>
     <message>
         <source>Toorx Treadmill Discovery Completed</source>
-        <translation type="unfinished"></translation>
+        <translation>Toorx-juoksumaton haku valmis</translation>
     </message>
     <message>
         <source>Rower Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Soutulaitteen asetukset</translation>
     </message>
     <message>
         <source>PM3, PM4 Options</source>
-        <translation type="unfinished"></translation>
+        <translation>PM3- ja PM4-asetukset</translation>
     </message>
     <message>
         <source>FTMS Rower:</source>
-        <translation type="unfinished"></translation>
+        <translation>FTMS-soutulaite:</translation>
     </message>
     <message>
         <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation type="unfinished"></translation>
+        <translation>Pakottaa QZ:n yhdistämään FTMS-soutulaitteeseen. Jos olet epävarma, jätä arvoksi ”Pois käytöstä” ja lähetä sähköpostia QZ:n tukeen. Oletus: ”Pois käytöstä”.</translation>
     </message>
     <message>
         <source>Proform/Nordictrack Rower Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Proform/Nordictrack-soutulaitteen asetukset</translation>
     </message>
     <message>
         <source>ProForm Rower IP:</source>
-        <translation type="unfinished"></translation>
+        <translation>IP-osoite (ProForm-soutulaite):</translation>
     </message>
     <message>
         <source>Elliptical Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Crosstrainerin asetukset</translation>
     </message>
     <message>
         <source>Domyos Elliptical Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Domyos-crosstrainerin asetukset</translation>
     </message>
     <message>
         <source>Speed Ratio:</source>
-        <translation type="unfinished"></translation>
+        <translation>Nopeussuhde:</translation>
     </message>
     <message>
         <source>Inclination Supported</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaltevuus tuettu</translation>
     </message>
     <message>
         <source>FTMS Elliptical:</source>
-        <translation type="unfinished"></translation>
+        <translation>FTMS-crosstrainer:</translation>
     </message>
     <message>
         <source>Allows you to force QZ to connect to your FTMS Elliptical. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is Disabled.</source>
-        <translation type="unfinished"></translation>
+        <translation>Pakottaa QZ:n yhdistämään FTMS-crosstraineriin. Jos olet epävarma, jätä arvoksi ”Pois käytöstä” ja lähetä sähköpostia QZ:n tukeen. Oletus: ”Pois käytöstä”.</translation>
     </message>
     <message>
         <source>Proform/Nordictrack Elliptical Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Proform/Nordictrack-crosstrainerin asetukset</translation>
     </message>
     <message>
         <source>Proform Hybrid Trainer PFEL03815</source>
-        <translation type="unfinished"></translation>
+        <translation>Proform Hybrid Trainer PFEL03815</translation>
     </message>
     <message>
         <source>Companion IP:</source>
-        <translation type="unfinished"></translation>
+        <translation>IP-osoite (Companion):</translation>
     </message>
     <message>
         <source>Sole Elliptical Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Sole-crosstrainerin asetukset</translation>
     </message>
     <message>
         <source>E55 elliptical</source>
-        <translation type="unfinished"></translation>
+        <translation>E55-crosstrainer</translation>
     </message>
     <message>
         <source>iConcept Elliptical Options</source>
-        <translation type="unfinished"></translation>
+        <translation>iConcept-crosstrainerin asetukset</translation>
     </message>
     <message>
         <source>iConcept elliptical</source>
-        <translation type="unfinished"></translation>
+        <translation>iConcept-crosstrainer</translation>
     </message>
     <message>
         <source>Advanced Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Lisäasetukset</translation>
     </message>
     <message>
         <source>Manual Device:</source>
-        <translation type="unfinished"></translation>
+        <translation>Manuaalinen laite:</translation>
     </message>
     <message>
         <source>Allows you to force QZ to connect to your equipment (see “Bluetooth Troubleshooting” below). Default is “Disabled.”</source>
-        <translation type="unfinished"></translation>
+        <translation>Pakottaa QZ:n yhdistämään laitteeseen (katso ”Bluetooth-vianmääritys” alla). Oletus: ”Pois käytöstä”.</translation>
     </message>
     <message>
         <source>Confirm Stop Workout</source>
-        <translation type="unfinished"></translation>
+        <translation>Vahvista harjoituksen lopetus</translation>
     </message>
     <message>
         <source>Shows a confirmation popup before stopping the workout from the UI.</source>
-        <translation type="unfinished"></translation>
+        <translation>Näyttää vahvistusikkunan ennen kuin harjoitus lopetetaan käyttöliittymästä.</translation>
     </message>
     <message>
         <source>Watt Offset:</source>
-        <translation type="unfinished"></translation>
+        <translation>Tehon korjaus:</translation>
     </message>
     <message>
         <source>You can increase/decrease your watt output for moving your avatar faster/slower in Zwift or other similar apps as a way of calibrating your equipment. The number you enter as an Offset adds that amount to your watts.</source>
-        <translation type="unfinished"></translation>
+        <translation>Voit kasvattaa tai pienentää tehoa, jotta avatarisi liikkuu nopeammin tai hitaammin Zwiftissä tai vastaavissa sovelluksissa – näin laite kalibroidaan. Korjaukseksi syöttämäsi luku lisätään tehoon.</translation>
     </message>
     <message>
         <source>Watt Gain:</source>
-        <translation type="unfinished"></translation>
+        <translation>Tehon kerroin:</translation>
     </message>
     <message>
         <source>You can increase/decrease your watt output for moving your avatar faster/slower in Zwift or other similar apps as a way of calibrating your equipment. For example, to use a rower to cycle in Zwift, you could double your watt output to better match your cycling speed by entering 2. The number you enter is a multiplier applied to your actual watts.</source>
-        <translation type="unfinished"></translation>
+        <translation>Voit kasvattaa tai pienentää tehoa, jotta avatarisi liikkuu nopeammin tai hitaammin Zwiftissä tai vastaavissa sovelluksissa – näin laite kalibroidaan. Jos esimerkiksi haluat pyöräillä Zwiftissä soutulaitteella, voit kaksinkertaistaa tehon syöttämällä arvon 2, jolloin se vastaa paremmin pyöräilynopeutta. Syöttämäsi luku on kerroin, jolla todellinen teho kerrotaan.</translation>
     </message>
     <message>
         <source>Speed Offset</source>
-        <translation type="unfinished"></translation>
+        <translation>Nopeuden korjaus</translation>
     </message>
     <message>
         <source>You can increase/decrease your speed for moving your avatar faster/slower in Zwift if your equipment outputs speed but not watts. The number you enter as an Offset adds that amount to your speed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Voit kasvattaa tai pienentää nopeutta, jotta avatarisi liikkuu nopeammin tai hitaammin Zwiftissä, jos laite ilmoittaa nopeuden mutta ei tehoa. Korjaukseksi syöttämäsi luku lisätään nopeuteen.</translation>
     </message>
     <message>
         <source>Speed Gain:</source>
-        <translation type="unfinished"></translation>
+        <translation>Nopeuden kerroin:</translation>
     </message>
     <message>
         <source>You can increase/decrease your speed output for moving your avatar faster/slower in Zwift or other apps as a way of calibrating your equipment if your equipment outputs speed but not watts. For example, to use a rower to cycle in Zwift, you could double your speed output to better match your cycling speed. The number you enter is a multiplier applied to your actual speed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Voit kasvattaa tai pienentää nopeutta, jotta avatarisi liikkuu nopeammin tai hitaammin Zwiftissä tai muissa sovelluksissa – näin laite kalibroidaan, jos se ilmoittaa nopeuden mutta ei tehoa. Jos esimerkiksi haluat pyöräillä Zwiftissä soutulaitteella, voit kaksinkertaistaa nopeuden, jolloin se vastaa paremmin pyöräilynopeutta. Syöttämäsi luku on kerroin, jolla todellinen nopeus kerrotaan.</translation>
     </message>
     <message>
         <source>Cadence Offset</source>
-        <translation type="unfinished"></translation>
+        <translation>Kadenssin korjaus</translation>
     </message>
     <message>
         <source>You can increase/decrease your cadence output. The number you enter as an Offset adds that amount to your cadence.</source>
-        <translation type="unfinished"></translation>
+        <translation>Voit kasvattaa tai pienentää kadenssia. Korjaukseksi syöttämäsi luku lisätään kadenssiin.</translation>
     </message>
     <message>
         <source>Cadence Gain:</source>
-        <translation type="unfinished"></translation>
+        <translation>Kadenssin kerroin:</translation>
     </message>
     <message>
         <source>You can increase/decrease your cadence output as a way of calibrating your equipment if your equipment outputs cadence but not watts. The number you enter is a multiplier applied to your actual cadence.</source>
-        <translation type="unfinished"></translation>
+        <translation>Voit kasvattaa tai pienentää kadenssia laitteen kalibroimiseksi, jos laite ilmoittaa kadenssin mutta ei tehoa. Syöttämäsi luku on kerroin, jolla todellinen kadenssi kerrotaan.</translation>
     </message>
     <message>
         <source>Strava</source>
-        <translation type="unfinished"></translation>
+        <translation>Strava</translation>
     </message>
     <message>
         <source>Strava Upload:</source>
-        <translation type="unfinished"></translation>
+        <translation>Lähetys Stravaan:</translation>
     </message>
     <message>
         <source>Suffix activity:</source>
-        <translation type="unfinished"></translation>
+        <translation>Suorituksen pääte:</translation>
     </message>
     <message>
         <source>Default is “QZ.” Please leave this set to default so that other Strava users will see the QZ; a tiny bit of advertising that helps promote the app and support its development. If you choose to remove it, please consider contributing to the developer’s Patreon or Buy Me a Coffee accounts or just subscribe to the Swag bag in the left side bar to allow me to continue developing and supporting the app.</source>
-        <translation type="unfinished"></translation>
+        <translation>Oletus: ”QZ”. Jätäthän oletusarvon, jotta muut Stravan käyttäjät näkevät QZ:n – pieni mainos auttaa tekemään sovellusta tunnetuksi ja tukee sen kehitystä. Jos poistat sen, harkitse kehittäjän tukemista Patreonissa tai Buy Me a Coffee -palvelussa tai tilaa Swag Bag vasemmasta sivupalkista, jotta voin jatkaa sovelluksen kehittämistä ja tukemista.</translation>
     </message>
     <message>
         <source>Strava External Browser Auth</source>
-        <translation type="unfinished"></translation>
+        <translation>Strava-kirjautuminen ulkoisessa selaimessa</translation>
     </message>
     <message>
         <source>QZ can open an external browser to authorize Strava. Default: disabled.</source>
-        <translation type="unfinished"></translation>
+        <translation>QZ voi avata ulkoisen selaimen Stravan valtuutusta varten. Oletus: pois.</translation>
     </message>
     <message>
         <source>Strava Virtual Activity Tag</source>
-        <translation type="unfinished"></translation>
+        <translation>Stravan virtuaalisuorituksen tunniste</translation>
     </message>
     <message>
         <source>Strava Synthetic GPS Track</source>
@@ -7532,7 +7586,7 @@ Please enter it below:</source>
     </message>
     <message>
         <source>Append the Virtual Tag to the Strava Activity</source>
-        <translation type="unfinished"></translation>
+        <translation>Lisää Strava-suoritukseen virtuaalisuorituksen tunnisteen.</translation>
     </message>
     <message>
         <source>Android Only: width of the floating window in dp (density-independent pixels). Default is 370.</source>
@@ -7543,40 +7597,48 @@ Please enter it below:</source>
         <translation>Vain Android: kelluvan ikkunan korkeus dp-yksiköissä (tiheydestä riippumattomina pikseleinä). Oletus: 210.</translation>
     </message>
     <message>
+        <source>Android Live Update Metric (treadmill):</source>
+        <translation>Live Update -mittari juoksumatolle (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 ja uudemmat: juoksumatolla tilapalkin siru näyttää tämän mittarin asetuksen ”Live Update -mittari (Android)” sijaan. Oletus on kokonaismatka.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
-        <translation type="unfinished"></translation>
+        <translation>Stravan juoksumattotunniste</translation>
     </message>
     <message>
         <source>Append the Treadmill Tag to the Strava Activity when you are using a treadmill. If you want to see the elevation on Strava, you need to disable this.</source>
-        <translation type="unfinished"></translation>
+        <translation>Lisää Strava-suoritukseen juoksumattotunnisteen, kun käytät juoksumattoa. Jos haluat nähdä nousun Stravassa, poista tämä käytöstä.</translation>
     </message>
     <message>
         <source>Date Prefix on Strava Workout</source>
-        <translation type="unfinished"></translation>
+        <translation>Päivämäärä Strava-harjoituksen nimen alkuun</translation>
     </message>
     <message>
         <source>Append the Date to the Strava Activity as a prefix only for non-Peloton workout</source>
-        <translation type="unfinished"></translation>
+        <translation>Lisää päivämäärän Strava-suorituksen nimen alkuun vain muille kuin Peloton-harjoituksille.</translation>
     </message>
     <message>
         <source>Volume buttons change gears</source>
-        <translation type="unfinished"></translation>
+        <translation>Vaihteet äänenvoimakkuuspainikkeilla</translation>
     </message>
     <message>
         <source>Allows you to change resistance during auto-follow mode using the volume buttons of the device running QZ, Bluetooth headphones or a Bluetooth remote. Changes made using these external controls will be visible in the Gears tile. This is a VERY USEFUL feature! Default is off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Voit muuttaa vastusta automaattisen seurannan tilassa QZ:aa käyttävän laitteen äänenvoimakkuuspainikkeilla, Bluetooth-kuulokkeilla tai Bluetooth-kaukosäätimellä. Näillä ulkoisilla painikkeilla tehdyt muutokset näkyvät vaihderuudussa. Tämä on ERITTÄIN HYÖDYLLINEN toiminto! Oletus: pois.</translation>
     </message>
     <message>
         <source>Volume buttons debouncing</source>
-        <translation type="unfinished"></translation>
+        <translation>Äänenvoimakkuuspainikkeiden toistonesto</translation>
     </message>
     <message>
         <source>Debounce the volume buttons, so you will only see 1 gear step if there are 2 or more volume near steps.  Default is off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Suodattaa äänenvoimakkuuspainikkeiden nopeat toistot: jos peräkkäin tulee 2 tai useampia painalluksia, vaihde muuttuu vain 1 askeleen. Oletus: pois.</translation>
     </message>
     <message>
         <source>Power Averaging Mode:</source>
-        <translation type="unfinished"></translation>
+        <translation>Tehon tasoitus:</translation>
     </message>
     <message>
         <source>If the power output/watts your equipment sends to QZ is quite variable, this setting will result in smoother Power Zone graphs. This is also helpful for use with Power Meter Pedals. Uses harmonic averaging which smooths power spikes better than arithmetic averaging. If any reading is 0, power immediately becomes 0. Default is Off.
@@ -7586,79 +7648,85 @@ IMPORTANT NOTES:
 - Disable Average on 3rd party apps (Rouvy/Zwift/MyWhoosh etc) or select 1sec in the app!
 - Need to use QZ in bridge mode!
 - For Elite home trainers or those who have a race mode (10hz), if it&apos;s not sufficient for some users, using Elite/Hometrainer smoothing in addition to QZ smoothing will improve it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Jos laitteen QZ:lle lähettämä teho vaihtelee paljon, tämä asetus tasoittaa tehoaluekaavioita. Siitä on apua myös tehomittaripolkimien kanssa. Käytössä on harmoninen keskiarvo, joka tasoittaa tehopiikkejä paremmin kuin aritmeettinen keskiarvo. Jos jokin lukema on 0, teho muuttuu heti nollaksi. Oletus: pois.
+
+TÄRKEÄÄ:
+- Älä ota keskiarvoa tai tasoitusta käyttöön trainerin asetuksissa tavallisilla 1&#xa0;Hz:n trainereilla (ei kilpailutilaa)
+- Poista keskiarvo käytöstä muissa sovelluksissa (Rouvy/Zwift/MyWhoosh jne.) tai valitse sovelluksessa 1&#xa0;s!
+- QZ:aa on käytettävä virtuaalilaitteena!
+- Elite-trainereilla ja muilla, joissa on kilpailutila (10&#xa0;Hz): jos tämä ei riitä, trainerin oma tasoitus QZ:n tasoituksen lisäksi parantaa tulosta.</translation>
     </message>
     <message>
         <source>Instant Power on Pause</source>
-        <translation type="unfinished"></translation>
+        <translation>Hetkellinen teho tauolla</translation>
     </message>
     <message>
         <source>Enables the calculation of watts, even while in Pause mode. Default is off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Laskee watit myös taukotilassa. Oletus: pois.</translation>
     </message>
     <message>
         <source>Double Negative Inclination</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaksinkertainen negatiivinen kaltevuus</translation>
     </message>
     <message>
         <source>Turn this on if you have a bike with inclination capabilities to fix Zwift’s bug that sends half-negative downhill inclination</source>
-        <translation type="unfinished"></translation>
+        <translation>Ota käyttöön, jos pyörässäsi on kaltevuustoiminto. Korjaa Zwiftin virheen, jonka vuoksi alamäissä lähetetään vain puolet negatiivisesta kaltevuudesta.</translation>
     </message>
     <message>
         <source>Zwift Inclination Offset:</source>
-        <translation type="unfinished"></translation>
+        <translation>Zwiftin kaltevuuden korjaus:</translation>
     </message>
     <message>
         <source>Inclination Offset and Gain are used to adjust the incline set by Zwift instead of, or in addition to, using the QZ Zwift Gain setting. For example, when Zwift changes the incline to 1%, you can have your treadmill change to 2%. The number you enter as an offset adds to the inclination sent from Zwift or any other 3rd party app. Default is 0.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaltevuuden korjauksella ja kertoimella säädetään Zwiftin asettamaa kaltevuutta Zwiftin vastuskertoimen sijaan tai sen lisäksi. Kun Zwift esimerkiksi muuttaa kaltevuudeksi 1&#xa0;%, juoksumaton kaltevuudeksi voi tulla 2&#xa0;%. Korjaukseksi syöttämäsi luku lisätään Zwiftin tai muun sovelluksen lähettämään kaltevuuteen. Oletus: 0.</translation>
     </message>
     <message>
         <source>Zwift Inclination Gain:</source>
-        <translation type="unfinished"></translation>
+        <translation>Zwiftin kaltevuuden kerroin:</translation>
     </message>
     <message>
         <source>The number you enter as a Gain is a multiplier applied to the inclination sent from Zwift or any other 3rd party app. Default is 1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Syöttämäsi luku on kerroin, jolla Zwiftin tai muun sovelluksen lähettämä kaltevuus kerrotaan. Oletus: 1.</translation>
     </message>
     <message>
         <source>Minimum Inclination:</source>
-        <translation type="unfinished"></translation>
+        <translation>Minimikaltevuus:</translation>
     </message>
     <message>
         <source>If you don&apos;t want to go below a certain inclination value for bikes and treadmill set the min. value here. Default: -999.</source>
-        <translation type="unfinished"></translation>
+        <translation>Jos et halua pyörän tai juoksumaton kaltevuuden laskevan tietyn arvon alle, aseta minimiarvo tähän. Oletus: -999.</translation>
     </message>
     <message>
         <source>Inclination Step:</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaltevuusaskel:</translation>
     </message>
     <message>
         <source>(Incline Tile) This controls the amount of the increase or decrease in the inclination when you press the plus or minus button in the Incline Tile for both treadmills and bikes. Default is 0.5.</source>
-        <translation type="unfinished"></translation>
+        <translation>(Kaltevuusruutu) Määrittää, kuinka paljon kaltevuus kasvaa tai pienenee, kun painat kaltevuusruudun plus- tai miinuspainiketta. Koskee sekä juoksumattoja että pyöriä. Oletus: 0.5.</translation>
     </message>
     <message>
         <source>Send real inclination to virtual bridge</source>
-        <translation type="unfinished"></translation>
+        <translation>Todellinen kaltevuus virtuaalilaitteelle</translation>
     </message>
     <message>
         <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
-        <translation type="unfinished"></translation>
+        <translation>Oletuksena QZ lähettää virtuaaliseen Bluetooth/DIRCON-laitteeseen juoksumaton nykyisen kaltevuuden. Kun tämä on päällä, lähetetään sen sijaan kaltevuus ilman kaltevuuden kerrointa ja korjausta. Oletus: pois.</translation>
     </message>
     <message>
         <source>Disable wattage from machinery</source>
-        <translation type="unfinished"></translation>
+        <translation>Älä käytä laitteen tehoa</translation>
     </message>
     <message>
         <source>This prevents your fitness device from sending its wattage calculation to QZ and defaults to QZ’s more accurate calculation.</source>
-        <translation type="unfinished"></translation>
+        <translation>QZ ei käytä kuntolaitteen laskemaa tehoa vaan omaa, tarkempaa laskentaansa.</translation>
     </message>
     <message>
         <source>Use Resistance instead of Inclination</source>
-        <translation type="unfinished"></translation>
+        <translation>Vastus kaltevuuden sijaan</translation>
     </message>
     <message>
         <source>For the smart trainers, use resistance instead of inclination. This should help if you don&apos;t want to have the Wahoo Climb or similar to change inclination when you change gears. Default: disabled</source>
-        <translation type="unfinished"></translation>
+        <translation>Älytrainereilla käytetään vastusta kaltevuuden sijaan. Tästä on apua, jos et halua Wahoo Climbin tai vastaavan muuttavan kaltevuutta, kun vaihdat vaihdetta. Oletus: pois.</translation>
     </message>
     <message>
         <source>Resistance Compatibility</source>
@@ -7666,163 +7734,163 @@ IMPORTANT NOTES:
     </message>
     <message>
         <source>Enable this if changing resistance in QZ only sets the bike to level 1 or maximum. Sends FTMS resistance multiplied by 10. Default: disabled.</source>
-        <translation>Ota käyttöön, jos vastuksen muuttaminen QZ:ssä asettaa pyörän vain tasolle 1 tai maksimiin. Lähettää FTMS-vastusarvon kerrottuna kymmenellä. Oletus: pois käytöstä.</translation>
+        <translation>Ota käyttöön, jos vastuksen muuttaminen QZ:ssa asettaa pyörän vain tasolle 1 tai maksimiin. Lähettää FTMS-vastusarvon kerrottuna kymmenellä. Oletus: pois käytöstä.</translation>
     </message>
     <message>
         <source>AutoLap on Distance:</source>
-        <translation type="unfinished"></translation>
+        <translation>Automaattinen kierros matkan mukaan:</translation>
     </message>
     <message>
         <source>Inclination Delay:</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaltevuuden viive:</translation>
     </message>
     <message>
         <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
-        <translation type="unfinished"></translation>
+        <translation>Hidastaa kaltevuuden muutoksia lisäämällä viiveen muutosten väliin. Ei koske kaikkia juoksumatto- ja pyörämalleja. Oletus: 0.</translation>
     </message>
     <message>
         <source>Accessories</source>
-        <translation type="unfinished"></translation>
+        <translation>Lisälaitteet</translation>
     </message>
     <message>
         <source>Cadence Sensor Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Kadenssianturin asetukset</translation>
     </message>
     <message>
         <source>Don&apos;t touch these settings if your bike works properly!</source>
-        <translation type="unfinished"></translation>
+        <translation>Älä muuta näitä asetuksia, jos pyöräsi toimii oikein!</translation>
     </message>
     <message>
         <source>Cadence Sensor as a Bike</source>
-        <translation type="unfinished"></translation>
+        <translation>Kadenssianturi pyöränä</translation>
     </message>
     <message>
         <source>Cadence Sensor as a Treadmill</source>
-        <translation type="unfinished"></translation>
+        <translation>Kadenssianturi juoksumattona</translation>
     </message>
     <message>
         <source>If your equipment doesn’t have Bluetooth, these settings allow you to use a cadence sensor so it will work with QZ as a bike or treadmill. Default is off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Jos laitteessasi ei ole Bluetoothia, näillä asetuksilla voit käyttää kadenssianturia, jolloin laite toimii QZ:n kanssa pyöränä tai juoksumattona. Oletus: pois.</translation>
     </message>
     <message>
         <source>Cadence Sensor:</source>
-        <translation type="unfinished"></translation>
+        <translation>Kadenssianturi:</translation>
     </message>
     <message>
         <source>Use this setting to connect QZ to your cadence sensor. Default is Disabled.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tällä asetuksella yhdistät QZ:n kadenssianturiin. Oletus: pois käytöstä.</translation>
     </message>
     <message>
         <source>Wheel ratio is the multiplier used by QZ to calculate your speed based on your cadence. For example, if you enter 1 for your wheel ratio and you are riding at a cadence of 30, QZ will display your speed as 30 km/h. The default of 0.33 is correct for most bikes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Pyörän välityssuhde on kerroin, jolla QZ laskee nopeuden kadenssista. Jos esimerkiksi syötät välityssuhteeksi 1 ja poljet kadenssilla 30, QZ näyttää nopeudeksi 30&#xa0;km/h. Oletusarvo 0.33 sopii useimmille pyörille.</translation>
     </message>
     <message>
         <source>Enable special wattage calculation for Rogue Echo Bike: m_watt = 0.000602337 * pow(rpm, 3.11762) + 32.6404. Default is off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ottaa käyttöön Rogue Echo Bike -pyörän erityisen tehon laskennan: m_watt = 0.000602337 * pow(rpm, 3.11762) + 32.6404. Oletus: pois.</translation>
     </message>
     <message>
         <source>Custom CSC Resistance/Watt Table</source>
-        <translation type="unfinished"></translation>
+        <translation>Oma vastus/teho-taulukko (CSC)</translation>
     </message>
     <message>
         <source>Enable a custom linear resistance/watt table for CSC bikes. Joroto bikes keep using their dedicated resistance power profile. Resistance is clamped using the existing Min. Resistance and Max. Resistance settings.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ottaa käyttöön oman lineaarisen vastus/teho-taulukon CSC-pyörille. Joroto-pyörät käyttävät edelleen omaa vastuksen tehoprofiiliaan. Vastus rajataan nykyisten asetusten Minimivastus ja Maksimivastus mukaan.</translation>
     </message>
     <message>
         <source>Resistance Level 1:</source>
-        <translation type="unfinished"></translation>
+        <translation>Vastustaso 1:</translation>
     </message>
     <message>
         <source>Watt 1:</source>
-        <translation type="unfinished"></translation>
+        <translation>Teho 1:</translation>
     </message>
     <message>
         <source>Resistance Level 2:</source>
-        <translation type="unfinished"></translation>
+        <translation>Vastustaso 2:</translation>
     </message>
     <message>
         <source>Watt 2:</source>
-        <translation type="unfinished"></translation>
+        <translation>Teho 2:</translation>
     </message>
     <message>
         <source>QZ will build a linear equation from the two resistance/watt points and clamp the effective resistance using the existing Min. Resistance and Max. Resistance settings.</source>
-        <translation type="unfinished"></translation>
+        <translation>QZ muodostaa kahdesta vastus/teho-pisteestä lineaarisen yhtälön ja rajaa todellisen vastuksen nykyisten asetusten Minimivastus ja Maksimivastus mukaan.</translation>
     </message>
     <message>
         <source>Power Sensor Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Tehoanturin asetukset</translation>
     </message>
     <message>
         <source>Power Sensor as a Bike</source>
-        <translation type="unfinished"></translation>
+        <translation>Tehoanturi pyöränä</translation>
     </message>
     <message>
         <source>If your bike doesn’t have Bluetooth, this setting allows you to use a power meter pedal sensor so your bike will work with QZ. Default is off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Jos pyörässäsi ei ole Bluetoothia, tällä asetuksella voit käyttää tehomittaripolkimia, jolloin pyörä toimii QZ:n kanssa. Oletus: pois.</translation>
     </message>
     <message>
         <source>Power Sensor as a Treadmill</source>
-        <translation type="unfinished"></translation>
+        <translation>Tehoanturi juoksumattona</translation>
     </message>
     <message>
         <source>If your treadmill doesn’t have Bluetooth, this setting allows you to use a Stryde sensor (or similar) so your treadmill will work with QZ. Default is off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Jos juoksumatossasi ei ole Bluetoothia, tällä asetuksella voit käyttää Stryd-anturia (tai vastaavaa), jolloin juoksumatto toimii QZ:n kanssa. Oletus: pois.</translation>
     </message>
     <message>
         <source>Doubling Cadence for Run</source>
-        <translation type="unfinished"></translation>
+        <translation>Kadenssin kaksinkertaistus juoksussa</translation>
     </message>
     <message>
         <source>Some power sensors send cadence divided by 2. This setting will fix this behavior.</source>
-        <translation type="unfinished"></translation>
+        <translation>Jotkin tehoanturit lähettävät kadenssin jaettuna kahdella. Tämä asetus korjaa sen.</translation>
     </message>
     <message>
         <source>Half Cadence on Strava</source>
-        <translation type="unfinished"></translation>
+        <translation>Puolitettu kadenssi Stravaan</translation>
     </message>
     <message>
         <source>Divide the cadence sent to Strava by 2.</source>
-        <translation type="unfinished"></translation>
+        <translation>Jakaa Stravaan lähetettävän kadenssin kahdella.</translation>
     </message>
     <message>
         <source>Use speed from the power sensor</source>
-        <translation type="unfinished"></translation>
+        <translation>Nopeus tehoanturista</translation>
     </message>
     <message>
         <source>If you have a Bluetooth treadmill and also a Stryd device connected to QZ and you want to use the speed from the stryd instead of the speed of the treadmill, enable this. Default: disabled.</source>
-        <translation type="unfinished"></translation>
+        <translation>Jos QZ:aan on yhdistetty Bluetooth-juoksumatto ja Stryd-laite ja haluat käyttää Strydin nopeutta juoksumaton nopeuden sijaan, ota tämä käyttöön. Oletus: pois.</translation>
     </message>
     <message>
         <source>Use inclination from the power sensor</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaltevuus tehoanturista</translation>
     </message>
     <message>
         <source>If you have a Bluetooth treadmill and also a Runn device connected to QZ and you want to use the inclination from the RUNN instead of the inclination of the treadmill, enable this. Default: disabled.</source>
-        <translation type="unfinished"></translation>
+        <translation>Jos QZ:aan on yhdistetty Bluetooth-juoksumatto ja Runn-laite ja haluat käyttää RUNN-laitteen kaltevuutta juoksumaton kaltevuuden sijaan, ota tämä käyttöön. Oletus: pois.</translation>
     </message>
     <message>
         <source>Use cadence from the power sensor</source>
-        <translation type="unfinished"></translation>
+        <translation>Kadenssi tehoanturista</translation>
     </message>
     <message>
         <source>If you have a Bluetooth treadmill and also a power sensor (like Stryd) connected to QZ and you want to use the cadence from the power sensor instead of the cadence of the treadmill, enable this. This is useful when the treadmill cadence sensor is unreliable at low speeds (walking/jogging). Default: disabled.</source>
-        <translation type="unfinished"></translation>
+        <translation>Jos QZ:aan on yhdistetty Bluetooth-juoksumatto ja tehoanturi (kuten Stryd) ja haluat käyttää tehoanturin kadenssia juoksumaton kadenssin sijaan, ota tämä käyttöön. Tästä on apua, kun juoksumaton kadenssianturi on epätarkka pienillä nopeuksilla (kävely/hölkkä). Oletus: pois.</translation>
     </message>
     <message>
         <source>Add inclination gain factor to the power</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaltevuuden vaikutus tehoon</translation>
     </message>
     <message>
         <source>If you have a Bluetooth treadmill and also a Stryd device connected to QZ, by default Stryd can&apos;t get the inclination from the treadmill. Enabling this and QZ will add an inclination gain to the power read from the Stryd. Default: disabled.</source>
-        <translation type="unfinished"></translation>
+        <translation>Jos QZ:aan on yhdistetty Bluetooth-juoksumatto ja Stryd-laite, Stryd ei oletuksena saa kaltevuutta juoksumatolta. Kun tämä on päällä, QZ lisää Strydista luettuun tehoon kaltevuuden vaikutuksen. Oletus: pois.</translation>
     </message>
     <message>
         <source>Power Sensor Speed/Incline Coefficient A:</source>
-        <translation type="unfinished"></translation>
+        <translation>Tehoanturin kerroin A (nopeus/kaltevuus):</translation>
     </message>
     <message>
         <source>Power Sensor Speed/Incline Coefficient B:</source>
-        <translation type="unfinished"></translation>
+        <translation>Tehoanturin kerroin B (nopeus/kaltevuus):</translation>
     </message>
     <message>
         <source>Custom coefficients for power sensor inclination calculation using formula: vwatts = (A + B × speed) × inclination.
@@ -7836,143 +7904,153 @@ Examples with these values:
 If both A and B are 0, QZ will use the default formula: 9.8 × weight × (inclination/100).
 
 Default: A = -0.96, B = 1.33</source>
-        <translation type="unfinished"></translation>
+        <translation>Omat kertoimet tehoanturin kaltevuuslaskentaan kaavalla: vwatts = (A + B × nopeus) × kaltevuus.
+
+Stryd-antureille: A = -0.96, B = 1.33
+
+Esimerkkejä näillä arvoilla:
+• 8&#xa0;km/h, kaltevuus 10&#xa0;%: (-0.96 + 1.33×8) × 10 = +97&#xa0;W
+• 11&#xa0;km/h, kaltevuus 10&#xa0;%: (-0.96 + 1.33×11) × 10 = +137&#xa0;W
+
+Jos sekä A että B ovat 0, QZ käyttää oletuskaavaa: 9.8 × paino × (kaltevuus/100).
+
+Oletus: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Power Sensor:</source>
-        <translation type="unfinished"></translation>
+        <translation>Tehoanturi:</translation>
     </message>
     <message>
         <source>Leave on Disabled or select from list of found Bluetooth devices.</source>
-        <translation type="unfinished"></translation>
+        <translation>Jätä arvoksi ”Pois käytöstä” tai valitse laite löydettyjen Bluetooth-laitteiden luettelosta.</translation>
     </message>
     <message>
         <source>Elite™ Products</source>
-        <translation type="unfinished"></translation>
+        <translation>Elite™-tuotteet</translation>
     </message>
     <message>
         <source>Elite Rizer Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Elite Rizer -asetukset</translation>
     </message>
     <message>
         <source>Difficulty/Gain:</source>
-        <translation type="unfinished"></translation>
+        <translation>Vaikeus/kerroin:</translation>
     </message>
     <message>
         <source>Elite Sterzo Smart Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Elite Sterzo Smart -asetukset</translation>
     </message>
     <message>
         <source>SmartSpin2k Options</source>
-        <translation type="unfinished"></translation>
+        <translation>SmartSpin2k-asetukset</translation>
     </message>
     <message>
         <source>SmartSpin2k device:</source>
-        <translation type="unfinished"></translation>
+        <translation>SmartSpin2k-laite:</translation>
     </message>
     <message>
         <source>Peloton Bike</source>
-        <translation type="unfinished"></translation>
+        <translation>Peloton-pyörä</translation>
     </message>
     <message>
         <source>Shift Step</source>
-        <translation type="unfinished"></translation>
+        <translation>Vaihdeaskel</translation>
     </message>
     <message>
         <source>Max Resistance</source>
-        <translation type="unfinished"></translation>
+        <translation>Maksimivastus</translation>
     </message>
     <message>
         <source>Min Resistance</source>
-        <translation type="unfinished"></translation>
+        <translation>Minimivastus</translation>
     </message>
     <message>
         <source>Advanced SmartSpin2k Calibration</source>
-        <translation type="unfinished"></translation>
+        <translation>SmartSpin2k:n laajennettu kalibrointi</translation>
     </message>
     <message>
         <source>Resistance Sample 1</source>
-        <translation type="unfinished"></translation>
+        <translation>Vastus, mittaus 1</translation>
     </message>
     <message>
         <source>Shift Step Sample 1</source>
-        <translation type="unfinished"></translation>
+        <translation>Vaihdeaskel, mittaus 1</translation>
     </message>
     <message>
         <source>Resistance Sample 2</source>
-        <translation type="unfinished"></translation>
+        <translation>Vastus, mittaus 2</translation>
     </message>
     <message>
         <source>Shift Step Sample 2</source>
-        <translation type="unfinished"></translation>
+        <translation>Vaihdeaskel, mittaus 2</translation>
     </message>
     <message>
         <source>Resistance Sample 3</source>
-        <translation type="unfinished"></translation>
+        <translation>Vastus, mittaus 3</translation>
     </message>
     <message>
         <source>Shift Step Sample 3</source>
-        <translation type="unfinished"></translation>
+        <translation>Vaihdeaskel, mittaus 3</translation>
     </message>
     <message>
         <source>Resistance Sample 4</source>
-        <translation type="unfinished"></translation>
+        <translation>Vastus, mittaus 4</translation>
     </message>
     <message>
         <source>Shift Step Sample 4</source>
-        <translation type="unfinished"></translation>
+        <translation>Vaihdeaskel, mittaus 4</translation>
     </message>
     <message>
         <source>Fitmetria Fitfan™ Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Fitmetria Fitfan™ -asetukset</translation>
     </message>
     <message>
         <source>Enable</source>
-        <translation type="unfinished"></translation>
+        <translation>Ota käyttöön</translation>
     </message>
     <message>
         <source>Mode:</source>
-        <translation type="unfinished"></translation>
+        <translation>Tila:</translation>
     </message>
     <message>
         <source>Min. value (0-100):</source>
-        <translation type="unfinished"></translation>
+        <translation>Minimiarvo (0–100):</translation>
     </message>
     <message>
         <source>Max value (0-100):</source>
-        <translation type="unfinished"></translation>
+        <translation>Maksimiarvo (0–100):</translation>
     </message>
     <message>
         <source>Wahoo Kickr HeadWind Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Wahoo Kickr HeadWind -asetukset</translation>
     </message>
     <message>
         <source>Elite Aria Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Elite Aria -asetukset</translation>
     </message>
     <message>
         <source>Thinkrider Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Thinkrider-asetukset</translation>
     </message>
     <message>
         <source>Thinkrider Controller</source>
-        <translation type="unfinished"></translation>
+        <translation>Thinkrider-ohjain</translation>
     </message>
     <message>
         <source>Thinkrider VS200 remote controller. Use it to change gears on QZ!</source>
-        <translation type="unfinished"></translation>
+        <translation>Thinkrider VS200 -kaukosäädin. Vaihda sillä vaihteita QZ:ssa!</translation>
     </message>
     <message>
         <source>CYCPLUS Options</source>
-        <translation type="unfinished"></translation>
+        <translation>CYCPLUS-asetukset</translation>
     </message>
     <message>
         <source>CYCPLUS BC2 virtual shifter. Use it to change gears on QZ!</source>
-        <translation type="unfinished"></translation>
+        <translation>CYCPLUS BC2 -virtuaalivaihdin. Vaihda sillä vaihteita QZ:ssa!</translation>
     </message>
     <message>
         <source>Zwift Devices Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Zwift-laitteiden asetukset</translation>
     </message>
     <message>
         <source>Zwift Click</source>
@@ -7980,7 +8058,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Use it to change the gears on QZ!</source>
-        <translation type="unfinished"></translation>
+        <translation>Vaihda sillä vaihteita QZ:ssa!</translation>
     </message>
     <message>
         <source>Zwift Play</source>
@@ -7988,331 +8066,331 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Also for Elite Square. Use it to change the gears on QZ!</source>
-        <translation type="unfinished"></translation>
+        <translation>Sopii myös Elite Square -laitteelle. Vaihda sillä vaihteita QZ:ssa!</translation>
     </message>
     <message>
         <source>Zwift Play Vibration</source>
-        <translation type="unfinished"></translation>
+        <translation>Zwift Play -värinä</translation>
     </message>
     <message>
         <source>Enable vibration feedback on Zwift Play controllers when changing gears. Default: enabled.</source>
-        <translation type="unfinished"></translation>
+        <translation>Zwift Play -ohjaimet värisevät vaihdettaessa. Oletus: päällä.</translation>
     </message>
     <message>
         <source>Buttons debouncing</source>
-        <translation type="unfinished"></translation>
+        <translation>Painikkeiden toistonesto</translation>
     </message>
     <message>
         <source>Debounce the buttons, so you will only see 1 gear step even if you are keep pressing the buttons.  Default is off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Suodattaa painikkeiden toistot, joten vaihde muuttuu vain 1 askeleen, vaikka painaisit painikkeita jatkuvasti. Oletus: pois.</translation>
     </message>
     <message>
         <source>Swap sides</source>
-        <translation type="unfinished"></translation>
+        <translation>Vaihda puolet</translation>
     </message>
     <message>
         <source>You can swap the left to the right controller and viceversa.  Default is off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Voit vaihtaa vasemman ja oikean ohjaimen keskenään. Oletus: pois.</translation>
     </message>
     <message>
         <source>Use Zwift app ratio for gears (Experimental)</source>
-        <translation type="unfinished"></translation>
+        <translation>Zwift-sovelluksen välitykset (kokeellinen)</translation>
     </message>
     <message>
         <source>Use the zwift gears table instead of the QZ classic gears algorithm.  Default is off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Käyttää Zwiftin vaihdetaulukkoa QZ:n perinteisen vaihdealgoritmin sijaan. Oletus: pois.</translation>
     </message>
     <message>
         <source>Default: 200ms. Lower it if you want to improve the gear reactivity. Warning: lowering this value will cause more power used on the QZ device</source>
-        <translation type="unfinished"></translation>
+        <translation>Oletus: 200&#xa0;ms. Pienennä arvoa, jos haluat vaihteiden reagoivan nopeammin. Varoitus: pienempi arvo lisää QZ:aa käyttävän laitteen virrankulutusta.</translation>
     </message>
     <message>
         <source>TTS (Text to Speech) Settings 🔊</source>
-        <translation type="unfinished"></translation>
+        <translation>TTS-asetukset (tekstistä puheeksi) 🔊</translation>
     </message>
     <message>
         <source>Maps 🗺️</source>
-        <translation type="unfinished"></translation>
+        <translation>Kartat 🗺️</translation>
     </message>
     <message>
         <source>Maps Type:</source>
-        <translation type="unfinished"></translation>
+        <translation>Karttatyyppi:</translation>
     </message>
     <message>
         <source>Loop Start-End-Start</source>
-        <translation type="unfinished"></translation>
+        <translation>Silmukka alku–loppu–alku</translation>
     </message>
     <message>
         <source>Experimental Features</source>
-        <translation type="unfinished"></translation>
+        <translation>Kokeelliset toiminnot</translation>
     </message>
     <message>
         <source>Gym Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Kuntosalitila</translation>
     </message>
     <message>
         <source>Useful in gyms with multiple similar machines. When enabled, QZ scans nearby equipment at startup and asks you which trainer to use before opening any Bluetooth connection.</source>
-        <translation type="unfinished"></translation>
+        <translation>Hyödyllinen kuntosaleilla, joissa on useita samanlaisia laitteita. Kun tämä on päällä, QZ etsii käynnistyessään lähellä olevat laitteet ja kysyy, mitä laitetta käytetään, ennen kuin avaa Bluetooth-yhteyden.</translation>
     </message>
     <message>
         <source>Relaxed Bluetooth for mad devices</source>
-        <translation type="unfinished"></translation>
+        <translation>Joustava Bluetooth hankalille laitteille</translation>
     </message>
     <message>
         <source>Leave this setting off unless the Support staff asks you to turn it on during troubleshooting. Can improve the Android Bluetooth connection to Zwift. Default is off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Pidä tämä asetus pois päältä, ellei tuki pyydä ottamaan sitä käyttöön vianmäärityksen aikana. Voi parantaa Androidin Bluetooth-yhteyttä Zwiftiin. Oletus: pois.</translation>
     </message>
     <message>
         <source>Bluetooth hangs after 30 m</source>
-        <translation type="unfinished"></translation>
+        <translation>Bluetooth jumittuu 30 minuutin jälkeen</translation>
     </message>
     <message>
         <source>Same as “Relaxed Bluetooth for mad devices”. Leave off unless the Support staff asks you to turn it on. Default is off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sama kuin ”Joustava Bluetooth hankalille laitteille”. Pidä pois päältä, ellei tuki pyydä ottamaan sitä käyttöön. Oletus: pois.</translation>
     </message>
     <message>
         <source>Simulate Battery Service</source>
-        <translation type="unfinished"></translation>
+        <translation>Simuloi Battery Service -palvelua</translation>
     </message>
     <message>
         <source>Leave this off unless the Support staff asks you to turn it on. Enables a new Bluetooth service, indicating the battery level of your device. Default is off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Pidä pois päältä, ellei tuki pyydä ottamaan sitä käyttöön. Ottaa käyttöön uuden Bluetooth-palvelun, joka ilmoittaa laitteen akun varaustason. Oletus: pois.</translation>
     </message>
     <message>
         <source>Enable Virtual Device</source>
-        <translation type="unfinished"></translation>
+        <translation>Ota virtuaalilaite käyttöön</translation>
     </message>
     <message>
         <source>Virtual Device Bluetooth</source>
-        <translation type="unfinished"></translation>
+        <translation>Bluetooth-virtuaalilaite</translation>
     </message>
     <message>
         <source>Virtual Heart Only</source>
-        <translation type="unfinished"></translation>
+        <translation>Vain virtuaalinen syke</translation>
     </message>
     <message>
         <source>Forces QZ to communicate ONLY the Heart Rate metric to third-party apps. Default is off.</source>
-        <translation type="unfinished"></translation>
+        <translation>QZ lähettää kolmannen osapuolen sovelluksiin VAIN sykkeen. Oletus: pois.</translation>
     </message>
     <message>
         <source>Virtual Echelon</source>
-        <translation type="unfinished"></translation>
+        <translation>Virtuaalinen Echelon</translation>
     </message>
     <message>
         <source>Enables QZ to communicate with the Echelon app. This setting can only be used with iOS running QZ and iOS running the Echelon app. Default is off.</source>
-        <translation type="unfinished"></translation>
+        <translation>QZ voi viestiä Echelon-sovelluksen kanssa. Asetus toimii vain, kun sekä QZ että Echelon-sovellus ovat iOS-laitteessa. Oletus: pois.</translation>
     </message>
     <message>
         <source>Virtual Rower</source>
-        <translation type="unfinished"></translation>
+        <translation>Virtuaalinen soutulaite</translation>
     </message>
     <message>
         <source>Enables QZ to send a rower Bluetooth profile instead of a bike profile to third party apps that support rowing (examples: Kinomap and BitGym). This should be off for Zwift. Default is off.</source>
-        <translation type="unfinished"></translation>
+        <translation>QZ lähettää soutua tukeviin kolmannen osapuolen sovelluksiin (esim. Kinomap ja BitGym) soutulaitteen Bluetooth-profiilin pyöräprofiilin sijaan. Zwiftiä varten tämän pitää olla pois päältä. Oletus: pois.</translation>
     </message>
     <message>
         <source>Virtual Rower as PM5</source>
-        <translation type="unfinished"></translation>
+        <translation>Virtuaalinen soutulaite PM5:nä</translation>
     </message>
     <message>
         <source>When enabled, the virtual rower will use the Concept2 PM5 protocol instead of FTMS. This provides compatibility with apps like Mywhoosh that only support PM5 rowers. Default is off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kun asetus on käytössä, virtuaalinen soutulaite käyttää FTMS:n sijaan Concept2 PM5 -protokollaa. Näin se toimii myös sovellusten kanssa, jotka tukevat vain PM5-soutulaitteita, kuten MyWhoosh. Oletus: pois.</translation>
     </message>
     <message>
         <source>Force Virtual Treadmill</source>
-        <translation type="unfinished"></translation>
+        <translation>Pakota virtuaalinen juoksumatto</translation>
     </message>
     <message>
         <source>When enabled, forces QZ to impersonate a virtual treadmill regardless of the original device type. This allows any device (bike, rower, elliptical, etc.) to appear as a treadmill to third party apps. Default is off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kun asetus on käytössä, QZ esittäytyy aina virtuaalisena juoksumattona laitteen todellisesta tyypistä riippumatta. Näin mikä tahansa laite (pyörä, soutulaite, crosstrainer jne.) näkyy kolmannen osapuolen sovelluksille juoksumattona. Oletus: pois.</translation>
     </message>
     <message>
         <source>Zwift Force Resistance</source>
-        <translation type="unfinished"></translation>
+        <translation>Zwift ohjaa vastusta</translation>
     </message>
     <message>
         <source>Enables third-party apps to change the resistance of your equipment. Default is on.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kolmannen osapuolen sovellukset voivat muuttaa laitteesi vastusta. Oletus: päällä.</translation>
     </message>
     <message>
         <source>Bike Power Sensor</source>
-        <translation type="unfinished"></translation>
+        <translation>Pyörän tehoanturi</translation>
     </message>
     <message>
         <source>This changes the virtual Bluetooth bridge from the standard FTMS to the Power Sensor interface. Default is off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Vaihtaa virtuaalilaitteen tavallisesta FTMS:stä tehoanturiliitäntään. Oletus: pois.</translation>
     </message>
     <message>
         <source>Virtual iFit</source>
-        <translation type="unfinished"></translation>
+        <translation>Virtuaalinen iFit</translation>
     </message>
     <message>
         <source>Enables a virtual Bluetooth bridge to the iFit App. This setting requires that at least one device be Android. For example, this setting does NOT work with QZ on iOS and iFit to iOS, but DOES work with QZ on iOS and iFit to Android. On Android remember to rename your device into I_EL into the android settings and reboot your device.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ottaa käyttöön virtuaalilaitteen iFit-sovellusta varten. Vähintään yhden laitteen on oltava Android. Esimerkiksi QZ iOS:ssä ja iFit iOS:ssä EI toimi, mutta QZ iOS:ssä ja iFit Androidissa TOIMII. Muista Androidissa nimetä laite Androidin asetuksissa uudelleen nimellä I_EL ja käynnistää se uudelleen.</translation>
     </message>
     <message>
         <source>Wahoo direct connect</source>
-        <translation type="unfinished"></translation>
+        <translation>Wahoo Direct Connect</translation>
     </message>
     <message>
         <source>MyWhoosh Compatibility</source>
-        <translation type="unfinished"></translation>
+        <translation>MyWhoosh-yhteensopivuus</translation>
     </message>
     <message>
         <source>Enables the compatibility of the Wahoo KICKR protocol to MyWhoosh app. Leave the MyWhoosh compatibility disabled in order to use Zwift.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tekee Wahoo KICKR -protokollasta yhteensopivan MyWhoosh-sovelluksen kanssa. Jos haluat käyttää Zwiftiä, pidä MyWhoosh-yhteensopivuus pois käytöstä.</translation>
     </message>
     <message>
         <source>ID:</source>
-        <translation type="unfinished"></translation>
+        <translation>ID:</translation>
     </message>
     <message>
         <source>If you have multiple QZ instances, you can change the id of the virtual wahoo device. Default: 0</source>
-        <translation type="unfinished"></translation>
+        <translation>Jos käytät useaa QZ-sovellusta samanaikaisesti, voit vaihtaa virtuaalisen Wahoo-laitteen ID:n. Oletus: 0</translation>
     </message>
     <message>
         <source>Server Port:</source>
-        <translation type="unfinished"></translation>
+        <translation>Palvelimen portti:</translation>
     </message>
     <message>
         <source>MQTT Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>MQTT-asetukset</translation>
     </message>
     <message>
         <source>MQTT Host:</source>
-        <translation type="unfinished"></translation>
+        <translation>MQTT-isäntä:</translation>
     </message>
     <message>
         <source>Enter the MQTT broker hostname or IP address</source>
-        <translation type="unfinished"></translation>
+        <translation>Anna MQTT-välittäjän isäntänimi tai IP-osoite</translation>
     </message>
     <message>
         <source>MQTT Port:</source>
-        <translation type="unfinished"></translation>
+        <translation>MQTT-portti:</translation>
     </message>
     <message>
         <source>Enter the MQTT broker port (default: 1883)</source>
-        <translation type="unfinished"></translation>
+        <translation>Anna MQTT-välittäjän portti (oletus: 1883)</translation>
     </message>
     <message>
         <source>Enter the MQTT broker username (if required)</source>
-        <translation type="unfinished"></translation>
+        <translation>Anna MQTT-välittäjän käyttäjänimi (jos tarvitaan)</translation>
     </message>
     <message>
         <source>Enter the MQTT broker password (if required)</source>
-        <translation type="unfinished"></translation>
+        <translation>Anna MQTT-välittäjän salasana (jos tarvitaan)</translation>
     </message>
     <message>
         <source>Device ID:</source>
-        <translation type="unfinished"></translation>
+        <translation>Laitteen ID:</translation>
     </message>
     <message>
         <source>Enter a unique device identifier for MQTT client</source>
-        <translation type="unfinished"></translation>
+        <translation>Anna MQTT-asiakkaalle yksilöllinen laitetunniste</translation>
     </message>
     <message>
         <source>OSC Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>OSC-asetukset</translation>
     </message>
     <message>
         <source>OSC IP:</source>
-        <translation type="unfinished"></translation>
+        <translation>OSC-IP:</translation>
     </message>
     <message>
         <source>OSC Port:</source>
-        <translation type="unfinished"></translation>
+        <translation>OSC-portti:</translation>
     </message>
     <message>
         <source>Race Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Kilpailutila</translation>
     </message>
     <message>
         <source>By default QZ sends the info to Zwift or any other 3rd party apps with a 1000ms interval rate. Enabling the Race Mode setting will cause QZ to send them to 100ms (10hz). Of course the bottleneck will be always your bike/treadmill.</source>
-        <translation type="unfinished"></translation>
+        <translation>Oletuksena QZ lähettää tiedot Zwiftiin ja muihin kolmannen osapuolen sovelluksiin 1000&#xa0;ms:n välein. Kilpailutilassa QZ lähettää ne 100&#xa0;ms:n välein (10&#xa0;Hz). Pullonkaulana on toki aina pyöräsi tai juoksumattosi.</translation>
     </message>
     <message>
         <source>Run Cadence Sensor</source>
-        <translation type="unfinished"></translation>
+        <translation>Juoksun kadenssianturi</translation>
     </message>
     <message>
         <source>Forces the virtual Bluetooth bridge to send only the cadence information instead of the full FTMS metrics. Default is off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Virtuaalilaite lähettää vain kadenssin kaikkien FTMS-mittarien sijaan. Oletus: pois.</translation>
     </message>
     <message>
         <source>Template Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Mallipohjien asetukset</translation>
     </message>
     <message>
         <source>Android WakeLock</source>
-        <translation type="unfinished"></translation>
+        <translation>Android pysyy hereillä (WakeLock)</translation>
     </message>
     <message>
         <source>Forces Android devices to remain awake while QZ is running. Default is on.</source>
-        <translation type="unfinished"></translation>
+        <translation>Pitää Android-laitteen hereillä, kun QZ on käynnissä. Oletus: päällä.</translation>
     </message>
     <message>
         <source>iOS Peloton Workaround</source>
-        <translation type="unfinished"></translation>
+        <translation>iOS:n Peloton-korjaus</translation>
     </message>
     <message>
         <source>This MUST be always ON on an iOS device. Turning it OFF will lead to unexpected crashes of QZ. Default is on.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tämän TÄYTYY aina olla PÄÄLLÄ iOS-laitteessa. Jos asetus on POIS, QZ voi kaatuilla odottamatta. Oletus: päällä.</translation>
     </message>
     <message>
         <source>iOS Bluetooth Device Native</source>
-        <translation type="unfinished"></translation>
+        <translation>iOS:n natiivi Bluetooth</translation>
     </message>
     <message>
         <source>If you are experiencing crash on iOS midride, try to turn this on. Default is off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Jos QZ kaatuu iOS:ssä kesken ajon, kokeile ottaa tämä käyttöön. Oletus: pois.</translation>
     </message>
     <message>
         <source>Fake Device</source>
-        <translation type="unfinished"></translation>
+        <translation>Simuloitu laite</translation>
     </message>
     <message>
         <source>Fake Device (Bike)</source>
-        <translation>Fake Device (kuntopyörä)</translation>
+        <translation>Simuloitu laite (kuntopyörä)</translation>
     </message>
     <message>
         <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
-        <translation type="unfinished"></translation>
+        <translation>Simuloi, että QZ on yhdistetty pyörään. Kun asetus on käytössä, QZ laskee kalorit sykkeen perusteella. Esimerkkejä käytöstä: ○ Peloton-tunnin tietojen tallennus tunneilta, joihin ei liity laitetta (esim. voimaharjoitus tai jooga). ○ QZ:n päänäkymän ruutujen järjestely ilman laitteen yhdistämistä. ○ QZ:n Apple Watch -sovelluksen käyttö ilman laitteen yhdistämistä.</translation>
     </message>
     <message>
         <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
-        <translation>Polkeaksesi ota Tavoiteteho-ruutu käyttöön Ruutujen asetuksissa ja paina + aloitusnäytön T.Power(W)-ruudussa.</translation>
+        <translation>Polkeaksesi ota Tavoiteteho-ruutu käyttöön Ruutujen asetuksissa ja paina + päänäytön Tavoiteteho (W) -ruudussa.</translation>
     </message>
     <message>
         <source>If the workout is paused or stopped, press Start first.</source>
-        <translation>Jos harjoitus on keskeytetty tai pysäytetty, paina ensin Start.</translation>
+        <translation>Jos harjoitus on keskeytetty tai pysäytetty, paina ensin Aloita-painiketta.</translation>
     </message>
     <message>
         <source>Fake Treadmill</source>
-        <translation type="unfinished"></translation>
+        <translation>Simuloitu juoksumatto</translation>
     </message>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a treadmill.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sama kuin Simuloitu laite, mutta simuloi pyörän sijaan juoksumattoa.</translation>
     </message>
     <message>
         <source>To move, press + on the Speed tile on the main screen.</source>
-        <translation>Liikkuaksesi paina + aloitusnäytön Speed-ruudussa.</translation>
+        <translation>Liikkuaksesi paina + päänäytön Nopeus-ruudussa.</translation>
     </message>
     <message>
         <source>Use Apple Watch Cadence for Fake Treadmill Speed</source>
-        <translation type="unfinished"></translation>
+        <translation>Simuloidun juoksumaton nopeus Apple Watchin kadenssista</translation>
     </message>
     <message>
         <source>iOS only. For Fake Treadmill mode: when no physical treadmill is connected, derives Speed from Apple Watch step cadence using the Wheel Ratio under Accessories &gt; Cadence Sensor Options. The cycling default is far too high for running - try 0.04-0.15 depending on pace, from walking to running, and tune to taste. Useful with apps like Kinomap or Zwift. Default is off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Vain iOS. Simuloitu juoksumatto: kun oikeaa juoksumattoa ei ole yhdistetty, nopeus lasketaan Apple Watchin askeltiheydestä kohdan Lisälaitteet &gt; Kadenssianturin asetukset pyörän välityssuhteella (Wheel Ratio). Pyöräilyn oletusarvo on juoksuun aivan liian suuri – kokeile vauhdin mukaan arvoa 0.04–0.15 kävelystä juoksuun ja säädä tuntuman mukaan. Hyödyllinen esim. Kinomapin tai Zwiftin kanssa. Oletus: pois.</translation>
     </message>
     <message>
         <source>Fake Elliptical</source>
-        <translation type="unfinished"></translation>
+        <translation>Simuloitu crosstrainer</translation>
     </message>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates an elliptical.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sama kuin Simuloitu laite, mutta simuloi pyörän sijaan crosstraineria.</translation>
     </message>
     <message>
         <source>It does not move by itself.</source>
@@ -8320,399 +8398,399 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Fake Rower</source>
-        <translation type="unfinished"></translation>
+        <translation>Simuloitu soutulaite</translation>
     </message>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a rower.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sama kuin Simuloitu laite, mutta simuloi pyörän sijaan soutulaitetta.</translation>
     </message>
     <message>
         <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
-        <translation>Soutaaksesi ota Tavoiteteho-ruutu käyttöön Ruutujen asetuksissa ja paina + aloitusnäytön T.Power(W)-ruudussa.</translation>
+        <translation>Soutaaksesi ota Tavoiteteho-ruutu käyttöön Ruutujen asetuksissa ja paina + päänäytön Tavoiteteho (W) -ruudussa.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
-        <translation type="unfinished"></translation>
+        <translation>iOS:n sykkeen välimuisti</translation>
     </message>
     <message>
         <source>Leave this on unless you have issues connecting your Bluetooth HRM to QZ. If turning this off does not solve the connection issue, open a support ticket on GitHub. Default is on.</source>
-        <translation type="unfinished"></translation>
+        <translation>Pidä päällä, ellei Bluetooth-sykemittarin yhdistämisessä QZ:aan ole ongelmia. Jos asetuksen poistaminen käytöstä ei ratkaise yhteysongelmaa, avaa tukipyyntö GitHubissa. Oletus: päällä.</translation>
     </message>
     <message>
         <source>Android Notification</source>
-        <translation type="unfinished"></translation>
+        <translation>Android-ilmoitus</translation>
     </message>
     <message>
         <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
-        <translation type="unfinished"></translation>
+        <translation>Vain Android: ota käyttöön, jotta Android ei sulje QZ:aa, kun QZ toimii taustalla</translation>
     </message>
     <message>
         <source>Android Force Documents/QZ Folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Android: pakota kansio Documents/QZ</translation>
     </message>
     <message>
         <source>Android Only: force QZ to use the /Documents/QZ folder for debug log and fit files</source>
-        <translation type="unfinished"></translation>
+        <translation>Vain Android: QZ tallentaa virhelokin ja FIT-tiedostot kansioon /Documents/QZ</translation>
     </message>
     <message>
         <source>Debug Log</source>
-        <translation type="unfinished"></translation>
+        <translation>Virheloki</translation>
     </message>
     <message>
         <source>Turn this on to save a debug log to your device for use when requesting help with a bug.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ota käyttöön, jos haluat tallentaa laitteeseen virhelokin. Siitä on hyötyä, kun pyydät apua virheen selvittämiseen.</translation>
     </message>
     <message>
         <source>Clear History</source>
-        <translation type="unfinished"></translation>
+        <translation>Tyhjennä historia</translation>
     </message>
     <message>
         <source>Show Logs Folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Näytä lokikansio</translation>
     </message>
     <message>
         <source>Clears all the QZ logs, QZ .fit files and QZ images (these files are saved by QZ for every session) from your device while maintaining your saved Profiles and Settings.</source>
-        <translation type="unfinished"></translation>
+        <translation>Poistaa laitteesta kaikki QZ:n lokit, .fit-tiedostot ja kuvat (QZ tallentaa ne jokaisesta harjoituksesta). Tallennetut profiilit ja asetukset säilyvät.</translation>
     </message>
     <message>
         <source>On</source>
-        <translation type="unfinished"></translation>
+        <translation>Päällä</translation>
     </message>
     <message>
         <source>Hidden on its page with the current settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Piilotettu omalla sivullaan nykyisillä asetuksilla</translation>
     </message>
     <message>
         <source>Turn on “%1” to change this setting</source>
-        <translation type="unfinished"></translation>
+        <translation>Ota ”%1” käyttöön, jos haluat muuttaa tätä asetusta</translation>
     </message>
     <message>
         <source>Male</source>
-        <translation type="unfinished"></translation>
+        <translation>Mies</translation>
     </message>
     <message>
         <source>Female</source>
-        <translation type="unfinished"></translation>
+        <translation>Nainen</translation>
     </message>
     <message>
         <source>Disabled</source>
-        <translation type="unfinished"></translation>
+        <translation>Pois käytöstä</translation>
     </message>
     <message>
         <source>Bike Weight (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Pyörän paino (%1)</translation>
     </message>
     <message>
         <source>OpenBikeControl</source>
-        <translation type="unfinished"></translation>
+        <translation>OpenBikeControl</translation>
     </message>
     <message>
         <source>Enable OpenBikeControl</source>
-        <translation type="unfinished"></translation>
+        <translation>Ota OpenBikeControl käyttöön</translation>
     </message>
     <message>
         <source>OpenBikeControl enabled: Wahoo direct connect disabled.</source>
-        <translation type="unfinished"></translation>
+        <translation>OpenBikeControl on käytössä: Wahoo Direct Connect on pois käytöstä.</translation>
     </message>
     <message>
         <source>Enable TCP server on port 21587 to send control commands using the OpenBikeControl link protocol</source>
-        <translation type="unfinished"></translation>
+        <translation>TCP-palvelin portissa 21587 ohjauskomentojen lähettämiseen OpenBikeControl-protokollalla</translation>
     </message>
     <message>
         <source>Override Local Gear Changes</source>
-        <translation type="unfinished"></translation>
+        <translation>Korvaa paikalliset vaihteenvaihdot</translation>
     </message>
     <message>
         <source>When enabled, gear shift commands go only to OpenBikeControl clients. When disabled, they go to both OpenBikeControl clients and the local gear system</source>
-        <translation type="unfinished"></translation>
+        <translation>Kun asetus on käytössä, vaihteenvaihtokomennot menevät vain OpenBikeControl-asiakkaille. Kun se on pois käytöstä, ne menevät sekä OpenBikeControl-asiakkaille että QZ:n omaan vaihdejärjestelmään</translation>
     </message>
     <message>
         <source>Left Controller Buttons</source>
-        <translation type="unfinished"></translation>
+        <translation>Vasemman ohjaimen painikkeet</translation>
     </message>
     <message>
         <source>Left Up:</source>
-        <translation type="unfinished"></translation>
+        <translation>Vasen ylös:</translation>
     </message>
     <message>
         <source>Gear Up</source>
-        <translation type="unfinished"></translation>
+        <translation>Vaihde ylös</translation>
     </message>
     <message>
         <source>Gear Down</source>
-        <translation type="unfinished"></translation>
+        <translation>Vaihde alas</translation>
     </message>
     <message>
         <source>Steer Left</source>
-        <translation type="unfinished"></translation>
+        <translation>Ohjaa vasemmalle</translation>
     </message>
     <message>
         <source>Steer Right</source>
-        <translation type="unfinished"></translation>
+        <translation>Ohjaa oikealle</translation>
     </message>
     <message>
         <source>U-Turn</source>
-        <translation type="unfinished"></translation>
+        <translation>U-käännös</translation>
     </message>
     <message>
         <source>Camera Angle</source>
-        <translation type="unfinished"></translation>
+        <translation>Kamerakulma</translation>
     </message>
     <message>
         <source>Emote</source>
-        <translation type="unfinished"></translation>
+        <translation>Emote</translation>
     </message>
     <message>
         <source>Tuck</source>
-        <translation type="unfinished"></translation>
+        <translation>Aeroasento</translation>
     </message>
     <message>
         <source>Nav Up</source>
-        <translation type="unfinished"></translation>
+        <translation>Navigoi ylös</translation>
     </message>
     <message>
         <source>Nav Down</source>
-        <translation type="unfinished"></translation>
+        <translation>Navigoi alas</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation type="unfinished"></translation>
+        <translation>Navigoi vasemmalle</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation type="unfinished"></translation>
+        <translation>Navigoi oikealle</translation>
     </message>
     <message>
         <source>Select/Confirm</source>
-        <translation type="unfinished"></translation>
+        <translation>Valitse/vahvista</translation>
     </message>
     <message>
         <source>Back/Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>Takaisin/peruuta</translation>
     </message>
     <message>
         <source>Menu</source>
-        <translation type="unfinished"></translation>
+        <translation>Valikko</translation>
     </message>
     <message>
         <source>Home</source>
-        <translation type="unfinished"></translation>
+        <translation>Koti</translation>
     </message>
     <message>
         <source>Left Down:</source>
-        <translation type="unfinished"></translation>
+        <translation>Vasen alas:</translation>
     </message>
     <message>
         <source>Left Left:</source>
-        <translation type="unfinished"></translation>
+        <translation>Vasen vasemmalle:</translation>
     </message>
     <message>
         <source>Left Right:</source>
-        <translation type="unfinished"></translation>
+        <translation>Vasen oikealle:</translation>
     </message>
     <message>
         <source>Left Shoulder:</source>
-        <translation type="unfinished"></translation>
+        <translation>Vasen olkapainike:</translation>
     </message>
     <message>
         <source>Left Power:</source>
-        <translation type="unfinished"></translation>
+        <translation>Vasen virtapainike:</translation>
     </message>
     <message>
         <source>Right Controller Buttons</source>
-        <translation type="unfinished"></translation>
+        <translation>Oikean ohjaimen painikkeet</translation>
     </message>
     <message>
         <source>Right Y:</source>
-        <translation type="unfinished"></translation>
+        <translation>Oikea Y:</translation>
     </message>
     <message>
         <source>Right A:</source>
-        <translation type="unfinished"></translation>
+        <translation>Oikea A:</translation>
     </message>
     <message>
         <source>Right B:</source>
-        <translation type="unfinished"></translation>
+        <translation>Oikea B:</translation>
     </message>
     <message>
         <source>Right Z:</source>
-        <translation type="unfinished"></translation>
+        <translation>Oikea Z:</translation>
     </message>
     <message>
         <source>Right Shoulder:</source>
-        <translation type="unfinished"></translation>
+        <translation>Oikea olkapainike:</translation>
     </message>
     <message>
         <source>Right Power:</source>
-        <translation type="unfinished"></translation>
+        <translation>Oikea virtapainike:</translation>
     </message>
     <message>
         <source>Note: Left and Right paddles are fixed to Steer Left/Right and cannot be configured</source>
-        <translation type="unfinished"></translation>
+        <translation>Huom.: vasen ja oikea lapa on sidottu toimintoihin Ohjaa vasemmalle/oikealle eikä niitä voi muuttaa</translation>
     </message>
     <message>
         <source>Custom Inclination to Resistance Table</source>
-        <translation type="unfinished"></translation>
+        <translation>Oma kaltevuus–vastus-taulukko</translation>
     </message>
     <message>
         <source>Cruise</source>
-        <translation type="unfinished">Matkavauhti</translation>
+        <translation>Matkavauhti</translation>
     </message>
     <message>
         <source>Climb</source>
-        <translation type="unfinished">Nousu</translation>
+        <translation>Nousu</translation>
     </message>
     <message>
         <source>Sprint</source>
-        <translation type="unfinished">Spurtti</translation>
+        <translation>Spurtti</translation>
     </message>
     <message>
         <source>Physical resistance knob controls QZ gears</source>
-        <translation type="unfinished"></translation>
+        <translation>Laitteen vastusnuppi vaihtaa QZ:n vaihteita</translation>
     </message>
     <message>
         <source>Baudrate:</source>
-        <translation type="unfinished"></translation>
+        <translation>Siirtonopeus (baud):</translation>
     </message>
     <message>
         <source>Freebeat Bike Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Freebeat-pyörän asetukset</translation>
     </message>
     <message>
         <source>Keep Content Clear of the Camera Cutout</source>
-        <translation type="unfinished"></translation>
+        <translation>Pidä sisältö pois kameran loven alta</translation>
     </message>
     <message>
         <source>In landscape, keeps a margin on the camera side so the camera hole does not cover the content. Turn off to let the content extend under the camera cutout. Default is on.</source>
-        <translation type="unfinished"></translation>
+        <translation>Vaakasuunnassa kameran puolelle jätetään reunus, jotta kameran lovi ei peitä sisältöä. Poista käytöstä, jos haluat sisällön ulottuvan kameran loven alle. Oletus: päällä.</translation>
     </message>
     <message>
         <source>Classic</source>
-        <translation type="unfinished"></translation>
+        <translation>Klassinen</translation>
     </message>
     <message>
         <source>Horizontal</source>
-        <translation type="unfinished"></translation>
+        <translation>Vaakasuora</translation>
     </message>
     <message>
         <source>Both Charts</source>
-        <translation type="unfinished"></translation>
+        <translation>Molemmat kaaviot</translation>
     </message>
     <message>
         <source>Heart Rate Only</source>
-        <translation type="unfinished"></translation>
+        <translation>Vain syke</translation>
     </message>
     <message>
         <source>Power Only</source>
-        <translation type="unfinished"></translation>
+        <translation>Vain teho</translation>
     </message>
     <message>
         <source>lower</source>
-        <translation type="unfinished"></translation>
+        <translation>alaraja</translation>
     </message>
     <message>
         <source>upper</source>
-        <translation type="unfinished"></translation>
+        <translation>yläraja</translation>
     </message>
     <message>
         <source>average</source>
-        <translation type="unfinished"></translation>
+        <translation>keskiarvo</translation>
     </message>
     <message>
         <source>Before Title</source>
-        <translation type="unfinished"></translation>
+        <translation>Ennen nimeä</translation>
     </message>
     <message>
         <source>After Title</source>
-        <translation type="unfinished"></translation>
+        <translation>Nimen jälkeen</translation>
     </message>
     <message>
         <source>Ask RPE / Feeling after workout</source>
-        <translation type="unfinished"></translation>
+        <translation>Kysy RPE ja tuntemus harjoituksen jälkeen</translation>
     </message>
     <message>
         <source>Show a popup after Stop to rate perceived exertion (RPE) and how you felt; the values are saved into the FIT file and shown in Garmin Connect.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kun painat Pysäytä, näytetään ikkuna, jossa voit arvioida koetun rasituksen (RPE) ja tuntemuksesi. Arvot tallennetaan FIT-tiedostoon ja näkyvät Garmin Connectissa.</translation>
     </message>
     <message>
         <source>Garmin Password:</source>
-        <translation type="unfinished"></translation>
+        <translation>Garmin-salasana:</translation>
     </message>
     <message>
         <source>Garmin Server:</source>
-        <translation type="unfinished"></translation>
+        <translation>Garmin-palvelin:</translation>
     </message>
     <message>
         <source>Global (garmin.com)</source>
-        <translation type="unfinished"></translation>
+        <translation>Maailmanlaajuinen (garmin.com)</translation>
     </message>
     <message>
         <source>China (garmin.cn)</source>
-        <translation type="unfinished"></translation>
+        <translation>Kiina (garmin.cn)</translation>
     </message>
     <message>
         <source>Sound on Segment Change</source>
-        <translation type="unfinished"></translation>
+        <translation>Ääni vaiheen vaihtuessa</translation>
     </message>
     <message>
         <source>Play a short sound when a training program starts a new row. Default: disabled.</source>
-        <translation type="unfinished"></translation>
+        <translation>Soittaa lyhyen äänen, kun harjoitusohjelma siirtyy uudelle riville. Oletus: pois.</translation>
     </message>
     <message>
         <source>PID Recovery Zone Lower Limit (%):</source>
-        <translation type="unfinished"></translation>
+        <translation>Sykkeen pito: palautumisalueen alaraja (%):</translation>
     </message>
     <message>
         <source>Lower HR boundary (% of max HR) that defines the bottom of Zone 1 for &apos;Pushy&apos; mode. Below this percentage the treadmill is at the bottom of the recovery area. Default: 60.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sykkeen alaraja (% maksimisykkeestä), josta alue 1 alkaa ”Patistava”-tilassa. Tämän prosenttiosuuden alapuolella juoksumatto on palautumisalueen alaosassa. Oletus: 60.</translation>
     </message>
     <message>
         <source>PID Pushy Zone Limit:</source>
-        <translation type="unfinished"></translation>
+        <translation>Sykkeen pito: patistavan tilan alueraja:</translation>
     </message>
     <message>
         <source>Fraction of zone above the target zone where &apos;Pushy&apos; mode stops pushing. 0.8 means the PID stops pushing at zone+0.8. Default: 0.8.</source>
-        <translation type="unfinished"></translation>
+        <translation>Osuus tavoitealueen yläpuolisesta alueesta, jossa ”Patistava”-tila lakkaa patistamasta. 0.8 tarkoittaa, että PID lakkaa patistamasta kohdassa alue+0.8. Oletus: 0.8.</translation>
     </message>
     <message>
         <source>Warmup Speed (pace):</source>
-        <translation type="unfinished"></translation>
+        <translation>Lämmittelynopeus (vauhti):</translation>
     </message>
     <message>
         <source>Cooldown Speed (pace):</source>
-        <translation type="unfinished"></translation>
+        <translation>Jäähdyttelynopeus (vauhti):</translation>
     </message>
     <message>
         <source>Rest Speed (pace):</source>
-        <translation type="unfinished"></translation>
+        <translation>Leponopeus (vauhti):</translation>
     </message>
     <message>
         <source>1 mile</source>
-        <translation type="unfinished"></translation>
+        <translation>1 maili</translation>
     </message>
     <message>
         <source>Half Marathon</source>
-        <translation type="unfinished"></translation>
+        <translation>Puolimaraton</translation>
     </message>
     <message>
         <source>Marathon</source>
-        <translation type="unfinished"></translation>
+        <translation>Maraton</translation>
     </message>
     <message>
         <source>Force Running Activity</source>
-        <translation type="unfinished"></translation>
+        <translation>Tallenna aina juoksuna</translation>
     </message>
     <message>
         <source>Turn this on to write treadmill FIT files as running activities even when the average speed is below 6.5 km/h. This can help Garmin calculate Training Effect for high-incline treadmill workouts. Default is off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ota käyttöön, jos haluat juoksumaton FIT-tiedostot tallennettavan juoksusuorituksina, vaikka keskinopeus olisi alle 6.5&#xa0;km/h. Näin Garmin voi laskea Training Effect -arvon myös jyrkän kaltevuuden juoksumattoharjoituksille. Oletus: pois.</translation>
     </message>
     <message>
         <source>Pafers Rower</source>
-        <translation type="unfinished"></translation>
+        <translation>Pafers-soutulaite</translation>
     </message>
     <message>
         <source>Flow Fitness Runner DTM2000i</source>
-        <translation type="unfinished"></translation>
+        <translation>Flow Fitness Runner DTM2000i</translation>
     </message>
     <message>
         <source>FitShow Rower</source>
@@ -8724,135 +8802,135 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>WaterRower USB</source>
-        <translation type="unfinished"></translation>
+        <translation>WaterRower USB</translation>
     </message>
     <message>
         <source>Max Watt:</source>
-        <translation type="unfinished"></translation>
+        <translation>Maksimiteho:</translation>
     </message>
     <message>
         <source>Limits the watt output sent by QZ. Set to 0 to disable the limit. Default is 9999 W.</source>
-        <translation type="unfinished"></translation>
+        <translation>Rajoittaa QZ:n lähettämää tehoa. Poista raja asettamalla arvoksi 0. Oletus: 9999&#xa0;W.</translation>
     </message>
     <message>
         <source>Always</source>
-        <translation type="unfinished"></translation>
+        <translation>Aina</translation>
     </message>
     <message>
         <source>Request</source>
-        <translation type="unfinished"></translation>
+        <translation>Kysy</translation>
     </message>
     <message>
         <source>Off</source>
-        <translation type="unfinished"></translation>
+        <translation>Pois</translation>
     </message>
     <message>
         <source>3 seconds</source>
-        <translation type="unfinished"></translation>
+        <translation>3 sekuntia</translation>
     </message>
     <message>
         <source>5 seconds</source>
-        <translation type="unfinished"></translation>
+        <translation>5 sekuntia</translation>
     </message>
     <message>
         <source>You can trigger auto laps in the FIT file based on distance. Unit: %1 Default: 0 (disabled).</source>
-        <translation type="unfinished"></translation>
+        <translation>Voit merkitä FIT-tiedostoon automaattiset kierrokset matkan perusteella. Yksikkö: %1. Oletus: 0 (pois käytöstä).</translation>
     </message>
     <message>
         <source>Power sensor speed correction threshold (%):</source>
-        <translation type="unfinished"></translation>
+        <translation>Tehoanturin nopeuskorjauksen kynnys (%):</translation>
     </message>
     <message>
         <source>Maximum allowed difference between power sensor speed and treadmill speed before QZ stops applying the relative correction. Default: 20%.</source>
-        <translation type="unfinished"></translation>
+        <translation>Suurin sallittu ero tehoanturin nopeuden ja juoksumaton nopeuden välillä, jonka jälkeen QZ lakkaa käyttämästä suhteellista korjausta. Oletus: 20&#xa0;%.</translation>
     </message>
     <message>
         <source>Heart</source>
-        <translation type="unfinished"></translation>
+        <translation>Syke</translation>
     </message>
     <message>
         <source>Power</source>
-        <translation type="unfinished"></translation>
+        <translation>Teho</translation>
     </message>
     <message>
         <source>Manual</source>
-        <translation type="unfinished"></translation>
+        <translation>Käsin</translation>
     </message>
     <message>
         <source>Gear Controls</source>
-        <translation type="unfinished"></translation>
+        <translation>Vaihdepainikkeet</translation>
     </message>
     <message>
         <source>Assign each physical button to Gear Up, Gear Down or Disabled. Applies before the Swap sides option above.</source>
-        <translation type="unfinished"></translation>
+        <translation>Määritä jokaiselle fyysiselle painikkeelle Vaihde ylös, Vaihde alas tai Pois käytöstä. Käytetään ennen yllä olevaa asetusta Vaihda puolet.</translation>
     </message>
     <message>
         <source>Left Shifter Up (LS1):</source>
-        <translation type="unfinished"></translation>
+        <translation>Vasen vaihdin ylös (LS1):</translation>
     </message>
     <message>
         <source>Left Shifter Down (LS2):</source>
-        <translation type="unfinished"></translation>
+        <translation>Vasen vaihdin alas (LS2):</translation>
     </message>
     <message>
         <source>Right Shifter Up (RS1):</source>
-        <translation type="unfinished"></translation>
+        <translation>Oikea vaihdin ylös (RS1):</translation>
     </message>
     <message>
         <source>Right Shifter Down (RS2):</source>
-        <translation type="unfinished"></translation>
+        <translation>Oikea vaihdin alas (RS2):</translation>
     </message>
     <message>
         <source>Left Paddle (ZL):</source>
-        <translation type="unfinished"></translation>
+        <translation>Vasen lapa (ZL):</translation>
     </message>
     <message>
         <source>Right Paddle (ZR):</source>
-        <translation type="unfinished"></translation>
+        <translation>Oikea lapa (ZR):</translation>
     </message>
     <message>
         <source>Power Up (LB):</source>
-        <translation type="unfinished"></translation>
+        <translation>Power Up (LB):</translation>
     </message>
     <message>
         <source>Ride On (RB):</source>
-        <translation type="unfinished"></translation>
+        <translation>Ride On (RB):</translation>
     </message>
     <message>
         <source>Virtual Tacx</source>
-        <translation type="unfinished"></translation>
+        <translation>Virtuaalinen Tacx</translation>
     </message>
     <message>
         <source>Enables a virtual bluetooth bridge to the Tacx App.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ottaa käyttöön virtuaalilaitteen Tacx-sovellusta varten.</translation>
     </message>
     <message>
         <source>lbs</source>
-        <translation type="unfinished"></translation>
+        <translation>lbs</translation>
     </message>
     <message>
         <source>kg</source>
-        <translation type="unfinished"></translation>
+        <translation>kg</translation>
     </message>
     <message>
         <source>ft/in</source>
-        <translation type="unfinished"></translation>
+        <translation>ft/in</translation>
     </message>
     <message>
         <source>cm</source>
-        <translation type="unfinished"></translation>
+        <translation>cm</translation>
     </message>
     <message>
         <source>mph</source>
-        <translation type="unfinished"></translation>
+        <translation>mph</translation>
     </message>
     <message>
         <source>km/h</source>
-        <translation type="unfinished"></translation>
+        <translation>km/h</translation>
     </message>
     <message>
         <source>PID HR actuator:</source>
-        <translation type="unfinished"></translation>
+        <translation>Sykkeen pidon säätökohde:</translation>
     </message>
     <message>
         <source>Speed</source>
@@ -8860,79 +8938,79 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>QZ controls your treadmill or bike to keep you within a chosen Heart Rate Zone. The global PID HR actuator setting selects speed or inclination for treadmills; a workout interval can override it in the Workout Editor. The PID HR tile changes only the target HR zone.</source>
-        <translation type="unfinished"></translation>
+        <translation>QZ ohjaa juoksumattoa tai pyörää niin, että pysyt valitulla sykealueella. Yleinen asetus Sykkeen pidon säätökohde valitsee juoksumatoille nopeuden tai kaltevuuden; harjoituksen intervallille voi valita toisin harjoituseditorissa. Sykkeen pito (PID) -ruutu muuttaa vain tavoitesykealuetta.</translation>
     </message>
     <message>
         <source>5 km</source>
-        <translation type="unfinished"></translation>
+        <translation>5 km</translation>
     </message>
     <message>
         <source>10 km</source>
-        <translation type="unfinished"></translation>
+        <translation>10 km</translation>
     </message>
     <message>
         <source>Mi</source>
-        <translation type="unfinished"></translation>
+        <translation>mi</translation>
     </message>
     <message>
         <source>KM</source>
-        <translation type="unfinished"></translation>
+        <translation>km</translation>
     </message>
     <message>
         <source>Runn/Stryd closed-loop treadmill speed correction</source>
-        <translation type="unfinished"></translation>
+        <translation>Juoksumaton nopeuden korjaus Runn/Stryd-takaisinkytkennällä</translation>
     </message>
     <message>
         <source>Experimental: gradually correct QZ-controlled treadmill speed using Runn/Stryd feedback, when the driver provides independent machine speed measurements. Requires &apos;Use speed from the power sensor&apos;. Disabled by default.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kokeellinen: korjaa vähitellen QZ:n ohjaaman juoksumaton nopeutta Runn/Stryd-palautteen perusteella, kun ajuri antaa laitteen omat nopeusmittaukset. Vaatii asetuksen ”Nopeus tehoanturista”. Oletus: pois.</translation>
     </message>
     <message>
         <source>Tile size:</source>
-        <translation type="unfinished"></translation>
+        <translation>Ruutujen koko:</translation>
     </message>
     <message>
         <source>This changes the size of the tiles that display your metrics. The default is 100%. To fit more tiles on your screen, choose a smaller percentage. To make them larger, choose a percentage over 100%. Do not enter the percent symbol. Formerly named “UI Zoom”.</source>
-        <translation type="unfinished"></translation>
+        <translation>Muuttaa mittareita näyttävien ruutujen kokoa. Oletus on 100&#xa0;%. Jos haluat näytölle enemmän ruutuja, valitse pienempi prosentti. Jos haluat suurentaa niitä, valitse yli 100&#xa0;%. Älä kirjoita prosenttimerkkiä. Aiempi nimi ”UI Zoom”.</translation>
     </message>
     <message>
         <source>Use System Text Size</source>
-        <translation type="unfinished"></translation>
+        <translation>Käytä järjestelmän tekstikokoa</translation>
     </message>
     <message>
         <source>The text of the app follows the text size of the phone or tablet settings, up to 150%. Turn off to choose the size below, for example for a screen you read from a distance during a workout. Default is on.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sovelluksen teksti noudattaa puhelimen tai tabletin asetusten tekstikokoa enintään 150&#xa0;%. Poista käytöstä, jos haluat valita koon alla olevalla asetuksella, esimerkiksi näytölle, jota luet kauempaa harjoituksen aikana. Oletus: päällä.</translation>
     </message>
     <message>
         <source>Text size:</source>
-        <translation type="unfinished"></translation>
+        <translation>Tekstin koko:</translation>
     </message>
     <message>
         <source>Size of the text of the app (settings, menus, dialogs), in percent, from 80 to 170. The default is 100. The tiles keep their own size setting.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sovelluksen tekstin (asetukset, valikot, valintaikkunat) koko prosentteina, 80–170. Oletus on 100. Ruuduilla on oma kokoasetuksensa.</translation>
     </message>
     <message>
         <source>Life Fitness Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Life Fitness -asetukset</translation>
     </message>
     <message>
         <source>Life Fitness username/email:</source>
-        <translation type="unfinished"></translation>
+        <translation>Life Fitness -käyttäjänimi/sähköposti:</translation>
     </message>
     <message>
         <source>Life Fitness password:</source>
-        <translation type="unfinished"></translation>
+        <translation>Life Fitness -salasana:</translation>
     </message>
     <message>
         <source>Life Fitness guest login (experimental)</source>
-        <translation type="unfinished"></translation>
+        <translation>Life Fitness -vieraskirjautuminen (kokeellinen)</translation>
     </message>
     <message>
         <source>Uses an account-free synthetic Life Fitness profile. When enabled, username, password and cached account data are ignored; use only for supported guest-login testing.</source>
-        <translation type="unfinished"></translation>
+        <translation>Käyttää synteettistä Life Fitness -profiilia ilman tiliä. Kun asetus on käytössä, käyttäjänimeä, salasanaa ja tallennettuja tilitietoja ei käytetä. Käytä vain tuetun vieraskirjautumisen testaukseen.</translation>
     </message>
     <message>
         <source>Workout History Charts</source>
-        <translation type="unfinished"></translation>
+        <translation>Harjoitushistorian kaaviot</translation>
     </message>
     <message>
         <source>Heart Rate</source>
@@ -8940,7 +9018,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Resistance vs Target Resistance</source>
-        <translation type="unfinished"></translation>
+        <translation>Vastus ja tavoitevastus</translation>
     </message>
     <message>
         <source>Peloton Resistance</source>
@@ -8952,67 +9030,67 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Power Distribution</source>
-        <translation type="unfinished"></translation>
+        <translation>Tehojakauma</translation>
     </message>
     <message>
         <source>Speed and Inclination</source>
-        <translation type="unfinished"></translation>
+        <translation>Nopeus ja kaltevuus</translation>
     </message>
     <message>
         <source>Move the charts up or down to choose their order in Workout History. Changes are saved automatically.</source>
-        <translation type="unfinished"></translation>
+        <translation>Valitse kaavioiden järjestys harjoitushistoriassa siirtämällä niitä ylös tai alas. Muutokset tallennetaan automaattisesti.</translation>
     </message>
     <message>
         <source>Move up</source>
-        <translation type="unfinished"></translation>
+        <translation>Siirrä ylös</translation>
     </message>
     <message>
         <source>Move down</source>
-        <translation type="unfinished"></translation>
+        <translation>Siirrä alas</translation>
     </message>
     <message>
         <source>Restore default order</source>
-        <translation type="unfinished"></translation>
+        <translation>Palauta oletusjärjestys</translation>
     </message>
     <message>
         <source>Direct Distance: add only the increase</source>
-        <translation type="unfinished"></translation>
+        <translation>Suora matka: vain lisäys</translation>
     </message>
     <message>
         <source>Works with Direct Distance from Treadmill. Turn this on if the distance counter of your treadmill keeps running between workouts or starts again from 0 when the treadmill is switched off: only the distance walked during the workout is added, not what the treadmill counted before QZ connected. Default is off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Toimii asetuksen Matka suoraan juoksumatolta kanssa. Ota käyttöön, jos juoksumaton matkalaskuri ei nollaudu harjoitusten välillä tai alkaa uudelleen nollasta, kun juoksumatto sammutetaan: harjoitukseen lisätään vain sen aikana kuljettu matka, ei sitä, mitä juoksumatto laski ennen QZ:n yhdistämistä. Oletus: pois.</translation>
     </message>
     <message>
         <source>Moovio Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Moovio-asetukset</translation>
     </message>
     <message>
         <source>Lynx Konect 2.0</source>
-        <translation type="unfinished"></translation>
+        <translation>Lynx Konect 2.0</translation>
     </message>
     <message>
         <source>Enable the standard FTMS Request Control command for Moovio Lynx Konect 2.0 treadmills. Default is off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ottaa käyttöön FTMS:n vakiokomennon Request Control Moovio Lynx Konect 2.0 -juoksumatoille. Oletus: pois.</translation>
     </message>
     <message>
         <source>Cadence Gain</source>
-        <translation type="unfinished"></translation>
+        <translation>Kadenssin kerroin</translation>
     </message>
     <message>
         <source>Multiplier applied only to the stroke rate sent by the Virtual Rower. Default is 1.0; use 0.25 to convert BikeERG RPM to the requested EXR stroke rate.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kerroin, jota käytetään vain virtuaalisen soutulaitteen lähettämään vetotiheyteen. Oletus: 1.0; arvo 0.25 muuntaa BikeERG-laitteen RPM:n EXR:n pyytämäksi vetotiheydeksi.</translation>
     </message>
     <message>
         <source>Offset added after the gain. Default is 0.0. QZ&apos;s internal cadence display and workout metrics remain unchanged.</source>
-        <translation type="unfinished"></translation>
+        <translation>Korjaus, joka lisätään kertoimen jälkeen. Oletus: 0.0. QZ:n oma kadenssinäyttö ja harjoituksen mittarit eivät muutu.</translation>
     </message>
     <message>
         <source>iOS Background Keep Alive</source>
-        <translation type="unfinished"></translation>
+        <translation>iOS: käynnissä taustalla</translation>
     </message>
     <message>
         <source>iOS only. Keeps QZ running when the screen is off or QZ is in background, so that the Bluetooth connections and the session timers don&apos;t freeze. It uses a silent audio track mixed with your music, so nothing you&apos;re listening to is interrupted. Enable it if you need to train with the screen locked or with QZ in background. Default is off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Vain iOS. Pitää QZ:n käynnissä, kun näyttö on sammutettu tai QZ on taustalla, jotta Bluetooth-yhteydet ja harjoituksen ajastimet eivät jäädy. Tähän käytetään äänetöntä ääniraitaa, joka miksataan musiikkisi kanssa, joten kuuntelemasi ei keskeydy. Ota käyttöön, jos harjoittelet näyttö lukittuna tai QZ taustalla. Oletus: pois.</translation>
     </message>
     <message>
         <source>Configure how virtual-app inclination maps to bike resistance.</source>
@@ -9064,11 +9142,11 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Cadence Chart Position</source>
-        <translation>Poljinnopeuskaavion sijainti</translation>
+        <translation>Kadenssikaavion sijainti</translation>
     </message>
     <message>
         <source>Power Distribution Chart Position</source>
-        <translation>Tehon jakautumiskaavion sijainti</translation>
+        <translation>Tehojakaumakaavion sijainti</translation>
     </message>
     <message>
         <source>Speed and Inclination Chart Position</source>
@@ -9076,7 +9154,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Numeric position of this chart in Workout History. Reorder using the up and down buttons in General UI Options.</source>
-        <translation>Tämän kaavion numeerinen sijainti harjoitushistoriassa. Muuta järjestystä Yleiset käyttöliittymäasetukset -kohdan ylös- ja alas-painikkeilla.</translation>
+        <translation>Tämän kaavion numeerinen sijainti harjoitushistoriassa. Muuta järjestystä kohdan Käyttöliittymän yleiset asetukset ylös- ja alas-painikkeilla.</translation>
     </message>
     <message>
         <source>Search for a Heart Rate Sensor at Start</source>
@@ -9084,7 +9162,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>During the first 5 minutes after the fitness machine connects, while no heart rate comes, QZ searches for a heart rate sensor once a minute: it connects the chosen heart belt as soon as it is found or, with none chosen, offers one found nearby. A tap on the heart rate tile or the Bluetooth icon on the home page searches at any time.</source>
-        <translation>Ensimmäisten 5 minuutin aikana kuntolaitteen yhdistämisestä QZ etsii sykesensoria kerran minuutissa, jos sykettä ei saada. Valittu sykevyö yhdistetään heti sen löydyttyä, tai jos vyötä ei ole valittu, QZ ehdottaa lähellä löytynyttä sensoria. Sykeruudun tai etusivun Bluetooth-kuvakkeen napautus käynnistää haun milloin tahansa.</translation>
+        <translation>Ensimmäisten 5 minuutin aikana kuntolaitteen yhdistämisen jälkeen QZ etsii sykesensoria kerran minuutissa, jos sykettä ei saada. Valittu sykevyö yhdistetään heti sen löydyttyä, tai jos vyötä ei ole valittu, QZ ehdottaa lähellä löytynyttä sensoria. Sykeruudun tai etusivun Bluetooth-kuvakkeen napautus käynnistää haun milloin tahansa.</translation>
     </message>
     <message>
         <source>Daum Bike Options</source>
@@ -9100,7 +9178,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Uses the Inclination Delay setting to limit how often QZ sends Daum resistance and power updates. Default: 0 seconds.</source>
-        <translation>Käyttää kaltevuusviiveen asetusta rajoittaakseen sitä, kuinka usein QZ lähettää Daum-laitteelle vastus- ja tehopäivityksiä. Oletus: 0 sekuntia.</translation>
+        <translation>Käyttää asetusta ”Kaltevuuden viive” rajoittaakseen sitä, kuinka usein QZ lähettää Daum-laitteelle vastus- ja tehopäivityksiä. Oletus: 0 sekuntia.</translation>
     </message>
     <message>
         <source>Inclination Filter (%):</source>
@@ -9136,7 +9214,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Treadmills whose console does not report calories. Calories come from belt speed, incline and your weight, height, age and sex, using a walking model below your walk-to-run speed (set by your height) and a running model above it. Turn off to use the power-based value instead. A console that reports calories, an external power sensor (Stryd etc.), and Calculate Calories from Heart Rate when it is on, still take priority.</source>
-        <translation>Juoksumatoille, joiden konsoli ei ilmoita kaloreita. Kalorit lasketaan maton nopeudesta, kaltevuudesta, painosta, pituudesta, iästä ja sukupuolesta. Kävelystä juoksuun siirtymisnopeuden (pituuden perusteella) alapuolella käytetään kävelymallia ja yläpuolella juoksumallia. Poista käytöstä, jos haluat käyttää tehoon perustuvaa arvoa. Kalorit ilmoittava konsoli, ulkoinen tehoanturi (Stryd jne.) ja käytössä oleva sykkeeseen perustuva kalorilaskenta ovat edelleen etusijalla.</translation>
+        <translation>Juoksumatoille, joiden konsoli ei ilmoita kaloreita. Kalorit lasketaan maton nopeudesta, kaltevuudesta, painosta, pituudesta, iästä ja sukupuolesta. Kävelystä juoksuun siirtymisnopeuden (pituuden perusteella) alapuolella käytetään kävelymallia ja yläpuolella juoksumallia. Poista käytöstä, jos haluat käyttää tehoon perustuvaa arvoa. Kalorit ilmoittava konsoli, ulkoinen tehoanturi (Stryd jne.) ja asetus ”Laske kalorit sykkeestä”, kun se on päällä, ovat edelleen etusijalla.</translation>
     </message>
     <message>
         <source>Trixter X-Dream Bike Options (Windows/Linux only)</source>
@@ -9184,11 +9262,11 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Unadjusted steering angle that is 100% left.</source>
-        <translation>Kalibroimaton ohjauskulma, joka vastaa 100% vasemmalle.</translation>
+        <translation>Kalibroimaton ohjauskulma, joka vastaa 100&#xa0;% vasemmalle.</translation>
     </message>
     <message>
         <source>Unadjusted steering angle that is 100% left : </source>
-        <translation>Kalibroimaton ohjauskulma, joka vastaa 100% vasemmalle : </translation>
+        <translation>Kalibroimaton ohjauskulma, joka vastaa 100&#xa0;% vasemmalle : </translation>
     </message>
     <message>
         <source>Leftmost unadjusted steering angle to be mapped to 0 degrees.</source>
@@ -9208,11 +9286,11 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Unadjusted steering angle that is 100% right.</source>
-        <translation>Kalibroimaton ohjauskulma, joka vastaa 100% oikealle.</translation>
+        <translation>Kalibroimaton ohjauskulma, joka vastaa 100&#xa0;% oikealle.</translation>
     </message>
     <message>
         <source>Unadjusted steering angle that is 100% right : </source>
-        <translation>Kalibroimaton ohjauskulma, joka vastaa 100% oikealle : </translation>
+        <translation>Kalibroimaton ohjauskulma, joka vastaa 100&#xa0;% oikealle : </translation>
     </message>
     <message>
         <source>Modern interface</source>
@@ -9297,7 +9375,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.</source>
-        <translation>Piirrä kaaviosivulla, päänäytön reaaliaikaisessa kaaviossa ja harjoitussähköpostin kaavioissa tehon, poljinnopeuden ja nopeuden viivat valitun aikaikkunan liukuvana keskiarvona sekuntikohtaisten raaka-arvojen sijaan. Reaaliaikaisessa kaaviossa käytetään kutakin pistettä edeltävien sekuntien keskiarvoa. Automaattinen: harjoituksen aikana 3 sekuntia; pysäytyksen jälkeen 3 sekuntia ja 2 lisää jokaista täyttä 30 harjoitusminuuttia kohti, enintään 15. Keskiarvot, maksimit, alueet, tehojakauma ja FIT-tiedosto käyttävät edelleen raaka-arvoja. Oletuksena pois käytöstä.</translation>
+        <translation>Piirtää kaaviosivulla, päänäytön reaaliaikaisessa kaaviossa ja harjoitussähköpostin kaavioissa tehon, kadenssin ja nopeuden viivat valitun aikaikkunan liukuvana keskiarvona sekuntikohtaisten raaka-arvojen sijaan. Reaaliaikaisessa kaaviossa käytetään kutakin pistettä edeltävien sekuntien keskiarvoa. Automaattinen: harjoituksen aikana 3 sekuntia; pysäytyksen jälkeen 3 sekuntia ja 2 lisää jokaista täyttä 30 harjoitusminuuttia kohti, enintään 15. Keskiarvot, maksimit, alueet, tehojakauma ja FIT-tiedosto käyttävät edelleen raaka-arvoja. Oletus: pois.</translation>
     </message>
     <message>
         <source>Virtual Gearing Profile</source>
@@ -9372,812 +9450,812 @@ Default: A = -0.96, B = 1.33</source>
     <name>settings-shortcuts</name>
     <message>
         <source>Keyboard Shortcuts</source>
-        <translation type="unfinished"></translation>
+        <translation>Pikanäppäimet</translation>
     </message>
     <message>
         <source>Enable Keyboard Shortcuts</source>
-        <translation type="unfinished"></translation>
+        <translation>Käytä pikanäppäimiä</translation>
     </message>
     <message>
         <source>Click on a field and press a key to assign a shortcut. Press Backspace to clear. Preset fields follow the same left-to-right order as the preset buttons.</source>
-        <translation type="unfinished"></translation>
+        <translation>Valitse kenttä ja määritä pikanäppäin painamalla näppäintä. Tyhjennä kenttä painamalla Backspace. Esiasetuskentät ovat samassa järjestyksessä vasemmalta oikealle kuin esiasetuspainikkeet.</translation>
     </message>
     <message>
         <source>None</source>
-        <translation type="unfinished"></translation>
+        <translation>Ei mitään</translation>
     </message>
     <message>
         <source>General Controls</source>
-        <translation type="unfinished"></translation>
+        <translation>Yleiset säätimet</translation>
     </message>
     <message>
         <source>Start / Pause</source>
-        <translation type="unfinished"></translation>
+        <translation>Aloitus / tauko</translation>
     </message>
     <message>
         <source>Stop</source>
-        <translation type="unfinished">Pysäytä</translation>
+        <translation>Pysäytä</translation>
     </message>
     <message>
         <source>Lap</source>
-        <translation type="unfinished"></translation>
+        <translation>Kierros</translation>
     </message>
     <message>
         <source>Main Metrics</source>
-        <translation type="unfinished"></translation>
+        <translation>Päämittarit</translation>
     </message>
     <message>
         <source>Speed + / -</source>
-        <translation type="unfinished"></translation>
+        <translation>Nopeus + / -</translation>
     </message>
     <message>
         <source>Inclination + / -</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaltevuus + / -</translation>
     </message>
     <message>
         <source>Resistance + / -</source>
-        <translation type="unfinished"></translation>
+        <translation>Vastus + / -</translation>
     </message>
     <message>
         <source>Gears + / -</source>
-        <translation type="unfinished"></translation>
+        <translation>Vaihteet + / -</translation>
     </message>
     <message>
         <source>Gears Big Buttons + / -</source>
-        <translation type="unfinished"></translation>
+        <translation>Isot vaihdepainikkeet + / -</translation>
     </message>
     <message>
         <source>Target Controls</source>
-        <translation type="unfinished"></translation>
+        <translation>Tavoitteiden säätimet</translation>
     </message>
     <message>
         <source>Target Resistance + / -</source>
-        <translation type="unfinished"></translation>
+        <translation>Tavoitevastus + / -</translation>
     </message>
     <message>
         <source>Target Power + / -</source>
-        <translation type="unfinished"></translation>
+        <translation>Tavoiteteho + / -</translation>
     </message>
     <message>
         <source>Target Zone + / -</source>
-        <translation type="unfinished"></translation>
+        <translation>Tavoitealue + / -</translation>
     </message>
     <message>
         <source>Target Speed + / -</source>
-        <translation type="unfinished"></translation>
+        <translation>Tavoitenopeus + / -</translation>
     </message>
     <message>
         <source>Target Incline + / -</source>
-        <translation type="unfinished"></translation>
+        <translation>Tavoitekaltevuus + / -</translation>
     </message>
     <message>
         <source>Peloton &amp; Others</source>
-        <translation type="unfinished"></translation>
+        <translation>Peloton ja muut</translation>
     </message>
     <message>
         <source>Peloton Resistance + / -</source>
-        <translation type="unfinished"></translation>
+        <translation>Peloton-vastus + / -</translation>
     </message>
     <message>
         <source>Peloton Offset + / -</source>
-        <translation type="unfinished"></translation>
+        <translation>Peloton-aikasiirto + / -</translation>
     </message>
     <message>
         <source>Peloton Remaining + / -</source>
-        <translation type="unfinished"></translation>
+        <translation>Peloton jäljellä + / -</translation>
     </message>
     <message>
         <source>Time to Next + / -</source>
-        <translation type="unfinished"></translation>
+        <translation>Aikaa seuraavaan + / -</translation>
     </message>
     <message>
         <source>Fan Speed + / -</source>
-        <translation type="unfinished"></translation>
+        <translation>Tuulettimen nopeus + / -</translation>
     </message>
     <message>
         <source>PID Heart Rate + / -</source>
-        <translation type="unfinished"></translation>
+        <translation>Sykkeen pito (PID) + / -</translation>
     </message>
     <message>
         <source>Ext. Inclination + / -</source>
-        <translation type="unfinished"></translation>
+        <translation>Ulk. kaltevuus + / -</translation>
     </message>
     <message>
         <source>ERG Mode Toggle</source>
-        <translation type="unfinished"></translation>
+        <translation>ERG-tila päälle/pois</translation>
     </message>
     <message>
         <source>Power Avg Toggle</source>
-        <translation type="unfinished"></translation>
+        <translation>Tehon tasoitus päälle/pois</translation>
     </message>
     <message>
         <source>Auto-Resistance Toggle</source>
-        <translation type="unfinished"></translation>
+        <translation>Autom. vastus päälle/pois</translation>
     </message>
     <message>
         <source>AVS Cruise / Climb / Sprint</source>
-        <translation type="unfinished"></translation>
+        <translation>AVS: matkavauhti / nousu / spurtti</translation>
     </message>
     <message>
         <source>Preset Resistance</source>
-        <translation type="unfinished"></translation>
+        <translation>Esiasetettu vastus</translation>
     </message>
     <message>
         <source>Preset Speed</source>
-        <translation type="unfinished"></translation>
+        <translation>Esiasetettu nopeus</translation>
     </message>
     <message>
         <source>Preset Inclination</source>
-        <translation type="unfinished"></translation>
+        <translation>Esiasetettu kaltevuus</translation>
     </message>
     <message>
         <source>Preset Power Zone</source>
-        <translation type="unfinished"></translation>
+        <translation>Esiasetettu tehoalue</translation>
     </message>
 </context>
 <context>
     <name>settings-tiles</name>
     <message>
         <source>Keyboard Shortcuts ⌨️</source>
-        <translation type="unfinished"></translation>
+        <translation>Pikanäppäimet ⌨️</translation>
     </message>
     <message>
         <source>Speed</source>
-        <translation type="unfinished">Nopeus</translation>
+        <translation>Nopeus</translation>
     </message>
     <message>
         <source>order index:</source>
-        <translation type="unfinished"></translation>
+        <translation>järjestysnumero:</translation>
     </message>
     <message>
         <source>OK</source>
-        <translation type="unfinished">OK</translation>
+        <translation>OK</translation>
     </message>
     <message>
         <source>Setting saved!</source>
-        <translation type="unfinished"></translation>
+        <translation>Asetus tallennettu!</translation>
     </message>
     <message>
         <source>Speed in kilometers per hour. (To set your speed units to miles, go to Settings &gt; General Options &gt; Use Miles unit in UI).</source>
-        <translation type="unfinished"></translation>
+        <translation>Nopeus kilometreinä tunnissa. (Jos haluat nopeuden maileina, valitse Asetukset &gt; Yleiset asetukset &gt; Käytä maileja käyttöliittymässä).</translation>
     </message>
     <message>
         <source>Inclination</source>
-        <translation type="unfinished">Kaltevuus</translation>
+        <translation>Kaltevuus</translation>
     </message>
     <message>
         <source>Cadence</source>
-        <translation type="unfinished">Kadenssi</translation>
+        <translation>Kadenssi</translation>
     </message>
     <message>
         <source>Enable Cadence color</source>
-        <translation type="unfinished"></translation>
+        <translation>Käytä kadenssin väriä</translation>
     </message>
     <message>
         <source>Bike pedal cadence changes color to indicate how your cadence compares to the cadence called out in Peloton classes. The tile displays the following colors: white if there is no target cadence in the program, red if your cadence is lower than the target, green if your cadence matches the target, and orange if your cadence is higher than the target.</source>
-        <translation type="unfinished"></translation>
+        <translation>Polkemiskadenssin väri kertoo, miten kadenssisi vertautuu Peloton-tunnin ohjaajan ilmoittamaan kadenssiin. Ruudun värit: valkoinen, jos ohjelmassa ei ole tavoitekadenssia; punainen, jos kadenssisi on tavoitetta pienempi; vihreä, jos se vastaa tavoitetta; oranssi, jos se on tavoitetta suurempi.</translation>
     </message>
     <message>
         <source>Bike pedal cadence in rotations per minute (RPM) or Treadmill cadence if a shoe-mounted cadence sensor or Apple Watch QZ app is used.</source>
-        <translation type="unfinished"></translation>
+        <translation>Polkemiskadenssi kierroksina minuutissa (RPM) tai juoksumaton kadenssi, jos käytössä on kenkään kiinnitettävä kadenssianturi tai QZ:n Apple Watch -sovellus.</translation>
     </message>
     <message>
         <source>Elevation Gain</source>
-        <translation type="unfinished"></translation>
+        <translation>Nousu</translation>
     </message>
     <message>
         <source>Negative Elevation Gain (Descent)</source>
-        <translation type="unfinished"></translation>
+        <translation>Lasku</translation>
     </message>
     <message>
         <source>Displays the total negative elevation gain (descent) in meters or feet accumulated during the workout.</source>
-        <translation type="unfinished"></translation>
+        <translation>Näyttää harjoituksen aikana kertyneen kokonaislaskun metreinä tai jalkoina.</translation>
     </message>
     <message>
         <source>Calories</source>
-        <translation type="unfinished">Kalorit</translation>
+        <translation>Kalorit</translation>
     </message>
     <message>
         <source>Estimated calories burned during session, calculated on weight, age, and watts.</source>
-        <translation type="unfinished"></translation>
+        <translation>Arvioitu kalorikulutus harjoituksen aikana; laskettu painon, iän ja tehon perusteella.</translation>
     </message>
     <message>
         <source>Odometer</source>
-        <translation type="unfinished">Kokonaismatka</translation>
+        <translation>Kokonaismatka</translation>
     </message>
     <message>
         <source>Estimated distance traveled during the session.</source>
-        <translation type="unfinished"></translation>
+        <translation>Arvioitu harjoituksen aikana kuljettu matka.</translation>
     </message>
     <message>
         <source>Pace</source>
-        <translation type="unfinished">Vauhti</translation>
+        <translation>Vauhti</translation>
     </message>
     <message>
         <source>Average Pace</source>
-        <translation type="unfinished"></translation>
+        <translation>Keskivauhti</translation>
     </message>
     <message>
         <source>Grade Adjusted Pace</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaltevuuskorjattu vauhti</translation>
     </message>
     <message>
         <source>Current pace per mile or kilometer (Treadmill, Elliptical and Rower)</source>
-        <translation type="unfinished"></translation>
+        <translation>Nykyinen vauhti mailia tai kilometriä kohden (juoksumatto, crosstrainer ja soutulaite)</translation>
     </message>
     <message>
         <source>Flat-equivalent pace computed from treadmill incline using the Minetti cost model.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tasamaata vastaava vauhti, joka lasketaan juoksumaton kaltevuudesta Minettin energiankulutusmallilla.</translation>
     </message>
     <message>
         <source>Resistance</source>
-        <translation type="unfinished">Vastus</translation>
+        <translation>Vastus</translation>
     </message>
     <message>
         <source>Displays your bike’s resistance. The +/- buttons can be used to change resistance, if your bike is compatible.</source>
-        <translation type="unfinished"></translation>
+        <translation>Näyttää pyöräsi vastuksen. Painikkeilla +/- voit muuttaa vastusta, jos pyöräsi tukee sitä.</translation>
     </message>
     <message>
         <source>Watt</source>
-        <translation type="unfinished">Teho</translation>
+        <translation>Teho</translation>
     </message>
     <message>
         <source>Displays the watts generated by your current effort. Watt is also referred to as output (for example, in Peloton). If your equipment does not communicate watts, QZ will calculate watts using resistance and cadence.</source>
-        <translation type="unfinished"></translation>
+        <translation>Näyttää nykyisellä ponnistuksellasi tuotetun tehon watteina. Tehosta käytetään myös nimitystä output (esim. Pelotonissa). Jos laitteesi ei välitä tehoa, QZ laskee sen vastuksen ja kadenssin perusteella.</translation>
     </message>
     <message>
         <source>Weight loss</source>
-        <translation type="unfinished"></translation>
+        <translation>Painonpudotus</translation>
     </message>
     <message>
         <source>Estimation of weight loss during the session.</source>
-        <translation type="unfinished"></translation>
+        <translation>Arvioitu painonpudotus harjoituksen aikana.</translation>
     </message>
     <message>
         <source>AVG Watt</source>
-        <translation type="unfinished">Keskiteho</translation>
+        <translation>Keskiteho</translation>
     </message>
     <message>
         <source>Average watts produced for the session.</source>
-        <translation type="unfinished"></translation>
+        <translation>Harjoituksen keskiteho watteina.</translation>
     </message>
     <message>
         <source>AVG Watt Lap</source>
-        <translation type="unfinished"></translation>
+        <translation>Kierroksen keskiteho</translation>
     </message>
     <message>
         <source>Percentage of current FTP and current FTP zone.</source>
-        <translation type="unfinished"></translation>
+        <translation>Prosenttiosuus nykyisestä FTP:stä ja nykyinen FTP-alue.</translation>
     </message>
     <message>
         <source>Heart</source>
-        <translation type="unfinished"></translation>
+        <translation>Syke</translation>
     </message>
     <message>
         <source>Show as %FC Max</source>
-        <translation type="unfinished"></translation>
+        <translation>Näytä muodossa %FC Max</translation>
     </message>
     <message>
         <source>When enabled, displays heart rate as percentage of maximum heart rate (%FC Max) instead of BPM. AVG and MAX values will also show percentages.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kun asetus on päällä, syke näytetään prosentteina maksimisykkeestä (%FC Max) eikä yksikössä bpm. Myös keski- ja maksimiarvot näytetään prosentteina.</translation>
     </message>
     <message>
         <source>Fan</source>
-        <translation type="unfinished">Tuuletin</translation>
+        <translation>Tuuletin</translation>
     </message>
     <message>
         <source>Built-in treadmill fan speed (Treadmill only)</source>
-        <translation type="unfinished"></translation>
+        <translation>Juoksumaton sisäänrakennetun tuulettimen nopeus (vain juoksumatto)</translation>
     </message>
     <message>
         <source>Jouls</source>
-        <translation type="unfinished">Työ (kJ)</translation>
+        <translation>Työ (kJ)</translation>
     </message>
     <message>
         <source>Cumulative power produced during the session in kilojoules.</source>
-        <translation type="unfinished"></translation>
+        <translation>Harjoituksen aikana tuotettu kokonaistyö kilojouleina.</translation>
     </message>
     <message>
         <source>Elapsed</source>
-        <translation type="unfinished">Kulunut aika</translation>
+        <translation>Kulunut aika</translation>
     </message>
     <message>
         <source>Total time from start of the session.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kokonaisaika harjoituksen alusta.</translation>
     </message>
     <message>
         <source>Moving Time</source>
-        <translation type="unfinished">Liikkumisaika</translation>
+        <translation>Liikkumisaika</translation>
     </message>
     <message>
         <source>Total time moving during the session.</source>
-        <translation type="unfinished"></translation>
+        <translation>Liikkeessä vietetty kokonaisaika harjoituksen aikana.</translation>
     </message>
     <message>
         <source>Peloton Offset</source>
-        <translation type="unfinished">Peloton-aikasiirto</translation>
+        <translation>Peloton-aikasiirto</translation>
     </message>
     <message>
         <source>Allows you to sync resistance and cadence target changes with the Peloton coach’s callouts. If the targets are changing in QZ after the coach’s callouts, use the ‘+’ button to add seconds (essentially speeding QZ up). Use the ‘-’ button to slow QZ down. Use this tile in conjunction with the Remaining Time/Row tile (see below).</source>
-        <translation type="unfinished"></translation>
+        <translation>Voit tahdistaa vastus- ja kadenssitavoitteiden muutokset Peloton-ohjaajan ohjeisiin. Jos tavoitteet vaihtuvat QZ:ssa vasta ohjaajan ohjeiden jälkeen, lisää sekunteja ”+”-painikkeella (käytännössä QZ nopeutuu). ”-”-painike hidastaa QZ:aa. Käytä tätä ruutua yhdessä Aikaa seuraavaan -ruudun kanssa (ks. alla).</translation>
     </message>
     <message>
         <source>Peloton Remaining</source>
-        <translation type="unfinished"></translation>
+        <translation>Peloton jäljellä</translation>
     </message>
     <message>
         <source>Displays time remaining in Peloton class.</source>
-        <translation type="unfinished"></translation>
+        <translation>Näyttää Peloton-tunnin jäljellä olevan ajan.</translation>
     </message>
     <message>
         <source>Lap Elapsed</source>
-        <translation type="unfinished">Kierrosaika</translation>
+        <translation>Kierrosaika</translation>
     </message>
     <message>
         <source>Peloton Resistance</source>
-        <translation type="unfinished">Peloton-vastus</translation>
+        <translation>Peloton-vastus</translation>
     </message>
     <message>
         <source>Enable Peloton Resistance color</source>
-        <translation type="unfinished"></translation>
+        <translation>Käytä Peloton-vastuksen väriä</translation>
     </message>
     <message>
         <source>Resistance of your bike converted to the Peloton bike scale of 1 to 100.</source>
-        <translation type="unfinished"></translation>
+        <translation>Pyöräsi vastus muunnettuna Pelotonin asteikolle 1–100.</translation>
     </message>
     <message>
         <source>Target Resistance</source>
-        <translation type="unfinished">Tavoitevastus</translation>
+        <translation>Tavoitevastus</translation>
     </message>
     <message>
         <source>Target Peloton Resistance</source>
-        <translation type="unfinished">Peloton-tavoitevastus</translation>
+        <translation>Peloton-tavoitevastus</translation>
     </message>
     <message>
         <source>Displays target resistance converted to the Peloton bike scale of 1 to 100. For example, during a Peloton class, you want the resistance displayed in this tile to match the Peloton Resistance Tile.</source>
-        <translation type="unfinished"></translation>
+        <translation>Näyttää tavoitevastuksen muunnettuna Pelotonin asteikolle 1–100. Esimerkiksi Peloton-tunnilla tämän ruudun vastuksen pitäisi vastata Peloton-vastus -ruudun arvoa.</translation>
     </message>
     <message>
         <source>Target Cadence</source>
-        <translation type="unfinished">Tavoitekadenssi</translation>
+        <translation>Tavoitekadenssi</translation>
     </message>
     <message>
         <source>Displays target cadence.</source>
-        <translation type="unfinished"></translation>
+        <translation>Näyttää tavoitekadenssin.</translation>
     </message>
     <message>
         <source>Target Power</source>
-        <translation type="unfinished">Tavoiteteho</translation>
+        <translation>Tavoiteteho</translation>
     </message>
     <message>
         <source>Displays target output (watts) when this information is provided by third-party apps.</source>
-        <translation type="unfinished"></translation>
+        <translation>Näyttää tavoitetehon (W), kun kolmannen osapuolen sovellus välittää sen.</translation>
     </message>
     <message>
         <source>Target Power Zone</source>
-        <translation type="unfinished"></translation>
+        <translation>Tavoitetehoalue</translation>
     </message>
     <message>
         <source>Displays the target power zone when this information is provided by third-party apps.</source>
-        <translation type="unfinished"></translation>
+        <translation>Näyttää tavoitetehoalueen, kun kolmannen osapuolen sovellus välittää sen.</translation>
     </message>
     <message>
         <source>Target Speed</source>
-        <translation type="unfinished"></translation>
+        <translation>Tavoitenopeus</translation>
     </message>
     <message>
         <source>Target Pace</source>
-        <translation type="unfinished"></translation>
+        <translation>Tavoitevauhti</translation>
     </message>
     <message>
         <source>Target Incline</source>
-        <translation type="unfinished"></translation>
+        <translation>Tavoitekaltevuus</translation>
     </message>
     <message>
         <source>Watt/Kg</source>
-        <translation type="unfinished">W/kg</translation>
+        <translation>W/kg</translation>
     </message>
     <message>
         <source>Calculates your output (watts) divided by your weight. This is the primary metric used by Zwift and similar apps to calculate your virtual speed. NOTE: This is a much better metric to use than Output/Watts when comparing your effort to other users. This is why Peloton’s leaderboard, which uses only Output, is flawed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Näyttää tehosi (W) painokiloa kohden. Tämän mittarin perusteella Zwift ja vastaavat sovellukset laskevat virtuaalisen nopeutesi. HUOM.: kun vertaat suoritustasi muihin käyttäjiin, tämä mittari on paljon parempi kuin pelkkä teho. Siksi Pelotonin tulostaulukko, joka käyttää vain tehoa, on puutteellinen.</translation>
     </message>
     <message>
         <source>Gears</source>
-        <translation type="unfinished"></translation>
+        <translation>Vaihteet</translation>
     </message>
     <message>
         <source>Allows you to change resistance while in Auto-Follow Mode.This tile allows you override the target resistance sent by third-party apps. For example, you would use the Gears Tile to increase resistance and generate more watts for sprinting in Zwift.</source>
-        <translation type="unfinished"></translation>
+        <translation>Voit muuttaa vastusta automaattisen seurannan tilassa (Auto-Follow). Tällä ruudulla voit korvata kolmannen osapuolen sovellusten lähettämän tavoitevastuksen. Esimerkiksi Vaihteet-ruudulla voit lisätä vastusta ja tuottaa enemmän wattia spurttiin Zwiftissä.</translation>
     </message>
     <message>
         <source>Gears Big Buttons</source>
-        <translation type="unfinished"></translation>
+        <translation>Isot vaihdepainikkeet</translation>
     </message>
     <message>
         <source>Swap Buttons</source>
-        <translation type="unfinished"></translation>
+        <translation>Vaihda painikkeiden paikat</translation>
     </message>
     <message>
         <source>It shows 2 big gear buttons on the UI</source>
-        <translation type="unfinished"></translation>
+        <translation>Näyttää käyttöliittymässä 2 isoa vaihdepainiketta</translation>
     </message>
     <message>
         <source>Remaining Time/Row</source>
         <extracomment>Tile title: time left in the current step (row) of the workout program, not rowing and not a lap.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Aikaa seuraavaan</translation>
     </message>
     <message>
         <source>Displays the time remaining until the next cadence and/or resistance interval.</source>
-        <translation type="unfinished"></translation>
+        <translation>Näyttää ajan seuraavaan kadenssi- ja/tai vastusintervalliin.</translation>
     </message>
     <message>
         <source>Next Rows</source>
         <extracomment>Tile title: the next steps (rows) of the loaded workout program, not a table row and not rowing.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Seuraavat vaiheet</translation>
     </message>
     <message>
         <source>Displays the next Peloton interval with duration and FTP Zone (in Power Zone classes) or Peloton Resistance (non–Power Zone classes).</source>
-        <translation type="unfinished"></translation>
+        <translation>Näyttää seuraavan Peloton-intervallin keston ja FTP-alueen (Power Zone -tunneilla) tai Peloton-vastuksen (muilla tunneilla).</translation>
     </message>
     <message>
         <source>METS</source>
-        <translation type="unfinished"></translation>
+        <translation>METS</translation>
     </message>
     <message>
         <source>Displays metabolic equivalents (METs), a measurement of energy expenditure and amount of oxygen used by the body compared to the body at rest. (e.g., 4 METS requires the body to use 4 times as much oxygen than when at rest, which means it requires more energy and burns more calories).</source>
-        <translation type="unfinished"></translation>
+        <translation>Näyttää metabolisen ekvivalentin (METs), joka kuvaa energiankulutusta ja kehon hapenkulutusta lepotilaan verrattuna. (Esim. 4&#xa0;METS tarkoittaa, että keho käyttää 4 kertaa enemmän happea kuin levossa, eli se vaatii enemmän energiaa ja kuluttaa enemmän kaloreita).</translation>
     </message>
     <message>
         <source>Target METS</source>
-        <translation type="unfinished"></translation>
+        <translation>Tavoite-METS</translation>
     </message>
     <message>
         <source>Time</source>
-        <translation type="unfinished"></translation>
+        <translation>Kello</translation>
     </message>
     <message>
         <source>Displays the current time.</source>
-        <translation type="unfinished"></translation>
+        <translation>Näyttää kellonajan.</translation>
     </message>
     <message>
         <source>Strokes Count</source>
-        <translation type="unfinished"></translation>
+        <translation>Vetojen määrä</translation>
     </message>
     <message>
         <source>(Rower only) Displays the number of strokes rowed.</source>
-        <translation type="unfinished"></translation>
+        <translation>(Vain soutulaite) Näyttää soudettujen vetojen määrän.</translation>
     </message>
     <message>
         <source>(Rower only) Displays the stroke length.</source>
-        <translation type="unfinished"></translation>
+        <translation>(Vain soutulaite) Näyttää vedon pituuden.</translation>
     </message>
     <message>
         <source>Steering Angle</source>
-        <translation type="unfinished"></translation>
+        <translation>Ohjauskulma</translation>
     </message>
     <message>
         <source>(Elite Rizer only) Displays steering angle.</source>
-        <translation type="unfinished"></translation>
+        <translation>(Vain Elite Rizer) Näyttää ohjauskulman.</translation>
     </message>
     <message>
         <source>PID HR Zone</source>
-        <translation type="unfinished"></translation>
+        <translation>Sykkeen pito (PID)</translation>
     </message>
     <message>
         <source>Use this tile to display the target heart rate zone in which you’ve chosen to work out in Settings &gt; Training Program Options.</source>
-        <translation type="unfinished"></translation>
+        <translation>Näyttää tavoitesykealueen, jonka olet valinnut harjoitusta varten kohdassa Asetukset &gt; Harjoitusohjelman asetukset.</translation>
     </message>
     <message>
         <source>External Incline</source>
-        <translation type="unfinished"></translation>
+        <translation>Ulkoinen kaltevuus</translation>
     </message>
     <message>
         <source>(Elite Rizer only) Allows control of the incline of external inclination equipment.</source>
-        <translation type="unfinished"></translation>
+        <translation>(Vain Elite Rizer) Ohjaa ulkoisen kallistuslaitteen kaltevuutta.</translation>
     </message>
     <message>
         <source>Stride Length</source>
-        <translation type="unfinished"></translation>
+        <translation>Askelpituus</translation>
     </message>
     <message>
         <source>(requires a compatible footpod with accelerometer; treadmill only) Displays stride while walking or running.</source>
-        <translation type="unfinished"></translation>
+        <translation>(vaatii yhteensopivan, kiihtyvyysanturilla varustetun jalka-anturin; vain juoksumatto) Näyttää askelpituuden kävellessä tai juostessa.</translation>
     </message>
     <message>
         <source>Ground Contact</source>
-        <translation type="unfinished"></translation>
+        <translation>Maakosketuksen kesto</translation>
     </message>
     <message>
         <source>(requires a compatible footpod with accelerometer; treadmill only) Displays time foot is on contact with ground while walking or running.</source>
-        <translation type="unfinished"></translation>
+        <translation>(vaatii yhteensopivan, kiihtyvyysanturilla varustetun jalka-anturin; vain juoksumatto) Näyttää ajan, jonka jalka on kosketuksessa maahan kävellessä tai juostessa.</translation>
     </message>
     <message>
         <source>Vertical Oscillation</source>
-        <translation type="unfinished"></translation>
+        <translation>Pystysuuntainen liikehdintä</translation>
     </message>
     <message>
         <source>(requires a compatible footpod with accelerometer; treadmill only) Displays the up and down movement while walking or running.</source>
-        <translation type="unfinished"></translation>
+        <translation>(vaatii yhteensopivan, kiihtyvyysanturilla varustetun jalka-anturin; vain juoksumatto) Näyttää kehon pystysuuntaisen liikehdinnän kävellessä tai juostessa.</translation>
     </message>
     <message>
         <source>Pace Last 500m</source>
-        <translation type="unfinished"></translation>
+        <translation>Vauhti (viim. 500&#xa0;m)</translation>
     </message>
     <message>
         <source>Step Count</source>
-        <translation type="unfinished"></translation>
+        <translation>Askelmäärä</translation>
     </message>
     <message>
         <source>Erg Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>ERG-tila</translation>
     </message>
     <message>
         <source>Running Stress Score</source>
-        <translation type="unfinished"></translation>
+        <translation>Juoksun kuormitus (RSS)</translation>
     </message>
     <message>
         <source>Preset Resistance 1</source>
-        <translation type="unfinished"></translation>
+        <translation>Esiasetettu vastus 1</translation>
     </message>
     <message>
         <source>value:</source>
-        <translation type="unfinished"></translation>
+        <translation>arvo:</translation>
     </message>
     <message>
         <source>label:</source>
-        <translation type="unfinished"></translation>
+        <translation>nimi:</translation>
     </message>
     <message>
         <source>color:</source>
-        <translation type="unfinished"></translation>
+        <translation>väri:</translation>
     </message>
     <message>
         <source>Please choose a color</source>
-        <translation type="unfinished"></translation>
+        <translation>Valitse väri</translation>
     </message>
     <message>
         <source>Preset Resistance 2</source>
-        <translation type="unfinished"></translation>
+        <translation>Esiasetettu vastus 2</translation>
     </message>
     <message>
         <source>Preset Resistance 3</source>
-        <translation type="unfinished"></translation>
+        <translation>Esiasetettu vastus 3</translation>
     </message>
     <message>
         <source>Preset Resistance 4</source>
-        <translation type="unfinished"></translation>
+        <translation>Esiasetettu vastus 4</translation>
     </message>
     <message>
         <source>Preset Resistance 5</source>
-        <translation type="unfinished"></translation>
+        <translation>Esiasetettu vastus 5</translation>
     </message>
     <message>
         <source>Preset Speed 1</source>
-        <translation type="unfinished"></translation>
+        <translation>Esiasetettu nopeus 1</translation>
     </message>
     <message>
         <source>Preset Speed 2</source>
-        <translation type="unfinished"></translation>
+        <translation>Esiasetettu nopeus 2</translation>
     </message>
     <message>
         <source>Preset Speed 3</source>
-        <translation type="unfinished"></translation>
+        <translation>Esiasetettu nopeus 3</translation>
     </message>
     <message>
         <source>Preset Speed 4</source>
-        <translation type="unfinished"></translation>
+        <translation>Esiasetettu nopeus 4</translation>
     </message>
     <message>
         <source>Preset Speed 5</source>
-        <translation type="unfinished"></translation>
+        <translation>Esiasetettu nopeus 5</translation>
     </message>
     <message>
         <source>Preset Inclination 1</source>
-        <translation type="unfinished"></translation>
+        <translation>Esiasetettu kaltevuus 1</translation>
     </message>
     <message>
         <source>Preset Inclination 2</source>
-        <translation type="unfinished"></translation>
+        <translation>Esiasetettu kaltevuus 2</translation>
     </message>
     <message>
         <source>Preset Inclination 3</source>
-        <translation type="unfinished"></translation>
+        <translation>Esiasetettu kaltevuus 3</translation>
     </message>
     <message>
         <source>Preset Inclination 4</source>
-        <translation type="unfinished"></translation>
+        <translation>Esiasetettu kaltevuus 4</translation>
     </message>
     <message>
         <source>Preset Inclination 5</source>
-        <translation type="unfinished"></translation>
+        <translation>Esiasetettu kaltevuus 5</translation>
     </message>
     <message>
         <source>Preset Power Zone 1</source>
-        <translation type="unfinished"></translation>
+        <translation>Esiasetettu tehoalue 1</translation>
     </message>
     <message>
         <source>zone value:</source>
-        <translation type="unfinished"></translation>
+        <translation>alueen arvo:</translation>
     </message>
     <message>
         <source>Preset Power Zone 2</source>
-        <translation type="unfinished"></translation>
+        <translation>Esiasetettu tehoalue 2</translation>
     </message>
     <message>
         <source>Preset Power Zone 3</source>
-        <translation type="unfinished"></translation>
+        <translation>Esiasetettu tehoalue 3</translation>
     </message>
     <message>
         <source>Preset Power Zone 4</source>
-        <translation type="unfinished"></translation>
+        <translation>Esiasetettu tehoalue 4</translation>
     </message>
     <message>
         <source>Preset Power Zone 5</source>
-        <translation type="unfinished"></translation>
+        <translation>Esiasetettu tehoalue 5</translation>
     </message>
     <message>
         <source>Preset Power Zone 6</source>
-        <translation type="unfinished"></translation>
+        <translation>Esiasetettu tehoalue 6</translation>
     </message>
     <message>
         <source>Preset Power Zone 7</source>
-        <translation type="unfinished"></translation>
+        <translation>Esiasetettu tehoalue 7</translation>
     </message>
     <message>
         <source>Power zone presets allow quick access to specific training zones with customizable labels and values.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tehoalueiden esiasetuksilla voit valita nopeasti tietyn harjoitusalueen, ja niiden nimiä ja arvoja voi muokata.</translation>
     </message>
     <message>
         <source>Heart Rate Time in Zone 1+</source>
-        <translation type="unfinished"></translation>
+        <translation>Aika sykealueella 1+</translation>
     </message>
     <message>
         <source>Displays total time spent in heart rate Zone 1 or higher during the session.</source>
-        <translation type="unfinished"></translation>
+        <translation>Näyttää harjoituksen aikana sykealueella 1 tai sitä korkeammalla vietetyn kokonaisajan.</translation>
     </message>
     <message>
         <source>Heart Rate Time in Zone 2+</source>
-        <translation type="unfinished"></translation>
+        <translation>Aika sykealueella 2+</translation>
     </message>
     <message>
         <source>Displays total time spent in heart rate Zone 2 or higher during the session.</source>
-        <translation type="unfinished"></translation>
+        <translation>Näyttää harjoituksen aikana sykealueella 2 tai sitä korkeammalla vietetyn kokonaisajan.</translation>
     </message>
     <message>
         <source>Heart Rate Time in Zone 3+</source>
-        <translation type="unfinished"></translation>
+        <translation>Aika sykealueella 3+</translation>
     </message>
     <message>
         <source>Displays total time spent in heart rate Zone 3 or higher during the session.</source>
-        <translation type="unfinished"></translation>
+        <translation>Näyttää harjoituksen aikana sykealueella 3 tai sitä korkeammalla vietetyn kokonaisajan.</translation>
     </message>
     <message>
         <source>Heart Rate Time in Zone 4+</source>
-        <translation type="unfinished"></translation>
+        <translation>Aika sykealueella 4+</translation>
     </message>
     <message>
         <source>Displays total time spent in heart rate Zone 4 or higher during the session.</source>
-        <translation type="unfinished"></translation>
+        <translation>Näyttää harjoituksen aikana sykealueella 4 tai sitä korkeammalla vietetyn kokonaisajan.</translation>
     </message>
     <message>
         <source>Heart Rate Time in Zone 5+</source>
-        <translation type="unfinished"></translation>
+        <translation>Aika sykealueella 5+</translation>
     </message>
     <message>
         <source>Displays total time spent in heart rate Zone 5 or higher during the session.</source>
-        <translation type="unfinished"></translation>
+        <translation>Näyttää harjoituksen aikana sykealueella 5 tai sitä korkeammalla vietetyn kokonaisajan.</translation>
     </message>
     <message>
         <source>Show individual zone times (instead of cumulative)</source>
-        <translation type="unfinished"></translation>
+        <translation>Näytä kunkin alueen aika erikseen (ei kertyvänä)</translation>
     </message>
     <message>
         <source>When enabled, each zone shows only the time spent in that specific zone. When disabled (default), each zone shows cumulative time spent in that zone or higher.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kun asetus on päällä, kunkin alueen kohdalla näytetään vain kyseisellä alueella vietetty aika. Kun se on pois (oletus), kunkin alueen kohdalla näytetään kertynyt aika kyseisellä ja sitä korkeammilla alueilla.</translation>
     </message>
     <message>
         <source>Core Temperature</source>
-        <translation type="unfinished"></translation>
+        <translation>Ydinlämpötila</translation>
     </message>
     <message>
         <source>Shows Core, Body Temperature and Heat Strain Index from a Core Temperature sensor.</source>
-        <translation type="unfinished"></translation>
+        <translation>Näyttää kehon ydinlämpötilan, ihon lämpötilan ja lämpökuormitusindeksin ydinlämpötila-anturista.</translation>
     </message>
     <message>
         <source>Heat Time in Zone 1</source>
-        <translation type="unfinished"></translation>
+        <translation>Aika lämpöalueella 1</translation>
     </message>
     <message>
         <source>Displays total time spent in heat Zone 1 during the session.</source>
-        <translation type="unfinished"></translation>
+        <translation>Näyttää harjoituksen aikana lämpöalueella 1 vietetyn kokonaisajan.</translation>
     </message>
     <message>
         <source>Heat Time in Zone 2</source>
-        <translation type="unfinished"></translation>
+        <translation>Aika lämpöalueella 2</translation>
     </message>
     <message>
         <source>Displays total time spent in heat Zone 2 during the session.</source>
-        <translation type="unfinished"></translation>
+        <translation>Näyttää harjoituksen aikana lämpöalueella 2 vietetyn kokonaisajan.</translation>
     </message>
     <message>
         <source>Heat Time in Zone 3</source>
-        <translation type="unfinished"></translation>
+        <translation>Aika lämpöalueella 3</translation>
     </message>
     <message>
         <source>Displays total time spent in heat Zone 3 during the session.</source>
-        <translation type="unfinished"></translation>
+        <translation>Näyttää harjoituksen aikana lämpöalueella 3 vietetyn kokonaisajan.</translation>
     </message>
     <message>
         <source>Heat Time in Zone 4</source>
-        <translation type="unfinished"></translation>
+        <translation>Aika lämpöalueella 4</translation>
     </message>
     <message>
         <source>Displays total time spent in heat Zone 4 during the session.</source>
-        <translation type="unfinished"></translation>
+        <translation>Näyttää harjoituksen aikana lämpöalueella 4 vietetyn kokonaisajan.</translation>
     </message>
     <message>
         <source>Auto Virtual Shifting Cruise</source>
-        <translation type="unfinished"></translation>
+        <translation>Autom. virtuaalivaihteet: matkavauhti</translation>
     </message>
     <message>
         <source>Button tile to switch automatic virtual shifting to Cruise profile.</source>
-        <translation type="unfinished"></translation>
+        <translation>Painikeruutu, joka vaihtaa automaattiset virtuaalivaihteet Matkavauhti-profiiliin.</translation>
     </message>
     <message>
         <source>Auto Virtual Shifting Climb</source>
-        <translation type="unfinished"></translation>
+        <translation>Autom. virtuaalivaihteet: nousu</translation>
     </message>
     <message>
         <source>Button tile to switch automatic virtual shifting to Climb profile.</source>
-        <translation type="unfinished"></translation>
+        <translation>Painikeruutu, joka vaihtaa automaattiset virtuaalivaihteet Nousu-profiiliin.</translation>
     </message>
     <message>
         <source>Auto Virtual Shifting Sprint</source>
-        <translation type="unfinished"></translation>
+        <translation>Autom. virtuaalivaihteet: spurtti</translation>
     </message>
     <message>
         <source>Button tile to switch automatic virtual shifting to Sprint profile.</source>
-        <translation type="unfinished"></translation>
+        <translation>Painikeruutu, joka vaihtaa automaattiset virtuaalivaihteet Spurtti-profiiliin.</translation>
     </message>
     <message>
         <source>Power Averaging</source>
-        <translation type="unfinished"></translation>
+        <translation>Tehon tasoitus</translation>
     </message>
     <message>
         <source>Button tile to cycle through power averaging modes: Off, 3s avg (harmonic), 5s avg (harmonic). Tap to cycle between modes. Only for bikes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Painikeruutu tehon tasoitustilan vaihtamiseen: Pois, 3&#xa0;s keskim. (harmoninen), 5&#xa0;s keskim. (harmoninen). Vaihda tilaa napauttamalla. Vain pyörille.</translation>
     </message>
     <message>
         <source>HRV (Heart Rate Variability)</source>
-        <translation type="unfinished"></translation>
+        <translation>HRV (sykevälivaihtelu)</translation>
     </message>
     <message>
         <source>Shows Heart Rate Variability (HRV) from a compatible heart rate belt. Displays RMSSD value in milliseconds.</source>
-        <translation type="unfinished"></translation>
+        <translation>Näyttää sykevälivaihtelun (HRV) yhteensopivasta sykevyöstä. Arvo on RMSSD millisekunteina.</translation>
     </message>
     <message>
         <source>Enable Pace color</source>
-        <translation type="unfinished"></translation>
+        <translation>Käytä vauhdin väriä</translation>
     </message>
     <message>
         <source>Enable Watt color</source>
-        <translation type="unfinished"></translation>
+        <translation>Käytä tehon väriä</translation>
     </message>
     <message>
         <source>Displays target resistance in your bike’s resistance scale. For example, during a Peloton class or Zwift session, you want the resistance displayed in this tile to match the Resistance Tile. During a Peloton class (bike only), +/- shifts the class&apos;s resistance target up or down for the rest of the ride.</source>
-        <translation type="unfinished"></translation>
+        <translation>Näyttää tavoitevastuksen pyöräsi vastusasteikolla. Esimerkiksi Peloton-tunnilla tai Zwiftissä tämän ruudun vastuksen pitäisi vastata Vastus-ruudun arvoa. Peloton-tunnilla (vain pyörä) +/- siirtää tunnin tavoitevastusta ylös tai alas ajon loppuun asti.</translation>
     </message>
     <message>
         <source>Stroke Length</source>
-        <translation type="unfinished"></translation>
+        <translation>Vedon pituus</translation>
     </message>
     <message>
         <source>mph</source>
-        <translation type="unfinished"></translation>
+        <translation>mph</translation>
     </message>
     <message>
         <source>km/h</source>
-        <translation type="unfinished"></translation>
+        <translation>km/h</translation>
     </message>
     <message>
         <source>Tiles Options</source>
@@ -10189,357 +10267,357 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Treadmill Inclination Overrides</source>
         <extracomment>Section title: table that replaces each incline value the treadmill receives with a user-defined value. Avoid the technical word &quot;override&quot;.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Juoksumaton omat kaltevuusarvot</translation>
     </message>
     <message>
         <source>Inclination Override Gain:</source>
-        <translation type="unfinished"></translation>
+        <translation>Omien kaltevuusarvojen kerroin:</translation>
     </message>
     <message>
         <source>OK</source>
-        <translation type="unfinished">OK</translation>
+        <translation>OK</translation>
     </message>
     <message>
         <source>Setting saved!</source>
-        <translation type="unfinished"></translation>
+        <translation>Asetus tallennettu!</translation>
     </message>
     <message>
         <source>Inclination Override Offset:</source>
-        <translation type="unfinished"></translation>
+        <translation>Omien kaltevuusarvojen korjaus:</translation>
     </message>
     <message>
         <source>Override 0%:</source>
         <extracomment>Row label in the incline replacement table: the value entered next to it is sent to the treadmill instead of this incline.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>0&#xa0;%:n sijaan:</translation>
     </message>
     <message>
         <source>Override 0.5%:</source>
         <extracomment>Row label in the incline replacement table: the value entered next to it is sent to the treadmill instead of this incline.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>0.5&#xa0;%:n sijaan:</translation>
     </message>
     <message>
         <source>Override 1.0%:</source>
         <extracomment>Row label in the incline replacement table: the value entered next to it is sent to the treadmill instead of this incline.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>1.0&#xa0;%:n sijaan:</translation>
     </message>
     <message>
         <source>Override 1.5%:</source>
         <extracomment>Row label in the incline replacement table: the value entered next to it is sent to the treadmill instead of this incline.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>1.5&#xa0;%:n sijaan:</translation>
     </message>
     <message>
         <source>Override 2.0%:</source>
         <extracomment>Row label in the incline replacement table: the value entered next to it is sent to the treadmill instead of this incline.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>2.0&#xa0;%:n sijaan:</translation>
     </message>
     <message>
         <source>Override 2.5%:</source>
         <extracomment>Row label in the incline replacement table: the value entered next to it is sent to the treadmill instead of this incline.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>2.5&#xa0;%:n sijaan:</translation>
     </message>
     <message>
         <source>Override 3.0%:</source>
         <extracomment>Row label in the incline replacement table: the value entered next to it is sent to the treadmill instead of this incline.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>3.0&#xa0;%:n sijaan:</translation>
     </message>
     <message>
         <source>Override 3.5%:</source>
         <extracomment>Row label in the incline replacement table: the value entered next to it is sent to the treadmill instead of this incline.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>3.5&#xa0;%:n sijaan:</translation>
     </message>
     <message>
         <source>Override 4.0%:</source>
         <extracomment>Row label in the incline replacement table: the value entered next to it is sent to the treadmill instead of this incline.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>4.0&#xa0;%:n sijaan:</translation>
     </message>
     <message>
         <source>Override 4.5%:</source>
         <extracomment>Row label in the incline replacement table: the value entered next to it is sent to the treadmill instead of this incline.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>4.5&#xa0;%:n sijaan:</translation>
     </message>
     <message>
         <source>Override 5.0%:</source>
         <extracomment>Row label in the incline replacement table: the value entered next to it is sent to the treadmill instead of this incline.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>5.0&#xa0;%:n sijaan:</translation>
     </message>
     <message>
         <source>Override 5.5%:</source>
         <extracomment>Row label in the incline replacement table: the value entered next to it is sent to the treadmill instead of this incline.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>5.5&#xa0;%:n sijaan:</translation>
     </message>
     <message>
         <source>Override 6.0%:</source>
         <extracomment>Row label in the incline replacement table: the value entered next to it is sent to the treadmill instead of this incline.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>6.0&#xa0;%:n sijaan:</translation>
     </message>
     <message>
         <source>Override 6.5%:</source>
         <extracomment>Row label in the incline replacement table: the value entered next to it is sent to the treadmill instead of this incline.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>6.5&#xa0;%:n sijaan:</translation>
     </message>
     <message>
         <source>Override 7.0%:</source>
         <extracomment>Row label in the incline replacement table: the value entered next to it is sent to the treadmill instead of this incline.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>7.0&#xa0;%:n sijaan:</translation>
     </message>
     <message>
         <source>Override 7.5%:</source>
         <extracomment>Row label in the incline replacement table: the value entered next to it is sent to the treadmill instead of this incline.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>7.5&#xa0;%:n sijaan:</translation>
     </message>
     <message>
         <source>Override 8.0%:</source>
         <extracomment>Row label in the incline replacement table: the value entered next to it is sent to the treadmill instead of this incline.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>8.0&#xa0;%:n sijaan:</translation>
     </message>
     <message>
         <source>Override 8.5%:</source>
         <extracomment>Row label in the incline replacement table: the value entered next to it is sent to the treadmill instead of this incline.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>8.5&#xa0;%:n sijaan:</translation>
     </message>
     <message>
         <source>Override 9.0%:</source>
         <extracomment>Row label in the incline replacement table: the value entered next to it is sent to the treadmill instead of this incline.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>9.0&#xa0;%:n sijaan:</translation>
     </message>
     <message>
         <source>Override 9.5%:</source>
         <extracomment>Row label in the incline replacement table: the value entered next to it is sent to the treadmill instead of this incline.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>9.5&#xa0;%:n sijaan:</translation>
     </message>
     <message>
         <source>Override 10.0%:</source>
         <extracomment>Row label in the incline replacement table: the value entered next to it is sent to the treadmill instead of this incline.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>10.0&#xa0;%:n sijaan:</translation>
     </message>
     <message>
         <source>Override 10.5%:</source>
         <extracomment>Row label in the incline replacement table: the value entered next to it is sent to the treadmill instead of this incline.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>10.5&#xa0;%:n sijaan:</translation>
     </message>
     <message>
         <source>Override 11.0%:</source>
         <extracomment>Row label in the incline replacement table: the value entered next to it is sent to the treadmill instead of this incline.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>11.0&#xa0;%:n sijaan:</translation>
     </message>
     <message>
         <source>Override 11.5%:</source>
         <extracomment>Row label in the incline replacement table: the value entered next to it is sent to the treadmill instead of this incline.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>11.5&#xa0;%:n sijaan:</translation>
     </message>
     <message>
         <source>Override 12.0%:</source>
         <extracomment>Row label in the incline replacement table: the value entered next to it is sent to the treadmill instead of this incline.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>12.0&#xa0;%:n sijaan:</translation>
     </message>
     <message>
         <source>Override 12.5%:</source>
         <extracomment>Row label in the incline replacement table: the value entered next to it is sent to the treadmill instead of this incline.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>12.5&#xa0;%:n sijaan:</translation>
     </message>
     <message>
         <source>Override 13.0%:</source>
         <extracomment>Row label in the incline replacement table: the value entered next to it is sent to the treadmill instead of this incline.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>13.0&#xa0;%:n sijaan:</translation>
     </message>
     <message>
         <source>Override 13.5%:</source>
         <extracomment>Row label in the incline replacement table: the value entered next to it is sent to the treadmill instead of this incline.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>13.5&#xa0;%:n sijaan:</translation>
     </message>
     <message>
         <source>Override 14.0%:</source>
         <extracomment>Row label in the incline replacement table: the value entered next to it is sent to the treadmill instead of this incline.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>14.0&#xa0;%:n sijaan:</translation>
     </message>
     <message>
         <source>Override 14.5%:</source>
         <extracomment>Row label in the incline replacement table: the value entered next to it is sent to the treadmill instead of this incline.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>14.5&#xa0;%:n sijaan:</translation>
     </message>
     <message>
         <source>Override 15.0%:</source>
         <extracomment>Row label in the incline replacement table: the value entered next to it is sent to the treadmill instead of this incline.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>15.0&#xa0;%:n sijaan:</translation>
     </message>
 </context>
 <context>
     <name>settings-tts</name>
     <message>
         <source>TTS (Text to Speech) Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>TTS-asetukset (tekstistä puheeksi)</translation>
     </message>
     <message>
         <source>TTS Enabled</source>
-        <translation type="unfinished"></translation>
+        <translation>TTS käytössä</translation>
     </message>
     <message>
         <source>Summary Each Seconds:</source>
-        <translation type="unfinished"></translation>
+        <translation>Yhteenvedon väli (s):</translation>
     </message>
     <message>
         <source>OK</source>
-        <translation type="unfinished">OK</translation>
+        <translation>OK</translation>
     </message>
     <message>
         <source>Setting saved!</source>
-        <translation type="unfinished"></translation>
+        <translation>Asetus tallennettu!</translation>
     </message>
     <message>
         <source>TTS Description Enabled</source>
-        <translation type="unfinished"></translation>
+        <translation>Lue mittarien nimet</translation>
     </message>
     <message>
         <source>Actual Speed</source>
-        <translation type="unfinished"></translation>
+        <translation>Nykyinen nopeus</translation>
     </message>
     <message>
         <source>Average Speed</source>
-        <translation type="unfinished"></translation>
+        <translation>Keskinopeus</translation>
     </message>
     <message>
         <source>Max Speed</source>
-        <translation type="unfinished"></translation>
+        <translation>Maksiminopeus</translation>
     </message>
     <message>
         <source>Actual Inclination</source>
-        <translation type="unfinished"></translation>
+        <translation>Nykyinen kaltevuus</translation>
     </message>
     <message>
         <source>Actual Cadence</source>
-        <translation type="unfinished"></translation>
+        <translation>Nykyinen kadenssi</translation>
     </message>
     <message>
         <source>Average Cadence</source>
-        <translation type="unfinished"></translation>
+        <translation>Keskikadenssi</translation>
     </message>
     <message>
         <source>Max Cadence</source>
-        <translation type="unfinished"></translation>
+        <translation>Maksimikadenssi</translation>
     </message>
     <message>
         <source>Actual Elevation</source>
-        <translation type="unfinished"></translation>
+        <translation>Nousu</translation>
     </message>
     <message>
         <source>Actual Calories</source>
-        <translation type="unfinished"></translation>
+        <translation>Kalorit</translation>
     </message>
     <message>
         <source>Actual Odometer</source>
-        <translation type="unfinished"></translation>
+        <translation>Kokonaismatka</translation>
     </message>
     <message>
         <source>Actual Pace</source>
-        <translation type="unfinished"></translation>
+        <translation>Nykyinen vauhti</translation>
     </message>
     <message>
         <source>Average Pace</source>
-        <translation type="unfinished"></translation>
+        <translation>Keskivauhti</translation>
     </message>
     <message>
         <source>Max Pace</source>
-        <translation type="unfinished"></translation>
+        <translation>Maksimivauhti</translation>
     </message>
     <message>
         <source>Actual Resistance</source>
-        <translation type="unfinished"></translation>
+        <translation>Nykyinen vastus</translation>
     </message>
     <message>
         <source>Average Resistance</source>
-        <translation type="unfinished"></translation>
+        <translation>Keskivastus</translation>
     </message>
     <message>
         <source>Max Resistance</source>
-        <translation type="unfinished"></translation>
+        <translation>Maksimivastus</translation>
     </message>
     <message>
         <source>Actual Watt</source>
-        <translation type="unfinished"></translation>
+        <translation>Nykyinen teho</translation>
     </message>
     <message>
         <source>Average Watt</source>
-        <translation type="unfinished"></translation>
+        <translation>Keskiteho</translation>
     </message>
     <message>
         <source>Max Watt</source>
-        <translation type="unfinished"></translation>
+        <translation>Maksimiteho</translation>
     </message>
     <message>
         <source>Actual FTP</source>
-        <translation type="unfinished"></translation>
+        <translation>Nykyinen FTP</translation>
     </message>
     <message>
         <source>Actual Heart</source>
-        <translation type="unfinished"></translation>
+        <translation>Nykyinen syke</translation>
     </message>
     <message>
         <source>Average Heart</source>
-        <translation type="unfinished"></translation>
+        <translation>Keskisyke</translation>
     </message>
     <message>
         <source>Max Heart</source>
-        <translation type="unfinished"></translation>
+        <translation>Maksimisyke</translation>
     </message>
     <message>
         <source>Actual Jouls</source>
-        <translation type="unfinished"></translation>
+        <translation>Työ</translation>
     </message>
     <message>
         <source>Actual Elapsed</source>
-        <translation type="unfinished"></translation>
+        <translation>Kulunut aika</translation>
     </message>
     <message>
         <source>Actual Peloton Resistance</source>
-        <translation type="unfinished"></translation>
+        <translation>Nykyinen Peloton-vastus</translation>
     </message>
     <message>
         <source>Average Peloton Resistance</source>
-        <translation type="unfinished"></translation>
+        <translation>Peloton-keskivastus</translation>
     </message>
     <message>
         <source>Max Peloton Resistance</source>
-        <translation type="unfinished"></translation>
+        <translation>Peloton-maksimivastus</translation>
     </message>
     <message>
         <source>Actual Target Peloton Resistance</source>
-        <translation type="unfinished"></translation>
+        <translation>Peloton-tavoitevastus</translation>
     </message>
     <message>
         <source>Actual Target Cadence</source>
-        <translation type="unfinished"></translation>
+        <translation>Tavoitekadenssi</translation>
     </message>
     <message>
         <source>Actual Target Power</source>
-        <translation type="unfinished"></translation>
+        <translation>Tavoiteteho</translation>
     </message>
     <message>
         <source>Actual Target Zone</source>
-        <translation type="unfinished"></translation>
+        <translation>Tavoitealue</translation>
     </message>
     <message>
         <source>Actual Target Speed</source>
-        <translation type="unfinished"></translation>
+        <translation>Tavoitenopeus</translation>
     </message>
     <message>
         <source>Actual Target Pace</source>
-        <translation type="unfinished"></translation>
+        <translation>Tavoitevauhti</translation>
     </message>
     <message>
         <source>Actual Target Incline</source>
-        <translation type="unfinished"></translation>
+        <translation>Tavoitekaltevuus</translation>
     </message>
     <message>
         <source>Actual Watt/KG</source>
-        <translation type="unfinished"></translation>
+        <translation>Nykyinen teho (W/kg)</translation>
     </message>
     <message>
         <source>Average Watt/KG</source>
-        <translation type="unfinished"></translation>
+        <translation>Keskiteho (W/kg)</translation>
     </message>
     <message>
         <source>Max Watt/KG</source>
-        <translation type="unfinished"></translation>
+        <translation>Maksimiteho (W/kg)</translation>
     </message>
 </context>
 </TS>

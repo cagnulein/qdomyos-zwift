@@ -55,11 +55,13 @@
 
 - Compare two short otherwise identical tests: switch between QZ and the receiving app with the floating window closed, then repeat with it open. Check whether QZ metrics, floating metrics and receiving-app telemetry each continue updating. Do not change the background setting or pairing configuration during this comparison.
 - If that comparison does not isolate the failure, compare **iOS Background Keep Alive** off and on with the floating-window state, sensor connections, build and pairing unchanged. Restart QZ after changing Keep Alive. If needed, repeat the comparison with the other floating-window state; record both settings, duration, result and approximate failure time for each run. Keep tests short and stop if the equipment behaves unexpectedly.
+- Record which individual accessories are attached in each test, especially controllers and HR sensors. If a crash also occurs without an accessory, that accessory is not a necessary trigger for that observed crash; do not change another accessory and Keep Alive simultaneously.
 - If QZ exits, check iOS/iPadOS **Settings > Privacy & Security > Analytics & Improvements > Analytics Data** for a QZ/qdomyos-zwift crash report or a JetsamEvent around the reported time. Provide the relevant `.ips` report, the installed build number and the QZ debug log if available. Share these privately with support rather than posting unredacted system diagnostics publicly.
 
 ### Why it matters
 
 - A visible but stale Picture in Picture window, a disconnected trainer, and a terminated app are distinct failure stages.
 - A reviewed case supplied iOS crash reports after repeated app switching and allowed support to locate the failing processing queue. The reports did not prove that Picture in Picture or background Bluetooth was the cause.
+- Distinguish an actual crash report (exception, termination reason and faulting thread) from a disk-write or other resource report. A resource report with no termination action is not evidence that iOS killed QZ. In a reviewed case, the resource report and an EXC_BAD_ACCESS crash on a Bluetooth processing queue were separate events. Preserve the build-matched symbols for analysis; an unsymbolicated stack does not establish the faulty function or a Bluetooth device-count limit.
 - The exact build permits matching crash addresses to the corresponding debug symbols; the comparison with the floating window closed helps isolate whether its presence is required to reproduce the issue.
 - Comparing one setting at a time can distinguish a failure associated with Keep Alive from one that requires the floating window or their combination. A successful short run does not prove the issue is fixed or establish the underlying cause.

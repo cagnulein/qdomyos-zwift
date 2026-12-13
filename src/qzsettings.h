@@ -1878,6 +1878,13 @@ class QZSettings {
     static const QString computrainer_serialport;
     static const QString default_computrainer_serialport;
 
+    static const QString volava_usb_serialport;
+    static const QString default_volava_usb_serialport;
+    static const QString volava_usb_adc_high_resistance;
+    static constexpr int default_volava_usb_adc_high_resistance = 580;
+    static const QString volava_usb_adc_low_resistance;
+    static constexpr int default_volava_usb_adc_low_resistance = 1820;
+
     static const QString kettler_usb_serialport;
     static const QString default_kettler_usb_serialport;
     static const QString kettler_usb_baudrate;
@@ -3614,6 +3621,12 @@ class QZSettings {
 
     static const QString floating_height_v2;
     static constexpr int default_floating_height_v2 = 210;
+
+    // Android 16 and newer: android_live_update_chip_metric for a treadmill (there the watts are only an estimate
+    // from speed and incline and a heart rate sensor is often missing, so the distance by default); other machines
+    // keep the first setting
+    static const QString android_live_update_chip_metric_treadmill;
+    static const QString default_android_live_update_chip_metric_treadmill;
 
     /**
      * @brief Write the QSettings values using the constants from this namespace.
