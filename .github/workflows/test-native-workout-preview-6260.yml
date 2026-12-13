@@ -1,0 +1,23 @@
+name: Native preview video PR 6260
+on:
+  push:
+    branches: [test/native-workout-preview-6260]
+    paths:
+      - '.github/workflows/test-native-workout-preview-6260.yml'
+      - '.github/scripts/ui_scenarios/workout_preview_6260.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    uses: ./.github/workflows/ui-comparison.yml
+    with:
+      scenario: workout_preview_6260
+      before_run: '49091441797'
+      before_sha: '1870cf6a7d87431b5cb2ff72f297bda22ce65e7e'
+      before_source_sha: '1870cf6a7d87431b5cb2ff72f297bda22ce65e7e'
+      after_run: '49104541337'
+      after_sha: 'fb9a2496d7933955f69cf463b13036ab89571af6'
+      after_source_sha: '6a823327f4322af5af94ca35694779436d362e29'
+      api_level: 36
+      font_scale: 1.0
