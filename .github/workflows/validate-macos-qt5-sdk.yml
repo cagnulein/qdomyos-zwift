@@ -33,7 +33,7 @@ jobs:
 
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: '3.14'
 
       - uses: actions/download-artifact@v4
         with:
@@ -46,7 +46,8 @@ jobs:
           cd "$RUNNER_TEMP/qt-transfer"
           shasum -a 256 -c "qt5-macos-$SDK_ARCH.sha256"
           sdk_parent=$(mktemp -d "$RUNNER_TEMP/qt-validation-$BUILD_ATTEMPT.XXXXXX")
-          tar --zstd -xf "qt5-macos-$SDK_ARCH.tar.zst" -C "$sdk_parent"
+          python3 "$GITHUB_WORKSPACE/.github/scripts/macos-qt5-sdk/archive.py" extract \
+            "qt5-macos-$SDK_ARCH.tar.zst" "$sdk_parent"
           echo "SDK_ROOT=$sdk_parent/qt5-macos" >> "$GITHUB_ENV"
 
       - name: Build QtHttpServer and QZ, sign and test the mounted DMG

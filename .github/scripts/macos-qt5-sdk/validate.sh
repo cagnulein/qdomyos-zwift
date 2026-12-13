@@ -20,8 +20,9 @@ test -d "$sdk/qml"
 test -d "$sdk/include"
 lipo "$sdk/lib/QtCore.framework/QtCore" -verify_arch "$arch"
 
+python=$(command -v python3)
 export MACOSX_DEPLOYMENT_TARGET=11.0
-export PATH="$sdk/bin:$PATH"
+export PATH="$sdk/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 jobs=$(sysctl -n hw.logicalcpu)
 
 cp qHttpServerBin/5.15.2/headers/* src/qthttpserver/src/3rdparty/http-parser/
@@ -64,7 +65,7 @@ trap 'rm -rf "$probe"' EXIT
   cp qt-sdk-probe "$app/Contents/MacOS/"
 )
 
-python3 "$support/check_bundle.py" "$app" "$sdk"
+"$python" "$support/check_bundle.py" "$app" "$sdk"
 codesign --force --deep --sign - "$app"
 codesign --verify --deep --strict --verbose=2 "$app"
 dmg="$repo/qz-sdk-validation.dmg"

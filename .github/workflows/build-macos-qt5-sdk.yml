@@ -19,7 +19,7 @@ permissions:
 
 concurrency:
   group: macos-qt5-sdk-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   sdk:
@@ -42,7 +42,7 @@ jobs:
 
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: '3.14'
 
       - name: Acquire original bottles and formulas
         run: |
@@ -50,7 +50,8 @@ jobs:
           test "$(uname -m)" = "$SDK_ARCH"
           python3 .github/scripts/macos-qt5-sdk/acquire.py "$SDK_ARCH" "$RUNNER_TEMP/qt-inputs"
           mkdir -p "$RUNNER_TEMP/qt-provenance"
-          tar --zstd -cf "$RUNNER_TEMP/qt-provenance/originals-$SDK_ARCH.tar.zst" -C "$RUNNER_TEMP/qt-inputs" originals
+          python3 .github/scripts/macos-qt5-sdk/archive.py create \
+            "$RUNNER_TEMP/qt-provenance/originals-$SDK_ARCH.tar.zst" "$RUNNER_TEMP/qt-inputs" originals
           tar -czf "$RUNNER_TEMP/qt-provenance/licenses-$SDK_ARCH.tar.gz" -C "$RUNNER_TEMP/qt-inputs" licenses
 
       - name: Transfer original bottles before relocation
@@ -71,7 +72,8 @@ jobs:
             "$RUNNER_TEMP/qt-cellar" "$RUNNER_TEMP/$sdk"
           test "$("$RUNNER_TEMP/$sdk/bin/qmake" -query QT_VERSION)" = 5.15.19
           lipo "$RUNNER_TEMP/$sdk/lib/QtCore.framework/QtCore" -verify_arch "$SDK_ARCH"
-          tar --zstd -cf "$candidate/qt5-macos-$SDK_ARCH.tar.zst" -C "$RUNNER_TEMP" "$sdk"
+          python3 .github/scripts/macos-qt5-sdk/archive.py create \
+            "$candidate/qt5-macos-$SDK_ARCH.tar.zst" "$RUNNER_TEMP" "$sdk"
           cd "$candidate"
           shasum -a 256 "qt5-macos-$SDK_ARCH.tar.zst" > "qt5-macos-$SDK_ARCH.sha256"
 
