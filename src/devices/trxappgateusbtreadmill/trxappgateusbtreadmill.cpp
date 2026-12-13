@@ -53,12 +53,13 @@ bool trxappgateusbtreadmill::isFlowFitnessDeviceName(const QString &deviceName) 
 
 trxappgateusbtreadmill::ConsoleTypeHint trxappgateusbtreadmill::consoleTypeHint(const QByteArray &frame,
                                                                                 const QString &deviceName) {
+    // the frame first: the driver calls this on every notification until the first hint
+    if (frame.size() != 5 || static_cast<uint8_t>(frame.at(0)) != 0xf0 || static_cast<uint8_t>(frame.at(1)) != 0xb0) {
+        return NoConsoleTypeHint;
+    }
     const QString upperName = deviceName.toUpper();
     if (!upperName.startsWith(QStringLiteral("TOORX")) && !upperName.startsWith(QStringLiteral("I-CONSOLE+")) &&
         !upperName.startsWith(QStringLiteral("ICONSOLE+"))) {
-        return NoConsoleTypeHint;
-    }
-    if (frame.size() != 5 || static_cast<uint8_t>(frame.at(0)) != 0xf0 || static_cast<uint8_t>(frame.at(1)) != 0xb0) {
         return NoConsoleTypeHint;
     }
     // the last byte is the sum of the others

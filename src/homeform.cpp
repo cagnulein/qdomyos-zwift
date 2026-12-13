@@ -2308,7 +2308,9 @@ void homeform::consoleTypeHintDismiss(bool dontAskAgain) {
         const QString dismissed =
             settings.value(QZSettings::console_type_hint_dismissed, QZSettings::default_console_type_hint_dismissed)
                 .toString();
-        settings.setValue(QZSettings::console_type_hint_dismissed, consoleTypeHintDismissedWith(dismissed, deviceName));
+        const QString saved = consoleTypeHintDismissedWith(dismissed, deviceName);
+        settings.setValue(QZSettings::console_type_hint_dismissed, saved);
+        emit consoleTypeHintDismissedSaved(saved);
     }
 }
 

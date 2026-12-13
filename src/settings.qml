@@ -3152,6 +3152,8 @@ import AndroidStatusBar 1.0
             target: rootItem
             function onHeartRateSensorChosenFromOffer(name) { settings.heart_rate_belt_name = name }
             function onHeartRateSensorOfferTurnedOff() { settings.heart_rate_belt_suggest = false }
+            // the console type bar (ConsoleTypeHint.qml) is drawn over this page too: keep its Don't ask again
+            function onConsoleTypeHintDismissedSaved(dismissed) { settings.console_type_hint_dismissed = dismissed }
         }
 
         // The same for the Wahoo wheel circumference question (main.qml): No turns on the option from C++

@@ -1727,6 +1727,8 @@ public:
     // the same for the size of the floating window (saveFloatingSize), in dp
     void floatingSizeSaved(int widthDp, int heightDp);
     void heartRateSensorOfferTurnedOff();
+    // the same for Don't ask again of the console type bar (console_type_hint_dismissed, the new list)
+    void consoleTypeHintDismissedSaved(const QString &dismissed);
     void targetPowerReleaseVisibleChanged(bool value);
     void generalPopupVisibleChanged(bool value);
     void pelotonPopupVisibleChanged(bool value);
