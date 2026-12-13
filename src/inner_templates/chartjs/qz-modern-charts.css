@@ -30,6 +30,8 @@ html.modern td[class^="summary_"] {
     font-size: 18px !important;
     font-weight: 600 !important;
     vertical-align: top;
+    padding-top: 0;
+    padding-bottom: 0;
 }
 /* The summary in blocks: a label 2 px above its value, 16 px between the blocks; the values at the
    top, so a value beside a two-line one (the distance with the steps) stays on its line */
