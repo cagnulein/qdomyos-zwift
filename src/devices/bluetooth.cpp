@@ -2118,11 +2118,16 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                     emit searchingStop();
                 }
                 this->signalBluetoothDeviceConnected(speraXTreadmill);
-            } else if (lifefitnessbike::matchesDeviceName(b.name(), settings.value(QZSettings::life_fitness_se3hd_bike, QZSettings::default_life_fitness_se3hd_bike).toBool()) &&
-                       !lifeFitnessBike && filter) {
+            } else if (lifefitnessbike::matchesDeviceName(b.name(), lifeFitnessBike ||
+                           settings.value(QZSettings::life_fitness_se3hd_bike, QZSettings::default_life_fitness_se3hd_bike).toBool()) && filter) {
+                // Claim this LF name even after creating the bike: repeated discovery callbacks
+                // must not fall through to the legacy treadmill or generic FTMS drivers.
+                if (lifeFitnessBike || lifefitnessTreadmill)
+                    continue;
+                lifeFitnessBike = new lifefitnessbike(noHeartService);
                 this->setLastBluetoothDevice(b);
                 this->stopDiscovery();
-                lifeFitnessBike = new lifefitnessbike(noHeartService);
+                qDebug() << "Life Fitness SE3HD: selected experimental bike driver";
 #if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
                 stateFileRead();
 #endif
@@ -2135,7 +2140,7 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                 }
                 this->signalBluetoothDeviceConnected(lifeFitnessBike);
             } else if ((b.name().toUpper().startsWith(QStringLiteral("LF")) && (b.name().length() == 18 || b.name().length() == 15)) &&
-                       !lifefitnessTreadmill && filter) {
+                       !lifeFitnessBike && !lifefitnessTreadmill && filter) {
                 this->setLastBluetoothDevice(b);
                 this->stopDiscovery();
                 lifefitnessTreadmill = new lifefitnesstreadmill(noWriteResistance, noHeartService);
