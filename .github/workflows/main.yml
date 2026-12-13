@@ -928,10 +928,11 @@ jobs:
       - name: patching qt for bluetooth
         run: cp qt-patches/android/5.15.0/jar/*.* ${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/
 
-      - name: Patch QtBluetoothLE executeReadJob
+      - name: Install the pinned Racer S Qt Bluetooth candidate
         run: |
-          # Fix Qt's executeReadJob bug - just copy pre-patched JAR
-          echo "Using pre-patched QtAndroidBluetooth.jar from qt-patches (no compilation needed)"
+          CANDIDATE_DIR="${{ github.workspace }}/qt-patches/android/5.15.0/racer-s"
+          (cd "$CANDIDATE_DIR" && sha256sum --check SHA256SUMS)
+          cp "$CANDIDATE_DIR/QtAndroidBluetooth.jar" "${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/"
 
       - name: download 3rd party files for qthttpserver
         run: cp qHttpServerBin/5.15.2/headers/* src/qthttpserver/src/3rdparty/http-parser/
@@ -952,8 +953,6 @@ jobs:
           if [ -d "$SDK_ROOT/platforms/android-37.0" ] && [ ! -e "$SDK_ROOT/platforms/android-37" ]; then
             ln -s android-37.0 "$SDK_ROOT/platforms/android-37"
           fi
-          QT_BT_JAR="${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/QtAndroidBluetooth.jar"
-          bash "${{ github.workspace }}/qt-patches/android/5.15.0/build_qtandroid_bluetooth_jar.sh" "$QT_BT_JAR" "$SDK_ROOT/platforms/android-37.0/android.jar" "$QT_BT_JAR"
           python3 "${{ github.workspace }}/qt-patches/android/5.15.0/test_qtandroid_bluetooth_utility.py"
 
       - name: Setup ccache
@@ -1098,9 +1097,12 @@ jobs:
           fi
           EVIDENCE_DIR="$RUNNER_TEMP/qt-bluetooth-evidence"
           mkdir -p "$EVIDENCE_DIR/qt-sdk" "$EVIDENCE_DIR/deployed"
+          PINNED_JAR="${{ github.workspace }}/qt-patches/android/5.15.0/racer-s/QtAndroidBluetooth.jar"
+          cmp "$PINNED_JAR" "$QT_ANDROID_DIR/jar/QtAndroidBluetooth.jar"
           cp "$QT_ANDROID_DIR/jar/QtAndroidBluetooth.jar" "$EVIDENCE_DIR/qt-sdk/"
           DEPLOYED_JAR="${{ github.workspace }}/output/android/libs/QtAndroidBluetooth.jar"
           if [ -f "$DEPLOYED_JAR" ]; then
+            cmp "$PINNED_JAR" "$DEPLOYED_JAR"
             cp "$DEPLOYED_JAR" "$EVIDENCE_DIR/deployed/"
           fi
           (
