@@ -722,6 +722,10 @@ jobs:
           make -j8
           make install
 
+      - name: Prepare Peloton V1 Android replay test build
+        if: github.head_ref == 'test/peloton-v1-cadence-replay'
+        run: python3 tst/Android/prepare_peloton_cadence_ci.py
+
       - name: Build QZ for Android (4 ABIs)
         run: |
           lrelease src/qdomyos-zwift.pri
@@ -797,6 +801,10 @@ jobs:
       - name: Show ccache stats
         if: always()
         run: ccache --show-stats
+
+      - name: Record Peloton replay APK source commit
+        if: github.head_ref == 'test/peloton-v1-cadence-replay'
+        run: git rev-parse HEAD > output/android/build/outputs/apk/debug/peloton-replay-sha.txt
 
       - name: Archive apk binary
         uses: actions/upload-artifact@v4
@@ -912,6 +920,11 @@ jobs:
             adb shell appops set org.cagnulen.qdomyoszwift WRITE_SETTINGS allow || true
 
             echo "All permissions granted successfully"
+
+            # Only the dedicated test PR APK contains the opt-in Java/JNI replay.
+            if [ "${{ github.head_ref }}" = "test/peloton-v1-cadence-replay" ] && { [ "${{ matrix.api-level }}" = "24" ] || [ "${{ matrix.api-level }}" = "31" ]; }; then
+              bash tst/Android/run_peloton_cadence_ci.sh
+            fi
 
             # Start the main activity
             adb shell am start -n org.cagnulen.qdomyoszwift/org.cagnulen.qdomyoszwift.CustomQtActivity
