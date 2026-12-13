@@ -30,6 +30,8 @@ When using the Zwift Click v2 handshake workaround on iOS, do not leave the offi
 
 In confirmed support cases, waiting about three minutes in Zwift before continuing prevented the Click v2 controllers from freezing or disconnecting after roughly 60 seconds in QZ. In a separate confirmed case, performing the pairing/unlock step in the full Zwift app worked after using Zwift Companion had not resolved the issue.
 
+This procedure also applies to a different symptom on **Zwift Ride handlebars**: both controllers may show solid blue LEDs and vibrate when QZ changes gears on screen, yet their physical buttons do not reliably shift. A rider using QZ 2.21.6 on iPhone with two Ride controllers (firmware 1.4.2, hardware D.0) confirmed that closing QZ, connecting both controllers to the full Zwift app for about three minutes, closing Zwift and reopening QZ restored both controllers. Test the physical buttons against the QZ Gears tile before opening the receiving training app.
+
 An active Zwift subscription is not required for this handshake procedure; a Zwift account that can reach the pairing flow is sufficient.
 
 ## Why can't Zwift find QZ or Wahoo KICKR 0000 when QZ is in the background on iOS?
@@ -293,3 +295,9 @@ For this trainer, try the confirmed **Zwift-connected** setup rather than judgin
 4. Pedal in a free ride and check physical effort both when shifting QZ gears and when the route changes gradient.
 
 An H2 rider explicitly confirmed working virtual shifts and hill resistance with this setup after standalone QZ gear/resistance tests still failed. The current driver uses a different control path when a training app is connected; enabling the setting alone does not establish that standalone resistance control works. This is a confirmed H2 workaround, not a recommendation to change every Wahoo/Saris trainer's configuration.
+
+## QZ displays treadmill incline, but Zwift does not record it. Which running speed source should I select?
+
+When QZ offers several virtual running devices, select its **Wahoo TREAD** virtual device as the running speed source in Zwift, instead of selecting the phone's generic running sensor or a physical footpod directly. A Toorx 3500 user running QZ on an iPhone and Zwift on an iPad confirmed that incline transmission worked after changing this pairing. The same setup also used QZ's Garmin Bluetooth running sensor separately for the watch.
+
+If testing Zwift alone, close other receiving apps and verify the chosen virtual device and the resulting Zwift activity. This concerns incline sent **from QZ to Zwift**, not the separate Zwift-to-treadmill automatic incline control feature. Simultaneous recording on the Garmin and Zwift was not independently confirmed in this case.

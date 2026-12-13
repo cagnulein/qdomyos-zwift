@@ -1224,6 +1224,10 @@ Do you want to update QZ settings?</source>
         <source>Shimano Di2 Connected!</source>
         <translation>Shimano Di2 підключено!</translation>
     </message>
+    <message>
+        <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
+        <translation>Служба Bluetooth бігової доріжки Kingsmith недоступна. Виконується повторна спроба підключення; якщо проблема не зникає, перезапустіть доріжку.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -2566,6 +2570,61 @@ Do you want to update QZ settings?</source>
         <translation>ПЕРЕДАЧА +</translation>
     </message>
     <message>
+        <source>No connection to QZ</source>
+        <extracomment>Status chip over the metrics of the floating window opened in a web browser: the page has lost its connection to QZ (for example, QZ was closed), so the numbers shown are not live.</extracomment>
+        <translation>Немає зв’язку з QZ</translation>
+    </message>
+    <message>
+        <source>%1+ / %1-: larger or smaller tiles</source>
+        <extracomment>Second line of the tooltip of the full screen button of the floating window opened in a web browser on a computer: the keys that zoom the page, so more or fewer tiles fit. %1 is the key Ctrl (or the Command key symbol on a Mac); keep %1+ and %1- as they are.</extracomment>
+        <translation>%1+ / %1-: плитки більші або менші</translation>
+    </message>
+    <message>
+        <source>Layout</source>
+        <extracomment>Name of the button and of the menu that choose how the floating window opened in a web browser lays out the metrics (tiles, compact rows or the original table); the tooltip of the button adds the current one: &quot;Layout: Tiles&quot;.</extracomment>
+        <translation>Розкладка</translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: the page picks tiles or compact rows by itself, by the size of the window.</extracomment>
+        <translation>Авто</translation>
+    </message>
+    <message>
+        <source>Tiles or compact rows by the size of the window</source>
+        <extracomment>Second line of the Auto item of the Layout menu of the floating window in a web browser.</extracomment>
+        <translation>Плитки або компактні рядки за розміром вікна</translation>
+    </message>
+    <message>
+        <source>Tiles</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: each metric in a large card, as on the main screen of the app.</extracomment>
+        <translation>Плитки</translation>
+    </message>
+    <message>
+        <source>Large tiles, as the main screen of QZ</source>
+        <extracomment>Second line of the Tiles item of the Layout menu of the floating window in a web browser.</extracomment>
+        <translation>Великі плитки, як на головному екрані QZ</translation>
+    </message>
+    <message>
+        <source>Compact</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: one line per metric, in the colours of the app.</extracomment>
+        <translation>Компактний</translation>
+    </message>
+    <message>
+        <source>One line per metric, as dense as Classic</source>
+        <extracomment>Second line of the Compact item of the Layout menu of the floating window in a web browser; Classic is the name of the next item.</extracomment>
+        <translation>По рядку на показник, щільно, як у класичному</translation>
+    </message>
+    <message>
+        <source>Classic</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: the original table of the page, as before the modern look.</extracomment>
+        <translation>Класичний</translation>
+    </message>
+    <message>
+        <source>The original table</source>
+        <extracomment>Second line of the Classic item of the Layout menu of the floating window in a web browser.</extracomment>
+        <translation>Початкова таблиця</translation>
+    </message>
+    <message>
         <source>Select metrics to display</source>
         <translation>Виберіть показники</translation>
     </message>
@@ -3515,6 +3574,18 @@ This may take a few moments on first startup.</source>
         <translation>Швидкість (%1/год)</translation>
     </message>
     <message>
+        <source>Resize window</source>
+        <translation>Змінити розмір вікна</translation>
+    </message>
+    <message>
+        <source>Larger window</source>
+        <translation>Збільшити вікно</translation>
+    </message>
+    <message>
+        <source>Smaller window</source>
+        <translation>Зменшити вікно</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation>Нахил (%)</translation>
     </message>
@@ -3800,6 +3871,11 @@ This may take a few moments on first startup.</source>
         <source>Heat Zone %1</source>
         <extracomment>Tile title: time spent in heat zone %1, from a CORE body temperature sensor</extracomment>
         <translation>Теплова зона %1</translation>
+    </message>
+    <message>
+        <source>Zone %1</source>
+        <extracomment>Button of a preset tile: sets the power target to power zone %1 (the default label of the tile)</extracomment>
+        <translation>Зона %1</translation>
     </message>
     <message>
         <source>Core Temp</source>
@@ -4831,6 +4907,26 @@ In the next window, allow access to the QZ folder.</source>
 У наступному вікні дозвольте доступ до папки QZ.</translation>
     </message>
     <message>
+        <source>This FitShow device looks like a bike. Is it a bike?</source>
+        <translation>Схоже, цей пристрій FitShow – велотренажер. Це велотренажер?</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;Fit Plus Bike&quot; and closes, open it again to connect to it as a bike.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a bike can still be set by hand: &quot;Fit Plus Bike&quot; in Fitplus Bike Options).</source>
+        <translation>Так: QZ увімкне «Велотренажер Fit Plus» і закриється – запустіть QZ знову, щоб під’єднатися до пристрою як до велотренажера.
+Ні: QZ залишить його біговою доріжкою й більше не питатиме (велотренажер, як і раніше, можна задати вручну: «Велотренажер Fit Plus» у розділі «Параметри велотренажера Fitplus»).</translation>
+    </message>
+    <message>
+        <source>This FitShow device looks like a rower. Is it a rower?</source>
+        <translation>Схоже, цей пристрій FitShow – гребний тренажер. Це гребний тренажер?</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;FitShow Rower&quot; and closes, open it again to connect to it as a rower.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be set by hand: &quot;FitShow Rower&quot; in Rower Options).</source>
+        <translation>Так: QZ увімкне «Гребний тренажер FitShow» і закриється – запустіть QZ знову, щоб під’єднатися до пристрою як до гребного тренажера.
+Ні: QZ залишить його біговою доріжкою й більше не питатиме (гребний тренажер, як і раніше, можна задати вручну: «Гребний тренажер FitShow» у розділі «Параметри гребного тренажера»).</translation>
+    </message>
+    <message>
         <source>Back</source>
         <translation>Назад</translation>
     </message>
@@ -5233,6 +5329,13 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Restore files</source>
         <translation>Відновити файли</translation>
+    </message>
+</context>
+<context>
+    <name>proformtreadmill</name>
+    <message>
+        <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
+        <translation>Збій зв’язку за універсальним протоколом FitPro. Скористайтеся фізичною кнопкою STOP на біговій доріжці.</translation>
     </message>
 </context>
 <context>
@@ -6632,7 +6735,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     </message>
     <message>
         <source>Android Only: width of the floating window.</source>
-        <translation>Лише Android: ширина плаваючого вікна.</translation>
+        <translation type="vanished">Лише Android: ширина плаваючого вікна.</translation>
     </message>
     <message>
         <source>Floating Window Height:</source>
@@ -6640,7 +6743,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     </message>
     <message>
         <source>Android Only: height of the floating window.</source>
-        <translation>Лише Android: висота плаваючого вікна.</translation>
+        <translation type="vanished">Лише Android: висота плаваючого вікна.</translation>
     </message>
     <message>
         <source>Floating Window % Transparency:</source>
@@ -8623,6 +8726,22 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Потужність</translation>
     </message>
     <message>
+        <source>Android Only: width of the floating window in dp (density-independent pixels). Default is 370.</source>
+        <translation>Лише Android: ширина плаваючого вікна в dp (пікселях, незалежних від щільності екрана). Типово – 370.</translation>
+    </message>
+    <message>
+        <source>Android Only: height of the floating window in dp (density-independent pixels). Default is 210.</source>
+        <translation>Лише Android: висота плаваючого вікна в dp (пікселях, незалежних від щільності екрана). Типово – 210.</translation>
+    </message>
+    <message>
+        <source>Android Live Update Metric (treadmill):</source>
+        <translation>Показник Live Update для доріжки (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 і новіші: на біговій доріжці значок у рядку стану виводить цей показник замість «Показник Live Update (Android)». За замовчуванням – пробіг.</translation>
+    </message>
+    <message>
         <source>Manual</source>
         <translation>Вручну</translation>
     </message>
@@ -9011,8 +9130,20 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Фіктивний пристрій</translation>
     </message>
     <message>
+        <source>Fake Device (Bike)</source>
+        <translation>Фіктивний пристрій (велотренажер)</translation>
+    </message>
+    <message>
         <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>Імітує під’єднання QZ до велотренажера. Коли ввімкнено, QZ рахує калорії за пульсом. Коли це потрібно: ○ Щоб записати дані заняття Peloton, для якого не потрібне обладнання (наприклад, силового тренування чи йоги). ○ Щоб розставити плитки на панелі QZ, не під’єднуючи тренажер. ○ Щоб користуватися застосунком QZ для Apple Watch, не під’єднуючи тренажер.</translation>
+    </message>
+    <message>
+        <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>Щоб поїхати, увімкніть плитку «Цільова потужність» у «Параметрах плиток» і натисніть + на плитці «Ц.потужн. (Вт)» на головному екрані.</translation>
+    </message>
+    <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>Якщо тренування на паузі або зупинене, спершу натисніть «Старт».</translation>
     </message>
     <message>
         <source>Fake Treadmill</source>
@@ -9021,6 +9152,10 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a treadmill.</source>
         <translation>Те саме, що «Фіктивний пристрій», але імітує бігову доріжку, а не велотренажер.</translation>
+    </message>
+    <message>
+        <source>To move, press + on the Speed tile on the main screen.</source>
+        <translation>Щоб запустити полотно, натисніть + на плитці «Швидкість» на головному екрані.</translation>
     </message>
     <message>
         <source>Use Apple Watch Cadence for Fake Treadmill Speed</source>
@@ -9039,12 +9174,20 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Те саме, що «Фіктивний пристрій», але імітує орбітрек, а не велотренажер.</translation>
     </message>
     <message>
+        <source>It does not move by itself.</source>
+        <translation>Сам по собі не рухається.</translation>
+    </message>
+    <message>
         <source>Fake Rower</source>
         <translation>Фіктивний гребний тренажер</translation>
     </message>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a rower.</source>
         <translation>Те саме, що «Фіктивний пристрій», але імітує гребний тренажер, а не велотренажер.</translation>
+    </message>
+    <message>
+        <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>Щоб веслувати, увімкніть плитку «Цільова потужність» у «Параметрах плиток» і натисніть + на плитці «Ц.потужн. (Вт)» на головному екрані.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
@@ -9393,6 +9536,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Ch1 becomes gear down and Ch2 gear up.</source>
         <translation>Ch1 перемикає на нижчу передачу, а Ch2 — на вищу.</translation>
+    </message>
+    <message>
+        <source>ProForm/NordicTrack Generic (Experimental)</source>
+        <translation>ProForm/NordicTrack універсальний (експериментальний)</translation>
+    </message>
+    <message>
+        <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
+        <translation>Експериментальний протокол BLE. Перезапустіть QZ. Під час першого тестування стійте збоку від бігового полотна, закріпіть ключ безпеки та скористайтеся фізичною кнопкою STOP у разі збою зв’язку.</translation>
     </message>
 </context>
 <context>

@@ -1224,6 +1224,10 @@ Do you want to update QZ settings?</source>
         <source>Shimano Di2 Connected!</source>
         <translation>Shimano Di2 已连接！</translation>
     </message>
+    <message>
+        <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
+        <translation>Kingsmith 跑步机的蓝牙服务不可用。正在重新尝试连接；如果问题持续，请重启跑步机。</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -2566,6 +2570,61 @@ Do you want to update QZ settings?</source>
         <translation>档位 +</translation>
     </message>
     <message>
+        <source>No connection to QZ</source>
+        <extracomment>Status chip over the metrics of the floating window opened in a web browser: the page has lost its connection to QZ (for example, QZ was closed), so the numbers shown are not live.</extracomment>
+        <translation>未连接到 QZ</translation>
+    </message>
+    <message>
+        <source>%1+ / %1-: larger or smaller tiles</source>
+        <extracomment>Second line of the tooltip of the full screen button of the floating window opened in a web browser on a computer: the keys that zoom the page, so more or fewer tiles fit. %1 is the key Ctrl (or the Command key symbol on a Mac); keep %1+ and %1- as they are.</extracomment>
+        <translation>%1+ / %1-：放大或缩小卡片</translation>
+    </message>
+    <message>
+        <source>Layout</source>
+        <extracomment>Name of the button and of the menu that choose how the floating window opened in a web browser lays out the metrics (tiles, compact rows or the original table); the tooltip of the button adds the current one: &quot;Layout: Tiles&quot;.</extracomment>
+        <translation>布局</translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: the page picks tiles or compact rows by itself, by the size of the window.</extracomment>
+        <translation>自动</translation>
+    </message>
+    <message>
+        <source>Tiles or compact rows by the size of the window</source>
+        <extracomment>Second line of the Auto item of the Layout menu of the floating window in a web browser.</extracomment>
+        <translation>按窗口大小显示卡片或紧凑行</translation>
+    </message>
+    <message>
+        <source>Tiles</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: each metric in a large card, as on the main screen of the app.</extracomment>
+        <translation>卡片</translation>
+    </message>
+    <message>
+        <source>Large tiles, as the main screen of QZ</source>
+        <extracomment>Second line of the Tiles item of the Layout menu of the floating window in a web browser.</extracomment>
+        <translation>大卡片，与 QZ 主屏幕相同</translation>
+    </message>
+    <message>
+        <source>Compact</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: one line per metric, in the colours of the app.</extracomment>
+        <translation>紧凑</translation>
+    </message>
+    <message>
+        <source>One line per metric, as dense as Classic</source>
+        <extracomment>Second line of the Compact item of the Layout menu of the floating window in a web browser; Classic is the name of the next item.</extracomment>
+        <translation>每项指标一行，与经典一样紧凑</translation>
+    </message>
+    <message>
+        <source>Classic</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: the original table of the page, as before the modern look.</extracomment>
+        <translation>经典</translation>
+    </message>
+    <message>
+        <source>The original table</source>
+        <extracomment>Second line of the Classic item of the Layout menu of the floating window in a web browser.</extracomment>
+        <translation>原始表格</translation>
+    </message>
+    <message>
         <source>Select metrics to display</source>
         <translation>选择要显示的指标</translation>
     </message>
@@ -3515,6 +3574,18 @@ This may take a few moments on first startup.</source>
         <translation>速度 (%1/h)</translation>
     </message>
     <message>
+        <source>Resize window</source>
+        <translation>调整窗口大小</translation>
+    </message>
+    <message>
+        <source>Larger window</source>
+        <translation>放大窗口</translation>
+    </message>
+    <message>
+        <source>Smaller window</source>
+        <translation>缩小窗口</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation>坡度（%）</translation>
     </message>
@@ -3766,6 +3837,11 @@ This may take a few moments on first startup.</source>
         <source>Heat Zone %1</source>
         <extracomment>Tile title: time spent in heat zone %1, from a CORE body temperature sensor</extracomment>
         <translation>热区 %1</translation>
+    </message>
+    <message>
+        <source>Zone %1</source>
+        <extracomment>Button of a preset tile: sets the power target to power zone %1 (the default label of the tile)</extracomment>
+        <translation>区间 %1</translation>
     </message>
     <message>
         <source>Core Temp</source>
@@ -4831,6 +4907,26 @@ In the next window, allow access to the QZ folder.</source>
 请在下一个窗口中允许访问 QZ 文件夹。</translation>
     </message>
     <message>
+        <source>This FitShow device looks like a bike. Is it a bike?</source>
+        <translation>此 FitShow 设备看起来是单车。它是单车吗？</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;Fit Plus Bike&quot; and closes, open it again to connect to it as a bike.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a bike can still be set by hand: &quot;Fit Plus Bike&quot; in Fitplus Bike Options).</source>
+        <translation>是：QZ 将启用“Fit Plus 单车”并关闭，请重新打开 QZ 以作为单车连接。
+否：QZ 将其保留为跑步机，且不再询问（仍可手动设置为单车：“Fitplus 自行车选项”中的“Fit Plus 单车”）。</translation>
+    </message>
+    <message>
+        <source>This FitShow device looks like a rower. Is it a rower?</source>
+        <translation>此 FitShow 设备看起来是划船机。它是划船机吗？</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;FitShow Rower&quot; and closes, open it again to connect to it as a rower.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be set by hand: &quot;FitShow Rower&quot; in Rower Options).</source>
+        <translation>是：QZ 将启用“FitShow 划船机”并关闭，请重新打开 QZ 以作为划船机连接。
+否：QZ 将其保留为跑步机，且不再询问（仍可手动设置为划船机：“划船机选项”中的“FitShow 划船机”）。</translation>
+    </message>
+    <message>
         <source>You are already connected to Peloton. Do you want to log out?</source>
         <translation>您已连接到 Peloton。是否要登出？</translation>
     </message>
@@ -5245,6 +5341,13 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Restore files</source>
         <translation>恢复文件</translation>
+    </message>
+</context>
+<context>
+    <name>proformtreadmill</name>
+    <message>
+        <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
+        <translation>FitPro 通用协议通信失败。请使用跑步机上的实体 STOP 按钮。</translation>
     </message>
 </context>
 <context>
@@ -6304,7 +6407,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     </message>
     <message>
         <source>Android Only: width of the floating window.</source>
-        <translation>仅限 Android：浮动窗口的宽度。</translation>
+        <translation type="vanished">仅限 Android：浮动窗口的宽度。</translation>
     </message>
     <message>
         <source>Floating Window Height:</source>
@@ -6312,7 +6415,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     </message>
     <message>
         <source>Android Only: height of the floating window.</source>
-        <translation>仅限 Android：浮动窗口的高度。</translation>
+        <translation type="vanished">仅限 Android：浮动窗口的高度。</translation>
     </message>
     <message>
         <source>Floating Window % Transparency:</source>
@@ -6856,6 +6959,14 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation>仅为 Toputure TEB1 自行车启用特殊的 SPORT01 瞬时功率公式。保持禁用以使用设备报告的标准 FTMS 瞬时功率。</translation>
     </message>
     <message>
+        <source>Android Only: width of the floating window in dp (density-independent pixels). Default is 370.</source>
+        <translation>仅限 Android：浮动窗口的宽度，单位为 dp（与密度无关的像素）。默认值为 370。</translation>
+    </message>
+    <message>
+        <source>Android Only: height of the floating window in dp (density-independent pixels). Default is 210.</source>
+        <translation>仅限 Android：浮动窗口的高度，单位为 dp（与密度无关的像素）。默认值为 210。</translation>
+    </message>
+    <message>
         <source>Open Floating on a Browser</source>
         <translation>在浏览器中打开浮动视图</translation>
     </message>
@@ -6878,6 +6989,14 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Android 16 and newer: the metric shown in the status bar chip of the QZ notification during a workout. Without a value (for example no heart rate sensor) the chip shows the workout time. Default is Heart Rate.</source>
         <translation>Android 16 及更高版本：训练期间在状态栏 QZ 通知胶囊中显示的指标。没有数值时（例如没有心率传感器），胶囊显示训练时间。默认为心率。</translation>
+    </message>
+    <message>
+        <source>Android Live Update Metric (treadmill):</source>
+        <translation>跑步机的 Live Update 指标 (Android)：</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 及更高版本：在跑步机上，状态栏胶囊显示此指标，而不是“Live Update 指标 (Android)”。默认为里程。</translation>
     </message>
     <message>
         <source>Please choose a color</source>
@@ -8991,8 +9110,20 @@ Default: A = -0.96, B = 1.33</source>
         <translation>模拟设备</translation>
     </message>
     <message>
+        <source>Fake Device (Bike)</source>
+        <translation>模拟设备（健身车）</translation>
+    </message>
+    <message>
         <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>模拟 QZ 连接到自行车的状态。开启此功能后，QZ 将根据您的心率计算 KCal。使用此设置的示例包括：○ 用于记录没有连接设备的 Peloton 课程数据（例如，力量或瑜伽锻炼）。○ 用于在不连接设备的情况下布置 QZ 控制面板上的卡片。○ 用于在不连接设备的情况下使用 QZ Apple Watch 应用。</translation>
+    </message>
+    <message>
+        <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>要骑行，请在“卡片选项”中开启“目标功率”卡片，然后在主屏幕的“目标功率 (W)”卡片上按 +。</translation>
+    </message>
+    <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>如果训练已暂停或停止，请先按“开始”。</translation>
     </message>
     <message>
         <source>Fake Treadmill</source>
@@ -9001,6 +9132,10 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a treadmill.</source>
         <translation>与模拟设备相同，但模拟的是跑步机而非自行车。</translation>
+    </message>
+    <message>
+        <source>To move, press + on the Speed tile on the main screen.</source>
+        <translation>要开始移动，请在主屏幕的“速度”卡片上按 +。</translation>
     </message>
     <message>
         <source>Use Apple Watch Cadence for Fake Treadmill Speed</source>
@@ -9019,12 +9154,20 @@ Default: A = -0.96, B = 1.33</source>
         <translation>与模拟设备相同，但模拟的是椭圆机，而不是自行车。</translation>
     </message>
     <message>
+        <source>It does not move by itself.</source>
+        <translation>它不会自行移动。</translation>
+    </message>
+    <message>
         <source>Fake Rower</source>
         <translation>模拟划船机</translation>
     </message>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a rower.</source>
         <translation>与模拟设备相同，但模拟的是划船机，而不是自行车。</translation>
+    </message>
+    <message>
+        <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>要划船，请在“卡片选项”中开启“目标功率”卡片，然后在主屏幕的“目标功率 (W)”卡片上按 +。</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
@@ -9445,6 +9588,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Ch1 becomes gear down and Ch2 gear up.</source>
         <translation>Ch1 改为降挡，Ch2 改为升挡。</translation>
+    </message>
+    <message>
+        <source>ProForm/NordicTrack Generic (Experimental)</source>
+        <translation>ProForm/NordicTrack 通用（实验性）</translation>
+    </message>
+    <message>
+        <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
+        <translation>实验性 BLE 协议。请重启 QZ。首次测试时请站在跑带旁边，装好安全钥匙，并在通信失败时使用跑步机上的实体 STOP 按钮。</translation>
     </message>
 </context>
 <context>

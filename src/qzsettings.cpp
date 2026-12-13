@@ -314,6 +314,7 @@ const QString QZSettings::m3i_bike_kcal = QStringLiteral("m3i_bike_kcal");
 const QString QZSettings::snode_bike = QStringLiteral("snode_bike");
 const QString QZSettings::fitplus_bike = QStringLiteral("fitplus_bike");
 const QString QZSettings::virtufit_etappe = QStringLiteral("virtufit_etappe");
+const QString QZSettings::fitshow_bike_question = QStringLiteral("fitshow_bike_question");
 const QString QZSettings::flywheel_filter = QStringLiteral("flywheel_filter");
 const QString QZSettings::flywheel_life_fitness_ic8 = QStringLiteral("flywheel_life_fitness_ic8");
 const QString QZSettings::life_fitness_ic5 = QStringLiteral("life_fitness_ic5");
@@ -684,6 +685,10 @@ const QString QZSettings::domyos_bike_500_profile_v1 = QStringLiteral("domyos_bi
 const QString QZSettings::ss2k_peloton = QStringLiteral("ss2k_peloton");
 const QString QZSettings::computrainer_serialport = QStringLiteral("computrainer_serialport");
 const QString QZSettings::default_computrainer_serialport = QStringLiteral("");
+const QString QZSettings::volava_usb_serialport = QStringLiteral("volava_usb_serialport");
+const QString QZSettings::default_volava_usb_serialport = QStringLiteral("");
+const QString QZSettings::volava_usb_adc_high_resistance = QStringLiteral("volava_usb_adc_high_resistance");
+const QString QZSettings::volava_usb_adc_low_resistance = QStringLiteral("volava_usb_adc_low_resistance");
 const QString QZSettings::kettler_usb_serialport = QStringLiteral("kettler_usb_serialport");
 const QString QZSettings::default_kettler_usb_serialport = QStringLiteral("");
 const QString QZSettings::kettler_usb_baudrate = QStringLiteral("kettler_usb_baudrate");
@@ -805,6 +810,7 @@ const QString QZSettings::waterrower_usb = QStringLiteral("waterrower_usb");
 const QString QZSettings::ftms_rower = QStringLiteral("ftms_rower");
 const QString QZSettings::default_ftms_rower = QStringLiteral("Disabled");
 const QString QZSettings::fitshow_rower = QStringLiteral("fitshow_rower");
+const QString QZSettings::fitshow_rower_question = QStringLiteral("fitshow_rower_question");
 const QString QZSettings::ftms_elliptical = QStringLiteral("ftms_elliptical");
 const QString QZSettings::default_ftms_elliptical = QStringLiteral("Disabled");
 const QString QZSettings::zwift_workout_ocr = QStringLiteral("zwift_workout_ocr");
@@ -1399,6 +1405,13 @@ const QString QZSettings::history_chart_heart_distribution_order = QStringLitera
 const QString QZSettings::history_chart_power_curve_order = QStringLiteral("history_chart_power_curve_order");
 const QString QZSettings::history_chart_pace_order = QStringLiteral("history_chart_pace_order");
 
+const QString QZSettings::proform_treadmill_generic = QStringLiteral("proform_treadmill_generic");
+const QString QZSettings::floating_width_v2 = QStringLiteral("floating_width_v2");
+const QString QZSettings::floating_height_v2 = QStringLiteral("floating_height_v2");
+const QString QZSettings::android_live_update_chip_metric_treadmill =
+    QStringLiteral("android_live_update_chip_metric_treadmill");
+const QString QZSettings::default_android_live_update_chip_metric_treadmill = QStringLiteral("Odometer");
+
 const QString QZSettings::dkn_h2o_ar_tc174 = QStringLiteral("dkn_h2o_ar_tc174");
 
 QVariant allSettings[][2] = {
@@ -1640,6 +1653,7 @@ QVariant allSettings[][2] = {
     {QZSettings::fitplus_bike, QZSettings::default_fitplus_bike},
     {QZSettings::lifespan_bike, QZSettings::default_lifespan_bike},
     {QZSettings::virtufit_etappe, QZSettings::default_virtufit_etappe},
+    {QZSettings::fitshow_bike_question, QZSettings::default_fitshow_bike_question},
     {QZSettings::flywheel_filter, QZSettings::default_flywheel_filter},
     {QZSettings::flywheel_life_fitness_ic8, QZSettings::default_flywheel_life_fitness_ic8},
     {QZSettings::life_fitness_ic5, QZSettings::default_life_fitness_ic5},
@@ -1934,6 +1948,9 @@ QVariant allSettings[][2] = {
     {QZSettings::domyos_bike_500_profile_v1, QZSettings::domyos_bike_500_profile_v1},
     {QZSettings::ss2k_peloton, QZSettings::default_ss2k_peloton},
     {QZSettings::computrainer_serialport, QZSettings::default_computrainer_serialport},
+    {QZSettings::volava_usb_serialport, QZSettings::default_volava_usb_serialport},
+    {QZSettings::volava_usb_adc_high_resistance, QZSettings::default_volava_usb_adc_high_resistance},
+    {QZSettings::volava_usb_adc_low_resistance, QZSettings::default_volava_usb_adc_low_resistance},
     {QZSettings::kettler_usb_serialport, QZSettings::default_kettler_usb_serialport},
     {QZSettings::daum_serialport, QZSettings::default_daum_serialport},
     {QZSettings::kettler_usb_baudrate, QZSettings::default_kettler_usb_baudrate},
@@ -2461,6 +2478,7 @@ QVariant allSettings[][2] = {
     {QZSettings::zwiftplay_gear_rb, QZSettings::default_zwiftplay_gear_rb},
     {QZSettings::freebeat_serialport, QZSettings::default_freebeat_serialport},
     {QZSettings::fitshow_rower, QZSettings::default_fitshow_rower},
+    {QZSettings::fitshow_rower_question, QZSettings::default_fitshow_rower_question},
     {QZSettings::ios_background_keepalive, QZSettings::default_ios_background_keepalive},
     {QZSettings::renpho_bike_knob_gears, QZSettings::default_renpho_bike_knob_gears},
     {QZSettings::watt_max, QZSettings::default_watt_max},
@@ -2515,6 +2533,11 @@ QVariant allSettings[][2] = {
     {QZSettings::shimano_di2_swap, QZSettings::default_shimano_di2_swap},
     {QZSettings::zwift_right_controller_only, QZSettings::default_zwift_right_controller_only},
     {QZSettings::android_live_update_chip_metric, QZSettings::default_android_live_update_chip_metric},
+    {QZSettings::proform_treadmill_generic, QZSettings::default_proform_treadmill_generic},
+    {QZSettings::floating_width_v2, QZSettings::default_floating_width_v2},
+    {QZSettings::floating_height_v2, QZSettings::default_floating_height_v2},
+    {QZSettings::android_live_update_chip_metric_treadmill,
+     QZSettings::default_android_live_update_chip_metric_treadmill},
     {QZSettings::dkn_h2o_ar_tc174, QZSettings::default_dkn_h2o_ar_tc174},
 };
 

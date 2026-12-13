@@ -488,6 +488,8 @@ class homeform : public QObject {
             settings.value(QZSettings::daum_serialport, QZSettings::default_daum_serialport).toString();
         QString computrainerSerialPort =
             settings.value(QZSettings::computrainer_serialport, QZSettings::default_computrainer_serialport).toString();
+        QString volavaUsbSerialPort =
+            settings.value(QZSettings::volava_usb_serialport, QZSettings::default_volava_usb_serialport).toString();
         QString kettlerUsbSerialPort =
             settings.value(QZSettings::kettler_usb_serialport, QZSettings::default_kettler_usb_serialport).toString();
         QString csafeRowerSerialPort = settings.value(QZSettings::csafe_rower, QZSettings::default_csafe_rower).toString();
@@ -526,7 +528,7 @@ class homeform : public QObject {
                 !fakedevice_rower && !waterrower_usb && !fakedevice_treadmill && !antbike && !android_antbike && proform_elliptical_ip.isEmpty() &&
                 proformtdf4ip.isEmpty() && proformtdf1ip.isEmpty() && proformtreadmillip.isEmpty() &&
                 freebeatSerialPort.isEmpty() && daumSerialPort.isEmpty() && computrainerSerialPort.isEmpty() &&
-                kettlerUsbSerialPort.isEmpty() && csafeRowerSerialPort.isEmpty() && csafeEllipticalSerialPort.isEmpty() &&
+                volavaUsbSerialPort.isEmpty() && kettlerUsbSerialPort.isEmpty() && csafeRowerSerialPort.isEmpty() && csafeEllipticalSerialPort.isEmpty() &&
                 proform_rower_ip.isEmpty() && !peloton_bike_ocr && !trixter_xdream_bike && !dircon;
     }
 
@@ -543,6 +545,10 @@ class homeform : public QObject {
 
     // Static for main.cpp, which calls it before the QML is loaded, so the window opens in the look written here
     static void startModernForNewInstall();
+    // Android: floating_width_v2/floating_height_v2 (dp) from the old floating_width/floating_height (pixels), once.
+    // Static for main.cpp, which calls it before the QML is loaded: the Settings of settings.qml would write the
+    // defaults of the new keys first
+    static void migrateFloatingSize();
     // The home page asks once, at its start: raises modernOfferRequested while the question is pending and the look
     // is classic (the home page starts once, at the start of QZ, before any workout). fromMenu: the entry of the classic side menu, which asks every time
     Q_INVOKABLE void requestModernOffer(bool fromMenu = false);
@@ -735,6 +741,29 @@ class homeform : public QObject {
     void setToastRequested(QString value) { m_toastRequested = value; emit toastRequestedChanged(value); }
     // a device changed a setting that only takes effect after a restart: say what changed and offer to restart now
     void requestRestartToApply(QString message) { emit restartToApplyRequested(message); }
+    // an FS- device looks like a bike (its advertisement says so, or it reports FTMS bike data like some FitShow
+    // treadmills do): ask the user instead of switching
+    void requestFitshowBikeQuestion() { emit fitshowBikeQuestionRequested(); }
+    // the answer: Yes enables the Fit Plus bike, No turns the question off for good
+    Q_INVOKABLE void fitshowBikeAnswer(bool isBike) {
+        QSettings settings;
+        if (isBike)
+            settings.setValue(QZSettings::fitplus_bike, true);
+        else
+            settings.setValue(QZSettings::fitshow_bike_question, false);
+        qDebug() << "fitshowBikeAnswer" << isBike;
+    }
+    // an FS- device whose advertisement says it is a rower: ask instead of switching
+    void requestFitshowRowerQuestion() { emit fitshowRowerQuestionRequested(); }
+    // the answer: Yes enables the FitShow rower, No turns the question off for good
+    Q_INVOKABLE void fitshowRowerAnswer(bool isRower) {
+        QSettings settings;
+        if (isRower)
+            settings.setValue(QZSettings::fitshow_rower, true);
+        else
+            settings.setValue(QZSettings::fitshow_rower_question, false);
+        qDebug() << "fitshowRowerAnswer" << isRower;
+    }
     // Wahoo trainer at its first connection: true while QZ waits for the answer to the wheel circumference
     // question (asks it once per session), false when it is answered or was never needed
     bool wahooWheelQuestionPending();
@@ -896,6 +925,14 @@ public:
     bool qzFolderRestorable() const { return m_qzFolderRestorable; }
     int folderRestoreDone() const { return m_folderRestoreDone; }
     int folderRestoreTotal() const { return m_folderRestoreTotal; }
+    // the Android floating window resized by its corner handle (queued from Java): its size in dp is saved, and
+    // the settings page, if open, takes it into its own Settings copy (floatingSizeSaved)
+    Q_INVOKABLE void saveFloatingSize(int widthDp, int heightDp) {
+        QSettings settings;
+        settings.setValue(QZSettings::floating_width_v2, widthDp);
+        settings.setValue(QZSettings::floating_height_v2, heightDp);
+        emit floatingSizeSaved(widthDp, heightDp);
+    }
     // from the restore thread of the Java side (queued); 0, 0 when the restore is over
     Q_INVOKABLE void setFolderRestoreProgress(int done, int total) {
         if (m_folderRestoreDone != done || m_folderRestoreTotal != total) {
@@ -1529,6 +1566,7 @@ public:
     void keyMediaPrevious();
     void keyMediaNext();
     void floatingOpen();
+    void floatingRestyle();
     void openFloatingWindowBrowser();
     void deviceFound(const QString &name);
     void heartRateSensorFound(const QString &name, const QString &address, int rssi, bool onTap);
@@ -1618,6 +1656,8 @@ public:
     void androidDocumentPicked(QString kind, QUrl localUrl);
     // setAppLanguage() applied a new language
     void appLanguageChanged();
+    // a chart page (ChartJsTest.qml, PreviewChart.qml) spread a chart over the page or put it back
+    void chartFullscreenChanged(bool fullscreen);
     // a new history database was started and the workouts of a previous install may be
     // hidden in the QZ folder: QML asks whether to look for them (importFitFolder())
     void historyRecoveryOfferRequested();
@@ -1650,6 +1690,8 @@ public:
     void changePelotonProvider(QString value);
     void toastRequestedChanged(QString value);
     void restartToApplyRequested(QString message);
+    void fitshowBikeQuestionRequested();
+    void fitshowRowerQuestionRequested();
     void stravaUploadRequestedChanged(bool value);
     void garminMfaRequestedChanged(bool value);
     void garminWorkoutPromptRequestedChanged(bool value);
@@ -1668,6 +1710,8 @@ public:
     // The bar's answer saved in QSettings from here: a QML page open meanwhile (settings, wizard) holds its own
     // Settings copy of these keys, which does not read QSettings again, so it takes the new value from these
     void heartRateSensorChosenFromOffer(const QString &name);
+    // the same for the size of the floating window (saveFloatingSize), in dp
+    void floatingSizeSaved(int widthDp, int heightDp);
     void heartRateSensorOfferTurnedOff();
     void targetPowerReleaseVisibleChanged(bool value);
     void generalPopupVisibleChanged(bool value);

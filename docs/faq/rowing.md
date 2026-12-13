@@ -106,3 +106,19 @@ The current QZ code (`homeform.cpp`) evaluates heart-rate zone control during an
 ## Why can changing Speed Gain alter my rowing pace without changing QZ's distance?
 
 For FTMS rowers that supply total distance, QZ normally uses the rower's reported distance independently of the calibrated speed. **Speed Gain** can therefore change displayed speed and pace without rescaling the odometer. If total distance is not supplied, QZ calculates distance from speed over time; some device-specific implementations also use calculated distance. A speed calibration is not a universal distance-calibration control.
+
+## My ProForm Sport RL connects to QZ but the rowing metrics sometimes stay at zero. What can I try?
+
+Under **Settings > Rower Options**, set **FTMS Rower** to **Disabled**, save the selection and leave **Proform Sport RL** enabled under the NordicTrack/ProForm rower options. Leave the alternative **Proform Rower 750R** profile disabled for this test.
+
+Close iFIT and Kinomap, fully restart QZ with the rower awake, and allow about 12–15 seconds for the proprietary connection to finish initializing. Look for the resistance reading and live rowing metrics rather than relying on the Bluetooth connected indicator. If the metrics remain at zero, fully close and reopen QZ once more.
+
+A Sport RL owner confirmed that this configuration and waiting for initialization restored telemetry on most attempts (about 90% in that setup), with a second launch usually recovering the remaining failures. This is a confirmed workaround for intermittent initialization, not a complete fix or confirmation of automatic resistance control.
+
+## Can I use a ProForm 550R rower with QZ without an iFIT subscription?
+
+QZ includes support for the ProForm 550R's Bluetooth telemetry. The model-specific correction in [PR #4585](https://github.com/cagnulein/qdomyos-zwift/pull/4585) remains in the current ProForm rower driver and filters invalid telemetry frames before interpreting cadence and speed.
+
+If your rower communicates directly with QZ, you can use QZ to record a standalone rowing session without an iFIT subscription. Wake the rower, close the manufacturer app, connect QZ and verify live stroke rate, pace/distance and any available power data before relying on the setup. You can try the Android, Windows or Mac trial before purchasing.
+
+This is verified driver support, not a new successful hardware test of the customer's particular 550R. Automatic resistance control and the availability of individual metrics should be tested separately; do not assume all console revisions support them.
