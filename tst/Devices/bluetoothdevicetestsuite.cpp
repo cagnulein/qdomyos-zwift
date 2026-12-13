@@ -347,3 +347,35 @@ TEST_P(YpooTreadmillNameTestSuite, YptmUNameUsesTheYpooDriver) {
 
 INSTANTIATE_TEST_SUITE_P(YpooTreadmillName, YpooTreadmillNameTestSuite,
                          testing::Values(DeviceIndex::YpooTreadmill));
+
+// The RENPHO Smart Treadmill advertises exactly "R-Q004" and uses the Horizon driver; the longer R-Q names of the
+// RENPHO bike stay with renphobike. The Horizon treadmill has no enabling configuration, so check the names here.
+class RenphoTreadmillNameTestSuite : public BluetoothDeviceTestSuite {};
+
+TEST_P(RenphoTreadmillNameTestSuite, RQ004UsesTheHorizonDriver) {
+    const auto *renphoBikeData = DeviceTestDataIndex::GetTestData(DeviceIndex::RenphoBike2);
+    ASSERT_NE(nullptr, renphoBikeData);
+
+    bluetooth bt(this->defaultDiscoveryOptions);
+
+    for (const QString &name : {QStringLiteral("R-Q004"), QStringLiteral("r-q004")}) {
+        auto configs = this->getConfigurations(this->testParam, name, true);
+        ASSERT_FALSE(configs.empty());
+        this->testSettings.loadFrom(configs[0]);
+        this->applyCiSafeRuntimeSettings();
+        this->testDeviceDetection(this->testParam, bt, *configs[0].DeviceInfo(), true, true,
+                                  QStringLiteral("R-Q004 should use the Horizon driver, got a {typeName}"));
+    }
+
+    for (const QString &name : {QStringLiteral("R-Q0045"), QStringLiteral("R-Q002 N"), QStringLiteral("R-Q002 E")}) {
+        auto configs = this->getConfigurations(renphoBikeData, name, true);
+        ASSERT_FALSE(configs.empty());
+        this->testSettings.loadFrom(configs[0]);
+        this->applyCiSafeRuntimeSettings();
+        this->testDeviceDetection(renphoBikeData, bt, *configs[0].DeviceInfo(), true, true,
+                                  QStringLiteral("Longer R-Q names should stay with renphobike, got a {typeName}"));
+    }
+}
+
+INSTANTIATE_TEST_SUITE_P(RenphoTreadmillName, RenphoTreadmillNameTestSuite,
+                         testing::Values(DeviceIndex::HorizonTreadmill));

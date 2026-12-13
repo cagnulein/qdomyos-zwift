@@ -84,6 +84,8 @@ struct horizontreadmill : treadmill {
         qint64 baselineReportedSince = 0;
         qint64 targetReportedSince = 0;
         bool retryAvailable = true;
+        bool reuseFtmsControl = false;
+        bool awaitingInclineResponse = false;
     };
     bool fit3000RestoringResumeIncline = false;
     std::optional<Fit3000ResumeIncline> fit3000ResumeInclineRetry;
@@ -94,6 +96,7 @@ struct horizontreadmill : treadmill {
     Characteristic gattWriteCharControlPointId;
     Metric rawSpeed, rawInclination;
     std::vector<std::pair<char, double>> commands;
+    std::vector<bool> reusedControl;
     std::vector<std::string> messages;
     bool isPaused() { return paused; }
     bool connected() { return true; }
@@ -101,7 +104,10 @@ struct horizontreadmill : treadmill {
     bool isBgymDd05() { return bgymDd05; }
     double treadmillInclinationOverride(double d) { return d; }
     double treadmillInclinationOverrideReverse(double d, double) { return d; }
-    void forceIncline(double v) { commands.push_back({'I', v}); }
+    void forceIncline(double v, bool reuseFtmsControl = false) {
+        commands.push_back({'I', v});
+        reusedControl.push_back(reuseFtmsControl);
+    }
     void forceSpeed(double v) { commands.push_back({'S', v}); }
     void debug(const std::string &v) { messages.push_back(v); }
     void updateFit3000Targets();
@@ -236,6 +242,21 @@ int main() {
         d.telemetry(9700, 1, 0);
         assert(d.commands.size() == 1 && d.commands.back() == restoreIncline);
         assert(!d.fit3000ResumeStart);
+#if HAS_RESUME_CONTROL_REUSE
+        assert(d.reusedControl == std::vector<bool>{true});
+        d.telemetry(20000, 1, 0);
+        assert(d.commands.size() == 1);
+        d.fit3000ResumeInclineRetry->awaitingInclineResponse = false;
+        d.telemetry(20500, 1, 0);
+        assert((d.reusedControl == std::vector<bool>{true, true}));
+        d.telemetry(30500, 1, 6);
+        assert(d.commands.size() == 2);
+        d.fit3000ResumeInclineRetry->awaitingInclineResponse = false;
+        d.telemetry(31000, 1, 6);
+        d.telemetry(32000, 1, 6);
+        assert(d.commands.size() == 3 && d.commands.back().first == 'S' && d.commands.back().second == 4);
+        std::cout << "PASS Resume inclines reuse control and wait for each FTMS response\n";
+#endif
         std::cout << "PASS Resume waits for ACK and two positive samples after the zero glitch\n";
     }
     {
@@ -388,6 +409,7 @@ def main():
         retry = "fit3000ResumeInclineRetry" in source
         stable_resume_incline = "targetReportedSince" in source
         resume_start_gate = "void horizontreadmill::recordFit3000SpeedTelemetry(" in source
+        resume_control_reuse = "bool horizontreadmill::" in source and "resume.awaitingInclineResponse" in source
         transition = "onTrainingProgramTransition" if new else "beginFit3000ProgramRow"
         with tempfile.TemporaryDirectory(prefix="fit3000-replay-") as directory:
             tmp = Path(directory)
@@ -410,6 +432,7 @@ def main():
                 "-DNEW_REV=" + str(int(new)), "-DHAS_RESUME_RETRY=" + str(int(retry)),
                 "-DHAS_STABLE_RESUME_INCLINE=" + str(int(stable_resume_incline)),
                 "-DHAS_RESUME_START_GATE=" + str(int(resume_start_gate)),
+                "-DHAS_RESUME_CONTROL_REUSE=" + str(int(resume_control_reuse)),
                 "-DHAS_DD05_SEQUENCE=" + str(int(dd05_sequence)), str(tmp / "replay.cpp"),
                 "-o", str(tmp / "replay")
             ], check=True)

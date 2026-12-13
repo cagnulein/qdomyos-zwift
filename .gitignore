@@ -22,6 +22,7 @@ src/build/*
 
 src/debug-*
 
+qz_build_info.h
 src/secret.h
 src/secrets.h
 secrets.h

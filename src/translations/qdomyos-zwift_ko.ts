@@ -8561,8 +8561,20 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
         <translation>시뮬레이션 기기</translation>
     </message>
     <message>
+        <source>Fake Device (Bike)</source>
+        <translation>시뮬레이션 기기(자전거)</translation>
+    </message>
+    <message>
         <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>QZ가 자전거에 연결된 것처럼 시뮬레이션합니다. 켜면 QZ가 심박수를 바탕으로 kcal를 계산합니다. 이 설정이 필요한 경우: ○ 기구 없이 하는 Peloton 클래스(예: 근력 운동이나 요가)의 데이터를 기록할 때. ○ 기구를 연결하지 않고 QZ 대시보드의 타일을 배치할 때. ○ 기구를 연결하지 않고 QZ Apple Watch 앱을 사용할 때.</translation>
+    </message>
+    <message>
+        <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>주행하려면 타일 옵션에서 목표 파워 타일을 켜고 메인 화면의 목표 파워(W) 타일에서 +를 누르세요.</translation>
+    </message>
+    <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>운동이 일시 정지되었거나 중지된 경우 먼저 시작을 누르세요.</translation>
     </message>
     <message>
         <source>Fake Treadmill</source>
@@ -8571,6 +8583,10 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a treadmill.</source>
         <translation>[시뮬레이션 기기]와 같지만 자전거 대신 트레드밀을 시뮬레이션합니다.</translation>
+    </message>
+    <message>
+        <source>To move, press + on the Speed tile on the main screen.</source>
+        <translation>움직이려면 메인 화면의 속도 타일에서 +를 누르세요.</translation>
     </message>
     <message>
         <source>Use Apple Watch Cadence for Fake Treadmill Speed</source>
@@ -8589,12 +8605,20 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
         <translation>[시뮬레이션 기기]와 같지만 자전거 대신 일립티컬을 시뮬레이션합니다.</translation>
     </message>
     <message>
+        <source>It does not move by itself.</source>
+        <translation>스스로 움직이지 않습니다.</translation>
+    </message>
+    <message>
         <source>Fake Rower</source>
         <translation>시뮬레이션 로잉 머신</translation>
     </message>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a rower.</source>
         <translation>[시뮬레이션 기기]와 같지만 자전거 대신 로잉 머신을 시뮬레이션합니다.</translation>
+    </message>
+    <message>
+        <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>로잉하려면 타일 옵션에서 목표 파워 타일을 켜고 메인 화면의 목표 파워(W) 타일에서 +를 누르세요.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>

@@ -35,13 +35,13 @@
 
 - If the extracted file is an Android App Bundle (.aab) rather than an .apk, verify the matching installable APK artifact from the same run/revision before troubleshooting the device. An AAB is not directly installable as a normal APK; do not recommend uninstalling QZ to resolve this mismatch.
 - If the error says insufficient memory/storage on an embedded console, check whether a smaller device-specific APK exists for the **same required driver and fix revision** before deleting apps or data. See the [console build variants](../faq/nordictrack-ifit.md). Compare the actual APK sizes and confirm that the replacement contains the requested fix.
-- If ADB is already available, collect the Android package manager's full install error code with the same APK. For an invalid-package or update conflict, support can compare the installed and candidate APK package IDs and signing-certificate fingerprints; the generic installer message alone does not establish a signature mismatch.
+- If ADB is already available, collect the Android package manager's full install error code with the same APK. For an invalid-package or update conflict, support can compare the installed and candidate APK package IDs, Android versionCodes and signing-certificate fingerprints; the generic installer message alone does not establish a signature mismatch. For `INSTALL_FAILED_VERSION_DOWNGRADE`, compare numeric versionCodes rather than the displayed version name. Prefer a compatible test APK with an acceptable versionCode if one exists for the required revision; use the backup procedure below before a necessary clean installation.
 - Before any necessary clean installation, export QZ settings to a .qzs file and verify that it is readable outside app storage. Back up workout history and separate profiles, and retain the working installer if available. Do not remove iFIT or other console software to resolve a QZ package conflict. See the [Android FAQ](../faq/android.md) for installation guidance.
 
 ### Why it matters
 
 - Package installation errors occur before QZ starts and cannot be explained by QZ runtime logs.
-- Build source and installer error help distinguish signing, compatibility, and storage problems. A confirmed console case installed a smaller dedicated APK after a larger generic APK failed for insufficient memory. In a separate case, an invalid-package update was traced to differing signing certificates; neither symptom alone proves the same cause on another device.
+- Build source and installer error help distinguish signing, compatibility, and storage problems. A confirmed console case installed a smaller dedicated APK after a larger generic APK failed for insufficient memory. In a separate case, an invalid-package update was traced to differing signing certificates; neither symptom alone proves the same cause on another device. A separate verified test APK failed because its versionCode was lower than the installed Play Store build; that error was distinct from a signing mismatch.
 
 ## QZ runs on an embedded Android treadmill console but receives no telemetry
 
