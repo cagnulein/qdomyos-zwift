@@ -8561,8 +8561,20 @@ Standaard: A = -0.96, B = 1.33</translation>
         <translation>Gesimuleerd apparaat</translation>
     </message>
     <message>
+        <source>Fake Device (Bike)</source>
+        <translation>Gesimuleerd apparaat (fiets)</translation>
+    </message>
+    <message>
         <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>Simuleert een verbinding van QZ met een fiets. Als dit aanstaat, berekent QZ de kcal op basis van je hartslag. Gebruik deze instelling bijvoorbeeld: ○ Om gegevens vast te leggen van Peloton-lessen zonder verbonden apparatuur (bijvoorbeeld een kracht- of yogatraining). ○ Om tegels op het QZ-dashboard te ordenen zonder je apparatuur te verbinden. ○ Om de QZ-app voor Apple Watch te gebruiken zonder je apparatuur te verbinden.</translation>
+    </message>
+    <message>
+        <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>Om te fietsen zet je de tegel ‘Doelvermogen’ aan in Tegelopties en druk je op + op de tegel ‘Doelvermogen (W)’ op het hoofdscherm.</translation>
+    </message>
+    <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>Staat de training op pauze of gestopt, druk dan eerst op ‘Start’.</translation>
     </message>
     <message>
         <source>Fake Treadmill</source>
@@ -8571,6 +8583,10 @@ Standaard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a treadmill.</source>
         <translation>Net als ‘Gesimuleerd apparaat’, maar simuleert een loopband in plaats van een fiets.</translation>
+    </message>
+    <message>
+        <source>To move, press + on the Speed tile on the main screen.</source>
+        <translation>Om te bewegen druk je op + op de tegel ‘Snelheid’ op het hoofdscherm.</translation>
     </message>
     <message>
         <source>Use Apple Watch Cadence for Fake Treadmill Speed</source>
@@ -8589,12 +8605,20 @@ Standaard: A = -0.96, B = 1.33</translation>
         <translation>Net als ‘Gesimuleerd apparaat’, maar simuleert een crosstrainer in plaats van een fiets.</translation>
     </message>
     <message>
+        <source>It does not move by itself.</source>
+        <translation>Het beweegt niet uit zichzelf.</translation>
+    </message>
+    <message>
         <source>Fake Rower</source>
         <translation>Gesimuleerde roeitrainer</translation>
     </message>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a rower.</source>
         <translation>Net als ‘Gesimuleerd apparaat’, maar simuleert een roeitrainer in plaats van een fiets.</translation>
+    </message>
+    <message>
+        <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>Om te roeien zet je de tegel ‘Doelvermogen’ aan in Tegelopties en druk je op + op de tegel ‘Doelvermogen (W)’ op het hoofdscherm.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>

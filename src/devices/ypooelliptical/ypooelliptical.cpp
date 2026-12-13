@@ -1142,7 +1142,15 @@ void ypooelliptical::deviceDiscovered(const QBluetoothDeviceInfo &device) {
         } else if(device.name().toUpper().startsWith(QStringLiteral("DOMYOS-EL"))) {
             DOMYOS = true;
             qDebug() << "DOMYOS workaround ON!";
-        } else if(device.name().toUpper().startsWith(QStringLiteral("FEIER-EM-"))) {
+        } else if(device.name().toUpper().startsWith(QStringLiteral("FEIER-EM-")) ||
+                  // FED Fitness app (Feier / YOSUDA) ellipticals: same FTMS control point as FEIER-EM-
+                  device.name().toUpper().startsWith(QStringLiteral("YOSUDA-EM")) ||
+                  device.name().toUpper().startsWith(QStringLiteral("NICEDAY-EM")) ||
+                  device.name().toUpper().startsWith(QStringLiteral("UPGO-EM")) ||
+                  device.name().toUpper().startsWith(QStringLiteral("YSD-EM")) ||
+                  device.name().toUpper().startsWith(QStringLiteral("ND-EM")) ||
+                  device.name().toUpper().startsWith(QStringLiteral("FED_EM")) ||
+                  device.name().toUpper().startsWith(QStringLiteral("FED-TYJ-EV"))) {
             FEIER = true;
             qDebug() << "FEIER workaround ON!";
         } else if(device.name().toUpper().startsWith(QStringLiteral("MX-AS "))) {
