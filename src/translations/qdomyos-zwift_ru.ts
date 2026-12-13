@@ -5220,6 +5220,14 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <source>Done</source>
         <translation>Готово</translation>
     </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>peloton</name>
@@ -9119,7 +9127,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Fake Device</source>
-        <translation>Фиктивное устройство</translation>
+        <translation type="vanished">Фиктивное устройство</translation>
     </message>
     <message>
         <source>Fake Device (Bike)</source>

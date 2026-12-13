@@ -5228,6 +5228,14 @@ Darf QZ diesen Wert ändern?
         <source>Done</source>
         <translation>Fertig</translation>
     </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>peloton</name>
@@ -9135,7 +9143,7 @@ Standard: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Fake Device</source>
-        <translation>Fake-Gerät</translation>
+        <translation type="vanished">Fake-Gerät</translation>
     </message>
     <message>
         <source>Fake Device (Bike)</source>

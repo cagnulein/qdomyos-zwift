@@ -5204,6 +5204,14 @@ Engedélyezi, hogy a QZ módosítsa ezt az értéket?
         <source>Done</source>
         <translation>Kész</translation>
     </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>peloton</name>
@@ -8510,7 +8518,7 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Fake Device</source>
-        <translation>Szimulált eszköz</translation>
+        <translation type="vanished">Szimulált eszköz</translation>
     </message>
     <message>
         <source>Fake Device (Bike)</source>

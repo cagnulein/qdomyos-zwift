@@ -5220,6 +5220,14 @@ Zezwolić QZ na zmianę tej wartości?
         <source>Done</source>
         <translation>Gotowe</translation>
     </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>peloton</name>
@@ -8558,7 +8566,7 @@ Domyślnie: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Fake Device</source>
-        <translation>Symulowane urządzenie</translation>
+        <translation type="vanished">Symulowane urządzenie</translation>
     </message>
     <message>
         <source>Fake Device (Bike)</source>

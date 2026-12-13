@@ -5220,6 +5220,14 @@ QZ&apos;nin bu değeri değiştirmesine izin verilsin mi?
         <source>Done</source>
         <translation>Bitti</translation>
     </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>peloton</name>
@@ -8558,7 +8566,7 @@ Varsayılan: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Fake Device</source>
-        <translation>Simüle cihaz</translation>
+        <translation type="vanished">Simüle cihaz</translation>
     </message>
     <message>
         <source>Fake Device (Bike)</source>

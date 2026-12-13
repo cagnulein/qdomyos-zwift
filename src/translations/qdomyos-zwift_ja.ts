@@ -5228,6 +5228,14 @@ QZ がこの値を変更することを許可しますか？
         <source>Done</source>
         <translation>完了</translation>
     </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>peloton</name>
@@ -9175,7 +9183,7 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
     </message>
     <message>
         <source>Fake Device</source>
-        <translation>仮想デバイス（バイク）のシミュレート</translation>
+        <translation type="vanished">仮想デバイス（バイク）のシミュレート</translation>
     </message>
     <message>
         <source>Fake Device (Bike)</source>

@@ -5228,6 +5228,14 @@ Permitir que o QZ altere esse valor?
         <source>Done</source>
         <translation>Concluído</translation>
     </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>peloton</name>
@@ -9139,7 +9147,7 @@ Padrão: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Fake Device</source>
-        <translation>Dispositivo simulado</translation>
+        <translation type="vanished">Dispositivo simulado</translation>
     </message>
     <message>
         <source>Fake Device (Bike)</source>

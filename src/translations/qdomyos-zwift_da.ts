@@ -2598,7 +2598,7 @@ Vil du opdatere QZ-indstillingerne?</translation>
     <message>
         <source>Large tiles, as the main screen of QZ</source>
         <extracomment>Second line of the Tiles item of the Layout menu of the floating window in a web browser.</extracomment>
-        <translation>Store felter som på QZ's hovedskærm</translation>
+        <translation>Store felter som på QZ&apos;s hovedskærm</translation>
     </message>
     <message>
         <source>Compact</source>
@@ -5203,6 +5203,14 @@ Må QZ ændre værdien?
     <message>
         <source>Done</source>
         <translation>Færdig</translation>
+    </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -8510,7 +8518,7 @@ Standard: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Fake Device</source>
-        <translation>Simuleret enhed</translation>
+        <translation type="vanished">Simuleret enhed</translation>
     </message>
     <message>
         <source>Fake Device (Bike)</source>
