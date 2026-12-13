@@ -1096,7 +1096,32 @@ jobs:
             curl -fsSL https://services.gradle.org/distributions/gradle-9.3.1-bin.zip -o /tmp/gradle-9.3.1-bin.zip
             unzip -q /tmp/gradle-9.3.1-bin.zip -d ${{ github.workspace }}
           fi
+          EVIDENCE_DIR="$RUNNER_TEMP/qt-bluetooth-evidence"
+          mkdir -p "$EVIDENCE_DIR/qt-sdk" "$EVIDENCE_DIR/deployed"
+          cp "$QT_ANDROID_DIR/jar/QtAndroidBluetooth.jar" "$EVIDENCE_DIR/qt-sdk/"
+          DEPLOYED_JAR="${{ github.workspace }}/output/android/libs/QtAndroidBluetooth.jar"
+          if [ -f "$DEPLOYED_JAR" ]; then
+            cp "$DEPLOYED_JAR" "$EVIDENCE_DIR/deployed/"
+          fi
+          (
+            cd "$EVIDENCE_DIR"
+            find qt-sdk deployed -name QtAndroidBluetooth.jar -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+            SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+            {
+              printf 'commit=%s\nrun=%s\nattempt=%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+              java -version
+              javac -version
+              sha256sum "$SDK_ROOT/platforms/android-37.0/android.jar"
+            } > build-inputs.txt 2>&1
+          )
           "$GRADLE_DIST_DIR/bin/gradle" -g "$GRADLE_USER_HOME" --no-daemon -p ${{ github.workspace }}/output/android assembleDebug bundleDebug
+
+      - name: Archive Qt Bluetooth inputs to Gradle
+        uses: actions/upload-artifact@v4
+        with:
+          name: qt-bluetooth-gradle-inputs
+          path: ${{ runner.temp }}/qt-bluetooth-evidence/
+          if-no-files-found: error
 
       - name: Re-sign APK for stable App Links fingerprint
         run: |
