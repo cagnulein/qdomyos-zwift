@@ -92,9 +92,17 @@ void trxappgateusbrower::update() {
         if (m_control->state() == QLowEnergyController::DiscoveredState &&
             gattCommunicationChannelService && gattWriteCharacteristic.isValid() &&
             gattNotify1Characteristic.isValid() && dknClock.isValid()) {
-            sendDknCommand(dknProtocol.tick(dknClock.elapsed()));
+            const auto now = dknClock.elapsed();
+            sendDknCommand(dknProtocol.tick(now));
+            if (dknLastTelemetry >= 0 && now - dknLastTelemetry > 2000) {
+                Speed = 0;
+                Cadence = 0;
+                m_watt = 0;
+            }
+            if (dknProtocol.streaming())
+                update_metrics(true, watts());
         }
-        // Diagnostic read-only path: no generic polling, resistance or bike-derived metrics.
+        // Read-only DKN path: no generic polling or resistance writes.
         requestResistance = -1;
         requestStart = -1;
         requestStop = -1;
@@ -213,9 +221,45 @@ void trxappgateusbrower::characteristicChanged(const QLowEnergyCharacteristic &c
     if (dknTc174) {
         if (!dknClock.isValid() || characteristic.uuid() != gattNotify1Characteristic.uuid())
             return;
-        // Capture every frame for protocol analysis. Do not assign units or fabricate telemetry.
         emit debug(QStringLiteral("DKN TC174 << ") + newValue.toHex(' '));
-        sendDknCommand(dknProtocol.receive(newValue, dknClock.elapsed()));
+        const auto now = dknClock.elapsed();
+        sendDknCommand(dknProtocol.receive(newValue, now));
+        const auto metrics = DknTc174Protocol::decode(newValue);
+        if (!dknProtocol.streaming() || !metrics.valid)
+            return;
+
+        dknLastTelemetry = now;
+        QSettings settings;
+        const double cadenceGain = settings.value(QZSettings::cadence_gain, QZSettings::default_cadence_gain).toDouble();
+        const double cadenceOffset = settings.value(QZSettings::cadence_offset, QZSettings::default_cadence_offset).toDouble();
+        Cadence = metrics.cadence > 0 ? metrics.cadence * cadenceGain + cadenceOffset : 0;
+        Speed = metrics.speed;
+        Distance = metrics.distanceMeters / 1000.0;
+        // The trace does not contain measured watts. Reuse QZ's rowing
+        // pace-to-power estimate, not the unrelated iConsole watt fields.
+        m_watt = metrics.speed > 0 ? rower::calculateWattsFromPace(metrics.paceSeconds) : 0;
+        const bool ignoreHeart = settings.value(QZSettings::heart_ignore_builtin,
+                                                QZSettings::default_heart_ignore_builtin).toBool();
+#ifdef Q_OS_ANDROID
+        if (settings.value(QZSettings::ant_heart, QZSettings::default_ant_heart).toBool())
+            Heart = (uint8_t)KeepAwakeHelper::heart();
+        else
+#endif
+        {
+            if (!ignoreHeart && metrics.heart > 0)
+                Heart = metrics.heart;
+            else if (settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name)
+                         .toString().startsWith(QStringLiteral("Disabled"))) {
+                if (!ignoreHeart)
+                    Heart = 0;
+                update_hr_from_external();
+            }
+        }
+        lastPacket = newValue;
+        lastRefreshCharacteristicChanged = QDateTime::currentDateTime();
+        emit debug(QStringLiteral("DKN TC174 decoded pace=%1 cadence=%2 distanceMeters=%3 heart=%4 estimatedWatts=%5")
+                       .arg(metrics.paceSeconds).arg(metrics.cadence).arg(metrics.distanceMeters)
+                       .arg(metrics.heart).arg(watts()));
         return;
     }
     // qDebug() << "characteristicChanged" << characteristic.uuid() << newValue << newValue.length();
@@ -506,6 +550,7 @@ void trxappgateusbrower::serviceScanDone(void) {
     if (dknTc174) {
         dknProtocol.reset();
         dknClock.invalidate();
+        dknLastTelemetry = -1;
         gattWriteCharacteristic = QLowEnergyCharacteristic();
         gattNotify1Characteristic = QLowEnergyCharacteristic();
         if (m_control->services().contains(QBluetoothUuid((quint16)0x1826))) {
@@ -607,6 +652,10 @@ void trxappgateusbrower::controllerStateChanged(QLowEnergyController::Controller
         if (dknTc174) {
             dknProtocol.reset();
             dknClock.invalidate();
+            dknLastTelemetry = -1;
+            Speed = 0;
+            Cadence = 0;
+            m_watt = 0;
             gattWriteCharacteristic = QLowEnergyCharacteristic();
             gattNotify1Characteristic = QLowEnergyCharacteristic();
         }
