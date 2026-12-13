@@ -12651,7 +12651,7 @@ void homeform::updateAndroidNotification(QSettings &settings) {
         if (chip.length() > 7)
             chip.clear();
     } else {
-        // a treadmill has its own metric: its watts are mostly 0, so the distance by default
+        // a treadmill has its own metric: its watts are only an estimate, so the distance by default
         const QString metric =
             device->deviceType() == TREADMILL
                 ? settings
