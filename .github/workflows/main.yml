@@ -922,9 +922,7 @@ jobs:
             echo "All permissions granted successfully"
 
             # Only the dedicated test PR APK contains the opt-in Java/JNI replay.
-            if [ "${{ github.head_ref }}" = "test/peloton-v1-cadence-replay" ] && { [ "${{ matrix.api-level }}" = "24" ] || [ "${{ matrix.api-level }}" = "31" ]; }; then
-              bash tst/Android/run_peloton_cadence_ci.sh
-            fi
+            if [ "${{ github.head_ref }}" = "test/peloton-v1-cadence-replay" ] && { [ "${{ matrix.api-level }}" = "24" ] || [ "${{ matrix.api-level }}" = "31" ]; }; then bash tst/Android/run_peloton_cadence_ci.sh; fi
 
             # Start the main activity
             adb shell am start -n org.cagnulen.qdomyoszwift/org.cagnulen.qdomyoszwift.CustomQtActivity
@@ -986,6 +984,7 @@ jobs:
             process_list.txt
             full_logcat.txt
             qdomyos_logcat.txt
+            peloton-cadence-ci.log
           if-no-files-found: warn                
 
   ios-build:
