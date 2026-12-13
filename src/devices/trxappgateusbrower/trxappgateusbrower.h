@@ -36,11 +36,19 @@
 #include "ios/lockscreen.h"
 #endif
 
-// Experimental DKN handshake, based on the short TC174 identity from the
-// DKN log and the FINNLO capture in #5976. No rowing metrics are decoded yet.
+// Experimental DKN protocol based on the TC174 identity and 2209 valid
+// telemetry notifications captured while using Kinomap (2026-12-13).
 class DknTc174Protocol {
 public:
-    enum class Command { None, IdentityAck, Initialize, Start };
+    enum class Command { None, IdentityAck, Initialize };
+    struct Metrics {
+        bool valid = false;
+        int paceSeconds = 0;
+        int cadence = 0;
+        int distanceMeters = 0;
+        int heart = 0;
+        double speed = 0;
+    };
 
     static bool matches(const QString &name, bool enabled) {
         return enabled && name.compare(QStringLiteral("TC174"), Qt::CaseInsensitive) == 0;
@@ -57,11 +65,30 @@ public:
         return checksum == quint8(frame.at(size - 2));
     }
 
+    // Inferred from rowing/idle periods and distance rollover in the trace.
+    // Confirm against the console before merging.
+    static Metrics decode(const QByteArray &frame) {
+        Metrics metrics;
+        if (frame.size() != 13 || !validFrame(frame) || quint8(frame.at(1)) != 0x83)
+            return metrics;
+        const int seconds = quint8(frame.at(3));
+        const int minutes = quint8(frame.at(4));
+        if (seconds >= 60)
+            return metrics;
+        metrics.paceSeconds = minutes * 60 + seconds;
+        metrics.cadence = quint8(frame.at(5));
+        metrics.distanceMeters = quint8(frame.at(7)) | (quint8(frame.at(8)) << 8);
+        metrics.heart = quint8(frame.at(10));
+        metrics.speed = metrics.cadence > 0 && metrics.paceSeconds >= 30
+                            ? 1800.0 / metrics.paceSeconds : 0;
+        metrics.valid = true;
+        return metrics;
+    }
+
     static QByteArray encode(Command command) {
         switch (command) {
         case Command::IdentityAck: return QByteArray::fromHex("5bc10631f85d");
-        case Command::Initialize: return QByteArray::fromHex("5b820631b95d");
-        case Command::Start: return QByteArray::fromHex("5b830630b95d");
+        case Command::Initialize: return QByteArray::fromHex("5b820630b85d");
         case Command::None: return {};
         }
         return {};
@@ -76,18 +103,14 @@ public:
         if (frame == QByteArray::fromHex("5b81077401fd5d")) {
             if (state == State::WaitingIdentity) {
                 state = State::InitDelay;
-                due = now + 200;
+                due = now + 900;
                 retries = 0;
             }
             return Command::IdentityAck;
         }
-        if (frame == QByteArray::fromHex("5bc20631f95d") && state == State::AwaitInitAck) {
-            state = State::StartDelay;
-            due = now + 900;
-            retries = 0;
-        } else if (frame == QByteArray::fromHex("5bc30631fa5d") && state == State::AwaitStartAck) {
+        // C2 is an acknowledgement only. Valid 83 telemetry confirms streaming.
+        if (state == State::AwaitInitAck && decode(frame).valid)
             state = State::Streaming;
-        }
         return Command::None;
     }
 
@@ -101,18 +124,11 @@ public:
             due = now + 3000;
             return Command::Initialize;
         }
-        if (state == State::StartDelay || state == State::AwaitStartAck) {
-            if (retries >= 3) { reset(); return Command::None; }
-            state = State::AwaitStartAck;
-            ++retries;
-            due = now + 3000;
-            return Command::Start;
-        }
         return Command::None;
     }
 
 private:
-    enum class State { WaitingIdentity, InitDelay, AwaitInitAck, StartDelay, AwaitStartAck, Streaming };
+    enum class State { WaitingIdentity, InitDelay, AwaitInitAck, Streaming };
     State state = State::WaitingIdentity;
     qint64 due = 0;
     unsigned retries = 0;
@@ -170,6 +186,7 @@ class trxappgateusbrower : public rower {
     const bool dknTc174;
     DknTc174Protocol dknProtocol;
     QElapsedTimer dknClock;
+    qint64 dknLastTelemetry = -1;
     void sendDknCommand(DknTc174Protocol::Command command);
 
     bool initDone = false;
