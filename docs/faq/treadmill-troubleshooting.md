@@ -338,3 +338,9 @@ Yes, in builds that include **Treadmill Calories from Walking/Running Model**. S
 When applicable, QZ estimates energy expenditure using belt speed, incline and those personal parameters, selecting a walking or running model according to a height-dependent transition speed. Turning the option off restores the default power-based calculation. If the console supplies calories or an external sensor supplies measured power, those sources retain priority; heart-rate-based calorie calculation also takes priority when enabled and valid heart rate is available.
 
 This is verified in the current settings and treadmill calorie implementation. It does not guarantee that the result matches the treadmill's own calorie counter or actual energy expenditure. The Horizon 7.0AT-02 support case that prompted this question had not yet confirmed the results of changing this setting.
+
+## How can I see my distance during a treadmill workout?
+
+Enable **Odometer** in **Settings > Tiles Options** and adjust its order to place it prominently on the dashboard. The tile displays the distance accumulated by QZ in the selected distance units, rather than a countdown to the next interval. Its name, visibility and treadmill distance update are implemented in the current QZ dashboard code.
+
+If the tile appears but its value remains zero while the belt is moving, check the session and direct-distance settings described above rather than assuming a hidden tile is the cause.
