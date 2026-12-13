@@ -103,7 +103,17 @@ jobs:
           set -euo pipefail
           python3 .github/scripts/macos-qt5-sdk/acquire.py x86_64 "$RUNNER_TEMP/qt-source" --sources-only
           tar --zstd -cf "$RUNNER_TEMP/sources-and-patches.tar.zst" -C "$RUNNER_TEMP/qt-source" sources
-          mkdir -p "$RUNNER_TEMP/qt-source-licenses/glib" "$RUNNER_TEMP/qt-source-licenses/sqlite"
+          notices="$RUNNER_TEMP/qt-source-licenses"
+          mkdir -p "$notices"/{freetype,glib,jpeg-turbo,sqlite}
+          tar -xJf "$RUNNER_TEMP/qt-source/sources/freetype/freetype-2.14.3.tar.xz" \
+            -C "$notices/freetype" --strip-components=2 \
+            freetype-2.14.3/docs/FTL.TXT freetype-2.14.3/docs/GPLv2.TXT
+          tar -xzf "$RUNNER_TEMP/qt-source/sources/jpeg-turbo/libjpeg-turbo-3.1.4.1.tar.gz" \
+            -C "$notices/jpeg-turbo" --strip-components=1 libjpeg-turbo-3.1.4.1/README.ijg
+          printf '%s\n' \
+            'This software is based in part on the work of the FreeType Team (https://freetype.org).' \
+            'This software is based in part on the work of the Independent JPEG Group.' \
+            > "$notices/THIRD-PARTY-NOTICES.txt"
           tar -xJf "$RUNNER_TEMP/qt-source/sources/glib/glib-2.88.1.tar.xz" \
             -C "$RUNNER_TEMP/qt-source-licenses/glib" --strip-components=1 glib-2.88.1/COPYING glib-2.88.1/LICENSES
           tar -xOzf "$RUNNER_TEMP/qt-source/sources/sqlite/sqlite-autoconf-3530100.tar.gz" \
@@ -191,5 +201,5 @@ jobs:
           set -euo pipefail
           gh release create "$RELEASE_TAG" release/* --target "$GITHUB_SHA" --draft \
             --title "Qt 5.15.19 macOS SDK r1" --latest=false \
-            --notes "Native Intel and Apple Silicon Qt SDKs. Validation run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            --notes "Native Intel and Apple Silicon Qt SDKs. See LICENSES.tar.gz for license texts and notices. Corresponding sources and patches are in sources-and-patches.tar.zst; the original Homebrew build formulas are in homebrew-original-packages.tar.zst. Validation run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           gh release edit "$RELEASE_TAG" --draft=false --latest=false
