@@ -486,7 +486,7 @@ function process_arr(arr) {
     $('.summary_distance').text((distance * miles).toFixed(1) + ' ' + (miles === 1 ? t('unit.km', 'km') : t('unit.mi', 'mi')));
     const stepSummary = arr.length ? arr[arr.length - 1] : null;
     if (stepSummary && Number.isFinite(stepSummary.stepCount) && stepSummary.stepCount > 0) {
-        $('<div>').text((stepSummary.stepCountLabel || 'Step Count') + ': ' + Math.floor(stepSummary.stepCount)).appendTo('.summary_distance');
+        $('<div class="summary_steps">').text((stepSummary.stepCountLabel || 'Step Count') + ': ' + Math.floor(stepSummary.stepCount)).appendTo('.summary_distance');
     }
     $('.summary_cadence_avg').text(Math.floor(cadence_avg) + ' ' + t('unit.rpm', 'rpm'));
     // Treadmills have elevation gain, not resistance; leave the other device summaries unchanged.

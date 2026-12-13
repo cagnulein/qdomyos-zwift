@@ -27,6 +27,22 @@
         -webkit-user-select: none;
         -ms-user-select: none;
     }
+    /* The summary: equal columns and no text in the band of the QZ logo in the middle (15 % of the
+       width, the background of the table), at any font size; a longer text wraps */
+    table[background] {
+        table-layout: fixed;
+    }
+    table[background] td:first-child {
+        padding-right: 8%;
+    }
+    table[background] td:last-child {
+        padding-left: 8%;
+    }
+    /* The step count under the distance: a secondary line, as the labels */
+    .summary_steps {
+        color: grey;
+        font-size: 12px;
+    }
     </style>
     <!-- Modern look: shared sizes, then the chart pages -->
     <link rel="stylesheet" href="qz-modern.css">
