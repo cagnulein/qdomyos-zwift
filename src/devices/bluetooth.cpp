@@ -1264,6 +1264,9 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                 debug(QStringLiteral("gym mode: \"%1\" matches the selected device").arg(b.name()));
             const QString deviceName = b.name();
             const QString upperDeviceName = deviceName.toUpper();
+            const auto lifeFitnessAction = lifefitnessbike::discoveryAction(deviceName,
+                settings.value(QZSettings::life_fitness_se3hd_bike, QZSettings::default_life_fitness_se3hd_bike).toBool(),
+                lifeFitnessBike != nullptr, lifefitnessTreadmill != nullptr);
             // Some Hammer Speed Race S bikes advertise a four-digit prefix, e.g. "4864 RACER S".
             // Keep plain "RACER S" on the existing Kettler/Stages paths.
             bool isNumericRacerS = deviceName.length() == 12 && upperDeviceName.endsWith(QStringLiteral(" RACER S"));
@@ -2118,11 +2121,10 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                     emit searchingStop();
                 }
                 this->signalBluetoothDeviceConnected(speraXTreadmill);
-            } else if (lifefitnessbike::matchesDeviceName(b.name(), lifeFitnessBike ||
-                           settings.value(QZSettings::life_fitness_se3hd_bike, QZSettings::default_life_fitness_se3hd_bike).toBool()) && filter) {
+            } else if (lifeFitnessAction != lifefitnessbike::DiscoveryAction::NoMatch && filter) {
                 // Claim this LF name even after creating the bike: repeated discovery callbacks
                 // must not fall through to the legacy treadmill or generic FTMS drivers.
-                if (lifeFitnessBike || lifefitnessTreadmill)
+                if (lifeFitnessAction == lifefitnessbike::DiscoveryAction::KeepCurrent)
                     continue;
                 lifeFitnessBike = new lifefitnessbike(noHeartService);
                 this->setLastBluetoothDevice(b);

@@ -33,6 +33,12 @@ class lifefitnessbike : public bike {
 
     explicit lifefitnessbike(bool noHeartService);
     static bool matchesDeviceName(const QString &name, bool enabled);
+    enum class DiscoveryAction { NoMatch, KeepCurrent, CreateBike };
+    static DiscoveryAction discoveryAction(const QString &name, bool enabled, bool bikeSelected, bool treadmillSelected) {
+        if (!matchesDeviceName(name, enabled || bikeSelected))
+            return DiscoveryAction::NoMatch;
+        return bikeSelected || treadmillSelected ? DiscoveryAction::KeepCurrent : DiscoveryAction::CreateBike;
+    }
     static IndoorBikeData parseIndoorBikeData(const QByteArray &packet);
     static QList<QPair<QBluetoothUuid, QByteArray>> guestProfileWrites();
     void deviceDiscovered(const QBluetoothDeviceInfo &device);

@@ -73,6 +73,17 @@ TEST(LifeFitnessSE3HDBikeTest, SelectionIsExplicitAndPreservesLegacyDefault) {
     EXPECT_FALSE(lifefitnessbike::matchesDeviceName(QStringLiteral("BIKE0123456789ABCD"), true));
 }
 
+TEST(LifeFitnessSE3HDBikeTest, RepeatedDiscoveryCannotCreateSecondLifeFitnessDriver) {
+    using Action = lifefitnessbike::DiscoveryAction;
+    const auto name = QStringLiteral("LF0123456789ABCDEF");
+    EXPECT_EQ(lifefitnessbike::discoveryAction(name, false, false, false), Action::NoMatch);
+    EXPECT_EQ(lifefitnessbike::discoveryAction(name, true, false, false), Action::CreateBike);
+    EXPECT_EQ(lifefitnessbike::discoveryAction(name, true, true, false), Action::KeepCurrent);
+    EXPECT_EQ(lifefitnessbike::discoveryAction(name, false, true, false), Action::KeepCurrent);
+    EXPECT_EQ(lifefitnessbike::discoveryAction(name, true, false, true), Action::KeepCurrent);
+    EXPECT_EQ(lifefitnessbike::discoveryAction(QStringLiteral("OTHERBIKE"), true, true, false), Action::NoMatch);
+}
+
 TEST(LifeFitnessSE3HDBikeTest, LoginRequiresAcknowledgementAndExpectedNotificationInEitherOrder) {
     lifefitnessbike::LoginExchange exchange;
     exchange.begin(QByteArray::fromHex("07"));
