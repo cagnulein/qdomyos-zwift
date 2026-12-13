@@ -39,6 +39,49 @@
     </message>
 </context>
 <context>
+    <name>ConsoleTypeHint</name>
+    <message>
+        <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
+        <translation>A(z) %1 szerint ez kerékpár vagy elliptikus tréner, nem futópad. Melyik?</translation>
+    </message>
+    <message>
+        <source>%1 says it is a bike, not a treadmill.</source>
+        <translation>A(z) %1 szerint ez kerékpár, nem futópad.</translation>
+    </message>
+    <message>
+        <source>No data with Bike? Then try Toorx FTMS Bike.</source>
+        <translation>Nincs adat a Kerékpár választással? Akkor próbálja a Toorx FTMS-kerékpár beállítást.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike, then Toorx FTMS Bike.</source>
+        <translation>Próbálja a JLL IC400 Bike, majd a Toorx FTMS-kerékpár beállítást.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike.</source>
+        <translation>Próbálja a JLL IC400 Bike beállítást.</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Kerékpár</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Elliptikus tréner</translation>
+    </message>
+    <message>
+        <source>Open settings</source>
+        <translation>Beállítások megnyitása</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>Most nem</translation>
+    </message>
+    <message>
+        <source>Don&apos;t ask again</source>
+        <translation>Ne kérdezze újra</translation>
+    </message>
+</context>
+<context>
     <name>Credits</name>
     <message>
         <source>Credits</source>

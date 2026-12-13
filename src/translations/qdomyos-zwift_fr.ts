@@ -39,6 +39,49 @@
     </message>
 </context>
 <context>
+    <name>ConsoleTypeHint</name>
+    <message>
+        <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
+        <translation>%1 indique être un vélo ou un elliptique, pas un tapis de course. Lequel est-ce ?</translation>
+    </message>
+    <message>
+        <source>%1 says it is a bike, not a treadmill.</source>
+        <translation>%1 indique être un vélo, pas un tapis de course.</translation>
+    </message>
+    <message>
+        <source>No data with Bike? Then try Toorx FTMS Bike.</source>
+        <translation>Aucune donnée avec Vélo ? Essayez alors Toorx FTMS Vélo.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike, then Toorx FTMS Bike.</source>
+        <translation>Essayez JLL IC400 Bike, puis Toorx FTMS Vélo.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike.</source>
+        <translation>Essayez JLL IC400 Bike.</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Vélo</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Elliptique</translation>
+    </message>
+    <message>
+        <source>Open settings</source>
+        <translation>Ouvrir les paramètres</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>Pas maintenant</translation>
+    </message>
+    <message>
+        <source>Don&apos;t ask again</source>
+        <translation>Ne plus demander</translation>
+    </message>
+</context>
+<context>
     <name>Credits</name>
     <message>
         <source>Credits</source>
