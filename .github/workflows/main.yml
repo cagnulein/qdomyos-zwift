@@ -925,13 +925,11 @@ jobs:
           distribution: 'temurin' # See 'Supported distributions' for available options
           java-version: '17'
           
-      - name: patching qt for bluetooth
-        run: cp qt-patches/android/5.15.0/jar/*.* ${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/
-
-      - name: Patch QtBluetoothLE executeReadJob
+      - name: Install checked Qt Android JARs
         run: |
-          # Fix Qt's executeReadJob bug - just copy pre-patched JAR
-          echo "Using pre-patched QtAndroidBluetooth.jar from qt-patches (no compilation needed)"
+          cd qt-patches/android/5.15.0
+          (cd jar && sha256sum --check ../QtAndroidBluetooth.sha256)
+          cp jar/*.jar "${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/"
 
       - name: download 3rd party files for qthttpserver
         run: cp qHttpServerBin/5.15.2/headers/* src/qthttpserver/src/3rdparty/http-parser/
@@ -952,8 +950,7 @@ jobs:
           if [ -d "$SDK_ROOT/platforms/android-37.0" ] && [ ! -e "$SDK_ROOT/platforms/android-37" ]; then
             ln -s android-37.0 "$SDK_ROOT/platforms/android-37"
           fi
-          QT_BT_JAR="${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/QtAndroidBluetooth.jar"
-          bash "${{ github.workspace }}/qt-patches/android/5.15.0/build_qtandroid_bluetooth_jar.sh" "$QT_BT_JAR" "$SDK_ROOT/platforms/android-37.0/android.jar" "$QT_BT_JAR"
+          bash "${{ github.workspace }}/qt-patches/android/5.15.0/build_qtandroid_bluetooth_jar.sh" --verify "$SDK_ROOT/platforms/android-37.0/android.jar" "${{ github.workspace }}/qt-patches/android/5.15.0/jar/QtAndroidBluetooth.jar"
           python3 "${{ github.workspace }}/qt-patches/android/5.15.0/test_qtandroid_bluetooth_utility.py"
 
       - name: Setup ccache
@@ -1096,7 +1093,35 @@ jobs:
             curl -fsSL https://services.gradle.org/distributions/gradle-9.3.1-bin.zip -o /tmp/gradle-9.3.1-bin.zip
             unzip -q /tmp/gradle-9.3.1-bin.zip -d ${{ github.workspace }}
           fi
+          EVIDENCE_DIR="$RUNNER_TEMP/qt-bluetooth-evidence"
+          mkdir -p "$EVIDENCE_DIR/qt-sdk" "$EVIDENCE_DIR/deployed"
+          PINNED_JAR="${{ github.workspace }}/qt-patches/android/5.15.0/jar/QtAndroidBluetooth.jar"
+          cmp "$PINNED_JAR" "$QT_ANDROID_DIR/jar/QtAndroidBluetooth.jar"
+          cp "$QT_ANDROID_DIR/jar/QtAndroidBluetooth.jar" "$EVIDENCE_DIR/qt-sdk/"
+          DEPLOYED_JAR="${{ github.workspace }}/output/android/libs/QtAndroidBluetooth.jar"
+          if [ -f "$DEPLOYED_JAR" ]; then
+            cmp "$PINNED_JAR" "$DEPLOYED_JAR"
+            cp "$DEPLOYED_JAR" "$EVIDENCE_DIR/deployed/"
+          fi
+          (
+            cd "$EVIDENCE_DIR"
+            find qt-sdk deployed -name QtAndroidBluetooth.jar -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+            SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+            {
+              printf 'commit=%s\nrun=%s\nattempt=%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+              java -version
+              javac -version
+              sha256sum "$SDK_ROOT/platforms/android-37.0/android.jar"
+            } > build-inputs.txt 2>&1
+          )
           "$GRADLE_DIST_DIR/bin/gradle" -g "$GRADLE_USER_HOME" --no-daemon -p ${{ github.workspace }}/output/android assembleDebug bundleDebug
+
+      - name: Archive Qt Bluetooth inputs to Gradle
+        uses: actions/upload-artifact@v4
+        with:
+          name: qt-bluetooth-gradle-inputs
+          path: ${{ runner.temp }}/qt-bluetooth-evidence/
+          if-no-files-found: error
 
       - name: Re-sign APK for stable App Links fingerprint
         run: |
@@ -2619,13 +2644,11 @@ jobs:
           distribution: 'temurin' # See 'Supported distributions' for available options
           java-version: '17'
           
-      - name: patching qt for bluetooth
-        run: cp qt-patches/android/5.15.0/jar/*.* ${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/
-
-      - name: Patch QtBluetoothLE executeReadJob
+      - name: Install checked Qt Android JARs
         run: |
-          # Fix Qt's executeReadJob bug - just copy pre-patched JAR
-          echo "Using pre-patched QtAndroidBluetooth.jar from qt-patches (no compilation needed)"
+          cd qt-patches/android/5.15.0
+          (cd jar && sha256sum --check ../QtAndroidBluetooth.sha256)
+          cp jar/*.jar "${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/"
 
       - name: download 3rd party files for qthttpserver
         run: cp qHttpServerBin/5.15.2/headers/* src/qthttpserver/src/3rdparty/http-parser/
@@ -2643,8 +2666,6 @@ jobs:
           if [ -d "$SDK_ROOT/platforms/android-37.0" ] && [ ! -e "$SDK_ROOT/platforms/android-37" ]; then
             ln -s android-37.0 "$SDK_ROOT/platforms/android-37"
           fi
-          QT_BT_JAR="${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/QtAndroidBluetooth.jar"
-          bash "${{ github.workspace }}/qt-patches/android/5.15.0/build_qtandroid_bluetooth_jar.sh" "$QT_BT_JAR" "$SDK_ROOT/platforms/android-37.0/android.jar" "$QT_BT_JAR"
           export ANDROID_NDK="${ANDROID_SDK_ROOT}/ndk-bundle"
           export ANDROID_NDK_ROOT="${ANDROID_NDK}"
           cd src
@@ -2799,13 +2820,11 @@ jobs:
           distribution: 'temurin' # See 'Supported distributions' for available options
           java-version: '17'
 
-      - name: patching qt for bluetooth
-        run: cp qt-patches/android/5.15.0/jar/*.* ${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/
-
-      - name: Patch QtBluetoothLE executeReadJob
+      - name: Install checked Qt Android JARs
         run: |
-          # Fix Qt's executeReadJob bug - just copy pre-patched JAR
-          echo "Using pre-patched QtAndroidBluetooth.jar from qt-patches (no compilation needed)"
+          cd qt-patches/android/5.15.0
+          (cd jar && sha256sum --check ../QtAndroidBluetooth.sha256)
+          cp jar/*.jar "${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/"
 
       - name: download 3rd party files for qthttpserver
         run: cp qHttpServerBin/5.15.2/headers/* src/qthttpserver/src/3rdparty/http-parser/
@@ -2823,8 +2842,6 @@ jobs:
           if [ -d "$SDK_ROOT/platforms/android-37.0" ] && [ ! -e "$SDK_ROOT/platforms/android-37" ]; then
             ln -s android-37.0 "$SDK_ROOT/platforms/android-37"
           fi
-          QT_BT_JAR="${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/QtAndroidBluetooth.jar"
-          bash "${{ github.workspace }}/qt-patches/android/5.15.0/build_qtandroid_bluetooth_jar.sh" "$QT_BT_JAR" "$SDK_ROOT/platforms/android-37.0/android.jar" "$QT_BT_JAR"
           export ANDROID_NDK="${ANDROID_SDK_ROOT}/ndk-bundle"
           export ANDROID_NDK_ROOT="${ANDROID_NDK}"
           cd src
@@ -2982,13 +2999,11 @@ jobs:
           distribution: 'temurin' # See 'Supported distributions' for available options
           java-version: '17'
           
-      - name: patching qt for bluetooth
-        run: cp qt-patches/android/5.15.0/jar/*.* ${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/
-
-      - name: Patch QtBluetoothLE executeReadJob
+      - name: Install checked Qt Android JARs
         run: |
-          # Fix Qt's executeReadJob bug - just copy pre-patched JAR
-          echo "Using pre-patched QtAndroidBluetooth.jar from qt-patches (no compilation needed)"
+          cd qt-patches/android/5.15.0
+          (cd jar && sha256sum --check ../QtAndroidBluetooth.sha256)
+          cp jar/*.jar "${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/"
 
       - name: download 3rd party files for qthttpserver
         run: cp qHttpServerBin/5.15.2/headers/* src/qthttpserver/src/3rdparty/http-parser/
@@ -3006,8 +3021,6 @@ jobs:
           if [ -d "$SDK_ROOT/platforms/android-37.0" ] && [ ! -e "$SDK_ROOT/platforms/android-37" ]; then
             ln -s android-37.0 "$SDK_ROOT/platforms/android-37"
           fi
-          QT_BT_JAR="${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/QtAndroidBluetooth.jar"
-          bash "${{ github.workspace }}/qt-patches/android/5.15.0/build_qtandroid_bluetooth_jar.sh" "$QT_BT_JAR" "$SDK_ROOT/platforms/android-37.0/android.jar" "$QT_BT_JAR"
           export ANDROID_NDK="${ANDROID_SDK_ROOT}/ndk-bundle"
           export ANDROID_NDK_ROOT="${ANDROID_NDK}"
           cd src
@@ -3119,8 +3132,11 @@ jobs:
           distribution: 'temurin' # See 'Supported distributions' for available options
           java-version: '17'
           
-      - name: patching qt for bluetooth
-        run: cp qt-patches/android/5.15.0/jar/*.* ${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/
+      - name: Install checked Qt Android JARs
+        run: |
+          cd qt-patches/android/5.15.0
+          (cd jar && sha256sum --check ../QtAndroidBluetooth.sha256)
+          cp jar/*.jar "${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/"
 
       - name: download 3rd party files for qthttpserver
         run: cp qHttpServerBin/5.15.2/headers/* src/qthttpserver/src/3rdparty/http-parser/
@@ -3138,8 +3154,6 @@ jobs:
           if [ -d "$SDK_ROOT/platforms/android-37.0" ] && [ ! -e "$SDK_ROOT/platforms/android-37" ]; then
             ln -s android-37.0 "$SDK_ROOT/platforms/android-37"
           fi
-          QT_BT_JAR="${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/QtAndroidBluetooth.jar"
-          bash "${{ github.workspace }}/qt-patches/android/5.15.0/build_qtandroid_bluetooth_jar.sh" "$QT_BT_JAR" "$SDK_ROOT/platforms/android-37.0/android.jar" "$QT_BT_JAR"
           export ANDROID_NDK="${ANDROID_SDK_ROOT}/ndk-bundle"
           export ANDROID_NDK_ROOT="${ANDROID_NDK}"
           cd src
