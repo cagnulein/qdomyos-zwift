@@ -1,0 +1,195 @@
+name: Build macOS Qt 5 SDK
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish r1 after validation and redistribution review
+        type: boolean
+        default: false
+  pull_request:
+    paths:
+      - .github/workflows/build-macos-qt5-sdk.yml
+      - .github/workflows/validate-macos-qt5-sdk.yml
+      - .github/scripts/macos-qt5-sdk/**
+      - .github/scripts/macos_intel_dmg_smoke_test.sh
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-qt5-sdk-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  sdk:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {arch: x86_64, runner: macos-15-intel}
+          - {arch: arm64, runner: macos-15}
+    name: Relocate Qt SDK (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    env:
+      SDK_ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+
+      - name: Acquire original bottles and formulas
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = "$SDK_ARCH"
+          python3 .github/scripts/macos-qt5-sdk/acquire.py "$SDK_ARCH" "$RUNNER_TEMP/qt-inputs"
+          mkdir -p "$RUNNER_TEMP/qt-provenance"
+          python3 .github/scripts/macos-qt5-sdk/archive.py create \
+            "$RUNNER_TEMP/qt-provenance/originals-$SDK_ARCH.tar.zst" "$RUNNER_TEMP/qt-inputs" originals
+          tar -czf "$RUNNER_TEMP/qt-provenance/licenses-$SDK_ARCH.tar.gz" -C "$RUNNER_TEMP/qt-inputs" licenses
+
+      - name: Transfer original bottles before relocation
+        uses: actions/upload-artifact@v4
+        with:
+          name: qt5-provenance-${{ matrix.arch }}
+          path: ${{ runner.temp }}/qt-provenance/
+          compression-level: 0
+          if-no-files-found: error
+
+      - name: Relocate, sign and archive Qt SDK
+        run: |
+          set -euo pipefail
+          candidate="$RUNNER_TEMP/qt-sdk"
+          sdk="qt5-macos"
+          mkdir -p "$candidate"
+          python3 .github/scripts/macos-qt5-sdk/relocate.py "$RUNNER_TEMP/qt-inputs/originals" \
+            "$RUNNER_TEMP/qt-cellar" "$RUNNER_TEMP/$sdk"
+          test "$("$RUNNER_TEMP/$sdk/bin/qmake" -query QT_VERSION)" = 5.15.19
+          lipo "$RUNNER_TEMP/$sdk/lib/QtCore.framework/QtCore" -verify_arch "$SDK_ARCH"
+          python3 .github/scripts/macos-qt5-sdk/archive.py create \
+            "$candidate/qt5-macos-$SDK_ARCH.tar.zst" "$RUNNER_TEMP" "$sdk"
+          cd "$candidate"
+          shasum -a 256 "qt5-macos-$SDK_ARCH.tar.zst" > "qt5-macos-$SDK_ARCH.sha256"
+
+      - name: Transfer SDK for validation on fresh runners
+        uses: actions/upload-artifact@v4
+        with:
+          name: qt5-sdk-${{ matrix.arch }}
+          path: ${{ runner.temp }}/qt-sdk/
+          compression-level: 0
+          if-no-files-found: error
+
+  sources:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Verify corresponding sources and patches
+        run: |
+          set -euo pipefail
+          python3 .github/scripts/macos-qt5-sdk/acquire.py x86_64 "$RUNNER_TEMP/qt-source" --sources-only
+          tar --zstd -cf "$RUNNER_TEMP/sources-and-patches.tar.zst" -C "$RUNNER_TEMP/qt-source" sources
+          mkdir -p "$RUNNER_TEMP/qt-source-licenses/glib" "$RUNNER_TEMP/qt-source-licenses/sqlite"
+          tar -xJf "$RUNNER_TEMP/qt-source/sources/glib/glib-2.88.1.tar.xz" \
+            -C "$RUNNER_TEMP/qt-source-licenses/glib" --strip-components=1 glib-2.88.1/COPYING glib-2.88.1/LICENSES
+          tar -xOzf "$RUNNER_TEMP/qt-source/sources/sqlite/sqlite-autoconf-3530100.tar.gz" \
+            sqlite-autoconf-3530100/sqlite3.c > "$RUNNER_TEMP/sqlite3.c"
+          head -n 40 "$RUNNER_TEMP/sqlite3.c" > "$RUNNER_TEMP/qt-source-licenses/sqlite/PUBLIC-DOMAIN.txt"
+          tar -czf "$RUNNER_TEMP/source-license-notices.tar.gz" -C "$RUNNER_TEMP/qt-source-licenses" .
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qt5-sources
+          path: |
+            ${{ runner.temp }}/sources-and-patches.tar.zst
+            ${{ runner.temp }}/source-license-notices.tar.gz
+          compression-level: 0
+          if-no-files-found: error
+
+  validate-1:
+    needs: sdk
+    uses: ./.github/workflows/validate-macos-qt5-sdk.yml
+    with:
+      attempt: 1
+
+  validate-2:
+    needs: validate-1
+    uses: ./.github/workflows/validate-macos-qt5-sdk.yml
+    with:
+      attempt: 2
+
+  validate-3:
+    needs: validate-2
+    uses: ./.github/workflows/validate-macos-qt5-sdk.yml
+    with:
+      attempt: 3
+
+  publish:
+    needs: [sdk, sources, validate-3]
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: qt5-macos-sdk-5.15.19-r1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: qt5-*
+          path: release-inputs
+
+      - name: Assemble verified release assets
+        run: |
+          set -euo pipefail
+          mkdir -p release
+          for arch in x86_64 arm64; do
+            (
+              cd "release-inputs/qt5-sdk-$arch"
+              sha256sum --check "qt5-macos-$arch.sha256"
+            )
+            cp "release-inputs/qt5-sdk-$arch/qt5-macos-$arch.tar.zst" release/
+            mkdir -p "originals/$arch" "licenses/$arch"
+            tar --zstd -xf "release-inputs/qt5-provenance-$arch/originals-$arch.tar.zst" -C "originals/$arch"
+            tar -xzf "release-inputs/qt5-provenance-$arch/licenses-$arch.tar.gz" -C "licenses/$arch" --strip-components=1
+          done
+          tar --zstd -cf release/homebrew-original-packages.tar.zst -C originals x86_64 arm64
+          mkdir -p licenses/corresponding-sources
+          tar -xzf release-inputs/qt5-sources/source-license-notices.tar.gz -C licenses/corresponding-sources
+          tar -czf release/LICENSES.tar.gz licenses
+          cp release-inputs/qt5-sources/sources-and-patches.tar.zst release/
+          jq -n --arg qt 5.15.19 --arg tag "$RELEASE_TAG" --arg commit "$GITHUB_SHA" \
+            --arg run "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            --slurpfile bottles .github/scripts/macos-qt5-sdk/bottles.json \
+            --slurpfile sources .github/scripts/macos-qt5-sdk/sources.json \
+            '{qt_version: $qt, tag: $tag, qz_commit: $commit, validation_run: $run,
+              builds_per_arch: 3, bottles: $bottles[0], corresponding_sources: $sources[0]}' \
+            > release/manifest.json
+          cd release
+          sha256sum -- *.tar.zst LICENSES.tar.gz manifest.json > SHA256SUMS
+
+      - name: Publish new versioned SDK release
+        run: |
+          set -euo pipefail
+          gh release create "$RELEASE_TAG" release/* --target "$GITHUB_SHA" --draft \
+            --title "Qt 5.15.19 macOS SDK r1" --latest=false \
+            --notes "Native Intel and Apple Silicon Qt SDKs. Validation run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          gh release edit "$RELEASE_TAG" --draft=false --latest=false
