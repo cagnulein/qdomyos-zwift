@@ -32,7 +32,15 @@ var pedometer = CMPedometer()
         }
         Server.server?.start()
 
+        #if targetEnvironment(simulator)
+        // Same rule as ios_app_delegate.mm: simulator smoke tests do not exercise
+        // notifications, and the permission alert would cover the app under test.
+        if ProcessInfo.processInfo.environment["QZ_DUO_SMOKE"] == nil {
+            LocalNotificationHelper.requestPermission()
+        }
+        #else
         LocalNotificationHelper.requestPermission()
+        #endif
         WatchKitConnection.shared.startSession()
 
         if CMPedometer.isStepCountingAvailable() {

@@ -1,0 +1,295 @@
+name: iPhone Duo UIKit diagnostic
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/iphone-duo-uikit-probe.yml'
+permissions:
+  contents: read
+jobs:
+  uikit-probe:
+    if: github.head_ref == 'ci/iphone-duo-posture-orientation'
+    runs-on: xcode-27
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Select runtime and pinned physical controller
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.1.app/Contents/Developer
+          xcodebuild -version
+          xcrun simctl list runtimes
+          xcrun simctl list devicetypes
+          git clone --no-checkout https://github.com/skarol/duoctl.git "$RUNNER_TEMP/duoctl"
+          git -C "$RUNNER_TEMP/duoctl" checkout --detach c6ff3e961a9858fb061907448e702d7d1617dc4a
+      - name: Build and exercise native UIKit probe (no Qt or QZ)
+        run: |
+          mkdir -p duo-uikit-evidence
+          cat > "$RUNNER_TEMP/DuoProbe.m" <<'OBJC'
+          #import <UIKit/UIKit.h>
+          
+          static NSString *const bundleID = @"org.cagnulein.duoprobe";
+          static NSURL *doc(NSString *name) {
+              return [[NSFileManager.defaultManager URLsForDirectory:NSDocumentDirectory
+                                                          inDomains:NSUserDomainMask].firstObject URLByAppendingPathComponent:name];
+          }
+          static NSString *orientationName(UIInterfaceOrientation o) {
+              switch (o) {
+                  case UIInterfaceOrientationPortrait: return @"portrait";
+                  case UIInterfaceOrientationPortraitUpsideDown: return @"portrait-upside-down";
+                  case UIInterfaceOrientationLandscapeLeft: return @"landscape-left";
+                  case UIInterfaceOrientationLandscapeRight: return @"landscape-right";
+                  default: return @"unknown";
+              }
+          }
+          @interface ProbeViewController : UIViewController
+          @end
+          @implementation ProbeViewController
+          - (BOOL)shouldAutorotate { return YES; }
+          - (UIInterfaceOrientationMask)supportedInterfaceOrientations { return UIInterfaceOrientationMaskAll; }
+          @end
+          
+          @interface ProbeScene : UIResponder <UIWindowSceneDelegate>
+          @property(nonatomic,strong) UIWindow *window;
+          @property(nonatomic,strong) UILabel *label;
+          @property(nonatomic,strong) NSString *lastRequest;
+          @property(nonatomic,strong) NSString *geometryError;
+          @property(nonatomic,strong) NSTimer *timer;
+          @end
+          @implementation ProbeScene
+          - (void)scene:(UIScene *)scene willConnectToSession:(UISceneSession *)session
+                options:(UISceneConnectionOptions *)options {
+              if (![scene isKindOfClass:UIWindowScene.class]) return;
+              self.window = [[UIWindow alloc] initWithWindowScene:(UIWindowScene *)scene];
+              ProbeViewController *vc = [ProbeViewController new];
+              vc.view.backgroundColor = UIColor.systemBlueColor;
+              self.label = [UILabel new];
+              self.label.textColor = UIColor.whiteColor;
+              self.label.numberOfLines = 0;
+              self.label.textAlignment = NSTextAlignmentCenter;
+              self.label.translatesAutoresizingMaskIntoConstraints = NO;
+              [vc.view addSubview:self.label];
+              [NSLayoutConstraint activateConstraints:@[
+                  [self.label.centerYAnchor constraintEqualToAnchor:vc.view.safeAreaLayoutGuide.centerYAnchor],
+                  [self.label.leadingAnchor constraintEqualToAnchor:vc.view.safeAreaLayoutGuide.leadingAnchor constant:8],
+                  [self.label.trailingAnchor constraintEqualToAnchor:vc.view.safeAreaLayoutGuide.trailingAnchor constant:-8]
+              ]];
+              self.window.rootViewController = vc;
+              [self.window makeKeyAndVisible];
+              [UIDevice.currentDevice beginGeneratingDeviceOrientationNotifications];
+              self.timer = [NSTimer scheduledTimerWithTimeInterval:0.25 target:self selector:@selector(sample)
+                                                        userInfo:nil repeats:YES];
+              [self sample];
+          }
+          - (void)sample {
+              UIWindowScene *s = self.window.windowScene;
+              if (!s) return;
+              NSString *request = [NSString stringWithContentsOfURL:doc(@"request.txt")
+                                                           encoding:NSUTF8StringEncoding error:nil];
+              if (request.length && ![request isEqualToString:self.lastRequest]) {
+                  self.lastRequest = request;
+                  self.geometryError = nil;
+                  UIInterfaceOrientationMask mask = 0;
+                  if ([request isEqualToString:@"portrait"]) mask = UIInterfaceOrientationMaskPortrait;
+                  if ([request isEqualToString:@"portrait-upside-down"]) mask = UIInterfaceOrientationMaskPortraitUpsideDown;
+                  if ([request isEqualToString:@"landscape-left"]) mask = UIInterfaceOrientationMaskLandscapeLeft;
+                  if ([request isEqualToString:@"landscape-right"]) mask = UIInterfaceOrientationMaskLandscapeRight;
+                  if (mask) {
+                      [self.window.rootViewController setNeedsUpdateOfSupportedInterfaceOrientations];
+                      [s requestGeometryUpdateWithPreferences:[[UIWindowSceneGeometryPreferencesIOS alloc] initWithInterfaceOrientations:mask]
+                                                  errorHandler:^(NSError *err) { self.geometryError = err.description; }];
+                  }
+              }
+              CGRect bounds = s.coordinateSpace.bounds;
+              UIEdgeInsets safe = self.window.safeAreaInsets;
+              NSDictionary *state = @{
+                  @"timestamp": @([[NSDate date] timeIntervalSince1970]),
+                  @"bundle": NSBundle.mainBundle.bundleIdentifier ?: @"",
+                  @"sceneOrientation": orientationName(s.interfaceOrientation),
+                  @"sceneOrientationRaw": @(s.interfaceOrientation),
+                  @"deviceOrientationRaw": @(UIDevice.currentDevice.orientation),
+                  @"sceneActivation": @(s.activationState),
+                  @"appState": @(UIApplication.sharedApplication.applicationState),
+                  @"keyWindow": @(self.window.isKeyWindow),
+                  @"supportedMask": @([self.window.rootViewController supportedInterfaceOrientations]),
+                  @"sceneSize": @[@(bounds.size.width), @(bounds.size.height)],
+                  @"screenBounds": NSStringFromCGRect(s.screen.bounds),
+                  @"nativeBounds": NSStringFromCGRect(s.screen.nativeBounds),
+                  @"safeArea": @[@(safe.top), @(safe.left), @(safe.bottom), @(safe.right)],
+                  @"request": self.lastRequest ?: @"",
+                  @"geometryError": self.geometryError ?: @""
+              };
+              NSData *data = [NSJSONSerialization dataWithJSONObject:state options:NSJSONWritingPrettyPrinted error:nil];
+              [data writeToURL:doc(@"state.json") atomically:YES];
+              self.label.text = [NSString stringWithFormat:@"UIKit Duo probe\n%@\n%.0f x %.0f\nDevice: %ld",
+                                 orientationName(s.interfaceOrientation), bounds.size.width, bounds.size.height,
+                                 (long)UIDevice.currentDevice.orientation];
+          }
+          @end
+          @interface ProbeApp : UIResponder <UIApplicationDelegate>
+          @end
+          @implementation ProbeApp
+          - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)options { return YES; }
+          - (UIInterfaceOrientationMask)application:(UIApplication *)application supportedInterfaceOrientationsForWindow:(UIWindow *)window {
+              return UIInterfaceOrientationMaskAll;
+          }
+          - (UISceneConfiguration *)application:(UIApplication *)application
+           configurationForConnectingSceneSession:(UISceneSession *)session options:(UISceneConnectionOptions *)options {
+              UISceneConfiguration *c = [[UISceneConfiguration alloc] initWithName:@"Probe" sessionRole:session.role];
+              c.delegateClass = ProbeScene.class;
+              return c;
+          }
+          @end
+          int main(int argc, char **argv) {
+              @autoreleasepool { return UIApplicationMain(argc, argv, nil, NSStringFromClass(ProbeApp.class)); }
+          }
+          OBJC
+          cat > "$RUNNER_TEMP/duo_uikit_probe.py" <<'PY'
+          import json, os, plistlib, subprocess, sys, time
+          from pathlib import Path
+          
+          OUT = Path("duo-uikit-evidence").resolve()
+          OUT.mkdir(exist_ok=True)
+          APP = Path(os.environ["RUNNER_TEMP"]) / "DuoProbe.app"
+          DUO = Path(os.environ["RUNNER_TEMP"]) / "duoctl/bin/duoctl"
+          BID = "org.cagnulein.duoprobe"
+          UDID = None
+          DATA = None
+          RECORDS = []
+          ERRORS = []
+          
+          def call(*args, timeout=90):
+              args = list(map(str, args))
+              print("+", " ".join(args), flush=True)
+              try:
+                  p = subprocess.run(args, capture_output=True, text=True, timeout=timeout)
+                  r = {"command": args, "code": p.returncode, "stdout": p.stdout, "stderr": p.stderr}
+              except subprocess.TimeoutExpired as e:
+                  def dec(x): return x.decode(errors="replace") if isinstance(x, bytes) else (x or "")
+                  r = {"command": args, "code": None, "timeout": timeout, "stdout": dec(e.stdout), "stderr": dec(e.stderr)}
+              with (OUT/"commands.jsonl").open("a") as f:
+                  f.write(json.dumps(r)+"\n")
+              return r
+          
+          def required(*args, timeout=90):
+              r = call(*args, timeout=timeout)
+              if r["code"] != 0:
+                  raise RuntimeError(str(r))
+              return r["stdout"].strip()
+          
+          def sim(*args, timeout=90):
+              return required("xcrun", "simctl", *args, timeout=timeout)
+          
+          def duo(*args):
+              return call(sys.executable, DUO, "-d", UDID, *args, timeout=100)
+          
+          def external():
+              r = duo("state")
+              if r["code"] == 0:
+                  try: return json.loads(r["stdout"])
+                  except ValueError: pass
+              return {"readError": r}
+          
+          def internal():
+              try:
+                  obj = json.loads((DATA/"Documents/state.json").read_text())
+                  obj["fresh"] = abs(time.time() - obj["timestamp"]) < 5
+                  return obj
+              except Exception as e:
+                  return {"readError": str(e)}
+          
+          def save():
+              (OUT/"results.json").write_text(json.dumps({"records": RECORDS, "errors": ERRORS}, indent=2))
+          
+          def capture(name, action, pose, requested):
+              before = internal()
+              outcome = action()
+              time.sleep(3)
+              # UIKit state is independent of CoreDevice; record even if it is unresponsive.
+              native_before = internal()
+              observed = external()
+              native_after = internal()
+              screenshot = duo("screenshot", OUT/(name+".png"))
+              fallback = None
+              if screenshot["code"] != 0:
+                  fallback = call("xcrun", "simctl", "io", UDID, "screenshot", OUT/(name+"-fallback.png"))
+              record = {"name": name, "pose": pose, "requested": requested, "action": outcome,
+                        "nativeBefore": before, "nativeAfterAction": native_before, "externalState": observed,
+                        "nativeAfterState": native_after, "screenshot": screenshot, "fallbackScreenshot": fallback}
+              RECORDS.append(record)
+              save()
+              return record
+          
+          def physical(pose, orientation):
+              return capture(pose+"-physical-"+orientation, lambda: duo("rotate", orientation), pose, orientation)
+          
+          def geometry(pose, orientation):
+              def request():
+                  (DATA/"Documents/request.txt").write_text(orientation)
+                  return {"nativeRequest": orientation}
+              return capture(pose+"-native-"+orientation, request, pose, orientation)
+          
+          try:
+              APP.mkdir(exist_ok=True)
+              info = {"CFBundleIdentifier": BID, "CFBundleExecutable": "DuoProbe", "CFBundleName": "DuoProbe",
+                      "CFBundleDisplayName": "DuoProbe", "CFBundlePackageType": "APPL", "CFBundleVersion": "1",
+                      "CFBundleShortVersionString": "1.0", "MinimumOSVersion": "27.1", "UIDeviceFamily": [1,2],
+                      "UILaunchScreen": {}, "UIApplicationSceneManifest": {"UIApplicationSupportsMultipleScenes": False,
+                        "UISceneConfigurations": {"UIWindowSceneSessionRoleApplication": [
+                            {"UISceneConfigurationName":"Probe","UISceneDelegateClassName":"ProbeScene"}]}},
+                      "UISupportedInterfaceOrientations": ["UIInterfaceOrientationPortrait","UIInterfaceOrientationPortraitUpsideDown",
+                          "UIInterfaceOrientationLandscapeLeft","UIInterfaceOrientationLandscapeRight"]}
+              info["UISupportedInterfaceOrientations~ipad"] = info["UISupportedInterfaceOrientations"]
+              with (APP/"Info.plist").open("wb") as f: plistlib.dump(info,f)
+              sdk = required("xcrun","--sdk","iphonesimulator","--show-sdk-path")
+              required("xcrun","--sdk","iphonesimulator","clang","-target","arm64-apple-ios27.1-simulator",
+                       "-isysroot",sdk,"-fobjc-arc","-framework","UIKit","-framework","Foundation",
+                       Path(os.environ["RUNNER_TEMP"])/"DuoProbe.m","-o",APP/"DuoProbe")
+              required("codesign","--force","--sign","-",APP)
+              UDID = sim("create","QZ-UIKit-Duo-Probe","iPhone Duo","com.apple.CoreSimulator.SimRuntime.iOS-27-1")
+              sim("boot",UDID)
+              sim("bootstatus",UDID,"-b",timeout=300)
+              sim("install",UDID,APP,timeout=180)
+              DATA = Path(sim("get_app_container",UDID,BID,"data"))
+              sim("launch",UDID,BID)
+              for _ in range(40):
+                  if internal().get("fresh"): break
+                  time.sleep(1)
+              else: raise RuntimeError("UIKit probe did not publish fresh state")
+              for pose, hinge in (("closed","close"),("open","open")):
+                  capture(pose+"-hinge", lambda: duo(hinge),pose,hinge)
+                  for orientation in ("portrait","landscape","portrait-upside-down","landscape-flipped"):
+                      physical(pose,orientation)
+              # Native requests are deliberately separate from the physical sweep.
+              for pose, hinge in (("open","open"),("closed","close")):
+                  capture(pose+"-native-hinge",lambda: duo(hinge),pose,hinge)
+                  for orientation in ("portrait","portrait-upside-down","landscape-left","landscape-right"):
+                      geometry(pose,orientation)
+              # Distinguish missing measurements from actual rejected rotations.
+              for r in RECORDS:
+                  if not r["nativeAfterAction"].get("fresh") or not r["nativeAfterState"].get("fresh"):
+                      ERRORS.append(r["name"]+": missing fresh UIKit evidence")
+                  if "readError" in r["externalState"]:
+                      ERRORS.append(r["name"]+": missing independent display/hinge evidence")
+                  if r["screenshot"]["code"] != 0:
+                      ERRORS.append(r["name"]+": active display screenshot unavailable")
+          except Exception as e:
+              ERRORS.append(str(e))
+          finally:
+              save()
+              if UDID:
+                  call("xcrun","simctl","terminate",UDID,BID)
+                  call("xcrun","simctl","shutdown",UDID,timeout=120)
+                  call("xcrun","simctl","delete",UDID,timeout=120)
+          if ERRORS: sys.exit(1)
+          
+          PY
+          python3 -m py_compile "$RUNNER_TEMP/duo_uikit_probe.py"
+          python3 "$RUNNER_TEMP/duo_uikit_probe.py"
+      - name: Upload independent UIKit measurements
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: iphone-duo-uikit-evidence
+          path: duo-uikit-evidence/
+          if-no-files-found: error
