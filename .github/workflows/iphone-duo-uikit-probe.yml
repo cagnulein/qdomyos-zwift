@@ -209,10 +209,23 @@ jobs:
               native_before = internal()
               observed = external()
               native_after = internal()
-              screenshot = duo("screenshot", OUT/(name+".png"))
+              # The independently observed display ID avoids a redundant
+              # CoreDevice lookup inside duoctl screenshot. Never guess a panel.
+              # simctl refuses an unqualified screenshot on the two-display Duo.
+              display = observed.get("displayId")
               fallback = None
-              if screenshot["code"] != 0:
-                  fallback = call("xcrun", "simctl", "io", UDID, "screenshot", OUT/(name+"-fallback.png"))
+              if isinstance(display, int) and display > 0 and observed.get("activeScreen") in ("cover", "inner"):
+                  target = OUT/(name+".png")
+                  screenshot = call("xcrun", "simctl", "io", UDID, "screenshot",
+                                    "--display="+str(display), target)
+                  if screenshot["code"] == 0:
+                      if not target.is_file() or target.stat().st_size == 0:
+                          screenshot["code"] = 1
+                          screenshot["stderr"] += "Missing or empty screenshot"
+              else:
+                  # Retain diagnostic output, but missing external state remains
+                  # an error even if the controller later manages a screenshot.
+                  screenshot = duo("screenshot", OUT/(name+".png"))
               record = {"name": name, "pose": pose, "requested": requested, "action": outcome,
                         "nativeBefore": before, "nativeAfterAction": native_before, "externalState": observed,
                         "nativeAfterState": native_after, "screenshot": screenshot, "fallbackScreenshot": fallback}
