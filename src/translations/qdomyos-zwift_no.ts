@@ -4294,7 +4294,7 @@ Dette kan ta litt tid ved første oppstart.</translation>
     <message>
         <source>Res. %1</source>
         <extracomment>Button of a preset tile: sets the resistance to %1 (the default label of the tile; &quot;Res.&quot; is short for resistance)</extracomment>
-        <translation>Mot. %1</translation>
+        <translation>Motst. %1</translation>
     </message>
     <message>
         <source>%1 bpm</source>
