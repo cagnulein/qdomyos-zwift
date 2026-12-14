@@ -15,7 +15,7 @@ assert text.count(include_anchor) == 1
 assert text.count(entry_anchor) == 1
 assert "PelotonCadenceCi" not in text
 text = text.replace(include_anchor, include_anchor + '\n#ifdef Q_OS_ANDROID\n#define QZ_PELOTON_REPLAY_SHA "' + sha + '"\n#include "../tst/Android/PelotonCadenceCi.h"\n#endif', 1)
-startup_anchor = '            return app->exec();'
+startup_anchor = "            // screen and CPU will stay awake during this section\n            // lock will be released when helper object goes out of scope\n            return app->exec();"
 assert text.count(startup_anchor) == 1
 text = text.replace(startup_anchor, '''#ifdef Q_OS_ANDROID
             if (PelotonCadenceCi::requested()) {
