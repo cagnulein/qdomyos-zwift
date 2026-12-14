@@ -36,7 +36,8 @@ TEST(ResistancePresetTileLabel, DefaultLabelShowsTheResistanceOfTheTile) {
     // the value changed and the label not: the tile shows the resistance it sets, not the old number
     EXPECT_EQ(QStringLiteral("Res. 15"),
               homeform::resistancePresetTileLabel(QStringLiteral("Res. 10"), QStringLiteral("Res. 10"), 15.0));
-    EXPECT_EQ(QStringLiteral("Res. 12.5"),
+    // a fraction typed in the settings: the button sets the whole number (changeResistance takes resistance_t)
+    EXPECT_EQ(QStringLiteral("Res. 12"),
               homeform::resistancePresetTileLabel(QStringLiteral("Res. 10"), QStringLiteral("Res. 10"), 12.5));
 }
 

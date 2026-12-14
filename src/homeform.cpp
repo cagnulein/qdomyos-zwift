@@ -3380,8 +3380,9 @@ QString homeform::resistancePresetTileLabel(const QString &label, const QString 
     if (label != defaultLabel) {
         return label;
     }
+    // the resistance the button sets: the tile passes the value to changeResistance(resistance_t), a whole number
     //: Button of a preset tile: sets the resistance to %1 (the default label of the tile; "Res." is short for resistance)
-    return tr("Res. %1").arg(QString::number(resistance));
+    return tr("Res. %1").arg(static_cast<resistance_t>(resistance));
 }
 
 // The heart rate zone tiles show the time in zone N and above ("N+"), or in zone N only
