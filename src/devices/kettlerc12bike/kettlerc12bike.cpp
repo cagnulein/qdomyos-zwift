@@ -387,9 +387,12 @@ void kettlerc12bike::characteristicChanged(const QLowEnergyCharacteristic &chara
     if (characteristic.uuid() == CYCLING_POWER_MEASUREMENT_CHAR_UUID && newValue.length() >= 4) {
         const uint16_t flags = readUInt16LE(newValue, 0);
         int index = 4;
-        m_watt = (int16_t)readUInt16LE(newValue, 2);
-        lastCyclingPower = now;
-        emit debug(QStringLiteral("Current Watt: ") + QString::number(m_watt.value()));
+        const int16_t cyclingPower = (int16_t)readUInt16LE(newValue, 2);
+        qDebug() << QStringLiteral("C12 standard cycling power:") << cyclingPower;
+        if (telemetry.useStandardPower()) {
+            m_watt = cyclingPower;
+            emit debug(QStringLiteral("Current Watt: ") + QString::number(m_watt.value()));
+        }
 
         if (flags & 0x01) {
             index += 1; // Pedal Power Balance Present
@@ -480,35 +483,29 @@ void kettlerc12bike::characteristicChanged(const QLowEnergyCharacteristic &chara
         oldCrankRevs = CrankRevs;
         emit cadenceChanged(Cadence.value());
         emit debug(QStringLiteral("Current Cadence: ") + QString::number(Cadence.value()));
-    } else if ((characteristic.uuid() == KETTLER_RESISTANCE_CHAR_UUID || handle == 0x38) &&
-               newValue.length() >= 1) {
-        // The native resistance-level characteristic sends a single byte.
-        Resistance = static_cast<uint8_t>(newValue.at(0));
-        emit resistanceRead(Resistance.value());
-        emit debug(QStringLiteral("Current Resistance: ") + QString::number(Resistance.value()));
+    } else if (characteristic.uuid() == KETTLER_RESISTANCE_CHAR_UUID) {
+        uint8_t level = 0;
+        if (KettlerC12Protocol::decodeNativeResistance(
+                reinterpret_cast<const uint8_t *>(newValue.constData()), newValue.size(), level)) {
+            Resistance = level;
+            emit resistanceRead(Resistance.value());
+            emit debug(QStringLiteral("Current Resistance: ") + QString::number(Resistance.value()));
+        }
     } else if (newValue.length() >= 2) {
         const uint16_t value = readUInt16LE(newValue, 0);
         const QBluetoothUuid uuid = characteristic.uuid();
 
-        if (uuid == KETTLER_POWER_CHAR_UUID || handle == 0x3e) {
-            const bool hasRecentCyclingPower =
-                lastCyclingPower.isValid() && lastCyclingPower.msecsTo(now) < 3000;
-
-            if (!hasRecentCyclingPower) {
-                m_watt = value;
-                emit debug(QStringLiteral("Current Watt: ") + QString::number(m_watt.value()));
-            }
+        if (uuid == KETTLER_POWER_CHAR_UUID && newValue.length() == 2) {
+            telemetry.observeNativePower();
+            m_watt = value;
+            qDebug() << QStringLiteral("C12 native power:") << value;
+            emit debug(QStringLiteral("Current Watt: ") + QString::number(m_watt.value()));
         } else if (uuid == KETTLER_SPEED_CHAR_UUID || handle == 0x48) {
             Speed = value / 10.0;
             emit debug(QStringLiteral("Current Speed: ") + QString::number(Speed.value()));
-        } else if (uuid == QBluetoothUuid(QStringLiteral("638a1005-7bde-3e25-ffc5-9de9b2a0197a")) ||
-                   uuid == QBluetoothUuid(QStringLiteral("638a100a-7bde-3e25-ffc5-9de9b2a0197a")) ||
-                   handle == 0x4c || handle == 0x63) {
-            if (value <= max_resistance) {
-                Resistance = value;
-                emit debug(QStringLiteral("Current Resistance: ") + QString::number(Resistance.value()));
-            }
         }
+        // 638a1005 mirrors speed on Ray's C12. Neither it nor the
+        // unidentified 638a100a may overwrite the native resistance level.
     }
 
     if ((characteristic.uuid() == KETTLER_DISTANCE_CHAR_UUID || handle == 0x5c) && newValue.length() >= 4) {
@@ -703,6 +700,7 @@ void kettlerc12bike::controllerStateChanged(QLowEnergyController::ControllerStat
 
     if (state == QLowEnergyController::UnconnectedState && m_control) {
         qDebug() << QStringLiteral("trying to connect back again...");
+        telemetry.reset();
         initDone = false;
         initRequest = false;
         challengeReadPending = false;

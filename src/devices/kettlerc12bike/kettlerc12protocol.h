@@ -27,6 +27,24 @@ constexpr int minResistanceLevel = 1;
 constexpr int maxResistanceLevel = 20;
 constexpr int initialTargetPowerWatts = 25;
 
+// The native power characteristic notifies on changes; do not time out
+// a stable value in favor of periodic standard Cycling Power packets.
+class TelemetrySource {
+    bool nativePowerSeen = false;
+public:
+    bool useStandardPower() const { return !nativePowerSeen; }
+    void observeNativePower() { nativePowerSeen = true; }
+    void reset() { nativePowerSeen = false; }
+};
+
+// Zero is reported when the console is idle; active levels are 1..20.
+inline bool decodeNativeResistance(const uint8_t *bytes, std::size_t length, uint8_t &level) {
+    if (!bytes || length != 1 || bytes[0] > maxResistanceLevel)
+        return false;
+    level = bytes[0];
+    return true;
+}
+
 // Do not replace a user or controller request (including Stop) with the
 // automatic initial target while the asynchronous handshake is completing.
 inline bool shouldPrimeTarget(bool allowed, bool activeTarget, int pendingPower,

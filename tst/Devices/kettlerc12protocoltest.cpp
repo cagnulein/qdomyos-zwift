@@ -28,6 +28,25 @@ int main() {
     assert(!matchesDeviceName("TOUR 600"));
     assert(!matchesDeviceName(""));
 
+    // Ray's log: native resistance 1 and speed 9.9 km/h (63 00).
+    // Only the single-byte native level is valid resistance telemetry.
+    uint8_t level = 0;
+    const uint8_t resistance[] = {0x01};
+    const uint8_t idle[] = {0x00};
+    const uint8_t speed[] = {0x63, 0x00};
+    const uint8_t invalidLevel[] = {0x63};
+    assert(KettlerC12Protocol::decodeNativeResistance(resistance, 1, level) && level == 1);
+    assert(!KettlerC12Protocol::decodeNativeResistance(speed, 2, level) && level == 1);
+    assert(!KettlerC12Protocol::decodeNativeResistance(invalidLevel, 1, level) && level == 1);
+    assert(!KettlerC12Protocol::decodeNativeResistance(nullptr, 1, level));
+    assert(KettlerC12Protocol::decodeNativeResistance(idle, 1, level) && level == 0);
+    KettlerC12Protocol::TelemetrySource telemetry;
+    assert(telemetry.useStandardPower());
+    telemetry.observeNativePower();
+    assert(!telemetry.useStandardPower());
+    telemetry.reset();
+    assert(telemetry.useStandardPower());
+
     assert(KettlerC12Protocol::targetPowerHandle == 0x0042);
     check(25, 0x19, 0x00);
     check(50, 0x32, 0x00);

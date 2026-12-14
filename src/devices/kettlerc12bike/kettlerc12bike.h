@@ -28,6 +28,7 @@
 #include <QString>
 
 #include "devices/bike.h"
+#include "kettlerc12protocol.h"
 
 #ifdef Q_OS_IOS
 #include "ios/lockscreen.h"
@@ -93,7 +94,7 @@ class kettlerc12bike : public bike {
     QByteArray lastPacket;
     QDateTime lastRefreshCharacteristicChanged = QDateTime::currentDateTime();
     QDateTime lastGoodCadence = QDateTime::currentDateTime();
-    QDateTime lastCyclingPower;
+    KettlerC12Protocol::TelemetrySource telemetry;
     uint8_t firstStateChanged = 0;
     uint16_t oldLastCrankEventTime = 0;
     double oldCrankRevs = 0;
