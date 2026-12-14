@@ -119,9 +119,19 @@ def run(ui, case):
         shell("input", "text", NAME)
         time.sleep(2)
         shell("input", "keyevent", "KEYCODE_BACK")
-    wait_for(lambda: ui.node_point(workout), "restored synthetic workout in filtered native list", 20)
+    if case[0]:
+        wait_for(lambda: ui.node_point(workout), "restored synthetic workout in filtered native list", 20)
+    else:
+        # Classic Qt delegate is visible but absent from UIAutomator. The third
+        # run screenshot confirms the unique filtered row at y=288 on both APKs.
+        time.sleep(3)
     ui.shot("workout-list")
-    ui.tap(workout, "open preview")
+    if ui.node_point(workout):
+        ui.tap(workout, "open preview")
+    elif not case[0]:
+        shell("input", "tap", 350, 288)
+    else:
+        raise RuntimeError("Modern workout row missing")
     wait_for(lambda: ui.node_point(lambda t: t == "Start Workout"), "preview controls", 25)
     speeds, grades = expected(case, ui.variant == "before")
     with ui.webview("workoutpreview/preview.html") as ws:
