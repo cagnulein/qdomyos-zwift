@@ -1,0 +1,188 @@
+name: Prepare permanent Qt 5.15.2 iOS Simulator ARM64 SDK
+
+# Candidate only: no release publication, no change to the device or x86_64 SDK.
+# A clean build establishes provenance independently of the Actions cache.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/prepare-ios-simulator-arm64-sdk.yml'
+      - '.github/scripts/build_qt_ios_simulator_arm64.sh'
+      - '.github/scripts/verify_qt_ios_simulator_arm64.sh'
+      - 'qt-patches/ios/5.15.2/**'
+      - 'src/qthttpserver'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'ci/iphone-duo-posture-orientation'
+    runs-on: xcode-27
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Select exact Xcode
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.1.app/Contents/Developer
+          test "$(uname -m)" = arm64
+          xcodebuild -version
+          test "$(xcrun --sdk iphonesimulator --show-sdk-version)" = 27.1
+
+      - name: Build from existing, unchanged simulator recipe
+        run: bash .github/scripts/build_qt_ios_simulator_arm64.sh
+
+      - name: Verify installed Qt
+        run: bash .github/scripts/verify_qt_ios_simulator_arm64.sh
+
+      - name: Package exact installed prefix and build provenance
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p sdk-candidate
+          tar -C /tmp/Qt-5.15.2 -czf sdk-candidate/qt-ios-simulator-arm64.tar.gz ios-simulator-arm64
+          (
+            cd sdk-candidate
+            shasum -a 256 qt-ios-simulator-arm64.tar.gz > SHA256SUMS
+          )
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, subprocess
+
+          def run(*cmd):
+              return subprocess.check_output(cmd, text=True).strip()
+
+          root = pathlib.Path(os.environ["RUNNER_TEMP"]) / "qt-5.15.2-duo-source"
+          out = pathlib.Path("sdk-candidate")
+          manifest = {
+              "format": 1,
+              "qt_version": "5.15.2",
+              "architecture": "arm64",
+              "platform": "iphonesimulator",
+              "deployment_target": "15.0",
+              "prefix": "/tmp/Qt-5.15.2/ios-simulator-arm64",
+              "qz_commit": run("git", "rev-parse", "HEAD"),
+              "qt_source_commit": run("git", "-C", str(root), "rev-parse", "HEAD"),
+              "qt_submodules": run("git", "-C", str(root), "submodule", "status", "--recursive"),
+              "qthttpserver_commit": run("git", "rev-parse", "HEAD:src/qthttpserver"),
+              "patch_tree": run("git", "rev-parse", "HEAD:qt-patches/ios/5.15.2"),
+              "build_recipe": run("git", "rev-parse", "HEAD:.github/scripts/build_qt_ios_simulator_arm64.sh"),
+              "verify_recipe": run("git", "rev-parse", "HEAD:.github/scripts/verify_qt_ios_simulator_arm64.sh"),
+              "xcode": run("xcodebuild", "-version"),
+              "sdk_version": run("xcrun", "--sdk", "iphonesimulator", "--show-sdk-version"),
+              "sdk_build": run("xcrun", "--sdk", "iphonesimulator", "--show-sdk-build-version"),
+              "archive_sha256": (out / "SHA256SUMS").read_text().split()[0],
+          }
+          (out / "manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
+          PY
+          # Retain original top-level license notices for review, not a claim
+          # that this alone fulfills the static SDK's redistribution obligations.
+          source="$RUNNER_TEMP/qt-5.15.2-duo-source"
+          mkdir -p sdk-candidate/license-notices
+          (
+            cd "$source"
+            find . -maxdepth 2 -type f \( -name 'LICENSE*' -o -name 'COPYING*' \) -print0 |
+              tar -cf "$GITHUB_WORKSPACE/sdk-candidate/license-notices/qt-license-notices.tar" --null -T -
+          )
+          git -C "$GITHUB_WORKSPACE/src/qthttpserver" rev-parse HEAD > sdk-candidate/qthttpserver-commit.txt
+
+      - name: Upload immutable SDK candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: qt-ios-simulator-arm64-sdk-candidate
+          path: sdk-candidate/
+          compression-level: 0
+          if-no-files-found: error
+
+      - name: Upload build evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qt-ios-simulator-arm64-sdk-build-logs
+          path: ios-test/qt-arm64/
+          if-no-files-found: ignore
+
+  validate:
+    needs: build
+    runs-on: xcode-27
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Select exact Xcode on independent runner
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.1.app/Contents/Developer
+          test "$(uname -m)" = arm64
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: qt-ios-simulator-arm64-sdk-candidate
+          path: sdk-candidate
+
+      - name: Verify manifest, checksum and source inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd sdk-candidate && shasum -a 256 -c SHA256SUMS)
+          python3 - <<'PY'
+          import json, pathlib, subprocess
+
+          def run(*cmd):
+              return subprocess.check_output(cmd, text=True).strip()
+
+          root = pathlib.Path("sdk-candidate")
+          m = json.loads((root / "manifest.json").read_text())
+          expected = {
+              "format": 1,
+              "qt_version": "5.15.2",
+              "architecture": "arm64",
+              "platform": "iphonesimulator",
+              "deployment_target": "15.0",
+              "prefix": "/tmp/Qt-5.15.2/ios-simulator-arm64",
+              "qz_commit": run("git", "rev-parse", "HEAD"),
+              "qthttpserver_commit": run("git", "rev-parse", "HEAD:src/qthttpserver"),
+              "patch_tree": run("git", "rev-parse", "HEAD:qt-patches/ios/5.15.2"),
+              "build_recipe": run("git", "rev-parse", "HEAD:.github/scripts/build_qt_ios_simulator_arm64.sh"),
+              "verify_recipe": run("git", "rev-parse", "HEAD:.github/scripts/verify_qt_ios_simulator_arm64.sh"),
+              "xcode": run("xcodebuild", "-version"),
+              "sdk_version": run("xcrun", "--sdk", "iphonesimulator", "--show-sdk-version"),
+              "sdk_build": run("xcrun", "--sdk", "iphonesimulator", "--show-sdk-build-version"),
+              "archive_sha256": (root / "SHA256SUMS").read_text().split()[0],
+          }
+          for key, value in expected.items():
+              if m.get(key) != value:
+                  raise SystemExit(f"SDK provenance mismatch: {key}: {m.get(key)!r} != {value!r}")
+          print("SDK provenance verified")
+          PY
+          mkdir -p /tmp/Qt-5.15.2
+          rm -rf /tmp/Qt-5.15.2/ios-simulator-arm64
+          tar -C /tmp/Qt-5.15.2 -xzf sdk-candidate/qt-ios-simulator-arm64.tar.gz
+          bash .github/scripts/verify_qt_ios_simulator_arm64.sh
+          test "$(/tmp/Qt-5.15.2/ios-simulator-arm64/bin/qmake -query QT_INSTALL_PREFIX)" = /tmp/Qt-5.15.2/ios-simulator-arm64
+
+      - name: Prepare existing QZ simulator build dependencies
+        run: |
+          export CI_PRIMARY_REPOSITORY_PATH="$GITHUB_WORKSPACE"
+          cd build-qdomyos-zwift-Qt_5_15_2_for_iOS-Debug/ci_scripts
+          bash ci_post_clone.sh
+          cd "$GITHUB_WORKSPACE"
+          bash .github/scripts/verify_qt_ios_simulator_arm64.sh
+
+      - name: Link QZ with archived SDK on the fresh runner
+        run: |
+          mkdir -p ios-test
+          QZ_IOS_SIMULATOR_ARCH=arm64 bash .github/scripts/build_ios_simulator.sh ios-test/xcodebuild.log
+
+      - name: Upload validation logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qt-ios-simulator-arm64-sdk-validation
+          path: ios-test/
+          if-no-files-found: ignore
