@@ -39,6 +39,49 @@
     </message>
 </context>
 <context>
+    <name>ConsoleTypeHint</name>
+    <message>
+        <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
+        <translation>يُفيد %1 بأنه دراجة أو جهاز بيضاوي، وليس جهاز مشي. أيّهما هو؟</translation>
+    </message>
+    <message>
+        <source>%1 says it is a bike, not a treadmill.</source>
+        <translation>يُفيد %1 بأنه دراجة، وليس جهاز مشي.</translation>
+    </message>
+    <message>
+        <source>No data with Bike? Then try Toorx FTMS Bike.</source>
+        <translation>لا توجد بيانات مع «دراجة»؟ جرّب إذن Toorx FTMS Bike.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike, then Toorx FTMS Bike.</source>
+        <translation>جرّب JLL IC400 Bike، ثم Toorx FTMS Bike.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike.</source>
+        <translation>جرّب JLL IC400 Bike.</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>دراجة</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>جهاز بيضاوي</translation>
+    </message>
+    <message>
+        <source>Open settings</source>
+        <translation>فتح الإعدادات</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>ليس الآن</translation>
+    </message>
+    <message>
+        <source>Don&apos;t ask again</source>
+        <translation>لا تسأل مرة أخرى</translation>
+    </message>
+</context>
+<context>
     <name>Credits</name>
     <message>
         <source>Credits</source>
@@ -7541,6 +7584,14 @@ Please enter it below:</source>
     <message>
         <source>Android Only: height of the floating window in dp (density-independent pixels). Default is 210.</source>
         <translation>Android فقط: ارتفاع النافذة العائمة بوحدة dp (بكسل مستقل عن الكثافة). الافتراضي: 210.</translation>
+    </message>
+    <message>
+        <source>Android Live Update Metric (treadmill):</source>
+        <translation>مقياس Live Update للمشاية (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 والإصدارات الأحدث: على المشاية يُعرض هذا المقياس في شريحة شريط الحالة بدلاً من «مقياس Live Update (Android)». الافتراضي: المسافة الإجمالية.</translation>
     </message>
     <message>
         <source>Strava Treadmill Tag</source>

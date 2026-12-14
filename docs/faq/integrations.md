@@ -210,7 +210,9 @@ If QZ on an iPhone connects to the physical trainer but ROUVY on macOS does not 
 
 This workaround was confirmed with a **Saris H3**, QZ **2.21.6** on iPhone, and ROUVY **4.8.4.253** on a MacBook Air. After Mac Bluetooth was turned off and ROUVY refreshed, the virtual trainer appeared and connected; both a hill climb and a flat ride worked, including virtual shifting and resistance changes through QZ. No trainer-driver change or newer QZ build was required.
 
-The exact reason for the discovery failure is unconfirmed; successful Bonjour discovery or a TCP test on port 36866 does not by itself prove that ROUVY has paired with QZ. If the workaround fails, see [DIRCON/Wi-Fi diagnostic intake](../support-diagnostics/virtual-device-settings.md). You can re-enable Mac Bluetooth after the ride; discovery with Bluetooth restored was not tested in this case.
+The exact reason for the discovery failure is unconfirmed; successful Bonjour discovery or a TCP test on port 36866 does not by itself prove that ROUVY has paired with QZ.
+
+**iPad receiving ROUVY:** A ProForm owner also confirmed successful pairing with QZ on an iPhone using **Rouvy Options > Rouvy Compatibility**, **Enable Virtual Device** and **Wahoo direct connect** enabled, with **Virtual Device Bluetooth** and **MyWhoosh Compatibility** disabled. Keep the existing working physical-bike connection unchanged. Temporarily turn Bluetooth off on the receiving iPad (not the iPhone), leave Wi-Fi enabled, restart ROUVY and pair the ELITE AVANTI Wi-Fi device as both Smart Trainer and Power. There is no separate Virtual Device Elite switch; ELITE AVANTI is the advertised compatibility name. Re-enable iPad Bluetooth after testing; continued operation with it restored was not independently confirmed. If the workaround fails, see [DIRCON/Wi-Fi diagnostic intake](../support-diagnostics/virtual-device-settings.md). You can re-enable Mac Bluetooth after the ride; discovery with Bluetooth restored was not tested in this case.
 
 ## ROUVY sees QZ's Wahoo KICKR virtual trainer but never finishes connecting. What should I check?
 
@@ -451,6 +453,8 @@ For completed workouts, QZ can upload the activity directly to Garmin Connect; n
 
 1. In **QZ Settings > Garmin Options**, enable **Enable Garmin Upload**, enter your Garmin Connect credentials and save them.
 2. Press **Test Garmin Login** and complete any authentication or verification prompt.
+
+**Two-factor authentication (MFA):** QZ supports Garmin's security-code prompt; you do not need to disable two-factor authentication. If Garmin requests a code, enter the code delivered by Garmin in QZ's prompt, which may appear automatically during startup. If login fails before the code prompt or Garmin requests a password change, first verify your login and complete any required account recovery directly at Garmin Connect in a browser. Enter the current credentials in QZ, save them and restart QZ. An Android user on QZ 2.20.29 confirmed successful authentication after these steps, including receiving and entering the emailed code. The completed-activity upload had not yet been tested. A settings-saved message alone does not establish successful authentication. Do not repeatedly retry if Garmin issues security warnings, and never send your password or security code to support.
 3. If you only want completed activity uploads, **Garmin Bluetooth Sensor**, **Ant+ Bike Over Garmin Watch** and **Enable Companion App** are not required. These settings serve different live-sensor or companion workflows.
 4. Restart QZ, record a short session and press Stop in QZ. Check the completed activity in Garmin Connect.
 

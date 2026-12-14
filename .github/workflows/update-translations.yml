@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/update-translations.yml'
       - 'scripts/update-translations.sh'
+      - 'scripts/test-translation-updater.py'
       - 'scripts/check-translation-placeholders.py'
       - 'src/translations/*.ts'
       - 'src/devices/trixterxdreambike/qserialdatasource.cpp'
@@ -28,6 +29,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y qtbase5-dev qttools5-dev-tools
 
+
+      - name: Test cross-context translation extraction
+        run: python3 scripts/test-translation-updater.py
 
       - name: Update translation files
         run: |

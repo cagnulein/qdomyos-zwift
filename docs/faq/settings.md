@@ -6,7 +6,9 @@ Open **Workout History**, swipe the workout row **from right to left**, and conf
 
 ## How can I transfer QZ settings to a new phone?
 
-On the old phone, open **QZ Settings** and use the **down-arrow** button to save a configuration file. Copy the resulting `.qzs` file to the new phone before uninstalling QZ. Open **QZ Settings** there and use the **up-arrow** button to load the copied file, then restart QZ.
+On the old phone, open **QZ Settings** and use **Save Settings** (the down-arrow in the classic interface or floppy-disk icon in the newer interface). Copy the resulting `.qzs` file to the new phone before uninstalling QZ. Open **QZ Settings** there and use the **up-arrow** button to load the copied file, then restart QZ.
+
+**Android backup before reinstalling:** QZ automatically saves the timestamped `settings_*.qzs` file in its settings subdirectory. On recent Android versions, open the file manager and navigate through **Internal storage > Documents > QZ > settings**. On older builds or with a different storage configuration, also check the QZ folder at the root of internal storage or search for `.qzs`. On Samsung devices, use the actual internal-storage directory tree rather than only the file manager's categorized Documents view. Copy the saved configuration and any history/profile files you need to a separate folder such as Download/QZ, verify the copies, and only then uninstall the app. A Samsung user on Android 17 confirmed locating and copying the backup using this path; the subsequent import was not yet confirmed.
 
 This transfers configuration, not the entire workout history or all separate profile files. Check the restored options and sign in to external services again if needed. The save/load flow is verified in current QZ code; the support user had not yet confirmed completing the transfer.
 
@@ -53,3 +55,11 @@ The **Start/Pause** button instead pauses or resumes an ongoing session. Pressin
 Uploading the saved activity depends on the configured services. For Strava, you can choose Always, Request or Disabled as described in the [Strava upload FAQ](integrations.md#can-i-choose-whether-qz-uploads-each-workout-to-strava-or-let-zwift-upload-the-ride-instead).
 
 These session and save behaviors are verified in the current QZ code. Stopping QZ's recording is not a guarantee that every connected treadmill will physically stop; use its own stop control if needed.
+
+## Can I change QZ's text size independently of my phone's text size?
+
+Yes, on builds with the new text-scaling controls. Open **Settings > General UI Options**. On a device that supports system text scaling, **Use System Text Size** is enabled by default and follows the operating system text size up to 150%.
+
+To choose a separate size for QZ, turn **Use System Text Size** off, then set **Text size** to a value between 80% and 170% and confirm the change. Start at 100% if labels or switches do not fit comfortably on the screen. If the setting is missing, check whether your installed build includes the newer UI text-scaling controls.
+
+The options and supported range are verified in the current settings UI. This is a general configuration feature, not a confirmed workaround for every layout or accessibility issue.

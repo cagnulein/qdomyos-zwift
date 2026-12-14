@@ -55,12 +55,13 @@
 
 - Confirm the exact test build includes the intended power-match behavior, restart QZ with the external power sensor selected, and repeat a short controlled ERG interval.
 - Send the QZ debug log and identify whether any separate trainer Bluetooth disconnects occurred.
-- If power still diverges, compare the external meter reading, trainer-reported power, and ERG target at the same timestamps.
+- If power still diverges, compare the external meter reading, trainer-reported power, and ERG target at the same timestamps. For stability comparisons, record the correction/filter limits and averaging window; separate steady intervals from target transitions and recovery periods. With existing workout data, compare mean absolute target error, proportion within a stated watt tolerance and fraction of samples at the correction limit using the same sample definition across runs. Ask whether physical resistance hunts or feels stable. A receiving-app FIT from the same session supplements the debug log.
 
 ### Why it matters
 
 - An external meter paired only to ROUVY or another receiving app does not establish that QZ can use its data for power matching.
 - A reviewed test log showed **Power Sensor Name = Disabled**, meaning the intended correction path was not active; Bluetooth disconnects were a separate issue.
+- A later external-power compensation comparison showed similar steady-target error during endurance and higher-power intervals, and the rider reported less hunting during the endurance session. Short rapid transitions remained a separate validation question; steady-state accuracy alone does not establish response time.
 
 ## Bike tiles work with one external sensor but disappear when a second sensor is configured
 
@@ -94,12 +95,15 @@
 ### If still unclear
 
 - Re-pair the intended QZ virtual trainer and repeat a short steady-pedaling-to-stop test without changing cadence gains or physical-device settings.
+- For delayed rather than missing readings on an embedded console, compare a timed cadence change at the physical console, QZ's live tiles and the receiving watch. Record native workout state, QZ elapsed time and whether resistance and incline work independently. If foreground and background tests show the same delay, do not attribute it solely to app suspension.
 - If another compatible receiving app is already available, compare it in a separate session using the same QZ build, virtual profile and host. Record whether cadence works there and returns to zero on stopping. Note any difference in receiving-device platform; do not assume the comparison isolates the app alone.
 - Provide a QZ debug log spanning the same steady-to-idle sequence. If support needs protocol-level evidence, compare outgoing cadence/crank revolution counts and event timestamps, not only the incoming cadence tile.
+- For a Garmin watch paired to QZ as a Cycling Power sensor, verify the Garmin Bluetooth and Bike Power Sensor options where applicable. If power works but cadence does not, disconnect the watch from that sensor temporarily and use a separate BLE scanner to subscribe to Cycling Power Measurement (`0x2A63`, service `0x1818`). Capture the measurement flags, crank revolution count and event time at two comfortable cadences and at rest; include Cycling Power Feature (`0x2A65`) if available. Disconnect the scanner before restoring the watch pairing.
 
 ### Why it matters
 
 - Correct QZ cadence does not establish that the outgoing revolution counters and event timing are valid or that the receiving app interprets them correctly.
+- In a reviewed Peloton-console test, Garmin power was restored after enabling its Bluetooth option, but cadence remained missing and a scanner capture appeared to show zero crank data. The next useful evidence was the exact console build and live QZ cadence in a matching debug log, rather than changing more pairing settings. The root cause remained open. A subsequent matching log still showed zero crank counters despite changing cadence, while a replay/integration test of the intended revision generated valid counters. Verify the exact APK filename, artifact/release and revision rather than relying on a shared version name before treating the discrepancy as a runtime defect.
 - In a confirmed comparison, QZ showed correct cadence, one receiving app showed intermittent or missing cadence, and another displayed it correctly. This narrows the issue to the downstream interoperability path without proving which implementation is responsible.
 
 ## A running footpod connects but does not deliver cadence notifications

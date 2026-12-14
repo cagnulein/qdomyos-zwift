@@ -200,11 +200,12 @@
 - With the treadmill unoccupied, at the lowest safe speed and with the physical Stop and safety key accessible, use a short reproducible workout. Stop physically if movement is unexpected. Include a debug log covering the preceding row, failing row and next row; include the original workout file and final FIT if the recording or automatic summary is also affected.
 - Compare command issuance, FTMS acknowledgment, measured target confirmation, subsequent telemetry, and physical response. Record whether a target is held or only reported briefly, whether the next row supersedes an unconfirmed target, and whether a dependent speed/incline command was withheld.
 - Report whether the symptom occurs when increasing or decreasing speed, or during negative-to-positive incline changes. For test builds that intentionally sequence commands, measure the delay between the confirmed first target and the next command; do not assume the same sequence or timeout applies to all treadmills.
+- If targets fail only after Pause/Resume, compare a short identical workout on the last known working revision and candidate revision: same nonzero incline, programmed speed and pause duration. Before pausing, verify that both physical targets actually settle and hold; if not, report the pre-Pause failure separately. Record the initial restart speed/incline, acknowledgment, sustained telemetry, QZ session state and whether the dependent speed write occurs. If the belt starts but QZ remains or becomes paused, preserve the first zero/nonzero speed notifications and the state transitions around the single Resume press. Keep manual controls untouched unless needed to stop safely.
 
 ### Why it matters
 
 - A successful FTMS acknowledgment or a transient target reading does not establish that the actuator reached and maintained the target. An unconfirmed first command can also delay a dependent second command.
-- A reviewed FIT3000 test reproduced an acknowledged incline target that reverted to its previous reading and prevented the next speed command; a subsequent test build completed the rows. The comparison distinguished row scheduling and target confirmation from the workout definition. Later changes to command ordering still required separate validation.
+- A reviewed FIT3000 test reproduced an acknowledged incline target that reverted to its previous reading and prevented the next speed command; a subsequent test build completed the rows. The comparison distinguished row scheduling and target confirmation from the workout definition. A later refactored build completed normal transitions and Stop but did not restore a nonzero incline after Resume despite an acknowledgment, so the subsequent speed write was withheld. An additional retry did not resolve the reported symptom. A follow-up on the earlier build reproduced the same acknowledged incline followed by a return to zero, so the symptom was not exclusive to the refactor. One other test had not settled at its programmed targets before pausing; a later test reached both targets but required another Start to restore the QZ session. Distinguish pre-Pause target application, physical belt restart, QZ session state and sustained incline restoration rather than treating them as one defect.
 - See [FTMS physical response intake](treadmill-controls.md#ftms-command-succeeds-but-only-speed-or-incline-responds-physically) for manual control comparisons; do not bypass target confirmation or safety controls to reproduce a fault.
 
 ## Telemetry resumes after a treadmill reconnect, but programmed speed and incline stop changing
@@ -225,3 +226,20 @@
 
 - Service rediscovery and resumed telemetry do not establish that the control initialization state has recovered. Pause/Resume/Stop may use different command paths from scheduled targets.
 - In a reviewed FIT3000 test, telemetry and program progression resumed after a BLE drop, but scheduled target writes did not; repeated controller errors and missing initialization were diagnostic clues. The Horizon driver has separate initialization flags and a virtual-device initialization condition. A model-specific correction was proposed. A subsequent uninterrupted long workout confirmed scheduled targets, nonzero incline/speed restoration after Resume, and normal Stop, but did not exercise successful link recovery. In a separate Bluetooth-off observation, the treadmill never reconnected and subsequent writes failed. Keep disconnect detection/recovery separate from post-rediscovery initialization and normal program sequencing.
+
+## A distance-based treadmill workout executes correctly but its preview graph is wrong
+
+### Provide first
+
+- QZ platform/build and the original anonymized XML workout. Identify the affected rows, their time or distance targets, target speed and incline, and any repeated blocks.
+- Provide screenshots of the same workout in the editor and the pre-start preview. State whether the physical workout actually follows the programmed intervals, or whether the problem is only graphical.
+
+### If still unclear
+
+- Compare a minimal workout containing both distance-based and timed rows, without connecting a treadmill. Check whether each row appears in both graphs with the expected speed and a preview duration consistent with its distance and target speed.
+- Request a debug log of physical control only if execution is also incorrect. Preserve the original workout rather than converting its distance rows to fixed times just to repair a preview.
+
+### Why it matters
+
+- Preview rendering and workout execution are separate paths. Distance-based rows need a duration estimate for a time-axis graph even when their execution is correctly governed by distance.
+- A reviewed XML workout with distance-based running intervals and timed recoveries appeared nearly flat in the preview but executed as intended. A preview-specific correction was proposed; this did not establish a treadmill control fault.

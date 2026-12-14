@@ -73,6 +73,7 @@ public:
     DEFINE_DEVICE(FTMSBikeIConsole, "FTMS Bike IConsole");
     DEFINE_DEVICE(FTMSBikeHammerRacerS, "FTMS Bike Hammer Racer S");
     DEFINE_DEVICE(FTMSBikeHS5000L, "FTMS Bike HS-5000L");
+    DEFINE_DEVICE(FTMSBikePooboo, "FTMS Bike Pooboo");
     DEFINE_DEVICE(FTMSBike, "FTMS Bike");
     DEFINE_DEVICE(FTMSBike2, "FTMS Bike 2");
     DEFINE_DEVICE(FTMSBike3, "FTMS Bike 3");
@@ -95,6 +96,7 @@ public:
     DEFINE_DEVICE(FitShowSW, "FitShow SW");
     DEFINE_DEVICE(FlywheelBike, "Flywheel Bike");
     DEFINE_DEVICE(FlywheelLifeFitnessIC8, "Flywheel Life Fitness IC8");
+    DEFINE_DEVICE(FlywheelTomahawkIC7, "Flywheel Tomahawk IC7");
     DEFINE_DEVICE(FocusTreadmill, "Focus Treadmill");
     DEFINE_DEVICE(HorizonGR7Bike, "Horizon GR7 Bike");
     DEFINE_DEVICE(HorizonTreadmill_AdidasFTMS, "Horizon Treadmill (Adidas FTMS)");
@@ -181,6 +183,10 @@ public:
     DEFINE_DEVICE(TrxAppGateUSBElliptical, "TrxAppGateUSB Elliptical");
     DEFINE_DEVICE(UltrasportBike, "Ultrasport Bike");
     DEFINE_DEVICE(XcxBike, "XCX Bike");
+    DEFINE_DEVICE(VolavaBike, "Volava Bike");
+    DEFINE_DEVICE(VolavaFTMSBike, "Volava FTMS Bike");
+    DEFINE_DEVICE(BodytoneActiveBike, "Bodytone Active Bike");
+    DEFINE_DEVICE(BodyBikeSmartPlus, "BODY BIKE Smart+");
     DEFINE_DEVICE(WahooKickrSnapBike_KICKRCORE, "Wahoo KICKR CORE");
     DEFINE_DEVICE(WahooKickrSarisTrainer, "Wahoo Kickr Saris Trainer");
     DEFINE_DEVICE(WahooKickrSnapBike, "Wahoo Kickr Snap Bike");
