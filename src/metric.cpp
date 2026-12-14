@@ -149,6 +149,16 @@ void metric::clear(bool accumulator) {
 #endif
 }
 
+void metric::resetInstantaneousForRecovery() {
+    m_value = m_offset;
+    m_last3.clear();
+    m_last5.clear();
+    m_last20.clear();
+    m_rateAtSec = 0;
+    m_lastChanged = QDateTime::currentDateTimeUtc();
+    m_valueChanged = m_lastChanged;
+}
+
 double metric::valueRaw() {
     double v = m_value;
     if (m_type != METRIC_WATT && m_type != METRIC_SPEED)

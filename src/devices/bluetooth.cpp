@@ -260,6 +260,11 @@ bluetooth::bluetooth(bool logs, const QString &deviceName, bool noWriteResistanc
             if (adapter.isValid() && adapter.callMethod<jint>("getState") == 12) // BluetoothAdapter.STATE_ON
                 bluetoothSwitchedOn();
         });
+        // Monitor the adapter even after a bike has connected. The discovery-only poll above stops then.
+        bluetoothRecoveryPoll.setInterval(1000);
+        connect(&bluetoothRecoveryPoll, &QTimer::timeout, this, &bluetooth::pollBluetoothAdapterRecovery);
+        pollBluetoothAdapterRecovery();
+        bluetoothRecoveryPoll.start();
 #endif
         // Safety net: on some platforms (e.g. Android containers/emulators without a functional
         // Bluetooth adapter, such as Waydroid) the discovery agent's finished()/timeout signal never
@@ -290,7 +295,56 @@ bluetooth::~bluetooth() {
     }*/
 }
 
-void bluetooth::signalBluetoothDeviceConnected(bluetoothdevice *b) { emit this->bluetoothDeviceConnected(b); }
+void bluetooth::signalBluetoothDeviceConnected(bluetoothdevice *b) {
+#ifdef Q_OS_ANDROID
+    if (bluetoothWorkoutRecovery && b == device()) {
+        auto restore = std::move(bluetoothWorkoutRecovery);
+        bluetoothWorkoutRecovery = {};
+        if (b && b->deviceType() == BIKE && b->bluetoothDevice.isValid() &&
+            SAME_BLUETOOTH_DEVICE(b->bluetoothDevice, bluetoothRecoveryDevice)) {
+            restore(*b);
+            debug(QStringLiteral("Android Bluetooth recovery: restored workout statistics"));
+        } else {
+            debug(QStringLiteral("Android Bluetooth recovery: different device, discarding saved statistics"));
+        }
+    }
+#endif
+    emit this->bluetoothDeviceConnected(b);
+}
+
+#ifdef Q_OS_ANDROID
+void bluetooth::pollBluetoothAdapterRecovery() {
+    const jlong packed = QAndroidJniObject::callStaticMethod<jlong>(
+        "org/cagnulen/qdomyoszwift/CustomQtActivity", "bluetoothRecoveryStatus", "()J");
+    if (packed < 0)
+        return;
+
+    const int state = int(quint32(packed));
+    const quint32 generation = quint32(quint64(packed) >> 32);
+    if (!bluetoothRecovery.observe(state, generation))
+        return;
+
+    // Do not tear down Wi-Fi/USB trainers or start a treadmill again after an adapter outage.
+    // First validate this recovery path with BLE bikes, the reported failure.
+    bluetoothdevice *current = device();
+    if (!current || current->deviceType() != BIKE || !current->hasBleController() ||
+        !current->bluetoothDevice.isValid() || current->bluetoothDevice.address().isNull() ||
+        onlyDiscover || QSettings().value(QZSettings::bluetooth_no_reconnection,
+                                          QZSettings::default_bluetooth_no_reconnection).toBool()) {
+        return;
+    }
+
+    debug(QStringLiteral("Android Bluetooth recovery: adapter ON after outage, rebuilding GATT connections"));
+    bluetoothRecoveryDevice = current->bluetoothDevice;
+    bluetoothWorkoutRecovery = current->captureBluetoothWorkoutState();
+    // The existing restart path destroys the stale trainer, accessory and virtual-device GATT
+    // objects. Reusing the old Qt controller after a system Bluetooth crash is not reliable.
+    stopDiscovery();
+    discoveryFinishedHandled = false;
+    forceHeartBeltOffForTimeout = false;
+    restart();
+}
+#endif
 
 void bluetooth::onHomeformReady() {
     homeformLoaded = true;

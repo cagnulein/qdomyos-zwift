@@ -45,6 +45,8 @@ class metric {
     double lapMax();
     void clearLap(bool accumulator);
     void clear(bool accumulator);
+    // Discard stale instantaneous and short-window readings, retaining workout/lap statistics.
+    void resetInstantaneousForRecovery();
     void operator=(double);
     void operator+=(double);
     void setPaused(bool p);
