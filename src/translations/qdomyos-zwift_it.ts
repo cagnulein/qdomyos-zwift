@@ -39,6 +39,49 @@
     </message>
 </context>
 <context>
+    <name>ConsoleTypeHint</name>
+    <message>
+        <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
+        <translation>%1 indica di essere una bici o un&apos;ellittica, non un tapis roulant. Quale delle due?</translation>
+    </message>
+    <message>
+        <source>%1 says it is a bike, not a treadmill.</source>
+        <translation>%1 indica di essere una bici, non un tapis roulant.</translation>
+    </message>
+    <message>
+        <source>No data with Bike? Then try Toorx FTMS Bike.</source>
+        <translation>Nessun dato con Bici? Prova allora Toorx FTMS Bicicletta.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike, then Toorx FTMS Bike.</source>
+        <translation>Prova JLL IC400 Bike, poi Toorx FTMS Bicicletta.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike.</source>
+        <translation>Prova JLL IC400 Bike.</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Bici</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Ellittica</translation>
+    </message>
+    <message>
+        <source>Open settings</source>
+        <translation>Apri impostazioni</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>Non ora</translation>
+    </message>
+    <message>
+        <source>Don&apos;t ask again</source>
+        <translation>Non chiedere più</translation>
+    </message>
+</context>
+<context>
     <name>Credits</name>
     <message>
         <source>Credits</source>
@@ -8582,6 +8625,14 @@ NOTE IMPORTANTI:
         <translation>Solo Android: altezza della finestra flottante in dp (pixel indipendenti dalla densità). Il predefinito è 210.</translation>
     </message>
     <message>
+        <source>Android Live Update Metric (treadmill):</source>
+        <translation>Metrica Live Update per tapis roulant (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 e successivi: su un tapis roulant il chip nella barra di stato mostra questa metrica invece di «Metrica Live Update (Android)». Predefinito: distanza.</translation>
+    </message>
+    <message>
         <source>Inclination Delay:</source>
         <translation>Inclinazione Ritardo:</translation>
     </message>
@@ -9142,8 +9193,20 @@ Predefinito: A = -0.96, B = 1.33</translation>
         <translation>Dispositivo Falso</translation>
     </message>
     <message>
+        <source>Fake Device (Bike)</source>
+        <translation>Dispositivo Falso (bici)</translation>
+    </message>
+    <message>
         <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>Simula la connessione di QZ a una bici. Quando questa opzione è attiva, QZ calcolerà le KCal in base alla frequenza cardiaca. Esempi di quando utilizzare questa impostazione: ○ Per acquisire i dati delle lezioni Peloton per le classi senza attrezzatura connessa (ad esempio, un allenamento di forza o yoga). ○ Per disporre le piastrelle sulla dashboard di QZ senza connettersi all&apos;attrezzatura. ○ Per utilizzare l&apos;app QZ Apple Watch senza connettersi all&apos;attrezzatura.</translation>
+    </message>
+    <message>
+        <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>Per pedalare, attiva il riquadro Potenza target in Opzioni riquadri e premi + sul riquadro T.Potenza(W) nella schermata principale.</translation>
+    </message>
+    <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>Se l&apos;allenamento è in pausa o fermo, premi prima Inizia.</translation>
     </message>
     <message>
         <source>Fake Treadmill</source>
@@ -9152,6 +9215,10 @@ Predefinito: A = -0.96, B = 1.33</translation>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a treadmill.</source>
         <translation>Uguale a Fake Device ma invece di simulare una bici simula un tapis roulant.</translation>
+    </message>
+    <message>
+        <source>To move, press + on the Speed tile on the main screen.</source>
+        <translation>Per muoverti, premi + sul riquadro Velocità nella schermata principale.</translation>
     </message>
     <message>
         <source>Use Apple Watch Cadence for Fake Treadmill Speed</source>
@@ -9170,12 +9237,20 @@ Predefinito: A = -0.96, B = 1.33</translation>
         <translation>Uguale a Fake Device ma invece di simulare una bici simula un&apos;ellittica.</translation>
     </message>
     <message>
+        <source>It does not move by itself.</source>
+        <translation>Non si muove da solo.</translation>
+    </message>
+    <message>
         <source>Fake Rower</source>
         <translation>Rematore Falso</translation>
     </message>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a rower.</source>
         <translation>Uguale a Fake Device ma invece di simulare una bici simula un vogatore.</translation>
+    </message>
+    <message>
+        <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>Per remare, attiva il riquadro Potenza target in Opzioni riquadri e premi + sul riquadro T.Potenza(W) nella schermata principale.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>

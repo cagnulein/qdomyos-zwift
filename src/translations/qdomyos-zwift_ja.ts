@@ -39,6 +39,49 @@
     </message>
 </context>
 <context>
+    <name>ConsoleTypeHint</name>
+    <message>
+        <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
+        <translation>%1 はトレッドミルではなく、自転車またはエリプティカルだと応答しています。どちらですか？</translation>
+    </message>
+    <message>
+        <source>%1 says it is a bike, not a treadmill.</source>
+        <translation>%1 はトレッドミルではなく、自転車だと応答しています。</translation>
+    </message>
+    <message>
+        <source>No data with Bike? Then try Toorx FTMS Bike.</source>
+        <translation>「自転車」でデータが出ない場合は、Toorx FTMS バイクを試してください。</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike, then Toorx FTMS Bike.</source>
+        <translation>JLL IC400 Bike を試し、次に Toorx FTMS バイクを試してください。</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike.</source>
+        <translation>JLL IC400 Bike を試してください。</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>自転車</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>エリプティカル</translation>
+    </message>
+    <message>
+        <source>Open settings</source>
+        <translation>設定を開く</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>後で</translation>
+    </message>
+    <message>
+        <source>Don&apos;t ask again</source>
+        <translation>今後表示しない</translation>
+    </message>
+</context>
+<context>
     <name>Credits</name>
     <message>
         <source>Credits</source>
@@ -7014,6 +7057,14 @@ QZ がこの値を変更することを許可しますか？
         <translation>Androidのみ：フローティングウィンドウの高さをdp（密度非依存ピクセル）で設定します。デフォルトは210です。</translation>
     </message>
     <message>
+        <source>Android Live Update Metric (treadmill):</source>
+        <translation>トレッドミルの Live Update の指標 (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 以降: トレッドミルでは、ステータスバーのチップに「Live Update の指標 (Android)」の代わりにこの指標を表示します。既定値は総走行距離です。</translation>
+    </message>
+    <message>
         <source>Minimum speed for Peloton walking sessions. Set to 0 to disable. Applied to all speed targets in walking workouts.</source>
         <translation>Pelotonウォーキングセッションの最低速度です。0に設定すると無効になります。ウォーキングワークアウトのすべての目標速度に適用されます。</translation>
     </message>
@@ -9178,8 +9229,20 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
         <translation>仮想デバイス（バイク）のシミュレート</translation>
     </message>
     <message>
+        <source>Fake Device (Bike)</source>
+        <translation>仮想デバイス（バイク）のシミュレート</translation>
+    </message>
+    <message>
         <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>QZが自転車に接続されている状態をシミュレートします。これをオンにすると、QZは心拍数に基づいてKCalを計算します。この設定を使用する例：○ 機器を使わないPelotonクラスのデータを取得する場合（例：筋力またはヨガのワークアウト）。○ 機器に接続せずにQZダッシュボードのタイルを配置する場合。○ 機器に接続せずにQZ Apple Watchアプリを使用する場合。</translation>
+    </message>
+    <message>
+        <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>走行するには、画面タイル表示設定で「目標パワー（W）」タイルをオンにし、メイン画面の「目標パワー(W)」タイルの + を押してください。</translation>
+    </message>
+    <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>トレーニングが一時停止中または停止中の場合は、先に「スタート」を押してください。</translation>
     </message>
     <message>
         <source>Fake Treadmill</source>
@@ -9188,6 +9251,10 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a treadmill.</source>
         <translation>上記の仮想デバイス設定と同様ですが&#x3000;バイクの代わりにトレッドミルが接続されている状態をシミュレートします</translation>
+    </message>
+    <message>
+        <source>To move, press + on the Speed tile on the main screen.</source>
+        <translation>動かすには、メイン画面の「速度」タイルの + を押してください。</translation>
     </message>
     <message>
         <source>Use Apple Watch Cadence for Fake Treadmill Speed</source>
@@ -9206,12 +9273,20 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
         <translation>上記の仮想デバイス設定と同様ですが&#x3000;バイクの代わりにエリプティカルが接続されている状態をシミュレートします</translation>
     </message>
     <message>
+        <source>It does not move by itself.</source>
+        <translation>自動では動きません。</translation>
+    </message>
+    <message>
         <source>Fake Rower</source>
         <translation>仮想ローイングマシンのシミュレート</translation>
     </message>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a rower.</source>
         <translation>上記の仮想デバイス設定と同様ですが&#x3000;バイクの代わりにローイングマシンが接続されている状態をシミュレートします</translation>
+    </message>
+    <message>
+        <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>漕ぐには、画面タイル表示設定で「目標パワー（W）」タイルをオンにし、メイン画面の「目標パワー(W)」タイルの + を押してください。</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>

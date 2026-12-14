@@ -64,6 +64,12 @@ if [[ "$(uname -m)" != "$expected_arch" ]]; then
   exit 1
 fi
 
+if [[ "${QZ_TEST_QT_SDK_BACKENDS:-0}" == 1 ]]; then
+  codesign --verify --deep --strict --verbose=2 "$app" > "$evidence_dir/app-signature.log" 2>&1
+  "$app/Contents/MacOS/qt-sdk-probe" "$app/Contents/PlugIns" > "$evidence_dir/qt-backends.log" 2>&1
+  grep -Fq 'QZ_QT_BACKENDS_OK' "$evidence_dir/qt-backends.log"
+fi
+
 # This exercises QApplication and dynamically deployed Qt frameworks.
 "$binary" -smoke-test > "$evidence_dir/qt-smoke.log" 2>&1
 grep -Fq 'SMOKE_OK' "$evidence_dir/qt-smoke.log"

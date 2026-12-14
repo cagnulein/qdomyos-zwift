@@ -103,3 +103,12 @@ On an Android setup with QZ already receiving live watts and cadence, keep the p
 If available in your installed build, check **Settings > Heart Rate Options > Heart Rate service outside FTMS**. In a confirmed OnePlus Nord 2T / Domyos support case, the virtual trainer became visible after a separate Bluetooth scan, but MyWhoosh still showed no data. The rider then enabled this heart-rate-service option and confirmed that MyWhoosh worked apart from heart rate. This sequence does not isolate a universal cause; the option's availability and behavior vary by platform and build. Current QZ help text also notes Android-version restrictions on this setting.
 
 When heart rate is the only missing metric, try pairing the physical heart-rate sensor directly to MyWhoosh rather than relying on the same virtual trainer connection for both power and heart rate. That separate pairing was suggested but not yet confirmed in this case.
+
+## MyWhoosh receives cadence but no power when QZ advertises ELITE AVANTI. Should I use the ROUVY compatibility mode?
+
+If you use both training apps at different times, test each app separately with its corresponding compatibility settings. First close both receiving apps and verify that QZ itself receives live power and cadence from the trainer.
+
+- For MyWhoosh over Bluetooth, disable **Rouvy Compatibility**, enable **MyWhoosh Compatibility**, **Enable Virtual Device** and **Virtual Device Bluetooth**, then restart QZ and pair its virtual trainer as power, cadence and controllable.
+- For ROUVY over Wi-Fi, re-enable **Rouvy Compatibility** and **Wahoo direct connect**, restart QZ, and pair ELITE AVANTI (Wi-Fi) as both Smart Trainer and Power. Both devices must be on the same local network. See the [ROUVY connection guidance](integrations.md#rouvy-on-mac-cannot-discover-qzs-elite-avanti-wi-fi-trainer-what-should-i-try).
+
+A first-generation Kinetic Rock and Roll Smart owner using QZ on a Galaxy S9+ and the training apps on an iPhone reported success after these instructions, but did not identify which change was decisive or explicitly confirm both apps independently. The same instructions also addressed a long Bluetooth device name; see the [legacy FAQ](../qz_faq_public.md) for that separate Android advertising issue.

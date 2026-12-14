@@ -39,6 +39,49 @@
     </message>
 </context>
 <context>
+    <name>ConsoleTypeHint</name>
+    <message>
+        <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
+        <translation>%1 meldt een fiets of crosstrainer te zijn, geen loopband. Welke is het?</translation>
+    </message>
+    <message>
+        <source>%1 says it is a bike, not a treadmill.</source>
+        <translation>%1 meldt een fiets te zijn, geen loopband.</translation>
+    </message>
+    <message>
+        <source>No data with Bike? Then try Toorx FTMS Bike.</source>
+        <translation>Geen gegevens met Fiets? Probeer dan Toorx FTMS-fiets.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike, then Toorx FTMS Bike.</source>
+        <translation>Probeer JLL IC400 Bike, daarna Toorx FTMS-fiets.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike.</source>
+        <translation>Probeer JLL IC400 Bike.</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Fiets</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Crosstrainer</translation>
+    </message>
+    <message>
+        <source>Open settings</source>
+        <translation>Instellingen openen</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>Niet nu</translation>
+    </message>
+    <message>
+        <source>Don&apos;t ask again</source>
+        <translation>Niet meer vragen</translation>
+    </message>
+</context>
+<context>
     <name>Credits</name>
     <message>
         <source>Credits</source>
@@ -7817,6 +7860,14 @@ Voer de code hieronder in:</translation>
         <translation>Alleen Android: hoogte van het zwevende venster in dp (dichtheidsonafhankelijke pixels). Standaard: 210.</translation>
     </message>
     <message>
+        <source>Android Live Update Metric (treadmill):</source>
+        <translation>Live Update-meetwaarde voor loopband (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 en nieuwer: op een loopband toont de chip in de statusbalk deze meetwaarde in plaats van “Live Update-meetwaarde (Android)”. Standaard is totale afstand.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation>Strava-label loopband</translation>
     </message>
@@ -8561,8 +8612,20 @@ Standaard: A = -0.96, B = 1.33</translation>
         <translation>Gesimuleerd apparaat</translation>
     </message>
     <message>
+        <source>Fake Device (Bike)</source>
+        <translation>Gesimuleerd apparaat (fiets)</translation>
+    </message>
+    <message>
         <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>Simuleert een verbinding van QZ met een fiets. Als dit aanstaat, berekent QZ de kcal op basis van je hartslag. Gebruik deze instelling bijvoorbeeld: ○ Om gegevens vast te leggen van Peloton-lessen zonder verbonden apparatuur (bijvoorbeeld een kracht- of yogatraining). ○ Om tegels op het QZ-dashboard te ordenen zonder je apparatuur te verbinden. ○ Om de QZ-app voor Apple Watch te gebruiken zonder je apparatuur te verbinden.</translation>
+    </message>
+    <message>
+        <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>Om te fietsen zet je de tegel ‘Doelvermogen’ aan in Tegelopties en druk je op + op de tegel ‘Doelvermogen (W)’ op het hoofdscherm.</translation>
+    </message>
+    <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>Staat de training op pauze of gestopt, druk dan eerst op ‘Start’.</translation>
     </message>
     <message>
         <source>Fake Treadmill</source>
@@ -8571,6 +8634,10 @@ Standaard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a treadmill.</source>
         <translation>Net als ‘Gesimuleerd apparaat’, maar simuleert een loopband in plaats van een fiets.</translation>
+    </message>
+    <message>
+        <source>To move, press + on the Speed tile on the main screen.</source>
+        <translation>Om te bewegen druk je op + op de tegel ‘Snelheid’ op het hoofdscherm.</translation>
     </message>
     <message>
         <source>Use Apple Watch Cadence for Fake Treadmill Speed</source>
@@ -8589,12 +8656,20 @@ Standaard: A = -0.96, B = 1.33</translation>
         <translation>Net als ‘Gesimuleerd apparaat’, maar simuleert een crosstrainer in plaats van een fiets.</translation>
     </message>
     <message>
+        <source>It does not move by itself.</source>
+        <translation>Het beweegt niet uit zichzelf.</translation>
+    </message>
+    <message>
         <source>Fake Rower</source>
         <translation>Gesimuleerde roeitrainer</translation>
     </message>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a rower.</source>
         <translation>Net als ‘Gesimuleerd apparaat’, maar simuleert een roeitrainer in plaats van een fiets.</translation>
+    </message>
+    <message>
+        <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>Om te roeien zet je de tegel ‘Doelvermogen’ aan in Tegelopties en druk je op + op de tegel ‘Doelvermogen (W)’ op het hoofdscherm.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>

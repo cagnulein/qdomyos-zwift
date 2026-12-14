@@ -130,7 +130,7 @@ Set **Inclination Step** in QZ's advanced treadmill settings to match the smalle
 
 QZ uses this setting to round requested incline values to a supported step before sending them to the treadmill. For example, with a 1% step, half-percent targets are rounded to whole-percent commands instead of repeatedly requesting an unsupported intermediate value.
 
-This was confirmed in a support case where treadmill incline control was working but 0.5% changes were not: the treadmill itself only adjusted in 1% intervals, so setting the QZ inclination step to 1 matched the hardware behavior.
+This was confirmed in a support case where treadmill incline control was working but 0.5% changes were not: the treadmill itself only adjusted in 1% intervals, so setting the QZ inclination step to 1 matched the hardware behavior. A LifeSmart treadmill owner also confirmed that changing Inclination Step from 0.5 to 1, saving and restarting QZ restored physical incline control. Previously QZ repeatedly requested 0.5% while the treadmill reported 0%. The separate Garmin heart-rate connection was not resolved by this setting. A BGYM DD05 FTMS walking-pad owner also confirmed that setting Inclination Step to 1 restored manual incline control; the machine did not respond correctly to fractional incline requests.
 
 ## Can Zwift automatically control both treadmill incline and speed through QZ?
 
@@ -330,3 +330,32 @@ Yes. QZ's **Fake Treadmill** mode creates a simulated treadmill without a physic
 3. Run Zwift on a second device, select running mode, and pair the virtual running speed source advertised by QZ. Check that the avatar moves at the entered speed.
 
 The manual speed and incline behavior and creation of the virtual treadmill are implemented in QZ's current Fake Treadmill driver. The specific customer's setup had not yet been tested, and compatibility with MyWhoosh Running or simultaneous watch pairing was not confirmed. Fake Treadmill cannot physically control a disconnected treadmill or independently measure belt speed. Use the actual treadmill controls and safety stop.
+
+## Can I estimate treadmill calories using a walking/running model instead of estimated watts?
+
+Yes, in builds that include **Treadmill Calories from Walking/Running Model**. Search QZ Settings for this option and enable it, then check your profile's weight, height, age and sex and verify the live speed and incline. The option is disabled by default.
+
+When applicable, QZ estimates energy expenditure using belt speed, incline and those personal parameters, selecting a walking or running model according to a height-dependent transition speed. Turning the option off restores the default power-based calculation. If the console supplies calories or an external sensor supplies measured power, those sources retain priority; heart-rate-based calorie calculation also takes priority when enabled and valid heart rate is available.
+
+This is verified in the current settings and treadmill calorie implementation. It does not guarantee that the result matches the treadmill's own calorie counter or actual energy expenditure. The Horizon 7.0AT-02 support case that prompted this question had not yet confirmed the results of changing this setting.
+
+## How can I see my distance during a treadmill workout?
+
+Enable **Odometer** in **Settings > Tiles Options** and adjust its order to place it prominently on the dashboard. The tile displays the distance accumulated by QZ in the selected distance units, rather than a countdown to the next interval. Its name, visibility and treadmill distance update are implemented in the current QZ dashboard code.
+
+If the tile appears but its value remains zero while the belt is moving, check the session and direct-distance settings described above rather than assuming a hidden tile is the cause.
+
+## My BGYM DD05 returns to the previous speed when a training-program row changes speed and incline. Is there a workaround?
+
+On the tested DD05 with QZ 2.22 (build 1448), the treadmill accepted both speed and incline commands, but returned to its previous speed immediately after receiving the incline command. Manual control worked with **Inclination Step = 1**. This differs from QZ's PID incline compensation: the reported test had heart-rate PID disabled.
+
+Split a combined speed/incline step into two consecutive XML rows: first change only incline, then request the new speed while keeping the same incline. For example, instead of a single 60-second step, the tested workaround used:
+
+```xml
+<rows>
+    <row duration="00:00:10" inclination="8" forcespeed="0" />
+    <row duration="00:00:50" speed="3.5" inclination="8" forcespeed="1" />
+</rows>
+```
+
+Adapt the values and durations to your workout and equipment. Test at a comfortable low speed with the physical stop control accessible. The first row intentionally leaves speed unchanged for ten seconds. The owner confirmed that the split-row program followed both targets correctly. A device-specific software correction was being tested separately; this workaround does not establish that the correction is available in every release.

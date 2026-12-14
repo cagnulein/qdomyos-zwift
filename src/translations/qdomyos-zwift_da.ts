@@ -39,6 +39,49 @@
     </message>
 </context>
 <context>
+    <name>ConsoleTypeHint</name>
+    <message>
+        <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
+        <translation>%1 melder, at det er en cykel eller en crosstrainer, ikke et løbebånd. Hvilken er det?</translation>
+    </message>
+    <message>
+        <source>%1 says it is a bike, not a treadmill.</source>
+        <translation>%1 melder, at det er en cykel, ikke et løbebånd.</translation>
+    </message>
+    <message>
+        <source>No data with Bike? Then try Toorx FTMS Bike.</source>
+        <translation>Ingen data med Cykel? Prøv så Toorx FTMS-cykel.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike, then Toorx FTMS Bike.</source>
+        <translation>Prøv JLL IC400 Bike, derefter Toorx FTMS-cykel.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike.</source>
+        <translation>Prøv JLL IC400 Bike.</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Cykel</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Crosstrainer</translation>
+    </message>
+    <message>
+        <source>Open settings</source>
+        <translation>Åbn indstillinger</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>Ikke nu</translation>
+    </message>
+    <message>
+        <source>Don&apos;t ask again</source>
+        <translation>Spørg ikke igen</translation>
+    </message>
+</context>
+<context>
     <name>Credits</name>
     <message>
         <source>Credits</source>
@@ -7769,6 +7812,14 @@ Indtast den herunder:</translation>
         <translation>Kun Android: højden på det flydende vindue i dp (tæthedsuafhængige pixels). Standard: 210.</translation>
     </message>
     <message>
+        <source>Android Live Update Metric (treadmill):</source>
+        <translation>Live Update-måling for løbebånd (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 og nyere: på et løbebånd vises denne måling i chippen i statuslinjen i stedet for »Live Update-måling (Android)«. Standard er samlet distance.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation>Strava-mærke for løbebånd</translation>
     </message>
@@ -8513,8 +8564,20 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Simuleret enhed</translation>
     </message>
     <message>
+        <source>Fake Device (Bike)</source>
+        <translation>Simuleret enhed (cykel)</translation>
+    </message>
+    <message>
         <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>Simulerer, at QZ er tilsluttet en cykel. Når dette er slået til, beregner QZ kcal ud fra din puls. Eksempler på, hvornår du kan bruge denne indstilling: ○ For at registrere data fra Peloton-klasser uden tilsluttet udstyr (f.eks. styrketræning eller yoga). ○ For at arrangere felter på QZ&apos;s dashboard uden at tilslutte udstyret. ○ For at bruge QZ-appen til Apple Watch uden at tilslutte udstyret.</translation>
+    </message>
+    <message>
+        <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>For at køre skal du slå feltet Måleffekt til under Indstillinger for felter og trykke på + på feltet Måleffekt (W) på hovedskærmen.</translation>
+    </message>
+    <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>Hvis træningen er sat på pause eller stoppet, skal du først trykke på Start.</translation>
     </message>
     <message>
         <source>Fake Treadmill</source>
@@ -8523,6 +8586,10 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a treadmill.</source>
         <translation>Samme som &quot;Simuleret enhed&quot;, men simulerer et løbebånd i stedet for en cykel.</translation>
+    </message>
+    <message>
+        <source>To move, press + on the Speed tile on the main screen.</source>
+        <translation>For at komme i gang skal du trykke på + på feltet Hastighed på hovedskærmen.</translation>
     </message>
     <message>
         <source>Use Apple Watch Cadence for Fake Treadmill Speed</source>
@@ -8541,12 +8608,20 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Samme som &quot;Simuleret enhed&quot;, men simulerer en crosstrainer i stedet for en cykel.</translation>
     </message>
     <message>
+        <source>It does not move by itself.</source>
+        <translation>Den bevæger sig ikke af sig selv.</translation>
+    </message>
+    <message>
         <source>Fake Rower</source>
         <translation>Simuleret romaskine</translation>
     </message>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a rower.</source>
         <translation>Samme som &quot;Simuleret enhed&quot;, men simulerer en romaskine i stedet for en cykel.</translation>
+    </message>
+    <message>
+        <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>For at ro skal du slå feltet Måleffekt til under Indstillinger for felter og trykke på + på feltet Måleffekt (W) på hovedskærmen.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>

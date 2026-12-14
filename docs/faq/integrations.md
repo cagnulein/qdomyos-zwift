@@ -53,6 +53,19 @@ In a confirmed support case, selecting the external cadence sensor in QZ restore
 
 If QZ receives cadence and calculates speed but MyWhoosh cannot discover its virtual trainer, verify **Enable Virtual Device** and **Virtual Device Bluetooth** are both enabled in QZ's virtual-device settings. Save and restart QZ, then look for QZ under **Power Source** in MyWhoosh rather than **Speed Sensor**. In a confirmed support case, enabling the previously disabled virtual device restored the connection.
 
+## My CYCPLUS C3 cadence sensor stops reconnecting to QZ when I use Incyclist. What should I do?
+
+If you use a CYCPLUS C3 in cadence mode on an older elliptical or cross-trainer, connect the physical sensor to QZ first and use QZ as the bridge to Incyclist.
+
+1. Fully close Incyclist on the computer and any other app that might connect directly to the C3.
+2. Wake the sensor by moving the machine, then start QZ. For a sensor-only setup, select the sensor under **Settings > Accessories > Cadence Sensor Options** and enable **Cadence Sensor as a Bike**.
+3. Wait until QZ displays live cadence before starting Incyclist.
+4. Open Incyclist and connect it to QZ's virtual bike rather than directly to the C3. If the downstream connection does not complete, restart Incyclist without interrupting the working QZ-to-sensor connection.
+
+In a confirmed support case, fully closing Incyclist before connecting QZ eliminated the C3 reconnection problem and the sensor connection remained stable without removing its battery. Incyclist occasionally still needed a restart to establish its own connection. This is a confirmed startup-order workaround, not proof of a defect in either app.
+
+If Incyclist continues moving after cadence reaches zero, it may be simulating coasting independently. See [the cadence-sensor speed FAQ](bike-troubleshooting.md#why-can-qz-speed-fall-slowly-after-i-stop-pedalling-with-a-cadence-sensor) to distinguish QZ's speed calculation from the downstream app's virtual speed. A rider also confirmed that increasing the power reported by QZ made the simulated speed more suitable for their elliptical; this is a simulation preference, not a measured power calibration.
+
 ## Can I use a Bluetooth power meter or trainer power service as the bike source in QZ?
 
 Yes. If the Bluetooth device is fundamentally being detected as an external power sensor rather than as a complete bike, QZ can promote that sensor to the bike data source.
@@ -197,7 +210,9 @@ If QZ on an iPhone connects to the physical trainer but ROUVY on macOS does not 
 
 This workaround was confirmed with a **Saris H3**, QZ **2.21.6** on iPhone, and ROUVY **4.8.4.253** on a MacBook Air. After Mac Bluetooth was turned off and ROUVY refreshed, the virtual trainer appeared and connected; both a hill climb and a flat ride worked, including virtual shifting and resistance changes through QZ. No trainer-driver change or newer QZ build was required.
 
-The exact reason for the discovery failure is unconfirmed; successful Bonjour discovery or a TCP test on port 36866 does not by itself prove that ROUVY has paired with QZ. If the workaround fails, see [DIRCON/Wi-Fi diagnostic intake](../support-diagnostics/virtual-device-settings.md). You can re-enable Mac Bluetooth after the ride; discovery with Bluetooth restored was not tested in this case.
+The exact reason for the discovery failure is unconfirmed; successful Bonjour discovery or a TCP test on port 36866 does not by itself prove that ROUVY has paired with QZ.
+
+**iPad receiving ROUVY:** A ProForm owner also confirmed successful pairing with QZ on an iPhone using **Rouvy Options > Rouvy Compatibility**, **Enable Virtual Device** and **Wahoo direct connect** enabled, with **Virtual Device Bluetooth** and **MyWhoosh Compatibility** disabled. Keep the existing working physical-bike connection unchanged. Temporarily turn Bluetooth off on the receiving iPad (not the iPhone), leave Wi-Fi enabled, restart ROUVY and pair the ELITE AVANTI Wi-Fi device as both Smart Trainer and Power. There is no separate Virtual Device Elite switch; ELITE AVANTI is the advertised compatibility name. Re-enable iPad Bluetooth after testing; continued operation with it restored was not independently confirmed. If the workaround fails, see [DIRCON/Wi-Fi diagnostic intake](../support-diagnostics/virtual-device-settings.md). You can re-enable Mac Bluetooth after the ride; discovery with Bluetooth restored was not tested in this case.
 
 ## ROUVY sees QZ's Wahoo KICKR virtual trainer but never finishes connecting. What should I check?
 
@@ -438,6 +453,8 @@ For completed workouts, QZ can upload the activity directly to Garmin Connect; n
 
 1. In **QZ Settings > Garmin Options**, enable **Enable Garmin Upload**, enter your Garmin Connect credentials and save them.
 2. Press **Test Garmin Login** and complete any authentication or verification prompt.
+
+**Two-factor authentication (MFA):** QZ supports Garmin's security-code prompt; you do not need to disable two-factor authentication. If Garmin requests a code, enter the code delivered by Garmin in QZ's prompt, which may appear automatically during startup. If login fails before the code prompt or Garmin requests a password change, first verify your login and complete any required account recovery directly at Garmin Connect in a browser. Enter the current credentials in QZ, save them and restart QZ. An Android user on QZ 2.20.29 confirmed successful authentication after these steps, including receiving and entering the emailed code. The completed-activity upload had not yet been tested. A settings-saved message alone does not establish successful authentication. Do not repeatedly retry if Garmin issues security warnings, and never send your password or security code to support.
 3. If you only want completed activity uploads, **Garmin Bluetooth Sensor**, **Ant+ Bike Over Garmin Watch** and **Enable Companion App** are not required. These settings serve different live-sensor or companion workflows.
 4. Restart QZ, record a short session and press Stop in QZ. Check the completed activity in Garmin Connect.
 
@@ -445,7 +462,7 @@ To run a scheduled Garmin workout in QZ itself, also enable **Fetch Garmin Worko
 
 If QZ retrieves and converts the workout successfully, it saves the training program and offers to start it. Check the imported targets and enable automatic resistance if the connected equipment supports the requested control. Successful login alone does not establish that a workout was downloaded or that the machine can execute its targets.
 
-This is verified against the current QZ settings and Garmin download/upload implementation; the specific cycling support reports prompting this guidance had not yet confirmed a successful download or upload. For missing workouts, see the [Garmin planned-workout diagnostic intake](../support-diagnostics/training-programs.md#garmin-connect-login-succeeds-but-a-planned-workout-does-not-appear).
+This is verified against the current QZ settings and Garmin download/upload implementation. A BKOOL rider subsequently confirmed that scheduled workouts loaded after enabling **Enable Garmin Upload**, even though Garmin authentication and **Fetch Garmin Workouts on Startup** had already succeeded or been enabled. Completed Garmin activities are not imported as training programs. If the startup-fetch option is missing, check whether your installed QZ build contains it before troubleshooting authentication. Enabling Garmin Upload also enables completed-activity uploads. For missing workouts, see the [Garmin planned-workout diagnostic intake](../support-diagnostics/training-programs.md#garmin-connect-login-succeeds-but-a-planned-workout-does-not-appear).
 
 ## Can I keep the treadmill's speed but use cadence from a separate running sensor?
 
@@ -453,4 +470,29 @@ Yes, with a compatible sensor handled by QZ's power sensor integration. Under **
 
 The current settings and treadmill parsing code support choosing these sources independently. A subsequent ZwiftPod support test confirmed that cadence reached QZ, although the readings were still lower than expected and reliable reconnection had not been established.
 
-If a compatible running sensor reports approximately half your actual step cadence, check **Accessories > Power Sensor Options > Doubling Cadence for Run**. This option is specifically described in the current settings as correcting sensors that send half-cadence values. Start with Cadence Gain and Step Count Gain at 1; Step Count Gain adjusts accumulated steps rather than serving as a direct correction for the displayed sensor cadence. Compare with a separately measured cadence before applying any further gain. The ZwiftPod owner's test of this correction was still pending. Do not assume every footpod provides compatible data.
+If a compatible running sensor reports approximately half your actual step cadence, check **Accessories > Power Sensor Options > Doubling Cadence for Run**. This option is specifically described in the current settings as correcting sensors that send half-cadence values. Start with Cadence Gain and Step Count Gain at 1; Step Count Gain adjusts accumulated steps rather than serving as a direct correction for the displayed sensor cadence. Compare with a separately measured cadence before applying any further gain. The ZwiftPod owner subsequently confirmed that the readings were correct after applying this configuration. Another confirmed example is the BTC-1 footpod advertising as RUNNING SENSOR V11: select it as a **Power Sensor**, disable the separate Cadence Sensor selection, keep Power Sensor as a Treadmill off, and enable Doubling Cadence for Run. A 30-minute walking test produced realistic cadence, stride length and step totals matching manual counting, with step counting stopping while standing on the side rails. Intermittent sensor startup delays were still reported separately. Do not assume every footpod provides compatible data.
+
+## Can I choose whether QZ uploads each workout to Strava, or let Zwift upload the ride instead?
+
+Yes. After connecting your Strava account, open **Settings > Advanced Settings > Strava Upload**, select the desired mode and press OK:
+
+- **Always** uploads completed QZ activities automatically.
+- **Request** asks whether to upload the activity when it is finished. Choose No for a practice session you want to keep locally without uploading.
+- **Disabled** prevents automatic Strava uploads from QZ without requiring you to disconnect your Strava account.
+
+These modes affect the upload, not local FIT recording. If you want the virtual route, map and elevation from a Zwift ride, disable QZ's Strava upload and keep the Zwift-to-Strava connection enabled. Finish and save the ride in Zwift. This also avoids two competing activity uploads.
+
+The current QZ code saves the workout and then applies the Strava upload mode. Garmin Connect uses its own Enable Garmin Upload switch; in the reviewed build, that integration does not have the same per-workout request mode. Disabling Garmin Upload also prevents the automatic Garmin workout fetch described above.
+
+## Can I record treadmill speed and distance live on a COROS PACE 4 using QZ?
+
+Yes. QZ on Android can relay treadmill speed and distance to a COROS PACE 4 as a Bluetooth Running Speed and Cadence (RSC) foot pod. A user confirmed that live speed and recorded distance worked with a Pegasus Viper (FitShow) treadmill and the Play Store beta of QZ on a separate Android tablet.
+
+1. Connect QZ to the treadmill and verify that speed and distance update correctly in QZ.
+2. In **QZ Settings > Garmin Options**, enable **Garmin Bluetooth Sensor**, then fully restart QZ. Despite its name, this option also exposes a Bluetooth running sensor that the COROS can discover. Under **Heart Rate Options**, set **Heart Rate service outside FTMS** to **ON** if available, then fully restart QZ. This is the switch position shown in the confirmed working configuration; it is not established that every COROS setup requires it.
+3. On the watch, add QZ as a Bluetooth foot pod and select **Pod** (rather than GPS) as the **Pace/Distance** source. Start an indoor run and check that speed and distance are recorded.
+4. If the watch discovers QZ but cannot connect on the phone already linked to the COROS app, try running QZ on a separate Android tablet or phone. This worked in the confirmed case; a second device has not been established as a universal requirement.
+
+**Reconnection limitation:** Android can advertise a different private Bluetooth address after QZ is restarted. In the confirmed setup, the saved foot pod would no longer connect after restarting QZ. Remove the obsolete virtual foot pod and add the newly advertised one. QZ cannot force a fixed advertising address through the normal Android app APIs. The PACE 4 does not support ANT+, so ANT+ broadcasting is not an alternative for this model.
+
+The confirmation covers live speed and recorded distance, not external heart-rate forwarding or automatic reconnection. No special diagnostic APK was required for the speed/distance setup.

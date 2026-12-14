@@ -11,6 +11,11 @@ env:
 # scheduled nightly, or manual workflow dispatch events.
 on:
   workflow_dispatch:
+    inputs:
+      publish_nightly:
+        description: 'Build and publish the full nightly release (master only)'
+        type: boolean
+        default: false
   push:
     branches: [ master,  github-workflow-playground ]
   pull_request:
@@ -19,8 +24,8 @@ on:
 
 concurrency:
   # Keep scheduled releases independent of push/PR CI and let an active nightly finish.
-  group: ${{ github.workflow }}-${{ github.ref }}${{ github.event_name == 'schedule' && '-nightly' || '' }}
-  cancel-in-progress: ${{ github.event_name != 'schedule' }}
+  group: ${{ github.workflow }}-${{ github.ref }}${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && inputs.publish_nightly)) && '-nightly' || '' }}
+  cancel-in-progress: ${{ !(github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && inputs.publish_nightly)) }}
 
 # A workflow run is made up of one or more jobs that can run sequentially or in parallel
 jobs:
@@ -603,7 +608,7 @@ jobs:
     permissions:
       contents: read
     env:
-      HOMEBREW_NO_AUTO_UPDATE: '1'
+      DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
       QT_MAC_VERSION: '5.15.19'
     steps:
       - name: Checkout with project submodules
@@ -611,25 +616,19 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Install native Qt 5 for Intel macOS
-        run: |
-          set -euo pipefail
-          test "$(uname -m)" = "x86_64"
-          brew install qt@5
-          QT_DIR="$(brew --prefix qt@5)"
-          echo "QT_ROOT_DIR=$QT_DIR" >> "$GITHUB_ENV"
-          echo "$QT_DIR/bin" >> "$GITHUB_PATH"
-          "$QT_DIR/bin/qmake" -v
-          test "$("$QT_DIR/bin/qmake" -query QT_VERSION)" = "$QT_MAC_VERSION"
-          test -x "$QT_DIR/bin/macdeployqt"
-          lipo "$QT_DIR/lib/QtCore.framework/QtCore" -verify_arch x86_64
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+
+      - name: Install verified Qt 5 SDK
+        run: bash .github/scripts/macos-qt5-sdk/install-release.sh x86_64 195f25605b7955ed4ab05f61c7c1f5e3a1278680a2daa1f88f2194a59dff6035
 
       - name: Build Qt HttpServer for Intel macOS
         run: |
           set -euo pipefail
           cp qHttpServerBin/5.15.2/headers/* src/qthttpserver/src/3rdparty/http-parser/
           cd src/qthttpserver
-          "$QT_ROOT_DIR/bin/qmake"
+          "$QT_ROOT_DIR/bin/qmake" 'QMAKE_APPLE_DEVICE_ARCHS=x86_64'
           make -j3
           make install
           test -f "$QT_ROOT_DIR/lib/QtHttpServer.framework/Versions/5/QtHttpServer"
@@ -661,7 +660,7 @@ jobs:
           MACOSX_DEPLOYMENT_TARGET: '11.0'
         run: |
           cd src
-          qmake qdomyos-zwift.pro "CONFIG-=debug" "CONFIG+=release" "CONFIG-=static"
+          "$QT_ROOT_DIR/bin/qmake" qdomyos-zwift.pro 'QMAKE_APPLE_DEVICE_ARCHS=x86_64' "QMAKE_RPATHDIR+=$QT_ROOT_DIR/lib" 'CONFIG-=debug' "CONFIG+=release" "CONFIG-=static"
           make -j3
           test -x qdomyos-zwift.app/Contents/MacOS/qdomyos-zwift
           lipo qdomyos-zwift.app/Contents/MacOS/qdomyos-zwift -verify_arch x86_64
@@ -669,8 +668,12 @@ jobs:
 
       - name: Deploy Qt dependencies and package DMG
         run: |
+          set -euo pipefail
           cd src
-          macdeployqt qdomyos-zwift.app -qmldir="$GITHUB_WORKSPACE/src" -verbose=2
+          "$QT_ROOT_DIR/bin/macdeployqt" qdomyos-zwift.app -qmldir="$GITHUB_WORKSPACE/src" "-libpath=$QT_ROOT_DIR/lib" -verbose=2
+          python3 "$GITHUB_WORKSPACE/.github/scripts/macos-qt5-sdk/check_bundle.py" qdomyos-zwift.app "$QT_ROOT_DIR"
+          codesign --force --deep --sign - qdomyos-zwift.app
+          codesign --verify --deep --strict --verbose=2 qdomyos-zwift.app
           bash "$GITHUB_WORKSPACE/.github/scripts/macos_hdiutil_create_with_retry.sh" hdiutil create -srcfolder qdomyos-zwift.app -volname 'QZ Intel' -format UDZO -ov qdomyos-zwift.dmg
           test -f qdomyos-zwift.app/Contents/Frameworks/QtHttpServer.framework/Versions/5/QtHttpServer
           test -s qdomyos-zwift.dmg
@@ -705,7 +708,7 @@ jobs:
     permissions:
       contents: read
     env:
-      HOMEBREW_NO_AUTO_UPDATE: '1'
+      DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
       QT_MAC_VERSION: '5.15.19'
     steps:
       - name: Checkout with project submodules
@@ -713,28 +716,19 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Install native Qt 5 for Apple Silicon
-        run: |
-          set -euo pipefail
-          test "$(uname -m)" = arm64
-          # Qt 5.15.2's official macOS clang_64 distribution is Intel-only.
-          # Homebrew Qt 5 provides the native arm64 QtCharts, NetworkAuth,
-          # TextToSpeech, Bluetooth, QML, Multimedia and other QZ modules.
-          brew install qt@5
-          QT_DIR="$(brew --prefix qt@5)"
-          echo "QT_ROOT_DIR=$QT_DIR" >> "$GITHUB_ENV"
-          echo "$QT_DIR/bin" >> "$GITHUB_PATH"
-          "$QT_DIR/bin/qmake" -v
-          test "$("$QT_DIR/bin/qmake" -query QT_VERSION)" = "$QT_MAC_VERSION"
-          test -x "$QT_DIR/bin/macdeployqt"
-          lipo "$QT_DIR/lib/QtCore.framework/QtCore" -verify_arch arm64
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+
+      - name: Install verified Qt 5 SDK
+        run: bash .github/scripts/macos-qt5-sdk/install-release.sh arm64 4891baad31e989d51a6f9b66dfd9f9dac0946e385fd08a7b202bc2a1e3bf4862
 
       - name: Build Qt HttpServer for Apple Silicon
         run: |
           set -euo pipefail
           cp qHttpServerBin/5.15.2/headers/* src/qthttpserver/src/3rdparty/http-parser/
           cd src/qthttpserver
-          "$QT_ROOT_DIR/bin/qmake"
+          "$QT_ROOT_DIR/bin/qmake" 'QMAKE_APPLE_DEVICE_ARCHS=arm64'
           make -j2
           make install
           test -f "$QT_ROOT_DIR/lib/QtHttpServer.framework/Versions/5/QtHttpServer"
@@ -766,7 +760,7 @@ jobs:
         run: |
           set -euo pipefail
           cd src
-          "$QT_ROOT_DIR/bin/qmake" qdomyos-zwift.pro 'QMAKE_APPLE_DEVICE_ARCHS=arm64' 'CONFIG-=debug' 'CONFIG+=release' 'CONFIG-=static'
+          "$QT_ROOT_DIR/bin/qmake" qdomyos-zwift.pro 'QMAKE_APPLE_DEVICE_ARCHS=arm64' "QMAKE_RPATHDIR+=$QT_ROOT_DIR/lib" 'CONFIG-=debug' 'CONFIG+=release' 'CONFIG-=static'
           make -j2
           test -x qdomyos-zwift.app/Contents/MacOS/qdomyos-zwift
           lipo qdomyos-zwift.app/Contents/MacOS/qdomyos-zwift -verify_arch arm64
@@ -776,27 +770,8 @@ jobs:
         run: |
           set -euo pipefail
           cd src
-          # macdeployqt rewrites framework and plugin load paths. On Apple
-          # Silicon these modifications can invalidate pre-existing ad-hoc
-          # Mach-O signatures, which makes dyld refuse the Cocoa QPA plugin.
-          # Deploy first, then sign *all nested code*, then create the DMG
-          # without running macdeployqt a second time.
-          "$QT_ROOT_DIR/bin/macdeployqt" qdomyos-zwift.app -qmldir="$GITHUB_WORKSPACE/src" -verbose=2
-
-          # macdeployqt bundles libbrotlidec, but does not always discover its
-          # transitive @rpath/libbrotlicommon.1.dylib dependency (confirmed by
-          # the arm64 GUI smoke log in Actions run 42049399580).
-          # Bundle it explicitly so Cocoa can load on Macs without Homebrew.
-          brotli_lib="$(brew --prefix brotli)/lib/libbrotlicommon.1.dylib"
-          test -f "$brotli_lib"
-          mkdir -p qdomyos-zwift.app/Contents/Frameworks
-          cp -L "$brotli_lib" qdomyos-zwift.app/Contents/Frameworks/libbrotlicommon.1.dylib
-          lipo qdomyos-zwift.app/Contents/Frameworks/libbrotlicommon.1.dylib -verify_arch arm64
-          test -f qdomyos-zwift.app/Contents/Frameworks/libbrotlidec.1.dylib
-          otool -L qdomyos-zwift.app/Contents/Frameworks/libbrotlidec.1.dylib
-
-          # Re-sign after all deployment and dependency copies.
-          codesign --force --sign - qdomyos-zwift.app/Contents/Frameworks/libbrotlicommon.1.dylib
+          "$QT_ROOT_DIR/bin/macdeployqt" qdomyos-zwift.app -qmldir="$GITHUB_WORKSPACE/src" "-libpath=$QT_ROOT_DIR/lib" -verbose=2
+          python3 "$GITHUB_WORKSPACE/.github/scripts/macos-qt5-sdk/check_bundle.py" qdomyos-zwift.app "$QT_ROOT_DIR"
           codesign --force --deep --sign - qdomyos-zwift.app
           codesign --verify --deep --strict --verbose=2 qdomyos-zwift.app
           test -f qdomyos-zwift.app/Contents/Frameworks/QtHttpServer.framework/Versions/5/QtHttpServer
@@ -1316,6 +1291,9 @@ jobs:
             # and the install waits for them until the step limit; adb push and pm install from the file do not
             adb install --no-streaming apk-debug/android-debug.apk
 
+            # Training program import keeps the files of the training folder (no QZ UI needed)
+            bash .github/scripts/android_training_import_test.sh
+
             # Grant runtime (dangerous) permissions
             echo "Granting runtime permissions..."
             adb shell pm grant org.cagnulen.qdomyoszwift android.permission.ACCESS_FINE_LOCATION || true
@@ -1336,6 +1314,9 @@ jobs:
             adb shell appops set org.cagnulen.qdomyoszwift WRITE_SETTINGS allow || true
 
             echo "All permissions granted successfully"
+
+            # Profile and settings import keeps a file picked from the QZ folder itself (no QZ UI needed)
+            bash .github/scripts/android_profile_import_test.sh
 
             # Turn on location services, otherwise the "Permissions Required" dialog covers the app
             adb shell settings put secure location_mode 3 || true
@@ -1429,8 +1410,10 @@ jobs:
             accessibility_stress_test.txt
             full_logcat.txt
             qdomyos_logcat.txt
+            profile_import_evidence/**
             support_email_evidence/**
             split_bluetooth_evidence/**
+            training_import_evidence/**
           if-no-files-found: warn                
 
   ios-build:
@@ -1478,30 +1461,6 @@ jobs:
       - name: patching qt for bluetooth
         run: cp qt-patches/ios/5.15.2/binary/*.* ${{ github.workspace }}/output/ios/Qt/5.15.2/ios/lib/
 
-      - name: Setup ccache
-        run: |
-          brew install ccache
-          echo "CCACHE_DIR=${{ github.workspace }}/.ccache" >> $GITHUB_ENV
-          ccache --set-config=max_size=2G
-          ccache --set-config=compression=true
-          ccache --set-config=compression_level=6
-          ccache --set-config=base_dir=${{ github.workspace }}
-          ccache --set-config=sloppiness=pch_defines,time_macros,include_file_mtime,file_macro,clang_index_store
-          ccache --zero-stats
-          # Create wrapper scripts for Xcode (which uses absolute compiler paths, ignoring PATH)
-          mkdir -p /tmp/ccache-wrappers
-          printf '#!/bin/bash\nexec /opt/homebrew/bin/ccache clang "$@"\n' > /tmp/ccache-wrappers/clang
-          printf '#!/bin/bash\nexec /opt/homebrew/bin/ccache clang++ "$@"\n' > /tmp/ccache-wrappers/clang++
-          chmod +x /tmp/ccache-wrappers/clang /tmp/ccache-wrappers/clang++
-
-      - name: Restore ccache
-        uses: actions/cache@v4
-        with:
-          path: .ccache
-          key: ccache-ios-${{ hashFiles('src/**/*.cpp', 'src/**/*.h', 'src/*.pro') }}
-          restore-keys: |
-            ccache-ios-
-
       - name: Build
         run: |
           cd src
@@ -1516,10 +1475,6 @@ jobs:
           cd ..
           qmake CONFIG+=debug CONFIG+=iphonesimulator \
             && make -j4
-
-      - name: Show ccache stats
-        if: always()
-        run: ccache --show-stats
 
   ios-simulator-test:
     # Builds the app the way Xcode Cloud builds the App Store version (the scripts in
@@ -2195,7 +2150,7 @@ jobs:
   window-msvc2022-build:
     runs-on: windows-2022
     # Exercise the actual nightly job on its dedicated maintenance PR without publishing.
-    if: github.event_name == 'schedule' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'ci/msvc2022-nightly-qt6')
+    if: (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && inputs.publish_nightly)) || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'ci/msvc2022-nightly-qt6')
     strategy:
       fail-fast: false
       matrix:
@@ -3067,6 +3022,44 @@ jobs:
             done
           done
 
+      # Same key as android-debug.apk and the NordicTrack APKs: without it every build gets the runner's
+      # new debug key, so the next FitPro APK cannot be installed over the previous one.
+      - name: Re-sign fitpro APK with the CI key
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          SIGNING_ALIAS: ${{ secrets.ALIAS }}
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          APK_PATH: ${{ github.workspace }}/output/android/build/outputs/apk/debug/android-debug-fitpro-${{ matrix.variant.name }}.apk
+        run: |
+          if [ -z "$SIGNING_KEY" ] || [ -z "$SIGNING_ALIAS" ] || [ -z "$KEY_STORE_PASSWORD" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "Android signing secrets are not available; the APK keeps the runner's debug key."
+            exit 0
+          fi
+
+          KEYSTORE="$RUNNER_TEMP/ci-signing-key.jks"
+          SIGNED_APK_PATH="$RUNNER_TEMP/android-debug-fitpro-signed.apk"
+          trap 'rm -f "$KEYSTORE" "$SIGNED_APK_PATH"' EXIT
+          if ! printf '%s' "$SIGNING_KEY" | base64 --decode > "$KEYSTORE" || [ ! -s "$KEYSTORE" ]; then
+            echo "Failed to decode Android signing key."
+            exit 1
+          fi
+
+          APKSIGNER=$(find /usr/local/lib/android/sdk/build-tools -name apksigner | sort | tail -n 1)
+          if [ -z "$APKSIGNER" ]; then
+            echo "apksigner not found"
+            exit 1
+          fi
+          "$APKSIGNER" sign \
+            --ks "$KEYSTORE" \
+            --ks-key-alias "$SIGNING_ALIAS" \
+            --ks-pass env:KEY_STORE_PASSWORD \
+            --key-pass env:KEY_PASSWORD \
+            --out "$SIGNED_APK_PATH" \
+            "$APK_PATH"
+          mv "$SIGNED_APK_PATH" "$APK_PATH"
+          "$APKSIGNER" verify --print-certs "$APK_PATH" | grep -F "SHA-256 digest"
+
       - name: Archive fitpro binary
         uses: actions/upload-artifact@v4
         with:
@@ -3076,7 +3069,7 @@ jobs:
   peloton-bike-plus-build:
     # The type of runner that the job will run on
     runs-on: ubuntu-22.04
-    if: github.event_name == 'schedule'
+    if: (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && inputs.publish_nightly))
 
     # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
@@ -3199,6 +3192,44 @@ jobs:
           "$GRADLE_DIST_DIR/bin/gradle" -g "$GRADLE_USER_HOME" --no-daemon -p ${{ github.workspace }}/output/android assembleDebug bundleDebug
           mv ${{ github.workspace }}/output/android/build/outputs/apk/debug/android-debug.apk ${{ github.workspace }}/output/android/build/outputs/apk/debug/android-debug-peloton-bike-plus.apk
 
+      # Same key as android-debug.apk and the NordicTrack APKs: without it every build gets the runner's
+      # new debug key, so the next Peloton Bike Plus APK cannot be installed over the previous one.
+      - name: Re-sign peloton-bike-plus APK with the CI key
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          SIGNING_ALIAS: ${{ secrets.ALIAS }}
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          APK_PATH: ${{ github.workspace }}/output/android/build/outputs/apk/debug/android-debug-peloton-bike-plus.apk
+        run: |
+          if [ -z "$SIGNING_KEY" ] || [ -z "$SIGNING_ALIAS" ] || [ -z "$KEY_STORE_PASSWORD" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "Android signing secrets are not available; the APK keeps the runner's debug key."
+            exit 0
+          fi
+
+          KEYSTORE="$RUNNER_TEMP/ci-signing-key.jks"
+          SIGNED_APK_PATH="$RUNNER_TEMP/android-debug-peloton-bike-plus-signed.apk"
+          trap 'rm -f "$KEYSTORE" "$SIGNED_APK_PATH"' EXIT
+          if ! printf '%s' "$SIGNING_KEY" | base64 --decode > "$KEYSTORE" || [ ! -s "$KEYSTORE" ]; then
+            echo "Failed to decode Android signing key."
+            exit 1
+          fi
+
+          APKSIGNER=$(find /usr/local/lib/android/sdk/build-tools -name apksigner | sort | tail -n 1)
+          if [ -z "$APKSIGNER" ]; then
+            echo "apksigner not found"
+            exit 1
+          fi
+          "$APKSIGNER" sign \
+            --ks "$KEYSTORE" \
+            --ks-key-alias "$SIGNING_ALIAS" \
+            --ks-pass env:KEY_STORE_PASSWORD \
+            --key-pass env:KEY_PASSWORD \
+            --out "$SIGNED_APK_PATH" \
+            "$APK_PATH"
+          mv "$SIGNED_APK_PATH" "$APK_PATH"
+          "$APKSIGNER" verify --print-certs "$APK_PATH" | grep -F "SHA-256 digest"
+
       - name: Archive peloton-bike-plus binary
         uses: actions/upload-artifact@v4
         with:
@@ -3208,7 +3239,7 @@ jobs:
   peloton-bike-build:
     # The type of runner that the job will run on
     runs-on: ubuntu-22.04
-    if: github.event_name == 'schedule'
+    if: (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && inputs.publish_nightly))
 
     # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
@@ -3331,6 +3362,44 @@ jobs:
           "$GRADLE_DIST_DIR/bin/gradle" -g "$GRADLE_USER_HOME" --no-daemon -p ${{ github.workspace }}/output/android assembleDebug bundleDebug
           mv ${{ github.workspace }}/output/android/build/outputs/apk/debug/android-debug.apk ${{ github.workspace }}/output/android/build/outputs/apk/debug/android-debug-peloton-bike.apk
 
+      # Same key as android-debug.apk and the NordicTrack APKs: without it every build gets the runner's
+      # new debug key, so the next Peloton Bike APK cannot be installed over the previous one.
+      - name: Re-sign peloton-bike APK with the CI key
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          SIGNING_ALIAS: ${{ secrets.ALIAS }}
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          APK_PATH: ${{ github.workspace }}/output/android/build/outputs/apk/debug/android-debug-peloton-bike.apk
+        run: |
+          if [ -z "$SIGNING_KEY" ] || [ -z "$SIGNING_ALIAS" ] || [ -z "$KEY_STORE_PASSWORD" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "Android signing secrets are not available; the APK keeps the runner's debug key."
+            exit 0
+          fi
+
+          KEYSTORE="$RUNNER_TEMP/ci-signing-key.jks"
+          SIGNED_APK_PATH="$RUNNER_TEMP/android-debug-peloton-bike-signed.apk"
+          trap 'rm -f "$KEYSTORE" "$SIGNED_APK_PATH"' EXIT
+          if ! printf '%s' "$SIGNING_KEY" | base64 --decode > "$KEYSTORE" || [ ! -s "$KEYSTORE" ]; then
+            echo "Failed to decode Android signing key."
+            exit 1
+          fi
+
+          APKSIGNER=$(find /usr/local/lib/android/sdk/build-tools -name apksigner | sort | tail -n 1)
+          if [ -z "$APKSIGNER" ]; then
+            echo "apksigner not found"
+            exit 1
+          fi
+          "$APKSIGNER" sign \
+            --ks "$KEYSTORE" \
+            --ks-key-alias "$SIGNING_ALIAS" \
+            --ks-pass env:KEY_STORE_PASSWORD \
+            --key-pass env:KEY_PASSWORD \
+            --out "$SIGNED_APK_PATH" \
+            "$APK_PATH"
+          mv "$SIGNED_APK_PATH" "$APK_PATH"
+          "$APKSIGNER" verify --print-certs "$APK_PATH" | grep -F "SHA-256 digest"
+
       - name: Archive peloton-bike binary
         uses: actions/upload-artifact@v4
         with:
@@ -3378,16 +3447,22 @@ jobs:
           if-no-files-found: ignore
 
   sportstech-f75-build:
-    if: github.event_name == 'schedule'
+    if: (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && inputs.publish_nightly))
     permissions:
       contents: read
       pull-requests: read
     uses: ./.github/workflows/build-sportstech-f75-apk.yml
+    # Only the signing key: the build itself keeps its empty secret.h.
+    secrets:
+      SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+      ALIAS: ${{ secrets.ALIAS }}
+      KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
 
   upload_to_release:
     permissions: write-all
     runs-on: ubuntu-22.04 
-    if: github.event_name == 'schedule'
+    if: (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && inputs.publish_nightly))
     outputs:
       tag: nightly-${{ steps.date.outputs.date }}
     needs: [window-msvc2022-build, window-build, android-build, raspberry-pi-build, nordictrack-build, fitpro-build, peloton-bike-plus-build, peloton-bike-build, raspberry-pi-build-and-image-64bit, macos-intel-build, macos-apple-silicon-build, macos-dmg-clean-smoke]
@@ -3479,7 +3554,7 @@ jobs:
             raspberry-pi-binary-aarch64/qdomyos-zwift-aar
 
   publish-sportstech-f75-apk:
-    if: github.event_name == 'schedule'
+    if: (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && inputs.publish_nightly))
     needs: [sportstech-f75-build, upload_to_release]
     permissions:
       contents: write

@@ -39,6 +39,49 @@
     </message>
 </context>
 <context>
+    <name>ConsoleTypeHint</name>
+    <message>
+        <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
+        <translation>%1 报告它是单车或椭圆机，而不是跑步机。它是哪一种？</translation>
+    </message>
+    <message>
+        <source>%1 says it is a bike, not a treadmill.</source>
+        <translation>%1 报告它是单车，而不是跑步机。</translation>
+    </message>
+    <message>
+        <source>No data with Bike? Then try Toorx FTMS Bike.</source>
+        <translation>选择“单车”后没有数据？那就试试 Toorx FTMS 自行车。</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike, then Toorx FTMS Bike.</source>
+        <translation>先试试 JLL IC400 Bike，再试试 Toorx FTMS 自行车。</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike.</source>
+        <translation>试试 JLL IC400 Bike。</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>单车</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>椭圆机</translation>
+    </message>
+    <message>
+        <source>Open settings</source>
+        <translation>打开设置</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>以后再说</translation>
+    </message>
+    <message>
+        <source>Don&apos;t ask again</source>
+        <translation>不再询问</translation>
+    </message>
+</context>
+<context>
     <name>Credits</name>
     <message>
         <source>Credits</source>
@@ -6991,6 +7034,14 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation>Android 16 及更高版本：训练期间在状态栏 QZ 通知胶囊中显示的指标。没有数值时（例如没有心率传感器），胶囊显示训练时间。默认为心率。</translation>
     </message>
     <message>
+        <source>Android Live Update Metric (treadmill):</source>
+        <translation>跑步机的 Live Update 指标 (Android)：</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 及更高版本：在跑步机上，状态栏胶囊显示此指标，而不是“Live Update 指标 (Android)”。默认为里程。</translation>
+    </message>
+    <message>
         <source>Please choose a color</source>
         <translation>请选择一个颜色</translation>
     </message>
@@ -9102,8 +9153,20 @@ Default: A = -0.96, B = 1.33</source>
         <translation>模拟设备</translation>
     </message>
     <message>
+        <source>Fake Device (Bike)</source>
+        <translation>模拟设备（健身车）</translation>
+    </message>
+    <message>
         <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>模拟 QZ 连接到自行车的状态。开启此功能后，QZ 将根据您的心率计算 KCal。使用此设置的示例包括：○ 用于记录没有连接设备的 Peloton 课程数据（例如，力量或瑜伽锻炼）。○ 用于在不连接设备的情况下布置 QZ 控制面板上的卡片。○ 用于在不连接设备的情况下使用 QZ Apple Watch 应用。</translation>
+    </message>
+    <message>
+        <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>要骑行，请在“卡片选项”中开启“目标功率”卡片，然后在主屏幕的“目标功率 (W)”卡片上按 +。</translation>
+    </message>
+    <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>如果训练已暂停或停止，请先按“开始”。</translation>
     </message>
     <message>
         <source>Fake Treadmill</source>
@@ -9112,6 +9175,10 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a treadmill.</source>
         <translation>与模拟设备相同，但模拟的是跑步机而非自行车。</translation>
+    </message>
+    <message>
+        <source>To move, press + on the Speed tile on the main screen.</source>
+        <translation>要开始移动，请在主屏幕的“速度”卡片上按 +。</translation>
     </message>
     <message>
         <source>Use Apple Watch Cadence for Fake Treadmill Speed</source>
@@ -9130,12 +9197,20 @@ Default: A = -0.96, B = 1.33</source>
         <translation>与模拟设备相同，但模拟的是椭圆机，而不是自行车。</translation>
     </message>
     <message>
+        <source>It does not move by itself.</source>
+        <translation>它不会自行移动。</translation>
+    </message>
+    <message>
         <source>Fake Rower</source>
         <translation>模拟划船机</translation>
     </message>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a rower.</source>
         <translation>与模拟设备相同，但模拟的是划船机，而不是自行车。</translation>
+    </message>
+    <message>
+        <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>要划船，请在“卡片选项”中开启“目标功率”卡片，然后在主屏幕的“目标功率 (W)”卡片上按 +。</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>

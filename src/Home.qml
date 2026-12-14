@@ -195,6 +195,9 @@ HomeForm {
         focus: true
         padding: 0
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+        // the chart under the tiles is a native view over it (main.qml, popupsOverNativeViews)
+        onAboutToHide: window.popupOverNativeViewsHidden(this)
+        Component.onDestruction: window.popupOverNativeViewsHidden(this)
         // opened only in the classic look (the modern look asks with autoResistanceOffCard)
         background: Rectangle {
             visible: !window.ui.modern
@@ -203,7 +206,10 @@ HomeForm {
 
         // the buttons stay tappable during the closing animation: one answer per opening
         property bool answered: false
-        onAboutToShow: answered = false
+        onAboutToShow: {
+            answered = false
+            window.popupOverNativeViewsShown(this)
+        }
 
         function answer(action) {
             if (answered)

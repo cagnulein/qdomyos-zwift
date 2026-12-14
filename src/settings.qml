@@ -224,8 +224,7 @@ import AndroidStatusBar 1.0
 
         function resetSection(section) {
             var list = changedIn(section)
-            for (var i = 0; i < list.length; i++)
-                resetEntry(list[i])
+            reopenFloatingIf(resetEntries(list))
             showResetDone(qsTr("Settings reset: %1").arg(list.length))
         }
 
@@ -360,7 +359,8 @@ import AndroidStatusBar 1.0
             settingsSearchActive = false
             settingsSearchPending = false
             dropTextFocus()
-            searchReturn = kept
+            // Opened from outside (openSetting): back leaves the page, there is no search to bring up
+            searchReturn = entry.fromOutside ? null : kept
 
             var container = page.contentItem
             var switchedOff = null
@@ -414,9 +414,9 @@ import AndroidStatusBar 1.0
             if (!target && findItem(container, named)) {
                 for (var k = 0; k < opened.length; k++)
                     opened[k].isOpen = false
-                if (searchReturn.viaPush)
+                if (kept.viaPush)
                     stackView.pop()
-                else
+                else if (searchReturn)
                     restoreSearch()
                 toast.show(qsTr("Hidden on its page with the current settings"))
                 return
@@ -707,6 +707,27 @@ import AndroidStatusBar 1.0
             scrollTimer.start()
         }
 
+        // Opened from outside (the hint that an iConsole console is a bike or an elliptical): one setting by its
+        // key, as a search result opens it. The catalog comes in the background: the key waits for it
+        property string pendingSettingKey: ""
+        function openSetting(key) {
+            if (!settingsCatalogLoaded) {
+                pendingSettingKey = key
+                loadSettingsCatalog()
+                return
+            }
+            var list = settingsCatalog.settings || []
+            for (var i = 0; i < list.length; i++) {
+                if (list[i].key === key) {
+                    // A copy that says where it came from: the mark goes with the jump, also when the jump waits
+                    // for the index (pendingJump) and is dropped there
+                    jumpToSetting(Object.assign({}, list[i], { fromOutside: true }))
+                    return
+                }
+            }
+            toast.show(qsTr("This setting was not found on the settings pages"))
+        }
+
         // A section that opens by itself: the open state of a section with a switch
         // (AccordionCheckElement) is the value of its setting, which the new page reads anew
         function isPlainSection(item) {
@@ -850,6 +871,15 @@ import AndroidStatusBar 1.0
                         settingsCatalogError = "Unable to build the settings list"
                         console.log(settingsCatalogError + ": " + e)
                     }
+                    if (pendingSettingKey.length > 0) {
+                        var key = pendingSettingKey
+                        pendingSettingKey = ""
+                        openSetting(key)
+                    }
+                } else if (pendingSettingKey.length > 0) {
+                    // No catalog, no place of the setting: said, not a page opened at its top in silence
+                    pendingSettingKey = ""
+                    toast.show(qsTr("This setting was not found on the settings pages"))
                 }
             }
             xhr.send()
@@ -1230,7 +1260,8 @@ import AndroidStatusBar 1.0
         }
 
         // A reset writes the default and does what the control of the setting does besides
-        // storing the value
+        // storing the value. It returns true for a key the open floating window reads only when
+        // it opens: the caller reopens the window once, after all the keys of the reset
         function writeDefault(key, type, value) {
             if (type === "boolean")
                 value = !!value
@@ -1261,6 +1292,9 @@ import AndroidStatusBar 1.0
                 rootItem.setAppLanguage(value)
             else if (key === "heart_rate_belt_name")
                 rootItem.reconnectHeartRateBelt(value)
+            else if (key === "floatingwindow_type" || key === "floating_width_v2" ||
+                     key === "floating_height_v2" || key === "floating_transparency")
+                return true
             // The Wahoo Options page stores the circumference of the wheel picked: the default
             // wheel goes back with the default circumference, or the gears keep the old one
             else if (key === "gear_wheel_size")
@@ -1273,8 +1307,10 @@ import AndroidStatusBar 1.0
             }
         }
 
-        // The restart is asked for as the catalog says (restartRequired), not for every setting
+        // The restart is asked for as the catalog says (restartRequired), not for every setting.
+        // It returns true when the open floating window has to be reopened (writeDefault)
         function resetEntry(entry) {
+            var reopen = false
             if (entry.catalogKind === "virtual") {
                 // A model picker goes back by its switches: it has no value of its own
                 for (var o = 0; entry.options && o < entry.options.length; o++) {
@@ -1283,22 +1319,57 @@ import AndroidStatusBar 1.0
                         writeDefault(key, "boolean", settingDefaults[key])
                 }
             } else {
-                writeDefault(entry.key, entry.type, entry.defaultValue)
+                reopen = writeDefault(entry.key, entry.type, entry.defaultValue) === true
             }
             if (entry.restartRequired)
                 window.settings_restart_to_apply = true
+            return reopen
+        }
+
+        // The look goes last: a new theme of the floating window reopens it at once (main.qml,
+        // onFloatingThemeChanged), and so after the keys of the window are in the store; when the
+        // theme of the window changes, that reopen is the only one
+        function resetEntries(list) {
+            var theme = window.ui.floatingTheme
+            var reopen = false
+            for (var pass = 0; pass < 2; pass++) {
+                for (var i = 0; i < list.length; i++) {
+                    if (isUiOption(list[i].key) !== (pass === 1))
+                        continue
+                    if (resetEntry(list[i]))
+                        reopen = true
+                }
+            }
+            return reopen && window.ui.floatingTheme === theme
+        }
+
+        // The store already has the defaults (setValue in writeDefault), so the open window is
+        // reopened as on the OK of the field; once for a reset of several of its keys
+        function reopenFloatingIf(reopen) {
+            if (reopen)
+                window.floatingRestyle()
+        }
+
+        // A setting of the floating window saved by its OK or Enter: floatingOpen() reads it only
+        // when it opens the window, so the open window is reopened. Into the store first, as in
+        // writeDefault: the property set just before reaches it only a moment later. A value the
+        // store already has changes nothing (Enter without a change)
+        function floatingSettingChanged(key, value) {
+            if (settings.value(key) == value)
+                return
+            settings.setValue(key, value)
+            window.floatingRestyle()
         }
 
         function resetSetting(entry) {
-            resetEntry(entry)
+            reopenFloatingIf(resetEntry(entry))
             showResetDone(qsTr("Setting reset"))
         }
 
         // The settings listed now: with a text in the search field, only the ones it matches
         function resetListedSettings() {
             var list = filteredSettings
-            for (var i = 0; i < list.length; i++)
-                resetEntry(list[i])
+            reopenFloatingIf(resetEntries(list))
             showResetDone(qsTr("Settings reset: %1").arg(list.length))
         }
 
@@ -3057,6 +3128,11 @@ import AndroidStatusBar 1.0
             property bool fitshow_rower_question: true
             property int floating_width_v2: 370
             property int floating_height_v2: 210
+            property string android_live_update_chip_metric_treadmill: "Odometer"
+            property string volava_usb_serialport: ""
+            property int volava_usb_adc_high_resistance: 580
+            property int volava_usb_adc_low_resistance: 1820
+            property string console_type_hint_dismissed: ""
             property bool proform_rower_sport_rl_pfrw48120: false
 
         }
@@ -3081,6 +3157,8 @@ import AndroidStatusBar 1.0
             target: rootItem
             function onHeartRateSensorChosenFromOffer(name) { settings.heart_rate_belt_name = name }
             function onHeartRateSensorOfferTurnedOff() { settings.heart_rate_belt_suggest = false }
+            // the console type bar (ConsoleTypeHint.qml) is drawn over this page too: keep its Don't ask again
+            function onConsoleTypeHintDismissedSaved(dismissed) { settings.console_type_hint_dismissed = dismissed }
         }
 
         // The same for the Wahoo wheel circumference question (main.qml): No turns on the option from C++
@@ -3247,12 +3325,15 @@ import AndroidStatusBar 1.0
                     onTextEdited: {
                         settingsPane.searchReturn = null
                         settingsPane.pendingJump = null
+                        // nor the setting opened from outside before the catalog came
+                        settingsPane.pendingSettingKey = ""
                     }
                     // textEdited does not come for a word still being composed
                     onPreeditTextChanged: {
                         if (preeditText.length > 0) {
                             settingsPane.searchReturn = null
                             settingsPane.pendingJump = null
+                            settingsPane.pendingSettingKey = ""
                         }
                     }
                     // The text the search below was last started for
@@ -3308,6 +3389,7 @@ import AndroidStatusBar 1.0
                         function clear() {
                             settingsPane.searchReturn = null
                             settingsPane.pendingJump = null
+                            settingsPane.pendingSettingKey = ""
                             // clear(), not text = "": with only a word being composed text is already
                             // "", setting it does nothing and the word stays. clear() resets the input
                             // method first (on Android that commits the word into text) and then
@@ -7933,6 +8015,98 @@ import AndroidStatusBar 1.0
 
 
                     AccordionElement {
+                        id: volavaUsbBikeAccordion
+                        title: qsTr("Volava USB Bike Options")
+                        indicatRectColor: Material.color(Material.Grey)
+                        textColor: Material.color(Material.Yellow)
+                        color: Material.backgroundColor
+                        accordionContent: ColumnLayout {
+                            spacing: 0
+                            UiSettingsRow {
+                                spacing: 10
+                                Label {
+                                    Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+                                    id: labelvolavaUsbSerialPort
+                                    text: qsTr("Serial Port:")
+                                    wrapMode: window.labelWrap
+                                    Layout.fillWidth: true
+                                }
+                                SettingsTextField {
+                                    id: volavaUsbSerialPortTextField
+                                    Accessible.name: labelvolavaUsbSerialPort.text + " " + text
+                                    savedText: settings.volava_usb_serialport
+                                    horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
+                                    Layout.fillHeight: false
+                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                    //inputMethodHints: Qt.ImhFormattedNumbersOnly
+                                    onAccepted: { settings.volava_usb_serialport = text; window.settings_restart_to_apply = true; }
+                                    onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                }
+                                UiButton {
+                                    id: okvolavaUsbSerialPortButton
+                                    text: qsTr("OK")
+                                    enabled: volavaUsbSerialPortTextField.dirty
+                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                    onClicked: { settings.volava_usb_serialport = volavaUsbSerialPortTextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+                                }
+                            }
+                            UiSettingsRow {
+                                spacing: 10
+                                Label {
+                                    Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+                                    text: qsTr("ADC at minimum resistance:")
+                                    wrapMode: window.labelWrap
+                                    Layout.fillWidth: true
+                                }
+                                SettingsNumberField {
+                                    id: volavaAdcLow
+                                    Accessible.name: qsTr("ADC at minimum resistance:") + " " + text
+                                    decimals: 0
+                                    minimum: settings.volava_usb_adc_high_resistance + 1
+                                    maximum: 9999
+                                    savedText: settings.volava_usb_adc_low_resistance
+                                    horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
+                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                    onAccepted: if (valid) { settings.volava_usb_adc_low_resistance = value; window.settings_restart_to_apply = true; }
+                                }
+                                UiButton {
+                                    text: qsTr("OK")
+                                    enabled: volavaAdcLow.valid && volavaAdcLow.dirty
+                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                    onClicked: { settings.volava_usb_adc_low_resistance = volavaAdcLow.value; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+                                }
+                            }
+                            UiSettingsRow {
+                                spacing: 10
+                                Label {
+                                    Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+                                    text: qsTr("ADC at maximum resistance:")
+                                    wrapMode: window.labelWrap
+                                    Layout.fillWidth: true
+                                }
+                                SettingsNumberField {
+                                    id: volavaAdcHigh
+                                    Accessible.name: qsTr("ADC at maximum resistance:") + " " + text
+                                    decimals: 0
+                                    minimum: 0
+                                    maximum: settings.volava_usb_adc_low_resistance - 1
+                                    savedText: settings.volava_usb_adc_high_resistance
+                                    horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
+                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                    onAccepted: if (valid) { settings.volava_usb_adc_high_resistance = value; window.settings_restart_to_apply = true; }
+                                }
+                                UiButton {
+                                    text: qsTr("OK")
+                                    enabled: volavaAdcHigh.valid && volavaAdcHigh.dirty
+                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                    onClicked: { settings.volava_usb_adc_high_resistance = volavaAdcHigh.value; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+                                }
+                            }
+                        }
+                    }
+
+
+                    AccordionElement {
                         id: kettlerUsbBikeAccordion
                         title: qsTr("Kettler USB Bike Options")
                         indicatRectColor: Material.color(Material.Grey)
@@ -8994,7 +9168,7 @@ import AndroidStatusBar 1.0
                             text: qsTr("OK")
                             enabled: floatingWindowTypeComboBox.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.floatingwindow_type = floatingWindowTypeComboBox.currentIndex; toast.show(qsTr("Setting saved!")); }
+                            onClicked: { settings.floatingwindow_type = floatingWindowTypeComboBox.currentIndex; settingsPane.floatingSettingChanged("floatingwindow_type", floatingWindowTypeComboBox.currentIndex); toast.show(qsTr("Setting saved!")); }
                         }
                     }
 
@@ -9042,7 +9216,7 @@ import AndroidStatusBar 1.0
                             horizontalAlignment: Text.AlignRight
                             Layout.fillHeight: false
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onAccepted: if (valid) settings.floating_width_v2 = value
+                            onAccepted: if (valid) { settings.floating_width_v2 = value; settingsPane.floatingSettingChanged("floating_width_v2", value) }
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
                         }
                         UiButton {
@@ -9050,7 +9224,7 @@ import AndroidStatusBar 1.0
                             text: qsTr("OK")
                             enabled: floatingWidthField.valid && floatingWidthField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.floating_width_v2 = floatingWidthField.value; toast.show(qsTr("Setting saved!")); }
+                            onClicked: { settings.floating_width_v2 = floatingWidthField.value; settingsPane.floatingSettingChanged("floating_width_v2", floatingWidthField.value); toast.show(qsTr("Setting saved!")); }
                         }
                     }
 
@@ -9086,7 +9260,7 @@ import AndroidStatusBar 1.0
                             horizontalAlignment: Text.AlignRight
                             Layout.fillHeight: false
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onAccepted: if (valid) settings.floating_height_v2 = value
+                            onAccepted: if (valid) { settings.floating_height_v2 = value; settingsPane.floatingSettingChanged("floating_height_v2", value) }
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
                         }
                         UiButton {
@@ -9094,7 +9268,7 @@ import AndroidStatusBar 1.0
                             text: qsTr("OK")
                             enabled: floatingHeightField.valid && floatingHeightField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.floating_height_v2 = floatingHeightField.value; toast.show(qsTr("Setting saved!")); }
+                            onClicked: { settings.floating_height_v2 = floatingHeightField.value; settingsPane.floatingSettingChanged("floating_height_v2", floatingHeightField.value); toast.show(qsTr("Setting saved!")); }
                         }
                     }
 
@@ -9129,7 +9303,7 @@ import AndroidStatusBar 1.0
                             horizontalAlignment: Text.AlignRight
                             Layout.fillHeight: false
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onAccepted: if (valid) settings.floating_transparency = value
+                            onAccepted: if (valid) { settings.floating_transparency = value; settingsPane.floatingSettingChanged("floating_transparency", value) }
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
                         }
                         UiButton {
@@ -9137,7 +9311,7 @@ import AndroidStatusBar 1.0
                             text: qsTr("OK")
                             enabled: floatingTransparencyField.valid && floatingTransparencyField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.floating_transparency = floatingTransparencyField.value; toast.show(qsTr("Setting saved!")); }
+                            onClicked: { settings.floating_transparency = floatingTransparencyField.value; settingsPane.floatingSettingChanged("floating_transparency", floatingTransparencyField.value); toast.show(qsTr("Setting saved!")); }
                         }
                     }
 
@@ -9511,6 +9685,46 @@ import AndroidStatusBar 1.0
 
                     Label {
                         text: qsTr("Android 16 and newer: the metric shown in the status bar chip of the QZ notification during a workout. Without a value (for example no heart rate sensor) the chip shows the workout time. Default is Heart Rate.")
+                        font.bold: !window.ui.modern
+                        font.italic: !window.ui.modern
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+
+                    UiSettingsRow {
+                        spacing: 10
+                        Label {
+                            Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+                            text: qsTr("Android Live Update Metric (treadmill):")
+                            wrapMode: window.labelWrap
+                            Layout.fillWidth: true
+                        }
+                        ValueComboBox {
+                            id: androidLiveUpdateChipMetricTreadmillComboBox
+                            model: rootItem.metrics
+                            labels: metricLabels
+                            savedText: settings.android_live_update_chip_metric_treadmill
+                            // the label already ends with ":" - its translation is reused for the screen reader
+                            Accessible.name: qsTr("Android Live Update Metric (treadmill):") + " " + displayText
+                            Layout.fillHeight: false
+                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        }
+                        UiButton {
+                            text: qsTr("OK")
+                            enabled: androidLiveUpdateChipMetricTreadmillComboBox.dirty
+                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                            onClicked: { settings.android_live_update_chip_metric_treadmill = androidLiveUpdateChipMetricTreadmillComboBox.value; toast.show(qsTr("Setting saved!")); }
+                        }
+                    }
+
+                    Label {
+                        text: qsTr("Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.")
                         font.bold: !window.ui.modern
                         font.italic: !window.ui.modern
                         font.pixelSize: window.fontHint
@@ -21118,7 +21332,7 @@ import AndroidStatusBar 1.0
 
                     IndicatorOnlySwitch {
                         id: appleWatchFakeDeviceDelegate
-                        text: qsTr("Fake Device")
+                        text: qsTr("Fake Device (Bike)")
                         spacing: 0
                         bottomPadding: 0
                         topPadding: 0
@@ -21132,7 +21346,7 @@ import AndroidStatusBar 1.0
                     }
 
                     Label {
-                        text: qsTr("Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.")
+                        text: qsTr("Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.") + " " + qsTr("To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.") + " " + qsTr("If the workout is paused or stopped, press Start first.")
                         font.bold: !window.ui.modern
                         font.italic: !window.ui.modern
                         font.pixelSize: window.fontHint
@@ -21161,7 +21375,7 @@ import AndroidStatusBar 1.0
                     }
 
                     Label {
-                        text: qsTr("Same as Fake Device but instead of simulating a bike it simulates a treadmill.")
+                        text: qsTr("Same as Fake Device but instead of simulating a bike it simulates a treadmill.") + " " + qsTr("To move, press + on the Speed tile on the main screen.") + " " + qsTr("If the workout is paused or stopped, press Start first.")
                         font.bold: !window.ui.modern
                         font.italic: !window.ui.modern
                         font.pixelSize: window.fontHint
@@ -21219,7 +21433,7 @@ import AndroidStatusBar 1.0
                     }
 
                     Label {
-                        text: qsTr("Same as Fake Device but instead of simulating a bike it simulates an elliptical.")
+                        text: qsTr("Same as Fake Device but instead of simulating a bike it simulates an elliptical.") + " " + qsTr("It does not move by itself.")
                         font.bold: !window.ui.modern
                         font.italic: !window.ui.modern
                         font.pixelSize: window.fontHint
@@ -21247,7 +21461,7 @@ import AndroidStatusBar 1.0
                     }
 
                     Label {
-                        text: qsTr("Same as Fake Device but instead of simulating a bike it simulates a rower.")
+                        text: qsTr("Same as Fake Device but instead of simulating a bike it simulates a rower.") + " " + qsTr("To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.") + " " + qsTr("If the workout is paused or stopped, press Start first.")
                         font.bold: !window.ui.modern
                         font.italic: !window.ui.modern
                         font.pixelSize: window.fontHint
