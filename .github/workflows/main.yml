@@ -897,8 +897,9 @@ jobs:
             echo "Files in apk-debug directory:"
             ls -la apk-debug/
 
-            # Install the APK
-            adb install apk-debug/android-debug.apk
+            # API 35 supports ARM translation on the x86_64 Google APIs image.
+            # Only the Peloton replay branch forces ARM64; never silently fall back.
+            if [ "${{ github.head_ref }}" = "test/peloton-v1-cadence-replay" ] && [ "${{ matrix.api-level }}" = "35" ]; then bash tst/Android/install_peloton_arm64_ci.sh; else adb install apk-debug/android-debug.apk; fi
 
             # Grant runtime (dangerous) permissions
             echo "Granting runtime permissions..."
@@ -922,7 +923,7 @@ jobs:
             echo "All permissions granted successfully"
 
             # Only the dedicated test PR APK contains the opt-in Java/JNI replay.
-            if [ "${{ github.head_ref }}" = "test/peloton-v1-cadence-replay" ] && { [ "${{ matrix.api-level }}" = "24" ] || [ "${{ matrix.api-level }}" = "31" ]; }; then bash tst/Android/run_peloton_cadence_ci.sh; fi
+            if [ "${{ github.head_ref }}" = "test/peloton-v1-cadence-replay" ] && { [ "${{ matrix.api-level }}" = "24" ] || [ "${{ matrix.api-level }}" = "31" ] || [ "${{ matrix.api-level }}" = "35" ]; }; then bash tst/Android/run_peloton_cadence_ci.sh; fi
 
             # Start the main activity
             adb shell am start -n org.cagnulen.qdomyoszwift/org.cagnulen.qdomyoszwift.CustomQtActivity
@@ -985,6 +986,8 @@ jobs:
             full_logcat.txt
             qdomyos_logcat.txt
             peloton-cadence-ci.log
+            peloton-cadence-full-logcat.txt
+            peloton-arm64-abi.txt
           if-no-files-found: warn                
 
   ios-build:
