@@ -1,0 +1,102 @@
+name: Publish inline native comparisons PR 6260
+on:
+  push:
+    branches: [test/native-workout-preview-6260]
+    paths:
+      - '.github/workflows/publish-native-preview-6260.yml'
+permissions:
+  contents: write
+  actions: read
+  pull-requests: write
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN_ID: '49284643661'
+      ARTIFACT_ID: '16750829517'
+      ARTIFACT: ui-before-after-workout_preview_6260-1
+      PR_HEAD: fb9a2496d7933955f69cf463b13036ab89571af6
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify the native comparison and fetch exact media
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" --jq .conclusion)" = success
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" --jq .head_sha)" = 902eb2c5a44f63f31a605f0024fb3d1d81bc38a5
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID" --jq .workflow_run.id)" = "$RUN_ID"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/pulls/6260" --jq .head.sha)" = "$PR_HEAD"
+          gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name "$ARTIFACT" --dir "$RUNNER_TEMP/native"
+          python -c 'import json,sys; p=json.load(open(sys.argv[1])); assert not p["failures"], p' "$RUNNER_TEMP/native/results.json"
+      - name: Prepare inline images and genuine animated comparison
+        run: |
+          set -euo pipefail
+          for scenario in mixed-modern-metric mixed-classic-imperial timed-modern-regression; do
+            folder="visual-evidence/pr-6260/$scenario"
+            mkdir -p "$folder"
+            cp "$RUNNER_TEMP/native/$scenario/comparison-preview.png" "$folder/"
+            cp "$RUNNER_TEMP/native/$scenario/before-after-pr.mp4" "$folder/"
+          done
+          # Convert actual native recordings, not a reconstruction, to GIF for inline playback.
+          # The full unmodified MP4 remains available next to each GIF.
+          for scenario in mixed-modern-metric mixed-classic-imperial timed-modern-regression; do
+            folder="visual-evidence/pr-6260/$scenario"
+            ffmpeg -hide_banner -loglevel error -y -i "$folder/before-after-pr.mp4" \
+              -filter_complex "[0:v]fps=5,scale=800:-2:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=3:diff_mode=rectangle" \
+              -loop 0 "$folder/before-after.gif"
+            test -s "$folder/before-after.gif"
+            test "$(stat -c %s "$folder/before-after.gif")" -lt 10000000
+          done
+      - name: Publish media on an isolated evidence branch
+        id: media
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add visual-evidence/pr-6260
+          git commit -m "Publish validated native screenshots and comparisons for PR 6260"
+          git push origin HEAD:refs/heads/evidence/pr-6260
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Embed the media directly in the PR description
+        env:
+          MEDIA_SHA: ${{ steps.media.outputs.sha }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/pulls/6260" > "$RUNNER_TEMP/pr.json"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          from urllib.request import urlopen
+          tmp = Path(os.environ["RUNNER_TEMP"])
+          pr = json.loads((tmp / "pr.json").read_text())
+          assert pr["head"]["sha"] == os.environ["PR_HEAD"] and pr["state"] == "open", "PR changed"
+          base = "https://raw.githubusercontent.com/" + os.environ["GITHUB_REPOSITORY"] + "/" + os.environ["MEDIA_SHA"] + "/visual-evidence/pr-6260/"
+          begin = "<!-- native-preview-6260-media:start -->"
+          end = "<!-- native-preview-6260-media:end -->"
+          lines = [begin, "## Native Android before / after", "", "Actual app recordings from the successful [native CI](https://github.com/cagnulein/qdomyos-zwift/actions/runs/49284643661). Before on the left; after on the right. All media below are generated from the validated native evidence.", ""]
+          for key, title, caption in [
+              ("mixed-modern-metric", "Modern look — km/h", "5 minutes / 300 samples → 51 minutes / 3060 samples."),
+              ("mixed-classic-imperial", "Classic look — mph", "Same distance/time workout and exact interval assertions."),
+              ("timed-modern-regression", "Timed-only workout — regression", "180 samples on each side; datasets identical.")
+          ]:
+              path = base + key + "/"
+              # Confirm the images are retrievable from the immutable commit, not just linked to a ZIP.
+              for name, signature in [("comparison-preview.png", b"\x89PNG"), ("before-after.gif", b"GIF")]:
+                  with urlopen(path + name, timeout=30) as response:
+                      assert response.read(len(signature)) == signature, path + name
+              lines.extend(["### " + title, "", caption, "", "![Native screenshot comparison: " + title + "](" + path + "comparison-preview.png)", "", "[Full original MP4](" + path + "before-after-pr.mp4) · [Animated comparison](" + path + "before-after.gif)", ""])
+              if key == "mixed-modern-metric":
+                  lines.extend(["![Native before/after recording — animated](" + path + "before-after.gif)", ""])
+          lines.extend(["The inline animation is a GIF conversion of the actual native MP4, not a mock. Full-quality recordings and diagnostics remain in the [CI artifact](https://github.com/cagnulein/qdomyos-zwift/actions/runs/49284643661/artifacts/16750829517).", "", end, ""])
+          body = pr["body"]
+          if begin in body:
+              left, rest = body.split(begin, 1)
+              _, right = rest.split(end, 1)
+              body = left + right.lstrip("\n")
+          assert "## Testing" in body
+          body = body.replace("## Testing", "\n".join(lines) + "\n## Testing", 1)
+          body = body.replace("Direct PR attachment upload is unavailable through the current GitHub connector; artifact expires 2027-01-13.", "Native screenshots and an animated comparison are embedded above from an isolated evidence branch; full MP4s are linked directly. GitHub user-attachment upload is not available through the connector. CI artifact expires 2027-01-13.")
+          (tmp / "patch.json").write_text(json.dumps({"body": body}))
+          PY
+          gh api --method PATCH "repos/$GITHUB_REPOSITORY/pulls/6260" --input "$RUNNER_TEMP/patch.json" --jq .html_url
