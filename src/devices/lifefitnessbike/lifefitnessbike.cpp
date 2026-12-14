@@ -19,7 +19,7 @@ const QBluetoothUuid tokenId(QStringLiteral("5da54cf2-9cb2-11e5-8994-feff819cdc9
 lifefitnessbike::lifefitnessbike(bool noHeartService) : noHeartService(noHeartService) {
     autoResistanceEnable = false;
     operationTimer.setSingleShot(true);
-    connect(&operationTimer, &QTimer::timeout, this, [this] { fail("BLE operation timed out"); });
+    connect(&operationTimer, &QTimer::timeout, this, &lifefitnessbike::operationTimedOut);
     connect(&refresh, &QTimer::timeout, this, &lifefitnessbike::update);
     refresh.start(200);
 }
@@ -101,8 +101,12 @@ void lifefitnessbike::deviceDiscovered(const QBluetoothDeviceInfo &device) {
     connect(m_control, &QLowEnergyController::discoveryFinished, this, &lifefitnessbike::discover);
     connect(m_control, &QLowEnergyController::stateChanged, this, [this](QLowEnergyController::ControllerState state) {
         if (state == QLowEnergyController::UnconnectedState) {
+            const bool exhausted = !loginAttempts.canStart();
             clearServices();
-            connectBackLater();
+            if (!exhausted)
+                connectBackLater();
+            else
+                qWarning() << "Life Fitness bike: login retry budget exhausted; restart QZ to retry";
         }
     });
     m_control->connectToDevice();
@@ -111,6 +115,7 @@ void lifefitnessbike::deviceDiscovered(const QBluetoothDeviceInfo &device) {
 void lifefitnessbike::clearServices() {
     operationTimer.stop();
     phase = Phase::Idle;
+    exchange.begin(QByteArray());
     subscriptions.clear();
     writes.clear();
     for (auto *service : services) {
@@ -139,11 +144,27 @@ void lifefitnessbike::discover() {
     for (auto *service : services) {
         connect(service, &QLowEnergyService::stateChanged, this, [this](QLowEnergyService::ServiceState) { checkServices(); });
         connect(service, &QLowEnergyService::characteristicChanged, this, &lifefitnessbike::onNotification);
+        connect(service, &QLowEnergyService::characteristicRead, this,
+                [this](const QLowEnergyCharacteristic &characteristic, const QByteArray &value) {
+            if (sender() != login || phase != Phase::Start || characteristic.uuid() != stateId ||
+                !exchange.readPending) return;
+            qDebug() << "Life Fitness bike: recovery Current State read" << value.toHex(' ');
+            exchange.finishRecoveryRead(value);
+            if (exchange.complete())
+                advanceExchange();
+            else
+                fail("login state read did not return 07");
+        });
+        connect(service, static_cast<void (QLowEnergyService::*)(QLowEnergyService::ServiceError)>(&QLowEnergyService::error),
+                this, [this, service](QLowEnergyService::ServiceError error) {
+            qWarning() << "Life Fitness bike: service error" << service->serviceUuid() << error;
+        });
         connect(service, &QLowEnergyService::descriptorWritten, this,
                 [this](const QLowEnergyDescriptor &descriptor, const QByteArray &value) {
             if ((phase != Phase::StateSubscription && phase != Phase::DataSubscription) ||
                 subscriptions.isEmpty() || sender() != subscriptions.head().service ||
                 descriptor != subscriptions.head().descriptor || value != QByteArray::fromHex("0100")) return;
+            qDebug() << "Life Fitness bike: subscription acknowledged" << subscriptions.head().service->serviceUuid();
             subscriptions.dequeue();
             subscribeNext();
         });
@@ -155,6 +176,7 @@ void lifefitnessbike::discover() {
             if (phase == Phase::Profile) writeNext();
             else if (phase == Phase::Start || phase == Phase::Finish) {
                 exchange.acknowledge();
+                qDebug() << "Life Fitness bike: login command acknowledged" << value.toHex(' ');
                 advanceExchange();
             }
         });
@@ -210,10 +232,33 @@ void lifefitnessbike::subscribeNext() {
                  << "remaining" << subscriptions.size();
         s.service->writeDescriptor(s.descriptor, QByteArray::fromHex("0100"));
     } else if (phase == Phase::StateSubscription) {
-        sendCommand(char(1), QByteArray::fromHex("07"), Phase::Start);
+        // A CCCD acknowledgement does not guarantee that the console's login
+        // state machine is ready. Allow it to settle without blocking the event loop.
+        phase = Phase::StartDelay;
+        operationTimer.start(500);
     } else if (phase == Phase::DataSubscription) {
         ready();
     }
+}
+
+void lifefitnessbike::operationTimedOut() {
+    if (phase == Phase::StartDelay) {
+        if (!loginAttempts.begin()) { fail("login retry budget exhausted"); return; }
+        qDebug() << "Life Fitness bike: starting login attempt" << loginAttempts.count << "of 3";
+        sendCommand(char(1), QByteArray::fromHex("07"), Phase::Start);
+        return;
+    }
+    if (phase == Phase::Start && login && writes.isEmpty()) {
+        const auto currentState = login->characteristic(stateId);
+        if (exchange.beginRecoveryRead(currentState.isValid() &&
+                                      (currentState.properties() & QLowEnergyCharacteristic::Read))) {
+            qDebug() << "Life Fitness bike: command acknowledged, reading Current State after missing 07";
+            operationTimer.start(3000);
+            login->readCharacteristic(currentState);
+            return;
+        }
+    }
+    fail("BLE operation timed out");
 }
 
 void lifefitnessbike::sendCommand(char command, const QByteArray &expected, Phase nextPhase) {
@@ -258,7 +303,9 @@ void lifefitnessbike::advanceExchange() {
 }
 
 void lifefitnessbike::onNotification(const QLowEnergyCharacteristic &c, const QByteArray &value) {
-    if (c.uuid() == stateId && (phase == Phase::Start || phase == Phase::Finish)) {
+    if (c.uuid() == stateId) {
+        qDebug() << "Life Fitness bike: Current State notification" << value.toHex(' ');
+        if (phase != Phase::Start && phase != Phase::Finish) return;
         exchange.observe(value);
         advanceExchange();
     } else if (c.uuid() == shortUuid(0x2ad2) && phase == Phase::Ready) {
@@ -269,6 +316,7 @@ void lifefitnessbike::onNotification(const QLowEnergyCharacteristic &c, const QB
 void lifefitnessbike::ready() {
     operationTimer.stop();
     phase = Phase::Ready;
+    loginAttempts.reset();
     QSettings settings;
     if (!hasVirtualDevice() &&
         settings.value(QZSettings::virtual_device_enabled, QZSettings::default_virtual_device_enabled).toBool())
@@ -283,6 +331,7 @@ void lifefitnessbike::fail(const char *reason) {
     case Phase::Idle: phaseName = "idle"; break;
     case Phase::Discovering: phaseName = "discovering"; break;
     case Phase::StateSubscription: phaseName = "state subscription"; break;
+    case Phase::StartDelay: phaseName = "start delay"; break;
     case Phase::Start: phaseName = "start login"; break;
     case Phase::Profile: phaseName = "guest profile"; break;
     case Phase::Finish: phaseName = "finish login"; break;
@@ -301,10 +350,19 @@ void lifefitnessbike::fail(const char *reason) {
         qWarning() << "Life Fitness bike: pending write" << writes.head().characteristic.uuid();
     if (phase == Phase::Start || phase == Phase::Finish)
         qWarning() << "Life Fitness bike: login exchange ack" << exchange.acknowledged
-                   << "notification" << exchange.notified;
+                   << "expected state seen" << exchange.notified << "read attempted" << exchange.readAttempted;
+    const bool startFailed = phase == Phase::Start || phase == Phase::StartDelay;
     subscriptions.clear();
     writes.clear();
     phase = Phase::Failed;
+    if (startFailed && m_control) {
+        // Never send a second 01 on an ambiguous or still pending ATT exchange.
+        // UnconnectedState performs the delayed reconnect and enforces the budget.
+        qWarning() << "Life Fitness bike: closing link after failed login attempt" << loginAttempts.count
+                   << "retry available" << loginAttempts.canStart();
+        if (m_control->state() != QLowEnergyController::UnconnectedState)
+            m_control->disconnectFromDevice();
+    }
 }
 
 bool lifefitnessbike::connected() { return phase == Phase::Ready; }

@@ -101,6 +101,49 @@ TEST(LifeFitnessSE3HDBikeTest, LoginRequiresAcknowledgementAndExpectedNotificati
     EXPECT_TRUE(exchange.complete());
 }
 
+TEST(LifeFitnessSE3HDBikeTest, MissingStartNotificationCanBeRecoveredByRead) {
+    lifefitnessbike::LoginExchange exchange;
+    exchange.begin(QByteArray::fromHex("07"));
+    EXPECT_FALSE(exchange.beginRecoveryRead(true)); // never read while the write is pending
+    exchange.acknowledge();
+    EXPECT_FALSE(exchange.beginRecoveryRead(false)); // notify-only characteristic
+    ASSERT_TRUE(exchange.beginRecoveryRead(true));
+    EXPECT_FALSE(exchange.complete());
+    exchange.finishRecoveryRead(QByteArray::fromHex("07"));
+    EXPECT_TRUE(exchange.complete());
+    EXPECT_FALSE(exchange.beginRecoveryRead(true));
+}
+
+TEST(LifeFitnessSE3HDBikeTest, RecoveryReadSerializesLateNotificationAndRejectsWrongState) {
+    lifefitnessbike::LoginExchange exchange;
+    exchange.begin(QByteArray::fromHex("07"));
+    exchange.acknowledge();
+    ASSERT_TRUE(exchange.beginRecoveryRead(true));
+    exchange.observe(QByteArray::fromHex("07"));
+    EXPECT_FALSE(exchange.complete()); // do not write profile while the read is pending
+    exchange.finishRecoveryRead(QByteArray::fromHex("07"));
+    EXPECT_TRUE(exchange.complete());
+    exchange.begin(QByteArray::fromHex("07"));
+    exchange.acknowledge();
+    ASSERT_TRUE(exchange.beginRecoveryRead(true));
+    exchange.finishRecoveryRead(QByteArray::fromHex("0401"));
+    EXPECT_FALSE(exchange.complete());
+    EXPECT_FALSE(exchange.beginRecoveryRead(true));
+}
+
+TEST(LifeFitnessSE3HDBikeTest, LoginAttemptsAreBoundedAndResetAfterSuccess) {
+    lifefitnessbike::LoginAttempts attempts;
+    EXPECT_TRUE(attempts.begin());
+    EXPECT_TRUE(attempts.begin());
+    EXPECT_TRUE(attempts.begin());
+    EXPECT_FALSE(attempts.canStart());
+    EXPECT_FALSE(attempts.begin());
+    EXPECT_EQ(attempts.count, 3);
+    attempts.reset();
+    EXPECT_TRUE(attempts.begin());
+    EXPECT_EQ(attempts.count, 1);
+}
+
 TEST(LifeFitnessSE3HDBikeTest, GuestUsesSameProfileAndOmitsAccountFields) {
     const auto writes = lifefitnessbike::guestProfileWrites();
     ASSERT_EQ(writes.size(), 8);

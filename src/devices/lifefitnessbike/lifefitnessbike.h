@@ -20,15 +20,41 @@ class lifefitnessbike : public bike {
         int power = 0, energy = 0, heart = 0;
     };
 
-    // Both the write acknowledgement and the matching state notification are
-    // required. CoreBluetooth may deliver them in either order.
+    // Require a write acknowledgement and the expected state (notification or
+    // explicit read after an acknowledged write). Events may arrive in either order.
     struct LoginExchange {
         QByteArray expected;
-        bool acknowledged = false, notified = false;
-        void begin(const QByteArray &state) { expected = state; acknowledged = notified = false; }
+        bool acknowledged = false, notified = false, readAttempted = false, readPending = false;
+        void begin(const QByteArray &state) {
+            expected = state;
+            acknowledged = notified = readAttempted = readPending = false;
+        }
         void acknowledge() { acknowledged = true; }
         void observe(const QByteArray &state) { if (state == expected) notified = true; }
-        bool complete() const { return acknowledged && notified; }
+        bool complete() const { return acknowledged && notified && !readPending; }
+        bool beginRecoveryRead(bool readable) {
+            if (!readable || !acknowledged || notified || readAttempted)
+                return false;
+            readAttempted = readPending = true;
+            return true;
+        }
+        void finishRecoveryRead(const QByteArray &state) {
+            if (!readPending) return;
+            readPending = false;
+            observe(state);
+        }
+    };
+
+    // Never replay an outstanding ATT write. Each retry starts on a fresh link.
+    struct LoginAttempts {
+        int count = 0;
+        bool canStart() const { return count < 3; }
+        bool begin() {
+            if (!canStart()) return false;
+            ++count;
+            return true;
+        }
+        void reset() { count = 0; }
     };
 
     explicit lifefitnessbike(bool noHeartService);
@@ -55,13 +81,14 @@ class lifefitnessbike : public bike {
     void changeInclination(double, double) override {}
 
   private:
-    enum class Phase { Idle, Discovering, StateSubscription, Start, Profile, Finish, DataSubscription, Ready, Failed };
+    enum class Phase { Idle, Discovering, StateSubscription, StartDelay, Start, Profile, Finish, DataSubscription, Ready, Failed };
     struct Subscription { QLowEnergyService *service; QLowEnergyDescriptor descriptor; };
     struct Write { QLowEnergyService *service; QLowEnergyCharacteristic characteristic; QByteArray value; };
     void discover();
     void checkServices();
     void clearServices();
     void fail(const char *reason);
+    void operationTimedOut();
     void subscribeNext();
     bool queueSubscription(QLowEnergyService *service, const QBluetoothUuid &uuid, bool required);
     void writeNext();
@@ -79,6 +106,7 @@ class lifefitnessbike : public bike {
     QQueue<Subscription> subscriptions;
     QQueue<Write> writes;
     LoginExchange exchange;
+    LoginAttempts loginAttempts;
     QTimer operationTimer, refresh;
     QElapsedTimer lastData, lastSpeedSample;
     bool reportedDistance = false;
