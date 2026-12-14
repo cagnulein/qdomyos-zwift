@@ -2,7 +2,7 @@
 set -euo pipefail
 
 package=org.cagnulen.qdomyoszwift
-activity="$package/$package.PelotonCadenceCiActivity"
+activity="$package/$package.CustomQtActivity"
 sha=$(cat apk-debug/peloton-replay-sha.txt)
 adb shell am force-stop "$package"
 adb logcat -c
@@ -16,6 +16,7 @@ for attempt in $(seq 1 60); do
     if grep -Fq "PASS sha=$sha" peloton-cadence-ci.log; then
         cat peloton-cadence-ci.log
         grep -Fq 'JAVA_ENTRY' peloton-cadence-ci.log
+        grep -Fq 'NATIVE_ENTRY' peloton-cadence-ci.log
         grep -Fq 'CORE_READY' peloton-cadence-ci.log
         grep -Fq 'JNI_READY' peloton-cadence-ci.log
         grep -Fq 'REPLAY_OK samples=85' peloton-cadence-ci.log

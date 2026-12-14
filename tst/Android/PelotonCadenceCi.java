@@ -12,9 +12,11 @@ public final class PelotonCadenceCi {
     private static PelotonSensorHelper helper;
 
     public static boolean requested(Activity activity) {
-        return activity instanceof PelotonCadenceCiActivity
+        boolean enabled = activity != null
             && (activity.getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0
             && activity.getIntent().getBooleanExtra("qz_peloton_cadence_ci", false);
+        if (enabled) Log.i(TAG, "JAVA_ENTRY");
+        return enabled;
     }
 
     private static Field field(String name) throws ReflectiveOperationException {

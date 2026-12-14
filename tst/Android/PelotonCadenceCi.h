@@ -50,10 +50,7 @@ inline bool packetMatches(pelotonbike &device, CharacteristicNotifier2A63 &notif
 
 inline int run() {
     report(QStringLiteral("START sha=" QZ_PELOTON_REPLAY_SHA));
-    QCoreApplication::setOrganizationName(QStringLiteral("QZTests"));
-    QCoreApplication::setApplicationName(QStringLiteral("PelotonAndroidReplay"));
     QSettings settings;
-    settings.clear();
     settings.setValue(QZSettings::virtual_device_enabled, false);
     settings.setValue(QZSettings::dircon_yes, false);
     settings.setValue(QZSettings::garmin_bluetooth_compatibility, true);
