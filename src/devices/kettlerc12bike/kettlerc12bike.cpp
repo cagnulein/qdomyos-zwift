@@ -209,6 +209,9 @@ void kettlerc12bike::sendPoll() {
 }
 
 void kettlerc12bike::update() {
+    if (!m_control)
+        return;
+
     if (m_control->state() == QLowEnergyController::UnconnectedState) {
         emit disconnected();
         return;
@@ -730,8 +733,7 @@ void kettlerc12bike::errorService(QLowEnergyService::ServiceError err) {
 void kettlerc12bike::deviceDiscovered(const QBluetoothDeviceInfo &device) {
     qDebug() << QStringLiteral("Found device: ") + device.name();
 
-    if (device.name().startsWith(QStringLiteral("ERGO C12")) ||
-        device.name().toUpper().startsWith(QStringLiteral("KETTLER C12"))) {
+    if (KettlerC12Protocol::matchesDeviceName(device.name().toStdString())) {
 
         bluetoothDevice = device;
 

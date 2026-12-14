@@ -4,8 +4,20 @@
 #include <array>
 #include <cstdint>
 #include <cstddef>
+#include <string>
 
 namespace KettlerC12Protocol {
+
+// Some consoles advertise just C12. Keep that alias exact, and preserve
+// the existing prefixed names, case-insensitively, in both discovery paths.
+inline bool matchesDeviceName(std::string name) {
+    for (char &ch : name) {
+        if (ch >= 'a' && ch <= 'z')
+            ch = static_cast<char>(ch - 'a' + 'A');
+    }
+    return name == "C12" || name.compare(0, 8, "ERGO C12") == 0 ||
+           name.compare(0, 11, "KETTLER C12") == 0;
+}
 
 // ATT handle observed on the ERGO C12 in the Kinomap HCI capture.
 // This is a firmware-specific fallback, not a portable characteristic UUID.

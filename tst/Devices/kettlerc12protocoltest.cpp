@@ -15,6 +15,19 @@ static void check(int watts, uint8_t low, uint8_t high) {
 }
 
 int main() {
+    using KettlerC12Protocol::matchesDeviceName;
+    assert(matchesDeviceName("C12"));
+    assert(matchesDeviceName("c12"));
+    assert(matchesDeviceName("ERGO C12"));
+    assert(matchesDeviceName("Ergo C12 1234"));
+    assert(matchesDeviceName("kettler c12"));
+    assert(matchesDeviceName("KETTLER C12 1234"));
+    assert(!matchesDeviceName("C123"));
+    assert(!matchesDeviceName("C12 sensor"));
+    assert(!matchesDeviceName("RACER S"));
+    assert(!matchesDeviceName("TOUR 600"));
+    assert(!matchesDeviceName(""));
+
     assert(KettlerC12Protocol::targetPowerHandle == 0x0042);
     check(25, 0x19, 0x00);
     check(50, 0x32, 0x00);

@@ -1,4 +1,5 @@
 #include "bluetooth.h"
+#include "kettlerc12bike/kettlerc12protocol.h"
 #include "homeform.h"
 #include <QOperatingSystemVersion>
 #include "mywhooshlink.h"
@@ -2478,8 +2479,7 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                 //connect(kineticInroadBike, &kineticinroadbike::debug, this, &bluetooth::debug);
                 kineticInroadBike->deviceDiscovered(b);
                 this->signalBluetoothDeviceConnected(kineticInroadBike);
-            } else if ((b.name().toUpper().startsWith(QStringLiteral("ERGO C12")) ||
-                        b.name().toUpper().startsWith(QStringLiteral("KETTLER C12"))) &&
+            } else if (KettlerC12Protocol::matchesDeviceName(b.name().toStdString()) &&
                        !kettlerC12Bike && filter) {
                 this->setLastBluetoothDevice(b);
                 this->stopDiscovery();
