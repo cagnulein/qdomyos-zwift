@@ -2160,7 +2160,10 @@ ApplicationWindow {
             }
         }
 
-        Label {
+        // Text, not Label: in Qt 5.15 a Label sets the role StaticText over Accessible.role once
+        // accessibility is on (qquicklabel.cpp, QTBUG-110114, fixed in Qt 6.5.1), so VoiceOver never said
+        // "Heading". Font and colour are set below, so it looks the same as the Label did
+        Text {
             id: toolbarTitle
             // Modern look, home page: more buttons on the right than on the left, and the title centred
             // on the screen had room for one letter ("Q..."). It stays centred on the screen if it fits
@@ -2184,8 +2187,9 @@ ApplicationWindow {
             }
             text: homeTitle && !fitsCentred && !fitsFree ? shortTitleMetrics.text : stackView.currentItem.title
             visible: !homeTitle || fitsCentred || fitsFree || fitsShort
-            // Expose page title to VoiceOver while retaining Dynamic Type layout.
-            Accessible.role: Accessible.StaticText
+            // The page title is a heading: the VoiceOver rotor "Headings" jumps to it (trait Header on
+            // iOS); TalkBack on Qt 5.15 gets no role and reads it as before
+            Accessible.role: Accessible.Heading
             // A page without a title gives undefined: as "", or the empty title would take the focus
             Accessible.name: stackView.currentItem && stackView.currentItem.title ? stackView.currentItem.title : ""
             Accessible.focusable: !!(stackView.currentItem && stackView.currentItem.title) && !drawer.opened
