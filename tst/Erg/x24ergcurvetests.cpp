@@ -49,3 +49,24 @@ TEST(X24ErgCurve, Trial4FallsBackOutsideCalibrationAndRespectsFilters) {
     EXPECT_EQ(x24ergcurve::nextResistance(80, true, 200, 194, 14, 24, 5, 5), 15);
     EXPECT_EQ(x24ergcurve::nextResistance(80, true, 125, 110, 11, 24, 20, 5), 11);
 }
+
+TEST(X24ErgCurve, KeepsComparableAdjacentLevelsFromOscillating) {
+    const x24ergcurve::ResistanceStep stepUp{13, 14, 118, 70};
+    EXPECT_EQ(x24ergcurve::nextResistance(70, true, 125, 132, 14, 24, 5, 5, stepUp), 14);
+    EXPECT_EQ(x24ergcurve::nextResistance(71, true, 125, 133, 14, 24, 5, 5, stepUp), 14);
+
+    const x24ergcurve::ResistanceStep stepDown{14, 13, 132, 70};
+    EXPECT_EQ(x24ergcurve::nextResistance(70, true, 125, 118, 13, 24, 5, 5, stepDown), 13);
+}
+
+TEST(X24ErgCurve, CorrectsWhenHoldingWouldBeLessAccurate) {
+    const x24ergcurve::ResistanceStep stepUp{13, 14, 118, 70};
+    EXPECT_EQ(x24ergcurve::nextResistance(70, true, 125, 134, 14, 24, 5, 5, stepUp), 13);
+    EXPECT_EQ(x24ergcurve::nextResistance(73, true, 125, 132, 14, 24, 5, 5, stepUp), 13);
+    EXPECT_EQ(x24ergcurve::nextResistance(70, false, 125, 132, 14, 24, 5, 5, stepUp), 13);
+    EXPECT_EQ(x24ergcurve::nextResistance(70, true, 125, 118, 14, 24, 5, 5, stepUp), 15);
+    EXPECT_EQ(x24ergcurve::nextResistance(70, true, 125, 132, 14, 24, 5, 5), 13);
+
+    const x24ergcurve::ResistanceStep closeStep{13, 14, 122, 70};
+    EXPECT_EQ(x24ergcurve::nextResistance(70, true, 125, 132, 14, 24, 5, 5, closeStep), 13);
+}

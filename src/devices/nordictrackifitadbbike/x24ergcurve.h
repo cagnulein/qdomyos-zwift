@@ -72,8 +72,16 @@ inline double estimatedWatts(double cadence, int resistance) {
     return (lower + upper) / 2.0;
 }
 
+struct ResistanceStep {
+    int from;
+    int to;
+    int watts;
+    double cadence;
+};
+
 inline int nextResistance(double cadence, bool levelIncline, int target, int measured,
-                          int current, int limit, double increaseDeadband, double decreaseDeadband) {
+                          int current, int limit, double increaseDeadband, double decreaseDeadband,
+                          const ResistanceStep &lastStep = {}) {
     if (!std::isfinite(cadence) || cadence < 30 || target <= 0 ||
         measured <= 0 || current < 1 || limit < 1) {
         return current;
@@ -93,6 +101,15 @@ inline int nextResistance(double cadence, bool levelIncline, int target, int mea
             // never widen the configured deadband by more than this small tolerance.
             const double halfStep = std::abs(nextEstimate - currentEstimate) / 2.0;
             deadband = std::max(deadband, std::min(8.0, halfStep + 1.0));
+        }
+
+        // Use the previous measured level when the two steps straddle the target
+        // at similar cadence, including levels outside the preset curve.
+        if (lastStep.from == next && lastStep.to == current &&
+            std::abs(cadence - lastStep.cadence) <= 2.0 &&
+            (direction > 0 ? lastStep.watts > target : lastStep.watts < target)) {
+            const double previousError = std::abs(lastStep.watts - target);
+            deadband = std::max(deadband, std::min(8.0, previousError + 2.0));
         }
     }
     return std::abs(target - measured) > deadband ? next : current;

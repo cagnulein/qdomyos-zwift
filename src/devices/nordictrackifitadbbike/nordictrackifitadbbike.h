@@ -1,6 +1,7 @@
 #ifndef NORDICTRACKIFITADBBIKE_H
 #define NORDICTRACKIFITADBBIKE_H
 
+#include "x24ergcurve.h"
 #include <QtCore/qbytearray.h>
 
 #ifndef Q_OS_ANDROID
@@ -129,6 +130,7 @@ class nordictrackifitadbbike : public bike {
     bool hasActiveWattsTarget = false;
     QDateTime lastErgAdjustment = QDateTime::currentDateTime();
     int lastErgMeasuredResistance = -1;
+    x24ergcurve::ResistanceStep lastErgStep{};
     int ergResistanceAttempts = 0;
     int lastErgTargetPower = 0;
 

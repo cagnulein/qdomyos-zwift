@@ -2,7 +2,6 @@
 #include "virtualdevices/virtualbike.h"
 #ifdef Q_OS_ANDROID
 #include "keepawakehelper.h"
-#include "x24ergcurve.h"
 #endif
 #include <QDateTime>
 #include <QFile>
@@ -1241,6 +1240,7 @@ void nordictrackifitadbbike::clearAppTargetPower() {
     requestPower = -1;
     lastErgTargetPower = 0;
     lastErgMeasuredResistance = -1;
+    lastErgStep = {};
     ergResistanceAttempts = 0;
     if (hasActiveWattsTarget) {
         disableGrpcWatts();
@@ -1269,6 +1269,7 @@ void nordictrackifitadbbike::changePower(int32_t power) {
                 lastErgAdjustment = QDateTime::currentDateTime().addMSecs(-x24ergcurve::settlingMs);
             }
             lastErgTargetPower = power;
+            lastErgStep = {};
             ergResistanceAttempts = 0;
             emit debug(QString("changePower: Armed continuous ERG control for %1W").arg(power));
         }
@@ -1304,12 +1305,14 @@ void nordictrackifitadbbike::updateContinuousErg(const QDateTime &now) {
     if (!grpcInitialized || !autoResistance() || lastRequestedPower().value() <= 0) {
         lastErgTargetPower = 0;
         lastErgMeasuredResistance = -1;
+        lastErgStep = {};
         ergResistanceAttempts = 0;
         return;
     }
 
     const int resistanceLimit = getX24ErgResistanceLimit();
     if (resistanceLimit <= 0) {
+        lastErgStep = {};
         return;
     }
     if (hasActiveWattsTarget) {
@@ -1319,6 +1322,10 @@ void nordictrackifitadbbike::updateContinuousErg(const QDateTime &now) {
     }
 
     const double cadence = Cadence.value();
+    const bool levelIncline = std::abs(Inclination.value()) < 0.1;
+    if (!levelIncline || cadence < 50) {
+        lastErgStep = {};
+    }
     if (cadence < 30) {
         return;
     }
@@ -1326,6 +1333,7 @@ void nordictrackifitadbbike::updateContinuousErg(const QDateTime &now) {
     const int targetPower = qRound(lastRequestedPower().value());
     if (targetPower != lastErgTargetPower) {
         lastErgTargetPower = targetPower;
+        lastErgStep = {};
         ergResistanceAttempts = 0;
     }
 
@@ -1337,6 +1345,9 @@ void nordictrackifitadbbike::updateContinuousErg(const QDateTime &now) {
         // Start settling on telemetry confirmation, not only on RPC dispatch.
         if (lastErgMeasuredResistance >= 1) {
             lastErgAdjustment = now;
+        }
+        if (currentResistance != lastErgStep.to) {
+            lastErgStep = {};
         }
         lastErgMeasuredResistance = currentResistance;
         ergResistanceAttempts = 0;
@@ -1355,12 +1366,10 @@ void nordictrackifitadbbike::updateContinuousErg(const QDateTime &now) {
     const double lowerDeadband = settings.value(
         QZSettings::zwift_erg_filter_down, QZSettings::default_zwift_erg_filter_down).toDouble();
 
-    // One resistance level per correction makes target transitions progressive.
-    // Quantization-aware feedback is restricted to the calibrated cadence,
-    // resistance and incline range. Outside that range use the configured filters.
+    // Keep target transitions progressive while allowing a settled step to hold.
     const int nextResistance = x24ergcurve::nextResistance(
-        cadence, std::abs(Inclination.value()) < 0.1, targetPower, measuredPower,
-        currentResistance, resistanceLimit, upperDeadband, lowerDeadband);
+        cadence, levelIncline, targetPower, measuredPower,
+        currentResistance, resistanceLimit, upperDeadband, lowerDeadband, lastErgStep);
     if (nextResistance == currentResistance) {
         lastErgAdjustment = now;
         emit debug(QString("continuous ERG: target %1W, measured %2W, holding resistance %3")
@@ -1371,8 +1380,11 @@ void nordictrackifitadbbike::updateContinuousErg(const QDateTime &now) {
     // A successful RPC doesn't confirm movement. Allow two retries after the
     // settling delay while the bike still reports the same resistance.
     constexpr int maxAttempts = 3;
-    if (nextResistance != currentResistance && ergResistanceAttempts < maxAttempts) {
+    if (ergResistanceAttempts < maxAttempts) {
         ++ergResistanceAttempts;
+        if (levelIncline && cadence >= 50) {
+            lastErgStep = {currentResistance, nextResistance, measuredPower, cadence};
+        }
         emit debug(QString("continuous ERG: cadence %1 rpm, target %2W, measured %3W, resistance %4 -> %5")
                        .arg(cadence).arg(targetPower).arg(measuredPower)
                        .arg(currentResistance).arg(nextResistance));
