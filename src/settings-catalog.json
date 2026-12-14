@@ -910,7 +910,7 @@
         "source": "expression",
         "expression": "rootItem.bluetoothDevices"
       },
-      "restartRequired": true
+      "restartRequired": false
     },
     {
       "key": "heart_ignore_builtin",
