@@ -1,4 +1,5 @@
 #include "echelonstride.h"
+#include "echelonstridetelemetry.h"
 #ifdef Q_OS_ANDROID
 #include "keepawakehelper.h"
 #endif
@@ -298,6 +299,28 @@ void echelonstride::characteristicChanged(const QLowEnergyCharacteristic &charac
         handleDirectUnlockChallenge(newValue);
     }
 
+    // The Sport uses D3 for speed, but its periodic D1 reports a different layout.
+    // Keep the existing Stride 4 parser and initialization for every other model.
+    if (stride40Sport && static_cast<uint8_t>(newValue.at(0)) == 0xf0 &&
+        (static_cast<uint8_t>(newValue.at(1)) == 0xd1 || static_cast<uint8_t>(newValue.at(1)) == 0xd3)) {
+        double deviceSpeed = 0;
+        if (!echelonstridetelemetry::decodeStride40SportSpeed(
+                reinterpret_cast<const std::uint8_t *>(newValue.constData()),
+                static_cast<std::size_t>(newValue.size()), deviceSpeed))
+            return;
+
+        writeCharacteristic((uint8_t *)newValue.constData(), newValue.length(), "reply to d3", false, false);
+        const double miles = settings.value(QZSettings::sole_treadmill_miles,
+                                            QZSettings::default_sole_treadmill_miles).toBool() ? 1.60934 : 1.0;
+        Speed = deviceSpeed * miles;
+        if (Speed.value() > 0)
+            lastStart = 0;
+        else
+            lastStop = 0;
+        qDebug() << QStringLiteral("Current Speed: ") + QString::number(Speed.value());
+        return;
+    }
+
     if (((unsigned char)newValue.at(0)) == 0xf0 && ((unsigned char)newValue.at(1)) == 0xd3) {
 
         writeCharacteristic((uint8_t *)newValue.constData(), newValue.length(), "reply to d3", false, false);
@@ -520,6 +543,8 @@ void echelonstride::deviceDiscovered(const QBluetoothDeviceInfo &device) {
     {
         resetDirectUnlockState();
         bluetoothDevice = device;
+        stride40Sport = bluetoothDevice.name().compare(QStringLiteral("STRIDE40SPT"), Qt::CaseInsensitive) == 0 ||
+                        bluetoothDevice.name().startsWith(QStringLiteral("STRIDE40SPT-"), Qt::CaseInsensitive);
 
         if(bluetoothDevice.name().toUpper().startsWith("STRIDE4")) {
             stride4 = true;
