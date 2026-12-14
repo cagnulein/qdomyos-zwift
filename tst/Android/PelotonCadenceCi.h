@@ -4,6 +4,8 @@
 #include <QtAndroid>
 #include <QEventLoop>
 #include <QSettings>
+#include <QMap>
+#include <QVariant>
 #include <QTimer>
 #include <QtEndian>
 #include <cmath>
@@ -51,6 +53,24 @@ inline bool packetMatches(pelotonbike &device, CharacteristicNotifier2A63 &notif
 inline int run() {
     report(QStringLiteral("START sha=" QZ_PELOTON_REPLAY_SHA));
     QSettings settings;
+    struct RestoreSettings {
+        QSettings &settings;
+        QMap<QString, QVariant> previous;
+        ~RestoreSettings() {
+            for (auto it = previous.cbegin(); it != previous.cend(); ++it) {
+                if (it.value().isValid())
+                    settings.setValue(it.key(), it.value());
+                else
+                    settings.remove(it.key());
+            }
+            settings.sync();
+        }
+    } restore{settings, {}};
+    for (const QString &key : {QString(QZSettings::virtual_device_enabled),
+                               QString(QZSettings::dircon_yes),
+                               QString(QZSettings::garmin_bluetooth_compatibility),
+                               QString(QZSettings::bike_power_sensor)})
+        restore.previous.insert(key, settings.value(key));
     settings.setValue(QZSettings::virtual_device_enabled, false);
     settings.setValue(QZSettings::dircon_yes, false);
     settings.setValue(QZSettings::garmin_bluetooth_compatibility, true);

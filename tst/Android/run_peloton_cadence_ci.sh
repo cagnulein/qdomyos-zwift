@@ -4,8 +4,16 @@ set -euo pipefail
 package=org.cagnulen.qdomyoszwift
 activity="$package/$package.CustomQtActivity"
 sha=$(cat apk-debug/peloton-replay-sha.txt)
+checkout=$(git rev-parse HEAD)
+if [[ "$sha" != "$checkout" ]]; then
+    echo "Artifact SHA $sha differs from checkout $checkout"
+    exit 1
+fi
 adb shell am force-stop "$package"
 adb logcat -c
+adb logcat -v threadtime > peloton-cadence-full-logcat.txt &
+logcat_pid=$!
+trap 'kill "$logcat_pid" 2>/dev/null || true' EXIT
 adb shell am start -W -n "$activity" --ez qz_peloton_cadence_ci true
 for attempt in $(seq 1 60); do
     adb logcat -d -s QZPelotonV1CI:I > peloton-cadence-ci.log
@@ -27,7 +35,8 @@ for attempt in $(seq 1 60); do
     sleep 2
 done
 cat peloton-cadence-ci.log
-adb logcat -d > peloton-cadence-full-logcat.txt
+kill "$logcat_pid" 2>/dev/null || true
+wait "$logcat_pid" 2>/dev/null || true
 # Keep the first startup failure, even if later system messages fill the buffer.
 grep -F -e QZPelotonV1CI -e AndroidRuntime -e UnsatisfiedLinkError -e QtLoader -e QtActivity -e 'dlopen failed' peloton-cadence-full-logcat.txt || true
 echo "No matching PASS for $sha"
