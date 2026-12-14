@@ -74,6 +74,14 @@ The VoiceOver fixes (`qtbase-<hash>-…` is a Qt commit backported to 5.15.2,
   Qt Quick 5.15 does not set the disabled state of an item; Qt 6 does since
   qtdeclarative `20fd2902a6`, so the patch reads the `enabled` property of the
   object instead.
+- `3e8d6bd24e` (QTBUG-145849), with `e9da800428` (QTBUG-139676) before iOS 17:
+  a checkable element has the toggle button trait and the value 1 or 0, which
+  iOS reads as "on" or "off" in the language of the system, instead of the
+  English "checked" or "unchecked"; after a toggle the element VoiceOver is on
+  posts LayoutChanged, so VoiceOver reads its new value. Unlike Qt, every
+  checkable element gets it, not only the check box, radio button and switch
+  roles (Qt 5.15 has no switch role): a
+  `SwitchDelegate` of Qt Quick Controls 2 has the list item role.
 
 Build the plugin with `tools/build_qios_uiscene.sh`. Set `BUILD_CONFIG=debug`
 to create the debug variant. The script defaults to the local Qt 5.15.2 iOS
