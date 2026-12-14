@@ -39,6 +39,49 @@
     </message>
 </context>
 <context>
+    <name>ConsoleTypeHint</name>
+    <message>
+        <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
+        <translation>%1 indica que és una bicicleta o una el·líptica, no una cinta de córrer. Quina és?</translation>
+    </message>
+    <message>
+        <source>%1 says it is a bike, not a treadmill.</source>
+        <translation>%1 indica que és una bicicleta, no una cinta de córrer.</translation>
+    </message>
+    <message>
+        <source>No data with Bike? Then try Toorx FTMS Bike.</source>
+        <translation>No hi ha dades amb Bicicleta? Aleshores prova Toorx FTMS Bike.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike, then Toorx FTMS Bike.</source>
+        <translation>Prova JLL IC400 Bike i després Toorx FTMS Bike.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike.</source>
+        <translation>Prova JLL IC400 Bike.</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Bicicleta</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>El·líptica</translation>
+    </message>
+    <message>
+        <source>Open settings</source>
+        <translation>Obre la configuració</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>Ara no</translation>
+    </message>
+    <message>
+        <source>Don&apos;t ask again</source>
+        <translation>No ho tornis a preguntar</translation>
+    </message>
+</context>
+<context>
     <name>Credits</name>
     <message>
         <source>Credits</source>
@@ -7541,6 +7584,14 @@ Please enter it below:</source>
     <message>
         <source>Android Only: height of the floating window in dp (density-independent pixels). Default is 210.</source>
         <translation>Només Android: alçada de la finestra flotant en dp (píxels independents de la densitat). Per defecte: 210.</translation>
+    </message>
+    <message>
+        <source>Android Live Update Metric (treadmill):</source>
+        <translation>Mètrica del Live Update per a la cinta (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 i posteriors: en una cinta de córrer, el xip de la barra d&apos;estat mostra aquesta mètrica en lloc de «Mètrica del Live Update (Android)». Per defecte, la distància total.</translation>
     </message>
     <message>
         <source>Strava Treadmill Tag</source>

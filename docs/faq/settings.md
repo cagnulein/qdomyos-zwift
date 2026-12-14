@@ -6,7 +6,9 @@ Open **Workout History**, swipe the workout row **from right to left**, and conf
 
 ## How can I transfer QZ settings to a new phone?
 
-On the old phone, open **QZ Settings** and use the **down-arrow** button to save a configuration file. Copy the resulting `.qzs` file to the new phone before uninstalling QZ. Open **QZ Settings** there and use the **up-arrow** button to load the copied file, then restart QZ.
+On the old phone, open **QZ Settings** and use **Save Settings** (the down-arrow in the classic interface or floppy-disk icon in the newer interface). Copy the resulting `.qzs` file to the new phone before uninstalling QZ. Open **QZ Settings** there and use the **up-arrow** button to load the copied file, then restart QZ.
+
+**Android backup before reinstalling:** QZ automatically saves the timestamped `settings_*.qzs` file in its settings subdirectory. On recent Android versions, open the file manager and navigate through **Internal storage > Documents > QZ > settings**. On older builds or with a different storage configuration, also check the QZ folder at the root of internal storage or search for `.qzs`. On Samsung devices, use the actual internal-storage directory tree rather than only the file manager's categorized Documents view. Copy the saved configuration and any history/profile files you need to a separate folder such as Download/QZ, verify the copies, and only then uninstall the app. A Samsung user on Android 17 confirmed locating and copying the backup using this path; the subsequent import was not yet confirmed.
 
 This transfers configuration, not the entire workout history or all separate profile files. Check the restored options and sign in to external services again if needed. The save/load flow is verified in current QZ code; the support user had not yet confirmed completing the transfer.
 
