@@ -1373,6 +1373,16 @@ jobs:
             # picked (the field itself is tapped, as TalkBack does: Qt 5.15 gives a ComboBox no
             # press), and the switch of a tile that is off turns it on, which shows its order field
             sh .github/scripts/android_accessibility_test.sh ◄=Settings tap:Settings=Tiles_Options told:General_Options,_Collapsed=General_Options,_Expanded told:General_Options,_Expanded=General_Options,_Collapsed Tiles_Options=Speed,_order_index: see:Speed,_order_index:_0 none:0 tap:Speed,_order_index:_0 2=Speed,_order_index:_2 Gears=Gears,_order_index:_26
+            # The settings search, back on the settings page: the search field is read with its
+            # name and the text typed. Back with the "◄" of the toolbar (the search button shows
+            # only on the settings page), and the text is typed only once the search bar shows
+            # ("Changed"). On some API levels the field still drops the first keys for a while
+            # after it shows, so the first letter is typed again until the field reads it, then
+            # the rest
+            sh .github/scripts/android_accessibility_test.sh ◄=Search_settings Search_settings=Changed
+            for i in 1 2 3 4 5; do adb shell input text m; if sh .github/scripts/android_accessibility_test.sh see:Search_settings:_m; then break; fi; done
+            adb shell input text aps
+            sh .github/scripts/android_accessibility_test.sh see:Search_settings:_maps
             # Accessibility stress test: the tile settings page opened and closed 40 times while the
             # tree is read without pause, then accessibility turned on and off 20 times
             sh .github/scripts/android_accessibility_stress_test.sh 40 20

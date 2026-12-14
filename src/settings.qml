@@ -3316,6 +3316,15 @@ import AndroidStatusBar 1.0
                     id: settingsSearchTextField
                     Layout.fillWidth: true
                     placeholderText: qsTr("Search settings")
+                    // A text field has no accessible name, only its placeholder as the
+                    // description. Android reads the first of name, description and value that is
+                    // not empty (accessibleDescription() of main.cpp, as Qt 5.15 does), so
+                    // TalkBack read "Search settings" and never the text typed: with a text the
+                    // name carries both, as in the fields of the tiles. Empty name otherwise, the
+                    // same as no name: the empty field reads its placeholder as before, and iOS,
+                    // macOS and Windows read the text as the value of the field themselves
+                    Accessible.name: Qt.platform.os === "android" && displayText.length > 0
+                                     ? placeholderText + ": " + displayText : ""
                     selectByMouse: true
                     inputMethodHints: Qt.ImhNoPredictiveText
                     leftPadding: window.ui.modern ? 44 : undefined
