@@ -164,3 +164,21 @@
 - Live treadmill telemetry, QZ's Bluetooth RSC advertisement, Garmin sensor pairing, and activity recording are separate stages. The first failed stage determines which evidence is useful next.
 - A confirmed watch-pairing timeout was resolved by temporarily disconnecting the watch's phone link while leaving the iPhone's Bluetooth on. This comparison helps distinguish competing phone connectivity from a missing virtual RSC advertisement, without assuming the same cause for every Garmin model.
 - Garmin's Bluetooth running sensor is different from its cycling power sensor and from uploading a completed FIT activity. See the [Garmin integration FAQ](../faq/integrations.md) for supported setup guidance.
+
+## A watch cannot discover or use QZ's virtual sensor despite working machine telemetry
+
+### Provide first
+
+- Watch model, QZ host/platform/build, physical machine and sensor models, and the watch's selected sensor type (Cycling Power or Running Speed and Cadence). Distinguish a physical footpod from the virtual sensor advertised by QZ.
+- Report whether QZ is visible in the foreground with the screen unlocked during the scan. Identify enabled virtual modes, Garmin Bluetooth Sensor and Bike Power Sensor where applicable; distinguish absence from discovery, pairing, missing measurements and failed reconnection.
+
+### If still unclear
+
+- Keep one QZ host and virtual source active. With the watch disconnected from that source, use an independent BLE scanner without name/service filters to check for the expected advertisement, service and notifications. For running data, check Running Speed and Cadence service (`0x1814`) and measurement (`0x2A53`); for cycling power see [cadence transmission intake](external-sensors.md#cadence-is-correct-in-qz-but-missing-or-intermittent-in-a-receiving-app). Disconnect the scanner before watch pairing.
+- Capture matching timestamps and a QZ debug log from startup through the scan. If the host is iOS, distinguish foreground and suspended app states; where diagnostic builds expose them, compare service registration, advertising results, GATT requests and subscriptions.
+- If pairing works but individual metrics or reconnection fail, test speed/cadence and heart rate separately with the correct watch activity/sensor role. Save one log before restarting QZ and another after a reconnection attempt using the existing pairing; note whether subscriptions resume. Do not rely on incorrect heart-rate values for training decisions.
+
+### Why it matters
+
+- A valid measurement decoded by an independent scanner establishes that some virtual data is transmitted, not that the watch selects or interprets it correctly. In a reviewed COROS comparison the scanner decoded running data while the watch still had missing pace and reconnection problems; a separate HR packet correction was proposed.
+- In an iOS cycling-power discovery case, an initial scan occurred after QZ was suspended, but a controlled foreground scan still failed. Native advertising/service diagnostics were therefore needed rather than assuming app suspension was the complete explanation.
