@@ -489,7 +489,7 @@ The current QZ code saves the workout and then applies the Strava upload mode. G
 Yes. QZ on Android can relay treadmill speed and distance to a COROS PACE 4 as a Bluetooth Running Speed and Cadence (RSC) foot pod. A user confirmed that live speed and recorded distance worked with a Pegasus Viper (FitShow) treadmill and the Play Store beta of QZ on a separate Android tablet.
 
 1. Connect QZ to the treadmill and verify that speed and distance update correctly in QZ.
-2. In **QZ Settings > Garmin Options**, enable **Garmin Bluetooth Sensor**, then fully restart QZ. Despite its name, this option also exposes a Bluetooth running sensor that the COROS can discover.
+2. In **QZ Settings > Garmin Options**, enable **Garmin Bluetooth Sensor**, then fully restart QZ. Despite its name, this option also exposes a Bluetooth running sensor that the COROS can discover. Under **Heart Rate Options**, set **Heart Rate service outside FTMS** to **ON** if available, then fully restart QZ. This is the switch position shown in the confirmed working configuration; it is not established that every COROS setup requires it.
 3. On the watch, add QZ as a Bluetooth foot pod and select **Pod** (rather than GPS) as the **Pace/Distance** source. Start an indoor run and check that speed and distance are recorded.
 4. If the watch discovers QZ but cannot connect on the phone already linked to the COROS app, try running QZ on a separate Android tablet or phone. This worked in the confirmed case; a second device has not been established as a universal requirement.
 
