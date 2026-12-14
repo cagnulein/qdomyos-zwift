@@ -56,7 +56,7 @@ html.modern table[background] {
     margin-top: 8px;
 }
 /* The step count below it (a table without the logo): the bottom of the same card */
-html.modern table[background].summary_has_steps {
+html.modern table[background][data-has-steps] {
     border-bottom-left-radius: 0;
     border-bottom-right-radius: 0;
     padding-bottom: 0;

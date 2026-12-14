@@ -287,7 +287,11 @@ function process_arr(arr) {
         $('.summary_steps').text(Math.floor(stepSummary.stepCount));
     }
     // Below the summary as its own block; the summary above loses its bottom corners in the modern look
-    $('.summary_steps_table').css('display', hasSteps ? '' : 'none').prev('table').toggleClass('summary_has_steps', hasSteps);
+    $('.summary_steps_table').css('display', hasSteps ? '' : 'none');
+    if (hasSteps)
+        $('table[background]').attr('data-has-steps', 'true');
+    else
+        $('table[background]').removeAttr('data-has-steps');
     $('.summary_cadence_avg').text(Math.floor(cadence_avg) + ' ' + t('unit.rpm', 'rpm'));
     $('.summary_cadence_max').text(Math.floor(cadence_max) + ' ' + t('unit.rpm', 'rpm'));
     $('.summary_resistance_avg').text(avgResistance + ' ' + t('unit.level', 'lvl'));
