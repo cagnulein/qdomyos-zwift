@@ -94,8 +94,8 @@ def run(ui, case):
     time.sleep(2)
     shell("input", "keyevent", "KEYCODE_BACK")
     time.sleep(2)
-    workout = lambda t: t in (NAME, NAME + ".xml")
-    if not ui.node_point(workout) and case[0]:
+    workout = lambda t: t in (NAME, NAME + ".xml", NAME + ", " + NAME + ".xml")
+    if not ui.node_point(workout):
         # Restore app ownership through the genuine SAF folder flow if the
         # run-as copy was unavailable; don't start a workout from the picker.
         ui.tap(lambda t: t == "Restore files", "restore training file")
@@ -110,7 +110,7 @@ def run(ui, case):
             ui.tap(lambda t: t == "QZ", "QZ")
         ui.tap(lambda t: t.upper() == "USE THIS FOLDER", "use QZ folder")
         ui.tap(lambda t: t.upper() == "ALLOW", "allow QZ folder")
-        time.sleep(5)
+        wait_for(lambda: not ui.node_point(lambda t: t == "Restore files"), "folder restore complete", 25)
         # Re-run the search following restore.
         ui.tap(lambda t: NAME in t or search(t), "search again")
         shell("input", "keyevent", "KEYCODE_MOVE_END")
@@ -119,16 +119,9 @@ def run(ui, case):
         shell("input", "text", NAME)
         time.sleep(2)
         shell("input", "keyevent", "KEYCODE_BACK")
+    wait_for(lambda: ui.node_point(workout), "restored synthetic workout in filtered native list", 20)
     ui.shot("workout-list")
-    if ui.node_point(workout):
-        ui.tap(workout, "open preview")
-    elif not case[0]:
-        # Classic list's text isn't exposed by Qt accessibility. The unique
-        # filtered first row is at this position on the pinned 720x1280 layout.
-        # Subsequent exact chart assertions still fail closed if wrong file.
-        shell("input", "tap", 350, 300)
-    else:
-        raise RuntimeError("Synthetic workout not visible after search and restore")
+    ui.tap(workout, "open preview")
     wait_for(lambda: ui.node_point(lambda t: t == "Start Workout"), "preview controls", 25)
     speeds, grades = expected(case, ui.variant == "before")
     with ui.webview("workoutpreview/preview.html") as ws:
