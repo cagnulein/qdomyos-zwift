@@ -333,6 +333,11 @@ class homeform : public QObject {
     static bool consoleTypeHintDismissed(const QString &dismissed, const QString &deviceName);
     static QString consoleTypeHintDismissedWith(const QString &dismissed, const QString &deviceName);
 
+    // The text of a resistance preset tile. The default label ("Res. 10", the same in qzsettings.cpp and
+    // settings.qml) is English: while the user keeps it, the tile shows the resistance it sets in the language
+    // of the app. Any other label is shown as it is.
+    static QString resistancePresetTileLabel(const QString &label, const QString &defaultLabel, double resistance);
+
     Q_INVOKABLE void save_screenshot() {
 
         QString path = getWritableAppDir();
