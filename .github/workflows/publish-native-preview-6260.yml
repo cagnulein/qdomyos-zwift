@@ -11,7 +11,7 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     env:
       GH_TOKEN: ${{ github.token }}
       RUN_ID: '49284643661'
@@ -29,6 +29,12 @@ jobs:
           test "$(gh api "repos/$GITHUB_REPOSITORY/pulls/6260" --jq .head.sha)" = "$PR_HEAD"
           gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name "$ARTIFACT" --dir "$RUNNER_TEMP/native"
           python -c 'import json,sys; p=json.load(open(sys.argv[1])); assert not p["failures"], p' "$RUNNER_TEMP/native/results.json"
+      - name: Install FFmpeg
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          ffmpeg -version
       - name: Prepare inline images and genuine animated comparison
         run: |
           set -euo pipefail
