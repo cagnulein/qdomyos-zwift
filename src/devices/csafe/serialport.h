@@ -85,13 +85,14 @@ class Serialport : public SerialHandler {
     HANDLE devicePort = INVALID_HANDLE_VALUE;  // file descriptor for reading from com3
     DCB deviceSettings; // serial port settings baud rate et al
 #else
-    int devicePort;                // unix!!
+    int devicePort = -1;           // unix!!
     struct termios deviceSettings; // unix!!
 #endif
 
 #ifdef Q_OS_ANDROID
     QList<jbyte> bufRX;
     bool cleanFrame = false;
+    bool androidPortOpen = false; // Usbserial keeps the port on the Java side, devicePort is not used
 #endif
 };
 

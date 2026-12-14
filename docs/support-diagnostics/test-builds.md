@@ -49,6 +49,8 @@
 - Confirm whether the hardware is the original Peloton Bike or Bike+, and whether QZ is installed **on the bike's console** rather than on a separate tablet or phone.
 - Provide the exact installed APK filename, release date or artifact link, and running QZ build number. Confirm whether the APK matches the hardware variant.
 - State whether the failure occurs at launch/initialization or only after starting a workout, and whether any metrics appear.
+- If the report is that Peloton login succeeds but live power/cadence never appear, ask where QZ is running and whether those metrics change in **QZ on the console while pedaling**. Record successful account login separately from successful bike-data acquisition.
+- If the intended receiver is a Garmin watch, ask for the exact watch model and whether the goal is **live sensor data during an activity** or **a completed-workout upload**. Record the phone platform and where each app runs before requesting pairing screenshots.
 
 ### If still unclear
 
@@ -58,5 +60,24 @@
 
 ### Why it matters
 
+- Peloton class/account integration and the console's live bike-data path are different layers. Establishing live metrics in QZ first prevents a downstream watch-pairing investigation from hiding an upstream acquisition problem; it does not establish that a particular watch accepts those metrics.
 - The CI workflow produces separate Peloton Bike and Bike+ APKs. A correctly installed but older or wrong-variant APK can appear to be a bike initialization problem.
 - In a confirmed startup case, switching from an older original-Bike APK to the current original-Bike nightly resolved the issue immediately, without further configuration changes.
+
+## A trial/test build works briefly, but longer workouts may be interrupted
+
+### Provide first
+
+- Exact installed QZ version/build and APK or artifact identifier, plus whether this is a trial build or another distribution.
+- Report the exact license-status banner at startup (confirmed, not found, or no message noticed), and whether the app has actually reached the trial time limit or only completed a shorter test.
+- State whether support has enabled test access and whether the authorized email is saved under **Settings > General Options > Email** in lowercase. Do not post the email address publicly.
+
+### If still unclear
+
+- After support confirms access is enabled, save the authorized email and fully restart QZ. Report the new startup banner and whether the issue persists. Share the configured email privately only if support needs to compare it with the authorized account.
+- If the banner confirms access but the app still exits, report the exact elapsed time and any trial-expiry message, and distinguish this from an ordinary crash or device disconnection. Do not reinstall or buy another license merely to check the status.
+
+### Why it matters
+
+- A successful short hardware test does not establish that trial access is active. In a reviewed case, a short test appeared unrestricted but the next startup showed a missing-license banner; the user subsequently confirmed successful activation.
+- Checking the installed build and explicit license status prevents a trial expiry from being mistaken for a hardware or Bluetooth regression. See the [settings FAQ](../faq/settings.md) for email-based unlock guidance.

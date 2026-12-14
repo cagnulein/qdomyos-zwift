@@ -143,3 +143,62 @@
 - Some treadmills advertise standard FTMS alongside a manufacturer-specific control path. Reading metrics and receiving a successful FTMS response do not establish that **both** physical actuators can be controlled through the same selected protocol.
 - Recording speed and incline independently, along with the selected profile, distinguishes **driver/protocol selection** from command rejection, an unexpected physical response, and a third-party app pairing issue.
 - Nearby fitness machines can be discovered instead of the intended treadmill; the actual connected Bluetooth name must be confirmed before interpreting control results. See [connection and discovery](connection-and-discovery.md) for device selection intake.
+
+## Physical treadmill Pause/Resume works, but the first Start does not begin QZ recording
+
+### Provide first
+
+- Exact treadmill and console model, advertised Bluetooth name, QZ platform and installed build. Say whether **Pause on Start (Treadmill)** is enabled, and whether QZ begins recording immediately on app launch.
+- Describe the physical controls available (one combined Start/Pause button versus separate Start, Pause, and Stop), preferably with a console photo. Explain whether Stop ends the workout or merely pauses the belt.
+- With QZ open and initially paused, report the **QZ timer/state and treadmill speed** at each step of one short sequence: first physical Start, physical Pause, physical Resume, then physical Stop. State whether the first Start fails while Resume works, and whether the belt moves even though QZ remains paused.
+
+### If still unclear
+
+- Enable QZ Debug Log and repeat the same sequence at a safe walking speed. Note approximate timestamps and **which physical button** was pressed at each step; stop QZ to finalize the log. Request the `debug-*.log` file, not the exported `.fit` workout.
+- Compare the FTMS Fitness Machine Status (`0x2ADA`) notifications with speed telemetry and QZ's session state. In particular, distinguish an initial belt-speed transition without an explicit Start/Resume event from a later FTMS Start/Resume (`0x04`), Pause (`0x02 0x02`), or Stop (`0x02 0x01`). Do not infer a Start event solely from a speed change.
+- If the failure is intermittent, repeat after a full QZ restart with the same **Pause on Start** value, and record whether QZ is foregrounded or backgrounded. If a test build is involved, provide its exact build number and a fresh log.
+- Check whether physical Stop **saves the workout and displays the completion screen** separately. A saved workout with no completion screen is a different failure from a missing Stop notification.
+
+### Why it matters
+
+- The first physical Start can produce different notifications from a subsequent Resume, even when the same console button is used. A verified treadmill case showed successful Pause/Resume while the initial Start was absent from the status stream; the button sequence and matching log identified that distinction.
+- QZ's current Run BT treadmill handler interprets FTMS status notifications and has a limited initial-speed fallback. Evidence of the first speed transition and the exact QZ state is needed before treating missing recording as a Bluetooth connection or generic session-reset issue.
+- **Pause on Start** affects the initial QZ recording state; it must be recorded before interpreting whether automatic Start failed. See also [workout session versus step-count reset](workout-recording.md#step-count-continues-after-stop-and-an-apparent-new-workout).
+
+## QZ pauses or ends a session, but the treadmill belt keeps moving
+
+### Provide first
+
+- Exact treadmill model/revision, advertised Bluetooth name, QZ build/platform and selected driver if known.
+- Report whether QZ Start works and whether the **physical** Stop/safety key works. Do not rely on QZ to stop the treadmill.
+- Identify which actions fail separately: QZ Stop, QZ Pause, Resume after Pause, and automatic completion of a short structured workout. For each, distinguish QZ's timer/session state, the treadmill's own display, audible feedback and actual belt motion.
+
+### If still unclear
+
+- Only if the physical stop and safety key are available, perform short controlled tests with **nobody on the belt**, at the lowest available speed, staying beside the physical stop. Stop physically immediately if the belt does not respond as expected; do not continue testing if it is unsafe.
+- Record separate observations for Start → Stop, Start → Pause, Resume → Stop, and the end of a short workout. Note whether session totals (distance, calories, elapsed time) are preserved across Pause/Resume as intended.
+- When support requests protocol evidence, supply a complete QZ debug log and a separate capture of the working manufacturer app covering connection, start, pause/resume and stop, with approximate action times. See [reference-app capture intake](third-party-apps.md#another-app-controls-the-machine-correctly-but-qz-cannot-reproduce-the-same-behavior). Do not test guessed control bytes; send captures privately.
+
+### Why it matters
+
+- QZ session state, device feedback, motor response and accumulated workout data are distinct. A successful command write or periodic status request is not proof of a physical stop.
+- A reviewed FitShow case was diagnosed by comparing complete native-app and QZ traces rather than isolated command bytes; all four scenarios were subsequently confirmed with a test build. Recording the actual belt response and preserved totals was essential to checking the fix.
+
+## Speed updates only when a treadmill console button is pressed, then returns to zero
+
+### Provide first
+
+- Exact machine and console model, QZ build/platform and active driver; report whether virtual device options are enabled.
+- Compare the physical belt movement, console speed, QZ speed and recording timer immediately after a small console speed change, after holding the same speed, and after physical Stop.
+- If the console display blanks or changes when QZ connects, state whether that happens at connection or only at workout Start, and whether closing QZ restores it.
+
+### If still unclear
+
+- Capture a short QZ-only log with the treadmill unoccupied, using normal console controls at the lowest safe speed, with physical Stop and safety key accessible. Record the times of two small speed changes, the steady period and Stop; stop physically if behavior is unexpected.
+- Compare event-triggered speed notifications with subsequent periodic status notifications and the session state. Determine whether the later zero is received from the machine or introduced in QZ before altering speed gains.
+- For a model-specific parsing correction, repeat the same test and confirm that steady nonzero speed is retained during belt movement and that a real Stop still produces zero.
+
+### Why it matters
+
+- Correct speed immediately after a console adjustment does not establish correct handling of later status packets. A frozen display, a zero-speed overwrite and a real belt stop are different observations.
+- A reviewed Echelon Stride 40 Sport log showed valid speed updates at console changes followed by zero in regular status messages; the rider also reported a console-display change. A model-specific correction was offered, but its hardware validation and the display behavior remained unresolved.

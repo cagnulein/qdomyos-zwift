@@ -1059,6 +1059,9 @@ void fitplusbike::deviceDiscovered(const QBluetoothDeviceInfo &device) {
         } else if (device.name().startsWith(QStringLiteral("X100-"))) {
             qDebug() << QStringLiteral("VirtuFit Etappe 2.0i workaround enabled!");
             virtufitEtappe = true;
+        } else if (device.name().toUpper().startsWith(QStringLiteral("YPOO-D3"))) {
+            qDebug() << QStringLiteral("YPOO-D3: VirtuFit Etappe layout enabled!");
+            virtufitEtappe = true;
         } else if (device.name().toUpper().startsWith("H9110 OSAKA")) {
             qDebug() << QStringLiteral("H9110 OSAKA workaround enabled!");
             max_resistance = 32;
@@ -1188,4 +1191,11 @@ uint16_t fitplusbike::wattsFromResistance(double resistance) {
 
 resistance_t fitplusbike::resistanceFromPowerRequest(uint16_t power) {
     return _ergTable.resistanceFromPowerRequest(power, Cadence.value(), max_resistance);
+}
+
+bool fitplusbike::targetPowerReleaseSupported() {
+    // issue 5316: the T.Power(W) tile and the app's grade fought over the level on the Virtufit Etappe
+    // layout (FS-495B40) until the console stopped the workout
+    QSettings settings;
+    return virtufitEtappe || settings.value(QZSettings::virtufit_etappe, QZSettings::default_virtufit_etappe).toBool();
 }
