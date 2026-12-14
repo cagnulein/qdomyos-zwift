@@ -62,11 +62,14 @@ int main() {
     assert(wattsAt(12, 70) == 54);
     assert(wattsAt(12, 88) == 82);
     assert(wattsAt(14, 90) == 128);
-    for (int cadence = 85; cadence <= 91; ++cadence) {
+    // At 92 rpm both gears must be covered to avoid falling back to learned gear 11.
+    assert(wattsAt(13, 92) == 107);
+    for (int cadence = 85; cadence <= 92; ++cadence) {
         assert(resistance(cadence, 95, 24, 13) == 13);
     }
     assert(resistance(88, 95, 24, 12) == 13);
     assert(resistance(91, 95, 24, 12) == 12);
+    assert(resistance(92, 95, 24, 12) == 12);
     assert(wattsAt(12, 50) == -1);
     assert(resistance(80, 75, 24) == 12);
     assert(resistance(50, 75, 24) == -1);
