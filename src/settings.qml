@@ -3133,6 +3133,7 @@ import AndroidStatusBar 1.0
             property int volava_usb_adc_high_resistance: 580
             property int volava_usb_adc_low_resistance: 1820
             property string console_type_hint_dismissed: ""
+            property bool proform_rower_sport_rl_pfrw48120: false
 
         }
 
@@ -16380,7 +16381,33 @@ import AndroidStatusBar 1.0
                                 checked: settings.proform_rower_sport_rl
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                                 Layout.fillWidth: true
-                                onClicked: { settings.proform_rower_sport_rl = checked; window.settings_restart_to_apply = true; }
+                                onClicked: {
+                                    settings.proform_rower_sport_rl = checked;
+                                    if (checked) {
+                                        settings.proform_rower_sport_rl_pfrw48120 = false;
+                                    }
+                                    window.settings_restart_to_apply = true;
+                                }
+                            }
+                            IndicatorOnlySwitch {
+                                text: "ProForm Sport RL (PFRW48120-INT.0)"
+                                spacing: 0
+                                bottomPadding: 0
+                                topPadding: 0
+                                rightPadding: 0
+                                leftPadding: 0
+                                clip: false
+                                checked: settings.proform_rower_sport_rl_pfrw48120
+                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                                Layout.fillWidth: true
+                                onClicked: {
+                                    settings.proform_rower_sport_rl_pfrw48120 = checked;
+                                    if (checked) {
+                                        settings.proform_rower_sport_rl = false;
+                                        settings.proform_rower_750r = false;
+                                    }
+                                    window.settings_restart_to_apply = true;
+                                }
                             }
                             IndicatorOnlySwitch {
                                 text: "Proform Rower 750R"
@@ -16397,6 +16424,7 @@ import AndroidStatusBar 1.0
                                     settings.proform_rower_750r = checked;
                                     if (checked) {
                                         settings.proform_rower_sport_rl = false;
+                                        settings.proform_rower_sport_rl_pfrw48120 = false;
                                     }
                                     window.settings_restart_to_apply = true;
                                 }
