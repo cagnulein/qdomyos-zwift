@@ -184,11 +184,29 @@ jobs:
               return call(sys.executable, DUO, "-d", UDID, *args, timeout=100)
           
           def external():
-              r = duo("state")
-              if r["code"] == 0:
-                  try: return json.loads(r["stdout"])
-                  except ValueError: pass
-              return {"readError": r}
+              # The controller can briefly report no active display during
+              # a display transition. Retry the read, not the physical action.
+              # Every command and its result is persisted by call().
+              attempts = []
+              for attempt in range(5):
+                  r = duo("state")
+                  attempts.append(r)
+                  if r["code"] == 0:
+                      try:
+                          state = json.loads(r["stdout"])
+                          state["readAttempts"] = attempts
+                          return state
+                      except (ValueError, TypeError):
+                          break
+                  if "no display is active" not in r["stderr"].lower() or attempt == 4:
+                      break
+                  time.sleep(2)
+              # Capture unfiltered CoreDevice data once for comparison with
+              # the controller's active-display selection; diagnostic only.
+              raw = call("xcrun", "devicectl", "device", "info", "displays",
+                         "-d", UDID, "--json-output", "-", timeout=30)
+              return {"readError": attempts[-1], "readAttempts": attempts,
+                      "rawDisplayDiagnostic": raw}
           
           def internal():
               try:
