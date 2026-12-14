@@ -32,3 +32,11 @@ java_dir = src / "android/tests/support/java/org/cagnulen/qdomyoszwift"
 java_dir.mkdir(parents=True, exist_ok=True)
 shutil.copyfile(test / "PelotonCadenceCi.java", java_dir / "PelotonCadenceCi.java")
 print("Prepared normal Android Peloton replay for " + sha)
+
+# The emulator Qt package lacks ExtractStyle.extractNativeChunkInfo20.
+# Disable style extraction only in the temporary replay APK; keep CustomQtActivity.
+manifest = src / "android/AndroidManifest.xml"
+manifest_text = manifest.read_text()
+style = 'android:name="android.app.extract_android_style" android:value="default"'
+assert manifest_text.count(style) == 1
+manifest.write_text(manifest_text.replace(style, style.replace('"default"', '"none"'), 1))
