@@ -1064,10 +1064,10 @@ public:
         QList<double> l;
         if (!previewTrainProgram)
             return l;
-        QTime d = previewTrainProgram->duration();
-        l.reserve((d.hour() * 3600) + (d.minute() * 60) + d.second() + 1);
-        foreach (trainrow r, previewTrainProgram->loadedRows) {
-            for (int i = 0; i < (r.duration.hour() * 3600) + (r.duration.minute() * 60) + r.duration.second(); i++) {
+        l.reserve(preview_workout_points());
+        for (const trainrow &r : qAsConst(previewTrainProgram->loadedRows)) {
+            const int seconds = trainprogram::previewRowDurationSeconds(r);
+            for (int i = 0; i < seconds; i++) {
                 l.append(r.power);
             }
         }
@@ -1078,10 +1078,10 @@ public:
         QList<double> l;
         if (!previewTrainProgram)
             return l;
-        QTime d = previewTrainProgram->duration();
-        l.reserve((d.hour() * 3600) + (d.minute() * 60) + d.second() + 1);
-        foreach (trainrow r, previewTrainProgram->loadedRows) {
-            for (int i = 0; i < (r.duration.hour() * 3600) + (r.duration.minute() * 60) + r.duration.second(); i++) {
+        l.reserve(preview_workout_points());
+        for (const trainrow &r : qAsConst(previewTrainProgram->loadedRows)) {
+            const int seconds = trainprogram::previewRowDurationSeconds(r);
+            for (int i = 0; i < seconds; i++) {
                 l.append(r.speed);
             }
         }
@@ -1092,10 +1092,10 @@ public:
         QList<double> l;
         if (!previewTrainProgram)
             return l;
-        QTime d = previewTrainProgram->duration();
-        l.reserve((d.hour() * 3600) + (d.minute() * 60) + d.second() + 1);
-        foreach (trainrow r, previewTrainProgram->loadedRows) {
-            for (int i = 0; i < (r.duration.hour() * 3600) + (r.duration.minute() * 60) + r.duration.second(); i++) {
+        l.reserve(preview_workout_points());
+        for (const trainrow &r : qAsConst(previewTrainProgram->loadedRows)) {
+            const int seconds = trainprogram::previewRowDurationSeconds(r);
+            for (int i = 0; i < seconds; i++) {
                 l.append(r.inclination);
             }
         }
@@ -1106,10 +1106,10 @@ public:
         QList<double> l;
         if (!previewTrainProgram)
             return l;
-        QTime d = previewTrainProgram->duration();
-        l.reserve((d.hour() * 3600) + (d.minute() * 60) + d.second() + 1);
-        foreach (trainrow r, previewTrainProgram->loadedRows) {
-            for (int i = 0; i < (r.duration.hour() * 3600) + (r.duration.minute() * 60) + r.duration.second(); i++) {
+        l.reserve(preview_workout_points());
+        for (const trainrow &r : qAsConst(previewTrainProgram->loadedRows)) {
+            const int seconds = trainprogram::previewRowDurationSeconds(r);
+            for (int i = 0; i < seconds; i++) {
                 l.append(r.resistance);
             }
         }
@@ -1120,10 +1120,10 @@ public:
         QList<double> l;
         if (!previewTrainProgram)
             return l;
-        QTime d = previewTrainProgram->duration();
-        l.reserve((d.hour() * 3600) + (d.minute() * 60) + d.second() + 1);
-        foreach (trainrow r, previewTrainProgram->loadedRows) {
-            for (int i = 0; i < (r.duration.hour() * 3600) + (r.duration.minute() * 60) + r.duration.second(); i++) {
+        l.reserve(preview_workout_points());
+        for (const trainrow &r : qAsConst(previewTrainProgram->loadedRows)) {
+            const int seconds = trainprogram::previewRowDurationSeconds(r);
+            for (int i = 0; i < seconds; i++) {
                 l.append(r.cadence);
             }
         }
