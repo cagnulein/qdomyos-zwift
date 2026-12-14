@@ -7124,7 +7124,7 @@ import AndroidStatusBar 1.0
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                                 Layout.fillWidth: true
                                 onClicked: settings.trixter_xdream_bike_enabled = checked
-                                Accessible.onPressAction: clicked()
+                                Accessible.onPressAction: { toggle(); clicked(); }
                             }
                             RowLayout {
                                 id: trixterXDreambikeConnection
@@ -7166,7 +7166,7 @@ import AndroidStatusBar 1.0
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                                 Layout.fillWidth: true
                                 onClicked: settings.trixter_xdream_bike_heartrate_enabled = checked
-                                Accessible.onPressAction: clicked()
+                                Accessible.onPressAction: { toggle(); clicked(); }
                             }
                             SwitchDelegate {
                                 id: trixterXDreamSteering
@@ -7184,7 +7184,7 @@ import AndroidStatusBar 1.0
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                                 Layout.fillWidth: true
                                 onClicked: settings.trixter_xdream_bike_steering_enabled = checked
-                                Accessible.onPressAction: clicked()
+                                Accessible.onPressAction: { toggle(); clicked(); }
                             }
                             ColumnLayout {
                                 id: trixterXDreamCalibration
