@@ -173,7 +173,16 @@ jobs:
           rm -rf /tmp/Qt-5.15.2/ios-simulator-arm64
           tar -C /tmp/Qt-5.15.2 -xzf sdk-candidate/qt-ios-simulator-arm64.tar.gz
           bash .github/scripts/verify_qt_ios_simulator_arm64.sh
-          test "$(/tmp/Qt-5.15.2/ios-simulator-arm64/bin/qmake -query QT_INSTALL_PREFIX)" = /tmp/Qt-5.15.2/ios-simulator-arm64
+          actual="$(/tmp/Qt-5.15.2/ios-simulator-arm64/bin/qmake -query QT_INSTALL_PREFIX)"
+          printf 'qmake QT_INSTALL_PREFIX: %s\n' "$actual"
+          # macOS /tmp is a symlink to /private/tmp; compare actual directories.
+          python3 - "$actual" <<'PY'
+          import os, sys
+          expected = "/tmp/Qt-5.15.2/ios-simulator-arm64"
+          actual = sys.argv[1]
+          if not os.path.isabs(actual) or not os.path.isdir(actual) or not os.path.samefile(actual, expected):
+              raise SystemExit(f"SDK prefix mismatch: {actual!r} != {expected!r}")
+          PY
 
       - name: Link QZ with archived SDK on the fresh runner
         run: |
