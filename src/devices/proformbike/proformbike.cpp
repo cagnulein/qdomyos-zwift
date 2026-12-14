@@ -2715,6 +2715,12 @@ void proformbike::finishGenericFitProReply() {
         emit resistanceRead(Resistance.value());
     }
 
+    if (settings.value(QZSettings::proform_tdf_jonseed_watt, QZSettings::default_proform_tdf_jonseed_watt).toBool()) {
+        m_watts = resistance ? wattsFromResistance(Resistance.value()) : 0;
+        if (m_watts > 3000)
+            m_watts = 0;
+    }
+
     const auto now = QDateTime::currentDateTime();
     if (!initDone)
         lastRefreshCharacteristicChanged = now;
