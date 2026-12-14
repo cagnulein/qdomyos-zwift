@@ -1604,7 +1604,6 @@ import AndroidStatusBar 1.0
             property bool zwift_erg: false
             property real zwift_erg_filter: 10.0
             property real zwift_erg_filter_down: 10.0
-            property bool external_erg_bias_compensation: false
             property bool zwift_negative_inclination_x2: false
             property real zwift_inclination_offset: 0
             property real zwift_inclination_gain: 1.0
@@ -3098,6 +3097,7 @@ import AndroidStatusBar 1.0
             property bool fitshow_rower_question: true
             property int floating_width_v2: 370
             property int floating_height_v2: 210
+            property bool external_erg_bias_compensation: false
 
         }
 

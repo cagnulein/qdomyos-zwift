@@ -2,7 +2,7 @@
   "$schema": "https://qdomyos-zwift.local/settings-catalog.schema.json",
   "schemaVersion": 1,
   "format": "qdomyos-zwift-settings-catalog",
-  "settingCount": 1079,
+  "settingCount": 1080,
   "pages": [
     {
       "key": "page_custom_gear_table",
@@ -17067,6 +17067,20 @@
       "defaultExpression": "210",
       "options": null,
       "restartRequired": false
+    },
+    {
+      "key": "external_erg_bias_compensation",
+      "name": "External Power Meter ERG Bias Compensation",
+      "description": "For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).",
+      "parent": "Bike Options",
+      "type": "boolean",
+      "qmlType": "bool",
+      "control": "switch",
+      "visible": true,
+      "defaultValue": false,
+      "defaultExpression": "false",
+      "options": null,
+      "restartRequired": false
     }
   ],
   "legacyHierarchy": {
@@ -18199,6 +18213,7 @@
       "zwift_click": "zwiftDevPollTimeTextField",
       "zwift_right_controller_only": "zwiftDevPollTimeTextField",
       "zwift_erg": "bikeOptionsAccordion",
+      "external_erg_bias_compensation": "bikeOptionsAccordion",
       "zwift_erg_filter": "bikeOptionsAccordion",
       "zwift_erg_filter_down": "bikeOptionsAccordion",
       "zwift_erg_resistance_down": "bikeOptionsAccordion",
@@ -19264,6 +19279,7 @@
       "zwift_click": "settings.qml",
       "zwift_right_controller_only": "settings.qml",
       "zwift_erg": "settings.qml",
+      "external_erg_bias_compensation": "settings.qml",
       "zwift_erg_filter": "settings.qml",
       "zwift_erg_filter_down": "settings.qml",
       "zwift_erg_resistance_down": "settings.qml",
@@ -20167,6 +20183,7 @@
       "zwift_click": 763,
       "zwift_right_controller_only": 763,
       "zwift_erg": 4203,
+      "external_erg_bias_compensation": 4567,
       "zwift_erg_filter": 4568,
       "zwift_erg_filter_down": 4606,
       "zwift_erg_resistance_down": 4644,
