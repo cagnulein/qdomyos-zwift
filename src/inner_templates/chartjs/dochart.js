@@ -485,9 +485,13 @@ function process_arr(arr) {
     $('.summary_calories').text(Math.floor(calories) + ' ' + t('unit.kcal', 'kcal'));
     $('.summary_distance').text((distance * miles).toFixed(1) + ' ' + (miles === 1 ? t('unit.km', 'km') : t('unit.mi', 'mi')));
     const stepSummary = arr.length ? arr[arr.length - 1] : null;
-    if (stepSummary && Number.isFinite(stepSummary.stepCount) && stepSummary.stepCount > 0) {
-        $('<div class="summary_steps">').text((stepSummary.stepCountLabel || 'Step Count') + ': ' + Math.floor(stepSummary.stepCount)).appendTo('.summary_distance');
+    const hasSteps = !!stepSummary && Number.isFinite(stepSummary.stepCount) && stepSummary.stepCount > 0;
+    if (hasSteps) {
+        $('.summary_steps_label').text(stepSummary.stepCountLabel || 'Step Count');
+        $('.summary_steps').text(Math.floor(stepSummary.stepCount));
     }
+    // Below the summary as its own block; the summary above loses its bottom corners in the modern look
+    $('.summary_steps_table').css('display', hasSteps ? '' : 'none').prev('table').toggleClass('summary_has_steps', hasSteps);
     $('.summary_cadence_avg').text(Math.floor(cadence_avg) + ' ' + t('unit.rpm', 'rpm'));
     // Treadmills have elevation gain, not resistance; leave the other device summaries unchanged.
     const isTreadmill = deviceType === 1;
