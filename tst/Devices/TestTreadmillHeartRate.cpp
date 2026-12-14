@@ -35,6 +35,10 @@ class TreadmillHeartRateTestAccess {
     }
     // As when the device name matches the FTMS elliptical setting: 0x2ACE packets are parsed one by one.
     static void selectFtmsElliptical(ypooelliptical &device) { device.FTMS = true; }
+    static void selectFitlogic(ypooelliptical &device) {
+        device.FTMS = true;
+        device.FITLOGIC_CT2601T = true;
+    }
 };
 
 namespace {
@@ -301,6 +305,28 @@ TEST_F(YpooHeartRateTest, UnavailableHeartRateKeepsTheRecentValueThenFallsBack) 
         expire();
         feed(channel.packet(0xFF));
         EXPECT_DOUBLE_EQ(heart(), 110) << channel.name;
+    }
+}
+
+// Replay CT2601T notifications: resistance arrives separately from speed, cadence and power.
+TEST_F(YpooHeartRateTest, FitlogicRetainsActualResistanceAcrossSplitPackets) {
+    TreadmillHeartRateTestAccess::selectFitlogic(*device);
+    const Packet bikeMetrics{IndoorBikeData, QByteArray::fromHex("540b20043800cc010013000600000000009c00")};
+    const Packet crossTrainerMetrics{CrossTrainerData, QByteArray::fromHex("0c28002004cc01001c000000009c00")};
+    const Packet crossTrainerPower{CrossTrainerData, QByteArray::fromHex("01050013000600000000")};
+    // Populate cadence and power before checking the fallback path.
+    feed(bikeMetrics);
+    for (int level = 1; level <= 7; ++level) {
+        feed({CrossTrainerData, QByteArray::fromHex("810000") + QByteArray(1, char(level)) + QByteArray(1, '\0')});
+        EXPECT_DOUBLE_EQ(device->currentResistance().value(), level);
+        feed(crossTrainerMetrics);
+        EXPECT_DOUBLE_EQ(device->currentResistance().value(), level);
+        feed(crossTrainerPower);
+        EXPECT_DOUBLE_EQ(device->currentResistance().value(), level);
+        feed({IndoorBikeData, QByteArray::fromHex("2100") + QByteArray(1, char(level)) + QByteArray(1, '\0')});
+        EXPECT_DOUBLE_EQ(device->currentResistance().value(), level);
+        feed(bikeMetrics);
+        EXPECT_DOUBLE_EQ(device->currentResistance().value(), level);
     }
 }
 
