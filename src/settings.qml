@@ -1604,6 +1604,7 @@ import AndroidStatusBar 1.0
             property bool zwift_erg: false
             property real zwift_erg_filter: 10.0
             property real zwift_erg_filter_down: 10.0
+            property bool external_erg_bias_compensation: false
             property bool zwift_negative_inclination_x2: false
             property real zwift_inclination_offset: 0
             property real zwift_inclination_gain: 1.0
@@ -5849,6 +5850,35 @@ import AndroidStatusBar 1.0
 
                     Label {
                         text: qsTr("(for bikes and treadmills when using “treadmill as a bike” setting). This setting scales the resistance from your bike or the speed from your treadmill before sending it to Zwift. Default is 1.")
+                        font.bold: !window.ui.modern
+                        font.italic: !window.ui.modern
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+
+                    IndicatorOnlySwitch {
+                        id: externalErgBiasCompensationDelegate
+                        text: qsTr("External Power Meter ERG Bias Compensation")
+                        spacing: 0
+                        bottomPadding: 0
+                        topPadding: 0
+                        rightPadding: 0
+                        leftPadding: 0
+                        clip: false
+                        checked: settings.external_erg_bias_compensation
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        onClicked: settings.external_erg_bias_compensation = checked
+                    }
+
+                    Label {
+                        text: qsTr("For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).")
                         font.bold: !window.ui.modern
                         font.italic: !window.ui.modern
                         font.pixelSize: window.fontHint
