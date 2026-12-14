@@ -12,7 +12,7 @@ public final class PelotonCadenceCi {
     private static PelotonSensorHelper helper;
 
     public static boolean requested(Activity activity) {
-        return activity != null
+        return activity instanceof PelotonCadenceCiActivity
             && (activity.getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0
             && activity.getIntent().getBooleanExtra("qz_peloton_cadence_ci", false);
     }

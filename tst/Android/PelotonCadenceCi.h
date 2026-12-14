@@ -58,12 +58,15 @@ inline int run() {
     settings.setValue(QZSettings::dircon_yes, false);
     settings.setValue(QZSettings::garmin_bluetooth_compatibility, true);
     settings.setValue(QZSettings::bike_power_sensor, true);
+    report(QStringLiteral("DRIVER_CONSTRUCT_BEGIN"));
     pelotonbike device(true, true);
+    report(QStringLiteral("DRIVER_CONSTRUCT_END"));
     device.setPaused(false);
     const auto activity = QtAndroid::androidActivity();
     if (!QAndroidJniObject::callStaticMethod<jboolean>(javaClass, "install",
             "(Landroid/app/Activity;)Z", activity.object<jobject>()) || !device.connected())
         return fail(QStringLiteral("Java stub/JNI connection"));
+    report(QStringLiteral("JNI_READY"));
     CharacteristicNotifier2A63 notifier(&device);
 
     // Same anonymized RPM sequence as the desktop integration test.
