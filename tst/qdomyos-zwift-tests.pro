@@ -38,6 +38,7 @@ SOURCES += \
         ToolTests/fitshowstartspeedgatetests.cpp \
         ToolTests/fitshowadvertisementtests.cpp \
         ToolTests/targetzonetiletests.cpp \
+        ToolTests/resistancepresettilelabeltests.cpp \
         ToolTests/testsettingstestsuite.cpp \
         ToolTests/testsettingssecuritytestsuite.cpp \
         ToolTests/testtrainingloadtestsuite.cpp \

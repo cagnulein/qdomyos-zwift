@@ -784,7 +784,8 @@ void domyosbike::error(QLowEnergyController::Error err) {
 void domyosbike::deviceDiscovered(const QBluetoothDeviceInfo &device) {
     qDebug() << QStringLiteral("Found new device: ") + device.name() + QStringLiteral(" (") +
                     device.address().toString() + ')';
-    if (device.name().startsWith(QStringLiteral("Domyos-Bike")) &&
+    if ((device.name().startsWith(QStringLiteral("Domyos-Bike"), Qt::CaseInsensitive) ||
+         device.name().startsWith(QStringLiteral("Domyos-EB"), Qt::CaseInsensitive)) &&
         !device.name().startsWith(QStringLiteral("DomyosBridge"))) {
         bluetoothDevice = device;
 

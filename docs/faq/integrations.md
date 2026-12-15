@@ -453,6 +453,8 @@ For completed workouts, QZ can upload the activity directly to Garmin Connect; n
 
 1. In **QZ Settings > Garmin Options**, enable **Enable Garmin Upload**, enter your Garmin Connect credentials and save them.
 2. Press **Test Garmin Login** and complete any authentication or verification prompt.
+
+**Two-factor authentication (MFA):** QZ supports Garmin's security-code prompt; you do not need to disable two-factor authentication. If Garmin requests a code, enter the code delivered by Garmin in QZ's prompt, which may appear automatically during startup. If login fails before the code prompt or Garmin requests a password change, first verify your login and complete any required account recovery directly at Garmin Connect in a browser. Enter the current credentials in QZ, save them and restart QZ. An Android user on QZ 2.20.29 confirmed successful authentication after these steps, including receiving and entering the emailed code. The completed-activity upload had not yet been tested. A settings-saved message alone does not establish successful authentication. Do not repeatedly retry if Garmin issues security warnings, and never send your password or security code to support.
 3. If you only want completed activity uploads, **Garmin Bluetooth Sensor**, **Ant+ Bike Over Garmin Watch** and **Enable Companion App** are not required. These settings serve different live-sensor or companion workflows.
 4. Restart QZ, record a short session and press Stop in QZ. Check the completed activity in Garmin Connect.
 
@@ -481,3 +483,16 @@ Yes. After connecting your Strava account, open **Settings > Advanced Settings >
 These modes affect the upload, not local FIT recording. If you want the virtual route, map and elevation from a Zwift ride, disable QZ's Strava upload and keep the Zwift-to-Strava connection enabled. Finish and save the ride in Zwift. This also avoids two competing activity uploads.
 
 The current QZ code saves the workout and then applies the Strava upload mode. Garmin Connect uses its own Enable Garmin Upload switch; in the reviewed build, that integration does not have the same per-workout request mode. Disabling Garmin Upload also prevents the automatic Garmin workout fetch described above.
+
+## Can I record treadmill speed and distance live on a COROS PACE 4 using QZ?
+
+Yes. QZ on Android can relay treadmill speed and distance to a COROS PACE 4 as a Bluetooth Running Speed and Cadence (RSC) foot pod. A user confirmed that live speed and recorded distance worked with a Pegasus Viper (FitShow) treadmill and the Play Store beta of QZ on a separate Android tablet.
+
+1. Connect QZ to the treadmill and verify that speed and distance update correctly in QZ.
+2. In **QZ Settings > Garmin Options**, enable **Garmin Bluetooth Sensor**, then fully restart QZ. Despite its name, this option also exposes a Bluetooth running sensor that the COROS can discover. Under **Heart Rate Options**, set **Heart Rate service outside FTMS** to **ON** if available, then fully restart QZ. This is the switch position shown in the confirmed working configuration; it is not established that every COROS setup requires it.
+3. On the watch, add QZ as a Bluetooth foot pod and select **Pod** (rather than GPS) as the **Pace/Distance** source. Start an indoor run and check that speed and distance are recorded.
+4. If the watch discovers QZ but cannot connect on the phone already linked to the COROS app, try running QZ on a separate Android tablet or phone. This worked in the confirmed case; a second device has not been established as a universal requirement.
+
+**Reconnection limitation:** Android can advertise a different private Bluetooth address after QZ is restarted. In the confirmed setup, the saved foot pod would no longer connect after restarting QZ. Remove the obsolete virtual foot pod and add the newly advertised one. QZ cannot force a fixed advertising address through the normal Android app APIs. The PACE 4 does not support ANT+, so ANT+ broadcasting is not an alternative for this model.
+
+The confirmation covers live speed and recorded distance, not external heart-rate forwarding or automatic reconnection. No special diagnostic APK was required for the speed/distance setup.

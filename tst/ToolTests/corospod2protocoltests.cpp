@@ -45,60 +45,101 @@ TEST(CorosPod2ProtocolTest, RejectsInvalidPacketsAndAcceptsFractionalCadence) {
     EXPECT_DOUBLE_EQ(100.5, cadence);
 }
 
-TEST(CorosPod2ProtocolTest, InitializationAndKeepaliveSequence) {
+TEST(CorosPod2ProtocolTest, IdleUntilWorkoutAndSequenceRollover) {
     CorosPod2Protocol protocol;
-    auto command = protocol.nextCommand();
+    auto command = protocol.nextCommand(false);
     ASSERT_EQ(19u, command.length);
     EXPECT_EQ(0xb3, command.bytes[0]);
     EXPECT_EQ(0x21, command.bytes[1]);
-    for (int i = 0; i < 10; ++i) {
-        command = protocol.nextCommand();
+    // Simulate the extended idle period in the watch trace and sequence rollover.
+    for (unsigned i = 0; i < 300; ++i) {
+        command = protocol.nextCommand(false);
         ASSERT_EQ(12u, command.length);
         EXPECT_EQ(0xb2, command.bytes[0]);
         EXPECT_EQ(4, command.bytes[5]);
-        EXPECT_EQ(0xc1 + i, command.bytes[10]);
+        EXPECT_EQ(506u, unsigned(command.bytes[6]) | (unsigned(command.bytes[7]) << 8));
+        EXPECT_EQ(1, command.bytes[8]);
+        EXPECT_EQ(0, command.bytes[9]);
+        EXPECT_EQ(uint8_t(0xc1 + i), command.bytes[10]);
         EXPECT_EQ(0, command.bytes[11]);
         EXPECT_EQ(CorosPod2Protocol::checksum(command.bytes.data(), command.length), command.bytes[1]);
     }
-    command = protocol.nextCommand();
+    command = protocol.nextCommand(true);
     EXPECT_EQ(0, command.bytes[5]);
+    EXPECT_EQ(0, command.bytes[6]);
+    EXPECT_EQ(0, command.bytes[7]);
+    EXPECT_EQ(1, command.bytes[8]);
+    EXPECT_EQ(uint8_t(0xc1 + 300), command.bytes[10]);
     EXPECT_EQ(1, command.bytes[11]);
-    EXPECT_EQ(0xcb, command.bytes[10]);
     EXPECT_EQ(CorosPod2Protocol::checksum(command.bytes.data(), command.length), command.bytes[1]);
-    command = protocol.nextCommand();
+    command = protocol.nextCommand(true);
     EXPECT_EQ(2, command.bytes[5]);
-    EXPECT_EQ(0xcc, command.bytes[10]);
     EXPECT_EQ(0, command.bytes[11]);
-    EXPECT_EQ(0x6f, command.bytes[1]);
-    for (unsigned i = 0; i < 80; ++i) {
-        command = protocol.nextCommand();
-        EXPECT_EQ(uint8_t(0xcd + i), command.bytes[10]);
-        EXPECT_EQ(CorosPod2Protocol::checksum(command.bytes.data(), command.length), command.bytes[1]);
-    }
+    EXPECT_EQ(CorosPod2Protocol::checksum(command.bytes.data(), command.length), command.bytes[1]);
     protocol.reset();
-    EXPECT_EQ(0xb3, protocol.nextCommand().bytes[0]);
-    EXPECT_EQ(0xc1, protocol.nextCommand().bytes[10]);
+    EXPECT_EQ(0xb3, protocol.nextCommand(false).bytes[0]);
+    EXPECT_EQ(0xc1, protocol.nextCommand(false).bytes[10]);
+}
+
+TEST(CorosPod2ProtocolTest, ImmediateStartStillInitializes) {
+    CorosPod2Protocol protocol;
+    EXPECT_EQ(0xb3, protocol.nextCommand(true).bytes[0]);
+    for (int i = 0; i < 10; ++i)
+        EXPECT_EQ(4, protocol.nextCommand(true).bytes[5]);
+    EXPECT_EQ(0, protocol.nextCommand(true).bytes[5]);
+    EXPECT_EQ(2, protocol.nextCommand(true).bytes[5]);
 }
 
 TEST(CorosPod2ProtocolTest, FeedbackIsDynamicAndClearedOnStopOrTimeout) {
     CorosPod2Protocol protocol;
     for (int i = 0; i < 12; ++i)
-        protocol.nextCommand();
+        protocol.nextCommand(true);
     double cadence = -1;
     auto packet = cadenceFrame(180 * 16, 100);
     ASSERT_TRUE(protocol.decodeCadence(packet.data(), packet.size(), cadence));
-    auto command = protocol.nextCommand();
+    auto command = protocol.nextCommand(true);
     EXPECT_EQ(0, command.bytes[6]);
     EXPECT_EQ(1, command.bytes[7]);
     EXPECT_EQ(CorosPod2Protocol::checksum(command.bytes.data(), command.length), command.bytes[1]);
     protocol.clearFeedback();
-    command = protocol.nextCommand();
+    command = protocol.nextCommand(true);
     EXPECT_EQ(0, command.bytes[6]);
     EXPECT_EQ(0, command.bytes[7]);
     ASSERT_TRUE(protocol.decodeCadence(packet.data(), packet.size(), cadence));
     packet = cadenceFrame(0, 100);
     ASSERT_TRUE(protocol.decodeCadence(packet.data(), packet.size(), cadence));
-    command = protocol.nextCommand();
+    command = protocol.nextCommand(true);
+    EXPECT_EQ(0, command.bytes[6]);
+    EXPECT_EQ(0, command.bytes[7]);
+}
+
+TEST(CorosPod2ProtocolTest, StopSequenceAndSecondWorkoutWithoutReconnect) {
+    CorosPod2Protocol protocol;
+    for (int i = 0; i < 12; ++i)
+        protocol.nextCommand(true);
+    double cadence = 0;
+    auto packet = cadenceFrame(160 * 16, 200);
+    ASSERT_TRUE(protocol.decodeCadence(packet.data(), packet.size(), cadence));
+    EXPECT_EQ(2, protocol.nextCommand(true).bytes[5]);
+    EXPECT_EQ(2, protocol.nextCommand(false).bytes[5]);
+    EXPECT_EQ(2, protocol.nextCommand(true).bytes[5]); // transient zero speed
+    protocol.clearFeedback();
+    EXPECT_EQ(2, protocol.nextCommand(false).bytes[5]);
+    EXPECT_EQ(2, protocol.nextCommand(false).bytes[5]);
+    const uint8_t modes[] = {1, 5, 5, 5, 5, 5, 3};
+    for (uint8_t mode : modes) {
+        const auto command = protocol.nextCommand(false);
+        EXPECT_EQ(mode, command.bytes[5]);
+        EXPECT_EQ(512u, unsigned(command.bytes[6]) | (unsigned(command.bytes[7]) << 8));
+        EXPECT_EQ(1, command.bytes[8]);
+        EXPECT_EQ(mode == 3 ? 1 : 0, command.bytes[11]);
+        EXPECT_EQ(CorosPod2Protocol::checksum(command.bytes.data(), command.length), command.bytes[1]);
+    }
+    for (int i = 0; i < 20; ++i)
+        EXPECT_EQ(4, protocol.nextCommand(false).bytes[5]);
+    EXPECT_EQ(0, protocol.nextCommand(true).bytes[5]);
+    const auto command = protocol.nextCommand(true);
+    EXPECT_EQ(2, command.bytes[5]);
     EXPECT_EQ(0, command.bytes[6]);
     EXPECT_EQ(0, command.bytes[7]);
 }

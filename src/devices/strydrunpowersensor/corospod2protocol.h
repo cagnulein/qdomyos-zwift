@@ -32,41 +32,93 @@ public:
         // The watch sends approximately byte 6 * 2.56 back in B2.
         // This is a protocol feedback hypothesis, NOT a calibrated speed metric.
         feedback = cadence > 0 ? (unsigned(data[6]) * 256u / 100u) : 0;
+        if (state == State::Running && feedback != 0)
+            lastRunningFeedback = feedback;
         return true;
     }
 
     void clearFeedback() { feedback = 0; }
     void reset() { *this = CorosPod2Protocol(); }
 
-    Command nextCommand() {
+    // The watch remains in mode 4 until an activity starts. Preserve the
+    // previously validated minimum of ten pre-init frames even on a quick start.
+    // The transport supplies the actual treadmill motion state.
+    Command nextCommand(bool running) {
         Command command;
-        if (stage == 0) {
-            // Bootstrap from the working script publicly posted in #6270.
-            // The meaning of the handshake fields is not yet known.
+        if (state == State::Bootstrap) {
+            // Keep the previously hardware-validated public bootstrap. The
+            // watch's B3 payload differs and its fields remain unverified.
             command.bytes = {{0xb3, 0x00, 0x3d, 0xfa, 0x59, 0x18, 0x00, 0x00,
                               0x7d, 0xf7, 0x4c, 0x6e, 0x50, 0xff, 0xde, 0x3e, 0xba, 0x1e, 0x08}};
             command.length = 19;
-            ++stage;
+            state = State::Idle;
         } else {
-            // The captured watch sends ten pre-init frames, then starts the
-            // session and sends a periodic mode-2 command with feedback.
-            const uint8_t mode = stage <= 10 ? 4 : (stage == 11 ? 0 : 2);
-            const unsigned value = mode == 2 ? feedback : 0;
+            uint8_t mode = 4;
+            unsigned value = 506; // constant feedback observed in watch idle frames
+            uint8_t marker = 0;
+            switch (state) {
+            case State::Idle:
+                if (running && idleFrames >= 10) {
+                    mode = 0;
+                    value = 0;
+                    marker = 1;
+                    feedback = 0;
+                    lastRunningFeedback = 0;
+                    stoppedSamples = 0;
+                    state = State::Running;
+                } else if (idleFrames < 10) {
+                    ++idleFrames;
+                }
+                break;
+            case State::Running:
+                // Ignore isolated zero-speed samples from the treadmill.
+                stoppedSamples = running ? 0 : stoppedSamples + 1;
+                if (stoppedSamples >= 3) {
+                    mode = 1;
+                    value = lastRunningFeedback;
+                    finishFrames = 0;
+                    state = State::Finishing;
+                } else {
+                    mode = 2;
+                    value = feedback;
+                }
+                break;
+            case State::Finishing:
+                value = lastRunningFeedback;
+                if (finishFrames < 5) {
+                    mode = 5;
+                    ++finishFrames;
+                } else {
+                    mode = 3;
+                    marker = 1;
+                    // The watch disconnects after mode 3. Returning to idle
+                    // on the existing connection is experimental.
+                    state = State::Idle;
+                    idleFrames = 0;
+                    feedback = 0;
+                }
+                break;
+            case State::Bootstrap:
+                break;
+            }
             command.bytes = {{0xb2, 0x00, 0xae, 0x44, 0xaf, mode,
-                              uint8_t(value), uint8_t(value >> 8), 0, 0,
-                              sequence++, uint8_t(stage == 11 ? 1 : 0)}};
+                              uint8_t(value), uint8_t(value >> 8), 1, 0,
+                              sequence++, marker}};
             command.length = 12;
-            if (stage <= 11)
-                ++stage;
         }
         command.bytes[1] = checksum(command.bytes.data(), command.length);
         return command;
     }
 
 private:
-    unsigned stage = 0;
+    enum class State { Bootstrap, Idle, Running, Finishing };
+    State state = State::Bootstrap;
+    unsigned idleFrames = 0;
+    unsigned stoppedSamples = 0;
+    unsigned finishFrames = 0;
     uint8_t sequence = 0xc1;
     unsigned feedback = 0;
+    unsigned lastRunningFeedback = 0;
 };
 
 #endif // COROSPOD2PROTOCOL_H

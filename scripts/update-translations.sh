@@ -31,9 +31,9 @@ cd "$PROJECT_ROOT"
 
 # Update translation files
 echo "Updating translation files..."
-# Disable fuzzy matching; a superficially similar source may have different placeholders.
+# Do not guess translations from similar text or reuse them across contexts.
 # Qt 6 removed the number heuristic; keep this script usable with both versions.
-args=(-locations none -disable-heuristic similartext)
+args=(-locations none -disable-heuristic similartext -disable-heuristic sametext)
 if [[ "$(lupdate -version 2>&1)" == *"version 5."* ]]; then
     args+=(-disable-heuristic number)
 fi

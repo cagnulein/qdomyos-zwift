@@ -112,3 +112,15 @@ If you use both training apps at different times, test each app separately with 
 - For ROUVY over Wi-Fi, re-enable **Rouvy Compatibility** and **Wahoo direct connect**, restart QZ, and pair ELITE AVANTI (Wi-Fi) as both Smart Trainer and Power. Both devices must be on the same local network. See the [ROUVY connection guidance](integrations.md#rouvy-on-mac-cannot-discover-qzs-elite-avanti-wi-fi-trainer-what-should-i-try).
 
 A first-generation Kinetic Rock and Roll Smart owner using QZ on a Galaxy S9+ and the training apps on an iPhone reported success after these instructions, but did not identify which change was decisive or explicitly confirm both apps independently. The same instructions also addressed a long Bluetooth device name; see the [legacy FAQ](../qz_faq_public.md) for that separate Android advertising issue.
+
+## MyWhoosh repeatedly loses QZ's Bluetooth connection even though QZ still reads my bike. Can swapping devices help?
+
+Yes, if you run QZ and MyWhoosh on separate devices, try swapping their roles before changing a working bike configuration. Keep the existing QZ virtual Bluetooth and MyWhoosh compatibility settings, install QZ on the other phone, and run MyWhoosh on the former QZ phone. Close the unused app on each device, connect the physical bike to QZ first, and pair MyWhoosh to QZ's virtual trainer again. Confirm live watts and cadence and test over several rides.
+
+A Domyos EB 520 B rider initially ran QZ on a Redmi Note 11 (Android 13) and MyWhoosh on a Samsung Galaxy S25. QZ continued reading the bike even when MyWhoosh disconnected. After swapping the phones, the rider reported approximately five rides without Bluetooth connection dropouts, although MyWhoosh or QZ may still encounter unrelated app issues. This is a confirmed workaround for that setup, not proof of a fault in either phone or a permanent fix for all Bluetooth interruptions.
+
+## QZ on my Chromebook does not work with MyWhoosh and my rower. Can I use a phone instead?
+
+Try running QZ on a compatible smartphone instead of the Chromebook. Close QZ on ChromeOS so it does not hold the rower's Bluetooth connection, connect the rower to QZ on the phone, and check its live rowing metrics before pairing MyWhoosh to QZ's virtual rower. See the [MyWhoosh virtual rower setup](rowing.md#mywhoosh-does-not-see-or-use-qzs-virtual-rower-correctly-what-should-i-try) for the Virtual Rower and PM5 options.
+
+A Joroto MR280 Pro owner reported that the Chromebook setup did not work but that moving QZ to a smartphone made the MyWhoosh setup work perfectly. The specific cause on ChromeOS was not isolated; this is an alternative setup rather than a statement that all Chromebooks are incompatible.

@@ -75,7 +75,11 @@ void strydrunpowersensor::sendCorosCommand() {
     if (!corosService || !corosCommandChar.isValid() ||
         corosService->state() != QLowEnergyService::ServiceDiscovered)
         return;
-    const auto command = corosProtocol.nextCommand();
+    // Read the primary treadmill's actual motion, not the accessory's speed
+    // (COROS deliberately does not publish speed). This also works for Zwift.
+    auto *home = homeform::singleton();
+    const bool running = home && home->currentSpeed() > 0.0;
+    const auto command = corosProtocol.nextCommand(running);
     const auto mode = (corosCommandChar.properties() & QLowEnergyCharacteristic::Write)
                           ? QLowEnergyService::WriteWithResponse : QLowEnergyService::WriteWithoutResponse;
     corosService->writeCharacteristic(corosCommandChar,
