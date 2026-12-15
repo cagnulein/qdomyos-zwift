@@ -4342,6 +4342,10 @@ Dette kan ta litt tid ved første oppstart.</translation>
         <translation>Android tillater 5 Bluetooth-søk på 30 s, neste starter om %1 s</translation>
     </message>
     <message>
+        <source>Page %1 of %2</source>
+        <translation>Side %1 av %2</translation>
+    </message>
+    <message>
         <source>Odometer (m)</source>
         <translation>Total distanse (m)</translation>
     </message>

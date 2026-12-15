@@ -4358,6 +4358,10 @@ This may take a few moments on first startup.</source>
         <translation>Android 30 s içinde 5 Bluetooth aramasına izin verir, sonraki arama %1 s sonra başlar</translation>
     </message>
     <message>
+        <source>Page %1 of %2</source>
+        <translation>Sayfa %1, toplam %2</translation>
+    </message>
+    <message>
         <source>Odometer (m)</source>
         <translation>Toplam mesafe (m)</translation>
     </message>

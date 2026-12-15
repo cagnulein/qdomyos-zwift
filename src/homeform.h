@@ -854,6 +854,9 @@ class homeform : public QObject {
     Q_INVOKABLE void dismissNativeWorkoutEditor();
     // C-style trampoline invoked by the native editor's Close button.
     static void onNativeWorkoutEditorClosedStatic();
+    // What VoiceOver says after a three-finger scroll: "Page 2 of 4" (ios_app_delegate.mm). Here and not
+    // in the .mm: lupdate of Qt 5 reads SOURCES and HEADERS of the project, not OBJECTIVE_SOURCES
+    static QString voiceOverPageText(int page, int pages);
 
     // Contextual support: check the actual link state, not merely whether an object exists.
     Q_INVOKABLE bool supportDeviceConnected() const;

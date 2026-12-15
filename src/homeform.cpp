@@ -12195,6 +12195,10 @@ void homeform::announceToVoiceOver(const QString &text) {
         speak(text);
 }
 
+QString homeform::voiceOverPageText(int page, int pages) {
+    return tr("Page %1 of %2").arg(page).arg(pages);
+}
+
 void homeform::onNativeWorkoutEditorClosedStatic() {
     // Invoked from the iOS main thread by the native editor's Close button.
     // Re-emit on the Qt object via a queued call so QML can pop the page safely.

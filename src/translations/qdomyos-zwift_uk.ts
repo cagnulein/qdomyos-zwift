@@ -4422,6 +4422,10 @@ This may take a few moments on first startup.</source>
         <translation>Android дозволяє 5 пошуків Bluetooth за 30 с, наступний почнеться через %1 с</translation>
     </message>
     <message>
+        <source>Page %1 of %2</source>
+        <translation>Сторінка %1 з %2</translation>
+    </message>
+    <message>
         <source>Great workout!</source>
         <translation>Чудове тренування!</translation>
     </message>

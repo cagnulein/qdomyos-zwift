@@ -4358,6 +4358,10 @@ Bij de eerste start kan dit even duren.</translation>
         <translation>Android staat 5 Bluetooth-zoekacties per 30 s toe, de volgende start over %1 s</translation>
     </message>
     <message>
+        <source>Page %1 of %2</source>
+        <translation>Pagina %1 van %2</translation>
+    </message>
+    <message>
         <source>Odometer (m)</source>
         <translation>Totale afstand (m)</translation>
     </message>

@@ -4358,6 +4358,10 @@ This may take a few moments on first startup.</source>
         <translation>Android는 30초 동안 Bluetooth 검색을 5번까지 허용합니다. 다음 검색은 %1초 후에 시작됩니다</translation>
     </message>
     <message>
+        <source>Page %1 of %2</source>
+        <translation>%2페이지 중 %1페이지</translation>
+    </message>
+    <message>
         <source>Odometer (m)</source>
         <translation>총 거리 (m)</translation>
     </message>

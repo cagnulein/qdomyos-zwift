@@ -4358,6 +4358,10 @@ Przy pierwszym uruchomieniu może to chwilę potrwać.</translation>
         <translation>Android pozwala na 5 wyszukiwań Bluetooth w ciągu 30 s, następne rozpocznie się za %1 s</translation>
     </message>
     <message>
+        <source>Page %1 of %2</source>
+        <translation>Strona %1 z %2</translation>
+    </message>
+    <message>
         <source>Odometer (m)</source>
         <translation>Przebieg (m)</translation>
     </message>

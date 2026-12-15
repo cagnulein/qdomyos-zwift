@@ -4430,6 +4430,10 @@ Isso pode levar alguns instantes na primeira inicialização.</translation>
         <translation>O Android permite 5 pesquisas Bluetooth em 30 s, a próxima começa em %1 s</translation>
     </message>
     <message>
+        <source>Page %1 of %2</source>
+        <translation>Página %1 de %2</translation>
+    </message>
+    <message>
         <source>Great workout!</source>
         <translation>Ótimo treino!</translation>
     </message>

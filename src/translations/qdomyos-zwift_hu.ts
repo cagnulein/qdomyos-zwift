@@ -4342,6 +4342,10 @@ Az első indításkor ez eltarthat néhány pillanatig.</translation>
         <translation>Az Android 30&#xa0;s alatt 5 Bluetooth-keresést engedélyez, a következő %1 s múlva indul.</translation>
     </message>
     <message>
+        <source>Page %1 of %2</source>
+        <translation>%1. oldal, összesen %2</translation>
+    </message>
+    <message>
         <source>Odometer (m)</source>
         <translation>Össztáv (m)</translation>
     </message>

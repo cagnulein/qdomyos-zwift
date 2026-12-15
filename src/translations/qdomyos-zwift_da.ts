@@ -4342,6 +4342,10 @@ Det kan tage et øjeblik ved første start.</translation>
         <translation>Android tillader 5 Bluetooth-søgninger på 30 s, den næste starter om %1 s</translation>
     </message>
     <message>
+        <source>Page %1 of %2</source>
+        <translation>Side %1 af %2</translation>
+    </message>
+    <message>
         <source>Odometer (m)</source>
         <translation>Samlet distance (m)</translation>
     </message>

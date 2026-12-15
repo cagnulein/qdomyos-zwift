@@ -4434,6 +4434,10 @@ This may take a few moments on first startup.</source>
         <translation>AndroidではBluetooth検索は30秒間に5回までです。次の検索は%1秒後に始まります</translation>
     </message>
     <message>
+        <source>Page %1 of %2</source>
+        <translation>%2ページ中%1ページ</translation>
+    </message>
+    <message>
         <source>Great workout!</source>
         <translation>お疲れさまでした！</translation>
     </message>
