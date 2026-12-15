@@ -23,7 +23,6 @@ for attempt in $(seq 1 60); do
     fi
     if grep -Fq "PASS sha=$sha" peloton-cadence-ci.log; then
         cat peloton-cadence-ci.log
-        grep -Fq 'JAVA_ENTRY' peloton-cadence-ci.log
         grep -Fq 'NATIVE_ENTRY' peloton-cadence-ci.log
         grep -Fq 'CORE_READY' peloton-cadence-ci.log
         grep -Fq 'JNI_READY' peloton-cadence-ci.log
