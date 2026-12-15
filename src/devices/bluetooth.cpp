@@ -1,4 +1,5 @@
 #include "bluetooth.h"
+#include "kettlerc12bike/kettlerc12protocol.h"
 #include "homeform.h"
 #include <QOperatingSystemVersion>
 #include "mywhooshlink.h"
@@ -2896,8 +2897,7 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                 kineticInroadBike->deviceDiscovered(b);
                 this->signalBluetoothDeviceConnected(kineticInroadBike);
             }
-            else if ((b.name().toUpper().startsWith(QStringLiteral("ERGO C12")) ||
-                        b.name().toUpper().startsWith(QStringLiteral("KETTLER C12"))) &&
+            else if (KettlerC12Protocol::matchesDeviceName(b.name().toStdString()) &&
                        !kettlerC12Bike && filter) {
                 this->setLastBluetoothDevice(b);
                 this->stopDiscovery();
@@ -5690,17 +5690,17 @@ void bluetooth::restart() {
         delete inspireBike;
         inspireBike = nullptr;
     }
+    if (kettlerC12Bike) {
+
+        delete kettlerC12Bike;
+        kettlerC12Bike = nullptr;
+    }
 #ifndef Q_OS_IOS
     if (computrainerBike) {
 
         delete computrainerBike;
         computrainerBike = nullptr;
     }
-    if (kettlerC12Bike) {
-
-        delete kettlerC12Bike;
-        kettlerC12Bike = nullptr;
-    }	
     if (volavaUsbBike) {
         delete volavaUsbBike;
         volavaUsbBike = nullptr;
@@ -6142,11 +6142,11 @@ bluetoothdevice *bluetooth::device() {
         return pelotonBike;
     } else if (skandikaWiriBike) {
         return skandikaWiriBike;
+    } else if (kettlerC12Bike) {
+        return kettlerC12Bike;
 #ifndef Q_OS_IOS
     } else if (computrainerBike) {
         return computrainerBike;
-    } else if (kettlerC12Bike) {
-        return kettlerC12Bike;		
     } else if (volavaUsbBike) {
         return volavaUsbBike;
     } else if (kettlerUsbBike) {
