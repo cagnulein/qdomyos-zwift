@@ -633,7 +633,7 @@ jobs:
       - name: Install Android SDK packages
         run: |
           SDKMANAGER="/usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager"
-          echo "y" | $SDKMANAGER "ndk;21.1.6352462" "platforms;android-37.0" "build-tools;36.0.0" --channel=3
+          echo "y" | $SDKMANAGER "ndk;21.1.6352462" "platforms;android-36" "platforms;android-37.0" "build-tools;36.0.0" --channel=3
           SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           if [ -d "$SDK_ROOT/platforms/android-37.0" ] && [ ! -e "$SDK_ROOT/platforms/android-37" ]; then
             ln -s android-37.0 "$SDK_ROOT/platforms/android-37"
