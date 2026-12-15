@@ -202,7 +202,7 @@ def settings_case(ui):
     # Search should expand the accordion; a disabled new preset may need enabling.
     if not ui.node_point(lambda t: t.startswith(value_prefix)):
         tap_scroll(ui, lambda t: t == title or t.startswith(title + ","), title)
-    wait_for(lambda: ui.node_point(lambda t: t.startswith(value_prefix)), "preset value field", 15)
+    scroll_to(ui, lambda t: t.startswith(value_prefix), "preset value field")
     ui.shot("preset-settings")
     edit_field(ui, value_prefix, "8.5")
     edit_field(ui, title + ", label:", "SavedPreset")
@@ -232,7 +232,18 @@ def shortcuts_case(ui):
                 if name in expected:
                     found[name] = b
         return found if set(found) == set(expected) else None
-    found = wait_for(positions, "all preset shortcut fields", 15)
+    # The group title may be at the bottom of the viewport. Scroll a little
+    # at a time until both rows (or the single baseline row) are visible.
+    width, height = map(int, ui.size.split("x"))
+    found = None
+    for _ in range(6):
+        found = positions()
+        if found:
+            break
+        shell("input", "swipe", width//2, int(height*.75), width//2, int(height*.52), 350)
+        time.sleep(.5)
+    if found is None:
+        raise RuntimeError("Not all preset shortcut fields are visible together")
     for row in (expected[:5], expected[5:]):
         if not row:
             continue
