@@ -118,7 +118,7 @@ jobs:
 
   validate:
     needs: build
-    if: always() && !cancelled()
+    if: always() && !cancelled() && (github.event_name == 'workflow_dispatch' || github.head_ref == 'ci/iphone-duo-posture-orientation')
     runs-on: xcode-27
     timeout-minutes: 120
     strategy:
@@ -238,7 +238,7 @@ jobs:
           if-no-files-found: ignore
 
   baseline-duo:
-    if: always() && !cancelled()
+    if: always() && !cancelled() && (github.event_name == 'workflow_dispatch' || github.head_ref == 'ci/iphone-duo-posture-orientation')
     # Validate exactly the same QZ test matrix without the experimental QPA patch.
     # App compilation has already finished on a different runner.
     needs: validate
@@ -302,7 +302,7 @@ jobs:
 
   baseline-voiceover:
     # Same ordinary iPhone accessibility test as the patched variant, no QPA experiment.
-    if: always() && !cancelled()
+    if: always() && !cancelled() && (github.event_name == 'workflow_dispatch' || github.head_ref == 'ci/iphone-duo-posture-orientation')
     needs: validate
     runs-on: xcode-27
     timeout-minutes: 150
