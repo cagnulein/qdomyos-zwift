@@ -97,6 +97,7 @@ class horizontreadmill : public treadmill {
     double lastSpeed = 0.0;
     double lastInclination = 0;
     qint64 lastNonZeroSpeedTimestamp = 0;
+    bool autoStartSpeedReceived = false;
     bool horizonPaused = false;
     double lastHorizonForceSpeed = 0;
     double minInclination = 0.0;
