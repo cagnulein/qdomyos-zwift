@@ -1059,6 +1059,9 @@ void fitplusbike::deviceDiscovered(const QBluetoothDeviceInfo &device) {
         } else if (device.name().startsWith(QStringLiteral("X100-"))) {
             qDebug() << QStringLiteral("VirtuFit Etappe 2.0i workaround enabled!");
             virtufitEtappe = true;
+        } else if (device.name().toUpper().startsWith(QStringLiteral("YPOO-D3"))) {
+            qDebug() << QStringLiteral("YPOO-D3: VirtuFit Etappe layout enabled!");
+            virtufitEtappe = true;
         } else if (device.name().toUpper().startsWith("H9110 OSAKA")) {
             qDebug() << QStringLiteral("H9110 OSAKA workaround enabled!");
             max_resistance = 32;

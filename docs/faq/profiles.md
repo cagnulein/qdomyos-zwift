@@ -12,3 +12,11 @@ You do not need to configure every setting again. QZ can save the current config
 Saving with a different name creates a profile from the current settings, so it is useful when you want to keep the same device configuration and make small per-user or per-workout changes without rebuilding the setup from scratch.
 
 Do not use the **+** button for this purpose: that action creates a new profile with default values rather than duplicating the current configuration.
+
+## Can I switch QZ user profiles from a Peloton Android home-screen shortcut?
+
+If you use QZ profile shortcuts on the Peloton console, fully close QZ before selecting another profile from the home screen. Then check **Profiles > Profile name** inside QZ before starting the next person's workout.
+
+In a confirmed test on an original Peloton console, selecting a different shortcut while QZ was still running in the background left the previous profile active. Selecting the shortcut after fully closing QZ loaded the intended profile.
+
+For separate Garmin Connect accounts, also check the selected profile and its Garmin authentication before recording, and verify the destination of a short test upload. A successful authentication message alone does not prove that the correct profile is active. The shortcut behavior was confirmed independently, but the original wrong-account automatic-upload report remained under investigation. This is not a confirmed fix for every profile or upload issue.

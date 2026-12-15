@@ -40,6 +40,8 @@ On older QZ iPhone builds, if **1.20** is not saved, try **1,20** instead, press
 3. Open **Zwift or MyWhoosh** on that same iPhone/iPad and connect the training app to QZ's virtual trainer rather than directly to the physical trainer.
 4. Verify that power, cadence, trainer control and (if used) virtual shifting continue updating while the training app is in the foreground.
 
+A confirmed alternative to an unreliable two-device Wi-Fi bridge is to run both QZ and MyWhoosh on the same iPad. In the tested Domyos setup, MyWhoosh discovered Wahoo KICKR 0000 over LAN but received zero power/cadence. Installing the iOS beta on the iPad, enabling **iOS Background Keep Alive**, restarting QZ, activating the cast icon at the top left of QZ and then opening MyWhoosh on that same iPad restored the connection. This confirms the same-device workaround, not a fix for the original LAN connection.
+
 **Important:** This is an **iOS beta feature**, not a guarantee for older stable versions or Android. iOS background execution and initial virtual-trainer discovery can behave differently from an established connection; test pairing and stability before a long workout. If Zwift cannot initially discover QZ when QZ is backgrounded, see the [Zwift background discovery FAQ](zwift.md).
 
 ## Can I also keep QZ on one iOS device and run MyWhoosh on another?
@@ -73,3 +75,14 @@ A rower user confirmed that starting the QZ watch workout restored heart-rate sh
 **Yes, on QZ Apple Watch builds that offer the stop confirmation.** Start the QZ workout on Apple Watch to share live heart rate with QZ on the iPhone and the connected training app. When ending the watch workout, choose **Don't Save** rather than **Save to Apple Health** in the watch's stop confirmation. A user confirmed that **Don't Save** prevented the QZ watch workout and its workout heart-rate recording from being saved to Apple Health.
 
 **Limitation:** This does not disable every HealthKit write from QZ or other apps. Cycling speed, cadence, and cycling-performance entries may still appear in Apple Health, including entries written by QZ or Strava. Review the respective apps' Apple Health write permissions if you want to prevent those additional entries. This option is about saving the **watch workout**, not globally disabling HealthKit writes or heart-rate forwarding.
+
+## Can I use Apple Watch cadence to estimate treadmill speed when QZ cannot connect to the treadmill?
+
+Yes. QZ has an optional iOS **Fake Treadmill** mode that can derive estimated speed from Apple Watch step cadence when no physical treadmill is connected.
+
+1. In QZ's Experimental Settings, enable **Fake Treadmill** and **Use Apple Watch Cadence for Fake Treadmill Speed**.
+2. Run the QZ Apple Watch app and start its session. Restart QZ on the iPhone as required by the changed settings.
+3. Under **Accessories > Cadence Sensor Options**, adjust **Wheel Ratio** to calibrate the estimated speed. The settings UI suggests 0.04–0.15 as a starting range for walking or running; the cycling default is too high.
+4. Verify QZ's estimated speed at a known steady belt speed before using its virtual treadmill or running sensor in another app.
+
+This is a code-documented capability, not a confirmed calibration for the specific treadmill discussed in support. Cadence-derived speed is an estimate, not a measurement of actual belt speed; it varies with stride length. Fake Treadmill mode does not control the physical treadmill's speed or incline.

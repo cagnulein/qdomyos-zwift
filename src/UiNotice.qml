@@ -22,6 +22,8 @@ UiPopup {
     }
 
     inverse: snackbar
+    // A notice asks nothing and goes by itself: the chart under the tiles would blink on each lap
+    movesNativeViews: false
     parent: Overlay.overlay
 
     x: Math.round((parent.width - width) / 2)
