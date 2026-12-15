@@ -1808,6 +1808,21 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                     emit searchingStop();
                 }
                 this->signalBluetoothDeviceConnected(domyosElliptical);
+            } else if (b.name().compare(QStringLiteral("UNIX 10 EXT"), Qt::CaseInsensitive) == 0 &&
+                       !deviceHasService(b, QBluetoothUuid((quint16)0x1826)) &&
+                       !cscElliptical && ftms_bike.contains(QZSettings::default_ftms_bike) && filter) {
+                this->setLastBluetoothDevice(b);
+                this->stopDiscovery();
+                cscElliptical = new cscelliptical(noHeartService);
+                emit deviceConnected(b);
+                connect(cscElliptical, &bluetoothdevice::connectedAndDiscovered, this,
+                        &bluetooth::connectedAndDiscovered);
+                connect(cscElliptical, &cscelliptical::debug, this, &bluetooth::debug);
+                cscElliptical->deviceDiscovered(b);
+                if (this->discoveryAgent && !this->discoveryAgent->isActive()) {
+                    emit searchingStop();
+                }
+                this->signalBluetoothDeviceConnected(cscElliptical);
             } else if ((b.name().toUpper().startsWith(QStringLiteral("YPOO-U3-")) ||
                         b.name().toUpper().startsWith(QStringLiteral("SCH_590E")) ||
                         // Schwinn 490 and Bowflex Max Trainer SE (FTMS cross trainer); exact names,
@@ -5280,6 +5295,10 @@ void bluetooth::restart() {
         delete domyosElliptical;
         domyosElliptical = nullptr;
     }
+    if (cscElliptical) {
+        delete cscElliptical;
+        cscElliptical = nullptr;
+    }
     if (ypooElliptical) {
 
         delete ypooElliptical;
@@ -5908,6 +5927,8 @@ bluetoothdevice *bluetooth::device() {
         return focusTreadmill;
     } else if (domyosElliptical) {
         return domyosElliptical;
+    } else if (cscElliptical) {
+        return cscElliptical;
     } else if (ypooElliptical) {
         return ypooElliptical;
     } else if (soleElliptical) {
