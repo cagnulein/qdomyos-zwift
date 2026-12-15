@@ -442,4 +442,69 @@ static id qzFirstOnPage(id container, QQuickItem *flickable, QQuickItem *content
 }
 
 @end
+
+// VoiceOver moved its cursor to an element (a swipe, the rotor, the next item of a braille display). A scroll view of
+// UIKit scrolls such an element into view, a Flickable stayed where it was: Qt 5.15.2 has no
+// accessibilityElementDidBecomeFocused (quiaccessibilityelement.mm), nor has Qt dev (QTBUG-119724). The cursor went
+// on below the screen, the page did not follow it, and in a long settings section the tester's swipes read the
+// first rows and then went back to the top. As on Android (scrollItemIntoView() in main.cpp, TalkBack), each
+// Flickable whose content holds the element is scrolled just enough to show it - here below a header drawn over the
+// top of the view (qzCoveredTop), not under it. An element the view already shows stays where it is, so the first
+// element of a page the three-finger scroll above moved VoiceOver to does not move the page back.
+static void qzScrollIntoView(QQuickItem *item) {
+    for (QQuickItem *flickable = item->parentItem(); flickable; flickable = flickable->parentItem()) {
+        if (!flickable->inherits("QQuickFlickable") || !flickable->property("interactive").toBool())
+            continue;
+        QQuickItem *content = flickable->property("contentItem").value<QQuickItem *>();
+        QQuickItem *up = item->parentItem();
+        while (up && up != content)
+            up = up->parentItem();
+        if (!up) // drawn over the view, not scrolled with the content (the header copy of UiStickyHeader)
+            continue;
+        const int allowed = flickable->property("flickableDirection").toInt(); // HorizontalFlick 1, VerticalFlick 2
+        for (const bool vertical : {true, false}) {
+            if (allowed == (vertical ? 1 : 2))
+                continue;
+            const char *position = vertical ? "contentY" : "contentX";
+            const qreal view = vertical ? flickable->height() : flickable->width();
+            const qreal origin = flickable->property(vertical ? "originY" : "originX").toReal();
+            const qreal size = flickable->property(vertical ? "contentHeight" : "contentWidth").toReal();
+            const qreal first = origin - flickable->property(vertical ? "topMargin" : "leftMargin").toReal();
+            const qreal last = qMax(first, origin + size +
+                                               flickable->property(vertical ? "bottomMargin" : "rightMargin").toReal() - view);
+            // measured again once after a move: the header over the new place can be taller
+            for (int i = 0; i < 2; ++i) {
+                const QRectF r = item->mapRectToItem(flickable, QRectF(0, 0, item->width(), item->height()));
+                const qreal start = vertical ? qzCoveredTop(flickable, content) : 0;
+                const qreal low = vertical ? r.top() : r.left();
+                const qreal high = vertical ? r.bottom() : r.right();
+                // as Android's ScrollView: an element that already covers the whole view stays, one longer than the
+                // view is shown from its start
+                qreal delta = 0;
+                if (low < start - 1 && high <= view)
+                    delta = low - start;
+                else if (low > start + 1 && high > view + 1)
+                    delta = qMin(high - view, low - start);
+                const qreal now = flickable->property(position).toReal();
+                const qreal target = qBound(first, now + delta, last);
+                if (qAbs(target - now) < 1)
+                    break;
+                QMetaObject::invokeMethod(flickable, "cancelFlick");
+                flickable->setProperty(position, target);
+                qDebug() << "QZ VoiceOver focus: into view" << flickable << position << now << "->" << target;
+            }
+        }
+    }
+}
+
+@implementation QMacAccessibilityElement (QZFocusIntoView)
+
+- (void)accessibilityElementDidBecomeFocused {
+    QAccessibleInterface *iface = QAccessible::accessibleInterface(self.axid);
+    QQuickItem *item = iface && iface->isValid() ? qobject_cast<QQuickItem *>(iface->object()) : nullptr;
+    if (item && item->isVisible())
+        qzScrollIntoView(item);
+}
+
+@end
 #endif
