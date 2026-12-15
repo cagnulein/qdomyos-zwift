@@ -16,6 +16,8 @@ xcrun --sdk iphonesimulator --show-sdk-version
 # The supermodule pins the individual Qt module revisions (including QtLocation's
 # vendored Mapbox sources). Do not build unrelated modules such as QtWebEngine.
 git clone --depth 1 --branch v5.15.2 https://github.com/qt/qt5.git "$WORK"
+# Refuse a moved upstream tag rather than silently changing the SDK.
+test "$(git -C "$WORK" rev-parse HEAD)" = 9b43a43ee96198674060c6b9591e515e2d27c28f
 git -C "$WORK" submodule update --init --recursive --depth 1 --jobs 4 \
   qtbase qtdeclarative qtsvg qtimageformats qtgraphicaleffects \
   qtquickcontrols qtquickcontrols2 qtcharts qtconnectivity qtlocation \

@@ -1534,8 +1534,24 @@ jobs:
           path: ios-test/
           if-no-files-found: warn
 
+  duo-preflight:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.head_ref == 'ci/iphone-duo-posture-orientation' && github.event.pull_request.base.ref == 'master')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          bash -n .github/scripts/build_ios_simulator.sh
+          bash -n .github/scripts/build_qt_ios_simulator_arm64.sh
+          bash -n .github/scripts/verify_qt_ios_simulator_arm64.sh
+          python3 -m py_compile .github/scripts/ios_duo_smoke.py .github/scripts/ios_simulator_video.py .github/scripts/ios_simulator_sdk.py .github/scripts/ios_voiceover_smoke.py
+          python3 .github/scripts/test_ios_simulator_sdk.py
+
   qt-ios-simulator-arm64:
     # Build once per Qt source/patch/SDK revision, independently of release builds.
+    needs: duo-preflight
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.head_ref == 'ci/iphone-duo-posture-orientation' && github.event.pull_request.base.ref == 'master')
     permissions:
       contents: read
@@ -1563,6 +1579,7 @@ jobs:
         run: |
           set -euo pipefail
           archive="$RUNNER_TEMP/qt-ios-simulator-arm64.tar.gz"
+          rm -f "$archive"
           python3 .github/scripts/ios_simulator_sdk.py acquire "$archive"
           if [ -f "$archive" ]; then
             mkdir -p /tmp/Qt-5.15.2
@@ -1830,7 +1847,7 @@ jobs:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.head_ref == 'ci/iphone-duo-posture-orientation' && github.event.pull_request.base.ref == 'master')
     permissions:
       contents: read
-    needs: qt-ios-simulator-arm64
+    needs: qz-ios-simulator-arm64-app
     runs-on: xcode-27
     timeout-minutes: 150
     steps:
@@ -1847,6 +1864,9 @@ jobs:
         run: |
           if [ -f qt-patches/ios/5.15.2/series ]; then
             echo "run=true" >> "$GITHUB_OUTPUT"
+          elif [ "$GITHUB_HEAD_REF" = 'ci/iphone-duo-posture-orientation' ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            echo "VoiceOver diagnostic: accessibility patch series missing; retain all assertions and compare the baseline" >> "$GITHUB_STEP_SUMMARY"
           else
             echo "run=false" >> "$GITHUB_OUTPUT"
             echo "ios-voiceover skipped: qt-patches/ios/5.15.2/series is missing (the VoiceOver patches are not merged yet)" >> "$GITHUB_STEP_SUMMARY"
@@ -1866,36 +1886,29 @@ jobs:
           brew install xcodegen
           python3 -m py_compile .github/scripts/ios_voiceover_smoke.py
 
-      - name: Xcode Cloud scripts
+      - uses: actions/download-artifact@v4
         if: steps.vo.outputs.run == 'true'
-        run: |
-          export CI_PRIMARY_REPOSITORY_PATH="$GITHUB_WORKSPACE"
-          sudo mkdir -p /Volumes/workspace
-          sudo ln -sfn "$GITHUB_WORKSPACE" /Volumes/workspace/repository
-          cd build-qdomyos-zwift-Qt_5_15_2_for_iOS-Debug/ci_scripts
-          bash ci_post_clone.sh
-          bash ci_pre_xcodebuild.sh
-
-      - name: Download native simulator Qt
-        if: steps.vo.outputs.run == 'true'
-        uses: actions/download-artifact@v4
         with:
-          name: qt-ios-simulator-arm64
-          path: ${{ runner.temp }}/voiceover-qt
+          name: qz-ios-simulator-arm64-app
+          path: voiceover-app
 
-      - name: Install and verify native simulator Qt
+      - name: Verify the exact app already built for Duo
         if: steps.vo.outputs.run == 'true'
+        env:
+          APP_KEY: ${{ needs.qz-ios-simulator-arm64-app.outputs.app-key }}
         run: |
-          mkdir -p /tmp/Qt-5.15.2
-          rm -rf /tmp/Qt-5.15.2/ios-simulator-arm64
-          printf '%s  %s\n' "${{ needs.qt-ios-simulator-arm64.outputs.sdk-digest }}" "$RUNNER_TEMP/voiceover-qt/qt-ios-simulator-arm64.tar.gz" | shasum -a 256 -c -
-          tar -C /tmp/Qt-5.15.2 -xzf "$RUNNER_TEMP/voiceover-qt/qt-ios-simulator-arm64.tar.gz"
-          bash .github/scripts/verify_qt_ios_simulator_arm64.sh
-
-      - name: Build once for the native simulator
-        if: steps.vo.outputs.run == 'true'
-        run: |
-          QZ_IOS_SIMULATOR_ARCH=arm64 bash .github/scripts/build_ios_simulator.sh ios-test/xcodebuild.log
+          set -euo pipefail
+          test "$(cat voiceover-app/input-key.txt)" = "$APP_KEY"
+          (cd voiceover-app && shasum -a 256 -c SHA256SUMS)
+          mkdir -p dd/Build/Products ios-test
+          tar -C dd/Build/Products -xzf voiceover-app/qz-app.tar.gz
+          app=dd/Build/Products/Release-iphonesimulator/qdomyoszwift.app
+          exe="$app/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Info.plist")"
+          test "$(xcrun lipo -archs "$exe")" = arm64
+          xcrun vtool -show-build "$exe" | tee ios-test/voiceover-binary-platform.txt
+          grep -Eq 'platform[[:space:]]+IOSSIMULATOR([[:space:]]|$)' ios-test/voiceover-binary-platform.txt
+          cp voiceover-app/build-commit.txt voiceover-app/input-key.txt voiceover-app/SHA256SUMS ios-test/
+          printf '%s\n' "$GITHUB_SHA" > ios-test/test-commit.txt
 
       # The app is built with the Xcode of the simulator Qt; VoiceOver runs on iOS 27.2 with an
       # iPhone 17, the setup these checks were written and tested on.
@@ -1917,7 +1930,11 @@ jobs:
         with:
           name: ios-voiceover-test-evidence
           path: |
-            ios-test/xcodebuild.log
+            ios-test/build-commit.txt
+            ios-test/test-commit.txt
+            ios-test/input-key.txt
+            ios-test/SHA256SUMS
+            ios-test/voiceover-binary-platform.txt
             ios-test/voiceover/
             !ios-test/voiceover/vofocus-build
           if-no-files-found: warn

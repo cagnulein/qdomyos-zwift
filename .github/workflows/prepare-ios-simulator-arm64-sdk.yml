@@ -118,6 +118,7 @@ jobs:
 
   validate:
     needs: build
+    if: always() && !cancelled()
     runs-on: xcode-27
     timeout-minutes: 120
     strategy:
@@ -175,6 +176,7 @@ jobs:
               "archive_recipe": run("git", "rev-parse", "HEAD:.github/scripts/ios_simulator_sdk.py"),
               "prefix": "/tmp/Qt-5.15.2/ios-simulator-arm64",
               "qz_commit": run("git", "rev-parse", "HEAD"),
+              "qt_source_commit": "9b43a43ee96198674060c6b9591e515e2d27c28f",
               "qthttpserver_commit": run("git", "rev-parse", "HEAD:src/qthttpserver"),
               "patch_tree": run("git", "rev-parse", "HEAD:qt-patches/ios/5.15.2"),
               "build_recipe": run("git", "rev-parse", "HEAD:.github/scripts/build_qt_ios_simulator_arm64.sh"),
@@ -236,6 +238,7 @@ jobs:
           if-no-files-found: ignore
 
   baseline-duo:
+    if: always() && !cancelled()
     # Validate exactly the same QZ test matrix without the experimental QPA patch.
     # App compilation has already finished on a different runner.
     needs: validate
@@ -295,4 +298,63 @@ jobs:
             ios-test/duo-binary-platform.txt
             ios-test/duo/
             !ios-test/duo/check-screenshot
+          if-no-files-found: error
+
+  baseline-voiceover:
+    # Same ordinary iPhone accessibility test as the patched variant, no QPA experiment.
+    if: always() && !cancelled()
+    needs: validate
+    runs-on: xcode-27
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: qz-ios-simulator-baseline-app
+          path: baseline-app
+
+      - name: Verify baseline binary
+        run: |
+          set -euo pipefail
+          test "$(cat baseline-app/build-commit.txt)" = "$GITHUB_SHA"
+          (cd baseline-app && shasum -a 256 -c SHA256SUMS)
+          python3 -c 'import json; assert json.load(open("baseline-app/sdk-manifest.json"))["duo_scene_patch"] == "0"'
+          mkdir -p dd/Build/Products ios-test
+          tar -C dd/Build/Products -xzf baseline-app/qz-app.tar.gz
+          app=dd/Build/Products/Release-iphonesimulator/qdomyoszwift.app
+          exe="$app/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Info.plist")"
+          test "$(xcrun lipo -archs "$exe")" = arm64
+          xcrun vtool -show-build "$exe" | tee ios-test/voiceover-binary-platform.txt
+          grep -Eq 'platform[[:space:]]+IOSSIMULATOR([[:space:]]|$)' ios-test/voiceover-binary-platform.txt
+          cp baseline-app/build-commit.txt baseline-app/sdk-manifest.json baseline-app/SHA256SUMS ios-test/
+          printf '%s\n' "$GITHUB_SHA" > ios-test/test-commit.txt
+
+      - name: Select runtime and pinned vofocus
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.2.app/Contents/Developer
+          xcodebuild -version
+          xcrun simctl list runtimes
+          git clone --no-checkout https://github.com/marybm-dev/vofocus.git "$RUNNER_TEMP/vofocus"
+          git -C "$RUNNER_TEMP/vofocus" checkout --detach b360109f2260bade34484e4273b48b4757a76319
+          brew install xcodegen
+          python3 -m py_compile .github/scripts/ios_voiceover_smoke.py
+
+      - name: Run existing VoiceOver assertions on baseline
+        run: python3 .github/scripts/ios_voiceover_smoke.py dd "$RUNNER_TEMP/vofocus"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iphone-baseline-voiceover-evidence
+          path: |
+            ios-test/build-commit.txt
+            ios-test/test-commit.txt
+            ios-test/sdk-manifest.json
+            ios-test/SHA256SUMS
+            ios-test/voiceover-binary-platform.txt
+            ios-test/voiceover/
+            !ios-test/voiceover/vofocus-build
           if-no-files-found: error

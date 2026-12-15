@@ -52,6 +52,7 @@ def expected():
         "format": 1, "qt_version": "5.15.2", "architecture": "arm64",
         "platform": "iphonesimulator", "deployment_target": "15.0",
         "prefix": str(PREFIX), "duo_scene_patch": "1",
+        "qt_source_commit": "9b43a43ee96198674060c6b9591e515e2d27c28f",
         "duo_patch_blob": run("git", "rev-parse", "HEAD:.github/patches/qt-ios-simulator-duo-scene.patch"),
         "archive_recipe": run("git", "rev-parse", "HEAD:.github/scripts/ios_simulator_sdk.py"),
         "qthttpserver_commit": run("git", "rev-parse", "HEAD:src/qthttpserver"),
