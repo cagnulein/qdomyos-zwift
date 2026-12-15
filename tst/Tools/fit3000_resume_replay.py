@@ -19,8 +19,8 @@ import tempfile
 SOURCE = "src/devices/horizontreadmill/horizontreadmill.cpp"
 
 
-def method(source, name):
-    marker = "void horizontreadmill::" + name + "("
+def method(source, name, return_type="void"):
+    marker = return_type + " horizontreadmill::" + name + "("
     start = source.index(marker)
     brace = source.index("{", start)
     depth = 1
@@ -68,6 +68,15 @@ struct horizontreadmill : treadmill {
     int requestStart = -1, requestStop = -1;
     bool paused = false, autoResistanceEnable = true, initDone = true;
     bool fit3000PhysicalStop = false, fit3000NewProgramRowPending = false;
+    bool fit3000 = true, bgymDd05 = false;
+    bool bgymDd05ProgramRowPending = false, bgymDd05SequenceActive = false;
+    struct Dd05SpeedConfirmation {
+        double plateauSpeed = -1;
+        qint64 plateauSince = 0;
+        qint64 targetSince = 0;
+        bool retryAvailable = true;
+    };
+    std::optional<Dd05SpeedConfirmation> dd05SpeedConfirmation;
     bool fit3000DeceleratingBeforeIncline = false;
     static constexpr qint64 fit3000CommandSpacingMs = 10000;
     struct Fit3000ResumeStart {
@@ -98,7 +107,8 @@ struct horizontreadmill : treadmill {
     std::vector<std::string> messages;
     bool isPaused() { return paused; }
     bool connected() { return true; }
-    bool isFit3000() { return true; }
+    bool isFit3000() { return fit3000; }
+    bool isBgymDd05() { return bgymDd05; }
     double treadmillInclinationOverride(double d) { return d; }
     double treadmillInclinationOverrideReverse(double d, double) { return d; }
     void forceIncline(double v, bool reuseFtmsControl = false) {
@@ -110,6 +120,7 @@ struct horizontreadmill : treadmill {
     void updateFit3000Targets();
     void clearFit3000Targets();
     void recordFit3000SpeedTelemetry(double speed, qint64 sampleTime);
+    bool shouldSequenceFtmsTargets();
     void beginFit3000ProgramRow();
     void onTrainingProgramTransition();
     void workoutEventStateChanged(WORKOUT_EVENT_STATE state);
@@ -178,6 +189,132 @@ static void resume(horizontreadmill &d, bool restoringWorkout = true, bool waitF
 int main() {
     constexpr size_t inclineWrites = HAS_RESUME_RETRY ? 2 : 1;
     const std::pair<char, double> restoreIncline{'I', 6.0};
+#if HAS_DD05_SEQUENCE
+    {
+        horizontreadmill d;
+        d.fit3000 = false;
+        d.bgymDd05 = true;
+        d.telemetry(1000, 2, 2);
+        d.row(3.5, 8);
+        assert(d.shouldSequenceFtmsTargets());
+        d.telemetry(1000, 2, 2);
+        assert((d.commands == std::vector<std::pair<char, double>>{{'I', 8}}));
+        d.telemetry(10999, 2, 8);
+        assert(d.commands.size() == 1);
+        d.telemetry(11000, 2, 8);
+        assert((d.commands == std::vector<std::pair<char, double>>{{'I', 8}, {'S', 3.5}}));
+        for (int t = 12000; t <= 21000; t += 1000)
+            d.telemetry(t, 3.5, 8);
+        assert(!d.shouldSequenceFtmsTargets());
+
+        d.row(2, 3);
+        assert(d.shouldSequenceFtmsTargets());
+        d.telemetry(22000, 3.5, 8);
+        assert((d.commands.size() == 3 && d.commands.back() == std::make_pair('I', 3.0)));
+        d.telemetry(32000, 3.5, 3);
+        assert((d.commands.size() == 4 && d.commands.back() == std::make_pair('S', 2.0)));
+        std::cout << "PASS DD05 observed ascent and descent rows: incline first, then speed after 10s\n";
+    }
+    {
+        horizontreadmill d;
+        d.fit3000 = false;
+        d.bgymDd05 = true;
+        d.telemetry(1000, 3.5, 2);
+        d.row(2, 8);
+        assert(d.shouldSequenceFtmsTargets());
+        d.telemetry(1000, 3.5, 2);
+        assert((d.commands == std::vector<std::pair<char, double>>{{'S', 2}}));
+        for (int t = 2000; t <= 11000; t += 1000)
+            d.telemetry(t, 2, 2);
+        assert((d.commands == std::vector<std::pair<char, double>>{{'S', 2}, {'I', 8}}));
+        d.telemetry(21000, 3.5, 8);
+        assert((d.commands.size() == 3 && d.commands.back() == std::make_pair('S', 2.0)));
+        d.requestStop = 1;
+        d.telemetry(22000, 2, 8);
+        assert(d.commands.size() == 3 && !d.shouldSequenceFtmsTargets());
+        std::cout << "PASS DD05 slows before a climb, restores a reverted speed and cancels on Stop\n";
+    }
+#endif
+
+#if HAS_DD05_SPEED_RETRY
+    // Walking trace: ACK 3.5, telemetry plateaus at 3.0.
+    // No-load trace: ACK 2.5, one target sample, then back to 3.5.
+    for (bool slowdown : {false, true}) {
+        horizontreadmill d;
+        d.fit3000 = false;
+        d.bgymDd05 = true;
+        const double initial = slowdown ? 3.5 : 3.0;
+        const double target = slowdown ? 2.5 : 3.5;
+        d.telemetry(1000, initial, 2);
+        d.row(target, 8);
+        assert(d.shouldSequenceFtmsTargets());
+        d.telemetry(1000, initial, 2);
+        const int sent = slowdown ? 1000 : 11000;
+        if (!slowdown)
+            d.telemetry(sent, initial, 8);
+        const double grade = slowdown ? 2 : 8;
+        const size_t count = d.commands.size();
+        assert(d.commands.back() == std::make_pair('S', target));
+        if (slowdown)
+            d.telemetry(sent + 500, target, grade);
+        for (int t = sent + 1000; t < sent + 10000; t += 1000)
+            d.telemetry(t, initial, grade);
+        assert(d.commands.size() == count);
+        d.telemetry(sent + 10000, initial, grade);
+        assert(d.commands.size() == count + 1 && d.commands.back() == std::make_pair('S', target));
+        // A transient target after the retry is not enough to release incline.
+        d.telemetry(sent + 11000, target, grade);
+        for (int t = sent + 12000; t <= sent + 24000; t += 1000)
+            d.telemetry(t, initial, grade);
+        assert(d.commands.size() == count + 1);
+        for (int t = sent + 25000; t <= sent + 28000; t += 1000)
+            d.telemetry(t, target, grade);
+        if (slowdown)
+            assert(d.commands.size() == count + 2 && d.commands.back() == std::make_pair('I', 8.0));
+        else
+            assert(d.commands.size() == count + 1 && !d.shouldSequenceFtmsTargets());
+    }
+    // Never replay an old target after Stop, Pause, loss of FTMS, console
+    // stop, a new program row, or an explicit different speed request.
+    for (int cancel = 0; cancel < 6; ++cancel) {
+        horizontreadmill d;
+        d.fit3000 = false;
+        d.bgymDd05 = true;
+        d.telemetry(1000, 3.5, 8);
+        d.row(2.5, 12);
+        assert(d.shouldSequenceFtmsTargets());
+        d.telemetry(1000, 3.5, 8);
+        for (int t = 2000; t < 11000; t += 1000)
+            d.telemetry(t, 3.5, 8);
+        if (cancel == 0) d.requestStop = 1;
+        if (cancel == 1) d.paused = true;
+        if (cancel == 2) d.initDone = false;
+        if (cancel == 3) d.fit3000PhysicalStop = true;
+        if (cancel == 4) d.row(2, 10);
+        if (cancel == 5) d.requestSpeed = 2;
+        d.telemetry(11000, 3.5, 8);
+        assert(d.commands.size() == 1);
+    }
+    // A gap in measured speed is not evidence of a stable plateau.
+    {
+        horizontreadmill d;
+        d.fit3000 = false;
+        d.bgymDd05 = true;
+        d.telemetry(1000, 3.5, 8);
+        d.row(2.5, 12);
+        assert(d.shouldSequenceFtmsTargets());
+        d.telemetry(1000, 3.5, 8);
+        d.telemetry(2000, 3.5, 8);
+        d.telemetry(11000, 3.5, 8);
+        assert(d.commands.size() == 1);
+        // Even after the one permitted retry, a failed slowdown must never climb.
+        for (int t = 12000; t <= 61000; t += 1000)
+            d.telemetry(t, 3.5, 8);
+        assert(d.commands.size() == 2 && d.commands.back() == std::make_pair('S', 2.5));
+        assert(!d.shouldSequenceFtmsTargets());
+    }
+    std::cout << "PASS DD05 recorded speed mismatch/reversion, one-shot retry, stable confirmation and cancellation\n";
+#endif
 #if HAS_RESUME_START_GATE
     {
         horizontreadmill d;
@@ -348,6 +485,16 @@ def main():
     args = parser.parse_args()
     for rev in args.revisions:
         source = subprocess.check_output(["git", "show", rev + ":" + SOURCE], text=True)
+        dd05_speed_retry = "BGYM-DD05: retrying unconfirmed speed once" in source
+        dd05_sequence = "bool horizontreadmill::shouldSequenceFtmsTargets(" in source
+        if dd05_sequence:
+            # Keep one harness for the old FIT3000 builds and the shared sequence.
+            for shared, historical in (
+                ("updateFtmsTargetSequence", "updateFit3000Targets"),
+                ("clearFtmsTargetSequence", "clearFit3000Targets"),
+                ("recordSequencedFtmsSpeedTelemetry", "recordFit3000SpeedTelemetry"),
+            ):
+                source = source.replace(shared, historical)
         new = "void horizontreadmill::onTrainingProgramTransition(" in source
         retry = "fit3000ResumeInclineRetry" in source
         stable_resume_incline = "targetReportedSince" in source
@@ -365,6 +512,8 @@ def main():
                 transitions.append(method(source, "workoutEventStateChanged"))
             if resume_start_gate:
                 transitions.append(method(source, "recordFit3000SpeedTelemetry"))
+            if dd05_sequence:
+                transitions.append(method(source, "shouldSequenceFtmsTargets", "bool"))
             (tmp / "transition.cpp").write_text("\n".join(transitions) + "\n", encoding="utf-8")
             (tmp / "replay.cpp").write_text(HARNESS, encoding="utf-8")
             print("Revision " + rev, flush=True)
@@ -373,7 +522,9 @@ def main():
                 "-DNEW_REV=" + str(int(new)), "-DHAS_RESUME_RETRY=" + str(int(retry)),
                 "-DHAS_STABLE_RESUME_INCLINE=" + str(int(stable_resume_incline)),
                 "-DHAS_RESUME_START_GATE=" + str(int(resume_start_gate)),
-                "-DHAS_RESUME_CONTROL_REUSE=" + str(int(resume_control_reuse)), str(tmp / "replay.cpp"),
+                "-DHAS_RESUME_CONTROL_REUSE=" + str(int(resume_control_reuse)),
+                "-DHAS_DD05_SEQUENCE=" + str(int(dd05_sequence)),
+                "-DHAS_DD05_SPEED_RETRY=" + str(int(dd05_speed_retry)), str(tmp / "replay.cpp"),
                 "-o", str(tmp / "replay")
             ], check=True)
             subprocess.run([str(tmp / "replay")], check=True)

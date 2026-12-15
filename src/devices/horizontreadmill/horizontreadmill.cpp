@@ -963,6 +963,10 @@ bool horizontreadmill::isFit3000() const {
     return bluetoothDevice.name().compare(QStringLiteral("FIT3000"), Qt::CaseInsensitive) == 0;
 }
 
+bool horizontreadmill::isBgymDd05() const {
+    return bluetoothDevice.name().compare(QStringLiteral("BGYM-DD05"), Qt::CaseInsensitive) == 0;
+}
+
 bool horizontreadmill::reapplyTrainingProgramStepOnResume() const { return isFit3000(); }
 
 void horizontreadmill::workoutEventStateChanged(WORKOUT_EVENT_STATE state) {
@@ -975,15 +979,24 @@ bool horizontreadmill::showSummaryOnTrainingProgramStop() const { return isFit30
 
 void horizontreadmill::onTrainingProgramTransition() {
     treadmill::onTrainingProgramTransition();
-    if (!isFit3000() || gattCustomService)
+    if (gattCustomService || (!isFit3000() && !isBgymDd05()))
         return;
+
+    if (isBgymDd05()) {
+        bgymDd05ProgramRowPending = true;
+        // A new row supersedes retries of the preceding row.
+        if (dd05SpeedConfirmation)
+            dd05SpeedConfirmation->retryAvailable = false;
+        if (!bgymDd05SequenceActive)
+            return;
+    }
 
     // Applying the active row on Resume happens while Start is still queued.
     if (requestStart == -1)
         fit3000RestoringResumeIncline = false;
     fit3000ResumeInclineRetry.reset();
 
-    if (!fit3000NewProgramRowPending &&
+    if (!bgymDd05SequenceActive && !fit3000NewProgramRowPending &&
         (!fit3000Deadline || (fit3000ExpectedSpeed < 0 && fit3000ExpectedIncline == -100)))
         return;
 
@@ -994,7 +1007,7 @@ void horizontreadmill::onTrainingProgramTransition() {
     fit3000NewProgramRowPending = true;
 }
 
-void horizontreadmill::clearFit3000Targets() {
+void horizontreadmill::clearFtmsTargetSequence() {
     requestSpeed = -1;
     requestInclination = -100;
     fit3000NotBefore = 0;
@@ -1004,27 +1017,56 @@ void horizontreadmill::clearFit3000Targets() {
     fit3000NewProgramRowPending = false;
     fit3000DeceleratingBeforeIncline = false;
     fit3000RestoringResumeIncline = false;
+    bgymDd05ProgramRowPending = false;
+    bgymDd05SequenceActive = false;
+    dd05SpeedConfirmation.reset();
     fit3000ResumeStart.reset();
     fit3000ResumeInclineRetry.reset();
 }
 
-void horizontreadmill::recordFit3000SpeedTelemetry(double speed, qint64 sampleTime) {
+bool horizontreadmill::shouldSequenceFtmsTargets() {
+    if (gattCustomService)
+        return false;
+    // The row signal comes before its target signals. Leave single-target
+    // rows and manual controls on the ordinary path when the queue is idle.
+    if (bgymDd05ProgramRowPending && !bgymDd05SequenceActive &&
+        requestSpeed != -1 && requestInclination != -100) {
+        bgymDd05SequenceActive = true;
+        fit3000Deadline = QDateTime::currentMSecsSinceEpoch() + 15000;
+    }
+    bgymDd05ProgramRowPending = false;
+    return isFit3000() || bgymDd05SequenceActive;
+}
+
+void horizontreadmill::recordSequencedFtmsSpeedTelemetry(double speed, qint64 sampleTime) {
     if (fit3000ResumeStart && fit3000ResumeStart->acknowledged) {
         if (speed <= 0)
             fit3000ResumeStart->movingSince = 0;
         else if (!fit3000ResumeStart->movingSince || sampleTime - fit3000LastSpeedTelemetry > 3000)
             fit3000ResumeStart->movingSince = sampleTime;
     }
+    if (dd05SpeedConfirmation) {
+        auto &confirmation = *dd05SpeedConfirmation;
+        const bool gap = !fit3000LastSpeedTelemetry || sampleTime - fit3000LastSpeedTelemetry > 3000;
+        if (speed <= 0 || qAbs(speed - fit3000ExpectedSpeed) >= 0.15)
+            confirmation.targetSince = 0;
+        else if (gap || !confirmation.targetSince)
+            confirmation.targetSince = sampleTime;
+        if (gap || !confirmation.plateauSince || qAbs(speed - confirmation.plateauSpeed) >= 0.15) {
+            confirmation.plateauSpeed = speed;
+            confirmation.plateauSince = sampleTime;
+        }
+    }
     fit3000LastSpeedTelemetry = sampleTime;
 }
 
-void horizontreadmill::updateFit3000Targets() {
+void horizontreadmill::updateFtmsTargetSequence() {
     // Stop/Pause always preempts movement, including a queued second target.
     if (requestStop != -1 || isPaused() || !autoResistanceEnable || !connected() ||
         !initDone || !gattFTMSService || gattCustomService ||
         gattFTMSService->state() != QLowEnergyService::ServiceDiscovered ||
         !gattWriteCharControlPointId.isValid()) {
-        clearFit3000Targets();
+        clearFtmsTargetSequence();
         return;
     }
     // Start/Resume must be sent before restoring the active row.
@@ -1038,7 +1080,7 @@ void horizontreadmill::updateFit3000Targets() {
     const bool freshIncline = fit3000LastInclineTelemetry > 0 && now - fit3000LastInclineTelemetry <= 3000;
     if (fit3000PhysicalStop || (fit3000Deadline &&
         (fit3000ExpectedSpeed >= 0 || fit3000ExpectedIncline != -100) && freshSpeed && speed <= 0)) {
-        clearFit3000Targets();
+        clearFtmsTargetSequence();
         return;
     }
     bool resumeStartConfirmed = false;
@@ -1063,10 +1105,11 @@ void horizontreadmill::updateFit3000Targets() {
                 fit3000ExpectedSpeed = -1;
                 fit3000ExpectedIncline = -100;
                 fit3000DeceleratingBeforeIncline = false;
+                dd05SpeedConfirmation.reset();
                 return; // Recheck Stop/Pause and telemetry on the next update.
             }
             emit debug(QStringLiteral("FIT3000: target confirmation timed out; dropping queued movement"));
-            clearFit3000Targets();
+            clearFtmsTargetSequence();
             return;
         }
         if (fit3000ResumeInclineRetry) {
@@ -1100,7 +1143,33 @@ void horizontreadmill::updateFit3000Targets() {
             if (reached && fit3000LastInclineTelemetry - resume.targetReportedSince < 1000)
                 return;
         }
-        if (!reached || now < fit3000NotBefore)
+        if (dd05SpeedConfirmation) {
+            auto &confirmation = *dd05SpeedConfirmation;
+            // Do not override a newer program or an explicit different speed.
+            if (fit3000NewProgramRowPending ||
+                (requestSpeed != -1 && qAbs(float_one_point_round(requestSpeed) - fit3000ExpectedSpeed) >= 0.15))
+                confirmation.retryAvailable = false;
+            const bool stableTarget = reached && confirmation.targetSince &&
+                fit3000LastSpeedTelemetry - confirmation.targetSince >= 3000;
+            const bool stableMismatch = freshSpeed && speed > 0 &&
+                qAbs(speed - fit3000ExpectedSpeed) >= 0.15 && confirmation.plateauSince &&
+                fit3000LastSpeedTelemetry - confirmation.plateauSince >= 3000;
+            // Respect the original deadline and the minimum interval even when
+            // the console ACKed a speed which it did not actually sustain.
+            if (confirmation.retryAvailable && stableMismatch && now >= fit3000NotBefore &&
+                fit3000ExpectedSpeed > 0 && fit3000Deadline - now > fit3000CommandSpacingMs) {
+                confirmation = Dd05SpeedConfirmation{};
+                confirmation.retryAvailable = false;
+                fit3000NotBefore = now + fit3000CommandSpacingMs;
+                emit debug(QStringLiteral("BGYM-DD05: retrying unconfirmed speed once"));
+                forceSpeed(fit3000ExpectedSpeed);
+                return;
+            }
+            if (!stableTarget)
+                return;
+        }
+        if (!reached || now < fit3000NotBefore ||
+            (bgymDd05SequenceActive && requestInclination != -100 && !freshIncline))
             return;
         if (fit3000ResumeStart) {
             const auto &start = *fit3000ResumeStart;
@@ -1113,6 +1182,7 @@ void horizontreadmill::updateFit3000Targets() {
             fit3000ResumeStart.reset();
         }
         fit3000ResumeInclineRetry.reset();
+        dd05SpeedConfirmation.reset();
         fit3000Deadline = 0;
         fit3000ExpectedSpeed = -1;
         fit3000ExpectedIncline = -100;
@@ -1121,7 +1191,7 @@ void horizontreadmill::updateFit3000Targets() {
 
     // Do not start a stopped belt via a delayed speed or incline command.
     if (!freshSpeed || speed <= 0) {
-        clearFit3000Targets();
+        clearFtmsTargetSequence();
         return;
     }
 
@@ -1135,24 +1205,31 @@ void horizontreadmill::updateFit3000Targets() {
     // retain the established incline-first order, including the zero crossing.
     if (requestInclination != -100) {
         if (!freshIncline) {
-            clearFit3000Targets();
+            clearFtmsTargetSequence();
             return;
-        }
-        if (requestSpeed != -1) {
-            const double targetSpeed = float_one_point_round(requestSpeed);
-            if (targetSpeed >= 0 && targetSpeed <= 22 && speed - targetSpeed >= 0.09) {
-                requestSpeed = -1;
-                fit3000ExpectedSpeed = targetSpeed;
-                fit3000DeceleratingBeforeIncline = true;
-                fit3000NotBefore = now + fit3000CommandSpacingMs;
-                fit3000Deadline = now + 60000;
-                forceSpeed(targetSpeed);
-                return;
-            }
         }
         const double target = qBound(minInclination,
             static_cast<double>(std::llround(treadmillInclinationOverrideReverse(requestInclination, maxInclination))),
             maxInclination);
+        const bool slowBeforeIncline = !bgymDd05SequenceActive ||
+            treadmillInclinationOverride(target) - incline >= 0.25;
+        if (requestSpeed != -1 && slowBeforeIncline) {
+            const double targetSpeed = float_one_point_round(requestSpeed);
+            if (targetSpeed >= 0 && targetSpeed <= 22 && speed - targetSpeed >= 0.09) {
+                // DD05 can revert the slowed speed when it applies the incline.
+                // Keep its final speed queued for confirmation after the climb.
+                if (!bgymDd05SequenceActive)
+                    requestSpeed = -1;
+                fit3000ExpectedSpeed = targetSpeed;
+                fit3000DeceleratingBeforeIncline = true;
+                fit3000NotBefore = now + fit3000CommandSpacingMs;
+                fit3000Deadline = now + 60000;
+                if (bgymDd05SequenceActive)
+                    dd05SpeedConfirmation.emplace();
+                forceSpeed(targetSpeed);
+                return;
+            }
+        }
         const double measuredGrade = treadmillInclinationOverrideReverse(incline, maxInclination);
         const bool crossZero = measuredGrade < -0.25 && target > 0;
         const double command = crossZero ? 0.0 : target;
@@ -1181,9 +1258,13 @@ void horizontreadmill::updateFit3000Targets() {
             fit3000ExpectedSpeed = target;
             fit3000NotBefore = now + fit3000CommandSpacingMs;
             fit3000Deadline = now + 60000;
+            if (bgymDd05SequenceActive)
+                dd05SpeedConfirmation.emplace();
             forceSpeed(target);
         }
     }
+    if (!fit3000Deadline)
+        bgymDd05SequenceActive = false;
 }
 
 void horizontreadmill::dispatchPendingWorkoutStop() {
@@ -1199,7 +1280,7 @@ void horizontreadmill::dispatchPendingWorkoutStop() {
     // Submit the GATT write now without running a nested event loop during workout teardown.
     const char stopCommand[] = {static_cast<char>(FTMS_STOP_PAUSE), 0x01};
     requestStart = -1;
-    clearFit3000Targets();
+    clearFtmsTargetSequence();
     requestStop = -1;
     lastStop = QDateTime::currentMSecsSinceEpoch();
     gattFTMSService->writeCharacteristic(gattWriteCharControlPointId,
@@ -1210,8 +1291,8 @@ void horizontreadmill::dispatchPendingWorkoutStop() {
 
 void horizontreadmill::update() {
     if (m_control->state() == QLowEnergyController::UnconnectedState) {
-        if (isFit3000()) {
-            clearFit3000Targets();
+        if (isFit3000() || isBgymDd05()) {
+            clearFtmsTargetSequence();
             fit3000LastSpeedTelemetry = 0;
             fit3000LastInclineTelemetry = 0;
             fit3000PhysicalStop = true;
@@ -1306,12 +1387,13 @@ void horizontreadmill::update() {
             requestSpeed = -1;
         
         const bool fit3000Control = isFit3000() && !gattCustomService;
-        if (fit3000Control) {
+        const bool sequenceFtmsTargets = shouldSequenceFtmsTargets();
+        if (sequenceFtmsTargets) {
             if (requestStop != -1)
                 requestStart = -1;
-            updateFit3000Targets();
+            updateFtmsTargetSequence();
         }
-        if (!fit3000Control && requestSpeed != -1) {
+        if (!sequenceFtmsTargets && requestSpeed != -1) {
             // In Runn closed-loop mode the displayed Speed belongs to the sensor,
             // not the motor. Check the motor's independent telemetry instead.
             const bool useMachineSpeed =
@@ -1338,7 +1420,7 @@ void horizontreadmill::update() {
             }
             requestSpeed = -1;
         }
-        if (!fit3000Control && requestInclination != -100) {
+        if (!sequenceFtmsTargets && requestInclination != -100) {
             // The generic override table only covers 0..15%. Do not clamp ZIPRO Shred's
             // higher FTMS grades through the reverse lookup.
             const bool fit3000 = bluetoothDevice.name().compare(QStringLiteral("FIT3000"), Qt::CaseInsensitive) == 0;
@@ -1391,7 +1473,7 @@ void horizontreadmill::update() {
 
                 lastSpeed = 0.5;
             }
-            if (fit3000Control)
+            if (fit3000Control || (isBgymDd05() && !gattCustomService))
                 fit3000PhysicalStop = false;
             requestStart = -1;
             emit tapeStarted();
@@ -2022,7 +2104,7 @@ void horizontreadmill::processCharacteristic(const QBluetoothUuid &uuid, const Q
         if (static_cast<quint8>(newValue.at(2)) == FTMS_SUCCESS)
             fit3000ResumeStart->acknowledged = true;
         else
-            clearFit3000Targets();
+            clearFtmsTargetSequence();
     }
     if (fit3000ResumeInclineRetry && fit3000ResumeInclineRetry->awaitingInclineResponse &&
         uuid == QBluetoothUuid((quint16)0x2AD9) && newValue.size() == 3 &&
@@ -2031,21 +2113,26 @@ void horizontreadmill::processCharacteristic(const QBluetoothUuid &uuid, const Q
         if (static_cast<quint8>(newValue.at(2)) == FTMS_SUCCESS)
             fit3000ResumeInclineRetry->awaitingInclineResponse = false;
         else
-            clearFit3000Targets();
+            clearFtmsTargetSequence();
     }
 
-    // Cancel pending FIT3000 movement on the console's definitive Stop/Pause.
+    // Cancel pending sequenced movement on the console's definitive Stop/Pause.
     // A later explicit Start/Resume or fresh 04 status permits new requests only.
-    if (isFit3000() && uuid == QBluetoothUuid((quint16)0x2ADA)) {
-        if (newValue.size() == 2 && static_cast<quint8>(newValue.at(0)) == 0x02) {
+    if ((isFit3000() || isBgymDd05()) && uuid == QBluetoothUuid((quint16)0x2ADA)) {
+        const bool fit3000 = isFit3000();
+        const bool stoppedByUser = newValue.size() == 2 && static_cast<quint8>(newValue.at(0)) == 0x02;
+        const bool dd05SafetyStop = !fit3000 && newValue.size() == 1 && static_cast<quint8>(newValue.at(0)) == 0x03;
+        if (stoppedByUser || dd05SafetyStop) {
             fit3000PhysicalStop = true;
-            lastStart = 0;
-            clearFit3000Targets();
+            if (fit3000)
+                lastStart = 0;
+            if (fit3000 || bgymDd05SequenceActive || bgymDd05ProgramRowPending)
+                clearFtmsTargetSequence();
         } else if (newValue.size() == 1 && static_cast<quint8>(newValue.at(0)) == 0x04) {
             fit3000PhysicalStop = false;
         } else if ((fit3000ResumeStart || fit3000ResumeInclineRetry) && newValue.size() == 1 &&
                    (static_cast<quint8>(newValue.at(0)) == 0xff || static_cast<quint8>(newValue.at(0)) == 0x01)) {
-            clearFit3000Targets();
+            clearFtmsTargetSequence();
         }
     }
 
@@ -2454,8 +2541,8 @@ void horizontreadmill::processCharacteristic(const QBluetoothUuid &uuid, const Q
             }
             if(!mobvoi_tmp_treadmill || (mobvoi_tmp_treadmill && !horizonPaused))
                 parseSpeed(speed);
-            if (isFit3000())
-                recordFit3000SpeedTelemetry(speed, now.toMSecsSinceEpoch());
+            if (isFit3000() || isBgymDd05())
+                recordSequencedFtmsSpeedTelemetry(speed, now.toMSecsSinceEpoch());
             index += 2;
             emit debug(QStringLiteral("Current Speed: ") + QString::number(Speed.value()));
         }
@@ -2489,7 +2576,7 @@ void horizontreadmill::processCharacteristic(const QBluetoothUuid &uuid, const Q
         emit debug(QStringLiteral("Current Distance: ") + QString::number(Distance.value()));
 
         if (Flags.inclination) {
-            if (isFit3000())
+            if (isFit3000() || isBgymDd05())
                 fit3000LastInclineTelemetry = now.toMSecsSinceEpoch();
             if(domyos_treadmill_ts100) {
                 // Domyos TS100 has a fixed 15° inclination
