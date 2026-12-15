@@ -3133,6 +3133,7 @@ import AndroidStatusBar 1.0
             property int volava_usb_adc_high_resistance: 580
             property int volava_usb_adc_low_resistance: 1820
             property string console_type_hint_dismissed: ""
+            property bool proform_rower_sport_rl_pfrw48120: false
             property bool life_fitness_se3hd_bike: false
 
         }
@@ -3316,6 +3317,15 @@ import AndroidStatusBar 1.0
                     id: settingsSearchTextField
                     Layout.fillWidth: true
                     placeholderText: qsTr("Search settings")
+                    // A text field has no accessible name, only its placeholder as the
+                    // description. Android reads the first of name, description and value that is
+                    // not empty (accessibleDescription() of main.cpp, as Qt 5.15 does), so
+                    // TalkBack read "Search settings" and never the text typed: with a text the
+                    // name carries both, as in the fields of the tiles. Empty name otherwise, the
+                    // same as no name: the empty field reads its placeholder as before, and iOS,
+                    // macOS and Windows read the text as the value of the field themselves
+                    Accessible.name: Qt.platform.os === "android" && displayText.length > 0
+                                     ? placeholderText + ": " + displayText : ""
                     selectByMouse: true
                     inputMethodHints: Qt.ImhNoPredictiveText
                     leftPadding: window.ui.modern ? 44 : undefined
@@ -7115,7 +7125,7 @@ import AndroidStatusBar 1.0
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                                 Layout.fillWidth: true
                                 onClicked: settings.trixter_xdream_bike_enabled = checked
-                                Accessible.onPressAction: clicked()
+                                Accessible.onPressAction: { toggle(); clicked(); }
                             }
                             RowLayout {
                                 id: trixterXDreambikeConnection
@@ -7157,7 +7167,7 @@ import AndroidStatusBar 1.0
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                                 Layout.fillWidth: true
                                 onClicked: settings.trixter_xdream_bike_heartrate_enabled = checked
-                                Accessible.onPressAction: clicked()
+                                Accessible.onPressAction: { toggle(); clicked(); }
                             }
                             SwitchDelegate {
                                 id: trixterXDreamSteering
@@ -7175,7 +7185,7 @@ import AndroidStatusBar 1.0
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                                 Layout.fillWidth: true
                                 onClicked: settings.trixter_xdream_bike_steering_enabled = checked
-                                Accessible.onPressAction: clicked()
+                                Accessible.onPressAction: { toggle(); clicked(); }
                             }
                             ColumnLayout {
                                 id: trixterXDreamCalibration
@@ -16410,7 +16420,33 @@ import AndroidStatusBar 1.0
                                 checked: settings.proform_rower_sport_rl
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                                 Layout.fillWidth: true
-                                onClicked: { settings.proform_rower_sport_rl = checked; window.settings_restart_to_apply = true; }
+                                onClicked: {
+                                    settings.proform_rower_sport_rl = checked;
+                                    if (checked) {
+                                        settings.proform_rower_sport_rl_pfrw48120 = false;
+                                    }
+                                    window.settings_restart_to_apply = true;
+                                }
+                            }
+                            IndicatorOnlySwitch {
+                                text: "ProForm Sport RL (PFRW48120-INT.0)"
+                                spacing: 0
+                                bottomPadding: 0
+                                topPadding: 0
+                                rightPadding: 0
+                                leftPadding: 0
+                                clip: false
+                                checked: settings.proform_rower_sport_rl_pfrw48120
+                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                                Layout.fillWidth: true
+                                onClicked: {
+                                    settings.proform_rower_sport_rl_pfrw48120 = checked;
+                                    if (checked) {
+                                        settings.proform_rower_sport_rl = false;
+                                        settings.proform_rower_750r = false;
+                                    }
+                                    window.settings_restart_to_apply = true;
+                                }
                             }
                             IndicatorOnlySwitch {
                                 text: "Proform Rower 750R"
@@ -16427,6 +16463,7 @@ import AndroidStatusBar 1.0
                                     settings.proform_rower_750r = checked;
                                     if (checked) {
                                         settings.proform_rower_sport_rl = false;
+                                        settings.proform_rower_sport_rl_pfrw48120 = false;
                                     }
                                     window.settings_restart_to_apply = true;
                                 }
