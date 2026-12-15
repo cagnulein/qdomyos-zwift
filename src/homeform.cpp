@@ -3162,7 +3162,8 @@ QStringList homeform::translatedLanguages() {
 
 // Loads the translation for the app language setting: "auto" (or empty) follows the system locale,
 // "en" is the built-in source language and needs no translator. A saved language with no translation
-// acts as "auto", which is also what the list shows for it. Called at start and on a change.
+// acts as "auto", which is also what the list shows for it. "auto" on a Chinese system picks the file by
+// script: zh_TW for Traditional, zh_CN for Simplified. Called at start and on a change.
 void homeform::loadAppTranslation(const QString &language) {
     static QTranslator *translator = nullptr;
     if (translator) {
@@ -3172,11 +3173,19 @@ void homeform::loadAppTranslation(const QString &language) {
     }
 
     QString configuredLanguage = language.trimmed();
-    QString locale = configuredLanguage.compare(QStringLiteral("auto"), Qt::CaseInsensitive) == 0 ||
-                             configuredLanguage.isEmpty()
-                         ? QLocale::system().name()
-                         : configuredLanguage;
+    const bool followSystem =
+        configuredLanguage.compare(QStringLiteral("auto"), Qt::CaseInsensitive) == 0 || configuredLanguage.isEmpty();
+    QString locale = followSystem ? QLocale::system().name() : configuredLanguage;
     locale.replace(QLatin1Char('-'), QLatin1Char('_'));
+    // The Chinese translation files go by script, zh_TW Traditional Han and zh_CN Simplified Han, while a system
+    // locale is named by region (zh_HK, zh_MO, zh_SG): QTranslator does not map one to the other either
+    // (QTBUG-147455). The locale of Android drops the script in Qt 5 ("zh-Hant-US" is zh_CN), the first entry of
+    // the system language list keeps it.
+    if (followSystem && QLocale::system().language() == QLocale::Chinese) {
+        const QLocale first(QLocale::system().uiLanguages().value(0));
+        const QLocale chinese = first.language() == QLocale::Chinese ? first : QLocale::system();
+        locale = chinese.script() == QLocale::TraditionalHanScript ? QStringLiteral("zh_TW") : QStringLiteral("zh_CN");
+    }
 
     auto tryLoadTranslation = [&](const QString &localeKey, const QString &sourceLabel) -> bool {
         if (localeKey.isEmpty()) {
@@ -3209,7 +3218,7 @@ void homeform::loadAppTranslation(const QString &language) {
         if (!loaded && (languageCode == QStringLiteral("nb") || languageCode == QStringLiteral("nn"))) {
             loaded = tryLoadTranslation(QStringLiteral("no"), QStringLiteral("language"));
         }
-        if (!loaded && locale != QLocale::system().name()) {
+        if (!loaded && !followSystem) {
             loadAppTranslation(QStringLiteral("auto"));
             return;
         }
