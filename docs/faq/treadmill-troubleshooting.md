@@ -359,3 +359,9 @@ Split a combined speed/incline step into two consecutive XML rows: first change 
 ```
 
 Adapt the values and durations to your workout and equipment. Test at a comfortable low speed with the physical stop control accessible. The first row intentionally leaves speed unchanged for ten seconds. The owner confirmed that the split-row program followed both targets correctly. A device-specific software correction was being tested separately; this workaround does not establish that the correction is available in every release.
+
+## My Echelon Stride 40 Sport console goes blank when QZ connects. Is there a way to restore the display?
+
+In a confirmed Stride 40 Sport setup, the entire physical display went blank when QZ connected, while the physical Start/Stop and other buttons continued to work. The same behavior occurred with the official Echelon app, which displayed the workout metrics on its own screen. Closing QZ restored the physical console display.
+
+If you see the same behavior, use the app dashboard to view the workout metrics while connected. Stop the workout normally before closing QZ if you want to return to the physical console display. This observation is specific to the tested model and does not establish that every blank display is normal. If physical controls stop responding or the treadmill does not operate as expected, stop using it and investigate separately.
