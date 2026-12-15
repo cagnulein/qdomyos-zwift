@@ -184,3 +184,51 @@ TEST(BkoolCadence, RevolutionAndTimestampRolloverRemainSupported) {
     after.revolutions = 0u;
     EXPECT_LT(cadenceFromCounters(before, after, 0.0), 0.0);
 }
+
+TEST(BkoolCadence, SmartPro2RouvyCaptureUsesSeparateCadenceAndPower) {
+    // #6284, 2026-12-15, direct ROUVY HCI session, paired 0x2A63 and f03ee006.
+    // The final-byte cadence interpretation is a hardware-test hypothesis.
+    struct Sample { const char *custom; const char *power; int watts; int rpm; };
+    const Sample samples[] = {
+        {"29001f3245", "300029001e020000feaf00000000", 41, 69},
+        {"4200952951", "30004200ff050000fc8f00000000", 66, 81},
+        {"3500e32b4f", "3000350058080000fa2700000000", 53, 79},
+        {"79001a1245", "300079007e090000fa7700000000", 121, 69},
+        {"3c000b0b38", "30003c00a9090000fa8700000000", 60, 56},
+        {"0000000000", "3000000000000000000800000000", 0, 0},
+    };
+    ASSERT_TRUE(isSmartPro2(QStringLiteral("BkoolSmartPro2")));
+    for (const auto &sample : samples) {
+        const auto custom = QByteArray::fromHex(sample.custom);
+        const auto power = QByteArray::fromHex(sample.power);
+        EXPECT_DOUBLE_EQ(parseModelCustomCadence(custom, true, true), sample.rpm);
+        EXPECT_EQ(readLe16(power, 2), sample.watts);
+        EXPECT_EQ(readLe16(custom, 0), sample.watts);
+        EXPECT_EQ(reportedPower(readLe16(power, 2), 0, true), sample.watts);
+        EXPECT_FALSE(parsePowerSample(power, 0x30, 4, true, true).hasCadenceCounter);
+    }
+    EXPECT_LT(parseModelCustomCadence(QByteArray::fromHex("29001f32"), true, true), 0.0);
+    EXPECT_LT(parseModelCustomCadence(QByteArray::fromHex("29001f32ff"), true, true), 0.0);
+}
+
+TEST(BkoolCadence, HistoricalSmartBikeV1AndZycleZProKeepExistingPolicy) {
+    // #4540/#5808 Smart Bike v1 trace, and physical SmartPro3 trace (Aug 31).
+    for (const auto &name : {QStringLiteral("BkoolFitnessBike"), QStringLiteral("BkoolSmartPro3"),
+                             QStringLiteral("BkoolSmartPro"), QStringLiteral("BkoolSmartPro20")}) {
+        ASSERT_FALSE(isSmartPro2(name));
+        const auto realV1 = QByteArray::fromHex("0400701d13");
+        EXPECT_EQ(parseModelCustomCadence(realV1, true, isSmartPro2(name)), parseCustomCadence(realV1, true));
+        const auto realPro3 = QByteArray::fromHex("2300411233");
+        EXPECT_DOUBLE_EQ(parseModelCustomCadence(realPro3, true, isSmartPro2(name)), 4673.0 / 36.0);
+        EXPECT_EQ(reportedPower(100, 0, isSmartPro2(name)), 0);
+        EXPECT_EQ(reportedPower(100, 80, isSmartPro2(name)), 100);
+        EXPECT_EQ(gradeCommand(4.33, isSmartPro2(name)).toHex(), QByteArray("3325ffffffd14fa0"));
+    }
+}
+
+TEST(BkoolCadence, SmartPro2SimulationCommandMatchesRouvyCapture) {
+    EXPECT_EQ(gradeCommand(4.33, true).toHex(), QByteArray("3325ffffffd14f50"));
+    EXPECT_EQ(gradeCommand(0.0, true).toHex(), QByteArray("3325ffffff204e50"));
+    EXPECT_EQ(smartPro2UserConfiguration(89.97, 7.5).toHex(), QByteArray("372523ff67094200"));
+    EXPECT_EQ(smartPro2UserConfiguration(75.0, 7.5).toHex(), QByteArray("374c1dff67094200"));
+}
