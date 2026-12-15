@@ -38,56 +38,16 @@ fi
 # Duo's active UIWindow scene changes size independently of UIScreen.bounds.
 # Restrict this experimental QPA change to the native simulator SDK. The
 # device/TestFlight archive and the normal simulator SDK remain untouched.
-python3 - "$WORK/qtbase/src/plugins/platforms/ios" <<'PY'
-import pathlib, sys
-root = pathlib.Path(sys.argv[1])
-def replace(path, old, new):
-    p = root / path
-    s = p.read_text()
-    assert s.count(old) == 1, (path, old)
-    p.write_text(s.replace(old, new))
-# The pinned Duo simulator reports these two real display sizes in points,
-# in either orientation. Do not apply to ordinary iPhones or iPads.
-helper = """static bool qzDuoSceneBounds(CGRect bounds)
-{
-    const int shortSide = qRound(qMin(bounds.size.width, bounds.size.height));
-    const int longSide = qRound(qMax(bounds.size.width, bounds.size.height));
-    return (shortSide == 466 && longSide == 678)
-        || (shortSide == 669 && longSide == 951);
-}
-
-"""
-replace("qiosscreen.mm", "void QIOSScreen::updateProperties()", helper + "void QIOSScreen::updateProperties()")
-replace("qiosscreen.mm",
-        "    m_geometry = QRectF::fromCGRect(m_uiScreen.bounds).toRect();",
-        """    m_geometry = QRectF::fromCGRect(m_uiScreen.bounds).toRect();
-    UIView *sceneRoot = rootViewForScreen(this);
-    if (sceneRoot.window && qzDuoSceneBounds(sceneRoot.bounds)) {
-        // Use the active scene, not the stale geometry of the cover panel.
-        m_geometry = QRectF::fromCGRect(sceneRoot.bounds).toRect();
-        if (m_geometry != previousGeometry)
-            NSLog(@"QZ Duo QPA screen: %@", NSStringFromCGRect(sceneRoot.bounds));
-    }""")
-replace("qioswindow.mm", "void QIOSWindow::setWindowState(Qt::WindowStates state)",
-        helper + "void QIOSWindow::setWindowState(Qt::WindowStates state)")
-replace("qioswindow.mm",
-        "        if (NSProcessInfo.processInfo.iOSAppOnMac) {",
-        """        UIView *sceneRoot = m_view.window.rootViewController.view;
-        if (sceneRoot && m_view.superview == sceneRoot && qzDuoSceneBounds(sceneRoot.bounds)) {
-            // QIOSDesktopManagerView reapplies this state on each UIKit
-            // layout. Never intersect with the old panel's QScreen size.
-            const CGRect bounds = (state & Qt::WindowFullScreen)
-                ? sceneRoot.bounds : sceneRoot.safeAreaLayoutGuide.layoutFrame;
-            const QRect desired = QRectF::fromCGRect(bounds).toRect();
-            if (!desired.isEmpty() && m_view.frame.size.width > 0) {
-                if (geometry() != desired)
-                    NSLog(@"QZ Duo QPA window: %@", NSStringFromCGRect(bounds));
-                applyGeometry(desired);
-                return;
-            }
-        }
-        if (NSProcessInfo.processInfo.iOSAppOnMac) {""")
-PY
+# The independent baseline uses exactly the same Qt inputs without this patch.
+case "${QZ_DUO_SCENE_PATCH:-1}" in
+  1)
+    DUO_PATCH="$ROOT/.github/patches/qt-ios-simulator-duo-scene.patch"
+    git -C "$WORK/qtbase" apply --check "$DUO_PATCH"
+    git -C "$WORK/qtbase" apply "$DUO_PATCH"
+    ;;
+  0) echo "Duo baseline: using unmodified UIScene backport" ;;
+  *) echo "Invalid QZ_DUO_SCENE_PATCH" >&2; exit 1 ;;
+esac
 
 # Preserve QZ's existing Bluetooth discovery switch and duplicate-connect guard.
 # This is the versioned QtConnectivity source used for the patched iOS SDK.

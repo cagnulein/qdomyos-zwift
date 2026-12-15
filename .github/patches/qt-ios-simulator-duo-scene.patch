@@ -1,0 +1,71 @@
+# Simulator-only experimental Duo geometry. Apply after qios-uiscene.patch; never add to device series.
+diff --git a/src/plugins/platforms/ios/qiosscreen.mm b/src/plugins/platforms/ios/qiosscreen.mm
+--- a/src/plugins/platforms/ios/qiosscreen.mm
++++ b/src/plugins/platforms/ios/qiosscreen.mm
+@@ -309,12 +309,27 @@
+     }
+ }
+ 
++static bool qzDuoSceneBounds(CGRect bounds)
++{
++    const int shortSide = qRound(qMin(bounds.size.width, bounds.size.height));
++    const int longSide = qRound(qMax(bounds.size.width, bounds.size.height));
++    return (shortSide == 466 && longSide == 678)
++        || (shortSide == 669 && longSide == 951);
++}
++
+ void QIOSScreen::updateProperties()
+ {
+     QRect previousGeometry = m_geometry;
+     QRect previousAvailableGeometry = m_availableGeometry;
+ 
+     m_geometry = QRectF::fromCGRect(m_uiScreen.bounds).toRect();
++    UIView *sceneRoot = rootViewForScreen(this);
++    if (sceneRoot.window && qzDuoSceneBounds(sceneRoot.bounds)) {
++        // Use the active scene, not the stale geometry of the cover panel.
++        m_geometry = QRectF::fromCGRect(sceneRoot.bounds).toRect();
++        if (m_geometry != previousGeometry)
++            NSLog(@"QZ Duo QPA screen: %@", NSStringFromCGRect(sceneRoot.bounds));
++    }
+ 
+     // Safe area margins and the maximized state are handled by QIOSWindow.
+     // The scene-owned UIWindow does not exist yet while QGuiApplication starts.
+diff --git a/src/plugins/platforms/ios/qioswindow.mm b/src/plugins/platforms/ios/qioswindow.mm
+--- a/src/plugins/platforms/ios/qioswindow.mm
++++ b/src/plugins/platforms/ios/qioswindow.mm
+@@ -245,6 +245,14 @@
+         && window()->isVisible() && !window()->geometry().isEmpty();
+ }
+ 
++static bool qzDuoSceneBounds(CGRect bounds)
++{
++    const int shortSide = qRound(qMin(bounds.size.width, bounds.size.height));
++    const int longSide = qRound(qMax(bounds.size.width, bounds.size.height));
++    return (shortSide == 466 && longSide == 678)
++        || (shortSide == 669 && longSide == 951);
++}
++
+ void QIOSWindow::setWindowState(Qt::WindowStates state)
+ {
+     // Update the QWindow representation straight away, so that
+@@ -266,6 +274,20 @@
+         // placement "outside" of the screen bounds if that's what the user wants.
+ 
+         QRect uiWindowBounds = m_view.window ? QRectF::fromCGRect(m_view.window.bounds).toRect() : QRect();
++        UIView *sceneRoot = m_view.window.rootViewController.view;
++        if (sceneRoot && m_view.superview == sceneRoot && qzDuoSceneBounds(sceneRoot.bounds)) {
++            // QIOSDesktopManagerView reapplies this state on each UIKit
++            // layout. Never intersect with the old panel's QScreen size.
++            const CGRect bounds = (state & Qt::WindowFullScreen)
++                ? sceneRoot.bounds : sceneRoot.safeAreaLayoutGuide.layoutFrame;
++            const QRect desired = QRectF::fromCGRect(bounds).toRect();
++            if (!desired.isEmpty() && m_view.frame.size.width > 0) {
++                if (geometry() != desired)
++                    NSLog(@"QZ Duo QPA window: %@", NSStringFromCGRect(bounds));
++                applyGeometry(desired);
++                return;
++            }
++        }
+         if (NSProcessInfo.processInfo.iOSAppOnMac) {
+             // iPad apps running on macOS use a scaled UIScreen coordinate system.
+             // The scene UIWindow is the authoritative coordinate space.
