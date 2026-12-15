@@ -83,6 +83,13 @@ class horizontreadmill : public treadmill {
     bool fit3000RestoringResumeIncline = false;
     bool bgymDd05ProgramRowPending = false;
     bool bgymDd05SequenceActive = false;
+    struct Dd05SpeedConfirmation {
+        double plateauSpeed = -1;
+        qint64 plateauSince = 0;
+        qint64 targetSince = 0;
+        bool retryAvailable = true;
+    };
+    std::optional<Dd05SpeedConfirmation> dd05SpeedConfirmation;
     std::optional<Fit3000ResumeIncline> fit3000ResumeInclineRetry;
     qint64 fit3000NotBefore = 0;
     qint64 fit3000Deadline = 0;

@@ -984,6 +984,9 @@ void horizontreadmill::onTrainingProgramTransition() {
 
     if (isBgymDd05()) {
         bgymDd05ProgramRowPending = true;
+        // A new row supersedes retries of the preceding row.
+        if (dd05SpeedConfirmation)
+            dd05SpeedConfirmation->retryAvailable = false;
         if (!bgymDd05SequenceActive)
             return;
     }
@@ -1016,6 +1019,7 @@ void horizontreadmill::clearFtmsTargetSequence() {
     fit3000RestoringResumeIncline = false;
     bgymDd05ProgramRowPending = false;
     bgymDd05SequenceActive = false;
+    dd05SpeedConfirmation.reset();
     fit3000ResumeStart.reset();
     fit3000ResumeInclineRetry.reset();
 }
@@ -1040,6 +1044,18 @@ void horizontreadmill::recordSequencedFtmsSpeedTelemetry(double speed, qint64 sa
             fit3000ResumeStart->movingSince = 0;
         else if (!fit3000ResumeStart->movingSince || sampleTime - fit3000LastSpeedTelemetry > 3000)
             fit3000ResumeStart->movingSince = sampleTime;
+    }
+    if (dd05SpeedConfirmation) {
+        auto &confirmation = *dd05SpeedConfirmation;
+        const bool gap = !fit3000LastSpeedTelemetry || sampleTime - fit3000LastSpeedTelemetry > 3000;
+        if (speed <= 0 || qAbs(speed - fit3000ExpectedSpeed) >= 0.15)
+            confirmation.targetSince = 0;
+        else if (gap || !confirmation.targetSince)
+            confirmation.targetSince = sampleTime;
+        if (gap || !confirmation.plateauSince || qAbs(speed - confirmation.plateauSpeed) >= 0.15) {
+            confirmation.plateauSpeed = speed;
+            confirmation.plateauSince = sampleTime;
+        }
     }
     fit3000LastSpeedTelemetry = sampleTime;
 }
@@ -1089,6 +1105,7 @@ void horizontreadmill::updateFtmsTargetSequence() {
                 fit3000ExpectedSpeed = -1;
                 fit3000ExpectedIncline = -100;
                 fit3000DeceleratingBeforeIncline = false;
+                dd05SpeedConfirmation.reset();
                 return; // Recheck Stop/Pause and telemetry on the next update.
             }
             emit debug(QStringLiteral("FIT3000: target confirmation timed out; dropping queued movement"));
@@ -1126,6 +1143,31 @@ void horizontreadmill::updateFtmsTargetSequence() {
             if (reached && fit3000LastInclineTelemetry - resume.targetReportedSince < 1000)
                 return;
         }
+        if (dd05SpeedConfirmation) {
+            auto &confirmation = *dd05SpeedConfirmation;
+            // Do not override a newer program or an explicit different speed.
+            if (fit3000NewProgramRowPending ||
+                (requestSpeed != -1 && qAbs(float_one_point_round(requestSpeed) - fit3000ExpectedSpeed) >= 0.15))
+                confirmation.retryAvailable = false;
+            const bool stableTarget = reached && confirmation.targetSince &&
+                fit3000LastSpeedTelemetry - confirmation.targetSince >= 3000;
+            const bool stableMismatch = freshSpeed && speed > 0 &&
+                qAbs(speed - fit3000ExpectedSpeed) >= 0.15 && confirmation.plateauSince &&
+                fit3000LastSpeedTelemetry - confirmation.plateauSince >= 3000;
+            // Respect the original deadline and the minimum interval even when
+            // the console ACKed a speed which it did not actually sustain.
+            if (confirmation.retryAvailable && stableMismatch && now >= fit3000NotBefore &&
+                fit3000ExpectedSpeed > 0 && fit3000Deadline - now > fit3000CommandSpacingMs) {
+                confirmation = Dd05SpeedConfirmation{};
+                confirmation.retryAvailable = false;
+                fit3000NotBefore = now + fit3000CommandSpacingMs;
+                emit debug(QStringLiteral("BGYM-DD05: retrying unconfirmed speed once"));
+                forceSpeed(fit3000ExpectedSpeed);
+                return;
+            }
+            if (!stableTarget)
+                return;
+        }
         if (!reached || now < fit3000NotBefore ||
             (bgymDd05SequenceActive && requestInclination != -100 && !freshIncline))
             return;
@@ -1140,6 +1182,7 @@ void horizontreadmill::updateFtmsTargetSequence() {
             fit3000ResumeStart.reset();
         }
         fit3000ResumeInclineRetry.reset();
+        dd05SpeedConfirmation.reset();
         fit3000Deadline = 0;
         fit3000ExpectedSpeed = -1;
         fit3000ExpectedIncline = -100;
@@ -1181,6 +1224,8 @@ void horizontreadmill::updateFtmsTargetSequence() {
                 fit3000DeceleratingBeforeIncline = true;
                 fit3000NotBefore = now + fit3000CommandSpacingMs;
                 fit3000Deadline = now + 60000;
+                if (bgymDd05SequenceActive)
+                    dd05SpeedConfirmation.emplace();
                 forceSpeed(targetSpeed);
                 return;
             }
@@ -1213,6 +1258,8 @@ void horizontreadmill::updateFtmsTargetSequence() {
             fit3000ExpectedSpeed = target;
             fit3000NotBefore = now + fit3000CommandSpacingMs;
             fit3000Deadline = now + 60000;
+            if (bgymDd05SequenceActive)
+                dd05SpeedConfirmation.emplace();
             forceSpeed(target);
         }
     }
