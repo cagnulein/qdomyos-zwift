@@ -1,0 +1,19 @@
+name: Compare workout upload on Android
+on:
+  push:
+    branches: ['ci/compare-upload-master-6226']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    uses: ./.github/workflows/ui-comparison.yml
+    with:
+      scenario: workout_upload
+      before_run: '49517462470'
+      before_sha: '1ff0282101e0a42268b0acea739feb6395bca4e4'
+      before_source_sha: '1ff0282101e0a42268b0acea739feb6395bca4e4'
+      after_run: '49533280447'
+      after_sha: 'f9b10572a7bc551929d94959d53d2540d30c3fac'
+      after_source_sha: 'f57d01729981691aa116ed031b89edc9af2b740a'
+      api_level: 36
