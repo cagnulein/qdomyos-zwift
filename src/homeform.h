@@ -894,6 +894,7 @@ class homeform : public QObject {
     Q_INVOKABLE bool composeSupportEmail(const QString &description, const QString &reason, bool includeLog);
 
 private:
+    void saveFit(bool closing);
     void clearWebViewCache();
     void handleGarminFtpValues(int cyclingFtp, const QString &cyclingCreateTime,
                                int runningFtp, const QString &runningCreateTime);

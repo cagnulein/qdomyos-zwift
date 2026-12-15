@@ -2631,7 +2631,7 @@ homeform::~homeform() {
     }
     
     gpx_save_clicked();
-    fit_save_clicked();
+    saveFit(true);
 }
 
 void homeform::aboutToQuit() {
@@ -2654,7 +2654,7 @@ void homeform::aboutToQuit() {
     QSettings settings;
     if (settings.value(QZSettings::fit_file_saved_on_quit, QZSettings::default_fit_file_saved_on_quit).toBool()) {
         qDebug() << "fit_file_saved_on_quit true";
-        fit_save_clicked();
+        saveFit(true);
     }
 
     if (bluetoothManager->device())
@@ -11453,6 +11453,10 @@ static void healthConnectWriteWorkout(const QList<SessionLine> &session, bluetoo
 #endif
 
 void homeform::fit_save_clicked() {
+    saveFit(false);
+}
+
+void homeform::saveFit(bool closing) {
 
     QString path = getWritableAppDir();
     bluetoothdevice *dev = bluetoothManager->device();
@@ -11523,11 +11527,17 @@ void homeform::fit_save_clicked() {
         pendingWorkoutUpload.clear();
         const QString mode = settings.value(QZSettings::strava_upload_mode, QZSettings::default_strava_upload_mode).toString();
         if (mode.startsWith(QStringLiteral("Request"))) {
+            // No interactive consent is possible during shutdown. Keep the local FIT.
+            if (closing) {
+                qDebug() << "Workout upload: Request skipped during shutdown";
+                return;
+            }
             const bool strava = isStravaLoggedIn();
             const bool garmin = isGarminUploadConfigured();
             const bool intervals = isIntervalsICUUploadConfigured();
             if (strava || garmin || intervals) {
                 pendingWorkoutUpload = filename;
+                qDebug() << "Workout upload: requesting destinations";
                 emit workoutUploadRequested(strava, garmin, intervals);
             }
             return;
