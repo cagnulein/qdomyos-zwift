@@ -3115,10 +3115,6 @@ import AndroidStatusBar 1.0
             property bool treadmill_calories_model: false
             property bool ui_modern_new_install_checked: false
             property bool ui_modern_offer_pending: false
-            property bool nordictrackadbbike_gear_resistance_mode: false
-            property int nordictrackadbbike_gear_debounce_ms: 100
-            property bool grupetto_disclaimer_shown: false
-            property bool ios_heart_companion: false
             property int chart_smooth_lines: 0
             property int history_chart_heart_distribution_order: 7
             property int history_chart_power_curve_order: 8
@@ -3141,6 +3137,10 @@ import AndroidStatusBar 1.0
             property int volava_usb_adc_low_resistance: 1820
             property string console_type_hint_dismissed: ""
             property bool proform_rower_sport_rl_pfrw48120: false
+            property bool nordictrackadbbike_gear_resistance_mode: false
+            property int nordictrackadbbike_gear_debounce_ms: 100
+            property bool grupetto_disclaimer_shown: false
+            property bool ios_heart_companion: false
 
         }
 
