@@ -18320,6 +18320,7 @@ import AndroidStatusBar 1.0
                             IndicatorOnlySwitch {
                                 id: speedSensorAsBikeDelegate
                                 text: qsTr("Speed Sensor as a Bike")
+                                Accessible.onPressAction: { toggle(); clicked(); }
                                 spacing: 0
                                 bottomPadding: 0
                                 topPadding: 0
@@ -18362,6 +18363,7 @@ import AndroidStatusBar 1.0
                                 spacing: 10
                                 DeviceComboBox {
                                     id: speedSensorNameTextField
+                                    Accessible.name: labelSpeedSensorName.text + " " + displayText
                                     labels: ({ "Disabled": qsTr("Disabled") })
                                     savedText: settings.speed_sensor_name
                                     Layout.fillHeight: false
