@@ -21,7 +21,6 @@ startup_anchor = "    OAuthCallbackEventFilter oauthCallbackEventFilter;"
 assert text.count(startup_anchor) == 1
 text = text.replace(startup_anchor, '''#ifdef Q_OS_ANDROID
     {
-        PelotonCadenceCi::report(QStringLiteral("JAVA_ENTRY"));
         PelotonCadenceCi::report(QStringLiteral("NATIVE_ENTRY"));
         PelotonCadenceCi::report(QStringLiteral("CORE_READY"));
         QTimer::singleShot(0, app.data(), [] {
