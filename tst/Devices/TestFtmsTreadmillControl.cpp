@@ -7,6 +7,8 @@
 #include "devices/elliptical.h"
 #include "devices/ypootreadmill/ypoom5control.h"
 #include "devices/treadmill.h"
+#include "devices/horizontreadmill/horizontreadmill.h"
+#include "devices/kingsmithr2treadmill/kingsmithnativesteps.h"
 
 namespace {
 class ControlPointTestTreadmill : public treadmill {
@@ -16,6 +18,8 @@ class ControlPointTestTreadmill : public treadmill {
     void start() override { ++startCalls; }
     void stop(bool) override { ++stopCalls; }
     void reportIncline(double value) { Inclination = value; }
+    void setStepCountForTest(double steps) { StepCount = steps; }
+    void addStepsForTest(double steps) { StepCount += steps; }
     double receivedSpeed = -1;
     double receivedIncline = -100;
     unsigned startCalls = 0;
@@ -107,5 +111,108 @@ TEST_F(FtmsTreadmillControlTest, PreservesDeclineInVirtualTreadmillTelemetry) {
         ASSERT_TRUE(YpooM5Control::readTelemetry(reinterpret_cast<const uint8_t *>(packet.constData()),
                                                 packet.size(), reportedSpeed, reportedIncline));
         EXPECT_DOUBLE_EQ(reportedIncline, incline);
+    }
+}
+
+TEST_F(FtmsTreadmillControlTest, NewWorkoutStartsStepCountAtZero) {
+    treadmill.setStepCountForTest(120.0);
+    EXPECT_DOUBLE_EQ(treadmill.currentStepCount().value(), 120.0);
+
+    // A new workout should start at zero even when the device stays connected.
+    treadmill.clearStats();
+    EXPECT_DOUBLE_EQ(treadmill.currentStepCount().value(), 0.0);
+
+    // Cadence-based steps must continue accumulating from the new session offset.
+    treadmill.addStepsForTest(15.0);
+    EXPECT_DOUBLE_EQ(treadmill.currentStepCount().value(), 15.0);
+
+    treadmill.clearStats();
+    EXPECT_DOUBLE_EQ(treadmill.currentStepCount().value(), 0.0);
+    treadmill.addStepsForTest(8.0);
+    EXPECT_DOUBLE_EQ(treadmill.currentStepCount().value(), 8.0);
+}
+
+TEST(KingsmithNativeStepsTest, UsesRealCounterDeltaRatherThanLifetimeTotal) {
+    KingsmithNativeSteps tracker;
+    EXPECT_DOUBLE_EQ(tracker.update(1965, 1000, true, true).delta, 0);
+    const auto sample = tracker.update(1968, 3000, true, true);
+    EXPECT_DOUBLE_EQ(sample.delta, 3);
+    EXPECT_DOUBLE_EQ(sample.cadence, 90);
+    EXPECT_DOUBLE_EQ(tracker.update(1968, 5000, true, true).delta, 0);
+    EXPECT_DOUBLE_EQ(tracker.update(1970, 7000, true, true).delta, 2);
+}
+
+TEST(KingsmithNativeStepsTest, HandlesResetPauseAndNewSessionWithoutDoubleCounting) {
+    KingsmithNativeSteps tracker;
+    tracker.update(2300, 1000, true, true);
+    EXPECT_DOUBLE_EQ(tracker.update(2304, 3000, true, true).delta, 4);
+    EXPECT_DOUBLE_EQ(tracker.update(0, 5000, true, false).delta, 0);
+    EXPECT_DOUBLE_EQ(tracker.update(3, 7000, true, true).delta, 3);
+    EXPECT_DOUBLE_EQ(tracker.update(5, 9000, false, true).delta, 0);
+    EXPECT_DOUBLE_EQ(tracker.update(7, 11000, true, true).delta, 0);
+    EXPECT_DOUBLE_EQ(tracker.update(9, 13000, true, true).delta, 2);
+    tracker.reset();
+    EXPECT_DOUBLE_EQ(tracker.update(1000, 15000, true, true).delta, 0);
+    EXPECT_DOUBLE_EQ(tracker.update(1004, 17000, true, true).delta, 4);
+}
+
+TEST(KingsmithNativeStepsTest, IgnoresInvalidCountersAndCadenceSpikes) {
+    KingsmithNativeSteps tracker;
+    tracker.update(100, 1000, true, true);
+    EXPECT_DOUBLE_EQ(tracker.update(-1, 2000, true, true).delta, 0);
+    EXPECT_DOUBLE_EQ(tracker.update(103.5, 2000, true, true).delta, 0);
+    const auto valid = tracker.update(104, 3000, true, true);
+    EXPECT_DOUBLE_EQ(valid.delta, 4);
+    EXPECT_DOUBLE_EQ(valid.cadence, 120);
+    EXPECT_DOUBLE_EQ(tracker.update(108, 3000, true, true).cadence, 0);
+    EXPECT_DOUBLE_EQ(tracker.update(120, 4000, true, true).cadence, 0);
+    EXPECT_DOUBLE_EQ(tracker.update(121, 5000, true, false).cadence, 0);
+}
+
+// Exercise the actual guard shared by physical speed and incline commands.
+class DomyosTcFtmsControlTestAccess {
+  public:
+    static void select(horizontreadmill &device, bool domyosTc) { device.domyos_tc_treadmill = domyosTc; }
+    static void requested(horizontreadmill &device) { device.domyos_tc_ftms_control_requested = true; }
+    static bool needsPreamble(horizontreadmill &device) { return device.domyosTcNeedsFtmsPreamble(); }
+    static void report(horizontreadmill &device, double machine, double displayed) {
+        device.rawSpeed = machine;
+        device.Speed = displayed;
+    }
+    static void disconnect(horizontreadmill &device) {
+        device.controllerStateChanged(QLowEnergyController::UnconnectedState);
+    }
+};
+
+TEST(DomyosTcFtmsControl, FirstTargetAndReconnectRequirePreambleEvenWhenMoving) {
+    horizontreadmill device(false, false);
+    DomyosTcFtmsControlTestAccess::select(device, true);
+    DomyosTcFtmsControlTestAccess::report(device, 8, 8);
+    EXPECT_TRUE(DomyosTcFtmsControlTestAccess::needsPreamble(device));
+    DomyosTcFtmsControlTestAccess::requested(device);
+    EXPECT_FALSE(DomyosTcFtmsControlTestAccess::needsPreamble(device));
+    DomyosTcFtmsControlTestAccess::disconnect(device);
+    EXPECT_TRUE(DomyosTcFtmsControlTestAccess::needsPreamble(device));
+    DomyosTcFtmsControlTestAccess::requested(device);
+    EXPECT_FALSE(DomyosTcFtmsControlTestAccess::needsPreamble(device));
+}
+
+TEST(DomyosTcFtmsControl, UsesPhysicalSpeedNotExternalSensorSpeed) {
+    horizontreadmill device(false, false);
+    DomyosTcFtmsControlTestAccess::select(device, true);
+    DomyosTcFtmsControlTestAccess::requested(device);
+    DomyosTcFtmsControlTestAccess::report(device, 0, 8);
+    EXPECT_TRUE(DomyosTcFtmsControlTestAccess::needsPreamble(device));
+    DomyosTcFtmsControlTestAccess::report(device, 8, 0);
+    EXPECT_FALSE(DomyosTcFtmsControlTestAccess::needsPreamble(device));
+}
+
+TEST(DomyosTcFtmsControl, OtherModelsKeepLegacyPreambleDecision) {
+    horizontreadmill device(false, false);
+    DomyosTcFtmsControlTestAccess::select(device, false);
+    DomyosTcFtmsControlTestAccess::requested(device);
+    for (double machine : {0.0, 8.0}) {
+        DomyosTcFtmsControlTestAccess::report(device, machine, machine);
+        EXPECT_TRUE(DomyosTcFtmsControlTestAccess::needsPreamble(device));
     }
 }

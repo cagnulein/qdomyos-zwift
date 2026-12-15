@@ -2709,7 +2709,6 @@ void proformbike::btinit() {
 
     if (nordictrack_vx450) {
         // Captured VX450 initialization sequence (single capture).
-        // Captured VX450 initialization sequence (single capture).
         uint8_t initData1[] = {0xfe, 0x02, 0x08, 0x02};
         uint8_t initData2[] = {0xff, 0x08, 0x02, 0x04, 0x02, 0x04, 0x02, 0x04, 0x81, 0x87,
                                0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
@@ -4630,7 +4629,6 @@ void proformbike::controllerStateChanged(QLowEnergyController::ControllerState s
     if (state == QLowEnergyController::UnconnectedState && m_control) {
         qDebug() << QStringLiteral("trying to connect back again...");
         initDone = false;
-        m_control->connectToDevice();
+        connectBackLater();
     }
 }
-

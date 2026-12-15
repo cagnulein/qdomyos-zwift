@@ -1,5 +1,12 @@
 # Device compatibility
 
+
+## Can a HOUSEFIT SPIRO 80 iRun connect to QZ and Zwift on Apple TV?
+
+Yes. A rider confirmed that a HOUSEFIT SPIRO 80 iRun worked with QZ and a Zwift setup. Run **QZ on a phone** to connect to the bike, and run **Zwift on Apple TV** as the training app. Pair Zwift to the virtual fitness device advertised by QZ rather than trying to pair Zwift directly to the bike.
+
+When checking whether the bike is discoverable, disconnect any existing iConsole connection first so the bike is free for QZ or a Bluetooth scanning app. The confirmed case establishes that the setup worked; it does not establish support for every HOUSEFIT model or firmware revision.
+
 ## Is the BH Fitness Nexor Dual / i-Nexor compatible with QZ?
 
 Yes. QZ has current support for BH Fitness bikes that use the iConcept/BH DUALKIT Bluetooth protocol, including the Nexor-specific handling used by devices advertising with a `BH-` name.
@@ -168,7 +175,7 @@ A **REP Strive Air Bike** was confirmed to connect to QZ and provide **some work
 
 Connect the bike to QZ first and check which live metrics update while pedalling. If QZ discovers the bike but does not use the expected profile, inspect its Bluetooth services and consider explicitly selecting the device under **Bike Options > FTMS Bike** before restarting QZ.
 
-**Not yet confirmed:** The bike's **eight adjustable fan-blade positions** are shown on its own console, but it is not established that those positions are exposed in standard FTMS resistance data or in the manufacturer's additional Bluetooth service. Do not promise that QZ can display or control fan position without a separate protocol test.
+**Confirmed fan-position display:** Enable **Resistance** under **QZ Settings > Tiles Options**, then pedal and change the bike's adjustable fan blades. In a follow-up test, the rider explicitly confirmed that the **Resistance** tile tracked the blade setting. This confirms that the setting can be *read* from this bike in QZ; it does **not** establish that QZ can change the fan position remotely. The bike has eight blade positions, but do not assume every console revision reports them identically.
 
 ## Can QZ read a Domyos EB900 bike and bridge it to MyWhoosh with Apple Watch heart rate?
 
@@ -179,3 +186,62 @@ Connect the bike to QZ first and check which live metrics update while pedalling
 3. On the iPad, pair MyWhoosh's **Power Source** (and **Controllable Trainer**, if offered) with QZ's virtual trainer, often advertised as **Wahoo KICKR 0000**, **not** directly with the EB900. Use QZ's separate virtual heart-rate sensor if MyWhoosh offers one.
 
 The rider reported that the QZ dashboard appeared and the bike recognized the phone. **Automatic resistance control from MyWhoosh was not yet tested**, so do not treat the successful telemetry connection as confirmation of that separate capability. See [MyWhoosh and virtual-device setup](integrations.md) for the general pairing pattern.
+
+## Can a Trinfit T5 Pro treadmill connect to QZ and Kinomap?
+
+A **Trinfit T5 Pro** owner confirmed that QZ connected and communicated with the treadmill on iPhone. The same treadmill was also detected by Kinomap, which changed its incline during an activity **when connected directly**.
+
+If QZ does not discover the treadmill, close Kinomap and any other app using its Bluetooth connection, check that the treadmill is advertising, and retry QZ's scan. To use QZ as a bridge, connect the treadmill to QZ first, then pair QZ's **virtual treadmill** in Kinomap on a **second device**.
+
+**Scope of confirmation:** QZ communication and direct Kinomap incline control were reported; automatic incline control *through the QZ-to-Kinomap bridge*, and Garmin export for this model, were not separately confirmed.
+
+## My NordicTrack T 6.5 S appears as a ProForm 525 CT and QZ cannot find it. Which Bluetooth device should I look for?
+
+On a **NordicTrack T 6.5 S / ProForm 525 CT with a basic console**, the Bluetooth device can advertise as **I_TL** rather than using the treadmill's retail model name. Turn on the treadmill and Bluetooth on the phone, close any other app connected to the treadmill, and look for **I_TL** in QZ's device discovery. Check that live treadmill metrics appear in QZ before pairing any other fitness app.
+
+An Android rider whose treadmill appeared as a ProForm 525 CT in iFIT explicitly confirmed that the treadmill connected after being directed to the **I_TL** Bluetooth name. This confirms connectivity for that basic-console variant, not every T 6.5 S revision or automatic incline-control behavior.
+
+## My Skandika Morpheus ergometer connects to QZ but speed and power remain at zero. What should I try?
+
+In **QZ Settings > Bike Options > Skandika Bike Options**, turn **Skandika X-2000 Protocol** **OFF** if it is enabled, then reconnect the ergometer and pedal to check the Speed and Watt tiles. This option is intended for the X-2000 protocol and should not be assumed to suit every Skandika model.
+
+A Skandika Morpheus owner using QZ on an iPhone reported that the ergometer connected but both speed and watts stayed at zero. After being asked to toggle **Skandika X-2000 Protocol**, the owner confirmed that it worked. The Skandika driver supports distinct protocol variants, so this is a model-specific troubleshooting step; keep the setting enabled if your actual bike uses the X-2000 protocol.
+
+## Is the ART.IS Cross AS6 (ChangYow SM5081E BLE) compatible with QZ and ROUVY?
+
+**Yes, for a confirmed AS6 configuration.** An ART.IS Cross AS6 with **ChangYow SM5081E BLE electronics (firmware 21)**, broadcasting as `AS6-0185`, was successfully connected to QZ on an Android phone. QZ showed **live power, cadence, and speed**. ROUVY on a separate Android tablet then worked through **QZ's Wi-Fi virtual trainer** rather than connecting directly to the bike.
+
+The bike advertised the standard **FTMS Fitness Machine Service (0x1826)**, with **Indoor Bike Data (0x2AD2)**, **Fitness Machine Control Point (0x2AD9)**, **Supported Resistance Level Range (0x2AD6)**, and **Supported Power Range (0x2AD8)**. Other firmware variants should be checked individually.
+
+The important ROUVY detail is to pair QZ's virtual **ELITE AVANTI** Wi-Fi trainer under **both Smart Trainer and Power**; otherwise the route can open while the avatar remains stationary. See the [complete AS6 + ROUVY setup, QZ settings, and startup sequence](integrations.md#how-do-i-connect-an-artis-cross-as6-changyow-sm5081e-ble-to-rouvy-through-qz-over-wi-fi).
+
+## My Technogym SKILLBIKE is not visible to QZ or a Bluetooth scanner. How can I connect?
+
+End any active workout session in the Technogym app, close the app and open the bike console's **CONNECTIONS** screen. Close any Bluetooth diagnostic scanner before connecting QZ. Enable the **Technogym Bike** option in QZ, restart it and select the bike if necessary.
+
+In a confirmed gym test, the SKILLBIKE was not discoverable during an active Technogym app session. After the session ended and the console displayed CONNECTIONS, QZ found the bike under a Bluetooth name such as `Bike 819` (the number varies) and received live power, cadence and resistance. The console displayed a green connection checkmark.
+
+Nearby unnamed Fitness devices may be other machines, such as Skill Mill treadmills, rather than another interface of the bike. This test confirms discovery and telemetry, not automatic resistance or ERG control on the tested bike.
+
+## My Oreka O5 (Bike Trainer O7) is visible in Bluetooth scans but QZ keeps searching for equipment. What should I try?
+
+The self-powered Oreka O5 trainer can advertise as **Bike Trainer O7**. Keep pedalling to keep its Bluetooth interface awake.
+
+1. Close ROUVY and other apps connected to the trainer. Temporarily disable Zwift Click in QZ to isolate the trainer.
+2. Under **QZ Settings > Advanced Settings**, leave **Manual Device** disabled. Instead, select **Bike Trainer O7** under **Bike Options > FTMS Bike** and press OK.
+3. Fully restart QZ while continuing to pedal. Verify that power and cadence update.
+4. For QZ-managed virtual shifting, enable Zwift Click in QZ's accessory settings, restart QZ and test whether shifting changes physical resistance before reconnecting ROUVY.
+
+A rider confirmed successful connection and physical resistance changes using Zwift Click on an iPhone after this guidance. The rider also reported an initial successful ROUVY test. The same trainer was discovered but still did not provide metrics in QZ on Windows 10, so this is not a confirmed Windows workaround or a guarantee of ROUVY connection stability.
+
+## Can I connect the original wired Volava bike to QZ via USB?
+
+QZ has an **experimental USB-serial driver** for the original Volava spin bike with a wired FTDI USB-to-serial interface, separate from the Bluetooth Volava driver. Use a QZ build containing [the Volava USB driver](https://github.com/cagnulein/qdomyos-zwift/pull/6125).
+
+1. Close the original Volava Cycling app and any other app using the serial interface. Connect the bike to the Android tablet/phone using its USB cable (and a data-capable USB OTG adapter if necessary), or to a computer.
+2. Open **QZ Settings > Bike Options > Volava USB Bike Options > Serial Port**. On Android, enter `USB`; on Windows, enter the actual COM port (e.g. `COM3`); on Linux/macOS, enter the actual serial device path (e.g. `/dev/ttyUSB0` on Linux).
+3. Press **OK**, fully close and restart QZ, and grant USB-device access if prompted on Android. The driver uses 19200 baud, 8N1 automatically. Leave Serial Port empty to disable the USB driver.
+4. Pedal and check that cadence and resistance update. Resistance is reported on an inverted, smoothed 0–100% scale. If the endpoints are incorrect, adjust **ADC at minimum resistance** (default 1820) and **ADC at maximum resistance** (default 580) using readings from your bike, save, and restart QZ.
+5. The serial stream does not report measured watts. QZ estimates power using the original Volava empirical lookup table based on cadence and resistance; a configured external power sensor takes precedence. The estimate still needs validation on real hardware. Speed is cadence-derived, and the USB driver only reads telemetry; it does not remotely change physical resistance.
+
+This setup is code-verified and has passed the relevant Android build and emulator checks, but real-bike compatibility and power accuracy are not yet confirmed. It is not intended for the Volava Bluetooth model or iOS. If the readings are incorrect or QZ cannot connect, provide a QZ debug log.
