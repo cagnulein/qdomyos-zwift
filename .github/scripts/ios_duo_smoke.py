@@ -10,6 +10,7 @@ import signal
 import subprocess
 import sys
 import time
+from ios_simulator_video import SimulatorVideos
 
 OUT = Path("ios-test/duo").resolve()
 OUT.mkdir(parents=True, exist_ok=True)
@@ -220,6 +221,7 @@ def test_look(look, modern):
     look_dir.mkdir(exist_ok=True)
     global UDID
     data = None
+    videos = None
     since = time.time()
     try:
         # Each look gets a clean data container, with the same first-launch setup
@@ -272,6 +274,8 @@ def test_look(look, modern):
             duo("close")
         duo("rotate", "portrait")
         os.environ["SIMCTL_CHILD_QZ_DUO_SMOKE"] = "1"
+        videos = SimulatorVideos(UDID, look_dir / "video")
+        videos.start()
         launched = sim("launch", f"--stdout={look_dir / 'stdout.txt'}",
                        f"--stderr={look_dir / 'stderr.txt'}", UDID, BID)
         match = re.search(r":\s*(\d+)\s*$", launched)
@@ -339,6 +343,8 @@ def test_look(look, modern):
     except Exception as exc:
         ERRORS.append(f"{look}: {exc}")
     finally:
+        if videos is not None:
+            ERRORS.extend(f"{look}: {error}" for error in videos.stop())
         try:
             sim("terminate", UDID, BID)
         except Exception as exc:

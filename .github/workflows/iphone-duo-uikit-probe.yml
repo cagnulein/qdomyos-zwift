@@ -3,13 +3,14 @@ on:
   pull_request:
     paths:
       - '.github/workflows/iphone-duo-uikit-probe.yml'
+      - '.github/scripts/ios_simulator_video.py'
 permissions:
   contents: read
 jobs:
   uikit-probe:
     if: github.head_ref == 'ci/iphone-duo-posture-orientation'
     runs-on: xcode-27
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
         with:
@@ -147,6 +148,8 @@ jobs:
           cat > "$RUNNER_TEMP/duo_uikit_probe.py" <<'PY'
           import json, os, plistlib, subprocess, sys, time
           from pathlib import Path
+          sys.path.insert(0, str(Path(os.environ['GITHUB_WORKSPACE']) / '.github/scripts'))
+          from ios_simulator_video import SimulatorVideos
           
           OUT = Path("duo-uikit-evidence").resolve()
           OUT.mkdir(exist_ok=True)
@@ -156,6 +159,7 @@ jobs:
           UDID = None
           DATA = None
           RECORDS = []
+          videos = None
           ERRORS = []
           
           def call(*args, timeout=90):
@@ -287,6 +291,8 @@ jobs:
                   if internal().get("fresh"): break
                   time.sleep(1)
               else: raise RuntimeError("UIKit probe did not publish fresh state")
+              videos = SimulatorVideos(UDID, OUT / "video-duo")
+              videos.start()
               for pose, hinge in (("closed","close"),("open","open")):
                   capture(pose+"-hinge", lambda: duo(hinge),pose,hinge)
                   for orientation in ("portrait","landscape","portrait-upside-down","landscape-flipped"):
@@ -307,6 +313,73 @@ jobs:
           except Exception as e:
               ERRORS.append(str(e))
           finally:
+              if videos is not None:
+                  ERRORS.extend(videos.stop())
+              save()
+              if UDID:
+                  call("xcrun","simctl","terminate",UDID,BID)
+                  call("xcrun","simctl","shutdown",UDID,timeout=120)
+                  call("xcrun","simctl","delete",UDID,timeout=120)
+          # Independent ordinary iPhone control: same UIKit app and SDK, no Duo
+          # display/hinge assumptions. Use the pinned physical injection helper
+          # directly because duoctl's front end intentionally rejects non-Duo devices.
+          UDID = None
+          DATA = None
+          videos = None
+          try:
+              UDID = sim("create", "QZ-UIKit-iPhone-Control", "iPhone 17 Pro",
+                         "com.apple.CoreSimulator.SimRuntime.iOS-27-1")
+              sim("boot", UDID)
+              sim("bootstatus", UDID, "-b", timeout=300)
+              sim("install", UDID, APP, timeout=180)
+              DATA = Path(sim("get_app_container", UDID, BID, "data"))
+              sim("launch", UDID, BID)
+              for _ in range(40):
+                  if internal().get("fresh"): break
+                  time.sleep(1)
+              else: raise RuntimeError("ordinary iPhone probe did not publish fresh state")
+              videos = SimulatorVideos(UDID, OUT / "video-ordinary", duo=False)
+              videos.start()
+              helper = Path(os.environ["RUNNER_TEMP"]) / "ordinary-orientation-helper"
+              required("xcrun", "-sdk", "iphonesimulator", "clang", "-fobjc-arc", "-O2",
+                       "-arch", "arm64", "-mios-simulator-version-min=17.0",
+                       "-framework", "Foundation", "-framework", "IOKit", "-framework", "CoreMotion",
+                       DUO.parent / "duoctl-helper.m", "-o", helper)
+              required("codesign", "-f", "-s", "-", helper)
+              for mode, orientations in (
+                  ("physical", ("portrait", "landscape-left", "pud", "landscape-right")),
+                  ("native", ("portrait", "portrait-upside-down", "landscape-left", "landscape-right"))):
+                  for orientation in orientations:
+                      name = f"ordinary-{mode}-{orientation}"
+                      before = internal()
+                      if mode == "physical":
+                          action = call("xcrun", "simctl", "spawn", UDID, helper, "orientation", orientation)
+                      else:
+                          (DATA/"Documents/request.txt").write_text(orientation)
+                          action = {"nativeRequest": orientation}
+                      time.sleep(3)
+                      native = internal()
+                      raw = call("xcrun", "devicectl", "device", "info", "displays",
+                                 "-d", UDID, "--json-output", "-", timeout=30)
+                      shot = call("xcrun", "simctl", "io", UDID, "screenshot", OUT/(name+".png"))
+                      RECORDS.append({"name": name, "pose": "ordinary", "requested": orientation,
+                                      "action": action, "nativeBefore": before, "nativeAfterAction": native,
+                                      "rawDisplayDiagnostic": raw, "nativeAfterState": internal(),
+                                      "screenshot": shot})
+                      if not native.get("fresh") or not RECORDS[-1]["nativeAfterState"].get("fresh"):
+                          ERRORS.append(name+": missing fresh UIKit evidence")
+                      if mode == "physical" and action["code"] != 0:
+                          ERRORS.append(name+": physical injection failed")
+                      if shot["code"] != 0 or not (OUT/(name+".png")).is_file():
+                          ERRORS.append(name+": screenshot unavailable")
+                      if raw["code"] != 0:
+                          ERRORS.append(name+": independent display query failed")
+                      save()
+          except Exception as e:
+              ERRORS.append("ordinary control: "+str(e))
+          finally:
+              if videos is not None:
+                  ERRORS.extend(videos.stop())
               save()
               if UDID:
                   call("xcrun","simctl","terminate",UDID,BID)

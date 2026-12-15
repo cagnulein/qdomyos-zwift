@@ -1627,6 +1627,7 @@ jobs:
           # files. Unknown inputs (including build workflows) invalidate cache.
           excluded = {
               b".github/scripts/ios_duo_smoke.py",
+              b".github/scripts/ios_simulator_video.py",
               b".github/scripts/ios_voiceover_smoke.py",
               b".github/workflows/iphone-duo-uikit-probe.yml",
           }
@@ -1760,7 +1761,7 @@ jobs:
           git clone --no-checkout https://github.com/skarol/duoctl.git "$RUNNER_TEMP/duoctl"
           git -C "$RUNNER_TEMP/duoctl" checkout --detach c6ff3e961a9858fb061907448e702d7d1617dc4a
           python3 "$RUNNER_TEMP/duoctl/bin/duoctl" --version
-          python3 -m py_compile .github/scripts/ios_duo_smoke.py
+          python3 -m py_compile .github/scripts/ios_duo_smoke.py .github/scripts/ios_simulator_video.py
 
       - name: Download exact simulator app
         uses: actions/download-artifact@v4
