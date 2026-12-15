@@ -3,6 +3,7 @@
 
 #include <QByteArray>
 #include <QString>
+#include <QList>
 #include <QtGlobal>
 
 namespace BkoolCadence {
@@ -87,6 +88,30 @@ inline QByteArray smartPro2UserConfiguration(double weightKg, double bikeWeightK
     packet[4] = static_cast<char>(((bike & 0xf) << 4) | 7);
     packet[5] = static_cast<char>(bike >> 4);
     return packet;
+}
+
+// Keep initialization bytes in a pure helper so regression tests exercise
+// the same command sequence actually passed to the BLE write queue.
+inline QList<QByteArray> initializationPackets(bool smartPro2, bool fitnessBike,
+                                                double weightKg, double bikeWeightKg) {
+    if (smartPro2) {
+        return {QByteArray::fromHex("3025ffffffff0000"),
+                smartPro2UserConfiguration(weightKg, bikeWeightKg),
+                gradeCommand(0.0, true),
+                QByteArray::fromHex("3225ffffff297f64")};
+    }
+    QList<QByteArray> packets = {QByteArray::fromHex("3025ffffffffff00"),
+                                 QByteArray::fromHex("3225ffffff1e7f00"),
+                                 QByteArray::fromHex("3325ffffff204e00"),
+                                 QByteArray::fromHex("374c1dff800c4621")};
+    if (fitnessBike) {
+        packets.append(QByteArray::fromHex("37c819ffe00a4621"));
+        packets.append(QByteArray::fromHex("37c819ffe00a4621"));
+        packets.append(QByteArray::fromHex("3225ffffff257f00"));
+    } else {
+        packets.append(QByteArray::fromHex("37ee16ff800c4621"));
+    }
+    return packets;
 }
 
 struct Counter {
