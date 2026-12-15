@@ -146,6 +146,16 @@ T.ComboBox {
         function onAboutToShow() {
             control.measureItems()
             control.selectedItem = control.shownIndex()
+            // A list bound to savedText shows its value through displayText (ValueComboBox: value),
+            // and currentIndex stays where Qt put it - 0 at the start and after a new model
+            // (qquickcombobox.cpp 5.15.2:882, 1889-1891): the first item had the colour of the chosen
+            // one, and the list opened at the top - in a long list (the tile order, 100 items) the item
+            // of the value was not even made, and VoiceOver started on the first item. Set here, before
+            // the list is shown: Qt opens it at currentIndex (popupVisibleChanged, :347-350). The shown
+            // text does not change: it is set apart from currentIndex. A value not in the list (-1) leaves
+            // currentIndex as it is: Enter on a list with no current item would activate -1, an empty value
+            if (control.savedText !== undefined && !control.editable && control.selectedItem >= 0)
+                control.currentIndex = control.selectedItem
         }
     }
 
