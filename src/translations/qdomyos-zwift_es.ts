@@ -39,6 +39,49 @@
     </message>
 </context>
 <context>
+    <name>ConsoleTypeHint</name>
+    <message>
+        <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
+        <translation>%1 indica que es una bicicleta o una elíptica, no una cinta de correr. ¿Cuál es?</translation>
+    </message>
+    <message>
+        <source>%1 says it is a bike, not a treadmill.</source>
+        <translation>%1 indica que es una bicicleta, no una cinta de correr.</translation>
+    </message>
+    <message>
+        <source>No data with Bike? Then try Toorx FTMS Bike.</source>
+        <translation>¿Sin datos con Bicicleta? Prueba entonces Bicicleta Toorx FTMS.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike, then Toorx FTMS Bike.</source>
+        <translation>Prueba JLL IC400 Bike y luego Bicicleta Toorx FTMS.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike.</source>
+        <translation>Prueba JLL IC400 Bike.</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Bicicleta</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Elíptica</translation>
+    </message>
+    <message>
+        <source>Open settings</source>
+        <translation>Abrir ajustes</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>Ahora no</translation>
+    </message>
+    <message>
+        <source>Don&apos;t ask again</source>
+        <translation>No volver a preguntar</translation>
+    </message>
+</context>
+<context>
     <name>Credits</name>
     <message>
         <source>Credits</source>
@@ -4337,6 +4380,11 @@ Esto puede tardar un poco en el primer inicio.</translation>
         <translation>%1 W</translation>
     </message>
     <message>
+        <source>Res. %1</source>
+        <extracomment>Button of a preset tile: sets the resistance to %1 (the default label of the tile; &quot;Res.&quot; is short for resistance)</extracomment>
+        <translation>Res. %1</translation>
+    </message>
+    <message>
         <source>%1 bpm</source>
         <extracomment>Android notification: heart rate, %1 is the number</extracomment>
         <translation>%1 ppm</translation>
@@ -6988,6 +7036,14 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Android Only: height of the floating window in dp (density-independent pixels). Default is 210.</source>
         <translation>Solo Android: altura de la ventana flotante en dp (píxeles independientes de la densidad). Predeterminado: 210.</translation>
+    </message>
+    <message>
+        <source>Android Live Update Metric (treadmill):</source>
+        <translation>Métrica de Live Update para cinta (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 y posteriores: en una cinta de correr, el chip de la barra de estado muestra esta métrica en lugar de «Métrica de Live Update (Android)». Por defecto, el odómetro.</translation>
     </message>
     <message>
         <source>Minimum speed for Peloton walking sessions. Set to 0 to disable. Applied to all speed targets in walking workouts.</source>

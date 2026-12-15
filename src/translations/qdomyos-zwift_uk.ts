@@ -39,6 +39,49 @@
     </message>
 </context>
 <context>
+    <name>ConsoleTypeHint</name>
+    <message>
+        <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
+        <translation>%1 повідомляє, що це велотренажер або орбітрек, а не бігова доріжка. Що саме?</translation>
+    </message>
+    <message>
+        <source>%1 says it is a bike, not a treadmill.</source>
+        <translation>%1 повідомляє, що це велотренажер, а не бігова доріжка.</translation>
+    </message>
+    <message>
+        <source>No data with Bike? Then try Toorx FTMS Bike.</source>
+        <translation>Немає даних із «Велотренажер»? Тоді спробуйте «Велотренажер Toorx FTMS».</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike, then Toorx FTMS Bike.</source>
+        <translation>Спробуйте JLL IC400 Bike, потім «Велотренажер Toorx FTMS».</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike.</source>
+        <translation>Спробуйте JLL IC400 Bike.</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Велотренажер</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Орбітрек</translation>
+    </message>
+    <message>
+        <source>Open settings</source>
+        <translation>Відкрити налаштування</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>Не зараз</translation>
+    </message>
+    <message>
+        <source>Don&apos;t ask again</source>
+        <translation>Більше не питати</translation>
+    </message>
+</context>
+<context>
     <name>Credits</name>
     <message>
         <source>Credits</source>
@@ -4327,6 +4370,11 @@ This may take a few moments on first startup.</source>
         <source>%1 W</source>
         <extracomment>Android notification: power, %1 is the number</extracomment>
         <translation>%1 Вт</translation>
+    </message>
+    <message>
+        <source>Res. %1</source>
+        <extracomment>Button of a preset tile: sets the resistance to %1 (the default label of the tile; &quot;Res.&quot; is short for resistance)</extracomment>
+        <translation>Опір %1</translation>
     </message>
     <message>
         <source>%1 bpm</source>
@@ -8732,6 +8780,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Android Only: height of the floating window in dp (density-independent pixels). Default is 210.</source>
         <translation>Лише Android: висота плаваючого вікна в dp (пікселях, незалежних від щільності екрана). Типово – 210.</translation>
+    </message>
+    <message>
+        <source>Android Live Update Metric (treadmill):</source>
+        <translation>Показник Live Update для доріжки (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 і новіші: на біговій доріжці значок у рядку стану виводить цей показник замість «Показник Live Update (Android)». За замовчуванням – пробіг.</translation>
     </message>
     <message>
         <source>Manual</source>

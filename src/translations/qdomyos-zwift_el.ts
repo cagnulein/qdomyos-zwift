@@ -39,6 +39,49 @@
     </message>
 </context>
 <context>
+    <name>ConsoleTypeHint</name>
+    <message>
+        <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
+        <translation>Το %1 δηλώνει ότι είναι ποδήλατο ή ελλειπτικό, όχι διάδρομος. Ποιο από τα δύο είναι;</translation>
+    </message>
+    <message>
+        <source>%1 says it is a bike, not a treadmill.</source>
+        <translation>Το %1 δηλώνει ότι είναι ποδήλατο, όχι διάδρομος.</translation>
+    </message>
+    <message>
+        <source>No data with Bike? Then try Toorx FTMS Bike.</source>
+        <translation>Δεν υπάρχουν δεδομένα με το Ποδήλατο; Δοκιμάστε τότε Toorx FTMS Bike.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike, then Toorx FTMS Bike.</source>
+        <translation>Δοκιμάστε JLL IC400 Bike και μετά Toorx FTMS Bike.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike.</source>
+        <translation>Δοκιμάστε JLL IC400 Bike.</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Ποδήλατο</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Ελλειπτικό</translation>
+    </message>
+    <message>
+        <source>Open settings</source>
+        <translation>Άνοιγμα ρυθμίσεων</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>Όχι τώρα</translation>
+    </message>
+    <message>
+        <source>Don&apos;t ask again</source>
+        <translation>Να μην ερωτηθώ ξανά</translation>
+    </message>
+</context>
+<context>
     <name>Credits</name>
     <message>
         <source>Credits</source>
@@ -4204,6 +4247,11 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>%1 W</translation>
     </message>
     <message>
+        <source>Res. %1</source>
+        <extracomment>Button of a preset tile: sets the resistance to %1 (the default label of the tile; &quot;Res.&quot; is short for resistance)</extracomment>
+        <translation>Αντ. %1</translation>
+    </message>
+    <message>
         <source>%1 bpm</source>
         <extracomment>Android notification: heart rate, %1 is the number</extracomment>
         <translation>%1 bpm</translation>
@@ -7541,6 +7589,14 @@ Please enter it below:</source>
     <message>
         <source>Android Only: height of the floating window in dp (density-independent pixels). Default is 210.</source>
         <translation>Μόνο Android: ύψος του αιωρούμενου παραθύρου σε dp (pixel ανεξάρτητα από την πυκνότητα). Προεπιλογή: 210.</translation>
+    </message>
+    <message>
+        <source>Android Live Update Metric (treadmill):</source>
+        <translation>Μέτρηση Live Update για διάδρομο (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 και νεότερα: σε διάδρομο, το chip της γραμμής κατάστασης δείχνει αυτή τη μέτρηση αντί για «Μέτρηση Live Update (Android)». Προεπιλογή: συνολική απόσταση.</translation>
     </message>
     <message>
         <source>Strava Treadmill Tag</source>

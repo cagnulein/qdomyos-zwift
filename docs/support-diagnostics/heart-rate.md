@@ -175,9 +175,10 @@
 ### If still unclear
 
 - With the same equipment and workout conditions, compare a short session with the intended external belt explicitly selected against the previous configuration. Record whether the zeros recur; change only the source selection.
-- If the issue persists, provide a short debug log or workout chart with approximate dropout and control-action timestamps.
+- If the issue persists, provide a short debug log or workout chart with approximate dropout and control-action timestamps. For a watch broadcasting HR, note whether its own activity or broadcast mode changes near the last notification. Compare a few minutes of manually enabled HR broadcasting before beginning the machine workout, then during the workout. Distinguish loss of HR notifications without a disconnect event from an explicit BLE link loss.
 
 ### Why it matters
 
 - In a confirmed intermittent-dropout case, explicitly selecting the external belt stopped the zeros. That observation does not establish that speed commands caused the dropouts.
+- In a reviewed rower session, the watch initially supplied HR notifications and then stopped sending them without an explicit disconnect, while rower telemetry continued. The cause of the missing notifications remained open; a watch display or a remembered connection alone does not establish continued BLE delivery.
 - Continuous non-HR telemetry helps separate an HR-source issue from a loss of the primary machine connection. See the [heart-rate FAQ](../faq/heart-rate.md) for the confirmed setting guidance.
