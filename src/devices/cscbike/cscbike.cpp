@@ -395,6 +395,12 @@ void cscbike::characteristicChanged(const QLowEnergyCharacteristic &characterist
         deltaT = LastCrankEventTime + 65536 - oldLastCrankEventTime;
     }
 
+    // Rowing strokes are slower than cycling revolutions; keep cadence between strokes.
+    const bool rowerMode = !noVirtualDevice &&
+        settings.value(QZSettings::virtual_device_enabled, QZSettings::default_virtual_device_enabled).toBool() &&
+        settings.value(QZSettings::virtual_device_rower, QZSettings::default_virtual_device_rower).toBool();
+    const int cadenceTimeoutMs = rowerMode ? 5000 : 2000;
+
     if (CrankRevs != oldCrankRevs && deltaT) {
         double cadence = ((CrankRevs - oldCrankRevs) / deltaT) * 1024 * 60;
 
@@ -416,7 +422,7 @@ void cscbike::characteristicChanged(const QLowEnergyCharacteristic &characterist
         if ((cadence >= 0 && (cadence < 256 || _CrankRevs == 0) && CrankPresent) || (!CrankPresent && WheelPresent))
             Cadence = cadence;
         lastGoodCadence = now;
-    } else if (lastGoodCadence.msecsTo(now) > 2000) {
+    } else if (lastGoodCadence.msecsTo(now) > cadenceTimeoutMs) {
         Cadence = 0;
     }
     emit cadenceChanged(Cadence.value());
