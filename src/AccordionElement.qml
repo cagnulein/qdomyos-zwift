@@ -5,6 +5,8 @@ ColumnLayout {
     id: rootElement
     property bool isOpen: false
     property string title: ""
+    // Modern look: icon before the title of a top-level section (a key of UiIcons.codes)
+    property string iconName: ""
     property alias color: accordionHeader.color
     property alias textColor: accordionText.color
     property alias textFont: accordionText.font.family
@@ -15,11 +17,54 @@ ColumnLayout {
     // Signal emitted when content becomes visible
     signal contentBecameVisible()
 
+    // How deep the section is: 1 - a top-level one, 2 - inside it, and so on. The modern look
+    // frames an open section as one block, a section inside another one (at any depth) as the second level
+    readonly property int depth: {
+        var d = 1
+        for (var p = parent; p; p = p.parent)
+            if (p.isOpen !== undefined && p.title !== undefined && p.accordionContent !== undefined)
+                d++
+        return d
+    }
+    // Inside another section: the modern look draws it as a smaller filled card
+    readonly property bool nested: depth > 1
+
     spacing: 0
     Layout.fillWidth: true
 
+    // Modern look: the header of the section, made only while the look is on - the classic look
+    // does not carry it hidden in every section of a page. The loader stands in the column for the
+    // header: the layout margins and the corners are the ones of the header
+    Loader {
+        id: sectionHeader
+        active: window.ui.modern
+        visible: active
+        Layout.fillWidth: true
+        Layout.leftMargin: item ? item.Layout.leftMargin : 0
+        Layout.rightMargin: item ? item.Layout.rightMargin : 0
+        Layout.topMargin: item ? item.Layout.topMargin : 0
+        readonly property real radius: item ? item.radius : 0
+        sourceComponent: UiSectionHeader {
+            title: rootElement.title
+            isOpen: rootElement.isOpen
+            nested: rootElement.nested
+            depth: rootElement.depth
+            iconName: rootElement.iconName
+            chevron: "expand_more"
+            onClicked: rootElement.isOpen = !rootElement.isOpen
+
+            // A short copy of the header at the top of the page while the open section scrolls
+            // under it
+            UiStickyHeader {
+                section: rootElement
+                header: sectionHeader
+            }
+        }
+    }
+
     Rectangle {
         id: accordionHeader
+        visible: !window.ui.modern
         color: "red"
         Layout.alignment: Qt.AlignTop
         Layout.fillWidth: true
@@ -27,10 +72,12 @@ ColumnLayout {
         Layout.preferredHeight: height
 
         Accessible.role: Accessible.Button         
-        Accessible.name: title 
-        // The state follows isOpen; the press action of a screen reader opens or closes the section
-        // like a tap on the header
-        Accessible.description: rootElement.isOpen ? "Expanded" : "Collapsed"
+        // The state follows isOpen and is part of the name: on Android Qt reads the description only
+        // when the name is empty (QTBUG-128494, fixed in Qt 6.10 by joining them with ", "), so
+        // TalkBack never said it. The words are the ones of the modern header, already translated
+        Accessible.name: title + ", " + (rootElement.isOpen ? qsTranslate("UiSectionHeader", "Expanded")
+                                                            : qsTranslate("UiSectionHeader", "Collapsed"))
+        // The press action of a screen reader opens or closes the section like a tap on the header
         Accessible.onPressAction: rootElement.isOpen = !rootElement.isOpen
 
         Rectangle {
@@ -77,7 +124,35 @@ ColumnLayout {
         active: rootElement.isOpen
         visible: false // Start invisible
         Layout.fillWidth: true
+        // Modern look: inside the block of the section and inside the frames of its settings
+        Layout.leftMargin: settingFrames.insetLeft
+        Layout.rightMargin: settingFrames.insetRight
+        Layout.topMargin: settingFrames.insetTop
+        Layout.bottomMargin: settingFrames.insetBottom
+        // Under the header: the block frame starts behind it
+        z: -1
         asynchronous: false
+
+        // Modern look: made the first time the look is on, and kept - back in the classic look it
+        // gives the settings their own margins again
+        Loader {
+            id: settingFrames
+            property bool used: false
+            active: window.ui.modern || used
+            onLoaded: used = true
+            z: -1
+            readonly property int insetLeft: item ? item.insetLeft : 0
+            readonly property int insetRight: item ? item.insetRight : 0
+            readonly property int insetTop: item ? item.insetTop : 0
+            readonly property int insetBottom: item ? item.insetBottom : 0
+            readonly property int framePadH: item ? item.framePadH : 0
+            sourceComponent: UiSettingFrames {
+                holder: contentLoader
+                content: contentLoader.item
+                header: sectionHeader
+                depth: rootElement.depth
+            }
+        }
 
         onLoaded: {
             if (item) {
