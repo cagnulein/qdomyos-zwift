@@ -38,9 +38,9 @@ namespace {
 constexpr int OPEN_ENDED_PREVIEW_SECONDS = 60;
 
 int rowDurationSecondsForPreview(const trainrow &row) {
-    const int explicitDuration = QTime(0, 0, 0).secsTo(row.duration);
-    if (explicitDuration > 0)
-        return explicitDuration;
+    const int duration = trainprogram::previewRowDurationSeconds(row);
+    if (duration > 0)
+        return duration;
     if (trainprogram::isBlockingTransitionRow(row))
         return OPEN_ENDED_PREVIEW_SECONDS;
     return 0;

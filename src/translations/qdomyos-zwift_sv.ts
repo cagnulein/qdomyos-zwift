@@ -39,6 +39,49 @@
     </message>
 </context>
 <context>
+    <name>ConsoleTypeHint</name>
+    <message>
+        <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
+        <translation>%1 rapporterar att det är en cykel eller crosstrainer, inte ett löpband. Vilken är det?</translation>
+    </message>
+    <message>
+        <source>%1 says it is a bike, not a treadmill.</source>
+        <translation>%1 rapporterar att det är en cykel, inte ett löpband.</translation>
+    </message>
+    <message>
+        <source>No data with Bike? Then try Toorx FTMS Bike.</source>
+        <translation>Inga data med Cykel? Prova då Toorx FTMS-cykel.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike, then Toorx FTMS Bike.</source>
+        <translation>Prova JLL IC400 Bike, sedan Toorx FTMS-cykel.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike.</source>
+        <translation>Prova JLL IC400 Bike.</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Cykel</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Crosstrainer</translation>
+    </message>
+    <message>
+        <source>Open settings</source>
+        <translation>Öppna inställningar</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>Inte nu</translation>
+    </message>
+    <message>
+        <source>Don&apos;t ask again</source>
+        <translation>Fråga inte igen</translation>
+    </message>
+</context>
+<context>
     <name>Credits</name>
     <message>
         <source>Credits</source>
@@ -4249,6 +4292,11 @@ Det kan ta en stund vid första starten.</translation>
         <translation>%1 W</translation>
     </message>
     <message>
+        <source>Res. %1</source>
+        <extracomment>Button of a preset tile: sets the resistance to %1 (the default label of the tile; &quot;Res.&quot; is short for resistance)</extracomment>
+        <translation>Motst. %1</translation>
+    </message>
+    <message>
         <source>%1 bpm</source>
         <extracomment>Android notification: heart rate, %1 is the number</extracomment>
         <translation>%1 bpm</translation>
@@ -7769,6 +7817,14 @@ Ange den nedan:</translation>
         <translation>Endast Android: höjden på det flytande fönstret i dp (täthetsoberoende pixlar). Standard: 210.</translation>
     </message>
     <message>
+        <source>Android Live Update Metric (treadmill):</source>
+        <translation>Live Update-mätvärde för löpband (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 och senare: på ett löpband visar chippet i statusfältet detta mätvärde i stället för ”Live Update-mätvärde (Android)”. Standard är vägmätare.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation>Strava-tagg för löpband</translation>
     </message>
@@ -8513,8 +8569,20 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Simulerad enhet</translation>
     </message>
     <message>
+        <source>Fake Device (Bike)</source>
+        <translation>Simulerad enhet (cykel)</translation>
+    </message>
+    <message>
         <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>Simulerar att QZ är anslutet till en cykel. När det här är på beräknar QZ kcal utifrån pulsen. Exempel på när inställningen är användbar: ○ För att spara data från Peloton-klasser utan ansluten utrustning (t.ex. styrketräning eller yoga). ○ För att ordna panelerna på huvudskärmen i QZ utan att ansluta utrustningen. ○ För att använda QZ-appen för Apple Watch utan att ansluta utrustningen.</translation>
+    </message>
+    <message>
+        <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>För att cykla slår du på panelen Måleffekt under Panelalternativ och trycker på + på panelen Måleffekt (W) på huvudskärmen.</translation>
+    </message>
+    <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>Om passet är pausat eller stoppat trycker du först på Starta.</translation>
     </message>
     <message>
         <source>Fake Treadmill</source>
@@ -8523,6 +8591,10 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a treadmill.</source>
         <translation>Samma som Simulerad enhet, men simulerar ett löpband i stället för en cykel.</translation>
+    </message>
+    <message>
+        <source>To move, press + on the Speed tile on the main screen.</source>
+        <translation>För att komma igång trycker du på + på panelen Hastighet på huvudskärmen.</translation>
     </message>
     <message>
         <source>Use Apple Watch Cadence for Fake Treadmill Speed</source>
@@ -8541,12 +8613,20 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Samma som Simulerad enhet, men simulerar en crosstrainer i stället för en cykel.</translation>
     </message>
     <message>
+        <source>It does not move by itself.</source>
+        <translation>Den rör sig inte av sig själv.</translation>
+    </message>
+    <message>
         <source>Fake Rower</source>
         <translation>Simulerad roddmaskin</translation>
     </message>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a rower.</source>
         <translation>Samma som Simulerad enhet, men simulerar en roddmaskin i stället för en cykel.</translation>
+    </message>
+    <message>
+        <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>För att ro slår du på panelen Måleffekt under Panelalternativ och trycker på + på panelen Måleffekt (W) på huvudskärmen.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>

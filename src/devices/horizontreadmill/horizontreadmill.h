@@ -126,6 +126,7 @@ class horizontreadmill : public treadmill {
     // Permit exactly one speed-based recording start, after seeing the belt at rest.
     bool runBtInitialStartPending = true;
     bool runBtSeenZeroSpeed = false;
+    bool vision_treadmill = false;
     bool tunturi_t60_treadmill = false;
     bool trx3500_treadmill = false;
     bool sole_f85_treadmill = false;
@@ -139,11 +140,17 @@ class horizontreadmill : public treadmill {
     bool ICONCEPT_FTMS_treadmill = false;
     bool iconcept_ftms_treadmill_inclination_table = false;
     bool DOMYOS = false;
+    bool domyos_tc_treadmill = false;
+    // Tracks the attempted FTMS control/start preamble, not an acknowledged grant.
+    bool domyos_tc_ftms_control_requested = false;
+    bool domyosTcNeedsFtmsPreamble();
+    friend class DomyosTcFtmsControlTestAccess;
     bool domyos_treadmill_ts100 = false;
     bool SW_TREADMILL = false;
     bool SW3925EAI_TREADMILL = false;
     bool BOWFLEX_T9 = false;
     bool YPOO_MINI_PRO = false;
+    bool RENPHO_RQ004 = false;
     bool MX_TM = false;
     bool FIT = false;
     bool FIT_TM = false;

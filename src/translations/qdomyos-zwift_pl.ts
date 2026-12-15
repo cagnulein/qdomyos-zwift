@@ -39,6 +39,49 @@
     </message>
 </context>
 <context>
+    <name>ConsoleTypeHint</name>
+    <message>
+        <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
+        <translation>%1 zgłasza, że to rower lub orbitrek, a nie bieżnia. Co to jest?</translation>
+    </message>
+    <message>
+        <source>%1 says it is a bike, not a treadmill.</source>
+        <translation>%1 zgłasza, że to rower, a nie bieżnia.</translation>
+    </message>
+    <message>
+        <source>No data with Bike? Then try Toorx FTMS Bike.</source>
+        <translation>Brak danych z opcją Rower? Spróbuj wtedy Rower Toorx FTMS.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike, then Toorx FTMS Bike.</source>
+        <translation>Spróbuj JLL IC400 Bike, potem Rower Toorx FTMS.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike.</source>
+        <translation>Spróbuj JLL IC400 Bike.</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Rower</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Orbitrek</translation>
+    </message>
+    <message>
+        <source>Open settings</source>
+        <translation>Otwórz ustawienia</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>Nie teraz</translation>
+    </message>
+    <message>
+        <source>Don&apos;t ask again</source>
+        <translation>Nie pytaj ponownie</translation>
+    </message>
+</context>
+<context>
     <name>Credits</name>
     <message>
         <source>Credits</source>
@@ -4265,6 +4308,11 @@ Przy pierwszym uruchomieniu może to chwilę potrwać.</translation>
         <translation>%1 W</translation>
     </message>
     <message>
+        <source>Res. %1</source>
+        <extracomment>Button of a preset tile: sets the resistance to %1 (the default label of the tile; &quot;Res.&quot; is short for resistance)</extracomment>
+        <translation>Opór %1</translation>
+    </message>
+    <message>
         <source>%1 bpm</source>
         <extracomment>Android notification: heart rate, %1 is the number</extracomment>
         <translation>%1 bpm</translation>
@@ -7817,6 +7865,14 @@ Wprowadź go poniżej:</translation>
         <translation>Tylko Android: wysokość okna pływającego w dp (piksele niezależne od gęstości). Domyślnie: 210.</translation>
     </message>
     <message>
+        <source>Android Live Update Metric (treadmill):</source>
+        <translation>Wskaźnik Live Update dla bieżni (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 i nowsze: na bieżni chip na pasku stanu pokazuje ten wskaźnik zamiast „Wskaźnik Live Update (Android)”. Domyślnie przebieg.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation>Tag bieżni Strava</translation>
     </message>
@@ -8561,8 +8617,20 @@ Domyślnie: A = -0.96, B = 1.33</translation>
         <translation>Symulowane urządzenie</translation>
     </message>
     <message>
+        <source>Fake Device (Bike)</source>
+        <translation>Symulowane urządzenie (rower)</translation>
+    </message>
+    <message>
         <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>Symuluje połączenie QZ z rowerem. Po włączeniu QZ oblicza KCal na podstawie tętna. Przykłady użycia: ○ rejestrowanie danych z zajęć Peloton bez podłączonego sprzętu (np. treningu siłowego lub jogi); ○ rozmieszczanie kafelków na pulpicie QZ bez łączenia ze sprzętem; ○ korzystanie z aplikacji QZ na Apple Watch bez łączenia ze sprzętem.</translation>
+    </message>
+    <message>
+        <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>Aby jechać, włącz kafelek „Docelowa moc” w Opcjach kafelków i naciśnij + na kafelku „Doc. moc (W)” na ekranie głównym.</translation>
+    </message>
+    <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>Jeśli trening jest wstrzymany lub zatrzymany, najpierw naciśnij „Start”.</translation>
     </message>
     <message>
         <source>Fake Treadmill</source>
@@ -8571,6 +8639,10 @@ Domyślnie: A = -0.96, B = 1.33</translation>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a treadmill.</source>
         <translation>Działa tak samo jak „Symulowane urządzenie”, ale zamiast roweru symuluje bieżnię.</translation>
+    </message>
+    <message>
+        <source>To move, press + on the Speed tile on the main screen.</source>
+        <translation>Aby ruszyć, naciśnij + na kafelku „Prędkość” na ekranie głównym.</translation>
     </message>
     <message>
         <source>Use Apple Watch Cadence for Fake Treadmill Speed</source>
@@ -8589,12 +8661,20 @@ Domyślnie: A = -0.96, B = 1.33</translation>
         <translation>Działa tak samo jak „Symulowane urządzenie”, ale zamiast roweru symuluje orbitrek.</translation>
     </message>
     <message>
+        <source>It does not move by itself.</source>
+        <translation>Samo się nie porusza.</translation>
+    </message>
+    <message>
         <source>Fake Rower</source>
         <translation>Symulowany ergometr wioślarski</translation>
     </message>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a rower.</source>
         <translation>Działa tak samo jak „Symulowane urządzenie”, ale zamiast roweru symuluje ergometr wioślarski.</translation>
+    </message>
+    <message>
+        <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>Aby wiosłować, włącz kafelek „Docelowa moc” w Opcjach kafelków i naciśnij + na kafelku „Doc. moc (W)” na ekranie głównym.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>

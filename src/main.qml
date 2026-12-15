@@ -217,6 +217,25 @@ ApplicationWindow {
     signal strava_upload_file_prepare();
 
     property bool lockTiles: false
+    // The modal QML popups open now. On Android a WebView is a native view drawn over
+    // everything QML draws (QTBUG-58365): a popup opened while a page with one is shown (the
+    // Strava question after Stop, under the charts) stayed under it, and its dimming blocked the
+    // header. The web views move off the screen meanwhile (nativeViewOffset). Android only: the
+    // defect is seen there, on iOS the Strava question was reported to work
+    property var popupsOverNativeViews: []
+    readonly property real nativeViewOffset: Qt.platform.os === "android" && popupsOverNativeViews.length > 0
+                                             ? Screen.width + Screen.height : 0
+    // From aboutToShow (before the enter transition) to aboutToHide, and on destruction: a popup
+    // destroyed while open would keep the web views away
+    function popupOverNativeViewsShown(popup) {
+        // movesNativeViews: false - a notice (UiNotice); plain Popups have no such property
+        if (popup.modal && popup.movesNativeViews !== false && popupsOverNativeViews.indexOf(popup) === -1)
+            popupsOverNativeViews = popupsOverNativeViews.concat([popup])
+    }
+    function popupOverNativeViewsHidden(popup) {
+        if (popupsOverNativeViews.indexOf(popup) !== -1)
+            popupsOverNativeViews = popupsOverNativeViews.filter(function(p) { return p !== popup })
+    }
     // The support button "?" (SupportHelpButton) is in the bottom right corner of the home page
     readonly property bool supportHelpShown: supportHelpButton.shown
     property bool settings_restart_to_apply: false
@@ -1555,6 +1574,9 @@ ApplicationWindow {
         y: Math.round((parent.height - height) / 2)
         // Modern look: the card below (echelonEnableDialog)
         visible: rootItem.echelonEnablePromptRequested && !window.ui.modern
+        onAboutToShow: window.popupOverNativeViewsShown(this)
+        onAboutToHide: window.popupOverNativeViewsHidden(this)
+        Component.onDestruction: window.popupOverNativeViewsHidden(this)
 
         background: Rectangle {
             radius: 8
@@ -1628,6 +1650,9 @@ ApplicationWindow {
         x: Math.round((parent.width - width) / 2)
         y: Math.round((parent.height - height) / 2)
         visible: rootItem.androidNotificationPromptRequested && !window.ui.modern
+        onAboutToShow: window.popupOverNativeViewsShown(this)
+        onAboutToHide: window.popupOverNativeViewsHidden(this)
+        Component.onDestruction: window.popupOverNativeViewsHidden(this)
 
         background: Rectangle {
             radius: 8
@@ -2336,6 +2361,18 @@ ApplicationWindow {
         }
     }
 
+    // The settings opened at one setting, by its key (settings-catalog.json), as a search result opens it
+    // (the settings page already on top: only the jump, not a second page)
+    function openSetting(key) {
+        if (!(stackView.currentItem && stackView.currentItem.openSetting)) {
+            toolButtonLoadSettings.visible = true;
+            toolButtonSaveSettings.visible = true;
+            stackView.push("settings.qml")
+        }
+        if (stackView.currentItem && stackView.currentItem.openSetting)
+            stackView.currentItem.openSetting(key)
+    }
+
     // Drawer entries, shared by the classic and the modern drawer
     function drawerAction(key) {
         switch (key) {
@@ -2496,6 +2533,11 @@ ApplicationWindow {
         leftPadding: getLeftPadding()
         rightPadding: window.ui.modern ? 0 : getRightPadding()
         Accessible.ignored: !drawer.opened
+
+        readonly property string buildDetails: qzBuildUtc.length
+            ? (qzBuildCommit.length ? qsTr("Build %1 · %2 UTC").arg(qzBuildCommit).arg(qzBuildUtc)
+                                    : qsTr("Build %1 UTC").arg(qzBuildUtc))
+            : qzBuildCommit
 
         // Classic look: the background of the style, untouched. Modern look: it is hidden (with
         // it its shadow) and the sheet below takes its place
@@ -2667,6 +2709,17 @@ ApplicationWindow {
                     id: drawerVersion
                     text: "version 2.22.0"
                     width: parent.width
+                }
+
+                Label {
+                    visible: text.length > 0
+                    width: parent.width
+                    leftPadding: drawerVersion.leftPadding
+                    rightPadding: drawerVersion.rightPadding
+                    text: drawer.buildDetails
+                    textFormat: Text.PlainText
+                    wrapMode: Text.Wrap
+                    font.pixelSize: window.ui.fontPx(11)
                 }
 
                 ItemDelegate {
@@ -2979,6 +3032,19 @@ ApplicationWindow {
                     font.pixelSize: window.ui.fontCaption
                     color: window.ui.textMuted
                 }
+
+                Label {
+                    visible: text.length > 0
+                    width: parent.width
+                    leftPadding: 28
+                    rightPadding: 16
+                    topPadding: 3
+                    text: drawer.buildDetails
+                    textFormat: Text.PlainText
+                    wrapMode: Text.Wrap
+                    font.pixelSize: window.ui.fontPx(11)
+                    color: window.ui.textMuted
+                }
             }
         }
     }
@@ -3127,7 +3193,8 @@ ApplicationWindow {
     // take the drawing order, QTBUG-137823, qtdeclarative 292896c799). Declared before the pages, a
     // touch on the bar reached the tile or the support button under it. Anything else with buttons drawn
     // over the pages and not in a Popup goes here too (the toasts and the lap prompt above have none).
-    HeartRateSuggestion {}
+    HeartRateSuggestion { id: heartRateSuggestion }
+    ConsoleTypeHint { above: heartRateSuggestion }
 }
 
 /*##^##

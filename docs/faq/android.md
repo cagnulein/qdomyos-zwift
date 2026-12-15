@@ -93,6 +93,8 @@ Save your workout and return to QZ's main dashboard, then press **Android Back t
 
 A user explicitly confirmed that this procedure prevented QZ from waking up and reconnecting to the treadmill. Swiping Home or removing QZ from Recents is not necessarily equivalent to exiting its background service.
 
+If you do not need QZ to remain active in the background, you can also turn off **Android Notification** under Experimental Settings. In current builds, the switch immediately stops the QZ foreground service rather than simply hiding its notification. Keep it enabled if you need reliable background or screen-locked operation: disabling it can allow Android to interrupt QZ's connection. Stopping an individual workout does not automatically disable this service.
+
 ## Which Android APK should I use on a phone connected to Bluetooth fitness equipment?
 
 Use the standard Android app. If testing a nightly release, choose **`android-debug.apk`**, rather than a console-specific package.
