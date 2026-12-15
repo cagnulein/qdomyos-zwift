@@ -232,3 +232,24 @@ TEST(BkoolCadence, SmartPro2SimulationCommandMatchesRouvyCapture) {
     EXPECT_EQ(smartPro2UserConfiguration(89.97, 7.5).toHex(), QByteArray("372523ff67094200"));
     EXPECT_EQ(smartPro2UserConfiguration(75.0, 7.5).toHex(), QByteArray("374c1dff67094200"));
 }
+
+TEST(BkoolCadence, InitializationPacketSequenceKeepsLegacyModelsUnchanged) {
+    const auto legacy = initializationPackets(false, false, 75.0, 7.5);
+    const auto fitness = initializationPackets(false, true, 75.0, 7.5);
+    const auto pro2 = initializationPackets(true, false, 89.97, 7.5);
+    const QList<QByteArray> expectedLegacy = {
+        QByteArray::fromHex("3025ffffffffff00"), QByteArray::fromHex("3225ffffff1e7f00"),
+        QByteArray::fromHex("3325ffffff204e00"), QByteArray::fromHex("374c1dff800c4621"),
+        QByteArray::fromHex("37ee16ff800c4621")};
+    const QList<QByteArray> expectedFitness = {
+        QByteArray::fromHex("3025ffffffffff00"), QByteArray::fromHex("3225ffffff1e7f00"),
+        QByteArray::fromHex("3325ffffff204e00"), QByteArray::fromHex("374c1dff800c4621"),
+        QByteArray::fromHex("37c819ffe00a4621"), QByteArray::fromHex("37c819ffe00a4621"),
+        QByteArray::fromHex("3225ffffff257f00")};
+    const QList<QByteArray> expectedPro2 = {
+        QByteArray::fromHex("3025ffffffff0000"), QByteArray::fromHex("372523ff67094200"),
+        QByteArray::fromHex("3325ffffff204e50"), QByteArray::fromHex("3225ffffff297f64")};
+    EXPECT_TRUE(legacy == expectedLegacy);
+    EXPECT_TRUE(fitness == expectedFitness);
+    EXPECT_TRUE(pro2 == expectedPro2);
+}
