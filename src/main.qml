@@ -2160,9 +2160,28 @@ ApplicationWindow {
             }
         }
 
+        // The font of the title, as the Label it was had it. A Label keeps only the fields set in the font
+        // given to it and takes the rest from the Label font of the style (qquicklabel.cpp,
+        // inheritFont); a Text takes the whole font, and the classic title took the button font of the
+        // Material bar - "QZ FITNESS" in capitals. Never shown
+        Label {
+            id: toolbarTitleFont
+            visible: false
+            Accessible.ignored: true
+            // Modern look only: the classic title keeps the font of the bar, as it inherited it. A
+            // plain binding to the bar font: not Binding (its restored value was the size at
+            // start-up, the scaled one after a text size), not Qt.font({}) (a default font with a
+            // size of its own, not an inherited one). Modern: its own font in mixed case - built
+            // from the bar font, the title came out in capitals on iOS
+            font: window.ui.modern ? Qt.font({ family: headerToolbar.font.family, pixelSize: window.ui.fontTitleSmall,
+                                               weight: Font.DemiBold, capitalization: Font.MixedCase,
+                                               hintingPreference: headerToolbar.font.hintingPreference })
+                                   : headerToolbar.font
+        }
+
         // Text, not Label: in Qt 5.15 a Label sets the role StaticText over Accessible.role once
         // accessibility is on (qquicklabel.cpp, QTBUG-110114, fixed in Qt 6.5.1), so VoiceOver never said
-        // "Heading". Font and colour are set below, so it looks the same as the Label did
+        // "Heading". The font is the one of a Label (toolbarTitleFont above), so it looks the same as before
         Text {
             id: toolbarTitle
             // Modern look, home page: more buttons on the right than on the left, and the title centred
@@ -2194,15 +2213,7 @@ ApplicationWindow {
             Accessible.name: stackView.currentItem && stackView.currentItem.title ? stackView.currentItem.title : ""
             Accessible.focusable: !!(stackView.currentItem && stackView.currentItem.title) && !drawer.opened
             Accessible.ignored: !(stackView.currentItem && stackView.currentItem.title) || drawer.opened
-            // Modern look only: the classic title keeps the font of the bar, as it inherited it. A
-            // plain binding to the bar font: not Binding (its restored value was the size at
-            // start-up, the scaled one after a text size), not Qt.font({}) (a default font with a
-            // size of its own, not an inherited one). Modern: its own font in mixed case - built
-            // from the bar font, the title came out in capitals on iOS
-            font: window.ui.modern ? Qt.font({ family: headerToolbar.font.family, pixelSize: window.ui.fontTitleSmall,
-                                               weight: Font.DemiBold, capitalization: Font.MixedCase,
-                                               hintingPreference: headerToolbar.font.hintingPreference })
-                                   : headerToolbar.font
+            font: toolbarTitleFont.font
             color: window.ui.ink(Material.foreground)
             anchors.verticalCenter: parent.verticalCenter
             anchors.horizontalCenter: parent.horizontalCenter
