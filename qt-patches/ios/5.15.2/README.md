@@ -82,6 +82,17 @@ The VoiceOver fixes (`qtbase-<hash>-…` is a Qt commit backported to 5.15.2,
   checkable element gets it, not only the check box, radio button and switch
   roles (Qt 5.15 has no switch role): a
   `SwitchDelegate` of Qt Quick Controls 2 has the list item role.
+- `6d0c380ac1` (QTBUG-139275): when the name or description of the element
+  VoiceOver is on changes, that element posts LayoutChanged, so VoiceOver reads
+  its new name (the value of a tile's + or - button after a double tap). Qt 6
+  tracks the focused element itself; here it is asked from UIKit with
+  `UIAccessibilityFocusedElement`. Unlike Qt, a change is read only after the
+  user acted on that element (activated it, or touched the screen while
+  VoiceOver is on it), once, within 3 seconds: a name that changes on its own,
+  such as the value in the name of a + or - button during a workout, which
+  changes every second, is not read while VoiceOver stays on it. Changes
+  within half a second are read as one; text, text fields and checkable
+  elements are left out (the patch above reads a toggle).
 
 Build the plugin with `tools/build_qios_uiscene.sh`. Set `BUILD_CONFIG=debug`
 to create the debug variant. The script defaults to the local Qt 5.15.2 iOS
