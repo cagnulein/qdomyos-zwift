@@ -90,6 +90,7 @@ SOURCES += \
         Devices/TestTargetPowerRelease.cpp \
         Devices/TestHeartZoneCounters.cpp \
         Devices/TestPausePower.cpp \
+        Devices/TestPelotonV1Cadence.cpp \
         Devices/TestRowerWorkoutCounters.cpp \
         VirtualRowerCadenceTest.cpp \
         main.cpp
