@@ -126,6 +126,10 @@ void bkoolbike::changePower(int32_t power) {
         power = 0;
     }
 
+    if (!initDone || !customServiceReady()) {
+        requestPower = power;
+        return;
+    }
     forcePower(power);
 }
 
@@ -171,7 +175,9 @@ void bkoolbike::forceInclination(double inclination) {
 }
 
 void bkoolbike::update() {
-    if (!m_control) return;
+    if (!m_control) {
+        return;
+    }
     if (m_control->state() == QLowEnergyController::UnconnectedState) {
         emit disconnected();
         return;
@@ -186,44 +192,17 @@ void bkoolbike::update() {
         if (tacx_neo2_peloton)
             requestInclination = 0;
 
-        if (bkool_smart_pro_2) {
-            uint8_t reset[] = {0x30, 0x25, 0xff, 0xff, 0xff, 0xff, 0x00, 0x00};
-            writeCharacteristic(reset, sizeof(reset), QStringLiteral("Smart Pro 2 reset"), false, false);
-            const double weight = settings.value(QZSettings::weight, QZSettings::default_weight).toDouble();
-            const double bikeWeight = settings.value(QZSettings::bike_weight, QZSettings::default_bike_weight).toDouble();
-            QByteArray config = BkoolCadence::smartPro2UserConfiguration(weight, bikeWeight > 0 ? bikeWeight : 7.5);
-            writeCharacteristic(reinterpret_cast<uint8_t *>(config.data()), config.size(), QStringLiteral("Smart Pro 2 user configuration"), false, false);
-            uint8_t wind[] = {0x32, 0x25, 0xff, 0xff, 0xff, 0x29, 0x7f, 0x64};
-            writeCharacteristic(wind, sizeof(wind), QStringLiteral("Smart Pro 2 wind"), false, false);
-            QByteArray grade = BkoolCadence::gradeCommand(0.0, true);
-            writeCharacteristic(reinterpret_cast<uint8_t *>(grade.data()), grade.size(), QStringLiteral("Smart Pro 2 neutral grade"), false, false);
-        } else {
-        uint8_t init1[] = {0x30, 0x25, 0xff, 0xff, 0xff, 0xff, 0xff, 0x00};
-        uint8_t init2[] = {0x32, 0x25, 0xff, 0xff, 0xff, 0x1e, 0x7f, 0x00};
-        uint8_t init3[] = {0x33, 0x25, 0xff, 0xff, 0xff, 0x20, 0x4e, 0x00};
-        writeCharacteristic(init1, sizeof(init1), QStringLiteral("init1"), false, false);
-        writeCharacteristic(init2, sizeof(init2), QStringLiteral("init2"), false, false);
-        writeCharacteristic(init3, sizeof(init3), QStringLiteral("init3"), false, false);
-
-        if (bkool_fitness_bike) {
-            // BKOOLFITNESSBIKE specific init packets
-            uint8_t init4[] = {0x37, 0x4c, 0x1d, 0xff, 0x80, 0x0c, 0x46, 0x21};
-            uint8_t init5[] = {0x37, 0xc8, 0x19, 0xff, 0xe0, 0x0a, 0x46, 0x21};
-            uint8_t init6[] = {0x37, 0xc8, 0x19, 0xff, 0xe0, 0x0a, 0x46, 0x21};
-            uint8_t init7[] = {0x32, 0x25, 0xff, 0xff, 0xff, 0x25, 0x7f, 0x00};
-            writeCharacteristic(init4, sizeof(init4), QStringLiteral("init4"), false, true);
-            writeCharacteristic(init5, sizeof(init5), QStringLiteral("init5"), false, true);
-            writeCharacteristic(init6, sizeof(init6), QStringLiteral("init6"), false, true);
-            writeCharacteristic(init7, sizeof(init7), QStringLiteral("init7"), false, false);
-        } else {
-            // BKOOLSMARTPRO init packets
-            uint8_t init4[] = {0x37, 0x4c, 0x1d, 0xff, 0x80, 0x0c, 0x46, 0x21};
-            uint8_t init5[] = {0x37, 0xee, 0x16, 0xff, 0x80, 0x0c, 0x46, 0x21};
-            writeCharacteristic(init4, sizeof(init4), QStringLiteral("init4"), false, true);
-            writeCharacteristic(init5, sizeof(init5), QStringLiteral("init5"), false, true);
+        const double weight = settings.value(QZSettings::weight, QZSettings::default_weight).toDouble();
+        const double bikeWeight = settings.value(QZSettings::bike_weight, QZSettings::default_bike_weight).toDouble();
+        const auto packets = BkoolCadence::initializationPackets(
+            bkool_smart_pro_2, bkool_fitness_bike, weight, bikeWeight > 0 ? bikeWeight : 7.5);
+        int packetIndex = 0;
+        for (auto packet : packets) {
+            const bool waitForResponse = !bkool_smart_pro_2 && packet.at(0) == 0x37;
+            writeCharacteristic(reinterpret_cast<uint8_t *>(packet.data()), packet.size(),
+                                QStringLiteral("init") + QString::number(++packetIndex), false, waitForResponse);
         }
 
-        } // legacy initialization
     } else if (bluetoothDevice.isValid() && customServiceReady() && initDone) {
         update_metrics(false, watts());
         if (writeInProgress || !writeQueue.isEmpty())
@@ -645,7 +624,9 @@ void bkoolbike::characteristicChanged(const QLowEnergyCharacteristic &characteri
 }
 
 void bkoolbike::stateChanged(QLowEnergyService::ServiceState state) {
-    if (!m_control || m_control->state() != QLowEnergyController::DiscoveredState) return;
+    if (!m_control || m_control->state() != QLowEnergyController::DiscoveredState) {
+        return;
+    }
     QMetaEnum metaEnum = QMetaEnum::fromType<QLowEnergyService::ServiceState>();
     emit debug(QStringLiteral("BTLE stateChanged ") + QString::fromLocal8Bit(metaEnum.valueToKey(state)));
 
