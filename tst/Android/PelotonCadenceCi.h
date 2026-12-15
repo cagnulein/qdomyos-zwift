@@ -126,9 +126,11 @@ inline int run() {
     QEventLoop loop;
     QTimer::singleShot(1000, &loop, &QEventLoop::quit);
     loop.exec();
-    if (device.currentCadence().value() != 80 || device.currentCrankRevolutions() <= before ||
+    const auto timerRevs = device.currentCrankRevolutions() - before;
+    report(QStringLiteral("TIMER_RESULT rpm=80 elapsed_ms=1000 rev_delta=%1").arg(timerRevs));
+    if (device.currentCadence().value() != 80 || timerRevs < 1 || timerRevs > 2 ||
         !packetMatches(device, notifier))
-        return fail(QStringLiteral("real Qt timer / 0x2A63"));
+        return fail(QStringLiteral("real Qt timer / crank revolutions must track elapsed time"));
     report(QStringLiteral("TIMER_OK"));
     report(QStringLiteral("PASS sha=" QZ_PELOTON_REPLAY_SHA));
     return 0;
