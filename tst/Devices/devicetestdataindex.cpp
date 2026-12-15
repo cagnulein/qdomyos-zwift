@@ -1825,6 +1825,12 @@ void DeviceTestDataIndex::Initialize() {
         ->acceptDeviceName(yesoulbike::bluetoothName, DeviceNameComparison::StartsWith)
         ->acceptDeviceName("YS_G1M_", DeviceNameComparison::StartsWithIgnoreCase);
 
+    // Kettler UNIX 10 EXT (standard telemetry, non-FTMS)
+    RegisterNewDeviceTestData(DeviceIndex::CscElliptical)
+        ->expectDevice<cscelliptical>()
+        ->acceptDeviceName("UNIX 10 EXT", DeviceNameComparison::IgnoreCase)
+        ->rejectDeviceName("UNIX 10 EXT OTHER", DeviceNameComparison::IgnoreCase);
+
     // Ypoo Elliptical
     RegisterNewDeviceTestData(DeviceIndex::YpooElliptical)
         ->acceptDeviceNames({"SCH_490", "SCH_490U", "QMSE"}, DeviceNameComparison::IgnoreCase)
