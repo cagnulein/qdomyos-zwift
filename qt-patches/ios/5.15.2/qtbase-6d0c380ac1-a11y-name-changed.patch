@@ -1,0 +1,161 @@
+diff --git a/src/plugins/platforms/ios/qiosplatformaccessibility.h b/src/plugins/platforms/ios/qiosplatformaccessibility.h
+--- a/src/plugins/platforms/ios/qiosplatformaccessibility.h
++++ b/src/plugins/platforms/ios/qiosplatformaccessibility.h
+@@ -55,6 +55,11 @@ public:
+     virtual void notifyAccessibilityUpdate(QAccessibleEvent *event);
+ };
+ 
++// QZ: an action of the user on the element axid (QMacAccessibilityElement accessibilityActivate, and a
++// touch on the element VoiceOver is on - qiosplatformaccessibility.mm); a name change of that element is
++// read again once, right after the action
++void qt_ios_accessibilityUserAction(QAccessible::Id axid);
++
+ QT_END_NAMESPACE
+ 
+ #endif
+diff --git a/src/plugins/platforms/ios/qiosplatformaccessibility.mm b/src/plugins/platforms/ios/qiosplatformaccessibility.mm
+--- a/src/plugins/platforms/ios/qiosplatformaccessibility.mm
++++ b/src/plugins/platforms/ios/qiosplatformaccessibility.mm
+@@ -220,6 +220,102 @@ static void postDialogShown(QAccessible::Id dialogId, bool again)
+     });
+ }
+ 
++// 6d0c380ac1 of Qt 6 (QTBUG-139275): UIKit has no notification for a new label, so VoiceOver keeps what
++// it read; when the name or the description of the element VoiceOver is on changes, the layout change
++// with that element makes VoiceOver read it again. QZ narrows it to the result of an action of the user:
++// one read, of the element the action was on, within 3 s of it - a VoiceOver activation
++// (accessibilityActivate of QMacAccessibilityElement) or a touch while VoiceOver is on an element of the
++// app (a VoiceOver double tap that falls back to a touch, a finger). What changes by itself is not read
++// again: in QZ the values of a workout, every second, are in the names of the tiles and of their +/-
++// buttons ("Increase Speed, current value 8.0"); after an action on a button its first change within 3 s is
++// read, once.
++static QAccessible::Id lastActionId = 0;
++static NSTimeInterval lastActionTime = 0;
++
++// the uptime: a clock that the time of day set back does not move
++static NSTimeInterval uptime()
++{
++    return [[NSProcessInfo processInfo] systemUptime];
++}
++
++QT_BEGIN_NAMESPACE
++void qt_ios_accessibilityUserAction(QAccessible::Id axid)
++{
++    lastActionId = axid;
++    lastActionTime = uptime();
++}
++QT_END_NAMESPACE
++
++namespace {
++class UserActionFilter : public QObject
++{
++public:
++    using QObject::QObject;
++    bool eventFilter(QObject *, QEvent *event) override
++    {
++        // the press and the release: a control acts on the release (clicked), a long press can last 3 s
++        switch (event->type()) {
++        case QEvent::TouchBegin:
++        case QEvent::TouchEnd:
++        case QEvent::MouseButtonPress:
++        case QEvent::MouseButtonRelease: {
++            id focused = UIAccessibilityFocusedElement(UIAccessibilityNotificationVoiceOverIdentifier);
++            if ([focused isKindOfClass:[QT_MANGLE_NAMESPACE(QMacAccessibilityElement) class]])
++                QT_PREPEND_NAMESPACE(qt_ios_accessibilityUserAction)(
++                    [static_cast<QT_MANGLE_NAMESPACE(QMacAccessibilityElement) *>(focused) axid]);
++            break;
++        }
++        default:
++            break;
++        }
++        return false;
++    }
++};
++}
++
++// The filter goes on the application with the first name change while the platform accessibility is
++// active (it can be made before the application is complete); a touch before that is not seen
++static void installUserActionFilter()
++{
++    static bool installed = false;
++    if (!installed && qApp) {
++        installed = true;
++        qApp->installEventFilter(new UserActionFilter(qApp));
++    }
++}
++
++// Posted 0.5 s after the last change: a name and a description that change together are read once; then
++// the action is spent, the next tick of the value is not read. Everything is checked again then: the
++// element is still that of a live interface (a deleted interface can give its id to a new one) and the
++// one VoiceOver is on - only an element in the cache can be, so none is made for the check;
++// UIAccessibilityFocusedElement (iOS 9) stands for the focus observer of Qt 6. Not for StaticText (a
++// text that only shows), EditableText (a field: the keyboard says what is typed) and a checkable element
++// (qtbase-3e8d6bd24e-a11y-toggle.patch reads a switch after a toggle).
++static void postNameChanged(QAccessible::Id axid)
++{
++    static unsigned generation = 0;
++    const unsigned mine = ++generation;
++    const NSTimeInterval changed = uptime();
++    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 500 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{
++        if (mine != generation)
++            return;
++        QAccessibleInterface *iface = QAccessible::accessibleInterface(axid);
++        if (!iface || !iface->isValid())
++            return;
++        id element = QAccessibleCache::instance()->elementForId(axid);
++        if (!element || element != UIAccessibilityFocusedElement(UIAccessibilityNotificationVoiceOverIdentifier))
++            return;
++        const QAccessible::Role role = iface->role();
++        if (role == QAccessible::StaticText || role == QAccessible::EditableText || iface->state().checkable)
++            return;
++        // spent: the action this change came after; a later one keeps its mark for its own change (or the
++        // first change within 3 s)
++        if (lastActionId == axid && lastActionTime <= changed)
++            lastActionId = 0;
++        UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification, element);
++    });
++}
++
+ void QIOSPlatformAccessibility::notifyAccessibilityUpdate(QAccessibleEvent *event)
+ {
+     auto *accessibleInterface = event->accessibleInterface();
+@@ -286,6 +382,19 @@ void QIOSPlatformAccessibility::notifyAccessibilityUpdate(QAccessibleEvent *even
+             [element release];
+         invalidateCache(accessibleInterface);
+         return;
++    case QAccessible::NameChanged:
++    case QAccessible::DescriptionChanged:
++        installUserActionFilter();
++        // only for the element of the action, when VoiceOver is on it now: the changes of other elements
++        // (the tiles, every second) must not put off its post
++        if (lastActionId && uptime() - lastActionTime < 3.0
++                && QAccessible::uniqueId(accessibleInterface) == lastActionId) {
++            const QAccessible::Id axid = lastActionId;
++            id element = QAccessibleCache::instance()->elementForId(axid);
++            if (element && element == UIAccessibilityFocusedElement(UIAccessibilityNotificationVoiceOverIdentifier))
++                postNameChanged(axid);
++        }
++        return;
+     default:
+         return;
+     }
+diff --git a/src/plugins/platforms/ios/quiaccessibilityelement.mm b/src/plugins/platforms/ios/quiaccessibilityelement.mm
+--- a/src/plugins/platforms/ios/quiaccessibilityelement.mm
++++ b/src/plugins/platforms/ios/quiaccessibilityelement.mm
+@@ -43,6 +43,7 @@
+ 
+ #include "private/qaccessiblecache_p.h"
+ #include "private/qcore_mac_p.h"
++#include "qiosplatformaccessibility.h"
+ 
+ QT_NAMESPACE_ALIAS_OBJC_CLASS(QMacAccessibilityElement);
+ 
+@@ -238,6 +239,8 @@ QT_NAMESPACE_ALIAS_OBJC_CLASS(QMacAccessibilityElement);
+         return NO;
+     }
+ 
++    // QZ: before the action, which can change the name at once (qiosplatformaccessibility.h)
++    QT_PREPEND_NAMESPACE(qt_ios_accessibilityUserAction)(self.axid);
+     if (QAccessibleActionInterface *action = iface->actionInterface()) {
+         if (action->actionNames().contains(QAccessibleActionInterface::pressAction())) {
+             action->doAction(QAccessibleActionInterface::pressAction());
