@@ -1134,14 +1134,14 @@ void fitshowtreadmill::controllerStateChanged(QLowEnergyController::ControllerSt
 }
 
 bool fitshowtreadmill::autoPauseWhenSpeedIsZero() {
-    if (lastStart == 0 || QDateTime::currentMSecsSinceEpoch() > (lastStart + 10000))
+    if (rawSpeed.value() == 0 && (lastStart == 0 || QDateTime::currentMSecsSinceEpoch() > (lastStart + 10000)))
         return true;
     else
         return false;
 }
 
 bool fitshowtreadmill::autoStartWhenSpeedIsGreaterThenZero() {
-    if ((lastStop == 0 || QDateTime::currentMSecsSinceEpoch() > (lastStop + 25000)) && requestStop == -1)
+    if (rawSpeed.value() > 0 && (lastStop == 0 || QDateTime::currentMSecsSinceEpoch() > (lastStop + 25000)) && requestStop == -1)
         return true;
     else
         return false;
