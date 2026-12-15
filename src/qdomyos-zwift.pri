@@ -646,6 +646,7 @@ devices/kettlercoachrower/kettlercoachrower.h \
 devices/kettlerclassicbike/kettlerclassicprotocol.h \
 devices/kettlerrun7treadmill/kettlerrun7treadmill.h \
 devices/keepbike/keepbike.h \
+devices/keepbike/keepbikeprotocol.h \
 devices/kingsmithr1protreadmill/kingsmithr1protreadmill.h \
 devices/kingsmithr2treadmill/kingsmithr2treadmill.h \
 devices/m3ibike/m3ibike.h \

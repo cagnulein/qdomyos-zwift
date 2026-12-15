@@ -26,6 +26,7 @@
 #include <QObject>
 #include <QString>
 
+#include "keepbikeprotocol.h"
 #include "devices/bike.h"
 #include "virtualdevices/virtualbike.h"
 
@@ -48,10 +49,13 @@ class keepbike : public bike {
 
     static bool isNewProtocolFrame(const QByteArray &packet);
     static uint16_t newProtocolCrc(const QByteArray &packet);
-    static QByteArray buildNewProtocolFrame(uint16_t sequence, quint32 session, const QByteArray &payload);
+    static QByteArray buildNewProtocolFrame(uint16_t sequence, quint32 session, const QByteArray &payload,
+                                            bool c1Mini = false);
     static QByteArray buildNewProtocolResistancePayload(resistance_t resistance);
+    static QByteArray buildNewProtocolC1MiniResistancePayload(resistance_t resistance);
     static NewProtocolMetrics parseNewProtocolMetricsFrame(const QByteArray &packet);
     static resistance_t parseNewProtocolResistanceFrame(const QByteArray &packet);
+    static resistance_t parseNewProtocolResistanceFrame(const QByteArray &packet, bool c1Mini);
     static quint32 newProtocolSessionValue(const QByteArray &payload, quint16 frameIndex,
                                            quint16 &sessionCounter);
 
@@ -61,7 +65,7 @@ class keepbike : public bike {
     bool connected() override;
 
   private:
-    const resistance_t max_resistance = 36;
+    resistance_t max_resistance = 36;
     double bikeResistanceToPeloton(double resistance);
     double GetDistanceFromPacket(const QByteArray &packet);
     double GetSpeedFromPacket(const QByteArray &packet);
@@ -69,9 +73,12 @@ class keepbike : public bike {
     QTime GetElapsedFromPacket(const QByteArray &packet);
     void btinit();
     void btinitNewProtocol();
+    void btinitC1MiniNewProtocol();
+    void processC1MiniInitStep();
+    void restoreLastResistance();
     void writeCharacteristic(uint8_t *data, uint8_t data_len, const QString &info, bool disable_log = false,
                              bool wait_for_response = false);
-    void writeNewProtocolCommand(const QByteArray &payload, const QString &info, bool wait_for_response = true);
+    bool writeNewProtocolCommand(const QByteArray &payload, const QString &info, bool wait_for_response = true);
     void startDiscover();
     void forceResistance(resistance_t requestResistance);
     void sendPoll();
@@ -80,6 +87,8 @@ class keepbike : public bike {
     uint16_t watts() override;
 
     QTimer *refresh;
+    QTimer *newProtocolInitTimer = nullptr;
+    KeepBikeProtocol::Session protocolSession;
 
     QLowEnergyService *gattCommunicationChannelService = nullptr;
     QLowEnergyCharacteristic gattWriteCharacteristic;
@@ -88,10 +97,6 @@ class keepbike : public bike {
     int8_t bikeResistanceOffset = 4;
     double bikeResistanceGain = 1.0;
     uint8_t counterPoll = 1;
-    uint16_t newProtocolSequence = 0x00a0;
-    quint32 newProtocolSession = 0;
-    quint16 newProtocolSessionCounter = 0x077a;
-    quint16 newProtocolFrameIndex = 0;
     uint8_t sec1Update = 0;
     QByteArray lastPacket;
     QDateTime lastRefreshCharacteristicChanged = QDateTime::currentDateTime();
@@ -101,6 +106,7 @@ class keepbike : public bike {
     bool initDone = false;
     bool initRequest = false;
     bool newProtocol = false;
+    bool keepC1Mini = false;
 
     bool noWriteResistance = false;
     bool noHeartService = false;

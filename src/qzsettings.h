@@ -179,6 +179,12 @@ class QZSettings {
     static constexpr float default_bike_resistance_gain_f = 1.0;
 
     /**
+     *@brief 启用 Keep C1 Mini 的 18 档控制协议；默认关闭，保持原有 Keep Bike 行为不变。
+     */
+    static const QString keep_bike_c1_mini;
+    static constexpr bool default_keep_bike_c1_mini = false;
+
+    /**
      *@brief Used to specify of QZ is using Zwift in ERG (workout) Mode.
      * When supporting this, QZ should communicate the target resistance
      * (or automatically adjust the device's resistance if it has this capability) to match the target
