@@ -131,15 +131,59 @@ TEST(LifeFitnessSE3HDBikeTest, RecoveryReadSerializesLateNotificationAndRejectsW
     EXPECT_FALSE(exchange.beginRecoveryRead(true));
 }
 
+TEST(LifeFitnessSE3HDBikeTest, StartIdleStateArmsOneGracePeriodOnlyAfterAck) {
+    lifefitnessbike::LoginExchange exchange;
+    exchange.begin(QByteArray::fromHex("07"));
+    exchange.observe(QByteArray::fromHex("0400"));
+    EXPECT_FALSE(exchange.armEarlyRecovery());
+    exchange.acknowledge();
+    EXPECT_TRUE(exchange.armEarlyRecovery());
+    EXPECT_FALSE(exchange.armEarlyRecovery());
+    EXPECT_FALSE(exchange.complete());
+    exchange.observe(QByteArray::fromHex("07"));
+    EXPECT_TRUE(exchange.complete());
+    exchange.begin(QByteArray::fromHex("0401"));
+    exchange.acknowledge();
+    exchange.observe(QByteArray::fromHex("0400"));
+    EXPECT_FALSE(exchange.armEarlyRecovery());
+    exchange.observe(QByteArray::fromHex("0401"));
+    EXPECT_TRUE(exchange.complete());
+}
+
+TEST(LifeFitnessSE3HDBikeTest, StartIdleDoesNotInterruptReadOrCompletedExchange) {
+    lifefitnessbike::LoginExchange exchange;
+    exchange.begin(QByteArray::fromHex("07"));
+    exchange.acknowledge();
+    ASSERT_TRUE(exchange.beginRecoveryRead(true));
+    exchange.observe(QByteArray::fromHex("0400"));
+    EXPECT_FALSE(exchange.armEarlyRecovery());
+    exchange.finishRecoveryRead(QByteArray::fromHex("07"));
+    EXPECT_TRUE(exchange.complete());
+    EXPECT_FALSE(exchange.armEarlyRecovery());
+    exchange.begin(QByteArray::fromHex("07"));
+    exchange.observe(QByteArray::fromHex("07"));
+    exchange.observe(QByteArray::fromHex("0400"));
+    exchange.acknowledge();
+    EXPECT_TRUE(exchange.complete());
+    EXPECT_FALSE(exchange.armEarlyRecovery());
+}
+
 TEST(LifeFitnessSE3HDBikeTest, LoginAttemptsAreBoundedAndResetAfterSuccess) {
     lifefitnessbike::LoginAttempts attempts;
+    EXPECT_EQ(attempts.startDelayMs(), 500);
     EXPECT_TRUE(attempts.begin());
+    EXPECT_EQ(attempts.startDelayMs(), 1500);
+    EXPECT_EQ(attempts.reconnectDelayMs(), 1000);
     EXPECT_TRUE(attempts.begin());
+    EXPECT_EQ(attempts.startDelayMs(), 3000);
     EXPECT_TRUE(attempts.begin());
+    EXPECT_EQ(attempts.reconnectDelayMs(), 10000);
     EXPECT_FALSE(attempts.canStart());
     EXPECT_FALSE(attempts.begin());
     EXPECT_EQ(attempts.count, 3);
     attempts.reset();
+    EXPECT_EQ(attempts.startDelayMs(), 500);
+    EXPECT_EQ(attempts.reconnectDelayMs(), 1000);
     EXPECT_TRUE(attempts.begin());
     EXPECT_EQ(attempts.count, 1);
 }

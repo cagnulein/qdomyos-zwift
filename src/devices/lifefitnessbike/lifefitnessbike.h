@@ -25,12 +25,26 @@ class lifefitnessbike : public bike {
     struct LoginExchange {
         QByteArray expected;
         bool acknowledged = false, notified = false, readAttempted = false, readPending = false;
+        bool startIdleSeen = false, earlyRecoveryArmed = false;
         void begin(const QByteArray &state) {
             expected = state;
             acknowledged = notified = readAttempted = readPending = false;
+            startIdleSeen = earlyRecoveryArmed = false;
         }
         void acknowledge() { acknowledged = true; }
-        void observe(const QByteArray &state) { if (state == expected) notified = true; }
+        void observe(const QByteArray &state) {
+            if (state == expected) notified = true;
+            if (expected == QByteArray::fromHex("07") && state == QByteArray::fromHex("0400"))
+                startIdleSeen = true;
+        }
+        // 04 00 is not a proven rejection; allow a brief grace period for 07.
+        // Never shorten the deadline while an ATT write/read is outstanding.
+        bool armEarlyRecovery() {
+            if (!startIdleSeen || !acknowledged || notified || readPending || earlyRecoveryArmed)
+                return false;
+            earlyRecoveryArmed = true;
+            return true;
+        }
         bool complete() const { return acknowledged && notified && !readPending; }
         bool beginRecoveryRead(bool readable) {
             if (!readable || !acknowledged || notified || readAttempted)
@@ -49,6 +63,8 @@ class lifefitnessbike : public bike {
     struct LoginAttempts {
         int count = 0;
         bool canStart() const { return count < 3; }
+        int startDelayMs() const { return count == 0 ? 500 : count == 1 ? 1500 : 3000; }
+        int reconnectDelayMs() const { return canStart() ? 1000 : 10000; }
         bool begin() {
             if (!canStart()) return false;
             ++count;
@@ -81,7 +97,7 @@ class lifefitnessbike : public bike {
     void changeInclination(double, double) override {}
 
   private:
-    enum class Phase { Idle, Discovering, StateSubscription, StartDelay, Start, Profile, Finish, DataSubscription, Ready, Failed };
+    enum class Phase { Idle, Discovering, StateSubscription, StartDelay, Start, Profile, ProfileDelay, Finish, DataSubscription, Ready, Failed };
     struct Subscription { QLowEnergyService *service; QLowEnergyDescriptor descriptor; };
     struct Write { QLowEnergyService *service; QLowEnergyCharacteristic characteristic; QByteArray value; };
     void discover();
@@ -94,6 +110,7 @@ class lifefitnessbike : public bike {
     void writeNext();
     void sendCommand(char command, const QByteArray &expected, Phase nextPhase);
     void advanceExchange();
+    void maybeArmEarlyRecovery();
     void onNotification(const QLowEnergyCharacteristic &characteristic, const QByteArray &value);
     void receiveData(const QByteArray &value);
     void update();
@@ -107,7 +124,7 @@ class lifefitnessbike : public bike {
     QQueue<Write> writes;
     LoginExchange exchange;
     LoginAttempts loginAttempts;
-    QTimer operationTimer, refresh;
+    QTimer operationTimer, reconnectTimer, refresh;
     QElapsedTimer lastData, lastSpeedSample;
     bool reportedDistance = false;
     bool reportedEnergy = false;

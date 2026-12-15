@@ -20,6 +20,12 @@ lifefitnessbike::lifefitnessbike(bool noHeartService) : noHeartService(noHeartSe
     autoResistanceEnable = false;
     operationTimer.setSingleShot(true);
     connect(&operationTimer, &QTimer::timeout, this, &lifefitnessbike::operationTimedOut);
+    reconnectTimer.setSingleShot(true);
+    connect(&reconnectTimer, &QTimer::timeout, this, [this] {
+        if (!m_control || m_control->state() != QLowEnergyController::UnconnectedState) return;
+        if (!loginAttempts.canStart()) loginAttempts.reset();
+        m_control->connectToDevice();
+    });
     connect(&refresh, &QTimer::timeout, this, &lifefitnessbike::update);
     refresh.start(200);
 }
@@ -97,16 +103,19 @@ lifefitnessbike::IndoorBikeData lifefitnessbike::parseIndoorBikeData(const QByte
 void lifefitnessbike::deviceDiscovered(const QBluetoothDeviceInfo &device) {
     bluetoothDevice = device;
     m_control = QLowEnergyController::createCentral(device, this);
-    connect(m_control, &QLowEnergyController::connected, this, [this] { m_control->discoverServices(); });
+    connect(m_control, &QLowEnergyController::connected, this, [this] {
+        reconnectTimer.stop();
+        m_control->discoverServices();
+    });
     connect(m_control, &QLowEnergyController::discoveryFinished, this, &lifefitnessbike::discover);
     connect(m_control, &QLowEnergyController::stateChanged, this, [this](QLowEnergyController::ControllerState state) {
+        qDebug() << "Life Fitness bike: controller state" << state << "login attempt" << loginAttempts.count;
         if (state == QLowEnergyController::UnconnectedState) {
-            const bool exhausted = !loginAttempts.canStart();
+            const int delay = loginAttempts.reconnectDelayMs();
+            qWarning() << "Life Fitness bike: link disconnected, phase" << int(phase)
+                       << "reconnect in ms" << delay;
             clearServices();
-            if (!exhausted)
-                connectBackLater();
-            else
-                qWarning() << "Life Fitness bike: login retry budget exhausted; restart QZ to retry";
+            reconnectTimer.start(delay);
         }
     });
     m_control->connectToDevice();
@@ -173,11 +182,16 @@ void lifefitnessbike::discover() {
             if (writes.isEmpty() || sender() != writes.head().service ||
                 characteristic != writes.head().characteristic || value != writes.head().value) return;
             writes.dequeue();
-            if (phase == Phase::Profile) writeNext();
-            else if (phase == Phase::Start || phase == Phase::Finish) {
+            if (phase == Phase::Profile) {
+                // Match the existing treadmill guest protocol pacing without
+                // blocking the Qt event loop or queuing parallel ATT writes.
+                phase = Phase::ProfileDelay;
+                operationTimer.start(120);
+            } else if (phase == Phase::Start || phase == Phase::Finish) {
                 exchange.acknowledge();
                 qDebug() << "Life Fitness bike: login command acknowledged" << value.toHex(' ');
                 advanceExchange();
+                maybeArmEarlyRecovery();
             }
         });
     }
@@ -235,13 +249,20 @@ void lifefitnessbike::subscribeNext() {
         // A CCCD acknowledgement does not guarantee that the console's login
         // state machine is ready. Allow it to settle without blocking the event loop.
         phase = Phase::StartDelay;
-        operationTimer.start(500);
+        const int delay = loginAttempts.startDelayMs();
+        qDebug() << "Life Fitness bike: login settle delay ms" << delay;
+        operationTimer.start(delay);
     } else if (phase == Phase::DataSubscription) {
         ready();
     }
 }
 
 void lifefitnessbike::operationTimedOut() {
+    if (phase == Phase::ProfileDelay) {
+        phase = Phase::Profile;
+        writeNext();
+        return;
+    }
     if (phase == Phase::StartDelay) {
         if (!loginAttempts.begin()) { fail("login retry budget exhausted"); return; }
         qDebug() << "Life Fitness bike: starting login attempt" << loginAttempts.count << "of 3";
@@ -258,7 +279,18 @@ void lifefitnessbike::operationTimedOut() {
             return;
         }
     }
-    fail("BLE operation timed out");
+    fail(phase == Phase::Start && exchange.earlyRecoveryArmed && !exchange.readPending
+             ? "start login: 04 00 without subsequent 07"
+             : "BLE operation timed out");
+}
+
+void lifefitnessbike::maybeArmEarlyRecovery() {
+    if (phase == Phase::Start && exchange.armEarlyRecovery()) {
+        qDebug() << "Life Fitness bike: 04 00 after start; waiting briefly for 07";
+        // 04 00 also occurs during profile writes on real SE3HD hardware.
+        // Only shorten the Start deadline, after the 01 ACK and before 07.
+        operationTimer.start(750);
+    }
 }
 
 void lifefitnessbike::sendCommand(char command, const QByteArray &expected, Phase nextPhase) {
@@ -308,6 +340,7 @@ void lifefitnessbike::onNotification(const QLowEnergyCharacteristic &c, const QB
         if (phase != Phase::Start && phase != Phase::Finish) return;
         exchange.observe(value);
         advanceExchange();
+        maybeArmEarlyRecovery();
     } else if (c.uuid() == shortUuid(0x2ad2) && phase == Phase::Ready) {
         receiveData(value);
     }
@@ -334,6 +367,7 @@ void lifefitnessbike::fail(const char *reason) {
     case Phase::StartDelay: phaseName = "start delay"; break;
     case Phase::Start: phaseName = "start login"; break;
     case Phase::Profile: phaseName = "guest profile"; break;
+    case Phase::ProfileDelay: phaseName = "guest profile pacing"; break;
     case Phase::Finish: phaseName = "finish login"; break;
     case Phase::DataSubscription: phaseName = "data subscription"; break;
     case Phase::Ready: phaseName = "ready"; break;
@@ -351,15 +385,17 @@ void lifefitnessbike::fail(const char *reason) {
     if (phase == Phase::Start || phase == Phase::Finish)
         qWarning() << "Life Fitness bike: login exchange ack" << exchange.acknowledged
                    << "expected state seen" << exchange.notified << "read attempted" << exchange.readAttempted;
-    const bool startFailed = phase == Phase::Start || phase == Phase::StartDelay;
+    const bool loginFailed = phase == Phase::Start || phase == Phase::StartDelay ||
+                             phase == Phase::Profile || phase == Phase::ProfileDelay ||
+                             phase == Phase::Finish || phase == Phase::DataSubscription;
     subscriptions.clear();
     writes.clear();
     phase = Phase::Failed;
-    if (startFailed && m_control) {
+    if (loginFailed && m_control) {
         // Never send a second 01 on an ambiguous or still pending ATT exchange.
-        // UnconnectedState performs the delayed reconnect and enforces the budget.
+        // UnconnectedState schedules a fresh link, with a cooldown after three attempts.
         qWarning() << "Life Fitness bike: closing link after failed login attempt" << loginAttempts.count
-                   << "retry available" << loginAttempts.canStart();
+                   << "reconnect delay ms" << loginAttempts.reconnectDelayMs();
         if (m_control->state() != QLowEnergyController::UnconnectedState)
             m_control->disconnectFromDevice();
     }
