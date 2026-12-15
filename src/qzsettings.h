@@ -845,6 +845,9 @@ class QZSettings {
     static const QString asviva_bike;
     static constexpr bool default_asviva_bike = false;
 
+    static const QString trinfit_spin_s500i;
+    static constexpr bool default_trinfit_spin_s500i = false;
+
     static const QString hertz_xr_770;
     static constexpr bool default_hertz_xr_770 = false;
 

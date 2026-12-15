@@ -306,6 +306,7 @@ const QString QZSettings::toorx_ftms = QStringLiteral("toorx_ftms");
 const QString QZSettings::jll_IC400_bike = QStringLiteral("jll_IC400_bike");
 const QString QZSettings::fytter_ri08_bike = QStringLiteral("fytter_ri08_bike");
 const QString QZSettings::asviva_bike = QStringLiteral("asviva_bike");
+const QString QZSettings::trinfit_spin_s500i = QStringLiteral("trinfit_spin_s500i");
 const QString QZSettings::hertz_xr_770 = QStringLiteral("hertz_xr_770");
 const QString QZSettings::m3i_bike_id = QStringLiteral("m3i_bike_id");
 const QString QZSettings::m3i_bike_speed_buffsize = QStringLiteral("m3i_bike_speed_buffsize");
@@ -1645,6 +1646,7 @@ QVariant allSettings[][2] = {
     {QZSettings::jll_IC400_bike, QZSettings::default_jll_IC400_bike},
     {QZSettings::fytter_ri08_bike, QZSettings::default_fytter_ri08_bike},
     {QZSettings::asviva_bike, QZSettings::default_asviva_bike},
+    {QZSettings::trinfit_spin_s500i, QZSettings::default_trinfit_spin_s500i},
     {QZSettings::hertz_xr_770, QZSettings::default_hertz_xr_770},
     {QZSettings::m3i_bike_id, QZSettings::default_m3i_bike_id},
     {QZSettings::m3i_bike_speed_buffsize, QZSettings::default_m3i_bike_speed_buffsize},

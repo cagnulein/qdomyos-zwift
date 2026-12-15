@@ -3134,6 +3134,7 @@ import AndroidStatusBar 1.0
             property int volava_usb_adc_low_resistance: 1820
             property string console_type_hint_dismissed: ""
             property bool proform_rower_sport_rl_pfrw48120: false
+            property bool trinfit_spin_s500i: false
 
         }
 
@@ -16160,6 +16161,20 @@ import AndroidStatusBar 1.0
                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                         Layout.fillWidth: true
                         onClicked: { settings.asviva_bike = checked; window.settings_restart_to_apply = true; }
+                    }
+                    IndicatorOnlySwitch {
+                        id: toorxBikeTrinfitS500iDelegate
+                        text: qsTr("TRINFIT Spin S500i")
+                        spacing: 0
+                        bottomPadding: 0
+                        topPadding: 0
+                        rightPadding: 0
+                        leftPadding: 0
+                        clip: false
+                        checked: settings.trinfit_spin_s500i
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        onClicked: { settings.trinfit_spin_s500i = checked; window.settings_restart_to_apply = true; }
                     }
                     IndicatorOnlySwitch {
                         id: toorxBikeHertzXR770Delegate

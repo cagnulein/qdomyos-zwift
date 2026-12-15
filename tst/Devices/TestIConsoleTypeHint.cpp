@@ -25,7 +25,7 @@ enum class Route { Treadmill, Bike, Elliptical, FtmsBike, RenphoBike, NoIConsole
 // file: the keys are statics of qzsettings.cpp, set up in an order the linker chooses
 QStringList routeSettings() {
     return {QZSettings::toorx_bike, QZSettings::jll_IC400_bike, QZSettings::iconsole_elliptical,
-            QZSettings::toorx_ftms};
+            QZSettings::toorx_ftms, QZSettings::trinfit_spin_s500i};
 }
 
 void routeWith(TestSettings &testSettings, const QString &setting, const QString &name, Route expected) {
@@ -86,6 +86,7 @@ TEST(IConsoleTypeHint, RoutingByTheSettings) {
         // the Elliptical button opens iConsole Elliptical: ICONSOLE+ didn't reach the elliptical before
         routeWith(testSettings, QZSettings::iconsole_elliptical, name, Route::Elliptical);
     }
+    routeWith(testSettings, QZSettings::trinfit_spin_s500i, QStringLiteral("iConsole+0071"), Route::Bike);
     // the tip "Toorx FTMS Bike": an FTMS bike for TOORX and ICONSOLE+ ...
     routeWith(testSettings, QZSettings::toorx_ftms, QStringLiteral("TOORX-1234"), Route::RenphoBike);
     routeWith(testSettings, QZSettings::toorx_ftms, QStringLiteral("iConsole+0001"), Route::FtmsBike);
@@ -183,4 +184,20 @@ TEST(IConsoleTypeHint, DontAskAgainIsPerDevice) {
     EXPECT_EQ(homeform::consoleTypeHintDismissedWith(dismissed, QString()), dismissed);
     EXPECT_EQ(homeform::consoleTypeHintDismissedWith(dismissed, QStringLiteral("A,B")), dismissed);
     EXPECT_FALSE(homeform::consoleTypeHintDismissed(dismissed, QString()));
+}
+
+TEST(IConsoleTypeHint, TrinfitSpinS500iCapturedMetrics) {
+    quint8 cadence = 0, heart = 0;
+    ASSERT_TRUE(trxappgateusbbike::decodeTrinfitS500i(QByteArray::fromHex("f0b200c80000000000260000000000000059e9"), cadence, heart));
+    EXPECT_EQ(cadence, 38);
+    EXPECT_EQ(heart, 89);
+    ASSERT_TRUE(trxappgateusbbike::decodeTrinfitS500i(QByteArray::fromHex("f0b200c8000000000043000000000000005704"), cadence, heart));
+    EXPECT_EQ(cadence, 67);
+    EXPECT_EQ(heart, 87);
+    ASSERT_TRUE(trxappgateusbbike::decodeTrinfitS500i(QByteArray::fromHex("f0b200c800000000000000000000000000006a"), cadence, heart));
+    EXPECT_EQ(cadence, 0);
+    EXPECT_EQ(heart, 0);
+    EXPECT_FALSE(trxappgateusbbike::decodeTrinfitS500i(QByteArray::fromHex("f0b200c8000000000043000000000000005705"), cadence, heart));
+    EXPECT_FALSE(trxappgateusbbike::decodeTrinfitS500i(QByteArray::fromHex("f0b000c868"), cadence, heart));
+    EXPECT_FALSE(trxappgateusbbike::decodeTrinfitS500i(QByteArray(), cadence, heart));
 }

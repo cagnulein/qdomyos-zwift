@@ -40,6 +40,7 @@ class trxappgateusbbike : public bike {
     bool connected() override;
     resistance_t maxResistance() override { return 32; }
     resistance_t resistanceFromPowerRequest(uint16_t power) override;
+    static bool decodeTrinfitS500i(const QByteArray &packet, quint8 &cadence, quint8 &heart);
 
   private:
     double GetSpeedFromPacket(const QByteArray &packet);
@@ -121,6 +122,7 @@ class trxappgateusbbike : public bike {
         HOP_SPORT_HS_090H_2 = 32,
         ADIDAS_C1 = 33,
         BODYSCULPTURE203 = 34,
+        TRINFIT_S500I = 35,
     } TYPE;
     TYPE bike_type = TRXAPPGATE;
 
