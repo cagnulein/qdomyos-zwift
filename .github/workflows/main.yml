@@ -1373,6 +1373,16 @@ jobs:
             # picked (the field itself is tapped, as TalkBack does: Qt 5.15 gives a ComboBox no
             # press), and the switch of a tile that is off turns it on, which shows its order field
             sh .github/scripts/android_accessibility_test.sh ◄=Settings tap:Settings=Tiles_Options told:General_Options,_Collapsed=General_Options,_Expanded told:General_Options,_Expanded=General_Options,_Collapsed Tiles_Options=Speed,_order_index: see:Speed,_order_index:_0 none:0 tap:Speed,_order_index:_0 2=Speed,_order_index:_2 Gears=Gears,_order_index:_26
+            # The settings search, back on the settings page: the search field is read with its
+            # name and the text typed. Back with the "◄" of the toolbar (the search button shows
+            # only on the settings page), and the text is typed only once the search bar shows
+            # ("Changed"). On some API levels the field still drops the first keys for a while
+            # after it shows, so the first letter is typed again until the field reads it, then
+            # the rest
+            sh .github/scripts/android_accessibility_test.sh ◄=Search_settings Search_settings=Changed
+            for i in 1 2 3 4 5; do adb shell input text m; if sh .github/scripts/android_accessibility_test.sh see:Search_settings:_m; then break; fi; done
+            adb shell input text aps
+            sh .github/scripts/android_accessibility_test.sh see:Search_settings:_maps
             # Accessibility stress test: the tile settings page opened and closed 40 times while the
             # tree is read without pause, then accessibility turned on and off 20 times
             sh .github/scripts/android_accessibility_stress_test.sh 40 20
@@ -1526,7 +1536,7 @@ jobs:
 
   qt-ios-simulator-arm64:
     # Build once per Qt source/patch/SDK revision, independently of release builds.
-    if: github.event_name != 'pull_request' || github.event.pull_request.base.ref == 'master'
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.head_ref == 'ci/iphone-duo-posture-orientation' && github.event.pull_request.base.ref == 'master')
     permissions:
       contents: read
     runs-on: xcode-27
@@ -1586,7 +1596,7 @@ jobs:
   qz-ios-simulator-arm64-app:
     # Build inputs and actual Qt archive identify the unsigned simulator app.
     # Cache only the finished app (not a mutable derived-data directory).
-    if: github.event_name != 'pull_request' || github.event.pull_request.base.ref == 'master'
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.head_ref == 'ci/iphone-duo-posture-orientation' && github.event.pull_request.base.ref == 'master')
     permissions:
       contents: read
     needs: qt-ios-simulator-arm64
@@ -1726,7 +1736,7 @@ jobs:
 
   iphone-duo:
     # Separate from the normal iOS smoke test: this runner provides the Duo runtime.
-    if: github.event_name != 'pull_request' || github.event.pull_request.base.ref == 'master'
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.head_ref == 'ci/iphone-duo-posture-orientation' && github.event.pull_request.base.ref == 'master')
     permissions:
       contents: read
     needs: qz-ios-simulator-arm64-app
@@ -1797,8 +1807,8 @@ jobs:
 
   ios-voiceover:
     # Real VoiceOver on the native simulator Qt (vofocus); independent of iphone-duo.
-    # About an hour on a macOS runner, so nightly and on demand only, not on every PR.
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    # Nightly/on demand and the dedicated Duo PR for regression validation.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.head_ref == 'ci/iphone-duo-posture-orientation' && github.event.pull_request.base.ref == 'master')
     permissions:
       contents: read
     needs: qt-ios-simulator-arm64

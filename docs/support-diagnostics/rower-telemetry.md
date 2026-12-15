@@ -72,12 +72,13 @@
 ### If still unclear
 
 - Enable the Pace Last 500m tile if not visible, and provide time-matched screenshots or readings from QZ and the receiving app; identify whether the receiving app uses the QZ virtual PM5 or another profile.
-- Send a short QZ debug log of the steady effort. If HR-based power is explicitly being tested on a build that supports it, provide the configured calibration pairs, live HR and displayed estimated watts; keep that separate from the baseline raw-power test.
+- Send a short QZ debug log of the steady effort. If watts alternate between valid values and zero while stroke rate and distance continue, include the original same-session FIT and the approximate zero intervals. For FTMS, compare successive Rower Data (`0x2AD1`) flags and payloads: distinguish an absent power field from an explicitly transmitted zero, and compare the last valid measurement with the recorded samples. If HR-based power is explicitly being tested on a build that supports it, provide the configured calibration pairs, live HR and displayed estimated watts; keep that separate from the baseline raw-power test.
 
 ### Why it matters
 
 - A low watt value reported by both a direct reference app and QZ can originate upstream at the rower, rather than from QZ's virtual-device path. A reviewed case used this comparison to establish similarly low readings.
 - Pace in minutes per 500 m and speed in km/h may describe the same quantity (for example, 1:30/500 m is 20 km/h); comparing like-for-like values prevents a unit conversion from being mistaken for a decoding problem. Different summary or instantaneous fields need not agree, and the receiving app's calculation may be unknown.
+- In a confirmed JOROTO MR290 comparison, alternating FTMS packets included and omitted power; the older build incorrectly replaced the valid reading with zero on packets without power. A newer build retained power correctly and the original FIT no longer showed those dropouts. Continued stroke rate and distance did not establish that every packet carried power. An absent optional field is not an explicit zero; actual stop and stale-data handling still need separate checks.
 - Estimated power is not measured power. Check the installed build and selected input path before treating a calibration as evidence of a telemetry defect.
 
 ## The receiving app shows erratic split pace or keeps rowing after the physical rower stops

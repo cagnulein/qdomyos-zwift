@@ -122,3 +122,9 @@ QZ includes support for the ProForm 550R's Bluetooth telemetry. The model-specif
 If your rower communicates directly with QZ, you can use QZ to record a standalone rowing session without an iFIT subscription. Wake the rower, close the manufacturer app, connect QZ and verify live stroke rate, pace/distance and any available power data before relying on the setup. You can try the Android, Windows or Mac trial before purchasing.
 
 This is verified driver support, not a new successful hardware test of the customer's particular 550R. Automatic resistance control and the availability of individual metrics should be tested separately; do not assume all console revisions support them.
+
+## Can I display stroke rate, total strokes and stroke length while rowing?
+
+Yes. In **Settings > Tiles**, enable **Cadence**, **Strokes Count** and **Strokes Length** as needed. On the rowing dashboard the cadence tile is labelled **Stroke Rate**; it represents strokes per minute. The count tile shows accumulated strokes, while the length tile displays the current stroke-length metric and its average and maximum values.
+
+These tiles and their data sources are implemented in QZ's current rowing dashboard. The availability and accuracy of the readings depend on the connected rower's driver and telemetry. A stroke-length metric is not a force-versus-time curve for an individual stroke, and enabling these tiles does not create such a curve. The particular Joroto rower's stroke-length data had not yet been verified.
