@@ -1,0 +1,43 @@
+name: Distance workout preview evidence
+
+on:
+  pull_request:
+    paths:
+      - 'src/workoutpreviewduration.h'
+      - 'src/trainprogram.h'
+      - 'src/homeform.h'
+      - 'src/homeform.cpp'
+      - 'src/templateinfosenderbuilder.cpp'
+      - 'src/inner_templates/workoutpreview/**'
+      - 'src/inner_templates/chartjs/**'
+      - 'tests/distance_workout_preview*'
+      - '.github/workflows/distance-workout-preview.yml'
+  workflow_dispatch:
+
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test production duration helper and generate chart data
+        run: |
+          mkdir -p distance-preview-evidence
+          g++ -std=c++11 -Wall -Wextra -Werror -Isrc tests/distance_workout_preview.cpp -o /tmp/distance-workout-preview
+          /tmp/distance-workout-preview > distance-preview-evidence/fixture.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Chromium test dependencies
+        run: |
+          python -m pip install playwright==1.52.0
+          python -m playwright install --with-deps chromium
+      - name: Render and assert before and after charts
+        run: python tests/distance_workout_preview_browser.py distance-preview-evidence/fixture.json distance-preview-evidence
+      - name: Upload visual evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: distance-workout-preview-evidence
+          path: distance-preview-evidence/
+          if-no-files-found: warn

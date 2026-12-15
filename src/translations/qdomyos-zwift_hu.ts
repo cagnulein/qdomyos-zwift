@@ -39,6 +39,49 @@
     </message>
 </context>
 <context>
+    <name>ConsoleTypeHint</name>
+    <message>
+        <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
+        <translation>A(z) %1 szerint ez kerékpár vagy elliptikus tréner, nem futópad. Melyik?</translation>
+    </message>
+    <message>
+        <source>%1 says it is a bike, not a treadmill.</source>
+        <translation>A(z) %1 szerint ez kerékpár, nem futópad.</translation>
+    </message>
+    <message>
+        <source>No data with Bike? Then try Toorx FTMS Bike.</source>
+        <translation>Nincs adat a Kerékpár választással? Akkor próbálja a Toorx FTMS-kerékpár beállítást.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike, then Toorx FTMS Bike.</source>
+        <translation>Próbálja a JLL IC400 Bike, majd a Toorx FTMS-kerékpár beállítást.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike.</source>
+        <translation>Próbálja a JLL IC400 Bike beállítást.</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Kerékpár</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Elliptikus tréner</translation>
+    </message>
+    <message>
+        <source>Open settings</source>
+        <translation>Beállítások megnyitása</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>Most nem</translation>
+    </message>
+    <message>
+        <source>Don&apos;t ask again</source>
+        <translation>Ne kérdezze újra</translation>
+    </message>
+</context>
+<context>
     <name>Credits</name>
     <message>
         <source>Credits</source>
@@ -4249,6 +4292,11 @@ Az első indításkor ez eltarthat néhány pillanatig.</translation>
         <translation>%1 W</translation>
     </message>
     <message>
+        <source>Res. %1</source>
+        <extracomment>Button of a preset tile: sets the resistance to %1 (the default label of the tile; &quot;Res.&quot; is short for resistance)</extracomment>
+        <translation>Ell. %1</translation>
+    </message>
+    <message>
         <source>%1 bpm</source>
         <extracomment>Android notification: heart rate, %1 is the number</extracomment>
         <translation>%1 bpm</translation>
@@ -7777,6 +7825,14 @@ Please enter it below:</source>
         <translation>Csak Android: a lebegő ablak magassága dp-ben (sűrűségfüggetlen képpont). Alapértelmezett: 210.</translation>
     </message>
     <message>
+        <source>Android Live Update Metric (treadmill):</source>
+        <translation>Live Update mérőszám futópadhoz (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 és újabb: futópadon az állapotsor chipje ezt a mérőszámot mutatja a „Live Update mérőszám (Android)” helyett. Alapértelmezés: össztáv.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation>Strava-címke futópadhoz</translation>
     </message>
@@ -8521,8 +8577,20 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
         <translation>Szimulált eszköz</translation>
     </message>
     <message>
+        <source>Fake Device (Bike)</source>
+        <translation>Szimulált eszköz (kerékpár)</translation>
+    </message>
+    <message>
         <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>Azt szimulálja, hogy a QZ egy kerékpárhoz csatlakozik. Ha be van kapcsolva, a QZ a pulzus alapján számítja a kalóriát. Mikor hasznos ez a beállítás: ○ Ha Peloton-órák adatait szeretné rögzíteni edzőgép nélküli óráknál (pl. erősítő edzésnél vagy jógánál). ○ Ha a csempéket szeretné elrendezni a QZ irányítópultján anélkül, hogy csatlakozna az edzőgéphez. ○ Ha a QZ Apple Watch alkalmazást szeretné használni anélkül, hogy csatlakozna az edzőgéphez.</translation>
+    </message>
+    <message>
+        <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>A tekeréshez kapcsolja be a Célteljesítmény csempét a Csempék beállításaiban, majd nyomja meg a + gombot a főképernyő Céltelj.(W) csempéjén.</translation>
+    </message>
+    <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>Ha az edzés szüneteltetve van vagy leállt, előbb nyomja meg az Indítás gombot.</translation>
     </message>
     <message>
         <source>Fake Treadmill</source>
@@ -8531,6 +8599,10 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a treadmill.</source>
         <translation>Ugyanaz, mint a Szimulált eszköz, de kerékpár helyett futópadot szimulál.</translation>
+    </message>
+    <message>
+        <source>To move, press + on the Speed tile on the main screen.</source>
+        <translation>Az elinduláshoz nyomja meg a + gombot a főképernyő Sebesség csempéjén.</translation>
     </message>
     <message>
         <source>Use Apple Watch Cadence for Fake Treadmill Speed</source>
@@ -8549,12 +8621,20 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
         <translation>Ugyanaz, mint a Szimulált eszköz, de kerékpár helyett elliptikus trénert szimulál.</translation>
     </message>
     <message>
+        <source>It does not move by itself.</source>
+        <translation>Magától nem mozog.</translation>
+    </message>
+    <message>
         <source>Fake Rower</source>
         <translation>Szimulált evezőgép</translation>
     </message>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a rower.</source>
         <translation>Ugyanaz, mint a Szimulált eszköz, de kerékpár helyett evezőgépet szimulál.</translation>
+    </message>
+    <message>
+        <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>Az evezéshez kapcsolja be a Célteljesítmény csempét a Csempék beállításaiban, majd nyomja meg a + gombot a főképernyő Céltelj.(W) csempéjén.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>

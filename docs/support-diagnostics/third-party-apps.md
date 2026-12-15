@@ -65,7 +65,7 @@
 - Data sources and control sources are independent in many training apps. Correct metrics do not prove that commands are being sent through QZ.
 - In a confirmed MyWhoosh comparison, removing the physical trainer as a separate power sensor stopped gear changes from disturbing ERG mode. Recording both pairing roles identifies a conflicting path before investigating resistance scaling.
 - A bike misclassified as an elliptical can still respond to some local controls while external ERG control fails. A confirmed FTMS bike case recovered ERG response after selecting the bike profile; see the [device-compatibility FAQ](../faq/device-compatibility.md).
-- A single numerical example makes scaling, rounding, lag, and conflicting-control problems much easier to distinguish in a log. In a reviewed Kinomap case, the only received grade was exactly 1% even though the rider reported a route below 1%; no lower request was present to be clamped by QZ. That capture does not establish why the receiving app stopped sending updates.
+- A single numerical example makes scaling, rounding, lag, and conflicting-control problems much easier to distinguish in a log. In a reviewed Kinomap case, the only received grade was exactly 1% even though the rider reported a route below 1%; no lower request was present to be clamped by QZ. The rider later reported that Kinomap support acknowledged an issue on its side after an update. That confirms the external application's reported diagnosis, not a released fix or the cause of other grade-control symptoms.
 - In a separate FTMS bike capture, incoming MyWhoosh gradient commands were present, but the physical bike began responding **Control Not Permitted** after initially accepting resistance commands. Continuing telemetry did not establish continued control authorization. A follow-up QZ-only test reproduced the rejection after several initially accepted manual resistance changes, while console changes continued to be reported in QZ. The heart-rate isolation comparison did not resolve that case; the newer beta remained to be tested. Do not attribute all such rejections to a receiving app or heart-rate pairing.
 
 ## A debug log does not show the reported control or pairing failure
@@ -93,7 +93,7 @@ If a QZ option is suspected of changing the behavior, run separate short tests w
 
 ### Why it matters
 
-- A log that ends before the machine connects or before the third-party app sends a command cannot show the failure being investigated.
+- A log that ends before the machine connects or before the third-party app sends a command cannot show the failure being investigated. For an intermittent frozen-power report, a short successful ride is a useful baseline but cannot exclude a fault during longer sessions. Record the usual time to failure, whether it occurs in group or solo rides, and whether both QZ and the receiving app retain a nonzero reading after pedaling stops; use a non-competitive ride for reproduction where possible.
 - Starting from a known state makes the connection order visible and reduces ambiguity from stale Bluetooth sessions.
 - One controlled action creates a clear point in the log where the expected command can be compared with what QZ actually received and sent.
 - Changing one setting at a time makes A/B logs directly comparable and helps distinguish configuration effects from intermittent connection behavior.
@@ -136,12 +136,12 @@ If a QZ option is suspected of changing the behavior, run separate short tests w
 ### If still unclear
 
 - For Wahoo trainers, capture the Without Wheel Diameter Protocol setting, virtual gearing configuration, and actual drivetrain tooth counts.
-- Provide a short QZ debug log with two deliberate shifts on flat terrain. Stop if resistance becomes excessive.
+- Provide a short QZ debug log with two deliberate shifts on flat terrain. Stop if resistance becomes excessive. For simulation-grade-based gearing, record the last raw grade received from the training app, the gear before/after each shift, the adjusted grade sent to the machine and its response. Include a shift while the route grade is constant to test whether QZ reapplies the adjusted target without waiting for a new external request.
 
 ### Why it matters
 
 - Gear display synchronization alone does not prove a control command reached the trainer.
-- Controllable pairing and drivetrain scaling can fail independently.
+- Controllable pairing and drivetrain scaling can fail independently. In a reviewed Kinomap case, the gear counter advanced but no revised grade was sent until a subsequent simulation request. Separately, a downhill ride supplied only positive raw grades; the gear-adjusted grade and reported resistance changed when a new request arrived. Compare incoming grade, adjusted command and actual resistance independently; a route label or high simulated speed does not establish that a negative grade reached QZ.
 
 ## Two controller buttons shift in the same direction
 
@@ -288,7 +288,7 @@ If a QZ option is suspected of changing the behavior, run separate short tests w
 - If QZ metrics also stop, compare one ride with QZ alone in the foreground and the screen awake, with optional Bluetooth accessories disconnected. Then restore the receiving app and accessories one at a time, recording which change first reproduces the failure.
 - Confirm that no manufacturer app or second phone is also connected directly to the physical machine. Record whether the receiving app uses QZ's virtual Bluetooth device or a network connection.
 - Capture one QZ debug log that includes a disconnection, and provide the approximate elapsed time of the failure and whether the QZ metrics stopped. Keep the test configuration unchanged.
-- If QZ continues to receive live metrics, capture the receiving app's pairing/disconnection screen and retry its virtual-device connection separately before changing machine-specific settings. If discovery does not recover after forgetting the virtual trainer, record whether fully closing and restarting QZ restores advertising. For a two-phone setup, a later controlled comparison can swap the QZ and receiving-app hosts, then substitute one host at a time if available; keep the machine and other settings unchanged and identify the role of each phone in each log. This is an isolation test, not a confirmed workaround.
+- If QZ continues to receive live metrics, capture the receiving app's pairing/disconnection screen and retry its virtual-device connection separately before changing machine-specific settings. If discovery does not recover after forgetting the virtual trainer, record whether fully closing and restarting QZ restores advertising. For a two-phone setup, a later controlled comparison can swap the QZ and receiving-app hosts, then substitute one host at a time if available; keep the machine and other settings unchanged and identify the role of each phone in each log. This is an isolation test, not a universal workaround. In a subsequent two-phone bike report, changing host roles was followed by several rides without the previous connection dropouts, although one app crash still occurred. Record each device's role, OS/build and number of successful sessions; the observation does not identify a specific Android Bluetooth defect.
 - For a session with missing distance or time in the receiving app, also provide QZ's original FIT recording and the receiving app's workout summary from that **same session**, including units and approximate interruption/recovery times. Compare the QZ recording against the external summary and the QZ debug log's virtual link/subscription events before changing sensor settings. Share files privately. A FIT file supplements, but does not replace, the debug log.
 - If the receiving app initially controls speed but later rejects the virtual treadmill, record the QZ build source and version, the FTMS treadmill selection, and whether QZ's **own** speed/incline buttons still control the machine after the warning. Capture one timed debug log spanning the warning.
 

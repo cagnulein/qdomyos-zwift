@@ -685,6 +685,10 @@ const QString QZSettings::domyos_bike_500_profile_v1 = QStringLiteral("domyos_bi
 const QString QZSettings::ss2k_peloton = QStringLiteral("ss2k_peloton");
 const QString QZSettings::computrainer_serialport = QStringLiteral("computrainer_serialport");
 const QString QZSettings::default_computrainer_serialport = QStringLiteral("");
+const QString QZSettings::volava_usb_serialport = QStringLiteral("volava_usb_serialport");
+const QString QZSettings::default_volava_usb_serialport = QStringLiteral("");
+const QString QZSettings::volava_usb_adc_high_resistance = QStringLiteral("volava_usb_adc_high_resistance");
+const QString QZSettings::volava_usb_adc_low_resistance = QStringLiteral("volava_usb_adc_low_resistance");
 const QString QZSettings::kettler_usb_serialport = QStringLiteral("kettler_usb_serialport");
 const QString QZSettings::default_kettler_usb_serialport = QStringLiteral("");
 const QString QZSettings::kettler_usb_baudrate = QStringLiteral("kettler_usb_baudrate");
@@ -827,6 +831,7 @@ const QString QZSettings::ant_speed_offset = QStringLiteral("ant_speed_offset");
 const QString QZSettings::ant_speed_gain = QStringLiteral("ant_speed_gain");
 const QString QZSettings::proform_rower_sport_rl = QStringLiteral("proform_rower_sport_rl");
 const QString QZSettings::proform_rower_750r = QStringLiteral("proform_rower_750r");
+const QString QZSettings::proform_rower_sport_rl_pfrw48120 = QStringLiteral("proform_rower_sport_rl_pfrw48120");
 const QString QZSettings::strava_date_prefix = QStringLiteral("strava_date_prefix");
 const QString QZSettings::race_mode = QStringLiteral("race_mode");
 const QString QZSettings::proform_pro_1000_treadmill = QStringLiteral("proform_pro_1000_treadmill");
@@ -1404,6 +1409,11 @@ const QString QZSettings::history_chart_pace_order = QStringLiteral("history_cha
 const QString QZSettings::proform_treadmill_generic = QStringLiteral("proform_treadmill_generic");
 const QString QZSettings::floating_width_v2 = QStringLiteral("floating_width_v2");
 const QString QZSettings::floating_height_v2 = QStringLiteral("floating_height_v2");
+const QString QZSettings::android_live_update_chip_metric_treadmill =
+    QStringLiteral("android_live_update_chip_metric_treadmill");
+const QString QZSettings::default_android_live_update_chip_metric_treadmill = QStringLiteral("Odometer");
+const QString QZSettings::console_type_hint_dismissed = QStringLiteral("console_type_hint_dismissed");
+const QString QZSettings::default_console_type_hint_dismissed = QStringLiteral("");
 
 QVariant allSettings[][2] = {
     {QZSettings::cryptoKeySettingsProfiles, QZSettings::default_cryptoKeySettingsProfiles},
@@ -1939,6 +1949,9 @@ QVariant allSettings[][2] = {
     {QZSettings::domyos_bike_500_profile_v1, QZSettings::domyos_bike_500_profile_v1},
     {QZSettings::ss2k_peloton, QZSettings::default_ss2k_peloton},
     {QZSettings::computrainer_serialport, QZSettings::default_computrainer_serialport},
+    {QZSettings::volava_usb_serialport, QZSettings::default_volava_usb_serialport},
+    {QZSettings::volava_usb_adc_high_resistance, QZSettings::default_volava_usb_adc_high_resistance},
+    {QZSettings::volava_usb_adc_low_resistance, QZSettings::default_volava_usb_adc_low_resistance},
     {QZSettings::kettler_usb_serialport, QZSettings::default_kettler_usb_serialport},
     {QZSettings::daum_serialport, QZSettings::default_daum_serialport},
     {QZSettings::kettler_usb_baudrate, QZSettings::default_kettler_usb_baudrate},
@@ -2057,6 +2070,7 @@ QVariant allSettings[][2] = {
     {QZSettings::ant_speed_gain, QZSettings::default_ant_speed_gain},
     {QZSettings::proform_rower_sport_rl, QZSettings::default_proform_rower_sport_rl},
     {QZSettings::proform_rower_750r, QZSettings::default_proform_rower_750r},
+    {QZSettings::proform_rower_sport_rl_pfrw48120, QZSettings::default_proform_rower_sport_rl_pfrw48120},
     {QZSettings::strava_date_prefix, QZSettings::default_strava_date_prefix},
     {QZSettings::race_mode, QZSettings::default_race_mode},
     {QZSettings::proform_pro_1000_treadmill, QZSettings::default_proform_pro_1000_treadmill},
@@ -2524,6 +2538,9 @@ QVariant allSettings[][2] = {
     {QZSettings::proform_treadmill_generic, QZSettings::default_proform_treadmill_generic},
     {QZSettings::floating_width_v2, QZSettings::default_floating_width_v2},
     {QZSettings::floating_height_v2, QZSettings::default_floating_height_v2},
+    {QZSettings::android_live_update_chip_metric_treadmill,
+     QZSettings::default_android_live_update_chip_metric_treadmill},
+    {QZSettings::console_type_hint_dismissed, QZSettings::default_console_type_hint_dismissed},
 };
 
 // Keep the count in sync with the actual array entries when new settings are added.

@@ -608,7 +608,7 @@ jobs:
     permissions:
       contents: read
     env:
-      HOMEBREW_NO_AUTO_UPDATE: '1'
+      DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
       QT_MAC_VERSION: '5.15.19'
     steps:
       - name: Checkout with project submodules
@@ -616,25 +616,19 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Install native Qt 5 for Intel macOS
-        run: |
-          set -euo pipefail
-          test "$(uname -m)" = "x86_64"
-          brew install qt@5
-          QT_DIR="$(brew --prefix qt@5)"
-          echo "QT_ROOT_DIR=$QT_DIR" >> "$GITHUB_ENV"
-          echo "$QT_DIR/bin" >> "$GITHUB_PATH"
-          "$QT_DIR/bin/qmake" -v
-          test "$("$QT_DIR/bin/qmake" -query QT_VERSION)" = "$QT_MAC_VERSION"
-          test -x "$QT_DIR/bin/macdeployqt"
-          lipo "$QT_DIR/lib/QtCore.framework/QtCore" -verify_arch x86_64
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+
+      - name: Install verified Qt 5 SDK
+        run: bash .github/scripts/macos-qt5-sdk/install-release.sh x86_64 195f25605b7955ed4ab05f61c7c1f5e3a1278680a2daa1f88f2194a59dff6035
 
       - name: Build Qt HttpServer for Intel macOS
         run: |
           set -euo pipefail
           cp qHttpServerBin/5.15.2/headers/* src/qthttpserver/src/3rdparty/http-parser/
           cd src/qthttpserver
-          "$QT_ROOT_DIR/bin/qmake"
+          "$QT_ROOT_DIR/bin/qmake" 'QMAKE_APPLE_DEVICE_ARCHS=x86_64'
           make -j3
           make install
           test -f "$QT_ROOT_DIR/lib/QtHttpServer.framework/Versions/5/QtHttpServer"
@@ -666,7 +660,7 @@ jobs:
           MACOSX_DEPLOYMENT_TARGET: '11.0'
         run: |
           cd src
-          qmake qdomyos-zwift.pro "CONFIG-=debug" "CONFIG+=release" "CONFIG-=static"
+          "$QT_ROOT_DIR/bin/qmake" qdomyos-zwift.pro 'QMAKE_APPLE_DEVICE_ARCHS=x86_64' "QMAKE_RPATHDIR+=$QT_ROOT_DIR/lib" 'CONFIG-=debug' "CONFIG+=release" "CONFIG-=static"
           make -j3
           test -x qdomyos-zwift.app/Contents/MacOS/qdomyos-zwift
           lipo qdomyos-zwift.app/Contents/MacOS/qdomyos-zwift -verify_arch x86_64
@@ -674,8 +668,12 @@ jobs:
 
       - name: Deploy Qt dependencies and package DMG
         run: |
+          set -euo pipefail
           cd src
-          macdeployqt qdomyos-zwift.app -qmldir="$GITHUB_WORKSPACE/src" -verbose=2
+          "$QT_ROOT_DIR/bin/macdeployqt" qdomyos-zwift.app -qmldir="$GITHUB_WORKSPACE/src" "-libpath=$QT_ROOT_DIR/lib" -verbose=2
+          python3 "$GITHUB_WORKSPACE/.github/scripts/macos-qt5-sdk/check_bundle.py" qdomyos-zwift.app "$QT_ROOT_DIR"
+          codesign --force --deep --sign - qdomyos-zwift.app
+          codesign --verify --deep --strict --verbose=2 qdomyos-zwift.app
           bash "$GITHUB_WORKSPACE/.github/scripts/macos_hdiutil_create_with_retry.sh" hdiutil create -srcfolder qdomyos-zwift.app -volname 'QZ Intel' -format UDZO -ov qdomyos-zwift.dmg
           test -f qdomyos-zwift.app/Contents/Frameworks/QtHttpServer.framework/Versions/5/QtHttpServer
           test -s qdomyos-zwift.dmg
@@ -710,7 +708,7 @@ jobs:
     permissions:
       contents: read
     env:
-      HOMEBREW_NO_AUTO_UPDATE: '1'
+      DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
       QT_MAC_VERSION: '5.15.19'
     steps:
       - name: Checkout with project submodules
@@ -718,28 +716,19 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Install native Qt 5 for Apple Silicon
-        run: |
-          set -euo pipefail
-          test "$(uname -m)" = arm64
-          # Qt 5.15.2's official macOS clang_64 distribution is Intel-only.
-          # Homebrew Qt 5 provides the native arm64 QtCharts, NetworkAuth,
-          # TextToSpeech, Bluetooth, QML, Multimedia and other QZ modules.
-          brew install qt@5
-          QT_DIR="$(brew --prefix qt@5)"
-          echo "QT_ROOT_DIR=$QT_DIR" >> "$GITHUB_ENV"
-          echo "$QT_DIR/bin" >> "$GITHUB_PATH"
-          "$QT_DIR/bin/qmake" -v
-          test "$("$QT_DIR/bin/qmake" -query QT_VERSION)" = "$QT_MAC_VERSION"
-          test -x "$QT_DIR/bin/macdeployqt"
-          lipo "$QT_DIR/lib/QtCore.framework/QtCore" -verify_arch arm64
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+
+      - name: Install verified Qt 5 SDK
+        run: bash .github/scripts/macos-qt5-sdk/install-release.sh arm64 4891baad31e989d51a6f9b66dfd9f9dac0946e385fd08a7b202bc2a1e3bf4862
 
       - name: Build Qt HttpServer for Apple Silicon
         run: |
           set -euo pipefail
           cp qHttpServerBin/5.15.2/headers/* src/qthttpserver/src/3rdparty/http-parser/
           cd src/qthttpserver
-          "$QT_ROOT_DIR/bin/qmake"
+          "$QT_ROOT_DIR/bin/qmake" 'QMAKE_APPLE_DEVICE_ARCHS=arm64'
           make -j2
           make install
           test -f "$QT_ROOT_DIR/lib/QtHttpServer.framework/Versions/5/QtHttpServer"
@@ -771,7 +760,7 @@ jobs:
         run: |
           set -euo pipefail
           cd src
-          "$QT_ROOT_DIR/bin/qmake" qdomyos-zwift.pro 'QMAKE_APPLE_DEVICE_ARCHS=arm64' 'CONFIG-=debug' 'CONFIG+=release' 'CONFIG-=static'
+          "$QT_ROOT_DIR/bin/qmake" qdomyos-zwift.pro 'QMAKE_APPLE_DEVICE_ARCHS=arm64' "QMAKE_RPATHDIR+=$QT_ROOT_DIR/lib" 'CONFIG-=debug' 'CONFIG+=release' 'CONFIG-=static'
           make -j2
           test -x qdomyos-zwift.app/Contents/MacOS/qdomyos-zwift
           lipo qdomyos-zwift.app/Contents/MacOS/qdomyos-zwift -verify_arch arm64
@@ -781,27 +770,8 @@ jobs:
         run: |
           set -euo pipefail
           cd src
-          # macdeployqt rewrites framework and plugin load paths. On Apple
-          # Silicon these modifications can invalidate pre-existing ad-hoc
-          # Mach-O signatures, which makes dyld refuse the Cocoa QPA plugin.
-          # Deploy first, then sign *all nested code*, then create the DMG
-          # without running macdeployqt a second time.
-          "$QT_ROOT_DIR/bin/macdeployqt" qdomyos-zwift.app -qmldir="$GITHUB_WORKSPACE/src" -verbose=2
-
-          # macdeployqt bundles libbrotlidec, but does not always discover its
-          # transitive @rpath/libbrotlicommon.1.dylib dependency (confirmed by
-          # the arm64 GUI smoke log in Actions run 42049399580).
-          # Bundle it explicitly so Cocoa can load on Macs without Homebrew.
-          brotli_lib="$(brew --prefix brotli)/lib/libbrotlicommon.1.dylib"
-          test -f "$brotli_lib"
-          mkdir -p qdomyos-zwift.app/Contents/Frameworks
-          cp -L "$brotli_lib" qdomyos-zwift.app/Contents/Frameworks/libbrotlicommon.1.dylib
-          lipo qdomyos-zwift.app/Contents/Frameworks/libbrotlicommon.1.dylib -verify_arch arm64
-          test -f qdomyos-zwift.app/Contents/Frameworks/libbrotlidec.1.dylib
-          otool -L qdomyos-zwift.app/Contents/Frameworks/libbrotlidec.1.dylib
-
-          # Re-sign after all deployment and dependency copies.
-          codesign --force --sign - qdomyos-zwift.app/Contents/Frameworks/libbrotlicommon.1.dylib
+          "$QT_ROOT_DIR/bin/macdeployqt" qdomyos-zwift.app -qmldir="$GITHUB_WORKSPACE/src" "-libpath=$QT_ROOT_DIR/lib" -verbose=2
+          python3 "$GITHUB_WORKSPACE/.github/scripts/macos-qt5-sdk/check_bundle.py" qdomyos-zwift.app "$QT_ROOT_DIR"
           codesign --force --deep --sign - qdomyos-zwift.app
           codesign --verify --deep --strict --verbose=2 qdomyos-zwift.app
           test -f qdomyos-zwift.app/Contents/Frameworks/QtHttpServer.framework/Versions/5/QtHttpServer
@@ -1321,6 +1291,9 @@ jobs:
             # and the install waits for them until the step limit; adb push and pm install from the file do not
             adb install --no-streaming apk-debug/android-debug.apk
 
+            # Training program import keeps the files of the training folder (no QZ UI needed)
+            bash .github/scripts/android_training_import_test.sh
+
             # Grant runtime (dangerous) permissions
             echo "Granting runtime permissions..."
             adb shell pm grant org.cagnulen.qdomyoszwift android.permission.ACCESS_FINE_LOCATION || true
@@ -1341,6 +1314,9 @@ jobs:
             adb shell appops set org.cagnulen.qdomyoszwift WRITE_SETTINGS allow || true
 
             echo "All permissions granted successfully"
+
+            # Profile and settings import keeps a file picked from the QZ folder itself (no QZ UI needed)
+            bash .github/scripts/android_profile_import_test.sh
 
             # Turn on location services, otherwise the "Permissions Required" dialog covers the app
             adb shell settings put secure location_mode 3 || true
@@ -1397,6 +1373,16 @@ jobs:
             # picked (the field itself is tapped, as TalkBack does: Qt 5.15 gives a ComboBox no
             # press), and the switch of a tile that is off turns it on, which shows its order field
             sh .github/scripts/android_accessibility_test.sh ◄=Settings tap:Settings=Tiles_Options told:General_Options,_Collapsed=General_Options,_Expanded told:General_Options,_Expanded=General_Options,_Collapsed Tiles_Options=Speed,_order_index: see:Speed,_order_index:_0 none:0 tap:Speed,_order_index:_0 2=Speed,_order_index:_2 Gears=Gears,_order_index:_26
+            # The settings search, back on the settings page: the search field is read with its
+            # name and the text typed. Back with the "◄" of the toolbar (the search button shows
+            # only on the settings page), and the text is typed only once the search bar shows
+            # ("Changed"). On some API levels the field still drops the first keys for a while
+            # after it shows, so the first letter is typed again until the field reads it, then
+            # the rest
+            sh .github/scripts/android_accessibility_test.sh ◄=Search_settings Search_settings=Changed
+            for i in 1 2 3 4 5; do adb shell input text m; if sh .github/scripts/android_accessibility_test.sh see:Search_settings:_m; then break; fi; done
+            adb shell input text aps
+            sh .github/scripts/android_accessibility_test.sh see:Search_settings:_maps
             # Accessibility stress test: the tile settings page opened and closed 40 times while the
             # tree is read without pause, then accessibility turned on and off 20 times
             sh .github/scripts/android_accessibility_stress_test.sh 40 20
@@ -1434,8 +1420,10 @@ jobs:
             accessibility_stress_test.txt
             full_logcat.txt
             qdomyos_logcat.txt
+            profile_import_evidence/**
             support_email_evidence/**
             split_bluetooth_evidence/**
+            training_import_evidence/**
           if-no-files-found: warn                
 
   ios-build:

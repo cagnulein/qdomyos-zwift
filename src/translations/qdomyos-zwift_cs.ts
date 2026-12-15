@@ -39,6 +39,49 @@
     </message>
 </context>
 <context>
+    <name>ConsoleTypeHint</name>
+    <message>
+        <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
+        <translation>%1 hlásí, že jde o kolo nebo eliptický trenažér, ne o běžecký pás. Co to je?</translation>
+    </message>
+    <message>
+        <source>%1 says it is a bike, not a treadmill.</source>
+        <translation>%1 hlásí, že jde o kolo, ne o běžecký pás.</translation>
+    </message>
+    <message>
+        <source>No data with Bike? Then try Toorx FTMS Bike.</source>
+        <translation>Žádná data s volbou Kolo? Zkuste Kolo Toorx FTMS.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike, then Toorx FTMS Bike.</source>
+        <translation>Zkuste JLL IC400 Bike, potom Kolo Toorx FTMS.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike.</source>
+        <translation>Zkuste JLL IC400 Bike.</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Kolo</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Eliptický trenažér</translation>
+    </message>
+    <message>
+        <source>Open settings</source>
+        <translation>Otevřít nastavení</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>Teď ne</translation>
+    </message>
+    <message>
+        <source>Don&apos;t ask again</source>
+        <translation>Už se neptat</translation>
+    </message>
+</context>
+<context>
     <name>Credits</name>
     <message>
         <source>Credits</source>
@@ -4265,6 +4308,11 @@ Při prvním spuštění to může chvíli trvat.</translation>
         <translation>%1 W</translation>
     </message>
     <message>
+        <source>Res. %1</source>
+        <extracomment>Button of a preset tile: sets the resistance to %1 (the default label of the tile; &quot;Res.&quot; is short for resistance)</extracomment>
+        <translation>Odpor %1</translation>
+    </message>
+    <message>
         <source>%1 bpm</source>
         <extracomment>Android notification: heart rate, %1 is the number</extracomment>
         <translation>%1 bpm</translation>
@@ -7825,6 +7873,14 @@ Zadejte ho níže:</translation>
         <translation>Jen Android: výška plovoucího okna v dp (pixely nezávislé na hustotě). Výchozí: 210.</translation>
     </message>
     <message>
+        <source>Android Live Update Metric (treadmill):</source>
+        <translation>Metrika Live Update pro běžecký pás (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 a novější: na běžeckém pásu se v čipu na stavovém řádku zobrazuje tato metrika místo „Metrika Live Update (Android)“. Výchozí je celková vzdálenost.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation>Štítek běžeckého pásu Strava</translation>
     </message>
@@ -8569,8 +8625,20 @@ Výchozí: A = -0.96, B = 1.33</translation>
         <translation>Simulované zařízení</translation>
     </message>
     <message>
+        <source>Fake Device (Bike)</source>
+        <translation>Simulované zařízení (kolo)</translation>
+    </message>
+    <message>
         <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>Simuluje připojení QZ ke kolu. Po zapnutí QZ počítá kcal podle tepu. Kdy se to hodí: ○ K záznamu dat lekce Peloton, která nevyžaduje připojený trenažér (například posilování nebo jóga). ○ K rozmístění dlaždic na panelu QZ bez připojení trenažéru. ○ K používání aplikace QZ pro Apple Watch bez připojení trenažéru.</translation>
+    </message>
+    <message>
+        <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>Pro jízdu zapněte dlaždici Cílový výkon v Možnostech dlaždic a stiskněte + na dlaždici Cíl. výkon (W) na hlavní obrazovce.</translation>
+    </message>
+    <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>Pokud je trénink pozastavený nebo zastavený, nejprve stiskněte Start.</translation>
     </message>
     <message>
         <source>Fake Treadmill</source>
@@ -8579,6 +8647,10 @@ Výchozí: A = -0.96, B = 1.33</translation>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a treadmill.</source>
         <translation>Totéž co „Simulované zařízení“, ale místo kola simuluje běžecký pás.</translation>
+    </message>
+    <message>
+        <source>To move, press + on the Speed tile on the main screen.</source>
+        <translation>Pro pohyb stiskněte + na dlaždici Rychlost na hlavní obrazovce.</translation>
     </message>
     <message>
         <source>Use Apple Watch Cadence for Fake Treadmill Speed</source>
@@ -8597,12 +8669,20 @@ Výchozí: A = -0.96, B = 1.33</translation>
         <translation>Totéž co „Simulované zařízení“, ale místo kola simuluje eliptický trenažér.</translation>
     </message>
     <message>
+        <source>It does not move by itself.</source>
+        <translation>Samo se nepohybuje.</translation>
+    </message>
+    <message>
         <source>Fake Rower</source>
         <translation>Simulovaný veslovací trenažér</translation>
     </message>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a rower.</source>
         <translation>Totéž co „Simulované zařízení“, ale místo kola simuluje veslovací trenažér.</translation>
+    </message>
+    <message>
+        <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>Pro veslování zapněte dlaždici Cílový výkon v Možnostech dlaždic a stiskněte + na dlaždici Cíl. výkon (W) na hlavní obrazovce.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
