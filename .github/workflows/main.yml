@@ -524,6 +524,12 @@ jobs:
       - name: Test
         run: cd tst; GTEST_OUTPUT=xml:test-results/ GTEST_COLOR=1 ./qdomyos-zwift-tests; cd ..
 
+      - name: Replay historical SmartRow captures
+        run: |
+          python3 tools/prepare_smartrow_replay.py "$RUNNER_TEMP/smartrow-replay"
+          cd tst
+          QZ_SMARTROW_REPLAY_DIR="$RUNNER_TEMP/smartrow-replay" GTEST_OUTPUT=xml:test-results/smartrow-replay.xml GTEST_COLOR=1 ./qdomyos-zwift-tests --gtest_filter=SmartRowProtocol.HistoricalReplay
+
       - name: Test DirCon loopback integration
         run: cd tst; GTEST_OUTPUT=xml:test-results/dircon-loopback.xml GTEST_COLOR=1 ./qdomyos-zwift-tests --gtest_filter=DirconLoopbackTestSuite.*; cd ..
 

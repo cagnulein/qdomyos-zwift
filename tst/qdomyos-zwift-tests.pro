@@ -48,6 +48,7 @@ SOURCES += \
         Devices/TestSchwinn411510EParser.cpp \
         Devices/TestSchwinnC7Resistance.cpp \
         Devices/TestVolavaUSBProtocol.cpp \
+        Devices/TestSmartRowProtocol.cpp \
         Devices/TestKettlerUSBProtocol.cpp \
         Devices/TestZwiftRideController.cpp \
         Devices/TestShimanoDi2Controller.cpp \

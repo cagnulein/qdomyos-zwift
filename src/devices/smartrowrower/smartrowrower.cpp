@@ -1,4 +1,5 @@
 #include "smartrowrower.h"
+#include "smartrowprotocol.h"
 
 #ifdef Q_OS_ANDROID
 #include "keepawakehelper.h"
@@ -220,10 +221,14 @@ void smartrowrower::characteristicChanged(const QLowEnergyCharacteristic &charac
         queueSmartRowWrite(calculateSmartRowV3ChallengeResponse(newValue));
     }
 
-    if (newValue.length() != 17)
+    if (!SmartRowProtocol::accepts(newValue, smartRowV3)) {
+        if (newValue.size() == 17 && smartRowV3)
+            qDebug() << QStringLiteral("SmartRow record checksum error, ignored");
         return;
+    }
 
     QByteArray packet = decodeSmartRowPacket(newValue);
+    smartRowStopState.observe(packet, smartRowV3);
     if (packet != newValue) {
         qDebug() << " << decoded " + packet.toHex(' ');
     }
@@ -238,7 +243,7 @@ void smartrowrower::characteristicChanged(const QLowEnergyCharacteristic &charac
     switch (packet.at(0)) {
     case 'a':
         // elapsed time
-        localTime = QTime(atoi(packet.mid(6, 2)), atoi(packet.mid(8, 2)), atoi(packet.mid(10, 2)));
+        localTime = SmartRowProtocol::elapsed(packet, smartRowV3);
         break;
     case 'b':
         // work per stroke[6:11] / 10, stroke length [11:13]
@@ -246,13 +251,15 @@ void smartrowrower::characteristicChanged(const QLowEnergyCharacteristic &charac
         break;
     case 'c':
         // actual power
-        m_watt = atoi(packet.mid(6, 3));
+        if (!smartRowStopState.suppressesMetrics())
+            m_watt = atoi(packet.mid(6, 3));
         // average power / 10
         // ignore it
         break;
     case 'd':
         // strokes per minute
-        if (settings.value(QZSettings::cadence_sensor_name, QZSettings::default_cadence_sensor_name)
+        if (!smartRowStopState.suppressesMetrics() &&
+            settings.value(QZSettings::cadence_sensor_name, QZSettings::default_cadence_sensor_name)
                 .toString()
                 .startsWith(QStringLiteral("Disabled")))
             Cadence = atoi(packet.mid(6, 3)) / 10.0;
@@ -266,7 +273,7 @@ void smartrowrower::characteristicChanged(const QLowEnergyCharacteristic &charac
         // speed = int(500 * 100 / pace_inst) # speed in cm/s
         pace_inst = (atoi(packet.mid(6, 1)) * 60) + atoi(packet.mid(7, 2));
         qDebug() << QStringLiteral("pace_inst") << pace_inst;
-        if (pace_inst > 0) {
+        if (pace_inst > 0 && !smartRowStopState.suppressesMetrics()) {
             Speed = (500.0 * 100.0 / pace_inst) * 0.036;
         } else {
             Speed = 0;
@@ -275,7 +282,13 @@ void smartrowrower::characteristicChanged(const QLowEnergyCharacteristic &charac
         // average split time
         break;
     case 'f':
-        // no row packet.at(5) == '!'
+        if (smartRowStopState.suppressesMetrics()) {
+            m_watt = 0;
+            Speed = 0;
+            if (settings.value(QZSettings::cadence_sensor_name, QZSettings::default_cadence_sensor_name)
+                    .toString().startsWith(QStringLiteral("Disabled")))
+                Cadence = 0;
+        }
         break;
     case 'x':
         // curve points
@@ -387,30 +400,7 @@ QByteArray smartrowrower::calculateSmartRowV3ChallengeResponse(const QByteArray 
 }
 
 QByteArray smartrowrower::decodeSmartRowPacket(const QByteArray &packet) const {
-    if (!smartRowV3 || packet.length() != 17) {
-        return packet;
-    }
-
-    switch (packet.at(0)) {
-    case 'a':
-    case 'b':
-    case 'c':
-    case 'd':
-    case 'e':
-    case 'f':
-    case 'x':
-    case 'y':
-    case 'z':
-        break;
-    default:
-        return packet;
-    }
-
-    QByteArray decoded = packet;
-    for (int i = 1; i <= 5; i++) {
-        decoded[i] = (char)(((uint8_t)packet.at(i) & 0x0f) | 0x30);
-    }
-    return decoded;
+    return SmartRowProtocol::decode(packet, smartRowV3);
 }
 
 double smartrowrower::GetDistanceFromPacket(const QByteArray &packet) {
@@ -615,6 +605,7 @@ void smartrowrower::controllerStateChanged(QLowEnergyController::ControllerState
         initDone = false;
         smartRowV3 = false;
         smartRowV3ChallengeRequested = false;
+        smartRowStopState.reset();
         pendingSmartRowWrite.clear();
         connectBackLater();
     }

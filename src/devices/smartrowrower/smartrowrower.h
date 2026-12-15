@@ -27,6 +27,7 @@
 #include <QString>
 
 #include "rower.h"
+#include "smartrowprotocol.h"
 #include "virtualdevices/virtualbike.h"
 #include "virtualdevices/virtualrower.h"
 
@@ -79,6 +80,7 @@ class smartrowrower : public rower {
 
     bool initDone = false;
     bool initRequest = false;
+    SmartRowProtocol::StopState smartRowStopState;
     bool smartRowV3 = false;
     bool smartRowV3ChallengeRequested = false;
 
