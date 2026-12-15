@@ -1555,17 +1555,32 @@ jobs:
           sudo xcode-select -s /Applications/Xcode_27.1.app/Contents/Developer
           xcodebuild -version
           echo "version=$(xcrun --sdk iphonesimulator --show-sdk-build-version)" >> "$GITHUB_OUTPUT"
+          echo "toolchain=$(xcodebuild -version | shasum -a 256 | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
           echo "httpserver=$(git rev-parse HEAD:src/qthttpserver)" >> "$GITHUB_OUTPUT"
 
+      - name: Acquire approved pinned simulator SDK if configured
+        id: durable-sdk
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/qt-ios-simulator-arm64.tar.gz"
+          python3 .github/scripts/ios_simulator_sdk.py acquire "$archive"
+          if [ -f "$archive" ]; then
+            mkdir -p /tmp/Qt-5.15.2
+            rm -rf /tmp/Qt-5.15.2/ios-simulator-arm64
+            tar -C /tmp/Qt-5.15.2 -xzf "$archive"
+            echo 'hit=true' >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Restore native simulator Qt
+        if: steps.durable-sdk.outputs.hit != 'true'
         id: qt-cache
         uses: actions/cache@v4
         with:
           path: /tmp/Qt-5.15.2/ios-simulator-arm64
-          key: qt-5.15.2-duo-arm64-${{ steps.sdk.outputs.version }}-${{ steps.sdk.outputs.httpserver }}-${{ hashFiles('.github/patches/qt-ios-simulator-duo-scene.patch', '.github/scripts/build_qt_ios_simulator_arm64.sh', '.github/scripts/verify_qt_ios_simulator_arm64.sh', 'qt-patches/ios/5.15.2/series', 'qt-patches/ios/5.15.2/*.patch', 'qt-patches/ios/5.15.2/qtconnectivity/**') }}
+          key: qt-5.15.2-duo-arm64-${{ steps.sdk.outputs.version }}-${{ steps.sdk.outputs.toolchain }}-${{ steps.sdk.outputs.httpserver }}-${{ hashFiles('.github/scripts/ios_simulator_sdk.py', '.github/patches/qt-ios-simulator-duo-scene.patch', '.github/scripts/build_qt_ios_simulator_arm64.sh', '.github/scripts/verify_qt_ios_simulator_arm64.sh', 'qt-patches/ios/5.15.2/series', 'qt-patches/ios/5.15.2/*.patch', 'qt-patches/ios/5.15.2/qtconnectivity/**') }}
 
       - name: Build Qt 5.15.2 from source
-        if: steps.qt-cache.outputs.cache-hit != 'true'
+        if: steps.durable-sdk.outputs.hit != 'true' && steps.qt-cache.outputs.cache-hit != 'true'
         run: bash .github/scripts/build_qt_ios_simulator_arm64.sh
 
       - name: Verify native simulator SDK
@@ -1574,7 +1589,9 @@ jobs:
       - name: Package native Qt SDK (preserve symlinks and executable permissions)
         id: sdk-package
         run: |
-          tar -C /tmp/Qt-5.15.2 -czf "$RUNNER_TEMP/qt-ios-simulator-arm64.tar.gz" ios-simulator-arm64
+          if [ ! -f "$RUNNER_TEMP/qt-ios-simulator-arm64.tar.gz" ]; then
+            python3 .github/scripts/ios_simulator_sdk.py archive "$RUNNER_TEMP/qt-ios-simulator-arm64.tar.gz"
+          fi
           echo "digest=$(shasum -a 256 "$RUNNER_TEMP/qt-ios-simulator-arm64.tar.gz" | cut -d " " -f 1)" >> "$GITHUB_OUTPUT"
 
       - name: Upload native Qt SDK
@@ -1678,6 +1695,7 @@ jobs:
         run: |
           mkdir -p /tmp/Qt-5.15.2
           rm -rf /tmp/Qt-5.15.2/ios-simulator-arm64
+          printf '%s  %s\n' "${{ needs.qt-ios-simulator-arm64.outputs.sdk-digest }}" "$RUNNER_TEMP/duo-qt/qt-ios-simulator-arm64.tar.gz" | shasum -a 256 -c -
           tar -C /tmp/Qt-5.15.2 -xzf "$RUNNER_TEMP/duo-qt/qt-ios-simulator-arm64.tar.gz"
           bash .github/scripts/verify_qt_ios_simulator_arm64.sh
 
@@ -1870,6 +1888,7 @@ jobs:
         run: |
           mkdir -p /tmp/Qt-5.15.2
           rm -rf /tmp/Qt-5.15.2/ios-simulator-arm64
+          printf '%s  %s\n' "${{ needs.qt-ios-simulator-arm64.outputs.sdk-digest }}" "$RUNNER_TEMP/voiceover-qt/qt-ios-simulator-arm64.tar.gz" | shasum -a 256 -c -
           tar -C /tmp/Qt-5.15.2 -xzf "$RUNNER_TEMP/voiceover-qt/qt-ios-simulator-arm64.tar.gz"
           bash .github/scripts/verify_qt_ios_simulator_arm64.sh
 
