@@ -117,7 +117,6 @@ void horizontreadmill::applyParagonTelemetry(const ParagonXTelemetry::Metrics &m
     // Zwift when the belt reports Pause/Stop (0x02/0x04).
     paragonSessionState.observe(metrics.machineState);
     parseSpeed(paragonSessionState.publishedSpeed(metrics.speedKmh));
-    autoStartSpeedReceived = true;
     parseInclination(treadmillInclinationOverride(metrics.inclinePercent));
 }
 
@@ -1808,7 +1807,6 @@ void horizontreadmill::processCharacteristic(const QBluetoothUuid &uuid, const Q
                 speedKmh = paragonSessionState.publishedSpeed(speedKmh);
             }
             parseSpeed(speedKmh);
-            autoStartSpeedReceived = true;
             parseInclination(treadmillInclinationOverride((double)((uint8_t)lastPacketComplete.at(30)) / 10.0));
         }
         emit debug(QStringLiteral("Current Speed: ") + QString::number(Speed.value()));
@@ -1835,7 +1833,6 @@ void horizontreadmill::processCharacteristic(const QBluetoothUuid &uuid, const Q
                newValue.at(0) == 0x55 && newValue.at(5) == 0x12) {
         parseSpeed((((double)(((uint16_t)((uint8_t)newValue.at(62)) << 8) | (uint16_t)((uint8_t)newValue.at(61)))) / 1000.0) *
                        1.60934); // miles/h
-        autoStartSpeedReceived = true;
         emit debug(QStringLiteral("Current Speed: ") + QString::number(Speed.value()));
 
         parseInclination(treadmillInclinationOverride((double)((uint8_t)newValue.at(63)) / 10.0));
@@ -1861,7 +1858,6 @@ void horizontreadmill::processCharacteristic(const QBluetoothUuid &uuid, const Q
     } else if (uuid == QBluetoothUuid((quint16)0xFFF4) && newValue.length() == 29 &&
                newValue.at(0) == 0x55) {
         parseSpeed(((double)(((uint16_t)((uint8_t)newValue.at(15)) << 8) | (uint16_t)((uint8_t)newValue.at(14)))) / 10.0);
-        autoStartSpeedReceived = true;
         emit debug(QStringLiteral("Current Speed: ") + QString::number(Speed.value()));
 
         // Inclination = (double)((uint8_t)newValue.at(3)) / 10.0;
@@ -1935,7 +1931,6 @@ void horizontreadmill::processCharacteristic(const QBluetoothUuid &uuid, const Q
             Speed = ((double)(((uint16_t)((uint8_t)newValue.at(index + 1)) << 8) |
                                   (uint16_t)((uint8_t)newValue.at(index)))) /
                         100.0;
-            autoStartSpeedReceived = true;
             index += 2;
             emit debug(QStringLiteral("Current Speed: ") + QString::number(Speed.value()));
         }
@@ -2124,7 +2119,6 @@ void horizontreadmill::processCharacteristic(const QBluetoothUuid &uuid, const Q
             }
             if(!mobvoi_tmp_treadmill || (mobvoi_tmp_treadmill && !horizonPaused))
                 parseSpeed(speed);
-            autoStartSpeedReceived = true;
             index += 2;
             emit debug(QStringLiteral("Current Speed: ") + QString::number(Speed.value()));
         }
@@ -2340,7 +2334,6 @@ void horizontreadmill::processCharacteristic(const QBluetoothUuid &uuid, const Q
             parseSpeed(((double)(((uint16_t)((uint8_t)newValue.at(index + 1)) << 8) |
                               (uint16_t)((uint8_t)newValue.at(index)))) /
                        100.0);
-            autoStartSpeedReceived = true;
             emit debug(QStringLiteral("Current Speed: ") + QString::number(Speed.value()));
             index += 2;
         }
@@ -3119,8 +3112,6 @@ bool horizontreadmill::connected() {
 
 void horizontreadmill::controllerStateChanged(QLowEnergyController::ControllerState state) {
     qDebug() << QStringLiteral("controllerStateChanged") << state;
-    if (state != QLowEnergyController::DiscoveredState)
-        autoStartSpeedReceived = false;
     if (state == QLowEnergyController::UnconnectedState)
         domyos_tc_ftms_control_requested = false;
     if (state == QLowEnergyController::UnconnectedState && m_control) {
@@ -3183,9 +3174,9 @@ bool horizontreadmill::autoPauseWhenSpeedIsZero() {
 }
 
 bool horizontreadmill::autoStartWhenSpeedIsGreaterThenZero() {
-    // Never start from cached metrics while disconnected or before fresh telemetry.
-    if (!connected() || !autoStartSpeedReceived)
+    if (!connected())
         return false;
+
     if (run_bt_treadmill) {
         // RUN BT- does not send FTMS 0x04 for the first physical Start.
         // HomeForm polls this method even at zero speed, so require an observed
