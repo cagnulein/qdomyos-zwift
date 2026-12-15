@@ -32,6 +32,16 @@ text = text.replace(startup_anchor, '''#ifdef Q_OS_ANDROID
 #endif
 ''' + startup_anchor, 1)
 main.write_text(text)
+
+# CustomQtActivity initializes Health Connect immediately after super.onCreate,
+# potentially showing a permission activity before the Qt replay can start.
+# This checkout exists only for the diagnostic APK, so bypass that initialization.
+activity = src / "android/src/CustomQtActivity.java"
+activity_text = activity.read_text()
+health_init = "        HealthConnectHelper.initialize(this);"
+assert activity_text.count(health_init) == 1
+activity.write_text(activity_text.replace(
+    health_init, "        // Health Connect disabled in Peloton replay CI APK.", 1))
 java_dir = src / "android/tests/support/java/org/cagnulen/qdomyoszwift"
 java_dir.mkdir(parents=True, exist_ok=True)
 shutil.copyfile(test / "PelotonCadenceCi.java", java_dir / "PelotonCadenceCi.java")
