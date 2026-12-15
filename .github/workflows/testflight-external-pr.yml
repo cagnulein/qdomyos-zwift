@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       pr_number:
-        description: Number of the external pull request targeting master
+        description: PR number (external targeting master or VoiceOver, or internal stacked PR)
         type: number
         required: true
       publish:
@@ -49,8 +49,12 @@ jobs:
           source_repo="$(jq -r '.head.repo.full_name // empty' <<< "$pr_json")"
           source_sha="$(jq -r '.head.sha' <<< "$pr_json")"
 
-          if [[ "$state" != "open" || "$base" != "master" || -z "$source_repo" ]]; then
-            echo "::error::PR #$PR_NUMBER must be open, have an accessible head, and target master."
+          # External fork PRs may target only explicitly approved branches.
+          # Internal stacked PRs may still target other branches.
+          if [[ "$state" != "open" || -z "$source_repo" ||
+                ( "$base" != "master" && "$base" != "codex/fix-voiceover-accessibility-issues" &&
+                  "$source_repo" != "$GITHUB_REPOSITORY" ) ]]; then
+            echo "::error::PR #$PR_NUMBER must be open and target master or codex/fix-voiceover-accessibility-issues, unless it is a stacked PR from this repository."
             exit 1
           fi
           if ! [[ "$source_sha" =~ ^[0-9a-f]{40}$ ]]; then
@@ -86,7 +90,7 @@ jobs:
 
           Created by workflow run #$GITHUB_RUN_ID. Do not merge; the source PR remains the review target."
           if tracking_url="$(gh pr create --repo "$GITHUB_REPOSITORY" \
-              --base master --head "$branch" --draft \
+              --base "$base" --head "$branch" --draft \
               --title "$title" --body "$body")"; then
             echo "- Temporary draft PR: $tracking_url" >> "$GITHUB_STEP_SUMMARY"
 

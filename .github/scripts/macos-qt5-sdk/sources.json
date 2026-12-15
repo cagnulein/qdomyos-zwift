@@ -1,0 +1,217 @@
+{
+  "freetype": [
+    {
+      "file": "freetype-2.14.3.tar.xz",
+      "sha256": "36bc4f1cc413335368ee656c42afca65c5a3987e8768cc28cf11ba775e785a5f",
+      "urls": [
+        "https://downloads.sourceforge.net/project/freetype/freetype2/2.14.3/freetype-2.14.3.tar.xz",
+        "https://download.savannah.gnu.org/releases/freetype/freetype-2.14.3.tar.xz",
+        "https://master.dl.sourceforge.net/project/freetype/freetype2/2.14.3/freetype-2.14.3.tar.xz"
+      ]
+    }
+  ],
+  "gettext": [
+    {
+      "file": "gettext-1.0.tar.gz",
+      "sha256": "85d99b79c981a404874c02e0342176cf75c7698e2b51fe41031cf6526d974f1a",
+      "urls": [
+        "https://ftpmirror.gnu.org/gnu/gettext/gettext-1.0.tar.gz",
+        "https://ftp.gnu.org/gnu/gettext/gettext-1.0.tar.gz"
+      ]
+    }
+  ],
+  "giflib": [
+    {
+      "file": "giflib-6.1.3.tar.gz",
+      "sha256": "b65b66b99f0424b93525f987386f22fc5efb9da2bfc92ad4a532249aaffbab0e",
+      "urls": [
+        "https://downloads.sourceforge.net/project/giflib/giflib-6.x/giflib-6.1.3.tar.gz",
+        "https://master.dl.sourceforge.net/project/giflib/giflib-6.x/giflib-6.1.3.tar.gz"
+      ]
+    }
+  ],
+  "glib": [
+    {
+      "file": "glib-2.88.1.tar.xz",
+      "sha256": "51ab804c56f6eab3e5045c774d1290ac5e4c923d4f9a3d8e33123bee45c1840e",
+      "urls": [
+        "https://download.gnome.org/sources/glib/2.88/glib-2.88.1.tar.xz"
+      ]
+    },
+    {
+      "file": "gobject-introspection-1.86.0.tar.xz",
+      "sha256": "920d1a3fcedeadc32acff95c2e203b319039dd4b4a08dd1a2dfd283d19c0b9ae",
+      "urls": [
+        "https://download.gnome.org/sources/gobject-introspection/1.86/gobject-introspection-1.86.0.tar.xz"
+      ]
+    },
+    {
+      "file": "hardcoded-paths.diff",
+      "sha256": "d846efd0bf62918350da94f850db33b0f8727fece9bfaf8164566e3094e80c97",
+      "urls": [
+        "https://raw.githubusercontent.com/Homebrew/homebrew-core/1cf441a0/Patches/glib/hardcoded-paths.diff"
+      ]
+    }
+  ],
+  "jpeg-turbo": [
+    {
+      "file": "libjpeg-turbo-3.1.4.1.tar.gz",
+      "sha256": "ecae8008e2cc9ade2f2c1bb9d5e6d4fb73e7c433866a056bd82980741571a022",
+      "urls": [
+        "https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/3.1.4.1/libjpeg-turbo-3.1.4.1.tar.gz"
+      ]
+    }
+  ],
+  "libpng": [
+    {
+      "file": "libpng-1.6.58.tar.xz",
+      "sha256": "28eb403f51f0f7405249132cecfe82ea5c0ef97f1b32c5a65828814ae0d34775",
+      "urls": [
+        "https://downloads.sourceforge.net/project/libpng/libpng16/1.6.58/libpng-1.6.58.tar.xz",
+        "https://sourceforge.mirrorservice.org/l/li/libpng/libpng16/1.6.58/libpng-1.6.58.tar.xz",
+        "https://master.dl.sourceforge.net/project/libpng/libpng16/1.6.58/libpng-1.6.58.tar.xz"
+      ]
+    }
+  ],
+  "libtiff": [
+    {
+      "file": "tiff-4.7.1.tar.gz",
+      "sha256": "f698d94f3103da8ca7438d84e0344e453fe0ba3b7486e04c5bf7a9a3fabe9b69",
+      "urls": [
+        "https://download.osgeo.org/libtiff/tiff-4.7.1.tar.gz",
+        "https://fossies.org/linux/misc/tiff-4.7.1.tar.gz"
+      ]
+    }
+  ],
+  "libunistring": [
+    {
+      "file": "libunistring-1.4.2.tar.gz",
+      "sha256": "e82664b170064e62331962126b259d452d53b227bb4a93ab20040d846fec01d8",
+      "urls": [
+        "https://ftpmirror.gnu.org/gnu/libunistring/libunistring-1.4.2.tar.gz",
+        "https://ftp.gnu.org/gnu/libunistring/libunistring-1.4.2.tar.gz"
+      ]
+    }
+  ],
+  "lz4": [
+    {
+      "file": "v1.10.0.tar.gz",
+      "sha256": "537512904744b35e232912055ccf8ec66d768639ff3abe5788d90d792ec5f48b",
+      "urls": [
+        "https://github.com/lz4/lz4/archive/refs/tags/v1.10.0.tar.gz"
+      ]
+    }
+  ],
+  "md4c": [
+    {
+      "file": "release-0.5.3.tar.gz",
+      "sha256": "353c346f376b87c954a13f3415ede2d51264cc61dc5abcd38ff1d2aa0d059b9e",
+      "urls": [
+        "https://github.com/mity/md4c/archive/refs/tags/release-0.5.3.tar.gz"
+      ]
+    }
+  ],
+  "pcre2": [
+    {
+      "file": "pcre2-10.47.tar.bz2",
+      "sha256": "47fe8c99461250d42f89e6e8fdaeba9da057855d06eb7fc08d9ca03fd08d7bc7",
+      "urls": [
+        "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.47/pcre2-10.47.tar.bz2"
+      ]
+    }
+  ],
+  "qt@5": [
+    {
+      "file": "qt-everywhere-opensource-src-5.15.19.tar.xz",
+      "sha256": "173c2326dae138bbb0d98921e9d911e55c00163d93a6db29f294b5e19ff306ae",
+      "urls": [
+        "https://download.qt.io/archive/qt/5.15/5.15.19/single/qt-everywhere-opensource-src-5.15.19.tar.xz",
+        "https://mirrors.dotsrc.org/qtproject/archive/qt/5.15/5.15.19/single/qt-everywhere-opensource-src-5.15.19.tar.xz",
+        "https://mirrors.ocf.berkeley.edu/qt/archive/qt/5.15/5.15.19/single/qt-everywhere-opensource-src-5.15.19.tar.xz"
+      ]
+    },
+    {
+      "file": "5a07e1967dcc925d9def47accadae991436b9686.diff",
+      "sha256": "4f433bb009087d3fe51e3eec3eee6e33a51fde5c37712935b9ab96a7d7571e7d",
+      "urls": [
+        "https://invent.kde.org/qt/qt/qtlocation-mapboxgl/-/commit/5a07e1967dcc925d9def47accadae991436b9686.diff"
+      ]
+    },
+    {
+      "file": "qtlocation-gentoo-916782.patch",
+      "sha256": "6b655ba61128c04811e0426a1e25456914fc79c845469da6df10f2d3e29aa510",
+      "urls": [
+        "https://bugs.gentoo.org/attachment.cgi?id=916782"
+      ]
+    }
+  ],
+  "readline": [
+    {
+      "file": "readline-8.3.tar.gz",
+      "sha256": "fe5383204467828cd495ee8d1d3c037a7eba1389c22bc6a041f627976f9061cc",
+      "urls": [
+        "https://ftpmirror.gnu.org/gnu/readline/readline-8.3.tar.gz",
+        "https://ftp.gnu.org/gnu/readline/readline-8.3.tar.gz"
+      ]
+    },
+    {
+      "file": "readline83-001",
+      "sha256": "21f0a03106dbe697337cd25c70eb0edbaa2bdb6d595b45f83285cdd35bac84de",
+      "urls": [
+        "https://ftp.gnu.org/gnu/readline/readline-8.3-patches/readline83-001"
+      ]
+    },
+    {
+      "file": "readline83-002",
+      "sha256": "e27364396ba9f6debf7cbaaf1a669e2b2854241ae07f7eca74ca8a8ba0c97472",
+      "urls": [
+        "https://ftp.gnu.org/gnu/readline/readline-8.3-patches/readline83-002"
+      ]
+    },
+    {
+      "file": "readline83-003",
+      "sha256": "72dee13601ce38f6746eb15239999a7c56f8e1ff5eb1ec8153a1f213e4acdb29",
+      "urls": [
+        "https://ftp.gnu.org/gnu/readline/readline-8.3-patches/readline83-003"
+      ]
+    }
+  ],
+  "sqlite": [
+    {
+      "file": "sqlite-autoconf-3530100.tar.gz",
+      "sha256": "83e6b2020a034e9a7ad4a72feea59e1ad52f162e09cbd26735a3ffb98359fc4f",
+      "urls": [
+        "https://www.sqlite.org/2026/sqlite-autoconf-3530100.tar.gz"
+      ]
+    }
+  ],
+  "webp": [
+    {
+      "file": "libwebp-1.6.0.tar.gz",
+      "sha256": "e4ab7009bf0629fd11982d4c2aa83964cf244cffba7347ecd39019a9e38c4564",
+      "urls": [
+        "https://storage.googleapis.com/downloads.webmproject.org/releases/webp/libwebp-1.6.0.tar.gz"
+      ]
+    }
+  ],
+  "xz": [
+    {
+      "file": "xz-5.8.3.tar.gz",
+      "sha256": "3d3a1b973af218114f4f889bbaa2f4c037deaae0c8e815eec381c3d546b974a0",
+      "urls": [
+        "https://github.com/tukaani-project/xz/releases/download/v5.8.3/xz-5.8.3.tar.gz",
+        "https://downloads.sourceforge.net/project/lzmautils/xz-5.8.3.tar.gz",
+        "https://master.dl.sourceforge.net/project/lzmautils/xz-5.8.3.tar.gz"
+      ]
+    }
+  ],
+  "zstd": [
+    {
+      "file": "v1.5.7.tar.gz",
+      "sha256": "37d7284556b20954e56e1ca85b80226768902e2edabd3b649e9e72c0c9012ee3",
+      "urls": [
+        "https://github.com/facebook/zstd/archive/refs/tags/v1.5.7.tar.gz"
+      ]
+    }
+  ]
+}

@@ -164,6 +164,13 @@ void fitshowtreadmill::cancelPendingStartTarget(const QString &reason) {
     m_startSpeedGate.cancel();
 }
 
+void fitshowtreadmill::stop(bool pause) {
+    // Clear a previous pending Pause when a real Stop supersedes it.
+    pauseFallbackAllowed = pause;
+    requestPause = pause ? 1 : -1;
+    treadmill::stop(pause);
+}
+
 void fitshowtreadmill::update() {
     if (!m_control || m_control->state() == QLowEnergyController::UnconnectedState) {
         cancelPendingStartTarget(QStringLiteral("disconnected"));
@@ -243,6 +250,7 @@ void fitshowtreadmill::update() {
             requestInclination = -100;
         }
         if (requestStart != -1) {
+            pauseFallbackAllowed = false;
             emit debug(QStringLiteral("starting..."));
             if (lastSpeed == 0.0) {
                 lastSpeed = 0.5;
@@ -270,29 +278,44 @@ void fitshowtreadmill::update() {
             emit tapeStarted();
         }
         if (requestStop != -1) {
-            if (paused) {
-                lastStop = QDateTime::currentMSecsSinceEpoch();
-                // Merach uses its PAUSED status value as the pause command.
-                uint8_t pauseTape[] = {FITSHOW_SYS_CONTROL,
-                                       (uint8_t)(merach_t12_connected ? FITSHOW_STATUS_PAUSED : FITSHOW_CONTROL_PAUSE)};
-                emit debug(QStringLiteral("pausing..."));
-                scheduleWrite(pauseTape, sizeof(pauseTape), QStringLiteral("pause tape"));
-            } else {
-                uint8_t stopTape[] = {FITSHOW_SYS_CONTROL, FITSHOW_CONTROL_STOP};
-                emit debug(QStringLiteral("stopping..."));
-                lastStop = QDateTime::currentMSecsSinceEpoch();
-                scheduleWrite(stopTape, sizeof(stopTape), QStringLiteral("stop tape"));
-            }
+            // The workout's paused state is not the requested action:
+            // Stop pressed after Pause must still send the physical Stop command.
+            const bool pauseRequested = requestPause != -1;
+            requestPause = -1;
             requestStop = -1;
+
+            pauseFallbackAllowed = pauseRequested;
+            const uint8_t command = fitshowStopCommand(pauseRequested, merach_t12_connected);
+            const bool sendStop = command == FITSHOW_CONTROL_STOP;
+            lastStop = QDateTime::currentMSecsSinceEpoch();
+            const uint8_t tape[] = {FITSHOW_SYS_CONTROL, command};
+            emit debug(sendStop ? QStringLiteral("stopping...") : QStringLiteral("pausing..."));
+            scheduleWrite(tape, sizeof(tape), sendStop ? QStringLiteral("stop tape") : QStringLiteral("pause tape"));
         }
 
-        if (retrySend >= 6) { // 3 retries
+        if (retrySend >= 6 && bufferWrite.size() >= 3 && !debugMsgs.isEmpty()) { // 3 attempts
             emit debug(QStringLiteral("WARNING: answer not received for command "
                                       "%1 / %2 (%3)")
                            .arg(((uint8_t)bufferWrite.at(1)), 2, 16, QChar('0'))
                            .arg(((uint8_t)bufferWrite.at(2)), 2, 16, QChar('0'))
                            .arg(debugMsgs.at(0)));
-            removeFromBuffer();
+            // A controller may advertise Pause support but ignore the command.
+            // Replace only the timed-out Pause at the queue head, keeping FIFO
+            // ordering and the existing retry policy. A later Start/Stop
+            // supersedes this fallback; never turn a Merach Pause into Stop.
+            if (static_cast<uint8_t>(bufferWrite.at(0)) == 2 &&
+                static_cast<uint8_t>(bufferWrite.at(1)) == FITSHOW_SYS_CONTROL &&
+                fitshowShouldFallbackToStop(static_cast<uint8_t>(bufferWrite.at(2)),
+                                            pauseFallbackAllowed && requestStart == -1 && requestStop == -1)) {
+                bufferWrite[2] = static_cast<char>(FITSHOW_CONTROL_STOP);
+                debugMsgs[0] = QStringLiteral("stop tape (pause fallback)");
+                pauseFallbackAllowed = false;
+                retrySend = 0;
+                lastStop = QDateTime::currentMSecsSinceEpoch();
+                emit debug(QStringLiteral("FitShow Pause not acknowledged; falling back to Stop"));
+            } else {
+                removeFromBuffer();
+            }
         }
         if (!bufferWrite.isEmpty()) {
             retrySend++;
@@ -916,6 +939,30 @@ void fitshowtreadmill::characteristicWritten(const QLowEnergyCharacteristic &cha
     emit debug(QStringLiteral("characteristicWritten ") + newValue.toHex(' '));
 }
 
+void fitshowtreadmill::askFitshowBikeQuestion(const QString &reason) {
+    QSettings settings;
+    if (fitshowBikeQuestionAsked ||
+        settings.value(QZSettings::fitplus_bike, QZSettings::default_fitplus_bike).toBool() ||
+        !settings.value(QZSettings::fitshow_bike_question, QZSettings::default_fitshow_bike_question).toBool())
+        return;
+    fitshowBikeQuestionAsked = true;
+    qDebug() << reason << "- asking whether it is a bike";
+    if (homeform::singleton())
+        homeform::singleton()->requestFitshowBikeQuestion();
+}
+
+void fitshowtreadmill::askFitshowRowerQuestion() {
+    QSettings settings;
+    if (fitshowRowerQuestionAsked ||
+        settings.value(QZSettings::fitshow_rower, QZSettings::default_fitshow_rower).toBool() ||
+        !settings.value(QZSettings::fitshow_rower_question, QZSettings::default_fitshow_rower_question).toBool())
+        return;
+    fitshowRowerQuestionAsked = true;
+    qDebug() << "FitShow advertisement says it is a rower - asking whether it is a rower";
+    if (homeform::singleton())
+        homeform::singleton()->requestFitshowRowerQuestion();
+}
+
 void fitshowtreadmill::serviceScanDone(void) {
     emit debug(QStringLiteral("serviceScanDone"));
 
@@ -931,6 +978,46 @@ void fitshowtreadmill::serviceScanDone(void) {
 #else
     gattCommunicationChannelService->discoverDetails();
 #endif
+
+    // FitShow bikes use FS- names too, so don't switch on our own: ask the user once per session; No turns the
+    // question off for good. The module says in its advertisement whether it is a treadmill, a bike or a rower:
+    // ask about a bike only when it says bike, about a rower only when it says rower (below), never for any other
+    // type (treadmill, elliptical, ...). Without
+    // that data (no manufacturer data in the advertisement) fall back to FTMS Indoor Bike Data (2AD2), which some
+    // FitShow treadmills expose as well.
+    int advertisedType = FITSHOW_TYPE_UNKNOWN;
+    if (fs_connected) {
+        const QVector<quint16> manufacturerIds = bluetoothDevice.manufacturerIds();
+        for (quint16 id : manufacturerIds) {
+            advertisedType = fitshowAdvertisedType(id, bluetoothDevice.manufacturerData(id));
+            if (advertisedType != FITSHOW_TYPE_UNKNOWN)
+                break;
+        }
+        qDebug() << "FitShow advertised type" << advertisedType;
+        if (fitshowAdvertisedTypeIsBike(advertisedType))
+            askFitshowBikeQuestion(QStringLiteral("FitShow advertisement says it is a bike"));
+        // FitShow rowers end up here too unless "FitShow Rower" is on: the same question, only from the
+        // advertisement (no fallback when the type is unknown)
+        else if (fitshowAdvertisedTypeIsRower(advertisedType))
+            askFitshowRowerQuestion();
+    }
+    if (fs_connected && !fitshowBikeQuestionAsked && advertisedType == FITSHOW_TYPE_UNKNOWN) {
+        gattFTMSProbeService = m_control->createServiceObject(QBluetoothUuid((quint16)0x1826));
+        if (gattFTMSProbeService) {
+            connect(gattFTMSProbeService, &QLowEnergyService::stateChanged, this,
+                    [this](QLowEnergyService::ServiceState state) {
+                        if (state != QLowEnergyService::ServiceDiscovered ||
+                            !gattFTMSProbeService->characteristic(QBluetoothUuid((quint16)0x2AD2)).isValid())
+                            return;
+                        askFitshowBikeQuestion(QStringLiteral("FitShow device with FTMS Indoor Bike Data"));
+                    });
+#ifdef _MSC_VER
+            QTimer::singleShot(0, [=]() { gattFTMSProbeService->discoverDetails(); });
+#else
+            gattFTMSProbeService->discoverDetails();
+#endif
+        }
+    }
 
     if (merach_t12_connected) {
         gattMerachUnlockService = m_control->createServiceObject(
@@ -1038,6 +1125,7 @@ void fitshowtreadmill::searchingStop() { searchStopped = true; }
 void fitshowtreadmill::controllerStateChanged(QLowEnergyController::ControllerState state) {
     qDebug() << QStringLiteral("controllerStateChanged") << state;
     if (state == QLowEnergyController::UnconnectedState && m_control) {
+        pauseFallbackAllowed = false;
         cancelPendingStartTarget(QStringLiteral("connection lost"));
         qDebug() << QStringLiteral("trying to connect back again...");
         initDone = false;

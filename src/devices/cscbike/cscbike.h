@@ -23,6 +23,7 @@
 #include <QtCore/qtimer.h>
 
 #include <QDateTime>
+#include <QElapsedTimer>
 #include <QObject>
 #include <QString>
 
@@ -35,21 +36,27 @@
 class cscbike : public bike {
     Q_OBJECT
   public:
-    enum class SensorMode {
-        DefaultBike,
-        SpeedSensorBike,
-        CadenceAccessory,
-    };
-
+    enum class SensorMode { DefaultBike, SpeedSensorBike, CadenceAccessory };
     cscbike(bool noWriteResistance, bool noHeartService, bool noVirtualDevice,
             SensorMode sensorMode = SensorMode::DefaultBike);
-    bool connected() override;
-    bool isJorotoBike() const { return jorotoBike; }
     bool isSpeedSensorBike() const { return sensorMode == SensorMode::SpeedSensorBike; }
     static double speedFromWheelRevolutions(uint32_t previousRevolutions, uint32_t currentRevolutions,
                                             uint16_t previousEventTime, uint16_t currentEventTime,
                                             double circumferenceMillimetres);
     static double speedSensorPowerFromSpeed(double speed);
+    // Keep repeated measurements until the last actual wheel event becomes stale.
+    struct WheelSpeedTracker {
+        bool initialized = false;
+        uint32_t revolutions = 0;
+        uint16_t eventTime = 0;
+        qint64 lastMotionMs = 0;
+        qint64 lastSampleMs = 0;
+        double speed = 0;
+        double observe(uint32_t revs, uint16_t ticks, double circumference, qint64 nowMs);
+        double speedAt(qint64 nowMs) const;
+    };
+    bool connected() override;
+    bool isJorotoBike() const { return jorotoBike; }
     void enableManualResistancePowerAdjustment(resistance_t resistance);
     static uint16_t customResistanceAdjustedWatts(double cadence, resistance_t resistance);
     static resistance_t customResistanceMax();
@@ -84,6 +91,10 @@ class cscbike : public bike {
     bool noHeartService = false;
     bool noVirtualDevice = false;
     SensorMode sensorMode = SensorMode::DefaultBike;
+    WheelSpeedTracker wheelSpeed;
+    QElapsedTimer wheelClock;
+    bool speedModeCrankInitialized = false;
+    bool speedModeUsesExternalCadence() const;
     bool jorotoBike = false;
     bool manualResistancePowerAdjustmentActive = false;
     bool manualResistancePowerAdjustmentToastShown = false;
@@ -93,10 +104,6 @@ class cscbike : public bike {
 
     uint16_t oldLastCrankEventTime = 0;
     uint16_t oldCrankRevs = 0;
-    uint32_t oldWheelRevs = 0;
-    uint16_t oldLastWheelEventTime = 0;
-    bool hasWheelSample = false;
-    QDateTime lastGoodWheel = QDateTime::currentDateTime();
 
 #ifdef Q_OS_IOS
     lockscreen *h = 0;

@@ -22,6 +22,10 @@ Item {
     WebView {
         id: pelotonWebView
         anchors.fill: parent
+        // Off the screen while a QML popup is open over it (main.qml, popupsOverNativeViews).
+        // Moved, not hidden: a hidden native view loses its surface (see ChartJsTest.qml)
+        anchors.leftMargin: -window.nativeViewOffset
+        anchors.rightMargin: window.nativeViewOffset
         height: parent.height
         width: parent.width
         visible: !rootItem.pelotonPopupVisible
@@ -40,7 +44,7 @@ Item {
         }
     }
 
-    Popup {
+    UiPopup {
         id: popupPelotonConnectedWeb
         parent: Overlay.overlay
         enabled: rootItem.pelotonPopupVisible
@@ -55,10 +59,10 @@ Item {
 
         x: Math.round((parent.width - width) / 2)
         y: Math.round((parent.height - height) / 2)
-        // With a bigger text: as wide as the screen allows, as tall as the text; the fixed
-        // size cut the text
-        width: window.textScale !== 1 ? Math.min(380, parent.width - 32) : 380
-        height: window.textScale !== 1 ? Math.max(120, connectedText.height + topPadding + bottomPadding) : 120
+        // With a bigger text and in the modern look: as wide as the screen allows, as tall as
+        // the text; the fixed size cut the text
+        width: window.ui.modern || window.textScale !== 1 ? Math.min(380, parent.width - 32) : 380
+        height: window.ui.modern || window.textScale !== 1 ? Math.max(120, connectedText.height + topPadding + bottomPadding) : 120
         modal: true
         focus: true
         palette.text: "white"
@@ -76,10 +80,10 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             Label {
                 id: connectedText
-                wrapMode: window.labelWrap
+                wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: window.textScale !== 1 ? popupPelotonConnectedWeb.availableWidth : 370
-                height: window.textScale !== 1 ? undefined : 120
+                width: window.ui.modern || window.textScale !== 1 ? popupPelotonConnectedWeb.availableWidth : 370
+                height: window.ui.modern || window.textScale !== 1 ? undefined : 120
                 text: qsTr("Your Peloton account is now connected!")
             }
         }
