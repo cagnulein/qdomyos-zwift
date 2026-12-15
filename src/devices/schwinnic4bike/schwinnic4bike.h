@@ -25,6 +25,7 @@
 #include <QtCore/qtimer.h>
 
 #include <QDateTime>
+#include <QElapsedTimer>
 #include <QObject>
 #include <QString>
 
@@ -43,6 +44,10 @@ class schwinnic4bike : public bike {
     static bool shouldUseBikeFtmsResistance(const QString &deviceName, bool fieldPresent, double level) {
         return deviceName.startsWith(QStringLiteral("C7-"), Qt::CaseInsensitive) &&
                fieldPresent && level >= 1.0 && level <= 100.0;
+    }
+    // Only the IC Bike has a confirmed silent FTMS telemetry stall.
+    static bool shouldRecoverStalledTelemetry(qint64 elapsedMs, bool moving) {
+        return moving && elapsedMs >= 5000;
     }
     resistance_t pelotonToBikeResistance(int pelotonResistance) override;
     bool ergManagedBySS2K() override { return true; }
@@ -64,6 +69,7 @@ class schwinnic4bike : public bike {
     uint8_t sec1Update = 0;
     QByteArray lastPacket;
     QDateTime lastRefreshCharacteristicChanged = QDateTime::currentDateTime();
+    QElapsedTimer telemetryWatchdog;
     uint8_t firstStateChanged = 0;
 
     bool initDone = false;

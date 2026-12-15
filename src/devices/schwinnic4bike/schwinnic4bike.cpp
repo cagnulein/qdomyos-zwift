@@ -61,6 +61,26 @@ data_len));
 void schwinnic4bike::update() {
     qDebug() << gattNotify1Characteristic.isValid();
 
+    if (!m_control)
+        return;
+
+    // A silent FTMS stream can leave the BLE controller connected and the last
+    // moving metrics frozen. Reuse the normal controller reconnect path.
+    if (m_control->state() == QLowEnergyController::DiscoveredState && telemetryWatchdog.isValid() &&
+        shouldRecoverStalledTelemetry(telemetryWatchdog.elapsed(), Cadence.value() > 0 || Speed.value() > 0)) {
+        emit debug(QStringLiteral("Schwinn IC Bike telemetry timeout; reconnecting"));
+        telemetryWatchdog.invalidate();
+        Cadence = 0;
+        Speed = 0;
+        QSettings settings;
+        if (settings.value(QZSettings::power_sensor_name, QZSettings::default_power_sensor_name)
+                .toString().startsWith(QStringLiteral("Disabled")))
+            m_watt = 0;
+        gattNotify1Characteristic = QLowEnergyCharacteristic();
+        m_control->disconnectFromDevice();
+        return;
+    }
+
     if (m_control->state() == QLowEnergyController::UnconnectedState) {
 
         emit disconnected();
@@ -128,8 +148,12 @@ void schwinnic4bike::characteristicChanged(const QLowEnergyCharacteristic &chara
 
     emit debug(QStringLiteral(" << ") + newValue.toHex(' '));
 
-    if (characteristic.uuid() != QBluetoothUuid((quint16)0x2AD2))
+    if (characteristic.uuid() != QBluetoothUuid((quint16)0x2AD2) || newValue.size() < 2)
         return;
+
+    const bool watchdogEnabled = bluetoothDevice.name().compare(QStringLiteral("IC Bike"), Qt::CaseInsensitive) == 0;
+    if (watchdogEnabled && !telemetryWatchdog.isValid())
+        lastRefreshCharacteristicChanged = now; // Never integrate over a telemetry outage.
 
     lastPacket = newValue;
 
@@ -359,6 +383,8 @@ void schwinnic4bike::characteristicChanged(const QLowEnergyCharacteristic &chara
     }
 
     lastRefreshCharacteristicChanged = now;
+    if (watchdogEnabled)
+        telemetryWatchdog.start();
 
     bool disable_hr_frommachinery =
         settings.value(QZSettings::heart_ignore_builtin, QZSettings::default_heart_ignore_builtin).toBool();
@@ -572,6 +598,7 @@ void schwinnic4bike::controllerStateChanged(QLowEnergyController::ControllerStat
         qDebug() << QStringLiteral("trying to connect back again...");
 
         initDone = false;
+        telemetryWatchdog.invalidate();
         connectBackLater();
     }
 }
