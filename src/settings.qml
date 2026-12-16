@@ -3113,7 +3113,6 @@ import AndroidStatusBar 1.0
             property bool ui_modern_new_install_checked: false
             property bool ui_modern_offer_pending: false
             property int chart_smooth_lines: 0
-            property bool bike_calories_model: false
             property int history_chart_heart_distribution_order: 7
             property int history_chart_power_curve_order: 8
             property int history_chart_pace_order: 9
@@ -3168,6 +3167,7 @@ import AndroidStatusBar 1.0
             property string shortcut_preset_speed_10: ""
             property bool nordictrack_vx450: false
             property bool nordictrack_tseries8_treadmill: false
+            property bool bike_calories_model: false
 
 
         }
