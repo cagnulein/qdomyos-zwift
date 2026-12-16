@@ -3069,7 +3069,6 @@ import AndroidStatusBar 1.0
             property int ui_text_scale: 100
             property bool ui_text_scale_system: true
             property bool ios_background_keepalive: false
-            property bool ios_native_workout_session: false
             property bool treadmill_direct_distance_increment: false
             property int history_chart_power_order: 0
             property int history_chart_heart_order: 1
@@ -3168,6 +3167,7 @@ import AndroidStatusBar 1.0
             property string shortcut_preset_speed_10: ""
             property bool nordictrack_vx450: false
             property bool nordictrack_tseries8_treadmill: false
+            property bool ios_native_workout_session: false
 
 
         }
