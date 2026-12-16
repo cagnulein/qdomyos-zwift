@@ -4786,7 +4786,6 @@ import AndroidStatusBar 1.0
                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                         Layout.fillWidth: true
                         onClicked: settings.wear_hr_auto_sleep = checked
-                        Accessible.onPressAction: { toggle(); settings.wear_hr_auto_sleep = checked }
                     }
 
                     Label {
@@ -4816,7 +4815,6 @@ import AndroidStatusBar 1.0
                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                         Layout.fillWidth: true
                         onClicked: settings.bike_calories_model = checked
-                        Accessible.onPressAction: { toggle(); settings.bike_calories_model = checked }
                     }
 
                     Label {
@@ -16983,7 +16981,6 @@ import AndroidStatusBar 1.0
                         checked: settings.fitshow_rower
                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                         Layout.fillWidth: true
-                        Accessible.onPressAction: { toggle(); clicked(); }
                         onClicked: { settings.fitshow_rower = checked; window.settings_restart_to_apply = true; }
                     }
 
@@ -20436,8 +20433,6 @@ import AndroidStatusBar 1.0
                                 checked: settings.shimano_di2_controller
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                                 Layout.fillWidth: true
-                                // Qt 5.15: a double tap of the screen reader does not reach onClicked
-                                Accessible.onPressAction: { toggle(); settings.shimano_di2_controller = checked; window.settings_restart_to_apply = true; }
                                 onClicked: { settings.shimano_di2_controller = checked; window.settings_restart_to_apply = true; }
                             }
 
@@ -20466,8 +20461,6 @@ import AndroidStatusBar 1.0
                                 checked: settings.shimano_di2_swap
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                                 Layout.fillWidth: true
-                                // Qt 5.15: a double tap of the screen reader does not reach onClicked
-                                Accessible.onPressAction: { toggle(); settings.shimano_di2_swap = checked; window.settings_restart_to_apply = true; }
                                 onClicked: { settings.shimano_di2_swap = checked; window.settings_restart_to_apply = true; }
                             }
 
