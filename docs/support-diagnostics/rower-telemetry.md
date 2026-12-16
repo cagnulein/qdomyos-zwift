@@ -136,3 +136,20 @@
 
 - A changing target or a working telemetry parser does not prove that the motor moves. The Auto Resistance state can gate control, including manual tile actions on specific drivers.
 - A reviewed ProForm Sport RL test confirmed both manual and structured resistance changes in a model-specific build with Auto Resistance enabled. An earlier test had reported no response with the magnet disabled. Confirm the actual state and repeat a short structured test before treating manual and programmed control as separate defects.
+
+## A cadence sensor on a non-smart rower reports strokes but QZ repeatedly drops to zero
+
+### Provide first
+
+- Sensor model and mode, QZ build/platform, physical mounting position and orientation, and whether Virtual Rower is enabled. Identify which app runs on each device.
+- With the receiving app closed, compare QZ cadence and estimated power while rowing steadily at a comfortable stroke rate, during somewhat faster strokes, and after stopping. Note whether both readings fall to zero despite uninterrupted rowing.
+
+### If still unclear
+
+- Provide a short QZ debug log with the steady rowing and stop timestamps; include a mounting photo if it helps interpret sensor motion. Compare incoming cadence/revolution events and the time between them against QZ's zeroing timeout. A brief FIT or video identifies the symptom but does not establish the incoming event timing.
+- If a supported virtual-rowing-specific timeout correction is being tested, retain the original sensor orientation and settings. Verify steady cadence at normal rowing rates and that metrics still return to zero after actual stopping. Check the receiving app separately after QZ's readings are stable.
+
+### Why it matters
+
+- A cycling cadence sensor on a rowing handle produces motion events at a different rate from bicycle crank rotations. Regular events can arrive more slowly than a cycling inactivity timeout.
+- A reviewed Magene S3/EXR test showed regular strokes but periodic zero cadence and estimated power in QZ, stopping the avatar. A mounting rotation did not help; a log-based investigation identified premature timeout resets. A virtual-rowing-specific timeout change was prepared but still required hardware validation. This does not establish that cadence alone measures mechanical rowing power. See the [rowing FAQ](../faq/rowing.md) for supported configurations.
