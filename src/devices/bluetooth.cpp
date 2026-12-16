@@ -4654,7 +4654,7 @@ void bluetooth::connectedAndDiscovered() {
         QAndroidJniObject activity = QAndroidJniObject::callStaticObjectMethod("org/qtproject/qt5/android/QtNative",
                                                                                "activity", "()Landroid/app/Activity;");
         KeepAwakeHelper::antObject(true)->callMethod<void>(
-            "antStart", "(Landroid/app/Activity;ZZZZZZII)V", activity.object<jobject>(),
+            "antStart", "(Landroid/app/Activity;ZZZZZZIIZ)V", activity.object<jobject>(),
             settings.value(QZSettings::ant_cadence, QZSettings::default_ant_cadence).toBool(),
             settings.value(QZSettings::ant_heart, QZSettings::default_ant_heart).toBool(),
             settings.value(QZSettings::ant_garmin, QZSettings::default_ant_garmin).toBool(),
@@ -4663,7 +4663,9 @@ void bluetooth::connectedAndDiscovered() {
             settings.value(QZSettings::android_antbike, QZSettings::default_android_antbike).toBool(),
             settings.value(QZSettings::technogym_group_cycle, QZSettings::default_technogym_group_cycle).toBool(),
             settings.value(QZSettings::ant_bike_device_number, QZSettings::default_ant_bike_device_number).toInt(),
-            settings.value(QZSettings::ant_heart_device_number, QZSettings::default_ant_heart_device_number).toInt());
+            settings.value(QZSettings::ant_heart_device_number, QZSettings::default_ant_heart_device_number).toInt(),
+            device()->deviceType() == TREADMILL &&
+                settings.value(QZSettings::ant_sdm_speed_only, QZSettings::default_ant_sdm_speed_only).toBool());
     }
 
     if (settings.value(QZSettings::android_notification_v2, QZSettings::default_android_notification_v2).toBool()) {
