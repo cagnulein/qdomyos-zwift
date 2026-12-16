@@ -39,6 +39,49 @@
     </message>
 </context>
 <context>
+    <name>ConsoleTypeHint</name>
+    <message>
+        <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
+        <translation>%1 indica que é uma bicicleta ou um elíptico, não uma esteira. Qual é?</translation>
+    </message>
+    <message>
+        <source>%1 says it is a bike, not a treadmill.</source>
+        <translation>%1 indica que é uma bicicleta, não uma esteira.</translation>
+    </message>
+    <message>
+        <source>No data with Bike? Then try Toorx FTMS Bike.</source>
+        <translation>Sem dados com Bicicleta? Então experimente Toorx FTMS Bike.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike, then Toorx FTMS Bike.</source>
+        <translation>Experimente JLL IC400 Bike e depois Toorx FTMS Bike.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike.</source>
+        <translation>Experimente JLL IC400 Bike.</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Bicicleta</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Elíptico</translation>
+    </message>
+    <message>
+        <source>Open settings</source>
+        <translation>Abrir configurações</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>Agora não</translation>
+    </message>
+    <message>
+        <source>Don&apos;t ask again</source>
+        <translation>Não perguntar novamente</translation>
+    </message>
+</context>
+<context>
     <name>Credits</name>
     <message>
         <source>Credits</source>
@@ -4202,6 +4245,11 @@ The following questions will customize QZ for your equipment and goals.</source>
         <source>%1 W</source>
         <extracomment>Android notification: power, %1 is the number</extracomment>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Res. %1</source>
+        <extracomment>Button of a preset tile: sets the resistance to %1 (the default label of the tile; &quot;Res.&quot; is short for resistance)</extracomment>
+        <translation>Resist. %1</translation>
     </message>
     <message>
         <source>%1 bpm</source>
@@ -9374,6 +9422,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
         <translation>Protocolo BLE experimental. Reinicie o QZ. No primeiro teste, fique ao lado da lona da esteira, prenda a chave de segurança e use o botão físico STOP se a comunicação falhar.</translation>
+    </message>
+    <message>
+        <source>Bike Calories from Cycling Model</source>
+        <translation>Calorias da bicicleta pelo modelo de ciclismo</translation>
+    </message>
+    <message>
+        <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
+        <translation>Use o modelo de ciclismo ACSM para estimar calorias a partir da potência e do peso corporal. Desative para usar a fórmula anterior. As calorias informadas pela bicicleta e as calculadas pela frequência cardíaca, quando ativadas, continuam tendo prioridade.</translation>
     </message>
 </context>
 <context>

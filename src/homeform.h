@@ -237,6 +237,9 @@ class homeform : public QObject {
     Q_PROPERTY(QVariantList heartRateSensorSuggestions READ heartRateSensorSuggestions NOTIFY
                    heartRateSensorSuggestionsChanged)
     Q_PROPERTY(bool heartRateSensorOfferOnTap READ heartRateSensorOfferOnTap NOTIFY heartRateSensorSuggestionsChanged)
+    // an iConsole console QZ connected as a treadmill says it is a bike or an elliptical:
+    // {hint: trxappgateusbtreadmill::ConsoleTypeHint, name, ftms: Toorx FTMS Bike is worth a try}; empty: no hint
+    Q_PROPERTY(QVariantMap consoleTypeHint READ consoleTypeHint NOTIFY consoleTypeHintChanged)
     Q_PROPERTY(bool targetPowerReleaseVisible READ targetPowerReleaseVisible NOTIFY targetPowerReleaseVisibleChanged)
 
     // workout preview
@@ -340,6 +343,21 @@ class homeform : public QObject {
     // "Not now" (dontAskAgain false): the sensors offered now are not offered again until QZ restarts;
     // "Don't ask again" (dontAskAgain true): heart_rate_belt_suggest off as well
     Q_INVOKABLE void heartRateSensorSuggestionDismiss(bool dontAskAgain);
+
+    QVariantMap consoleTypeHint() const { return m_consoleTypeHint; }
+    // The hint closes on any answer: a button that opens the settings, "Not now" (dontAskAgain false: shown again
+    // when QZ connects the console again from scratch, as at the next start) or "Don't ask again" (dontAskAgain true: never again for this console)
+    Q_INVOKABLE void consoleTypeHintDismiss(bool dontAskAgain);
+    // firstSetup: log_debug_first_setup, the first-setup period of a new install (startFirstSetupLog())
+    static bool consoleTypeHintShown(bool firstSetup, const QString &dismissed, const QString &deviceName);
+    // console_type_hint_dismissed: the names separated by ","
+    static bool consoleTypeHintDismissed(const QString &dismissed, const QString &deviceName);
+    static QString consoleTypeHintDismissedWith(const QString &dismissed, const QString &deviceName);
+
+    // The text of a resistance preset tile. The default label ("Res. 10", the same in qzsettings.cpp and
+    // settings.qml) is English: while the user keeps it, the tile shows the resistance it sets in the language
+    // of the app. Any other label is shown as it is.
+    static QString resistancePresetTileLabel(const QString &label, const QString &defaultLabel, double resistance);
 
     Q_INVOKABLE void save_screenshot() {
 
@@ -1072,10 +1090,10 @@ public:
         QList<double> l;
         if (!previewTrainProgram)
             return l;
-        QTime d = previewTrainProgram->duration();
-        l.reserve((d.hour() * 3600) + (d.minute() * 60) + d.second() + 1);
-        foreach (trainrow r, previewTrainProgram->loadedRows) {
-            for (int i = 0; i < (r.duration.hour() * 3600) + (r.duration.minute() * 60) + r.duration.second(); i++) {
+        l.reserve(preview_workout_points());
+        for (const trainrow &r : qAsConst(previewTrainProgram->loadedRows)) {
+            const int seconds = trainprogram::previewRowDurationSeconds(r);
+            for (int i = 0; i < seconds; i++) {
                 l.append(r.power);
             }
         }
@@ -1086,10 +1104,10 @@ public:
         QList<double> l;
         if (!previewTrainProgram)
             return l;
-        QTime d = previewTrainProgram->duration();
-        l.reserve((d.hour() * 3600) + (d.minute() * 60) + d.second() + 1);
-        foreach (trainrow r, previewTrainProgram->loadedRows) {
-            for (int i = 0; i < (r.duration.hour() * 3600) + (r.duration.minute() * 60) + r.duration.second(); i++) {
+        l.reserve(preview_workout_points());
+        for (const trainrow &r : qAsConst(previewTrainProgram->loadedRows)) {
+            const int seconds = trainprogram::previewRowDurationSeconds(r);
+            for (int i = 0; i < seconds; i++) {
                 l.append(r.speed);
             }
         }
@@ -1100,10 +1118,10 @@ public:
         QList<double> l;
         if (!previewTrainProgram)
             return l;
-        QTime d = previewTrainProgram->duration();
-        l.reserve((d.hour() * 3600) + (d.minute() * 60) + d.second() + 1);
-        foreach (trainrow r, previewTrainProgram->loadedRows) {
-            for (int i = 0; i < (r.duration.hour() * 3600) + (r.duration.minute() * 60) + r.duration.second(); i++) {
+        l.reserve(preview_workout_points());
+        for (const trainrow &r : qAsConst(previewTrainProgram->loadedRows)) {
+            const int seconds = trainprogram::previewRowDurationSeconds(r);
+            for (int i = 0; i < seconds; i++) {
                 l.append(r.inclination);
             }
         }
@@ -1114,10 +1132,10 @@ public:
         QList<double> l;
         if (!previewTrainProgram)
             return l;
-        QTime d = previewTrainProgram->duration();
-        l.reserve((d.hour() * 3600) + (d.minute() * 60) + d.second() + 1);
-        foreach (trainrow r, previewTrainProgram->loadedRows) {
-            for (int i = 0; i < (r.duration.hour() * 3600) + (r.duration.minute() * 60) + r.duration.second(); i++) {
+        l.reserve(preview_workout_points());
+        for (const trainrow &r : qAsConst(previewTrainProgram->loadedRows)) {
+            const int seconds = trainprogram::previewRowDurationSeconds(r);
+            for (int i = 0; i < seconds; i++) {
                 l.append(r.resistance);
             }
         }
@@ -1128,10 +1146,10 @@ public:
         QList<double> l;
         if (!previewTrainProgram)
             return l;
-        QTime d = previewTrainProgram->duration();
-        l.reserve((d.hour() * 3600) + (d.minute() * 60) + d.second() + 1);
-        foreach (trainrow r, previewTrainProgram->loadedRows) {
-            for (int i = 0; i < (r.duration.hour() * 3600) + (r.duration.minute() * 60) + r.duration.second(); i++) {
+        l.reserve(preview_workout_points());
+        for (const trainrow &r : qAsConst(previewTrainProgram->loadedRows)) {
+            const int seconds = trainprogram::previewRowDurationSeconds(r);
+            for (int i = 0; i < seconds; i++) {
                 l.append(r.cadence);
             }
         }
@@ -1243,6 +1261,11 @@ public:
     DataObject *preset_speed_3;
     DataObject *preset_speed_4;
     DataObject *preset_speed_5;
+    DataObject *preset_speed_6;
+    DataObject *preset_speed_7;
+    DataObject *preset_speed_8;
+    DataObject *preset_speed_9;
+    DataObject *preset_speed_10;
     DataObject *preset_inclination_1;
     DataObject *preset_inclination_2;
     DataObject *preset_inclination_3;
@@ -1379,6 +1402,7 @@ public:
     bool m_androidNotificationPromptPending = false;
     bool m_modernOfferRequested = false;
     QVariantList m_heartRateSensorSuggestions;
+    QVariantMap m_consoleTypeHint;
     bool m_heartRateSensorOfferOnTap = false;
     QSet<QString> heartRateSensorsDismissed; // addresses
     QString m_garminWorkoutPromptName = QStringLiteral("");
@@ -1564,6 +1588,7 @@ public:
     static void loadSettings(const QUrl &filename);
     void deleteSettings(const QUrl &filename);
     void restoreSettings();
+    void syncTreadmillStateFromDevice(bool running);
     void saveProfile(QString profilename);
     void restart();
     bool pelotonAskStart() { return m_pelotonAskStart; }
@@ -1591,6 +1616,7 @@ public:
     void openFloatingWindowBrowser();
     void deviceFound(const QString &name);
     void heartRateSensorFound(const QString &name, const QString &address, int rssi, bool onTap);
+    void consoleTypeHintFound(int hint, const QString &deviceName);
     void deviceConnected(QBluetoothDeviceInfo b);
     void ftmsAccessoryConnected(smartspin2k *d);    
     void trainprogram_open_other_folder(const QUrl &fileName);
@@ -1728,12 +1754,15 @@ public:
     void androidNotificationPromptRequestedChanged(bool value);
     void modernOfferRequestedChanged(bool value);
     void heartRateSensorSuggestionsChanged();
+    void consoleTypeHintChanged();
     // The bar's answer saved in QSettings from here: a QML page open meanwhile (settings, wizard) holds its own
     // Settings copy of these keys, which does not read QSettings again, so it takes the new value from these
     void heartRateSensorChosenFromOffer(const QString &name);
     // the same for the size of the floating window (saveFloatingSize), in dp
     void floatingSizeSaved(int widthDp, int heightDp);
     void heartRateSensorOfferTurnedOff();
+    // the same for Don't ask again of the console type bar (console_type_hint_dismissed, the new list)
+    void consoleTypeHintDismissedSaved(const QString &dismissed);
     void targetPowerReleaseVisibleChanged(bool value);
     void generalPopupVisibleChanged(bool value);
     void pelotonPopupVisibleChanged(bool value);

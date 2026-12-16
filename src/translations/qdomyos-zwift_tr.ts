@@ -39,6 +39,49 @@
     </message>
 </context>
 <context>
+    <name>ConsoleTypeHint</name>
+    <message>
+        <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
+        <translation>%1, koşu bandı değil, bisiklet veya eliptik bisiklet olduğunu bildiriyor. Hangisi?</translation>
+    </message>
+    <message>
+        <source>%1 says it is a bike, not a treadmill.</source>
+        <translation>%1, koşu bandı değil, bisiklet olduğunu bildiriyor.</translation>
+    </message>
+    <message>
+        <source>No data with Bike? Then try Toorx FTMS Bike.</source>
+        <translation>Bisiklet ile veri yok mu? O zaman Toorx FTMS bisiklet seçeneğini deneyin.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike, then Toorx FTMS Bike.</source>
+        <translation>JLL IC400 Bike seçeneğini, ardından Toorx FTMS bisiklet seçeneğini deneyin.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike.</source>
+        <translation>JLL IC400 Bike seçeneğini deneyin.</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Bisiklet</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Eliptik bisiklet</translation>
+    </message>
+    <message>
+        <source>Open settings</source>
+        <translation>Ayarları aç</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>Şimdi değil</translation>
+    </message>
+    <message>
+        <source>Don&apos;t ask again</source>
+        <translation>Bir daha sorma</translation>
+    </message>
+</context>
+<context>
     <name>Credits</name>
     <message>
         <source>Credits</source>
@@ -4263,6 +4306,11 @@ This may take a few moments on first startup.</source>
         <source>%1 W</source>
         <extracomment>Android notification: power, %1 is the number</extracomment>
         <translation>%1 W</translation>
+    </message>
+    <message>
+        <source>Res. %1</source>
+        <extracomment>Button of a preset tile: sets the resistance to %1 (the default label of the tile; &quot;Res.&quot; is short for resistance)</extracomment>
+        <translation>Dir. %1</translation>
     </message>
     <message>
         <source>%1 bpm</source>
@@ -9540,6 +9588,14 @@ Varsayılan: A = -0.96, B = 1.33</translation>
     <message>
         <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
         <translation>Deneysel BLE protokolü. QZ&apos;yi yeniden başlatın. İlk test sırasında koşu bandının yan tarafında durun, güvenlik anahtarını takın ve iletişim başarısız olursa fiziksel STOP düğmesini kullanın.</translation>
+    </message>
+    <message>
+        <source>Bike Calories from Cycling Model</source>
+        <translation>Bisiklet modeline göre kalori hesabı</translation>
+    </message>
+    <message>
+        <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
+        <translation>Güç ve vücut ağırlığından kalori tahmini yapmak için ACSM bisiklet modelini kullanın. Önceki formülü kullanmak için kapatın. Bisikletin bildirdiği kaloriler ve etkinleştirildiğinde kalp atış hızına göre hesaplanan kaloriler önceliklidir.</translation>
     </message>
 </context>
 <context>

@@ -39,6 +39,49 @@
     </message>
 </context>
 <context>
+    <name>ConsoleTypeHint</name>
+    <message>
+        <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
+        <translation>%1 meldet sich als Fahrrad oder Crosstrainer, nicht als Laufband. Was ist es?</translation>
+    </message>
+    <message>
+        <source>%1 says it is a bike, not a treadmill.</source>
+        <translation>%1 meldet sich als Fahrrad, nicht als Laufband.</translation>
+    </message>
+    <message>
+        <source>No data with Bike? Then try Toorx FTMS Bike.</source>
+        <translation>Keine Daten mit Fahrrad? Dann Toorx FTMS Fahrrad versuchen.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike, then Toorx FTMS Bike.</source>
+        <translation>JLL IC400 Bike versuchen, dann Toorx FTMS Fahrrad.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike.</source>
+        <translation>JLL IC400 Bike versuchen.</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Fahrrad</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Crosstrainer</translation>
+    </message>
+    <message>
+        <source>Open settings</source>
+        <translation>Einstellungen öffnen</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>Nicht jetzt</translation>
+    </message>
+    <message>
+        <source>Don&apos;t ask again</source>
+        <translation>Nicht mehr fragen</translation>
+    </message>
+</context>
+<context>
     <name>Credits</name>
     <message>
         <source>Credits</source>
@@ -4335,6 +4378,11 @@ Beim ersten Start kann dies einen Moment dauern.</translation>
         <source>%1 W</source>
         <extracomment>Android notification: power, %1 is the number</extracomment>
         <translation>%1 W</translation>
+    </message>
+    <message>
+        <source>Res. %1</source>
+        <extracomment>Button of a preset tile: sets the resistance to %1 (the default label of the tile; &quot;Res.&quot; is short for resistance)</extracomment>
+        <translation>Wid. %1</translation>
     </message>
     <message>
         <source>%1 bpm</source>
@@ -9560,6 +9608,14 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
         <translation>Experimentelles BLE-Protokoll. Starten Sie QZ neu. Stellen Sie sich beim ersten Test neben das Laufband, befestigen Sie den Sicherheitsschlüssel und verwenden Sie bei einem Kommunikationsfehler die physische STOP-Taste.</translation>
+    </message>
+    <message>
+        <source>Bike Calories from Cycling Model</source>
+        <translation>Fahrradkalorien nach dem Radsportmodell</translation>
+    </message>
+    <message>
+        <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
+        <translation>Verwende das ACSM-Radsportmodell zur Schätzung der Kalorien anhand von Leistung und Körpergewicht. Deaktivieren, um die bisherige Formel zu verwenden. Vom Fahrrad gemeldete Kalorien und die aktivierte herzfrequenzbasierte Berechnung haben Vorrang.</translation>
     </message>
 </context>
 <context>

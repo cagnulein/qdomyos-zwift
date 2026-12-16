@@ -39,6 +39,49 @@
     </message>
 </context>
 <context>
+    <name>ConsoleTypeHint</name>
+    <message>
+        <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
+        <translation>%1 indică faptul că este o bicicletă sau o eliptică, nu o bandă de alergare. Care este?</translation>
+    </message>
+    <message>
+        <source>%1 says it is a bike, not a treadmill.</source>
+        <translation>%1 indică faptul că este o bicicletă, nu o bandă de alergare.</translation>
+    </message>
+    <message>
+        <source>No data with Bike? Then try Toorx FTMS Bike.</source>
+        <translation>Nu apar date cu Bicicletă? Încercați atunci Toorx FTMS Bike.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike, then Toorx FTMS Bike.</source>
+        <translation>Încercați JLL IC400 Bike, apoi Toorx FTMS Bike.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike.</source>
+        <translation>Încercați JLL IC400 Bike.</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Bicicletă</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Eliptică</translation>
+    </message>
+    <message>
+        <source>Open settings</source>
+        <translation>Deschide setările</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>Nu acum</translation>
+    </message>
+    <message>
+        <source>Don&apos;t ask again</source>
+        <translation>Nu mai întreba</translation>
+    </message>
+</context>
+<context>
     <name>Credits</name>
     <message>
         <source>Credits</source>
@@ -4217,6 +4260,11 @@ Următoarele întrebări vor adapta QZ la echipamentul și obiectivele tale.</tr
         <source>%1 W</source>
         <extracomment>Android notification: power, %1 is the number</extracomment>
         <translation>%1 W</translation>
+    </message>
+    <message>
+        <source>Res. %1</source>
+        <extracomment>Button of a preset tile: sets the resistance to %1 (the default label of the tile; &quot;Res.&quot; is short for resistance)</extracomment>
+        <translation>Rez. %1</translation>
     </message>
     <message>
         <source>%1 bpm</source>
@@ -9444,6 +9492,14 @@ Implicit: A = -0.96, B = 1.33</translation>
     <message>
         <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
         <translation>Protocol BLE experimental. Repornește QZ. La prima testare, stai lângă banda de alergare, atașează cheia de siguranță și folosește butonul fizic STOP dacă apare o eroare de comunicare.</translation>
+    </message>
+    <message>
+        <source>Bike Calories from Cycling Model</source>
+        <translation>Calorii pe bicicletă conform modelului de ciclism</translation>
+    </message>
+    <message>
+        <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
+        <translation>Utilizați modelul de ciclism ACSM pentru a estima caloriile pe baza puterii și greutății corporale. Dezactivați pentru a utiliza formula anterioară. Caloriile raportate de bicicletă și cele bazate pe puls, când sunt activate, au în continuare prioritate.</translation>
     </message>
 </context>
 <context>

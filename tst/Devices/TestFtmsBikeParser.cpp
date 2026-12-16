@@ -503,6 +503,26 @@ TEST_F(BodytoneSlopePowerTest, NativeErgReplacesSimAndCanReturnToSim) {
     EXPECT_FALSE(settings.qsettings.value(QZSettings::zwift_erg).toBool());
 }
 
+TEST_F(BodytoneSlopePowerTest, KeepsSimPowerWhenItMatchesThePreviousErgTarget) {
+    const char *grade = "110000f4012833";
+    write(grade);
+    const int simPower = device.pendingPower();
+    ASSERT_GT(simPower, 0);
+
+    QByteArray ergFrame = QByteArray::fromHex("050000");
+    ergFrame[1] = static_cast<char>(simPower & 0xff);
+    ergFrame[2] = static_cast<char>((simPower >> 8) & 0xff);
+    write(ergFrame.toHex().constData(), "800501");
+    ASSERT_FALSE(device.slopeActive());
+    ASSERT_EQ(device.pendingPower(), simPower);
+
+    write(grade);
+    EXPECT_TRUE(device.slopeActive());
+    EXPECT_FALSE(settings.qsettings.value(QZSettings::zwift_erg).toBool());
+    EXPECT_EQ(device.pendingPower(), simPower);
+    EXPECT_DOUBLE_EQ(device.lastRequestedPower().value(), simPower);
+}
+
 TEST_F(BodytoneSlopePowerTest, StopOrResetDiscardsPendingSimTarget) {
     write("110000f4012833");
     ASSERT_TRUE(device.slopeActive());

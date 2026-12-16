@@ -39,6 +39,49 @@
     </message>
 </context>
 <context>
+    <name>ConsoleTypeHint</name>
+    <message>
+        <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
+        <translation>%1에서 트레드밀이 아니라 자전거 또는 일립티컬이라고 응답했습니다. 어느 쪽인가요?</translation>
+    </message>
+    <message>
+        <source>%1 says it is a bike, not a treadmill.</source>
+        <translation>%1에서 트레드밀이 아니라 자전거라고 응답했습니다.</translation>
+    </message>
+    <message>
+        <source>No data with Bike? Then try Toorx FTMS Bike.</source>
+        <translation>자전거로 데이터가 없나요? 그러면 Toorx FTMS 자전거를 사용해 보세요.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike, then Toorx FTMS Bike.</source>
+        <translation>JLL IC400 Bike를 사용해 보고, 그다음 Toorx FTMS 자전거를 사용해 보세요.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike.</source>
+        <translation>JLL IC400 Bike를 사용해 보세요.</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>자전거</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>일립티컬</translation>
+    </message>
+    <message>
+        <source>Open settings</source>
+        <translation>설정 열기</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>나중에</translation>
+    </message>
+    <message>
+        <source>Don&apos;t ask again</source>
+        <translation>다시 묻지 않음</translation>
+    </message>
+</context>
+<context>
     <name>Credits</name>
     <message>
         <source>Credits</source>
@@ -4263,6 +4306,11 @@ This may take a few moments on first startup.</source>
         <source>%1 W</source>
         <extracomment>Android notification: power, %1 is the number</extracomment>
         <translation>%1 W</translation>
+    </message>
+    <message>
+        <source>Res. %1</source>
+        <extracomment>Button of a preset tile: sets the resistance to %1 (the default label of the tile; &quot;Res.&quot; is short for resistance)</extracomment>
+        <translation>저항 %1</translation>
     </message>
     <message>
         <source>%1 bpm</source>
@@ -9540,6 +9588,14 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
     <message>
         <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
         <translation>실험적 BLE 프로토콜입니다. QZ를 다시 시작하세요. 처음 테스트할 때는 벨트 옆에 서서 안전 키를 장착하고, 통신에 실패하면 물리적 STOP 버튼을 사용하세요.</translation>
+    </message>
+    <message>
+        <source>Bike Calories from Cycling Model</source>
+        <translation>사이클링 모델로 자전거 칼로리 계산</translation>
+    </message>
+    <message>
+        <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
+        <translation>ACSM 사이클링 모델을 사용하여 파워와 체중으로 칼로리를 추정합니다. 끄면 기존 공식을 사용합니다. 자전거에서 보고한 칼로리와 활성화된 심박수 기반 칼로리 계산이 계속 우선합니다.</translation>
     </message>
 </context>
 <context>
