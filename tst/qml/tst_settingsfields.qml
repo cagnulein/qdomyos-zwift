@@ -461,6 +461,31 @@ TestCase {
         verify(!c.dirty)
     }
 
+    // fitWidestItem (the lists of the wizard): the box takes the width of its widest item without the
+    // list being opened, and again when the items change; without it the box keeps the 120 of its
+    // background, as before
+    readonly property var longItems: [ "a", "an item much longer than the box of 120 holds" ]
+    Component { id: fitCombo; UiComboBox { fitWidestItem: true; model: testCase.longItems } }
+    Component { id: plainCombo; UiComboBox { model: testCase.longItems } }
+
+    function test_combo_fit_widest_item() {
+        var c = make(fitCombo)
+        verify(c.widestItem > 120)
+        verify(c.contentItem.implicitWidth >= c.widestItem)
+        verify(c.implicitWidth >= c.widestItem + c.leftPadding + c.rightPadding)
+        var wide = c.implicitWidth
+        c.model = [ "a", "b" ]
+        verify(c.widestItem < 120)
+        verify(c.implicitWidth < wide)
+        compare(c.implicitWidth, c.implicitBackgroundWidth + c.leftInset + c.rightInset)
+    }
+
+    function test_combo_without_fit_keeps_background_width() {
+        var c = make(plainCombo)
+        compare(c.contentItem.implicitWidth, 0)
+        compare(c.implicitWidth, c.implicitBackgroundWidth + c.leftInset + c.rightInset)
+    }
+
     function test_combo_without_saved_never_dirty() {
         var c = createTemporaryObject(Qt.createComponent("../../src/UiComboBox.qml"), testCase,
                                       { model: [ "a", "b" ] })
