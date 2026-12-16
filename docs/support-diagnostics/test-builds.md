@@ -49,6 +49,8 @@
 - Confirm whether the hardware is the original Peloton Bike or Bike+, and whether QZ is installed **on the bike's console** rather than on a separate tablet or phone.
 - Provide the exact installed APK filename, release date or artifact link, and running QZ build number. Confirm whether the APK matches the hardware variant.
 - State whether the failure occurs at launch/initialization or only after starting a workout, and whether any metrics appear.
+- If the report is that Peloton login succeeds but live power/cadence never appear, ask where QZ is running and whether those metrics change in **QZ on the console while pedaling**. Record successful account login separately from successful bike-data acquisition.
+- If the intended receiver is a Garmin watch, ask for the exact watch model and whether the goal is **live sensor data during an activity** or **a completed-workout upload**. Record the phone platform and where each app runs before requesting pairing screenshots.
 
 ### If still unclear
 
@@ -58,6 +60,7 @@
 
 ### Why it matters
 
+- Peloton class/account integration and the console's live bike-data path are different layers. Establishing live metrics in QZ first prevents a downstream watch-pairing investigation from hiding an upstream acquisition problem; it does not establish that a particular watch accepts those metrics.
 - The CI workflow produces separate Peloton Bike and Bike+ APKs. A correctly installed but older or wrong-variant APK can appear to be a bike initialization problem.
 - In a confirmed startup case, switching from an older original-Bike APK to the current original-Bike nightly resolved the issue immediately, without further configuration changes.
 

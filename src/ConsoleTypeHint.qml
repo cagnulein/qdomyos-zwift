@@ -1,0 +1,134 @@
+import QtQuick 2.12
+// Binding.restoreMode below: the classic look keeps the inherited font and colour
+import QtQml 2.15
+import QtQuick.Controls 2.5
+import QtQuick.Controls.Material 2.12
+
+// An iConsole console (TOORX, I-CONSOLE+, ICONSOLE+) that QZ connected as a treadmill says in its answer to the first
+// command that it is a bike or an elliptical (homeform::consoleTypeHint, trxappgateusbtreadmill::consoleTypeHint).
+// QZ changes nothing by itself: the working setting differs from console to console, so the bar asks and opens the
+// settings at the switch to try first. The look is the one of the heart rate sensor bar (HeartRateSuggestion.qml):
+// the choice in its own row from the left, "Not now" and "Don't ask again" in the next one on the right.
+UiFrame {
+    id: bar
+
+    // the heart rate sensor bar, when both show: this one stands above it
+    property Item above: null
+
+    readonly property var hint: window.rootReady ? rootItem.consoleTypeHint : ({})
+    // trxappgateusbtreadmill::ConsoleTypeHint: 1 a bike or an elliptical (meter 01), 2 a bike (meter C8)
+    readonly property int kind: hint && hint.hint ? hint.hint : 0
+    readonly property string deviceName: hint && hint.name ? hint.name : ""
+    // Toorx FTMS Bike doesn't connect I-CONSOLE+ consoles
+    readonly property bool ftms: hint && hint.ftms === true
+
+    visible: kind > 0
+    z: 1000
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    anchors.leftMargin: window.getLeftPadding() + (window.ui.modern ? 16 : 10)
+    anchors.rightMargin: window.getRightPadding() + (window.ui.modern ? 16 : 10)
+    anchors.bottomMargin: window.getBottomPadding() + (window.ui.modern ? 16 : 10) +
+                          (above && above.visible ? above.height + 8 : 0)
+    height: content.implicitHeight + content.anchors.topMargin + content.anchors.bottomMargin
+    radius: window.ui.modern ? 14 : 8
+    fill: window.ui.modern ? window.ui.textMain : Material.background
+    stroke: window.ui.modern ? window.ui.outline : Material.accent
+    strokeWidth: window.ui.modern ? 0 : 1
+
+    function openSetting(key) {
+        rootItem.consoleTypeHintDismiss(false)
+        window.openSetting(key)
+    }
+
+    // the bar takes the taps, not the tiles under it
+    MouseArea {
+        anchors.fill: parent
+        Accessible.ignored: true
+    }
+
+    Column {
+        id: content
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.margins: 12
+        anchors.leftMargin: window.ui.modern ? 20 : 12
+        anchors.rightMargin: window.ui.modern ? 20 : 12
+        anchors.topMargin: window.ui.modern ? 14 : 12
+        anchors.bottomMargin: window.ui.modern ? 14 : 12
+        spacing: 8
+
+        Label {
+            width: parent.width
+            text: bar.kind === 1
+                  ? qsTr("%1 says it is a bike or an elliptical, not a treadmill. Which one is it?").arg(bar.deviceName)
+                  : qsTr("%1 says it is a bike, not a treadmill.").arg(bar.deviceName)
+            color: window.ui.modern ? window.ui.bg : window.ui.ink(Material.foreground)
+            font.weight: window.ui.modern ? Font.Normal : Font.Bold
+            Binding on font.pixelSize { when: window.ui.modern; value: window.ui.fontLabel; restoreMode: Binding.RestoreBindingOrValue }
+            wrapMode: Text.WordWrap
+        }
+
+        // what to try next if the first switch gives no data
+        Label {
+            width: parent.width
+            visible: text.length > 0
+            text: bar.kind === 1 ? (bar.ftms ? qsTr("No data with Bike? Then try Toorx FTMS Bike.") : "")
+                                 : (bar.ftms ? qsTr("Try JLL IC400 Bike, then Toorx FTMS Bike.")
+                                             : qsTr("Try JLL IC400 Bike."))
+            color: window.ui.modern ? window.ui.bg : window.ui.ink(Material.foreground)
+            Binding on font.pixelSize { when: window.ui.modern; value: window.ui.fontLabel; restoreMode: Binding.RestoreBindingOrValue }
+            wrapMode: Text.WordWrap
+        }
+
+        // the choice: each opens the settings at the switch to try first
+        Flow {
+            width: parent.width
+            spacing: 8
+
+            UiButton {
+                visible: bar.kind === 1
+                highlighted: window.ui.modern
+                inverse: true
+                text: qsTr("Bike")
+                onClicked: bar.openSetting("toorx_bike")
+            }
+
+            UiButton {
+                visible: bar.kind === 1
+                highlighted: window.ui.modern
+                inverse: true
+                text: qsTr("Elliptical")
+                onClicked: bar.openSetting("iconsole_elliptical")
+            }
+
+            UiButton {
+                visible: bar.kind === 2
+                highlighted: window.ui.modern
+                inverse: true
+                text: qsTr("Open settings")
+                onClicked: bar.openSetting("jll_IC400_bike")
+            }
+        }
+
+        Flow {
+            width: parent.width
+            spacing: 8
+            layoutDirection: Qt.RightToLeft
+
+            UiButton {
+                inverse: true
+                text: qsTr("Not now")
+                onClicked: rootItem.consoleTypeHintDismiss(false)
+            }
+
+            UiButton {
+                inverse: true
+                text: qsTr("Don't ask again")
+                onClicked: rootItem.consoleTypeHintDismiss(true)
+            }
+        }
+    }
+}

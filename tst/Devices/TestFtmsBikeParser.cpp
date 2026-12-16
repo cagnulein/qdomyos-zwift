@@ -91,6 +91,68 @@ TEST(FtmsBikeParserTest, PhysicalResistanceGearDetectionIsExplicitlyOptedInAndMo
     }
 }
 
+TEST(FtmsBikeParserTest, DomyosPhysicalKnobRequiresOptInAndAdvertisedFamily) {
+    EXPECT_TRUE(ftmsbike::domyosPhysicalResistanceGearsEnabled(QStringLiteral("Domyos-Bike-0055"), true));
+    EXPECT_TRUE(ftmsbike::domyosPhysicalResistanceGearsEnabled(QStringLiteral("DOMYOS-BIKE-1234"), true));
+    EXPECT_FALSE(ftmsbike::domyosPhysicalResistanceGearsEnabled(QStringLiteral("Domyos-Bike-0055"), false));
+    for (const QString &name : {QStringLiteral("Domyos-Bike-"), QStringLiteral("Domyos-Run-0055"),
+                               QStringLiteral("D500V2"), QStringLiteral("H9110 BI9200")})
+        EXPECT_FALSE(ftmsbike::domyosPhysicalResistanceGearsEnabled(name, true));
+    // The BI9200-only three-byte write gate must remain separate.
+    EXPECT_FALSE(ftmsbike::physicalResistanceGearsEnabled(QStringLiteral("Domyos-Bike-0055"), true));
+}
+
+TEST(FtmsBikeParserTest, DomyosLocalMinusIsAbsoluteEvenWithAnActiveAppBase) {
+    // Nov 30 log: native 8, previous app base 5, tile requests 7. The old
+    // relative controller added +2 to 8, sending 10 instead of 7.
+    EXPECT_EQ(7, ftmsbike::domyosResistanceIntentTarget(8, 5, 7, false));
+    EXPECT_EQ(9, ftmsbike::domyosResistanceIntentTarget(10, 5, 9, false));
+    EXPECT_EQ(11, ftmsbike::domyosResistanceIntentTarget(12, 5, 11, false));
+    EXPECT_EQ(7, ftmsbike::domyosResistanceIntentTarget(7, 5, 5, true));
+    EXPECT_EQ(8, ftmsbike::domyosResistanceIntentTarget(7, 5, 6, true));
+    EXPECT_EQ(4, ftmsbike::domyosResistanceIntentTarget(1, -1, 4, true));
+    EXPECT_EQ(4, ftmsbike::domyosResistanceIntentTarget(4, 4, 4, true));
+    EXPECT_EQ(1, ftmsbike::domyosResistanceIntentTarget(8, 5, 0, false));
+    EXPECT_EQ(32, ftmsbike::domyosResistanceIntentTarget(8, 5, 40, false));
+    EXPECT_EQ(6, ftmsbike::domyosResistanceIntentTarget(8, 5, 6, false)); // ERG
+}
+
+TEST(FtmsBikeParserTest, DomyosFractionalAndNegativeDisplayGearsMapToNativeSteps) {
+    EXPECT_EQ(1, ftmsbike::domyosNativeGearSteps(-1.0, -0.75, 0.25));
+    EXPECT_EQ(-1, ftmsbike::domyosNativeGearSteps(0, -0.25, 0.25));
+    EXPECT_EQ(3, ftmsbike::domyosNativeGearSteps(-0.5, 0.25, 0.25));
+    EXPECT_EQ(-2, ftmsbike::domyosNativeGearSteps(12, 10, 1));
+    EXPECT_EQ(1, ftmsbike::domyosNativeGearSteps(0, 1, 0));
+}
+
+TEST(FtmsBikeParserTest, DomyosRejectedTargetRetryDoesNotOverwriteNewerIntent) {
+    EXPECT_TRUE(ftmsbike::shouldRetryDomyosTarget(3, 2, -1, false, false));
+    EXPECT_FALSE(ftmsbike::shouldRetryDomyosTarget(3, 3, -1, false, false));
+    EXPECT_FALSE(ftmsbike::shouldRetryDomyosTarget(3, 2, 4, false, false));
+    EXPECT_FALSE(ftmsbike::shouldRetryDomyosTarget(3, 2, -1, true, false));
+    EXPECT_FALSE(ftmsbike::shouldRetryDomyosTarget(3, 2, -1, false, true));
+    EXPECT_FALSE(ftmsbike::shouldRetryDomyosTarget(-1, 2, -1, false, false));
+    EXPECT_FALSE(ftmsbike::shouldRetryDomyosTarget(33, 2, -1, false, false));
+}
+
+TEST(FtmsBikeParserTest, DomyosKnobRecordedIndoorBikeResistanceSequence) {
+    const ftmsbike::PhysicalResistanceGearLimits limits{1, 32, 5, 3000};
+    // Distinct native levels from 0x2AD2 in issue #6039, including a fast 4->6 turn.
+    const int levels[] = {1, 2, 3, 4, 3, 2, 1, 2, 3, 4, 6, 5, 4, 3, 2, 1};
+    resistance_t delta = 0;
+    EXPECT_FALSE(ftmsbike::physicalResistanceGearDelta(-1, levels[0], -1, limits, &delta));
+    int total = 0;
+    for (unsigned i = 1; i < sizeof(levels) / sizeof(levels[0]); ++i) {
+        ASSERT_TRUE(ftmsbike::physicalResistanceGearDelta(levels[i-1], levels[i], -1, limits, &delta));
+        EXPECT_EQ(levels[i] - levels[i-1], delta);
+        total += delta;
+        EXPECT_FALSE(ftmsbike::physicalResistanceGearDelta(levels[i], levels[i], -1, limits, &delta));
+    }
+    EXPECT_EQ(0, total);
+    EXPECT_FALSE(ftmsbike::physicalResistanceGearDelta(1, 2, 1500, limits, &delta));
+    EXPECT_FALSE(ftmsbike::physicalResistanceGearDelta(1, 0, -1, limits, &delta));
+}
+
 TEST(FtmsBikeParserTest, PhysicalResistanceGearDeltaCoversRecordedNormalShifts) {
     const ftmsbike::PhysicalResistanceGearLimits limits{1, 32, 5, 3000};
     // Full BI9200 QZ-only recorded sequence 1->6->1.
@@ -439,6 +501,26 @@ TEST_F(BodytoneSlopePowerTest, NativeErgReplacesSimAndCanReturnToSim) {
     write("11000062003533");
     EXPECT_TRUE(device.slopeActive());
     EXPECT_FALSE(settings.qsettings.value(QZSettings::zwift_erg).toBool());
+}
+
+TEST_F(BodytoneSlopePowerTest, KeepsSimPowerWhenItMatchesThePreviousErgTarget) {
+    const char *grade = "110000f4012833";
+    write(grade);
+    const int simPower = device.pendingPower();
+    ASSERT_GT(simPower, 0);
+
+    QByteArray ergFrame = QByteArray::fromHex("050000");
+    ergFrame[1] = static_cast<char>(simPower & 0xff);
+    ergFrame[2] = static_cast<char>((simPower >> 8) & 0xff);
+    write(ergFrame.toHex().constData(), "800501");
+    ASSERT_FALSE(device.slopeActive());
+    ASSERT_EQ(device.pendingPower(), simPower);
+
+    write(grade);
+    EXPECT_TRUE(device.slopeActive());
+    EXPECT_FALSE(settings.qsettings.value(QZSettings::zwift_erg).toBool());
+    EXPECT_EQ(device.pendingPower(), simPower);
+    EXPECT_DOUBLE_EQ(device.lastRequestedPower().value(), simPower);
 }
 
 TEST_F(BodytoneSlopePowerTest, StopOrResetDiscardsPendingSimTarget) {

@@ -1,5 +1,9 @@
 #include "serialport.h"
 
+#ifdef Q_OS_ANDROID
+#include <QElapsedTimer>
+#endif
+
 /* ----------------------------------------------------------------------
  * CONSTRUCTOR/DESTRUCTOR
  * ---------------------------------------------------------------------- */
@@ -23,6 +27,8 @@ void Serialport::setEndChar(uint8_t endChar) { this->endChar = endChar; }
 bool Serialport::isOpen() const {
 #ifdef WIN32
     return (devicePort != INVALID_HANDLE_VALUE); // Checks if the Windows handle is valid
+#elif defined(Q_OS_ANDROID)
+    return androidPortOpen;
 #else
     return (devicePort != -1); // Checks if the file descriptor is valid on Linux/macOS
 #endif
@@ -32,6 +38,10 @@ int Serialport::closePort() {
 #ifdef WIN32
     if(devicePort != INVALID_HANDLE_VALUE)
         return (int)!CloseHandle(devicePort);
+#elif defined(Q_OS_ANDROID)
+    bufRX.clear();
+    androidPortOpen = false;
+    return QAndroidJniObject::callStaticMethod<jboolean>("org/cagnulen/qdomyoszwift/Usbserial", "close", "()Z") ? 0 : -1;
 #else
     tcflush(devicePort, TCIOFLUSH); // Clear out the buffer
     return close(devicePort);
@@ -40,8 +50,16 @@ int Serialport::closePort() {
 
 int Serialport::openPort() {
 #ifdef Q_OS_ANDROID
-    QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/Usbserial", "open",
-                                              "(Landroid/content/Context;)V", QtAndroid::androidContext().object());
+    // CSAFE runs at 9600 baud (open(Context) would use 2400, the Computrainer default). A port name that starts with
+    // /dev/ opens that local serial port, "auto" tries /dev/ttyS4 and /dev/ttyS0..3, any other name opens the first
+    // USB serial adapter.
+    bufRX.clear();
+    androidPortOpen = QAndroidJniObject::callStaticMethod<jboolean>(
+        "org/cagnulen/qdomyoszwift/Usbserial", "openCsafe", "(Landroid/content/Context;ILjava/lang/String;)Z",
+        QtAndroid::androidContext().object(), static_cast<jint>(baudRate),
+        QAndroidJniObject::fromString(deviceFilename).object<jstring>());
+    if (!androidPortOpen)
+        return -1;
 #elif !defined(WIN32)
 
     // LINUX AND MAC USES TERMIO / IOCTL / STDIO
@@ -219,9 +237,9 @@ int Serialport::dataAvailable() {
     }
 
 #ifdef Q_OS_ANDROID
-    jint len = QAndroidJniObject::callStaticMethod<jint>("org/cagnulen/qdomyoszwift/Usbserial", "readLen", "()I");
-    static_cast<size_t>(len);
-
+    // Usbserial cannot tell how many bytes are waiting (readLen() is the size of the last read), so only the bytes
+    // that rawRead() kept for the next frame count
+    return bufRX.count();
 #elif defined(WIN32)
     COMSTAT cs;
     if (!ClearCommError(devicePort, NULL, &cs)) {
@@ -250,11 +268,11 @@ int Serialport::rawWrite(uint8_t *bytes, int size) {
 
     QAndroidJniEnvironment env;
     jbyteArray d = env->NewByteArray(size);
-    jbyte *b = env->GetByteArrayElements(d, 0);
-    for (int i = 0; i < size; i++)
-        b[i] = bytes[i];
-    env->SetByteArrayRegion(d, 0, size, b);
+    if (!d)
+        return -1;
+    env->SetByteArrayRegion(d, 0, size, reinterpret_cast<const jbyte *>(bytes));
     QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/Usbserial", "write", "([B)V", d);
+    env->DeleteLocalRef(d); // the runner thread loops here forever, free the array right away (as KettlerUSB does)
 #elif defined(WIN32)
     DWORD cBytes;
     rc = WriteFile(devicePort, bytes, size, &cBytes, NULL);
@@ -288,54 +306,56 @@ int Serialport::rawRead(uint8_t bytes[], int size, bool line) {
     int fullLen = 0;
     cleanFrame = false;
 
-    // previous buffer?
-    while (bufRX.count()) {
-        bytes[fullLen++] = bufRX.at(0);
-        bufRX.removeFirst();
-        qDebug() << "byte popped from rxBuf";
-        if (fullLen >= size) {
-            qDebug() << size << QByteArray((const char *)bytes, size).toHex(' ');
-            return size;
+    // Similar to the Linux path below: stop at endChar in line mode, give up after _timeout ms for the whole call (a
+    // USB read itself may wait up to 2 s more). A CSAFE answer is shorter than the buffer, so waiting for "size"
+    // bytes would block this thread forever.
+    // Bytes left over from the previous read come first.
+    while (bufRX.count() && fullLen < size) {
+        const uint8_t byte = static_cast<uint8_t>(bufRX.takeFirst());
+        bytes[fullLen++] = byte;
+        if (line && byte == endChar) {
+            cleanFrame = true;
+            return fullLen;
         }
     }
 
     QAndroidJniEnvironment env;
-    while (fullLen < size) {
+    QElapsedTimer timer;
+    timer.start();
+    while (fullLen < size && timer.elapsed() < _timeout) {
         QAndroidJniObject dd =
             QAndroidJniObject::callStaticObjectMethod("org/cagnulen/qdomyoszwift/Usbserial", "read", "()[B");
         jint len = QAndroidJniObject::callStaticMethod<jint>("org/cagnulen/qdomyoszwift/Usbserial", "readLen", "()I");
         jbyteArray d = dd.object<jbyteArray>();
-        jbyte *b = env->GetByteArrayElements(d, 0);
-        if (len + fullLen > size) {
-            QByteArray tmpDebug;
-            qDebug() << "buffer overflow! Truncate from" << len + fullLen << "requested" << size;
-            /*for(int i=0; i<len; i++) {
-                qDebug() << b[i];
-            }*/
+        if (len <= 0 || !d) {
+            QThread::msleep(50);
+            continue;
+        }
 
-            for (int i = fullLen; i < size; i++) {
-                bytes[i] = b[i - fullLen];
-            }
-            for (int i = size; i < len + fullLen; i++) {
-                jbyte bb = b[i - fullLen];
-                bufRX.append(bb);
-                tmpDebug.append(bb);
-            }
-            qDebug() << len + fullLen - size << "bytes to the rxBuf" << tmpDebug.toHex(' ');
-            qDebug() << size << QByteArray((const char *)b, size).toHex(' ');
-            return size;
-        }
-        for (int i = fullLen; i < len + fullLen; i++) {
-            bytes[i] = b[i - fullLen];
-        }
+        jbyte *b = env->GetByteArrayElements(d, 0);
+        if (!b)
+            continue;
         qDebug() << len << QByteArray((const char *)b, len).toHex(' ');
-        fullLen += len;
+        bool frameEnd = false;
+        int i = 0;
+        while (i < len && fullLen < size && !frameEnd) {
+            const uint8_t byte = static_cast<uint8_t>(b[i++]);
+            bytes[fullLen++] = byte;
+            frameEnd = line && byte == endChar;
+        }
+        // whatever follows the frame is kept for the next call
+        while (i < len) {
+            bufRX.append(b[i++]);
+        }
+        env->ReleaseByteArrayElements(d, b, JNI_ABORT);
+
+        if (frameEnd) {
+            cleanFrame = true;
+            return fullLen;
+        }
     }
 
-    qDebug() << "FULL BUFFER RX: << " << fullLen << QByteArray((const char *)bytes, size).toHex(' ');
-    cleanFrame = true;
-
-    return fullLen;
+    return fullLen > 0 ? fullLen : -1;
 #elif defined(WIN32)
     Q_UNUSED(size);
     // Readfile deals with timeouts and readyread issues

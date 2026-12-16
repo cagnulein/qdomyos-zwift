@@ -348,6 +348,7 @@ function process_arr(arr) {
     let resistance_avg = 0;
     let calories = 0;
     let distance = 0;
+    let totalAscent = null;
     saveScreenshot[0] = false;
     saveScreenshot[1] = false;
     saveScreenshot[2] = false;
@@ -393,6 +394,8 @@ function process_arr(arr) {
         resistance_avg = el.resistance_avg;
         cadence_avg = el.cadence_avg;
         distance = el.distance;
+        if (Number.isFinite(el.elevation) && el.elevation >= 0)
+            totalAscent = el.elevation;
         calories = el.calories;
         maxEl = time;
         wattel.x = time;
@@ -488,9 +491,30 @@ function process_arr(arr) {
     $('.summary_jouls').text(Math.floor(jouls / 1000.0) + ' ' + t('unit.kj', 'kJ'));
     $('.summary_calories').text(Math.floor(calories) + ' ' + t('unit.kcal', 'kcal'));
     $('.summary_distance').text((distance * miles).toFixed(1) + ' ' + (miles === 1 ? t('unit.km', 'km') : t('unit.mi', 'mi')));
+    const stepSummary = arr.length ? arr[arr.length - 1] : null;
+    const hasSteps = !!stepSummary && Number.isFinite(stepSummary.stepCount) && stepSummary.stepCount > 0;
+    if (hasSteps) {
+        $('.summary_steps_label').text(stepSummary.stepCountLabel || 'Step Count');
+        $('.summary_steps').text(Math.floor(stepSummary.stepCount));
+    }
+    // Below the summary as its own block; the summary above loses its bottom corners in the modern look
+    $('.summary_steps_table').css('display', hasSteps ? '' : 'none');
+    if (hasSteps)
+        $('table[background]').attr('data-has-steps', 'true');
+    else
+        $('table[background]').removeAttr('data-has-steps');
     $('.summary_cadence_avg').text(Math.floor(cadence_avg) + ' ' + t('unit.rpm', 'rpm'));
-    // Use resistance_avg for ellipticals (deviceType 4), peloton_resistance_avg for bikes/rowers
-    $('.summary_resistance_avg').text(Math.floor(deviceType === 4 ? resistance_avg : peloton_resistance_avg) + ' ' + t('unit.level', 'lvl'));
+    // Treadmills have elevation gain, not resistance; leave the other device summaries unchanged.
+    const isTreadmill = deviceType === 1;
+    $('.summary_resistance_avg, .summary_resistance_label').css('display', isTreadmill ? 'none' : '');
+    $('.summary_elevation, .summary_elevation_label').css('display', isTreadmill ? '' : 'none');
+    if (isTreadmill) {
+        $('.summary_elevation').text(totalAscent === null ? '—' :
+            Math.round(totalAscent * (miles === 1 ? 1 : 3.28084)) + ' ' + (miles === 1 ? 'm' : 'ft'));
+    } else {
+        // Use resistance_avg for ellipticals (deviceType 4), peloton_resistance_avg for bikes/rowers.
+        $('.summary_resistance_avg').text(Math.floor(deviceType === 4 ? resistance_avg : peloton_resistance_avg) + ' ' + t('unit.level', 'lvl'));
+    }
 
     const backgroundFill = {
       id: 'custom_canvas_background_color',
