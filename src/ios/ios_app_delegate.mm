@@ -450,10 +450,13 @@ static id qzFirstOnPage(id container, QQuickItem *flickable, QQuickItem *content
 // first rows and then went back to the top. As on Android (scrollItemIntoView() in main.cpp, TalkBack), each
 // Flickable whose content holds the element is scrolled just enough to show it - here below a header drawn over the
 // top of the view (qzCoveredTop), not under it. An element the view already shows stays where it is, so the first
-// element of a page the three-finger scroll above moved VoiceOver to does not move the page back.
+// element of a page the three-finger scroll above moved VoiceOver to does not move the page back. One that is not
+// interactive is left alone, unless the page scrolls it itself and says so with scrolledByPage: true (the grid of
+// the home page while its tiles are moved), as on Android.
 static void qzScrollIntoView(QQuickItem *item) {
     for (QQuickItem *flickable = item->parentItem(); flickable; flickable = flickable->parentItem()) {
-        if (!flickable->inherits("QQuickFlickable") || !flickable->property("interactive").toBool())
+        if (!flickable->inherits("QQuickFlickable") ||
+            !(flickable->property("interactive").toBool() || flickable->property("scrolledByPage").toBool()))
             continue;
         QQuickItem *content = flickable->property("contentItem").value<QQuickItem *>();
         QQuickItem *up = item->parentItem();
