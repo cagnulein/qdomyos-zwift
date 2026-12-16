@@ -893,6 +893,9 @@ class homeform : public QObject {
     Q_INVOKABLE void selectGymModeDevice(const QString &deviceName);
     Q_INVOKABLE bool hasConnectedDevice() const;
     Q_INVOKABLE bool touchExplorationActive() const;
+    // A short notice (UiNotice: "Saved!", "New lap started!") read by the screen reader, as TalkBack
+    // reads a snackbar of Android; nothing with no screen reader on
+    Q_INVOKABLE void announceNotice(const QString &text);
     Q_INVOKABLE void notifyAccessibilityScreenChanged();
     Q_INVOKABLE void prepareEmbeddedWebViewForVoiceOver();
     Q_INVOKABLE void setDrawerAccessibilityModal(bool modal);
