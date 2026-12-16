@@ -334,8 +334,12 @@ void cscbike::serviceDiscovered(const QBluetoothUuid &gatt) {
 }
 
 void cscbike::characteristicChanged(const QLowEnergyCharacteristic &characteristic, const QByteArray &newValue) {
+    processMeasurement(characteristic.uuid(), newValue);
+}
+
+void cscbike::processMeasurement(const QBluetoothUuid &uuid, const QByteArray &newValue) {
     QDateTime now = QDateTime::currentDateTime();
-    qDebug() << "characteristicChanged << " << characteristic.uuid() << newValue.toHex(' ') << newValue.length();
+    qDebug() << "characteristicChanged << " << uuid << newValue.toHex(' ') << newValue.length();
     QSettings settings;
     // QString heartRateBeltName = //unused QString
     // settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name).toString();
@@ -348,7 +352,7 @@ void cscbike::characteristicChanged(const QLowEnergyCharacteristic &characterist
 
     charNotified = true;
 
-    if (characteristic.uuid() == QBluetoothUuid((quint16)0x2A19)) {
+    if (uuid == QBluetoothUuid((quint16)0x2A19)) {
         if (newValue.isEmpty())
             return;
         battery = newValue.at(0);
@@ -360,8 +364,8 @@ void cscbike::characteristicChanged(const QLowEnergyCharacteristic &characterist
         return;
     }
 
-    bool cyclingPowerMeasurement = characteristic.uuid() == QBluetoothUuid::CyclingPowerMeasurement;
-    if (characteristic.uuid() != QBluetoothUuid((quint16)0x2A5B) && !cyclingPowerMeasurement) {
+    bool cyclingPowerMeasurement = uuid == QBluetoothUuid::CyclingPowerMeasurement;
+    if (uuid != QBluetoothUuid((quint16)0x2A5B) && !cyclingPowerMeasurement) {
         return;
     }
 
@@ -607,7 +611,7 @@ void cscbike::characteristicChanged(const QLowEnergyCharacteristic &characterist
     emit debug(QStringLiteral("Current CrankRevs: ") + QString::number(CrankRevs));
     emit debug(QStringLiteral("Last CrankEventTime: ") + QString::number(LastCrankEventTime));
 
-    if (m_control->error() != QLowEnergyController::NoError) {
+    if (m_control && m_control->error() != QLowEnergyController::NoError) {
         qDebug() << QStringLiteral("QLowEnergyController ERROR!!") << m_control->errorString();
     }
 }

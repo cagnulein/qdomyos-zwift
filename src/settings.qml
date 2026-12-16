@@ -3134,8 +3134,42 @@ import AndroidStatusBar 1.0
             property int volava_usb_adc_low_resistance: 1820
             property string console_type_hint_dismissed: ""
             property bool proform_rower_sport_rl_pfrw48120: false
+            // Additional treadmill speed presets (append-only to preserve persisted settings order)
+            property bool tile_preset_speed_6_enabled: false
+            property int tile_preset_speed_6_order: 80
+            property real tile_preset_speed_6_value: 13.0
+            property string tile_preset_speed_6_label: "13 km/h"
+            property string tile_preset_speed_6_color: "grey"
+            property bool tile_preset_speed_7_enabled: false
+            property int tile_preset_speed_7_order: 81
+            property real tile_preset_speed_7_value: 14.0
+            property string tile_preset_speed_7_label: "14 km/h"
+            property string tile_preset_speed_7_color: "grey"
+            property bool tile_preset_speed_8_enabled: false
+            property int tile_preset_speed_8_order: 82
+            property real tile_preset_speed_8_value: 15.0
+            property string tile_preset_speed_8_label: "15 km/h"
+            property string tile_preset_speed_8_color: "grey"
+            property bool tile_preset_speed_9_enabled: false
+            property int tile_preset_speed_9_order: 83
+            property real tile_preset_speed_9_value: 16.0
+            property string tile_preset_speed_9_label: "16 km/h"
+            property string tile_preset_speed_9_color: "grey"
+            property bool tile_preset_speed_10_enabled: false
+            property int tile_preset_speed_10_order: 84
+            property real tile_preset_speed_10_value: 17.0
+            property string tile_preset_speed_10_label: "17 km/h"
+            property string tile_preset_speed_10_color: "grey"
+            property string shortcut_preset_speed_6: ""
+            property string shortcut_preset_speed_7: ""
+            property string shortcut_preset_speed_8: ""
+            property string shortcut_preset_speed_9: ""
+            property string shortcut_preset_speed_10: ""
+            property bool nordictrack_vx450: false
+            property bool nordictrack_tseries8_treadmill: false
             property string speed_sensor_name: "Disabled"
             property bool speed_sensor_as_bike: false
+
 
         }
 
@@ -7733,7 +7767,8 @@ import AndroidStatusBar 1.0
                                     "Nordictrack GX 4.5 Pro",
                                     "Proform 325 CSX PFEX439210 INT.0",
                                     "NordicTrack VR21",
-                                    "NordicTrack GX LE"
+                                    "NordicTrack GX LE",
+                                    "NordicTrack VX450"
                                 ]
 
                                 // Initialize when the accordion content becomes visible
@@ -7773,7 +7808,8 @@ import AndroidStatusBar 1.0
                                                     settings.nordictrack_gx_4_5_pro ? 20 :
                                                     settings.proform_bike_325_csx_PFEX439210INT_0 ? 21 : 
                                                     settings.nordictrack_vr21 ? 22 :
-                                                    settings.nordictrack_gx_le ? 23 : 0;
+                                                    settings.nordictrack_gx_le ? 23 :
+                                                    settings.nordictrack_vx450 ? 24 : 0;
 
                                     console.log("bikeModelComboBox selected model: " + selectedModel);
                                     if (selectedModel >= 0) {
@@ -7811,6 +7847,7 @@ import AndroidStatusBar 1.0
                                     settings.proform_bike_325_csx_PFEX439210INT_0 = false;
                                     settings.nordictrack_gx_4_5_pro = false;
                                     settings.nordictrack_gx_le = false;
+                                    settings.nordictrack_vx450 = false;
 
                                     // Set corresponding setting for selected model
                                     switch (currentIndex) {
@@ -7837,6 +7874,7 @@ import AndroidStatusBar 1.0
                                         case 21: settings.proform_bike_325_csx_PFEX439210INT_0 = true; break;
                                         case 22: settings.nordictrack_vr21 = true; break;
                                         case 23: settings.nordictrack_gx_le = true; break;
+                                        case 24: settings.nordictrack_vx450 = true; break;
                                     }
 
                                     window.settings_restart_to_apply = true;
@@ -14366,6 +14404,7 @@ import AndroidStatusBar 1.0
                                     "Proform Sport 6.0",
                                      "ProForm 505 CST PFTL59420 (iFIT 2026)",
                                     qsTr("ProForm/NordicTrack Generic (Experimental)"),
+                                    qsTr("Nordictrack T Series 8"),
                                 ]
 
                                 // Initialize when the accordion content becomes visible
@@ -14453,7 +14492,8 @@ import AndroidStatusBar 1.0
                                                     settings.proform_treadmill_sport_55 ? 68 :
                                                     settings.proform_treadmill_sport_6_0 ? 69 :
                                                      settings.proform_treadmill_cst_505_pftl59420_2026 ? 70 :
-                                                    settings.proform_treadmill_generic ? 71 : 0;
+                                                    settings.proform_treadmill_generic ? 71 :
+                                                    settings.nordictrack_tseries8_treadmill ? 72 : 0;
 
                                     console.log("treadmillModelComboBox selected model: " + selectedModel);
                                     if (selectedModel >= 0) {
@@ -14539,6 +14579,7 @@ import AndroidStatusBar 1.0
                                     settings.proform_treadmill_sport_6_0 = false;
                                      settings.proform_treadmill_cst_505_pftl59420_2026 = false;
                                     settings.proform_treadmill_generic = false;
+                                    settings.nordictrack_tseries8_treadmill = false;
 
                                     // Set new setting based on selection
                                     switch (currentIndex) {
@@ -14613,6 +14654,7 @@ import AndroidStatusBar 1.0
                                         case 69: settings.proform_treadmill_sport_6_0 = true; break;
                                          case 70: settings.proform_treadmill_cst_505_pftl59420_2026 = true; break;
                                         case 71: settings.proform_treadmill_generic = true; break;
+                                        case 72: settings.nordictrack_tseries8_treadmill = true; break;
                                     }
 
                                     window.settings_restart_to_apply = true;

@@ -2482,6 +2482,21 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                         (b.name().toUpper().startsWith(QStringLiteral("TT8")) && deviceHasService(b, QBluetoothUuid((quint16)0x1826))) ||
                         (b.name().toUpper().startsWith(QStringLiteral("ST90")) && deviceHasService(b, QBluetoothUuid((quint16)0x1826))) ||
                         (b.name().toUpper().startsWith(QStringLiteral("XT485"))  && deviceHasService(b, QBluetoothUuid((quint16)0x1826))) ||
+                        // Sportstech walking pads and treadmills (names from the Sportstech Live app), by name like FIT- above;
+                        // FTMS seen on sPad1000 (advertises 0x1826) and sWalk-845 (advertises only 0xFFF0, FTMS after connecting)
+                        b.name().toUpper().startsWith(QStringLiteral("SWALK-")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("SWALK PLUS-")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("SWALK LITE PLUS-")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("SWALK FOLD-")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("SPAD500-")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("SPAD1000-")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("SPRORUN-")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("STREAD FOLD PRO-")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("WALKMATE-")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("WOODPAD-")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("F10-")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("F31S-")) ||
+                        b.name().toUpper().startsWith(QStringLiteral("F37S-")) ||
                         b.name().toUpper().startsWith(QStringLiteral("MOBVOI TM")) ||                        // FTMS
                         b.name().toUpper().startsWith(QStringLiteral("MOBVOI WMTP")) ||                        // FTMS
                         b.name().toUpper().startsWith(QStringLiteral("TM4800-")) ||                        // FTMS

@@ -159,6 +159,103 @@ TEST(CscBikeWheelSpeedTest, ReconnectAndLongIdleReestablishBaseline) {
     EXPECT_DOUBLE_EQ(tracker.observe(500, 3000, 2070.0, 63000), 0.0);
 }
 
+
+ // Packet replays through the same parser as the real BLE notification callback.
+ // Synthetic specification-based packets; not captured hardware traces.
+class CscBikeReplayTest : public CscBikeSpeedPowerTest {
+protected:
+    void SetUp() override {
+        CscBikeSpeedPowerTest::SetUp();
+        QSettings settings;
+        settings.setValue(QZSettings::speed_power_based, false);
+        settings.setValue(QZSettings::cadence_sensor_speed_ratio, 0.3);
+        settings.setValue(QZSettings::cadence_gain, 1.0);
+        settings.setValue(QZSettings::cadence_offset, 0.0);
+        settings.setValue(QZSettings::speed_gain, 1.0);
+        settings.setValue(QZSettings::speed_offset, 0.0);
+        settings.setValue(QZSettings::gear_circumference, 2070.0);
+        settings.setValue(QZSettings::cadence_sensor_name, QStringLiteral("Disabled"));
+        settings.sync();
+    }
+
+    static void feed(cscbike &sensor, quint16 uuid, const char *hex) {
+        sensor.processMeasurement(QBluetoothUuid(uuid), QByteArray::fromHex(hex));
+    }
+
+    static void expireCadence(cscbike &sensor) {
+        sensor.lastGoodCadence = QDateTime::currentDateTime().addMSecs(-3000);
+    }
+
+    static uint16_t power(cscbike &sensor) { return sensor.watts(); }
+};
+
+TEST_F(CscBikeReplayTest, LegacyCrankOnlyAndCadenceAccessoryKeepSameCadenceAndSpeed) {
+    for (const auto mode : {cscbike::SensorMode::DefaultBike, cscbike::SensorMode::CadenceAccessory}) {
+        cscbike sensor(true, true, true, mode);
+        feed(sensor, 0x2a5b, "0200000000");
+        feed(sensor, 0x2a5b, "0201000004"); // one crank revolution, 1024 ticks
+        EXPECT_NEAR(sensor.currentCadence().value(), 60.0, 0.001);
+        EXPECT_NEAR(sensor.currentSpeed().value(), 18.0, 0.001);
+        feed(sensor, 0x2a5b, "0201000004"); // duplicate
+        EXPECT_NEAR(sensor.currentCadence().value(), 60.0, 0.001);
+        expireCadence(sensor);
+        feed(sensor, 0x2a5b, "0201000004");
+        EXPECT_DOUBLE_EQ(sensor.currentCadence().value(), 0.0);
+        EXPECT_DOUBLE_EQ(sensor.currentSpeed().value(), 0.0);
+        EXPECT_EQ(power(sensor), 0);
+    }
+}
+
+TEST_F(CscBikeReplayTest, LegacyComboWithEmptyCrankRetainsWheelFallback) {
+    cscbike sensor(true, true, true);
+    feed(sensor, 0x2a5b, "0300000000000000000000");
+    feed(sensor, 0x2a5b, "0301000000000200000000"); // one wheel revolution, 512 ticks
+    EXPECT_NEAR(sensor.currentCadence().value(), 120.0, 0.001);
+    EXPECT_NEAR(sensor.currentSpeed().value(), 36.0, 0.001);
+    feed(sensor, 0x2a5b, "0302"); // truncated packet must not modify metrics
+    EXPECT_NEAR(sensor.currentCadence().value(), 120.0, 0.001);
+}
+
+TEST_F(CscBikeReplayTest, LegacyWheelOnlyRetainsCadenceFallback) {
+    cscbike sensor(true, true, true);
+    feed(sensor, 0x2a5b, "01000000000000");
+    feed(sensor, 0x2a5b, "01010000000004");
+    EXPECT_NEAR(sensor.currentCadence().value(), 60.0, 0.001);
+    EXPECT_NEAR(sensor.currentSpeed().value(), 18.0, 0.001);
+}
+
+TEST_F(CscBikeReplayTest, CyclingPowerCrankCadenceAndTimestampWrapRemainSupported) {
+    cscbike sensor(true, true, true, cscbike::SensorMode::CadenceAccessory);
+    feed(sensor, 0x2a63, "200000000000fcff");
+    feed(sensor, 0x2a63, "200000000100fc03"); // timestamp wraps, delta 1024
+    EXPECT_NEAR(sensor.currentCadence().value(), 60.0, 0.001);
+    EXPECT_NEAR(sensor.currentSpeed().value(), 18.0, 0.001);
+    feed(sensor, 0x2a63, "2000"); // truncated Cycling Power
+    EXPECT_NEAR(sensor.currentCadence().value(), 60.0, 0.001);
+}
+
+TEST_F(CscBikeReplayTest, SpeedOnlyModeHasWheelSpeedAndPowerWithoutCadence) {
+    cscbike sensor(true, true, true, cscbike::SensorMode::SpeedSensorBike);
+    feed(sensor, 0x2a5b, "01000000000000");
+    feed(sensor, 0x2a5b, "01010000000004");
+    EXPECT_NEAR(sensor.currentSpeed().value(), 7.452, 0.001);
+    EXPECT_DOUBLE_EQ(sensor.currentCadence().value(), 0.0);
+    EXPECT_GT(power(sensor), 0);
+}
+
+TEST_F(CscBikeReplayTest, SeparateCadenceIsNotOverwrittenByWheelOrComboPackets) {
+    QSettings settings;
+    settings.setValue(QZSettings::cadence_sensor_name, QStringLiteral("Separate cadence"));
+    cscbike sensor(true, true, true, cscbike::SensorMode::SpeedSensorBike);
+    sensor.cadenceSensor(90);
+    feed(sensor, 0x2a5b, "01000000000000");
+    feed(sensor, 0x2a5b, "01010000000004");
+    EXPECT_NEAR(sensor.currentCadence().value(), 90.0, 0.001);
+    feed(sensor, 0x2a5b, "0302000000000801000004");
+    EXPECT_NEAR(sensor.currentCadence().value(), 90.0, 0.001);
+    EXPECT_NEAR(sensor.currentSpeed().value(), 7.452, 0.001);
+}
+
 TEST(MetricUpdateSequenceTest, CountsRepeatedHeartRateWrites) {
     metric heart;
     EXPECT_EQ(heart.updateSequence(), 0u);

@@ -64,6 +64,8 @@ class cscbike : public bike {
     static resistance_t clampedCustomResistance(resistance_t resistance);
 
   private:
+    friend class CscBikeReplayTest;
+    void processMeasurement(const QBluetoothUuid &uuid, const QByteArray &newValue);
     //    void writeCharacteristic(uint8_t *data, uint8_t data_len, QString info, bool disable_log = false, //Unused
     //                             bool wait_for_response = false);
     void startDiscover();
