@@ -57,6 +57,8 @@
 #include <QSettings>
 #include <QStandardPaths>
 #include <QSysInfo>
+#include <QTextDocument>
+#include <QTextDocumentFragment>
 #ifdef Q_OS_ANDROID
 #include <QtAndroid>
 #endif
@@ -2272,6 +2274,22 @@ bool homeform::touchExplorationActive() const {
         QtAndroid::androidActivity().object<jobject>());
 #else
     return false;
+#endif
+}
+
+// A notice has nothing to press, so no focus goes to it (main.cpp, findPopupFocus) and it is not read:
+// the text is announced instead. The classic texts break their lines with <br>: read as plain text
+void homeform::announceNotice(const QString &text) {
+    const QString plain = Qt::mightBeRichText(text) ? QTextDocumentFragment::fromHtml(text).toPlainText() : text;
+    if (plain.trimmed().isEmpty())
+        return;
+#ifdef Q_OS_ANDROID
+    // CustomQtActivity checks that a screen reader is on
+    QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity", "announceForAccessibility",
+                                              "(Ljava/lang/String;)V",
+                                              QAndroidJniObject::fromString(plain.simplified()).object<jstring>());
+#else
+    announceToVoiceOver(plain.simplified());
 #endif
 }
 

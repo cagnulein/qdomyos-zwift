@@ -21,6 +21,13 @@ UiPopup {
         onTriggered: control.close()
     }
 
+    // Nothing to press, so a screen reader neither moves into it nor reads it (Android: main.cpp, findPopupFocus):
+    // the text is announced, as TalkBack reads a snackbar of Android. Nothing changes without one
+    onOpened: {
+        if (typeof rootItem !== "undefined" && rootItem)
+            rootItem.announceNotice(control.text)
+    }
+
     inverse: snackbar
     parent: Overlay.overlay
 

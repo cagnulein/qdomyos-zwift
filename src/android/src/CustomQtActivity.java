@@ -539,6 +539,30 @@ public class CustomQtActivity extends QtActivity {
         });
     }
 
+    // Called by Qt (homeform::announceNotice): a short notice read by TalkBack, as it reads a snackbar
+    // of Android. Only with a screen reader on; from the view Qt adds for accessibility, or the window
+    public static void announceForAccessibility(final String text) {
+        final CustomQtActivity activity = accessibilityActivity;
+        if (activity == null || text == null || text.isEmpty()) {
+            return;
+        }
+        activity.accessibilityHandler.post(new Runnable() {
+            @Override
+            public void run() {
+                if (!activity.screenReaderOn()) {
+                    return;
+                }
+                View view = activity.qtAccessibilityView();
+                if (view == null && activity.getWindow() != null) {
+                    view = activity.getWindow().getDecorView();
+                }
+                if (view != null) {
+                    view.announceForAccessibility(text);
+                }
+            }
+        });
+    }
+
     private interface ProviderCall {
         void run(ScrollToFocusProvider provider);
     }
