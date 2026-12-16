@@ -14,6 +14,7 @@
 #include <QSettings>
 #include <QThread>
 #include <chrono>
+#include <cmath>
 
 using namespace std::chrono_literals;
 
@@ -68,6 +69,9 @@ void trxappgateusbbike::writeCharacteristic(uint8_t *data, uint8_t data_len, con
 
 void trxappgateusbbike::forceResistance(resistance_t requestResistance) {
 
+    if (bike_type == TRINFIT_S500I) {
+        return; // No resistance command was observed.
+    }
     if (!initDone) {
         emit debug(QStringLiteral("forceResistance Ignored, init not done yet"));
         return;
@@ -131,7 +135,10 @@ void trxappgateusbbike::update() {
 
         QSettings settings;
         bool toorx30 = settings.value(QZSettings::toorx_3_0, QZSettings::default_toorx_3_0).toBool();
-        if (bike_type == TYPE::BODYSCULPTURE203) {
+        if (bike_type == TRINFIT_S500I) {
+            uint8_t poll[] = {0xf0, 0xa2, 0x01, 0xc9, 0x5c};
+            writeCharacteristic(poll, sizeof(poll), QStringLiteral("noOp"), false, true);
+        } else if (bike_type == TYPE::BODYSCULPTURE203) {
             const uint8_t noOpData[] = {0xf0, 0xa2, 0x0d, 0x01, 0xa0};
             writeCharacteristic((uint8_t *)noOpData, sizeof(noOpData), QStringLiteral("noOp"), false, true);
         } else if (toorx30 == false &&
@@ -227,6 +234,36 @@ void trxappgateusbbike::serviceDiscovered(const QBluetoothUuid &gatt) {
     emit debug(QStringLiteral("serviceDiscovered ") + gatt.toString());
 }
 
+bool trxappgateusbbike::decodeTrinfitS500i(const QByteArray &packet, quint8 &cadence, quint8 &heart) {
+    // MyHomeFit capture: F0 B2 00 C8, 19 bytes, unsigned additive checksum.
+    if (packet.size() != 19 || !packet.startsWith(QByteArray::fromHex("f0b200c8")))
+        return false;
+    quint8 checksum = 0;
+    for (int i = 0; i < packet.size() - 1; ++i)
+        checksum += quint8(packet.at(i));
+    if (checksum != quint8(packet.at(18)))
+        return false;
+    cadence = quint8(packet.at(9));
+    heart = quint8(packet.at(17));
+    return true;
+}
+
+uint16_t trxappgateusbbike::estimateTrinfitPower(double cadence, double heart, double hr1, double power1,
+                                                   double hr2, double power2) {
+    if (!std::isfinite(cadence) || cadence <= 0.0)
+        return 0;
+
+    // Same two-point model and cadence fallback as bike::wattFromHR, without depending on speed.
+    // Reject invalid calibration and bound extrapolation before conversion to an unsigned value.
+    if (std::isfinite(heart) && heart > 0.0 && std::isfinite(hr1) && std::isfinite(hr2) &&
+        std::isfinite(power1) && std::isfinite(power2) && hr1 != hr2) {
+        const double estimate = power1 + (heart - hr1) * (power2 - power1) / (hr2 - hr1);
+        if (std::isfinite(estimate))
+            return static_cast<uint16_t>(qBound(50.0, estimate, 2000.0));
+    }
+    return static_cast<uint16_t>(qMin(cadence * 1.2, 2000.0));
+}
+
 void trxappgateusbbike::characteristicChanged(const QLowEnergyCharacteristic &characteristic,
                                               const QByteArray &newValue) {
     double heart = 0;
@@ -240,7 +277,12 @@ void trxappgateusbbike::characteristicChanged(const QLowEnergyCharacteristic &ch
     qDebug() << newValue.toHex(' ') << bike_type;
 
     lastPacket = newValue;
-    if ((newValue.length() != 21 && (bike_type != JLL_IC400 && bike_type != ASVIVA && bike_type != FYTTER_RI08 &&
+    quint8 trinfitCadence = 0;
+    quint8 trinfitHeart = 0;
+    if (bike_type == TRINFIT_S500I) {
+        if (!decodeTrinfitS500i(newValue, trinfitCadence, trinfitHeart))
+            return;
+    } else if ((newValue.length() != 21 && (bike_type != JLL_IC400 && bike_type != ASVIVA && bike_type != FYTTER_RI08 &&
                                      bike_type != TUNTURI && bike_type != TUNTURI_2 && bike_type != TOORX_SRX_500 &&
                                      bike_type != FAL_SPORTS && bike_type != HAMMER_SPEED_BIKE_S)) ||
         (newValue.length() != 19 && (bike_type == JLL_IC400 || bike_type == ASVIVA || bike_type == FYTTER_RI08 ||
@@ -255,12 +297,20 @@ void trxappgateusbbike::characteristicChanged(const QLowEnergyCharacteristic &ch
         return;
     }
 
-    double cadence = GetCadenceFromPacket(newValue);
+    double cadence = bike_type == TRINFIT_S500I
+        ? (trinfitCadence == 0 ? 0.0 : qMax(0.0, trinfitCadence * settings.value(QZSettings::cadence_gain, QZSettings::default_cadence_gain).toDouble() +
+                    settings.value(QZSettings::cadence_offset, QZSettings::default_cadence_offset).toDouble()))
+        : GetCadenceFromPacket(newValue);
     double speed = 0.0;
     double resistance = 0.0;
     double watt = 0.0;
     QTime now = QTime::currentTime();
-    if (bike_type == FYTTER_RI08) {
+    if (bike_type == TRINFIT_S500I) {
+        // MyHomeFit video: 38 RPM = 14.2 km/h, 67 RPM = 25.0 km/h.
+        speed = cadence * 0.37407407407407407407407407407407;
+        // No measured resistance, watts or calories are present in the capture.
+        // Estimate power after updating HR and cadence below.
+    } else if (bike_type == FYTTER_RI08) {
         speed = cadence * 0.37407407407407407407407407407407;
         watt = GetWattFromPacketFytter(newValue);
         if (watt)
@@ -308,7 +358,9 @@ void trxappgateusbbike::characteristicChanged(const QLowEnergyCharacteristic &ch
 #endif
     {
         if (heartRateBeltName.startsWith(QStringLiteral("Disabled"))) {
-            if (bike_type != JLL_IC400 && bike_type != ASVIVA && bike_type != HAMMER_SPEED_BIKE_S) {
+            if (bike_type == TRINFIT_S500I) {
+                heart = trinfitHeart;
+            } else if (bike_type != JLL_IC400 && bike_type != ASVIVA && bike_type != HAMMER_SPEED_BIKE_S) {
 
                 heart = ((uint8_t)(newValue.at(15)) - 1) + ((uint8_t)((newValue.at(14)) - 1) * 100); // #454
             } else {
@@ -316,6 +368,8 @@ void trxappgateusbbike::characteristicChanged(const QLowEnergyCharacteristic &ch
             }
             if (heart == 0.0 ||
                 settings.value(QZSettings::heart_ignore_builtin, QZSettings::default_heart_ignore_builtin).toBool()) {
+                if (bike_type == TRINFIT_S500I)
+                    Heart = 0; // A missing built-in HR must not keep an old value alive.
                 update_hr_from_external();
             } else {
                 Heart = heart;
@@ -339,6 +393,35 @@ void trxappgateusbbike::characteristicChanged(const QLowEnergyCharacteristic &ch
         qDebug() << QStringLiteral("QLowEnergyController ERROR!!") << m_control->errorString();
     }
 
+    if (bike_type == TRINFIT_S500I) {
+        // Publish this packet's cadence and power before the power-based speed simulation.
+        if (settings.value(QZSettings::cadence_sensor_name, QZSettings::default_cadence_sensor_name)
+                .toString().startsWith(QStringLiteral("Disabled")))
+            Cadence = cadence;
+
+        if (settings.value(QZSettings::power_sensor_name, QZSettings::default_power_sensor_name)
+                .toString().startsWith(QStringLiteral("Disabled"))) {
+            // A selected external HR sensor may stop updating without sending a zero value.
+            const qint64 heartAge = Heart.lastChanged().msecsTo(QDateTime::currentDateTimeUtc());
+            const double recentHeart = heartAge >= 0 && heartAge <= 5000 ? Heart.value() : 0.0;
+            watt = estimateTrinfitPower(Cadence.value(), recentHeart,
+                settings.value(QZSettings::power_hr_hr1, QZSettings::default_power_hr_hr1).toDouble(),
+                settings.value(QZSettings::power_hr_pwr1, QZSettings::default_power_hr_pwr1).toDouble(),
+                settings.value(QZSettings::power_hr_hr2, QZSettings::default_power_hr_hr2).toDouble(),
+                settings.value(QZSettings::power_hr_pwr2, QZSettings::default_power_hr_pwr2).toDouble());
+            m_watt = watt;
+        } else {
+            watt = watts(); // Preserve real power from a selected external sensor.
+        }
+
+        const qint64 deltaMs = firstCharChanged ? 0 : lastTimeCharChanged.msecsTo(now);
+        if (watts() > 0 && deltaMs > 0 && deltaMs <= 5000) {
+            KCal += metric::cyclingCaloriesPerMinute(static_cast<double>(watts()),
+                        settings.value(QZSettings::weight, QZSettings::default_weight).toFloat()) *
+                    (deltaMs / 60000.0);
+        }
+    }
+
     if (!settings.value(QZSettings::speed_power_based, QZSettings::default_speed_power_based).toBool()) {
         Speed = speed;
     } else {
@@ -352,14 +435,16 @@ void trxappgateusbbike::characteristicChanged(const QLowEnergyCharacteristic &ch
     if (settings.value(QZSettings::cadence_sensor_name, QZSettings::default_cadence_sensor_name)
             .toString()
             .startsWith(QStringLiteral("Disabled"))) {
-        Cadence = cadence;
+        if (bike_type != TRINFIT_S500I)
+            Cadence = cadence;
         if (Cadence.value() > 0) {
             CrankRevs++;
             LastCrankEventTime += (uint16_t)(1024.0 / (((double)(Cadence.value())) / 60.0));
         }
     }
 
-    if (settings.value(QZSettings::power_sensor_name, QZSettings::default_power_sensor_name)
+    if (bike_type != TRINFIT_S500I &&
+        settings.value(QZSettings::power_sensor_name, QZSettings::default_power_sensor_name)
             .toString()
             .startsWith(QStringLiteral("Disabled")))
         m_watt = watt;
@@ -372,14 +457,18 @@ void trxappgateusbbike::characteristicChanged(const QLowEnergyCharacteristic &ch
     double br = -5.841344538;
     double cr = 97.62165482;
 
-    m_pelotonResistance =
-        (((sqrt(pow(br, 2.0) -
-                4.0 * ar *
-                    (cr - (m_watt.value() * 132.0 / (ac * pow(Cadence.value(), 2.0) + bc * Cadence.value() + cc)))) -
-           br) /
-          (2.0 * ar)) *
-         settings.value(QZSettings::peloton_gain, QZSettings::default_peloton_gain).toDouble()) +
-        settings.value(QZSettings::peloton_offset, QZSettings::default_peloton_offset).toDouble();
+    if (bike_type == TRINFIT_S500I) {
+        m_pelotonResistance = 0;
+    } else {
+        m_pelotonResistance =
+            (((sqrt(pow(br, 2.0) -
+                    4.0 * ar *
+                        (cr - (m_watt.value() * 132.0 / (ac * pow(Cadence.value(), 2.0) + bc * Cadence.value() + cc)))) -
+               br) /
+              (2.0 * ar)) *
+             settings.value(QZSettings::peloton_gain, QZSettings::default_peloton_gain).toDouble()) +
+            settings.value(QZSettings::peloton_offset, QZSettings::default_peloton_offset).toDouble();
+    }
     if (bike_type == JLL_IC400 || bike_type == ASVIVA || bike_type == FYTTER_RI08) {
         resistance = m_pelotonResistance.value();
     }
@@ -396,8 +485,9 @@ void trxappgateusbbike::characteristicChanged(const QLowEnergyCharacteristic &ch
     emit debug(QStringLiteral("Current heart: ") + QString::number(Heart.value()));
     emit debug(QStringLiteral("Current KCal: ") + QString::number(KCal.value()));
     emit debug(QStringLiteral("Current watt: ") + QString::number(watt));
-    emit debug(QStringLiteral("Current Elapsed from the bike (not used): ") +
-               QString::number(GetElapsedFromPacket(newValue)));
+    if (bike_type != TRINFIT_S500I)
+        emit debug(QStringLiteral("Current Elapsed from the bike (not used): ") +
+                   QString::number(GetElapsedFromPacket(newValue)));
     emit debug(QStringLiteral("Current Elapsed: ") + QString::number(elapsed.value()));
     emit debug(QStringLiteral("Current Distance Calculated: ") + QString::number(Distance.value()));
     emit debug(QStringLiteral("Current resistance: ") + QString::number(resistance));
@@ -477,7 +567,15 @@ void trxappgateusbbike::btinit(bool startTape) {
     QSettings settings;
     bool toorx30 = settings.value(QZSettings::toorx_3_0, QZSettings::default_toorx_3_0).toBool();
 
-    if (toorx30 == false &&
+    if (bike_type == TRINFIT_S500I) {
+        uint8_t init1[] = {0xf0, 0xa0, 0x01, 0x01, 0x92};
+        uint8_t init2[] = {0xf0, 0xa1, 0x01, 0xc9, 0x5b};
+        writeCharacteristic(init1, sizeof(init1), QStringLiteral("init"), false, true);
+        QThread::msleep(450);
+        writeCharacteristic(init2, sizeof(init2), QStringLiteral("init"), false, true);
+        QThread::msleep(440);
+        firstCharChanged = true;
+    } else if (toorx30 == false &&
         (bike_type == TYPE::IRUNNING || bike_type == TYPE::IRUNNING_2 || bike_type == TYPE::ICONSOLE || bike_type == TYPE::ICONSOLE_2 || bike_type == PASYOU)) {
 
         const uint8_t initData1[] = {0xf0, 0xa0, 0x01, 0x01, 0x92};
@@ -1215,7 +1313,13 @@ void trxappgateusbbike::deviceDiscovered(const QBluetoothDeviceInfo &device) {
         /*else
             bike_type = TYPE::TRXAPPGATE;*/
 
-        if (hertz_xr_770) {
+        if (upperDeviceName.startsWith(QStringLiteral("ICONSOLE+")) &&
+            settings.value(QZSettings::trinfit_spin_s500i, QZSettings::default_trinfit_spin_s500i).toBool()) {
+            bike_type = TRINFIT_S500I;
+            noWriteResistance = true;
+            refresh->start(500ms);
+            emit debug(QStringLiteral("TRINFIT Spin S500i bike found"));
+        } else if (hertz_xr_770) {
             refresh->start(500ms);
 
             bike_type = TYPE::HERTZ_XR_770;

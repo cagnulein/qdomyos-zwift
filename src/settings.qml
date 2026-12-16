@@ -3168,6 +3168,7 @@ import AndroidStatusBar 1.0
             property bool nordictrack_vx450: false
             property bool nordictrack_tseries8_treadmill: false
             property bool bike_calories_model: false
+            property bool trinfit_spin_s500i: false
 
 
         }
@@ -16233,6 +16234,20 @@ import AndroidStatusBar 1.0
                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                         Layout.fillWidth: true
                         onClicked: { settings.asviva_bike = checked; window.settings_restart_to_apply = true; }
+                    }
+                    IndicatorOnlySwitch {
+                        id: toorxBikeTrinfitS500iDelegate
+                        text: qsTr("TRINFIT Spin S500i")
+                        spacing: 0
+                        bottomPadding: 0
+                        topPadding: 0
+                        rightPadding: 0
+                        leftPadding: 0
+                        clip: false
+                        checked: settings.trinfit_spin_s500i
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        onClicked: { settings.trinfit_spin_s500i = checked; window.settings_restart_to_apply = true; }
                     }
                     IndicatorOnlySwitch {
                         id: toorxBikeHertzXR770Delegate
