@@ -54,7 +54,7 @@ class SimulatorVideos:
         self.errors = []
         self.records = []
 
-    def start(self):
+    def start(self, panel=None):
         try:
             if self.duo:
                 # Inventory comes from the same successful controller query used
@@ -69,7 +69,12 @@ class SimulatorVideos:
                     raise RuntimeError(f"expected exactly two physical LCDs: {panels}")
                 if sum(bool(d.get("primary")) for d in panels) != 1:
                     raise RuntimeError(f"cover/inner identity ambiguous: {panels}")
-                displays = [("cover" if d.get("primary") else "inner", d["displayId"]) for d in panels]
+                if panel not in ("cover", "inner"):
+                    raise RuntimeError("Duo recording must select one panel at a time")
+                selected = [d for d in panels if ("cover" if d.get("primary") else "inner") == panel]
+                if len(selected) != 1 or not selected[0].get("active"):
+                    raise RuntimeError(f"requested recording panel is not uniquely active: {panel}")
+                displays = [(panel, selected[0]["displayId"])]
             else:
                 displays = [("screen", None)]
             for panel, display in displays:

@@ -12,7 +12,8 @@ import sys
 import time
 from ios_simulator_video import SimulatorVideos, instrument_display_inventory
 
-OUT = Path("ios-test/duo").resolve()
+VIDEO_ONLY = os.environ.get("QZ_DUO_VIDEO_ONLY") == "1"
+OUT = Path("ios-test/duo-video" if VIDEO_ONLY else "ios-test/duo").resolve()
 OUT.mkdir(parents=True, exist_ok=True)
 ORIENTATIONS = ("portrait", "landscape", "portrait-upside-down", "landscape-flipped")
 CASES = []
@@ -216,13 +217,75 @@ def checkpoint():
     temporary.replace(OUT / "results.json")
 
 
+def record_video_sweep(look, look_dir, pid):
+    """Separate evidence run: never use recordVideo concurrently with AXe or screenshot.
+
+    A single recorder per simulator is a measured CoreSimulator restriction (errno 16).
+    The strict screenshot/AXe matrix runs independently in its original job.
+    """
+    for pose, panel, transition in (("closed", "cover", "open"), ("open", "inner", "close")):
+        state = json.loads(duo("state"))
+        check_state(state, pose, state.get("orientation"))
+        ensure_foreground(look_dir, pose + "-video-before", pid)
+        recorder = SimulatorVideos(UDID, look_dir / "video" / pose)
+        recorder.start(panel)
+        try:
+            for orientation in ORIENTATIONS:
+                name = pose + "-" + orientation
+                record = {"look": look, "pose": pose, "orientation": orientation}
+                try:
+                    check_running(pid)
+                    duo("rotate", orientation)
+                    time.sleep(3)
+                    observed = json.loads(duo("state"))
+                    (look_dir / f"{name}.json").write_text(json.dumps(observed, indent=2) + "\n")
+                    check_state(observed, pose, orientation)
+                    check_running(pid)
+                    record["result"] = "passed"
+                except Exception as exc:
+                    record.update(result="failed", error=str(exc))
+                    ERRORS.append(f"{look}/{name}: {exc}")
+                    try:
+                        (look_dir / f"{name}-failed-state.json").write_text(duo("state") + "\n")
+                    except Exception as state_error:
+                        ERRORS.append(f"{look}/{name}: state: {state_error}")
+                CASES.append(record)
+                checkpoint()
+            # Record the outgoing physical panel during the actual transition.
+            duo(transition)
+            time.sleep(3)
+            observed = json.loads(duo("state"))
+            next_pose = "open" if transition == "open" else "closed"
+            check_state(observed, next_pose, observed.get("orientation"))
+            (look_dir / f"{pose}-transition-state.json").write_text(json.dumps(observed, indent=2) + "\n")
+            check_running(pid)
+        finally:
+            ERRORS.extend(f"{look}/{pose}: {error}" for error in recorder.stop())
+        ensure_foreground(look_dir, pose + "-video-after", pid)
+
+    # After the closing transition, also record the receiving cover returning upright.
+    check_state(json.loads(duo("state")), "closed", json.loads(duo("state"))["orientation"])
+    recorder = SimulatorVideos(UDID, look_dir / "video" / "return-closed")
+    recorder.start("cover")
+    try:
+        duo("rotate", "portrait")
+        time.sleep(3)
+        check_state(json.loads(duo("state")), "closed", "portrait")
+        check_running(pid)
+    finally:
+        ERRORS.extend(f"{look}/return-closed: {error}" for error in recorder.stop())
+    ensure_foreground(look_dir, "return-closed-video-after", pid)
+    check_state(json.loads(duo("state")), "closed", "portrait")
+    duo("screenshot", look_dir / "return-closed.png")
+    run(OUT / "check-screenshot", look_dir / "return-closed.png")
+
+
 def test_look(look, modern):
     look_dir = OUT / look
     look_dir.mkdir(exist_ok=True)
     os.environ['QZ_DUO_DISPLAY_INVENTORY'] = str(look_dir / 'display-inventory.json')
     global UDID
     data = None
-    videos = None
     since = time.time()
     try:
         # Each look gets a clean data container, with the same first-launch setup
@@ -275,8 +338,6 @@ def test_look(look, modern):
             duo("close")
         duo("rotate", "portrait")
         os.environ["SIMCTL_CHILD_QZ_DUO_SMOKE"] = "1"
-        videos = SimulatorVideos(UDID, look_dir / "video")
-        videos.start()
         launched = sim("launch", f"--stdout={look_dir / 'stdout.txt'}",
                        f"--stderr={look_dir / 'stderr.txt'}", UDID, BID)
         match = re.search(r":\s*(\d+)\s*$", launched)
@@ -286,6 +347,9 @@ def test_look(look, modern):
         time.sleep(60)  # allow first launch and the system notification prompt
         duo("screenshot", look_dir / "first-launch.png")
         ensure_foreground(look_dir, "launch", pid)
+        if VIDEO_ONLY:
+            record_video_sweep(look, look_dir, pid)
+            return
         # Keep QZ running during the fold transition and all rotations. Run
         # the closing transition too, after testing the eight combinations.
         for pose in ("closed", "open"):
@@ -344,8 +408,6 @@ def test_look(look, modern):
     except Exception as exc:
         ERRORS.append(f"{look}: {exc}")
     finally:
-        if videos is not None:
-            ERRORS.extend(f"{look}: {error}" for error in videos.stop())
         try:
             sim("terminate", UDID, BID)
         except Exception as exc:
@@ -441,7 +503,8 @@ if __name__ == "__main__":
         passed = sum(case["result"] == "passed" for case in CASES)
         report = {"expected": 16, "passed": passed, "cases": CASES, "errors": ERRORS}
         (OUT / "results.json").write_text(json.dumps(report, indent=2) + "\n")
-        summary = f"### iPhone Duo smoke test: {passed}/16 passed\n\n"
+        mode = "video-only physical sweep (not layout validation)" if VIDEO_ONLY else "smoke test"
+        summary = f"### iPhone Duo {mode}: {passed}/16 passed\n\n"
         summary += "| Look | Pose | Orientation | Result |\n|---|---|---|---|\n"
         for case in CASES:
             summary += "| {look} | {pose} | {orientation} | {result} |\n".format(**case)

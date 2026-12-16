@@ -280,7 +280,7 @@ jobs:
           cp baseline-app/build-commit.txt baseline-app/sdk-manifest.json baseline-app/SHA256SUMS ios-test/
           printf '%s\n' "$GITHUB_SHA" > ios-test/test-commit.txt
 
-      - name: Run the identical matrix and record both displays
+      - name: Run the identical strict matrix without a concurrent recorder
         run: |
           python3 -m py_compile .github/scripts/ios_duo_smoke.py .github/scripts/ios_simulator_video.py
           python3 .github/scripts/ios_duo_smoke.py dd "$RUNNER_TEMP/duoctl/bin/duoctl"
@@ -298,6 +298,69 @@ jobs:
             ios-test/duo-binary-platform.txt
             ios-test/duo/
             !ios-test/duo/check-screenshot
+          if-no-files-found: error
+
+  baseline-duo-video:
+    if: always() && !cancelled() && (github.event_name == 'workflow_dispatch' || github.head_ref == 'ci/iphone-duo-posture-orientation')
+    # Independent video evidence without the experimental QPA patch.
+    # App compilation has already finished on a different runner.
+    needs: validate
+    runs-on: xcode-27
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Select runtime and pinned physical controller
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.1.app/Contents/Developer
+          xcodebuild -version
+          xcrun simctl list runtimes
+          xcrun simctl list devicetypes
+          git clone --no-checkout https://github.com/skarol/duoctl.git "$RUNNER_TEMP/duoctl"
+          git -C "$RUNNER_TEMP/duoctl" checkout --detach c6ff3e961a9858fb061907448e702d7d1617dc4a
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: qz-ios-simulator-baseline-app
+          path: baseline-app
+
+      - name: Verify the exact unpatched baseline
+        run: |
+          set -euo pipefail
+          test "$(cat baseline-app/build-commit.txt)" = "$GITHUB_SHA"
+          (cd baseline-app && shasum -a 256 -c SHA256SUMS)
+          python3 -c 'import json; assert json.load(open("baseline-app/sdk-manifest.json"))["duo_scene_patch"] == "0"'
+          mkdir -p dd/Build/Products ios-test
+          tar -C dd/Build/Products -xzf baseline-app/qz-app.tar.gz
+          app=dd/Build/Products/Release-iphonesimulator/qdomyoszwift.app
+          exe="$app/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Info.plist")"
+          test "$(xcrun lipo -archs "$exe")" = arm64
+          xcrun vtool -show-build "$exe" | tee ios-test/duo-binary-platform.txt
+          grep -Eq 'platform[[:space:]]+IOSSIMULATOR([[:space:]]|$)' ios-test/duo-binary-platform.txt
+          cp baseline-app/build-commit.txt baseline-app/sdk-manifest.json baseline-app/SHA256SUMS ios-test/
+          printf '%s\n' "$GITHUB_SHA" > ios-test/test-commit.txt
+
+      - name: Record both looks and panels, separate from the strict matrix
+        run: |
+          python3 -m py_compile .github/scripts/ios_duo_smoke.py .github/scripts/ios_simulator_video.py
+          QZ_DUO_VIDEO_ONLY=1 python3 .github/scripts/ios_duo_smoke.py dd "$RUNNER_TEMP/duoctl/bin/duoctl"
+
+      - name: Upload baseline evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: iphone-duo-baseline-video-evidence
+          path: |
+            ios-test/build-commit.txt
+            ios-test/test-commit.txt
+            ios-test/sdk-manifest.json
+            ios-test/SHA256SUMS
+            ios-test/duo-binary-platform.txt
+            ios-test/duo-video/
+            !ios-test/duo-video/check-screenshot
           if-no-files-found: error
 
   baseline-voiceover:

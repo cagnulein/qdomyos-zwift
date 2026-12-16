@@ -298,8 +298,6 @@ jobs:
               (OUT / "initial-video-state.json").write_text(json.dumps(initial, indent=2))
               if "readError" in initial:
                   ERRORS.append("initial video state unavailable")
-              videos = SimulatorVideos(UDID, OUT / "video-duo")
-              videos.start()
               for pose, hinge in (("closed","close"),("open","open")):
                   capture(pose+"-hinge", lambda: duo(hinge),pose,hinge)
                   for orientation in ("portrait","landscape","portrait-upside-down","landscape-flipped"):
@@ -317,6 +315,33 @@ jobs:
                       ERRORS.append(r["name"]+": missing independent display/hinge evidence")
                   if r["screenshot"]["code"] != 0:
                       ERRORS.append(r["name"]+": active display screenshot unavailable")
+              # Video sweep is separate from all UIKit screenshot captures.
+              for pose, hinge, panel, transition in (
+                  ("closed", "close", "cover", "open"), ("open", "open", "inner", "close")):
+                  before = external()
+                  if before.get("activeScreen") != panel:
+                      action = duo(hinge)
+                      before = external()
+                      if action["code"] != 0 or before.get("activeScreen") != panel:
+                          raise RuntimeError(f"video panel preparation failed: {pose}: {before}")
+                  recorder = SimulatorVideos(UDID, OUT / "video-duo" / pose)
+                  recorder.start(panel)
+                  try:
+                      for orientation in ("portrait", "landscape", "portrait-upside-down", "landscape-flipped"):
+                          action = duo("rotate", orientation)
+                          state = external()
+                          name = f"video-{pose}-{orientation}"
+                          (OUT / (name+".json")).write_text(json.dumps(
+                              {"action": action, "externalState": state, "native": internal()}, indent=2))
+                          if "readError" in state or not internal().get("fresh"):
+                              ERRORS.append(name+": missing video state")
+                      action = duo(transition)
+                      state = external()
+                      expected_panel = "inner" if transition == "open" else "cover"
+                      if action["code"] != 0 or state.get("activeScreen") != expected_panel:
+                          ERRORS.append(f"video-{pose}: transition not verified")
+                  finally:
+                      ERRORS.extend(recorder.stop())
           except Exception as e:
               ERRORS.append(str(e))
           finally:
@@ -371,8 +396,6 @@ jobs:
                   if internal().get("fresh"): break
                   time.sleep(1)
               else: raise RuntimeError("ordinary iPhone probe did not publish fresh state")
-              videos = SimulatorVideos(UDID, OUT / "video-ordinary", duo=False)
-              videos.start()
               helper = Path(os.environ["RUNNER_TEMP"]) / "ordinary-orientation-helper"
               required("xcrun", "-sdk", "iphonesimulator", "clang", "-fobjc-arc", "-O2",
                        "-arch", "arm64", "-mios-simulator-version-min=17.0",
@@ -408,6 +431,18 @@ jobs:
                       if raw["code"] != 0:
                           ERRORS.append(name+": independent display query failed")
                       save()
+              # Record a second, independent physical sweep: no screenshots or AXe
+              # while recordVideo owns the simulator capture service.
+              videos = SimulatorVideos(UDID, OUT / "video-ordinary", duo=False)
+              videos.start()
+              for orientation in ("portrait", "landscape-left", "pud", "landscape-right"):
+                  action = call("xcrun", "simctl", "spawn", UDID, helper, "orientation", orientation)
+                  time.sleep(3)
+                  observed = internal()
+                  (OUT / ("video-ordinary-"+orientation+".json")).write_text(json.dumps(
+                      {"action": action, "native": observed}, indent=2))
+                  if action["code"] != 0 or not observed.get("fresh"):
+                      ERRORS.append("ordinary video "+orientation+": missing evidence")
           except Exception as e:
               ERRORS.append("ordinary control: "+str(e))
           finally:
