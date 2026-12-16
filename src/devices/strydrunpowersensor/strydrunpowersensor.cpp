@@ -844,7 +844,7 @@ void strydrunpowersensor::serviceScanDone(void) {
     emit debug(QStringLiteral("serviceScanDone"));
 
     auto services_list = m_control->services();
-    corosPod = noVirtualDevice && services_list.contains(corosServiceUuid);
+    corosPod = noVirtualDevice && bluetoothDevice.name().startsWith(QStringLiteral("COROS POD 2"), Qt::CaseInsensitive) && services_list.contains(corosServiceUuid);
     if (corosPod) {
         corosService = m_control->createServiceObject(corosServiceUuid, this);
         if (!corosService) {
