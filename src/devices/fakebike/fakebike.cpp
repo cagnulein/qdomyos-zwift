@@ -58,7 +58,13 @@ void fakebike::update() {
     Speed.value(),fabs(QDateTime::currentDateTime().msecsTo(Speed.lastChanged()) / 1000.0), speedLimit());
     */
 
-    if (requestPower != -1) {
+    if (paused && requestPower != -1) {
+        // the rider stops pedalling while the workout is paused or stopped; on resume the requested
+        // power drives the bike again. Without a request the values come from the sensors: kept
+        m_watt = 0;
+        Cadence = 0;
+        Speed = 0;
+    } else if (requestPower != -1) {
         // bepo70: don't know if this conversion is really needed, i would do it anyway.
         m_watt = (double)requestPower * (1.0 + (((double)rand() / RAND_MAX) * 0.4 - 0.2));
         if(requestPower)
@@ -80,10 +86,9 @@ void fakebike::update() {
     double weight = settings.value(QZSettings::weight, QZSettings::default_weight).toFloat();
     if (watts())
         KCal +=
-            ((((0.048 * ((double)watts()) + 1.19) * weight * 3.5) / 200.0) /
+            ((metric::cyclingCaloriesPerMinute(((double)watts()), weight)) /
              (60000.0 / ((double)lastRefreshCharacteristicChanged.msecsTo(
-                            QDateTime::currentDateTime())))); //(( (0.048* Output in watts +1.19) * body weight in
-                                                              // kg * 3.5) / 200 ) / 60
+                            QDateTime::currentDateTime()))));
     
     if (Cadence.value() > 0) {
         CrankRevs++;

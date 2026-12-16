@@ -5,6 +5,8 @@ ColumnLayout {
     id: rootElement
     property bool isOpen: false
     property string title: ""
+    // Modern look: icon before the title of a top-level section (a key of UiIcons.codes)
+    property string iconName: ""
     property alias color: accordionHeader.color
     property alias textColor: accordionText.color
     property alias textFont: accordionText.font.family
@@ -38,6 +40,7 @@ ColumnLayout {
             title: rootElement.title
             isOpen: rootElement.isOpen
             nested: rootElement.nested
+            iconName: rootElement.iconName
             chevron: "chevron_right"
             onClicked: stackView.push(rootElement.accordionContent, { settings: rootElement.pageSettings })
         }

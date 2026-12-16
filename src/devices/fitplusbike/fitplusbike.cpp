@@ -560,13 +560,10 @@ void fitplusbike::characteristicChanged(const QLowEnergyCharacteristic &characte
             index += 1;
         } else {
             if (watts())
-                KCal += ((((0.048 * ((double)watts()) + 1.19) *
-                           settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-                          200.0) /
+                KCal += ((metric::cyclingCaloriesPerMinute(((double)watts()), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
                          (60000.0 /
                           ((double)lastRefreshCharacteristicChanged.msecsTo(
-                              now)))); //(( (0.048* Output in watts +1.19) * body weight in
-                                                                // kg * 3.5) / 200 ) / 60
+                              now))));
         }
 
         qDebug() << (QStringLiteral("Current KCal: ") + QString::number(KCal.value()));
@@ -714,12 +711,9 @@ void fitplusbike::characteristicChanged(const QLowEnergyCharacteristic &characte
 
     if (watts())
         KCal +=
-            ((((0.048 * ((double)watts()) + 1.19) *
-               settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-              200.0) /
+            ((metric::cyclingCaloriesPerMinute(((double)watts()), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
              (60000.0 / ((double)lastRefreshCharacteristicChanged.msecsTo(
-                            now)))); //(( (0.048* Output in watts +1.19) * body weight in kg
-                                                              //* 3.5) / 200 ) / 60
+                            now))));
     Distance += ((Speed.value() / 3600000.0) *
                  ((double)lastRefreshCharacteristicChanged.msecsTo(now)));
 
@@ -1058,6 +1052,9 @@ void fitplusbike::deviceDiscovered(const QBluetoothDeviceInfo &device) {
             }
         } else if (device.name().startsWith(QStringLiteral("X100-"))) {
             qDebug() << QStringLiteral("VirtuFit Etappe 2.0i workaround enabled!");
+            virtufitEtappe = true;
+        } else if (device.name().toUpper().startsWith(QStringLiteral("YPOO-D3"))) {
+            qDebug() << QStringLiteral("YPOO-D3: VirtuFit Etappe layout enabled!");
             virtufitEtappe = true;
         } else if (device.name().toUpper().startsWith("H9110 OSAKA")) {
             qDebug() << QStringLiteral("H9110 OSAKA workaround enabled!");

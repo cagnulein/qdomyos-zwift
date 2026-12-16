@@ -261,7 +261,9 @@ ColumnLayout {
                             anchors.centerIn: parent
                             width: 22
                             height: 22
-                            name: "arrow_back"
+                            // As the parent folder button of the GPX list: arrow_back is the Back of
+                            // the page header right above it
+                            name: "drive_folder_upload"
                             color: window.ui.textMain
                         }
                     }
@@ -853,6 +855,11 @@ ColumnLayout {
                             WebView {
                                 id: previewWebView
                                 anchors.fill: parent
+                                // Off the screen while a QML popup is open over it (main.qml,
+                                // popupsOverNativeViews). Moved, not hidden: a hidden native view
+                                // loses its surface (see ChartJsTest.qml)
+                                anchors.leftMargin: -window.nativeViewOffset
+                                anchors.rightMargin: window.nativeViewOffset
                                 visible: !window.ui.modern || (pageLoaded && !deleteDialog.visible)
                                 // modern look: the page in the app theme (qz-theme-bridge.js), so the frame
                                 // merges with the page; the classic look keeps the dark frame of the page.
