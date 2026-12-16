@@ -14,6 +14,7 @@
 
 using namespace std::chrono_literals;
 
+
 namespace {
 uint16_t toUInt16LE(const QByteArray &packet, int offset) {
     return (static_cast<uint8_t>(packet.at(offset + 1)) << 8) | static_cast<uint8_t>(packet.at(offset));
@@ -44,11 +45,19 @@ void appendVarint(QByteArray &packet, quint32 value) {
     } while (value != 0);
 }
 
-uint8_t newProtocolMessageType(const QByteArray &payload) {
-    if (payload.startsWith(QByteArray::fromHex("02b53130362f34"))) {
-        return 0x03;
+QByteArray toQByteArray(const KeepBikeProtocol::Bytes &bytes) {
+    if (bytes.empty()) {
+        return QByteArray();
     }
-    return 0x01;
+    return QByteArray(reinterpret_cast<const char *>(bytes.data()), static_cast<int>(bytes.size()));
+}
+
+KeepBikeProtocol::Bytes toProtocolBytes(const QByteArray &bytes) {
+    if (bytes.isEmpty()) {
+        return KeepBikeProtocol::Bytes();
+    }
+    const uint8_t *begin = reinterpret_cast<const uint8_t *>(bytes.constData());
+    return KeepBikeProtocol::Bytes(begin, begin + bytes.size());
 }
 }
 
@@ -82,37 +91,23 @@ bool keepbike::isNewProtocolFrame(const QByteArray &packet) {
     return newProtocolCrc(packet.left(packet.length() - 2)) == expectedCrc;
 }
 
-QByteArray keepbike::buildNewProtocolFrame(uint16_t sequence, quint32 session, const QByteArray &payload) {
-    QByteArray body = QByteArray::fromHex("3216ef2355");
-    body.append(static_cast<char>(newProtocolMessageType(payload)));
-    body.append(static_cast<char>(session & 0xff));
-    body.append(static_cast<char>((session >> 8) & 0xff));
-    body.append(static_cast<char>((session >> 16) & 0xff));
-    body.append(static_cast<char>((session >> 24) & 0xff));
-    body.append(static_cast<char>(0x00));
-    body.append(static_cast<char>(0x00));
-    body.append(payload);
-
-    QByteArray frame;
-    frame.append(static_cast<char>(0xa5));
-    frame.append(static_cast<char>(0xa5));
-    frame.append(static_cast<char>(sequence & 0xff));
-    frame.append(static_cast<char>((sequence >> 8) & 0xff));
-    frame.append(static_cast<char>(body.length() & 0xff));
-    frame.append(static_cast<char>((body.length() >> 8) & 0xff));
-    frame.append(body);
-
-    const uint16_t crc = newProtocolCrc(frame);
-    frame.append(static_cast<char>(crc & 0xff));
-    frame.append(static_cast<char>((crc >> 8) & 0xff));
-    return frame;
+QByteArray keepbike::buildNewProtocolFrame(uint16_t sequence, quint32 session, const QByteArray &payload,
+                                           bool c1Mini) {
+    const KeepBikeProtocol::Mode mode =
+        c1Mini ? KeepBikeProtocol::Mode::C1Mini : KeepBikeProtocol::Mode::Legacy;
+    return toQByteArray(KeepBikeProtocol::buildFrame(mode, sequence, session, toProtocolBytes(payload)));
 }
 
 QByteArray keepbike::buildNewProtocolResistancePayload(resistance_t resistance) {
-    QByteArray payload = QByteArray::fromHex("01b53130362f37ff");
-    appendVarint(payload, 0x20);
-    appendVarint(payload, resistance * 1000);
-    return payload;
+    // 默认模式保持 master 的原版 106/7 + field 0x20 + 档位 × 1000 载荷。
+    return toQByteArray(
+        KeepBikeProtocol::buildResistancePayload(KeepBikeProtocol::Mode::Legacy, resistance));
+}
+
+QByteArray keepbike::buildNewProtocolC1MiniResistancePayload(resistance_t resistance) {
+    // C1 Mini 官方 App 使用 106/6 + field 0x08 + 原始档位。
+    return toQByteArray(
+        KeepBikeProtocol::buildResistancePayload(KeepBikeProtocol::Mode::C1Mini, resistance));
 }
 
 keepbike::NewProtocolMetrics keepbike::parseNewProtocolMetricsFrame(const QByteArray &packet) {
@@ -180,55 +175,13 @@ keepbike::NewProtocolMetrics keepbike::parseNewProtocolMetricsFrame(const QByteA
 }
 
 resistance_t keepbike::parseNewProtocolResistanceFrame(const QByteArray &packet) {
-    if (!isNewProtocolFrame(packet)) {
-        return -1;
-    }
+    return parseNewProtocolResistanceFrame(packet, false);
+}
 
-    const QByteArray body = packet.mid(6, toUInt16LE(packet, 4));
-    if (body.length() < 19 || body.left(5) != QByteArray::fromHex("ef23321655")) {
-        return -1;
-    }
-
-    const QByteArray payload = body.mid(12);
-    const QByteArray readPrefix = QByteArray::fromHex("01b53130362f34ff");
-    const QByteArray notifyPrefix = QByteArray::fromHex("04b53130362f34ff");
-    const QByteArray writePrefix = QByteArray::fromHex("02b53130362f34ff");
-
-    QByteArray protobuf;
-    if (payload.startsWith(readPrefix)) {
-        protobuf = payload.mid(readPrefix.length());
-    } else if (payload.startsWith(notifyPrefix)) {
-        protobuf = payload.mid(notifyPrefix.length());
-    } else if (payload.startsWith(writePrefix)) {
-        protobuf = payload.mid(writePrefix.length());
-    } else {
-        return -1;
-    }
-
-    int offset = 0;
-    while (offset < protobuf.length()) {
-        quint32 key = 0;
-        if (!readVarint(protobuf, offset, key)) {
-            return -1;
-        }
-
-        const quint32 field = key >> 3;
-        const quint32 wireType = key & 0x07;
-        if (wireType != 0) {
-            return -1;
-        }
-
-        quint32 value = 0;
-        if (!readVarint(protobuf, offset, value)) {
-            return -1;
-        }
-
-        if (field == 1) {
-            return static_cast<resistance_t>(value);
-        }
-    }
-
-    return -1;
+resistance_t keepbike::parseNewProtocolResistanceFrame(const QByteArray &packet, bool c1Mini) {
+    const KeepBikeProtocol::Mode mode =
+        c1Mini ? KeepBikeProtocol::Mode::C1Mini : KeepBikeProtocol::Mode::Legacy;
+    return static_cast<resistance_t>(KeepBikeProtocol::parseResistance(mode, toProtocolBytes(packet)));
 }
 
 keepbike::keepbike(bool noWriteResistance, bool noHeartService, int8_t bikeResistanceOffset,
@@ -243,35 +196,56 @@ keepbike::keepbike(bool noWriteResistance, bool noHeartService, int8_t bikeResis
     this->noHeartService = noHeartService;
     this->bikeResistanceGain = bikeResistanceGain;
     this->bikeResistanceOffset = bikeResistanceOffset;
+    QSettings settings;
+    keepC1Mini = settings.value(QZSettings::keep_bike_c1_mini, QZSettings::default_keep_bike_c1_mini).toBool();
+    protocolSession.setMode(keepC1Mini ? KeepBikeProtocol::Mode::C1Mini : KeepBikeProtocol::Mode::Legacy);
+    max_resistance = static_cast<resistance_t>(KeepBikeProtocol::maxResistance(protocolSession.mode()));
     initDone = false;
+    newProtocolInitTimer = new QTimer(this);
+    newProtocolInitTimer->setSingleShot(true);
+    newProtocolInitTimer->setInterval(160);
     connect(refresh, &QTimer::timeout, this, &keepbike::update);
     refresh->start(300ms);
 }
 
-void keepbike::writeCharacteristic(uint8_t *data, uint8_t data_len, const QString &info, bool disable_log,
-                                   bool wait_for_response) {
-    QEventLoop loop;
-    QTimer timeout;
-
-    // if there are some crash here, maybe it's better to use 2 separate event for the characteristicChanged.
-    // one for the resistance changed event (spontaneous), and one for the other ones.
-    if (wait_for_response) {
-        connect(gattCommunicationChannelService, &QLowEnergyService::characteristicChanged, &loop, &QEventLoop::quit);
-        timeout.singleShot(300ms, &loop, &QEventLoop::quit);
-    } else {
-        connect(gattCommunicationChannelService, &QLowEnergyService::characteristicWritten, &loop, &QEventLoop::quit);
-        timeout.singleShot(300ms, &loop, &QEventLoop::quit);
-    }
-
-    if (gattCommunicationChannelService->state() != QLowEnergyService::ServiceState::ServiceDiscovered ||
+bool keepbike::writeCharacteristic(uint8_t *data, uint8_t data_len, const QString &info, bool disable_log,
+                                   bool wait_for_response, bool write_without_response) {
+    if (!gattCommunicationChannelService || !m_control ||
+        gattCommunicationChannelService->state() != QLowEnergyService::ServiceState::ServiceDiscovered ||
         m_control->state() == QLowEnergyController::UnconnectedState) {
         qDebug() << QStringLiteral("writeCharacteristic error because the connection is closed");
-        return;
+        return false;
     }
 
     if (!gattWriteCharacteristic.isValid()) {
         qDebug() << QStringLiteral("gattWriteCharacteristic is invalid");
-        return;
+        return false;
+    }
+
+    // 检查特征能力后选择写入模式；默认模式仍为 WriteWithResponse。
+    QLowEnergyService::WriteMode writeMode = QLowEnergyService::WriteWithResponse;
+    if (write_without_response) {
+        if (gattWriteCharacteristic.properties() & QLowEnergyCharacteristic::WriteNoResponse) {
+            writeMode = QLowEnergyService::WriteWithoutResponse;
+        } else {
+            qDebug() << QStringLiteral("Keep Bike write characteristic lacks WriteNoResponse; falling back to WriteWithResponse");
+        }
+    }
+
+    QEventLoop loop;
+    QTimer timeout;
+    const bool waitForCompletion = writeMode == QLowEnergyService::WriteWithResponse;
+    if (waitForCompletion) {
+        // 保持默认模式的原有等待逻辑。
+        if (wait_for_response) {
+            connect(gattCommunicationChannelService, &QLowEnergyService::characteristicChanged, &loop,
+                    &QEventLoop::quit);
+            timeout.singleShot(300ms, &loop, &QEventLoop::quit);
+        } else {
+            connect(gattCommunicationChannelService, &QLowEnergyService::characteristicWritten, &loop,
+                    &QEventLoop::quit);
+            timeout.singleShot(300ms, &loop, &QEventLoop::quit);
+        }
     }
 
     if (writeBuffer) {
@@ -279,25 +253,34 @@ void keepbike::writeCharacteristic(uint8_t *data, uint8_t data_len, const QStrin
     }
     writeBuffer = new QByteArray((const char *)data, data_len);
 
-    gattCommunicationChannelService->writeCharacteristic(gattWriteCharacteristic, *writeBuffer);
+    // WriteWithoutResponse 不会产生 characteristicWritten，发送后直接返回；初始化节拍由定时器控制。
+    gattCommunicationChannelService->writeCharacteristic(gattWriteCharacteristic, *writeBuffer, writeMode);
 
     if (!disable_log) {
-        qDebug() << QStringLiteral(" >> ") + writeBuffer->toHex(' ') +
-                        QStringLiteral(" // ") + info;
+        qDebug() << QStringLiteral(" >> ") + writeBuffer->toHex(' ') + QStringLiteral(" // ") + info;
     }
 
-    loop.exec();
+    if (waitForCompletion) {
+        loop.exec();
+    }
+    return true;
 }
 
 void keepbike::forceResistance(resistance_t requestResistance) {
     if (newProtocol) {
-        if (requestResistance > max_resistance)
-            requestResistance = max_resistance;
-        else if (requestResistance <= 0)
-            requestResistance = 1;
-
-        writeNewProtocolCommand(buildNewProtocolResistancePayload(requestResistance),
-                                QStringLiteral("new protocol resistance"));
+        if (!protocolSession.allowsOperationalCommands()) {
+            qDebug() << QStringLiteral("Keep Bike initialization in progress, resistance command ignored");
+            return;
+        }
+        requestResistance = static_cast<resistance_t>(
+            KeepBikeProtocol::clampResistance(protocolSession.mode(), requestResistance));
+        if (keepC1Mini) {
+            writeNewProtocolCommand(buildNewProtocolC1MiniResistancePayload(requestResistance),
+                                    QStringLiteral("Keep C1 Mini resistance"));
+        } else {
+            writeNewProtocolCommand(buildNewProtocolResistancePayload(requestResistance),
+                                    QStringLiteral("new protocol resistance"));
+        }
         return;
     }
 
@@ -335,6 +318,11 @@ void keepbike::forceResistance(resistance_t requestResistance) {
 void keepbike::update() {
 
     if (m_control->state() == QLowEnergyController::UnconnectedState) {
+        if (newProtocolInitTimer) {
+            newProtocolInitTimer->stop();
+        }
+        protocolSession.reset();
+        initDone = false;
         emit disconnected();
         return;
     }
@@ -522,7 +510,7 @@ void keepbike::characteristicChanged(const QLowEnergyCharacteristic &characteris
 }
 
 bool keepbike::handleNewProtocolFrame(const QByteArray &newValue) {
-    const resistance_t resistance = parseNewProtocolResistanceFrame(newValue);
+    const resistance_t resistance = parseNewProtocolResistanceFrame(newValue, keepC1Mini);
     if (resistance != -1) {
         lastPacket = newValue;
         Resistance = resistance;
@@ -635,6 +623,12 @@ void keepbike::btinit() {
     uint8_t initData6[] = {0x04, 0x53, 0x22, 0x00, 0x00, 0x80};
     uint8_t initData7[] = {0x01, 0x53, 0x2a, 0x00, 0x00};
 
+    if (newProtocolInitTimer) {
+        newProtocolInitTimer->stop();
+    }
+    protocolSession.reset();
+    initDone = false;
+
     writeCharacteristic(initData1, sizeof(initData1), QStringLiteral("init"), false, true);
     writeCharacteristic(initData2, sizeof(initData2), QStringLiteral("init"), false, true);
     writeCharacteristic(initData3, sizeof(initData3), QStringLiteral("init"), false, true);
@@ -645,37 +639,133 @@ void keepbike::btinit() {
     writeCharacteristic(initData6, sizeof(initData6), QStringLiteral("init"), false, false);
     writeCharacteristic(initData7, sizeof(initData7), QStringLiteral("init"), false, true);
 
+    if (keepC1Mini) {
+        btinitC1MiniNewProtocol();
+    } else {
+        btinitNewProtocol();
+        restoreLastResistance();
+    }
+}
+
+quint32 keepbike::newProtocolSessionValue(const QByteArray &payload, quint16 frameIndex,
+                                          quint16 &sessionCounter) {
+    return KeepBikeProtocol::sessionValue(toProtocolBytes(payload), frameIndex, sessionCounter);
+}
+
+bool keepbike::writeNewProtocolCommand(const QByteArray &payload, const QString &info,
+                                        bool wait_for_response) {
+    const KeepBikeProtocol::Bytes frameBytes =
+        protocolSession.buildOperationalFrame(toProtocolBytes(payload));
+    if (frameBytes.empty()) {
+        qDebug() << QStringLiteral("Keep Bike initialization not complete, skipping ") + info;
+        return false;
+    }
+    QByteArray frame = toQByteArray(frameBytes);
+    // C1 Mini 新协议帧使用 WriteWithoutResponse；默认模式保持原有等待逻辑。
+    const bool c1Mini = protocolSession.mode() == KeepBikeProtocol::Mode::C1Mini;
+    return writeCharacteristic(reinterpret_cast<uint8_t *>(frame.data()), static_cast<uint8_t>(frame.length()), info,
+                                false, c1Mini ? false : wait_for_response, c1Mini);
+}
+
+void keepbike::btinitNewProtocol() {
+    protocolSession.startInitialization(
+        static_cast<quint32>(QDateTime::currentMSecsSinceEpoch() & 0xffffffff));
+    while (protocolSession.hasInitFrame()) {
+        const KeepBikeProtocol::BuiltInitFrame step = protocolSession.nextInitFrame();
+        if (!step.valid) {
+            break;
+        }
+        QByteArray frame = toQByteArray(step.frame);
+        writeCharacteristic(reinterpret_cast<uint8_t *>(frame.data()), static_cast<uint8_t>(frame.length()),
+                            QString::fromStdString(step.info), false, true);
+        protocolSession.completeInitFrame();
+    }
     initDone = true;
+}
 
-    btinitNewProtocol();
+void keepbike::btinitC1MiniNewProtocol() {
+    if (newProtocolInitTimer) {
+        newProtocolInitTimer->stop();
+    }
+    const quint64 generation = protocolSession.startInitialization(0);
+    // C1 Mini 总是使用新协议路径，不依赖通知帧已经到来才切换轮询与阻力写入。
+    newProtocol = true;
+    initDone = false;
+    processC1MiniInitStep(generation);
+}
 
+void keepbike::processC1MiniInitStep(quint64 generation) {
+    if (!keepC1Mini || !protocolSession.isCurrentGeneration(generation) ||
+        !protocolSession.initInProgress() || !protocolSession.hasInitFrame()) {
+        return;
+    }
+    if (!m_control || m_control->state() == QLowEnergyController::UnconnectedState ||
+        !gattCommunicationChannelService ||
+        gattCommunicationChannelService->state() != QLowEnergyService::ServiceDiscovered ||
+        !gattWriteCharacteristic.isValid()) {
+        qDebug() << QStringLiteral("Keep C1 Mini initialization interrupted: connection unavailable");
+        if (newProtocolInitTimer) {
+            newProtocolInitTimer->stop();
+        }
+        initDone = false;
+        protocolSession.reset();
+        return;
+    }
+
+    const KeepBikeProtocol::BuiltInitFrame step = protocolSession.nextInitFrame(generation);
+    if (!step.valid) {
+        return;
+    }
+    QByteArray frame = toQByteArray(step.frame);
+    qDebug() << QStringLiteral("Keep C1 Mini init: ") + QString::fromStdString(step.info);
+    const bool sent = writeCharacteristic(reinterpret_cast<uint8_t *>(frame.data()),
+                                         static_cast<uint8_t>(frame.length()), QString::fromStdString(step.info),
+                                         false, false, true);
+    if (!protocolSession.isCurrentGeneration(generation)) {
+        // 等待期间连接已切换或新初始化已开始，旧回调不再操作任何状态。
+        return;
+    }
+    if (!sent) {
+        qDebug() << QStringLiteral("Keep C1 Mini initialization write failed; waiting for reconnect");
+        if (newProtocolInitTimer) {
+            newProtocolInitTimer->stop();
+        }
+        initDone = false;
+        protocolSession.reset();
+        return;
+    }
+    if (!protocolSession.completeInitFrame(generation)) {
+        return;
+    }
+    if (protocolSession.initialized()) {
+        initDone = true;
+        qDebug() << QStringLiteral("Keep C1 Mini initialization complete");
+        restoreLastResistance();
+        return;
+    }
+    scheduleC1MiniInitStep(generation);
+}
+
+void keepbike::scheduleC1MiniInitStep(quint64 generation) {
+    if (!newProtocolInitTimer || !protocolSession.isCurrentGeneration(generation) ||
+        !protocolSession.initInProgress()) {
+        return;
+    }
+    newProtocolInitTimer->stop();
+    disconnect(newProtocolInitTimer, nullptr, this, nullptr);
+    connect(newProtocolInitTimer, &QTimer::timeout, this,
+            [this, generation]() { processC1MiniInitStep(generation); });
+    // 每一步之间保持 160ms 间隔；全部 24 帧完成后 Session 才放行普通指令。
+    newProtocolInitTimer->start(160);
+}
+
+void keepbike::restoreLastResistance() {
     if (lastResistanceBeforeDisconnection != -1) {
         qDebug() << QStringLiteral("forcing resistance to ") + QString::number(lastResistanceBeforeDisconnection) +
                         QStringLiteral(". It was the last value before the disconnection.");
         forceResistance(lastResistanceBeforeDisconnection);
         lastResistanceBeforeDisconnection = -1;
     }
-}
-
-void keepbike::writeNewProtocolCommand(const QByteArray &payload, const QString &info, bool wait_for_response) {
-    QByteArray frame = buildNewProtocolFrame(newProtocolSequence, newProtocolSession, payload);
-    newProtocolSequence += 0x0100;
-    writeCharacteristic(reinterpret_cast<uint8_t *>(frame.data()), frame.length(), info, false, wait_for_response);
-}
-
-void keepbike::btinitNewProtocol() {
-    newProtocolSession = static_cast<quint32>(QDateTime::currentMSecsSinceEpoch() & 0xffffffff);
-    newProtocolSequence = 0x00a0;
-
-    writeNewProtocolCommand(QByteArray::fromHex("01b3312f31ff6134633664323438353566623930376300"),
-                            QStringLiteral("new protocol device id"));
-    writeNewProtocolCommand(QByteArray::fromHex(
-                                "046100553130362f33ff0a18353966393532633231636633643130393064366138376333121066643265353031653665356464363230"),
-                            QStringLiteral("new protocol auth"));
-    writeNewProtocolCommand(QByteArray::fromHex("046100553130362f36"), QStringLiteral("new protocol mode"));
-    writeNewProtocolCommand(QByteArray::fromHex("046100553130362f34"), QStringLiteral("new protocol status"));
-
-    initDone = true;
 }
 
 void keepbike::sendPollNewProtocol() {
@@ -846,7 +936,12 @@ void keepbike::controllerStateChanged(QLowEnergyController::ControllerState stat
     if (state == QLowEnergyController::UnconnectedState && m_control) {
         lastResistanceBeforeDisconnection = Resistance.value();
         qDebug() << QStringLiteral("trying to connect back again...");
+        if (newProtocolInitTimer) {
+            newProtocolInitTimer->stop();
+        }
+        protocolSession.reset();
         initDone = false;
+        initRequest = false;
         connectBackLater();
     }
 }
