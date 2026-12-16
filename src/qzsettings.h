@@ -3692,6 +3692,9 @@ class QZSettings {
     static const QString chart_smooth_lines;
     static constexpr int default_chart_smooth_lines = 0;
 
+    static const QString bike_calories_model;
+    static constexpr bool default_bike_calories_model = false;
+
     // Position of the charts added after the first seven in the workout history (see history_chart_power_order)
     static const QString history_chart_heart_distribution_order;
     static constexpr int default_history_chart_heart_distribution_order = 7;
