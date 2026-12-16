@@ -76,4 +76,30 @@ int main() {
     assert(resistance(90, 190, 16) == -1);
     assert(resistance(0, 190, 24) == -1);
     assert(resistance(90, 0, 24) == -1);
+    // Dec 15 high-cadence hardware traces: replay the cadence sequences that
+    // previously triggered repeated learned-fallback gear hunting.
+    for (int cadence : {95, 94, 99, 96, 97, 96, 97, 96, 98, 96, 98, 96, 97, 96, 96, 96, 99, 96, 97}) {
+        assert(resistance(cadence, 155, 24, 14) == 14);
+    }
+    for (int cadence : {99, 100, 99, 98, 98, 99, 100, 99, 99, 98, 99, 99, 98, 99, 99, 98, 98, 99, 101, 102}) {
+        assert(resistance(cadence, 160, 24, 14) == 14);
+    }
+    {
+        const int cadences[] = {103, 101, 105, 104, 103, 103, 102, 102, 102, 102, 104, 104, 104, 103, 102, 102, 104, 104, 104, 104, 105, 104};
+        int gear = 15;
+        for (unsigned i = 0; i < sizeof(cadences) / sizeof(cadences[0]); ++i) {
+            gear = resistance(cadences[i], 175, 24, gear);
+            assert(gear == (i < 2 ? 15 : 14));
+        }
+    }
+    assert(wattsAt(14, 112) == 180);
+    assert(wattsAt(15, 108) == 205);
+    assert(wattsAt(17, 100) == 250);
+    assert(resistance(93, 95, 24, 12) == 12);
+    assert(resistance(94, 95, 24, 12) == 12);
+    // Missing gear 16 high-cadence coverage: never extrapolate or skip gears.
+    assert(wattsAt(16, 100) == -1);
+    assert(resistance(100, 220, 24, 17) == -1);
+    assert(resistance(104, 220, 24, 15) == -1);
+    assert(resistance(110, 220, 24) == -1);
 }
