@@ -204,3 +204,42 @@ TEST_F(MetricMaxWattTest, CyclingCaloriesOptIn) {
     settings.setValue(QZSettings::bike_calories_model, true);
     EXPECT_DOUBLE_EQ(metric::cyclingCaloriesPerMinute(150, 93), metric::cyclingCaloriesPerMinute(150, 93, true));
 }
+
+TEST_F(MetricMaxWattTest, CyclingCaloriesLegacyMatchesOriginalAcrossWeightsAndPowers) {
+    QSettings settings;
+    settings.setValue(QZSettings::bike_calories_model, false);
+    for (double weight : {50.0, 70.0, 93.0, 120.0}) {
+        for (double power : {0.0, 50.0, 150.0, 400.0}) {
+            EXPECT_DOUBLE_EQ(metric::cyclingCaloriesPerMinute(power, weight),
+                             ((0.048 * power + 1.19) * weight * 3.5) / 200.0);
+        }
+    }
+}
+
+TEST_F(MetricMaxWattTest, CyclingCaloriesComposeWithExistingActiveOnlyCalculation) {
+    QSettings settings;
+    settings.setValue(QZSettings::weight, 93.0);
+    settings.setValue(QZSettings::height, 180.0);
+    settings.setValue(QZSettings::age, 40);
+    settings.setValue(QZSettings::sex, QStringLiteral("male"));
+    settings.setValue(QZSettings::bike_calories_model, true);
+    const double gross = metric::cyclingCaloriesPerMinute(150, 93) * 60.0;
+    EXPECT_NEAR(gross, 681.3, 1e-9);
+    settings.setValue(QZSettings::calories_active_only, false);
+    EXPECT_DOUBLE_EQ(metric::calculateActiveKCal(gross, 3600), gross);
+    settings.setValue(QZSettings::calories_active_only, true);
+    EXPECT_NEAR(metric::calculateActiveKCal(gross, 3600), gross - 77.5, 1e-9);
+    EXPECT_DOUBLE_EQ(metric::calculateActiveKCal(0.0, 3600), 0.0);
+}
+
+TEST_F(MetricPowerSpeedTest, StaleTelemetryGapIsBounded) {
+    EXPECT_DOUBLE_EQ(metric::calculateSpeedFromPower(200, 0, 25, 600, 0),
+                     metric::calculateSpeedFromPower(200, 0, 25, 60, 0));
+}
+
+TEST_F(MetricPowerSpeedTest, DownhillGradeAndAbsoluteSpeedLimitsArePreserved) {
+    EXPECT_DOUBLE_EQ(metric::calculateSpeedFromPower(0, -20, 30, 2, 0),
+                     metric::calculateSpeedFromPower(0, -5, 30, 2, 0));
+    EXPECT_DOUBLE_EQ(metric::calculateSpeedFromPower(10000, -5, 65, 60, 0), 70.0);
+    EXPECT_DOUBLE_EQ(metric::calculateSpeedFromPower(10000, -5, 65, 60, 80), 70.0);
+}
