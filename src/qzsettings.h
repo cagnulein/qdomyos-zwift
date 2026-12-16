@@ -804,6 +804,8 @@ class QZSettings {
     static constexpr bool default_proform_treadmill_995i = false;
     static const QString nordictrack_series_7;
     static constexpr bool default_nordictrack_series_7 = false;
+    static const QString nordictrack_tseries8_treadmill;
+    static constexpr bool default_nordictrack_tseries8_treadmill = false;
     static const QString nordictrack_se7i;
     static constexpr bool default_nordictrack_se7i = false;
     static const QString proform_treadmill_sport_3_0;
@@ -871,6 +873,12 @@ class QZSettings {
 
     static const QString virtufit_etappe;
     static constexpr bool default_virtufit_etappe = false;
+
+    /**
+     *@brief Ask whether an FS- device is a bike when its advertisement says so (or, without that data, when it exposes FTMS Indoor Bike Data). Switched off when the user answers No; not shown in the settings page.
+     */
+    static const QString fitshow_bike_question;
+    static constexpr bool default_fitshow_bike_question = true;
 
     static const QString flywheel_filter;
     static constexpr int default_flywheel_filter = 2;
@@ -1716,6 +1724,66 @@ class QZSettings {
     static const QString tile_preset_speed_5_label;
     static const QString default_tile_preset_speed_5_label;
 
+    static const QString tile_preset_speed_6_enabled;
+    static constexpr bool default_tile_preset_speed_6_enabled = false;
+
+    static const QString tile_preset_speed_6_order;
+    static constexpr int default_tile_preset_speed_6_order = 80;
+
+    static const QString tile_preset_speed_6_value;
+    static constexpr double default_tile_preset_speed_6_value = 13;
+
+    static const QString tile_preset_speed_6_label;
+    static const QString default_tile_preset_speed_6_label;
+
+    static const QString tile_preset_speed_7_enabled;
+    static constexpr bool default_tile_preset_speed_7_enabled = false;
+
+    static const QString tile_preset_speed_7_order;
+    static constexpr int default_tile_preset_speed_7_order = 81;
+
+    static const QString tile_preset_speed_7_value;
+    static constexpr double default_tile_preset_speed_7_value = 14;
+
+    static const QString tile_preset_speed_7_label;
+    static const QString default_tile_preset_speed_7_label;
+
+    static const QString tile_preset_speed_8_enabled;
+    static constexpr bool default_tile_preset_speed_8_enabled = false;
+
+    static const QString tile_preset_speed_8_order;
+    static constexpr int default_tile_preset_speed_8_order = 82;
+
+    static const QString tile_preset_speed_8_value;
+    static constexpr double default_tile_preset_speed_8_value = 15;
+
+    static const QString tile_preset_speed_8_label;
+    static const QString default_tile_preset_speed_8_label;
+
+    static const QString tile_preset_speed_9_enabled;
+    static constexpr bool default_tile_preset_speed_9_enabled = false;
+
+    static const QString tile_preset_speed_9_order;
+    static constexpr int default_tile_preset_speed_9_order = 83;
+
+    static const QString tile_preset_speed_9_value;
+    static constexpr double default_tile_preset_speed_9_value = 16;
+
+    static const QString tile_preset_speed_9_label;
+    static const QString default_tile_preset_speed_9_label;
+
+    static const QString tile_preset_speed_10_enabled;
+    static constexpr bool default_tile_preset_speed_10_enabled = false;
+
+    static const QString tile_preset_speed_10_order;
+    static constexpr int default_tile_preset_speed_10_order = 84;
+
+    static const QString tile_preset_speed_10_value;
+    static constexpr double default_tile_preset_speed_10_value = 17;
+
+    static const QString tile_preset_speed_10_label;
+    static const QString default_tile_preset_speed_10_label;
+
     static const QString tile_preset_inclination_1_enabled;
     static constexpr bool default_tile_preset_inclination_1_enabled = false;
 
@@ -1806,6 +1874,21 @@ class QZSettings {
     static const QString tile_preset_speed_5_color;
     static const QString default_tile_preset_speed_5_color;
 
+    static const QString tile_preset_speed_6_color;
+    static const QString default_tile_preset_speed_6_color;
+
+    static const QString tile_preset_speed_7_color;
+    static const QString default_tile_preset_speed_7_color;
+
+    static const QString tile_preset_speed_8_color;
+    static const QString default_tile_preset_speed_8_color;
+
+    static const QString tile_preset_speed_9_color;
+    static const QString default_tile_preset_speed_9_color;
+
+    static const QString tile_preset_speed_10_color;
+    static const QString default_tile_preset_speed_10_color;
+
     static const QString tile_preset_inclination_1_color;
     static const QString default_tile_preset_inclination_1_color;
 
@@ -1871,6 +1954,13 @@ class QZSettings {
 
     static const QString computrainer_serialport;
     static const QString default_computrainer_serialport;
+
+    static const QString volava_usb_serialport;
+    static const QString default_volava_usb_serialport;
+    static const QString volava_usb_adc_high_resistance;
+    static constexpr int default_volava_usb_adc_high_resistance = 580;
+    static const QString volava_usb_adc_low_resistance;
+    static constexpr int default_volava_usb_adc_low_resistance = 1820;
 
     static const QString kettler_usb_serialport;
     static const QString default_kettler_usb_serialport;
@@ -2154,6 +2244,15 @@ class QZSettings {
     static const QString ftms_rower;
     static const QString default_ftms_rower;
 
+    static const QString fitshow_rower;
+    static constexpr bool default_fitshow_rower = false;
+
+    /**
+     *@brief Ask whether an FS- device is a rower when its advertisement says so. Switched off when the user answers No; not shown in the settings page.
+     */
+    static const QString fitshow_rower_question;
+    static constexpr bool default_fitshow_rower_question = true;
+
     static const QString ftms_elliptical;
     static const QString default_ftms_elliptical;
 
@@ -2194,6 +2293,8 @@ class QZSettings {
     static constexpr bool default_proform_rower_sport_rl = false;
     static const QString proform_rower_750r;
     static constexpr bool default_proform_rower_750r = false;
+    static const QString proform_rower_sport_rl_pfrw48120;
+    static constexpr bool default_proform_rower_sport_rl_pfrw48120 = false;
 
     static const QString strava_date_prefix;
     static constexpr bool default_strava_date_prefix = false;
@@ -2592,6 +2693,12 @@ class QZSettings {
 
     static const QString sram_axs_controller;
     static constexpr bool default_sram_axs_controller = false;
+
+    static const QString shimano_di2_controller;
+    static constexpr bool default_shimano_di2_controller = false;
+
+    static const QString shimano_di2_swap;
+    static constexpr bool default_shimano_di2_swap = false;
 
     static const QString proform_treadmill_c960i;
     static constexpr bool default_proform_treadmill_c960i = false;
@@ -3135,6 +3242,9 @@ class QZSettings {
     static const QString nordictrack_gx_le;
     static constexpr bool default_nordictrack_gx_le = false;
 
+    static const QString nordictrack_vx450;
+    static constexpr bool default_nordictrack_vx450 = false;
+
     static const QString nordictrack_vr21;
     static constexpr bool default_nordictrack_vr21 = false;
 
@@ -3339,6 +3449,17 @@ class QZSettings {
     static const QString default_shortcut_preset_speed_4;
     static const QString shortcut_preset_speed_5;
     static const QString default_shortcut_preset_speed_5;
+
+    static const QString shortcut_preset_speed_6;
+    static const QString default_shortcut_preset_speed_6;
+    static const QString shortcut_preset_speed_7;
+    static const QString default_shortcut_preset_speed_7;
+    static const QString shortcut_preset_speed_8;
+    static const QString default_shortcut_preset_speed_8;
+    static const QString shortcut_preset_speed_9;
+    static const QString default_shortcut_preset_speed_9;
+    static const QString shortcut_preset_speed_10;
+    static const QString default_shortcut_preset_speed_10;
 
     static const QString shortcut_preset_inclination_1;
     static const QString default_shortcut_preset_inclination_1;
@@ -3552,6 +3673,10 @@ class QZSettings {
     // The question "Try the new interface?" on the home page is still to be asked: cleared by the answer
     static const QString ui_modern_offer_pending;
     static constexpr bool default_ui_modern_offer_pending = false;
+    // QZ on a Wear OS watch measures heart rate only during a workout (homeform::watchHeartTick);
+    // off keeps it awake whenever QZ runs on the phone
+    static const QString wear_hr_auto_sleep;
+    static constexpr bool default_wear_hr_auto_sleep = true;
 
     // Smooth Chart Lines: the Charts page (chartjs/dochart.js, also the charts of the workout email) draws
     // the power, cadence and speed lines as a moving average; the live charts of a workout
@@ -3564,6 +3689,45 @@ class QZSettings {
 
     static const QString bike_calories_model;
     static constexpr bool default_bike_calories_model = false;
+
+    // Position of the charts added after the first seven in the workout history (see history_chart_power_order)
+    static const QString history_chart_heart_distribution_order;
+    static constexpr int default_history_chart_heart_distribution_order = 7;
+    static const QString history_chart_power_curve_order;
+    static constexpr int default_history_chart_power_curve_order = 8;
+    static const QString history_chart_pace_order;
+    static constexpr int default_history_chart_pace_order = 9;
+
+    static const QString zwift_right_controller_only;
+    static constexpr bool default_zwift_right_controller_only = false;
+
+    // Android 16 and newer: the value in the status bar chip of the QZ notification during a workout (one of
+    // bluetoothdevice::metrics()); with no value (0, e.g. no heart rate sensor) the chip shows the workout time
+    static const QString android_live_update_chip_metric;
+    static const QString default_android_live_update_chip_metric;
+
+    static const QString proform_treadmill_generic;
+    static constexpr bool default_proform_treadmill_generic = false;
+
+    // Android floating window size in dp (density-independent pixels). They replace floating_width and
+    // floating_height, which Android reads as physical pixels and older versions still read: on the first
+    // start of a version with these, a customized old value is converted once (homeform::migrateFloatingSize())
+    static const QString floating_width_v2;
+    static constexpr int default_floating_width_v2 = 370;
+
+    static const QString floating_height_v2;
+    static constexpr int default_floating_height_v2 = 210;
+
+    // Android 16 and newer: android_live_update_chip_metric for a treadmill (there the watts are only an estimate
+    // from speed and incline and a heart rate sensor is often missing, so the distance by default); other machines
+    // keep the first setting
+    static const QString android_live_update_chip_metric_treadmill;
+    static const QString default_android_live_update_chip_metric_treadmill;
+
+    // iConsole consoles (TOORX, I-CONSOLE+, ICONSOLE+) for which "Don't ask again" was tapped on the hint that the
+    // console is a bike or an elliptical, not a treadmill (homeform::consoleTypeHintFound): names separated by ","
+    static const QString console_type_hint_dismissed;
+    static const QString default_console_type_hint_dismissed;
 
     /**
      * @brief Write the QSettings values using the constants from this namespace.

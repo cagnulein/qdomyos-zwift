@@ -115,6 +115,36 @@
        "sha256": "76154c58b617995087a3d897581784fb3ee3351c3dd5b94ad943c7b3a2abf5d3"
       }
      ]
+    },
+    {
+     "canvas": "canvasHeartDistribution",
+     "type": "bar",
+     "lines": [
+      {
+       "label": null,
+       "cubicInterpolationMode": null,
+       "points": 5,
+       "sha256": "1cac66a44e52768b475646e0885d80b012e410366fdb49332041092f1c1349a9"
+      }
+     ]
+    },
+    {
+     "canvas": "canvasPowerCurve",
+     "type": "line",
+     "lines": [
+      {
+       "label": "Watts",
+       "cubicInterpolationMode": null,
+       "points": 10,
+       "sha256": "6d0a64acc9c60e45f00a6646473aedc2c108fb4521a50459bf974907cefa5d6f"
+      },
+      {
+       "label": "FTP",
+       "cubicInterpolationMode": null,
+       "points": 10,
+       "sha256": "a049c07d2ab9412afca9348097c818d9d10c73e99182593e4323e15a02e02de4"
+      }
+     ]
     }
    ],
    "texts": {
@@ -250,6 +280,30 @@
        "sha256": "30d1fb7afa69c3f52a1d04d45dddce6f511da54b7ed23429ab20870054bc03ae"
       }
      ]
+    },
+    {
+     "canvas": "canvasHeartDistribution",
+     "type": "bar",
+     "lines": [
+      {
+       "label": null,
+       "cubicInterpolationMode": null,
+       "points": 5,
+       "sha256": "1f44033fa92d708305b998b8335e3052f1edb445d7508656d70763e844061d4a"
+      }
+     ]
+    },
+    {
+     "canvas": "canvasPace",
+     "type": "line",
+     "lines": [
+      {
+       "label": "min/km",
+       "cubicInterpolationMode": null,
+       "points": 2400,
+       "sha256": "ac1f8b6805164af4d2767df02dd2da9ee64de59f7a7599cab40edfcc543dd873"
+      }
+     ]
     }
    ],
    "texts": {
@@ -265,7 +319,7 @@
     ".summary_calories": "456 kcal",
     ".summary_distance": "12.3 km",
     ".summary_cadence_avg": "86 rpm",
-    ".summary_resistance_avg": "32 lvl"
+    ".summary_elevation": "42 m"
    }
   }
  ]
