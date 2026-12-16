@@ -9493,6 +9493,14 @@ Bawaan: A = -0.96, B = 1.33</translation>
         <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
         <translation>Protokol BLE eksperimental. Mulai ulang QZ. Saat pengujian pertama, berdirilah di samping sabuk treadmill, pasang kunci pengaman, dan gunakan tombol STOP fisik jika komunikasi gagal.</translation>
     </message>
+    <message>
+        <source>Bike Calories from Cycling Model</source>
+        <translation>Kalori sepeda dari model bersepeda</translation>
+    </message>
+    <message>
+        <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
+        <translation>Gunakan model bersepeda ACSM untuk memperkirakan kalori dari daya dan berat badan. Nonaktifkan untuk menggunakan rumus lama. Kalori yang dilaporkan sepeda dan kalori berdasarkan detak jantung jika diaktifkan tetap diprioritaskan.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>

@@ -3167,6 +3167,7 @@ import AndroidStatusBar 1.0
             property string shortcut_preset_speed_10: ""
             property bool nordictrack_vx450: false
             property bool nordictrack_tseries8_treadmill: false
+            property bool bike_calories_model: false
 
 
         }
@@ -4758,6 +4759,36 @@ import AndroidStatusBar 1.0
 
                     Label {
                         text: qsTr("With the QZ app on a Wear OS watch, the watch measures heart rate only during a workout and sleeps in between, which saves its battery. Turn off to keep it measuring whenever QZ is open on the phone, for example for workouts where the equipment reports no speed or cadence.")
+                        font.bold: !window.ui.modern
+                        font.italic: !window.ui.modern
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+
+                    IndicatorOnlySwitch {
+                        id: switchBikeCaloriesModelDelegate
+                        text: qsTr("Bike Calories from Cycling Model")
+                        spacing: 0
+                        bottomPadding: 0
+                        topPadding: 0
+                        rightPadding: 0
+                        leftPadding: 0
+                        clip: false
+                        checked: settings.bike_calories_model
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        onClicked: settings.bike_calories_model = checked
+                        Accessible.onPressAction: { toggle(); settings.bike_calories_model = checked }
+                    }
+
+                    Label {
+                        text: qsTr("Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.")
                         font.bold: !window.ui.modern
                         font.italic: !window.ui.modern
                         font.pixelSize: window.fontHint

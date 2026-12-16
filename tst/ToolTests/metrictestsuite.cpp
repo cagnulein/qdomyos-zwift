@@ -121,3 +121,125 @@ TEST(MetricNonFiniteTest, InfinitiesAreKeptOutOfStats) {
     EXPECT_DOUBLE_EQ(speed.min(), 5.0);
     EXPECT_DOUBLE_EQ(speed.max(), 7.0);
 }
+
+class MetricPowerSpeedTest : public MetricMaxWattTest {
+protected:
+    void SetUp() override {
+        MetricMaxWattTest::SetUp();
+        QSettings settings;
+        settings.setValue(QZSettings::weight, 75.0);
+        settings.setValue(QZSettings::bike_weight, 10.0);
+        settings.setValue(QZSettings::rolling_resistance, 0.005);
+        settings.setValue(QZSettings::speed_gain, 1.0);
+        settings.setValue(QZSettings::speed_offset, 0.0);
+    }
+};
+
+TEST_F(MetricPowerSpeedTest, CoastDecelerationUsesForceNotPower) {
+    const double v = 30.0 / 3.6;
+    const double force = 85.0 * 9.8 * 0.005 + 0.22691607640851885 * v * v;
+    const double expected = (v - force / 85.0 * 0.1) * 3.6;
+    EXPECT_NEAR(metric::calculateSpeedFromPower(0, 0, 30, 0.1, 0), expected, 1e-6);
+}
+
+TEST_F(MetricPowerSpeedTest, StartsFromRestWithFiniteEnergy) {
+    QSettings settings;
+    settings.setValue(QZSettings::rolling_resistance, 0.0);
+    const double expected = std::sqrt(2.0 * 0.95 * 250.0 * 0.1 / 85.0) * 3.6;
+    EXPECT_NEAR(metric::calculateSpeedFromPower(250, 0, 0, 0.1, 0), expected, 1e-6);
+    EXPECT_DOUBLE_EQ(metric::calculateSpeedFromPower(0, 0, 0, 1, 0), 0.0);
+}
+
+TEST_F(MetricPowerSpeedTest, CoastIsMonotonicAndDoesNotGoNegative) {
+    double speed = 30.0;
+    for (int i = 0; i < 300; ++i) {
+        const double next = metric::calculateSpeedFromPower(0, 0, speed, 1, 0);
+        ASSERT_TRUE(std::isfinite(next));
+        EXPECT_GE(next, 0.0);
+        EXPECT_LE(next, speed + 1e-9);
+        speed = next;
+    }
+    EXPECT_DOUBLE_EQ(speed, 0.0);
+}
+
+TEST_F(MetricPowerSpeedTest, EquilibriumAndDownhill) {
+    const double equilibriumPower = metric::calculatePowerFromSpeed(30, 0);
+    EXPECT_NEAR(metric::calculateSpeedFromPower(equilibriumPower, 0, 30, 5, 0), 30.0, 1e-8);
+    EXPECT_GT(metric::calculateSpeedFromPower(0, -5, 0, 1, 0), 0.0);
+    EXPECT_DOUBLE_EQ(metric::calculateSpeedFromPower(0, 5, 0, 1, 0), 0.0);
+}
+
+TEST_F(MetricPowerSpeedTest, ConsistentAcrossUpdateIntervals) {
+    double speed = 30.0;
+    for (int i = 0; i < 80; ++i)
+        speed = metric::calculateSpeedFromPower(0, 0, speed, 0.1, 0);
+    EXPECT_NEAR(metric::calculateSpeedFromPower(0, 0, 30, 8, 0), speed, 1e-8);
+    EXPECT_GT(speed, 15.0);
+}
+
+TEST_F(MetricPowerSpeedTest, PreservesLimitsAndCalibration) {
+    EXPECT_NEAR(metric::calculateSpeedFromPower(1000, 0, 19, 5, 20), 20.0, 1e-8);
+    QSettings settings;
+    settings.setValue(QZSettings::speed_gain, 2.0);
+    settings.setValue(QZSettings::speed_offset, 3.0);
+    EXPECT_NEAR(metric::calculateSpeedFromPower(0, 0, 63, 0, 0), 30.0, 1e-8);
+}
+
+TEST(CyclingCaloriesTest, AcsmWorkTermDoesNotScaleWithWeight) {
+    EXPECT_NEAR(metric::cyclingCaloriesPerMinute(150, 93, true) * 60, 681.3, 1e-9);
+    EXPECT_NEAR(metric::cyclingCaloriesPerMinute(150, 50, true) * 60, 591.0, 1e-9);
+    EXPECT_NEAR(metric::cyclingCaloriesPerMinute(200, 93, true) - metric::cyclingCaloriesPerMinute(150, 93, true),
+                metric::cyclingCaloriesPerMinute(200, 50, true) - metric::cyclingCaloriesPerMinute(150, 50, true), 1e-9);
+}
+
+TEST(CyclingCaloriesTest, LegacyAndStoppedBehavior) {
+    EXPECT_DOUBLE_EQ(metric::cyclingCaloriesPerMinute(150, 93, false), ((0.048 * 150 + 1.19) * 93 * 3.5) / 200.0);
+    EXPECT_DOUBLE_EQ(metric::cyclingCaloriesPerMinute(0, 93, true), 0.0);
+    EXPECT_DOUBLE_EQ(metric::cyclingCaloriesPerMinute(150, 0, true), 0.0);
+}
+
+TEST_F(MetricMaxWattTest, CyclingCaloriesOptIn) {
+    QSettings settings;
+    EXPECT_DOUBLE_EQ(metric::cyclingCaloriesPerMinute(150, 93), metric::cyclingCaloriesPerMinute(150, 93, false));
+    settings.setValue(QZSettings::bike_calories_model, true);
+    EXPECT_DOUBLE_EQ(metric::cyclingCaloriesPerMinute(150, 93), metric::cyclingCaloriesPerMinute(150, 93, true));
+}
+
+TEST_F(MetricMaxWattTest, CyclingCaloriesLegacyMatchesOriginalAcrossWeightsAndPowers) {
+    QSettings settings;
+    settings.setValue(QZSettings::bike_calories_model, false);
+    for (double weight : {50.0, 70.0, 93.0, 120.0}) {
+        for (double power : {0.0, 50.0, 150.0, 400.0}) {
+            EXPECT_DOUBLE_EQ(metric::cyclingCaloriesPerMinute(power, weight),
+                             ((0.048 * power + 1.19) * weight * 3.5) / 200.0);
+        }
+    }
+}
+
+TEST_F(MetricMaxWattTest, CyclingCaloriesComposeWithExistingActiveOnlyCalculation) {
+    QSettings settings;
+    settings.setValue(QZSettings::weight, 93.0);
+    settings.setValue(QZSettings::height, 180.0);
+    settings.setValue(QZSettings::age, 40);
+    settings.setValue(QZSettings::sex, QStringLiteral("male"));
+    settings.setValue(QZSettings::bike_calories_model, true);
+    const double gross = metric::cyclingCaloriesPerMinute(150, 93) * 60.0;
+    EXPECT_NEAR(gross, 681.3, 1e-9);
+    settings.setValue(QZSettings::calories_active_only, false);
+    EXPECT_DOUBLE_EQ(metric::calculateActiveKCal(gross, 3600), gross);
+    settings.setValue(QZSettings::calories_active_only, true);
+    EXPECT_NEAR(metric::calculateActiveKCal(gross, 3600), gross - 77.5, 1e-9);
+    EXPECT_DOUBLE_EQ(metric::calculateActiveKCal(0.0, 3600), 0.0);
+}
+
+TEST_F(MetricPowerSpeedTest, StaleTelemetryGapIsBounded) {
+    EXPECT_DOUBLE_EQ(metric::calculateSpeedFromPower(200, 0, 25, 600, 0),
+                     metric::calculateSpeedFromPower(200, 0, 25, 60, 0));
+}
+
+TEST_F(MetricPowerSpeedTest, DownhillGradeAndAbsoluteSpeedLimitsArePreserved) {
+    EXPECT_DOUBLE_EQ(metric::calculateSpeedFromPower(0, -20, 30, 2, 0),
+                     metric::calculateSpeedFromPower(0, -5, 30, 2, 0));
+    EXPECT_DOUBLE_EQ(metric::calculateSpeedFromPower(10000, -5, 65, 60, 0), 70.0);
+    EXPECT_DOUBLE_EQ(metric::calculateSpeedFromPower(10000, -5, 65, 60, 80), 70.0);
+}

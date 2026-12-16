@@ -239,9 +239,7 @@ void sportsplusbike::characteristicChanged(const QLowEnergyCharacteristic &chara
         }
         kcal = KCal.value();
         if (m_watt.value() > 0 && lastRefreshCharacteristicChanged.msecsTo(now) > 0) {
-            kcal += ((((0.048 * ((double)watts()) + 1.19) *
-                       settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-                      200.0) /
+            kcal += ((metric::cyclingCaloriesPerMinute(((double)watts()), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
                      (60000.0 / ((double)lastRefreshCharacteristicChanged.msecsTo(now))));
         }
     } else if (!sp_ht_9600ie && !carefitness_bike) {
@@ -306,9 +304,7 @@ void sportsplusbike::characteristicChanged(const QLowEnergyCharacteristic &chara
         }
         lastTimeCharChanged = now;
         kcal =
-            ((((0.048 * ((double)watts()) + 1.19) *
-               settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-              200.0) /
+            ((metric::cyclingCaloriesPerMinute(((double)watts()), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
              (60000.0 / ((double)lastRefreshCharacteristicChanged.msecsTo(
                             now))));
     } else if (carefitness_bike) {
@@ -349,12 +345,9 @@ void sportsplusbike::characteristicChanged(const QLowEnergyCharacteristic &chara
 
         lastTimeCharChanged = now;
         kcal +=
-            ((((0.048 * ((double)watts()) + 1.19) *
-               settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-              200.0) /
+            ((metric::cyclingCaloriesPerMinute(((double)watts()), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
              (60000.0 / ((double)lastRefreshCharacteristicChanged.msecsTo(
-                            now)))); //(( (0.048* Output in watts +1.19) * body weight in kg
-                                                              //* 3.5) / 200 ) / 60
+                            now))));
     } else {
         if (settings.value(QZSettings::power_sensor_name, QZSettings::default_power_sensor_name)
                 .toString()
