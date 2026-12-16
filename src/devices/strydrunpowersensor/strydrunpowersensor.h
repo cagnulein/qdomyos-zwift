@@ -23,10 +23,12 @@
 #include <QtCore/qtimer.h>
 
 #include <QDateTime>
+#include <QElapsedTimer>
 #include <QObject>
 #include <QString>
 
 #include "treadmill.h"
+#include "strydbatterytoastpolicy.h"
 
 
 #ifdef Q_OS_IOS
@@ -62,7 +64,9 @@ class strydrunpowersensor : public treadmill {
     uint8_t firstStateChanged = 0;
     bool charNotified = false;
     bool readMethod = false;
-    uint8_t battery_level = 0;
+    StrydBatteryToastPolicy batteryToastPolicy;
+    QElapsedTimer batteryToastClock;
+    void publishBatteryToast();
     QLowEnergyService *cadenceService = nullptr;
     QLowEnergyCharacteristic cadenceChar;
 
