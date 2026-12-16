@@ -205,3 +205,19 @@
 
 - A hidden modal dialog can block navigation even when the workout has already been saved. That is different from failed recording or authentication.
 - A reviewed Android modern-UI report described the Strava Request dialog becoming invisible when the summary opened. A development correction changed the presentation order; the reported device still needed confirmation. See the [upload-mode FAQ](../faq/integrations.md) for normal settings.
+
+## A new workout starts after the treadmill has been switched off
+
+### Provide first
+
+- Treadmill model, QZ platform/build and whether automatic start/pause is enabled. Identify which controls ended the preceding activity, and when the machine was powered off.
+- State whether the belt was actually stationary, whether QZ still showed old speed/incline/power, and whether elapsed time reset or a new activity appeared in local history.
+
+### If still unclear
+
+- Preserve a debug log covering the end of the first activity, disconnect, any automatic Start and the next recorded activity. Compare the connection state, last valid telemetry and session state when the new recording starts.
+- With the treadmill stopped, repeat the normal end-of-workout and power-off sequence. For a test build, also verify normal Start/Pause/Resume while connected using safe low-speed, unoccupied operation with physical Stop and safety key accessible. Do not induce a disconnect while the belt is moving.
+
+### Why it matters
+
+- Retained metrics and a new activity timer do not prove the machine is connected or moving. In a reviewed Vision T600 case an extra workout was recorded after power-off; a connection-state guard for automatic start was prepared and still needed hardware validation. Distinguish the false recording from ordinary short pauses during a connected workout.
