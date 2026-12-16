@@ -32,6 +32,7 @@ TEST(EslinkerHandshakeTest, PairReplyMatchesTheApp) {
     const Vector vectors[] = {
         {"a90804f93d553602", 13, 10, "a908040d0a178237"}, // seed 0x36, case 0
         {"a90804d5ffd62a73", 12, 11, "a908040c0b178431"}, // seed 0x2a, case 0
+        {"a908041ffebe619b", 2, 4, "a9080402040806ad"},   // seed 0x61, case 1
         {"a90804b042f84ae5", 11, 11, "a90804160b0b79ca"}, // seed 0x4a, case 2
         {"a90804dc21fd5cf9", 14, 1, "a908040f0e010eab"},  // seed 0x5c, case 2
         {"a90804d17faf50f4", 3, 13, "a9080410030d279c"},  // seed 0x50, case 2
