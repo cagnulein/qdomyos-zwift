@@ -352,6 +352,9 @@ class QZSettings {
     static const QString ant_cadence;
     static constexpr bool default_ant_cadence = false;
 
+    static const QString ant_sdm_speed_only;
+    static constexpr bool default_ant_sdm_speed_only = false;
+
     static const QString ant_heart;
     static constexpr bool default_ant_heart = false;
 
