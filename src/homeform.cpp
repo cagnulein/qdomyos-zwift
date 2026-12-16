@@ -11243,6 +11243,12 @@ void homeform::trainprogram_open_clicked(const QUrl &fileName) {
             }
 
             trainProgram = trainprogram::load(file.fileName(), bluetoothManager, file.fileName().right(3).toUpper());
+            if (QFileInfo(file.fileName()).suffix().compare(QStringLiteral("xml"), Qt::CaseInsensitive) == 0) {
+                const QByteArray route = trainprogram::routeGpx(trainProgram->loadedRows);
+                if (bluetoothManager && bluetoothManager->device())
+                    bluetoothManager->device()->setGPXData(route);
+                setMapsVisible(!route.isEmpty());
+            }
             if (trainProgram->isFitWorkout) {
                 const bool matchesDevice = trainProgram->fitWorkoutMatchesDevice();
                 // A known incompatible sport is only exposed after a successful decode, so keep
