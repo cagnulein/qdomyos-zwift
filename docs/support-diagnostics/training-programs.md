@@ -74,12 +74,12 @@
 ### If still unclear
 
 - Share the affected workout XML or Workout Editor interval settings, including target zone and speed limits.
-- Provide a short QZ debug log covering the unexpected change and the next row transition, with approximate times of manual inputs.
+- Provide a short QZ debug log covering the unexpected change and the next row transition, with approximate times of manual inputs. If HR-based commands cease, check whether Auto Resistance/automatic control remains enabled, whether the controller still calculates targets, and whether actual device writes continue.
 
 ### Why it matters
 
 - Comparing manual and hands-off runs distinguishes competing speed requests from the normal heart-rate controller.
-- Workout row transitions, commands sent by QZ, and the treadmill's physical response must be checked separately. Manual console inputs may not be recorded as distinct QZ events.
+- Workout row transitions, commands sent by QZ, and the treadmill's physical response must be checked separately. In a reviewed HR-controlled treadmill session the XML and interval progression were correct and targets were still calculated, but automatic control was disabled just after Start. A separate session had an advancing activity timer without a running program scheduler. These are different failure stages; record the exact Start/load order and control-state change before modifying the XML. Manual console inputs may not be recorded as distinct QZ events.
 
 ## Heart-rate-controlled treadmill speed repeatedly overshoots and slows down
 
@@ -199,6 +199,7 @@
 
 - With the treadmill unoccupied, at the lowest safe speed and with the physical Stop and safety key accessible, use a short reproducible workout. Stop physically if movement is unexpected. Include a debug log covering the preceding row, failing row and next row; include the original workout file and final FIT if the recording or automatic summary is also affected.
 - Compare command issuance, FTMS acknowledgment, measured target confirmation, subsequent telemetry, and physical response. Record whether a target is held or only reported briefly, whether the next row supersedes an unconfirmed target, and whether a dependent speed/incline command was withheld.
+- If a target is acknowledged but not sustained, compare the measured value against the requested target and the confirmation timeout. When validating a model-specific retry, check that a failed slowdown does not release a dependent uphill command and that pending commands are cancelled on Stop, console Pause, disconnect or a superseding row. Preserve any manufacturer no-load safety stop; do not bypass it to extend a test.
 - Report whether the symptom occurs when increasing or decreasing speed, or during negative-to-positive incline changes. For test builds that intentionally sequence commands, measure the delay between the confirmed first target and the next command; do not assume the same sequence or timeout applies to all treadmills.
 - If targets fail only after Pause/Resume, compare a short identical workout on the last known working revision and candidate revision: same nonzero incline, programmed speed and pause duration. Before pausing, verify that both physical targets actually settle and hold; if not, report the pre-Pause failure separately. Record the initial restart speed/incline, acknowledgment, sustained telemetry, QZ session state and whether the dependent speed write occurs. If the belt starts but QZ remains or becomes paused, preserve the first zero/nonzero speed notifications and the state transitions around the single Resume press. Keep manual controls untouched unless needed to stop safely.
 
@@ -206,6 +207,7 @@
 
 - A successful FTMS acknowledgment or a transient target reading does not establish that the actuator reached and maintained the target. An unconfirmed first command can also delay a dependent second command.
 - A reviewed FIT3000 test reproduced an acknowledged incline target that reverted to its previous reading and prevented the next speed command; a subsequent test build completed the rows. The comparison distinguished row scheduling and target confirmation from the workout definition. A later refactored build completed normal transitions and Stop but did not restore a nonzero incline after Resume despite an acknowledgment, so the subsequent speed write was withheld. An additional retry did not resolve the reported symptom. A follow-up on the earlier build reproduced the same acknowledged incline followed by a return to zero, so the symptom was not exclusive to the refactor. One other test had not settled at its programmed targets before pausing; a later test reached both targets but required another Start to restore the QZ session. Distinguish pre-Pause target application, physical belt restart, QZ session state and sustained incline restoration rather than treating them as one defect.
+- A reviewed DD05 test completed an unsplit eight-row program and confirmed cancellation on Stop, physical Pause and disconnect. One speed target was acknowledged but never reached, and another was reported briefly then reverted. The follow-up retry was not yet validated. The reported automatic no-load stop was a separate machine safety behavior.
 - See [FTMS physical response intake](treadmill-controls.md#ftms-command-succeeds-but-only-speed-or-incline-responds-physically) for manual control comparisons; do not bypass target confirmation or safety controls to reproduce a fault.
 
 ## Telemetry resumes after a treadmill reconnect, but programmed speed and incline stop changing
