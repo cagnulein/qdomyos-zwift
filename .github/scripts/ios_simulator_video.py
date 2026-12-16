@@ -7,6 +7,43 @@ import subprocess
 import time
 
 
+def instrument_display_inventory(controller):
+    """Reuse the pinned controller's successful CoreDevice query, never re-query for video."""
+    controller = Path(controller)
+    source = controller.read_text()
+    anchor = '    return [d for d in data["result"]["displays"] if d.get("name", "").startswith("LCD")]'
+    replacement = '''    inventory = os.environ.get("QZ_DUO_DISPLAY_INVENTORY")
+    if inventory:
+        target = Path(inventory)
+        temp = target.with_name(target.name + ".tmp")
+        temp.write_text(json.dumps({"udid": udid, "displays": data["result"]["displays"]}))
+        temp.replace(target)
+''' + anchor
+    if source.count(anchor) != 1 or "QZ_DUO_DISPLAY_INVENTORY" in source:
+        raise RuntimeError("pinned duoctl inventory hook mismatch")
+    updated = source.replace(anchor, replacement)
+    compile(updated, str(controller), "exec")
+    controller.write_text(updated)
+
+
+def ordinary_device_candidates(runtime_list, device_types, runtime_id):
+    """Only explicit Face ID iPhones; prefer devices advertised by the exact runtime."""
+    runtime = next((r for r in runtime_list["runtimes"]
+                    if r["identifier"] == runtime_id and r.get("isAvailable")), None)
+    if runtime is None:
+        raise RuntimeError(f"required runtime unavailable: {runtime_id}")
+    installed = {d["identifier"] for d in device_types["devicetypes"]}
+    supported = runtime.get("supportedDeviceTypes")
+    if supported:
+        supported_ids = {d["identifier"] if isinstance(d, dict) else d for d in supported}
+        installed &= supported_ids
+    names = ("iPhone-18-Pro", "iPhone-18-Pro-Max", "iPhone-18", "iPhone-17",
+             "iPhone-17-Pro", "iPhone-17-Pro-Max", "iPhone-16", "iPhone-16-Pro",
+             "iPhone-16-Pro-Max", "iPhone-16-Plus")
+    return [f"com.apple.CoreSimulator.SimDeviceType.{name}" for name in names
+            if f"com.apple.CoreSimulator.SimDeviceType.{name}" in installed]
+
+
 class SimulatorVideos:
     def __init__(self, udid, directory, duo=True):
         self.udid = udid
@@ -20,14 +57,14 @@ class SimulatorVideos:
     def start(self):
         try:
             if self.duo:
-                # Match the pinned duoctl display selection, but discover both
-                # physical panels (including the inactive panel) independently.
-                cmd = ["xcrun", "devicectl", "device", "info", "displays",
-                       "-d", self.udid, "--json-output", "-"]
-                p = subprocess.run(cmd, capture_output=True, text=True, timeout=30, check=True)
-                (self.directory / "video-displays.json").write_text(p.stdout)
-                panels = [d for d in json.loads(p.stdout)["result"]["displays"]
-                          if d.get("name", "").startswith("LCD")]
+                # Inventory comes from the same successful controller query used
+                # for real hinge/display assertions. No second CoreDevice process.
+                source = Path(os.environ["QZ_DUO_DISPLAY_INVENTORY"])
+                data = json.loads(source.read_text())
+                if data["udid"].upper() != self.udid.upper():
+                    raise RuntimeError("video inventory belongs to another device")
+                (self.directory / "video-displays.json").write_text(json.dumps(data, indent=2))
+                panels = [d for d in data["displays"] if d.get("name", "").startswith("LCD")]
                 if len(panels) != 2 or len({d["displayId"] for d in panels}) != 2:
                     raise RuntimeError(f"expected exactly two physical LCDs: {panels}")
                 if sum(bool(d.get("primary")) for d in panels) != 1:

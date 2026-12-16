@@ -149,7 +149,7 @@ jobs:
           import json, os, plistlib, subprocess, sys, time
           from pathlib import Path
           sys.path.insert(0, str(Path(os.environ['GITHUB_WORKSPACE']) / '.github/scripts'))
-          from ios_simulator_video import SimulatorVideos
+          from ios_simulator_video import SimulatorVideos, instrument_display_inventory, ordinary_device_candidates
           
           OUT = Path("duo-uikit-evidence").resolve()
           OUT.mkdir(exist_ok=True)
@@ -291,6 +291,13 @@ jobs:
                   if internal().get("fresh"): break
                   time.sleep(1)
               else: raise RuntimeError("UIKit probe did not publish fresh state")
+              instrument_display_inventory(DUO)
+              os.environ["QZ_DUO_DISPLAY_INVENTORY"] = str(OUT / "display-inventory.json")
+              # A successful existing state read also records the full inventory.
+              initial = external()
+              (OUT / "initial-video-state.json").write_text(json.dumps(initial, indent=2))
+              if "readError" in initial:
+                  ERRORS.append("initial video state unavailable")
               videos = SimulatorVideos(UDID, OUT / "video-duo")
               videos.start()
               for pose, hinge in (("closed","close"),("open","open")):
@@ -327,8 +334,34 @@ jobs:
           DATA = None
           videos = None
           try:
-              UDID = sim("create", "QZ-UIKit-iPhone-Control", "iPhone 17 Pro",
-                         "com.apple.CoreSimulator.SimRuntime.iOS-27-1")
+              os.environ.pop("QZ_DUO_DISPLAY_INVENTORY", None)
+              runtime_id = "com.apple.CoreSimulator.SimRuntime.iOS-27-1"
+              runtimes = json.loads(sim("list", "runtimes", "-j"))
+              device_types = json.loads(sim("list", "devicetypes", "-j"))
+              candidates = ordinary_device_candidates(runtimes, device_types, runtime_id)
+              attempts = []
+              for device_type in candidates:
+                  result = call("xcrun", "simctl", "create", "QZ-UIKit-iPhone-Control",
+                                device_type, runtime_id)
+                  attempts.append({"deviceType": device_type, "result": result})
+                  (OUT / "ordinary-device-selection.json").write_text(json.dumps(attempts, indent=2))
+                  if result["code"] == 0:
+                      UDID = result["stdout"].strip()
+                      metadata_path = Path.home() / "Library/Developer/CoreSimulator/Devices" / UDID / "device.plist"
+                      with metadata_path.open("rb") as f:
+                          metadata = plistlib.load(f)
+                      if (str(metadata.get("UDID", "")).upper() != UDID.upper()
+                              or metadata.get("deviceType") != device_type
+                              or metadata.get("runtime") != runtime_id):
+                          raise RuntimeError(f"ordinary device identity mismatch: {metadata}")
+                      (OUT / "ordinary-device-identity.json").write_text(json.dumps(metadata, default=str, indent=2))
+                      break
+                  # Only move to another explicitly supported model for the proven
+                  # incompatibility. Infrastructure or boot errors are not ignored.
+                  if "incompatible device" not in result["stderr"].lower():
+                      raise RuntimeError(str(result))
+              if UDID is None:
+                  raise RuntimeError(f"no compatible ordinary Face ID iPhone on {runtime_id}: {attempts}")
               sim("boot", UDID)
               sim("bootstatus", UDID, "-b", timeout=300)
               sim("install", UDID, APP, timeout=180)

@@ -10,7 +10,7 @@ import signal
 import subprocess
 import sys
 import time
-from ios_simulator_video import SimulatorVideos
+from ios_simulator_video import SimulatorVideos, instrument_display_inventory
 
 OUT = Path("ios-test/duo").resolve()
 OUT.mkdir(parents=True, exist_ok=True)
@@ -219,6 +219,7 @@ def checkpoint():
 def test_look(look, modern):
     look_dir = OUT / look
     look_dir.mkdir(exist_ok=True)
+    os.environ['QZ_DUO_DISPLAY_INVENTORY'] = str(look_dir / 'display-inventory.json')
     global UDID
     data = None
     videos = None
@@ -362,6 +363,7 @@ def test_look(look, modern):
                     ERRORS.append(f"{look}: simulator {command}: {exc}")
             UDID = None
         os.environ.pop("QZ_VERIFIED_DUO_UDID", None)
+        os.environ.pop("QZ_DUO_DISPLAY_INVENTORY", None)
 
 
 def main():
@@ -369,6 +371,7 @@ def main():
     dd, duo_path = map(Path, sys.argv[1:3])
     DUO = duo_path.resolve()
     instrument_controller()
+    instrument_display_inventory(DUO)
     checkpoint()
     apps = sorted(app for app in (dd / "Build/Products").glob("*iphonesimulator/*.app")
                   if "watch" not in app.name.lower())
