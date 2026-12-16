@@ -3069,6 +3069,7 @@ import AndroidStatusBar 1.0
             property int ui_text_scale: 100
             property bool ui_text_scale_system: true
             property bool ios_background_keepalive: false
+            property bool ios_native_workout_session: false
             property bool treadmill_direct_distance_increment: false
             property int history_chart_power_order: 0
             property int history_chart_heart_order: 1
@@ -21369,6 +21370,36 @@ import AndroidStatusBar 1.0
 
                     Label {
                         text: qsTr("iOS only. Keeps QZ running when the screen is off or QZ is in background, so that the Bluetooth connections and the session timers don't freeze. It uses a silent audio track mixed with your music, so nothing you're listening to is interrupted. Enable it if you need to train with the screen locked or with QZ in background. Default is off.")
+                        font.bold: !window.ui.modern
+                        font.italic: !window.ui.modern
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+
+                    IndicatorOnlySwitch {
+                        visible: Qt.platform.os === "ios"
+                        text: qsTr("Native iOS Workout Session (Experimental)")
+                        spacing: 0
+                        bottomPadding: 0
+                        topPadding: 0
+                        rightPadding: 0
+                        leftPadding: 0
+                        clip: false
+                        checked: settings.ios_native_workout_session
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        onClicked: { settings.ios_native_workout_session = checked; window.settings_restart_to_apply = true; }
+                    }
+
+                    Label {
+                        visible: Qt.platform.os === "ios"
+                        text: qsTr("iOS 26 or newer, cycling only. Try native HealthKit workout sessions for heart rate from AirPods while the iPhone is locked. Allow access to workout data when locked if iOS asks. Default is off. Restart QZ after changing this setting.")
                         font.bold: !window.ui.modern
                         font.italic: !window.ui.modern
                         font.pixelSize: window.fontHint
