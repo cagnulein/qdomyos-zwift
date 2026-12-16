@@ -832,6 +832,15 @@ void lockscreen::zwiftClickRemote_WriteCharacteristic(unsigned char* qdata, unsi
     }
 }
 
+void lockscreen::zwiftClickRemote_ForceReconnect(void* deviceClass) {
+    if (!ios_zwiftClickRemotes)
+        return;
+    NSValue *key = [NSValue valueWithPointer:deviceClass];
+    ios_zwiftclickremote *remote = [ios_zwiftClickRemotes objectForKey:key];
+    if (remote)
+        [remote forceReconnect];
+}
+
 bool lockscreen::isInMultiWindowMode() {
     // Check if we're on iPad and in multi-window mode (Stage Manager, Split View, Slide Over)
     if (UIDevice.currentDevice.userInterfaceIdiom != UIUserInterfaceIdiomPad) {
@@ -1101,5 +1110,14 @@ void lockscreen::shareFile(const char* path) {
         sheet.popoverPresentationController.permittedArrowDirections = 0;
         [root presentViewController:sheet animated:YES completion:nil];
     });
+}
+
+void lockscreen::announceForAccessibility(const char* text) {
+    NSString *message = text ? [NSString stringWithUTF8String:text] : nil;
+    // called from the Qt GUI thread, which on iOS is the main thread of UIKit
+    if (message.length == 0 || !UIAccessibilityIsVoiceOverRunning()) {
+        return;
+    }
+    UIAccessibilityPostNotification(UIAccessibilityAnnouncementNotification, message);
 }
 #endif
