@@ -95,6 +95,14 @@ class DeviceRegistry {
 
     /** @brief The entry the chain would pick for this device, or nullptr if it would create no driver. */
     static const Entry *match(const QBluetoothDeviceInfo &device);
+
+    // Rules the chain and the entries share.
+
+    /** @brief A Kettler RUN treadmill's advertised name: RUN 7, or RUN and two digits, with an optional space. */
+    static bool isKettlerRunBleName(const QString &advertisedName);
+
+    /** @brief A Toorx protocol bike chosen in the settings (toorx_bike or one of its models), unless toorx_ftms. */
+    static bool toorxBike(const QSettings &settings, bool toorx_ftms);
 };
 
 #endif // DEVICEREGISTRY_H

@@ -18,18 +18,6 @@
 #include <QAndroidJniObject>
 #endif
 
-// RUN 7 and RUN 71 are observed BLE names. Preserve the existing two-digit
-// model matching and accept the exact single-digit RUN 7, with an optional space.
-static bool isKettlerRunBleName(const QString &advertisedName) {
-    QString name = advertisedName;
-    if ((name.size() == 5 || name.size() == 6) && name.at(3) == QLatin1Char(' '))
-        name.remove(3, 1);
-    return name.compare(QStringLiteral("RUN7"), Qt::CaseInsensitive) == 0 ||
-           (name.size() == 5 &&
-            name.startsWith(QStringLiteral("RUN"), Qt::CaseInsensitive) &&
-            name.at(3).isDigit() && name.at(4).isDigit());
-}
-
 static void updateDiscoveredDevice(QList<QBluetoothDeviceInfo> &devices, const QBluetoothDeviceInfo &device) {
     QMutableListIterator<QBluetoothDeviceInfo> i(devices);
     while (i.hasNext()) {
@@ -1035,17 +1023,7 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
         settings.value(QZSettings::toorx_ftms_treadmill, QZSettings::default_toorx_ftms_treadmill).toBool();
     bool flow_fitness_runner_dtm2000i =
         settings.value(QZSettings::flow_fitness_runner_dtm2000i, QZSettings::default_flow_fitness_runner_dtm2000i).toBool();
-    bool toorx_bike = (settings.value(QZSettings::toorx_bike, QZSettings::default_toorx_bike).toBool() ||
-                       settings.value(QZSettings::jll_IC400_bike, QZSettings::default_jll_IC400_bike).toBool() ||
-                       settings.value(QZSettings::fytter_ri08_bike, QZSettings::default_fytter_ri08_bike).toBool() ||
-                       settings.value(QZSettings::asviva_bike, QZSettings::default_asviva_bike).toBool() ||
-                       settings.value(QZSettings::enerfit_SPX_9500, QZSettings::default_enerfit_SPX_9500).toBool() ||
-                       settings.value(QZSettings::toorx_srx_3500, QZSettings::default_toorx_srx_3500).toBool() ||
-                       settings.value(QZSettings::hop_sport_hs_090h_bike, QZSettings::default_hop_sport_hs_090h_bike).toBool() ||
-                       settings.value(QZSettings::toorx_bike_srx_500, QZSettings::default_toorx_bike_srx_500).toBool() ||
-                       settings.value(QZSettings::hertz_xr_770, QZSettings::default_hertz_xr_770).toBool() ||
-                       settings.value(QZSettings::taurua_ic90, QZSettings::default_taurua_ic90).toBool()) &&
-                      !toorx_ftms;
+    bool toorx_bike = DeviceRegistry::toorxBike(settings, toorx_ftms);
     bool snode_bike = settings.value(QZSettings::snode_bike, QZSettings::default_snode_bike).toBool();
     bool fitplus_bike = settings.value(QZSettings::fitplus_bike, QZSettings::default_fitplus_bike).toBool() ||
                         settings.value(QZSettings::virtufit_etappe, QZSettings::default_virtufit_etappe).toBool();
@@ -2305,7 +2283,7 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
             }
             // Check before generic FTMS/Horizon routing: a customer may have
             // previously selected RUN 71 in the FTMS Treadmill setting.
-            else if (isKettlerRunBleName(b.name()) &&
+            else if (DeviceRegistry::isKettlerRunBleName(b.name()) &&
                      !kettlerRun7Treadmill && filter) {
                 this->setLastBluetoothDevice(b);
                 this->stopDiscovery();
