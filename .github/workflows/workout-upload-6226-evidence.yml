@@ -1,0 +1,66 @@
+name: PR 6226 workout upload shutdown UI comparison
+on:
+  push:
+    branches:
+      - 'ci/workout-upload-ui-6226-2234ea3'
+    paths:
+      - '.github/workflows/workout-upload-6226-evidence.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  provenance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    outputs:
+      after_source_sha: ${{ steps.resolve.outputs.after_source_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Resolve verified Android source checkout
+        id: resolve
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE_RUN: '49749130448'
+          CANDIDATE_SHA: '2234ea338bf1220ba992853c8135f1f6f7ddbab9'
+          CANDIDATE_TREE: '7cd84a1702a1bc0d8607bdcab9fa91eb4f994805'
+        run: |
+          python - <<'PY'
+          import os, sys, time
+          sys.path.insert(0, ".github/scripts")
+          from fetch_ui_apks import api, gh, checkout_sha
+          repo = os.environ["GITHUB_REPOSITORY"]
+          endpoint = f"repos/{repo}/actions/runs/{os.environ['CANDIDATE_RUN']}"
+          deadline = time.monotonic() + 3600
+          while True:
+              run = api(endpoint)
+              assert run["head_sha"] == os.environ["CANDIDATE_SHA"]
+              assert run["repository"]["full_name"] == repo
+              jobs = api(endpoint + "/jobs?per_page=100")["jobs"]
+              job = next((j for j in jobs if j["name"] == "android-build"), None)
+              if job and job["conclusion"] == "success":
+                  break
+              if run["status"] == "completed" or (job and job["status"] == "completed") or time.monotonic() >= deadline:
+                  raise RuntimeError("Candidate Android build did not succeed")
+              time.sleep(30)
+          log = gh("api", "--allow-escape-sequences", f"repos/{repo}/actions/jobs/{job['id']}/logs")
+          actual = checkout_sha(log)
+          commit = api(f"repos/{repo}/git/commits/{actual}")
+          assert commit["tree"]["sha"] == os.environ["CANDIDATE_TREE"], "Android PR checkout differs from reviewed candidate tree"
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print(f"after_source_sha={actual}", file=out)
+          PY
+  compare:
+    needs: provenance
+    uses: ./.github/workflows/ui-comparison.yml
+    with:
+      scenario: workout_upload
+      before_run: '49746489388'
+      before_sha: '706193186966813d3c08391d604307b6c35520a0'
+      before_source_sha: '706193186966813d3c08391d604307b6c35520a0'
+      after_run: '49749130448'
+      after_sha: '2234ea338bf1220ba992853c8135f1f6f7ddbab9'
+      after_source_sha: ${{ needs.provenance.outputs.after_source_sha }}
+      api_level: 36
+      font_scale: 1.0
