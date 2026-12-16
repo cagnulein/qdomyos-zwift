@@ -180,5 +180,5 @@
 ### Why it matters
 
 - In a confirmed intermittent-dropout case, explicitly selecting the external belt stopped the zeros. That observation does not establish that speed commands caused the dropouts.
-- In a reviewed rower session, the watch initially supplied HR notifications and then stopped sending them without an explicit disconnect, while rower telemetry continued. The cause of the missing notifications remained open; a watch display or a remembered connection alone does not establish continued BLE delivery.
+- In a reviewed rower session, the watch initially supplied HR notifications and then stopped sending them without an explicit disconnect, while rower telemetry continued. A follow-up short test in which the user kept the watch in its HR broadcast mode and let its display turn off automatically recorded valid HR throughout. Previously the user had returned to the watch face manually. This is a useful controlled comparison, not proof of long-session reliability or a general display-related defect. A watch display or a remembered connection alone does not establish continued BLE delivery.
 - Continuous non-HR telemetry helps separate an HR-source issue from a loss of the primary machine connection. See the [heart-rate FAQ](../faq/heart-rate.md) for the confirmed setting guidance.
