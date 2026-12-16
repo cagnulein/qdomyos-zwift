@@ -57,7 +57,8 @@ T.ComboBox {
             control.contentItem.Accessible.ignored = true
     }
 
-    // Width of the widest item, measured when the list opens (#5236)
+    // Width of the widest item, measured when the list opens (#5236); with fitWidestItem also when the
+    // box is created and when its items or font change
     property real widestItem: 0
 
     // A list with no width of its own (the wizard): the box is as wide as its widest item, so a
@@ -65,10 +66,10 @@ T.ComboBox {
     // items are measured whenever they or the font change, not only when the list opens; a layout
     // still keeps the box inside its column
     property bool fitWidestItem: false
+    // (a new font - in itemMetrics below: a handler here would run before its font binding updates)
     onCountChanged: if (fitWidestItem) measureItems()
     onModelChanged: if (fitWidestItem) measureItems()
     onItemLabelsChanged: if (fitWidestItem) measureItems()
-    onFontChanged: if (fitWidestItem) measureItems()
 
     // Modern: the two items of the list pressed last while it is open (-1 - none) - they keep the
     // rounded mask of their ripple (see the delegate)
@@ -86,6 +87,8 @@ T.ComboBox {
         id: itemMetrics
         // the font of the items: the one of the list on a settings page of the modern look
         font: control.inTypeScalePage ? control.popup.font : control.font
+        // fitWidestItem: measured again with the new font (the text size changed while the page is open)
+        onFontChanged: if (control.fitWidestItem) control.measureItems()
     }
 
     // Modern: the height of an item of the list - Material's 48, or more with a bigger text: the
@@ -111,8 +114,8 @@ T.ComboBox {
     // A stacked UiSettingsRow (the label above): the list across the free width
     Layout.fillWidth: !!parent && parent.stackedRow === true
 
-    // Width of the widest item for the list width (#5236), measured when the list opens;
-    // DeviceComboBox calls it too: its items change while the list is open
+    // Width of the widest item for the list width (#5236), measured when the list opens (and earlier
+    // with fitWidestItem); DeviceComboBox calls it too: its items change while the list is open
     function measureItems() {
         var widest = 0
         for (var i = 0; i < control.count; ++i) {
