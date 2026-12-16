@@ -74,10 +74,11 @@ class keepbike : public bike {
     void btinit();
     void btinitNewProtocol();
     void btinitC1MiniNewProtocol();
-    void processC1MiniInitStep();
+    void processC1MiniInitStep(quint64 generation);
+    void scheduleC1MiniInitStep(quint64 generation);
     void restoreLastResistance();
-    void writeCharacteristic(uint8_t *data, uint8_t data_len, const QString &info, bool disable_log = false,
-                             bool wait_for_response = false);
+    bool writeCharacteristic(uint8_t *data, uint8_t data_len, const QString &info, bool disable_log = false,
+                             bool wait_for_response = false, bool write_without_response = false);
     bool writeNewProtocolCommand(const QByteArray &payload, const QString &info, bool wait_for_response = true);
     void startDiscover();
     void forceResistance(resistance_t requestResistance);

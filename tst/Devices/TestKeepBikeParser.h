@@ -195,12 +195,12 @@ TEST(KeepBikeNewProtocolRegressionTest, LegacyInitializationSequenceMatchesMaste
     EXPECT_EQ(frameSession(poll), fixedSession);
 }
 
-TEST(KeepBikeNewProtocolRegressionTest, C1MiniInitializationSequenceMatchesCapture) {
+TEST(KeepBikeNewProtocolRegressionTest, C1MiniInitializationSequenceUsesGenericizedCaptureShape) {
     const char *expectedPayloads[] = {
-        "01b3312f31ff6134633664323438353562663930376300",
+        "01b3312f31ff3031323334353637383961626364656600",
         "01b3302f33",
         "046100553130362f36",
-        "02b53130362f33ff0a183662306135383536666336316438303030313562633262371210613937643266356537623735626430611d0000784220d09fb0d806",
+        "02b53130362f33ff0a183131313131313131313131313131313131313131313131311210323232323232323232323232323232321d0000784220d09fb0d806",
         "01b63130362f3133",
         "02b63130362f3231ff0a0431323030",
         "02b63130362f3231ff0a0433363030",
@@ -208,7 +208,7 @@ TEST(KeepBikeNewProtocolRegressionTest, C1MiniInitializationSequenceMatchesCaptu
         "046100553130362f34",
         "046100553130362f36",
         "01b53130362f34",
-        "046100553130362f33ff0a18366230613538353666633631643830303031356263326237121061393764326635653762373562643061",
+        "046100553130362f33ff0a18313131313131313131313131313131313131313131313131121032323232323232323232323232323232",
         "01b53130362f31",
         "01b53130362f31",
         "01b53130362f34",
@@ -317,6 +317,45 @@ TEST(KeepBikeNewProtocolRegressionTest, C1MiniSessionRolloverAndResetOnReconnect
     first = session.nextInitFrame();
     ASSERT_TRUE(first.valid);
     EXPECT_EQ(frameSession(first.frame), 0x00008816u);
+}
+
+TEST(KeepBikeNewProtocolRegressionTest, StaleInitializationCallbacksCannotAdvanceReconnectedSession) {
+    using Mode = KeepBikeProtocol::Mode;
+    KeepBikeProtocol::Session session(Mode::C1Mini);
+
+    const uint64_t oldGeneration = session.startInitialization(0);
+    const KeepBikeProtocol::BuiltInitFrame oldFrame = session.nextInitFrame(oldGeneration);
+    ASSERT_TRUE(oldFrame.valid);
+    EXPECT_EQ(oldFrame.generation, oldGeneration);
+
+    // 重连重新开始初始化后，旧连接已排队的回调不能消费或完成新连接的帧。
+    const uint64_t currentGeneration = session.startInitialization(0);
+    EXPECT_NE(oldGeneration, currentGeneration);
+    EXPECT_FALSE(session.isCurrentGeneration(oldGeneration));
+    EXPECT_TRUE(session.isCurrentGeneration(currentGeneration));
+    EXPECT_TRUE(session.hasInitFrame());
+    EXPECT_FALSE(session.nextInitFrame(oldGeneration).valid);
+    EXPECT_TRUE(session.hasInitFrame());
+    EXPECT_FALSE(session.completeInitFrame(oldGeneration));
+    EXPECT_TRUE(session.initInProgress());
+    EXPECT_FALSE(session.allowsOperationalCommands());
+
+    const KeepBikeProtocol::BuiltInitFrame restarted = session.nextInitFrame(currentGeneration);
+    ASSERT_TRUE(restarted.valid);
+    EXPECT_EQ(restarted.generation, currentGeneration);
+    EXPECT_EQ(frameSession(restarted.frame), 0x00008816u);
+    EXPECT_FALSE(session.completeInitFrame(oldGeneration));
+    EXPECT_TRUE(session.initInProgress());
+    EXPECT_FALSE(session.hasInitFrame());
+    EXPECT_FALSE(session.allowsOperationalCommands());
+    EXPECT_TRUE(session.completeInitFrame(currentGeneration));
+    EXPECT_EQ(session.initStep(), 1);
+
+    // 断线复位同样使当前 token 失效，重连后仍要重新走完整的初始化门禁。
+    session.reset();
+    EXPECT_FALSE(session.isCurrentGeneration(currentGeneration));
+    EXPECT_FALSE(session.allowsOperationalCommands());
+    EXPECT_TRUE(session.buildOperationalFrame(KeepBikeProtocol::fromHex("01b53130362f37")).empty());
 }
 
 TEST(KeepBikeNewProtocolRegressionTest, ResistanceLimitsFollowMode) {

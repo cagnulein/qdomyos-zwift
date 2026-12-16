@@ -204,35 +204,48 @@ keepbike::keepbike(bool noWriteResistance, bool noHeartService, int8_t bikeResis
     newProtocolInitTimer = new QTimer(this);
     newProtocolInitTimer->setSingleShot(true);
     newProtocolInitTimer->setInterval(160);
-    connect(newProtocolInitTimer, &QTimer::timeout, this, &keepbike::processC1MiniInitStep);
     connect(refresh, &QTimer::timeout, this, &keepbike::update);
     refresh->start(300ms);
 }
 
-void keepbike::writeCharacteristic(uint8_t *data, uint8_t data_len, const QString &info, bool disable_log,
-                                   bool wait_for_response) {
-    QEventLoop loop;
-    QTimer timeout;
-
-    // if there are some crash here, maybe it's better to use 2 separate event for the characteristicChanged.
-    // one for the resistance changed event (spontaneous), and one for the other ones.
-    if (wait_for_response) {
-        connect(gattCommunicationChannelService, &QLowEnergyService::characteristicChanged, &loop, &QEventLoop::quit);
-        timeout.singleShot(300ms, &loop, &QEventLoop::quit);
-    } else {
-        connect(gattCommunicationChannelService, &QLowEnergyService::characteristicWritten, &loop, &QEventLoop::quit);
-        timeout.singleShot(300ms, &loop, &QEventLoop::quit);
-    }
-
-    if (gattCommunicationChannelService->state() != QLowEnergyService::ServiceState::ServiceDiscovered ||
+bool keepbike::writeCharacteristic(uint8_t *data, uint8_t data_len, const QString &info, bool disable_log,
+                                   bool wait_for_response, bool write_without_response) {
+    if (!gattCommunicationChannelService || !m_control ||
+        gattCommunicationChannelService->state() != QLowEnergyService::ServiceState::ServiceDiscovered ||
         m_control->state() == QLowEnergyController::UnconnectedState) {
         qDebug() << QStringLiteral("writeCharacteristic error because the connection is closed");
-        return;
+        return false;
     }
 
     if (!gattWriteCharacteristic.isValid()) {
         qDebug() << QStringLiteral("gattWriteCharacteristic is invalid");
-        return;
+        return false;
+    }
+
+    // 检查特征能力后选择写入模式；默认模式仍为 WriteWithResponse。
+    QLowEnergyService::WriteMode writeMode = QLowEnergyService::WriteWithResponse;
+    if (write_without_response) {
+        if (gattWriteCharacteristic.properties() & QLowEnergyCharacteristic::WriteNoResponse) {
+            writeMode = QLowEnergyService::WriteWithoutResponse;
+        } else {
+            qDebug() << QStringLiteral("Keep Bike write characteristic lacks WriteNoResponse; falling back to WriteWithResponse");
+        }
+    }
+
+    QEventLoop loop;
+    QTimer timeout;
+    const bool waitForCompletion = writeMode == QLowEnergyService::WriteWithResponse;
+    if (waitForCompletion) {
+        // 保持默认模式的原有等待逻辑。
+        if (wait_for_response) {
+            connect(gattCommunicationChannelService, &QLowEnergyService::characteristicChanged, &loop,
+                    &QEventLoop::quit);
+            timeout.singleShot(300ms, &loop, &QEventLoop::quit);
+        } else {
+            connect(gattCommunicationChannelService, &QLowEnergyService::characteristicWritten, &loop,
+                    &QEventLoop::quit);
+            timeout.singleShot(300ms, &loop, &QEventLoop::quit);
+        }
     }
 
     if (writeBuffer) {
@@ -240,14 +253,17 @@ void keepbike::writeCharacteristic(uint8_t *data, uint8_t data_len, const QStrin
     }
     writeBuffer = new QByteArray((const char *)data, data_len);
 
-    gattCommunicationChannelService->writeCharacteristic(gattWriteCharacteristic, *writeBuffer);
+    // WriteWithoutResponse 不会产生 characteristicWritten，发送后直接返回；初始化节拍由定时器控制。
+    gattCommunicationChannelService->writeCharacteristic(gattWriteCharacteristic, *writeBuffer, writeMode);
 
     if (!disable_log) {
-        qDebug() << QStringLiteral(" >> ") + writeBuffer->toHex(' ') +
-                        QStringLiteral(" // ") + info;
+        qDebug() << QStringLiteral(" >> ") + writeBuffer->toHex(' ') + QStringLiteral(" // ") + info;
     }
 
-    loop.exec();
+    if (waitForCompletion) {
+        loop.exec();
+    }
+    return true;
 }
 
 void keepbike::forceResistance(resistance_t requestResistance) {
@@ -645,9 +661,10 @@ bool keepbike::writeNewProtocolCommand(const QByteArray &payload, const QString 
         return false;
     }
     QByteArray frame = toQByteArray(frameBytes);
-    writeCharacteristic(reinterpret_cast<uint8_t *>(frame.data()), static_cast<uint8_t>(frame.length()), info,
-                        false, wait_for_response);
-    return true;
+    // C1 Mini 新协议帧使用 WriteWithoutResponse；默认模式保持原有等待逻辑。
+    const bool c1Mini = protocolSession.mode() == KeepBikeProtocol::Mode::C1Mini;
+    return writeCharacteristic(reinterpret_cast<uint8_t *>(frame.data()), static_cast<uint8_t>(frame.length()), info,
+                                false, c1Mini ? false : wait_for_response, c1Mini);
 }
 
 void keepbike::btinitNewProtocol() {
@@ -667,43 +684,79 @@ void keepbike::btinitNewProtocol() {
 }
 
 void keepbike::btinitC1MiniNewProtocol() {
-    protocolSession.startInitialization(0);
+    if (newProtocolInitTimer) {
+        newProtocolInitTimer->stop();
+    }
+    const quint64 generation = protocolSession.startInitialization(0);
+    // C1 Mini 总是使用新协议路径，不依赖通知帧已经到来才切换轮询与阻力写入。
+    newProtocol = true;
     initDone = false;
-    processC1MiniInitStep();
+    processC1MiniInitStep(generation);
 }
 
-void keepbike::processC1MiniInitStep() {
-    if (!keepC1Mini || !protocolSession.hasInitFrame()) {
+void keepbike::processC1MiniInitStep(quint64 generation) {
+    if (!keepC1Mini || !protocolSession.isCurrentGeneration(generation) ||
+        !protocolSession.initInProgress() || !protocolSession.hasInitFrame()) {
         return;
     }
     if (!m_control || m_control->state() == QLowEnergyController::UnconnectedState ||
-        !gattCommunicationChannelService || !gattWriteCharacteristic.isValid()) {
+        !gattCommunicationChannelService ||
+        gattCommunicationChannelService->state() != QLowEnergyService::ServiceDiscovered ||
+        !gattWriteCharacteristic.isValid()) {
         qDebug() << QStringLiteral("Keep C1 Mini initialization interrupted: connection unavailable");
         if (newProtocolInitTimer) {
             newProtocolInitTimer->stop();
         }
+        initDone = false;
+        protocolSession.reset();
         return;
     }
 
-    const KeepBikeProtocol::BuiltInitFrame step = protocolSession.nextInitFrame();
+    const KeepBikeProtocol::BuiltInitFrame step = protocolSession.nextInitFrame(generation);
     if (!step.valid) {
         return;
     }
     QByteArray frame = toQByteArray(step.frame);
     qDebug() << QStringLiteral("Keep C1 Mini init: ") + QString::fromStdString(step.info);
-    writeCharacteristic(reinterpret_cast<uint8_t *>(frame.data()), static_cast<uint8_t>(frame.length()),
-                        QString::fromStdString(step.info), false, true);
-    if (!protocolSession.initInProgress()) {
+    const bool sent = writeCharacteristic(reinterpret_cast<uint8_t *>(frame.data()),
+                                         static_cast<uint8_t>(frame.length()), QString::fromStdString(step.info),
+                                         false, false, true);
+    if (!protocolSession.isCurrentGeneration(generation)) {
+        // 等待期间连接已切换或新初始化已开始，旧回调不再操作任何状态。
         return;
     }
-    protocolSession.completeInitFrame();
+    if (!sent) {
+        qDebug() << QStringLiteral("Keep C1 Mini initialization write failed; waiting for reconnect");
+        if (newProtocolInitTimer) {
+            newProtocolInitTimer->stop();
+        }
+        initDone = false;
+        protocolSession.reset();
+        return;
+    }
+    if (!protocolSession.completeInitFrame(generation)) {
+        return;
+    }
     if (protocolSession.initialized()) {
         initDone = true;
         qDebug() << QStringLiteral("Keep C1 Mini initialization complete");
         restoreLastResistance();
-    } else if (newProtocolInitTimer) {
-        newProtocolInitTimer->start(160);
+        return;
     }
+    scheduleC1MiniInitStep(generation);
+}
+
+void keepbike::scheduleC1MiniInitStep(quint64 generation) {
+    if (!newProtocolInitTimer || !protocolSession.isCurrentGeneration(generation) ||
+        !protocolSession.initInProgress()) {
+        return;
+    }
+    newProtocolInitTimer->stop();
+    disconnect(newProtocolInitTimer, nullptr, this, nullptr);
+    connect(newProtocolInitTimer, &QTimer::timeout, this,
+            [this, generation]() { processC1MiniInitStep(generation); });
+    // 每一步之间保持 160ms 间隔；全部 24 帧完成后 Session 才放行普通指令。
+    newProtocolInitTimer->start(160);
 }
 
 void keepbike::restoreLastResistance() {

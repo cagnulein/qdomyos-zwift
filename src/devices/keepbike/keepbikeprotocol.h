@@ -23,6 +23,7 @@ class KeepBikeProtocol {
         std::string info;
         bool last = false;
         bool valid = false;
+        uint64_t generation = 0;
     };
 
     static constexpr int legacyMaxResistance = 36;
@@ -287,11 +288,13 @@ class KeepBikeProtocol {
         };
 
         static const std::vector<InitFrame> c1MiniFrames = {
-            {fromHex("01b3312f31ff6134633664323438353562663930376300"), "new protocol device id"},
+            // device id 使用任意合法 16 位十六进制 ASCII 值，不能用 NUL 字节代替。
+            {fromHex("01b3312f31ff3031323334353637383961626364656600"), "new protocol device id"},
             {fromHex("01b3302f33"), "new protocol 0/3"},
             {fromHex("046100553130362f36"), "new protocol 106/6 query"},
-            {fromHex("02b53130362f33ff0a1836623061353835366663363164383030303135626332623712106139376432663565"
-                     "37623735626430611d0000784220d09fb0d806"),
+            // 106/3 的两个字符串换成等长通用值 24 个 1、16 个 2；未验证的 fixed32 与 field4 尾部原样保留。
+            {fromHex("02b53130362f33ff0a18313131313131313131313131313131313131313131313131"
+                     "1210323232323232323232323232323232321d0000784220d09fb0d806"),
              "new protocol 106/3 auth"},
             {fromHex("01b63130362f3133"), "new protocol 106/13"},
             {fromHex("02b63130362f3231ff0a0431323030"), "new protocol 106/21 1200"},
@@ -300,8 +303,8 @@ class KeepBikeProtocol {
             {fromHex("046100553130362f34"), "new protocol 106/4"},
             {fromHex("046100553130362f36"), "new protocol 106/6"},
             {fromHex("01b53130362f34"), "new protocol 106/4"},
-            {fromHex("046100553130362f33ff0a183662306135383536666336316438303030313562633262371210613937643266"
-                     "35653762373562643061"),
+            {fromHex("046100553130362f33ff0a18313131313131313131313131313131313131313131313131"
+                     "121032323232323232323232323232323232"),
              "new protocol 106/3 auth short"},
             {fromHex("01b53130362f31"), "new protocol 106/1"},
             {fromHex("01b53130362f31"), "new protocol 106/1"},
@@ -332,6 +335,7 @@ class KeepBikeProtocol {
         }
 
         void reset() {
+            ++generation_;
             sequence_ = 0x00a0;
             legacySession_ = 0;
             sessionCounter_ = 0x077a;
@@ -342,11 +346,16 @@ class KeepBikeProtocol {
             initialized_ = false;
         }
 
-        void startInitialization(uint32_t legacySession = 0) {
+        uint64_t startInitialization(uint32_t legacySession = 0) {
             reset();
             legacySession_ = legacySession;
             initInProgress_ = true;
+            return generation_;
         }
+
+        // 每次 reset/start 都会递增 generation；旧连接排队的回调不能推进新会话。
+        uint64_t generation() const { return generation_; }
+        bool isCurrentGeneration(uint64_t generation) const { return generation == generation_; }
 
         bool initInProgress() const { return initInProgress_; }
         bool initialized() const { return initialized_; }
@@ -359,9 +368,11 @@ class KeepBikeProtocol {
                    initStep_ < static_cast<int>(initFrames(mode_).size());
         }
 
-        BuiltInitFrame nextInitFrame() {
+        BuiltInitFrame nextInitFrame() { return nextInitFrame(generation_); }
+
+        BuiltInitFrame nextInitFrame(uint64_t generation) {
             BuiltInitFrame result;
-            if (!hasInitFrame()) {
+            if (generation != generation_ || !hasInitFrame()) {
                 return result;
             }
             const InitFrame &spec = initFrames(mode_)[static_cast<size_t>(initStep_)];
@@ -371,19 +382,23 @@ class KeepBikeProtocol {
             ++initStep_;
             pendingInitFrame_ = true;
             result.valid = true;
+            result.generation = generation_;
             result.last = initStep_ >= static_cast<int>(initFrames(mode_).size());
             return result;
         }
 
-        void completeInitFrame() {
-            if (!initInProgress_ || !pendingInitFrame_) {
-                return;
+        bool completeInitFrame() { return completeInitFrame(generation_); }
+
+        bool completeInitFrame(uint64_t generation) {
+            if (generation != generation_ || !initInProgress_ || !pendingInitFrame_) {
+                return false;
             }
             pendingInitFrame_ = false;
             if (initStep_ >= static_cast<int>(initFrames(mode_).size())) {
                 initInProgress_ = false;
                 initialized_ = true;
             }
+            return true;
         }
 
         Bytes buildOperationalFrame(const Bytes &payload) {
@@ -421,5 +436,6 @@ class KeepBikeProtocol {
         bool pendingInitFrame_ = false;
         bool initInProgress_ = false;
         bool initialized_ = false;
+        uint64_t generation_ = 0;
     };
 };
