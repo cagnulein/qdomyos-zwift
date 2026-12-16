@@ -27,11 +27,12 @@ These checks identify whether a control is discoverable, can be activated throug
 
 - QZ version, iOS version, iPhone/iPad model, and the exact QZ settings page.
 - Name the control (checkbox, text field, dropdown), what VoiceOver announces, and whether a normal double-tap changes its value or opens an editor.
-- Say whether VoiceOver focus moves to an off-screen option while the **visible settings page fails to scroll**, or whether the page scrolls but the control still cannot be activated.
+- Say whether VoiceOver focus moves to an off-screen option while the **visible settings page fails to scroll**, jumps back to the top, or whether the page scrolls but the control still cannot be activated. For a long expanded section, compare one-finger sequential focus navigation and three-finger vertical scrolling separately.
 
 ### If still unclear
 
 - Provide a short sequence of gestures, the initial and final control value, and—if possible—a screen recording showing visible scrolling versus VoiceOver focus movement.
+- For a text or numeric field, report whether double-tap opens the correct keyboard or moves focus elsewhere; compare what is announced before editing, inside the editor, when deleting/typing characters, and when invoking the VoiceOver Edit rotor. Use non-sensitive sample text.
 - Check whether the same type of control behaves differently on another settings page or the other device used for testing. Do not send credentials or personal data from text fields.
 - Collect a QZ debug log only if a setting appears to save but the resulting machine behavior is wrong; UI focus/scrolling defects may not be represented in Bluetooth logs.
 
@@ -96,4 +97,22 @@ These checks identify whether a control is discoverable, can be activated throug
 ### Why it matters
 
 - A field can open a keyboard without committing its edited value. Losing the value immediately on reopening a page is different from losing it only after restarting the app.
-- A reviewed iOS test found that a numeric field reverted even after both save buttons were activated, whereas toggle changes persisted. The numeric keypad had no Done/Return key. These observations isolate the input/save path for further investigation; they do not establish the underlying cause or a fix.
+- A reviewed iOS test found that a numeric field reverted even after both save buttons were activated, whereas toggle changes persisted. The numeric keypad had no Done/Return key. A subsequent test build was confirmed to retain the numeric value after either save action and reopening Settings. Editing announcements, rotor actions and scrolling still needed separate validation; persistence does not prove that the entire control is accessible.
+
+## VoiceOver can stop a workout, but cannot read the summary
+
+### Provide first
+
+- Exact QZ build, iOS/iPadOS version, interface language and VoiceOver state.
+- Report whether Stop is announced, activates correctly, and opens the summary. Identify which elements VoiceOver can focus (Back/Close, statistics, charts) and which are visually present but skipped.
+- If speech language is also wrong, identify whether this affects periodic workout announcements, interactive button labels or the selected voice/accent; report the interface and system language separately.
+
+### If still unclear
+
+- Use a short safe session and describe the focus order on the resulting summary. If possible, provide a cropped screen recording or a gesture-by-gesture description. Do not require the user to disable VoiceOver to reproduce the issue.
+- When testing an accessibility update, compare the affected summary with the preceding build and separately verify the working Stop action, any removed inactive controls, numeric-setting persistence, and spoken language.
+
+### Why it matters
+
+- Successfully activating Stop and opening a visually populated summary does not prove its content is exposed to the accessibility tree.
+- A reviewed iOS beta fixed French speech and numeric saving, and Stop worked, but only Back was accessible on the resulting summary. This is separate evidence of a remaining summary-navigation issue, not a failure of workout recording or all speech functions.

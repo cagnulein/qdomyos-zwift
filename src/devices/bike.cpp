@@ -62,6 +62,8 @@ bool bike::targetPowerReleaseAvailable() {
 }
 
 void bike::changeResistanceFromApp(resistance_t resistance) {
+    const bool appErgActive = m_lastAppCommand == AppCommand::Power && m_lastAppPower > 0 &&
+                              RequestedPower.value() == m_lastAppPower;
     m_lastAppCommand = AppCommand::Resistance;
     m_lastAppResistance = resistance;
     // with auto resistance off changeResistance() only records the request, as before
@@ -70,10 +72,18 @@ void bike::changeResistanceFromApp(resistance_t resistance) {
                  << resistance;
         return;
     }
+    // A slope-based driver can already have queued power for the new grade.
+    const bool slopePowerActive = m_slopeControlEnabled && m_lastSlopeTargetPower == RequestedPower.value();
+    if (autoResistanceEnable && !m_targetPowerOverrideActive && appErgActive && !slopePowerActive) {
+        // Release the outgoing ERG target before applying the app's new load.
+        RequestedPower = 0;
+        requestPower = -1;
+    }
     changeResistance(resistance);
 }
 
 void bike::rememberAppPower(int32_t power) {
+    m_lastSlopeTargetPower = -1;
     m_lastAppCommand = AppCommand::Power;
     m_lastAppPower = power;
 }
@@ -403,7 +413,7 @@ void bike::setGears(double gears) {
     if (settings.value(QZSettings::gears_restore_value, QZSettings::default_gears_restore_value).toBool())
         settings.setValue(QZSettings::gears_current_value, m_gears);
 
-    if (lastRawRequestedResistanceValue != -1) {
+    if (replayResistanceOnGearChange() && lastRawRequestedResistanceValue != -1) {
         changeResistance(lastRawRequestedResistanceValue);
     }
 }
@@ -451,6 +461,7 @@ void bike::clearStats() {
     WattKg.clear(false);
     for(int i=0; i<maxHeartZone(); i++) {
         hrZonesSeconds[i].clear(false);
+        hrZonesSeconds[i].setValue(0);
     }    
 }
 

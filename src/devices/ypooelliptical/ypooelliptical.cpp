@@ -240,12 +240,22 @@ void ypooelliptical::serviceDiscovered(const QBluetoothUuid &gatt) {
 }
 
 void ypooelliptical::characteristicChanged(const QLowEnergyCharacteristic &characteristic, const QByteArray &newvalue) {
+    processCharacteristic(characteristic.uuid(), newvalue);
+}
+
+void ypooelliptical::processCharacteristic(const QBluetoothUuid &uuid, const QByteArray &newvalue) {
     QDateTime now = QDateTime::currentDateTime();
+    double heart = 0; // the heart rate in this notification, set at the end of the function
     QSettings settings;
     QString heartRateBeltName =
         settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name).toString();
     bool disable_hr_frommachinery =
         settings.value(QZSettings::heart_ignore_builtin, QZSettings::default_heart_ignore_builtin).toBool();
+    // With ANT+ heart rate on (Android) Heart comes from ANT+, below, and not from the device
+    bool antHeart = false;
+#ifdef Q_OS_ANDROID
+    antHeart = settings.value(QZSettings::ant_heart, QZSettings::default_ant_heart).toBool();
+#endif
     bool gymstick_gx60_elliptical =
         settings.value(QZSettings::gymstick_gx6_0_elliptical, QZSettings::default_gymstick_gx6_0_elliptical).toBool();
     bool iconsole_elliptical =
@@ -254,9 +264,9 @@ void ypooelliptical::characteristicChanged(const QLowEnergyCharacteristic &chara
     double cadence_gain = settings.value(QZSettings::cadence_gain, QZSettings::default_cadence_gain).toDouble();
     double cadence_offset = settings.value(QZSettings::cadence_offset, QZSettings::default_cadence_offset).toDouble();
 
-    qDebug() << characteristic.uuid() << QStringLiteral("<<") << newvalue.toHex(' ');
+    qDebug() << uuid << QStringLiteral("<<") << newvalue.toHex(' ');
 
-    if (characteristic.uuid() == QBluetoothUuid::HeartRate && newvalue.length() > 1) {
+    if (uuid == QBluetoothUuid::HeartRate && newvalue.length() > 1) {
         heartRate((uint8_t)newvalue[1]);
         emit debug(QStringLiteral("Current Heart: ") + QString::number(Heart.value()));
         return;
@@ -291,7 +301,7 @@ void ypooelliptical::characteristicChanged(const QLowEnergyCharacteristic &chara
 
     flags Flags;
 
-    if (characteristic.uuid() == QBluetoothUuid((quint16)0x2ACE) && !iconsole_elliptical) {
+    if (uuid == QBluetoothUuid((quint16)0x2ACE) && !iconsole_elliptical) {
 
         if(E35 == false && SCH_590E == false && SCH_411_510E == false && KETTLER == false && CARDIOPOWER_EEGO == false && MYELLIPTICAL == false && SKANDIKA == false && DOMYOS == false && FEIER == false && MX_AS == false && TRUE_ELLIPTICAL == false && FTMS == false && SOLE_E25 == false) {
             if (newvalue.length() == 18) {
@@ -577,15 +587,18 @@ void ypooelliptical::characteristicChanged(const QLowEnergyCharacteristic &chara
         else
 #endif
         {
+            // Heart is set at the end of the function
             if (SCH_411_510E && lastPacket.length() > 23) {
-                heartRate((uint8_t)lastPacket.at(23));
-                emit debug(QStringLiteral("Current Heart: ") + QString::number(Heart.value()));
+                // 0xFF means not available, as below
+                if ((uint8_t)lastPacket.at(23) != 0xFF)
+                    heart = (uint8_t)lastPacket.at(23);
+                emit debug(QStringLiteral("Current Heart: ") + QString::number(heart));
             } else if (Flags.heartRate && !disable_hr_frommachinery && ensurePacketBytes(1, "heartRate")) {
                 uint8_t hrValue = (uint8_t)lastPacket.at(index);
                 // 0xFF means heart rate not available/invalid in FTMS
                 if(hrValue != 0xFF) {
-                    heartRate(hrValue);
-                    emit debug(QStringLiteral("Current Heart: ") + QString::number(Heart.value()));
+                    heart = hrValue;
+                    emit debug(QStringLiteral("Current Heart: ") + QString::number(heart));
                 } else {
                     emit debug(QStringLiteral("Heart rate not available from device (0xFF)"));
                     Flags.heartRate = false;
@@ -614,7 +627,7 @@ void ypooelliptical::characteristicChanged(const QLowEnergyCharacteristic &chara
             // todo
         }
  // Handle 2AD2 - Fitness Machine Status characteristic
-    } else if (characteristic.uuid() == QBluetoothUuid((quint16)0x2ad2)) {
+    } else if (uuid == QBluetoothUuid((quint16)0x2ad2)) {
         union flags_2ad2 {
             struct {
                 uint16_t moreData : 1;
@@ -760,9 +773,11 @@ void ypooelliptical::characteristicChanged(const QLowEnergyCharacteristic &chara
         }
 
         // Heart Rate (if heartRate flag)
-        if (Flags2AD2.heartRate && !disable_hr_frommachinery && newvalue.length() > index) {
-            heartRate(((uint8_t)newvalue.at(index)));
-            emit debug(QStringLiteral("Current Heart (2AD2): ") + QString::number(Heart.value()));
+        // Heart is set at the end of the function; 0xFF means not available, as for 0x2ACE
+        if (Flags2AD2.heartRate && !disable_hr_frommachinery && !antHeart && newvalue.length() > index &&
+            (uint8_t)newvalue.at(index) != 0xFF) {
+            heart = (uint8_t)newvalue.at(index);
+            emit debug(QStringLiteral("Current Heart (2AD2): ") + QString::number(heart));
         }
 
         // Metabolic Equivalent
@@ -781,11 +796,6 @@ void ypooelliptical::characteristicChanged(const QLowEnergyCharacteristic &chara
         }
 
         lastRefreshCharacteristicChanged2AD2 = now;
-
-        if (heartRateBeltName.startsWith(QStringLiteral("Disabled")) && (!Flags2AD2.heartRate || Heart.value() == 0 || disable_hr_frommachinery)) {
-            update_hr_from_external();
-        }
-
 
 #ifdef Q_OS_ANDROID
         if (settings.value(QZSettings::ant_heart, QZSettings::default_ant_heart).toBool())
@@ -841,10 +851,11 @@ void ypooelliptical::characteristicChanged(const QLowEnergyCharacteristic &chara
         return;
     }
 
-    if (heartRateBeltName.startsWith(QStringLiteral("Disabled")) &&
-        (!Flags.heartRate || Heart.value() == 0 || Heart.value() == 0xFF || disable_hr_frommachinery)) {
-        update_hr_from_external();
-    }    
+    // The heart rate comes only in some 0x2ACE and 0x2AD2 notifications. heartRate() also writes it to Apple Health
+    // on iOS, in the same case in which updateHeartFromDeviceOrExternal() shows it.
+    if (heart > 0 && !disable_hr_frommachinery && heartRateBeltName.startsWith(QStringLiteral("Disabled")))
+        heartRate((uint8_t)heart);
+    updateHeartFromDeviceOrExternal(heart);
 
     lastRefreshCharacteristicChanged = now;
 
@@ -864,7 +875,8 @@ void ypooelliptical::characteristicChanged(const QLowEnergyCharacteristic &chara
     emit debug(QStringLiteral("Current CrankRevs: ") + QString::number(CrankRevs));
     emit debug(QStringLiteral("Last CrankEventTime: ") + QString::number(LastCrankEventTime));
 
-    if (m_control->error() != QLowEnergyController::NoError) {
+    // m_control is null only when notifications are fed without a controller (regression tests)
+    if (m_control && m_control->error() != QLowEnergyController::NoError) {
         qDebug() << QStringLiteral("QLowEnergyController ERROR!!") << m_control->errorString();
     }
 }
@@ -1130,7 +1142,15 @@ void ypooelliptical::deviceDiscovered(const QBluetoothDeviceInfo &device) {
         } else if(device.name().toUpper().startsWith(QStringLiteral("DOMYOS-EL"))) {
             DOMYOS = true;
             qDebug() << "DOMYOS workaround ON!";
-        } else if(device.name().toUpper().startsWith(QStringLiteral("FEIER-EM-"))) {
+        } else if(device.name().toUpper().startsWith(QStringLiteral("FEIER-EM-")) ||
+                  // FED Fitness app (Feier / YOSUDA) ellipticals: same FTMS control point as FEIER-EM-
+                  device.name().toUpper().startsWith(QStringLiteral("YOSUDA-EM")) ||
+                  device.name().toUpper().startsWith(QStringLiteral("NICEDAY-EM")) ||
+                  device.name().toUpper().startsWith(QStringLiteral("UPGO-EM")) ||
+                  device.name().toUpper().startsWith(QStringLiteral("YSD-EM")) ||
+                  device.name().toUpper().startsWith(QStringLiteral("ND-EM")) ||
+                  device.name().toUpper().startsWith(QStringLiteral("FED_EM")) ||
+                  device.name().toUpper().startsWith(QStringLiteral("FED-TYJ-EV"))) {
             FEIER = true;
             qDebug() << "FEIER workaround ON!";
         } else if(device.name().toUpper().startsWith(QStringLiteral("MX-AS "))) {
@@ -1144,6 +1164,12 @@ void ypooelliptical::deviceDiscovered(const QBluetoothDeviceInfo &device) {
         } else if(device.name().toUpper().startsWith(QStringLiteral("E25"))) {
             SOLE_E25 = true;
             qDebug() << "SOLE_E25 workaround ON!";
+        } else if(device.name().compare(QStringLiteral("SCH_490"), Qt::CaseInsensitive) == 0 ||
+                  device.name().compare(QStringLiteral("SCH_490U"), Qt::CaseInsensitive) == 0 ||
+                  device.name().compare(QStringLiteral("QMSE"), Qt::CaseInsensitive) == 0) {
+            // Schwinn 490 (the same console as the 590E) and Max Trainer SE (the same FTMS cross trainer service)
+            SCH_590E = true;
+            qDebug() << "SCH_590E workaround ON!";
         }
 
         QSettings settings;
