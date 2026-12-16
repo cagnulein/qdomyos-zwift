@@ -9,6 +9,7 @@ public:
     void test_lapButtonBarrierFindsRowBeforeWorkoutEnd();
     void test_lapButtonBarrierIgnoresRowsOutsideCandidateRange();
     void test_heartRateThresholdBarrierBlocksSkippedZeroDurationRow();
+    void test_xmlWorkoutMapRoute();
     void test_gpxInclinationFilterIsDisabledAtZero();
     void test_gpxInclinationFilterSuppressesSmallChanges();
     void test_gpxInclinationFilterAllowsThresholdChanges();
@@ -32,6 +33,10 @@ TEST_F(TrainProgramTestSuite, LapButtonBarrierIgnoresRowsOutsideCandidateRange) 
 
 TEST_F(TrainProgramTestSuite, HeartRateThresholdBarrierBlocksSkippedZeroDurationRow) {
     this->test_heartRateThresholdBarrierBlocksSkippedZeroDurationRow();
+}
+
+TEST_F(TrainProgramTestSuite, XmlWorkoutMapRoute) {
+    this->test_xmlWorkoutMapRoute();
 }
 
 TEST_F(TrainProgramTestSuite, GpxInclinationFilterIsDisabledAtZero) {
