@@ -1,6 +1,7 @@
 #include "trainprogramtestsuite.h"
 #include "trainprogram.h"
 #include <QTemporaryDir>
+#include <QXmlStreamReader>
 
 namespace {
 trainrow timedRow(int seconds) {
@@ -48,6 +49,47 @@ void TrainProgramTestSuite::test_heartRateThresholdBarrierBlocksSkippedZeroDurat
 
     EXPECT_EQ(trainprogram::firstBlockingTransitionRow(rows, 0, 2), 1)
         << "A zero-duration heart-rate threshold row must block the transition to the later timed row.";
+}
+
+void TrainProgramTestSuite::test_xmlWorkoutMapRoute() {
+    QTemporaryDir directory;
+    ASSERT_TRUE(directory.isValid());
+    trainrow first = timedRow(300);
+    first.latitude = 28.4009794;
+    first.longitude = -16.3240967;
+    first.resistance = 2;
+    trainrow second = timedRow(120);
+    second.latitude = 28.4010266;
+    second.longitude = -16.3247887;
+    second.resistance = 6;
+    const trainrow noPosition = timedRow(60);
+    QList<trainrow> rows{first, noPosition, second};
+    const QString file = directory.filePath(QStringLiteral("route.xml"));
+    ASSERT_TRUE(trainprogram::saveXML(file, rows, ROWING));
+    const auto loaded = trainprogram::loadXML(file, ROWING);
+    ASSERT_EQ(loaded.size(), 3);
+    const QByteArray route = trainprogram::routeGpx(loaded);
+    ASSERT_FALSE(route.isEmpty());
+    QXmlStreamReader reader(route);
+    int count = 0;
+    while (!reader.atEnd()) {
+        reader.readNext();
+        if (reader.isStartElement() && reader.name() == QStringLiteral("trkpt")) {
+            EXPECT_NEAR(reader.attributes().value(QStringLiteral("lat")).toDouble(),
+                        count == 0 ? first.latitude : second.latitude, 1e-8);
+            EXPECT_NEAR(reader.attributes().value(QStringLiteral("lon")).toDouble(),
+                        count == 0 ? first.longitude : second.longitude, 1e-8);
+            ++count;
+        }
+    }
+    EXPECT_FALSE(reader.hasError());
+    EXPECT_EQ(count, 2);
+    EXPECT_EQ(loaded.at(0).resistance, 2);
+    EXPECT_EQ(loaded.at(2).resistance, 6);
+    EXPECT_EQ(loaded.at(0).duration, first.duration);
+    EXPECT_EQ(loaded.at(2).duration, second.duration);
+    EXPECT_TRUE(trainprogram::routeGpx({noPosition, first}).isEmpty());
+    EXPECT_TRUE(trainprogram::routeGpx({noPosition}).isEmpty());
 }
 
 void TrainProgramTestSuite::test_gpxInclinationFilterIsDisabledAtZero() {

@@ -102,6 +102,8 @@ class trainprogram : public QObject {
     static QList<trainrow> loadXML(const QString &filename, BLUETOOTH_TYPE device_type);
     static bool saveXML(const QString &filename, const QList<trainrow> &rows, BLUETOOTH_TYPE device_type = UNKNOWN);
     static bool hasTargetPower(const QString &filename);
+    // Build the map display track without changing the workout's timing or targets.
+    static QByteArray routeGpx(const QList<trainrow> &rows);
     static QString deviceTypeToXmlKey(BLUETOOTH_TYPE type);
     static BLUETOOTH_TYPE deviceTypeFromXmlKey(const QString &key);
     static BLUETOOTH_TYPE xmlDeviceType(const QString &filename, BLUETOOTH_TYPE fallback = UNKNOWN);

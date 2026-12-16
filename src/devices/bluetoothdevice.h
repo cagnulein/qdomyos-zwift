@@ -440,6 +440,12 @@ class bluetoothdevice : public QObject {
      * @param filename The file path.
      */
     void setGPXFile(QString filename);
+    // In-memory display track for georeferenced XML workouts (not a GPX workout import).
+    void setGPXData(const QByteArray &data) {
+        gpxFileName.clear();
+        gpxBase64 = data.isEmpty() ? QString() :
+                    QStringLiteral("data:@file/xml;base64,") + QString::fromLatin1(data.toBase64());
+    }
 
     /**
      * @brief currentGPXBase64 Returns the Base64 encode for the current GPX used.
