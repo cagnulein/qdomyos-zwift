@@ -125,5 +125,35 @@ class IOSReleaseRequirementsTests(unittest.TestCase):
         self.assertIn('qt-5.15.2-xcode27-uiscene.tar.xz', setup)
 
 
+    def test_native_workout_session_is_opt_in_and_version_gated(self) -> None:
+        self.assertIn("default_ios_native_workout_session = false;", self.read("src/qzsettings.h"))
+        self.assertIn('QStringLiteral("ios_native_workout_session")', self.read("src/qzsettings.cpp"))
+        self.assertIn("property bool ios_native_workout_session: false", self.read("src/settings.qml"))
+        self.assertIn("setExperimentalLiveWorkoutEnabled:settings.value(", self.read("src/ios/lockscreen.mm"))
+        swift = self.read("src/ios/WorkoutTracking.swift")
+        self.assertIn("@objc var experimentalLiveWorkoutEnabled = false", swift)
+        start = swift.split("@objc func startWorkOut(deviceType: UInt16) {", 1)[1].split("@objc func stopWorkOut()", 1)[0]
+        self.assertIn("if #available(iOS 26.0, *), experimentalLiveWorkoutEnabled,", start)
+        self.assertIn("WorkoutTracking.sport == 2, startNativeCyclingWorkout()", start)
+        self.assertLess(start.index("startNativeCyclingWorkout()"), start.index("startHeartRateStreamingQuery()"))
+        self.assertIn("WorkoutTracking.workoutBuilder.beginCollection", start)
+
+    def test_native_workout_hr_source_and_lifecycle_guards(self) -> None:
+        # Source-level safety guards; the actual HealthKit callbacks require an iPhone.
+        swift = self.read("src/ios/WorkoutTracking.swift")
+        self.assertIn("for type in source.typesToCollect where type != heartRateType", swift)
+        self.assertIn("source.disableCollection(for: type)", swift)
+        self.assertIn("liveBuilder.dataSource?.disableCollection(for: heartRateType)", swift)
+        self.assertIn("!WorkoutTracking.isUsingBluetoothHR,", swift)
+        self.assertIn("WorkoutTracking.workoutBuilder === workoutBuilder", swift)
+        self.assertIn("sampleDate <= last", swift)
+        self.assertIn("if toState == .stopped", swift)
+        self.assertIn("!nativeWorkoutStopping && !nativeWorkoutFinishing", swift)
+        self.assertIn("!nativeWorkoutFinishing else { return }", swift)
+        finish = swift.split("private func finishNativeCyclingWorkout", 1)[1].split("func workoutSession(", 1)[0]
+        self.assertLess(finish.index("builder.endCollection"), finish.index("builder.finishWorkout"))
+        self.assertLess(finish.index("builder.finishWorkout"), finish.index("session.end()"))
+
+
 if __name__ == "__main__":
     unittest.main()
