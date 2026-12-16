@@ -2998,10 +2998,28 @@ ApplicationWindow {
         }
     }
 
-    // Wrapper Item to prevent ApplicationWindow from capturing all VoiceOver focus
+    // Wrapper Item to prevent ApplicationWindow from capturing all VoiceOver focus: ignored, except
+    // on Android (below)
     Item {
         anchors.fill: parent
-        Accessible.ignored: true
+        // Below the toolbar, which hangs over the pages (headerToolbar); a spread chart takes
+        // its room too
+        anchors.topMargin: headerToolbar.folded ? 0 : headerToolbar.contentHeight
+        // Android: a TalkBack touch on the toolbar reached the row of a page scrolled up under it.
+        // TalkBack finds the item under a finger from the last declared to the first (Qt 5.15,
+        // QAccessibleQuickWindow::childAt; see below), so the pages, declared after the toolbar,
+        // come first, and an accessible item that does not clip passes the touch on to its
+        // children outside its rect (QAccessibleQuickItem::childAt). This item clips, so touches
+        // above it go to the toolbar, and it is accessible for that, without a name or actions.
+        // It reaches the bottom of the window, so the pages still scroll under the bottom system
+        // bar. Not on the home page: its tiles reach up under the toolbar there and slide it away,
+        // so there a touch on the toolbar shown again over the scrolled tiles still reaches a tile.
+        // On the other pages the toolbar is always fully shown (barHidden). iOS finds the item
+        // under a finger by itself (UIKit), so the wrapper stays ignored there; on the desktop
+        // too, not checked with a screen reader there
+        clip: stackView.depth > 1
+        Accessible.role: Accessible.Pane
+        Accessible.ignored: Qt.platform.os !== "android"
         opacity: window.rootReady ? 1 : 0
 
         StackView {
@@ -3016,9 +3034,6 @@ ApplicationWindow {
                 }
             }
             anchors.fill: parent
-            // Below the toolbar, which hangs over the pages (headerToolbar); a spread chart takes
-            // its room too
-            anchors.topMargin: headerToolbar.folded ? 0 : headerToolbar.contentHeight
             // Clear of the bottom system bar in any orientation: held sideways with gesture
             // navigation the bar stays at the bottom (with buttons it moves to the side, and the
             // bottom inset is 0 then)
