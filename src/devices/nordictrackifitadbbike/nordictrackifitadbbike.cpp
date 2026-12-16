@@ -1,6 +1,7 @@
 #include "nordictrackifitadbbike.h"
 #include "s22icontrol.h"
 #include "fitproergcontrol.h"
+#include "s22i2117powercurve.h"
 #include "virtualdevices/virtualbike.h"
 #ifdef Q_OS_ANDROID
 #include "keepawakehelper.h"
@@ -945,6 +946,18 @@ resistance_t nordictrackifitadbbike::resistanceFromPowerRequest(uint16_t power) 
                 "org/cagnulen/qdomyoszwift/FitProDeviceService", "usesS22iSoftwareErg", "()Z");
             if (s10i) _ergTable.useStorageKey(QStringLiteral("fitproS10iGearErgDataPoints"));
             if (s22i) prepareS22iSoftwareErgCalibration();
+            // Prefer the measured flat curve only on the exact controller model.
+            // Until calibration is complete, preserve the existing learned fallback.
+            if (s22i && getGrpcIncline() == 0.0 &&
+                QAndroidJniObject::callStaticMethod<jboolean>(
+                    "org/cagnulen/qdomyoszwift/FitProDeviceService", "usesS22i2117PowerCurve", "()Z")) {
+                const int gear = S22i2117PowerCurve::resistance(
+                    qRound(Cadence.value()), power, softwareLimit, qRound(getGrpcResistance()));
+                if (gear > 0) {
+                    qDebug() << "FitPro S22i 2117: static ERG resistance" << gear << "target watts" << power;
+                    return static_cast<resistance_t>(gear);
+                }
+            }
             // Samples are collected by update(), with RUNNING readback required on S22i.
             const int learned = FitProErgControl::learnedResistance(
                 _ergTable.getConsolidatedData(), qRound(Cadence.value()), power, softwareLimit);
