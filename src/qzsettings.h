@@ -804,6 +804,8 @@ class QZSettings {
     static constexpr bool default_proform_treadmill_995i = false;
     static const QString nordictrack_series_7;
     static constexpr bool default_nordictrack_series_7 = false;
+    static const QString nordictrack_tseries8_treadmill;
+    static constexpr bool default_nordictrack_tseries8_treadmill = false;
     static const QString nordictrack_se7i;
     static constexpr bool default_nordictrack_se7i = false;
     static const QString proform_treadmill_sport_3_0;
@@ -1725,6 +1727,66 @@ class QZSettings {
     static const QString tile_preset_speed_5_label;
     static const QString default_tile_preset_speed_5_label;
 
+    static const QString tile_preset_speed_6_enabled;
+    static constexpr bool default_tile_preset_speed_6_enabled = false;
+
+    static const QString tile_preset_speed_6_order;
+    static constexpr int default_tile_preset_speed_6_order = 80;
+
+    static const QString tile_preset_speed_6_value;
+    static constexpr double default_tile_preset_speed_6_value = 13;
+
+    static const QString tile_preset_speed_6_label;
+    static const QString default_tile_preset_speed_6_label;
+
+    static const QString tile_preset_speed_7_enabled;
+    static constexpr bool default_tile_preset_speed_7_enabled = false;
+
+    static const QString tile_preset_speed_7_order;
+    static constexpr int default_tile_preset_speed_7_order = 81;
+
+    static const QString tile_preset_speed_7_value;
+    static constexpr double default_tile_preset_speed_7_value = 14;
+
+    static const QString tile_preset_speed_7_label;
+    static const QString default_tile_preset_speed_7_label;
+
+    static const QString tile_preset_speed_8_enabled;
+    static constexpr bool default_tile_preset_speed_8_enabled = false;
+
+    static const QString tile_preset_speed_8_order;
+    static constexpr int default_tile_preset_speed_8_order = 82;
+
+    static const QString tile_preset_speed_8_value;
+    static constexpr double default_tile_preset_speed_8_value = 15;
+
+    static const QString tile_preset_speed_8_label;
+    static const QString default_tile_preset_speed_8_label;
+
+    static const QString tile_preset_speed_9_enabled;
+    static constexpr bool default_tile_preset_speed_9_enabled = false;
+
+    static const QString tile_preset_speed_9_order;
+    static constexpr int default_tile_preset_speed_9_order = 83;
+
+    static const QString tile_preset_speed_9_value;
+    static constexpr double default_tile_preset_speed_9_value = 16;
+
+    static const QString tile_preset_speed_9_label;
+    static const QString default_tile_preset_speed_9_label;
+
+    static const QString tile_preset_speed_10_enabled;
+    static constexpr bool default_tile_preset_speed_10_enabled = false;
+
+    static const QString tile_preset_speed_10_order;
+    static constexpr int default_tile_preset_speed_10_order = 84;
+
+    static const QString tile_preset_speed_10_value;
+    static constexpr double default_tile_preset_speed_10_value = 17;
+
+    static const QString tile_preset_speed_10_label;
+    static const QString default_tile_preset_speed_10_label;
+
     static const QString tile_preset_inclination_1_enabled;
     static constexpr bool default_tile_preset_inclination_1_enabled = false;
 
@@ -1814,6 +1876,21 @@ class QZSettings {
 
     static const QString tile_preset_speed_5_color;
     static const QString default_tile_preset_speed_5_color;
+
+    static const QString tile_preset_speed_6_color;
+    static const QString default_tile_preset_speed_6_color;
+
+    static const QString tile_preset_speed_7_color;
+    static const QString default_tile_preset_speed_7_color;
+
+    static const QString tile_preset_speed_8_color;
+    static const QString default_tile_preset_speed_8_color;
+
+    static const QString tile_preset_speed_9_color;
+    static const QString default_tile_preset_speed_9_color;
+
+    static const QString tile_preset_speed_10_color;
+    static const QString default_tile_preset_speed_10_color;
 
     static const QString tile_preset_inclination_1_color;
     static const QString default_tile_preset_inclination_1_color;
@@ -3168,6 +3245,9 @@ class QZSettings {
     static const QString nordictrack_gx_le;
     static constexpr bool default_nordictrack_gx_le = false;
 
+    static const QString nordictrack_vx450;
+    static constexpr bool default_nordictrack_vx450 = false;
+
     static const QString nordictrack_vr21;
     static constexpr bool default_nordictrack_vr21 = false;
 
@@ -3372,6 +3452,17 @@ class QZSettings {
     static const QString default_shortcut_preset_speed_4;
     static const QString shortcut_preset_speed_5;
     static const QString default_shortcut_preset_speed_5;
+
+    static const QString shortcut_preset_speed_6;
+    static const QString default_shortcut_preset_speed_6;
+    static const QString shortcut_preset_speed_7;
+    static const QString default_shortcut_preset_speed_7;
+    static const QString shortcut_preset_speed_8;
+    static const QString default_shortcut_preset_speed_8;
+    static const QString shortcut_preset_speed_9;
+    static const QString default_shortcut_preset_speed_9;
+    static const QString shortcut_preset_speed_10;
+    static const QString default_shortcut_preset_speed_10;
 
     static const QString shortcut_preset_inclination_1;
     static const QString default_shortcut_preset_inclination_1;
@@ -3598,6 +3689,9 @@ class QZSettings {
     // zones and the FIT file stay on the raw values
     static const QString chart_smooth_lines;
     static constexpr int default_chart_smooth_lines = 0;
+
+    static const QString bike_calories_model;
+    static constexpr bool default_bike_calories_model = false;
 
     // Position of the charts added after the first seven in the workout history (see history_chart_power_order)
     static const QString history_chart_heart_distribution_order;

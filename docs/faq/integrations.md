@@ -496,3 +496,9 @@ Yes. QZ on Android can relay treadmill speed and distance to a COROS PACE 4 as a
 **Reconnection limitation:** Android can advertise a different private Bluetooth address after QZ is restarted. In the confirmed setup, the saved foot pod would no longer connect after restarting QZ. Remove the obsolete virtual foot pod and add the newly advertised one. QZ cannot force a fixed advertising address through the normal Android app APIs. The PACE 4 does not support ANT+, so ANT+ broadcasting is not an alternative for this model.
 
 The confirmation covers live speed and recorded distance, not external heart-rate forwarding or automatic reconnection. No special diagnostic APK was required for the speed/distance setup.
+
+## QZ Garmin Companion shows cadence but no power from my gym bike. How should I pair the sensors on the watch?
+
+On a compatible Garmin watch, open **Settings > Sensors & Accessories** and verify that both the bike's power and cadence sensors are connected while pedaling. In a gym with identical bikes, make sure the sensors belong to the bike you are using. Then open and start **QZ Companion** on the watch itself. There is no need to start a separate Spin activity or pair the sensors a second time inside Companion.
+
+A Technogym gym-bike user with a Fenix 7S confirmed that both power and cadence appeared on the watch's QZ Companion screen after this sequence. This confirms the watch-side sensor input only. For the separate watch-to-QZ workflow, enable **Garmin Companion** and **Ant+ Bike Over Garmin Watch** in QZ on the phone and restart it. Verify the phone's live metrics before pairing another training app. The phone relay and Zwift connection were not yet confirmed in that case; resistance on a manually controlled gym bike remains manual.

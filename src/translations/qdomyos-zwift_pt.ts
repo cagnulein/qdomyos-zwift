@@ -9613,6 +9613,14 @@ Padrão: A = -0.96, B = 1.33</translation>
         <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
         <translation>Protocolo BLE experimental. Reinicie o QZ. Durante o primeiro teste, coloque-se ao lado da passadeira, prenda a chave de segurança e utilize o botão físico STOP se a comunicação falhar.</translation>
     </message>
+    <message>
+        <source>Bike Calories from Cycling Model</source>
+        <translation>Calorias da bicicleta segundo o modelo de ciclismo</translation>
+    </message>
+    <message>
+        <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
+        <translation>Utilize o modelo de ciclismo ACSM para estimar calorias a partir da potência e do peso corporal. Desative para utilizar a fórmula anterior. As calorias comunicadas pela bicicleta e as calculadas pela frequência cardíaca, quando ativadas, continuam a ter prioridade.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
