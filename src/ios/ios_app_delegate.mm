@@ -15,7 +15,6 @@
 #include <QPointer>
 #include <QQuickItem>
 #include <QVector>
-#include <QtMath>
 
 // Qt defines QIOSApplicationDelegate internally as a UIResponder-backed
 // UIApplicationDelegate.  Keep the local declaration aligned with that shape
@@ -366,19 +365,18 @@ static qreal qzCoveredTop(QQuickItem *flickable, QQuickItem *content) {
 // scroll views make VoiceOver say after the gesture. A page is the whole view, as in UIKit, not a turn of qzTurnPage: a
 // turn is shorter under a section header, which shows only inside an open section, and N would change from turn to
 // turn. Content past a whole number of pages by less than 1 px is no page of its own, as qzTurnPage does not turn for
-// it; the last page is the end of the content, however short
+// it (homeform::voiceOverPage, tested in tst/ToolTests/voiceoverpagetests.cpp)
 static NSString *qzPageStatus(QQuickItem *flickable, bool vertical) {
     const qreal view = vertical ? flickable->height() : flickable->width();
     const qreal origin = flickable->property(vertical ? "originY" : "originX").toReal();
     const qreal size = flickable->property(vertical ? "contentHeight" : "contentWidth").toReal();
     const qreal first = origin - flickable->property(vertical ? "topMargin" : "leftMargin").toReal();
-    const qreal last = qMax(first, origin + size + flickable->property(vertical ? "bottomMargin" : "rightMargin").toReal() - view);
+    const qreal last = origin + size + flickable->property(vertical ? "bottomMargin" : "rightMargin").toReal() - view;
     const qreal now = flickable->property(vertical ? "contentY" : "contentX").toReal();
-    if (view <= 0)
+    const QPair<int, int> page = homeform::voiceOverPage(first, last, view, now);
+    if (page.second == 0)
         return nil;
-    const int pages = last - first >= 1 ? qFloor((last - first - 1) / view) + 2 : 1;
-    const int page = pages == 1 || now > last - 1 ? pages : qBound(1, qFloor((now - first) / view + 0.5) + 1, pages - 1);
-    return homeform::voiceOverPageText(page, pages).toNSString();
+    return homeform::voiceOverPageText(page.first, page.second).toNSString();
 }
 
 // The first element of the turned page: of the elements of the content of the Flickable whose top is on the page and

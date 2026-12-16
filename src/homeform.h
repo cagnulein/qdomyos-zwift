@@ -857,6 +857,11 @@ class homeform : public QObject {
     // What VoiceOver says after a three-finger scroll: "Page 2 of 4" (ios_app_delegate.mm). Here and not
     // in the .mm: lupdate of Qt 5 reads SOURCES and HEADERS of the project, not OBJECTIVE_SOURCES
     static QString voiceOverPageText(int page, int pages);
+    // The page for that text along one axis of a Flickable: first and last - its least and greatest contentY (or
+    // contentX), view - its height (or width), now - the position. A page is the whole view, as in UIKit; content past
+    // a whole number of pages by less than 1 px is no page of its own, and the last page is the end of the content,
+    // however short. Returns {page, pages}, {0, 0} for an empty view
+    static QPair<int, int> voiceOverPage(qreal first, qreal last, qreal view, qreal now);
 
     // Contextual support: check the actual link state, not merely whether an object exists.
     Q_INVOKABLE bool supportDeviceConnected() const;
