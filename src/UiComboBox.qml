@@ -66,7 +66,8 @@ T.ComboBox {
     // items are measured whenever they or the font change, not only when the list opens; a layout
     // still keeps the box inside its column
     property bool fitWidestItem: false
-    // (a new font - in itemMetrics below: a handler here would run before its font binding updates)
+    // (a new font - in itemMetrics below: TextMetrics updates its metrics before fontChanged, so the
+    // items are measured with the new font)
     onCountChanged: if (fitWidestItem) measureItems()
     onModelChanged: if (fitWidestItem) measureItems()
     onItemLabelsChanged: if (fitWidestItem) measureItems()
