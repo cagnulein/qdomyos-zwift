@@ -920,7 +920,8 @@ HomeForm {
                 }
                 Accessible.role: Accessible.Button
                 Accessible.name: plus ? qsTr("Larger tiles") : qsTr("Smaller tiles")
-                Accessible.focusable: true
+                Accessible.focusable: !drawer.opened
+                Accessible.ignored: drawer.opened
                 Accessible.onPressAction: editAction()
             }
         }
@@ -937,6 +938,7 @@ HomeForm {
             font.weight: Font.Medium
             Accessible.role: Accessible.StaticText
             Accessible.name: qsTr("Tile size") + ": " + text
+            Accessible.ignored: drawer.opened
             TextMetrics {
                 id: editSizeValueMetrics
                 font: editSizeValue.font
@@ -991,6 +993,7 @@ HomeForm {
             font.weight: Font.Medium
             Accessible.role: Accessible.Heading
             Accessible.name: text
+            Accessible.ignored: drawer.opened
         }
         Text {
             id: editAddHint
@@ -1135,7 +1138,8 @@ HomeForm {
                         }
                         Accessible.role: Accessible.Button
                         Accessible.name: qsTr("Add tile: %1").arg(tileEditName(hiddenTile.tile))
-                        Accessible.focusable: true
+                        Accessible.focusable: !drawer.opened
+                        Accessible.ignored: drawer.opened
                         Accessible.onPressAction: editAction()
                     }
                     // The "i" with the label of the tile in the settings, not dimmed, where the tiles
@@ -1185,8 +1189,8 @@ HomeForm {
                         Accessible.role: Accessible.Button
                         // the description in the name: TalkBack reads Accessible.description only with no name
                         Accessible.name: !info ? "" : info.description !== "" ? info.label + ". " + info.description : info.label
-                        Accessible.focusable: true
-                        Accessible.ignored: !visible
+                        Accessible.focusable: !drawer.opened
+                        Accessible.ignored: !visible || drawer.opened
                         Accessible.onPressAction: tileInfoAccessAction(hiddenInfo, hiddenTile.tile, info)
                     }
                 }
@@ -1254,6 +1258,7 @@ HomeForm {
                 // screen, its texts nowhere in the tree)
                 Accessible.role: Accessible.StaticText
                 Accessible.name: text
+                Accessible.ignored: drawer.opened
             }
             Text {
                 id: tileInfoText
@@ -1265,6 +1270,7 @@ HomeForm {
                 wrapMode: Text.Wrap
                 Accessible.role: Accessible.StaticText
                 Accessible.name: text
+                Accessible.ignored: drawer.opened
             }
         }
     }
@@ -1984,8 +1990,8 @@ HomeForm {
                     Accessible.role: Accessible.Button
                     // the description in the name: TalkBack reads Accessible.description only with no name
                     Accessible.name: !info ? "" : info.description !== "" ? info.label + ". " + info.description : info.label
-                    Accessible.focusable: true
-                    Accessible.ignored: !visible
+                    Accessible.focusable: !drawer.opened
+                    Accessible.ignored: !visible || drawer.opened
                     Accessible.onPressAction: tileInfoAccessAction(modernInfo, modelData, info)
                 }
 
@@ -2021,8 +2027,8 @@ HomeForm {
                     }
                     Accessible.role: Accessible.Button
                     Accessible.name: qsTr("Remove tile: %1").arg(tileEditName(modelData))
-                    Accessible.focusable: true
-                    Accessible.ignored: !visible
+                    Accessible.focusable: !drawer.opened
+                    Accessible.ignored: !visible || drawer.opened
                     Accessible.onPressAction: editAction()
                 }
             }
