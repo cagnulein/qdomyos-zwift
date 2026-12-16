@@ -201,3 +201,16 @@ TEST(IConsoleTypeHint, TrinfitSpinS500iCapturedMetrics) {
     EXPECT_FALSE(trxappgateusbbike::decodeTrinfitS500i(QByteArray::fromHex("f0b000c868"), cadence, heart));
     EXPECT_FALSE(trxappgateusbbike::decodeTrinfitS500i(QByteArray(), cadence, heart));
 }
+
+TEST(IConsoleTypeHint, TrinfitEstimatedPowerWithAndWithoutHeartRate) {
+    using Driver = trxappgateusbbike;
+    EXPECT_EQ(Driver::estimateTrinfitPower(80, 150, 150, 200, 170, 230), 200);
+    EXPECT_EQ(Driver::estimateTrinfitPower(80, 160, 150, 200, 170, 230), 215);
+    EXPECT_EQ(Driver::estimateTrinfitPower(80, 0, 150, 200, 170, 230), 96);
+    EXPECT_EQ(Driver::estimateTrinfitPower(60, 0, 150, 200, 170, 230), 72);
+    EXPECT_EQ(Driver::estimateTrinfitPower(0, 160, 150, 200, 170, 230), 0);
+    EXPECT_EQ(Driver::estimateTrinfitPower(0, 0, 150, 200, 170, 230), 0);
+    EXPECT_EQ(Driver::estimateTrinfitPower(80, 160, 150, 200, 150, 230), 96);
+    EXPECT_EQ(Driver::estimateTrinfitPower(80, 90, 150, 100, 170, 200), 50);
+    EXPECT_EQ(Driver::estimateTrinfitPower(80, 200, 150, 100, 151, 2000), 2000);
+}

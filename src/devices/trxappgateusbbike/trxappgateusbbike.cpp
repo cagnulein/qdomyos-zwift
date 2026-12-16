@@ -14,6 +14,7 @@
 #include <QSettings>
 #include <QThread>
 #include <chrono>
+#include <cmath>
 
 using namespace std::chrono_literals;
 
@@ -247,6 +248,22 @@ bool trxappgateusbbike::decodeTrinfitS500i(const QByteArray &packet, quint8 &cad
     return true;
 }
 
+uint16_t trxappgateusbbike::estimateTrinfitPower(double cadence, double heart, double hr1, double power1,
+                                                   double hr2, double power2) {
+    if (!std::isfinite(cadence) || cadence <= 0.0)
+        return 0;
+
+    // Same two-point model and cadence fallback as bike::wattFromHR, without depending on speed.
+    // Reject invalid calibration and bound extrapolation before conversion to an unsigned value.
+    if (std::isfinite(heart) && heart > 0.0 && std::isfinite(hr1) && std::isfinite(hr2) &&
+        std::isfinite(power1) && std::isfinite(power2) && hr1 != hr2) {
+        const double estimate = power1 + (heart - hr1) * (power2 - power1) / (hr2 - hr1);
+        if (std::isfinite(estimate))
+            return static_cast<uint16_t>(qBound(50.0, estimate, 2000.0));
+    }
+    return static_cast<uint16_t>(qMin(cadence * 1.2, 2000.0));
+}
+
 void trxappgateusbbike::characteristicChanged(const QLowEnergyCharacteristic &characteristic,
                                               const QByteArray &newValue) {
     double heart = 0;
@@ -281,8 +298,8 @@ void trxappgateusbbike::characteristicChanged(const QLowEnergyCharacteristic &ch
     }
 
     double cadence = bike_type == TRINFIT_S500I
-        ? qMax(0.0, trinfitCadence * settings.value(QZSettings::cadence_gain, QZSettings::default_cadence_gain).toDouble() +
-                    settings.value(QZSettings::cadence_offset, QZSettings::default_cadence_offset).toDouble())
+        ? (trinfitCadence == 0 ? 0.0 : qMax(0.0, trinfitCadence * settings.value(QZSettings::cadence_gain, QZSettings::default_cadence_gain).toDouble() +
+                    settings.value(QZSettings::cadence_offset, QZSettings::default_cadence_offset).toDouble()))
         : GetCadenceFromPacket(newValue);
     double speed = 0.0;
     double resistance = 0.0;
@@ -292,6 +309,7 @@ void trxappgateusbbike::characteristicChanged(const QLowEnergyCharacteristic &ch
         // MyHomeFit video: 38 RPM = 14.2 km/h, 67 RPM = 25.0 km/h.
         speed = cadence * 0.37407407407407407407407407407407;
         // No measured resistance, watts or calories are present in the capture.
+        // Estimate power after updating HR and cadence below.
     } else if (bike_type == FYTTER_RI08) {
         speed = cadence * 0.37407407407407407407407407407407;
         watt = GetWattFromPacketFytter(newValue);
@@ -362,6 +380,8 @@ void trxappgateusbbike::characteristicChanged(const QLowEnergyCharacteristic &ch
             }
             if (heart == 0.0 ||
                 settings.value(QZSettings::heart_ignore_builtin, QZSettings::default_heart_ignore_builtin).toBool()) {
+                if (bike_type == TRINFIT_S500I)
+                    Heart = 0; // A missing built-in HR must not keep an old value alive.
                 update_hr_from_external();
             } else {
                 Heart = heart;
@@ -385,6 +405,35 @@ void trxappgateusbbike::characteristicChanged(const QLowEnergyCharacteristic &ch
         qDebug() << QStringLiteral("QLowEnergyController ERROR!!") << m_control->errorString();
     }
 
+    if (bike_type == TRINFIT_S500I) {
+        // Publish this packet's cadence and power before the power-based speed simulation.
+        if (settings.value(QZSettings::cadence_sensor_name, QZSettings::default_cadence_sensor_name)
+                .toString().startsWith(QStringLiteral("Disabled")))
+            Cadence = cadence;
+
+        if (settings.value(QZSettings::power_sensor_name, QZSettings::default_power_sensor_name)
+                .toString().startsWith(QStringLiteral("Disabled"))) {
+            // A selected external HR sensor may stop updating without sending a zero value.
+            const qint64 heartAge = Heart.lastChanged().msecsTo(QDateTime::currentDateTimeUtc());
+            const double recentHeart = heartAge >= 0 && heartAge <= 5000 ? Heart.value() : 0.0;
+            watt = estimateTrinfitPower(Cadence.value(), recentHeart,
+                settings.value(QZSettings::power_hr_hr1, QZSettings::default_power_hr_hr1).toDouble(),
+                settings.value(QZSettings::power_hr_pwr1, QZSettings::default_power_hr_pwr1).toDouble(),
+                settings.value(QZSettings::power_hr_hr2, QZSettings::default_power_hr_hr2).toDouble(),
+                settings.value(QZSettings::power_hr_pwr2, QZSettings::default_power_hr_pwr2).toDouble());
+            m_watt = watt;
+        } else {
+            watt = watts(); // Preserve real power from a selected external sensor.
+        }
+
+        const qint64 deltaMs = firstCharChanged ? 0 : lastTimeCharChanged.msecsTo(now);
+        if (watts() > 0 && deltaMs > 0 && deltaMs <= 5000) {
+            KCal += ((0.048 * watts() + 1.19) *
+                     settings.value(QZSettings::weight, QZSettings::default_weight).toDouble() * 3.5 / 200.0) *
+                    (deltaMs / 60000.0);
+        }
+    }
+
     if (!settings.value(QZSettings::speed_power_based, QZSettings::default_speed_power_based).toBool()) {
         Speed = speed;
     } else {
@@ -398,14 +447,16 @@ void trxappgateusbbike::characteristicChanged(const QLowEnergyCharacteristic &ch
     if (settings.value(QZSettings::cadence_sensor_name, QZSettings::default_cadence_sensor_name)
             .toString()
             .startsWith(QStringLiteral("Disabled"))) {
-        Cadence = cadence;
+        if (bike_type != TRINFIT_S500I)
+            Cadence = cadence;
         if (Cadence.value() > 0) {
             CrankRevs++;
             LastCrankEventTime += (uint16_t)(1024.0 / (((double)(Cadence.value())) / 60.0));
         }
     }
 
-    if (settings.value(QZSettings::power_sensor_name, QZSettings::default_power_sensor_name)
+    if (bike_type != TRINFIT_S500I &&
+        settings.value(QZSettings::power_sensor_name, QZSettings::default_power_sensor_name)
             .toString()
             .startsWith(QStringLiteral("Disabled")))
         m_watt = watt;

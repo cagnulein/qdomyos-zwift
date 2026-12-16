@@ -41,6 +41,8 @@ class trxappgateusbbike : public bike {
     resistance_t maxResistance() override { return 32; }
     resistance_t resistanceFromPowerRequest(uint16_t power) override;
     static bool decodeTrinfitS500i(const QByteArray &packet, quint8 &cadence, quint8 &heart);
+    static uint16_t estimateTrinfitPower(double cadence, double heart, double hr1, double power1,
+                                         double hr2, double power2);
 
   private:
     double GetSpeedFromPacket(const QByteArray &packet);
