@@ -314,7 +314,8 @@ void eslinkertreadmill::characteristicChanged(const QLowEnergyCharacteristic &ch
                    (uint8_t)newValue.at(2) == 0x01 && (uint8_t)newValue.at(3) == 0xff && (uint8_t)newValue.at(4) == 0x5f) { // handshake request
             qDebug() << "handshake";
 
-            QByteArray initData5 = handshakeReply(QRandomGenerator::global()->bounded(256));
+            // 0..254 as in the app: 0xff would echo the treadmill's own request a9 08 01 ff 5f
+            QByteArray initData5 = handshakeReply(QRandomGenerator::global()->bounded(255));
 
             writeCharacteristic((uint8_t *)initData5.data(), initData5.length(), QStringLiteral("init"), false, true);
 
