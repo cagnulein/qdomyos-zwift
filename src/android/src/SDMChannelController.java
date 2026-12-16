@@ -26,6 +26,8 @@ import com.dsi.ant.message.ChannelId;
 import com.dsi.ant.message.ChannelType;
 import com.dsi.ant.message.EventCode;
 import com.dsi.ant.message.fromant.ChannelEventMessage;
+import com.dsi.ant.message.fromant.AcknowledgedDataMessage;
+import com.dsi.ant.message.fromant.BroadcastDataMessage;
 import com.dsi.ant.message.fromant.MessageFromAntType;
 import com.dsi.ant.message.ipc.AntMessageParcel;
 
@@ -56,11 +58,18 @@ public class SDMChannelController {
     private ChannelEventCallback mChannelEventCallback = new ChannelEventCallback();
 
     private boolean mIsOpen;
-    double speed = 0.0;
+    volatile double speed = 0.0;
+    private final boolean speedOnly;
     int cadence = 0;
     byte stride_count = 0;
 
     public SDMChannelController(AntChannel antChannel) {
+        this(antChannel, false);
+    }
+
+    public SDMChannelController(AntChannel antChannel, boolean speedOnly) {
+        this.speedOnly = speedOnly;
+        QLog.d(TAG, "Experimental SDM speed-only mode: " + speedOnly);
         mAntChannel = antChannel;
         openChannel();
     }
@@ -182,6 +191,51 @@ public class SDMChannelController {
         int rev;
         double wheel = 0.1;
         Timer carousalTimer = null;
+        private int speedOnlyTxCount = 0;
+        private int capabilitiesPending = 0;
+        private long speedOnlyLastTime = -1;
+        private double speedOnlyDistanceMeters = 0;
+
+        // Page 22 byte 1: speed (0x04) and distance (0x02) valid; cadence,
+        // stride-derived timestamp, update latency and calories not advertised.
+        private byte[] speedOnlyCapabilities() {
+            return new byte[] {0x16, 0x06, (byte) 0xFF, (byte) 0xFF,
+                (byte) 0xFF, (byte) 0xFF, (byte) 0xFF, (byte) 0xFF};
+        }
+
+        private void handleSpeedOnlyRequest(byte[] payload) {
+            // Common page 70: request data page 22. Reply on the broadcast channel.
+            if (speedOnly && payload != null && payload.length == 8 &&
+                    (payload[0] & 0xFF) == 70 && (payload[6] & 0xFF) == 22 &&
+                    (payload[7] & 0xFF) == 1) {
+                capabilitiesPending = Math.max(1, Math.min(127, payload[5] & 0x7F));
+                QLog.d(TAG, "SDM speed-only capabilities requested");
+            }
+        }
+
+        private byte[] nextSpeedOnlyPayload(long now) {
+            double metersPerSecond = speed / 3.6;
+            if (Double.isNaN(metersPerSecond) || metersPerSecond < 0) metersPerSecond = 0;
+            metersPerSecond = Math.min(metersPerSecond, 4095.0 / 256.0);
+            if (speedOnlyLastTime >= 0 && now >= speedOnlyLastTime) {
+                // Do not integrate across a long radio/service interruption.
+                long delta = now - speedOnlyLastTime;
+                if (delta <= 2000) speedOnlyDistanceMeters += metersPerSecond * delta / 1000.0;
+            }
+            speedOnlyLastTime = now;
+            // Send capabilities at startup, periodically and when requested.
+            int tx = speedOnlyTxCount++;
+            if (capabilitiesPending > 0) {
+                capabilitiesPending--;
+                return speedOnlyCapabilities();
+            }
+            if ((tx & 15) == 1) return speedOnlyCapabilities();
+            int speedUnits = (int) Math.round(metersPerSecond * 256.0);
+            int distanceUnits = (int) (speedOnlyDistanceMeters * 16.0 % 4096.0);
+            return new byte[] {1, 0, 0, (byte) (distanceUnits >> 4),
+                (byte) (((distanceUnits & 0xF) << 4) | (speedUnits >> 8)),
+                (byte) speedUnits, 0, 0};
+        }
 
         @Override
         public void onChannelDeath() {
@@ -194,7 +248,7 @@ public class SDMChannelController {
             QLog.d(TAG, "Rx: " + antParcel);
             QLog.d(TAG, "Message Type: " + messageType);
 
-            if(carousalTimer == null) {
+            if(!speedOnly && carousalTimer == null) {
                carousalTimer = new Timer(); // At this line a new Thread will be created
                carousalTimer.scheduleAtFixedRate(new TimerTask() {
                    @Override
@@ -233,11 +287,11 @@ public class SDMChannelController {
                 // If data message, construct from parcel and update channel data
                 case BROADCAST_DATA:
                     // Rx Data
-                    //updateData(new BroadcastDataMessage(antParcel).getPayload());
+                    if (speedOnly) handleSpeedOnlyRequest(new BroadcastDataMessage(antParcel).getPayload());
                     break;
                 case ACKNOWLEDGED_DATA:
                     // Rx Data
-                    //updateData(new AcknowledgedDataMessage(antParcel).getPayload());
+                    if (speedOnly) handleSpeedOnlyRequest(new AcknowledgedDataMessage(antParcel).getPayload());
                     break;
                 case CHANNEL_EVENT:
                     // Constructing channel event message from parcel
@@ -248,6 +302,16 @@ public class SDMChannelController {
                     // Switching on event code to handle the different types of channel events
                     switch (code) {
                         case TX:
+                            if (speedOnly) {
+                                if (mIsOpen) {
+                                    try {
+                                        mAntChannel.setBroadcastData(nextSpeedOnlyPayload(SystemClock.elapsedRealtime()));
+                                    } catch (RemoteException e) {
+                                        channelError(e);
+                                    }
+                                }
+                                break;
+                            }
                             long realtimeMillis = SystemClock.elapsedRealtime();
                             double speedM_s = speed / 3.6;
                             long deltaTime = (realtimeMillis - lastTime);
