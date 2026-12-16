@@ -3,7 +3,6 @@
 
 #include <QBluetoothDeviceDiscoveryAgent>
 #include <QFile>
-#include <QHash>
 #include <QObject>
 #include <QtBluetooth/qlowenergyadvertisingdata.h>
 #include <QtBluetooth/qlowenergyadvertisingparameters.h>
@@ -245,18 +244,11 @@ class bluetooth : public QObject, public SignalHandler {
     void searchForDeviceList();
 
     /**
-     * @brief recognizeMachine The kind of fitness machine QZ would connect for this device (BIKE, TREADMILL,
-     * ELLIPTICAL, ...), or UNKNOWN: the chain of deviceDiscovered() that connects a machine runs for this device
-     * alone, and the branch it matches stops before it connects anything. Each device found is recognized so (see
-     * recognizedMachine()).
+     * @brief recognizedMachine The kind of fitness machine (BIKE, TREADMILL, ELLIPTICAL, ...) the DeviceRegistry
+     * recognizes for a device found with this Bluetooth name, or UNKNOWN: the lists of devices show these machines
+     * first, labelled. Nothing is connected.
      */
-    BLUETOOTH_TYPE recognizeMachine(const QBluetoothDeviceInfo &device);
-    /**
-     * @brief recognizedMachine The kind of fitness machine recognized for a device found with this Bluetooth name, or
-     * UNKNOWN: the lists of devices show these machines first, labelled. A name once recognized stays so: once QZ has
-     * connected that machine, the chain no longer matches it.
-     */
-    BLUETOOTH_TYPE recognizedMachine(const QString &name) const { return recognizedMachines.value(name, UNKNOWN); }
+    BLUETOOTH_TYPE recognizedMachine(const QString &name) const;
 
     // True when the advertised services include one of a fitness machine (FTMS, Cycling Power, Cycling Speed and
     // Cadence, the Concept2 PM5 or Echelon service), as QZ's own virtual devices and most machines advertise next
@@ -272,13 +264,6 @@ class bluetooth : public QObject, public SignalHandler {
     }
 
   private:
-    // recognizeMachine(): deviceDiscovered() runs for one device and connects nothing
-    bool recognizeOnly = false;
-    BLUETOOTH_TYPE recognizedType = UNKNOWN;
-    QHash<QString, BLUETOOTH_TYPE> recognizedMachines;
-    // The first line of a branch of deviceDiscovered() that connects a T: records the kind of T while recognizing
-    // (true: the branch stops there)
-    template <typename T> bool recognized();
     bool useDiscovery = false;
 #ifdef Q_OS_ANDROID
     // Only the already-bonded Coach S direct SPP path is deferred.
