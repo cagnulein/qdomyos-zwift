@@ -2408,9 +2408,9 @@ ApplicationWindow {
         modal: true
         dim: false
         onClosed: headerToolbar.moreMenuClosed()
-        // The web views move off the screen while it is open, as for a modal UiPopup (the modern
-        // menu): the chart WebView would be drawn over the menu (landscape) and take the taps
-        // meant to close it
+        // Registered as a modal UiPopup (the modern menu) registers itself: on Android the chart
+        // footer hides its WebView while the menu is open, or it would be drawn over the menu
+        // (landscape) and take the taps meant to close it
         onAboutToShow: window.popupOverNativeViewsShown(this)
         onAboutToHide: window.popupOverNativeViewsHidden(this)
         Component.onDestruction: window.popupOverNativeViewsHidden(this)
@@ -2453,7 +2453,7 @@ ApplicationWindow {
             onTriggered: headerToolbar.moreAction("floating")
         }
         Controls2.MenuItem {
-            readonly property bool active: rootItem.chartFooterVisible
+            readonly property bool active: window.rootReady && rootItem.chartFooterVisible
             text: qsTr("Chart")
             checkable: true
             checked: active
@@ -2477,7 +2477,7 @@ ApplicationWindow {
             onTriggered: headerToolbar.moreChosen("maps", moreMenuClassic)
         }
         Controls2.MenuItem {
-            readonly property bool active: rootItem.videoVisible
+            readonly property bool active: window.rootReady && rootItem.videoVisible
             text: qsTr("Video")
             checkable: true
             checked: active
