@@ -536,10 +536,38 @@ static void qzScrollIntoView(QQuickItem *item) {
     QAccessibleInterface *iface = QAccessible::accessibleInterface(self.axid);
     QQuickItem *item = iface && iface->isValid() ? qobject_cast<QQuickItem *>(iface->object()) : nullptr;
     // Each element VoiceOver moves to, in the debug log: on an iPhone a double tap on a combo box sent
-    // VoiceOver to the first element of the page instead of into the list (the combo box log in UiComboBox.qml)
+    // VoiceOver to the Back button at the top instead of into the list (the combo box log in UiComboBox.qml)
     qDebug() << "QZ VoiceOver focus:" << item << (iface && iface->isValid() ? iface->text(QAccessible::Name) : QString());
     if (item && item->isVisible())
         qzScrollIntoView(item);
+}
+
+@end
+
+// The VoiceOver double tap in the debug log, with the actions Qt offers and its answer: NO makes VoiceOver touch the
+// middle of the element instead. Only logs, Qt's own accessibilityActivate does the rest (the same swap of
+// implementations as accessibilityScroll: above)
+@implementation QMacAccessibilityElement (QZActivateLog)
+
++ (void)load {
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        Method originalMethod = class_getInstanceMethod(self, @selector(accessibilityActivate));
+        Method swizzledMethod = class_getInstanceMethod(self, @selector(qz_accessibilityActivate));
+        if (originalMethod && swizzledMethod)
+            method_exchangeImplementations(originalMethod, swizzledMethod);
+    });
+}
+
+- (BOOL)qz_accessibilityActivate {
+    QAccessibleInterface *iface = QAccessible::accessibleInterface(self.axid);
+    const bool valid = iface && iface->isValid();
+    QAccessibleActionInterface *action = valid ? iface->actionInterface() : nullptr;
+    qDebug() << "QZ VoiceOver activate:" << (valid ? iface->text(QAccessible::Name) : QString())
+             << "actions" << (action ? action->actionNames() : QStringList());
+    const BOOL done = [self qz_accessibilityActivate]; // Qt's own, after the swap
+    qDebug() << "QZ VoiceOver activate done:" << (done ? "YES" : "NO");
+    return done;
 }
 
 @end
