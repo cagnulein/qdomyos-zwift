@@ -80,7 +80,9 @@ platform :ios do
       api_key: result[:api_key],
       ipa: result[:ipa_path],
       changelog: ENV.fetch("TESTFLIGHT_CHANGELOG"),
-      skip_waiting_for_build_processing: true,
+      # Hold the release concurrency slot until Apple finishes processing;
+      # otherwise the next upload could read the previous build number.
+      skip_waiting_for_build_processing: false,
       distribute_external: false
     )
   end
