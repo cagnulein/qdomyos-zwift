@@ -1153,6 +1153,43 @@ jobs:
           path: mdns-lan-artifacts/*.txt
           if-no-files-found: warn
 
+  # Targeted EL540 diagnostic; promote to the regular matrix after validating the scenario.
+  android-elliptical-xml-test:
+    if: github.event_name == 'pull_request' && github.head_ref == 'test/el540-xml-modern-default'
+    runs-on: ubuntu-latest
+    needs: android-build
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: fdroid-android-trial
+          path: apk-debug
+      - name: Compare XML resistance in Default and Modern
+        uses: ReactiveCircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: Nexus 6
+          disable-animations: true
+          script: python .github/scripts/android_elliptical_xml_test.py --apk apk-debug/android-debug.apk
+      - name: Upload resistance observations
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: elliptical-xml-evidence
+          path: elliptical-xml-evidence/
+          if-no-files-found: warn
+
   android-emulator-test:
     runs-on: ubuntu-latest
     needs: android-build
