@@ -16,9 +16,18 @@ on:
         description: 'Build and publish the full nightly release (master only)'
         type: boolean
         default: false
+      build_macos:
+        description: 'Build macOS Intel/ARM and run DMG smoke tests'
+        type: boolean
+        default: false
+      build_ios:
+        description: 'Build iOS and run iOS simulator tests'
+        type: boolean
+        default: false
   push:
     branches: [ master,  github-workflow-playground ]
   pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
   schedule:
     - cron: "0 0 * * *"
 
@@ -600,9 +609,9 @@ jobs:
 
 
   macos-intel-build:
-    # Build the macOS trial on Intel for nightly/manual runs and trusted in-repo PRs.
+    # Build the macOS trial on Intel for nightlies and explicit opt-in runs.
     # Fork PRs have no access to the signing/trial secrets.
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && inputs.publish_nightly) || (github.event_name == 'workflow_dispatch' && inputs.build_macos) || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (contains(github.event.pull_request.labels.*.name, 'ci:macos') || contains(github.event.pull_request.labels.*.name, 'ci:apple')))
     runs-on: macos-15-intel
     timeout-minutes: 120
     permissions:
@@ -701,8 +710,8 @@ jobs:
 
   macos-apple-silicon-build:
     # Native arm64 DMG, separate from the Intel artifact.
-    # Run on schedule/dispatch and on trusted in-repo PRs.
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+    # Nightlies always build; other runs require an explicit opt-in.
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && inputs.publish_nightly) || (github.event_name == 'workflow_dispatch' && inputs.build_macos) || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (contains(github.event.pull_request.labels.*.name, 'ci:macos') || contains(github.event.pull_request.labels.*.name, 'ci:apple')))
     runs-on: macos-15
     timeout-minutes: 120
     permissions:
@@ -1427,7 +1436,8 @@ jobs:
           if-no-files-found: warn                
 
   ios-build:
-    # The type of runner that the job will run on
+    # Nightlies always build; other runs require an explicit opt-in.
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && inputs.publish_nightly) || (github.event_name == 'workflow_dispatch' && inputs.build_ios) || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (contains(github.event.pull_request.labels.*.name, 'ci:ios') || contains(github.event.pull_request.labels.*.name, 'ci:apple')))
     runs-on: macos-15-intel
     permissions:
       contents: write
@@ -1490,6 +1500,7 @@ jobs:
     # Builds the app the way Xcode Cloud builds the App Store version (the scripts in
     # build-qdomyos-zwift-Qt_5_15_2_for_iOS-Debug/ci_scripts, the committed Xcode project, Release),
     # but for the iOS simulator; then starts it there and keeps screenshots and logs
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && inputs.publish_nightly) || (github.event_name == 'workflow_dispatch' && inputs.build_ios) || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (contains(github.event.pull_request.labels.*.name, 'ci:ios') || contains(github.event.pull_request.labels.*.name, 'ci:apple')))
     runs-on: macos-26
     timeout-minutes: 120
     continue-on-error: true
@@ -3419,7 +3430,7 @@ jobs:
   macos-dmg-clean-smoke:
     # Exercise the exact artifacts users download on fresh macOS hosts, without
     # installing Homebrew Qt or the Qt SDK in the test job.
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && inputs.publish_nightly) || (github.event_name == 'workflow_dispatch' && inputs.build_macos) || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (contains(github.event.pull_request.labels.*.name, 'ci:macos') || contains(github.event.pull_request.labels.*.name, 'ci:apple')))
     needs: [macos-intel-build, macos-apple-silicon-build]
     strategy:
       fail-fast: false
