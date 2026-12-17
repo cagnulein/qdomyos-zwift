@@ -1445,7 +1445,8 @@ ApplicationWindow {
         onAboutToHide: window.popupOverNativeViewsHidden(this)
         Component.onDestruction: window.popupOverNativeViewsHidden(this)
     }
-    // Esc on a desktop or a keyboard; a modal popup opened over the layer blocks it and closes first
+    // Esc on a desktop or a keyboard; an open modal popup or one with CloseOnEscape (a short notice
+    // too) blocks it and closes first
     Shortcut {
         sequence: "Esc"
         enabled: blackScreenLayer.opened
