@@ -4737,8 +4737,12 @@ Do you want to do it now?</source>
         <translation>Strava</translation>
     </message>
     <message>
-        <source>Do you want to upload the workout to Strava?</source>
-        <translation>Θέλετε να μεταφορτώσετε την προπόνηση στο Strava;</translation>
+        <source>Upload workout?</source>
+        <translation>Μεταφόρτωση προπόνησης;</translation>
+    </message>
+    <message>
+        <source>Upload</source>
+        <translation>Μεταφόρτωση</translation>
     </message>
     <message>
         <source>Garmin Workout Planned</source>
@@ -7601,8 +7605,12 @@ Please enter it below:</source>
         <translation>Strava</translation>
     </message>
     <message>
-        <source>Strava Upload:</source>
-        <translation>Μεταφόρτωση στο Strava:</translation>
+        <source>Workout Upload:</source>
+        <translation>Μεταφόρτωση προπόνησης:</translation>
+    </message>
+    <message>
+        <source>Request lets you choose where to upload each workout. Disabled only turns off Strava uploads.</source>
+        <translation>Με την επιβεβαίωση επιλέγεις προορισμούς για κάθε προπόνηση. Η απενεργοποίηση αφορά μόνο το Strava.</translation>
     </message>
     <message>
         <source>Suffix activity:</source>

@@ -219,7 +219,6 @@ class homeform : public QObject {
     // when no restore runs or it found nothing to copy
     Q_PROPERTY(int folderRestoreDone READ folderRestoreDone NOTIFY folderRestoreProgressChanged)
     Q_PROPERTY(int folderRestoreTotal READ folderRestoreTotal NOTIFY folderRestoreProgressChanged)
-    Q_PROPERTY(bool stravaUploadRequested READ stravaUploadRequested NOTIFY stravaUploadRequestedChanged WRITE setStravaUploadRequested)
     Q_PROPERTY(bool garminMfaRequested READ garminMfaRequested NOTIFY garminMfaRequestedChanged WRITE setGarminMfaRequested)
     Q_PROPERTY(bool garminWorkoutPromptRequested READ garminWorkoutPromptRequested NOTIFY garminWorkoutPromptRequestedChanged WRITE setGarminWorkoutPromptRequested)
     Q_PROPERTY(QString garminWorkoutPromptName READ garminWorkoutPromptName NOTIFY garminWorkoutPromptNameChanged)
@@ -688,7 +687,7 @@ class homeform : public QObject {
     void setPelotonAskStart(bool value) { m_pelotonAskStart = value; }
     QString pelotonProvider() { return m_pelotonProvider; }
     QString toastRequested() { return m_toastRequested; }
-    bool stravaUploadRequested() { return m_stravaUploadRequested; }
+    Q_INVOKABLE void answerWorkoutUpload(bool strava, bool garmin, bool intervals);
     bool garminMfaRequested() { return m_garminMfaRequested; }
     bool garminWorkoutPromptRequested() { return m_garminWorkoutPromptRequested; }
     QString garminWorkoutPromptName() { return m_garminWorkoutPromptName; }
@@ -789,9 +788,6 @@ class homeform : public QObject {
     bool wahooWheelQuestionPending();
     // the answer from QML: false turns on Without Wheel Diameter Protocol
     Q_INVOKABLE void wahooWheelAnswer(bool writeWheelCircumference);
-    void setStravaUploadRequested(bool value) {
-        m_stravaUploadRequested = value;
-    }
     void setGarminMfaRequested(bool value) {
         m_garminMfaRequested = value;
         emit garminMfaRequestedChanged(value);
@@ -900,6 +896,7 @@ class homeform : public QObject {
     Q_INVOKABLE bool composeSupportEmail(const QString &description, const QString &reason, bool includeLog);
 
 private:
+    void saveFit(bool closing);
     void clearWebViewCache();
     void handleGarminFtpValues(int cyclingFtp, const QString &cyclingCreateTime,
                                int runningFtp, const QString &runningCreateTime);
@@ -1372,7 +1369,7 @@ public:
     QString m_toastRequested = "";
     // the last toast the voice of TTS already said (onToastRequested): not announced a second time
     QString m_toastSaidByTts;
-    bool m_stravaUploadRequested = false;
+    QString pendingWorkoutUpload;
     bool m_garminMfaRequested = false;
     bool m_garminWorkoutPromptRequested = false;
     bool m_garminFtpPromptRequested = false;
@@ -1721,7 +1718,7 @@ public:
     void restartToApplyRequested(QString message);
     void fitshowBikeQuestionRequested();
     void fitshowRowerQuestionRequested();
-    void stravaUploadRequestedChanged(bool value);
+    void workoutUploadRequested(bool strava, bool garmin, bool intervals);
     void garminMfaRequestedChanged(bool value);
     void garminWorkoutPromptRequestedChanged(bool value);
     void garminWorkoutPromptNameChanged(QString value);

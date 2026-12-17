@@ -4737,8 +4737,12 @@ Haluatko tehdä sen nyt?</translation>
         <translation>Strava</translation>
     </message>
     <message>
-        <source>Do you want to upload the workout to Strava?</source>
-        <translation>Haluatko lähettää harjoituksen Stravaan?</translation>
+        <source>Upload workout?</source>
+        <translation>Ladataanko harjoitus palveluun?</translation>
+    </message>
+    <message>
+        <source>Upload</source>
+        <translation>Lataa</translation>
     </message>
     <message>
         <source>Garmin Workout Planned</source>
@@ -7601,8 +7605,12 @@ Syötä se alle:</translation>
         <translation>Strava</translation>
     </message>
     <message>
-        <source>Strava Upload:</source>
-        <translation>Lähetys Stravaan:</translation>
+        <source>Workout Upload:</source>
+        <translation>Harjoituksen lataus:</translation>
+    </message>
+    <message>
+        <source>Request lets you choose where to upload each workout. Disabled only turns off Strava uploads.</source>
+        <translation>Kun vahvistus on käytössä, voit valita palvelut joka harjoitukselle. Käytöstä poisto koskee vain Stravaa.</translation>
     </message>
     <message>
         <source>Suffix activity:</source>

@@ -4737,8 +4737,12 @@ Mulai ulang sekarang?</translation>
         <translation>Strava</translation>
     </message>
     <message>
-        <source>Do you want to upload the workout to Strava?</source>
-        <translation>Unggah latihan ke Strava?</translation>
+        <source>Upload workout?</source>
+        <translation>Unggah latihan?</translation>
+    </message>
+    <message>
+        <source>Upload</source>
+        <translation>Unggah</translation>
     </message>
     <message>
         <source>Garmin Workout Planned</source>
@@ -7601,8 +7605,12 @@ Masukkan kode di bawah:</translation>
         <translation>Strava</translation>
     </message>
     <message>
-        <source>Strava Upload:</source>
-        <translation>Unggah ke Strava:</translation>
+        <source>Workout Upload:</source>
+        <translation>Unggahan latihan:</translation>
+    </message>
+    <message>
+        <source>Request lets you choose where to upload each workout. Disabled only turns off Strava uploads.</source>
+        <translation>Saat diminta konfirmasi, Anda bisa memilih tujuan untuk setiap latihan. Penonaktifan hanya berlaku untuk Strava.</translation>
     </message>
     <message>
         <source>Suffix activity:</source>

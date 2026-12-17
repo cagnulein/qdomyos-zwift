@@ -4737,8 +4737,12 @@ Bạn có muốn khởi động lại ngay không?</translation>
         <translation>Strava</translation>
     </message>
     <message>
-        <source>Do you want to upload the workout to Strava?</source>
-        <translation>Bạn có muốn tải buổi tập lên Strava không?</translation>
+        <source>Upload workout?</source>
+        <translation>Tải buổi tập lên?</translation>
+    </message>
+    <message>
+        <source>Upload</source>
+        <translation>Tải lên</translation>
     </message>
     <message>
         <source>Garmin Workout Planned</source>
@@ -7601,8 +7605,12 @@ Vui lòng nhập mã bên dưới:</translation>
         <translation>Strava</translation>
     </message>
     <message>
-        <source>Strava Upload:</source>
-        <translation>Tải lên Strava:</translation>
+        <source>Workout Upload:</source>
+        <translation>Tải buổi tập lên:</translation>
+    </message>
+    <message>
+        <source>Request lets you choose where to upload each workout. Disabled only turns off Strava uploads.</source>
+        <translation>Khi được hỏi xác nhận, bạn có thể chọn nơi tải lên cho từng buổi tập. Việc tắt chỉ áp dụng cho Strava.</translation>
     </message>
     <message>
         <source>Suffix activity:</source>
