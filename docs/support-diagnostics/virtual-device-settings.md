@@ -97,6 +97,7 @@
 - If Wahoo DIRCON was disabled, enable it, fully restart QZ, and repeat only the network discovery/pairing test. Note whether the receiving app now sees or accepts the trainer.
 - Confirm the network path separately from Bluetooth pairing; check whether the receiving app has a remembered/old trainer entry before interpreting a rejected connection.
 - Collect a QZ debug log spanning virtual-device startup and the network pairing attempt, with the approximate failure time and the receiving app's message. Avoid changing trainer resistance or gear settings during this comparison.
+- For a treadmill, distinguish the receiving app's running mode from its cycling mode. Check the actual advertised treadmill instance and port separately from the bike instance, with Local Network permission enabled where applicable. Compare the receiver's LAN-only scan against Bluetooth discovery (disable Bluetooth only on a separate receiving host). If a separate computer resolves and reaches the treadmill port, check whether the running app itself opens a DIRCON client connection before investigating missing FTMS characteristics. In a reviewed MyWhoosh comparison, cycling LAN discovery worked and the treadmill service was reachable, but running LAN discovery did not open a client connection. Bluetooth speed worked; automatic incline still required a separate command-path investigation. This does not establish a general lack of DIRCON support.
 
 ### Windows / Zwift: distinguish Bluetooth selection from Bonjour discovery
 
