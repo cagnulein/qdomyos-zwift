@@ -9573,6 +9573,26 @@ Standard: A = -0.96, B = 1.33</translation>
         <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
         <translation>Bruk ACSMs sykkelmodell for å estimere kalorier fra effekt og kroppsvekt. Slå av for å bruke den gamle formelen. Kalorier rapportert av sykkelen og pulsbaserte kalorier når aktivert har fortsatt prioritet.</translation>
     </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>Innstillinger for hastighetssensor</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>Hastighetssensor som sykkel</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>Bruk hjulhastigheten som sykkelens primære hastighet og estimer effekten i watt ut fra den. En separat kadenssensor kan fortsatt være tilkoblet som tilbehør. Av som standard.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>Hastighetssensor:</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>Velg Bluetooth CSC-hastighetssensoren som er montert på hjulet. Hjulomkretsen hentes fra girinnstillingene. Effekten i watt er et estimat og bør kontrolleres på sykkelrullen.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>

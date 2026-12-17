@@ -9501,6 +9501,26 @@ Implicit: A = -0.96, B = 1.33</translation>
         <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
         <translation>Utilizați modelul de ciclism ACSM pentru a estima caloriile pe baza puterii și greutății corporale. Dezactivați pentru a utiliza formula anterioară. Caloriile raportate de bicicletă și cele bazate pe puls, când sunt activate, au în continuare prioritate.</translation>
     </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>Opțiuni senzor de viteză</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>Senzor de viteză ca bicicletă</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>Folosește viteza roții ca viteză principală a bicicletei și estimează puterea în wați pe baza acesteia. Un senzor de cadență separat poate rămâne conectat ca accesoriu. Dezactivat implicit.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>Senzor de viteză:</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>Selectează senzorul de viteză Bluetooth CSC montat pe roată. Circumferința roții este preluată din setările treptelor de viteză. Puterea în wați este o estimare și trebuie verificată pe trainer.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>

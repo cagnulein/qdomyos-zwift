@@ -9501,6 +9501,26 @@ Stryd 感測器請使用：A = -0.96, B = 1.33
         <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
         <translation>使用 ACSM 騎乘模型根據功率與體重估算熱量。關閉後使用舊公式。自行車回報的熱量以及啟用時依心率計算的熱量仍然優先。</translation>
     </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>速度感測器選項</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>將速度感測器用作自行車</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>將車輪速度作為自行車的主要速度，並據此估算功率（瓦）。獨立的踏頻感測器可繼續作為配件連線。預設關閉。</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>速度感測器：</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>選擇安裝於車輪上的 Bluetooth CSC 速度感測器。車輪周長取自齒輪設定。功率（瓦）為估算值，應在訓練台上驗證。</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>

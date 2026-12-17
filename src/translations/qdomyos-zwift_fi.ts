@@ -9501,6 +9501,26 @@ Oletus: A = -0.96, B = 1.33</translation>
         <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
         <translation>Arvioi kalorit tehon ja kehon painon perusteella ACSM:n pyöräilymallilla. Poista käytöstä, jos haluat käyttää aiempaa kaavaa. Pyörän ilmoittamat kalorit ja käyttöön otettu sykeperusteinen kalorilaskenta ovat edelleen etusijalla.</translation>
     </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>Nopeusanturin asetukset</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>Nopeusanturi pyöränä</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>Käytä pyörän ensisijaisena nopeutena renkaan nopeutta ja arvioi teho watteina sen perusteella. Erillinen poljinkierrosanturi voi pysyä yhdistettynä lisälaitteena. Oletusarvoisesti pois käytöstä.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>Nopeusanturi:</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>Valitse renkaaseen asennettu Bluetooth CSC -nopeusanturi. Renkaan ympärysmitta haetaan vaihdeasetuksista. Teho watteina on arvio, joka tulee tarkistaa harjoitusvastuksella.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>

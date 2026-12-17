@@ -9657,6 +9657,26 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
         <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
         <translation>ACSMのサイクリングモデルを使用して、パワーと体重からカロリーを推定します。オフにすると従来の計算式を使用します。自転車から報告されたカロリーと、有効な場合の心拍数によるカロリー計算が引き続き優先されます。</translation>
     </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>速度センサーの設定</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>速度センサーをバイクとして使用</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>車輪の速度をバイクの主速度として使用し、それを基に出力（ワット）を推定します。別のケイデンスセンサーはアクセサリーとして接続したままにできます。既定ではオフです。</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>速度センサー：</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>車輪に取り付けた Bluetooth CSC 速度センサーを選択してください。車輪の周長はギア設定から取得します。出力（ワット）は推定値であり、トレーナーで確認する必要があります。</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>

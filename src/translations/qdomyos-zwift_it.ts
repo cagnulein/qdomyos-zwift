@@ -9613,6 +9613,26 @@ Predefinito: A = -0.96, B = 1.33</translation>
         <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
         <translation>Usa il modello ACSM per il ciclismo per stimare le calorie da potenza e peso corporeo. Disattiva per usare la formula precedente. Le calorie comunicate dalla bici e il calcolo dalla frequenza cardiaca, se attivo, mantengono la precedenza.</translation>
     </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>Opzioni sensore di velocità</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>Sensore di velocità come bici</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>Usa la velocità della ruota come velocità principale della bici e stima la potenza in watt da essa. Un sensore di cadenza separato può rimanere connesso come accessorio. Disattivato per impostazione predefinita.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>Sensore di velocità:</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>Seleziona il sensore di velocità Bluetooth CSC montato sulla ruota. La circonferenza della ruota viene ricavata dalle impostazioni dei rapporti. La potenza in watt è una stima e va verificata sul rullo.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>

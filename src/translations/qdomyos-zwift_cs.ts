@@ -9597,6 +9597,26 @@ Výchozí: A = -0.96, B = 1.33</translation>
         <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
         <translation>Použijte model ACSM k odhadu kalorií z výkonu a tělesné hmotnosti. Vypnutím použijete původní vzorec. Kalorie hlášené kolem a kalorie podle tepové frekvence, jsou-li povoleny, mají přednost.</translation>
     </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>Nastavení snímače rychlosti</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>Snímač rychlosti jako kolo</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>Použije rychlost kola jako hlavní rychlost jízdního kola a odhadne z ní výkon ve wattech. Samostatný snímač kadence může zůstat připojený jako příslušenství. Ve výchozím nastavení vypnuto.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>Snímač rychlosti:</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>Vyberte snímač rychlosti Bluetooth CSC namontovaný na kole. Obvod kola se přebírá z nastavení převodů. Výkon ve wattech je odhad a měl by být ověřen na trenažéru.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>

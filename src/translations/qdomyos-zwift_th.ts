@@ -9501,6 +9501,26 @@ Default: A = -0.96, B = 1.33</source>
         <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
         <translation>ใช้แบบจำลองการปั่นจักรยานของ ACSM เพื่อประมาณแคลอรีจากกำลังและน้ำหนักตัว ปิดเพื่อใช้สูตรเดิม แคลอรีที่จักรยานรายงานและแคลอรีจากอัตราการเต้นของหัวใจเมื่อเปิดใช้งานยังคงมีความสำคัญก่อน</translation>
     </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>ตัวเลือกเซ็นเซอร์ความเร็ว</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>ใช้เซ็นเซอร์ความเร็วเป็นจักรยาน</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>ใช้ความเร็วล้อเป็นความเร็วหลักของจักรยานและประมาณกำลังเป็นวัตต์จากค่านั้น เซ็นเซอร์รอบขาแยกต่างหากยังคงเชื่อมต่อเป็นอุปกรณ์เสริมได้ ค่าเริ่มต้นคือปิด</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>เซ็นเซอร์ความเร็ว:</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>เลือกเซ็นเซอร์ความเร็ว Bluetooth CSC ที่ติดตั้งบนล้อ เส้นรอบวงล้อจะใช้ค่าจากการตั้งค่าเกียร์ กำลังในหน่วยวัตต์เป็นค่าประมาณและควรตรวจสอบกับเทรนเนอร์</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>

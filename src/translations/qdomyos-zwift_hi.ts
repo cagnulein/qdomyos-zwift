@@ -9431,6 +9431,26 @@ Default: A = -0.96, B = 1.33</source>
         <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
         <translation>पावर और शरीर के वज़न से कैलोरी का अनुमान लगाने के लिए ACSM साइकिलिंग मॉडल का उपयोग करें। पुराने फ़ॉर्मूले का उपयोग करने के लिए बंद करें। बाइक द्वारा बताई गई कैलोरी और सक्षम होने पर हृदय गति से गणना की गई कैलोरी को प्राथमिकता मिलती रहेगी।</translation>
     </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>गति सेंसर के विकल्प</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>गति सेंसर को बाइक के रूप में उपयोग करें</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>पहिए की गति को बाइक की मुख्य गति मानें और उससे वाट में शक्ति का अनुमान लगाएँ। अलग कैडेंस सेंसर एक सहायक उपकरण के रूप में जुड़ा रह सकता है। डिफ़ॉल्ट रूप से बंद है।</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>गति सेंसर:</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>पहिए पर लगे Bluetooth CSC गति सेंसर का चयन करें। पहिए की परिधि गियर सेटिंग से ली जाती है। वाट में शक्ति का मान एक अनुमान है और इसे ट्रेनर पर सत्यापित किया जाना चाहिए।</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>

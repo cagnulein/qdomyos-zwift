@@ -9597,6 +9597,26 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
         <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
         <translation>ACSM 사이클링 모델을 사용하여 파워와 체중으로 칼로리를 추정합니다. 끄면 기존 공식을 사용합니다. 자전거에서 보고한 칼로리와 활성화된 심박수 기반 칼로리 계산이 계속 우선합니다.</translation>
     </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>속도 센서 옵션</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>속도 센서를 자전거로 사용</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>휠 속도를 자전거의 기본 속도로 사용하고 이를 바탕으로 와트 단위의 파워를 추정합니다. 별도의 케이던스 센서는 액세서리로 연결된 상태를 유지할 수 있습니다. 기본값은 꺼짐입니다.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>속도 센서:</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>휠에 장착된 Bluetooth CSC 속도 센서를 선택하세요. 휠 둘레는 기어 설정에서 가져옵니다. 와트 단위의 파워는 추정값이며 트레이너에서 검증해야 합니다.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>

@@ -9431,6 +9431,26 @@ Default: A = -0.96, B = 1.33</source>
         <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
         <translation>استخدم نموذج ACSM لتقدير السعرات من القدرة ووزن الجسم. عطّل الخيار لاستخدام المعادلة السابقة. تظل الأولوية للسعرات التي تبلغ عنها الدراجة وللسعرات المستندة إلى معدل ضربات القلب عند تفعيلها.</translation>
     </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>خيارات مستشعر السرعة</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>مستشعر السرعة كدراجة</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>استخدم سرعة العجلة باعتبارها السرعة الأساسية للدراجة وقدّر القدرة بالواط منها. يمكن أن يبقى مستشعر إيقاع الدواسات المنفصل متصلاً كملحق. معطّل افتراضيًا.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>مستشعر السرعة:</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>اختر مستشعر سرعة Bluetooth CSC المثبت على العجلة. يؤخذ محيط العجلة من إعدادات التروس. القدرة بالواط تقديرية ويجب التحقق منها على جهاز التدريب.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
