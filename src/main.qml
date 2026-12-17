@@ -1409,7 +1409,8 @@ ApplicationWindow {
     // whole window and takes every touch; the WebViews (the chart) are moved away meanwhile: they
     // are native views drawn over QML. Removed by a press and hold of 1.5 s (a tap or a drop of
     // sweat does nothing), by Android Back (onClosing) or Esc, by Stop and at the end of a train
-    // program (homeform::blackScreenDismissRequested). A popup QZ opens later is drawn over it.
+    // program (homeform::blackScreenDismissRequested), and when a program asks for Lap (below).
+    // A popup QZ opens later is drawn over it; a toast is not a popup and stays under it.
     // Not modal and without CloseOnEscape: either one blocks every Shortcut of this file while the
     // layer is shown (isBlockedByPopup, qquickshortcutcontext.cpp in Qt 5.15 and 6), and a remote
     // that acts as a keyboard must still stop the workout
@@ -1419,6 +1420,12 @@ ApplicationWindow {
     // window - Material.backgroundColor, the binding of the Material ApplicationWindow (Qt 5.15 and
     // 6.8). Black while the layer is shown, the same binding otherwise
     color: blackScreenShown ? "black" : Material.backgroundColor
+    // "Press Lap to continue" (a step of a train program that waits for Lap) is drawn in the
+    // window, under the layer: the program would wait unseen, so the layer goes away
+    onLapPromptVisibleChanged: {
+        if (lapPromptVisible)
+            blackScreenLayer.close()
+    }
     Popup {
         id: blackScreenLayer
         parent: Overlay.overlay
