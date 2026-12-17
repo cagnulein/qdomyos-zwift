@@ -12620,6 +12620,8 @@ import AndroidStatusBar 1.0
                     }
 
                     RowLayout {
+                        // a positive Target HR range below sets the lower limit instead
+                        visible: settings.treadmill_pid_heart_range === 0
                         spacing: 10
                         Label {
                             text: qsTr("PID on HR min:")
@@ -12708,14 +12710,38 @@ import AndroidStatusBar 1.0
                         }
                         UiButton {
                             text: qsTr("OK")
-                            enabled: treadmillPidHRRangeTextField.valid && treadmillPidHRRangeTextField.dirty
+                            enabled: treadmillPidHRRangeTextField.valid && (treadmillPidHRRangeTextField.dirty || settings.treadmill_pid_heart_off)
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.treadmill_pid_heart_range = treadmillPidHRRangeTextField.value; toast.show(qsTr("Setting saved!")); }
+                            onClicked: { settings.treadmill_pid_heart_range = treadmillPidHRRangeTextField.value; settings.treadmill_pid_heart_off = false; toast.show(qsTr("Setting saved!")); }
                         }
                     }
 
                     Label {
-                        text: qsTr("Width of the HR range set with +/- on the Target HR tile: the lower limit is the target minus this value (target 128, range 5: 123-128). 0 keeps the previous behaviour. Default: 0.")
+                        text: qsTr("Width of the HR range in BPM: the lower limit is 'PID on HR max' minus this value, and 'PID on HR min' is hidden; +/- on the Target HR tile keeps the same width (target 128, range 5: 123-128). 0 keeps 'PID on HR min' and the previous behaviour. Default: 0.")
+                        font.bold: !window.ui.modern
+                        font.italic: !window.ui.modern
+                        font.pixelSize: window.fontHint
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+
+                    Label {
+                        // The range the HR control uses now outside a workout, from the saved values: as in the
+                        // resolver (trainprogram::resolveHeartRateTarget), "off" from the tiles comes first, then
+                        // 'PID on Heart Zone'.
+                        readonly property int hrMax: settings.treadmill_pid_heart_max
+                        readonly property int hrMin: settings.treadmill_pid_heart_range > 0
+                                                     ? Math.max(1, hrMax - settings.treadmill_pid_heart_range)
+                                                     : settings.treadmill_pid_heart_min
+                        readonly property bool zoneSet: parseInt(settings.treadmill_pid_heart_zone) > 0
+                        text: settings.treadmill_pid_heart_off ? qsTr("Outside a workout now: HR control is off ('-' on the PID Heart tile below zone 1; '+' on the HR tiles or OK here turns it back on).")
+                              : zoneSet ? qsTr("Outside a workout now: 'PID on Heart Zone' is used instead of this range.")
+                              : hrMin > 0 && hrMax > 0 ? qsTr("Outside a workout now: %1-%2 BPM.").arg(hrMin).arg(hrMax)
+                              : qsTr("Outside a workout now: no HR range.")
                         font.bold: !window.ui.modern
                         font.italic: !window.ui.modern
                         font.pixelSize: window.fontHint

@@ -738,3 +738,121 @@ TEST(HeartRateTarget, ZoneForBpmUsesCustomLimits) {
     EXPECT_EQ(trainprogram::heartRateZoneForBpm(130, 200.0, limits), 2);
     EXPECT_EQ(trainprogram::heartRateZoneForBpm(185, 200.0, limits), 5);
 }
+
+// 8. Target HR range > 0 replaces PID on HR min: the lower bound is that far below PID on HR max (5115 review).
+TEST(HeartRateTarget, SettingsRangeReplacesHrMin) {
+    heartRateTargetInput in = freeRide(QStringLiteral("Disabled"), 100, 140);
+    in.settingsRange = 5;
+    const heartRateTarget t = trainprogram::resolveHeartRateTarget(in);
+    EXPECT_EQ(t.kind, heartRateTarget::Range);
+    EXPECT_EQ(t.min, 135);
+    EXPECT_EQ(t.max, 140);
+    EXPECT_FALSE(t.fromTrainProgram);
+}
+
+TEST(HeartRateTarget, SettingsRangeZeroKeepsHrMin) {
+    heartRateTargetInput in = freeRide(QStringLiteral("Disabled"), 100, 140);
+    in.settingsRange = 0;
+    const heartRateTarget t = trainprogram::resolveHeartRateTarget(in);
+    EXPECT_EQ(t.kind, heartRateTarget::Range);
+    EXPECT_EQ(t.min, 100);
+    EXPECT_EQ(t.max, 140);
+}
+
+TEST(HeartRateTarget, SettingsRangeWithoutHrMinStartsControl) {
+    // PID on HR min 0 turned control off; with a positive range it is not read, so HR max alone is enough.
+    heartRateTargetInput in = freeRide(QStringLiteral("Disabled"), 0, 140);
+    in.settingsRange = 10;
+    const heartRateTarget t = trainprogram::resolveHeartRateTarget(in);
+    EXPECT_EQ(t.kind, heartRateTarget::Range);
+    EXPECT_EQ(t.min, 130);
+    EXPECT_EQ(t.max, 140);
+}
+
+TEST(HeartRateTarget, SettingsRangeLowerBoundIsAtLeastOne) {
+    heartRateTargetInput in = freeRide(QStringLiteral("Disabled"), 0, 20);
+    in.settingsRange = 50;
+    const heartRateTarget t = trainprogram::resolveHeartRateTarget(in);
+    EXPECT_EQ(t.kind, heartRateTarget::Range);
+    EXPECT_EQ(t.min, 1);
+    EXPECT_EQ(t.max, 20);
+}
+
+TEST(HeartRateTarget, SettingsRangeWithoutHrMaxHasNoTarget) {
+    heartRateTargetInput in = freeRide(QStringLiteral("Disabled"), 100, 0);
+    in.settingsRange = 5;
+    EXPECT_EQ(trainprogram::resolveHeartRateTarget(in).kind, heartRateTarget::None);
+}
+
+TEST(HeartRateTarget, SettingsRangeDoesNotChangeZoneSetting) {
+    heartRateTargetInput in = freeRide(QStringLiteral("3"), 100, 140);
+    in.settingsRange = 5;
+    const heartRateTarget t = trainprogram::resolveHeartRateTarget(in);
+    EXPECT_EQ(t.kind, heartRateTarget::Zone);
+    EXPECT_EQ(t.zone, 3);
+}
+
+TEST(HeartRateTarget, SettingsRangeDoesNotChangeStepRange) {
+    heartRateTargetInput in = workoutStep(-1, 120, 150);
+    in.settingsZone = QStringLiteral("Disabled");
+    in.settingsMax = 140;
+    in.settingsRange = 5;
+    const heartRateTarget t = trainprogram::resolveHeartRateTarget(in);
+    EXPECT_EQ(t.kind, heartRateTarget::Range);
+    EXPECT_EQ(t.min, 120);
+    EXPECT_EQ(t.max, 150);
+    EXPECT_TRUE(t.fromTrainProgram);
+}
+
+TEST(HeartRateTarget, SettingsRangeAppliesWhenInheritedZoneIsOff) {
+    // An inherited zonehr="0" skips only the zone setting: the global range still applies, with its width.
+    heartRateTargetInput in = workoutStep(-1);
+    in.inheritedZone = 0;
+    in.settingsZone = QStringLiteral("3");
+    in.settingsMin = 100;
+    in.settingsMax = 140;
+    in.settingsRange = 5;
+    const heartRateTarget t = trainprogram::resolveHeartRateTarget(in);
+    EXPECT_EQ(t.kind, heartRateTarget::Range);
+    EXPECT_EQ(t.min, 135);
+    EXPECT_EQ(t.max, 140);
+}
+
+TEST(HeartRateTarget, SettingsOffWinsOverSettingsRange) {
+    heartRateTargetInput in = freeRide(QStringLiteral("Disabled"), 0, 140);
+    in.settingsRange = 10;
+    in.settingsOff = true;
+    EXPECT_EQ(trainprogram::resolveHeartRateTarget(in).kind, heartRateTarget::Off);
+}
+
+TEST(HeartRateTarget, StepOverrideIgnoresSettingsRange) {
+    heartRateTargetInput in = workoutStep(-1);
+    in.hasStepOverride = true;
+    in.stepOverride.kind = heartRateTarget::Range;
+    in.stepOverride.min = 120;
+    in.stepOverride.max = 150;
+    in.settingsMax = 140;
+    in.settingsRange = 5;
+    const heartRateTarget t = trainprogram::resolveHeartRateTarget(in);
+    EXPECT_EQ(t.kind, heartRateTarget::Range);
+    EXPECT_EQ(t.min, 120);
+    EXPECT_EQ(t.max, 150);
+}
+
+TEST(HeartRateTarget, TargetTileKeepsSettingsRangeWidth) {
+    // Free ride: "+" on Target HR saves min/max (homeform::setHeartRateTarget); resolving them again keeps the width.
+    heartRateTargetInput in = freeRide(QStringLiteral("Disabled"), 0, 140);
+    in.settingsRange = 5;
+    const heartRateTarget current = trainprogram::resolveHeartRateTarget(in);
+    ASSERT_EQ(current.min, 135);
+    heartRateTarget next;
+    ASSERT_TRUE(trainprogram::adjustedHeartRateTarget(current, false, 1, kMaxHeartRate, kZoneLimits,
+                                                      kRecoveryZoneLimit, next, in.settingsRange));
+    EXPECT_EQ(next.min, 136);
+    EXPECT_EQ(next.max, 141);
+    in.settingsMin = next.min;
+    in.settingsMax = next.max;
+    const heartRateTarget saved = trainprogram::resolveHeartRateTarget(in);
+    EXPECT_EQ(saved.min, 136);
+    EXPECT_EQ(saved.max, 141);
+}

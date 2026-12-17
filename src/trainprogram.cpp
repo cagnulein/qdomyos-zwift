@@ -1447,9 +1447,12 @@ heartRateTarget trainprogram::resolveHeartRateTarget(const heartRateTargetInput 
             return target;
         }
     }
-    if (in.settingsMin > 0 && in.settingsMax > 0) {
+    // A positive Target HR range replaces PID on HR min (hidden in the settings then): the lower bound is that far
+    // below PID on HR max, as with +/- on the Target HR tile. 0 keeps PID on HR min.
+    const int settingsMin = in.settingsRange > 0 ? qMax(1, in.settingsMax - in.settingsRange) : in.settingsMin;
+    if (settingsMin > 0 && in.settingsMax > 0) {
         target.kind = heartRateTarget::Range;
-        target.min = in.settingsMin;
+        target.min = settingsMin;
         target.max = in.settingsMax;
     }
     return target;

@@ -13529,6 +13529,8 @@ heartRateTargetInput homeform::currentHeartRateTargetInput() {
         settings.value(QZSettings::treadmill_pid_heart_zone, QZSettings::default_treadmill_pid_heart_zone).toString();
     in.settingsMin = settings.value(QZSettings::treadmill_pid_heart_min, QZSettings::default_treadmill_pid_heart_min).toInt();
     in.settingsMax = settings.value(QZSettings::treadmill_pid_heart_max, QZSettings::default_treadmill_pid_heart_max).toInt();
+    in.settingsRange =
+        settings.value(QZSettings::treadmill_pid_heart_range, QZSettings::default_treadmill_pid_heart_range).toInt();
     in.settingsOff = settings.value(QZSettings::treadmill_pid_heart_off, QZSettings::default_treadmill_pid_heart_off).toBool();
     return in;
 }
@@ -13629,7 +13631,9 @@ void homeform::updateHeartRateTargetTiles() {
         heartRateZoneLimits(zoneLimits);
         zone = trainprogram::heartRateZoneForBpm((min + max) / 2, heartRateMax(), zoneLimits);
     }
-    const QString range = hasRange ? QString::number(min) + QStringLiteral("-") + QString::number(max) : QString();
+    // "%1 bpm" as on the PID Heart tile of master (the same string in the homeform context)
+    const QString range =
+        hasRange ? tr("%1 bpm").arg(QString::number(min) + QLatin1Char('-') + QString::number(max)) : QString();
     // Turned off below zone 1 shows "Off" so that the saved state is visible; no target at all shows "--".
     const QString noTarget = target.kind == heartRateTarget::Off ? tr("Off") : QStringLiteral("--");
 

@@ -115,6 +115,7 @@ struct heartRateTargetInput {
     QString settingsZone = QStringLiteral("Disabled");
     int settingsMin = 0;
     int settingsMax = 0;
+    int settingsRange = 0;      // Target HR range (BPM): > 0 puts the lower bound that far below settingsMax
     bool settingsOff = false;   // HR control turned off below zone 1 in a free ride
 };
 

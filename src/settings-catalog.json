@@ -17041,7 +17041,7 @@
     {
       "key": "treadmill_pid_heart_range",
       "name": "Target HR range (BPM)",
-      "description": "Width of the HR range set with +/- on the Target HR tile: the lower limit is the target minus this value (target 128, range 5: 123-128). 0 keeps the previous behaviour. Default: 0.",
+      "description": "Width of the HR range in BPM: the lower limit is 'PID on HR max' minus this value, and 'PID on HR min' is hidden; +/- on the Target HR tile keeps the same width (target 128, range 5: 123-128). 0 keeps 'PID on HR min' and the previous behaviour. Default: 0.",
       "parent": "Training Program Options",
       "type": "integer",
       "qmlType": "int",
