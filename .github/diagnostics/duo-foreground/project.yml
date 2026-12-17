@@ -1,0 +1,24 @@
+name: QZForegroundProbe
+options:
+  deploymentTarget:
+    iOS: "27.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    GENERATE_INFOPLIST_FILE: YES
+    TARGETED_DEVICE_FAMILY: "1"
+targets:
+  ForegroundProbe:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Tests]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.qzfitness.ForegroundProbe
+schemes:
+  ForegroundProbe:
+    build:
+      targets:
+        ForegroundProbe: [test]
+    test:
+      targets: [ForegroundProbe]

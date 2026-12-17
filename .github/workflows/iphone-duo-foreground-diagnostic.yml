@@ -1,0 +1,64 @@
+name: Duo independent foreground diagnostic
+on:
+  push:
+    branches: [ci/iphone-duo-xctest-diagnostic]
+    paths:
+      - '.github/diagnostics/duo-foreground/**'
+      - '.github/scripts/ios_duo_foreground_probe.py'
+      - '.github/workflows/iphone-duo-foreground-diagnostic.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: xcode-27
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Select exact Duo runtime and tools
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.1.app/Contents/Developer
+          xcodebuild -version
+          xcrun simctl list runtimes
+          xcrun simctl list devicetypes
+          command -v xcodegen || brew install xcodegen
+          command -v axe || brew install cameroncooke/axe/axe
+          git clone --no-checkout https://github.com/skarol/duoctl.git "$RUNNER_TEMP/duoctl"
+          git -C "$RUNNER_TEMP/duoctl" checkout --detach c6ff3e961a9858fb061907448e702d7d1617dc4a
+          xcodegen generate --spec .github/diagnostics/duo-foreground/project.yml
+          python3 -m py_compile .github/scripts/ios_duo_foreground_probe.py
+      - name: Reuse exact archived app from completed QZ CI
+        uses: actions/download-artifact@v4
+        with:
+          name: qz-ios-simulator-arm64-app
+          run-id: 49906482074
+          github-token: ${{ github.token }}
+          path: archived-app
+      - name: Verify provenance and binary
+        run: |
+          set -euo pipefail
+          mkdir -p foreground-evidence dd/Build/Products
+          (cd archived-app && shasum -a 256 -c SHA256SUMS)
+          grep -Eq '^[a-f0-9]{40}$' archived-app/build-commit.txt
+          cp archived-app/build-commit.txt archived-app/input-key.txt archived-app/SHA256SUMS foreground-evidence/
+          printf '%s\n' "$GITHUB_SHA" > foreground-evidence/test-commit.txt
+          printf '%s\n' '49906482074 / 17082915289 / bd8369b5369e6333916367247c385d8fa6bcf71e' > foreground-evidence/source-run.txt
+          tar -C dd/Build/Products -xzf archived-app/qz-app.tar.gz
+          app=dd/Build/Products/Release-iphonesimulator/qdomyoszwift.app
+          exe="$app/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Info.plist")"
+          test "$(xcrun lipo -archs "$exe")" = arm64
+          xcrun vtool -show-build "$exe" | tee foreground-evidence/binary-platform.txt
+          grep -Eq 'platform[[:space:]]+IOSSIMULATOR([[:space:]]|$)' foreground-evidence/binary-platform.txt
+      - name: Compare live QZ foreground via XCTest and AXe
+        run: |
+          python3 .github/scripts/ios_duo_foreground_probe.py dd/Build/Products/Release-iphonesimulator/qdomyoszwift.app "$RUNNER_TEMP/duoctl/bin/duoctl" .github/diagnostics/duo-foreground/QZForegroundProbe.xcodeproj
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iphone-duo-foreground-diagnostic-evidence
+          path: |
+            foreground-evidence/
+            !foreground-evidence/xctest-build/
+          if-no-files-found: error
