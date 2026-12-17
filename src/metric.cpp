@@ -2,6 +2,7 @@
 #include "qdebugfixup.h"
 #include "qzsettings.h"
 #include <QSettings>
+#include <cmath>
 
 #ifdef TEST
 static uint32_t random_value_uint32 = 0;
@@ -9,6 +10,21 @@ static uint8_t random_value_uint8 = 0;
 #endif
 
 metric::metric() {}
+
+double metric::cyclingCaloriesPerMinute(double watts, double weightKg) {
+    QSettings settings;
+    return cyclingCaloriesPerMinute(watts, weightKg, settings.value(QZSettings::bike_calories_model, QZSettings::default_bike_calories_model).toBool());
+}
+
+double metric::cyclingCaloriesPerMinute(double watts, double weightKg, bool useModel) {
+    if (!useModel)
+        return ((0.048 * watts + 1.19) * weightKg * 3.5) / 200.0;
+    if (!std::isfinite(watts) || !std::isfinite(weightKg) || watts <= 0.0 || weightKg <= 0.0)
+        return 0.0;
+    // ACSM leg cycling: VO2 = 10.8 W/kg + 7 ml/kg/min; approximately 5 kcal/L O2.
+    // Gross calories; active-only handling remains in bluetoothdevice::calories().
+    return (10.8 * watts + 7.0 * weightKg) / 200.0;
+}
 
 void metric::setType(_metric_type t, BLUETOOTH_TYPE bt) {
     m_type = t;
@@ -19,7 +35,8 @@ double metric::capWatt(double value, double maxWatt) {
     return maxWatt > 0.0 ? qMin(value, maxWatt) : value;
 }
 
-void metric::setValue(double v, bool applyGainAndOffset, bool includeZeroInStats) {
+// watt and speed gain and offset, watt cap: read on every value, so a changed setting applies at once
+double metric::applySettings(double v, bool applyGainAndOffset) {
     QSettings settings;
     // these special cases are also in the valueRaw
     if (applyGainAndOffset) {
@@ -58,11 +75,21 @@ void metric::setValue(double v, bool applyGainAndOffset, bool includeZeroInStats
             v = cappedWatt;
         }
     }
+    return v;
+}
 
-    QDateTime now = QDateTime::currentDateTime();
-    if (v != m_value && v != INFINITY) {
+void metric::setValue(double v, bool applyGainAndOffset, bool includeZeroInStats) {
+    // QSettings only for the types that read it: setValue runs for every value of every metric
+    if (m_type == METRIC_WATT || m_type == METRIC_SPEED)
+        v = applySettings(v, applyGainAndOffset);
+
+    // UTC: no local-time conversion on every value; callers only use differences (msecsTo/secsTo) and epoch
+    QDateTime now = QDateTime::currentDateTimeUtc();
+    // std::isfinite, not v != INFINITY: NaN != NaN, so v != INFINITY lets a NaN (sqrt of a negative, 0/0) through
+    if (v != m_value && std::isfinite(v)) {
         m_valueChanged = now;
-        if (m_last5.count() > 1) {
+        // after a NaN the difference would be NaN too
+        if (m_last5.count() > 1 && std::isfinite(m_value)) {
             double diff = v - m_value;
             double diffFromLastValue = qAbs(now.msecsTo(m_lastChanged));
             if (diffFromLastValue > 0)
@@ -82,7 +109,8 @@ void metric::setValue(double v, bool applyGainAndOffset, bool includeZeroInStats
         return;
     }
 
-    if ((value() != 0 || includeZeroInStats) && value() != INFINITY) {
+    // a non-finite value is shown, but kept out of the statistics: one NaN would stay in the sum of the average
+    if ((value() != 0 || includeZeroInStats) && std::isfinite(value())) {
         m_countValue++;
         m_lapCountValue++;
         m_totValue += value();
@@ -138,6 +166,8 @@ void metric::clear(bool accumulator) {
 
 double metric::valueRaw() {
     double v = m_value;
+    if (m_type != METRIC_WATT && m_type != METRIC_SPEED)
+        return v;
     QSettings settings;
 
     if (m_type == METRIC_WATT) {
@@ -369,24 +399,38 @@ double metric::calculateSpeedFromPower(double power, double inclination, double 
     if (speed_gain != QZSettings::default_speed_gain)
         speed /= speed_gain;
 
-    double fullWeight = (settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() +
-                         settings.value(QZSettings::bike_weight, QZSettings::default_bike_weight).toFloat());
-    double maxSpeed = calculateMaxSpeedFromPower(power, inclination);
-    double maxPowerFromSpeed = calculatePowerFromSpeed(speed, inclination);
-    double acceleration = (power - maxPowerFromSpeed) / fullWeight;
-    double newSpeed = speed + (acceleration * 3.6 * deltaTimeSeconds);
-    if (speedLimit > 0 && newSpeed > speedLimit)
-        newSpeed = speedLimit;
-    if (speedLimit > 0 && maxSpeed > speedLimit)
-        maxSpeed = speedLimit;
-    if (newSpeed < 0)
-        newSpeed = 0;
-    if (maxSpeed > newSpeed)
-        return newSpeed;
-    else if (maxSpeed < speed)
-        return newSpeed;
-    else
-        return maxSpeed;
+    // Work in SI units. Power is force times velocity, not force.
+    // Use the same road-load model and drivetrain efficiency as calculatePowerFromSpeed().
+    const double fullWeight = settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() +
+                              settings.value(QZSettings::bike_weight, QZSettings::default_bike_weight).toFloat();
+    const double rollingResistance =
+        settings.value(QZSettings::rolling_resistance, QZSettings::default_rolling_resistance).toFloat();
+    const double aero = 0.22691607640851885;
+    const double roadForce = 9.8 * fullWeight * (inclination / 100.0 + rollingResistance);
+    const double wheelPower = 0.95 * qMax(0.0, power);
+    const double limit = speedLimit > 0 ? qMin(70.0, speedLimit) : 70.0;
+    double v = std::isfinite(speed) ? qMax(0.0, speed / 3.6) : 0.0;
+
+    if (!std::isfinite(fullWeight) || fullWeight <= 0.0 ||
+        !std::isfinite(power) || !std::isfinite(roadForce) ||
+        !std::isfinite(deltaTimeSeconds) || deltaTimeSeconds <= 0.0)
+        return qMin(v * 3.6, limit);
+
+    // Limit a stale telemetry gap to one minute and integrate in short steps.
+    // Over each step, hold road load constant and use the mean velocity in
+    // the work-energy balance:
+    // m * (vNext^2 - v^2) / 2 = P * dt - F * dt * (v + vNext) / 2.
+    // Solving for vNext avoids dividing by zero when starting from rest.
+    const double elapsed = qMin(deltaTimeSeconds, 60.0);
+    const int steps = static_cast<int>(std::ceil(elapsed / 0.1));
+    const double dt = elapsed / steps;
+    for (int i = 0; i < steps; ++i) {
+        const double resistForce = roadForce + aero * v * v;
+        const double b = resistForce * dt / (2.0 * fullWeight);
+        const double vNext = std::hypot(v - b, std::sqrt(2.0 * wheelPower * dt / fullWeight)) - b;
+        v = qBound(0.0, vNext, limit / 3.6);
+    }
+    return v * 3.6;
 }
 
 double metric::calculateWeightLoss(double kcal) {

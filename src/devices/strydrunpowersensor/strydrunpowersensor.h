@@ -23,6 +23,8 @@
 #include <QtCore/qtimer.h>
 
 #include <QDateTime>
+#include <QElapsedTimer>
+#include "corospod2protocol.h"
 #include <QObject>
 #include <QString>
 
@@ -38,6 +40,10 @@ class strydrunpowersensor : public treadmill {
   public:
     strydrunpowersensor(bool noWriteResistance, bool noHeartService, bool noVirtualDevice);
     bool connected() override;
+
+  protected:
+    // used as a treadmill, the Stryd measures the watts itself: keep the power-based calories
+    bool externalPowerMeasured() override { return powerReceived || treadmill::externalPowerMeasured(); }
 
   private:
     void writeCharacteristic(uint8_t *data, uint8_t data_len, QString info, bool disable_log = false,
@@ -77,6 +83,18 @@ class strydrunpowersensor : public treadmill {
     bool powerReceived = false;
 
     bool FORERUNNER = false;
+
+    // COROS is a cadence-only accessory on the existing Power Sensor path.
+    bool corosPod = false;
+    bool corosSubscriptionRequested = false;
+    QLowEnergyService *corosService = nullptr;
+    QLowEnergyCharacteristic corosNotifyChar;
+    QLowEnergyCharacteristic corosCommandChar;
+    CorosPod2Protocol corosProtocol;
+    QElapsedTimer corosCommandClock;
+    QElapsedTimer corosCadenceClock;
+    void sendCorosCommand();
+    void resetCorosConnection();
 
     QLowEnergyService *strydIndoorModeService = nullptr;
     QLowEnergyCharacteristic strydIndoorModeChar;

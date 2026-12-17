@@ -215,9 +215,11 @@ void cscbike::update() {
                                                                            // gattWriteCharacteristic.isValid() &&
                                                                            // gattNotify1Characteristic.isValid() &&
                /*initDone*/) {
-        bool cadence_sensor_as_bike =
-            settings.value(QZSettings::cadence_sensor_as_bike, QZSettings::default_cadence_sensor_as_bike).toBool();
-        update_metrics(false, watts(), !cadence_sensor_as_bike);
+        // Accessory CSC sensors must not update the main workout. Primary CSC bikes,
+        // including JOROTO-BK-* and BGYM*, must do so even if the user hasn't
+        // enabled "Cadence Sensor as a Bike". The constructor already identifies
+        // this role via noVirtualDevice (true only for accessory instances).
+        update_metrics(false, watts(), noVirtualDevice);
 
         if(lastGoodCadence.secsTo(QDateTime::currentDateTime()) > 5 && !charNotified) {
             readMethod = true;
@@ -468,12 +470,9 @@ void cscbike::characteristicChanged(const QLowEnergyCharacteristic &characterist
 
     if (watts())
         KCal +=
-            ((((0.048 * ((double)watts()) + 1.19) *
-               settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-              200.0) /
+            ((metric::cyclingCaloriesPerMinute(((double)watts()), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
              (60000.0 / ((double)lastRefreshCharacteristicChanged.msecsTo(
-                            now)))); //(( (0.048* Output in watts +1.19) * body weight in kg
-                                                              //* 3.5) / 200 ) / 60
+                            now))));
     emit debug(QStringLiteral("Current KCal: ") + QString::number(KCal.value()));
 
     if (Cadence.value() > 0) {
@@ -774,6 +773,6 @@ void cscbike::controllerStateChanged(QLowEnergyController::ControllerState state
     if (state == QLowEnergyController::UnconnectedState && m_control) {
         qDebug() << "trying to connect back again...";
         initDone = false;
-        m_control->connectToDevice();
+        connectBackLater();
     }
 }

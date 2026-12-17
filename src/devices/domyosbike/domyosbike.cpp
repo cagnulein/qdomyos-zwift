@@ -431,12 +431,9 @@ void domyosbike::characteristicChanged(const QLowEnergyCharacteristic &character
         KCal = GetKcalFromPacket(value);
     else {
         if (watts())
-            KCal += ((((0.048 * ((double)watts()) + 1.19) *
-                                    settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-                                    200.0) /
+            KCal += ((metric::cyclingCaloriesPerMinute(((double)watts()), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
                                 (60000.0 / ((double)lastRefreshCharacteristicChanged.msecsTo(
-                                                now)))); //(( (0.048* Output in watts +1.19) * body
-                                                                            // weight in kg * 3.5) / 200 ) / 60
+                                                now))));
     }
 
     if(!firstCharacteristicChanged) {
@@ -784,7 +781,8 @@ void domyosbike::error(QLowEnergyController::Error err) {
 void domyosbike::deviceDiscovered(const QBluetoothDeviceInfo &device) {
     qDebug() << QStringLiteral("Found new device: ") + device.name() + QStringLiteral(" (") +
                     device.address().toString() + ')';
-    if (device.name().startsWith(QStringLiteral("Domyos-Bike")) &&
+    if ((device.name().startsWith(QStringLiteral("Domyos-Bike"), Qt::CaseInsensitive) ||
+         device.name().startsWith(QStringLiteral("Domyos-EB"), Qt::CaseInsensitive)) &&
         !device.name().startsWith(QStringLiteral("DomyosBridge"))) {
         bluetoothDevice = device;
 
@@ -941,6 +939,6 @@ void domyosbike::controllerStateChanged(QLowEnergyController::ControllerState st
         writeQueue.clear();
         isWriting = false;
         gattCommunicationChannelService = nullptr;
-        m_control->connectToDevice();
+        connectBackLater();
     }
 }

@@ -1,5 +1,7 @@
 let main_ws = null;
 let main_ws_queue = [];
+// the last socket closed (QZ closed or not reachable): false while the first one opens
+let main_ws_closed = false;
 
 class MainWSQueueElement {
     constructor(msg_to_send, _inner_process, timeout, retry_num) {
@@ -103,15 +105,27 @@ function main_ws_queue_process(msg) {
 }
 
 
+// "qz-ws-state" on the document when the socket to QZ opens or closes (main_ws_closed): the page shows
+// that it has no connection (floating.htm in a browser window)
+function main_ws_state_changed() {
+    let event = document.createEvent('Event');
+    event.initEvent('qz-ws-state', false, false);
+    document.dispatchEvent(event);
+}
+
 function main_ws_connect() {
     let socket = new WebSocket((location.protocol == 'https:'?'wss://' : 'ws://') + host_url + '/' + get_template_name() + '-ws');
     socket.onopen = function (event) {
         console.log('Upgrade HTTP connection OK');
         main_ws = socket;
+        main_ws_closed = false;
+        main_ws_state_changed();
         main_ws_queue_process();
     };
     socket.onclose = function(e) {
         main_ws = null;
+        main_ws_closed = true;
+        main_ws_state_changed();
         console.log('Socket is closed. Reconnect will be attempted in 30 second.', e.reason);
         setTimeout(function() {
             main_ws_connect();
@@ -124,7 +138,16 @@ function main_ws_connect() {
         socket.close();
     };
     socket.onmessage = function (event) {
-        console.log(event.data);
+        // A message can be megabytes (the session of a long workout on the charts, a GPX file
+        // on the map); the WebView writes the console to logcat, thousands of lines for the
+        // session, and a phone with a log quota per app (OnePlus) then drops the lines of the
+        // app over the quota, so only the beginning and the end of a long message go to the
+        // console (an answer of QZ has its name at the end: "msg" comes after "content")
+        if (event.data.length > 500)
+            console.log(event.data.substring(0, 400) + ' ... ' +
+                        event.data.substring(event.data.length - 100) + ' (' + event.data.length + ' chars)');
+        else
+            console.log(event.data);
         let msg = JSON.parse(event.data);
         main_ws_queue_process(msg);
     };

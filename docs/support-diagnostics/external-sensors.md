@@ -42,3 +42,103 @@
 - A zero already visible in QZ points to the sensor-to-QZ data path, not the receiving training application's pairing.
 - A power meter can continue reporting watts while its crank-revolution/cadence information is absent or not advancing. Recording both metrics distinguishes a cadence-specific dropout from a complete Bluetooth disconnect.
 - Comparing independent cadence sources identifies whether the issue follows the external power meter or QZ's broader device connection.
+
+## External power-match correction appears ineffective during ERG workouts
+
+### Provide first
+
+- Trainer and external power-meter models, QZ build, receiving app, and whether the external meter is connected **to QZ**, not solely to the receiving app.
+- Screenshot of QZ **Power Sensor Name** and live power values displayed in QZ before starting an ERG interval.
+- One ERG target and the observed QZ power values during the interval.
+
+### If still unclear
+
+- Confirm the exact test build includes the intended power-match behavior, restart QZ with the external power sensor selected, and repeat a short controlled ERG interval.
+- Send the QZ debug log and identify whether any separate trainer Bluetooth disconnects occurred.
+- If power still diverges, compare the external meter reading, trainer-reported power, and ERG target at the same timestamps. For stability comparisons, record the correction/filter limits and averaging window; separate steady intervals from target transitions and recovery periods. With existing workout data, compare mean absolute target error, proportion within a stated watt tolerance and fraction of samples at the correction limit using the same sample definition across runs. Ask whether physical resistance hunts or feels stable. A receiving-app FIT from the same session supplements the debug log.
+
+### Why it matters
+
+- An external meter paired only to ROUVY or another receiving app does not establish that QZ can use its data for power matching.
+- A reviewed test log showed **Power Sensor Name = Disabled**, meaning the intended correction path was not active; Bluetooth disconnects were a separate issue.
+- A later external-power compensation comparison showed similar steady-target error during endurance and higher-power intervals, and the rider reported less hunting during the endurance session. Short rapid transitions remained a separate validation question; steady-state accuracy alone does not establish response time.
+
+## Bike tiles work with one external sensor but disappear when a second sensor is configured
+
+### Provide first
+
+- Identify the bike setup and the exact advertised names and physical roles of both external sensors (speed, cadence, or combined speed/cadence).
+- Provide screenshots of QZ's accessory sensor selections, **Cadence Sensor as a Bike**, **Power Sensor as a Bike** if present, and any **Manual Device** selection. Report any other option intended to make a sensor the primary bike.
+- State separately whether QZ displays workout tiles and live cadence/speed with the cadence sensor alone, the other sensor alone, and both together. Distinguish a missing dashboard from tiles showing zero.
+- Confirm that the expected primary sensor is awake and advertising before QZ starts.
+
+### If still unclear
+
+- Run two short, otherwise identical tests: first with **one** selected primary bike source, then with the second sensor added. Restart QZ between tests and record exactly which selections and options changed.
+- If the primary sensor is not discovered in one test, check its advertised name with nRF Connect before requesting logs.
+- Collect a short QZ debug log from the failing configuration and one from the working configuration, each starting before device discovery.
+
+### Why it matters
+
+- A Bluetooth sensor being visible is different from QZ selecting a primary bike source and creating workout tiles.
+- In a confirmed comparison, the cadence-only configuration produced working tiles while the two-sensor setup did not. Comparing the primary-source settings before investigating calculated speed or power isolates a discovery/configuration conflict.
+- A sleeping sensor can mimic a configuration problem; checking advertising first avoids interpreting missing data as an unsupported combination.
+
+## Cadence is correct in QZ, but missing or intermittent in a receiving app
+
+### Provide first
+
+- Exact machine model, QZ build/platform, receiving app and version/OS, and which devices run each application. State whether QZ runs on the machine console or on a separate host.
+- While pedaling steadily, report the simultaneous cadence in QZ and the receiving app, including whether power and automatic resistance still work. Distinguish an always-zero cadence from brief nonzero values followed by drops.
+- Provide the receiving app's pairing roles, particularly the selected cadence source. State whether it is paired to the QZ virtual trainer or directly to the physical machine.
+
+### If still unclear
+
+- Re-pair the intended QZ virtual trainer and repeat a short steady-pedaling-to-stop test without changing cadence gains or physical-device settings.
+- For delayed rather than missing readings on an embedded console, compare a timed cadence change at the physical console, QZ's live tiles and the receiving watch. Record native workout state, QZ elapsed time and whether resistance and incline work independently. If foreground and background tests show the same delay, do not attribute it solely to app suspension. If the receiver records values tens of seconds late, compare the original receiver FIT timestamps and QZ debug log from the same session. Match each outgoing Cycling Power Measurement to the latest incoming value, measure sample age at the write and write intervals, then compare actual notification arrival on an independent scanner with the watch disconnected. Align clocks and distinguish write timestamps from delivery timestamps; a FIT-series offset is an estimate, not a measured BLE delivery delay.
+- If another compatible receiving app is already available, compare it in a separate session using the same QZ build, virtual profile and host. Record whether cadence works there and returns to zero on stopping. Note any difference in receiving-device platform; do not assume the comparison isolates the app alone.
+- Provide a QZ debug log spanning the same steady-to-idle sequence. If support needs protocol-level evidence, compare outgoing cadence/crank revolution counts and event timestamps, not only the incoming cadence tile.
+- For a Garmin watch paired to QZ as a Cycling Power sensor, verify the Garmin Bluetooth and Bike Power Sensor options where applicable. If power works but cadence does not, disconnect the watch from that sensor temporarily and use a separate BLE scanner to subscribe to Cycling Power Measurement (`0x2A63`, service `0x1818`). Capture the measurement flags, crank revolution count and event time at two comfortable cadences and at rest; include Cycling Power Feature (`0x2A65`) if available. Disconnect the scanner before restoring the watch pairing.
+
+### Why it matters
+
+- Correct QZ cadence does not establish that the outgoing revolution counters and event timing are valid or that the receiving app interprets them correctly. In a reviewed S15i gRPC test all 3,033 logged outgoing power payloads matched the latest incoming power, with median sample age of 121 ms at the write, while the receiver FIT showed power appearing only after tens of seconds. This rules out a stale-power backlog before those logged writes, not a delay within the Bluetooth stack or receiver. A subsequent independent iPhone scanner test did not show the progressive delay seen on the Garmin. This narrows the comparison to receiver-specific behavior or its interaction with the Bluetooth stack, not a proven Garmin defect. If a diagnostic revision varies only notification spacing, compare matching QZ logs and receiver FITs at both rates, with the same acquisition, payload format and Race Mode state. A slower-notification diagnostic build was prepared; its effect on the watch was still unverified.
+- In a reviewed Peloton-console test, Garmin power was restored after enabling its Bluetooth option, but cadence remained missing and a scanner capture appeared to show zero crank data. The next useful evidence was the exact console build and live QZ cadence in a matching debug log, rather than changing more pairing settings. The root cause remained open. A subsequent matching log still showed zero crank counters despite changing cadence, while a replay/integration test of the intended revision generated valid counters. Verify the exact APK filename, artifact/release and revision rather than relying on a shared version name before treating the discrepancy as a runtime defect.
+- In a confirmed comparison, QZ showed correct cadence, one receiving app showed intermittent or missing cadence, and another displayed it correctly. This narrows the issue to the downstream interoperability path without proving which implementation is responsible.
+
+## A running footpod connects but does not deliver cadence notifications
+
+### Provide first
+
+- Footpod model, QZ build/platform, and the selected QZ cadence source. Report whether the pod is discovered, connected, and supplying live cadence in QZ, and whether an independent watch or app receives cadence.
+- State whether the watch or another app may already be connected to the pod, and whether the pod was awake and moving before QZ connected.
+- If a scanner capture is already available, include the connected Running Speed and Cadence service (`0x1814`), Measurement characteristic (`0x2A53`) and whether notifications arrive while moving.
+
+### If still unclear
+
+- With the same phone/tablet used for QZ, close QZ and competing apps, temporarily disconnect the watch from the pod, and walk safely on level ground without the treadmill. Connect the awake pod to the BLE scanner, enable Measurement notifications once, and continue walking for about 60 seconds. Record whether nonzero samples arrive.
+- Only if no samples arrive, keep walking and toggle that characteristic's notifications off/on once without disconnecting the pod; observe for another minute. Preserve the scanner log with the timing of movement, both subscription attempts and first data. Disconnect the scanner before retesting QZ.
+- Repeat an apparent second-subscription dependency to establish reproducibility before suggesting a driver change. Restore the watch connection afterward.
+
+### Why it matters
+
+- Service discovery, notification subscription and receipt of nonzero samples while moving are separate checkpoints. A reviewed footpod capture showed samples after the subscription was toggled, but the tester could not confirm whether movement had begun before the first subscription. The comparison separates wake/movement timing from a possible subscription issue; it does not establish that QZ needs to subscribe twice.
+- If an exercise machine gives electric shocks, unexpectedly loses power, or shows another electrical fault, stop using it and have it inspected by qualified service personnel. Do not reproduce an electrical fault to collect Bluetooth or crash evidence; a footpod-only test can be done independently on the ground.
+
+## A footpod supplies cadence, but steps continue accumulating while stationary
+
+### Provide first
+
+- Exact footpod model, QZ build/platform and treadmill model. Report whether the pod is selected under Cadence Sensor or Power Sensor Options, including any sensor-as-treadmill, speed-source and cadence-source selections.
+- Compare QZ speed, cadence, Step Count and stride length while walking steadily and after stopping. Note whether the treadmill is also stopped and whether the count continues despite no actual steps.
+- State whether a watch is supplying heart rate or steps and whether the completed workout displays a different count in the receiving health service.
+
+### If still unclear
+
+- If the pod is supported by both integrations, compare separate short sessions using only one sensor selection at a time, keeping treadmill and other sources unchanged. Restart QZ between tests and record the actual selected source in each log. Do not select the same sensor twice.
+- Record the initial and final step counts, a brief stationary period, and stride-length readings with their units. If cadence is approximately half the manually counted steps/min and stride length is approximately double the expected length at the same speed, record **Doubling Cadence for Run** under Power Sensor Options. For a compatible running sensor, compare one short session with only that option changed and QZ restarted; check live cadence, stride length, and manually counted steps before considering an export conversion. Provide the original FIT or health summary only if the remaining issue concerns export rather than live counting.
+
+### Why it matters
+
+- Cadence-derived estimates and directly received sensor samples can follow different paths. A correct session total does not establish that the instantaneous stride length is correct.
+- In a reviewed BTC-1 comparison, steps continued accumulating at rest with the cadence-sensor selection; the power-sensor selection stopped counting correctly at rest and the workout was recorded in Samsung Health. A follow-up confirmed that enabling Doubling Cadence for Run with the power-sensor selection produced stable stride length and a realistic step count matching manual counting, with counting stopping at rest. The log identified the actual sensor selection despite an initial contradictory description. This is a model-specific source and cadence-convention comparison, not a universal recommendation for every footpod.

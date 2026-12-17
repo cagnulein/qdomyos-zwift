@@ -25,7 +25,7 @@ TEST_F(TreadmillInclinationOverrideTest, LegacyMappingIsUnchangedWhenDeviceComma
     settings.setValue(QZSettings::treadmill_inclination_override_device_command_50, 5.0);
 
     EXPECT_DOUBLE_EQ(treadmill.feedRawInclination(5.0), 7.0);
-    EXPECT_DOUBLE_EQ(treadmill.treadmillInclinationOverrideReverse(7.0), 5.0);
+    EXPECT_DOUBLE_EQ(treadmill.treadmillInclinationOverrideReverseMapped(7.0), 5.0);
     EXPECT_DOUBLE_EQ(treadmill.feedRawInclination(4.5), 6.5);
 }
 
@@ -39,8 +39,8 @@ TEST_F(TreadmillInclinationOverrideTest, LegacyBoundaryValuesRemainUnchanged) {
                           2.0 + (16.0 * row / 30.0));
     }
 
-    EXPECT_DOUBLE_EQ(treadmill.treadmillInclinationOverrideReverse(1.0), 2.0);
-    EXPECT_DOUBLE_EQ(treadmill.treadmillInclinationOverrideReverse(20.0), 18.0);
+    EXPECT_DOUBLE_EQ(treadmill.treadmillInclinationOverrideReverseMapped(1.0), 2.0);
+    EXPECT_DOUBLE_EQ(treadmill.treadmillInclinationOverrideReverseMapped(20.0), 18.0);
 }
 
 TEST_F(TreadmillInclinationOverrideTest, AlexandraThreePercentUsesLogicalValueOfPhysicalCommand) {
@@ -52,7 +52,7 @@ TEST_F(TreadmillInclinationOverrideTest, AlexandraThreePercentUsesLogicalValueOf
     settings.setValue(QZSettings::treadmill_inclination_override_device_command_20, 2.0);
 
     EXPECT_DOUBLE_EQ(treadmill.feedRawInclination(0.0), 0.0);
-    EXPECT_DOUBLE_EQ(treadmill.treadmillInclinationOverrideReverse(3.0), 2.0);
+    EXPECT_DOUBLE_EQ(treadmill.treadmillInclinationOverrideReverseMapped(3.0), 2.0);
     EXPECT_DOUBLE_EQ(treadmill.treadmillInclinationLogicalForDeviceCommand(2.0), 3.33);
 
     EXPECT_DOUBLE_EQ(treadmill.feedRawInclination(1.0), 3.33);
@@ -69,7 +69,7 @@ TEST_F(TreadmillInclinationOverrideTest, AlexandraEightPercentUsesLogicalValueOf
     settings.setValue(QZSettings::treadmill_inclination_override_device_command_50, 5.0);
 
     EXPECT_DOUBLE_EQ(treadmill.feedRawInclination(3.0), 3.0);
-    EXPECT_DOUBLE_EQ(treadmill.treadmillInclinationOverrideReverse(8.0), 5.0);
+    EXPECT_DOUBLE_EQ(treadmill.treadmillInclinationOverrideReverseMapped(8.0), 5.0);
     EXPECT_DOUBLE_EQ(treadmill.treadmillInclinationLogicalForDeviceCommand(5.0), 8.33);
 
     // P30 physical level 5 reports raw 3, so feedback can remain unchanged after the command.
@@ -92,7 +92,7 @@ TEST_F(TreadmillInclinationOverrideTest, UnchangedLossyFeedbackSettlesAfterBound
     settings.setValue(QZSettings::treadmill_inclination_override_device_command_15, 2.0);
 
     EXPECT_DOUBLE_EQ(treadmill.feedRawInclination(1.0), 1.67);
-    EXPECT_DOUBLE_EQ(treadmill.treadmillInclinationOverrideReverse(3.0), 2.0);
+    EXPECT_DOUBLE_EQ(treadmill.treadmillInclinationOverrideReverseMapped(3.0), 2.0);
     EXPECT_DOUBLE_EQ(treadmill.feedRawInclination(1.0), 3.33);
     EXPECT_DOUBLE_EQ(treadmill.feedRawInclination(1.0), 3.33);
     EXPECT_DOUBLE_EQ(treadmill.feedRawInclination(1.0), 3.33);
@@ -106,7 +106,7 @@ TEST_F(TreadmillInclinationOverrideTest, ManualRawChangeAfterSettlingRestoresLeg
     settings.setValue(QZSettings::treadmill_inclination_override_device_command_45, 5.0);
 
     EXPECT_DOUBLE_EQ(treadmill.feedRawInclination(3.0), 3.0);
-    EXPECT_DOUBLE_EQ(treadmill.treadmillInclinationOverrideReverse(8.0), 5.0);
+    EXPECT_DOUBLE_EQ(treadmill.treadmillInclinationOverrideReverseMapped(8.0), 5.0);
     EXPECT_DOUBLE_EQ(treadmill.feedRawInclination(3.0), 8.33);
     EXPECT_DOUBLE_EQ(treadmill.feedRawInclination(3.0), 8.33);
     EXPECT_DOUBLE_EQ(treadmill.feedRawInclination(3.0), 8.33);

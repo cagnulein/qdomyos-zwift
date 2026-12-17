@@ -560,13 +560,10 @@ void fitplusbike::characteristicChanged(const QLowEnergyCharacteristic &characte
             index += 1;
         } else {
             if (watts())
-                KCal += ((((0.048 * ((double)watts()) + 1.19) *
-                           settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-                          200.0) /
+                KCal += ((metric::cyclingCaloriesPerMinute(((double)watts()), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
                          (60000.0 /
                           ((double)lastRefreshCharacteristicChanged.msecsTo(
-                              now)))); //(( (0.048* Output in watts +1.19) * body weight in
-                                                                // kg * 3.5) / 200 ) / 60
+                              now))));
         }
 
         qDebug() << (QStringLiteral("Current KCal: ") + QString::number(KCal.value()));
@@ -626,9 +623,10 @@ void fitplusbike::characteristicChanged(const QLowEnergyCharacteristic &characte
             requestResistanceCompleted = true;
             Resistance = res;
             emit resistanceRead(Resistance.value());
-            if (merach_MRK || sportstech_sx600) {
-                // if we change this, also change the wattsFromResistance function. We can create a standard function in
-                // order to have all the costants in one place (I WANT MORE TIME!!!)
+            if (sportstech_sx600) {
+                // Sportstech SX600 does not expose a Peloton-compatible resistance level;
+                // estimate it from power and cadence instead.
+                // If this is changed, also change the wattsFromResistance function.
                 double ac = 0.01243107769;
                 double bc = 1.145964912;
                 double cc = -23.50977444;
@@ -646,6 +644,7 @@ void fitplusbike::characteristicChanged(const QLowEnergyCharacteristic &characte
                      settings.value(QZSettings::peloton_gain, QZSettings::default_peloton_gain).toDouble()) +
                     settings.value(QZSettings::peloton_offset, QZSettings::default_peloton_offset).toDouble();
             } else {
+                // Merach MRK sends its native resistance level in the packet.
                 m_pelotonResistance = bikeResistanceToPeloton(Resistance.value());
             }
 
@@ -712,12 +711,9 @@ void fitplusbike::characteristicChanged(const QLowEnergyCharacteristic &characte
 
     if (watts())
         KCal +=
-            ((((0.048 * ((double)watts()) + 1.19) *
-               settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-              200.0) /
+            ((metric::cyclingCaloriesPerMinute(((double)watts()), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
              (60000.0 / ((double)lastRefreshCharacteristicChanged.msecsTo(
-                            now)))); //(( (0.048* Output in watts +1.19) * body weight in kg
-                                                              //* 3.5) / 200 ) / 60
+                            now))));
     Distance += ((Speed.value() / 3600000.0) *
                  ((double)lastRefreshCharacteristicChanged.msecsTo(now)));
 
@@ -771,10 +767,17 @@ resistance_t fitplusbike::pelotonToBikeResistance(int pelotonResistance) {
     return (adjustedPelotonResistance * max_resistance) / 100;
 }
 
+double fitplusbike::pelotonResistanceFromBikeLevel(double resistance, double maxResistance, double gain, double offset) {
+    return (((resistance * 100) / maxResistance) * gain) + offset;
+}
+
 double fitplusbike::bikeResistanceToPeloton(double resistance) {
     QSettings settings;
-    return (((resistance * 100) / max_resistance) * settings.value(QZSettings::peloton_gain, QZSettings::default_peloton_gain).toDouble()) +
-           settings.value(QZSettings::peloton_offset, QZSettings::default_peloton_offset).toDouble();
+    return pelotonResistanceFromBikeLevel(
+        resistance,
+        max_resistance,
+        settings.value(QZSettings::peloton_gain, QZSettings::default_peloton_gain).toDouble(),
+        settings.value(QZSettings::peloton_offset, QZSettings::default_peloton_offset).toDouble());
 }
 
 void fitplusbike::btinit() {
@@ -1043,8 +1046,15 @@ void fitplusbike::deviceDiscovered(const QBluetoothDeviceInfo &device) {
         if (device.name().startsWith(QStringLiteral("MRK-"))) {
             qDebug() << QStringLiteral("merach_MRK workaround enabled!");
             merach_MRK = true;
+            if (device.name().startsWith(QStringLiteral("MRK-S29M-"))) {
+                max_resistance = 16;
+                qDebug() << QStringLiteral("MRK-S29M max resistance set to 16");
+            }
         } else if (device.name().startsWith(QStringLiteral("X100-"))) {
             qDebug() << QStringLiteral("VirtuFit Etappe 2.0i workaround enabled!");
+            virtufitEtappe = true;
+        } else if (device.name().toUpper().startsWith(QStringLiteral("YPOO-D3"))) {
+            qDebug() << QStringLiteral("YPOO-D3: VirtuFit Etappe layout enabled!");
             virtufitEtappe = true;
         } else if (device.name().toUpper().startsWith("H9110 OSAKA")) {
             qDebug() << QStringLiteral("H9110 OSAKA workaround enabled!");
@@ -1106,7 +1116,7 @@ void fitplusbike::controllerStateChanged(QLowEnergyController::ControllerState s
         lastResistanceBeforeDisconnection = Resistance.value();
         qDebug() << QStringLiteral("trying to connect back again...");
         initDone = false;
-        m_control->connectToDevice();
+        connectBackLater();
     }
 }
 
@@ -1175,4 +1185,11 @@ uint16_t fitplusbike::wattsFromResistance(double resistance) {
 
 resistance_t fitplusbike::resistanceFromPowerRequest(uint16_t power) {
     return _ergTable.resistanceFromPowerRequest(power, Cadence.value(), max_resistance);
+}
+
+bool fitplusbike::targetPowerReleaseSupported() {
+    // issue 5316: the T.Power(W) tile and the app's grade fought over the level on the Virtufit Etappe
+    // layout (FS-495B40) until the console stopped the workout
+    QSettings settings;
+    return virtufitEtappe || settings.value(QZSettings::virtufit_etappe, QZSettings::default_virtufit_etappe).toBool();
 }

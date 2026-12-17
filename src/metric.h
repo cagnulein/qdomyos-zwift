@@ -57,6 +57,8 @@ class metric {
     static double calculateWeightLoss(double kcal);
     static double calculateVO2Max(QList<SessionLine> *session);
     static double calculateKCalfromHR(double HR_AVG, double elapsed);
+    static double cyclingCaloriesPerMinute(double watts, double weightKg);
+    static double cyclingCaloriesPerMinute(double watts, double weightKg, bool useModel);
     static double calculateBMR();
     static double calculateActiveKCal(double totalKCal, double elapsed);
 
@@ -79,15 +81,17 @@ class metric {
     double m_lapMin = 999999999;
     double m_lapMax = 0;
 
-    QDateTime m_lastChanged = QDateTime::currentDateTime();
+    QDateTime m_lastChanged = QDateTime::currentDateTimeUtc();
     quint64 m_updateSequence = 0;
-    QDateTime m_valueChanged = QDateTime::currentDateTime();
+    QDateTime m_valueChanged = QDateTime::currentDateTimeUtc();
     double m_rateAtSec = 0;
 
     _metric_type m_type = METRIC_OTHER;
     BLUETOOTH_TYPE m_bluetooth_type = UNKNOWN;
 
     bool paused = false;
+
+    double applySettings(double v, bool applyGainAndOffset);
 };
 
 #endif // METRIC_H
