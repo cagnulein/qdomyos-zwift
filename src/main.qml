@@ -948,6 +948,13 @@ ApplicationWindow {
         if (OS_VERSION !== "Android") {
             return
         }
+        // The black layer of the Black screen tile is not modal, so Back comes here: it removes
+        // the layer only, the page under it stays
+        if (blackScreenLayer.opened) {
+            close.accepted = false
+            blackScreenLayer.close()
+            return
+        }
         if (navigateBack(true)) {
             close.accepted = false
             return
@@ -1398,11 +1405,14 @@ ApplicationWindow {
     }
 
     // The Black screen tile: a black layer over QZ during a workout, so an OLED screen stays dark
-    // while QZ stays in the foreground (the screen stays on as before). A modal popup: it takes
-    // every touch, Android Back removes it, and the WebViews of the home page (the chart) are
-    // hidden meanwhile: they are native views drawn over QML. Removed by a press and hold of
-    // 1.5 s (a tap or a drop of sweat does nothing), by Stop and at the end of a train program
-    // (homeform::blackScreenDismissRequested). A popup QZ opens later is drawn over it
+    // while QZ stays in the foreground (the screen stays on as before). Its MouseArea covers the
+    // whole window and takes every touch; the WebViews (the chart) are moved away meanwhile: they
+    // are native views drawn over QML. Removed by a press and hold of 1.5 s (a tap or a drop of
+    // sweat does nothing), by Android Back (onClosing) or Esc, by Stop and at the end of a train
+    // program (homeform::blackScreenDismissRequested). A popup QZ opens later is drawn over it.
+    // Not modal and without CloseOnEscape: either one blocks every Shortcut of this file while the
+    // layer is shown (isBlockedByPopup, qquickshortcutcontext.cpp in Qt 5.15 and 6), and a remote
+    // that acts as a keyboard must still stop the workout
     readonly property bool blackScreenShown: blackScreenLayer.opened
     Popup {
         id: blackScreenLayer
@@ -1411,10 +1421,10 @@ ApplicationWindow {
         y: 0
         width: parent ? parent.width : 0
         height: parent ? parent.height : 0
-        modal: true
+        modal: false
         dim: false
         padding: 0
-        closePolicy: Popup.CloseOnEscape
+        closePolicy: Popup.NoAutoClose
         enter: Transition {}
         exit: Transition {}
         background: Rectangle { color: "black" }
@@ -1427,9 +1437,19 @@ ApplicationWindow {
             Accessible.name: qsTr("Black screen")
             Accessible.onPressAction: blackScreenLayer.close()
         }
-        onAboutToShow: window.popupOverNativeViewsShown(this)
+        // popupOverNativeViewsShown() takes modal popups only: the layer adds itself
+        onAboutToShow: {
+            if (window.popupsOverNativeViews.indexOf(blackScreenLayer) === -1)
+                window.popupsOverNativeViews = window.popupsOverNativeViews.concat([blackScreenLayer])
+        }
         onAboutToHide: window.popupOverNativeViewsHidden(this)
         Component.onDestruction: window.popupOverNativeViewsHidden(this)
+    }
+    // Esc on a desktop or a keyboard; a modal popup opened over the layer blocks it and closes first
+    Shortcut {
+        sequence: "Esc"
+        enabled: blackScreenLayer.opened
+        onActivated: blackScreenLayer.close()
     }
 
     Connections {
