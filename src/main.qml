@@ -225,6 +225,13 @@ ApplicationWindow {
     property var popupsOverNativeViews: []
     readonly property real nativeViewOffset: Qt.platform.os === "android" && popupsOverNativeViews.length > 0
                                              ? Screen.width + Screen.height : 0
+    // The side menu or a modal popup (popupsOverNativeViews: the cards of the modern look) is open:
+    // the toolbar and the home page leave the accessibility tree, so TalkBack and VoiceOver stay
+    // in it. Qt 5 has no modality for screen readers (QTBUG-140200: Qt 6.11 and 6.12), and
+    // Accessible.ignored on a parent hides only the parent, so each element binds its own.
+    // Set from aboutToShow, before the popup item shows (qquickpopup.cpp:438-441 of v5.15.2): on
+    // iOS its ObjectShow makes VoiceOver re-read the tree with these already ignored
+    readonly property bool modalOpen: drawer.opened || popupsOverNativeViews.length > 0
     // From aboutToShow (before the enter transition) to aboutToHide, and on destruction: a popup
     // destroyed while open would keep the web views away
     function popupOverNativeViewsShown(popup) {
@@ -1877,8 +1884,8 @@ ApplicationWindow {
             Accessible.role: Accessible.Button
             Accessible.name: stackView.depth > 1 ? qsTr("Back") : qsTr("Main menu")
             Accessible.description: stackView.depth > 1 ? qsTr("Return to the previous screen") : qsTr("Open the main navigation menu")
-            Accessible.focusable: !drawer.opened
-            Accessible.ignored: drawer.opened
+            Accessible.focusable: !window.modalOpen
+            Accessible.ignored: window.modalOpen
             Accessible.onPressAction: headerToolbar.activateMainNavigationButton()
             onClicked: headerToolbar.activateMainNavigationButton()
         }
@@ -1898,8 +1905,8 @@ ApplicationWindow {
             Accessible.role: Accessible.Button
             Accessible.name: OS_VERSION === "iOS" ? qsTr("Floating Metrics (Picture in Picture)") : qsTr("Floating window")
             Accessible.description: qsTr("Open the floating workout display")
-            Accessible.focusable: !drawer.opened
-            Accessible.ignored: drawer.opened
+            Accessible.focusable: !window.modalOpen
+            Accessible.ignored: window.modalOpen
             Accessible.onPressAction: toggleFloating()
             anchors.left: toolButton.right
             // The header is as tall as the back arrow, which grows with the text size (iOS):
@@ -1958,8 +1965,8 @@ ApplicationWindow {
             Accessible.role: Accessible.Button
             Accessible.name: qsTr("Load settings")
             Accessible.description: qsTr("Open the saved settings list")
-            Accessible.focusable: !drawer.opened
-            Accessible.ignored: drawer.opened
+            Accessible.focusable: !window.modalOpen
+            Accessible.ignored: window.modalOpen
             Accessible.onPressAction: headerToolbar.activateLoadSettingsButton()
             onClicked: headerToolbar.activateLoadSettingsButton()
             anchors.right: toolButtonSaveSettings.left
@@ -2000,8 +2007,8 @@ ApplicationWindow {
             }
             UiIcon { anchors.centerIn: parent; width: 24; height: 24; name: "search"; color: window.ui.textMain; visible: window.ui.modern }
             Accessible.role: Accessible.Button
-            Accessible.focusable: !drawer.opened
-            Accessible.ignored: drawer.opened
+            Accessible.focusable: !window.modalOpen
+            Accessible.ignored: window.modalOpen
             Accessible.onPressAction: clicked()
             onClicked: {
                 if (headerToolbar.settingsPageActive)
@@ -2032,8 +2039,8 @@ ApplicationWindow {
             Accessible.role: Accessible.Button
             Accessible.name: qsTr("Save settings")
             Accessible.description: qsTr("Save the current settings profile")
-            Accessible.focusable: !drawer.opened
-            Accessible.ignored: drawer.opened
+            Accessible.focusable: !window.modalOpen
+            Accessible.ignored: window.modalOpen
             Accessible.onPressAction: headerToolbar.activateSaveSettingsButton()
             onClicked: headerToolbar.activateSaveSettingsButton()
             anchors.right: toolButtonAutoResistance.left/*toolClassifica.left*/
@@ -2067,8 +2074,8 @@ ApplicationWindow {
             Accessible.role: Accessible.Button
             Accessible.name: qsTr("Map")
             Accessible.description: qsTr("Open the route map")
-            Accessible.focusable: !drawer.opened
-            Accessible.ignored: drawer.opened
+            Accessible.focusable: !window.modalOpen
+            Accessible.ignored: window.modalOpen
             Accessible.onPressAction: loadMaps()
             onClicked: { loadMaps(); }
             anchors.right: toolButtonChart.left
@@ -2099,8 +2106,8 @@ ApplicationWindow {
             Accessible.role: Accessible.Button
             Accessible.name: qsTr("Video")
             Accessible.description: qsTr("Show or hide the workout video")
-            Accessible.focusable: !drawer.opened
-            Accessible.ignored: drawer.opened
+            Accessible.focusable: !window.modalOpen
+            Accessible.ignored: window.modalOpen
             Accessible.onPressAction: loadVideo()
             onClicked: { loadVideo(); }
             anchors.right: toolButtonMaps.left
@@ -2117,8 +2124,8 @@ ApplicationWindow {
             Accessible.role: Accessible.Button
             Accessible.name: qsTr("Chart")
             Accessible.description: qsTr("Show or hide the workout chart")
-            Accessible.focusable: !drawer.opened
-            Accessible.ignored: drawer.opened
+            Accessible.focusable: !window.modalOpen
+            Accessible.ignored: window.modalOpen
             Accessible.onPressAction: { rootItem.chartFooterVisible = !rootItem.chartFooterVisible }
             onClicked: { rootItem.chartFooterVisible = !rootItem.chartFooterVisible }
             anchors.right: toolButtonLockTiles.left
@@ -2134,8 +2141,8 @@ ApplicationWindow {
             readonly property string filePath: stackView.currentItem && stackView.currentItem.fitFilePath ? stackView.currentItem.fitFilePath : ""
             Accessible.name: qsTr("Share FIT file")
             Accessible.role: Accessible.Button
-            Accessible.focusable: !drawer.opened
-            Accessible.ignored: drawer.opened
+            Accessible.focusable: !window.modalOpen
+            Accessible.ignored: window.modalOpen
             Accessible.onPressAction: rootItem.shareWorkoutFile(filePath)
             // drawn as the search button: no image file, sharp at any density. The icon font of the
             // modern look has no share glyph: the same drawing there, in the colour of its icons
@@ -2233,8 +2240,8 @@ ApplicationWindow {
             Accessible.name: toolButtonLockTiles.editDone ? qsTr("Done")
                                                           : window.lockTiles ? qsTr("Lock tiles") : qsTr("Unlock tiles")
             Accessible.description: window.lockTiles ? qsTr("Prevent workout tiles from being moved") : qsTr("Allow workout tiles to be moved")
-            Accessible.focusable: !drawer.opened
-            Accessible.ignored: drawer.opened
+            Accessible.focusable: !window.modalOpen
+            Accessible.ignored: window.modalOpen
             Accessible.onPressAction: headerToolbar.activateLockTilesButton()
             onClicked: headerToolbar.activateLockTilesButton()
             anchors.right: toolButtonAutoResistance.left
@@ -2262,8 +2269,8 @@ ApplicationWindow {
             Accessible.role: Accessible.Button
             Accessible.name: rootItem.autoResistance ? qsTr("Disable auto resistance") : qsTr("Enable auto resistance")
             Accessible.description: qsTr("Toggle automatic resistance control")
-            Accessible.focusable: !drawer.opened
-            Accessible.ignored: drawer.opened
+            Accessible.focusable: !window.modalOpen
+            Accessible.ignored: window.modalOpen
             Accessible.onPressAction: headerToolbar.activateAutoResistanceButton()
             onClicked: headerToolbar.activateAutoResistanceButton()
             anchors.right: parent.right
@@ -2399,8 +2406,8 @@ ApplicationWindow {
             Accessible.role: Accessible.Heading
             // A page without a title gives undefined: as "", or the empty title would take the focus
             Accessible.name: stackView.currentItem && stackView.currentItem.title ? stackView.currentItem.title : ""
-            Accessible.focusable: !!(stackView.currentItem && stackView.currentItem.title) && !drawer.opened
-            Accessible.ignored: !(stackView.currentItem && stackView.currentItem.title) || drawer.opened
+            Accessible.focusable: !!(stackView.currentItem && stackView.currentItem.title) && !window.modalOpen
+            Accessible.ignored: !(stackView.currentItem && stackView.currentItem.title) || window.modalOpen
             font: toolbarTitleFont.font
             color: window.ui.ink(Material.foreground)
             anchors.verticalCenter: parent.verticalCenter
@@ -2632,7 +2639,7 @@ ApplicationWindow {
             drawerScrollView.forceActiveFocus()
             if (OS_VERSION === "iOS") {
                 // opened() comes after openedChanged (qquickpopup.cpp:476-477 of v5.15.2), so the
-                // Accessible.ignored bindings on drawer.opened are already up to date here, and the
+                // Accessible.ignored bindings on window.modalOpen are already up to date here, and the
                 // slide-in animation is over. Tell VoiceOver the screen changed (homeform ->
                 // ios_accessibility_helper: an accessibility event of Qt, so it re-reads the tree)
                 rootItem.setDrawerAccessibilityModal(true)
@@ -3269,7 +3276,7 @@ ApplicationWindow {
             anchors.bottomMargin: getBottomPadding()
             anchors.rightMargin: getRightPadding()
             anchors.leftMargin: getLeftPadding()
-            Accessible.ignored: drawer.opened
+            Accessible.ignored: window.modalOpen
             focus: true
             Connections {
                 target: stackView.currentItem
@@ -3401,7 +3408,7 @@ ApplicationWindow {
         SupportHelpButton {
             id: supportHelpButton
             activeOnHome: window.rootReady && stackView.depth === 1 && !window.lockTiles
-            screenReaderHidden: drawer.opened
+            screenReaderHidden: window.modalOpen
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             anchors.rightMargin: 16 + window.getRightPadding()
