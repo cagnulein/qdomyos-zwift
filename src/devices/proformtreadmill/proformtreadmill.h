@@ -53,7 +53,7 @@ class proformtreadmill : public treadmill {
     void forceSpeed(double speed);
 
     enum class GenericStep { None, DeviceInfo, SupportedDevices, SupportedCommands,
-        SystemInfo, VersionInfo, Limits, SerialNumber, Poll, Unlock, ArmStart, ArmLockout,
+        SystemInfo, VersionInfo, Limits, RequiredLimits, SerialNumber, Poll, Unlock, ArmStart, ArmLockout,
         ToIdle, Start, Change, Stop, Pause, Release };
     bool genericMode=false, genericFailed=false, genericReady=false, genericArmed=false;
     bool genericOwned=false, genericStartPending=false, genericStopping=false, genericArmPartial=false;
