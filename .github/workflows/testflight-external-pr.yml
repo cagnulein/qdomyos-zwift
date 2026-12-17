@@ -86,12 +86,13 @@ jobs:
           {
             echo "### External PR TestFlight request"
             echo "- Original PR: #$PR_NUMBER ($source_repo)"
-            echo "- Approved head commit: `$source_sha`"
+            printf '%s\n' "- Approved head commit: $source_sha"
             echo "- Build the immutable commit directly; no temporary refs or PRs."
           } >> "$GITHUB_STEP_SUMMARY"
 
   release-ios:
     needs: stage-external-pr
+    if: needs.stage-external-pr.outputs.source_sha != ''
     permissions:
       contents: read
     uses: ./.github/workflows/release-testflight.yml
@@ -99,4 +100,3 @@ jobs:
       checkout_ref: ${{ needs.stage-external-pr.outputs.source_sha }}
       publish: ${{ inputs.publish }}
     secrets: inherit
-
