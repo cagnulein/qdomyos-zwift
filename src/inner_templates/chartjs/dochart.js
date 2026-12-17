@@ -538,7 +538,9 @@ function process_arr(arr) {
             Math.round(totalAscent * (miles === 1 ? 1 : 3.28084)) + ' ' + (miles === 1 ? 'm' : 'ft'));
     } else {
         // Use resistance_avg for ellipticals (deviceType 4), peloton_resistance_avg for bikes/rowers.
-        $('.summary_resistance_avg').text(Math.floor(deviceType === 4 ? resistance_avg : peloton_resistance_avg) + ' ' + t('unit.level', 'lvl'));
+        let resistanceAvg = Math.floor(deviceType === 4 ? resistance_avg : peloton_resistance_avg);
+        setSpoken('.summary_resistance_avg', resistanceAvg + ' ' + t('unit.level', 'lvl'),
+                  spokenText('unit.levelSpoken', resistanceAvg));
     }
 
     const backgroundFill = {

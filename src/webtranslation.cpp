@@ -395,6 +395,8 @@ const WebTranslationEntryWithComment spokenEntries[] = {
     {"unit.bpmSpoken.many", QT_TRANSLATE_NOOP3("WebTranslations", "{value} beats per minute", "plural category many")},
     //: Spoken by a screen reader for "{value} bpm" (heart rate), plural category "other" of this language (CLDR: 0, 2, 5 in English; a fraction in Ukrainian). Full words.
     {"unit.bpmSpoken.other", QT_TRANSLATE_NOOP3("WebTranslations", "{value} beats per minute", "plural category other")},
+    //: Spoken by a screen reader for "{value} lvl" (the average resistance level of a workout, for example "level 12"): the full word, no abbreviation. The word goes before the number, so it takes no plural form.
+    {"unit.levelSpoken", {QT_TRANSLATE_NOOP("WebTranslations", "level {value}"), nullptr}},
 };
 } // namespace
 

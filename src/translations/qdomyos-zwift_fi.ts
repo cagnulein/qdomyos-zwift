@@ -2921,6 +2921,11 @@ Haluatko päivittää QZ:n asetukset?</translation>
         <source>Total Elevation Gain</source>
         <translation>Kokonaisnousu</translation>
     </message>
+    <message>
+        <source>level {value}</source>
+        <extracomment>Spoken by a screen reader for &quot;{value} lvl&quot; (the average resistance level of a workout, for example &quot;level 12&quot;): the full word, no abbreviation. The word goes before the number, so it takes no plural form.</extracomment>
+        <translation>taso {value}</translation>
+    </message>
 </context>
 <context>
     <name>Wizard</name>
