@@ -1,6 +1,7 @@
 #include "webtranslation.h"
 
 #include <QCoreApplication>
+#include <QLocale>
 
 namespace {
 struct WebTranslationEntry {
@@ -397,6 +398,12 @@ const WebTranslationEntryWithComment spokenEntries[] = {
     {"unit.bpmSpoken.other", QT_TRANSLATE_NOOP3("WebTranslations", "{value} beats per minute", "plural category other")},
     //: Spoken by a screen reader for "{value} lvl" (the average resistance level of a workout, for example "level 12"): the full word, no abbreviation. The word goes before the number, so it takes no plural form.
     {"unit.levelSpoken", {QT_TRANSLATE_NOOP("WebTranslations", "level {value}"), nullptr}},
+    //: The title of the chart pages (after a workout, the history, the live charts): a screen reader says it as the name of the page. As the "Charts" item of the app menu.
+    {"page.charts", {QT_TRANSLATE_NOOP("WebTranslations", "Charts"), nullptr}},
+    //: The title of the map page: a screen reader says it as the name of the page.
+    {"page.map", {QT_TRANSLATE_NOOP("WebTranslations", "Map"), nullptr}},
+    //: The title of the page with the list of training programs: a screen reader says it as the name of the page.
+    {"page.trainingPrograms", {QT_TRANSLATE_NOOP("WebTranslations", "Training Programs"), nullptr}},
 };
 } // namespace
 
@@ -413,4 +420,16 @@ QJsonObject WebTranslation::translations() {
     // the spoken units (unit.*Spoken) by it. The text-to-speech voice of homeform is chosen by the same string
     out[QStringLiteral("qz.languageCode")] = QCoreApplication::translate("homeform", "en", "TTS voice language").trimmed();
     return out;
+}
+
+// The start of a workout as the pages show it is QDateTime::toString(), Qt::TextDate: in Qt 5 the short
+// names of the day and the month of the system locale ("ср груд. 17 14:05:12 2026"), which a screen reader
+// reads as they are. This is the same moment in words, in the language of the translation (as the units
+// above): "середа, 17 грудня 2026 р., 14:05"
+QString WebTranslation::spokenDateTime(const QDateTime &time) {
+    if (!time.isValid())
+        return QString();
+    const QLocale locale(QCoreApplication::translate("homeform", "en", "TTS voice language").trimmed());
+    return locale.toString(time.date(), QLocale::LongFormat) + QStringLiteral(", ") +
+           locale.toString(time.time(), QLocale::ShortFormat);
 }

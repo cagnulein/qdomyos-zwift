@@ -2981,6 +2981,21 @@ Wil je de QZ-instellingen bijwerken?</translation>
         <extracomment>Spoken by a screen reader for &quot;{value} lvl&quot; (the average resistance level of a workout, for example &quot;level 12&quot;): the full word, no abbreviation. The word goes before the number, so it takes no plural form.</extracomment>
         <translation>niveau {value}</translation>
     </message>
+    <message>
+        <source>Charts</source>
+        <extracomment>The title of the chart pages (after a workout, the history, the live charts): a screen reader says it as the name of the page. As the &quot;Charts&quot; item of the app menu.</extracomment>
+        <translation>Grafieken</translation>
+    </message>
+    <message>
+        <source>Map</source>
+        <extracomment>The title of the map page: a screen reader says it as the name of the page.</extracomment>
+        <translation>Kaart</translation>
+    </message>
+    <message>
+        <source>Training Programs</source>
+        <extracomment>The title of the page with the list of training programs: a screen reader says it as the name of the page.</extracomment>
+        <translation>Trainingsprogramma's</translation>
+    </message>
 </context>
 <context>
     <name>Wizard</name>

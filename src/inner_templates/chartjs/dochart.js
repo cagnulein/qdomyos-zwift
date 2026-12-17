@@ -358,6 +358,7 @@ function process_arr(arr) {
     let saveScreenshot = [];
     let workoutName = '';
     let workoutStartDate = '';
+    let workoutStartDateSpoken = '';
     let instructorName = '';
     let watts_avg = 0;
     let watts_max = 0;
@@ -405,6 +406,7 @@ function process_arr(arr) {
         let time = el.elapsed_s + el.elapsed_m * 60 + el.elapsed_h * 3600;
         workoutName = el.workoutName;
         workoutStartDate = el.workoutStartDate;
+        workoutStartDateSpoken = el.workoutStartDateSpoken || '';
         instructorName = el.instructorName;
         watts_avg = el.watts_avg;
         watts_max = el.watts_max;
@@ -489,7 +491,8 @@ function process_arr(arr) {
     drawnSmoothWindow = smoothWindow(sessionSeconds(arr));
 
     $('.workoutName').text(workoutName);
-    $('.workoutStartDate').text(workoutStartDate);
+    // the date as the app writes it, "ср груд. 17 14:05:12 2026" in Qt 5: the reader gets it in words
+    setSpoken('.workoutStartDate', workoutStartDate, workoutStartDateSpoken);
     $('.instructorName').text((instructorName));
     if(instructorName.length === 0) {
         if(deviceType === 1)

@@ -663,6 +663,8 @@ class homeform : public QObject {
             return QLatin1String("");
         }
     }
+    // the same moment in words, for a screen reader on the chart pages (webtranslation.cpp)
+    QString workoutStartDateSpoken();
     QString workoutNameBasedOnBluetoothDevice() {
         if (bluetoothManager->device() && bluetoothManager->device()->deviceType() == BIKE) {
             return QStringLiteral("Ride");
