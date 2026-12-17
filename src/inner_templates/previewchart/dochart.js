@@ -69,6 +69,28 @@ function t(key, fallback) {
     return window.qzTranslate ? window.qzTranslate(key, fallback) : fallback;
 }
 
+// A text with a form for a screen reader (i18n.js, qzSetSpokenText): the screen shows text, VoiceOver
+// and TalkBack read spoken - the abbreviations of a translation ("Сер.", "кДж") are not words to them
+function setSpoken(selector, text, spoken) {
+    $(selector).each(function () {
+        if (window.qzSetSpokenText)
+            window.qzSetSpokenText(this, text, spoken);
+        else
+            this.textContent = text;
+    });
+}
+
+// the spoken form of a translated text, empty without one (not t(): with no translations it gives the key)
+function spokenText(key, value) {
+    var text = (window.QZ_TRANSLATIONS && window.QZ_TRANSLATIONS[key]) || '';
+    return text.split('{value}').join(String(value));
+}
+
+// a value with its unit in words, in the plural form of the number (i18n.js, qzSpokenValue)
+function spokenValue(value, key, one, other) {
+    return window.qzSpokenValue ? window.qzSpokenValue(value, key, { one: one, other: other }) : '';
+}
+
 // The tooltip under a finger or the mouse: the time of the point (the x axis of the line charts
 // counts seconds, and so do the values of the zone bars) instead of the raw number
 function tooltipTime(seconds) {
@@ -249,9 +271,11 @@ function process_arr(arr) {
     $('.workoutName').text(workoutName);
     $('.workoutStartDate').text(workoutStartDate);
     $('.instructorName').text((instructorName));
-    $('.watts_avg').text(t('chart.wattAvgValue', 'Watt AVG: {value}').replace('{value}', Math.floor(watts_avg)));
+    setSpoken('.watts_avg', t('chart.wattAvgValue', 'Watt AVG: {value}').replace('{value}', Math.floor(watts_avg)),
+              spokenText('chart.wattAvgValueSpoken', Math.floor(watts_avg)));
     $('.watts_max').text(t('chart.wattMaxValue', 'Watt MAX: {value}').replace('{value}', watts_max));
-    $('.heart_avg').text(t('chart.heartRateAvgValue', 'Heart Rate AVG: {value}').replace('{value}', Math.floor(heart_avg)));
+    setSpoken('.heart_avg', t('chart.heartRateAvgValue', 'Heart Rate AVG: {value}').replace('{value}', Math.floor(heart_avg)),
+              spokenText('chart.heartRateAvgValueSpoken', Math.floor(heart_avg)));
     $('.heart_max').text(t('chart.heartRateMaxValue', 'Heart Rate MAX: {value}').replace('{value}', heart_max));
     
     // Update summary table - simplified for performance
@@ -279,7 +303,8 @@ function process_arr(arr) {
     
     $('.summary_watts_avg').text(Math.floor(watts_avg) + ' ' + t('unit.w', 'W'));
     $('.summary_watts_max').text(Math.floor(watts_max) + ' ' + t('unit.w', 'W'));
-    $('.summary_jouls').text(totalJouls + ' ' + t('unit.kj', 'kJ'));
+    setSpoken('.summary_jouls', totalJouls + ' ' + t('unit.kj', 'kJ'),
+              spokenValue(totalJouls, 'unit.kjSpoken', '{value} kilojoule', '{value} kilojoules'));
     $('.summary_calories').text(totalCalories + ' ' + t('unit.kcal', 'kcal'));
     $('.summary_distance').text((totalDistance * miles).toFixed(2) + ' ' + (miles === 1 ? t('unit.km', 'km') : t('unit.mi', 'mi')));
     const stepSummary = arr.length ? arr[arr.length - 1] : null;
@@ -313,8 +338,10 @@ function process_arr(arr) {
     // a box of height 0 is still in the tree of a screen reader, with the text of its chart
     $('[data-history-chart="resistance"]').attr('aria-hidden', validResistance > 0 ? null : 'true');
     $('[data-history-chart="pelotonResistance"]').attr('aria-hidden', hasPelotonResistance ? null : 'true');
-    $('.summary_heart_avg').text(Math.floor(heart_avg) + ' ' + t('unit.bpm', 'bpm'));
-    $('.summary_heart_max').text(Math.floor(heart_max) + ' ' + t('unit.bpm', 'bpm'));
+    setSpoken('.summary_heart_avg', Math.floor(heart_avg) + ' ' + t('unit.bpm', 'bpm'),
+              spokenValue(Math.floor(heart_avg), 'unit.bpmSpoken', '{value} beat per minute', '{value} beats per minute'));
+    setSpoken('.summary_heart_max', Math.floor(heart_max) + ' ' + t('unit.bpm', 'bpm'),
+              spokenValue(Math.floor(heart_max), 'unit.bpmSpoken', '{value} beat per minute', '{value} beats per minute'));
     $('.summary_speed_avg').text((speed_avg * miles).toFixed(1) + ' ' + (miles === 1 ? t('unit.kmh', 'km/h') : t('unit.mph', 'mph')));
     $('.summary_speed_max').text((speed_max * miles).toFixed(1) + ' ' + (miles === 1 ? t('unit.kmh', 'km/h') : t('unit.mph', 'mph')));
     const showAscent = sport === 'running';
