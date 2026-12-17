@@ -3729,6 +3729,9 @@ class QZSettings {
     static const QString console_type_hint_dismissed;
     static const QString default_console_type_hint_dismissed;
 
+    static const QString proform_bike_generic;
+    static constexpr bool default_proform_bike_generic = false;
+
     /**
      * @brief Write the QSettings values using the constants from this namespace.
      * @param showDefaults Optionally indicates if the default should be shown with the key.

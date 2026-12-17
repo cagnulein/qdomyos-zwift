@@ -3168,6 +3168,7 @@ import AndroidStatusBar 1.0
             property bool nordictrack_vx450: false
             property bool nordictrack_tseries8_treadmill: false
             property bool bike_calories_model: false
+            property bool proform_bike_generic: false
 
 
         }
@@ -7797,7 +7798,8 @@ import AndroidStatusBar 1.0
                                     "Proform 325 CSX PFEX439210 INT.0",
                                     "NordicTrack VR21",
                                     "NordicTrack GX LE",
-                                    "NordicTrack VX450"
+                                    "NordicTrack VX450",
+                                    qsTr("ProForm/NordicTrack Generic Bike (Experimental)")
                                 ]
 
                                 // Initialize when the accordion content becomes visible
@@ -7815,7 +7817,8 @@ import AndroidStatusBar 1.0
 
                                     console.log("Initializing bike model ComboBox");
 
-                                    var selectedModel = settings.proform_tour_de_france_clc ? 1 :
+                                    var selectedModel = settings.proform_bike_generic ? 25 :
+                                                    settings.proform_tour_de_france_clc ? 1 :
                                                     settings.proform_studio ? 2 :
                                                     settings.proform_studio_NTEX71021 ? 3 :
                                                     settings.freemotion_coachbike_b22_7 ? 4 :
@@ -7877,6 +7880,7 @@ import AndroidStatusBar 1.0
                                     settings.nordictrack_gx_4_5_pro = false;
                                     settings.nordictrack_gx_le = false;
                                     settings.nordictrack_vx450 = false;
+                                    settings.proform_bike_generic = false;
 
                                     // Set corresponding setting for selected model
                                     switch (currentIndex) {
@@ -7904,6 +7908,7 @@ import AndroidStatusBar 1.0
                                         case 22: settings.nordictrack_vr21 = true; break;
                                         case 23: settings.nordictrack_gx_le = true; break;
                                         case 24: settings.nordictrack_vx450 = true; break;
+                                        case 25: settings.proform_bike_generic = true; break;
                                     }
 
                                     window.settings_restart_to_apply = true;

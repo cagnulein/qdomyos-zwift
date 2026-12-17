@@ -1235,6 +1235,7 @@ const QString QZSettings::nordictrack_elliptical_s700 = QStringLiteral("nordictr
 const QString QZSettings::zwift_right_controller_only = QStringLiteral("zwift_right_controller_only");
 const QString QZSettings::android_live_update_chip_metric = QStringLiteral("android_live_update_chip_metric");
 const QString QZSettings::default_android_live_update_chip_metric = QStringLiteral("Heart Rate");
+const QString QZSettings::proform_bike_generic = QStringLiteral("proform_bike_generic");
 
 // Zwift Play/Ride per-button gear mapping
 const QString QZSettings::zwiftplay_gear_ls1 = QStringLiteral("zwiftplay_gear_ls1");
@@ -2622,6 +2623,7 @@ QVariant allSettings[][2] = {
      QZSettings::default_android_live_update_chip_metric_treadmill},
     {QZSettings::console_type_hint_dismissed, QZSettings::default_console_type_hint_dismissed},
     {QZSettings::nordictrack_tseries8_treadmill, QZSettings::default_nordictrack_tseries8_treadmill},
+    {QZSettings::proform_bike_generic, QZSettings::default_proform_bike_generic},
 };
 
 // Keep the count in sync with the actual array entries when new settings are added.
