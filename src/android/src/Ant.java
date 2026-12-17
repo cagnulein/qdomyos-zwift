@@ -35,16 +35,18 @@ public class Ant {
  static boolean bikeRequest = false; // Added bike request flag
  static boolean garminKey = false;
  static boolean treadmill = false;
+ static boolean sdmSpeedOnly = false;
  static boolean technoGymGroupCycle = false;
  static int antBikeDeviceNumber = 0;
  static int antHeartDeviceNumber = 0;
 
  // Updated antStart method with BikeRequest parameter at the end
- public void antStart(Activity a, boolean SpeedRequest, boolean HeartRequest, boolean GarminKey, boolean Treadmill, boolean BikeRequest, boolean TechnoGymGroupCycle, int AntBikeDeviceNumber, int AntHeartDeviceNumber) {
+ public void antStart(Activity a, boolean SpeedRequest, boolean HeartRequest, boolean GarminKey, boolean Treadmill, boolean BikeRequest, boolean TechnoGymGroupCycle, int AntBikeDeviceNumber, int AntHeartDeviceNumber, boolean SdmSpeedOnly) {
      QLog.v(TAG, "antStart");
      speedRequest = SpeedRequest;
      heartRequest = HeartRequest;
      treadmill = Treadmill;
+     sdmSpeedOnly = Treadmill && SdmSpeedOnly;
      garminKey = GarminKey;
      bikeRequest = BikeRequest; // Set bike request flag
      technoGymGroupCycle = TechnoGymGroupCycle;

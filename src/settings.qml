@@ -1661,6 +1661,7 @@ import AndroidStatusBar 1.0
             property bool kcal_ignore_builtin: false
 
             property bool ant_cadence: false
+            property bool ant_sdm_speed_only: false
             property bool ant_heart: false
             property bool ant_garmin: false
 
@@ -8676,6 +8677,22 @@ import AndroidStatusBar 1.0
                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                         Layout.fillWidth: true
                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+
+                    IndicatorOnlySwitch {
+                        text: qsTr("ANT+ Treadmill Speed Only (Experimental)")
+                        visible: Qt.platform.os === "android"
+                        checked: settings.ant_sdm_speed_only
+                        Layout.fillWidth: true
+                        onClicked: { settings.ant_sdm_speed_only = checked; window.settings_restart_to_apply = true; }
+                    }
+
+                    Label {
+                        visible: Qt.platform.os === "android"
+                        text: qsTr("Advertise treadmill speed and distance without cadence. Watch support varies. Restart QZ after changing this setting.")
+                        font.pixelSize: window.fontHint
+                        wrapMode: Text.WordWrap
+                        Layout.fillWidth: true
                     }
 
                     RowLayout {
