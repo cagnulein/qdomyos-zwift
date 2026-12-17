@@ -24,6 +24,7 @@
 
 #include <QDateTime>
 #include <QElapsedTimer>
+#include "corospod2protocol.h"
 #include <QObject>
 #include <QString>
 
@@ -85,6 +86,18 @@ class strydrunpowersensor : public treadmill {
     bool powerReceived = false;
 
     bool FORERUNNER = false;
+
+    // COROS is a cadence-only accessory on the existing Power Sensor path.
+    bool corosPod = false;
+    bool corosSubscriptionRequested = false;
+    QLowEnergyService *corosService = nullptr;
+    QLowEnergyCharacteristic corosNotifyChar;
+    QLowEnergyCharacteristic corosCommandChar;
+    CorosPod2Protocol corosProtocol;
+    QElapsedTimer corosCommandClock;
+    QElapsedTimer corosCadenceClock;
+    void sendCorosCommand();
+    void resetCorosConnection();
 
     QLowEnergyService *strydIndoorModeService = nullptr;
     QLowEnergyCharacteristic strydIndoorModeChar;

@@ -9493,6 +9493,14 @@ Stryd 感測器請使用：A = -0.96, B = 1.33
         <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
         <translation>實驗性 BLE 通訊協定。請重新啟動 QZ。首次測試時請站在跑帶旁，裝妥安全鑰匙，並在通訊失敗時使用跑步機上的實體 STOP 按鈕。</translation>
     </message>
+    <message>
+        <source>Bike Calories from Cycling Model</source>
+        <translation>使用騎乘模型計算自行車熱量</translation>
+    </message>
+    <message>
+        <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
+        <translation>使用 ACSM 騎乘模型根據功率與體重估算熱量。關閉後使用舊公式。自行車回報的熱量以及啟用時依心率計算的熱量仍然優先。</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
