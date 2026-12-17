@@ -1421,9 +1421,10 @@ ApplicationWindow {
         contentItem: MouseArea {
             pressAndHoldInterval: 1500
             onPressAndHold: blackScreenLayer.close()
+            // a screen reader activates it with its own gesture (TalkBack: double tap) and reads it
+            // as a button, so no hint about the press and hold
             Accessible.role: Accessible.Button
             Accessible.name: qsTr("Black screen")
-            Accessible.description: qsTr("Press and hold to remove")
             Accessible.onPressAction: blackScreenLayer.close()
         }
         onAboutToShow: window.popupOverNativeViewsShown(this)
