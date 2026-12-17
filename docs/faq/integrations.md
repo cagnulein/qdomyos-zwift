@@ -214,6 +214,12 @@ The exact reason for the discovery failure is unconfirmed; successful Bonjour di
 
 **iPad receiving ROUVY:** A ProForm owner also confirmed successful pairing with QZ on an iPhone using **Rouvy Options > Rouvy Compatibility**, **Enable Virtual Device** and **Wahoo direct connect** enabled, with **Virtual Device Bluetooth** and **MyWhoosh Compatibility** disabled. Keep the existing working physical-bike connection unchanged. Temporarily turn Bluetooth off on the receiving iPad (not the iPhone), leave Wi-Fi enabled, restart ROUVY and pair the ELITE AVANTI Wi-Fi device as both Smart Trainer and Power. There is no separate Virtual Device Elite switch; ELITE AVANTI is the advertised compatibility name. Re-enable iPad Bluetooth after testing; continued operation with it restored was not independently confirmed. If the workaround fails, see [DIRCON/Wi-Fi diagnostic intake](../support-diagnostics/virtual-device-settings.md). You can re-enable Mac Bluetooth after the ride; discovery with Bluetooth restored was not tested in this case.
 
+### QZ receives trainer data, but ROUVY cannot connect after a settings change
+
+Before changing the working physical trainer or controller configuration, search QZ Settings for **Enable Virtual Device** and make sure it is on. **ROUVY Compatibility** alone does not enable the virtual device. For the Bluetooth bridge, also keep **Virtual Device Bluetooth** on; for a Wi-Fi bridge, use the DIRCON setup above instead. Fully restart QZ, confirm live power/cadence, then reopen ROUVY and pair QZ's virtual trainer as Smart Trainer and Power.
+
+A Wahoo KICKR rider with working Zwift controllers confirmed that re-enabling the previously disabled **Enable Virtual Device** restored the ROUVY connection. No trainer-driver or controller change was needed for this connection fix.
+
 ## ROUVY sees QZ's Wahoo KICKR virtual trainer but never finishes connecting. What should I check?
 
 If ROUVY on a computer detects **Wahoo KICKR 0000** from QZ but remains on the connecting spinner, check whether a **VPN is enabled on the phone running QZ**. Temporarily disable the VPN and retry the connection, keeping QZ and ROUVY on the same local network. A VPN can interfere with local-network discovery or communication even when the virtual trainer is listed.

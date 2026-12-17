@@ -245,3 +245,36 @@
 
 - Preview rendering and workout execution are separate paths. Distance-based rows need a duration estimate for a time-axis graph even when their execution is correctly governed by distance.
 - A reviewed XML workout with distance-based running intervals and timed recoveries appeared nearly flat in the preview but executed as intended. A preview-specific correction was proposed; this did not establish a treadmill control fault.
+
+## An explicit treadmill speed target changes when the programmed incline changes
+
+### Provide first
+
+- Treadmill model, exact QZ build, and the original XML or two affected rows with intended speed, incline and timing.
+- Record **Treadmill Auto-adjust speed by power** and **PID Ignore Inclination** independently. Identify whether the workout is intended to hold explicit speed targets, maintain estimated power, or follow heart rate.
+- Identify the first unexpected acceleration or slowdown and whether it is visible in QZ's target or only in the machine's actual speed. Stop physically if the treadmill behaves unexpectedly.
+
+### If still unclear
+
+- Review the existing debug log for the original programmed target, any recalculated power-compensation target and the actual outgoing command before blaming the physical driver.
+- For a fixed-speed program, follow the [treadmill troubleshooting FAQ](../faq/treadmill-troubleshooting.md) for the applicable settings. Repeat only a short low-speed, small-incline test with the treadmill unoccupied and physical Stop and safety key accessible; do not repeat high-speed intervals to diagnose an unexpected acceleration. Record both settings and whether QZ was restarted.
+
+### Why it matters
+
+- The wattage-following and PID incline-compensation settings are distinct control paths. In a reviewed FT80 test, QZ parsed the programmed speed correctly but subsequently sent a substantially different speed to compensate for incline. The follow-up with wattage following disabled and PID Ignore Inclination enabled tracked the programmed targets. Because both settings were prescribed, record both rather than claiming the individual contribution of each was isolated.
+
+## An XML workout controls resistance but does not show a route map
+
+### Provide first
+
+- QZ build/platform, original anonymized XML or GPX, and whether the file includes coordinates and explicit resistance targets. State whether the map button is absent, the map is empty, the position fails to advance, or the resistance fails to change.
+- Identify whether progression should depend on elapsed time or distance traveled, and the expected first resistance change.
+
+### If still unclear
+
+- Compare map availability, 2D/3D route rendering, position progression and actual resistance independently. For distance rows, record the QZ odometer at each transition and the cumulative distance at the start of the row, not just its end. Check whether the position pauses when the odometer stops increasing.
+- Use the same workout and build for a short comfortable test, recording any segment-loop setting. Do not treat GPX elevation as an explicit resistance level unless that driver/program path supports it.
+
+### Why it matters
+
+- Route visualization and physical resistance scheduling are separate. A reviewed ProForm Sport RL XML test confirmed programmed resistance before a map was available; a subsequent test build displayed the route in both map modes while retaining the timed resistance changes. Distance-based progression was proposed for further testing, not yet validated in that report.

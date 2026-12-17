@@ -117,6 +117,33 @@ class IOSReleaseRequirementsTests(unittest.TestCase):
         version = tuple(int(part) for part in versions[0].split("."))
         self.assertGreaterEqual(version, (2, 240, 0))
 
+    def test_testflight_uploads_share_a_non_canceling_queue(self) -> None:
+        workflow = self.read(".github/workflows/release-testflight.yml")
+        group = (
+            "group: ${{ ((github.event_name == 'pull_request' && "
+            "github.event.label.name == 'testflight-upload') || inputs.publish) "
+            "&& 'qz-testflight-upload' || "
+            "format('qz-ios-archive-{0}-{1}', github.run_id, github.run_attempt) }}"
+        )
+        self.assertIn(
+            "  release-ios:\n    concurrency:\n      " + group
+            + "\n      cancel-in-progress: false\n      queue: max\n",
+            workflow,
+        )
+        self.assertIn(
+            "PUBLISH_TO_TESTFLIGHT: ${{ (github.event_name == 'pull_request' && "
+            "github.event.label.name == 'testflight-upload') || inputs.publish }}",
+            workflow,
+        )
+
+    def test_testflight_waits_for_processing_before_releasing_queue(self) -> None:
+        fastfile = self.read("fastlane/Fastfile")
+        lane = fastfile.split("lane :testflight do", 1)[1]
+        self.assertIn("result = archive_release", lane)
+        self.assertIn("skip_waiting_for_build_processing: false", lane)
+        self.assertIn("distribute_external: false", lane)
+        self.assertIn('changelog: ENV.fetch("TESTFLIGHT_CHANGELOG")', lane)
+
     def test_qt_bundle_is_the_xcode27_uiscene_build(self) -> None:
         setup = self.read(
             "build-qdomyos-zwift-Qt_5_15_2_for_iOS-Debug/"
