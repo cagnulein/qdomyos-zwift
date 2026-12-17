@@ -524,7 +524,9 @@
 		87BB1774269E983200F46A1C /* moc_webserverinfosender.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 87BB1773269E983200F46A1C /* moc_webserverinfosender.cpp */; };
 		87BB1776269E987100F46A1C /* libQt5HttpServer.a in Link Binary With Libraries */ = {isa = PBXBuildFile; fileRef = 87BB1775269E987000F46A1C /* libQt5HttpServer.a */; };
 		87BCE6BD29F28F72001F70EB /* ypooelliptical.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 87BCE6BC29F28F72001F70EB /* ypooelliptical.cpp */; };
+		F62940000000000000000001 /* cscelliptical.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = F62940000000000000000004 /* cscelliptical.cpp */; };
 		87BCE6BF29F28F95001F70EB /* moc_ypooelliptical.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 87BCE6BE29F28F94001F70EB /* moc_ypooelliptical.cpp */; };
+		F62940000000000000000002 /* moc_cscelliptical.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = F62940000000000000000005 /* moc_cscelliptical.cpp */; };
 		87BE6FDC272D2A3100C35795 /* horizongr7bike.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 87BE6FDA272D2A3100C35795 /* horizongr7bike.cpp */; };
 		87BE6FDE272D2A3E00C35795 /* moc_horizongr7bike.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 87BE6FDD272D2A3E00C35795 /* moc_horizongr7bike.cpp */; };
 		87BF116D298E28CA00B5B6E7 /* pelotonbike.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 87BF116C298E28CA00B5B6E7 /* pelotonbike.cpp */; };
@@ -1677,8 +1679,11 @@
 		87BB1773269E983200F46A1C /* moc_webserverinfosender.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = moc_webserverinfosender.cpp; sourceTree = "<group>"; };
 		87BB1775269E987000F46A1C /* libQt5HttpServer.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libQt5HttpServer.a; path = "$(QZ_QT_ROOT)/lib/libQt5HttpServer.a"; sourceTree = "<group>"; };
 		87BCE6BB29F28F72001F70EB /* ypooelliptical.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = ypooelliptical.h; path = ../src/devices/ypooelliptical/ypooelliptical.h; sourceTree = "<group>"; };
+		F62940000000000000000003 /* cscelliptical.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = cscelliptical.h; path = ../src/devices/cscelliptical/cscelliptical.h; sourceTree = "<group>"; };
 		87BCE6BC29F28F72001F70EB /* ypooelliptical.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = ypooelliptical.cpp; path = ../src/devices/ypooelliptical/ypooelliptical.cpp; sourceTree = "<group>"; };
+		F62940000000000000000004 /* cscelliptical.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = cscelliptical.cpp; path = ../src/devices/cscelliptical/cscelliptical.cpp; sourceTree = "<group>"; };
 		87BCE6BE29F28F94001F70EB /* moc_ypooelliptical.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = moc_ypooelliptical.cpp; sourceTree = "<group>"; };
+		F62940000000000000000005 /* moc_cscelliptical.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = moc_cscelliptical.cpp; sourceTree = "<group>"; };
 		87BE6FDA272D2A3100C35795 /* horizongr7bike.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = horizongr7bike.cpp; path = ../src/devices/horizongr7bike/horizongr7bike.cpp; sourceTree = "<group>"; };
 		87BE6FDB272D2A3100C35795 /* horizongr7bike.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = horizongr7bike.h; path = ../src/devices/horizongr7bike/horizongr7bike.h; sourceTree = "<group>"; };
 		87BE6FDD272D2A3E00C35795 /* moc_horizongr7bike.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = moc_horizongr7bike.cpp; sourceTree = "<group>"; };
@@ -2341,6 +2346,7 @@
 				878D83752A1F33D900D7F004 /* moc_bkoolbike.cpp */,
 				872DCC3A2A18D4C000EC9F68 /* moc_virtualdevice.cpp */,
 				87BCE6BE29F28F94001F70EB /* moc_ypooelliptical.cpp */,
+				F62940000000000000000005 /* moc_cscelliptical.cpp */,
 				8775008429E87712008E48B7 /* moc_iconceptelliptical.cpp */,
 				8710706D29C48AF30094D0F3 /* moc_handleurl.cpp */,
 				87F4FB5B29D550DF0061BB4A /* moc_schwinn170bike.cpp */,
@@ -2742,7 +2748,9 @@
 				872DCC382A18D4A800EC9F68 /* virtualdevice.cpp */,
 				872DCC372A18D4A800EC9F68 /* virtualdevice.h */,
 				87BCE6BC29F28F72001F70EB /* ypooelliptical.cpp */,
+				F62940000000000000000004 /* cscelliptical.cpp */,
 				87BCE6BB29F28F72001F70EB /* ypooelliptical.h */,
+				F62940000000000000000003 /* cscelliptical.h */,
 				8775008129E876F7008E48B7 /* iconceptelliptical.cpp */,
 				8775008229E876F7008E48B7 /* iconceptelliptical.h */,
 				87943AB229E0215D007575F2 /* localipaddress.cpp */,
@@ -4108,6 +4116,7 @@
 				872973852C6F13C400D6D9A4 /* nordictrackifitadbelliptical.cpp in Compile Sources */,
 				87368825259C602800C71C7E /* watchAppStart.swift in Compile Sources */,
 				87BCE6BF29F28F95001F70EB /* moc_ypooelliptical.cpp in Compile Sources */,
+				F62940000000000000000002 /* moc_cscelliptical.cpp in Compile Sources */,
 				876ED21925C3E9000065F3DC /* moc_ftmsbike.cpp in Compile Sources */,
 				87C5F0BD26285E5F0067A1B5 /* chronobike.cpp in Compile Sources */,
 				872A20DA28C5EC380037774D /* faketreadmill.cpp in Compile Sources */,
@@ -4251,6 +4260,7 @@
 				872089192CE65451008C2C17 /* qmqttauthenticationproperties.cpp in Compile Sources */,
 				87FE06842D170D5600CDAAF6 /* trxappgateusbrower.cpp in Compile Sources */,
 				87BCE6BD29F28F72001F70EB /* ypooelliptical.cpp in Compile Sources */,
+				F62940000000000000000001 /* cscelliptical.cpp in Compile Sources */,
 				87C7074327E4CF5900E79C46 /* keepbike.cpp in Compile Sources */,
 				87B871932CE1E94D009B06CA /* zwifthubbike.swift in Compile Sources */,
 				878C9E6928B77E7C00669129 /* nordictrackifitadbbike.cpp in Compile Sources */,
