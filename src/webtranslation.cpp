@@ -3,14 +3,19 @@
 #include <QCoreApplication>
 
 namespace {
-// text: QT_TRANSLATE_NOOP gives the source alone (no disambiguation), QT_TRANSLATE_NOOP3 the source and its
-// disambiguation - the plural forms of a spoken unit share one English text
+struct WebTranslationEntry {
+    const char *key;
+    const char *source;
+};
+
+// An entry with a disambiguation: QT_TRANSLATE_NOOP3 gives {source, disambiguation} - the plural forms of a
+// spoken unit share one English text. A table of its own: the entries above stay {key, source}
 struct WebTranslationText {
     const char *source;
     const char *disambiguation;
 };
 
-struct WebTranslationEntry {
+struct WebTranslationEntryWithComment {
     const char *key;
     WebTranslationText text;
 };
@@ -355,24 +360,27 @@ const WebTranslationEntry entries[] = {
     {"workoutEditor.durationZero", QT_TRANSLATE_NOOP("WebTranslations", "The duration must be longer than 0")},
     {"workoutEditor.paceFormat", QT_TRANSLATE_NOOP("WebTranslations", "Enter the pace as mm:ss, at least 1:00")},
     {"workoutEditor.fixField", QT_TRANSLATE_NOOP("WebTranslations", "Interval {number}, {field}: {error}")},
+};
+
+const WebTranslationEntryWithComment spokenEntries[] = {
     // For a screen reader (VoiceOver, TalkBack): the full form of a short label or unit on the screen,
     // which a speech synthesizer can read as another word. The screen keeps the short form
     //: Spoken by a screen reader for the chart summary label "Avg Output": the full words, no abbreviation.
-    {"chart.avgOutputSpoken", QT_TRANSLATE_NOOP("WebTranslations", "Average output")},
+    {"chart.avgOutputSpoken", {QT_TRANSLATE_NOOP("WebTranslations", "Average output"), nullptr}},
     //: Spoken by a screen reader for the chart summary label "AVG Cadence": the full words, no abbreviation.
-    {"chart.avgCadenceSpoken", QT_TRANSLATE_NOOP("WebTranslations", "Average cadence")},
+    {"chart.avgCadenceSpoken", {QT_TRANSLATE_NOOP("WebTranslations", "Average cadence"), nullptr}},
     //: Spoken by a screen reader for the chart summary label "AVG Resistance": the full words, no abbreviation.
-    {"chart.avgResistanceSpoken", QT_TRANSLATE_NOOP("WebTranslations", "Average resistance")},
+    {"chart.avgResistanceSpoken", {QT_TRANSLATE_NOOP("WebTranslations", "Average resistance"), nullptr}},
     //: Spoken by a screen reader for the chart summary label "AVG Heart Rate": the full words, no abbreviation.
-    {"chart.avgHeartRateSpoken", QT_TRANSLATE_NOOP("WebTranslations", "Average heart rate")},
+    {"chart.avgHeartRateSpoken", {QT_TRANSLATE_NOOP("WebTranslations", "Average heart rate"), nullptr}},
     //: Spoken by a screen reader for the chart summary label "AVG Speed": the full words, no abbreviation.
-    {"chart.avgSpeedSpoken", QT_TRANSLATE_NOOP("WebTranslations", "Average speed")},
+    {"chart.avgSpeedSpoken", {QT_TRANSLATE_NOOP("WebTranslations", "Average speed"), nullptr}},
     //: Spoken by a screen reader for the text under the power chart "Watt AVG: {value}": the full words, no abbreviation.
-    {"chart.wattAvgValueSpoken", QT_TRANSLATE_NOOP("WebTranslations", "Average power: {value}")},
+    {"chart.wattAvgValueSpoken", {QT_TRANSLATE_NOOP("WebTranslations", "Average power: {value}"), nullptr}},
     //: Spoken by a screen reader for the text under the heart rate chart "Heart Rate AVG: {value}": the full words, no abbreviation.
-    {"chart.heartRateAvgValueSpoken", QT_TRANSLATE_NOOP("WebTranslations", "Average heart rate: {value}")},
+    {"chart.heartRateAvgValueSpoken", {QT_TRANSLATE_NOOP("WebTranslations", "Average heart rate: {value}"), nullptr}},
     //: Spoken by a screen reader for "{value} kJ", when the number takes the plural category "one" of this language (CLDR: 1 in English, 1, 21, 31 in Ukrainian). Full words.
-    {"unit.kjSpoken.one", QT_TRANSLATE_NOOP("WebTranslations", "{value} kilojoule")},
+    {"unit.kjSpoken.one", {QT_TRANSLATE_NOOP("WebTranslations", "{value} kilojoule"), nullptr}},
     //: Spoken by a screen reader for "{value} kJ", plural category "few" of this language (CLDR: 2-4, 22-24 in Ukrainian). A language without it: as the "other" form.
     {"unit.kjSpoken.few", QT_TRANSLATE_NOOP3("WebTranslations", "{value} kilojoules", "plural category few")},
     //: Spoken by a screen reader for "{value} kJ", plural category "many" of this language (CLDR: 0, 5-20, 25-30 in Ukrainian). A language without it: as the "other" form.
@@ -380,7 +388,7 @@ const WebTranslationEntry entries[] = {
     //: Spoken by a screen reader for "{value} kJ", plural category "other" of this language (CLDR: 0, 2, 5 in English; a fraction, 12.5, in Ukrainian). Full words.
     {"unit.kjSpoken.other", QT_TRANSLATE_NOOP3("WebTranslations", "{value} kilojoules", "plural category other")},
     //: Spoken by a screen reader for "{value} bpm" (heart rate), when the number takes the plural category "one" of this language (CLDR: 1 in English, 1, 21, 31 in Ukrainian). Full words.
-    {"unit.bpmSpoken.one", QT_TRANSLATE_NOOP("WebTranslations", "{value} beat per minute")},
+    {"unit.bpmSpoken.one", {QT_TRANSLATE_NOOP("WebTranslations", "{value} beat per minute"), nullptr}},
     //: Spoken by a screen reader for "{value} bpm" (heart rate), plural category "few" of this language (CLDR: 2-4, 22-24 in Ukrainian). A language without it: as the "other" form.
     {"unit.bpmSpoken.few", QT_TRANSLATE_NOOP3("WebTranslations", "{value} beats per minute", "plural category few")},
     //: Spoken by a screen reader for "{value} bpm" (heart rate), plural category "many" of this language (CLDR: 0, 5-20, 25-30 in Ukrainian). A language without it: as the "other" form.
@@ -393,6 +401,9 @@ const WebTranslationEntry entries[] = {
 QJsonObject WebTranslation::translations() {
     QJsonObject out;
     for (const WebTranslationEntry &entry : entries) {
+        out[QString::fromLatin1(entry.key)] = QCoreApplication::translate(context, entry.source);
+    }
+    for (const WebTranslationEntryWithComment &entry : spokenEntries) {
         out[QString::fromLatin1(entry.key)] =
             QCoreApplication::translate(context, entry.text.source, entry.text.disambiguation);
     }
