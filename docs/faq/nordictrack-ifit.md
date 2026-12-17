@@ -98,6 +98,12 @@ Replace the APK filename with the gRPC or FitPro build appropriate for your mach
 
 If your console does not have the newer iFIT 3D interface, the gRPC build will not work. Use the FitPro USB build instead.
 
+### NordicTrack X24 Gen 7: QZ receives metrics but cannot change resistance
+
+On the tested GlassOS/gRPC setup, leaving iFIT open was not sufficient: resistance commands were rejected while the native workout was idle. Start a **Manual / Quick Start workout directly in iFIT**, then open QZ and keep that native workout active. With Zwift disconnected and ERG disabled, pedal gently and test a small resistance increase and decrease from QZ before connecting another training app.
+
+The X24 owner confirmed that physical resistance responded in both directions without changing settings or installing another APK. The reported log contained 25 accepted commands and no `STATE_INVALID` errors. This verifies manual resistance control with an active native workout, not final ERG accuracy or support for every GlassOS firmware. This procedure is for gRPC, not FitPro USB.
+
 ### If you installed a FitPro USB build
 
 1. Make sure **iFIT is completely stopped**. Force-stop or disable it if necessary.
@@ -106,11 +112,15 @@ If your console does not have the newer iFIT 3D interface, the gRPC build will n
 
 If iFIT is running at the same time, it may keep control of the USB hardware and prevent QZ from communicating correctly.
 
+### Older NordicTrack Commercial S22i (NTEX02117)
+
+An owner of the older S22i console running Android 5.1.1 confirmed that QZ 2.22.0 installed directly on the console using **android-debug-fitpro-bike.apk**, with both resistance and physical incline control working. Use the FitPro USB procedure above, stopping iFIT completely before using QZ and closing QZ before returning to iFIT. This is a confirmed model/build combination, not a guarantee of compatibility with every S22i revision. Automatic simultaneous resistance and incline changes from GPX routes were not yet tested on this model.
+
 ## How can I hide the iFIT overlay when using QZ as the main console dashboard (gRPC)?
 
 On newer iFIT consoles, try the built-in iFIT display controls rather than stopping the iFIT application:
 
-1. If you want Privileged Mode to persist across restarts, try creating the two nested folders `/sdcard/.wolfDev/keepme` in the console's internal Android storage. Enable hidden-file visibility in your file manager if necessary. See [the Privileged Mode discussion](https://github.com/cagnulein/qdomyos-zwift/issues/5716#issuecomment-6827300876); whether iFIT honors this directory depends on the console and firmware.
+1. If you want Privileged Mode to persist across restarts, try creating the two nested folders `/sdcard/.wolfDev/keepme` in the console's internal Android storage. Enable hidden-file visibility in your file manager if necessary. Both components are directories, and `keepme` can remain empty. See [the Privileged Mode discussion](https://github.com/cagnulein/qdomyos-zwift/issues/5716#issuecomment-6827300876). In addition to the Commercial 1750 report, a NordicTrack Commercial 1250 owner confirmed that Privileged Mode remained accessible after three consecutive restarts using this procedure. Whether iFIT honors this directory still depends on the console and firmware; keep iFIT running when using the gRPC build.
 2. If QZ offers to launch automatically at startup, enable that option.
 3. In iFIT, open **Workout Settings** at the bottom of the screen and turn off the unwanted workout overlay components.
 4. Use the **double-arrow resize button** at the bottom of the iFIT screen to adjust the remaining overlay, then bring QZ to the foreground.
@@ -187,3 +197,22 @@ If that is not possible, the reported external-device setup used:
 **Important — last resort only:** accessing internal wiring is not a normal QZ installation procedure. Have a qualified technician verify the connection, USB host compatibility and electrical suitability for your exact console revision; disconnect mains power before any hardware work. Do not bypass or modify safety circuits. Before using the treadmill, confirm that its physical stop controls and emergency safety key still work, then verify telemetry and only small speed/incline adjustments from a safe position without anyone on the belt. Do not use this setup if any safety function is unavailable. Opening the console may affect the warranty.
 
 The external USB setup was reported working on this specific T14.0; the report does not establish compatibility with other models or revisions, specify the required USB adapter, or separately confirm every control and safety function. No hardware modification should be attempted solely on the assumption that all NordicTrack consoles use the same USB connection.
+
+## Can a NordicTrack S15i with an older Android console send metrics to MyWhoosh and receive automatic resistance commands?
+
+Yes, in a confirmed setup with the FitPro bike build running directly on an S15i Android 7 console and MyWhoosh on a separate Android tablet.
+
+Use the **FitPro USB bike** installation described above, with iFIT fully stopped. Confirm that QZ displays live power, cadence and speed before connecting MyWhoosh. Pair QZ's virtual trainer in MyWhoosh as both **Power Source** and **Controllable Trainer**, not merely as a cadence or speed sensor, and enable **Auto Resistance** in QZ.
+
+The rider confirmed that MyWhoosh could change the physical bike resistance after following the setup guidance. Manual incline control from QZ also worked, but manual resistance changes from the QZ tile did not. The exact setting responsible for restoring MyWhoosh control was not isolated. HOLOFIT and Octonic on a Meta Quest 3 received speed and cadence in this setup, but automatic control from those apps was not confirmed. Receiving metrics does not establish that an app sends trainer-control commands.
+
+## My older Wi-Fi ProForm Pro 7500 treadmill connects but QZ only shows incline. Which IP setting should I use?
+
+For the tested ProForm Pro 7500 (PFTL14214.1, 2015), use the treadmill's Wi-Fi driver rather than the Tour de France bike driver.
+
+1. Keep the treadmill console and the device running QZ on the same local network and identify the console's IP address.
+2. Clear the **TDF4 IP** field under Bike Options > Proform Options, and save the empty field.
+3. Enter the console's IP address in **Settings > Treadmill Options > Proform/Nordictrack Options > Proform IP**, press OK, and completely restart QZ.
+4. Check live treadmill speed and incline while the belt runs at a safe low speed. Do not rely on the connected indicator alone.
+
+The owner confirmed that both incline and speed became available after moving the IP address to the treadmill-specific setting. QZ's current discovery code selects the dedicated ProForm Wi-Fi treadmill driver when that field is populated. This confirms telemetry, not remote Start/Stop or speed control on every console revision.

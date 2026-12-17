@@ -197,6 +197,10 @@ ApplicationWindow {
     // raises its change on Save, "+", Load and Enter. The Settings copy below reads the store only once,
     // when it is made, so it kept the old name until a restart. rootItem comes after the window is made
     readonly property string currentProfileName: rootReady ? rootItem.profileName : settings.profile_name
+    // The same name for the drawer text: one line, with no spaces at the ends. A line break stored at the
+    // end of the name made the label two lines high, and the name sat half a line above the middle of the
+    // profile chip. The profiles page still compares with currentProfileName, the name as stored
+    readonly property string currentProfileLabel: currentProfileName.split("\r\n").join(" ").split("\r").join(" ").split("\n").join(" ").trim()
     // Sent by the settings page when a key of the home page copy changes (Home.qml)
     signal tileSettingChanged(string key, var value)
     // Sent by the home page each time it reads the state of the Bluetooth search (once a second): the
@@ -207,10 +211,31 @@ ApplicationWindow {
     signal keyMediaPrevious()
     signal keyMediaNext()
     signal floatingOpen()
+    // the theme of the floating window changed (ui.floatingTheme): homeform opens an open window again
+    signal floatingRestyle()
     signal openFloatingWindowBrowser();
     signal strava_upload_file_prepare();
 
     property bool lockTiles: false
+    // The modal QML popups open now. On Android a WebView is a native view drawn over
+    // everything QML draws (QTBUG-58365): a popup opened while a page with one is shown (the
+    // Strava question after Stop, under the charts) stayed under it, and its dimming blocked the
+    // header. The web views move off the screen meanwhile (nativeViewOffset). Android only: the
+    // defect is seen there, on iOS the Strava question was reported to work
+    property var popupsOverNativeViews: []
+    readonly property real nativeViewOffset: Qt.platform.os === "android" && popupsOverNativeViews.length > 0
+                                             ? Screen.width + Screen.height : 0
+    // From aboutToShow (before the enter transition) to aboutToHide, and on destruction: a popup
+    // destroyed while open would keep the web views away
+    function popupOverNativeViewsShown(popup) {
+        // movesNativeViews: false - a notice (UiNotice); plain Popups have no such property
+        if (popup.modal && popup.movesNativeViews !== false && popupsOverNativeViews.indexOf(popup) === -1)
+            popupsOverNativeViews = popupsOverNativeViews.concat([popup])
+    }
+    function popupOverNativeViewsHidden(popup) {
+        if (popupsOverNativeViews.indexOf(popup) !== -1)
+            popupsOverNativeViews = popupsOverNativeViews.filter(function(p) { return p !== popup })
+    }
     // The support button "?" (SupportHelpButton) is in the bottom right corner of the home page
     readonly property bool supportHelpShown: supportHelpButton.shown
     property bool settings_restart_to_apply: false
@@ -305,6 +330,11 @@ ApplicationWindow {
         property string shortcut_lap: ""
         property string shortcut_start_stop: ""
         property string shortcut_stop: ""
+        property string shortcut_preset_speed_6: ""
+        property string shortcut_preset_speed_7: ""
+        property string shortcut_preset_speed_8: ""
+        property string shortcut_preset_speed_9: ""
+        property string shortcut_preset_speed_10: ""
     }
 
     // The keys the window writes itself sit in copies of their own, like the one of profiles.qml.
@@ -537,6 +567,37 @@ ApplicationWindow {
         function webThemeScript() {
             return "window.qzApplyTheme && window.qzApplyTheme(" + JSON.stringify(webTheme) + ")"
         }
+        // The theme of the Android floating window (floating.htm, hfloating.htm) as a URL fragment, read by
+        // homeform::floatingOpen(); "" in the classic look. Always the dark palette of the chosen theme and
+        // accent: the window lies over the video of another app, whatever the theme of QZ.
+        function floatingThemeFragment() {
+            if (!modern)
+                return ""
+            var d = themes[uiLookSettings.ui_theme] || themes["graphite"]
+            var theme = {
+                modern: "1",
+                dark: "1",
+                bg: d.bg,
+                surface: d.surface,
+                surfaceHigh: d.surfaceHigh,
+                surfaceHighest: d.surfaceHighest,
+                outline: d.outline,
+                text: d.textMain,
+                muted: d.textMuted,
+                accent: accents[uiLookSettings.ui_accent] || accents["violet"],
+                // the dark values of accentInk and danger above
+                accentInk: "#12101A",
+                danger: "#FF8A80"
+            }
+            var parts = []
+            for (var key in theme)
+                parts.push(key + "=" + encodeURIComponent(theme[key]))
+            return "#" + parts.join("&")
+        }
+        // The same, as a property: a change of theme, accent or look while the floating window is open
+        // reopens it with the new one (homeform::floatingRestyle()), as the page reads it only when it opens
+        readonly property string floatingTheme: floatingThemeFragment()
+        onFloatingThemeChanged: window.floatingRestyle()
     }
 
     // Classic look: undefined resets them to the style (qtquickcontrols2.conf), as without these lines
@@ -889,6 +950,15 @@ ApplicationWindow {
         }
         if (navigateBack(true)) {
             close.accepted = false
+            return
+        }
+        // Home page with the tiles unlocked (the edit mode of the modern look): back leaves that
+        // mode as the lock button (Done) does, it does not offer to exit. The tile changes are
+        // already saved. Not in navigateBack: it is one page back and returns false when there is
+        // no page to go back to; the lock is a state of the home page, so it is checked here
+        if (window.lockTiles) {
+            close.accepted = false
+            toolButtonLockTiles.clicked()
             return
         }
         if (backToExitTimer.running) {
@@ -1349,13 +1419,14 @@ ApplicationWindow {
             popupFolderRestore.visible = true
         }
         function onChangeOfdevice() {
-            window.equipmentConnected = window.ui.modern && rootItem.supportDeviceConnected()
+            window.equipmentConnected = rootItem.supportDeviceConnected()
         }
     }
 
-    // Modern look: equipment connected, for the header and the drawer, set by onChangeOfdevice
-    // above. Not rootItem.device: with no equipment its getter flips on every read to blink the
-    // Bluetooth icon of the home page, and one more binding reading it would stop the blinking
+    // Equipment connected, set by onChangeOfdevice above, for both looks: the header, the drawer
+    // and the Bluetooth card of the modern look, the Bluetooth label and the status line of the
+    // classic home page. Not rootItem.device: with no equipment its getter flips on every read to
+    // blink the Bluetooth icon of the home page, and one more binding reading it would stop the blinking
     property bool equipmentConnected: false
 
     // after a reinstall the training programs, GPX routes, settings files and profiles of the
@@ -1381,6 +1452,28 @@ ApplicationWindow {
         visible: false
     }
 
+    // an FS- device that looks like a bike (fitshowtreadmill::serviceScanDone): ask before switching the driver
+    UiMessageDialog {
+        id: popupFitshowBikeQuestion
+        text: qsTr("This FitShow device looks like a bike. Is it a bike?")
+        informativeText: qsTr("Yes: QZ enables \"Fit Plus Bike\" and closes, open it again to connect to it as a bike.\nNo: QZ keeps it as a treadmill and won't ask again (a bike can still be set by hand: \"Fit Plus Bike\" in Fitplus Bike Options).")
+        buttons: (MessageDialog.Yes | MessageDialog.No)
+        onYesClicked: { rootItem.fitshowBikeAnswer(true); Qt.callLater(Qt.quit); }
+        onNoClicked: { rootItem.fitshowBikeAnswer(false); this.visible = false; }
+        visible: false
+    }
+
+    // an FS- device whose advertisement says it is a rower (fitshowtreadmill::serviceScanDone): ask before switching
+    UiMessageDialog {
+        id: popupFitshowRowerQuestion
+        text: qsTr("This FitShow device looks like a rower. Is it a rower?")
+        informativeText: qsTr("Yes: QZ enables \"FitShow Rower\" and closes, open it again to connect to it as a rower.\nNo: QZ keeps it as a treadmill and won't ask again (a rower can still be set by hand: \"FitShow Rower\" in Rower Options).")
+        buttons: (MessageDialog.Yes | MessageDialog.No)
+        onYesClicked: { rootItem.fitshowRowerAnswer(true); Qt.callLater(Qt.quit); }
+        onNoClicked: { rootItem.fitshowRowerAnswer(false); this.visible = false; }
+        visible: false
+    }
+
     Connections {
         target: rootItem
         ignoreUnknownSignals: true
@@ -1388,6 +1481,8 @@ ApplicationWindow {
             popupRestartAppDetected.text = message;
             popupRestartAppDetected.visible = true;
         }
+        function onFitshowBikeQuestionRequested() { popupFitshowBikeQuestion.visible = true; }
+        function onFitshowRowerQuestionRequested() { popupFitshowRowerQuestion.visible = true; }
     }
 
     UiMessageDialog {
@@ -1479,6 +1574,9 @@ ApplicationWindow {
         y: Math.round((parent.height - height) / 2)
         // Modern look: the card below (echelonEnableDialog)
         visible: rootItem.echelonEnablePromptRequested && !window.ui.modern
+        onAboutToShow: window.popupOverNativeViewsShown(this)
+        onAboutToHide: window.popupOverNativeViewsHidden(this)
+        Component.onDestruction: window.popupOverNativeViewsHidden(this)
 
         background: Rectangle {
             radius: 8
@@ -1552,6 +1650,9 @@ ApplicationWindow {
         x: Math.round((parent.width - width) / 2)
         y: Math.round((parent.height - height) / 2)
         visible: rootItem.androidNotificationPromptRequested && !window.ui.modern
+        onAboutToShow: window.popupOverNativeViewsShown(this)
+        onAboutToHide: window.popupOverNativeViewsHidden(this)
+        Component.onDestruction: window.popupOverNativeViewsHidden(this)
 
         background: Rectangle {
             radius: 8
@@ -1714,7 +1815,7 @@ ApplicationWindow {
         property real barShift: 0
         // A chart spread over the page shown (ChartJsTest, PreviewChart: chartFullscreen): the toolbar
         // is gone and the page takes its room as well. Bound to the current page, so a page left with
-        // a spread chart (or a title of it coming late) does not fold the toolbar of the next one
+        // a spread chart (or a message of it coming late) does not fold the toolbar of the next one
         readonly property bool folded: !!(stackView.currentItem && stackView.currentItem.chartFullscreen === true)
         // Moving the tiles keeps it shown: the lock button is on the toolbar. So does any other page
         // (the tile grid can still be gliding or snapping under it when one is opened); back on the
@@ -2260,6 +2361,18 @@ ApplicationWindow {
         }
     }
 
+    // The settings opened at one setting, by its key (settings-catalog.json), as a search result opens it
+    // (the settings page already on top: only the jump, not a second page)
+    function openSetting(key) {
+        if (!(stackView.currentItem && stackView.currentItem.openSetting)) {
+            toolButtonLoadSettings.visible = true;
+            toolButtonSaveSettings.visible = true;
+            stackView.push("settings.qml")
+        }
+        if (stackView.currentItem && stackView.currentItem.openSetting)
+            stackView.currentItem.openSetting(key)
+    }
+
     // Drawer entries, shared by the classic and the modern drawer
     function drawerAction(key) {
         switch (key) {
@@ -2421,6 +2534,11 @@ ApplicationWindow {
         rightPadding: window.ui.modern ? 0 : getRightPadding()
         Accessible.ignored: !drawer.opened
 
+        readonly property string buildDetails: qzBuildUtc.length
+            ? (qzBuildCommit.length ? qsTr("Build %1 · %2 UTC").arg(qzBuildCommit).arg(qzBuildUtc)
+                                    : qsTr("Build %1 UTC").arg(qzBuildUtc))
+            : qzBuildCommit
+
         // Classic look: the background of the style, untouched. Modern look: it is hidden (with
         // it its shadow) and the sheet below takes its place
         background.visible: !window.ui.modern
@@ -2458,7 +2576,7 @@ ApplicationWindow {
                 spacing: 3
 
                 ItemDelegate {
-                    text: qsTr("Profile: ") + currentProfileName
+                    text: qsTr("Profile: ") + currentProfileLabel
                     width: parent.width
                     onClicked: drawerAction("profile")
                 }
@@ -2591,6 +2709,17 @@ ApplicationWindow {
                     id: drawerVersion
                     text: "version 2.22.0"
                     width: parent.width
+                }
+
+                Label {
+                    visible: text.length > 0
+                    width: parent.width
+                    leftPadding: drawerVersion.leftPadding
+                    rightPadding: drawerVersion.rightPadding
+                    text: drawer.buildDetails
+                    textFormat: Text.PlainText
+                    wrapMode: Text.Wrap
+                    font.pixelSize: window.ui.fontPx(11)
                 }
 
                 ItemDelegate {
@@ -2796,7 +2925,7 @@ ApplicationWindow {
                             Label {
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: Math.min(implicitWidth, drawer.width - 110)
-                                text: qsTr("Profile: ") + currentProfileName
+                                text: qsTr("Profile: ") + currentProfileLabel
                                 font.pixelSize: window.ui.fontLabel
                                 font.weight: Font.Medium
                                 color: window.ui.textMain
@@ -2808,7 +2937,7 @@ ApplicationWindow {
                             anchors.fill: parent
                             onClicked: drawerAction("profile")
                             Accessible.role: Accessible.Button
-                            Accessible.name: qsTr("Profile: ") + currentProfileName
+                            Accessible.name: qsTr("Profile: ") + currentProfileLabel
                             Accessible.onPressAction: drawerAction("profile")
                         }
                     }
@@ -2901,6 +3030,19 @@ ApplicationWindow {
                     topPadding: 16
                     text: drawerVersion.text
                     font.pixelSize: window.ui.fontCaption
+                    color: window.ui.textMuted
+                }
+
+                Label {
+                    visible: text.length > 0
+                    width: parent.width
+                    leftPadding: 28
+                    rightPadding: 16
+                    topPadding: 3
+                    text: drawer.buildDetails
+                    textFormat: Text.PlainText
+                    wrapMode: Text.Wrap
+                    font.pixelSize: window.ui.fontPx(11)
                     color: window.ui.textMuted
                 }
             }
@@ -3013,6 +3155,11 @@ ApplicationWindow {
             Shortcut { context: Qt.WindowShortcut; sequence: settings.shortcut_preset_speed_3; enabled: shortcutReady(sequence); onActivated: rootItem.keyboardLargeButton("preset_speed_3") }
             Shortcut { context: Qt.WindowShortcut; sequence: settings.shortcut_preset_speed_4; enabled: shortcutReady(sequence); onActivated: rootItem.keyboardLargeButton("preset_speed_4") }
             Shortcut { context: Qt.WindowShortcut; sequence: settings.shortcut_preset_speed_5; enabled: shortcutReady(sequence); onActivated: rootItem.keyboardLargeButton("preset_speed_5") }
+            Shortcut { context: Qt.WindowShortcut; sequence: settings.shortcut_preset_speed_6; enabled: shortcutReady(sequence); onActivated: rootItem.keyboardLargeButton("preset_speed_6") }
+            Shortcut { context: Qt.WindowShortcut; sequence: settings.shortcut_preset_speed_7; enabled: shortcutReady(sequence); onActivated: rootItem.keyboardLargeButton("preset_speed_7") }
+            Shortcut { context: Qt.WindowShortcut; sequence: settings.shortcut_preset_speed_8; enabled: shortcutReady(sequence); onActivated: rootItem.keyboardLargeButton("preset_speed_8") }
+            Shortcut { context: Qt.WindowShortcut; sequence: settings.shortcut_preset_speed_9; enabled: shortcutReady(sequence); onActivated: rootItem.keyboardLargeButton("preset_speed_9") }
+            Shortcut { context: Qt.WindowShortcut; sequence: settings.shortcut_preset_speed_10; enabled: shortcutReady(sequence); onActivated: rootItem.keyboardLargeButton("preset_speed_10") }
             Shortcut { context: Qt.WindowShortcut; sequence: settings.shortcut_preset_inclination_1; enabled: shortcutReady(sequence); onActivated: rootItem.keyboardLargeButton("preset_inclination_1") }
             Shortcut { context: Qt.WindowShortcut; sequence: settings.shortcut_preset_inclination_2; enabled: shortcutReady(sequence); onActivated: rootItem.keyboardLargeButton("preset_inclination_2") }
             Shortcut { context: Qt.WindowShortcut; sequence: settings.shortcut_preset_inclination_3; enabled: shortcutReady(sequence); onActivated: rootItem.keyboardLargeButton("preset_inclination_3") }
@@ -3046,7 +3193,8 @@ ApplicationWindow {
     // take the drawing order, QTBUG-137823, qtdeclarative 292896c799). Declared before the pages, a
     // touch on the bar reached the tile or the support button under it. Anything else with buttons drawn
     // over the pages and not in a Popup goes here too (the toasts and the lap prompt above have none).
-    HeartRateSuggestion {}
+    HeartRateSuggestion { id: heartRateSuggestion }
+    ConsoleTypeHint { above: heartRateSuggestion }
 }
 
 /*##^##

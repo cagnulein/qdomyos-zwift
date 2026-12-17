@@ -16,7 +16,7 @@ If QZ recognizes the bike but cadence, power, speed, or other bike data are not 
 3. Fully close and restart QZ.
 4. Reconnect the bike and start pedaling.
 
-This can restore the normal bike data stream when the Garmin ANT bike option interferes with the connection.
+This can restore the normal bike data stream when the Garmin ANT bike option interferes with the connection. In current builds the option is named **Ant+ Bike Over Garmin Watch**. A Wahoo KICKR v4 owner confirmed that turning it off and restarting QZ restored the previously missing dashboard metrics, even though the trainer's power, cadence and speed had already appeared in the debug log. Do not enable this alternative bike source merely to upload completed workouts to Garmin Connect.
 
 If QZ is connected but **the bike itself is transmitting zeros for all metrics**, stop the session and restart the physical bike according to its normal power/reset procedure before reconnecting QZ. In a confirmed **Zipro Rave** case, resetting the bike restored live metrics after QZ had connected but received only zeros. This was separate from a resistance-control code change being tested; restarting the bike is not a fix for every resistance-control problem.
 
@@ -37,6 +37,8 @@ For example, if a bike feels right around resistance 50 on flat ground:
 5. Restart QZ after changing the configuration and test again.
 
 QZ applies a gain and offset to the grade received from the client application, so the offset changes the baseline while the gain scales the response to gradient changes. In a confirmed support case, separating the minimum-resistance limit from the Zwift offset restored the target resistance, and increasing Zwift Resistance Gain then produced the desired stronger response to climbs.
+
+Despite its name, **Zwift Resistance Gain** can also affect MyWhoosh simulation-mode gradient commands. A BH H8705L rider confirmed that reducing the gain from 1 to 0.5 halved the displayed QZ gradient relative to MyWhoosh and moderated resistance changes. Keep the existing offset if the flat-road baseline is already comfortable, restart QZ after changing the gain, and test at a comfortable effort. This is a confirmed short test, not a change to the ERG calibration table or a guarantee of identical behavior with every trainer.
 
 ## QZ cannot connect reliably to my bike even though the bike is supported. What else should I check?
 
@@ -209,7 +211,7 @@ Yes. **Automatic Virtual Shifting** can change QZ's virtual gear when cadence cr
 3. If the target previously fell repeatedly during pedalling but now stays at the requested value, review the automatic-shifting cadence thresholds before turning the feature back on.
 4. Test third-party ERG or terrain control separately; fixing local automatic shifts does not prove that MyWhoosh or another app is sending power/resistance commands.
 
-**Confirmed results:** One rider's low cadence (about 40–55 RPM) stayed below an automatic downshift threshold of 65 RPM, triggering repeated downshifts and roughly 5 W reductions until the target reached zero. After correcting the unwanted Automatic Virtual Shifting configuration, the rider reported QZ working. In another confirmed Zwift Ride/KICKR CORE 2 case, a cadence of **30–37 RPM** with a **65 RPM / 2-second** downshift threshold repeatedly returned the virtual gear to **1** and made the controller vibrate every two seconds, even at the lowest gear. Disabling Automatic Virtual Shifting restored manual shifting. If you see repeated gear-down vibrations **only while pedalling**, check this setting before changing the gear table or re-pairing the controller. The cadence thresholds and feature enablement are present in QZ's settings code.
+**Confirmed results:** One rider's low cadence (about 40–55 RPM) stayed below an automatic downshift threshold of 65 RPM, triggering repeated downshifts and roughly 5 W reductions until the target reached zero. After correcting the unwanted Automatic Virtual Shifting configuration, the rider reported QZ working. In another confirmed Zwift Ride/KICKR CORE 2 case, a cadence of **30–37 RPM** with a **65 RPM / 2-second** downshift threshold repeatedly returned the virtual gear to **1** and made the controller vibrate every two seconds, even at the lowest gear. Disabling Automatic Virtual Shifting restored manual shifting. If you see repeated gear-down vibrations **only while pedalling**, check this setting before changing the gear table or re-pairing the controller. The cadence thresholds and feature enablement are present in QZ's settings code. In a separate SUPERUN S1 + MyWhoosh case, a rider reported a more realistic relationship between cadence and power after disabling Automatic Virtual Shifting, without installing the separate ERG test patch. This confirms the improvement from the setting change, not the accuracy of the bike's ERG calibration at every cadence.
 
 ## QZ reads my Domyos X12 bike's data, but changing Target Resistance does not move the bike. What can I try?
 
@@ -259,3 +261,23 @@ Check QZ with the downstream training app closed first. A training app can calcu
 ## What serial-port setting should I use for a classic Daum ergometer connected to Android by USB?
 
 Under **Settings > Bike Options > Daum Bike Options**, set **Serial Port** to `usb`, press **OK**, and restart QZ with the USB-to-RS232 adapter connected. Accept Android's USB access permission if prompted. This is the USB serial setup supported by the current Android implementation; pairing a Bluetooth Classic serial adapter in Android settings does not configure this USB connection. It does not guarantee compatibility with every adapter or Daum model.
+
+## My Toputure TEB5 reports unrealistically high watts in QZ or MyWhoosh. Is there a dedicated power formula?
+
+Yes. On a QZ build containing the Toputure power calculation, open **Settings > Bike Options > Toputure Bikes** and enable **Toputure TEB1**. Despite the setting name, the current FTMS bike driver also uses this switch for recognized Toputure TEB5 models, applying their own cadence/resistance-based formula instead of the standard reported power.
+
+Restart QZ, check the watts at several comfortable cadence and resistance combinations before pairing MyWhoosh, and avoid changing Watt Gain or Watt Offset blindly. If the setting is missing, update to a build that contains it; the Android beta was sufficient in the confirmed case.
+
+A Toputure TEB5 rider confirmed that the beta and dedicated setting produced much more realistic figures. These watts are estimated, not independently measured mechanical power.
+
+## My Schwinn IC3.5 is discovered but QZ shows no live exercise data. Which setting should I check?
+
+Select the bike's advertised Bluetooth name under **Settings > Bike Options > FTMS Bike**, press OK, and completely close and reopen QZ. Keep other training apps disconnected during this test.
+
+An iPhone user with a Schwinn IC3.5 confirmed that explicitly selecting the FTMS Bike resolved the missing data even though the correct bike was already selected in Manual Device. The FTMS Bike setting chooses the protocol/device configuration; Manual Device alone does not necessarily select the correct driver.
+
+## Why does QZ show cadence and speed while pedalling but no watts until I press Start?
+
+If the power reading works normally after starting the QZ session, check **Settings > Advanced Settings > Instant Power on Pause**. Enable it if you want watts to be calculated while the session is paused as well. The setting is off by default, as documented in the current settings UI.
+
+This does not start workout recording or fix missing power packets from a trainer. If watts also remain zero during an active session, troubleshoot the physical device connection separately.

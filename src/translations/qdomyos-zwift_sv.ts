@@ -39,6 +39,49 @@
     </message>
 </context>
 <context>
+    <name>ConsoleTypeHint</name>
+    <message>
+        <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
+        <translation>%1 rapporterar att det är en cykel eller crosstrainer, inte ett löpband. Vilken är det?</translation>
+    </message>
+    <message>
+        <source>%1 says it is a bike, not a treadmill.</source>
+        <translation>%1 rapporterar att det är en cykel, inte ett löpband.</translation>
+    </message>
+    <message>
+        <source>No data with Bike? Then try Toorx FTMS Bike.</source>
+        <translation>Inga data med Cykel? Prova då Toorx FTMS-cykel.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike, then Toorx FTMS Bike.</source>
+        <translation>Prova JLL IC400 Bike, sedan Toorx FTMS-cykel.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike.</source>
+        <translation>Prova JLL IC400 Bike.</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Cykel</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Crosstrainer</translation>
+    </message>
+    <message>
+        <source>Open settings</source>
+        <translation>Öppna inställningar</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>Inte nu</translation>
+    </message>
+    <message>
+        <source>Don&apos;t ask again</source>
+        <translation>Fråga inte igen</translation>
+    </message>
+</context>
+<context>
     <name>Credits</name>
     <message>
         <source>Credits</source>
@@ -1203,6 +1246,14 @@ Vill du uppdatera QZ-inställningarna?</translation>
     <message>
         <source>Coach S connected!</source>
         <translation>Coach S ansluten!</translation>
+    </message>
+    <message>
+        <source>Shimano Di2 Connected!</source>
+        <translation>Shimano Di2 är anslutet!</translation>
+    </message>
+    <message>
+        <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
+        <translation>Bluetooth-tjänsten för Kingsmith-löpbandet är inte tillgänglig. Försöker ansluta igen. Starta om löpbandet om problemet kvarstår.</translation>
     </message>
 </context>
 <context>
@@ -2558,6 +2609,61 @@ Vill du uppdatera QZ-inställningarna?</translation>
         <translation>VÄXEL +</translation>
     </message>
     <message>
+        <source>No connection to QZ</source>
+        <extracomment>Status chip over the metrics of the floating window opened in a web browser: the page has lost its connection to QZ (for example, QZ was closed), so the numbers shown are not live.</extracomment>
+        <translation>Ingen anslutning till QZ</translation>
+    </message>
+    <message>
+        <source>%1+ / %1-: larger or smaller tiles</source>
+        <extracomment>Second line of the tooltip of the full screen button of the floating window opened in a web browser on a computer: the keys that zoom the page, so more or fewer tiles fit. %1 is the key Ctrl (or the Command key symbol on a Mac); keep %1+ and %1- as they are.</extracomment>
+        <translation>%1+ / %1-: större eller mindre paneler</translation>
+    </message>
+    <message>
+        <source>Layout</source>
+        <extracomment>Name of the button and of the menu that choose how the floating window opened in a web browser lays out the metrics (tiles, compact rows or the original table); the tooltip of the button adds the current one: &quot;Layout: Tiles&quot;.</extracomment>
+        <translation>Layout</translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: the page picks tiles or compact rows by itself, by the size of the window.</extracomment>
+        <translation>Auto</translation>
+    </message>
+    <message>
+        <source>Tiles or compact rows by the size of the window</source>
+        <extracomment>Second line of the Auto item of the Layout menu of the floating window in a web browser.</extracomment>
+        <translation>Paneler eller kompakta rader efter fönstrets storlek</translation>
+    </message>
+    <message>
+        <source>Tiles</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: each metric in a large card, as on the main screen of the app.</extracomment>
+        <translation>Paneler</translation>
+    </message>
+    <message>
+        <source>Large tiles, as the main screen of QZ</source>
+        <extracomment>Second line of the Tiles item of the Layout menu of the floating window in a web browser.</extracomment>
+        <translation>Stora paneler, som på QZ:s huvudskärm</translation>
+    </message>
+    <message>
+        <source>Compact</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: one line per metric, in the colours of the app.</extracomment>
+        <translation>Kompakt</translation>
+    </message>
+    <message>
+        <source>One line per metric, as dense as Classic</source>
+        <extracomment>Second line of the Compact item of the Layout menu of the floating window in a web browser; Classic is the name of the next item.</extracomment>
+        <translation>En rad per mätvärde, lika tätt som Klassisk</translation>
+    </message>
+    <message>
+        <source>Classic</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: the original table of the page, as before the modern look.</extracomment>
+        <translation>Klassisk</translation>
+    </message>
+    <message>
+        <source>The original table</source>
+        <extracomment>Second line of the Classic item of the Layout menu of the floating window in a web browser.</extracomment>
+        <translation>Den ursprungliga tabellen</translation>
+    </message>
+    <message>
         <source>Select metrics to display</source>
         <translation>Välj mätvärden att visa</translation>
     </message>
@@ -2672,6 +2778,10 @@ Vill du uppdatera QZ-inställningarna?</translation>
     <message>
         <source>Interval {number}, {field}: {error}</source>
         <translation>Intervall {number}, {field}: {error}</translation>
+    </message>
+    <message>
+        <source>Total Elevation Gain</source>
+        <translation>Totalt antal höjdmeter</translation>
     </message>
 </context>
 <context>
@@ -3491,6 +3601,18 @@ Det kan ta en stund vid första starten.</translation>
         <translation>Hastighet (%1/h)</translation>
     </message>
     <message>
+        <source>Resize window</source>
+        <translation>Ändra fönstrets storlek</translation>
+    </message>
+    <message>
+        <source>Larger window</source>
+        <translation>Gör fönstret större</translation>
+    </message>
+    <message>
+        <source>Smaller window</source>
+        <translation>Gör fönstret mindre</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation>Lutning (%)</translation>
     </message>
@@ -3728,6 +3850,11 @@ Det kan ta en stund vid första starten.</translation>
         <translation>Värmezon %1</translation>
     </message>
     <message>
+        <source>Zone %1</source>
+        <extracomment>Button of a preset tile: sets the power target to power zone %1 (the default label of the tile)</extracomment>
+        <translation>Zon %1</translation>
+    </message>
+    <message>
         <source>Core Temp</source>
         <extracomment>Tile title: core body temperature, from a CORE sensor</extracomment>
         <translation>Kärntemp.</translation>
@@ -3811,7 +3938,7 @@ Det kan ta en stund vid första starten.</translation>
     </message>
     <message>
         <source>N/A</source>
-        <translation>N/A</translation>
+        <translation type="vanished">N/A</translation>
     </message>
     <message>
         <source>, speed </source>
@@ -4163,6 +4290,11 @@ Det kan ta en stund vid första starten.</translation>
         <source>%1 W</source>
         <extracomment>Android notification: power, %1 is the number</extracomment>
         <translation>%1 W</translation>
+    </message>
+    <message>
+        <source>Res. %1</source>
+        <extracomment>Button of a preset tile: sets the resistance to %1 (the default label of the tile; &quot;Res.&quot; is short for resistance)</extracomment>
+        <translation>Motst. %1</translation>
     </message>
     <message>
         <source>%1 bpm</source>
@@ -4701,6 +4833,26 @@ Vill du leta efter dem?
 Tillåt åtkomst till QZ-mappen i nästa fönster.</translation>
     </message>
     <message>
+        <source>This FitShow device looks like a bike. Is it a bike?</source>
+        <translation>Den här FitShow-enheten ser ut att vara en cykel. Är det en cykel?</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;Fit Plus Bike&quot; and closes, open it again to connect to it as a bike.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a bike can still be set by hand: &quot;Fit Plus Bike&quot; in Fitplus Bike Options).</source>
+        <translation>Ja: QZ aktiverar ”Fit Plus-cykel” och stängs. Öppna QZ igen om du vill ansluta till enheten som cykel.
+Nej: QZ behåller den som löpband och frågar inte igen (du kan fortfarande välja cykel manuellt: ”Fit Plus-cykel” i ”Alternativ för Fitplus-cykel”).</translation>
+    </message>
+    <message>
+        <source>This FitShow device looks like a rower. Is it a rower?</source>
+        <translation>Den här FitShow-enheten ser ut att vara en roddmaskin. Är det en roddmaskin?</translation>
+    </message>
+    <message>
+        <source>Yes: QZ enables &quot;FitShow Rower&quot; and closes, open it again to connect to it as a rower.
+No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be set by hand: &quot;FitShow Rower&quot; in Rower Options).</source>
+        <translation>Ja: QZ aktiverar ”FitShow-roddmaskin” och stängs. Öppna QZ igen om du vill ansluta till enheten som roddmaskin.
+Nej: QZ behåller den som löpband och frågar inte igen (du kan fortfarande välja roddmaskin manuellt: ”FitShow-roddmaskin” i ”Roddmaskinsalternativ”).</translation>
+    </message>
+    <message>
         <source>You are already connected to Peloton. Do you want to log out?</source>
         <translation>Du är redan ansluten till Peloton. Vill du logga ut?</translation>
     </message>
@@ -4766,7 +4918,7 @@ Tillåt åtkomst till QZ-mappen i nästa fönster.</translation>
     </message>
     <message>
         <source>Lock tiles</source>
-        <translation>Lås panelerna</translation>
+        <translation type="vanished">Lås panelerna</translation>
     </message>
     <message>
         <source>Disable auto resistance</source>
@@ -5209,6 +5361,13 @@ Vill du tillåta att QZ ändrar värdet?
     <message>
         <source>Other folders</source>
         <translation>Andra mappar</translation>
+    </message>
+</context>
+<context>
+    <name>proformtreadmill</name>
+    <message>
+        <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
+        <translation>Kommunikationen via det generiska FitPro-protokollet misslyckades. Använd löpbandets fysiska STOP-knapp.</translation>
     </message>
 </context>
 <context>
@@ -6452,7 +6611,7 @@ Vill du tillåta att QZ ändrar värdet?
     </message>
     <message>
         <source>Android Only: width of the floating window.</source>
-        <translation>Endast Android: bredden på det flytande fönstret.</translation>
+        <translation type="vanished">Endast Android: bredden på det flytande fönstret.</translation>
     </message>
     <message>
         <source>Floating Window Height:</source>
@@ -6460,7 +6619,7 @@ Vill du tillåta att QZ ändrar värdet?
     </message>
     <message>
         <source>Android Only: height of the floating window.</source>
-        <translation>Endast Android: höjden på det flytande fönstret.</translation>
+        <translation type="vanished">Endast Android: höjden på det flytande fönstret.</translation>
     </message>
     <message>
         <source>Floating Window % Transparency:</source>
@@ -7650,6 +7809,22 @@ Ange den nedan:</translation>
         <translation>Lägger till taggen för virtuell aktivitet i Strava-aktiviteten.</translation>
     </message>
     <message>
+        <source>Android Only: width of the floating window in dp (density-independent pixels). Default is 370.</source>
+        <translation>Endast Android: bredden på det flytande fönstret i dp (täthetsoberoende pixlar). Standard: 370.</translation>
+    </message>
+    <message>
+        <source>Android Only: height of the floating window in dp (density-independent pixels). Default is 210.</source>
+        <translation>Endast Android: höjden på det flytande fönstret i dp (täthetsoberoende pixlar). Standard: 210.</translation>
+    </message>
+    <message>
+        <source>Android Live Update Metric (treadmill):</source>
+        <translation>Live Update-mätvärde för löpband (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 och senare: på ett löpband visar chippet i statusfältet detta mätvärde i stället för ”Live Update-mätvärde (Android)”. Standard är vägmätare.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation>Strava-tagg för löpband</translation>
     </message>
@@ -8394,8 +8569,20 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Simulerad enhet</translation>
     </message>
     <message>
+        <source>Fake Device (Bike)</source>
+        <translation>Simulerad enhet (cykel)</translation>
+    </message>
+    <message>
         <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>Simulerar att QZ är anslutet till en cykel. När det här är på beräknar QZ kcal utifrån pulsen. Exempel på när inställningen är användbar: ○ För att spara data från Peloton-klasser utan ansluten utrustning (t.ex. styrketräning eller yoga). ○ För att ordna panelerna på huvudskärmen i QZ utan att ansluta utrustningen. ○ För att använda QZ-appen för Apple Watch utan att ansluta utrustningen.</translation>
+    </message>
+    <message>
+        <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>För att cykla slår du på panelen Måleffekt under Panelalternativ och trycker på + på panelen Måleffekt (W) på huvudskärmen.</translation>
+    </message>
+    <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>Om passet är pausat eller stoppat trycker du först på Starta.</translation>
     </message>
     <message>
         <source>Fake Treadmill</source>
@@ -8404,6 +8591,10 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a treadmill.</source>
         <translation>Samma som Simulerad enhet, men simulerar ett löpband i stället för en cykel.</translation>
+    </message>
+    <message>
+        <source>To move, press + on the Speed tile on the main screen.</source>
+        <translation>För att komma igång trycker du på + på panelen Hastighet på huvudskärmen.</translation>
     </message>
     <message>
         <source>Use Apple Watch Cadence for Fake Treadmill Speed</source>
@@ -8422,12 +8613,20 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Samma som Simulerad enhet, men simulerar en crosstrainer i stället för en cykel.</translation>
     </message>
     <message>
+        <source>It does not move by itself.</source>
+        <translation>Den rör sig inte av sig själv.</translation>
+    </message>
+    <message>
         <source>Fake Rower</source>
         <translation>Simulerad roddmaskin</translation>
     </message>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a rower.</source>
         <translation>Samma som Simulerad enhet, men simulerar en roddmaskin i stället för en cykel.</translation>
+    </message>
+    <message>
+        <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>För att ro slår du på panelen Måleffekt under Panelalternativ och trycker på + på panelen Måleffekt (W) på huvudskärmen.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
@@ -9327,8 +9526,52 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Använd endast höger Zwift-kontroll</translation>
     </message>
     <message>
-        <source>Doesn't require a Zwift unlock.</source>
+        <source>Doesn&apos;t require a Zwift unlock.</source>
         <translation>Kräver ingen upplåsning av Zwift.</translation>
+    </message>
+    <message>
+        <source>Wear OS Watch Heart Rate Sleeps Between Workouts</source>
+        <translation>Pausa pulsmätningen på Wear OS-klockan mellan träningspass</translation>
+    </message>
+    <message>
+        <source>With the QZ app on a Wear OS watch, the watch measures heart rate only during a workout and sleeps in between, which saves its battery. Turn off to keep it measuring whenever QZ is open on the phone, for example for workouts where the equipment reports no speed or cadence.</source>
+        <translation>Med QZ-appen på en Wear OS-klocka mäter klockan pulsen bara under träningspass och pausar mätningen mellan passen för att spara batteri. Stäng av alternativet om du vill fortsätta mäta så länge QZ är öppet på telefonen, till exempel när träningsutrustningen inte skickar uppgifter om hastighet eller kadens.</translation>
+    </message>
+    <message>
+        <source>Shimano Di2 Options</source>
+        <translation>Alternativ för Shimano Di2</translation>
+    </message>
+    <message>
+        <source>Shimano Di2 (D-FLY)</source>
+        <translation>Shimano Di2 (D-FLY)</translation>
+    </message>
+    <message>
+        <source>Use your Di2 hood buttons to change gears on QZ. In E-TUBE Project, assign one button to D-FLY Ch1 (gear up) and one to D-FLY Ch2 (gear down), then close E-TUBE so the derailleur is free to connect.</source>
+        <translation>Använd Di2-knapparna på bromsreglagen för att växla i QZ. Tilldela en knapp till D-FLY Ch1 (växla upp) och en till D-FLY Ch2 (växla ner) i E-TUBE Project. Stäng sedan E-TUBE så att bakväxeln kan ansluta.</translation>
+    </message>
+    <message>
+        <source>Swap Ch1 / Ch2</source>
+        <translation>Byt plats på Ch1 och Ch2</translation>
+    </message>
+    <message>
+        <source>Ch1 becomes gear down and Ch2 gear up.</source>
+        <translation>Ch1 växlar ner och Ch2 växlar upp.</translation>
+    </message>
+    <message>
+        <source>ProForm/NordicTrack Generic (Experimental)</source>
+        <translation>ProForm/NordicTrack generisk (experimentell)</translation>
+    </message>
+    <message>
+        <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
+        <translation>Experimentellt BLE-protokoll. Starta om QZ. Stå vid sidan av löpbandet vid första testet, fäst säkerhetsnyckeln och använd den fysiska STOP-knappen om kommunikationen misslyckas.</translation>
+    </message>
+    <message>
+        <source>Bike Calories from Cycling Model</source>
+        <translation>Cykelkalorier enligt cykelmodell</translation>
+    </message>
+    <message>
+        <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
+        <translation>Använd ACSM:s cykelmodell för att uppskatta kalorier från effekt och kroppsvikt. Stäng av för att använda den tidigare formeln. Kalorier som rapporteras av cykeln och pulsbaserade kalorier när de är aktiverade har fortsatt prioritet.</translation>
     </message>
 </context>
 <context>

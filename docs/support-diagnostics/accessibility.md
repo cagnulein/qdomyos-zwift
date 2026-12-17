@@ -27,11 +27,12 @@ These checks identify whether a control is discoverable, can be activated throug
 
 - QZ version, iOS version, iPhone/iPad model, and the exact QZ settings page.
 - Name the control (checkbox, text field, dropdown), what VoiceOver announces, and whether a normal double-tap changes its value or opens an editor.
-- Say whether VoiceOver focus moves to an off-screen option while the **visible settings page fails to scroll**, or whether the page scrolls but the control still cannot be activated.
+- Say whether VoiceOver focus moves to an off-screen option while the **visible settings page fails to scroll**, jumps back to the top, or whether the page scrolls but the control still cannot be activated. For a long expanded section, compare one-finger sequential focus navigation and three-finger vertical scrolling separately.
 
 ### If still unclear
 
 - Provide a short sequence of gestures, the initial and final control value, and—if possible—a screen recording showing visible scrolling versus VoiceOver focus movement.
+- For a text or numeric field, report whether double-tap opens the correct keyboard or moves focus elsewhere; compare what is announced before editing, inside the editor, when deleting/typing characters, and when invoking the VoiceOver Edit rotor. Use non-sensitive sample text.
 - Check whether the same type of control behaves differently on another settings page or the other device used for testing. Do not send credentials or personal data from text fields.
 - Collect a QZ debug log only if a setting appears to save but the resulting machine behavior is wrong; UI focus/scrolling defects may not be represented in Bluetooth logs.
 
@@ -70,13 +71,13 @@ These checks identify whether a control is discoverable, can be activated throug
 ### If still unclear
 
 - Compare the same input method in one other QZ field, if accessible, and report the exact action or spoken command and the observed result. Do not assume a keyboard failure in one field occurs in all fields.
-- For unidentified elements, report their spoken label, role, and the preceding/following controls in TalkBack focus order. A step-by-step account is sufficient; do not require screenshots or require assistive technology to be disabled.
+- For unidentified elements, report their spoken label, role, and the preceding/following controls in TalkBack focus order. Check whether a spoken switch label corresponds to the focused control, whether double-tap changes the announced state, and whether Save persists that state after reopening. For top-bar actions and workout Start/Delete buttons, record the labels, focus order and any confirmation or feedback; do not require a potentially destructive action just to identify a control. If a test APK download is itself inaccessible, offer an accessible direct download of the same verified artifact where available. A step-by-step account is sufficient; do not require screenshots or require assistive technology to be disabled.
 - If already back on a working build, identify the earlier test build and describe the behavior from memory rather than requiring reinstallation solely to answer intake questions.
 
 ### Why it matters
 
 - Focus, editable-field accessibility semantics, physical keyboard input, Voice Access actions, search filtering and spoken save confirmation are separate stages. QZ's QML UI exposes accessible roles and actions, so the exact control and activation method matter more than a Bluetooth fitness-machine log.
-- In a reviewed Android case, the search and text-field problems were reproduced by another tester; the physical keyboard issue still needed a separate comparison. The reported keyboard layout, interface and activation gesture made that investigation more specific without assuming a fix.
+- In a reviewed Android case, the search and text-field problems were reproduced by another tester; the physical keyboard issue still needed a separate comparison. The reported keyboard layout, interface and activation gesture made that investigation more specific without assuming a fix. A subsequent TalkBack/Voice Access report identified non-activating switches and unnamed toolbar actions; development changes were available but had not yet been validated by that tester.
 
 ## VoiceOver accepts a text edit, but the setting reverts after saving
 
@@ -96,4 +97,22 @@ These checks identify whether a control is discoverable, can be activated throug
 ### Why it matters
 
 - A field can open a keyboard without committing its edited value. Losing the value immediately on reopening a page is different from losing it only after restarting the app.
-- A reviewed iOS test found that a numeric field reverted even after both save buttons were activated, whereas toggle changes persisted. The numeric keypad had no Done/Return key. These observations isolate the input/save path for further investigation; they do not establish the underlying cause or a fix.
+- A reviewed iOS test found that a numeric field reverted even after both save buttons were activated, whereas toggle changes persisted. The numeric keypad had no Done/Return key. A subsequent test build was confirmed to retain the numeric value after either save action and reopening Settings. Editing announcements, rotor actions and scrolling still needed separate validation; persistence does not prove that the entire control is accessible.
+
+## VoiceOver can stop a workout, but cannot read the summary
+
+### Provide first
+
+- Exact QZ build, iOS/iPadOS version, interface language and VoiceOver state.
+- Report whether Stop is announced, activates correctly, and opens the summary. Identify which elements VoiceOver can focus (Back/Close, statistics, charts) and which are visually present but skipped.
+- If speech language is also wrong, identify whether this affects periodic workout announcements, interactive button labels or the selected voice/accent; report the interface and system language separately.
+
+### If still unclear
+
+- Use a short safe session and describe the focus order on the resulting summary. If possible, provide a cropped screen recording or a gesture-by-gesture description. Do not require the user to disable VoiceOver to reproduce the issue.
+- When testing an accessibility update, compare the affected summary with the preceding build and separately verify the working Stop action, any removed inactive controls, numeric-setting persistence, and spoken language.
+
+### Why it matters
+
+- Successfully activating Stop and opening a visually populated summary does not prove its content is exposed to the accessibility tree.
+- A reviewed iOS beta fixed French speech and numeric saving, and Stop worked, but only Back was accessible on the resulting summary. This is separate evidence of a remaining summary-navigation issue, not a failure of workout recording or all speech functions.

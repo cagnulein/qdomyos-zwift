@@ -12,6 +12,7 @@
 #include <unistd.h> // _exit
 #endif
 #include <QQmlContext>
+#include <qz_build_info.h>
 #include <QTranslator>
 #include <QLocale>
 #include "logwriter.h"
@@ -45,6 +46,7 @@
 #include <QAccessible>
 #include <QAndroidJniEnvironment>
 #include <QAndroidJniObject>
+#include <QAtomicInt>
 #include <QKeyEvent>
 #include <QPointer>
 #include <QQuickItem>
@@ -59,6 +61,7 @@
 #include <QtMath>
 #include <QVector>
 #include <QWindow>
+#include <chrono>
 #include <jni.h>
 #if QT_VERSION < QT_VERSION_CHECK(5, 15, 9)
 #include <QtCore/private/qjni_p.h>
@@ -688,6 +691,19 @@ static void runClick(QAccessibleInterface *iface, ClickKind kind) {
     }
 }
 
+// The object TalkBack pressed last and until when (steady clock, s) a change of its name is passed
+// to CustomQtActivity (androidAccessibilityUpdate): the tiles change their names every second, and
+// only the pressed one is of use there. Seconds in an int: a 64-bit atomic is not sure on the
+// 32-bit ABIs
+static QAtomicInt accessiblePressedId(-1);
+static QAtomicInt accessiblePressedUntil(0);
+
+static int steadySecs() {
+    return int(std::chrono::duration_cast<std::chrono::seconds>(
+                   std::chrono::steady_clock::now().time_since_epoch())
+                   .count());
+}
+
 // CustomQtActivity: TalkBack's double tap on this accessible object (Android UI thread). Qt 5.15.0
 // runs the press of an object that is not a button and answers false even so, and does nothing for
 // a button and answers false; on false TalkBack taps the middle of the node too: such an object was
@@ -727,6 +743,10 @@ Java_org_cagnulen_qdomyoszwift_CustomQtActivity_nativeAccessibleClick(JNIEnv *en
             const ClickKind kind = clickKind(iface);
             pending->kind = kind;
             pending->found.release();
+            if (kind != ClickKind::None) {
+                accessiblePressedId.storeRelease(id);
+                accessiblePressedUntil.storeRelease(steadySecs() + 4);
+            }
             runClick(iface, kind);
         },
         Qt::QueuedConnection);
@@ -1402,6 +1422,17 @@ static void popupsOpened() {
 }
 
 static void androidAccessibilityUpdate(QAccessibleEvent *event) {
+    // A new name of the object TalkBack just pressed (nativeAccessibleClick): a button that shows a
+    // value in its name gets the new one from the device about a second after the press, and
+    // CustomQtActivity tells TalkBack, which else says the old name it keeps in its cache
+    if (event->type() == QAccessible::NameChanged || event->type() == QAccessible::DescriptionChanged) {
+        const int pressed = accessiblePressedId.loadAcquire();
+        if (pressed != -1 && steadySecs() <= accessiblePressedUntil.loadAcquire() && event->accessibleInterface()
+            && int(QAccessible::uniqueId(event->accessibleInterface())) == pressed)
+            QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity",
+                                                      "accessibilityNameChanged", "(I)V", jint(pressed));
+        return;
+    }
     if (event->type() != QAccessible::ObjectShow && event->type() != QAccessible::ObjectHide)
         return;
     if (!event->object() || accessibleIgnored(event->object()))
@@ -1693,6 +1724,8 @@ int main(int argc, char *argv[]) {
     // Before the QML is loaded, so a new install opens in the modern look at once; after the message handler, so
     // the decision is in the debug log
     homeform::startModernForNewInstall();
+    // Before the QML is loaded too: settings.qml would save the default floating window size in dp first
+    homeform::migrateFloatingSize();
 
     // myMessageOutput() drops every message when the log is off (same condition as there), so don't
     // build the messages nobody reads: the dump of all the settings and the Qt Bluetooth debug output,
@@ -2003,6 +2036,8 @@ int main(int argc, char *argv[]) {
 #ifdef Q_OS_ANDROID
         engine.rootContext()->setContextProperty("fontManager", &fontManager);
 #endif
+        engine.rootContext()->setContextProperty("qzBuildCommit", QStringLiteral(QZ_BUILD_COMMIT));
+        engine.rootContext()->setContextProperty("qzBuildUtc", QStringLiteral(QZ_BUILD_UTC));
         // Expose FileSearcher for fast recursive file searching
         FileSearcher fileSearcher;
         engine.rootContext()->setContextProperty("fileSearcher", &fileSearcher);
