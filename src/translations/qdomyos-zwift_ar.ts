@@ -39,6 +39,49 @@
     </message>
 </context>
 <context>
+    <name>ConsoleTypeHint</name>
+    <message>
+        <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
+        <translation>يُفيد %1 بأنه دراجة أو جهاز بيضاوي، وليس جهاز مشي. أيّهما هو؟</translation>
+    </message>
+    <message>
+        <source>%1 says it is a bike, not a treadmill.</source>
+        <translation>يُفيد %1 بأنه دراجة، وليس جهاز مشي.</translation>
+    </message>
+    <message>
+        <source>No data with Bike? Then try Toorx FTMS Bike.</source>
+        <translation>لا توجد بيانات مع «دراجة»؟ جرّب إذن Toorx FTMS Bike.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike, then Toorx FTMS Bike.</source>
+        <translation>جرّب JLL IC400 Bike، ثم Toorx FTMS Bike.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike.</source>
+        <translation>جرّب JLL IC400 Bike.</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>دراجة</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>جهاز بيضاوي</translation>
+    </message>
+    <message>
+        <source>Open settings</source>
+        <translation>فتح الإعدادات</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>ليس الآن</translation>
+    </message>
+    <message>
+        <source>Don&apos;t ask again</source>
+        <translation>لا تسأل مرة أخرى</translation>
+    </message>
+</context>
+<context>
     <name>Credits</name>
     <message>
         <source>Credits</source>
@@ -4204,6 +4247,11 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>%1 واط</translation>
     </message>
     <message>
+        <source>Res. %1</source>
+        <extracomment>Button of a preset tile: sets the resistance to %1 (the default label of the tile; &quot;Res.&quot; is short for resistance)</extracomment>
+        <translation>مقاومة %1</translation>
+    </message>
+    <message>
         <source>%1 bpm</source>
         <extracomment>Android notification: heart rate, %1 is the number</extracomment>
         <translation>%1 نبضة/د</translation>
@@ -7547,6 +7595,14 @@ Please enter it below:</source>
         <translation>Android فقط: ارتفاع النافذة العائمة بوحدة dp (بكسل مستقل عن الكثافة). الافتراضي: 210.</translation>
     </message>
     <message>
+        <source>Android Live Update Metric (treadmill):</source>
+        <translation>مقياس Live Update للمشاية (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 والإصدارات الأحدث: على المشاية يُعرض هذا المقياس في شريحة شريط الحالة بدلاً من «مقياس Live Update (Android)». الافتراضي: المسافة الإجمالية.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation type="unfinished"></translation>
     </message>
@@ -9370,6 +9426,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
         <translation>بروتوكول BLE تجريبي. أعد تشغيل QZ. عند الاختبار الأول، قف بجانب سير جهاز المشي، وثبّت مفتاح الأمان، واستخدم زر STOP الفعلي إذا تعطل الاتصال.</translation>
+    </message>
+    <message>
+        <source>Bike Calories from Cycling Model</source>
+        <translation>سعرات الدراجة وفق نموذج ركوب الدراجات</translation>
+    </message>
+    <message>
+        <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
+        <translation>استخدم نموذج ACSM لتقدير السعرات من القدرة ووزن الجسم. عطّل الخيار لاستخدام المعادلة السابقة. تظل الأولوية للسعرات التي تبلغ عنها الدراجة وللسعرات المستندة إلى معدل ضربات القلب عند تفعيلها.</translation>
     </message>
 </context>
 <context>

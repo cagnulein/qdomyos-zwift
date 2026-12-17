@@ -39,6 +39,49 @@
     </message>
 </context>
 <context>
+    <name>ConsoleTypeHint</name>
+    <message>
+        <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
+        <translation>%1 сообщает, что это велотренажёр или эллиптический тренажёр, а не беговая дорожка. Что именно?</translation>
+    </message>
+    <message>
+        <source>%1 says it is a bike, not a treadmill.</source>
+        <translation>%1 сообщает, что это велотренажёр, а не беговая дорожка.</translation>
+    </message>
+    <message>
+        <source>No data with Bike? Then try Toorx FTMS Bike.</source>
+        <translation>Нет данных с «Велотренажёр»? Тогда попробуйте «Велотренажёр Toorx FTMS».</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike, then Toorx FTMS Bike.</source>
+        <translation>Попробуйте JLL IC400 Bike, потом «Велотренажёр Toorx FTMS».</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike.</source>
+        <translation>Попробуйте JLL IC400 Bike.</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Велотренажёр</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Эллиптический тренажёр</translation>
+    </message>
+    <message>
+        <source>Open settings</source>
+        <translation>Открыть настройки</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>Не сейчас</translation>
+    </message>
+    <message>
+        <source>Don&apos;t ask again</source>
+        <translation>Больше не спрашивать</translation>
+    </message>
+</context>
+<context>
     <name>Credits</name>
     <message>
         <source>Credits</source>
@@ -4327,6 +4370,11 @@ This may take a few moments on first startup.</source>
         <source>%1 W</source>
         <extracomment>Android notification: power, %1 is the number</extracomment>
         <translation>%1 Вт</translation>
+    </message>
+    <message>
+        <source>Res. %1</source>
+        <extracomment>Button of a preset tile: sets the resistance to %1 (the default label of the tile; &quot;Res.&quot; is short for resistance)</extracomment>
+        <translation>Сопр. %1</translation>
     </message>
     <message>
         <source>%1 bpm</source>
@@ -8738,6 +8786,14 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Только Android: высота плавающего окна в dp (пикселях, не зависящих от плотности экрана). По умолчанию – 210.</translation>
     </message>
     <message>
+        <source>Android Live Update Metric (treadmill):</source>
+        <translation>Показатель Live Update для дорожки (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 и новее: на беговой дорожке значок в строке состояния выводит этот показатель вместо «Показатель Live Update (Android)». По умолчанию – пробег.</translation>
+    </message>
+    <message>
         <source>Manual</source>
         <translation>Вручную</translation>
     </message>
@@ -9540,6 +9596,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
         <translation>Экспериментальный протокол BLE. Перезапустите QZ. При первом тестировании стойте сбоку от бегового полотна, закрепите ключ безопасности и при сбое связи используйте физическую кнопку STOP.</translation>
+    </message>
+    <message>
+        <source>Bike Calories from Cycling Model</source>
+        <translation>Калории на велосипеде по модели велоспорта</translation>
+    </message>
+    <message>
+        <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
+        <translation>Используйте модель ACSM для оценки калорий по мощности и массе тела. Отключите, чтобы использовать прежнюю формулу. Калории, передаваемые велосипедом, и расчёт по пульсу, если он включён, по-прежнему имеют приоритет.</translation>
     </message>
 </context>
 <context>

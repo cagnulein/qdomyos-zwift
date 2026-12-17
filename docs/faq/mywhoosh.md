@@ -83,6 +83,8 @@ QZ's current Elite Rizer driver multiplies the requested incline by **Elite Rize
 3. Open MyWhoosh on the **same iPhone or iPad** and pair with **QZ's virtual trainer**, not the physical trainer.
 4. Test power/cadence, resistance control and virtual shifting while QZ runs in the background.
 
+**Confirmed cycling test:** An iPad user on QZ 2.22 TestFlight build 1795 reported that MyWhoosh Cycling and Zwift Ride virtual shifting worked with both apps on the same iPad. This does not establish same-device support for MyWhoosh Running: in the same report, the running app did not discover the virtual treadmill over LAN. On a separate iPhone, Bluetooth pairing to QZ on the iPad and live treadmill speed transmission worked; automatic route incline remained unverified. Keep these cycling and running workflows separate.
+
 **Older builds and other platforms:** A previous test on an older iPad build found that MyWhoosh discovered the physical KICKR CORE but not QZ's virtual trainer; a separate iPhone-plus-iPad setup worked. An Android same-phone support case also could not use that same-device bridge. If your installed build does not support the new iOS background workflow, use **QZ on one device and MyWhoosh on another**. Enable the appropriate QZ virtual-device transport and keep the devices on the same local network when using Wi-Fi/DIRCON or OpenBikeControl. Do not assume initial virtual-trainer discovery works identically to an already-established session.
 
 ## MyWhoosh ERG mode changes effort when I shift gears through QZ and a Wahoo KICKR. What should I check?
@@ -103,3 +105,24 @@ On an Android setup with QZ already receiving live watts and cadence, keep the p
 If available in your installed build, check **Settings > Heart Rate Options > Heart Rate service outside FTMS**. In a confirmed OnePlus Nord 2T / Domyos support case, the virtual trainer became visible after a separate Bluetooth scan, but MyWhoosh still showed no data. The rider then enabled this heart-rate-service option and confirmed that MyWhoosh worked apart from heart rate. This sequence does not isolate a universal cause; the option's availability and behavior vary by platform and build. Current QZ help text also notes Android-version restrictions on this setting.
 
 When heart rate is the only missing metric, try pairing the physical heart-rate sensor directly to MyWhoosh rather than relying on the same virtual trainer connection for both power and heart rate. That separate pairing was suggested but not yet confirmed in this case.
+
+## MyWhoosh receives cadence but no power when QZ advertises ELITE AVANTI. Should I use the ROUVY compatibility mode?
+
+If you use both training apps at different times, test each app separately with its corresponding compatibility settings. First close both receiving apps and verify that QZ itself receives live power and cadence from the trainer.
+
+- For MyWhoosh over Bluetooth, disable **Rouvy Compatibility**, enable **MyWhoosh Compatibility**, **Enable Virtual Device** and **Virtual Device Bluetooth**, then restart QZ and pair its virtual trainer as power, cadence and controllable.
+- For ROUVY over Wi-Fi, re-enable **Rouvy Compatibility** and **Wahoo direct connect**, restart QZ, and pair ELITE AVANTI (Wi-Fi) as both Smart Trainer and Power. Both devices must be on the same local network. See the [ROUVY connection guidance](integrations.md#rouvy-on-mac-cannot-discover-qzs-elite-avanti-wi-fi-trainer-what-should-i-try).
+
+A first-generation Kinetic Rock and Roll Smart owner using QZ on a Galaxy S9+ and the training apps on an iPhone reported success after these instructions, but did not identify which change was decisive or explicitly confirm both apps independently. The same instructions also addressed a long Bluetooth device name; see the [legacy FAQ](../qz_faq_public.md) for that separate Android advertising issue.
+
+## MyWhoosh repeatedly loses QZ's Bluetooth connection even though QZ still reads my bike. Can swapping devices help?
+
+Yes, if you run QZ and MyWhoosh on separate devices, try swapping their roles before changing a working bike configuration. Keep the existing QZ virtual Bluetooth and MyWhoosh compatibility settings, install QZ on the other phone, and run MyWhoosh on the former QZ phone. Close the unused app on each device, connect the physical bike to QZ first, and pair MyWhoosh to QZ's virtual trainer again. Confirm live watts and cadence and test over several rides.
+
+A Domyos EB 520 B rider initially ran QZ on a Redmi Note 11 (Android 13) and MyWhoosh on a Samsung Galaxy S25. QZ continued reading the bike even when MyWhoosh disconnected. After swapping the phones, the rider reported approximately five rides without Bluetooth connection dropouts, although MyWhoosh or QZ may still encounter unrelated app issues. This is a confirmed workaround for that setup, not proof of a fault in either phone or a permanent fix for all Bluetooth interruptions.
+
+## QZ on my Chromebook does not work with MyWhoosh and my rower. Can I use a phone instead?
+
+Try running QZ on a compatible smartphone instead of the Chromebook. Close QZ on ChromeOS so it does not hold the rower's Bluetooth connection, connect the rower to QZ on the phone, and check its live rowing metrics before pairing MyWhoosh to QZ's virtual rower. See the [MyWhoosh virtual rower setup](rowing.md#mywhoosh-does-not-see-or-use-qzs-virtual-rower-correctly-what-should-i-try) for the Virtual Rower and PM5 options.
+
+A Joroto MR280 Pro owner reported that the Chromebook setup did not work but that moving QZ to a smartphone made the MyWhoosh setup work perfectly. The specific cause on ChromeOS was not isolated; this is an alternative setup rather than a statement that all Chromebooks are incompatible.

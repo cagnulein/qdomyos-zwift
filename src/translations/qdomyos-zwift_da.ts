@@ -39,6 +39,49 @@
     </message>
 </context>
 <context>
+    <name>ConsoleTypeHint</name>
+    <message>
+        <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
+        <translation>%1 melder, at det er en cykel eller en crosstrainer, ikke et løbebånd. Hvilken er det?</translation>
+    </message>
+    <message>
+        <source>%1 says it is a bike, not a treadmill.</source>
+        <translation>%1 melder, at det er en cykel, ikke et løbebånd.</translation>
+    </message>
+    <message>
+        <source>No data with Bike? Then try Toorx FTMS Bike.</source>
+        <translation>Ingen data med Cykel? Prøv så Toorx FTMS-cykel.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike, then Toorx FTMS Bike.</source>
+        <translation>Prøv JLL IC400 Bike, derefter Toorx FTMS-cykel.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike.</source>
+        <translation>Prøv JLL IC400 Bike.</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Cykel</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Crosstrainer</translation>
+    </message>
+    <message>
+        <source>Open settings</source>
+        <translation>Åbn indstillinger</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>Ikke nu</translation>
+    </message>
+    <message>
+        <source>Don&apos;t ask again</source>
+        <translation>Spørg ikke igen</translation>
+    </message>
+</context>
+<context>
     <name>Credits</name>
     <message>
         <source>Credits</source>
@@ -4249,6 +4292,11 @@ Det kan tage et øjeblik ved første start.</translation>
         <translation>%1 W</translation>
     </message>
     <message>
+        <source>Res. %1</source>
+        <extracomment>Button of a preset tile: sets the resistance to %1 (the default label of the tile; &quot;Res.&quot; is short for resistance)</extracomment>
+        <translation>Modst. %1</translation>
+    </message>
+    <message>
         <source>%1 bpm</source>
         <extracomment>Android notification: heart rate, %1 is the number</extracomment>
         <translation>%1 bpm</translation>
@@ -7773,6 +7821,14 @@ Indtast den herunder:</translation>
         <translation>Kun Android: højden på det flydende vindue i dp (tæthedsuafhængige pixels). Standard: 210.</translation>
     </message>
     <message>
+        <source>Android Live Update Metric (treadmill):</source>
+        <translation>Live Update-måling for løbebånd (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 og nyere: på et løbebånd vises denne måling i chippen i statuslinjen i stedet for »Live Update-måling (Android)«. Standard er samlet distance.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation>Strava-mærke for løbebånd</translation>
     </message>
@@ -9512,6 +9568,14 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
         <translation>Eksperimentel BLE-protokol. Genstart QZ. Ved første test skal du stå ved siden af løbebåndet, fastgøre sikkerhedsnøglen og bruge den fysiske STOP-knap, hvis kommunikationen svigter.</translation>
+    </message>
+    <message>
+        <source>Bike Calories from Cycling Model</source>
+        <translation>Cykelkalorier fra cykelmodel</translation>
+    </message>
+    <message>
+        <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
+        <translation>Brug ACSM's cykelmodel til at estimere kalorier ud fra effekt og kropsvægt. Slå fra for at bruge den tidligere formel. Kalorier rapporteret af cyklen og pulsbaserede kalorier, når de er aktiveret, har prioritet.</translation>
     </message>
 </context>
 <context>

@@ -114,3 +114,17 @@ Under **Settings > Rower Options**, set **FTMS Rower** to **Disabled**, save the
 Close iFIT and Kinomap, fully restart QZ with the rower awake, and allow about 12–15 seconds for the proprietary connection to finish initializing. Look for the resistance reading and live rowing metrics rather than relying on the Bluetooth connected indicator. If the metrics remain at zero, fully close and reopen QZ once more.
 
 A Sport RL owner confirmed that this configuration and waiting for initialization restored telemetry on most attempts (about 90% in that setup), with a second launch usually recovering the remaining failures. This is a confirmed workaround for intermittent initialization, not a complete fix or confirmation of automatic resistance control.
+
+## Can I use a ProForm 550R rower with QZ without an iFIT subscription?
+
+QZ includes support for the ProForm 550R's Bluetooth telemetry. The model-specific correction in [PR #4585](https://github.com/cagnulein/qdomyos-zwift/pull/4585) remains in the current ProForm rower driver and filters invalid telemetry frames before interpreting cadence and speed.
+
+If your rower communicates directly with QZ, you can use QZ to record a standalone rowing session without an iFIT subscription. Wake the rower, close the manufacturer app, connect QZ and verify live stroke rate, pace/distance and any available power data before relying on the setup. You can try the Android, Windows or Mac trial before purchasing.
+
+This is verified driver support, not a new successful hardware test of the customer's particular 550R. Automatic resistance control and the availability of individual metrics should be tested separately; do not assume all console revisions support them.
+
+## Can I display stroke rate, total strokes and stroke length while rowing?
+
+Yes. In **Settings > Tiles**, enable **Cadence**, **Strokes Count** and **Strokes Length** as needed. On the rowing dashboard the cadence tile is labelled **Stroke Rate**; it represents strokes per minute. The count tile shows accumulated strokes, while the length tile displays the current stroke-length metric and its average and maximum values.
+
+These tiles and their data sources are implemented in QZ's current rowing dashboard. The availability and accuracy of the readings depend on the connected rower's driver and telemetry. A stroke-length metric is not a force-versus-time curve for an individual stroke, and enabling these tiles does not create such a curve. The particular Joroto rower's stroke-length data had not yet been verified.

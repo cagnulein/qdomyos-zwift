@@ -39,6 +39,49 @@
     </message>
 </context>
 <context>
+    <name>ConsoleTypeHint</name>
+    <message>
+        <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
+        <translation>%1 indica que és una bicicleta o una el·líptica, no una cinta de córrer. Quina és?</translation>
+    </message>
+    <message>
+        <source>%1 says it is a bike, not a treadmill.</source>
+        <translation>%1 indica que és una bicicleta, no una cinta de córrer.</translation>
+    </message>
+    <message>
+        <source>No data with Bike? Then try Toorx FTMS Bike.</source>
+        <translation>No hi ha dades amb Bicicleta? Aleshores prova Toorx FTMS Bike.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike, then Toorx FTMS Bike.</source>
+        <translation>Prova JLL IC400 Bike i després Toorx FTMS Bike.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike.</source>
+        <translation>Prova JLL IC400 Bike.</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Bicicleta</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>El·líptica</translation>
+    </message>
+    <message>
+        <source>Open settings</source>
+        <translation>Obre la configuració</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>Ara no</translation>
+    </message>
+    <message>
+        <source>Don&apos;t ask again</source>
+        <translation>No ho tornis a preguntar</translation>
+    </message>
+</context>
+<context>
     <name>Credits</name>
     <message>
         <source>Credits</source>
@@ -4204,6 +4247,11 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>%1 W</translation>
     </message>
     <message>
+        <source>Res. %1</source>
+        <extracomment>Button of a preset tile: sets the resistance to %1 (the default label of the tile; &quot;Res.&quot; is short for resistance)</extracomment>
+        <translation>Res. %1</translation>
+    </message>
+    <message>
         <source>%1 bpm</source>
         <extracomment>Android notification: heart rate, %1 is the number</extracomment>
         <translation>%1 ppm</translation>
@@ -7547,6 +7595,14 @@ Please enter it below:</source>
         <translation>Només Android: alçada de la finestra flotant en dp (píxels independents de la densitat). Per defecte: 210.</translation>
     </message>
     <message>
+        <source>Android Live Update Metric (treadmill):</source>
+        <translation>Mètrica del Live Update per a la cinta (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 i posteriors: en una cinta de córrer, el xip de la barra d&apos;estat mostra aquesta mètrica en lloc de «Mètrica del Live Update (Android)». Per defecte, la distància total.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation type="unfinished"></translation>
     </message>
@@ -9370,6 +9426,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
         <translation>Protocol BLE experimental. Reinicieu QZ. Per a la primera prova, situeu-vos al costat de la cinta, col·loqueu la clau de seguretat i utilitzeu el botó físic STOP si falla la comunicació.</translation>
+    </message>
+    <message>
+        <source>Bike Calories from Cycling Model</source>
+        <translation>Calories de bicicleta segons el model de ciclisme</translation>
+    </message>
+    <message>
+        <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
+        <translation>Utilitza el model ACSM per estimar les calories a partir de la potència i el pes corporal. Desactiva'l per utilitzar la fórmula anterior. Les calories comunicades per la bicicleta i les basades en la freqüència cardíaca, si estan activades, tenen prioritat.</translation>
     </message>
 </context>
 <context>

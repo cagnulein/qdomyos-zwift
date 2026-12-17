@@ -910,7 +910,9 @@ void ftmsbike::forceResistance(resistance_t requestResistance) {
             requestResistance = 1;
         }
 
-        if(max_resistance > 0 && requestResistance > max_resistance) {
+        // DrumFit accepts the 0x01xx FTMS range needed with higher offsets.
+        // Clamp its encoded target separately below instead of using 32.
+        if(max_resistance > 0 && requestResistance > max_resistance && !DRUMFIT) {
             qDebug() << "Resistance" << requestResistance << "exceeds max_resistance" << max_resistance << "- clamping";
             requestResistance = max_resistance;
         }
@@ -928,8 +930,17 @@ void ftmsbike::forceResistance(resistance_t requestResistance) {
             if (uses16BitResistanceForDevice(bluetoothDevice.name()))
                 matrixLastResistanceCommand = requestResistance;
             uint8_t write[] = {FTMS_SET_TARGET_RESISTANCE_LEVEL, 0x00, 0x00};
-            write[1] = ((uint16_t)requestResistance * 10) & 0xFF;
-            write[2] = ((uint16_t)requestResistance * 10) >> 8;
+            uint16_t encodedResistance = static_cast<uint16_t>(requestResistance) * 10;
+            // DrumFit appears to apply only the low byte to physical resistance.
+            // 0x01F4 (50.0) still increases resistance, but 0x0226 (55.0)
+            // wraps it down. Cap at 0x01FF, not 0x00FF, to preserve the
+            // working 0x01xx range (physical maximum 25.5).
+            if (DRUMFIT && encodedResistance > 0x01FF) {
+                qDebug() << "DRUMFIT FTMS resistance exceeds 51.1, clamping" << requestResistance;
+                encodedResistance = 0x01FF;
+            }
+            write[1] = encodedResistance & 0xFF;
+            write[2] = encodedResistance >> 8;
             writeCharacteristic(write, sizeof(write),
                                 QStringLiteral("forceResistance ") + QString::number(requestResistance));
         } else {
@@ -2031,13 +2042,10 @@ void ftmsbike::processCharacteristic(const QBluetoothUuid &uuid, const QByteArra
         }
 
         if (watts())
-            KCal += ((((0.048 * ((double)watts()) + 1.19) *
-                       settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-                      200.0) /
+            KCal += ((metric::cyclingCaloriesPerMinute(((double)watts()), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
                      (60000.0 /
                       ((double)lastRefreshCharacteristicChanged2AD2.msecsTo(
-                          now)))); //(( (0.048* Output in watts +1.19) * body weight in
-                                                            // kg * 3.5) / 200 ) / 60
+                          now))));
 
         emit debug(QStringLiteral("Current KCal: ") + QString::number(KCal.value()));
 
@@ -2235,12 +2243,9 @@ void ftmsbike::processCharacteristic(const QBluetoothUuid &uuid, const QByteArra
 
                 if (watts())
                     KCal +=
-                        ((((0.048 * ((double)watts()) + 1.19) *
-                           settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-                          200.0) /
+                        ((metric::cyclingCaloriesPerMinute(((double)watts()), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
                          (60000.0 / ((double)lastRefreshCharacteristicChangedPower.msecsTo(
-                                        now)))); //(( (0.048* Output in watts +1.19) * body weight
-                                                                          // in kg * 3.5) / 200 ) / 60
+                                        now))));
                 emit debug(QStringLiteral("Current KCal: ") + QString::number(KCal.value()));
 
                 lastRefreshCharacteristicChangedPower = now;
@@ -2552,13 +2557,10 @@ void ftmsbike::processCharacteristic(const QBluetoothUuid &uuid, const QByteArra
         }
 
         if (watts() && !ftmsFrameReceived)
-            KCal += ((((0.048 * ((double)watts()) + 1.19) *
-                        settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-                        200.0) /
+            KCal += ((metric::cyclingCaloriesPerMinute(((double)watts()), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
                         (60000.0 /
                         ((double)lastRefreshCharacteristicChanged2ACE.msecsTo(
-                            now)))); //(( (0.048* Output in watts +1.19) * body weight in
-                                                            // kg * 3.5) / 200 ) / 60
+                            now))));
 
         emit debug(QStringLiteral("Current KCal: ") + QString::number(KCal.value()));
 
@@ -3293,7 +3295,7 @@ void ftmsbike::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                 DRUMFIT = true;
                 max_resistance = 32;
                 resistance_lvl_mode = true;
-                ergModeSupported = false;
+                ergModeSupported = true;
             }
         } else if(device.name().toUpper().startsWith("YPBM") && device.name().length() == 10) {
             qDebug() << QStringLiteral("YPBM found");

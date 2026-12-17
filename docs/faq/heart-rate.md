@@ -59,6 +59,10 @@ Garmin Companion supplies watch data such as heart rate to QZ; it does not mirro
 
 This is **watch → QZ** heart-rate input, not live transmission of bike data from an iPhone to Garmin over ANT+ (which iOS does not support). For the completed workout, use QZ's **Garmin Connect integration** separately. A rider with a Garmin Enduro 3 and QZ on iPhone explicitly confirmed that heart rate appeared in QZ after following the broadcast setup.
 
+A Garmin Forerunner 265 owner using QZ with a LifeSmart treadmill also confirmed successful heart-rate reception after switching from Garmin Companion to direct Bluetooth broadcasting. For this alternative, turn **Garmin Options > Enable Companion App** off, start broadcasting on the watch, enable **Disable HRM from the machinery**, refresh the device list in Heart Rate Options, select the watch under **Heart Belt Name**, and press OK. Fully restart QZ while the watch is still broadcasting. This is separate from completed-activity uploads to Garmin Connect; no change to the upload settings is required.
+
+**Garmin Fenix 8 on Android:** If heart rate initially works but disappears after you return to the watch face or start another watch activity, restart the watch's heart-rate broadcast and leave the broadcast mode active. Let the watch turn its screen off by itself instead of navigating back to the watch face or manually changing activity/mode. Keep the existing QZ heart-rate sensor selection and **Disable HRM from the machinery** setting if they already work. A Fenix 8 / Joroto MR290 user confirmed continuous heart-rate reception in QZ and its FIT recording after following this sequence (135 seconds tested). The test does not establish that all Garmin models behave this way.
+
 ## Can QZ on an iPad use heart rate from an Apple Watch paired to an iPhone?
 
 **Yes.** Run QZ on both the watch's paired **iPhone** and the **iPad**. The watch sends heart rate to QZ on the iPhone, and the iPad can receive that data from the other QZ instance over the local network while the iPad connects to the fitness machine.

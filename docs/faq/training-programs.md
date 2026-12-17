@@ -66,7 +66,7 @@ In **QZ Settings > Tiles Options**, enable **Remaining Time/Row** (displayed as 
 
 To skip the rest of the warm-up or current interval during an active time-based training program, press **+** on the Time to Next tile. Press **−** to return to the previous row where available. QZ's current handlers advance by the remaining row time or call the previous-row function, respectively. Be prepared for the next programmed speed, incline or resistance before pressing these buttons; on a treadmill, use the physical safety stop if necessary. This is code-verified functionality; the ZIPRO user's interval-skipping test had not yet been confirmed.
 
-These tiles are implemented in QZ's current tile settings and training-program display code. The support user had not yet confirmed trying them.
+**Next Rows is not limited to Peloton workouts.** A treadmill user confirmed that the interval preview works with QZ's structured training program, including the Garmin workout workflow. The interval-skipping action above was not part of that confirmation.
 
 ## How often does a heart-rate-controlled XML workout adjust treadmill speed?
 
@@ -104,11 +104,17 @@ To create intervals that follow resistance levels instead of a watt target, open
 
 The **Open GPX** menu and GPX/map support are present in QZ's current UI and README. A treadmill user explicitly confirmed that an externally created GPX route loaded and displayed correctly on the map during a workout.
 
+**Can the treadmill follow the GPX elevation automatically?** Yes, if QZ can control the machine's physical incline. Leave automatic control enabled (the locked state of the main-screen control); unlocking it for manual adjustment disables automatic incline requests. Use a GPX file containing elevation data, start a QZ session and test a route with an uphill section at a comfortable walking speed. Set the minimum incline to 0% if the machine cannot decline. QZ averages the upcoming route gradient over approximately 100 metres and applies the configured inclination filter and treadmill limits.
+
+A ProForm Sport 7.0 support log showed the incline dropping from 1% to 0% at the start of a downhill route. A short test that ends before the first uphill section may therefore show little or no incline increase even though GPX processing is working. The same ProForm Sport 7.0 owner subsequently confirmed that a new route created with GPX-Studio, starting with a substantial climb, correctly controlled the physical incline throughout the route. If a GPX route appears flat or does not exercise the incline, try a short known uphill route exported with elevation data from another mapping tool. This confirms the GPX incline capability, not a defect in the original route exporter. Keep the treadmill's physical stop control accessible.
+
 ## Why does my treadmill not stop automatically when a QZ interval program finishes?
 
 By default, QZ **does not send an automatic Stop command** when the training program reaches its end. The program can finish its intervals without displaying an obvious completion message or stopping the treadmill motor. **Use the treadmill's physical controls when needed and press Stop in QZ** to finish and save the workout.
 
-QZ's training-program code has a `trainprogram_stop_at_end` option, but its default is **false**; only when that option is enabled does the program-end path emit a device Stop request. Do not assume a particular treadmill accepts remote Stop commands. This is code-verified behavior, not a claim that automatic stopping was tested on every treadmill.
+To request a physical stop automatically, open **Settings > Training Program Options** and enable the option to **stop the treadmill at the end** of the program (search Settings for `stop` if needed). No extra XML attribute is required. A final XML row with `speed="0.0"` is not equivalent to sending the treadmill's Stop command.
+
+QZ's `trainprogram_stop_at_end` setting defaults to false; when enabled, the program-end path emits a device Stop request. Test with a very short low-speed program and keep the physical Stop control and safety key accessible. Do not assume every treadmill accepts remote Stop commands; this is code-verified behavior, not a confirmed automatic-stop test on the Domyos Challenge Run.
 
 ## My QZ XML resistance workout loads but stays on the first interval. How can I make it run?
 

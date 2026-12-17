@@ -1,0 +1,240 @@
+{
+  "freetype": {
+    "bottles": {
+      "arm64": {
+        "sha256": "905d44c655367754329e9fcc67630c71c03c527f5ee0d9c89794b21e9708b172",
+        "tag": "arm64_sequoia"
+      },
+      "x86_64": {
+        "sha256": "c266877a4676016b189131c87355f3e9be0d5e0edbe3a464b5b6ef039945f199",
+        "tag": "sonoma"
+      }
+    },
+    "rebuild": 0,
+    "version": "2.14.3"
+  },
+  "gettext": {
+    "bottles": {
+      "arm64": {
+        "sha256": "982f3a3cc24df4f552efc1b6ed6303d2920b2d5b1c1975fe3d9bd7418b8fa532",
+        "tag": "arm64_sequoia"
+      },
+      "x86_64": {
+        "sha256": "2cc112cce103be3beb13cc8ba67f521d4e972c4082fd69868d34920d63120c09",
+        "tag": "sonoma"
+      }
+    },
+    "rebuild": 0,
+    "version": "1.0"
+  },
+  "giflib": {
+    "bottles": {
+      "arm64": {
+        "sha256": "87a14dfa72601220313c1190505c7a4d0426b384a6a2d1ba3c5a36bdc784d1b0",
+        "tag": "arm64_sequoia"
+      },
+      "x86_64": {
+        "sha256": "2f33f13f237f51ac1521faa46e71338de79a6fe6c826e4f739388fac3ba510f0",
+        "tag": "sonoma"
+      }
+    },
+    "rebuild": 0,
+    "version": "6.1.3"
+  },
+  "glib": {
+    "bottles": {
+      "arm64": {
+        "sha256": "01d28ac41525b9a68dda55df84dd160657a87389b39998ae1ea96ca499f5ff59",
+        "tag": "arm64_sequoia"
+      },
+      "x86_64": {
+        "sha256": "0d824cf6e238361f7909cb9300724abc07dd7b2909a98515729372a1e53ef180",
+        "tag": "sonoma"
+      }
+    },
+    "rebuild": 0,
+    "version": "2.88.1"
+  },
+  "jpeg-turbo": {
+    "bottles": {
+      "arm64": {
+        "sha256": "ec354654375dbeeba9dd637ecbfafb7c3e1132138bbcbf8a0beb08ec1e4dad4b",
+        "tag": "arm64_sequoia"
+      },
+      "x86_64": {
+        "sha256": "0412ff07188c22bc04957ae45382873aef059fa3efee3ae52c974c27cbec70fa",
+        "tag": "sonoma"
+      }
+    },
+    "rebuild": 0,
+    "version": "3.1.4.1"
+  },
+  "libpng": {
+    "bottles": {
+      "arm64": {
+        "sha256": "3d976f549e04ea0695078e5d8a3ae08c62e4dccd2b92f5b83c3ee9f1708c001b",
+        "tag": "arm64_sequoia"
+      },
+      "x86_64": {
+        "sha256": "c74a40635359b753e614fb0a69a32149179a27f79d3338d5c5b685f66e223967",
+        "tag": "sonoma"
+      }
+    },
+    "rebuild": 0,
+    "version": "1.6.58"
+  },
+  "libtiff": {
+    "bottles": {
+      "arm64": {
+        "sha256": "68bf2bc8fa5ce10a32b70b2b402245c89dcc875413ed92981a024c8510d3cb9a",
+        "tag": "arm64_sequoia"
+      },
+      "x86_64": {
+        "sha256": "9061b4453709aa2144d6c84bad4dbf0846d507eaa52a3016079822855078ba3c",
+        "tag": "sonoma"
+      }
+    },
+    "rebuild": 0,
+    "version": "4.7.1_1"
+  },
+  "libunistring": {
+    "bottles": {
+      "arm64": {
+        "sha256": "463b68c92d30d845df10b1b137aa8e41a744f1ce2d2cab024dd26c766335b797",
+        "tag": "arm64_sequoia"
+      },
+      "x86_64": {
+        "sha256": "fbb3a7908a19f306823dbd51b417705c73f710a9a1fb1e34ba7aa67a3c966094",
+        "tag": "sonoma"
+      }
+    },
+    "rebuild": 0,
+    "version": "1.4.2"
+  },
+  "lz4": {
+    "bottles": {
+      "arm64": {
+        "sha256": "5bd143b7b784989e549637ea4e484af85ba481e640dde69bc35f3843ae25abc6",
+        "tag": "arm64_sequoia"
+      },
+      "x86_64": {
+        "sha256": "96c1ed07b013308a9c205a56c0232e45ae7da70e28200c9adb03ec78b294bffd",
+        "tag": "sonoma"
+      }
+    },
+    "rebuild": 1,
+    "version": "1.10.0"
+  },
+  "md4c": {
+    "bottles": {
+      "arm64": {
+        "sha256": "2d0ec98420dcb79e21758f1cc32043bfbebfbf0e5195f44968507092f30b29a7",
+        "tag": "arm64_sequoia"
+      },
+      "x86_64": {
+        "sha256": "1989ec20fcab62d4fb41a900ad7ab3fe3e35aadc92200c4df8832f4028881708",
+        "tag": "sonoma"
+      }
+    },
+    "rebuild": 0,
+    "version": "0.5.3"
+  },
+  "pcre2": {
+    "bottles": {
+      "arm64": {
+        "sha256": "bef2e718b92e5e819a51723157e60eceb76acc4efb0894a10c315cd36abca13c",
+        "tag": "arm64_sequoia"
+      },
+      "x86_64": {
+        "sha256": "72691a0ed5b0ec4d21641ee33aa00fad05e6e8ddbfa417fe27f4cd26521ed24a",
+        "tag": "sonoma"
+      }
+    },
+    "rebuild": 0,
+    "version": "10.47_1"
+  },
+  "qt@5": {
+    "bottles": {
+      "arm64": {
+        "sha256": "f9981c2cffae3a70a3e9c09e2b581c74566a2dd9294c6dee6e01ff6facf7935f",
+        "tag": "arm64_sequoia"
+      },
+      "x86_64": {
+        "sha256": "0811fdc7dce91d28f6c031079ec24e85f1f3bfbccbc66415e98aef7581d44e96",
+        "tag": "sonoma"
+      }
+    },
+    "rebuild": 0,
+    "version": "5.15.19"
+  },
+  "readline": {
+    "bottles": {
+      "arm64": {
+        "sha256": "2e055f7b620fcbe1f809e850a23a68daa429edcf9b484b1967f9a49d89ebed8e",
+        "tag": "arm64_sequoia"
+      },
+      "x86_64": {
+        "sha256": "614b89ff043bb59540c284dc696aedb1ffe30c4cc902d4e27b088ebaa3dc9312",
+        "tag": "sonoma"
+      }
+    },
+    "rebuild": 0,
+    "version": "8.3.3"
+  },
+  "sqlite": {
+    "bottles": {
+      "arm64": {
+        "sha256": "0b460f9cac31f80121550e33c0b9c88ca29e92ab08465aacbd4d82990a7713ff",
+        "tag": "arm64_sequoia"
+      },
+      "x86_64": {
+        "sha256": "3d617a4a8a8b5dbafa71ea6b757bc0d5b39cf343cd8e0caad9acece728839fa5",
+        "tag": "sonoma"
+      }
+    },
+    "rebuild": 0,
+    "version": "3.53.1"
+  },
+  "webp": {
+    "bottles": {
+      "arm64": {
+        "sha256": "ad74e4538a799bc21e85fb2899c2267f7b6c8761212d195ec3cb3583062ad19e",
+        "tag": "arm64_sequoia"
+      },
+      "x86_64": {
+        "sha256": "ea4e1ab3ff7e848a8b26a6e851e032887c0a5853d4586e77e98ca586b7f96a35",
+        "tag": "sonoma"
+      }
+    },
+    "rebuild": 0,
+    "version": "1.6.0"
+  },
+  "xz": {
+    "bottles": {
+      "arm64": {
+        "sha256": "c4be907ac8459f8b3e764c06287cc88b79c1d5c16a2db1c0335e1facf4fd4dbe",
+        "tag": "arm64_sequoia"
+      },
+      "x86_64": {
+        "sha256": "fcd2df6962b5b94ef14232d02df71ee0b329482c2d8478942e07287f016ebe73",
+        "tag": "sonoma"
+      }
+    },
+    "rebuild": 0,
+    "version": "5.8.3"
+  },
+  "zstd": {
+    "bottles": {
+      "arm64": {
+        "sha256": "d72adf48460a8384b256f88061cd7b9df4977df7fa2e0794051d427db754a565",
+        "tag": "arm64_sequoia"
+      },
+      "x86_64": {
+        "sha256": "8b8656acd6f30bcbbb9a033ae840afea299c9f0852f71b7540492b0fe7a36742",
+        "tag": "sonoma"
+      }
+    },
+    "rebuild": 0,
+    "version": "1.5.7_1"
+  }
+}

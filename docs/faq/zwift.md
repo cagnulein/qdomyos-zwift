@@ -45,7 +45,9 @@ On iPhone, **initial discovery** of QZ's virtual trainer can behave differently 
 
 **Why:** iOS does not advertise a Bluetooth peripheral's local name when its app is in the background, and background service UUID discovery is restricted. Wahoo Direct Connect uses **Bonjour/mDNS over Wi-Fi**, not BLE advertising, but its discovery responses also depend on QZ being allowed to execute and access the local network. **iOS Background Keep Alive may help keep an established session running; it is not a guarantee that Zwift can discover a new virtual trainer in the background.** In a confirmed support report, existing Zwift pairing worked with QZ backgrounded, but first-time discovery required returning QZ to the foreground, even with Keep Alive enabled.
 
-This concerns the **virtual trainer's discovery**, not the separate Zwift Click v2 controller keepalive/handshake.
+**If a ride disconnects at a Zwift Meetup transition:** In a confirmed two-device iPhone setup, keeping QZ in the foreground for the entire ride prevented the previously reported dropout when entering the Meetup; Zwift also continued recording after the Meetup ended. If QZ and Zwift run on different devices, keep QZ visible during the ride rather than assuming an established connection will survive background execution. This confirms connection continuity, not the saving of a separate pre-Meetup activity by Zwift.
+
+This concerns the **virtual trainer's discovery** and connection continuity, not the separate Zwift Click v2 controller keepalive/handshake.
 
 For the **newer QZ iOS beta**, QZ and Zwift can also run **on the same iPhone or iPad** by enabling **Experimental Settings > iOS Background Keep Alive**. See the [iOS same-device FAQ](ios.md); the initial-discovery caution above still applies.
 
@@ -201,6 +203,8 @@ A support user reported much lower virtual speed after reducing Watt Gain, then 
 5. If using MyWhoosh, run it on a **separate device** and connect it to QZ's virtual trainer. QZ local gear controls should not be confused with gear commands handled by MyWhoosh Link/OpenBikeControl.
 
 The **Gears Big Buttons** setting and local gear up/down paths are present in the QZ settings and bike-control code. A support user explicitly confirmed successfully exposing the relevant controls, but this is **code-verified usage guidance**, not a claim that the user's particular trainer's resistance behavior was fully fixed.
+
+For free rides on trainers using QZ's local virtual gears, use **Gears + / -**, rather than assuming the Resistance or Target Resistance tile is an interchangeable manual control. A Kettler C12 rider confirmed that the Gears controls changed the gear, physical effort and measured watts, while the Resistance controls had not produced the intended effect. You can hide the unused resistance tiles. This does not replace target-power control during ERG workouts.
 
 If you prefer the **physical Zwift Click / Click V2 controller**, that is a separate Bluetooth pairing flow: enable **Zwift Click** under QZ Accessories, leave **Get Gears from Zwift** disabled when QZ owns shifting, and follow the official Zwift handshake procedure if required for Click V2. The physical **Zwift Cog** itself is a fixed sprocket, not a source of gear-button events.
 
