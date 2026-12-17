@@ -4675,6 +4675,11 @@ Az első indításkor ez eltarthat néhány pillanatig.</translation>
         <source>This workout sport does not match the connected device.</source>
         <translation>Az edzés sportága nem egyezik a csatlakoztatott eszközzel.</translation>
     </message>
+    <message>
+        <source>BLACK SCREEN</source>
+        <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
+        <translation>FEKETE KÉPERNYŐ</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5251,6 +5256,10 @@ Engedélyezi, hogy a QZ módosítsa ezt az értéket?
     <message>
         <source>Done</source>
         <translation>Kész</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Fekete képernyő</translation>
     </message>
 </context>
 <context>
@@ -10388,6 +10397,14 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
     <message>
         <source>km/h</source>
         <translation>km/h</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Fekete képernyő</translation>
+    </message>
+    <message>
+        <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
+        <translation>Gombcsempe, amely edzés közben fekete réteggel takarja le a QZ-t, OLED-kijelzőkhöz. Az eltávolításához tartsa lenyomva bárhol 1.5 másodpercig; a Stop gombbal és az edzésprogram végén is eltűnik.</translation>
     </message>
 </context>
 <context>

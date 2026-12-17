@@ -4641,6 +4641,11 @@ Seuraavien kysymysten avulla QZ mukautetaan laitteeseesi ja tavoitteisiisi.</tra
         <source>This workout sport does not match the connected device.</source>
         <translation>Harjoituksen laji ei vastaa yhdistettyä laitetta.</translation>
     </message>
+    <message>
+        <source>BLACK SCREEN</source>
+        <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
+        <translation>MUSTA NÄYTTÖ</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5195,6 +5200,10 @@ Jos valitset Ei, QZ ottaa käyttöön asetuksen ”Ilman pyörän halkaisijaa k�
     <message>
         <source>Done</source>
         <translation>Valmis</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Musta näyttö</translation>
     </message>
 </context>
 <context>
@@ -10316,6 +10325,14 @@ Oletus: A = -0.96, B = 1.33</translation>
     <message>
         <source>Tiles Options</source>
         <translation>Ruutujen asetukset</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Musta näyttö</translation>
+    </message>
+    <message>
+        <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
+        <translation>Painikeruutu, joka peittää QZ:n mustalla tasolla harjoituksen aikana, OLED-näyttöjä varten. Poista se painamalla mitä tahansa kohtaa pitkään 1.5 sekunnin ajan; se katoaa myös Pysäytä-painikkeesta ja harjoitusohjelman päättyessä.</translation>
     </message>
 </context>
 <context>

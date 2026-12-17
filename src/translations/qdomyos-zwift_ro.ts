@@ -4641,6 +4641,11 @@ Următoarele întrebări vor adapta QZ la echipamentul și obiectivele tale.</tr
         <source>This workout sport does not match the connected device.</source>
         <translation>Sportul acestui antrenament nu corespunde dispozitivului conectat.</translation>
     </message>
+    <message>
+        <source>BLACK SCREEN</source>
+        <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
+        <translation>ECRAN NEGRU</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5195,6 +5200,10 @@ Dacă alegi Nu, QZ activează Fără protocolul diametrului roții (Setări &gt;
     <message>
         <source>Done</source>
         <translation>Gata</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Ecran negru</translation>
     </message>
 </context>
 <context>
@@ -10316,6 +10325,14 @@ Implicit: A = -0.96, B = 1.33</translation>
     <message>
         <source>Tiles Options</source>
         <translation>Opțiuni panouri</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Ecran negru</translation>
+    </message>
+    <message>
+        <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
+        <translation>Un panou-buton care acoperă QZ cu un strat negru în timpul antrenamentului, pentru ecrane OLED. Apasă lung oriunde timp de 1.5 secunde pentru a-l elimina; dispare și la Oprește și la finalul unui program de antrenament.</translation>
     </message>
 </context>
 <context>

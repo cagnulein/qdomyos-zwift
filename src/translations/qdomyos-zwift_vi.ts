@@ -4641,6 +4641,11 @@ Các câu hỏi sau sẽ giúp tùy chỉnh QZ theo thiết bị và mục tiêu
         <source>This workout sport does not match the connected device.</source>
         <translation>Môn thể thao của bài tập này không phù hợp với thiết bị đã kết nối.</translation>
     </message>
+    <message>
+        <source>BLACK SCREEN</source>
+        <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
+        <translation>MÀN HÌNH ĐEN</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5195,6 +5200,10 @@ Nếu chọn Không, QZ sẽ bật Không dùng giao thức đường kính bán
     <message>
         <source>Done</source>
         <translation>Xong</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Màn hình đen</translation>
     </message>
 </context>
 <context>
@@ -10316,6 +10325,14 @@ Mặc định: A = -0.96, B = 1.33</translation>
     <message>
         <source>Tiles Options</source>
         <translation>Tùy chọn các ô</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Màn hình đen</translation>
+    </message>
+    <message>
+        <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
+        <translation>Ô dạng nút phủ một lớp đen lên QZ trong buổi tập, dành cho màn hình OLED. Nhấn giữ ở bất kỳ đâu trong 1.5 giây để gỡ bỏ; lớp này cũng biến mất khi nhấn Dừng và khi chương trình tập luyện kết thúc.</translation>
     </message>
 </context>
 <context>
