@@ -2,6 +2,11 @@
 #include "devices/androidbluetoothrecovery.h"
 #include "devices/bike.h"
 #include "Tools/testsettings.h"
+#include "templateinfosenderbuilder.h"
+#include <QDir>
+#include <QHostAddress>
+#include <QTcpSocket>
+#include <QTemporaryDir>
 
 TEST(AndroidBluetoothRecovery, RecoversOnceAfterAdapterIsOn) {
     AndroidBluetoothRecovery recovery;
@@ -61,4 +66,51 @@ TEST(AndroidBluetoothRecovery, PreservesWorkoutButNotStaleReadingsOrCommands) {
     EXPECT_EQ(replacement.pendingPower(), -1);
     EXPECT_TRUE(replacement.isPaused());
     EXPECT_FALSE(replacement.autoResistance());
+}
+
+TEST(AndroidBluetoothRecovery, RestartsTemplateWebserverOnSamePort) {
+    TestSettings settings{QStringLiteral("QZTests"), QStringLiteral("RecoveryTemplateWebserver")};
+    settings.activate();
+    settings.qsettings.clear();
+
+    QTemporaryDir directory;
+    ASSERT_TRUE(directory.isValid());
+    ASSERT_TRUE(QDir(directory.path()).mkdir(QStringLiteral("chartjs")));
+    const QString id = QStringLiteral("recovery_test");
+    const QString key = QStringLiteral("template_") + id + QStringLiteral("_" TEMPLATE_PRIVATE_WEBSERVER_ID "_");
+    settings.qsettings.setValue(key + QStringLiteral("type"), TEMPLATE_TYPE_WEBSERVER);
+    settings.qsettings.setValue(key + QStringLiteral("enabled"), true);
+    settings.qsettings.setValue(key + QStringLiteral("port"), 0);
+    settings.qsettings.sync();
+
+    QObject owner;
+    auto *builder = TemplateInfoSenderBuilder::getInstance(id, {directory.path()}, &owner);
+    auto *sender = builder->findChild<TemplateInfoSender *>();
+    if (!sender)
+        GTEST_SKIP() << "Qt HTTP server module is unavailable in this build";
+
+    ASSERT_TRUE(sender->isRunning());
+    const quint16 port = QSettings().value(key + QStringLiteral("port")).toUInt();
+    ASSERT_NE(port, 0);
+    auto reachable = [port]() {
+        QTcpSocket socket;
+        socket.connectToHost(QHostAddress::LocalHost, port);
+        return socket.waitForConnected(1000);
+    };
+    ASSERT_TRUE(reachable());
+
+    builder->start(nullptr);
+    EXPECT_TRUE(sender->isRunning());
+    EXPECT_EQ(QSettings().value(key + QStringLiteral("port")).toUInt(), port);
+
+    // Mirror homeform's disconnect/connect callbacks, twice, without BLE hardware.
+    for (int i = 0; i < 2; ++i) {
+        builder->stop();
+        ASSERT_FALSE(sender->isRunning());
+        builder->start(nullptr);
+        ASSERT_TRUE(sender->isRunning());
+        EXPECT_EQ(QSettings().value(key + QStringLiteral("port")).toUInt(), port);
+        EXPECT_TRUE(reachable());
+    }
+    builder->stop();
 }
