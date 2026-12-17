@@ -1,6 +1,8 @@
 #include "TestTreadmillInclinationOverrides.h"
 
 #include "qzsettings.h"
+#include "pelotontreadmillintervals.h"
+#include <QJsonDocument>
 
 #include <QSettings>
 
@@ -111,4 +113,60 @@ TEST_F(TreadmillInclinationOverrideTest, ManualRawChangeAfterSettlingRestoresLeg
 
     EXPECT_DOUBLE_EQ(treadmill.feedRawInclination(4.0), 6.67);
     EXPECT_DOUBLE_EQ(treadmill.rawInclinationValue(), 4.0);
+}
+
+
+TEST(PelotonTreadmillIntervalsTest, FreestyleAndRealFloorFromSims60) {
+    const auto segments = QJsonDocument::fromJson(R"json([
+        {"metrics_type":"running","start_time_offset":1200,"length":600,
+         "subsegments_v2":[
+           {"display_name":"Freestyle Pace","offset":1260,"length":159,"movements":[{"slug":"run"}]},
+           {"display_name":"Freestyle Pace","offset":1620,"length":180,"movements":[{"slug":"run"}]}]},
+        {"metrics_type":"floor","start_time_offset":1800,"length":600},
+        {"metrics_type":"running","start_time_offset":2400,"length":690,
+         "subsegments_v2":[
+           {"display_name":"Freestyle Pace","offset":2636,"length":236,"movements":[{"slug":"run"}]}]}
+    ])json").array();
+
+    const auto first = PelotonTreadmillIntervals::splitFloor(1322, 1480, segments, 60);
+    ASSERT_EQ(first.size(), 1);
+    EXPECT_TRUE(first[0].freestyle);
+    EXPECT_EQ(first[0].seconds, 159);
+
+    const auto mixed = PelotonTreadmillIntervals::splitFloor(1683, 2460, segments, 60);
+    ASSERT_EQ(mixed.size(), 2);
+    EXPECT_TRUE(mixed[0].freestyle);
+    EXPECT_EQ(mixed[0].seconds, 177);
+    EXPECT_FALSE(mixed[1].freestyle);
+    EXPECT_EQ(mixed[1].seconds, 601);
+
+    const auto third = PelotonTreadmillIntervals::splitFloor(2696, 2931, segments, 60);
+    ASSERT_EQ(third.size(), 1);
+    EXPECT_TRUE(third[0].freestyle);
+    EXPECT_EQ(third[0].seconds, 236);
+
+    const auto floor = PelotonTreadmillIntervals::splitFloor(675, 1270, segments, 60);
+    ASSERT_EQ(floor.size(), 1);
+    EXPECT_FALSE(floor[0].freestyle);
+    EXPECT_EQ(floor[0].seconds, 596);
+}
+
+TEST(PelotonTreadmillIntervalsTest, LegacyFloorAndUncertainAlignmentAreUnchanged) {
+    const auto empty = PelotonTreadmillIntervals::splitFloor(60, 89, {}, 60);
+    ASSERT_EQ(empty.size(), 1);
+    EXPECT_FALSE(empty[0].freestyle);
+    EXPECT_EQ(empty[0].seconds, 30);
+    EXPECT_TRUE(PelotonTreadmillIntervals::splitFloor(90, 60, {}, 60).isEmpty());
+
+    const auto segments = QJsonDocument::fromJson(R"json([
+        {"metrics_type":"running","start_time_offset":0,"length":60,
+         "subsegments_v2":[{"display_name":"Freestyle Pace","offset":0,"length":60,"movements":[{"slug":"run"}]}]}
+    ])json").array();
+    const auto manual = PelotonTreadmillIntervals::splitFloor(0, 59, segments, 0);
+    ASSERT_EQ(manual.size(), 1);
+    EXPECT_TRUE(manual[0].freestyle);
+    EXPECT_EQ(manual[0].seconds, 60);
+    const auto unknown = PelotonTreadmillIntervals::splitFloor(30, 59, segments, 30);
+    ASSERT_EQ(unknown.size(), 1);
+    EXPECT_FALSE(unknown[0].freestyle);
 }
