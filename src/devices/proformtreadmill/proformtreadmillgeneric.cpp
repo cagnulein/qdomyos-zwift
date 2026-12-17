@@ -104,7 +104,7 @@ void proformtreadmill::genericHandleReply(GenericStep step,const Bytes &frame) {
     }
     // Read and write share opcode 02. A delayed telemetry frame cannot
     // satisfy a write acknowledgement (captured successful write is 04 05 02 02 0d).
-    if (genericExpectedOpcode == 2 && step != GenericStep::Limits && step != GenericStep::Poll && frame.size() != 5) {
+    if (genericExpectedOpcode == 2 && step != GenericStep::Limits && step != GenericStep::RequiredLimits && step != GenericStep::Poll && frame.size() != 5) {
         genericFail(QStringLiteral("unexpected write response length")); return;
     }
     Fields v;
@@ -118,7 +118,16 @@ void proformtreadmill::genericHandleReply(GenericStep step,const Bytes &frame) {
         if (genericUnlock.empty()) { genericFail(QStringLiteral("invalid discovery")); return; }
         genericNext=GenericStep::Limits; return;
     case GenericStep::Limits:
-        if (!decodeFields(frame,limitFields(),v)) { genericFail(QStringLiteral("invalid limits reply")); return; }
+    case GenericStep::RequiredLimits:
+        if (!decodeFields(frame,step == GenericStep::Limits ? limitFields() : requiredLimitFields(),v)) {
+            if (step == GenericStep::Limits) {
+                // A valid success frame can contain differently sized optional
+                // fields on older consoles. Do not guess offsets or limits.
+                emit debug(QStringLiteral("FitPro extended limits layout mismatch; retrying required limits only"));
+                genericNext=GenericStep::RequiredLimits; return;
+            }
+            genericFail(QStringLiteral("invalid required limits reply")); return;
+        }
         genericMinGrade=signedHundredths(v.at(28)); genericMaxGrade=signedHundredths(v.at(27));
         genericMinSpeed=v.at(31)/100.0; genericMaxSpeed=v.at(30)/100.0;
         if (genericMaxSpeed<=0 || genericMinSpeed>genericMaxSpeed || genericMinGrade>genericMaxGrade) {
@@ -217,6 +226,7 @@ void proformtreadmill::genericUpdate() {
     case GenericStep::SystemInfo: genericSend(next,2,0x82,{0,0,0}); return;
     case GenericStep::VersionInfo: genericSend(next,2,0x84,{0,0}); return;
     case GenericStep::Limits: genericSend(next,4,2,readFields(limitFields())); return;
+    case GenericStep::RequiredLimits: genericSend(next,4,2,readFields(requiredLimitFields())); return;
     case GenericStep::SerialNumber: genericSend(next,2,0x95); return;
     case GenericStep::Poll: genericSend(next,4,2,readFields(telemetryFields())); return;
     case GenericStep::Unlock: genericSend(next,4,0x90,genericUnlock); return;
