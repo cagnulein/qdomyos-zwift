@@ -16,7 +16,7 @@ on:
   workflow_call:
     inputs:
       checkout_ref:
-        description: Internal branch to build for an explicitly approved external PR
+        description: Immutable reviewed commit SHA to build for an explicitly approved external PR
         type: string
         required: false
         default: ''
@@ -47,9 +47,20 @@ jobs:
       - name: Checkout repository and submodules
         uses: actions/checkout@v4
         with:
-          # Empty for normal PR/dispatch runs; set by the manual external-PR caller.
+          # Empty for normal PR/dispatch runs; pinned SHA from the external-PR caller.
           ref: ${{ inputs.checkout_ref || github.ref }}
           submodules: recursive
+
+      - name: Verify approved commit before running repository code
+        if: inputs.checkout_ref != ''
+        env:
+          APPROVED_SHA: ${{ inputs.checkout_ref }}
+        run: |
+          set -euo pipefail
+          if ! [[ "$APPROVED_SHA" =~ ^[0-9a-f]{40}$ ]] || [[ "$(git rev-parse HEAD)" != "$APPROVED_SHA" ]]; then
+            echo "::error::Checked out commit does not match the explicitly approved external PR SHA."
+            exit 1
+          fi
 
       - name: Verify iOS release configuration
         run: python3 tools/check_ios_release_requirements.py
@@ -187,7 +198,7 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           PUBLISH_TO_TESTFLIGHT: ${{ (github.event_name == 'pull_request' && github.event.label.name == 'testflight-upload') || inputs.publish }}
-          TESTFLIGHT_CHANGELOG: "Branch: ${{ inputs.checkout_ref || github.head_ref || github.ref_name }}"
+          TESTFLIGHT_CHANGELOG: "Ref: ${{ inputs.checkout_ref || github.head_ref || github.ref_name }}"
         run: |
           # Recheck after Qt/project preparation, immediately before Fastlane.
           xcodebuild -version

@@ -48,6 +48,8 @@ T.ComboBox {
     onSavedIndexChanged: control.showSaved()
     Component.onCompleted: {
         control.showSaved()
+        if (control.fitWidestItem)
+            control.measureItems()
         // Screen reader: the text inside the box (the Material style's TextField) is a node of
         // its own, so a TalkBack swipe also stopped on it and read the bare value ("75"); the box
         // itself already reads its name and value. None of these boxes is editable
@@ -86,8 +88,20 @@ T.ComboBox {
         return -1
     }
 
-    // Width of the widest item, measured when the list opens (#5236)
+    // Width of the widest item, measured when the list opens (#5236); with fitWidestItem also when the
+    // box is created and when its items or font change
     property real widestItem: 0
+
+    // A list with no width of its own (the wizard): the box is as wide as its widest item, so a
+    // long translation is not cut ("Metric" in Russian showed half a word in the box of 120). The
+    // items are measured whenever they or the font change, not only when the list opens; a layout
+    // still keeps the box inside its column
+    property bool fitWidestItem: false
+    // (a new font - in itemMetrics below: TextMetrics updates its metrics before fontChanged, so the
+    // items are measured with the new font)
+    onCountChanged: if (fitWidestItem) measureItems()
+    onModelChanged: if (fitWidestItem) measureItems()
+    onItemLabelsChanged: if (fitWidestItem) measureItems()
 
     // Modern: the two items of the list pressed last while it is open (-1 - none) - they keep the
     // rounded mask of their ripple (see the delegate)
@@ -105,6 +119,8 @@ T.ComboBox {
         id: itemMetrics
         // the font of the items: the one of the list on a settings page of the modern look
         font: control.inTypeScalePage ? control.popup.font : control.font
+        // fitWidestItem: measured again with the new font (the text size changed while the page is open)
+        onFontChanged: if (control.fitWidestItem) control.measureItems()
     }
 
     // Modern: the height of an item of the list - Material's 48, or more with a bigger text: the
@@ -130,8 +146,8 @@ T.ComboBox {
     // A stacked UiSettingsRow (the label above): the list across the free width
     Layout.fillWidth: !!parent && parent.stackedRow === true
 
-    // Width of the widest item for the list width (#5236), measured when the list opens;
-    // DeviceComboBox calls it too: its items change while the list is open
+    // Width of the widest item for the list width (#5236), measured when the list opens (and earlier
+    // with fitWidestItem); DeviceComboBox calls it too: its items change while the list is open
     function measureItems() {
         var widest = 0
         for (var i = 0; i < control.count; ++i) {
@@ -309,8 +325,10 @@ T.ComboBox {
         // TextField has no implicit width of its own (Qt 5.15.0 qquicktextfield.cpp:440
         // setImplicitResizeEnabled(false), 307-310), so the box kept 120 of its background and cut
         // a longer value; the width of the text as TextField.qml of Material does (47-48).
-        // Elsewhere and in the classic 0, as before
-        implicitWidth: control.inTypeScalePage ? contentWidth + leftPadding + rightPadding : 0
+        // A list with fitWidestItem (both looks): the widest item, so the box does not change its
+        // width with the choice. Elsewhere and in the classic 0, as before
+        implicitWidth: control.inTypeScalePage ? contentWidth + leftPadding + rightPadding
+                     : control.fitWidestItem ? control.widestItem + leftPadding + rightPadding : 0
 
         enabled: control.editable
         autoScroll: control.editable

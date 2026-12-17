@@ -304,7 +304,8 @@ class homeform : public QObject {
             bluetoothManager->searchForDeviceList();
     }
     // Heart rate sensor chosen in the settings (name) or a tap on the heart rate tile or the Bluetooth icon (no
-    // name, the saved one): connect it without a restart. With none chosen and the machine connected, the tap
+    // name, the saved one): connect it without a restart; Disabled chosen drops it and turns to the Wear OS watch
+    // (startWearHeart()), also without a restart. With none chosen and the machine connected, the tap
     // searches for one to offer, also with heart_rate_belt_suggest off, and offers again the sensors hidden with Not
     // now (the user asks for it); with no machine the icon searches for the machine only, and Not now stays.
     Q_INVOKABLE void reconnectHeartRateBelt(const QString &name = QString()) {
@@ -312,6 +313,7 @@ class homeform : public QObject {
             heartRateSensorsDismissed.clear();
         if (bluetoothManager)
             bluetoothManager->reconnectHeartRateBelt(name);
+        startWearHeart(name);
     }
     QVariantList heartRateSensorSuggestions() const { return m_heartRateSensorSuggestions; }
     // The bar shows a sensor found by the search a tap started: the user asked, so no "Don't ask again"
@@ -1385,6 +1387,7 @@ public:
     QDateTime watchActiveAt; // last time the equipment moved or Start was pressed
     void setWatchAwake(bool awake, bool start = false);
     bool watchAutoSleep() const;
+    void startWearHeart(const QString &beltName);
     bool watchLongBreak(const QDateTime &now) const;
     void watchHeartTick();
     qint64 currentUpdateJitter = 0;

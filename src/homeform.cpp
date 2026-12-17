@@ -6219,17 +6219,8 @@ void homeform::deviceConnected(QBluetoothDeviceInfo b) {
         floatingOpen();
     }
 
-    if (!settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name)
-             .toString()
-             .compare(QZSettings::default_heart_rate_belt_name) &&
-        !settings.value(QZSettings::ant_heart, QZSettings::default_ant_heart).toBool()) {
-        QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/WearableController", "start",
-                                                  "(Landroid/content/Context;)V", QtAndroid::androidContext().object());
-        const bool firstWearHeartSetup = !wearHeartUsed;
-        wearHeartUsed = true;
-        if (firstWearHeartSetup && watchAutoSleep())
-            setWatchAwake(false); // the watch sleeps until a workout starts
-    }
+    startWearHeart(
+        settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name).toString());
 #endif
 
     if (settings.value(QZSettings::gears_restore_value, QZSettings::default_gears_restore_value).toBool() ||
@@ -7886,6 +7877,25 @@ void homeform::handleRestoreDefaultWheelDiameter() {
     }
 }
 
+// Heart rate from the QZ app for Wear OS: used when no heart rate sensor is chosen (Disabled) and not ANT+. Called
+// when the machine connects and when Disabled is chosen in the settings, so that no restart is needed.
+// beltName: the sensor chosen, given by the caller (the QML Settings stores a new choice only a moment later).
+void homeform::startWearHeart(const QString &beltName) {
+#ifdef Q_OS_ANDROID
+    QSettings settings;
+    if (wearHeartUsed || beltName.compare(QZSettings::default_heart_rate_belt_name) ||
+        settings.value(QZSettings::ant_heart, QZSettings::default_ant_heart).toBool())
+        return;
+    QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/WearableController", "start",
+                                              "(Landroid/content/Context;)V", QtAndroid::androidContext().object());
+    wearHeartUsed = true;
+    if (watchAutoSleep())
+        setWatchAwake(false); // the watch sleeps until a workout starts
+#else
+    Q_UNUSED(beltName);
+#endif
+}
+
 // QZ for Wear OS sends heart rate only during a workout: awake from Start (or the equipment
 // moving) until Stop, or 5 minutes after it stopped moving. Wakes repeat every minute because
 // the watch falls asleep by itself 3 minutes after the last one (so a dead phone can't leave
@@ -8835,15 +8845,9 @@ void homeform::update() {
                                                                                     : QStringLiteral(""))
                         .arg(trainProgram->resistanceOffsetForTrainingProgram()));
             } else {
+                // the difficulty gain that the + and - buttons of the tile change (bike::changeResistance)
                 this->target_resistance->setSecondLine(
-                    QString::number(bluetoothManager->device()->difficult() * 100.0, 'f', 0) + QStringLiteral("% @0%=") +
-                    QString::number(
-                        bluetoothManager->device()->difficult() *
-                            settings.value(QZSettings::bike_resistance_gain_f, QZSettings::default_bike_resistance_gain_f)
-                                .toDouble() +
-                            settings.value(QZSettings::bike_resistance_offset, QZSettings::default_bike_resistance_offset)
-                                .toDouble(),
-                        'f', 0));
+                    QString::number(qRound(bluetoothManager->device()->difficult() * 100.0)) + QLatin1Char('%'));
             }
 
             this->steeringAngle->setValue(
@@ -9004,15 +9008,9 @@ void homeform::update() {
                 QString::number(((rower *)bluetoothManager->device())->pelotonResistance().average(), 'f', 0) +
                 QObject::tr(" MAX: ") +
                 QString::number(((rower *)bluetoothManager->device())->pelotonResistance().max(), 'f', 0));
+            // the difficulty gain that the + and - buttons of the tile change (rower::changeResistance)
             this->target_resistance->setSecondLine(
-                QString::number(bluetoothManager->device()->difficult() * 100.0, 'f', 0) + QStringLiteral("% @0%=") +
-                QString::number(
-                    bluetoothManager->device()->difficult() *
-                        settings.value(QZSettings::bike_resistance_gain_f, QZSettings::default_bike_resistance_gain_f)
-                            .toDouble() *
-                        settings.value(QZSettings::bike_resistance_offset, QZSettings::default_bike_resistance_offset)
-                            .toDouble(),
-                    'f', 0));
+                QString::number(qRound(bluetoothManager->device()->difficult() * 100.0)) + QLatin1Char('%'));
             this->strokesLength->setSecondLine(
                 QObject::tr("AVG: ") +
                 QString::number(((rower *)bluetoothManager->device())->currentStrokesLength().average(), 'f', 1) +
@@ -9110,15 +9108,10 @@ void homeform::update() {
                 QString::number(((elliptical *)bluetoothManager->device())->pelotonResistance().average(), 'f', 0) +
                 QObject::tr(" MAX: ") +
                 QString::number(((elliptical *)bluetoothManager->device())->pelotonResistance().max(), 'f', 0));
+            // the difficulty set by the + and - buttons of the tile; elliptical::changeResistance does not apply it,
+            // only drivers that read difficult() do
             this->target_resistance->setSecondLine(
-                QString::number(bluetoothManager->device()->difficult() * 100.0, 'f', 0) + QStringLiteral("% @0%=") +
-                QString::number(
-                    bluetoothManager->device()->difficult() *
-                        settings.value(QZSettings::bike_resistance_gain_f, QZSettings::default_bike_resistance_gain_f)
-                            .toDouble() *
-                        settings.value(QZSettings::bike_resistance_offset, QZSettings::default_bike_resistance_offset)
-                            .toDouble(),
-                    'f', 0));
+                QString::number(qRound(bluetoothManager->device()->difficult() * 100.0)) + QLatin1Char('%'));
             inclination = ((elliptical *)bluetoothManager->device())->currentInclination().value();
             this->inclination->setValue(QString::number(inclination, 'f', 1));
             this->inclination->setSecondLine(
@@ -9147,7 +9140,7 @@ void homeform::update() {
                 QString::number(bluetoothManager->device()->negativeElevationGain().rate1s() * 60.0 *
                                     meter_feet_conversion,
                                 'f', (miles ? 0 : 1)) +
-                " /min");
+                tr(" /min"));
         } else {
             this->negative_inclination->setSecondLine("");
         }
@@ -9163,7 +9156,7 @@ void homeform::update() {
                 QString::number(bluetoothManager->device()->elevationGain().rate1s() * 60.0 *
                                     meter_feet_conversion,
                                 'f', (miles ? 0 : 1)) +
-                " /min");
+                tr(" /min"));
         } else {
             elevation->setSecondLine("");
         }

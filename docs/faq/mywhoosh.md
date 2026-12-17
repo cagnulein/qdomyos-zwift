@@ -83,6 +83,8 @@ QZ's current Elite Rizer driver multiplies the requested incline by **Elite Rize
 3. Open MyWhoosh on the **same iPhone or iPad** and pair with **QZ's virtual trainer**, not the physical trainer.
 4. Test power/cadence, resistance control and virtual shifting while QZ runs in the background.
 
+**Confirmed cycling test:** An iPad user on QZ 2.22 TestFlight build 1795 reported that MyWhoosh Cycling and Zwift Ride virtual shifting worked with both apps on the same iPad. This does not establish same-device support for MyWhoosh Running: in the same report, the running app did not discover the virtual treadmill over LAN. On a separate iPhone, Bluetooth pairing to QZ on the iPad and live treadmill speed transmission worked; automatic route incline remained unverified. Keep these cycling and running workflows separate.
+
 **Older builds and other platforms:** A previous test on an older iPad build found that MyWhoosh discovered the physical KICKR CORE but not QZ's virtual trainer; a separate iPhone-plus-iPad setup worked. An Android same-phone support case also could not use that same-device bridge. If your installed build does not support the new iOS background workflow, use **QZ on one device and MyWhoosh on another**. Enable the appropriate QZ virtual-device transport and keep the devices on the same local network when using Wi-Fi/DIRCON or OpenBikeControl. Do not assume initial virtual-trainer discovery works identically to an already-established session.
 
 ## MyWhoosh ERG mode changes effort when I shift gears through QZ and a Wahoo KICKR. What should I check?
