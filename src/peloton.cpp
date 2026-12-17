@@ -9,6 +9,7 @@
 #endif
 #include "homeform.h"
 #include "peloton.h"
+#include "pelotontreadmillintervals.h"
 #include "authutils.h"
 #include <chrono>
 #include <QMetaObject>
@@ -1710,6 +1711,21 @@ void peloton::ride_onfinish(QNetworkReply *reply) {
                     floorSegment = true;
                 }
                 
+                if (bootcampWorkout && floorSegment && metrics.isEmpty() &&
+                    offsets.value(QStringLiteral("start")).isDouble() && offsets.value(QStringLiteral("end")).isDouble()) {
+                    const auto slices = PelotonTreadmillIntervals::splitFloor(
+                        offsets.value(QStringLiteral("start")).toInt(), offsets.value(QStringLiteral("end")).toInt(),
+                        segments_segment_list, first_target_metrics_start_offset);
+                    for (const auto &slice : slices) {
+                        trainrow row;
+                        row.duration = QTime(0, 0, 0).addSecs(slice.seconds);
+                        row.pelotonFreestyle = slice.freestyle;
+                        trainrows.append(row);
+                        qDebug() << "Peloton targetless treadmill interval" << row.duration << row.pelotonFreestyle;
+                    }
+                    continue;
+                }
+
                 // Skip if no metrics or invalid offsets
                 if ((metrics.isEmpty() || offsets.isEmpty()) && !floorSegment)
                     continue;
