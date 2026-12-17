@@ -65,12 +65,18 @@ T.ComboBox {
             control.Accessible.pressAction.connect(function() {
                 // Qt 5.15 does not tell VoiceOver a disabled box (no disabled state), so the action
                 // checks it itself; on an open list a double tap closes it, as a touch on the box does
+                // The log lines: on an iPhone a VoiceOver double tap did not open the list and VoiceOver
+                // went to the first element of the page, while in the simulator the list opens; they show
+                // in the debug log which of these steps the device takes
+                console.log("QZ combo press:", control.Accessible.name, "enabled", control.enabled,
+                            "list visible", control.popup.visible)
                 if (!control.enabled)
                     return
                 if (control.popup.visible)
                     control.popup.close()
                 else
                     control.popup.open()
+                console.log("QZ combo press done: list visible", control.popup.visible)
             })
     }
 
@@ -382,6 +388,11 @@ T.ComboBox {
     }
 
     popup: T.Popup {
+        // The open and close of the list in the debug log (see the press action above), with the item
+        // that has the keyboard focus when it closes
+        onOpened: console.log("QZ combo list opened:", control.Accessible.name)
+        onAboutToHide: console.log("QZ combo list closing:", control.Accessible.name,
+                                   "box focus", control.activeFocus, "focus item", control.Window.activeFocusItem)
         onClosed: {
             control.pressedItemIndex = -1
             control.previousPressedItemIndex = -1

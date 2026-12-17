@@ -535,6 +535,9 @@ static void qzScrollIntoView(QQuickItem *item) {
 - (void)accessibilityElementDidBecomeFocused {
     QAccessibleInterface *iface = QAccessible::accessibleInterface(self.axid);
     QQuickItem *item = iface && iface->isValid() ? qobject_cast<QQuickItem *>(iface->object()) : nullptr;
+    // Each element VoiceOver moves to, in the debug log: on an iPhone a double tap on a combo box sent
+    // VoiceOver to the first element of the page instead of into the list (the combo box log in UiComboBox.qml)
+    qDebug() << "QZ VoiceOver focus:" << item << (iface && iface->isValid() ? iface->text(QAccessible::Name) : QString());
     if (item && item->isVisible())
         qzScrollIntoView(item);
 }
