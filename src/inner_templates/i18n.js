@@ -78,6 +78,59 @@
         return form.split('{value}').join(written);
     };
 
+    // What a screen reader hears of an element: the spoken form of qzSetSpokenText, else its text
+    function spokenOf(el) {
+        const first = el.firstElementChild;
+        if (first && first.getAttribute('aria-hidden') === 'true' && first.nextElementSibling) {
+            return first.nextElementSibling.textContent;
+        }
+        return el.textContent;
+    }
+
+    // A table of a row of labels over a row of values (the summary of a workout on the chart pages):
+    // a screen reader read the three labels of a row and then the three values. A table marked
+    // data-qz-reader-pairs reads each value with its label, "Калорії: 341 ккал": the label cells are
+    // hidden from the reader and each value cell starts with its label in a span the screen does not
+    // show. A label row: some cells with data-i18n, the others empty (a gap in the grid). Run again after
+    // the labels change (translations, below) and after the page writes the values (they replace the span)
+    function isLabelCell(cell) {
+        return cell.hasAttribute('data-i18n');
+    }
+    window.qzPairReaderLabels = function (table) {
+        if (!table || !table.rows) {
+            return;
+        }
+        const rows = table.rows;
+        for (let r = 0; r + 1 < rows.length; r++) {
+            const labels = rows[r].cells;
+            const values = rows[r + 1].cells;
+            if (!Array.prototype.some.call(labels, isLabelCell)
+                || !Array.prototype.every.call(labels, (c) => isLabelCell(c) || c.textContent.trim() === '')) {
+                continue;
+            }
+            for (let i = 0; i < labels.length && i < values.length; i++) {
+                const value = values[i];
+                Array.prototype.slice.call(value.children).forEach((child) => {
+                    if (child.hasAttribute('data-qz-reader-label')) {
+                        value.removeChild(child);
+                    }
+                });
+                labels[i].setAttribute('aria-hidden', 'true');
+                const label = spokenOf(labels[i]).trim();
+                if (!label) {
+                    continue;
+                }
+                const prefix = document.createElement('span');
+                prefix.setAttribute('style', SPOKEN_STYLE);
+                prefix.setAttribute('data-html2canvas-ignore', 'true');
+                prefix.setAttribute('data-qz-reader-label', '');
+                prefix.textContent = label + ': ';
+                value.insertBefore(prefix, value.firstChild);
+            }
+            r++;
+        }
+    };
+
     window.qzApplyTranslations = function (root) {
         const container = root || document;
         container.querySelectorAll('[data-i18n]').forEach((el) => {
@@ -99,6 +152,7 @@
         container.querySelectorAll('[data-i18n-aria-label]').forEach((el) => {
             el.setAttribute('aria-label', window.qzTranslate(el.dataset.i18nAriaLabel, el.getAttribute('aria-label') || ''));
         });
+        container.querySelectorAll('table[data-qz-reader-pairs]').forEach((table) => window.qzPairReaderLabels(table));
     };
 
     window.qzRequestTranslations = function () {

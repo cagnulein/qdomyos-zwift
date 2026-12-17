@@ -355,6 +355,10 @@ function process_arr(arr) {
     $('.summary_elevation').text(showAscent ? (totalAscent === null ? '—' : Math.round(totalAscent * (miles === 1 ? 1 : 3.28084)) + ' ' + (miles === 1 ? 'm' : 'ft')) : '');
     const showGradeAxis = sport === 'running' && inclination.some(point => point.y !== null);
 
+    // each value with its label for a screen reader (i18n.js): the values above replaced the labels
+    if (window.qzPairReaderLabels)
+        window.qzPairReaderLabels(document.querySelector('table[data-qz-reader-pairs]'));
+
     const backgroundFill = {
       id: 'custom_canvas_background_color',
       beforeDraw: (chart) => {
