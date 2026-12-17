@@ -1239,6 +1239,7 @@ void nordictrackifitadbbike::clearAppTargetPower() {
     RequestedPower = 0;
     requestPower = -1;
     lastErgTargetPower = 0;
+    ergTargetTransitionPending = false;
     lastErgMeasuredResistance = -1;
     lastErgStep = {};
     ergResistanceAttempts = 0;
@@ -1269,6 +1270,7 @@ void nordictrackifitadbbike::changePower(int32_t power) {
                 lastErgAdjustment = QDateTime::currentDateTime().addMSecs(-x24ergcurve::settlingMs);
             }
             lastErgTargetPower = power;
+            ergTargetTransitionPending = true;
             lastErgStep = {};
             ergResistanceAttempts = 0;
             emit debug(QString("changePower: Armed continuous ERG control for %1W").arg(power));
@@ -1304,6 +1306,7 @@ void nordictrackifitadbbike::updateContinuousErg(const QDateTime &now) {
 #ifdef Q_OS_ANDROID
     if (!grpcInitialized || !autoResistance() || lastRequestedPower().value() <= 0) {
         lastErgTargetPower = 0;
+        ergTargetTransitionPending = false;
         lastErgMeasuredResistance = -1;
         lastErgStep = {};
         ergResistanceAttempts = 0;
@@ -1333,6 +1336,7 @@ void nordictrackifitadbbike::updateContinuousErg(const QDateTime &now) {
     const int targetPower = qRound(lastRequestedPower().value());
     if (targetPower != lastErgTargetPower) {
         lastErgTargetPower = targetPower;
+        ergTargetTransitionPending = true;
         lastErgStep = {};
         ergResistanceAttempts = 0;
     }
@@ -1367,9 +1371,19 @@ void nordictrackifitadbbike::updateContinuousErg(const QDateTime &now) {
         QZSettings::zwift_erg_filter_down, QZSettings::default_zwift_erg_filter_down).toDouble();
 
     // Keep target transitions progressive while allowing a settled step to hold.
-    const int nextResistance = x24ergcurve::nextResistance(
+    const int fineResistance = x24ergcurve::nextResistance(
         cadence, levelIncline, targetPower, measuredPower,
         currentResistance, resistanceLimit, upperDeadband, lowerDeadband, lastErgStep);
+    int nextResistance = fineResistance;
+    if (ergTargetTransitionPending) {
+        nextResistance = x24ergcurve::transitionResistance(
+            cadence, levelIncline, targetPower, currentResistance, resistanceLimit, fineResistance);
+        if (nextResistance == fineResistance) {
+            // At or near the predicted load (or outside calibration), hand
+            // control back to the existing single-step feedback controller.
+            ergTargetTransitionPending = false;
+        }
+    }
     if (nextResistance == currentResistance) {
         lastErgAdjustment = now;
         emit debug(QString("continuous ERG: target %1W, measured %2W, holding resistance %3")
@@ -1382,8 +1396,10 @@ void nordictrackifitadbbike::updateContinuousErg(const QDateTime &now) {
     constexpr int maxAttempts = 3;
     if (ergResistanceAttempts < maxAttempts) {
         ++ergResistanceAttempts;
-        if (levelIncline && cadence >= 50) {
+        if (levelIncline && cadence >= 50 && std::abs(nextResistance - currentResistance) == 1) {
             lastErgStep = {currentResistance, nextResistance, measuredPower, cadence};
+        } else {
+            lastErgStep = {};
         }
         emit debug(QString("continuous ERG: cadence %1 rpm, target %2W, measured %3W, resistance %4 -> %5")
                        .arg(cadence).arg(targetPower).arg(measuredPower)

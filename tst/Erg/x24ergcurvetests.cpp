@@ -70,3 +70,25 @@ TEST(X24ErgCurve, CorrectsWhenHoldingWouldBeLessAccurate) {
     const x24ergcurve::ResistanceStep closeStep{13, 14, 122, 70};
     EXPECT_EQ(x24ergcurve::nextResistance(70, true, 125, 132, 14, 24, 5, 5, closeStep), 13);
 }
+
+
+TEST(X24ErgCurve, Trial6ApproachesLargeTargetChangesUsingCalibratedCurve) {
+    // Philippe: 40 -> 125 W at 71 rpm, starting at resistance 4.
+    EXPECT_EQ(x24ergcurve::transitionResistance(71, true, 125, 4, 24, 5), 9);
+    EXPECT_EQ(x24ergcurve::transitionResistance(71, true, 125, 9, 24, 10), 13);
+    EXPECT_EQ(x24ergcurve::transitionResistance(71, true, 125, 12, 24, 13), 13);
+    EXPECT_EQ(x24ergcurve::transitionResistance(71, true, 40, 13, 24, 12), 8);
+    EXPECT_EQ(x24ergcurve::transitionResistance(71, true, 40, 8, 24, 7), 6);
+}
+
+TEST(X24ErgCurve, Trial6PreservesFeedbackDirectionCalibrationAndLimits) {
+    EXPECT_EQ(x24ergcurve::transitionResistance(71, true, 125, 4, 24, 4), 4);
+    EXPECT_EQ(x24ergcurve::transitionResistance(71, true, 125, 4, 24, 3), 3);
+    EXPECT_EQ(x24ergcurve::transitionResistance(69, true, 125, 4, 24, 5), 5);
+    EXPECT_EQ(x24ergcurve::transitionResistance(91, true, 125, 4, 24, 5), 5);
+    EXPECT_EQ(x24ergcurve::transitionResistance(71, false, 125, 4, 24, 5), 5);
+    EXPECT_EQ(x24ergcurve::transitionResistance(71, true, 125, 4, 7, 5), 7);
+    EXPECT_EQ(x24ergcurve::transitionResistance(71, true, 40, 14, 24, 13), 13);
+    EXPECT_EQ(x24ergcurve::transitionResistance(71, true, 125, 13, 24, 14), 14);
+    EXPECT_EQ(x24ergcurve::transitionResistance(71, true, 0, 4, 24, 5), 5);
+}

@@ -133,6 +133,7 @@ class nordictrackifitadbbike : public bike {
     x24ergcurve::ResistanceStep lastErgStep{};
     int ergResistanceAttempts = 0;
     int lastErgTargetPower = 0;
+    bool ergTargetTransitionPending = false;
 
     bool gearsAvailable = false;
     double lastGearValue = 0;

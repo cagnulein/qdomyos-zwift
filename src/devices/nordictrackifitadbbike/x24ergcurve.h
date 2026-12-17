@@ -115,6 +115,30 @@ inline int nextResistance(double cadence, bool levelIncline, int target, int mea
     return std::abs(target - measured) > deadband ? next : current;
 }
 
+// On a genuine target transition, use the calibrated feed-forward estimate
+// to approach the new load in bounded steps. Fine feedback still decides
+// direction and whether a correction is necessary.
+constexpr int maxTransitionStep = 5;
+
+inline int transitionResistance(double cadence, bool levelIncline, int target,
+                                int current, int limit, int fineNext) {
+    if (!levelIncline || current < 1 || current > 13 ||
+        current > limit || std::abs(fineNext - current) != 1) {
+        return fineNext;
+    }
+    const int predicted = closestResistance(cadence, target);
+    if (predicted <= 0) {
+        return fineNext;
+    }
+    const int destination = std::min(predicted, limit);
+    const int delta = destination - current;
+    // Do not contradict the measured feedback or extrapolate the curve.
+    if (std::abs(delta) <= 1 || (delta > 0) != (fineNext > current)) {
+        return fineNext;
+    }
+    return current + std::max(-maxTransitionStep, std::min(maxTransitionStep, delta));
+}
+
 } // namespace x24ergcurve
 
 #endif // X24ERGCURVE_H
