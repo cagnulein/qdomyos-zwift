@@ -22,7 +22,7 @@ class sportstechf75treadmill : public treadmill {
 
     // Frame encoders and the key-event decoder have no device state, so the
     // tests in tst/ can check them without the console.
-    static QByteArray startupFrame();
+    static QByteArray otherCommandFrame(int title);
     static QByteArray runningProtocolFrame(int protocolSpeed, int incline, bool allowZero = false);
     static QByteArray commandFrame(int command, int data1, int data2);
     // Returns the key of a valid FD 20 key-event frame, or -1.
@@ -40,6 +40,7 @@ class sportstechf75treadmill : public treadmill {
   private:
     void openSerial();
     void closeSerial();
+    void configureRawPort();
     void readSerial();
     void parseFrames();
     void handleFrame(const QByteArray &frame);
@@ -68,6 +69,7 @@ class sportstechf75treadmill : public treadmill {
     int startCountdownValue = -1;
     int startCountdownTicks = 0;
     int stopRunningFrameTicks = 0;
+    int idleCommandTicks = 0;
     double lastCommandSpeed = -1.0;
     int lastCommandIncline = -100;
     bool stopRunningFramePending = false;
