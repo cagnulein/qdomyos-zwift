@@ -225,15 +225,15 @@ ApplicationWindow {
     property var popupsOverNativeViews: []
     readonly property real nativeViewOffset: Qt.platform.os === "android" && popupsOverNativeViews.length > 0
                                              ? Screen.width + Screen.height : 0
-    // From aboutToShow (before the enter transition) to aboutToHide, and on destruction: a popup
-    // destroyed while open would keep the web views away
     // The side menu or a modal popup (popupsOverNativeViews: the cards of the modern look) is open:
     // the toolbar and the home page leave the accessibility tree, so TalkBack and VoiceOver stay
     // in it. Qt 5 has no modality for screen readers (QTBUG-140200: Qt 6.11 and 6.12), and
     // Accessible.ignored on a parent hides only the parent, so each element binds its own.
-    // Set from aboutToShow, before the popup item shows: its ObjectShow makes the readers
-    // re-read the tree with these already ignored (qquickpopup.cpp:438-441 of v5.15.2)
+    // Set from aboutToShow, before the popup item shows (qquickpopup.cpp:438-441 of v5.15.2): on
+    // iOS its ObjectShow makes VoiceOver re-read the tree with these already ignored
     readonly property bool modalOpen: drawer.opened || popupsOverNativeViews.length > 0
+    // From aboutToShow (before the enter transition) to aboutToHide, and on destruction: a popup
+    // destroyed while open would keep the web views away
     function popupOverNativeViewsShown(popup) {
         // movesNativeViews: false - a notice (UiNotice); plain Popups have no such property
         if (popup.modal && popup.movesNativeViews !== false && popupsOverNativeViews.indexOf(popup) === -1)
@@ -2639,7 +2639,7 @@ ApplicationWindow {
             drawerScrollView.forceActiveFocus()
             if (OS_VERSION === "iOS") {
                 // opened() comes after openedChanged (qquickpopup.cpp:476-477 of v5.15.2), so the
-                // Accessible.ignored bindings on drawer.opened are already up to date here, and the
+                // Accessible.ignored bindings on window.modalOpen are already up to date here, and the
                 // slide-in animation is over. Tell VoiceOver the screen changed (homeform ->
                 // ios_accessibility_helper: an accessibility event of Qt, so it re-reads the tree)
                 rootItem.setDrawerAccessibilityModal(true)
