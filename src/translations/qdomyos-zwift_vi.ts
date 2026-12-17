@@ -4551,6 +4551,10 @@ Các câu hỏi sau sẽ giúp tùy chỉnh QZ theo thiết bị và mục tiêu
         <translation>Nghỉ</translation>
     </message>
     <message>
+        <source>Page %1 of %2</source>
+        <translation>Trang %1 trên %2</translation>
+    </message>
+    <message>
         <source>Odometer (m)</source>
         <translation>Tổng quãng đường (m)</translation>
     </message>

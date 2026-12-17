@@ -4551,6 +4551,10 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>Παύση</translation>
     </message>
     <message>
+        <source>Page %1 of %2</source>
+        <translation>Σελίδα %1 από %2</translation>
+    </message>
+    <message>
         <source>Odometer (m)</source>
         <translation>Συνολ. απόσταση (m)</translation>
     </message>

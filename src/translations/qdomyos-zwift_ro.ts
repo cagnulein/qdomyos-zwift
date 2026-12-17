@@ -4551,6 +4551,10 @@ Următoarele întrebări vor adapta QZ la echipamentul și obiectivele tale.</tr
         <translation>Pauză</translation>
     </message>
     <message>
+        <source>Page %1 of %2</source>
+        <translation>Pagina %1 din %2</translation>
+    </message>
+    <message>
         <source>Odometer (m)</source>
         <translation>Odometru (m)</translation>
     </message>

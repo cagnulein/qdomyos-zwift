@@ -4551,6 +4551,10 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>พัก</translation>
     </message>
     <message>
+        <source>Page %1 of %2</source>
+        <translation>หน้า %1 จาก %2</translation>
+    </message>
+    <message>
         <source>Odometer (m)</source>
         <translation>ระยะทางรวม (m)</translation>
     </message>

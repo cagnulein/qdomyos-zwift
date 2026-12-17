@@ -4696,6 +4696,10 @@ This may take a few moments on first startup.</source>
         <translation>一時停止</translation>
     </message>
     <message>
+        <source>Page %1 of %2</source>
+        <translation>%2ページ中%1ページ</translation>
+    </message>
+    <message>
         <source>Great workout!</source>
         <translation>お疲れさまでした！</translation>
     </message>

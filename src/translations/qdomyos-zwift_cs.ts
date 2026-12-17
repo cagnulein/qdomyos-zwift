@@ -4624,6 +4624,10 @@ Při prvním spuštění to může chvíli trvat.</translation>
         <translation>Pauza</translation>
     </message>
     <message>
+        <source>Page %1 of %2</source>
+        <translation>Stránka %1 z %2</translation>
+    </message>
+    <message>
         <source>Odometer (m)</source>
         <translation>Celk. vzdál. (m)</translation>
     </message>

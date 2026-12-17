@@ -4624,6 +4624,10 @@ Bij de eerste start kan dit even duren.</translation>
         <translation>Pauze</translation>
     </message>
     <message>
+        <source>Page %1 of %2</source>
+        <translation>Pagina %1 van %2</translation>
+    </message>
+    <message>
         <source>Odometer (m)</source>
         <translation>Totale afstand (m)</translation>
     </message>

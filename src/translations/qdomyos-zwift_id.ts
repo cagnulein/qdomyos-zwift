@@ -4551,6 +4551,10 @@ Pertanyaan berikut akan menyesuaikan QZ dengan alat dan tujuan Anda.</translatio
         <translation>Jeda</translation>
     </message>
     <message>
+        <source>Page %1 of %2</source>
+        <translation>Halaman %1 dari %2</translation>
+    </message>
+    <message>
         <source>Odometer (m)</source>
         <translation>Jarak total (m)</translation>
     </message>

@@ -4536,6 +4536,10 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>متوقف</translation>
     </message>
     <message>
+        <source>Page %1 of %2</source>
+        <translation>الصفحة %1 من %2</translation>
+    </message>
+    <message>
         <source>Odometer (m)</source>
         <translation type="unfinished"></translation>
     </message>

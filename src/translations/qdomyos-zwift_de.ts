@@ -4696,6 +4696,10 @@ Beim ersten Start kann dies einen Moment dauern.</translation>
         <translation>Pause</translation>
     </message>
     <message>
+        <source>Page %1 of %2</source>
+        <translation>Seite %1 von %2</translation>
+    </message>
+    <message>
         <source>Great workout!</source>
         <translation>Tolles Training!</translation>
     </message>

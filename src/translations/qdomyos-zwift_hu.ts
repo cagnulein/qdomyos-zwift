@@ -4608,6 +4608,10 @@ Az első indításkor ez eltarthat néhány pillanatig.</translation>
         <translation>Szünet</translation>
     </message>
     <message>
+        <source>Page %1 of %2</source>
+        <translation>%1. oldal, összesen %2</translation>
+    </message>
+    <message>
         <source>Odometer (m)</source>
         <translation>Össztáv (m)</translation>
     </message>

@@ -4700,6 +4700,10 @@ This may take a few moments on first startup.</source>
         <translation>已暂停</translation>
     </message>
     <message>
+        <source>Page %1 of %2</source>
+        <translation>第 %1 页，共 %2 页</translation>
+    </message>
+    <message>
         <source>Great workout!</source>
         <translation>训练很棒！</translation>
     </message>

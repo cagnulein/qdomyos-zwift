@@ -4608,6 +4608,10 @@ Dette kan ta litt tid ved første oppstart.</translation>
         <translation>Pause</translation>
     </message>
     <message>
+        <source>Page %1 of %2</source>
+        <translation>Side %1 av %2</translation>
+    </message>
+    <message>
         <source>Odometer (m)</source>
         <translation>Total distanse (m)</translation>
     </message>

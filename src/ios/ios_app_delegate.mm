@@ -316,8 +316,9 @@ static bool qzTurnPage(QQuickItem *flickable, bool vertical, bool forward) {
     return true;
 }
 
-// The nearest interactive Flickable from item up that turns a page in the direction, or nullptr
-static QQuickItem *qzTurnPageAbove(QQuickItem *item, UIAccessibilityScrollDirection direction) {
+// The nearest interactive Flickable from item up that turns a page in the direction, or nullptr; *vertical - the
+// axis it turned along
+static QQuickItem *qzTurnPageAbove(QQuickItem *item, UIAccessibilityScrollDirection direction, bool *vertical) {
     const bool forward = direction == UIAccessibilityScrollDirectionDown ||
                          direction == UIAccessibilityScrollDirectionLeft ||
                          direction == UIAccessibilityScrollDirectionNext;
@@ -333,10 +334,14 @@ static QQuickItem *qzTurnPageAbove(QQuickItem *item, UIAccessibilityScrollDirect
         // flickableDirection: HorizontalFlick 1, VerticalFlick 2; the automatic values follow the content size,
         // which qzTurnPage checks itself
         const int allowed = p->property("flickableDirection").toInt();
-        if (canVertical && allowed != 1 && qzTurnPage(p, true, forward))
+        if (canVertical && allowed != 1 && qzTurnPage(p, true, forward)) {
+            *vertical = true;
             return p;
-        if (canHorizontal && allowed != 2 && qzTurnPage(p, false, forward))
+        }
+        if (canHorizontal && allowed != 2 && qzTurnPage(p, false, forward)) {
+            *vertical = false;
             return p;
+        }
     }
     return nullptr;
 }
@@ -354,6 +359,24 @@ static qreal qzCoveredTop(QQuickItem *flickable, QQuickItem *content) {
             covered = qMax(covered, child->y() + child->height());
     }
     return covered;
+}
+
+// "Page k of N" of the Flickable along the axis it was turned, for the PageScrolled notification - what UIKit's
+// scroll views make VoiceOver say after the gesture. A page is the whole view, as in UIKit, not a turn of qzTurnPage: a
+// turn is shorter under a section header, which shows only inside an open section, and N would change from turn to
+// turn. Content past a whole number of pages by less than 1 px is no page of its own, as qzTurnPage does not turn for
+// it (homeform::voiceOverPage, tested in tst/ToolTests/voiceoverpagetests.cpp)
+static NSString *qzPageStatus(QQuickItem *flickable, bool vertical) {
+    const qreal view = vertical ? flickable->height() : flickable->width();
+    const qreal origin = flickable->property(vertical ? "originY" : "originX").toReal();
+    const qreal size = flickable->property(vertical ? "contentHeight" : "contentWidth").toReal();
+    const qreal first = origin - flickable->property(vertical ? "topMargin" : "leftMargin").toReal();
+    const qreal last = origin + size + flickable->property(vertical ? "bottomMargin" : "rightMargin").toReal() - view;
+    const qreal now = flickable->property(vertical ? "contentY" : "contentX").toReal();
+    const QPair<int, int> page = homeform::voiceOverPage(first, last, view, now);
+    if (page.second == 0)
+        return nil;
+    return homeform::voiceOverPageText(page.first, page.second).toNSString();
 }
 
 // The first element of the turned page: of the elements of the content of the Flickable whose top is on the page and
@@ -419,7 +442,8 @@ static id qzFirstOnPage(id container, QQuickItem *flickable, QQuickItem *content
     // list of elements (ObjectCreated/ObjectShow -> clearAccessibleCache, qiosplatformaccessibility.mm:76-87,
     // quiview_accessibility.mm:83-86), and that list was all that held this element
     id container = self.accessibilityContainer;
-    QQuickItem *flickable = qzTurnPageAbove(qobject_cast<QQuickItem *>(iface->object()), direction);
+    bool vertical = true;
+    QQuickItem *flickable = qzTurnPageAbove(qobject_cast<QQuickItem *>(iface->object()), direction, &vertical);
     if (!flickable)
         return NO;
     // on the next turn of the main queue: after the delegates of the new page and the screen changes Qt posts for
@@ -432,11 +456,17 @@ static id qzFirstOnPage(id container, QQuickItem *flickable, QQuickItem *content
         id first = content ? qzFirstOnPage(container, turned, content) : nil;
         if (!first) {
             qDebug() << "QZ VoiceOver scroll: no element on the page";
-            return;
+        } else {
+            qDebug() << "QZ VoiceOver scroll: first on the page"
+                     << QString::fromNSString([first accessibilityLabel] ?: @"");
+            UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification, first);
         }
-        qDebug() << "QZ VoiceOver scroll: first on the page"
-                 << QString::fromNSString([first accessibilityLabel] ?: @"");
-        UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification, first);
+        // the page it shows now, as a scroll view of UIKit has VoiceOver say after the gesture ("Page 2 of 4");
+        // without it VoiceOver said no page at all. Counted after the move, the header of the new page included
+        NSString *status = qzPageStatus(turned, vertical);
+        qDebug() << "QZ VoiceOver scroll: page status" << QString::fromNSString(status ?: @"");
+        if (status)
+            UIAccessibilityPostNotification(UIAccessibilityPageScrolledNotification, status);
     });
     return YES;
 }

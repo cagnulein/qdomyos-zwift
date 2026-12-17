@@ -4696,6 +4696,10 @@ Esto puede tardar un poco en el primer inicio.</translation>
         <translation>Pausa</translation>
     </message>
     <message>
+        <source>Page %1 of %2</source>
+        <translation>Página %1 de %2</translation>
+    </message>
+    <message>
         <source>Great workout!</source>
         <translation>¡Buen entrenamiento!</translation>
     </message>

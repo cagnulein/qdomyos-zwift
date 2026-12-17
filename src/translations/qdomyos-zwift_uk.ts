@@ -4688,6 +4688,10 @@ This may take a few moments on first startup.</source>
         <translation>Пауза</translation>
     </message>
     <message>
+        <source>Page %1 of %2</source>
+        <translation>Сторінка %1 з %2</translation>
+    </message>
+    <message>
         <source>Great workout!</source>
         <translation>Чудове тренування!</translation>
     </message>

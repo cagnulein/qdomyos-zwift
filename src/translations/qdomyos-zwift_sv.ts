@@ -4608,6 +4608,10 @@ Det kan ta en stund vid första starten.</translation>
         <translation>Paus</translation>
     </message>
     <message>
+        <source>Page %1 of %2</source>
+        <translation>Sida %1 av %2</translation>
+    </message>
+    <message>
         <source>Odometer (m)</source>
         <translation>Vägmätare (m)</translation>
     </message>

@@ -65,6 +65,7 @@
 #include <QtAndroid>
 #endif
 #include <QThread>
+#include <QtMath>
 #include <QTime>
 #include <QTimer>
 #include <QFile>
@@ -13237,6 +13238,20 @@ void homeform::announceToVoiceOver(const QString &text) {
     // the texts are translated, so speak() reads them with a voice of the language of the translation
     if (isVoiceOverRunning())
         speak(text);
+}
+
+QString homeform::voiceOverPageText(int page, int pages) {
+    return tr("Page %1 of %2").arg(page).arg(pages);
+}
+
+QPair<int, int> homeform::voiceOverPage(qreal first, qreal last, qreal view, qreal now) {
+    if (view <= 0)
+        return qMakePair(0, 0);
+    last = qMax(first, last);
+    const int pages = last - first >= 1 ? qFloor((last - first - 1) / view) + 2 : 1;
+    const int page =
+        pages == 1 || now > last - 1 ? pages : qBound(1, qFloor((now - first) / view + 0.5) + 1, pages - 1);
+    return qMakePair(page, pages);
 }
 
 void homeform::onNativeWorkoutEditorClosedStatic() {

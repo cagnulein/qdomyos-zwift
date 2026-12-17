@@ -4624,6 +4624,10 @@ This may take a few moments on first startup.</source>
         <translation>Mola</translation>
     </message>
     <message>
+        <source>Page %1 of %2</source>
+        <translation>Sayfa %1, toplam %2</translation>
+    </message>
+    <message>
         <source>Odometer (m)</source>
         <translation>Toplam mesafe (m)</translation>
     </message>

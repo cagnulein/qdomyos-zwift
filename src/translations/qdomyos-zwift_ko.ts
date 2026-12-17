@@ -4624,6 +4624,10 @@ This may take a few moments on first startup.</source>
         <translation>일시정지</translation>
     </message>
     <message>
+        <source>Page %1 of %2</source>
+        <translation>%2페이지 중 %1페이지</translation>
+    </message>
+    <message>
         <source>Odometer (m)</source>
         <translation>총 거리 (m)</translation>
     </message>

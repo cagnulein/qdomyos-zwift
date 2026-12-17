@@ -4608,6 +4608,10 @@ Det kan tage et øjeblik ved første start.</translation>
         <translation>Pause</translation>
     </message>
     <message>
+        <source>Page %1 of %2</source>
+        <translation>Side %1 af %2</translation>
+    </message>
+    <message>
         <source>Odometer (m)</source>
         <translation>Samlet distance (m)</translation>
     </message>
