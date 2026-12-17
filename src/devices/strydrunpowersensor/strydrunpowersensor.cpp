@@ -5,6 +5,7 @@
 #include <QBluetoothLocalDevice>
 #include <QDateTime>
 #include <QFile>
+#include <QGuiApplication>
 #include <QMetaEnum>
 #include <QSettings>
 #include <QThread>
@@ -35,6 +36,7 @@ strydrunpowersensor::strydrunpowersensor(bool noWriteResistance, bool noHeartSer
 #endif
     m_watt.setType(metric::METRIC_WATT, deviceType());
     Speed.setType(metric::METRIC_SPEED);
+    batteryToastClock.start();
     refresh = new QTimer(this);
     this->noWriteResistance = noWriteResistance;
     this->noHeartService = noHeartService;
@@ -135,6 +137,7 @@ void strydrunpowersensor::update() {
                                                                            // gattWriteCharacteristic.isValid() &&
                                                                            // gattNotify1Characteristic.isValid() &&
                /*initDone*/) {
+        publishBatteryToast();
         QSettings settings;
         bool cadence_as_treadmill = settings
                                         .value(QZSettings::cadence_sensor_as_treadmill,
@@ -173,6 +176,20 @@ void strydrunpowersensor::update() {
             requestStrydIndoorMode();
         }
     }
+}
+
+void strydrunpowersensor::publishBatteryToast() {
+    // Do not enqueue QML toasts while the app is inactive or overwrite an
+    // unrelated pending notification. update() retries with the latest value.
+    auto *form = homeform::singleton();
+    if (!form || QGuiApplication::applicationState() != Qt::ApplicationActive ||
+        !form->toastRequested().isEmpty())
+        return;
+
+    const int battery = batteryToastPolicy.take(batteryToastClock.elapsed(), true);
+    if (battery >= 0)
+        form->setToastRequested(
+            QObject::tr("%1 Battery Level %2 %").arg(bluetoothDevice.name(), QString::number(battery)));
 }
 
 void strydrunpowersensor::requestStrydIndoorMode() {
@@ -224,15 +241,11 @@ void strydrunpowersensor::characteristicChanged(const QLowEnergyCharacteristic &
     charNotified = true;
 
     if (characteristic.uuid() == QBluetoothUuid((quint16)0x2A19)) {
-        uint8_t battery = newValue.at(0);
-        if (battery != battery_level) {
-            if (homeform::singleton()) {
-                homeform::singleton()->setToastRequested(
-                    QObject::tr("%1 Battery Level %2 %").arg(bluetoothDevice.name(), QString::number(battery)));
-            }
+        const int battery = newValue.isEmpty() ? -1 : static_cast<quint8>(newValue.at(0));
+        if (batteryToastPolicy.observe(battery)) {
+            qDebug() << QStringLiteral("battery: ") << battery;
+            publishBatteryToast();
         }
-        battery_level = battery;
-        qDebug() << QStringLiteral("battery: ") << battery;
         return;
     }
 
@@ -940,6 +953,7 @@ uint16_t strydrunpowersensor::watts() { return m_watt.value(); }
 void strydrunpowersensor::controllerStateChanged(QLowEnergyController::ControllerState state) {
     qDebug() << QStringLiteral("controllerStateChanged") << state;
     if (state == QLowEnergyController::UnconnectedState && m_control) {
+        batteryToastPolicy.invalidateLatest();
         qDebug() << QStringLiteral("trying to connect back again...");
         initDone = false;
         if (corosPod)
