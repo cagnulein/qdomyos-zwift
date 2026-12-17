@@ -3169,6 +3169,8 @@ import AndroidStatusBar 1.0
             property bool nordictrack_tseries8_treadmill: false
             property bool bike_calories_model: false
             property bool external_erg_bias_compensation: false
+            property bool tile_black_screen_enabled: false
+            property int tile_black_screen_order: 85
 
 
         }

@@ -1463,6 +1463,8 @@ const QString QZSettings::android_live_update_chip_metric_treadmill =
 const QString QZSettings::default_android_live_update_chip_metric_treadmill = QStringLiteral("Odometer");
 const QString QZSettings::console_type_hint_dismissed = QStringLiteral("console_type_hint_dismissed");
 const QString QZSettings::default_console_type_hint_dismissed = QStringLiteral("");
+const QString QZSettings::tile_black_screen_enabled = QStringLiteral("tile_black_screen_enabled");
+const QString QZSettings::tile_black_screen_order = QStringLiteral("tile_black_screen_order");
 
 QVariant allSettings[][2] = {
     {QZSettings::cryptoKeySettingsProfiles, QZSettings::default_cryptoKeySettingsProfiles},
@@ -2624,6 +2626,8 @@ QVariant allSettings[][2] = {
      QZSettings::default_android_live_update_chip_metric_treadmill},
     {QZSettings::console_type_hint_dismissed, QZSettings::default_console_type_hint_dismissed},
     {QZSettings::nordictrack_tseries8_treadmill, QZSettings::default_nordictrack_tseries8_treadmill},
+    {QZSettings::tile_black_screen_enabled, QZSettings::default_tile_black_screen_enabled},
+    {QZSettings::tile_black_screen_order, QZSettings::default_tile_black_screen_order},
 };
 
 // Keep the count in sync with the actual array entries when new settings are added.

@@ -1397,6 +1397,51 @@ ApplicationWindow {
         }
     }
 
+    // The Black screen tile: a black layer over QZ during a workout, so an OLED screen stays dark
+    // while QZ stays in the foreground (the screen stays on as before). A modal popup: it takes
+    // every touch, Android Back removes it, and the WebViews of the home page (the chart) are
+    // hidden meanwhile: they are native views drawn over QML. Removed by a press and hold of
+    // 1.5 s (a tap or a drop of sweat does nothing), by Stop and at the end of a train program
+    // (homeform::blackScreenDismissRequested). A popup QZ opens later is drawn over it
+    readonly property bool blackScreenShown: blackScreenLayer.opened
+    Popup {
+        id: blackScreenLayer
+        parent: Overlay.overlay
+        x: 0
+        y: 0
+        width: parent ? parent.width : 0
+        height: parent ? parent.height : 0
+        modal: true
+        dim: false
+        padding: 0
+        closePolicy: Popup.CloseOnEscape
+        enter: Transition {}
+        exit: Transition {}
+        background: Rectangle { color: "black" }
+        contentItem: MouseArea {
+            pressAndHoldInterval: 1500
+            onPressAndHold: blackScreenLayer.close()
+            Accessible.role: Accessible.Button
+            Accessible.name: qsTr("Black screen")
+            Accessible.description: qsTr("Press and hold to remove")
+            Accessible.onPressAction: blackScreenLayer.close()
+        }
+        onAboutToShow: window.popupOverNativeViewsShown(this)
+        onAboutToHide: window.popupOverNativeViewsHidden(this)
+        Component.onDestruction: window.popupOverNativeViewsHidden(this)
+    }
+
+    Connections {
+        target: rootItem
+        ignoreUnknownSignals: true
+        function onBlackScreenRequested() {
+            blackScreenLayer.open()
+        }
+        function onBlackScreenDismissRequested() {
+            blackScreenLayer.close()
+        }
+    }
+
     // a new workout history database was started (first start, reinstall, database removed):
     // the workouts of a previous install may still be in the QZ folder, hidden from the app
     UiMessageDialog {
