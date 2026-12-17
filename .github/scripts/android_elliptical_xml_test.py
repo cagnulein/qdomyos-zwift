@@ -110,7 +110,7 @@ def open_fixture(ui, modern):
         start = log.rfind("with pattern: \"" + NAME + "\"")
         if start < 0:
             return False
-        return bool(re.search(r"FileSearcher: Search completed, found 1 files\\b", log[start:]))
+        return bool(re.search(r"FileSearcher: Search completed, found 1 files\b", log[start:]))
     wait_for(search_completed, "QZ recursive search finds one exact fixture", 30)
     ui.shot("filtered-list")
 
