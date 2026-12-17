@@ -10718,7 +10718,7 @@ import AndroidStatusBar 1.0
                         }
                         UiButton {
                             text: qsTr("OK")
-                            enabled: pelotonAutoStartDelayTextField.valid
+                            enabled: pelotonAutoStartDelayTextField.valid && pelotonAutoStartDelayTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: {
                                 settings.peloton_auto_start_delay = pelotonAutoStartDelayTextField.value
@@ -15207,7 +15207,7 @@ import AndroidStatusBar 1.0
                         }
                         UiButton {
                             text: qsTr("OK")
-                            enabled: treadmillStartCountdownTextField.valid
+                            enabled: treadmillStartCountdownTextField.valid && treadmillStartCountdownTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: {
                                 settings.treadmill_start_countdown = treadmillStartCountdownTextField.value
@@ -15241,7 +15241,7 @@ import AndroidStatusBar 1.0
                             decimals: 2
                             minimum: 0
                             maximum: 5
-                            text: (settings.treadmill_speed_increase_anticipation * (settings.miles_unit ? 1.60934 : 1.0)).toFixed(2)
+                            savedText: (settings.treadmill_speed_increase_anticipation * (settings.miles_unit ? 1.60934 : 1.0)).toFixed(2)
                             horizontalAlignment: Text.AlignRight
                             Layout.fillHeight: false
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
@@ -15250,12 +15250,12 @@ import AndroidStatusBar 1.0
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
                         }
                         Label {
-                            savedText: settings.miles_unit ? qsTr("s / mph") : qsTr("s / km/h")
+                            text: settings.miles_unit ? qsTr("s / mph") : qsTr("s / km/h")
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                         }
                         UiButton {
                             text: qsTr("OK")
-                            enabled: treadmillSpeedIncreaseAnticipationTextField.valid
+                            enabled: treadmillSpeedIncreaseAnticipationTextField.valid && treadmillSpeedIncreaseAnticipationTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: {
                                 settings.treadmill_speed_increase_anticipation = treadmillSpeedIncreaseAnticipationTextField.value / (settings.miles_unit ? 1.60934 : 1.0)
@@ -15276,7 +15276,7 @@ import AndroidStatusBar 1.0
                             decimals: 2
                             minimum: 0
                             maximum: 5
-                            text: (settings.treadmill_speed_decrease_anticipation * (settings.miles_unit ? 1.60934 : 1.0)).toFixed(2)
+                            savedText: (settings.treadmill_speed_decrease_anticipation * (settings.miles_unit ? 1.60934 : 1.0)).toFixed(2)
                             horizontalAlignment: Text.AlignRight
                             Layout.fillHeight: false
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
@@ -15285,12 +15285,12 @@ import AndroidStatusBar 1.0
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
                         }
                         Label {
-                            savedText: settings.miles_unit ? qsTr("s / mph") : qsTr("s / km/h")
+                            text: settings.miles_unit ? qsTr("s / mph") : qsTr("s / km/h")
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                         }
                         UiButton {
                             text: qsTr("OK")
-                            enabled: treadmillSpeedDecreaseAnticipationTextField.valid
+                            enabled: treadmillSpeedDecreaseAnticipationTextField.valid && treadmillSpeedDecreaseAnticipationTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: {
                                 settings.treadmill_speed_decrease_anticipation = treadmillSpeedDecreaseAnticipationTextField.value / (settings.miles_unit ? 1.60934 : 1.0)
