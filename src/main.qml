@@ -1414,6 +1414,11 @@ ApplicationWindow {
     // layer is shown (isBlockedByPopup, qquickshortcutcontext.cpp in Qt 5.15 and 6), and a remote
     // that acts as a keyboard must still stop the workout
     readonly property bool blackScreenShown: blackScreenLayer.opened
+    // The scene can stop one pixel short of the edge of the window (the emulator at 1440 px: the
+    // last column and the first row stayed light), and that edge is cleared with the colour of the
+    // window - Material.backgroundColor, the binding of the Material ApplicationWindow (Qt 5.15 and
+    // 6.8). Black while the layer is shown, the same binding otherwise
+    color: blackScreenShown ? "black" : Material.backgroundColor
     Popup {
         id: blackScreenLayer
         parent: Overlay.overlay
