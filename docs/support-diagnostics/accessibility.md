@@ -71,13 +71,13 @@ These checks identify whether a control is discoverable, can be activated throug
 ### If still unclear
 
 - Compare the same input method in one other QZ field, if accessible, and report the exact action or spoken command and the observed result. Do not assume a keyboard failure in one field occurs in all fields.
-- For unidentified elements, report their spoken label, role, and the preceding/following controls in TalkBack focus order. A step-by-step account is sufficient; do not require screenshots or require assistive technology to be disabled.
+- For unidentified elements, report their spoken label, role, and the preceding/following controls in TalkBack focus order. Check whether a spoken switch label corresponds to the focused control, whether double-tap changes the announced state, and whether Save persists that state after reopening. For top-bar actions and workout Start/Delete buttons, record the labels, focus order and any confirmation or feedback; do not require a potentially destructive action just to identify a control. If a test APK download is itself inaccessible, offer an accessible direct download of the same verified artifact where available. A step-by-step account is sufficient; do not require screenshots or require assistive technology to be disabled.
 - If already back on a working build, identify the earlier test build and describe the behavior from memory rather than requiring reinstallation solely to answer intake questions.
 
 ### Why it matters
 
 - Focus, editable-field accessibility semantics, physical keyboard input, Voice Access actions, search filtering and spoken save confirmation are separate stages. QZ's QML UI exposes accessible roles and actions, so the exact control and activation method matter more than a Bluetooth fitness-machine log.
-- In a reviewed Android case, the search and text-field problems were reproduced by another tester; the physical keyboard issue still needed a separate comparison. The reported keyboard layout, interface and activation gesture made that investigation more specific without assuming a fix.
+- In a reviewed Android case, the search and text-field problems were reproduced by another tester; the physical keyboard issue still needed a separate comparison. The reported keyboard layout, interface and activation gesture made that investigation more specific without assuming a fix. A subsequent TalkBack/Voice Access report identified non-activating switches and unnamed toolbar actions; development changes were available but had not yet been validated by that tester.
 
 ## VoiceOver accepts a text edit, but the setting reverts after saving
 
