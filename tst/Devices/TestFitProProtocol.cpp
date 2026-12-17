@@ -170,4 +170,52 @@ TEST(FitProProtocolTest, Sport50ConsoleSetpointNotActualBeltSpeed) {
     EXPECT_DOUBLE_EQ(0.5,dashboardSpeed(3,4.0,0.5));
     EXPECT_DOUBLE_EQ(0.0,dashboardSpeed(4,4.0,0.0));
 }
+TEST(FitProProtocolTest, Power545iExtendedLimitsRequireStrictReducedQuery) {
+    // PETL79817.0, two captures from 2026-12-17. Both are valid
+    // success frames, but contain an extra byte versus the extended layout.
+    const Bytes first = decodeReply({hex("fe022504"),
+        hex("0012010402210421020201e80300000807640078"),
+        hex("0112007800012c0157030000b4020000b400b400"),
+        hex("ff011e")});
+    const Bytes second = decodeReply({hex("fe022504"),
+        hex("001201040221042102020ae80300000807640078"),
+        hex("0112007800012c0157030000b4020000b400b400"),
+        hex("ff0127")});
+    Fields fields;
+    for (const auto &frame : {first, second}) {
+        ASSERT_EQ(33u, frame.size());
+        ASSERT_TRUE(successfulReply(frame, 2, 5));
+        EXPECT_FALSE(decodeFields(frame, limitFields(), fields));
+        EXPECT_TRUE(fields.empty());
+        EXPECT_FALSE(decodeFields(frame, requiredLimitFields(), fields));
+        EXPECT_TRUE(fields.empty());
+    }
+    EXPECT_EQ(hex("0004000000d8"), readFields(requiredLimitFields()));
+    // Synthetic response to the reduced request, using the observed
+    // machine bounds. Actual reduced reply still needs hardware validation.
+    const Bytes reduced = command(4, 2, hex("02e803000008076400"));
+    ASSERT_TRUE(decodeFields(reduced, requiredLimitFields(), fields));
+    EXPECT_EQ(1000u, fields.at(27));
+    EXPECT_EQ(0u, fields.at(28));
+    EXPECT_EQ(1800u, fields.at(30));
+    EXPECT_EQ(100u, fields.at(31));
+    EXPECT_FALSE(decodeFields(command(4, 2, hex("02e80300000807")), requiredLimitFields(), fields));
+    EXPECT_TRUE(fields.empty());
+    EXPECT_FALSE(decodeFields(command(4, 2, hex("02e80300000807640000")), requiredLimitFields(), fields));
+    EXPECT_TRUE(fields.empty());
+    Bytes corrupt = reduced;
+    corrupt.back() ^= 1;
+    EXPECT_FALSE(decodeFields(corrupt, requiredLimitFields(), fields));
+    EXPECT_TRUE(fields.empty());
+    EXPECT_FALSE(decodeFields(command(4, 2, hex("03e803000008076400")), requiredLimitFields(), fields));
+    EXPECT_TRUE(fields.empty());
+    // Existing extended layout remains accepted by the original decoder.
+    Bytes legacy = first;
+    legacy.erase(legacy.end()-2);
+    legacy[1] = static_cast<uint8_t>(legacy.size());
+    legacy.back() = checksum(legacy, legacy.size()-1);
+    ASSERT_TRUE(decodeFields(legacy, limitFields(), fields));
+    EXPECT_EQ(1000u, fields.at(27));
+    EXPECT_EQ(1800u, fields.at(30));
+}
 } // namespace
