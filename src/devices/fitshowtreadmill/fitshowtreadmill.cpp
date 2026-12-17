@@ -224,7 +224,7 @@ void fitshowtreadmill::update() {
                 if (requestInclination != -100) {
                     // only 0.5 or 1 changes otherwise it beeps forever
                     double a = 1.0 / minStepInclination();
-                    inc = qRound(treadmillInclinationOverrideReverse(requestInclination) * a) / a;
+                    inc = qRound(treadmillInclinationOverrideReverseMapped(requestInclination) * a) / a;
                     requestInclination = -100;
                 }
                 forceSpeedOrIncline(requestSpeed, inc);
@@ -236,7 +236,7 @@ void fitshowtreadmill::update() {
             double inc = rawInclination.value();
             // only 0.5 or 1 changes otherwise it beeps forever
             double a = 1.0 / minStepInclination();
-            requestInclination = qRound(treadmillInclinationOverrideReverse(requestInclination) * a) / a;
+            requestInclination = qRound(treadmillInclinationOverrideReverseMapped(requestInclination) * a) / a;
             if (requestInclination != inc) {
                 emit debug(QStringLiteral("writing incline ") + QString::number(requestInclination));
                 inc = requestInclination;
@@ -603,8 +603,7 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
                 if (noblepro_connected)
                     incline /= 2;
 
-                rawInclination = incline;
-                Inclination = treadmillInclinationOverride(incline);
+                Inclination = treadmillInclinationOverrideForRawFeedback(incline);
                 if (Inclination.value() != incline) {
                     emit inclinationChanged(0, incline);
                 }

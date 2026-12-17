@@ -55,6 +55,7 @@ class trainrow {
     int16_t average_cadence = -1; // used for peloton
     int16_t upper_cadence = -1;
     bool forcespeed = false;
+    bool pelotonFreestyle = false; // targetless running interval, not a Bootcamp floor
     int8_t loopTimeHR = 10;
     int8_t zoneHR = -1;
     int16_t HRmin = -1;
@@ -213,6 +214,8 @@ private slots:
     void end();
     bool advanceBlockingStep(const QString &toastMessage);
     bool currentHeartRateEndConditionSatisfied() const;
+    bool isPelotonBootcampFloorRow(const trainrow &row) const;
+    void applyTreadmillSpeedAnticipation();
     QString currentHeartRateEndConditionMessage() const;
     mutable QRecursiveMutex schedulerMutex;
     double avgAzimuthNext300Meters();
@@ -237,6 +240,10 @@ private slots:
     double lastCurrentStepDistance = 0.0;
     QTime lastCurrentStepTime = QTime(0, 0, 0);
     int32_t trainingProgramPowerOffset = 0;
+
+    int treadmillStartCountdownElapsed = 0;
+    bool treadmillStartCountdownCompensationApplied = false;
+    int anticipatedTreadmillSpeedStep = -1;
     int32_t trainingProgramResistanceOffset = 0;
     int lastLapButtonToastStep = -1;
     int lastLapButtonToastTick = -30;

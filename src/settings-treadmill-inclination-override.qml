@@ -146,6 +146,28 @@ ScrollView {
         RowLayout {
             spacing: 10
             Label {
+                text: qsTr("Device Command %1%:").arg("0.0")
+                wrapMode: window.labelWrap
+                Layout.fillWidth: true
+            }
+            SettingsNumberField {
+                id: deviceCommand0
+                Accessible.name: qsTr("Device Command %1%:").arg("0.0") + " " + text
+                signed: true
+                savedText: settings.treadmill_inclination_override_device_command_0
+                horizontalAlignment: Text.AlignRight
+                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                onAccepted: settings.treadmill_inclination_override_device_command_0 = value
+            }
+            UiButton {
+                text: qsTr("OK")
+                enabled: deviceCommand0.valid && deviceCommand0.dirty
+                onClicked: { settings.treadmill_inclination_override_device_command_0 = deviceCommand0.value; toast.show(qsTr("Setting saved!")); }
+            }
+        }
+        RowLayout {
+            spacing: 10
+            Label {
                 //: Row label in the incline replacement table: the value entered next to it is sent to the treadmill instead of this incline.
                 text: qsTr("Override 0.5%:")
                 wrapMode: window.labelWrap
@@ -168,6 +190,28 @@ ScrollView {
                 enabled: treadmillOverride05TextField.valid && treadmillOverride05TextField.dirty
                 Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                 onClicked: {settings.treadmill_inclination_override_05 = treadmillOverride05TextField.value; toast.show(qsTr("Setting saved!")); }
+            }
+        }
+        RowLayout {
+            spacing: 10
+            Label {
+                text: qsTr("Device Command %1%:").arg("0.5")
+                wrapMode: window.labelWrap
+                Layout.fillWidth: true
+            }
+            SettingsNumberField {
+                id: deviceCommand05
+                Accessible.name: qsTr("Device Command %1%:").arg("0.5") + " " + text
+                signed: true
+                savedText: settings.treadmill_inclination_override_device_command_05
+                horizontalAlignment: Text.AlignRight
+                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                onAccepted: settings.treadmill_inclination_override_device_command_05 = value
+            }
+            UiButton {
+                text: qsTr("OK")
+                enabled: deviceCommand05.valid && deviceCommand05.dirty
+                onClicked: { settings.treadmill_inclination_override_device_command_05 = deviceCommand05.value; toast.show(qsTr("Setting saved!")); }
             }
         }
         RowLayout {
@@ -200,6 +244,28 @@ ScrollView {
         RowLayout {
             spacing: 10
             Label {
+                text: qsTr("Device Command %1%:").arg("1.0")
+                wrapMode: window.labelWrap
+                Layout.fillWidth: true
+            }
+            SettingsNumberField {
+                id: deviceCommand10
+                Accessible.name: qsTr("Device Command %1%:").arg("1.0") + " " + text
+                signed: true
+                savedText: settings.treadmill_inclination_override_device_command_10
+                horizontalAlignment: Text.AlignRight
+                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                onAccepted: settings.treadmill_inclination_override_device_command_10 = value
+            }
+            UiButton {
+                text: qsTr("OK")
+                enabled: deviceCommand10.valid && deviceCommand10.dirty
+                onClicked: { settings.treadmill_inclination_override_device_command_10 = deviceCommand10.value; toast.show(qsTr("Setting saved!")); }
+            }
+        }
+        RowLayout {
+            spacing: 10
+            Label {
                 //: Row label in the incline replacement table: the value entered next to it is sent to the treadmill instead of this incline.
                 text: qsTr("Override 1.5%:")
                 wrapMode: window.labelWrap
@@ -222,6 +288,28 @@ ScrollView {
                 enabled: treadmillOverride15TextField.valid && treadmillOverride15TextField.dirty
                 Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                 onClicked: {settings.treadmill_inclination_override_15 = treadmillOverride15TextField.value; toast.show(qsTr("Setting saved!")); }
+            }
+        }
+        RowLayout {
+            spacing: 10
+            Label {
+                text: qsTr("Device Command %1%:").arg("1.5")
+                wrapMode: window.labelWrap
+                Layout.fillWidth: true
+            }
+            SettingsNumberField {
+                id: deviceCommand15
+                Accessible.name: qsTr("Device Command %1%:").arg("1.5") + " " + text
+                signed: true
+                savedText: settings.treadmill_inclination_override_device_command_15
+                horizontalAlignment: Text.AlignRight
+                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                onAccepted: settings.treadmill_inclination_override_device_command_15 = value
+            }
+            UiButton {
+                text: qsTr("OK")
+                enabled: deviceCommand15.valid && deviceCommand15.dirty
+                onClicked: { settings.treadmill_inclination_override_device_command_15 = deviceCommand15.value; toast.show(qsTr("Setting saved!")); }
             }
         }
         RowLayout {
@@ -254,6 +342,28 @@ ScrollView {
         RowLayout {
             spacing: 10
             Label {
+                text: qsTr("Device Command %1%:").arg("2.0")
+                wrapMode: window.labelWrap
+                Layout.fillWidth: true
+            }
+            SettingsNumberField {
+                id: deviceCommand20
+                Accessible.name: qsTr("Device Command %1%:").arg("2.0") + " " + text
+                signed: true
+                savedText: settings.treadmill_inclination_override_device_command_20
+                horizontalAlignment: Text.AlignRight
+                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                onAccepted: settings.treadmill_inclination_override_device_command_20 = value
+            }
+            UiButton {
+                text: qsTr("OK")
+                enabled: deviceCommand20.valid && deviceCommand20.dirty
+                onClicked: { settings.treadmill_inclination_override_device_command_20 = deviceCommand20.value; toast.show(qsTr("Setting saved!")); }
+            }
+        }
+        RowLayout {
+            spacing: 10
+            Label {
                 //: Row label in the incline replacement table: the value entered next to it is sent to the treadmill instead of this incline.
                 text: qsTr("Override 2.5%:")
                 wrapMode: window.labelWrap
@@ -276,6 +386,28 @@ ScrollView {
                 enabled: treadmillOverride25TextField.valid && treadmillOverride25TextField.dirty
                 Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                 onClicked: {settings.treadmill_inclination_override_25 = treadmillOverride25TextField.value; toast.show(qsTr("Setting saved!")); }
+            }
+        }
+        RowLayout {
+            spacing: 10
+            Label {
+                text: qsTr("Device Command %1%:").arg("2.5")
+                wrapMode: window.labelWrap
+                Layout.fillWidth: true
+            }
+            SettingsNumberField {
+                id: deviceCommand25
+                Accessible.name: qsTr("Device Command %1%:").arg("2.5") + " " + text
+                signed: true
+                savedText: settings.treadmill_inclination_override_device_command_25
+                horizontalAlignment: Text.AlignRight
+                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                onAccepted: settings.treadmill_inclination_override_device_command_25 = value
+            }
+            UiButton {
+                text: qsTr("OK")
+                enabled: deviceCommand25.valid && deviceCommand25.dirty
+                onClicked: { settings.treadmill_inclination_override_device_command_25 = deviceCommand25.value; toast.show(qsTr("Setting saved!")); }
             }
         }
         RowLayout {
@@ -308,6 +440,28 @@ ScrollView {
         RowLayout {
             spacing: 10
             Label {
+                text: qsTr("Device Command %1%:").arg("3.0")
+                wrapMode: window.labelWrap
+                Layout.fillWidth: true
+            }
+            SettingsNumberField {
+                id: deviceCommand30
+                Accessible.name: qsTr("Device Command %1%:").arg("3.0") + " " + text
+                signed: true
+                savedText: settings.treadmill_inclination_override_device_command_30
+                horizontalAlignment: Text.AlignRight
+                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                onAccepted: settings.treadmill_inclination_override_device_command_30 = value
+            }
+            UiButton {
+                text: qsTr("OK")
+                enabled: deviceCommand30.valid && deviceCommand30.dirty
+                onClicked: { settings.treadmill_inclination_override_device_command_30 = deviceCommand30.value; toast.show(qsTr("Setting saved!")); }
+            }
+        }
+        RowLayout {
+            spacing: 10
+            Label {
                 //: Row label in the incline replacement table: the value entered next to it is sent to the treadmill instead of this incline.
                 text: qsTr("Override 3.5%:")
                 wrapMode: window.labelWrap
@@ -330,6 +484,28 @@ ScrollView {
                 enabled: treadmillOverride35TextField.valid && treadmillOverride35TextField.dirty
                 Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                 onClicked: {settings.treadmill_inclination_override_35 = treadmillOverride35TextField.value; toast.show(qsTr("Setting saved!")); }
+            }
+        }
+        RowLayout {
+            spacing: 10
+            Label {
+                text: qsTr("Device Command %1%:").arg("3.5")
+                wrapMode: window.labelWrap
+                Layout.fillWidth: true
+            }
+            SettingsNumberField {
+                id: deviceCommand35
+                Accessible.name: qsTr("Device Command %1%:").arg("3.5") + " " + text
+                signed: true
+                savedText: settings.treadmill_inclination_override_device_command_35
+                horizontalAlignment: Text.AlignRight
+                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                onAccepted: settings.treadmill_inclination_override_device_command_35 = value
+            }
+            UiButton {
+                text: qsTr("OK")
+                enabled: deviceCommand35.valid && deviceCommand35.dirty
+                onClicked: { settings.treadmill_inclination_override_device_command_35 = deviceCommand35.value; toast.show(qsTr("Setting saved!")); }
             }
         }
         RowLayout {
@@ -362,6 +538,28 @@ ScrollView {
         RowLayout {
             spacing: 10
             Label {
+                text: qsTr("Device Command %1%:").arg("4.0")
+                wrapMode: window.labelWrap
+                Layout.fillWidth: true
+            }
+            SettingsNumberField {
+                id: deviceCommand40
+                Accessible.name: qsTr("Device Command %1%:").arg("4.0") + " " + text
+                signed: true
+                savedText: settings.treadmill_inclination_override_device_command_40
+                horizontalAlignment: Text.AlignRight
+                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                onAccepted: settings.treadmill_inclination_override_device_command_40 = value
+            }
+            UiButton {
+                text: qsTr("OK")
+                enabled: deviceCommand40.valid && deviceCommand40.dirty
+                onClicked: { settings.treadmill_inclination_override_device_command_40 = deviceCommand40.value; toast.show(qsTr("Setting saved!")); }
+            }
+        }
+        RowLayout {
+            spacing: 10
+            Label {
                 //: Row label in the incline replacement table: the value entered next to it is sent to the treadmill instead of this incline.
                 text: qsTr("Override 4.5%:")
                 wrapMode: window.labelWrap
@@ -384,6 +582,28 @@ ScrollView {
                 enabled: treadmillOverride45TextField.valid && treadmillOverride45TextField.dirty
                 Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                 onClicked: {settings.treadmill_inclination_override_45 = treadmillOverride45TextField.value; toast.show(qsTr("Setting saved!")); }
+            }
+        }
+        RowLayout {
+            spacing: 10
+            Label {
+                text: qsTr("Device Command %1%:").arg("4.5")
+                wrapMode: window.labelWrap
+                Layout.fillWidth: true
+            }
+            SettingsNumberField {
+                id: deviceCommand45
+                Accessible.name: qsTr("Device Command %1%:").arg("4.5") + " " + text
+                signed: true
+                savedText: settings.treadmill_inclination_override_device_command_45
+                horizontalAlignment: Text.AlignRight
+                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                onAccepted: settings.treadmill_inclination_override_device_command_45 = value
+            }
+            UiButton {
+                text: qsTr("OK")
+                enabled: deviceCommand45.valid && deviceCommand45.dirty
+                onClicked: { settings.treadmill_inclination_override_device_command_45 = deviceCommand45.value; toast.show(qsTr("Setting saved!")); }
             }
         }
         RowLayout {
@@ -416,6 +636,28 @@ ScrollView {
         RowLayout {
             spacing: 10
             Label {
+                text: qsTr("Device Command %1%:").arg("5.0")
+                wrapMode: window.labelWrap
+                Layout.fillWidth: true
+            }
+            SettingsNumberField {
+                id: deviceCommand50
+                Accessible.name: qsTr("Device Command %1%:").arg("5.0") + " " + text
+                signed: true
+                savedText: settings.treadmill_inclination_override_device_command_50
+                horizontalAlignment: Text.AlignRight
+                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                onAccepted: settings.treadmill_inclination_override_device_command_50 = value
+            }
+            UiButton {
+                text: qsTr("OK")
+                enabled: deviceCommand50.valid && deviceCommand50.dirty
+                onClicked: { settings.treadmill_inclination_override_device_command_50 = deviceCommand50.value; toast.show(qsTr("Setting saved!")); }
+            }
+        }
+        RowLayout {
+            spacing: 10
+            Label {
                 //: Row label in the incline replacement table: the value entered next to it is sent to the treadmill instead of this incline.
                 text: qsTr("Override 5.5%:")
                 wrapMode: window.labelWrap
@@ -438,6 +680,28 @@ ScrollView {
                 enabled: treadmillOverride55TextField.valid && treadmillOverride55TextField.dirty
                 Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                 onClicked: {settings.treadmill_inclination_override_55 = treadmillOverride55TextField.value; toast.show(qsTr("Setting saved!")); }
+            }
+        }
+        RowLayout {
+            spacing: 10
+            Label {
+                text: qsTr("Device Command %1%:").arg("5.5")
+                wrapMode: window.labelWrap
+                Layout.fillWidth: true
+            }
+            SettingsNumberField {
+                id: deviceCommand55
+                Accessible.name: qsTr("Device Command %1%:").arg("5.5") + " " + text
+                signed: true
+                savedText: settings.treadmill_inclination_override_device_command_55
+                horizontalAlignment: Text.AlignRight
+                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                onAccepted: settings.treadmill_inclination_override_device_command_55 = value
+            }
+            UiButton {
+                text: qsTr("OK")
+                enabled: deviceCommand55.valid && deviceCommand55.dirty
+                onClicked: { settings.treadmill_inclination_override_device_command_55 = deviceCommand55.value; toast.show(qsTr("Setting saved!")); }
             }
         }
         RowLayout {
@@ -470,6 +734,28 @@ ScrollView {
         RowLayout {
             spacing: 10
             Label {
+                text: qsTr("Device Command %1%:").arg("6.0")
+                wrapMode: window.labelWrap
+                Layout.fillWidth: true
+            }
+            SettingsNumberField {
+                id: deviceCommand60
+                Accessible.name: qsTr("Device Command %1%:").arg("6.0") + " " + text
+                signed: true
+                savedText: settings.treadmill_inclination_override_device_command_60
+                horizontalAlignment: Text.AlignRight
+                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                onAccepted: settings.treadmill_inclination_override_device_command_60 = value
+            }
+            UiButton {
+                text: qsTr("OK")
+                enabled: deviceCommand60.valid && deviceCommand60.dirty
+                onClicked: { settings.treadmill_inclination_override_device_command_60 = deviceCommand60.value; toast.show(qsTr("Setting saved!")); }
+            }
+        }
+        RowLayout {
+            spacing: 10
+            Label {
                 //: Row label in the incline replacement table: the value entered next to it is sent to the treadmill instead of this incline.
                 text: qsTr("Override 6.5%:")
                 wrapMode: window.labelWrap
@@ -492,6 +778,28 @@ ScrollView {
                 enabled: treadmillOverride65TextField.valid && treadmillOverride65TextField.dirty
                 Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                 onClicked: {settings.treadmill_inclination_override_65 = treadmillOverride65TextField.value; toast.show(qsTr("Setting saved!")); }
+            }
+        }
+        RowLayout {
+            spacing: 10
+            Label {
+                text: qsTr("Device Command %1%:").arg("6.5")
+                wrapMode: window.labelWrap
+                Layout.fillWidth: true
+            }
+            SettingsNumberField {
+                id: deviceCommand65
+                Accessible.name: qsTr("Device Command %1%:").arg("6.5") + " " + text
+                signed: true
+                savedText: settings.treadmill_inclination_override_device_command_65
+                horizontalAlignment: Text.AlignRight
+                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                onAccepted: settings.treadmill_inclination_override_device_command_65 = value
+            }
+            UiButton {
+                text: qsTr("OK")
+                enabled: deviceCommand65.valid && deviceCommand65.dirty
+                onClicked: { settings.treadmill_inclination_override_device_command_65 = deviceCommand65.value; toast.show(qsTr("Setting saved!")); }
             }
         }
         RowLayout {
@@ -524,6 +832,28 @@ ScrollView {
         RowLayout {
             spacing: 10
             Label {
+                text: qsTr("Device Command %1%:").arg("7.0")
+                wrapMode: window.labelWrap
+                Layout.fillWidth: true
+            }
+            SettingsNumberField {
+                id: deviceCommand70
+                Accessible.name: qsTr("Device Command %1%:").arg("7.0") + " " + text
+                signed: true
+                savedText: settings.treadmill_inclination_override_device_command_70
+                horizontalAlignment: Text.AlignRight
+                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                onAccepted: settings.treadmill_inclination_override_device_command_70 = value
+            }
+            UiButton {
+                text: qsTr("OK")
+                enabled: deviceCommand70.valid && deviceCommand70.dirty
+                onClicked: { settings.treadmill_inclination_override_device_command_70 = deviceCommand70.value; toast.show(qsTr("Setting saved!")); }
+            }
+        }
+        RowLayout {
+            spacing: 10
+            Label {
                 //: Row label in the incline replacement table: the value entered next to it is sent to the treadmill instead of this incline.
                 text: qsTr("Override 7.5%:")
                 wrapMode: window.labelWrap
@@ -546,6 +876,28 @@ ScrollView {
                 enabled: treadmillOverride75TextField.valid && treadmillOverride75TextField.dirty
                 Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                 onClicked: {settings.treadmill_inclination_override_75 = treadmillOverride75TextField.value; toast.show(qsTr("Setting saved!")); }
+            }
+        }
+        RowLayout {
+            spacing: 10
+            Label {
+                text: qsTr("Device Command %1%:").arg("7.5")
+                wrapMode: window.labelWrap
+                Layout.fillWidth: true
+            }
+            SettingsNumberField {
+                id: deviceCommand75
+                Accessible.name: qsTr("Device Command %1%:").arg("7.5") + " " + text
+                signed: true
+                savedText: settings.treadmill_inclination_override_device_command_75
+                horizontalAlignment: Text.AlignRight
+                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                onAccepted: settings.treadmill_inclination_override_device_command_75 = value
+            }
+            UiButton {
+                text: qsTr("OK")
+                enabled: deviceCommand75.valid && deviceCommand75.dirty
+                onClicked: { settings.treadmill_inclination_override_device_command_75 = deviceCommand75.value; toast.show(qsTr("Setting saved!")); }
             }
         }
         RowLayout {
@@ -578,6 +930,28 @@ ScrollView {
         RowLayout {
             spacing: 10
             Label {
+                text: qsTr("Device Command %1%:").arg("8.0")
+                wrapMode: window.labelWrap
+                Layout.fillWidth: true
+            }
+            SettingsNumberField {
+                id: deviceCommand80
+                Accessible.name: qsTr("Device Command %1%:").arg("8.0") + " " + text
+                signed: true
+                savedText: settings.treadmill_inclination_override_device_command_80
+                horizontalAlignment: Text.AlignRight
+                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                onAccepted: settings.treadmill_inclination_override_device_command_80 = value
+            }
+            UiButton {
+                text: qsTr("OK")
+                enabled: deviceCommand80.valid && deviceCommand80.dirty
+                onClicked: { settings.treadmill_inclination_override_device_command_80 = deviceCommand80.value; toast.show(qsTr("Setting saved!")); }
+            }
+        }
+        RowLayout {
+            spacing: 10
+            Label {
                 //: Row label in the incline replacement table: the value entered next to it is sent to the treadmill instead of this incline.
                 text: qsTr("Override 8.5%:")
                 wrapMode: window.labelWrap
@@ -600,6 +974,28 @@ ScrollView {
                 enabled: treadmillOverride85TextField.valid && treadmillOverride85TextField.dirty
                 Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                 onClicked: {settings.treadmill_inclination_override_85 = treadmillOverride85TextField.value; toast.show(qsTr("Setting saved!")); }
+            }
+        }
+        RowLayout {
+            spacing: 10
+            Label {
+                text: qsTr("Device Command %1%:").arg("8.5")
+                wrapMode: window.labelWrap
+                Layout.fillWidth: true
+            }
+            SettingsNumberField {
+                id: deviceCommand85
+                Accessible.name: qsTr("Device Command %1%:").arg("8.5") + " " + text
+                signed: true
+                savedText: settings.treadmill_inclination_override_device_command_85
+                horizontalAlignment: Text.AlignRight
+                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                onAccepted: settings.treadmill_inclination_override_device_command_85 = value
+            }
+            UiButton {
+                text: qsTr("OK")
+                enabled: deviceCommand85.valid && deviceCommand85.dirty
+                onClicked: { settings.treadmill_inclination_override_device_command_85 = deviceCommand85.value; toast.show(qsTr("Setting saved!")); }
             }
         }
         RowLayout {
@@ -632,6 +1028,28 @@ ScrollView {
         RowLayout {
             spacing: 10
             Label {
+                text: qsTr("Device Command %1%:").arg("9.0")
+                wrapMode: window.labelWrap
+                Layout.fillWidth: true
+            }
+            SettingsNumberField {
+                id: deviceCommand90
+                Accessible.name: qsTr("Device Command %1%:").arg("9.0") + " " + text
+                signed: true
+                savedText: settings.treadmill_inclination_override_device_command_90
+                horizontalAlignment: Text.AlignRight
+                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                onAccepted: settings.treadmill_inclination_override_device_command_90 = value
+            }
+            UiButton {
+                text: qsTr("OK")
+                enabled: deviceCommand90.valid && deviceCommand90.dirty
+                onClicked: { settings.treadmill_inclination_override_device_command_90 = deviceCommand90.value; toast.show(qsTr("Setting saved!")); }
+            }
+        }
+        RowLayout {
+            spacing: 10
+            Label {
                 //: Row label in the incline replacement table: the value entered next to it is sent to the treadmill instead of this incline.
                 text: qsTr("Override 9.5%:")
                 wrapMode: window.labelWrap
@@ -654,6 +1072,28 @@ ScrollView {
                 enabled: treadmillOverride95TextField.valid && treadmillOverride95TextField.dirty
                 Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                 onClicked: {settings.treadmill_inclination_override_95 = treadmillOverride95TextField.value; toast.show(qsTr("Setting saved!")); }
+            }
+        }
+        RowLayout {
+            spacing: 10
+            Label {
+                text: qsTr("Device Command %1%:").arg("9.5")
+                wrapMode: window.labelWrap
+                Layout.fillWidth: true
+            }
+            SettingsNumberField {
+                id: deviceCommand95
+                Accessible.name: qsTr("Device Command %1%:").arg("9.5") + " " + text
+                signed: true
+                savedText: settings.treadmill_inclination_override_device_command_95
+                horizontalAlignment: Text.AlignRight
+                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                onAccepted: settings.treadmill_inclination_override_device_command_95 = value
+            }
+            UiButton {
+                text: qsTr("OK")
+                enabled: deviceCommand95.valid && deviceCommand95.dirty
+                onClicked: { settings.treadmill_inclination_override_device_command_95 = deviceCommand95.value; toast.show(qsTr("Setting saved!")); }
             }
         }
         RowLayout {
@@ -686,6 +1126,28 @@ ScrollView {
         RowLayout {
             spacing: 10
             Label {
+                text: qsTr("Device Command %1%:").arg("10.0")
+                wrapMode: window.labelWrap
+                Layout.fillWidth: true
+            }
+            SettingsNumberField {
+                id: deviceCommand100
+                Accessible.name: qsTr("Device Command %1%:").arg("10.0") + " " + text
+                signed: true
+                savedText: settings.treadmill_inclination_override_device_command_100
+                horizontalAlignment: Text.AlignRight
+                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                onAccepted: settings.treadmill_inclination_override_device_command_100 = value
+            }
+            UiButton {
+                text: qsTr("OK")
+                enabled: deviceCommand100.valid && deviceCommand100.dirty
+                onClicked: { settings.treadmill_inclination_override_device_command_100 = deviceCommand100.value; toast.show(qsTr("Setting saved!")); }
+            }
+        }
+        RowLayout {
+            spacing: 10
+            Label {
                 //: Row label in the incline replacement table: the value entered next to it is sent to the treadmill instead of this incline.
                 text: qsTr("Override 10.5%:")
                 wrapMode: window.labelWrap
@@ -708,6 +1170,28 @@ ScrollView {
                 enabled: treadmillOverride105TextField.valid && treadmillOverride105TextField.dirty
                 Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                 onClicked: {settings.treadmill_inclination_override_105 = treadmillOverride105TextField.value; toast.show(qsTr("Setting saved!")); }
+            }
+        }
+        RowLayout {
+            spacing: 10
+            Label {
+                text: qsTr("Device Command %1%:").arg("10.5")
+                wrapMode: window.labelWrap
+                Layout.fillWidth: true
+            }
+            SettingsNumberField {
+                id: deviceCommand105
+                Accessible.name: qsTr("Device Command %1%:").arg("10.5") + " " + text
+                signed: true
+                savedText: settings.treadmill_inclination_override_device_command_105
+                horizontalAlignment: Text.AlignRight
+                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                onAccepted: settings.treadmill_inclination_override_device_command_105 = value
+            }
+            UiButton {
+                text: qsTr("OK")
+                enabled: deviceCommand105.valid && deviceCommand105.dirty
+                onClicked: { settings.treadmill_inclination_override_device_command_105 = deviceCommand105.value; toast.show(qsTr("Setting saved!")); }
             }
         }
         RowLayout {
@@ -740,6 +1224,28 @@ ScrollView {
         RowLayout {
             spacing: 10
             Label {
+                text: qsTr("Device Command %1%:").arg("11.0")
+                wrapMode: window.labelWrap
+                Layout.fillWidth: true
+            }
+            SettingsNumberField {
+                id: deviceCommand110
+                Accessible.name: qsTr("Device Command %1%:").arg("11.0") + " " + text
+                signed: true
+                savedText: settings.treadmill_inclination_override_device_command_110
+                horizontalAlignment: Text.AlignRight
+                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                onAccepted: settings.treadmill_inclination_override_device_command_110 = value
+            }
+            UiButton {
+                text: qsTr("OK")
+                enabled: deviceCommand110.valid && deviceCommand110.dirty
+                onClicked: { settings.treadmill_inclination_override_device_command_110 = deviceCommand110.value; toast.show(qsTr("Setting saved!")); }
+            }
+        }
+        RowLayout {
+            spacing: 10
+            Label {
                 //: Row label in the incline replacement table: the value entered next to it is sent to the treadmill instead of this incline.
                 text: qsTr("Override 11.5%:")
                 wrapMode: window.labelWrap
@@ -762,6 +1268,28 @@ ScrollView {
                 enabled: treadmillOverride115TextField.valid && treadmillOverride115TextField.dirty
                 Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                 onClicked: {settings.treadmill_inclination_override_115 = treadmillOverride115TextField.value; toast.show(qsTr("Setting saved!")); }
+            }
+        }
+        RowLayout {
+            spacing: 10
+            Label {
+                text: qsTr("Device Command %1%:").arg("11.5")
+                wrapMode: window.labelWrap
+                Layout.fillWidth: true
+            }
+            SettingsNumberField {
+                id: deviceCommand115
+                Accessible.name: qsTr("Device Command %1%:").arg("11.5") + " " + text
+                signed: true
+                savedText: settings.treadmill_inclination_override_device_command_115
+                horizontalAlignment: Text.AlignRight
+                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                onAccepted: settings.treadmill_inclination_override_device_command_115 = value
+            }
+            UiButton {
+                text: qsTr("OK")
+                enabled: deviceCommand115.valid && deviceCommand115.dirty
+                onClicked: { settings.treadmill_inclination_override_device_command_115 = deviceCommand115.value; toast.show(qsTr("Setting saved!")); }
             }
         }
         RowLayout {
@@ -794,6 +1322,28 @@ ScrollView {
         RowLayout {
             spacing: 10
             Label {
+                text: qsTr("Device Command %1%:").arg("12.0")
+                wrapMode: window.labelWrap
+                Layout.fillWidth: true
+            }
+            SettingsNumberField {
+                id: deviceCommand120
+                Accessible.name: qsTr("Device Command %1%:").arg("12.0") + " " + text
+                signed: true
+                savedText: settings.treadmill_inclination_override_device_command_120
+                horizontalAlignment: Text.AlignRight
+                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                onAccepted: settings.treadmill_inclination_override_device_command_120 = value
+            }
+            UiButton {
+                text: qsTr("OK")
+                enabled: deviceCommand120.valid && deviceCommand120.dirty
+                onClicked: { settings.treadmill_inclination_override_device_command_120 = deviceCommand120.value; toast.show(qsTr("Setting saved!")); }
+            }
+        }
+        RowLayout {
+            spacing: 10
+            Label {
                 //: Row label in the incline replacement table: the value entered next to it is sent to the treadmill instead of this incline.
                 text: qsTr("Override 12.5%:")
                 wrapMode: window.labelWrap
@@ -816,6 +1366,28 @@ ScrollView {
                 enabled: treadmillOverride125TextField.valid && treadmillOverride125TextField.dirty
                 Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                 onClicked: {settings.treadmill_inclination_override_125 = treadmillOverride125TextField.value; toast.show(qsTr("Setting saved!")); }
+            }
+        }
+        RowLayout {
+            spacing: 10
+            Label {
+                text: qsTr("Device Command %1%:").arg("12.5")
+                wrapMode: window.labelWrap
+                Layout.fillWidth: true
+            }
+            SettingsNumberField {
+                id: deviceCommand125
+                Accessible.name: qsTr("Device Command %1%:").arg("12.5") + " " + text
+                signed: true
+                savedText: settings.treadmill_inclination_override_device_command_125
+                horizontalAlignment: Text.AlignRight
+                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                onAccepted: settings.treadmill_inclination_override_device_command_125 = value
+            }
+            UiButton {
+                text: qsTr("OK")
+                enabled: deviceCommand125.valid && deviceCommand125.dirty
+                onClicked: { settings.treadmill_inclination_override_device_command_125 = deviceCommand125.value; toast.show(qsTr("Setting saved!")); }
             }
         }
         RowLayout {
@@ -848,6 +1420,28 @@ ScrollView {
         RowLayout {
             spacing: 10
             Label {
+                text: qsTr("Device Command %1%:").arg("13.0")
+                wrapMode: window.labelWrap
+                Layout.fillWidth: true
+            }
+            SettingsNumberField {
+                id: deviceCommand130
+                Accessible.name: qsTr("Device Command %1%:").arg("13.0") + " " + text
+                signed: true
+                savedText: settings.treadmill_inclination_override_device_command_130
+                horizontalAlignment: Text.AlignRight
+                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                onAccepted: settings.treadmill_inclination_override_device_command_130 = value
+            }
+            UiButton {
+                text: qsTr("OK")
+                enabled: deviceCommand130.valid && deviceCommand130.dirty
+                onClicked: { settings.treadmill_inclination_override_device_command_130 = deviceCommand130.value; toast.show(qsTr("Setting saved!")); }
+            }
+        }
+        RowLayout {
+            spacing: 10
+            Label {
                 //: Row label in the incline replacement table: the value entered next to it is sent to the treadmill instead of this incline.
                 text: qsTr("Override 13.5%:")
                 wrapMode: window.labelWrap
@@ -870,6 +1464,28 @@ ScrollView {
                 enabled: treadmillOverride135TextField.valid && treadmillOverride135TextField.dirty
                 Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                 onClicked: {settings.treadmill_inclination_override_135 = treadmillOverride135TextField.value; toast.show(qsTr("Setting saved!")); }
+            }
+        }
+        RowLayout {
+            spacing: 10
+            Label {
+                text: qsTr("Device Command %1%:").arg("13.5")
+                wrapMode: window.labelWrap
+                Layout.fillWidth: true
+            }
+            SettingsNumberField {
+                id: deviceCommand135
+                Accessible.name: qsTr("Device Command %1%:").arg("13.5") + " " + text
+                signed: true
+                savedText: settings.treadmill_inclination_override_device_command_135
+                horizontalAlignment: Text.AlignRight
+                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                onAccepted: settings.treadmill_inclination_override_device_command_135 = value
+            }
+            UiButton {
+                text: qsTr("OK")
+                enabled: deviceCommand135.valid && deviceCommand135.dirty
+                onClicked: { settings.treadmill_inclination_override_device_command_135 = deviceCommand135.value; toast.show(qsTr("Setting saved!")); }
             }
         }
         RowLayout {
@@ -902,6 +1518,28 @@ ScrollView {
         RowLayout {
             spacing: 10
             Label {
+                text: qsTr("Device Command %1%:").arg("14.0")
+                wrapMode: window.labelWrap
+                Layout.fillWidth: true
+            }
+            SettingsNumberField {
+                id: deviceCommand140
+                Accessible.name: qsTr("Device Command %1%:").arg("14.0") + " " + text
+                signed: true
+                savedText: settings.treadmill_inclination_override_device_command_140
+                horizontalAlignment: Text.AlignRight
+                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                onAccepted: settings.treadmill_inclination_override_device_command_140 = value
+            }
+            UiButton {
+                text: qsTr("OK")
+                enabled: deviceCommand140.valid && deviceCommand140.dirty
+                onClicked: { settings.treadmill_inclination_override_device_command_140 = deviceCommand140.value; toast.show(qsTr("Setting saved!")); }
+            }
+        }
+        RowLayout {
+            spacing: 10
+            Label {
                 //: Row label in the incline replacement table: the value entered next to it is sent to the treadmill instead of this incline.
                 text: qsTr("Override 14.5%:")
                 wrapMode: window.labelWrap
@@ -929,6 +1567,28 @@ ScrollView {
         RowLayout {
             spacing: 10
             Label {
+                text: qsTr("Device Command %1%:").arg("14.5")
+                wrapMode: window.labelWrap
+                Layout.fillWidth: true
+            }
+            SettingsNumberField {
+                id: deviceCommand145
+                Accessible.name: qsTr("Device Command %1%:").arg("14.5") + " " + text
+                signed: true
+                savedText: settings.treadmill_inclination_override_device_command_145
+                horizontalAlignment: Text.AlignRight
+                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                onAccepted: settings.treadmill_inclination_override_device_command_145 = value
+            }
+            UiButton {
+                text: qsTr("OK")
+                enabled: deviceCommand145.valid && deviceCommand145.dirty
+                onClicked: { settings.treadmill_inclination_override_device_command_145 = deviceCommand145.value; toast.show(qsTr("Setting saved!")); }
+            }
+        }
+        RowLayout {
+            spacing: 10
+            Label {
                 //: Row label in the incline replacement table: the value entered next to it is sent to the treadmill instead of this incline.
                 text: qsTr("Override 15.0%:")
                 wrapMode: window.labelWrap
@@ -951,6 +1611,28 @@ ScrollView {
                 enabled: treadmillOverride150TextField.valid && treadmillOverride150TextField.dirty
                 Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                 onClicked: {settings.treadmill_inclination_override_150 = treadmillOverride150TextField.value; toast.show(qsTr("Setting saved!")); }
+            }
+        }
+        RowLayout {
+            spacing: 10
+            Label {
+                text: qsTr("Device Command %1%:").arg("15.0")
+                wrapMode: window.labelWrap
+                Layout.fillWidth: true
+            }
+            SettingsNumberField {
+                id: deviceCommand150
+                Accessible.name: qsTr("Device Command %1%:").arg("15.0") + " " + text
+                signed: true
+                savedText: settings.treadmill_inclination_override_device_command_150
+                horizontalAlignment: Text.AlignRight
+                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                onAccepted: settings.treadmill_inclination_override_device_command_150 = value
+            }
+            UiButton {
+                text: qsTr("OK")
+                enabled: deviceCommand150.valid && deviceCommand150.dirty
+                onClicked: { settings.treadmill_inclination_override_device_command_150 = deviceCommand150.value; toast.show(qsTr("Setting saved!")); }
             }
         }
     }
