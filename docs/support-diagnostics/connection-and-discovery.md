@@ -119,19 +119,22 @@
 ### Provide first
 
 - Trainer model, Bluetooth device name, QZ version, operating system, and whether workout tiles are absent or show zero.
-- Screenshot of the FTMS Bike selection in Bike Options.
+- Screenshot of the QZ dashboard. If it shows the intended trainer name as **found** but remains on **Searching for your device** with no workout tiles, prioritize checking **Settings > Advanced Settings > Manual Device** before collecting logs or changing protocol settings.
+- Screenshot of **Manual Device** showing the exact selected value. Confirm that it is Disabled (automatic discovery) or the intended physical trainer's advertised name, not a Zwift Click, another accessory, or a previously selected machine.
+- Screenshot of the FTMS Bike selection in Bike Options, if relevant to the intended trainer.
 - Confirm whether live power and cadence appear in QZ before opening a receiving training app.
 
 ### If still unclear
 
-- Select the trainer explicitly under FTMS Bike, restart QZ, and test QZ alone.
+- For the found-but-no-tiles symptom, correct an unrelated Manual Device selection (select the actual trainer or Disabled), fully restart QZ with the intended trainer awake, and check if the workout tiles appear and update while pedaling. Test QZ alone before opening any receiving app.
+- If the Manual Device value is correct and the intended trainer uses the FTMS handler, consider selecting it explicitly under FTMS Bike, restart QZ, and test QZ alone. Do not force FTMS for a trainer using a dedicated non-FTMS handler.
 - Compare the behavior before and after connecting any external controllers.
 - Provide a debug log beginning before device discovery if the dashboard still has no live values.
 
 ### Why it matters
 
-- Bluetooth discovery does not establish that QZ selected a telemetry source.
-- Testing the trainer without other apps distinguishes incoming metric failures from downstream virtual-device pairing.
+- Bluetooth discovery does not establish that QZ selected a telemetry source. A found-device message can appear even when the Manual Device filter excludes that machine; an empty dashboard with the searching screen still visible is a strong reason to check this setting first, not proof that it is the cause.
+- Missing workout tiles indicate a different diagnostic stage from visible tiles showing zero values. Testing the trainer without other apps distinguishes upstream machine selection or metric failures from downstream virtual-device pairing.
 
 ## QZ discovers a different nearby fitness machine instead of the intended one
 
