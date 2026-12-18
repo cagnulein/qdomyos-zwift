@@ -35,8 +35,13 @@ QT_IOS_DIR="$QT_IOS_DIR" QTBASE_SOURCE_DIR="$QTBASE" \
     bash "$ROOT/tools/build_qios_uiscene.sh"
 
 ARCHIVE="$WORK_DIR/libqios.a"
-xcrun lipo "$ARCHIVE" -verify_arch arm64 x86_64
+architectures="$(xcrun lipo -archs "$ARCHIVE")"
+echo "Duo QPA archive architectures: $architectures"
 for arch in arm64 x86_64; do
+    if [[ " $architectures " != *" $arch "* ]]; then
+        echo "Missing $arch slice in $ARCHIVE" >&2
+        exit 1
+    fi
     platform=IOS
     if [[ "$arch" == x86_64 ]]; then
         platform=IOSSIMULATOR
