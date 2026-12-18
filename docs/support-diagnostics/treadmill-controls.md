@@ -173,6 +173,8 @@
 - Report whether QZ Start works and whether the **physical** Stop/safety key works. Do not rely on QZ to stop the treadmill.
 - Identify which actions fail separately: QZ Stop, QZ Pause, Resume after Pause, and automatic completion of a short structured workout. For each, distinguish QZ's timer/session state, the treadmill's own display, audible feedback and actual belt motion.
 
+- For automatic program completion specifically, record the value of the **stop the treadmill at the end of the program** option in Training Program Options separately from the final row's speed target. See the [training-program FAQ](../faq/training-programs.md#why-does-my-treadmill-not-stop-automatically-when-a-qz-interval-program-finishes).
+
 ### If still unclear
 
 - Only if the physical stop and safety key are available, perform short controlled tests with **nobody on the belt**, at the lowest available speed, staying beside the physical stop. Stop physically immediately if the belt does not respond as expected; do not continue testing if it is unsafe.
@@ -183,6 +185,7 @@
 
 - QZ session state, device feedback, motor response and accumulated workout data are distinct. A successful command write or periodic status request is not proof of a physical stop.
 - A reviewed FitShow case was diagnosed by comparing complete native-app and QZ traces rather than isolated command bytes; all four scenarios were subsequently confirmed with a test build. Recording the actual belt response and preserved totals was essential to checking the fix.
+- A follow-up XML workout test explicitly confirmed physical stopping after enabling the program-end stop option. This is distinct from merely setting a zero-speed row, and does not establish that manual Pause/Stop works on every machine.
 
 ## Speed updates only when a treadmill console button is pressed, then returns to zero
 
