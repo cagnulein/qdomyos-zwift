@@ -16,7 +16,7 @@ cleanup() {
     timeout 15 adb exec-out screencap -p > "$EVIDENCE/failure.png" || true
     tail -n 150 "$LOG"
   fi
-  # The following support-email test requires a fresh process, not our fake-bike UI.
+  # Leave no test workout or fake-recipient process running.
   timeout 15 adb shell am force-stop "$PKG" || true
   exit "$status"
 }
@@ -28,7 +28,7 @@ press() {
 wait_log() {
   local pattern=$1
   for ((i=0; i<45; i++)); do
-    if grep -Eq "$pattern" "$LOG"; then return 0; fi
+    if grep -m1 -E "$pattern" "$LOG"; then return 0; fi
     sleep 1
   done
   echo "Timed out waiting for $pattern"
@@ -75,7 +75,7 @@ log_pid=$!
 press Start=Pause
 wait_log 'Start pressed - paused.*true.*stopped.*true'
 press ◄=Charts Charts
-wait_log 'chartjs/chart.htm'
+wait_log 'chartjs/chart\.htm'
 # The 10 s fallback must reach the production guard, not merely fail to open charts.
 wait_log 'sendMail ignored: workout not stopped'
 assert_no_dispatch
@@ -87,7 +87,7 @@ press see:Pause
 assert_no_dispatch
 press Stop
 wait_log 'Stop pressed - paused.*false.*stopped.*false'
-wait_log 'QZ_WORKOUT_MAIL_TEST: dispatch reached (SMTP suppressed)'
+wait_log 'QZ_WORKOUT_MAIL_TEST: dispatch reached \(SMTP suppressed\)'
 # Give the chart image callbacks and the 10-second fallback time to both run.
 sleep 15
 test "$(grep -Fc 'QZ_WORKOUT_MAIL_TEST: dispatch reached (SMTP suppressed)' "$LOG")" -eq 1
@@ -96,9 +96,13 @@ if grep -Fq 'trying to send email #' "$LOG"; then
   exit 1
 fi
 # Assert ordering in the same process, not just independent markers.
+start=$(grep -nEm1 'Start pressed - paused.*true.*stopped.*true' "$LOG" | cut -d: -f1)
+chart=$(grep -nEm1 'chartjs/chart\.htm' "$LOG" | cut -d: -f1)
 reject=$(grep -nFm1 'sendMail ignored: workout not stopped' "$LOG" | cut -d: -f1)
 stop=$(grep -nEm1 'Stop pressed - paused.*false.*stopped.*false' "$LOG" | cut -d: -f1)
 dispatch=$(grep -nFm1 'QZ_WORKOUT_MAIL_TEST: dispatch reached (SMTP suppressed)' "$LOG" | cut -d: -f1)
+test "$start" -lt "$chart"
+test "$chart" -lt "$reject"
 test "$reject" -lt "$stop"
 test "$stop" -lt "$dispatch"
 adb exec-out screencap -p > "$EVIDENCE/02_stopped_charts.png"
