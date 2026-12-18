@@ -245,7 +245,7 @@ const std::vector<DeviceRegistry::Entry> &DeviceRegistry::entries() {
                      (c.upperName.startsWith(QStringLiteral("TRUE ELLIPTICAL ")) &&
                       c.name.length() > QStringLiteral("TRUE ELLIPTICAL ").length() &&
                       QRegularExpression(QStringLiteral("TRUE ELLIPTICAL \\d{3,}$")).match(c.upperName).hasMatch()) ||
-                     (c.upperName.startsWith(QStringLiteral("JFEPANDES7.1 ")) && c.hasService(QBluetoothUuid((quint16)0x1826))) ||
+                     c.upperName.startsWith(QStringLiteral("JFEPANDES7.1 ")) ||
                      (c.upperName.startsWith(QStringLiteral("E35")) && c.hasService(QBluetoothUuid((quint16)0x1826))) ||
                      (c.upperName.startsWith(QStringLiteral("E25")) && c.hasService(QBluetoothUuid((quint16)0x1826))) ||
                      (c.name.startsWith(QStringLiteral("FS-")) && !c.fitshow_rower &&
