@@ -23,11 +23,14 @@ Page {
     // A menu or dialog of this page is open. Qt 5.15 keeps the items under a modal popup in the
     // accessibility tree (QTBUG-140200, fixed in Qt 6.11/6.12): a screen reader touch outside the
     // calendar put the focus on a workout, and a double tap opened it under the calendar. The
-    // pressable items of the page leave the tree while this is true
+    // pressable items of the page leave the tree while this is true. The window list also has
+    // the modal cards of main.qml, such as the offer to recover a previous install, which this
+    // page asks for when it opens
     readonly property bool popupOpen: calendarPopup.visible || importMenu.visible || modernImportMenu.visible
                                       || uploadMenu.visible || modernUploadMenu.visible || confirmDialog.visible
                                       || modernDeleteDialog.visible || modernInfoDialog.visible
                                       || trainingProgramDialog.visible
+                                      || window.popupsOverNativeViews.length > 0
     Accessible.ignored: popupOpen
 
 
@@ -580,7 +583,12 @@ Page {
                 id: swipeDelegate
                 // The row is a list item for Qt 5, which has no press action for a screen reader: with
                 // the handler a double tap opens the workout
-                Accessible.onPressAction: swipeDelegate.clicked()
+                // Not while a popup is open: the Android bridge of Qt 5.15 presses a node by its id,
+                // and the focus of a screen reader can stay on the row after the popup opens
+                Accessible.onPressAction: {
+                    if (!workoutHistoryPage.popupOpen)
+                        swipeDelegate.clicked()
+                }
                 // The row has no text of its own: without a name a screen reader stops on the texts
                 // inside it, which cannot be pressed, and the workout cannot be opened
                 Accessible.name: title + ", " + date + ", " + duration
@@ -759,6 +767,10 @@ Page {
                             }
                             
                             onClicked: {
+                                // a finger cannot press it under a modal popup, a screen reader
+                                // can: Qt 5.15 runs the action of a node it still has in focus
+                                if (workoutHistoryPage.popupOpen)
+                                    return
                                 workoutModel.openPelotonUrl(model.id)
                             }
                         }
@@ -812,6 +824,9 @@ Page {
                             }
                             
                             onClicked: {
+                                // see the Peloton button
+                                if (workoutHistoryPage.popupOpen)
+                                    return
                                 var success = workoutModel.loadTrainingProgram(model.id)
                                 if (success) {
                                     trainingProgramDialog.title = qsTr("Success")
