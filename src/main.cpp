@@ -1541,9 +1541,12 @@ static void androidAccessibilityUpdate(QAccessibleEvent *event) {
                 watchedPopupItems().insert(popupItem);
                 QObject::connect(popupItem, &QObject::destroyed, [key](QObject *item) {
                     watchedPopupItems().remove(item);
-                    if (QAccessible::isActive())
+                    if (QAccessible::isActive()) {
                         QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity",
                                                                   "accessibilityPopupHidden", "(I)V", key);
+                        // no ObjectHide comes, so a popup that waited under this one gets the focus here
+                        accessibilityRefreshTimer()->start();
+                    }
                 });
             }
             QObject *popup = onQtThread ? popupItem->parent() : nullptr;
