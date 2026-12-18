@@ -171,6 +171,7 @@ void fitshowtreadmill::update() {
     if (!m_control || m_control->state() == QLowEnergyController::UnconnectedState) {
         cancelPendingStartTarget(QStringLiteral("disconnected"));
         cancelPendingPause(QStringLiteral("disconnected"));
+        m_writeQueue.forgetStatus();
         emit disconnected();
         return;
     }
@@ -1099,6 +1100,7 @@ void fitshowtreadmill::controllerStateChanged(QLowEnergyController::ControllerSt
     qDebug() << QStringLiteral("controllerStateChanged") << state;
     if (state == QLowEnergyController::UnconnectedState && m_control) {
         cancelPendingPause(QStringLiteral("connection lost"));
+        m_writeQueue.forgetStatus();
         cancelPendingStartTarget(QStringLiteral("connection lost"));
         qDebug() << QStringLiteral("trying to connect back again...");
         initDone = false;

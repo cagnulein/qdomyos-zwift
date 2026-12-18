@@ -29,6 +29,14 @@
 // write, completes the Pause. The Merach T12 Pause (53 0A) keeps the ordinary
 // policy and never becomes Stop. A later Start, Stop or a disconnect removes
 // the pending Pause from the queue (cancelPause()).
+//
+// A treadmill that is already idle may ignore 53 06 and keep answering the
+// polls with the short NORMAL frame 02 51 00 51 03 (Tunturi T80, #4524). The
+// Pause then ends after the 53 06 step, without 53 0A or Stop, only when the
+// latest status before the write was that short NORMAL frame, no Start was
+// written since then, and every status from the second poll after the write
+// was short NORMAL again (at least IDLE_STATUS_FRAMES of them). Any other
+// status (running, countdown, a full frame) keeps the ladder going.
 class FitShowCommandQueue {
   public:
     enum class Action { Wait, Write, PollStatus };
@@ -44,6 +52,9 @@ class FitShowCommandQueue {
     static constexpr int TICKS_PER_COMMAND = 6; // ordinary: 3 writes, 2 ticks apart; Pause step: 1 write, 5 polls
     static constexpr uint8_t CONTROL = 0x53;
     static constexpr uint8_t STATUS_POLL = 0x51;
+    static constexpr uint8_t CONTROL_START = 0x01;
+    static constexpr uint8_t STATUS_NORMAL = 0x00; // FITSHOW_STATUS_NORMAL of the driver
+    static constexpr int IDLE_STATUS_FRAMES = 3;
 
     void enqueue(const uint8_t *payload, size_t len, const std::string &info) {
         Entry e;
@@ -79,6 +90,12 @@ class FitShowCommandQueue {
         return removed;
     }
 
+    // The connection was lost: a status read before it says nothing about the treadmill now.
+    void forgetStatus() {
+        m_lastStatusShortNormal = false;
+        m_startWritten = false;
+    }
+
     bool pausePending() const {
         for (const Entry &e : m_queue)
             if (e.pause)
@@ -94,11 +111,19 @@ class FitShowCommandQueue {
     // 03 footer: body[0] is the command, body[1] its parameter.
     // Returns a log line when the frame completed a pending Pause, otherwise "".
     std::string onFrame(const uint8_t *body, size_t len) {
-        if (m_queue.empty() || len < 2)
+        if (len < 2)
             return std::string();
-        Entry &head = m_queue.front();
         const uint8_t cmd = body[0];
         const uint8_t par = body[1];
+        const bool shortNormal = cmd == STATUS_POLL && par == STATUS_NORMAL && len == 2;
+        if (cmd == STATUS_POLL) {
+            m_lastStatusShortNormal = shortNormal;
+            if (par != STATUS_NORMAL)
+                m_startWritten = false; // the Start took effect (countdown or running)
+        }
+        if (m_queue.empty())
+            return std::string();
+        Entry &head = m_queue.front();
 
         if (cmd == STATUS_POLL) {
             // Only a status read after this Pause was written: count frames from
@@ -106,11 +131,17 @@ class FitShowCommandQueue {
             // out, so a reply already in flight cannot complete the Pause. A
             // status never completes another command. Status 8 is known only
             // from the short frame 02 51 08 59 03.
-            if (head.ladder && head.pollsSinceWrite >= 2 &&
-                (par == FITSHOW_STATUS_PAUSED || (par == FITSHOW_STATUS_PAUSED_SHORT && len == 2))) {
-                const std::string line = "FitShow Pause confirmed by status " + std::to_string(par) + " (" + head.info + ")";
-                removeHead();
-                return line;
+            if (head.ladder && head.pollsSinceWrite >= 2) {
+                if (par == FITSHOW_STATUS_PAUSED || (par == FITSHOW_STATUS_PAUSED_SHORT && len == 2)) {
+                    const std::string line =
+                        "FitShow Pause confirmed by status " + std::to_string(par) + " (" + head.info + ")";
+                    removeHead();
+                    return line;
+                }
+                if (shortNormal)
+                    head.idleFrames++;
+                else
+                    head.otherStatusFrames++;
             }
             return std::string();
         }
@@ -137,7 +168,12 @@ class FitShowCommandQueue {
         if (!m_queue.empty() && m_retry >= TICKS_PER_COMMAND) {
             Entry &head = m_queue.front();
             t.log.push_back("WARNING: answer not received for command " + hex(head.payload) + " (" + head.info + ")");
-            if (head.ladder && head.payload[1] == FITSHOW_CONTROL_PAUSE) {
+            if (head.ladder && head.payload[1] == FITSHOW_CONTROL_PAUSE && head.idleBeforeWrite &&
+                head.idleFrames >= IDLE_STATUS_FRAMES && head.otherStatusFrames == 0) {
+                t.log.push_back("FitShow treadmill idle (short status 0 before and after 53 06); Pause not needed, "
+                                "no 53 0A or Stop");
+                removeHead();
+            } else if (head.ladder && head.payload[1] == FITSHOW_CONTROL_PAUSE) {
                 head.payload[1] = FITSHOW_CONTROL_PAUSE_V2;
                 head.info = "pause tape (53 0A)";
                 m_retry = 0;
@@ -165,11 +201,15 @@ class FitShowCommandQueue {
         m_retry++;
         if (head.ladder) {
             if (m_retry == 1) {
-                if (head.payload[1] == FITSHOW_CONTROL_PAUSE)
+                if (head.payload[1] == FITSHOW_CONTROL_PAUSE) {
                     head.wrotePause06 = true;
-                else
+                    head.idleBeforeWrite = m_lastStatusShortNormal && !m_startWritten;
+                } else {
                     head.wrotePause0A = true;
+                }
                 head.pollsSinceWrite = 0;
+                head.idleFrames = 0;
+                head.otherStatusFrames = 0;
                 t.action = Action::Write;
                 t.payload = head.payload;
                 t.info = head.info;
@@ -182,6 +222,8 @@ class FitShowCommandQueue {
             t.action = Action::Write;
             t.payload = head.payload;
             t.info = head.info;
+            if (head.payload.size() >= 2 && head.payload[0] == CONTROL && head.payload[1] == CONTROL_START)
+                m_startWritten = true; // a NORMAL status read before it no longer means idle
         }
         return t;
     }
@@ -207,6 +249,9 @@ class FitShowCommandQueue {
         int pollsSinceWrite = 0; // ladder: status polls since the latest Pause write
         bool wrotePause06 = false;
         bool wrotePause0A = false;
+        bool idleBeforeWrite = false; // ladder: short NORMAL was the latest status before 53 06, no Start since
+        int idleFrames = 0;           // ladder: short NORMAL frames counted in the current step
+        int otherStatusFrames = 0;    // ladder: any other status frames counted in the current step
     };
 
     void removeHead() {
@@ -217,6 +262,8 @@ class FitShowCommandQueue {
 
     std::deque<Entry> m_queue;
     int m_retry = 0;
+    bool m_lastStatusShortNormal = false; // the latest status frame was 02 51 00 51 03
+    bool m_startWritten = false;          // 53 01 written, no status other than NORMAL since
 };
 
 #endif // FITSHOWCOMMANDQUEUE_H

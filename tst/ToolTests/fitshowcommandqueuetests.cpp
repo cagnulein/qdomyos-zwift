@@ -399,3 +399,186 @@ TEST(FitShowCommandQueue, HistoricalJtxFitShowStartAndSpeedEcho) {
     receive(q, {0x51, 0x02, 0x03});
     EXPECT_TRUE(q.isEmpty());
 }
+
+namespace {
+
+const std::vector<uint8_t> kShortNormal = {0x51, 0x00};
+const std::vector<uint8_t> kRunning = {0x51, 0x03, 0x0a, 0x01, 0x01, 0x39, 0x00,
+                                       0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00};
+
+// Pause written after the given status, then the 53 06 step: every poll is
+// answered with the given frame. Returns the wire from the Pause write on.
+std::vector<std::string> pauseStep(Queue &q, const std::vector<uint8_t> &before, const std::vector<uint8_t> &reply) {
+    receive(q, before);
+    q.enqueuePause(false);
+    std::vector<std::string> wire;
+    wire.push_back(tickOnce(q));
+    for (int i = 0; i < 5; ++i) {
+        wire.push_back(tickOnce(q));
+        receive(q, reply);
+    }
+    return wire;
+}
+
+} // namespace
+
+TEST(FitShowCommandQueue, HistoricalTunturiT80IdlePauseNeedsNoFallback) {
+    // #4524, Apr 30 log: 12:22:39 pause while idle, never echoed; the
+    // treadmill kept answering the short NORMAL frame 02 51 00 51 03 and the
+    // next START came +2199 ms later. Without this rule 53 0A would go out at
+    // +1200 ms and Stop at +2400 ms.
+    EXPECT_EQ(0x51, 0x51 ^ 0x00); // checksum of 02 51 00 51 03
+
+    Queue q;
+    EXPECT_EQ("P", tickOnce(q));
+    EXPECT_EQ(std::vector<std::string>({"W 53 06", "P", "P", "P", "P", "P"}), pauseStep(q, kShortNormal, kShortNormal));
+    EXPECT_TRUE(q.pausePending()); // decided at the end of the step, not on the first NORMAL
+    EXPECT_EQ("P", tickOnce(q));
+    EXPECT_FALSE(q.pausePending());
+    receive(q, kShortNormal);
+    const std::vector<std::string> wire = ticks(q, 20);
+    EXPECT_FALSE(wroteCommand(wire, "53 0a"));
+    EXPECT_FALSE(wroteCommand(wire, "53 03"));
+    EXPECT_FALSE(wroteCommand(wire, "53 06"));
+
+    // The user's Start afterwards is written at once.
+    q.enqueue(kStart, sizeof(kStart), "init_start");
+    EXPECT_EQ("W 53 01 00 00 00 00 00 00 00 00", tickOnce(q));
+}
+
+// A running belt is never taken for idle, even if NORMAL follows the write:
+// the treadmill may have stopped on 53 06, the ladder goes on as before.
+TEST(FitShowCommandQueue, RunningBeforePauseIsNotIdle) {
+    Queue q;
+    EXPECT_EQ(std::vector<std::string>({"W 53 06", "P", "P", "P", "P", "P"}), pauseStep(q, kRunning, kShortNormal));
+    EXPECT_EQ("W 53 0a", tickOnce(q));
+}
+
+TEST(FitShowCommandQueue, RunningAfterIdlePauseIsNotIdle) {
+    Queue q;
+    receive(q, kShortNormal);
+    q.enqueuePause(false);
+    EXPECT_EQ("W 53 06", tickOnce(q));
+    EXPECT_EQ("P", tickOnce(q));
+    receive(q, kShortNormal);
+    EXPECT_EQ("P", tickOnce(q));
+    receive(q, kShortNormal);
+    EXPECT_EQ("P", tickOnce(q));
+    receive(q, kRunning); // the belt moves: not idle any more
+    EXPECT_EQ("P", tickOnce(q));
+    receive(q, kShortNormal);
+    EXPECT_EQ("P", tickOnce(q));
+    receive(q, kShortNormal);
+    EXPECT_EQ("W 53 0a", tickOnce(q));
+}
+
+// NORMAL is trusted only in the short frame, as in the T80 trace.
+TEST(FitShowCommandQueue, NormalInFullFrameIsNotIdle) {
+    const std::vector<uint8_t> fullNormal = {0x51, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                                             0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+    Queue q;
+    pauseStep(q, fullNormal, fullNormal);
+    EXPECT_EQ("W 53 0a", tickOnce(q));
+}
+
+// Too few fresh replies (lost notifications) - the ladder goes on.
+TEST(FitShowCommandQueue, IdleNeedsRepeatedFreshNormal) {
+    Queue q;
+    receive(q, kShortNormal);
+    q.enqueuePause(false);
+    EXPECT_EQ("W 53 06", tickOnce(q));
+    receive(q, kShortNormal); // in flight: not counted
+    EXPECT_EQ("P", tickOnce(q));
+    receive(q, kShortNormal); // may answer a poll sent before the write: not counted
+    EXPECT_EQ("P", tickOnce(q));
+    receive(q, kShortNormal);
+    EXPECT_EQ(std::vector<std::string>({"P", "P", "P"}), ticks(q, 3));
+    receive(q, kShortNormal);
+    EXPECT_EQ("W 53 0a", tickOnce(q)); // only 2 counted, IDLE_STATUS_FRAMES is 3
+}
+
+// NORMAL read before a Start is stale: the belt may be about to move.
+TEST(FitShowCommandQueue, NormalBeforeStartIsStale) {
+    Queue q;
+    receive(q, kShortNormal);
+    q.enqueue(kStart, sizeof(kStart), "init_start");
+    EXPECT_EQ("W 53 01 00 00 00 00 00 00 00 00", tickOnce(q));
+    receive(q, {0x53, 0x01});
+    std::vector<std::string> wire = pauseStep(q, kShortNormal, kShortNormal);
+    EXPECT_EQ("W 53 06", wire.front());
+    EXPECT_EQ("W 53 0a", tickOnce(q));
+}
+
+// After the Start took effect (countdown, running) and the belt stopped
+// again, NORMAL means idle once more.
+TEST(FitShowCommandQueue, NormalAfterStartedAndStoppedIsIdle) {
+    Queue q;
+    q.enqueue(kStart, sizeof(kStart), "init_start");
+    EXPECT_EQ("W 53 01 00 00 00 00 00 00 00 00", tickOnce(q));
+    receive(q, {0x53, 0x01});
+    receive(q, {0x51, 0x02, 0x03});
+    receive(q, kRunning);
+    pauseStep(q, kShortNormal, kShortNormal);
+    EXPECT_EQ("P", tickOnce(q));
+    EXPECT_FALSE(q.pausePending());
+}
+
+TEST(FitShowCommandQueue, ConnectionLossForgetsIdleStatus) {
+    Queue q;
+    receive(q, kShortNormal);
+    q.forgetStatus();
+    q.enqueuePause(false);
+    tickOnce(q);
+    for (int i = 0; i < 5; ++i) {
+        tickOnce(q);
+        receive(q, kShortNormal);
+    }
+    EXPECT_EQ("W 53 0a", tickOnce(q));
+}
+
+// Idle only shortens the 53 06 step; Merach T12 keeps its own Pause.
+TEST(FitShowCommandQueue, MerachT12PauseWhileIdleIsUnchanged) {
+    Queue q;
+    receive(q, kShortNormal);
+    q.enqueuePause(true);
+    EXPECT_EQ(std::vector<std::string>({"W 53 0a", "-", "W 53 0a", "-", "W 53 0a", "-", "P"}), ticks(q, 7));
+}
+
+// The driver handles explicit Stop as: cancelPause(), then 53 03 at the end
+// of the queue. Commands queued before the Stop keep their order and the
+// Pause is never written; a Stop does not jump the queue (as before this PR).
+TEST(FitShowCommandQueue, StopSupersedesQueuedPauseBehindOtherCommands) {
+    const uint8_t incline[] = {0x53, 0x02, 0x32, 0x05};
+    Queue q;
+    q.enqueue(kSpeed, sizeof(kSpeed), "speed");
+    q.enqueuePause(false);
+    q.enqueue(incline, sizeof(incline), "incline");
+    EXPECT_EQ("W 53 02 32 00", tickOnce(q));
+    EXPECT_TRUE(q.cancelPause());
+    q.enqueue(kStop, sizeof(kStop), "stop tape");
+    EXPECT_EQ("-", tickOnce(q));
+    receive(q, {0x53, 0x02, 0x32, 0x00});
+    EXPECT_EQ("W 53 02 32 05", tickOnce(q));
+    receive(q, {0x53, 0x02, 0x32, 0x05});
+    EXPECT_EQ("W 53 03", tickOnce(q));
+    receive(q, {0x53, 0x03});
+    EXPECT_TRUE(q.isEmpty());
+}
+
+// Stop while the Pause ladder is at the head and other commands wait behind
+// it: the ladder goes at once, the waiting commands follow, then the Stop.
+TEST(FitShowCommandQueue, StopSupersedesActivePauseWithCommandsBehind) {
+    Queue q;
+    q.enqueuePause(false);
+    q.enqueue(kSpeed, sizeof(kSpeed), "speed");
+    EXPECT_EQ(std::vector<std::string>({"W 53 06", "P", "P"}), ticks(q, 3));
+    EXPECT_TRUE(q.cancelPause());
+    q.enqueue(kStop, sizeof(kStop), "stop tape");
+    EXPECT_EQ("W 53 02 32 00", tickOnce(q));
+    receive(q, {0x53, 0x02});
+    EXPECT_EQ("W 53 03", tickOnce(q));
+    receive(q, {0x53, 0x03});
+    const std::vector<std::string> wire = ticks(q, 20);
+    EXPECT_FALSE(wroteCommand(wire, "53 06"));
+    EXPECT_FALSE(wroteCommand(wire, "53 0a"));
+}
