@@ -9594,6 +9594,26 @@ Standard: A = -0.96, B = 1.33</translation>
         <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
         <translation>Modtag puls fra understøttede AirPods eller andre HealthKit-kilder, selv når iPhone-skærmen er slukket eller låst. Kræver iOS 26 eller nyere. Tillad adgang til træningsdata, mens enheden er låst, hvis du bliver bedt om det. Slået fra som standard. Genstart QZ efter ændring.</translation>
     </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>Indstillinger for hastighedssensor</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>Hastighedssensor som cykel</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>Brug hjulhastigheden som cyklens primære hastighed, og beregn et estimat af effekten i watt ud fra den. En separat kadencesensor kan forblive tilsluttet som tilbehør. Slået fra som standard.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>Hastighedssensor:</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>Vælg Bluetooth CSC-hastighedssensoren monteret på hjulet. Hjulets omkreds hentes fra gearindstillingerne. Effekten i watt er et estimat, som bør kontrolleres på hometraineren.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>

@@ -9522,6 +9522,26 @@ Bawaan: A = -0.96, B = 1.33</translation>
         <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
         <translation>Terima detak jantung dari AirPods yang didukung atau sumber HealthKit lain meskipun layar iPhone mati atau terkunci. Memerlukan iOS 26 atau versi lebih baru. Jika diminta, izinkan akses ke data latihan saat perangkat terkunci. Nonaktif secara default. Mulai ulang QZ setelah mengubah pengaturan ini.</translation>
     </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>Opsi sensor kecepatan</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>Sensor kecepatan sebagai sepeda</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>Gunakan kecepatan roda sebagai kecepatan utama sepeda dan perkirakan daya dalam watt dari nilai tersebut. Sensor kadens terpisah dapat tetap terhubung sebagai aksesori. Nonaktif secara default.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>Sensor kecepatan:</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>Pilih sensor kecepatan Bluetooth CSC yang terpasang pada roda. Keliling roda diambil dari pengaturan gigi. Daya dalam watt merupakan perkiraan dan harus diverifikasi pada trainer.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>

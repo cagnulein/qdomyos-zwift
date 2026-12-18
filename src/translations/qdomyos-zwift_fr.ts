@@ -9658,6 +9658,26 @@ Par défaut : A = -0.96, B = 1.33</translation>
         <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
         <translation>Recevez la fréquence cardiaque des AirPods compatibles ou d’autres sources HealthKit même lorsque l’écran de l’iPhone est éteint ou verrouillé. Nécessite iOS 26 ou une version ultérieure. Si vous y êtes invité, autorisez l’accès aux données d’entraînement lorsque l’appareil est verrouillé. Désactivé par défaut. Redémarrez QZ après modification.</translation>
     </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>Options du capteur de vitesse</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>Capteur de vitesse comme vélo</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>Utilise la vitesse de la roue comme vitesse principale du vélo et en estime la puissance en watts. Un capteur de cadence distinct peut rester connecté comme accessoire. Désactivé par défaut.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>Capteur de vitesse :</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>Sélectionnez le capteur de vitesse Bluetooth CSC monté sur la roue. La circonférence de la roue provient des paramètres des vitesses. La puissance en watts est une estimation à vérifier sur le home trainer.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>

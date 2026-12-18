@@ -9522,6 +9522,26 @@ Default: A = -0.96, B = 1.33</source>
         <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
         <translation>รับอัตราการเต้นหัวใจจาก AirPods ที่รองรับหรือแหล่งข้อมูล HealthKit อื่น ๆ แม้หน้าจอ iPhone จะปิดหรือล็อกอยู่ ต้องใช้ iOS 26 ขึ้นไป หากมีการแจ้งเตือน ให้อนุญาตการเข้าถึงข้อมูลการออกกำลังกายขณะล็อกเครื่อง ปิดไว้โดยค่าเริ่มต้น เริ่ม QZ ใหม่หลังเปลี่ยนการตั้งค่านี้</translation>
     </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>ตัวเลือกเซ็นเซอร์ความเร็ว</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>ใช้เซ็นเซอร์ความเร็วเป็นจักรยาน</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>ใช้ความเร็วล้อเป็นความเร็วหลักของจักรยานและประมาณกำลังเป็นวัตต์จากค่านั้น เซ็นเซอร์รอบขาแยกต่างหากยังคงเชื่อมต่อเป็นอุปกรณ์เสริมได้ ค่าเริ่มต้นคือปิด</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>เซ็นเซอร์ความเร็ว:</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>เลือกเซ็นเซอร์ความเร็ว Bluetooth CSC ที่ติดตั้งบนล้อ เส้นรอบวงล้อจะใช้ค่าจากการตั้งค่าเกียร์ กำลังในหน่วยวัตต์เป็นค่าประมาณและควรตรวจสอบกับเทรนเนอร์</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>

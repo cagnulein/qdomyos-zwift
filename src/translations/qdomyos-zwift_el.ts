@@ -9522,6 +9522,26 @@ Default: A = -0.96, B = 1.33</source>
         <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
         <translation>Λάβετε καρδιακούς παλμούς από συμβατά AirPods ή άλλες πηγές HealthKit ακόμη και όταν η οθόνη του iPhone είναι σβηστή ή κλειδωμένη. Απαιτεί iOS 26 ή νεότερο. Αν σας ζητηθεί, επιτρέψτε την πρόσβαση στα δεδομένα προπόνησης όταν η συσκευή είναι κλειδωμένη. Απενεργοποιημένο από προεπιλογή. Επανεκκινήστε το QZ μετά την αλλαγή.</translation>
     </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>Επιλογές αισθητήρα ταχύτητας</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>Αισθητήρας ταχύτητας ως ποδήλατο</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>Χρησιμοποιεί την ταχύτητα του τροχού ως κύρια ταχύτητα του ποδηλάτου και εκτιμά από αυτή την ισχύ σε watt. Ένας ξεχωριστός αισθητήρας ρυθμού πεταλαρίσματος μπορεί να παραμείνει συνδεδεμένος ως αξεσουάρ. Απενεργοποιημένο από προεπιλογή.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>Αισθητήρας ταχύτητας:</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>Επιλέξτε τον αισθητήρα ταχύτητας Bluetooth CSC που είναι τοποθετημένος στον τροχό. Η περιφέρεια του τροχού λαμβάνεται από τις ρυθμίσεις σχέσεων μετάδοσης. Η ισχύς σε watt είναι εκτίμηση και πρέπει να επαληθευτεί στο προπονητήριο.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>

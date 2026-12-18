@@ -9618,6 +9618,26 @@ Standaard: A = -0.96, B = 1.33</translation>
         <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
         <translation>Ontvang hartslaggegevens van ondersteunde AirPods of andere HealthKit-bronnen, ook als het iPhone-scherm uit of vergrendeld is. Vereist iOS 26 of nieuwer. Geef indien gevraagd toegang tot trainingsgegevens wanneer het apparaat vergrendeld is. Standaard uitgeschakeld. Start QZ opnieuw na het wijzigen van deze instelling.</translation>
     </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>Opties voor snelheidssensor</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>Snelheidssensor als fiets</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>Gebruik de wielsnelheid als primaire fietssnelheid en schat het vermogen in watt op basis daarvan. Een aparte cadanssensor kan als accessoire verbonden blijven. Standaard uitgeschakeld.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>Snelheidssensor:</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>Selecteer de Bluetooth CSC-snelheidssensor op het wiel. De wielomtrek wordt uit de versnellingsinstellingen gehaald. Het vermogen in watt is een schatting en moet op de trainer worden gecontroleerd.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>

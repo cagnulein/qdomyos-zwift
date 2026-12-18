@@ -9522,6 +9522,26 @@ Stryd 感測器請使用：A = -0.96, B = 1.33
         <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
         <translation>即使 iPhone 螢幕關閉或鎖定，也能接收相容 AirPods 或其他 HealthKit 來源的心率資料。需要 iOS 26 或更新版本。若出現提示，請允許裝置鎖定時存取訓練資料。預設關閉。變更此設定後請重新啟動 QZ。</translation>
     </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>速度感測器選項</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>將速度感測器用作自行車</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>將車輪速度作為自行車的主要速度，並據此估算功率（瓦）。獨立的踏頻感測器可繼續作為配件連線。預設關閉。</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>速度感測器：</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>選擇安裝於車輪上的 Bluetooth CSC 速度感測器。車輪周長取自齒輪設定。功率（瓦）為估算值，應在訓練台上驗證。</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>

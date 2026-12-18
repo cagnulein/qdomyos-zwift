@@ -3172,6 +3172,8 @@ import AndroidStatusBar 1.0
             property bool ios_native_workout_session: false
             property bool tile_black_screen_enabled: false
             property int tile_black_screen_order: 85
+            property string speed_sensor_name: "Disabled"
+            property bool speed_sensor_as_bike: false
 
 
         }
@@ -18101,8 +18103,10 @@ import AndroidStatusBar 1.0
                                 Layout.fillWidth: true
                                 onClicked: {
                                     settings.cadence_sensor_as_bike = checked;
-                                    if (checked)
+                                    if (checked) {
                                         settings.cadence_sensor_as_treadmill = false;
+                                        settings.speed_sensor_as_bike = false;
+                                    }
                                     window.settings_restart_to_apply = true;
                                 }
                             }
@@ -18121,8 +18125,10 @@ import AndroidStatusBar 1.0
                                 Layout.fillWidth: true
                                 onClicked: {
                                     settings.cadence_sensor_as_treadmill = checked;
-                                    if (checked)
+                                    if (checked) {
                                         settings.cadence_sensor_as_bike = false;
+                                        settings.speed_sensor_as_bike = false;
+                                    }
                                     window.settings_restart_to_apply = true;
                                 }
                             }
@@ -18410,6 +18416,104 @@ import AndroidStatusBar 1.0
                     }
 
                     AccordionElement {
+                        id: speedSensorOptionsAccordion
+                        title: qsTr("Speed Sensor Options")
+                        indicatRectColor: Material.color(Material.Grey)
+                        textColor: Material.color(Material.Yellow)
+                        color: Material.backgroundColor
+                        accordionContent: ColumnLayout {
+                            spacing: 0
+
+                            IndicatorOnlySwitch {
+                                id: speedSensorAsBikeDelegate
+                                text: qsTr("Speed Sensor as a Bike")
+                                Accessible.onPressAction: { toggle(); clicked(); }
+                                spacing: 0
+                                bottomPadding: 0
+                                topPadding: 0
+                                rightPadding: 0
+                                leftPadding: 0
+                                clip: false
+                                checked: settings.speed_sensor_as_bike
+                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                                Layout.fillWidth: true
+                                onClicked: {
+                                    settings.speed_sensor_as_bike = checked;
+                                    if (checked) {
+                                        settings.cadence_sensor_as_bike = false;
+                                        settings.cadence_sensor_as_treadmill = false;
+                                        settings.power_sensor_as_bike = false;
+                                        settings.power_sensor_as_treadmill = false;
+                                    }
+                                    window.settings_restart_to_apply = true;
+                                }
+                            }
+                            Label {
+                                text: qsTr("Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.")
+                                font.bold: !window.ui.modern
+                                font.italic: !window.ui.modern
+                                font.pixelSize: window.fontHint
+                                bottomPadding: window.hintGap
+                                textFormat: Text.PlainText
+                                wrapMode: Text.WordWrap
+                                Layout.fillWidth: true
+                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                            }
+                            Label {
+                                id: labelSpeedSensorName
+                                text: qsTr("Speed Sensor:")
+                                topPadding: window.ui.modern ? 16 : 0
+                                Layout.fillWidth: true
+                                wrapMode: window.labelWrap
+                            }
+                            RowLayout {
+                                spacing: 10
+                                DeviceComboBox {
+                                    id: speedSensorNameTextField
+                                    Accessible.name: labelSpeedSensorName.text + " " + displayText
+                                    labels: ({ "Disabled": qsTr("Disabled") })
+                                    savedText: settings.speed_sensor_name
+                                    Layout.fillHeight: false
+                                    Layout.fillWidth: true
+                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                }
+                                UiButton {
+                                    applyOnSelect: false
+                                    id: okSpeedSensorNameButton
+                                    text: qsTr("OK")
+                                    enabled: speedSensorNameTextField.dirty
+                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                    onClicked: {
+                                        settings.speed_sensor_name = stripRssi(speedSensorNameTextField.value);
+                                        speedSensorNameTextField.showSaved();
+                                        window.settings_restart_to_apply = true;
+                                        toast.show(qsTr("Setting saved!"));
+                                    }
+                                }
+                            }
+                            UiButton {
+                                id: refreshSpeedSensorNameButton
+                                wrapsText: true
+                                text: qsTr("Refresh Devices List")
+                                Layout.maximumWidth: window.ui.modern ? parent.width : Number.POSITIVE_INFINITY
+                                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                onClicked: refresh_bluetooth_devices_clicked();
+                            }
+                            Label {
+                                text: qsTr("Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.")
+                                font.bold: !window.ui.modern
+                                font.italic: !window.ui.modern
+                                font.pixelSize: window.fontHint
+                                bottomPadding: window.hintGap
+                                textFormat: Text.PlainText
+                                wrapMode: Text.WordWrap
+                                Layout.fillWidth: true
+                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                            }
+                        }
+                    }
+
+                    AccordionElement {
                         id: powerSensorOptionsAccordion
                         title: qsTr("Power Sensor Options")
                         indicatRectColor: Material.color(Material.Grey)
@@ -18429,7 +18533,7 @@ import AndroidStatusBar 1.0
                                 checked: settings.power_sensor_as_bike
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                                 Layout.fillWidth: true
-                                onClicked: { settings.power_sensor_as_bike = checked; window.settings_restart_to_apply = true; }
+                                onClicked: { settings.power_sensor_as_bike = checked; if (checked) settings.speed_sensor_as_bike = false; window.settings_restart_to_apply = true; }
                             }
 
                             Label {
@@ -18458,7 +18562,7 @@ import AndroidStatusBar 1.0
                                 checked: settings.power_sensor_as_treadmill
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                                 Layout.fillWidth: true
-                                onClicked: { settings.power_sensor_as_treadmill = checked; window.settings_restart_to_apply = true; }
+                                onClicked: { settings.power_sensor_as_treadmill = checked; if (checked) settings.speed_sensor_as_bike = false; window.settings_restart_to_apply = true; }
                             }
 
                             Label {

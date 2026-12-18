@@ -9522,6 +9522,26 @@ Mặc định: A = -0.96, B = 1.33</translation>
         <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
         <translation>Nhận nhịp tim từ AirPods được hỗ trợ hoặc các nguồn HealthKit khác ngay cả khi màn hình iPhone tắt hoặc bị khóa. Yêu cầu iOS 26 trở lên. Nếu được hỏi, hãy cho phép truy cập dữ liệu tập luyện khi thiết bị bị khóa. Mặc định tắt. Khởi động lại QZ sau khi thay đổi cài đặt.</translation>
     </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>Tùy chọn cảm biến tốc độ</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>Cảm biến tốc độ làm xe đạp</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>Dùng tốc độ bánh xe làm tốc độ chính của xe đạp và ước tính công suất theo watt từ tốc độ đó. Cảm biến nhịp đạp riêng có thể tiếp tục kết nối như phụ kiện. Mặc định tắt.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>Cảm biến tốc độ:</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>Chọn cảm biến tốc độ Bluetooth CSC gắn trên bánh xe. Chu vi bánh xe được lấy từ cài đặt số truyền. Công suất tính bằng watt là giá trị ước tính và cần được kiểm chứng trên bộ tập.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>

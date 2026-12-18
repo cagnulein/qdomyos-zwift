@@ -9452,6 +9452,26 @@ Default: A = -0.96, B = 1.33</source>
         <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
         <translation>קבלת נתוני דופק מאוזניות AirPods נתמכות או ממקורות HealthKit אחרים, גם כאשר מסך ה-iPhone כבוי או נעול. נדרשת iOS 26 או גרסה חדשה יותר. אם מופיעה בקשה, יש לאפשר גישה לנתוני האימון כשהמכשיר נעול. כבוי כברירת מחדל. יש להפעיל מחדש את QZ לאחר שינוי ההגדרה.</translation>
     </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>אפשרויות חיישן מהירות</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>חיישן מהירות כאופניים</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>השתמש במהירות הגלגל כמהירות הראשית של האופניים והערך לפיה את ההספק בוואט. חיישן קצב דיווש נפרד יכול להישאר מחובר כאביזר. כבוי כברירת מחדל.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>חיישן מהירות:</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>בחר את חיישן המהירות Bluetooth CSC המותקן על הגלגל. היקף הגלגל נלקח מהגדרות ההילוכים. ההספק בוואט הוא הערכה ויש לאמת אותו על מתקן האימון.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>

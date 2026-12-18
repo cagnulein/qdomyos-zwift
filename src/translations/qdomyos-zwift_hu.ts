@@ -9594,6 +9594,26 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
         <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
         <translation>Pulzusadatok fogadása támogatott AirPods eszközökről vagy más HealthKit-forrásokból akkor is, ha az iPhone képernyője ki van kapcsolva vagy zárolva van. iOS 26 vagy újabb szükséges. Ha a rendszer kéri, engedélyezze a zárolt eszköz edzésadataihoz való hozzáférést. Alapértelmezésben kikapcsolva. A módosítás után indítsa újra a QZ-t.</translation>
     </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>Sebességérzékelő beállításai</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>Sebességérzékelő kerékpárként</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>A kerék sebességét használja a kerékpár elsődleges sebességeként, és ebből becsüli meg a teljesítményt wattban. Egy külön pedálfordulat-érzékelő tartozékként csatlakoztatva maradhat. Alapértelmezés szerint kikapcsolva.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>Sebességérzékelő:</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>Válaszd ki a kerékre szerelt Bluetooth CSC sebességérzékelőt. A kerék kerületét a fokozatbeállításokból veszi át. A wattban megadott teljesítmény becslés, amelyet a görgőn kell ellenőrizni.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>

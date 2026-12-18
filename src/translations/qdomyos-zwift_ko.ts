@@ -9618,6 +9618,26 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
         <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
         <translation>iPhone 화면이 꺼져 있거나 잠겨 있어도 지원되는 AirPods 또는 기타 HealthKit 소스의 심박수를 수신합니다. iOS 26 이상이 필요합니다. 요청 시 잠긴 상태에서 운동 데이터 접근을 허용하세요. 기본값은 꺼짐입니다. 설정을 변경한 후 QZ를 다시 시작하세요.</translation>
     </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>속도 센서 옵션</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>속도 센서를 자전거로 사용</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>휠 속도를 자전거의 기본 속도로 사용하고 이를 바탕으로 와트 단위의 파워를 추정합니다. 별도의 케이던스 센서는 액세서리로 연결된 상태를 유지할 수 있습니다. 기본값은 꺼짐입니다.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>속도 센서:</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>휠에 장착된 Bluetooth CSC 속도 센서를 선택하세요. 휠 둘레는 기어 설정에서 가져옵니다. 와트 단위의 파워는 추정값이며 트레이너에서 검증해야 합니다.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
