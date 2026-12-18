@@ -1,4 +1,5 @@
 #include "homeform.h"
+#include "workoutmailgate.h"
 #include <QTranslator>
 #include "devices/lifefitnesstreadmill/lifefitnessworkout.h"
 #include "devices/echelonconnectsport/echelonconnectsport.h"
@@ -13365,17 +13366,20 @@ void homeform::sendMail() {
     QString weightLossUnit = tr("Kg");
     double WeightLoss = 0;
 
-    // TODO: add a condition to avoid sending mail when the user look at the chart while is riding
     if (settings.value(QZSettings::user_email, QZSettings::default_user_email).toString().length() == 0 ||
         !bluetoothManager->device()) {
         return;
     }
 
-    if (mailSent) {
+    const auto request = requestWorkoutMail(stopped, mailSent);
+    if (request == WorkoutMailRequest::WorkoutNotStopped) {
+        qDebug() << QStringLiteral("sendMail ignored: workout not stopped");
+        return;
+    }
+    if (request == WorkoutMailRequest::Duplicate) {
         qDebug() << QStringLiteral("sendMail already requested, ignoring duplicate");
         return;
     }
-    mailSent = true;
 
     if (miles) {
         unit_conversion = 0.621371; // clang, don't touch it!
