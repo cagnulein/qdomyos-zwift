@@ -4645,6 +4645,11 @@ The following questions will customize QZ for your equipment and goals.</source>
         <source>This workout sport does not match the connected device.</source>
         <translation>Το άθλημα αυτής της προπόνησης δεν ταιριάζει με τη συνδεδεμένη συσκευή.</translation>
     </message>
+    <message>
+        <source>BLACK SCREEN</source>
+        <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
+        <translation>ΜΑΥΡΗ ΟΘΟΝΗ</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5199,6 +5204,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Done</source>
         <translation>Τέλος</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Μαύρη οθόνη</translation>
     </message>
 </context>
 <context>
@@ -10328,6 +10337,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Tiles Options</source>
         <translation>Επιλογές πλακιδίων</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Μαύρη οθόνη</translation>
+    </message>
+    <message>
+        <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
+        <translation>Πλακίδιο-κουμπί που καλύπτει το QZ με ένα μαύρο επίπεδο κατά την προπόνηση, για οθόνες OLED. Κρατήστε πατημένο οπουδήποτε για 1.5 δευτερόλεπτα για να το αφαιρέσετε. Εξαφανίζεται επίσης με το Στοπ και στο τέλος ενός προγράμματος προπόνησης.</translation>
     </message>
 </context>
 <context>

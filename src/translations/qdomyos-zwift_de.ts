@@ -4703,6 +4703,11 @@ Beim ersten Start kann dies einen Moment dauern.</translation>
         <source>This workout sport does not match the connected device.</source>
         <translation>Die Sportart dieses Trainings passt nicht zum verbundenen Gerät.</translation>
     </message>
+    <message>
+        <source>BLACK SCREEN</source>
+        <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
+        <translation>SCHWARZBILD</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5279,6 +5284,10 @@ Darf QZ diesen Wert ändern?
     <message>
         <source>Done</source>
         <translation>Fertig</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Schwarzer Bildschirm</translation>
     </message>
 </context>
 <context>
@@ -10456,6 +10465,14 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Shows Heart Rate Variability (HRV) from a compatible heart rate belt. Displays RMSSD value in milliseconds.</source>
         <translation>Zeigt die Herzfrequenzvariabilität (HRV) von einem kompatiblen Herzfrequenzgürtel. Zeigt den RMSSD-Wert in Millisekunden an.</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Schwarzer Bildschirm</translation>
+    </message>
+    <message>
+        <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
+        <translation>Eine Schaltflächen-Kachel, die QZ während des Trainings mit einer schwarzen Ebene abdeckt, für OLED-Bildschirme. Halten Sie eine beliebige Stelle 1,5 Sekunden lang gedrückt, um sie zu entfernen; sie verschwindet auch bei Stopp und am Ende eines Trainingsprogramms.</translation>
     </message>
 </context>
 <context>

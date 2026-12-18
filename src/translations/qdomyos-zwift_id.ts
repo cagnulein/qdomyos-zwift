@@ -4645,6 +4645,11 @@ Pertanyaan berikut akan menyesuaikan QZ dengan alat dan tujuan Anda.</translatio
         <source>This workout sport does not match the connected device.</source>
         <translation>Jenis olahraga latihan ini tidak sesuai dengan perangkat yang terhubung.</translation>
     </message>
+    <message>
+        <source>BLACK SCREEN</source>
+        <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
+        <translation>LAYAR HITAM</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5199,6 +5204,10 @@ Jika memilih Tidak, QZ mengaktifkan Without Wheel Diameter Protocol (Pengaturan 
     <message>
         <source>Done</source>
         <translation>Selesai</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Layar hitam</translation>
     </message>
 </context>
 <context>
@@ -10328,6 +10337,14 @@ Bawaan: A = -0.96, B = 1.33</translation>
     <message>
         <source>Tiles Options</source>
         <translation>Opsi ubin</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Layar hitam</translation>
+    </message>
+    <message>
+        <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
+        <translation>Ubin tombol yang menutupi QZ dengan lapisan hitam selama latihan, untuk layar OLED. Tekan lama di mana saja selama 1.5 detik untuk menghilangkannya; lapisan ini juga hilang saat Hentikan ditekan dan di akhir program latihan.</translation>
     </message>
 </context>
 <context>

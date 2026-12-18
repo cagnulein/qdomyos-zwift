@@ -4679,6 +4679,11 @@ Det kan ta en stund vid första starten.</translation>
         <source>This workout sport does not match the connected device.</source>
         <translation>Träningspassets sport stämmer inte överens med den anslutna enheten.</translation>
     </message>
+    <message>
+        <source>BLACK SCREEN</source>
+        <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
+        <translation>SVART SKÄRM</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5255,6 +5260,10 @@ Vill du tillåta att QZ ändrar värdet?
     <message>
         <source>Done</source>
         <translation>Klart</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Svart skärm</translation>
     </message>
 </context>
 <context>
@@ -10400,6 +10409,14 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>km/h</source>
         <translation>km/h</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Svart skärm</translation>
+    </message>
+    <message>
+        <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
+        <translation>En knappanel som täcker QZ med ett svart lager under träningen, för OLED-skärmar. Håll ned var som helst i 1.5 sekunder för att ta bort den; den försvinner också vid Stoppa och när ett träningsprogram tar slut.</translation>
     </message>
 </context>
 <context>

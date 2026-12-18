@@ -1279,6 +1279,7 @@ public:
     DataObject *autoVirtualShiftingSprint;
     DataObject *powerAvg;
     DataObject *hrv;
+    DataObject *blackScreen;
 
   private:
     static homeform *m_singleton;
@@ -1759,6 +1760,10 @@ public:
     void chartFooterVisibleChanged(bool value);
     void chartTreadmillModeChanged(bool value);
     void manualCscBikeResistanceAdjusted(resistance_t resistance);
+    // the Black screen tile was pressed: main.qml shows the black layer over QZ
+    void blackScreenRequested();
+    // the workout was stopped or the train program reached its end: main.qml removes the black layer
+    void blackScreenDismissRequested();
     void currentSpeedChanged(double value);
     void mapsVisibleChanged(bool value);
     void autoResistanceChanged(bool value);
