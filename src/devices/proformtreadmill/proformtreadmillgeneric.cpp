@@ -99,8 +99,7 @@ bool proformtreadmill::genericSpeedAllowed(double speed) const {
     const double userMax=s.value(QZSettings::treadmill_speed_max,QZSettings::default_treadmill_speed_max).toDouble();
     if (!std::isfinite(userMin) || !std::isfinite(userMax)) return false;
     const double lo=std::max(genericMinSpeed,userMin);
-    // First experimental hardware trial: only the range already exercised manually.
-    const double hi=std::min(std::min(genericMaxSpeed,genericReducedControl?4.0:22.0),userMax);
+    const double hi=std::min(std::min(genericMaxSpeed,22.0),userMax);
     return speed>0 && within(speed,lo,hi);
 }
 bool proformtreadmill::genericGradeAllowed(double grade) const {
@@ -109,7 +108,7 @@ bool proformtreadmill::genericGradeAllowed(double grade) const {
     const double userMax=s.value(QZSettings::treadmill_incline_max,QZSettings::default_treadmill_incline_max).toDouble();
     if (!std::isfinite(userMin) || !std::isfinite(userMax)) return false;
     const double lo=std::max(std::max(genericMinGrade,-3.0),userMin);
-    const double hi=std::min(std::min(genericMaxGrade,genericReducedControl?4.0:15.0),userMax);
+    const double hi=std::min(std::min(genericMaxGrade,15.0),userMax);
     return within(grade,lo,hi);
 }
 void proformtreadmill::genericStartBelt() {
@@ -196,11 +195,11 @@ void proformtreadmill::genericHandleReply(GenericStep step,const Bytes &frame) {
             if (watts(weight)) KCal+=((0.048*watts(weight)+1.19)*weight*3.5/200.0)*dt/60000.0;
         }
         lastRefreshCharacteristicChanged=now;
-        if (settings.value(QZSettings::heart_rate_belt_name,QZSettings::default_heart_rate_belt_name).toString().startsWith(QStringLiteral("Disabled"))) {
-            const auto pulseField=v.find(10);
-            const uint32_t pulse=pulseField==v.end() ? 0u : (pulseField->second&255u);
-            if (pulse>0 && pulse<=240) Heart=pulse; else update_hr_from_external();
-        }
+        const auto pulseField=v.find(10);
+        const uint32_t pulse=pulseField==v.end() ? 0u : (pulseField->second&255u);
+        // Share the normal HR routing (selected belt, Ignore built-in HR,
+        // recent device samples and external sources) with other drivers.
+        updateHeartFromDeviceOrExternal(pulse<=240 ? pulse : 0u);
         if (!cadenceFromAppleWatch() && speed>0 && settings.value(QZSettings::power_sensor_name,QZSettings::default_power_sensor_name).toString().startsWith(QStringLiteral("Disabled"))) {
             const double cadence=calculateCadenceFromSpeed(speed);
             if (cadence>0) { evaluateStepCount(); Cadence=cadence; }

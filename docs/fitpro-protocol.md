@@ -23,6 +23,8 @@ but the extended telemetry is 52 bytes rather than the expected 49 bytes.
 The adapter probes the four essential fields plus optional pulse before
 initialization, falls back to the four essential fields on an unsupported
 pulse response, and never changes telemetry layout during motor control.
+Pulse uses the common QZ heart-rate routing: a selected BLE heart belt is
+not overwritten; Ignore built-in HR uses the normal external sources.
 
 The physical console test on 2026-12-18 confirmed speed/incline from the
 setpoint (0/1), running mode 10 and zero setpoint after physical STOP
@@ -36,14 +38,15 @@ Other reduced-layout consoles remain read-only. Only a QZ-owned, explicitly
 started session can send speed/incline writes; mode 2 or 10 and a positive
 setpoint are required. The driver requires readback of commanded setpoints
 before additional motion changes, does not take over a physical-started
-session, and does not remotely resume from mode 3. Initial trials are limited
-to 1–4 km/h and 0–4% incline, subject to tighter QZ/user limits. Stop/pause
+session, and does not remotely resume from mode 3. The normal machine and
+QZ/user speed and incline limits apply, with no additional model-specific cap. Stop/pause
 readback confirms only the console state and zero setpoint, not actual motion.
 Motor-command failures are not retried. Start, unlock, writes, safety stop
 and pulse replies are **not yet hardware-validated** on this console.
-Use a supervised first test from the physical foot rails with the emergency
-key attached, verify physical response to each small change and physical STOP,
-and do not use automatic control from other apps until verified.
+For the first supervised remote-control test, keep the belt unoccupied,
+stand beside the treadmill within reach of its physical STOP and emergency
+key, and verify physical response to each small change and physical STOP.
+Do not use automatic control from other apps until verified.
 
 ## Attribution
 
