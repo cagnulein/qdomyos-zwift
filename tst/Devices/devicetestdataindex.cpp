@@ -1566,6 +1566,9 @@ void DeviceTestDataIndex::Initialize() {
     RegisterNewDeviceTestData(DeviceIndex::TacxNeoBike)
         ->expectDevice<tacxneo2>()        
         ->acceptDeviceNames({"TACX ", "TACX SMART BIKE","THINK X"}, DeviceNameComparison::StartsWithIgnoreCase)
+        ->acceptDeviceName("NEO 2T", DeviceNameComparison::IgnoreCase)
+        ->rejectDeviceName("NEO 2T EXTRA", DeviceNameComparison::IgnoreCase)
+        ->rejectDeviceName("NEO 3M ", DeviceNameComparison::StartsWithIgnoreCase)
         ->rejectDeviceName("TACX SATORI", DeviceNameComparison::StartsWithIgnoreCase);
 
     // Tacx Neo 2 Bike
