@@ -70,8 +70,8 @@ class WorkoutTracking: NSObject {
             builder.endCollection(withEnd: end, completion: completion)
             return
         }
-        let start = builder.startDate ?? sessionStart
-        let intervals = workoutSegmentIntervals(start: start, end: end, boundaries: boundaries)
+        let collectionStart = builder.startDate ?? sessionStart
+        let intervals = workoutSegmentIntervals(start: collectionStart, end: end, boundaries: boundaries)
         guard !intervals.isEmpty else {
             builder.endCollection(withEnd: end, completion: completion)
             return
