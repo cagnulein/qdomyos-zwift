@@ -361,7 +361,7 @@ HomeForm {
             Slider {
                 id: rpeSlider
                 // as the label above: the value and its word ("5 - Hard")
-                Accessible.name: qsTr("Perceived Exertion (RPE): ") + rpeFeelPopup.selectedRpe + " - " + rpeFeelPopup.rpeLabels[rpeFeelPopup.selectedRpe]
+                Accessible.name: qsTr("Perceived Exertion (RPE): ") + Math.round(value) + " - " + rpeFeelPopup.rpeLabels[Math.round(value)]
                 width: parent.width
                 from: 0
                 to: 10
