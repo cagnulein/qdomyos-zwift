@@ -33,11 +33,13 @@
 // A treadmill that is already idle may ignore 53 06 and keep answering the
 // polls with the short NORMAL frame 02 51 00 51 03 (Tunturi T80, #4524). The
 // Pause then ends after the 53 06 step, without 53 0A or Stop, only when the
-// latest status before the write was that short NORMAL frame, no Start was
-// written since then (unless a later status showed it took effect: 2, 3 or
-// paused), and every status from the second poll after the write
-// was short NORMAL again (at least IDLE_STATUS_FRAMES of them). Any other
-// status (running, countdown, a full frame) keeps the ladder going.
+// last IDLE_STATUS_FRAMES statuses before the write were that short NORMAL
+// frame, that run did not follow a countdown (status 2: a T80 started from its
+// console sent NORMAL for 3.5 s between two countdowns, #4524), no Start
+// was written since then (unless a later status showed it took effect: 2, 3
+// or paused), and every status from the second poll after the write was
+// short NORMAL again (at least IDLE_STATUS_FRAMES of them). Any other status
+// (running, countdown, a full frame) keeps the ladder going.
 class FitShowCommandQueue {
   public:
     enum class Action { Wait, Write, PollStatus };
@@ -96,8 +98,9 @@ class FitShowCommandQueue {
 
     // The connection was lost: a status read before it says nothing about the treadmill now.
     void forgetStatus() {
-        m_lastStatusShortNormal = false;
+        m_shortNormalRun = 0;
         m_startWritten = false;
+        m_afterCountdown = false;
     }
 
     bool pausePending() const {
@@ -121,7 +124,13 @@ class FitShowCommandQueue {
         const uint8_t par = body[1];
         const bool shortNormal = cmd == STATUS_POLL && par == STATUS_NORMAL && len == 2;
         if (cmd == STATUS_POLL) {
-            m_lastStatusShortNormal = shortNormal;
+            m_shortNormalRun = shortNormal ? m_shortNormalRun + 1 : 0;
+            // NORMAL right after a countdown is not idle: a T80 started from its
+            // console sent NORMAL for 3.5 s between two countdowns (#4524).
+            if (par == STATUS_START)
+                m_afterCountdown = true;
+            else if (par != STATUS_NORMAL)
+                m_afterCountdown = false;
             // Only a status that shows the Start took effect clears the flag: a
             // late 04 (stopping) or an error may answer a poll sent before 53 01.
             if (par == STATUS_START || par == STATUS_RUNNING || par == FITSHOW_STATUS_PAUSED ||
@@ -213,7 +222,8 @@ class FitShowCommandQueue {
             if (m_retry == 1) {
                 if (head.payload[1] == FITSHOW_CONTROL_PAUSE) {
                     head.wrotePause06 = true;
-                    head.idleBeforeWrite = m_lastStatusShortNormal && !m_startWritten;
+                    head.idleBeforeWrite =
+                        m_shortNormalRun >= IDLE_STATUS_FRAMES && !m_startWritten && !m_afterCountdown;
                 } else {
                     head.wrotePause0A = true;
                 }
@@ -259,7 +269,7 @@ class FitShowCommandQueue {
         int pollsSinceWrite = 0; // ladder: status polls since the latest Pause write
         bool wrotePause06 = false;
         bool wrotePause0A = false;
-        bool idleBeforeWrite = false; // ladder: short NORMAL was the latest status before 53 06, no Start since
+        bool idleBeforeWrite = false; // ladder: short NORMAL run before 53 06, no Start since
         int idleFrames = 0;           // ladder: short NORMAL frames counted in the current step
         int otherStatusFrames = 0;    // ladder: any other status frames counted in the current step
     };
@@ -272,8 +282,9 @@ class FitShowCommandQueue {
 
     std::deque<Entry> m_queue;
     int m_retry = 0;
-    bool m_lastStatusShortNormal = false; // the latest status frame was 02 51 00 51 03
-    bool m_startWritten = false;          // 53 01 written, no status other than NORMAL since
+    int m_shortNormalRun = 0;             // 02 51 00 51 03 frames in a row, up to the latest status frame
+    bool m_startWritten = false;          // 53 01 written, no status since that shows it took effect
+    bool m_afterCountdown = false;        // status 2 (countdown), then only NORMAL
 };
 
 #endif // FITSHOWCOMMANDQUEUE_H

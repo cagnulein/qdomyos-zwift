@@ -406,10 +406,18 @@ const std::vector<uint8_t> kShortNormal = {0x51, 0x00};
 const std::vector<uint8_t> kRunning = {0x51, 0x03, 0x0a, 0x01, 0x01, 0x39, 0x00,
                                        0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00};
 
-// Pause written after the given status, then the 53 06 step: every poll is
-// answered with the given frame. Returns the wire from the Pause write on.
+// An idle treadmill: the short NORMAL frame IDLE_STATUS_FRAMES times in a row.
+void idleRun(Queue &q) {
+    for (int i = 0; i < Queue::IDLE_STATUS_FRAMES; ++i)
+        receive(q, kShortNormal);
+}
+
+// Pause written after the given status (IDLE_STATUS_FRAMES frames in a row),
+// then the 53 06 step: every poll is answered with the given frame. Returns
+// the wire from the Pause write on.
 std::vector<std::string> pauseStep(Queue &q, const std::vector<uint8_t> &before, const std::vector<uint8_t> &reply) {
-    receive(q, before);
+    for (int i = 0; i < Queue::IDLE_STATUS_FRAMES; ++i)
+        receive(q, before);
     q.enqueuePause(false);
     std::vector<std::string> wire;
     wire.push_back(tickOnce(q));
@@ -454,9 +462,11 @@ TEST(FitShowCommandQueue, T80IdlePauseWithSportDataTraffic) {
         receive(q, kShortNormal);
         q.enqueue(sport, sizeof(sport), "SendSportsData");
     };
-    statusReply();
-    wire.push_back(tickOnce(q)); // 52 00
-    receive(q, {0x52, 0x00, 0x00, 0x00});
+    for (int i = 0; i < Queue::IDLE_STATUS_FRAMES; ++i) {
+        statusReply();
+        EXPECT_EQ("W 52 00", tickOnce(q));
+        receive(q, {0x52, 0x00, 0x00, 0x00}); // a sport data answer does not break the NORMAL run
+    }
     q.enqueuePause(false);
     for (int i = 0; i < 12; ++i) {
         const std::string w = tickOnce(q);
@@ -476,7 +486,7 @@ TEST(FitShowCommandQueue, T80IdlePauseWithSportDataTraffic) {
 // does not show the Start took effect: a NORMAL after it is still stale.
 TEST(FitShowCommandQueue, LateStoppingStatusAfterStartKeepsNormalStale) {
     Queue q;
-    receive(q, kShortNormal);
+    idleRun(q);
     q.enqueue(kStart, sizeof(kStart), "init_start");
     EXPECT_EQ("W 53 01 00 00 00 00 00 00 00 00", tickOnce(q));
     receive(q, {0x51, 0x04});
@@ -495,7 +505,7 @@ TEST(FitShowCommandQueue, RunningBeforePauseIsNotIdle) {
 
 TEST(FitShowCommandQueue, RunningAfterIdlePauseIsNotIdle) {
     Queue q;
-    receive(q, kShortNormal);
+    idleRun(q);
     q.enqueuePause(false);
     EXPECT_EQ("W 53 06", tickOnce(q));
     EXPECT_EQ("P", tickOnce(q));
@@ -511,6 +521,44 @@ TEST(FitShowCommandQueue, RunningAfterIdlePauseIsNotIdle) {
     EXPECT_EQ("W 53 0a", tickOnce(q));
 }
 
+// #4524, debug-Sat_Apr_11_09_16_05_2026.log, 10:15:01: the T80 was started
+// from its console, counted down (51 02 05), sent the short NORMAL frame for
+// 3.5 s and counted down again, with no 53 01 from QZ. A Pause written in that
+// gap is not idle, however long the NORMAL run.
+TEST(FitShowCommandQueue, NormalAfterCountdownIsNotIdle) {
+    Queue q;
+    receive(q, {0x51, 0x02, 0x05});
+    receive(q, {0x51, 0x02, 0x05});
+    EXPECT_EQ(std::vector<std::string>({"W 53 06", "P", "P", "P", "P", "P"}), pauseStep(q, kShortNormal, kShortNormal));
+    EXPECT_EQ("W 53 0a", tickOnce(q));
+}
+
+// Running, stopped, then idle: the countdown is forgotten once another status came.
+TEST(FitShowCommandQueue, CountdownThenRunningThenNormalIsIdle) {
+    Queue q;
+    receive(q, {0x51, 0x02, 0x05});
+    receive(q, kRunning);
+    receive(q, {0x51, 0x04});
+    pauseStep(q, kShortNormal, kShortNormal);
+    EXPECT_EQ("P", tickOnce(q));
+    EXPECT_FALSE(q.pausePending());
+}
+
+// Fewer than IDLE_STATUS_FRAMES short NORMAL frames before the write: not idle.
+TEST(FitShowCommandQueue, ShortNormalRunBeforePauseIsNotIdle) {
+    Queue q;
+    receive(q, kRunning);
+    receive(q, kShortNormal);
+    receive(q, kShortNormal);
+    q.enqueuePause(false);
+    EXPECT_EQ("W 53 06", tickOnce(q));
+    for (int i = 0; i < 5; ++i) {
+        EXPECT_EQ("P", tickOnce(q));
+        receive(q, kShortNormal);
+    }
+    EXPECT_EQ("W 53 0a", tickOnce(q));
+}
+
 // NORMAL is trusted only in the short frame, as in the T80 trace.
 TEST(FitShowCommandQueue, NormalInFullFrameIsNotIdle) {
     const std::vector<uint8_t> fullNormal = {0x51, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -523,7 +571,7 @@ TEST(FitShowCommandQueue, NormalInFullFrameIsNotIdle) {
 // Too few fresh replies (lost notifications) - the ladder goes on.
 TEST(FitShowCommandQueue, IdleNeedsRepeatedFreshNormal) {
     Queue q;
-    receive(q, kShortNormal);
+    idleRun(q);
     q.enqueuePause(false);
     EXPECT_EQ("W 53 06", tickOnce(q));
     receive(q, kShortNormal); // in flight: not counted
@@ -539,7 +587,7 @@ TEST(FitShowCommandQueue, IdleNeedsRepeatedFreshNormal) {
 // NORMAL read before a Start is stale: the belt may be about to move.
 TEST(FitShowCommandQueue, NormalBeforeStartIsStale) {
     Queue q;
-    receive(q, kShortNormal);
+    idleRun(q);
     q.enqueue(kStart, sizeof(kStart), "init_start");
     EXPECT_EQ("W 53 01 00 00 00 00 00 00 00 00", tickOnce(q));
     receive(q, {0x53, 0x01});
@@ -564,7 +612,7 @@ TEST(FitShowCommandQueue, NormalAfterStartedAndStoppedIsIdle) {
 
 TEST(FitShowCommandQueue, ConnectionLossForgetsIdleStatus) {
     Queue q;
-    receive(q, kShortNormal);
+    idleRun(q);
     q.forgetStatus();
     q.enqueuePause(false);
     tickOnce(q);
@@ -578,7 +626,7 @@ TEST(FitShowCommandQueue, ConnectionLossForgetsIdleStatus) {
 // Idle only shortens the 53 06 step; Merach T12 keeps its own Pause.
 TEST(FitShowCommandQueue, MerachT12PauseWhileIdleIsUnchanged) {
     Queue q;
-    receive(q, kShortNormal);
+    idleRun(q);
     q.enqueuePause(true);
     EXPECT_EQ(std::vector<std::string>({"W 53 0a", "-", "W 53 0a", "-", "W 53 0a", "-", "P"}), ticks(q, 7));
 }
