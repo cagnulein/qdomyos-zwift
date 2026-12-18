@@ -4695,6 +4695,11 @@ This may take a few moments on first startup.</source>
         <source>This workout sport does not match the connected device.</source>
         <translation>이 운동의 종목이 연결된 기기와 일치하지 않습니다.</translation>
     </message>
+    <message>
+        <source>BLACK SCREEN</source>
+        <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
+        <translation>검은 화면</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5271,6 +5276,10 @@ QZ가 이 값을 변경하도록 허용하시겠습니까?
     <message>
         <source>Done</source>
         <translation>완료</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>검은 화면</translation>
     </message>
 </context>
 <context>
@@ -10444,6 +10453,14 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
     <message>
         <source>km/h</source>
         <translation>km/h</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>검은 화면</translation>
+    </message>
+    <message>
+        <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
+        <translation>운동 중 QZ를 검은 레이어로 덮는 버튼 타일로, OLED 화면용입니다. 아무 곳이나 1.5초 동안 길게 누르면 해제되며, [중지]를 누르거나 훈련 프로그램이 끝날 때도 사라집니다.</translation>
     </message>
 </context>
 <context>

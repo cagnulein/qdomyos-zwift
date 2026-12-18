@@ -4703,6 +4703,11 @@ Cela peut prendre quelques instants au premier démarrage.</translation>
         <source>This workout sport does not match the connected device.</source>
         <translation>Le sport de cet entraînement ne correspond pas à l’appareil connecté.</translation>
     </message>
+    <message>
+        <source>BLACK SCREEN</source>
+        <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
+        <translation>ÉCRAN NOIR</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5279,6 +5284,10 @@ Autoriser QZ à modifier cette valeur ?
     <message>
         <source>Done</source>
         <translation>Terminé</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Écran noir</translation>
     </message>
 </context>
 <context>
@@ -10496,6 +10505,14 @@ Par défaut : A = -0.96, B = 1.33</translation>
     <message>
         <source>Shows Heart Rate Variability (HRV) from a compatible heart rate belt. Displays RMSSD value in milliseconds.</source>
         <translation>Affiche la variabilité de la fréquence cardiaque (VFC) à partir d&apos;une ceinture cardiaque compatible. Affiche la valeur RMSSD en millisecondes.</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Écran noir</translation>
+    </message>
+    <message>
+        <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
+        <translation>Une tuile bouton qui recouvre QZ d&apos;un calque noir pendant l&apos;entraînement, pour les écrans OLED. Maintenez appuyé n&apos;importe où pendant 1,5 seconde pour le retirer ; il disparaît aussi avec Arrêter et à la fin d&apos;un programme d&apos;entraînement.</translation>
     </message>
 </context>
 <context>

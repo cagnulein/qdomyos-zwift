@@ -3741,6 +3741,18 @@ class QZSettings {
     static const QString default_console_type_hint_dismissed;
 
     /**
+     * @brief Enable the Black screen tile: a black layer over QZ during a workout (OLED), off by default
+     */
+    static const QString tile_black_screen_enabled;
+    static constexpr bool default_tile_black_screen_enabled = false;
+
+    /**
+     * @brief Order of the Black screen tile
+     */
+    static const QString tile_black_screen_order;
+    static constexpr int default_tile_black_screen_order = 85;
+
+    /**
      * @brief Write the QSettings values using the constants from this namespace.
      * @param showDefaults Optionally indicates if the default should be shown with the key.
      */

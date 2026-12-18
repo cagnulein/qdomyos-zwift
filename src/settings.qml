@@ -3170,6 +3170,8 @@ import AndroidStatusBar 1.0
             property bool bike_calories_model: false
             property bool external_erg_bias_compensation: false
             property bool ios_native_workout_session: false
+            property bool tile_black_screen_enabled: false
+            property int tile_black_screen_order: 85
             property string speed_sensor_name: "Disabled"
             property bool speed_sensor_as_bike: false
 
