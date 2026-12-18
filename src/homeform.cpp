@@ -6150,6 +6150,10 @@ void homeform::deviceConnected(QBluetoothDeviceInfo b) {
     if (trxappgateusbtreadmill *trx = qobject_cast<trxappgateusbtreadmill *>(bluetoothManager->device()))
         connect(trx, &trxappgateusbtreadmill::consoleTypeHintFound, this, &homeform::consoleTypeHintFound,
                 Qt::UniqueConnection);
+    // an FTMS bike connected as a treadmill (horizontreadmill::sendsOnlyBikeData)
+    if (horizontreadmill *horizon = qobject_cast<horizontreadmill *>(bluetoothManager->device()))
+        connect(horizon, &horizontreadmill::consoleTypeHintFound, this, &homeform::consoleTypeHintFound,
+                Qt::UniqueConnection);
 
     // if the device reconnects in the same session, the tiles shouldn't be created again
     static bool first = false;

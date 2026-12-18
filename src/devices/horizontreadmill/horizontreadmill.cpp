@@ -2604,6 +2604,27 @@ void horizontreadmill::stateChanged(QLowEnergyService::ServiceState state) {
 
     qDebug() << QStringLiteral("all services discovered!");
 
+    // a bike connected as a treadmill: QZ changes nothing by itself, homeform asks to set it in FTMS Bike
+    if (!consoleTypeHintSent) {
+        for (QLowEnergyService *s : qAsConst(gattCommunicationChannelService)) {
+            if (s->state() != QLowEnergyService::ServiceDiscovered ||
+                s->serviceUuid() != QBluetoothUuid((quint16)0x1826))
+                continue;
+            QList<QBluetoothUuid> ftmsCharacteristics;
+            const auto ftmsCharacteristicsList = s->characteristics();
+            for (const QLowEnergyCharacteristic &c : ftmsCharacteristicsList)
+                ftmsCharacteristics.append(c.uuid());
+            const QString ftmsTreadmill =
+                settings.value(QZSettings::ftms_treadmill, QZSettings::default_ftms_treadmill).toString();
+            if (sendsOnlyBikeData(ftmsCharacteristics, bluetoothDevice.name(), ftmsTreadmill)) {
+                consoleTypeHintSent = true;
+                emit debug(QStringLiteral("FTMS service has only Indoor Bike Data: a bike connected as a treadmill"));
+                emit consoleTypeHintFound(BikeDataConsoleTypeHint, bluetoothDevice.name());
+            }
+            break;
+        }
+    }
+
     notificationSubscribed = 0;
 
     for (QLowEnergyService *s : qAsConst(gattCommunicationChannelService)) {
@@ -3100,6 +3121,15 @@ void horizontreadmill::deviceDiscovered(const QBluetoothDeviceInfo &device) {
         m_control->connectToDevice();
         return;
     }
+}
+
+bool horizontreadmill::sendsOnlyBikeData(const QList<QBluetoothUuid> &ftmsCharacteristics, const QString &deviceName,
+                                         const QString &ftmsTreadmill) {
+    if (deviceName.isEmpty() || deviceName.compare(ftmsTreadmill, Qt::CaseInsensitive) == 0)
+        return false;
+    return ftmsCharacteristics.contains(QBluetoothUuid((quint16)0x2AD2)) &&
+           !ftmsCharacteristics.contains(QBluetoothUuid((quint16)0x2ACD)) &&
+           !ftmsCharacteristics.contains(QBluetoothUuid((quint16)0x2ACE));
 }
 
 bool horizontreadmill::connected() {

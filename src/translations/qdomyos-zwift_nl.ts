@@ -49,6 +49,10 @@
         <translation>%1 meldt een fiets te zijn, geen loopband.</translation>
     </message>
     <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 stuurt fietsgegevens, geen loopbandgegevens. Is het een fiets, kies hem dan bij FTMS-fiets.</translation>
+    </message>
+    <message>
         <source>No data with Bike? Then try Toorx FTMS Bike.</source>
         <translation>Geen gegevens met Fiets? Probeer dan Toorx FTMS-fiets.</translation>
     </message>

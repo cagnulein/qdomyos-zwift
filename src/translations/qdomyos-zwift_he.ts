@@ -49,6 +49,10 @@
         <translation>%1 מדווח שאלה אופניים, ולא הליכון.</translation>
     </message>
     <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 שולח נתוני אופניים, לא נתוני הליכון. אם אלה אופניים, בחר אותו ב-FTMS Bike.</translation>
+    </message>
+    <message>
         <source>No data with Bike? Then try Toorx FTMS Bike.</source>
         <translation>אין נתונים עם אופניים? נסה אז Toorx FTMS Bike.</translation>
     </message>

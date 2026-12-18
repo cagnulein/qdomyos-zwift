@@ -49,6 +49,10 @@
         <translation>%1 hlásí, že jde o kolo, ne o běžecký pás.</translation>
     </message>
     <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 posílá data kola, ne běžeckého pásu. Pokud jde o kolo, vyberte ho v Kolo FTMS.</translation>
+    </message>
+    <message>
         <source>No data with Bike? Then try Toorx FTMS Bike.</source>
         <translation>Žádná data s volbou Kolo? Zkuste Kolo Toorx FTMS.</translation>
     </message>

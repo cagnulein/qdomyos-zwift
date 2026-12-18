@@ -48,6 +48,14 @@ class horizontreadmill : public treadmill {
     bool autoPauseWhenSpeedIsZero() override;
     bool autoStartWhenSpeedIsGreaterThenZero() override;
 
+    // homeform's console type hint for a device that sends only bike data (ConsoleTypeHint.qml)
+    static const int BikeDataConsoleTypeHint = 3;
+    // An FTMS device connected as a treadmill whose FTMS service has Indoor Bike Data (2AD2) but neither Treadmill
+    // Data (2ACD) nor Cross Trainer Data (2ACE): a bike, as the Matrix CTM... consoles of the bikes. Not when the
+    // user picked the device in FTMS Treadmill: ellipticals with only 2AD2 are connected so on purpose
+    static bool sendsOnlyBikeData(const QList<QBluetoothUuid> &ftmsCharacteristics, const QString &deviceName,
+                                  const QString &ftmsTreadmill);
+
   private:
     void writeCharacteristic(QLowEnergyService *service, QLowEnergyCharacteristic characteristic, uint8_t *data,
                              uint8_t data_len, QString info, bool disable_log = false, bool wait_for_response = false);
@@ -141,6 +149,7 @@ class horizontreadmill : public treadmill {
     bool iconcept_ftms_treadmill_inclination_table = false;
     bool DOMYOS = false;
     bool domyos_tc_treadmill = false;
+    bool consoleTypeHintSent = false;
     // Tracks the attempted FTMS control/start preamble, not an acknowledged grant.
     bool domyos_tc_ftms_control_requested = false;
     bool domyosTcNeedsFtmsPreamble();
@@ -243,6 +252,8 @@ class horizontreadmill : public treadmill {
     void disconnected();
     void debug(QString string);
     void packetReceived();
+    // once per connection, when the device sends only bike data (sendsOnlyBikeData)
+    void consoleTypeHintFound(int hint, const QString &deviceName);
 
   public slots:
     void deviceDiscovered(const QBluetoothDeviceInfo &device);

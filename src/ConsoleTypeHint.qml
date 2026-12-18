@@ -5,7 +5,8 @@ import QtQuick.Controls 2.5
 import QtQuick.Controls.Material 2.12
 
 // An iConsole console (TOORX, I-CONSOLE+, ICONSOLE+) that QZ connected as a treadmill says in its answer to the first
-// command that it is a bike or an elliptical (homeform::consoleTypeHint, trxappgateusbtreadmill::consoleTypeHint).
+// command that it is a bike or an elliptical (homeform::consoleTypeHint, trxappgateusbtreadmill::consoleTypeHint), or
+// an FTMS device connected as a treadmill sends only bike data (horizontreadmill::sendsOnlyBikeData).
 // QZ changes nothing by itself: the working setting differs from console to console, so the bar asks and opens the
 // settings at the switch to try first. The look is the one of the heart rate sensor bar (HeartRateSuggestion.qml):
 // the choice in its own row from the left, "Not now" and "Don't ask again" in the next one on the right.
@@ -16,7 +17,8 @@ UiFrame {
     property Item above: null
 
     readonly property var hint: window.rootReady ? rootItem.consoleTypeHint : ({})
-    // trxappgateusbtreadmill::ConsoleTypeHint: 1 a bike or an elliptical (meter 01), 2 a bike (meter C8)
+    // trxappgateusbtreadmill::ConsoleTypeHint: 1 a bike or an elliptical (meter 01), 2 a bike (meter C8);
+    // 3 an FTMS device with only Indoor Bike Data (horizontreadmill::BikeDataConsoleTypeHint)
     readonly property int kind: hint && hint.hint ? hint.hint : 0
     readonly property string deviceName: hint && hint.name ? hint.name : ""
     // Toorx FTMS Bike doesn't connect I-CONSOLE+ consoles
@@ -64,7 +66,9 @@ UiFrame {
             width: parent.width
             text: bar.kind === 1
                   ? qsTr("%1 says it is a bike or an elliptical, not a treadmill. Which one is it?").arg(bar.deviceName)
-                  : qsTr("%1 says it is a bike, not a treadmill.").arg(bar.deviceName)
+                  : bar.kind === 3
+                    ? qsTr("%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.").arg(bar.deviceName)
+                    : qsTr("%1 says it is a bike, not a treadmill.").arg(bar.deviceName)
             color: window.ui.modern ? window.ui.bg : window.ui.ink(Material.foreground)
             font.weight: window.ui.modern ? Font.Normal : Font.Bold
             Binding on font.pixelSize { when: window.ui.modern; value: window.ui.fontLabel; restoreMode: Binding.RestoreBindingOrValue }
@@ -76,6 +80,7 @@ UiFrame {
             width: parent.width
             visible: text.length > 0
             text: bar.kind === 1 ? (bar.ftms ? qsTr("No data with Bike? Then try Toorx FTMS Bike.") : "")
+                                 : bar.kind === 3 ? ""
                                  : (bar.ftms ? qsTr("Try JLL IC400 Bike, then Toorx FTMS Bike.")
                                              : qsTr("Try JLL IC400 Bike."))
             color: window.ui.modern ? window.ui.bg : window.ui.ink(Material.foreground)
@@ -110,6 +115,14 @@ UiFrame {
                 inverse: true
                 text: qsTr("Open settings")
                 onClicked: bar.openSetting("jll_IC400_bike")
+            }
+
+            UiButton {
+                visible: bar.kind === 3
+                highlighted: window.ui.modern
+                inverse: true
+                text: qsTr("Open settings")
+                onClicked: bar.openSetting("ftms_bike")
             }
         }
 

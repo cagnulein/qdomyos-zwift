@@ -49,6 +49,10 @@
         <translation>%1에서 트레드밀이 아니라 자전거라고 응답했습니다.</translation>
     </message>
     <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1에서 트레드밀이 아니라 자전거 데이터를 보내고 있습니다. 자전거라면 FTMS 자전거에서 선택하세요.</translation>
+    </message>
+    <message>
         <source>No data with Bike? Then try Toorx FTMS Bike.</source>
         <translation>자전거로 데이터가 없나요? 그러면 Toorx FTMS 자전거를 사용해 보세요.</translation>
     </message>
