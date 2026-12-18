@@ -503,6 +503,7 @@ ScrollView {
 
                             UiButton {
                                 text: "-"
+                                Accessible.name: qsTr("Decrease %1").arg(qsTr("Inclination (%)"))
                                 Layout.preferredWidth: 34
                                 Layout.fillHeight: true
                                 // The text bound to the model again, as in the modern Stepper
@@ -540,6 +541,7 @@ ScrollView {
 
                             UiButton {
                                 text: "+"
+                                Accessible.name: qsTr("Increase %1").arg(qsTr("Inclination (%)"))
                                 Layout.preferredWidth: 34
                                 Layout.fillHeight: true
                                 onClicked: {
@@ -566,6 +568,7 @@ ScrollView {
 
                             UiButton {
                                 text: "-"
+                                Accessible.name: qsTr("Decrease %1").arg(qsTr("Resistance"))
                                 Layout.preferredWidth: 34
                                 Layout.fillHeight: true
                                 onClicked: {
@@ -600,6 +603,7 @@ ScrollView {
 
                             UiButton {
                                 text: "+"
+                                Accessible.name: qsTr("Increase %1").arg(qsTr("Resistance"))
                                 Layout.preferredWidth: 34
                                 Layout.fillHeight: true
                                 onClicked: {
@@ -622,6 +626,7 @@ ScrollView {
                             width: Math.min(parent.width * 0.78, 44)
                             height: controlHeight
                             text: "×"
+                            Accessible.name: qsTr("Remove the point at inclination %1").arg(formatNumber(inclination))
                             enabled: pointListModel.count > 1
                             onClicked: removePoint(index)
                         }

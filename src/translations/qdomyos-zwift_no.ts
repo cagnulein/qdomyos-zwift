@@ -1617,6 +1617,10 @@ Vil du oppdatere QZ-innstillingene?</translation>
         <translation>Filter</translation>
     </message>
     <message>
+        <source>Parent folder</source>
+        <translation>Overordnet mappe</translation>
+    </message>
+    <message>
         <source>Power</source>
         <translation>Effekt</translation>
     </message>

@@ -1586,6 +1586,10 @@ Do you want to update QZ settings?</source>
         <translation>Φίλτρο</translation>
     </message>
     <message>
+        <source>Parent folder</source>
+        <translation>Γονικός φάκελος</translation>
+    </message>
+    <message>
         <source>Power</source>
         <translation>Ισχύς</translation>
     </message>

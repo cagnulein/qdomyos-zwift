@@ -10508,6 +10508,13 @@ import AndroidStatusBar 1.0
                         Accessible.role: Accessible.Button
                         Accessible.name: qsTr("Connect to Peloton")
                         Accessible.description: qsTr("Opens the Peloton login page")
+                        // Qt 5.15 lists a press action for a button but runs nothing for an ItemDelegate:
+                        // it calls accessiblePressAction(), which QQuickAbstractButton does not have
+                        // (qaccessiblequickitem.cpp v5.15.0:227-233, 257-275; Qt 6.5 adds it, qtdeclarative
+                        // 705659eaaf). VoiceOver's double tap runs only this press action, with no tap after it
+                        // (quiaccessibilityelement.mm v5.15.2:170-182); TalkBack on Android presses the item
+                        // with a key through the accessibility bridge of main.cpp
+                        Accessible.onPressAction: peloton_connect_clicked()
                         onClicked: {
                             peloton_connect_clicked()
                         }

@@ -1633,6 +1633,10 @@ QZ 설정을 업데이트하시겠습니까?</translation>
         <translation>필터</translation>
     </message>
     <message>
+        <source>Parent folder</source>
+        <translation>상위 폴더</translation>
+    </message>
+    <message>
         <source>Power</source>
         <translation>파워</translation>
     </message>
