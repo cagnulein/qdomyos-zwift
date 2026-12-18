@@ -174,6 +174,24 @@ inline bool power545iControlCandidate(const Bytes &deviceInfo, const Bytes &vers
                                0x37,0x32,0x30,0x31,0x36,0x2e,0x30,0x37,0x30,0x39,0x01,0x2a,0x03,0x45} &&
            minSpeed==1.0 && maxSpeed==18.0 && minGrade==0.0 && maxGrade==10.0;
 }
+// EquipmentInfo (0x81) advertises a length-prefixed characteristic bitmap
+// after its fixed 12-byte inner header. The last byte is the checksum.
+inline bool advertisedField(const Bytes &info, unsigned id) {
+    if (!successfulReply(info,0x81,14) || info.size()!=14u+info[12] ||
+        id/8>=info[12]) return false;
+    return (info[13+id/8] & (1u<<(id%8)))!=0;
+}
+enum class ArmingSequence { Unsupported, StartThenLockout, LockoutOnly };
+inline ArmingSequence advertisedArmingSequence(const Bytes &info) {
+    for (unsigned id : {0u,1u,12u,95u})
+        if (!advertisedField(info,id)) return ArmingSequence::Unsupported;
+    return advertisedField(info,108) ? ArmingSequence::StartThenLockout : ArmingSequence::LockoutOnly;
+}
+// Explicit negative ACK observed on Power 545i, not a timeout or stale poll.
+inline bool explicitFieldWriteRejected(const Bytes &frame) {
+    return frame.size()==5 && validFrame(frame) && frame[0]==4 &&
+           frame[2]==2 && frame[3]==4;
+}
 inline bool reducedControlRunning(int mode, double target) {
     return (mode==2 || mode==10) && target>0;
 }

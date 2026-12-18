@@ -17,6 +17,7 @@ void proformtreadmill::genericReset() {
     genericFailed=genericReady=genericArmed=genericOwned=genericStartPending=false;
     genericStopping=genericPausing=genericAwaitRunning=genericArmPartial=false;
     genericReducedTelemetry=genericReducedPulse=genericReducedControl=genericAwaitChange=false;
+    genericLegacyArm=false;
     genericExpectedSetpoints.clear();
     genericWorkoutMode=0; genericActualSpeed=genericTargetSpeed=0;
     genericMinSpeed=genericMaxSpeed=genericMinGrade=genericMaxGrade=0;
@@ -74,6 +75,10 @@ void proformtreadmill::genericNotification(const QByteArray &value) {
         frame[0]==4 && frame[2]==genericExpectedOpcode && genericReply.empty()) genericReply=frame;
 }
 void proformtreadmill::genericWriteFields(GenericStep step, const Fields &fields) {
+    // Never attempt the absent 108 field, including during release.
+    if (genericLegacyArm && fields.count(108)) {
+        genericFail(QStringLiteral("legacy console does not advertise field 108")); return;
+    }
     const Bytes content=writeFields(fields);
     if (content.empty()) { genericFail(QStringLiteral("invalid field write")); return; }
     genericSend(step,4,2,content);
@@ -124,6 +129,18 @@ void proformtreadmill::genericStartBelt() {
 void proformtreadmill::genericHandleReply(GenericStep step,const Bytes &frame) {
     if (!successfulReply(frame,genericExpectedOpcode,5)) {
         if (genericRetryWithoutPulse(step)) return;
+        // A complete, explicit rejection during legacy preparation happened
+        // before any motion command. Do not retry or continue arming; retain
+        // the verified read-only polling path for the rest of this connection.
+        if (genericLegacyArm && step==GenericStep::ArmLockout &&
+            !genericOwned && explicitFieldWriteRejected(frame)) {
+            genericReducedControl=genericLegacyArm=genericArmed=genericArmPartial=genericStartPending=false;
+            genericClearRequests();
+            emit debug(QStringLiteral("FitPro legacy arming field 95 rejected; retaining read-only telemetry"));
+            if (homeform::singleton()) homeform::singleton()->setToastRequested(
+                tr("FitPro remote control rejected. Use the treadmill console."));
+            genericNext=GenericStep::Poll; return;
+        }
         genericFail(QStringLiteral("console rejected command 0x%1 status %2").arg(int(genericExpectedOpcode),2,16,QLatin1Char('0')).arg(int(frame[3]))); return;
     }
     // Read and write share opcode 02. A delayed telemetry frame cannot
@@ -206,11 +223,16 @@ void proformtreadmill::genericHandleReply(GenericStep step,const Bytes &frame) {
         }
         if (!genericReady) {
             genericClearRequests(); genericReady=initDone=true;
-            genericReducedControl=genericReducedTelemetry &&
+            // A 95-only preparation is already used by the legacy Z1300i
+            // and L6.0S drivers. Restrict its experimental use to the exact
+            // captured Power 545i fingerprint, not arbitrary absent fields.
+            genericLegacyArm=genericReducedTelemetry &&
                 power545iControlCandidate(genericDeviceInfo,genericVersionInfo,genericMinSpeed,genericMaxSpeed,
-                                          genericMinGrade,genericMaxGrade);
+                                          genericMinGrade,genericMaxGrade) &&
+                advertisedArmingSequence(genericDeviceInfo)==ArmingSequence::LockoutOnly;
+            genericReducedControl=genericLegacyArm;
             if (genericReducedControl)
-                emit debug(QStringLiteral("FitPro generic reduced telemetry ready (experimental 545i setpoint control; actual belt motion unverified)"));
+                emit debug(QStringLiteral("FitPro generic reduced telemetry ready (experimental 545i field 95 arming; field 108 absent; actual belt motion unverified)"));
             else
                 emit debug(genericReducedTelemetry ? QStringLiteral("FitPro generic reduced telemetry ready (read-only)")
                                                    : QStringLiteral("FitPro generic telemetry ready"));
@@ -253,7 +275,8 @@ void proformtreadmill::genericHandleReply(GenericStep step,const Bytes &frame) {
         }
         return;
     }
-    case GenericStep::Unlock: genericNext=GenericStep::ArmStart; return;
+    case GenericStep::Unlock:
+        genericNext=genericLegacyArm ? GenericStep::ArmLockout : GenericStep::ArmStart; return;
     case GenericStep::ArmStart: genericArmPartial=true; genericNext=GenericStep::ArmLockout; return;
     case GenericStep::ArmLockout: genericArmPartial=false; genericArmed=true; genericNext=GenericStep::Poll; return;
     case GenericStep::ToIdle: genericNext=GenericStep::Poll; return;
@@ -311,6 +334,10 @@ void proformtreadmill::genericUpdate() {
                 genericNext=GenericStep::Poll;
         }
     } else genericClearRequests();
+    // On the 95-only console there is no 108 release. Clear local
+    // authorization after cancel/stop; a subsequent Start must unlock/arm
+    // again. Do not invent a console release write.
+    if (genericLegacyArm && !genericOwned && !genericStartPending) genericArmed=false;
     const GenericStep next=genericNext; genericNext=GenericStep::None;
     switch(next) {
     case GenericStep::DeviceInfo: genericSend(next,2,0x81); return;
@@ -349,7 +376,10 @@ void proformtreadmill::genericUpdate() {
             (!genericReducedControl&&genericOwned&&genericWorkoutMode==3&&genericActualSpeed==0)) { genericStartBelt(); return; }
         genericStartPending=false;
     }
-    if ((genericArmed||genericArmPartial)&&!genericOwned&&genericControlIdle()) { genericWriteFields(GenericStep::Release,{{108,0}}); return; }
+    if ((genericArmed||genericArmPartial)&&!genericOwned) {
+        if (genericLegacyArm) genericArmed=genericArmPartial=false;
+        else if (genericControlIdle()) { genericWriteFields(GenericStep::Release,{{108,0}}); return; }
+    }
     Fields changes;
     const bool running=genericReducedControl ? reducedControlRunning(genericWorkoutMode,genericTargetSpeed)
                                              : genericWorkoutMode==2;

@@ -340,4 +340,53 @@ TEST(FitProProtocolTest, ReducedTelemetryOptionalPulseStrictLayout) {
     EXPECT_FALSE(decodeFields(invalid,reducedPulseTelemetryFields(),fields));
     EXPECT_TRUE(fields.empty());
 }
+TEST(FitProProtocolTest, Power545iDiscoveryAndRejectedArmingReplay) {
+    // Two actual identical 0x81 discovery replies from the 2026-12-18
+    // test, including the 13-byte characteristic bitmap.
+    const Bytes power=decodeReply({hex("fe021f03"),
+        hex("00120104021b041b81024e010300000000000ddb"),
+        hex("ff0dfefbdbfcfbfb0ce71f38c002ae")});
+    ASSERT_EQ(27u,power.size());
+    for (unsigned id : {0u,1u,10u,12u,16u,27u,28u,30u,31u,95u})
+        EXPECT_TRUE(advertisedField(power,id));
+    EXPECT_FALSE(advertisedField(power,96));
+    EXPECT_FALSE(advertisedField(power,108));
+    EXPECT_FALSE(advertisedField(power,255));
+    EXPECT_EQ(ArmingSequence::LockoutOnly,advertisedArmingSequence(power));
+    const Bytes t65=hex("041d810251010300000000000fdbfefbdbfcfbfb0ce71f38c0d31818b6");
+    EXPECT_EQ(ArmingSequence::StartThenLockout,advertisedArmingSequence(t65));
+    // Reject malformed bitmap lengths even with a valid frame checksum.
+    Bytes bad=power; bad[12]=14; bad.back()=checksum(bad,bad.size()-1);
+    EXPECT_EQ(ArmingSequence::Unsupported,advertisedArmingSequence(bad));
+    bad=power; bad[24]&=0x7f; bad.back()=checksum(bad,bad.size()-1);
+    EXPECT_EQ(ArmingSequence::Unsupported,advertisedArmingSequence(bad));
+    bad=power; bad.back()^=1;
+    EXPECT_EQ(ArmingSequence::Unsupported,advertisedArmingSequence(bad));
+    EXPECT_EQ(ArmingSequence::Unsupported,advertisedArmingSequence({}));
+    // Hardware accepted the unlock but rejected write 108, before Start.
+    const Bytes unlock=decodeReply({hex("fe020a02"),hex("ff0a010402060406900208a4")});
+    EXPECT_TRUE(successfulReply(unlock,0x90,6));
+    const Bytes rejected=decodeReply({hex("fe020902"),hex("ff0901040205040502040f")});
+    EXPECT_TRUE(explicitFieldWriteRejected(rejected));
+    EXPECT_FALSE(explicitFieldWriteRejected(command(4,2,{2})));
+    EXPECT_FALSE(explicitFieldWriteRejected(command(4,2,{3})));
+    EXPECT_FALSE(explicitFieldWriteRejected(command(4,2,{4,0})));
+    EXPECT_FALSE(explicitFieldWriteRejected({}));
+    // The alternate preparation is byte-identical to legacy Z1300i/L6.0S
+    // init noOpData4/5/6. Acceptance on Power 545i is not yet established.
+    EXPECT_EQ((Chunks{hex("fe021703"),
+        hex("0012020402130413020c00000000000000000000"),
+        hex("ff0500800000a500000000000000000000000000")}),
+        encode(command(4,2,writeFields({{95,0}}))));
+    // Actual reduced pulse poll from both sessions: idle, zero setpoint.
+    const Bytes idle=decodeReply({hex("fe021403"),
+        hex("0012010402100410020200000000000001010100"),
+        hex("ff02001b")});
+    Fields values;
+    ASSERT_TRUE(decodeFields(idle,reducedPulseTelemetryFields(),values));
+    EXPECT_EQ(1u,values.at(12));
+    EXPECT_EQ(0u,values.at(0));
+    EXPECT_EQ(0u,values.at(16));
+    EXPECT_FALSE(explicitFieldWriteRejected(idle));
+}
 } // namespace

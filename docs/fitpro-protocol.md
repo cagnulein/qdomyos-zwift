@@ -41,8 +41,18 @@ before additional motion changes, does not take over a physical-started
 session, and does not remotely resume from mode 3. The normal machine and
 QZ/user speed and incline limits apply, with no additional model-specific cap. Stop/pause
 readback confirms only the console state and zero setpoint, not actual motion.
-Motor-command failures are not retried. Start, unlock, writes, safety stop
-and pulse replies are **not yet hardware-validated** on this console.
+Motor-command failures are not retried. The 2026-12-18 follow-up captures
+confirm the optional pulse layout, an accepted unlock (status 0x02) and a
+rejected preparation write to field 108 (status 0x04), before any Start.
+Discovery (0x81) advertises field 95 but not 108. For this exact captured
+firmware only, use the field-95-only preparation already present in the
+legacy ProForm Z1300i and L6.0S driver initializations, followed by a fresh
+idle poll. Do not write field 108 on release; revoke QZ's local authorization
+and require a new explicit Start/unlock. A validated status-4 rejection of
+field 95 before movement disables control for the connection but preserves
+telemetry. Timeouts and motor-command failures remain fail-closed.
+Actual preparation acceptance, Start, speed/incline writes and physical
+stop are **not yet hardware-validated** on this console.
 For the first supervised remote-control test, keep the belt unoccupied,
 stand beside the treadmill within reach of its physical STOP and emergency
 key, and verify physical response to each small change and physical STOP.

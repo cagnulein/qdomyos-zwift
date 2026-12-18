@@ -59,7 +59,7 @@ class proformtreadmill : public treadmill {
     bool genericOwned=false, genericStartPending=false, genericStopping=false, genericArmPartial=false;
     bool genericPausing=false, genericAwaitRunning=false;
     bool genericReducedTelemetry=false, genericReducedPulse=false, genericReducedControl=false;
-    bool genericAwaitChange=false;
+    bool genericAwaitChange=false, genericLegacyArm=false;
     double genericTargetSpeed=0;
     FitProProtocol::Fields genericExpectedSetpoints;
     int genericWorkoutMode=0;
