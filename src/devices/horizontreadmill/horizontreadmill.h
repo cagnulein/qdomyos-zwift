@@ -59,6 +59,8 @@ class horizontreadmill : public treadmill {
                                   const QString &ftmsTreadmill);
 
   private:
+    static uint8_t ftmsPauseParameter(const QString &deviceName);
+    friend class HorizonPauseCommandTestAccess;
     void writeCharacteristic(QLowEnergyService *service, QLowEnergyCharacteristic characteristic, uint8_t *data,
                              uint8_t data_len, QString info, bool disable_log = false, bool wait_for_response = false);
     void waitForAPacket();
