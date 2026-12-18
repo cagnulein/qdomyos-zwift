@@ -1855,6 +1855,9 @@ void DeviceTestDataIndex::Initialize() {
         ->rejectDeviceName("QMSEG", DeviceNameComparison::IgnoreCase)
         ->expectDevice<ypooelliptical>()        
         ->acceptDeviceNames({"YPOO-U3-", "SCH_590E", "KETTLER ELLIPTICAL"}, DeviceNameComparison::StartsWithIgnoreCase)
+        // Horizon Andes 7.1: BLE name is sufficient, including scans without FTMS UUID.
+        ->acceptDeviceName("JFEPANDES7.1 ", DeviceNameComparison::StartsWithIgnoreCase)
+        ->acceptDeviceName("JFEPANDES7.1 500", DeviceNameComparison::IgnoreCase)
         // FED Fitness app (Feier / YOSUDA) elliptical name list
         ->acceptDeviceNames({"FEIER-EM-", "YOSUDA-EM", "NICEDAY-EM", "UPGO-EM", "YSD-EM", "ND-EM", "FED_EM", "FED-TYJ-EV"}, DeviceNameComparison::StartsWithIgnoreCase)
         ->rejectDeviceName("KETTLER TREADMILL", DeviceNameComparison::IgnoreCase)
@@ -1863,8 +1866,7 @@ void DeviceTestDataIndex::Initialize() {
     // Ypoo Elliptical 2
     RegisterNewDeviceTestData(DeviceIndex::YpooElliptical2)
         ->expectDevice<ypooelliptical>()
-        ->acceptDeviceNames({"E35", "JFEPANDES7.1 "}, DeviceNameComparison::StartsWithIgnoreCase)
-        ->acceptDeviceName("JFEPANDES7.1 500", DeviceNameComparison::IgnoreCase)
+        ->acceptDeviceName("E35", DeviceNameComparison::StartsWithIgnoreCase)
         ->configureSettingsWith(QBluetoothUuid((quint16)0x1826));
 
     // Ypoo Elliptical 3
