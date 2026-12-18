@@ -1586,6 +1586,10 @@ Bạn có muốn cập nhật cài đặt QZ không?</translation>
         <translation>Bộ lọc</translation>
     </message>
     <message>
+        <source>Parent folder</source>
+        <translation>Thư mục cha</translation>
+    </message>
+    <message>
         <source>Power</source>
         <translation>Công suất</translation>
     </message>

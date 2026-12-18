@@ -1633,6 +1633,10 @@ Deseja atualizar as configurações do QZ?</translation>
         <translation>Filtro</translation>
     </message>
     <message>
+        <source>Parent folder</source>
+        <translation>Pasta acima</translation>
+    </message>
+    <message>
         <source>Power</source>
         <translation>Potência</translation>
     </message>

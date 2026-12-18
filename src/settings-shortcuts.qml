@@ -98,6 +98,24 @@ ScrollView {
         component ShortcutField : UiTextField {
             id: shortcutField
             property string settingName: ""
+            // The screen reader name: the field has no label of its own, it is the Label of the row
+            // (or the title of the preset box and the number). In a row of two or three fields part
+            // tells which one: "Speed + / -" gives "Speed +" (0) and "Speed −" (1), "AVS Cruise /
+            // Climb / Sprint" one part each; a translation without that shape - the label and the number
+            property string accessibleLabel: ""
+            property int part: -1
+            readonly property string accessibleKey: {
+                if (part < 0)
+                    return accessibleLabel
+                var signs = accessibleLabel.split("+ / -")
+                if (signs.length === 2)
+                    return (signs[0] + (part === 0 ? "+" : "\u2212") + signs[1]).trim()
+                var parts = accessibleLabel.split(" / ")
+                if (parts.length === 3 && part < 3)
+                    return parts[part].trim()
+                return accessibleLabel + " " + (part + 1)
+            }
+            Accessible.name: accessibleKey + ": " + (text.length > 0 ? text : placeholderText)
             placeholderText: qsTr("None")
             // Modern look: a dash when the word does not fit the field (at 170 % the Ukrainian word
             // was elided); the screen reader still reads the word. The width comes from the
@@ -176,15 +194,15 @@ ScrollView {
                 anchors.fill: parent
                 RowLayout {
                     Label { text: qsTr("Start / Pause"); Layout.fillWidth: true; wrapMode: window.labelWrap }
-                    ShortcutField { text: settings.shortcut_start_stop; settingName: "shortcut_start_stop" }
+                    ShortcutField { accessibleLabel: qsTr("Start / Pause"); text: settings.shortcut_start_stop; settingName: "shortcut_start_stop" }
                 }
                 RowLayout {
                     Label { text: qsTr("Stop"); Layout.fillWidth: true; wrapMode: window.labelWrap }
-                    ShortcutField { text: settings.shortcut_stop; settingName: "shortcut_stop" }
+                    ShortcutField { accessibleLabel: qsTr("Stop"); text: settings.shortcut_stop; settingName: "shortcut_stop" }
                 }
                 RowLayout {
                     Label { text: qsTr("Lap"); Layout.fillWidth: true; wrapMode: window.labelWrap }
-                    ShortcutField { text: settings.shortcut_lap; settingName: "shortcut_lap" }
+                    ShortcutField { accessibleLabel: qsTr("Lap"); text: settings.shortcut_lap; settingName: "shortcut_lap" }
                 }
             }
         }
@@ -201,28 +219,28 @@ ScrollView {
                 anchors.fill: parent
                 RowLayout {
                     Label { text: qsTr("Speed + / -"); Layout.fillWidth: true; wrapMode: window.labelWrap }
-                    ShortcutField { text: settings.shortcut_speed_plus; settingName: "shortcut_speed_plus" }
-                    ShortcutField { text: settings.shortcut_speed_minus; settingName: "shortcut_speed_minus" }
+                    ShortcutField { accessibleLabel: qsTr("Speed + / -"); part: 0; text: settings.shortcut_speed_plus; settingName: "shortcut_speed_plus" }
+                    ShortcutField { accessibleLabel: qsTr("Speed + / -"); part: 1; text: settings.shortcut_speed_minus; settingName: "shortcut_speed_minus" }
                 }
                 RowLayout {
                     Label { text: qsTr("Inclination + / -"); Layout.fillWidth: true; wrapMode: window.labelWrap }
-                    ShortcutField { text: settings.shortcut_inclination_plus; settingName: "shortcut_inclination_plus" }
-                    ShortcutField { text: settings.shortcut_inclination_minus; settingName: "shortcut_inclination_minus" }
+                    ShortcutField { accessibleLabel: qsTr("Inclination + / -"); part: 0; text: settings.shortcut_inclination_plus; settingName: "shortcut_inclination_plus" }
+                    ShortcutField { accessibleLabel: qsTr("Inclination + / -"); part: 1; text: settings.shortcut_inclination_minus; settingName: "shortcut_inclination_minus" }
                 }
                 RowLayout {
                     Label { text: qsTr("Resistance + / -"); Layout.fillWidth: true; wrapMode: window.labelWrap }
-                    ShortcutField { text: settings.shortcut_resistance_plus; settingName: "shortcut_resistance_plus" }
-                    ShortcutField { text: settings.shortcut_resistance_minus; settingName: "shortcut_resistance_minus" }
+                    ShortcutField { accessibleLabel: qsTr("Resistance + / -"); part: 0; text: settings.shortcut_resistance_plus; settingName: "shortcut_resistance_plus" }
+                    ShortcutField { accessibleLabel: qsTr("Resistance + / -"); part: 1; text: settings.shortcut_resistance_minus; settingName: "shortcut_resistance_minus" }
                 }
                 RowLayout {
                     Label { text: qsTr("Gears + / -"); Layout.fillWidth: true; wrapMode: window.labelWrap }
-                    ShortcutField { text: settings.shortcut_gears_plus; settingName: "shortcut_gears_plus" }
-                    ShortcutField { text: settings.shortcut_gears_minus; settingName: "shortcut_gears_minus" }
+                    ShortcutField { accessibleLabel: qsTr("Gears + / -"); part: 0; text: settings.shortcut_gears_plus; settingName: "shortcut_gears_plus" }
+                    ShortcutField { accessibleLabel: qsTr("Gears + / -"); part: 1; text: settings.shortcut_gears_minus; settingName: "shortcut_gears_minus" }
                 }
                 RowLayout {
                     Label { text: qsTr("Gears Big Buttons + / -"); Layout.fillWidth: true; wrapMode: window.labelWrap }
-                    ShortcutField { text: settings.shortcut_biggears_plus; settingName: "shortcut_biggears_plus" }
-                    ShortcutField { text: settings.shortcut_biggears_minus; settingName: "shortcut_biggears_minus" }
+                    ShortcutField { accessibleLabel: qsTr("Gears Big Buttons + / -"); part: 0; text: settings.shortcut_biggears_plus; settingName: "shortcut_biggears_plus" }
+                    ShortcutField { accessibleLabel: qsTr("Gears Big Buttons + / -"); part: 1; text: settings.shortcut_biggears_minus; settingName: "shortcut_biggears_minus" }
                 }
             }
         }
@@ -239,28 +257,28 @@ ScrollView {
                 anchors.fill: parent
                 RowLayout {
                     Label { text: qsTr("Target Resistance + / -"); Layout.fillWidth: true; wrapMode: window.labelWrap }
-                    ShortcutField { text: settings.shortcut_target_resistance_plus; settingName: "shortcut_target_resistance_plus" }
-                    ShortcutField { text: settings.shortcut_target_resistance_minus; settingName: "shortcut_target_resistance_minus" }
+                    ShortcutField { accessibleLabel: qsTr("Target Resistance + / -"); part: 0; text: settings.shortcut_target_resistance_plus; settingName: "shortcut_target_resistance_plus" }
+                    ShortcutField { accessibleLabel: qsTr("Target Resistance + / -"); part: 1; text: settings.shortcut_target_resistance_minus; settingName: "shortcut_target_resistance_minus" }
                 }
                 RowLayout {
                     Label { text: qsTr("Target Power + / -"); Layout.fillWidth: true; wrapMode: window.labelWrap }
-                    ShortcutField { text: settings.shortcut_target_power_plus; settingName: "shortcut_target_power_plus" }
-                    ShortcutField { text: settings.shortcut_target_power_minus; settingName: "shortcut_target_power_minus" }
+                    ShortcutField { accessibleLabel: qsTr("Target Power + / -"); part: 0; text: settings.shortcut_target_power_plus; settingName: "shortcut_target_power_plus" }
+                    ShortcutField { accessibleLabel: qsTr("Target Power + / -"); part: 1; text: settings.shortcut_target_power_minus; settingName: "shortcut_target_power_minus" }
                 }
                 RowLayout {
                     Label { text: qsTr("Target Zone + / -"); Layout.fillWidth: true; wrapMode: window.labelWrap }
-                    ShortcutField { text: settings.shortcut_target_zone_plus; settingName: "shortcut_target_zone_plus" }
-                    ShortcutField { text: settings.shortcut_target_zone_minus; settingName: "shortcut_target_zone_minus" }
+                    ShortcutField { accessibleLabel: qsTr("Target Zone + / -"); part: 0; text: settings.shortcut_target_zone_plus; settingName: "shortcut_target_zone_plus" }
+                    ShortcutField { accessibleLabel: qsTr("Target Zone + / -"); part: 1; text: settings.shortcut_target_zone_minus; settingName: "shortcut_target_zone_minus" }
                 }
                 RowLayout {
                     Label { text: qsTr("Target Speed + / -"); Layout.fillWidth: true; wrapMode: window.labelWrap }
-                    ShortcutField { text: settings.shortcut_target_speed_plus; settingName: "shortcut_target_speed_plus" }
-                    ShortcutField { text: settings.shortcut_target_speed_minus; settingName: "shortcut_target_speed_minus" }
+                    ShortcutField { accessibleLabel: qsTr("Target Speed + / -"); part: 0; text: settings.shortcut_target_speed_plus; settingName: "shortcut_target_speed_plus" }
+                    ShortcutField { accessibleLabel: qsTr("Target Speed + / -"); part: 1; text: settings.shortcut_target_speed_minus; settingName: "shortcut_target_speed_minus" }
                 }
                 RowLayout {
                     Label { text: qsTr("Target Incline + / -"); Layout.fillWidth: true; wrapMode: window.labelWrap }
-                    ShortcutField { text: settings.shortcut_target_incline_plus; settingName: "shortcut_target_incline_plus" }
-                    ShortcutField { text: settings.shortcut_target_incline_minus; settingName: "shortcut_target_incline_minus" }
+                    ShortcutField { accessibleLabel: qsTr("Target Incline + / -"); part: 0; text: settings.shortcut_target_incline_plus; settingName: "shortcut_target_incline_plus" }
+                    ShortcutField { accessibleLabel: qsTr("Target Incline + / -"); part: 1; text: settings.shortcut_target_incline_minus; settingName: "shortcut_target_incline_minus" }
                 }
             }
         }
@@ -277,56 +295,56 @@ ScrollView {
                 anchors.fill: parent
                 RowLayout {
                     Label { text: qsTr("Peloton Resistance + / -"); Layout.fillWidth: true; wrapMode: window.labelWrap }
-                    ShortcutField { text: settings.shortcut_peloton_resistance_plus; settingName: "shortcut_peloton_resistance_plus" }
-                    ShortcutField { text: settings.shortcut_peloton_resistance_minus; settingName: "shortcut_peloton_resistance_minus" }
+                    ShortcutField { accessibleLabel: qsTr("Peloton Resistance + / -"); part: 0; text: settings.shortcut_peloton_resistance_plus; settingName: "shortcut_peloton_resistance_plus" }
+                    ShortcutField { accessibleLabel: qsTr("Peloton Resistance + / -"); part: 1; text: settings.shortcut_peloton_resistance_minus; settingName: "shortcut_peloton_resistance_minus" }
                 }
                 RowLayout {
                     Label { text: qsTr("Peloton Offset + / -"); Layout.fillWidth: true; wrapMode: window.labelWrap }
-                    ShortcutField { text: settings.shortcut_peloton_offset_plus; settingName: "shortcut_peloton_offset_plus" }
-                    ShortcutField { text: settings.shortcut_peloton_offset_minus; settingName: "shortcut_peloton_offset_minus" }
+                    ShortcutField { accessibleLabel: qsTr("Peloton Offset + / -"); part: 0; text: settings.shortcut_peloton_offset_plus; settingName: "shortcut_peloton_offset_plus" }
+                    ShortcutField { accessibleLabel: qsTr("Peloton Offset + / -"); part: 1; text: settings.shortcut_peloton_offset_minus; settingName: "shortcut_peloton_offset_minus" }
                 }
                 RowLayout {
                     Label { text: qsTr("Peloton Remaining + / -"); Layout.fillWidth: true; wrapMode: window.labelWrap }
-                    ShortcutField { text: settings.shortcut_peloton_remaining_plus; settingName: "shortcut_peloton_remaining_plus" }
-                    ShortcutField { text: settings.shortcut_peloton_remaining_minus; settingName: "shortcut_peloton_remaining_minus" }
+                    ShortcutField { accessibleLabel: qsTr("Peloton Remaining + / -"); part: 0; text: settings.shortcut_peloton_remaining_plus; settingName: "shortcut_peloton_remaining_plus" }
+                    ShortcutField { accessibleLabel: qsTr("Peloton Remaining + / -"); part: 1; text: settings.shortcut_peloton_remaining_minus; settingName: "shortcut_peloton_remaining_minus" }
                 }
                 RowLayout {
                     Label { text: qsTr("Time to Next + / -"); Layout.fillWidth: true; wrapMode: window.labelWrap }
-                    ShortcutField { text: settings.shortcut_remaining_time_plus; settingName: "shortcut_remaining_time_plus" }
-                    ShortcutField { text: settings.shortcut_remaining_time_minus; settingName: "shortcut_remaining_time_minus" }
+                    ShortcutField { accessibleLabel: qsTr("Time to Next + / -"); part: 0; text: settings.shortcut_remaining_time_plus; settingName: "shortcut_remaining_time_plus" }
+                    ShortcutField { accessibleLabel: qsTr("Time to Next + / -"); part: 1; text: settings.shortcut_remaining_time_minus; settingName: "shortcut_remaining_time_minus" }
                 }
                 RowLayout {
                     Label { text: qsTr("Fan Speed + / -"); Layout.fillWidth: true; wrapMode: window.labelWrap }
-                    ShortcutField { text: settings.shortcut_fan_plus; settingName: "shortcut_fan_plus" }
-                    ShortcutField { text: settings.shortcut_fan_minus; settingName: "shortcut_fan_minus" }
+                    ShortcutField { accessibleLabel: qsTr("Fan Speed + / -"); part: 0; text: settings.shortcut_fan_plus; settingName: "shortcut_fan_plus" }
+                    ShortcutField { accessibleLabel: qsTr("Fan Speed + / -"); part: 1; text: settings.shortcut_fan_minus; settingName: "shortcut_fan_minus" }
                 }
                 RowLayout {
                     Label { text: qsTr("PID Heart Rate + / -"); Layout.fillWidth: true; wrapMode: window.labelWrap }
-                    ShortcutField { text: settings.shortcut_pid_hr_plus; settingName: "shortcut_pid_hr_plus" }
-                    ShortcutField { text: settings.shortcut_pid_hr_minus; settingName: "shortcut_pid_hr_minus" }
+                    ShortcutField { accessibleLabel: qsTr("PID Heart Rate + / -"); part: 0; text: settings.shortcut_pid_hr_plus; settingName: "shortcut_pid_hr_plus" }
+                    ShortcutField { accessibleLabel: qsTr("PID Heart Rate + / -"); part: 1; text: settings.shortcut_pid_hr_minus; settingName: "shortcut_pid_hr_minus" }
                 }
                 RowLayout {
                     Label { text: qsTr("Ext. Inclination + / -"); Layout.fillWidth: true; wrapMode: window.labelWrap }
-                    ShortcutField { text: settings.shortcut_ext_incline_plus; settingName: "shortcut_ext_incline_plus" }
-                    ShortcutField { text: settings.shortcut_ext_incline_minus; settingName: "shortcut_ext_incline_minus" }
+                    ShortcutField { accessibleLabel: qsTr("Ext. Inclination + / -"); part: 0; text: settings.shortcut_ext_incline_plus; settingName: "shortcut_ext_incline_plus" }
+                    ShortcutField { accessibleLabel: qsTr("Ext. Inclination + / -"); part: 1; text: settings.shortcut_ext_incline_minus; settingName: "shortcut_ext_incline_minus" }
                 }
                 RowLayout {
                     Label { text: qsTr("ERG Mode Toggle"); Layout.fillWidth: true; wrapMode: window.labelWrap }
-                    ShortcutField { text: settings.shortcut_erg_mode; settingName: "shortcut_erg_mode" }
+                    ShortcutField { accessibleLabel: qsTr("ERG Mode Toggle"); text: settings.shortcut_erg_mode; settingName: "shortcut_erg_mode" }
                 }
                 RowLayout {
                     Label { text: qsTr("Power Avg Toggle"); Layout.fillWidth: true; wrapMode: window.labelWrap }
-                    ShortcutField { text: settings.shortcut_power_avg; settingName: "shortcut_power_avg" }
+                    ShortcutField { accessibleLabel: qsTr("Power Avg Toggle"); text: settings.shortcut_power_avg; settingName: "shortcut_power_avg" }
                 }
                 RowLayout {
                     Label { text: qsTr("Auto-Resistance Toggle"); Layout.fillWidth: true; wrapMode: window.labelWrap }
-                    ShortcutField { text: settings.shortcut_auto_resistance; settingName: "shortcut_auto_resistance" }
+                    ShortcutField { accessibleLabel: qsTr("Auto-Resistance Toggle"); text: settings.shortcut_auto_resistance; settingName: "shortcut_auto_resistance" }
                 }
                 RowLayout {
                     Label { text: qsTr("AVS Cruise / Climb / Sprint"); Layout.fillWidth: true; wrapMode: window.labelWrap }
-                    ShortcutField { text: settings.shortcut_avs_cruise; settingName: "shortcut_avs_cruise" }
-                    ShortcutField { text: settings.shortcut_avs_climb; settingName: "shortcut_avs_climb" }
-                    ShortcutField { text: settings.shortcut_avs_sprint; settingName: "shortcut_avs_sprint" }
+                    ShortcutField { accessibleLabel: qsTr("AVS Cruise / Climb / Sprint"); part: 0; text: settings.shortcut_avs_cruise; settingName: "shortcut_avs_cruise" }
+                    ShortcutField { accessibleLabel: qsTr("AVS Cruise / Climb / Sprint"); part: 1; text: settings.shortcut_avs_climb; settingName: "shortcut_avs_climb" }
+                    ShortcutField { accessibleLabel: qsTr("AVS Cruise / Climb / Sprint"); part: 2; text: settings.shortcut_avs_sprint; settingName: "shortcut_avs_sprint" }
                 }
             }
         }
@@ -341,11 +359,11 @@ ScrollView {
             Layout.fillWidth: true
             RowLayout {
                 anchors.fill: parent
-                PresetShortcutField { text: settings.shortcut_preset_resistance_1; settingName: "shortcut_preset_resistance_1" }
-                PresetShortcutField { text: settings.shortcut_preset_resistance_2; settingName: "shortcut_preset_resistance_2" }
-                PresetShortcutField { text: settings.shortcut_preset_resistance_3; settingName: "shortcut_preset_resistance_3" }
-                PresetShortcutField { text: settings.shortcut_preset_resistance_4; settingName: "shortcut_preset_resistance_4" }
-                PresetShortcutField { text: settings.shortcut_preset_resistance_5; settingName: "shortcut_preset_resistance_5" }
+                PresetShortcutField { accessibleLabel: presetBox.title + " 1"; text: settings.shortcut_preset_resistance_1; settingName: "shortcut_preset_resistance_1" }
+                PresetShortcutField { accessibleLabel: presetBox.title + " 2"; text: settings.shortcut_preset_resistance_2; settingName: "shortcut_preset_resistance_2" }
+                PresetShortcutField { accessibleLabel: presetBox.title + " 3"; text: settings.shortcut_preset_resistance_3; settingName: "shortcut_preset_resistance_3" }
+                PresetShortcutField { accessibleLabel: presetBox.title + " 4"; text: settings.shortcut_preset_resistance_4; settingName: "shortcut_preset_resistance_4" }
+                PresetShortcutField { accessibleLabel: presetBox.title + " 5"; text: settings.shortcut_preset_resistance_5; settingName: "shortcut_preset_resistance_5" }
             }
         }
 
@@ -361,16 +379,16 @@ ScrollView {
             GridLayout {
                 columns: 5
                 anchors.fill: parent
-                PresetShortcutField { text: settings.shortcut_preset_speed_1; settingName: "shortcut_preset_speed_1" }
-                PresetShortcutField { text: settings.shortcut_preset_speed_2; settingName: "shortcut_preset_speed_2" }
-                PresetShortcutField { text: settings.shortcut_preset_speed_3; settingName: "shortcut_preset_speed_3" }
-                PresetShortcutField { text: settings.shortcut_preset_speed_4; settingName: "shortcut_preset_speed_4" }
-                PresetShortcutField { text: settings.shortcut_preset_speed_5; settingName: "shortcut_preset_speed_5" }
-                PresetShortcutField { text: settings.shortcut_preset_speed_6; settingName: "shortcut_preset_speed_6" }
-                PresetShortcutField { text: settings.shortcut_preset_speed_7; settingName: "shortcut_preset_speed_7" }
-                PresetShortcutField { text: settings.shortcut_preset_speed_8; settingName: "shortcut_preset_speed_8" }
-                PresetShortcutField { text: settings.shortcut_preset_speed_9; settingName: "shortcut_preset_speed_9" }
-                PresetShortcutField { text: settings.shortcut_preset_speed_10; settingName: "shortcut_preset_speed_10" }
+                PresetShortcutField { accessibleLabel: presetSpeedBox.title + " 1"; text: settings.shortcut_preset_speed_1; settingName: "shortcut_preset_speed_1" }
+                PresetShortcutField { accessibleLabel: presetSpeedBox.title + " 2"; text: settings.shortcut_preset_speed_2; settingName: "shortcut_preset_speed_2" }
+                PresetShortcutField { accessibleLabel: presetSpeedBox.title + " 3"; text: settings.shortcut_preset_speed_3; settingName: "shortcut_preset_speed_3" }
+                PresetShortcutField { accessibleLabel: presetSpeedBox.title + " 4"; text: settings.shortcut_preset_speed_4; settingName: "shortcut_preset_speed_4" }
+                PresetShortcutField { accessibleLabel: presetSpeedBox.title + " 5"; text: settings.shortcut_preset_speed_5; settingName: "shortcut_preset_speed_5" }
+                PresetShortcutField { accessibleLabel: presetSpeedBox.title + " 6"; text: settings.shortcut_preset_speed_6; settingName: "shortcut_preset_speed_6" }
+                PresetShortcutField { accessibleLabel: presetSpeedBox.title + " 7"; text: settings.shortcut_preset_speed_7; settingName: "shortcut_preset_speed_7" }
+                PresetShortcutField { accessibleLabel: presetSpeedBox.title + " 8"; text: settings.shortcut_preset_speed_8; settingName: "shortcut_preset_speed_8" }
+                PresetShortcutField { accessibleLabel: presetSpeedBox.title + " 9"; text: settings.shortcut_preset_speed_9; settingName: "shortcut_preset_speed_9" }
+                PresetShortcutField { accessibleLabel: presetSpeedBox.title + " 10"; text: settings.shortcut_preset_speed_10; settingName: "shortcut_preset_speed_10" }
             }
         }
 
@@ -385,11 +403,11 @@ ScrollView {
             Layout.fillWidth: true
             RowLayout {
                 anchors.fill: parent
-                PresetShortcutField { text: settings.shortcut_preset_inclination_1; settingName: "shortcut_preset_inclination_1" }
-                PresetShortcutField { text: settings.shortcut_preset_inclination_2; settingName: "shortcut_preset_inclination_2" }
-                PresetShortcutField { text: settings.shortcut_preset_inclination_3; settingName: "shortcut_preset_inclination_3" }
-                PresetShortcutField { text: settings.shortcut_preset_inclination_4; settingName: "shortcut_preset_inclination_4" }
-                PresetShortcutField { text: settings.shortcut_preset_inclination_5; settingName: "shortcut_preset_inclination_5" }
+                PresetShortcutField { accessibleLabel: presetInclinationBox.title + " 1"; text: settings.shortcut_preset_inclination_1; settingName: "shortcut_preset_inclination_1" }
+                PresetShortcutField { accessibleLabel: presetInclinationBox.title + " 2"; text: settings.shortcut_preset_inclination_2; settingName: "shortcut_preset_inclination_2" }
+                PresetShortcutField { accessibleLabel: presetInclinationBox.title + " 3"; text: settings.shortcut_preset_inclination_3; settingName: "shortcut_preset_inclination_3" }
+                PresetShortcutField { accessibleLabel: presetInclinationBox.title + " 4"; text: settings.shortcut_preset_inclination_4; settingName: "shortcut_preset_inclination_4" }
+                PresetShortcutField { accessibleLabel: presetInclinationBox.title + " 5"; text: settings.shortcut_preset_inclination_5; settingName: "shortcut_preset_inclination_5" }
             }
         }
 
@@ -404,13 +422,13 @@ ScrollView {
             Layout.fillWidth: true
             RowLayout {
                 anchors.fill: parent
-                PresetShortcutField { text: settings.shortcut_preset_powerzone_1; settingName: "shortcut_preset_powerzone_1" }
-                PresetShortcutField { text: settings.shortcut_preset_powerzone_2; settingName: "shortcut_preset_powerzone_2" }
-                PresetShortcutField { text: settings.shortcut_preset_powerzone_3; settingName: "shortcut_preset_powerzone_3" }
-                PresetShortcutField { text: settings.shortcut_preset_powerzone_4; settingName: "shortcut_preset_powerzone_4" }
-                PresetShortcutField { text: settings.shortcut_preset_powerzone_5; settingName: "shortcut_preset_powerzone_5" }
-                PresetShortcutField { text: settings.shortcut_preset_powerzone_6; settingName: "shortcut_preset_powerzone_6" }
-                PresetShortcutField { text: settings.shortcut_preset_powerzone_7; settingName: "shortcut_preset_powerzone_7" }
+                PresetShortcutField { accessibleLabel: presetPowerZoneBox.title + " 1"; text: settings.shortcut_preset_powerzone_1; settingName: "shortcut_preset_powerzone_1" }
+                PresetShortcutField { accessibleLabel: presetPowerZoneBox.title + " 2"; text: settings.shortcut_preset_powerzone_2; settingName: "shortcut_preset_powerzone_2" }
+                PresetShortcutField { accessibleLabel: presetPowerZoneBox.title + " 3"; text: settings.shortcut_preset_powerzone_3; settingName: "shortcut_preset_powerzone_3" }
+                PresetShortcutField { accessibleLabel: presetPowerZoneBox.title + " 4"; text: settings.shortcut_preset_powerzone_4; settingName: "shortcut_preset_powerzone_4" }
+                PresetShortcutField { accessibleLabel: presetPowerZoneBox.title + " 5"; text: settings.shortcut_preset_powerzone_5; settingName: "shortcut_preset_powerzone_5" }
+                PresetShortcutField { accessibleLabel: presetPowerZoneBox.title + " 6"; text: settings.shortcut_preset_powerzone_6; settingName: "shortcut_preset_powerzone_6" }
+                PresetShortcutField { accessibleLabel: presetPowerZoneBox.title + " 7"; text: settings.shortcut_preset_powerzone_7; settingName: "shortcut_preset_powerzone_7" }
             }
         }
     }

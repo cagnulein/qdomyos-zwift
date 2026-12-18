@@ -302,6 +302,7 @@ ScrollView {
                             UiButton {
                                 visible: !window.ui.modern
                                 text: "-"
+                                Accessible.name: qsTr("Decrease the offset of gear %1").arg(gear)
                                 Layout.preferredWidth: window.fontPx(34)
                                 Layout.fillHeight: true
                                 onClicked: offsetCell.stepOffset(-0.5)
@@ -375,6 +376,7 @@ ScrollView {
                             UiButton {
                                 visible: !window.ui.modern
                                 text: "+"
+                                Accessible.name: qsTr("Increase the offset of gear %1").arg(gear)
                                 Layout.preferredWidth: window.fontPx(34)
                                 Layout.fillHeight: true
                                 onClicked: offsetCell.stepOffset(0.5)

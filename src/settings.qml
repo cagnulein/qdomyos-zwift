@@ -10508,6 +10508,8 @@ import AndroidStatusBar 1.0
                         Accessible.role: Accessible.Button
                         Accessible.name: qsTr("Connect to Peloton")
                         Accessible.description: qsTr("Opens the Peloton login page")
+                        // Qt 5.15 gives an ItemDelegate no press action: a screen reader's double tap did nothing
+                        Accessible.onPressAction: peloton_connect_clicked()
                         onClicked: {
                             peloton_connect_clicked()
                         }

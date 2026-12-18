@@ -1633,6 +1633,10 @@ Aktualizovat nastavení QZ?</translation>
         <translation>Filtr</translation>
     </message>
     <message>
+        <source>Parent folder</source>
+        <translation>Nadřazená složka</translation>
+    </message>
+    <message>
         <source>Power</source>
         <translation>Výkon</translation>
     </message>

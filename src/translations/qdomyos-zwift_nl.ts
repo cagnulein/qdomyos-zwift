@@ -1633,6 +1633,10 @@ Wil je de QZ-instellingen bijwerken?</translation>
         <translation>Filter</translation>
     </message>
     <message>
+        <source>Parent folder</source>
+        <translation>Bovenliggende map</translation>
+    </message>
+    <message>
         <source>Power</source>
         <translation>Vermogen</translation>
     </message>

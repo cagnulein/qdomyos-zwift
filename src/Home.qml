@@ -360,6 +360,8 @@ HomeForm {
 
             Slider {
                 id: rpeSlider
+                // as the label above: the value and its word ("5 - Hard")
+                Accessible.name: qsTr("Perceived Exertion (RPE): ") + value + " - " + rpeFeelPopup.rpeLabels[value]
                 width: parent.width
                 from: 0
                 to: 10
@@ -377,6 +379,7 @@ HomeForm {
 
             UiComboBox {
                 id: feelCombo
+                Accessible.name: qsTr("How did you feel?") + " " + displayText
                 width: parent.width
                 model: [qsTr("Very Bad"), qsTr("Bad"), qsTr("OK"), qsTr("Good"), qsTr("Very Good")]
                 currentIndex: 2

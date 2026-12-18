@@ -1633,6 +1633,10 @@ Do you want to update QZ settings?</source>
         <translation>Фильтр</translation>
     </message>
     <message>
+        <source>Parent folder</source>
+        <translation>Папка выше</translation>
+    </message>
+    <message>
         <source>Power</source>
         <translation>Мощность</translation>
     </message>

@@ -1586,6 +1586,10 @@ Do you want to update QZ settings?</source>
         <translation>篩選</translation>
     </message>
     <message>
+        <source>Parent folder</source>
+        <translation>上層資料夾</translation>
+    </message>
+    <message>
         <source>Power</source>
         <translation>功率</translation>
     </message>

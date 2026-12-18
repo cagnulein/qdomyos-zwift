@@ -1633,6 +1633,10 @@ Voulez-vous mettre à jour les paramètres de QZ ?</translation>
         <translation>Filtre</translation>
     </message>
     <message>
+        <source>Parent folder</source>
+        <translation>Dossier parent</translation>
+    </message>
+    <message>
         <source>Power</source>
         <translation>Puissance</translation>
     </message>

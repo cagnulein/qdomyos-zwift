@@ -1586,6 +1586,10 @@ Haluatko päivittää QZ:n asetukset?</translation>
         <translation>Suodatin</translation>
     </message>
     <message>
+        <source>Parent folder</source>
+        <translation>Yläkansio</translation>
+    </message>
+    <message>
         <source>Power</source>
         <translation>Teho</translation>
     </message>

@@ -1633,6 +1633,10 @@ Vuoi aggiornare le impostazioni di QZ?</translation>
         <translation>Filtro</translation>
     </message>
     <message>
+        <source>Parent folder</source>
+        <translation>Cartella superiore</translation>
+    </message>
+    <message>
         <source>Power</source>
         <translation>Potenza</translation>
     </message>
