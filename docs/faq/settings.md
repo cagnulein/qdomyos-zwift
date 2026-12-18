@@ -77,3 +77,19 @@ The reset applies to the modified settings shown by the current filter, not ever
 Open the menu using the button in the **top-left corner** of the Modern dashboard. The connected trainer information appears at the top of the left sidebar, rather than in the location used by the Classic interface.
 
 A support user who could not find the trainer information in the Modern interface confirmed finding it in the sidebar.
+
+## Can QZ black out its screen during a workout, for example on an OLED display?
+
+Yes, with the **Black screen** tile. Open **Settings > Tiles Options**, turn on **Black screen** and, if you like, change its order index (by default it is the last tile of the home page). During a workout, tap the tile: QZ covers its window with a black layer, stays in the foreground, keeps the screen on and keeps recording the workout. A tap or a drop of sweat on the layer does nothing.
+
+The layer goes away:
+
+- when you press and hold anywhere for about **1.5 seconds**;
+- with **Back** on Android or **Esc** on a keyboard;
+- when the workout is stopped by Stop, for example from the console, the web page or the keyboard Stop shortcut;
+- at the end of a training program, also when **Stop at the end** is off (the workout goes on);
+- when a training program step waits for **Lap** and shows its prompt.
+
+With TalkBack or VoiceOver the layer is a button named **Black screen**; double-tap it to remove it.
+
+QZ does not hide the status bar and the navigation bar, and on an LCD screen the backlight stays on: the layer only makes the picture black. QZ's Android floating window is a separate window and is not covered. This behavior is verified in the current QZ code and was tested on Android phones and the iOS simulator; a support confirmation is not yet available.
