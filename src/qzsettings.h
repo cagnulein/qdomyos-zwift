@@ -3566,6 +3566,8 @@ class QZSettings {
 
     static const QString ios_background_keepalive;
     static constexpr bool default_ios_background_keepalive = false;
+    static const QString ios_native_workout_session;
+    static constexpr bool default_ios_native_workout_session = false;
     static const QString renpho_bike_knob_gears;
     static constexpr bool default_renpho_bike_knob_gears = false;
 

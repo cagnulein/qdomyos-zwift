@@ -9625,6 +9625,14 @@ Padrão: A = -0.96, B = 1.33</translation>
         <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
         <translation>Utilize o modelo de ciclismo ACSM para estimar calorias a partir da potência e do peso corporal. Desative para utilizar a fórmula anterior. As calorias comunicadas pela bicicleta e as calculadas pela frequência cardíaca, quando ativadas, continuam a ter prioridade.</translation>
     </message>
+    <message>
+        <source>Native iOS Workout Session (Experimental)</source>
+        <translation>Sessão de treino nativa do iOS (experimental)</translation>
+    </message>
+    <message>
+        <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
+        <translation>Receba a frequência cardíaca de AirPods compatíveis ou de outras fontes do HealthKit, mesmo com o ecrã do iPhone desligado ou bloqueado. Requer iOS 26 ou posterior. Se solicitado, permita o acesso aos dados do treino com o dispositivo bloqueado. Desativado por predefinição. Reinicie o QZ após alterar esta definição.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
