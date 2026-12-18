@@ -28,10 +28,15 @@ deliver a duplicate connection request while the manager is busy, which was a
 fatal assertion in a Debug build on “My Mac (Designed for iPad)”. The matching
 release and Debug archives are versioned under `binary/`.
 
-## iPhone Duo simulator geometry
+## iPhone Duo geometry preview
 
 The ARM64 simulator SDK applies `qt-ios-simulator-duo-scene.patch` after
 the shared iOS patches listed in `series`, or after `qios-uiscene.patch`
 when that list is absent. `QZ_DUO_SCENE_PATCH=0` builds the simulator
 baseline with just the shared iOS patches. The Duo patch is outside the
-shared patch list and the device archives under `binary/`.
+shared patch list. The device preview and ordinary iPhone simulator smoke
+rebuild the release `libqios.a` from the same sources with
+`tools/build_qios_duo_preview.sh`, then install it into the Qt SDK before
+linking. The script checks the iPhoneOS ARM64 and iOS Simulator x86_64
+objects separately. The preview workflows opt in with
+`QZ_BUILD_DUO_QPA_PREVIEW=1`.

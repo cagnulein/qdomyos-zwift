@@ -1493,6 +1493,8 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 120
     continue-on-error: true
+    env:
+      QZ_BUILD_DUO_QPA_PREVIEW: ${{ github.head_ref == 'ci/iphone-duo-posture-orientation' && '1' || '0' }}
 
     steps:
       - uses: actions/checkout@v4
@@ -1507,6 +1509,8 @@ jobs:
           xcodebuild -version
 
       - name: Xcode Cloud scripts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           # what Xcode Cloud gives them: the repository path, also as /Volumes/workspace/repository
           export CI_PRIMARY_REPOSITORY_PATH="$GITHUB_WORKSPACE"
@@ -1519,6 +1523,13 @@ jobs:
       - name: Build for the simulator
         run: |
           bash .github/scripts/build_ios_simulator.sh ios-test/xcodebuild.log
+          if [[ "$QZ_BUILD_DUO_QPA_PREVIEW" == 1 ]]; then
+            xcrun strings dd/Build/Products/Release-iphonesimulator/qdomyoszwift.app/qdomyoszwift > ios-test/linked-qpa-strings.txt
+            grep -Fq 'QZ Duo QPA screen:' ios-test/linked-qpa-strings.txt
+            grep -Fq 'QZ Duo QPA window:' ios-test/linked-qpa-strings.txt
+            rm ios-test/linked-qpa-strings.txt
+            echo "Verified Duo QPA in the linked iPhone simulator app"
+          fi
 
       - name: Start test on the simulator
         run: |

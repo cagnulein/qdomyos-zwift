@@ -158,6 +158,7 @@ jobs:
 
       - name: Run the Xcode Cloud setup scripts
         env:
+          QZ_BUILD_DUO_QPA_PREVIEW: ${{ github.head_ref == 'ci/iphone-duo-posture-orientation' && '1' || '0' }}
           GITHUB_TOKEN: ${{ github.token }}
           CI_PRIMARY_REPOSITORY_PATH: ${{ github.workspace }}
           STRAVA_SECRET_KEY: ${{ secrets.strava_secret_key }}

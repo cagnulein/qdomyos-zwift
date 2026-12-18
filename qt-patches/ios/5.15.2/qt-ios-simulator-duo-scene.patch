@@ -1,4 +1,4 @@
-# Simulator-only experimental Duo geometry. Apply after qios-uiscene.patch; never add to device series.
+# Experimental Duo geometry. Apply after the shared iOS QPA patches.
 diff --git a/src/plugins/platforms/ios/qiosscreen.mm b/src/plugins/platforms/ios/qiosscreen.mm
 --- a/src/plugins/platforms/ios/qiosscreen.mm
 +++ b/src/plugins/platforms/ios/qiosscreen.mm
