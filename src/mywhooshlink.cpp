@@ -50,7 +50,6 @@ MyWhooshLink::MyWhooshLink(bluetooth *manager, QObject *parent)
     , leftPaddlePressed(false)
     , rightPaddlePressed(false)
     , gearSyncTimer(nullptr)
-    , estimatedRemoteGear(-1)
     , mdnsServer(nullptr)
     , mdnsHostname(nullptr)
     , mdnsProvider(nullptr) {
@@ -182,7 +181,12 @@ void MyWhooshLink::start() {
 }
 
 void MyWhooshLink::stop() {
+    if (gearSyncTimer) {
+        gearSyncTimer->stop();
+    }
+    gearSyncByPeer.clear();
     for (QTcpSocket *client : clients) {
+        disconnect(client, nullptr, this, nullptr);
         client->disconnectFromHost();
         client->deleteLater();
     }
@@ -254,11 +258,13 @@ void MyWhooshLink::onNewConnection() {
         connect(client, &QTcpSocket::disconnected, this, &MyWhooshLink::onClientDisconnected);
         connect(client, &QTcpSocket::readyRead, this, &MyWhooshLink::onReadyRead);
 
-        qDebug() << "MyWhooshLink(OpenBikeControl): TCP client connected from" << client->peerAddress().toString();
-        pendingGearActions.clear();
-        estimatedRemoteGear = -1;
-        if (gearSyncTimer) {
-            gearSyncTimer->stop();
+        const QHostAddress peer = client->peerAddress();
+        qDebug() << "MyWhooshLink(OpenBikeControl): TCP client connected from" << peer.toString()
+                 << "port" << client->peerPort();
+        // Multiple sockets from MyWhoosh can coexist during discovery/reconnection.
+        // Keep the existing logical peer's gear state and use only its first connected socket.
+        if (!gearSyncByPeer.contains(peer)) {
+            gearSyncByPeer.insert(peer, GearSyncState{});
         }
 
         // Send initial device status (battery unknown, connected/ready).
@@ -274,17 +280,26 @@ void MyWhooshLink::onNewConnection() {
 void MyWhooshLink::onClientDisconnected() {
     QTcpSocket *client = qobject_cast<QTcpSocket *>(sender());
     if (client) {
-        qDebug() << "MyWhooshLink(OpenBikeControl): TCP client disconnected" << client->peerAddress().toString();
+        const QHostAddress peer = client->peerAddress();
+        qDebug() << "MyWhooshLink(OpenBikeControl): TCP client disconnected" << peer.toString()
+                 << "port" << client->peerPort();
         clients.removeAll(client);
         client->deleteLater();
+        bool peerStillConnected = false;
+        for (QTcpSocket *remaining : clients) {
+            if (remaining->peerAddress() == peer &&
+                remaining->state() == QAbstractSocket::ConnectedState) {
+                peerStillConnected = true;
+                break;
+            }
+        }
+        if (!peerStillConnected) {
+            gearSyncByPeer.remove(peer);
+        }
     }
 
-    if (clients.isEmpty()) {
-        pendingGearActions.clear();
-        estimatedRemoteGear = -1;
-        if (gearSyncTimer) {
-            gearSyncTimer->stop();
-        }
+    if (clients.isEmpty() && gearSyncTimer) {
+        gearSyncTimer->stop();
     }
 }
 
@@ -393,9 +408,22 @@ quint8 MyWhooshLink::actionToButtonState(Action action, bool keyDown) const {
     return keyDown ? 0x01 : 0x00;
 }
 
-void MyWhooshLink::sendButtonStateMessage(const QList<QPair<quint8, quint8>> &actions) {
+QList<QTcpSocket *> MyWhooshLink::primaryClients() const {
+    QList<QTcpSocket *> primary;
+    QList<QHostAddress> peers;
+    for (QTcpSocket *client : clients) {
+        if (client->state() == QAbstractSocket::ConnectedState &&
+            !peers.contains(client->peerAddress())) {
+            primary.append(client);
+            peers.append(client->peerAddress());
+        }
+    }
+    return primary;
+}
+
+bool MyWhooshLink::sendButtonStateMessage(const QList<QPair<quint8, quint8>> &actions, QTcpSocket *target) {
     if (actions.isEmpty() || !isRunning()) {
-        return;
+        return false;
     }
 
     QByteArray message;
@@ -405,34 +433,38 @@ void MyWhooshLink::sendButtonStateMessage(const QList<QPair<quint8, quint8>> &ac
         message.append(static_cast<char>(action.second));
     }
 
-    for (QTcpSocket *client : clients) {
-        if (client->state() == QAbstractSocket::ConnectedState) {
-            client->write(message);
+    const QList<QTcpSocket *> recipients = target ? QList<QTcpSocket *>{target} : primaryClients();
+    int sent = 0;
+    for (QTcpSocket *client : recipients) {
+        if (client->state() == QAbstractSocket::ConnectedState &&
+            client->write(message) == message.size()) {
             client->flush();
+            ++sent;
         }
     }
 
     qDebug() << "MyWhooshLink(OpenBikeControl): sent button-state" << message.toHex(' ')
-             << "to" << clients.size() << "tcp clients";
+             << "to" << sent << "tcp clients";
+    return sent > 0;
 }
 
-void MyWhooshLink::sendAction(Action action, bool keyDown) {
+bool MyWhooshLink::sendAction(Action action, bool keyDown, QTcpSocket *target) {
     if (action == Disabled) {
-        return;
+        return false;
     }
 
     const quint8 buttonId = actionToButtonId(action);
     if (buttonId == 0x00) {
         qDebug() << "MyWhooshLink(OpenBikeControl): unsupported action" << action;
-        return;
+        return false;
     }
 
-    sendButtonStateMessage({qMakePair(buttonId, actionToButtonState(action, keyDown))});
+    bool sent = sendButtonStateMessage({qMakePair(buttonId, actionToButtonState(action, keyDown))}, target);
 
     // OpenBikeControl gear actions are edge-triggered in apps like MyWhoosh,
     // so emit an explicit release after each press.
     if (keyDown && (action == GearUp || action == GearDown)) {
-        sendButtonStateMessage({qMakePair(buttonId, static_cast<quint8>(0x00))});
+        sent = sendButtonStateMessage({qMakePair(buttonId, static_cast<quint8>(0x00))}, target) && sent;
     }
 
     if (keyDown) {
@@ -442,6 +474,7 @@ void MyWhooshLink::sendAction(Action action, bool keyDown) {
             cycleEmote();
         }
     }
+    return sent;
 }
 
 void MyWhooshLink::sendSteering(Action direction, bool keyDown) {
@@ -484,45 +517,63 @@ void MyWhooshLink::syncGearValue(int targetGear) {
     }
 
     const int sanitizedTarget = qBound(1, targetGear, 255);
-    pendingGearActions.clear();
-
-    if (estimatedRemoteGear < 1) {
-        static const int hardResetSteps = 24;
-        for (int i = 0; i < hardResetSteps; ++i) {
-            pendingGearActions.append(GearDown);
-        }
-        for (int i = 1; i < sanitizedTarget; ++i) {
-            pendingGearActions.append(GearUp);
-        }
-    } else {
-        const int delta = sanitizedTarget - estimatedRemoteGear;
-        for (int i = 0; i < qAbs(delta); ++i) {
-            pendingGearActions.append(delta > 0 ? GearUp : GearDown);
-        }
+    for (QTcpSocket *client : primaryClients()) {
+        gearSyncByPeer[client->peerAddress()].targetGear = sanitizedTarget;
     }
 
-    estimatedRemoteGear = sanitizedTarget;
-
-    if (!pendingGearActions.isEmpty()) {
-        processQueuedGearAction();
+    // Do not discard an unfinished reset or treat the requested target as sent.
+    // Keep the 35 ms pacing even if the rider changes target while a sync is running.
+    if (!gearSyncTimer->isActive()) {
         gearSyncTimer->start();
+        processQueuedGearAction();
     }
-
-    qDebug() << "MyWhooshLink(OpenBikeControl): synced absolute gear to" << sanitizedTarget;
+    qDebug() << "MyWhooshLink(OpenBikeControl): requested gear target" << sanitizedTarget;
 }
 
 void MyWhooshLink::processQueuedGearAction() {
-    if (pendingGearActions.isEmpty()) {
-        if (gearSyncTimer) {
-            gearSyncTimer->stop();
+    bool pending = false;
+    for (QTcpSocket *client : primaryClients()) {
+        const QHostAddress peer = client->peerAddress();
+        auto it = gearSyncByPeer.find(peer);
+        if (it == gearSyncByPeer.end() || it->targetGear < 1) {
+            continue;
         }
-        return;
+
+        Action action;
+        if (it->resetStepsRemaining > 0) {
+            action = GearDown;
+        } else if (it->estimatedRemoteGear != it->targetGear) {
+            action = it->estimatedRemoteGear < it->targetGear ? GearUp : GearDown;
+        } else {
+            continue;
+        }
+
+        if (!sendAction(action, true, client)) {
+            // A partial/failed socket write makes the estimate unreliable.
+            // Wait for the next rider request rather than repeatedly sending resets.
+            it = gearSyncByPeer.find(peer);
+            if (it != gearSyncByPeer.end()) {
+                *it = GearSyncState{};
+            }
+            continue;
+        }
+
+        // TCP acceptance is an estimate, not an acknowledgement from MyWhoosh.
+        // Reacquire the iterator in case the socket changed during the write.
+        it = gearSyncByPeer.find(peer);
+        if (it == gearSyncByPeer.end()) {
+            continue;
+        }
+        if (it->resetStepsRemaining > 0) {
+            if (--it->resetStepsRemaining == 0) {
+                it->estimatedRemoteGear = 1;
+            }
+        } else {
+            it->estimatedRemoteGear += action == GearUp ? 1 : -1;
+        }
+        pending |= it->resetStepsRemaining > 0 || it->estimatedRemoteGear != it->targetGear;
     }
-
-    const Action action = pendingGearActions.takeFirst();
-    sendAction(action, true);
-
-    if (pendingGearActions.isEmpty() && gearSyncTimer) {
+    if (!pending) {
         gearSyncTimer->stop();
     }
 }
