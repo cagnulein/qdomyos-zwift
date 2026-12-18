@@ -292,6 +292,7 @@ const QString QZSettings::nordictrack_treadmill_commercial_le = QStringLiteral("
 const QString QZSettings::proform_treadmill_carbon_tls = QStringLiteral("proform_treadmill_carbon_tls");
 const QString QZSettings::proform_treadmill_995i = QStringLiteral("proform_treadmill_995i");
 const QString QZSettings::nordictrack_series_7 = QStringLiteral("nordictrack_series_7");
+const QString QZSettings::nordictrack_tseries8_treadmill = QStringLiteral("nordictrack_tseries8_treadmill");
 const QString QZSettings::nordictrack_se7i = QStringLiteral("nordictrack_se7i");
 const QString QZSettings::proform_treadmill_sport_3_0 = QStringLiteral("proform_treadmill_sport_3_0");
 const QString QZSettings::toorx_3_0 = QStringLiteral("toorx_3_0");
@@ -1443,6 +1444,7 @@ const QString QZSettings::resistance_compatibility = QStringLiteral("resistance_
 
 const QString QZSettings::strava_synthetic_gps_track = QStringLiteral("strava_synthetic_gps_track");
 const QString QZSettings::treadmill_calories_model = QStringLiteral("treadmill_calories_model");
+const QString QZSettings::bike_calories_model = QStringLiteral("bike_calories_model");
 
 const QString QZSettings::ui_modern_new_install_checked = QStringLiteral("ui_modern_new_install_checked");
 const QString QZSettings::ui_modern_offer_pending = QStringLiteral("ui_modern_offer_pending");
@@ -2606,6 +2608,7 @@ QVariant allSettings[][2] = {
     {QZSettings::wahoo_without_wheel_diameter, QZSettings::default_wahoo_without_wheel_diameter},
     {QZSettings::nordictrack_vr21, QZSettings::default_nordictrack_vr21},
     {QZSettings::chart_smooth_lines, QZSettings::default_chart_smooth_lines},
+    {QZSettings::bike_calories_model, QZSettings::default_bike_calories_model},
     {QZSettings::history_chart_heart_distribution_order, QZSettings::default_history_chart_heart_distribution_order},
     {QZSettings::history_chart_power_curve_order, QZSettings::default_history_chart_power_curve_order},
     {QZSettings::history_chart_pace_order, QZSettings::default_history_chart_pace_order},
@@ -2620,6 +2623,7 @@ QVariant allSettings[][2] = {
     {QZSettings::android_live_update_chip_metric_treadmill,
      QZSettings::default_android_live_update_chip_metric_treadmill},
     {QZSettings::console_type_hint_dismissed, QZSettings::default_console_type_hint_dismissed},
+    {QZSettings::nordictrack_tseries8_treadmill, QZSettings::default_nordictrack_tseries8_treadmill},
 };
 
 // Keep the count in sync with the actual array entries when new settings are added.

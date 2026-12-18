@@ -804,6 +804,8 @@ class QZSettings {
     static constexpr bool default_proform_treadmill_995i = false;
     static const QString nordictrack_series_7;
     static constexpr bool default_nordictrack_series_7 = false;
+    static const QString nordictrack_tseries8_treadmill;
+    static constexpr bool default_nordictrack_tseries8_treadmill = false;
     static const QString nordictrack_se7i;
     static constexpr bool default_nordictrack_se7i = false;
     static const QString proform_treadmill_sport_3_0;
@@ -3687,6 +3689,9 @@ class QZSettings {
     // zones and the FIT file stay on the raw values
     static const QString chart_smooth_lines;
     static constexpr int default_chart_smooth_lines = 0;
+
+    static const QString bike_calories_model;
+    static constexpr bool default_bike_calories_model = false;
 
     // Position of the charts added after the first seven in the workout history (see history_chart_power_order)
     static const QString history_chart_heart_distribution_order;

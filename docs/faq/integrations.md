@@ -214,6 +214,12 @@ The exact reason for the discovery failure is unconfirmed; successful Bonjour di
 
 **iPad receiving ROUVY:** A ProForm owner also confirmed successful pairing with QZ on an iPhone using **Rouvy Options > Rouvy Compatibility**, **Enable Virtual Device** and **Wahoo direct connect** enabled, with **Virtual Device Bluetooth** and **MyWhoosh Compatibility** disabled. Keep the existing working physical-bike connection unchanged. Temporarily turn Bluetooth off on the receiving iPad (not the iPhone), leave Wi-Fi enabled, restart ROUVY and pair the ELITE AVANTI Wi-Fi device as both Smart Trainer and Power. There is no separate Virtual Device Elite switch; ELITE AVANTI is the advertised compatibility name. Re-enable iPad Bluetooth after testing; continued operation with it restored was not independently confirmed. If the workaround fails, see [DIRCON/Wi-Fi diagnostic intake](../support-diagnostics/virtual-device-settings.md). You can re-enable Mac Bluetooth after the ride; discovery with Bluetooth restored was not tested in this case.
 
+### QZ receives trainer data, but ROUVY cannot connect after a settings change
+
+Before changing the working physical trainer or controller configuration, search QZ Settings for **Enable Virtual Device** and make sure it is on. **ROUVY Compatibility** alone does not enable the virtual device. For the Bluetooth bridge, also keep **Virtual Device Bluetooth** on; for a Wi-Fi bridge, use the DIRCON setup above instead. Fully restart QZ, confirm live power/cadence, then reopen ROUVY and pair QZ's virtual trainer as Smart Trainer and Power.
+
+A Wahoo KICKR rider with working Zwift controllers confirmed that re-enabling the previously disabled **Enable Virtual Device** restored the ROUVY connection. No trainer-driver or controller change was needed for this connection fix.
+
 ## ROUVY sees QZ's Wahoo KICKR virtual trainer but never finishes connecting. What should I check?
 
 If ROUVY on a computer detects **Wahoo KICKR 0000** from QZ but remains on the connecting spinner, check whether a **VPN is enabled on the phone running QZ**. Temporarily disable the VPN and retry the connection, keeping QZ and ROUVY on the same local network. A VPN can interfere with local-network discovery or communication even when the virtual trainer is listed.
@@ -496,3 +502,9 @@ Yes. QZ on Android can relay treadmill speed and distance to a COROS PACE 4 as a
 **Reconnection limitation:** Android can advertise a different private Bluetooth address after QZ is restarted. In the confirmed setup, the saved foot pod would no longer connect after restarting QZ. Remove the obsolete virtual foot pod and add the newly advertised one. QZ cannot force a fixed advertising address through the normal Android app APIs. The PACE 4 does not support ANT+, so ANT+ broadcasting is not an alternative for this model.
 
 The confirmation covers live speed and recorded distance, not external heart-rate forwarding or automatic reconnection. No special diagnostic APK was required for the speed/distance setup.
+
+## QZ Garmin Companion shows cadence but no power from my gym bike. How should I pair the sensors on the watch?
+
+On a compatible Garmin watch, open **Settings > Sensors & Accessories** and verify that both the bike's power and cadence sensors are connected while pedaling. In a gym with identical bikes, make sure the sensors belong to the bike you are using. Then open and start **QZ Companion** on the watch itself. There is no need to start a separate Spin activity or pair the sensors a second time inside Companion.
+
+A Technogym gym-bike user with a Fenix 7S confirmed that both power and cadence appeared on the watch's QZ Companion screen after this sequence. This confirms the watch-side sensor input only. For the separate watch-to-QZ workflow, enable **Garmin Companion** and **Ant+ Bike Over Garmin Watch** in QZ on the phone and restart it. Verify the phone's live metrics before pairing another training app. The phone relay and Zwift connection were not yet confirmed in that case; resistance on a manually controlled gym bike remains manual.

@@ -235,7 +235,9 @@ This setting prevents the HR PID incline-compensation path from recalculating sp
 
 **Confirmed result:** In a fixed-speed training program, QZ previously requested 9.0 km/h after the workout requested 4.5 km/h when incline changed, despite the Treadmill Auto-adjust speed by power option already being off. With **PID Ignore Inclination** enabled, the treadmill held **3.0 km/h** through incline steps from **0% to 12% and back**. This is a verified workaround, not a complete code fix: see [issue #5520](https://github.com/cagnulein/qdomyos-zwift/issues/5520) for protecting explicit workout targets from accidental PID overrides.
 
-If you intentionally want speed to change to preserve running power during a climb, leave the PID inclination compensation active only when that behavior is desired, and verify it cautiously.
+**Also check power-following mode:** For a workout with explicit speed and incline targets, disable **Settings > Treadmill Options > Treadmill Auto-adjust speed by power** and enable **Training Program Options > PID Ignore Inclination**, then restart QZ. A Body Power FT80 owner reported unexpected speed reductions and incorrect recovery speeds during programmed intervals. After changing the settings, the rider confirmed that both speed and incline followed the program; the new log showed stable interval speeds and correct recovery targets. The support thread does not isolate the effect of every setting. Start with a short, low-speed test and keep the physical emergency stop accessible.
+
+If you intentionally want speed to change to preserve running power during a climb, leave power-following or PID inclination compensation active only when that behavior is desired, and verify it cautiously.
 
 
 ## My Reebok FR30Z shows speed in QZ but QZ cannot change the treadmill speed. Can I force FTMS?

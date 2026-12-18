@@ -66,7 +66,7 @@ In **QZ Settings > Tiles Options**, enable **Remaining Time/Row** (displayed as 
 
 To skip the rest of the warm-up or current interval during an active time-based training program, press **+** on the Time to Next tile. Press **−** to return to the previous row where available. QZ's current handlers advance by the remaining row time or call the previous-row function, respectively. Be prepared for the next programmed speed, incline or resistance before pressing these buttons; on a treadmill, use the physical safety stop if necessary. This is code-verified functionality; the ZIPRO user's interval-skipping test had not yet been confirmed.
 
-These tiles are implemented in QZ's current tile settings and training-program display code. The support user had not yet confirmed trying them.
+**Next Rows is not limited to Peloton workouts.** A treadmill user confirmed that the interval preview works with QZ's structured training program, including the Garmin workout workflow. The interval-skipping action above was not part of that confirmation.
 
 ## How often does a heart-rate-controlled XML workout adjust treadmill speed?
 
@@ -112,7 +112,9 @@ A ProForm Sport 7.0 support log showed the incline dropping from 1% to 0% at the
 
 By default, QZ **does not send an automatic Stop command** when the training program reaches its end. The program can finish its intervals without displaying an obvious completion message or stopping the treadmill motor. **Use the treadmill's physical controls when needed and press Stop in QZ** to finish and save the workout.
 
-QZ's training-program code has a `trainprogram_stop_at_end` option, but its default is **false**; only when that option is enabled does the program-end path emit a device Stop request. Do not assume a particular treadmill accepts remote Stop commands. This is code-verified behavior, not a claim that automatic stopping was tested on every treadmill.
+To request a physical stop automatically, open **Settings > Training Program Options** and enable the option to **stop the treadmill at the end** of the program (search Settings for `stop` if needed). No extra XML attribute is required. A final XML row with `speed="0.0"` is not equivalent to sending the treadmill's Stop command.
+
+QZ's `trainprogram_stop_at_end` setting defaults to false; when enabled, the program-end path emits a device Stop request. Test with a very short low-speed program and keep the physical Stop control and safety key accessible. Do not assume every treadmill accepts remote Stop commands; this is code-verified behavior, not a confirmed automatic-stop test on the Domyos Challenge Run.
 
 ## My QZ XML resistance workout loads but stays on the first interval. How can I make it run?
 
