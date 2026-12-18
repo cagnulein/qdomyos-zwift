@@ -5048,8 +5048,8 @@ Nein: QZ behandelt es weiter als Laufband und fragt nicht erneut (ein Rudergerä
         <translation>FIT-Datei teilen</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Kacheln entsperren</translation>
+        <source>Edit tiles</source>
+        <translation>Kacheln bearbeiten</translation>
     </message>
     <message>
         <source>Lock tiles</source>
@@ -5062,6 +5062,10 @@ Nein: QZ behandelt es weiter als Laufband und fragt nicht erneut (ein Rudergerä
     <message>
         <source>Enable auto resistance</source>
         <translation>Auto-Widerstand aktivieren</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>Weitere Optionen</translation>
     </message>
     <message>
         <source>Profile: </source>

@@ -5044,8 +5044,8 @@ No: QZ lo mantiene come tapis roulant e non lo chiederà più (il vogatore si pu
         <translation>Condividi file FIT</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Sblocca piastrelle</translation>
+        <source>Edit tiles</source>
+        <translation>Modifica piastrelle</translation>
     </message>
     <message>
         <source>Lock tiles</source>
@@ -5058,6 +5058,10 @@ No: QZ lo mantiene come tapis roulant e non lo chiederà più (il vogatore si pu
     <message>
         <source>Enable auto resistance</source>
         <translation>Attiva resistenza automatica</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>Altre opzioni</translation>
     </message>
     <message>
         <source>Profile: </source>

@@ -5040,8 +5040,8 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be se
         <translation>Поділитися файлом FIT</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Відкріпити плитки</translation>
+        <source>Edit tiles</source>
+        <translation>Змінити плитки</translation>
     </message>
     <message>
         <source>Lock tiles</source>
@@ -5054,6 +5054,10 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be se
     <message>
         <source>Enable auto resistance</source>
         <translation>Увімкнути автоопір</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>Інші параметри</translation>
     </message>
     <message>
         <source>Profile: </source>

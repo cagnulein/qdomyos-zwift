@@ -5126,8 +5126,8 @@ Dacă alegi Nu, QZ activează Fără protocolul diametrului roții (Setări &gt;
         <translation type="vanished">Blochează panourile</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Deblochează panourile</translation>
+        <source>Edit tiles</source>
+        <translation>Editează panourile</translation>
     </message>
     <message>
         <source>Disable auto resistance</source>
@@ -5136,6 +5136,10 @@ Dacă alegi Nu, QZ activează Fără protocolul diametrului roții (Setări &gt;
     <message>
         <source>Enable auto resistance</source>
         <translation>Activează rezistența automată</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>Mai multe opțiuni</translation>
     </message>
     <message>
         <source>Disconnect from Strava</source>

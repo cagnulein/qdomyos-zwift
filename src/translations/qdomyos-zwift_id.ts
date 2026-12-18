@@ -5126,8 +5126,8 @@ Jika memilih Tidak, QZ mengaktifkan Without Wheel Diameter Protocol (Pengaturan 
         <translation type="vanished">Kunci ubin</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Buka kunci ubin</translation>
+        <source>Edit tiles</source>
+        <translation>Edit ubin</translation>
     </message>
     <message>
         <source>Disable auto resistance</source>
@@ -5136,6 +5136,10 @@ Jika memilih Tidak, QZ mengaktifkan Without Wheel Diameter Protocol (Pengaturan 
     <message>
         <source>Enable auto resistance</source>
         <translation>Aktifkan resistansi otomatis</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>Opsi lainnya</translation>
     </message>
     <message>
         <source>Disconnect from Strava</source>

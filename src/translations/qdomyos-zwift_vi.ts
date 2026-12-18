@@ -5126,8 +5126,8 @@ Nếu chọn Không, QZ sẽ bật Không dùng giao thức đường kính bán
         <translation type="vanished">Khóa các ô</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Mở khóa các ô</translation>
+        <source>Edit tiles</source>
+        <translation>Chỉnh sửa các ô</translation>
     </message>
     <message>
         <source>Disable auto resistance</source>
@@ -5136,6 +5136,10 @@ Nếu chọn Không, QZ sẽ bật Không dùng giao thức đường kính bán
     <message>
         <source>Enable auto resistance</source>
         <translation>Bật lực cản tự động</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>Tùy chọn khác</translation>
     </message>
     <message>
         <source>Disconnect from Strava</source>

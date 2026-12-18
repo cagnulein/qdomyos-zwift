@@ -4938,8 +4938,8 @@ Hayır: QZ cihazı koşu bandı olarak tutar ve bir daha sormaz (kürek makinesi
         <translation>FIT dosyasını paylaş</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Kutucukların kilidini aç</translation>
+        <source>Edit tiles</source>
+        <translation>Kutucukları düzenle</translation>
     </message>
     <message>
         <source>Lock tiles</source>
@@ -4952,6 +4952,10 @@ Hayır: QZ cihazı koşu bandı olarak tutar ve bir daha sormaz (kürek makinesi
     <message>
         <source>Enable auto resistance</source>
         <translation>Otomatik direnci aç</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>Diğer seçenekler</translation>
     </message>
     <message>
         <source>Profile: </source>

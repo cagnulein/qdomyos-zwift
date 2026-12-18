@@ -5126,8 +5126,8 @@ Jos valitset Ei, QZ ottaa käyttöön asetuksen ”Ilman pyörän halkaisijaa k�
         <translation type="vanished">Lukitse ruudut</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Avaa ruutujen lukitus</translation>
+        <source>Edit tiles</source>
+        <translation>Muokkaa ruutuja</translation>
     </message>
     <message>
         <source>Disable auto resistance</source>
@@ -5136,6 +5136,10 @@ Jos valitset Ei, QZ ottaa käyttöön asetuksen ”Ilman pyörän halkaisijaa k�
     <message>
         <source>Enable auto resistance</source>
         <translation>Ota automaattinen vastus käyttöön</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>Lisää vaihtoehtoja</translation>
     </message>
     <message>
         <source>Disconnect from Strava</source>

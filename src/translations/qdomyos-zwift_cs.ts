@@ -4938,8 +4938,8 @@ Ne: QZ ho ponechá jako běžecký pás a už se nezeptá (veslovací trenažér
         <translation>Sdílet soubor FIT</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Odemknout dlaždice</translation>
+        <source>Edit tiles</source>
+        <translation>Upravit dlaždice</translation>
     </message>
     <message>
         <source>Lock tiles</source>
@@ -4952,6 +4952,10 @@ Ne: QZ ho ponechá jako běžecký pás a už se nezeptá (veslovací trenažér
     <message>
         <source>Enable auto resistance</source>
         <translation>Zapnout automatický odpor</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>Další možnosti</translation>
     </message>
     <message>
         <source>Profile: </source>

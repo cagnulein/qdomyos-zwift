@@ -5126,8 +5126,8 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation type="vanished">Κλείδωμα πλακιδίων</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Ξεκλείδωμα πλακιδίων</translation>
+        <source>Edit tiles</source>
+        <translation>Επεξεργασία πλακιδίων</translation>
     </message>
     <message>
         <source>Disable auto resistance</source>
@@ -5136,6 +5136,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Enable auto resistance</source>
         <translation>Ενεργοποίηση αυτόματης αντίστασης</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>Περισσότερες επιλογές</translation>
     </message>
     <message>
         <source>Disconnect from Strava</source>

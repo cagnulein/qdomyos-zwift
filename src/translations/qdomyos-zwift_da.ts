@@ -4922,8 +4922,8 @@ Nej: QZ beholder den som løbebånd og spørger ikke igen (en romaskine kan stad
         <translation>Del FIT-fil</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Lås felterne op</translation>
+        <source>Edit tiles</source>
+        <translation>Rediger felterne</translation>
     </message>
     <message>
         <source>Lock tiles</source>
@@ -4936,6 +4936,10 @@ Nej: QZ beholder den som løbebånd og spørger ikke igen (en romaskine kan stad
     <message>
         <source>Enable auto resistance</source>
         <translation>Aktivér automatisk modstand</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>Flere muligheder</translation>
     </message>
     <message>
         <source>Profile: </source>

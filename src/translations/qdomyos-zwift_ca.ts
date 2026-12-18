@@ -5126,8 +5126,8 @@ Si tries No, QZ activa Protocol sense diàmetre de roda (Configuració &gt; Opci
         <translation type="vanished">Bloca les rajoles</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Desbloca les rajoles</translation>
+        <source>Edit tiles</source>
+        <translation>Edita les rajoles</translation>
     </message>
     <message>
         <source>Disable auto resistance</source>
@@ -5136,6 +5136,10 @@ Si tries No, QZ activa Protocol sense diàmetre de roda (Configuració &gt; Opci
     <message>
         <source>Enable auto resistance</source>
         <translation>Activa la resistència automàtica</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>Més opcions</translation>
     </message>
     <message>
         <source>Disconnect from Strava</source>

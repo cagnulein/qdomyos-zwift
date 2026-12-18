@@ -5048,8 +5048,8 @@ No: QZ lo mantiene como cinta de correr y no volverá a preguntar (la máquina d
         <translation>Compartir archivo FIT</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Desbloquear mosaicos</translation>
+        <source>Edit tiles</source>
+        <translation>Editar mosaicos</translation>
     </message>
     <message>
         <source>Lock tiles</source>
@@ -5062,6 +5062,10 @@ No: QZ lo mantiene como cinta de correr y no volverá a preguntar (la máquina d
     <message>
         <source>Enable auto resistance</source>
         <translation>Activar resistencia automática</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>Más opciones</translation>
     </message>
     <message>
         <source>Profile: </source>
