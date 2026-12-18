@@ -1855,6 +1855,9 @@ void DeviceTestDataIndex::Initialize() {
         ->rejectDeviceName("QMSEG", DeviceNameComparison::IgnoreCase)
         ->expectDevice<ypooelliptical>()        
         ->acceptDeviceNames({"YPOO-U3-", "SCH_590E", "KETTLER ELLIPTICAL"}, DeviceNameComparison::StartsWithIgnoreCase)
+        // Horizon Andes 7.1: BLE name is sufficient, including scans without FTMS UUID.
+        ->acceptDeviceName("JFEPANDES7.1 ", DeviceNameComparison::StartsWithIgnoreCase)
+        ->acceptDeviceName("JFEPANDES7.1 500", DeviceNameComparison::IgnoreCase)
         // FED Fitness app (Feier / YOSUDA) elliptical name list
         ->acceptDeviceNames({"FEIER-EM-", "YOSUDA-EM", "NICEDAY-EM", "UPGO-EM", "YSD-EM", "ND-EM", "FED_EM", "FED-TYJ-EV"}, DeviceNameComparison::StartsWithIgnoreCase)
         ->rejectDeviceName("KETTLER TREADMILL", DeviceNameComparison::IgnoreCase)
