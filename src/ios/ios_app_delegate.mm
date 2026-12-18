@@ -9,12 +9,15 @@
 #include "lockscreen.h"
 #include "authutils.h"
 #include "ios/ios_background_keepalive.h"
+#include "ios/ios_accessibility_helper.h"
 #include "qzsettings.h"
 #include <QSettings>
 #include <QAccessible>
 #include <QPointer>
 #include <QQuickItem>
+#include <QQuickWindow>
 #include <QVector>
+#include <QWindow>
 
 // Qt defines QIOSApplicationDelegate internally as a UIResponder-backed
 // UIApplicationDelegate.  Keep the local declaration aligned with that shape
@@ -568,6 +571,79 @@ static void qzScrollIntoView(QQuickItem *item) {
     const BOOL done = [self qz_accessibilityActivate]; // Qt's own, after the swap
     qDebug() << "QZ VoiceOver activate done:" << (done ? "YES" : "NO");
     return done;
+}
+
+@end
+
+// The item of the modal Popup VoiceOver sees alone (ios_accessibility_helper::setAccessibilityModalPopup),
+// while it is shown in this window; nullptr - none
+static QQuickItem *qzModalPopupItem(QWindow *window) {
+    QObject *popup = ios_accessibility_helper::accessibilityModalPopup();
+    if (!popup || !popup->property("visible").toBool())
+        return nullptr;
+    // The item of a Popup is the parent of its content item (the list of a combo box)
+    QQuickItem *content = popup->property("contentItem").value<QQuickItem *>();
+    QQuickItem *item = content ? content->parentItem() : nullptr;
+    return item && item->window() == window && item->isVisible() ? item : nullptr;
+}
+
+// Qt 5.15 shows VoiceOver the page under a modal Popup (QTBUG-140200, open; Qt 6.12 prunes the elements on iOS
+// only for a popup in its own window - PopupType.Window/Native, qtbase c83b3f5718 - not for an item popup like this list):
+// libqios makes the elements from the whole tree of the window, the items of the open list last
+// (-[QUIView initAccessibility] -> createAccessibleContainer: with accessibleRoot(),
+// quiview_accessibility.mm:57-81 of v5.15.2). The first item of a combo box list lies where the box
+// is, and VoiceOver gave a touch there to the box under the list: a double tap closed the list
+// (Gender could not be set back to Male on an iPhone), and in a long list VoiceOver moved to the rows
+// of the page behind it. While a modal Popup is set and shown, the elements are made from its item
+// only. createAccessibleContainer: is a method of QUIView in libqios: it is added to QUIView and
+// swapped only there; UIView keeps Qt's methods as they are
+@implementation UIView (QZModalPopupAccessibility)
+
++ (void)load {
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        Class quiView = NSClassFromString(@"QUIView");
+        SEL original = NSSelectorFromString(@"createAccessibleContainer:");
+        SEL swapped = @selector(qz_createAccessibleContainer:);
+        Method originalMethod = quiView ? class_getInstanceMethod(quiView, original) : nullptr;
+        Method ownMethod = class_getInstanceMethod([UIView class], swapped);
+        if (!originalMethod || !ownMethod) {
+            qDebug() << "QZ VoiceOver modal popup: no QUIView createAccessibleContainer:, the page stays";
+            return;
+        }
+        if (!class_addMethod(quiView, swapped, method_getImplementation(ownMethod), method_getTypeEncoding(originalMethod)))
+            return;
+        method_exchangeImplementations(originalMethod, class_getInstanceMethod(quiView, swapped));
+    });
+}
+
+- (void)qz_createAccessibleContainer:(QAccessibleInterface *)iface {
+    // Runs as createAccessibleContainer: of QUIView; [self qz_createAccessibleContainer:] is Qt's own. Only
+    // the call with the root of the window (from initAccessibility) is changed, not the calls for its children
+    QWindow *window = iface && iface->isValid() ? qobject_cast<QWindow *>(iface->object()) : nullptr;
+    if (QQuickItem *item = window ? qzModalPopupItem(window) : nullptr) {
+        if (QAccessibleInterface *popupIface = QAccessible::queryAccessibleInterface(item)) {
+            [self qz_createAccessibleContainer:popupIface];
+            return;
+        }
+    }
+    [self qz_createAccessibleContainer:iface];
+}
+
+@end
+
+// VoiceOver's escape (a two-finger scrub) closes the modal Popup: the box under the list, which
+// closed it with a double tap, is out of VoiceOver's reach while the list is open. The scrub goes to
+// the focused element first; Qt 5.15 has no escape of its own (quiaccessibilityelement.mm). Qt 6.12 sends
+// Key_Escape to the focus window for it (qtbase 604c6ee584, QTBUG-139363); here only the open list closes
+@implementation QMacAccessibilityElement (QZModalPopupEscape)
+
+- (BOOL)accessibilityPerformEscape {
+    QObject *popup = ios_accessibility_helper::accessibilityModalPopup();
+    if (!popup || !popup->property("visible").toBool())
+        return NO;
+    qDebug() << "QZ VoiceOver modal popup: escape closes" << popup;
+    return QMetaObject::invokeMethod(popup, "close") ? YES : NO;
 }
 
 @end
