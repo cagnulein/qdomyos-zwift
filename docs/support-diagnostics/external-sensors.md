@@ -50,10 +50,12 @@
 - Trainer and external power-meter models, QZ build, receiving app, and whether the external meter is connected **to QZ**, not solely to the receiving app.
 - Screenshot of QZ **Power Sensor Name** and live power values displayed in QZ before starting an ERG interval.
 - One ERG target and the observed QZ power values during the interval.
+- Screenshot of **Settings > Bike Options > External Power Meter ERG Bias Compensation** and both **Zwift ERG Watt Up/Down Filter** values. The option was introduced by [PR #4969](https://github.com/cagnulein/qdomyos-zwift/pull/4969) and defaults to off (legacy behavior).
 
 ### If still unclear
 
-- Confirm the exact test build includes the intended power-match behavior, restart QZ with the external power sensor selected, and repeat a short controlled ERG interval.
+- Confirm the exact build includes #4969, that the trainer supports native ERG, and that both trainer and external power readings are positive. Restart QZ after changing the external sensor selection, if needed. Compare steady ERG intervals with the bias option off and on, keeping targets, cadence and filter values comparable; the bias option can be toggled without restarting QZ.
+- With bias compensation on, inspect `external ERG bias compensation` debug messages (`target`, `raw`, `external`, `bias`, `correction`, `final`) and `external ERG bias settling` messages. The correction is the negative of external-minus-raw five-second average power, bounded between minus the Down Filter and plus the Up Filter. The corrected trainer target is bounded at zero. No bias correction is applied during the first three seconds after a target change, or if either averaged power reading is nonpositive. Distinguish expected clamping and settling from missing sensor data or a trainer that does not respond to commands.
 - Send the QZ debug log and identify whether any separate trainer Bluetooth disconnects occurred.
 - If power still diverges, compare the external meter reading, trainer-reported power, and ERG target at the same timestamps. For stability comparisons, record the correction/filter limits and averaging window; separate steady intervals from target transitions and recovery periods. With existing workout data, compare mean absolute target error, proportion within a stated watt tolerance and fraction of samples at the correction limit using the same sample definition across runs. Ask whether physical resistance hunts or feels stable. A receiving-app FIT from the same session supplements the debug log.
 
@@ -61,7 +63,8 @@
 
 - An external meter paired only to ROUVY or another receiving app does not establish that QZ can use its data for power matching.
 - A reviewed test log showed **Power Sensor Name = Disabled**, meaning the intended correction path was not active; Bluetooth disconnects were a separate issue.
-- A later external-power compensation comparison showed similar steady-target error during endurance and higher-power intervals, and the rider reported less hunting during the endurance session. Short rapid transitions remained a separate validation question; steady-state accuracy alone does not establish response time.
+- A later external-power compensation comparison showed similar steady-target error during endurance and higher-power intervals, and the rider reported less hunting during the endurance session. A subsequent Saris/CycleOps Hammer A/B test of 30/15-second efforts found similar full-interval target errors with bias compensation off and on; the rider reported stable, usable behavior in both seated and standing efforts. This supports keeping the option opt-in and does not establish faster response or equivalent results on every trainer.
+- If the issue occurs only when the sensor bias exceeds the filter limits, compare the actual correction against the configured clamps rather than treating a limited correction as a failure. The [user-facing FAQ](../faq/integrations.md#how-can-i-improve-erg-power-matching-with-an-external-power-meter) explains the option and its limits.
 
 ## Bike tiles work with one external sensor but disappear when a second sensor is configured
 

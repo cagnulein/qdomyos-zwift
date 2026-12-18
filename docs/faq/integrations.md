@@ -362,6 +362,21 @@ Yes, with a supported bike and compatible Bluetooth power meter. Keep the bike c
 
 This selects measured pedal power instead of the bike's power estimate; it does not recalibrate the bike's console. This is source-verified setup guidance, not a confirmed customer-specific calibration fix.
 
+## How can I improve ERG power matching with an external power meter?
+
+If your smart trainer or bike supports native ERG and its internal power reading consistently differs from your external power meter, QZ offers **External Power Meter ERG Bias Compensation** under **Settings > Bike Options** in builds containing [PR #4969](https://github.com/cagnulein/qdomyos-zwift/pull/4969).
+
+1. Connect the trainer as the main machine and select the external power meter in **Settings > Accessories > Power Sensor**. Restart QZ after changing the sensor selection and verify that QZ displays the external meter's live power.
+2. Enable **External Power Meter ERG Bias Compensation**. It is **off by default**, preserving the previous ERG compensation behavior. Changing this option does not require restarting QZ.
+3. Start with the existing **Zwift ERG Watt Up Filter** and **Zwift ERG Watt Down Filter** values (10 W each by default). With bias compensation enabled, these settings limit how far QZ can increase or decrease the target sent to the trainer, respectively.
+4. Compare a few steady ERG intervals with the option off and on, using the same power target, cadence and filter values. Increase the limits cautiously only if a persistent difference remains, and check that resistance stays stable.
+
+QZ uses five-second averages of the trainer's raw power and the external meter's power to estimate their difference. After a three-second settling period following a target change, it adjusts the trainer target by the estimated bias, within the configured limits. For example, if the target is 200 W, the trainer reports 200 W and the external meter reports 220 W, a 10 W Down Filter limits the corrected trainer target to 190 W rather than switching compensation off when the difference exceeds the filter. QZ continues to report the external meter's measured power.
+
+This feature is intended to correct a persistent measurement bias, especially in longer, steady ERG intervals. It is not a faster ERG controller, a trainer calibration procedure or a guarantee of exact target power. In a Saris/CycleOps Hammer hardware comparison, short 30/15-second intervals behaved similarly with compensation off and on, and the rider reported stable, usable behavior in both seated and standing efforts. Results may differ on other trainers. If the setting does not help, switch it off to restore the previous behavior immediately.
+
+For troubleshooting, see [external power-match diagnostics](../support-diagnostics/external-sensors.md#external-power-match-correction-appears-ineffective-during-erg-workouts).
+
 ## Can a Garmin watch record QZ cycling power and cadence live from an iPhone over Bluetooth?
 
 **Yes, with a compatible Garmin watch and QZ's Garmin Bluetooth Sensor mode.** This was confirmed with a Garmin Forerunner 265, an iPhone 15 Pro (iOS 26.6.1), QZ 2.21.6, and a Domyos Training Bike 900. The watch recorded power and cadence directly in its **Bike Indoor** activity.
