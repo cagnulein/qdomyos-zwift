@@ -424,11 +424,9 @@ std::vector<std::string> pauseStep(Queue &q, const std::vector<uint8_t> &before,
 
 TEST(FitShowCommandQueue, HistoricalTunturiT80IdlePauseNeedsNoFallback) {
     // #4524, Apr 30 log: 12:22:39 pause while idle, never echoed; the
-    // treadmill kept answering the short NORMAL frame 02 51 00 51 03 and the
-    // next START came +2199 ms later. Without this rule 53 0A would go out at
-    // +1200 ms and Stop at +2400 ms.
-    EXPECT_EQ(0x51, 0x51 ^ 0x00); // checksum of 02 51 00 51 03
-
+    // treadmill kept answering the short NORMAL frame 02 51 00 51 03 (checksum
+    // 51) and the next START came +2199 ms later. Without this rule 53 0A would
+    // go out at +1200 ms (the START would then cancel the ladder before Stop).
     Queue q;
     EXPECT_EQ("P", tickOnce(q));
     EXPECT_EQ(std::vector<std::string>({"W 53 06", "P", "P", "P", "P", "P"}), pauseStep(q, kShortNormal, kShortNormal));
@@ -444,6 +442,47 @@ TEST(FitShowCommandQueue, HistoricalTunturiT80IdlePauseNeedsNoFallback) {
     // The user's Start afterwards is written at once.
     q.enqueue(kStart, sizeof(kStart), "init_start");
     EXPECT_EQ("W 53 01 00 00 00 00 00 00 00 00", tickOnce(q));
+}
+
+// The same trace with the driver's own traffic: every short NORMAL status
+// makes the driver queue SendSportsData (52 00), before and behind the Pause.
+TEST(FitShowCommandQueue, T80IdlePauseWithSportDataTraffic) {
+    const uint8_t sport[] = {0x52, 0x00};
+    Queue q;
+    std::vector<std::string> wire;
+    auto statusReply = [&]() {
+        receive(q, kShortNormal);
+        q.enqueue(sport, sizeof(sport), "SendSportsData");
+    };
+    statusReply();
+    wire.push_back(tickOnce(q)); // 52 00
+    receive(q, {0x52, 0x00, 0x00, 0x00});
+    q.enqueuePause(false);
+    for (int i = 0; i < 12; ++i) {
+        const std::string w = tickOnce(q);
+        wire.push_back(w);
+        if (w == "P")
+            statusReply();
+        else if (w == "W 52 00")
+            receive(q, {0x52, 0x00, 0x00, 0x00});
+    }
+    EXPECT_TRUE(wroteCommand(wire, "53 06"));
+    EXPECT_FALSE(wroteCommand(wire, "53 0a"));
+    EXPECT_FALSE(wroteCommand(wire, "53 03"));
+    EXPECT_FALSE(q.pausePending());
+}
+
+// A late status from before the Start (04 stopping after an earlier Stop)
+// does not show the Start took effect: a NORMAL after it is still stale.
+TEST(FitShowCommandQueue, LateStoppingStatusAfterStartKeepsNormalStale) {
+    Queue q;
+    receive(q, kShortNormal);
+    q.enqueue(kStart, sizeof(kStart), "init_start");
+    EXPECT_EQ("W 53 01 00 00 00 00 00 00 00 00", tickOnce(q));
+    receive(q, {0x51, 0x04});
+    receive(q, {0x53, 0x01});
+    pauseStep(q, kShortNormal, kShortNormal);
+    EXPECT_EQ("W 53 0a", tickOnce(q));
 }
 
 // A running belt is never taken for idle, even if NORMAL follows the write:

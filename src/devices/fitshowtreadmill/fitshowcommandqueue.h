@@ -34,7 +34,8 @@
 // polls with the short NORMAL frame 02 51 00 51 03 (Tunturi T80, #4524). The
 // Pause then ends after the 53 06 step, without 53 0A or Stop, only when the
 // latest status before the write was that short NORMAL frame, no Start was
-// written since then, and every status from the second poll after the write
+// written since then (unless a later status showed it took effect: 2, 3 or
+// paused), and every status from the second poll after the write
 // was short NORMAL again (at least IDLE_STATUS_FRAMES of them). Any other
 // status (running, countdown, a full frame) keeps the ladder going.
 class FitShowCommandQueue {
@@ -53,7 +54,10 @@ class FitShowCommandQueue {
     static constexpr uint8_t CONTROL = 0x53;
     static constexpr uint8_t STATUS_POLL = 0x51;
     static constexpr uint8_t CONTROL_START = 0x01;
-    static constexpr uint8_t STATUS_NORMAL = 0x00; // FITSHOW_STATUS_NORMAL of the driver
+    // FITSHOW_STATUS_NORMAL, _START and _RUNNING of the driver
+    static constexpr uint8_t STATUS_NORMAL = 0x00;
+    static constexpr uint8_t STATUS_START = 0x02;
+    static constexpr uint8_t STATUS_RUNNING = 0x03;
     static constexpr int IDLE_STATUS_FRAMES = 3;
 
     void enqueue(const uint8_t *payload, size_t len, const std::string &info) {
@@ -118,8 +122,11 @@ class FitShowCommandQueue {
         const bool shortNormal = cmd == STATUS_POLL && par == STATUS_NORMAL && len == 2;
         if (cmd == STATUS_POLL) {
             m_lastStatusShortNormal = shortNormal;
-            if (par != STATUS_NORMAL)
-                m_startWritten = false; // the Start took effect (countdown or running)
+            // Only a status that shows the Start took effect clears the flag: a
+            // late 04 (stopping) or an error may answer a poll sent before 53 01.
+            if (par == STATUS_START || par == STATUS_RUNNING || par == FITSHOW_STATUS_PAUSED ||
+                (par == FITSHOW_STATUS_PAUSED_SHORT && len == 2))
+                m_startWritten = false;
         }
         if (m_queue.empty())
             return std::string();
@@ -167,9 +174,12 @@ class FitShowCommandQueue {
         Tick t;
         if (!m_queue.empty() && m_retry >= TICKS_PER_COMMAND) {
             Entry &head = m_queue.front();
-            t.log.push_back("WARNING: answer not received for command " + hex(head.payload) + " (" + head.info + ")");
-            if (head.ladder && head.payload[1] == FITSHOW_CONTROL_PAUSE && head.idleBeforeWrite &&
-                head.idleFrames >= IDLE_STATUS_FRAMES && head.otherStatusFrames == 0) {
+            const bool idle = head.ladder && head.payload[1] == FITSHOW_CONTROL_PAUSE && head.idleBeforeWrite &&
+                              head.idleFrames >= IDLE_STATUS_FRAMES && head.otherStatusFrames == 0;
+            if (!idle)
+                t.log.push_back("WARNING: answer not received for command " + hex(head.payload) + " (" + head.info +
+                                ")");
+            if (idle) {
                 t.log.push_back("FitShow treadmill idle (short status 0 before and after 53 06); Pause not needed, "
                                 "no 53 0A or Stop");
                 removeHead();
