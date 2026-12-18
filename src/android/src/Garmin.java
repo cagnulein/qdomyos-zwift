@@ -84,6 +84,13 @@ public class Garmin {
             public void run() {
             // Create wrapped context BEFORE getInstance to ensure all SDK operations use it
             context = createWrappedContext(c);
+            QLog.d(TAG, "Initializing Garmin on Android API " + Build.VERSION.SDK_INT);
+            try {
+                QLog.d(TAG, "Garmin Connect Mobile version: " + c.getPackageManager()
+                    .getPackageInfo("com.garmin.android.apps.connectmobile", 0).versionName);
+            } catch (Exception e) {
+                QLog.d(TAG, "Garmin Connect Mobile version unavailable: " + e.getClass().getSimpleName());
+            }
 
             connectIQ = ConnectIQ.getInstance(context, ConnectIQ.IQConnectType.WIRELESS);
 
@@ -167,6 +174,7 @@ public class Garmin {
 
             @Override
             public Intent registerReceiver(final BroadcastReceiver receiver, IntentFilter filter) {
+                QLog.d(TAG, "Wrapping SDK receiver: " + receiver.getClass().getName());
                 BroadcastReceiver wrappedRecv = new IQMessageReceiverWrapper(receiver);
                 synchronized (receiverToWrapper) {
                     receiverToWrapper.put(receiver, wrappedRecv);
@@ -251,9 +259,12 @@ public class Garmin {
         IQDevice device = getDevice();
         try {
             if (device != null) {
+                QLog.d(TAG, "Registering app events for IQDevice ID: " + device.getDeviceIdentifier());
                 connectIQ.registerForAppEvents(device, getApp(), new ConnectIQ.IQApplicationEventListener() {
                     @Override
                     public void onMessageReceived(IQDevice device, IQApp app, List<Object> message, ConnectIQ.IQMessageStatus status) {
+                        QLog.d(TAG, "App event delivered: device ID=" + (device != null ? device.getDeviceIdentifier() : "null")
+                            + ", status=" + status + ", message items=" + (message != null ? message.size() : 0));
                         if (status == ConnectIQ.IQMessageStatus.SUCCESS) {
                             //MessageHandler.getInstance().handleMessageFromWatchUsingCIQ(message, status, context);
                             QLog.d(TAG, "onMessageReceived, status: " + status.toString() + message.get(0));
@@ -281,6 +292,7 @@ public class Garmin {
                         }
                     }
                 });
+                QLog.d(TAG, "registerForAppEvents completed");
             } else {
                 QLog.d(TAG, "registerWatchMessagesReceiver: No device found.");
             }
