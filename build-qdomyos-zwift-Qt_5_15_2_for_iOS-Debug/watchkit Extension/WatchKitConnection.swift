@@ -81,6 +81,9 @@ extension WatchKitConnection: WatchKitConnectionProtocol {
     {
         validReachableSession?.sendMessage(message, replyHandler: { (result) in
             print(result)
+            if let boundaries = result["qzSegmentBoundaries"] as? [Double] {
+                WorkoutTracking.shared.recordSegmentBoundaries(boundaries)
+            }
             if let dDistance = WatchKitConnection.doubleValue(result["distance"]) {
                 WatchKitConnection.distance = dDistance
             }
@@ -135,6 +138,12 @@ extension WatchKitConnection: WCSessionDelegate {
         print("activationDidCompleteWith")
     }
     
+    func session(_ session: WCSession, didReceiveMessage message: [String : Any]) {
+        if let timestamp = WatchKitConnection.doubleValue(message["qzSegmentBoundary"]) {
+            WorkoutTracking.shared.recordSegmentBoundaries([timestamp])
+        }
+    }
+
     func session(_ session: WCSession, didReceiveMessage message: [String : Any], replyHandler: @escaping ([String : Any]) -> Void) {
         guard let userName = message.values.first as? String else {
             return

@@ -1158,7 +1158,8 @@ DISTFILES += \
 	android/src/org/qtproject/qt/android/purchasing/Base64DecoderException.java \
 	ios/AppDelegate.swift \
 	ios/BLEPeripheralManager.swift \
-	ios/LiveActivityManager.swift
+	ios/LiveActivityManager.swift \
+	ios/WorkoutSegmentIntervals.swift
 
 win32: DISTFILES += \
    $$PWD/adb/AdbWinApi.dll \

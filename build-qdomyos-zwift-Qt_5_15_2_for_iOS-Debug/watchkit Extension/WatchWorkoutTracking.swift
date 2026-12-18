@@ -45,6 +45,44 @@ class WorkoutTracking: NSObject {
     var workoutSession: HKWorkoutSession!
     var workoutBuilder: HKLiveWorkoutBuilder!
 
+    private let segmentLock = NSLock()
+    private var segmentBoundaries: Set<Double> = []
+    private var segmentSessionStart: Date?
+
+    func recordSegmentBoundaries(_ timestamps: [Double]) {
+        segmentLock.lock()
+        defer { segmentLock.unlock() }
+        guard let start = segmentSessionStart else { return }
+        for timestamp in timestamps where timestamp.isFinite && timestamp > start.timeIntervalSince1970 {
+            segmentBoundaries.insert(timestamp)
+        }
+    }
+
+    private func endCollectionWithSegments(_ builder: HKWorkoutBuilder, end: Date,
+                                           completion: @escaping (Bool, Error?) -> Void) {
+        segmentLock.lock()
+        let start = segmentSessionStart
+        let boundaries = segmentBoundaries.sorted()
+        segmentSessionStart = nil
+        segmentBoundaries.removeAll()
+        segmentLock.unlock()
+        guard let sessionStart = start, (sport == 1 || sport == 2) else {
+            builder.endCollection(withEnd: end, completion: completion)
+            return
+        }
+        let start = builder.startDate ?? sessionStart
+        let intervals = workoutSegmentIntervals(start: start, end: end, boundaries: boundaries)
+        guard !intervals.isEmpty else {
+            builder.endCollection(withEnd: end, completion: completion)
+            return
+        }
+        let events = intervals.map { HKWorkoutEvent(type: .segment, dateInterval: $0, metadata: nil) }
+        builder.addWorkoutEvents(events) { _, error in
+            if let error = error { print("Watch workout segments: \(error)") }
+            builder.endCollection(withEnd: end, completion: completion)
+        }
+    }
+
     weak var delegate: WorkoutTrackingDelegate?
 
     override init() {
@@ -231,6 +269,10 @@ extension WorkoutTracking: WorkoutTrackingProtocol {
     }
     
     func startWorkOut() {
+        segmentLock.lock()
+        segmentBoundaries.removeAll()
+        segmentSessionStart = Date()
+        segmentLock.unlock()
         WorkoutTracking.lastDateMetric = Date()
         // Reset flights climbed and elevation gain for new workout
         WorkoutTracking.flightsClimbed = 0
@@ -269,6 +311,10 @@ extension WorkoutTracking: WorkoutTrackingProtocol {
         workoutSession.stopActivity(with: Date())
         if !saveToHealth {
             // Do not finish the builder: that would persist the workout and its samples.
+            segmentLock.lock()
+            segmentSessionStart = nil
+            segmentBoundaries.removeAll()
+            segmentLock.unlock()
             workoutBuilder.discardWorkout()
             workoutSession.end()
             WorkoutTracking.flightsClimbed = 0
@@ -488,8 +534,8 @@ extension WorkoutTracking: WorkoutTrackingProtocol {
                     }
                 }
 
-                // End the data collection
-                self.workoutBuilder.endCollection(withEnd: Date()) { (success, error) in
+                // Persist interval events before ending the builder.
+                self.endCollectionWithSegments(self.workoutBuilder, end: Date()) { (success, error) in
                     if let error = error {
                         print(error)
                     }
