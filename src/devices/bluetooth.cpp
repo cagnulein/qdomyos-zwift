@@ -1314,6 +1314,9 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                 debug(QStringLiteral("gym mode: \"%1\" matches the selected device").arg(b.name()));
             const QString deviceName = b.name();
             const QString upperDeviceName = deviceName.toUpper();
+            const auto lifeFitnessAction = lifefitnessbike::discoveryAction(deviceName,
+                settings.value(QZSettings::life_fitness_se3hd_bike, QZSettings::default_life_fitness_se3hd_bike).toBool(),
+                lifeFitnessBike != nullptr, lifefitnessTreadmill != nullptr);
             // Some Hammer Speed Race S bikes advertise a four-digit prefix, e.g. "4864 RACER S".
             // Keep plain "RACER S" on the existing Kettler/Stages paths.
             bool isNumericRacerS = deviceName.length() == 12 && upperDeviceName.endsWith(QStringLiteral(" RACER S"));
@@ -2232,8 +2235,28 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                     emit searchingStop();
                 }
                 this->signalBluetoothDeviceConnected(speraXTreadmill);
+            } else if (lifeFitnessAction != lifefitnessbike::DiscoveryAction::NoMatch && filter) {
+                // Claim this LF name even after creating the bike: repeated discovery callbacks
+                // must not fall through to the legacy treadmill or generic FTMS drivers.
+                if (lifeFitnessAction == lifefitnessbike::DiscoveryAction::KeepCurrent)
+                    continue;
+                lifeFitnessBike = new lifefitnessbike(noHeartService);
+                this->setLastBluetoothDevice(b);
+                this->stopDiscovery();
+                qDebug() << "Life Fitness SE3HD: selected experimental bike driver";
+#if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
+                stateFileRead();
+#endif
+                emit deviceConnected(b);
+                connect(lifeFitnessBike, &bluetoothdevice::connectedAndDiscovered, this,
+                        &bluetooth::connectedAndDiscovered);
+                lifeFitnessBike->deviceDiscovered(b);
+                if (this->discoveryAgent && !this->discoveryAgent->isActive()) {
+                    emit searchingStop();
+                }
+                this->signalBluetoothDeviceConnected(lifeFitnessBike);
             } else if ((b.name().toUpper().startsWith(QStringLiteral("LF")) && (b.name().length() == 18 || b.name().length() == 15)) &&
-                       !lifefitnessTreadmill && filter) {
+                       !lifeFitnessBike && !lifefitnessTreadmill && filter) {
                 this->setLastBluetoothDevice(b);
                 this->stopDiscovery();
                 lifefitnessTreadmill = new lifefitnesstreadmill(noWriteResistance, noHeartService);
@@ -5226,6 +5249,10 @@ void bluetooth::restart() {
         delete speraXTreadmill;
         speraXTreadmill = nullptr;
     }
+    if (lifeFitnessBike) {
+        delete lifeFitnessBike;
+        lifeFitnessBike = nullptr;
+    }
     if (lifefitnessTreadmill) {
 
         delete lifefitnessTreadmill;
@@ -6015,6 +6042,9 @@ bluetoothdevice *bluetooth::device() {
         return xcxBike;
     }
     // Earlier matches return; split the lookup chain to avoid MSVC 2019's nesting limit.
+    if (lifeFitnessBike) {
+        return lifeFitnessBike;
+    }
     if (ypooTreadmill) {
         return ypooTreadmill;
     } else if (horizonTreadmill) {
