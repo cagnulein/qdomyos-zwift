@@ -101,17 +101,22 @@ ScrollView {
             // The screen reader name: the field has no label of its own, it is the Label of the row
             // (or the title of the preset box and the number). In a row of two or three fields part
             // tells which one: "Speed + / -" gives "Speed +" (0) and "Speed −" (1), "AVS Cruise /
-            // Climb / Sprint" one part each; a translation without that shape - the label and the number
+            // Climb / Sprint" one part each; a translation without that shape (words for "+ / -") - the
+            // label and the number
             property string accessibleLabel: ""
             property int part: -1
             readonly property string accessibleKey: {
                 if (part < 0)
                     return accessibleLabel
-                var signs = accessibleLabel.split("+ / -")
-                if (signs.length === 2)
-                    return (signs[0] + (part === 0 ? "+" : "\u2212") + signs[1]).trim()
+                // the translations write the pair as "+ / -", "+/-" or "±"
+                var marks = ["+ / -", "+/-", "\u00b1"]
+                for (var m = 0; m < marks.length; ++m) {
+                    var signs = accessibleLabel.split(marks[m])
+                    if (signs.length === 2)
+                        return (signs[0] + (part === 0 ? "+" : "\u2212") + signs[1]).trim()
+                }
                 var parts = accessibleLabel.split(" / ")
-                if (parts.length === 3 && part < 3)
+                if (parts.length === 3)
                     return parts[part].trim()
                 return accessibleLabel + " " + (part + 1)
             }
