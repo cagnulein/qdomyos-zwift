@@ -588,7 +588,7 @@ static QQuickItem *qzModalPopupItem(QWindow *window) {
 }
 
 // Qt 5.15 shows VoiceOver the page under a modal Popup (QTBUG-140200, open; Qt 6.12 prunes the elements on iOS
-// only for a popup in its own window - PopupType.Window/Native, qtbase 34eb5e3383 - not for an item popup like this list):
+// only for a popup in its own window - PopupType.Window/Native, qtbase c83b3f5718 - not for an item popup like this list):
 // libqios makes the elements from the whole tree of the window, the items of the open list last
 // (-[QUIView initAccessibility] -> createAccessibleContainer: with accessibleRoot(),
 // quiview_accessibility.mm:57-81 of v5.15.2). The first item of a combo box list lies where the box
@@ -634,7 +634,8 @@ static QQuickItem *qzModalPopupItem(QWindow *window) {
 
 // VoiceOver's escape (a two-finger scrub) closes the modal Popup: the box under the list, which
 // closed it with a double tap, is out of VoiceOver's reach while the list is open. The scrub goes to
-// the focused element first; Qt 5.15 has no escape of its own (quiaccessibilityelement.mm)
+// the focused element first; Qt 5.15 has no escape of its own (quiaccessibilityelement.mm). Qt 6.12 sends
+// Key_Escape to the focus window for it (qtbase 604c6ee584, QTBUG-139363); here only the open list closes
 @implementation QMacAccessibilityElement (QZModalPopupEscape)
 
 - (BOOL)accessibilityPerformEscape {
