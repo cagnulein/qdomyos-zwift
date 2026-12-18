@@ -32,6 +32,8 @@ In confirmed support cases, waiting about three minutes in Zwift before continui
 
 This procedure also applies to a different symptom on **Zwift Ride handlebars**: both controllers may show solid blue LEDs and vibrate when QZ changes gears on screen, yet their physical buttons do not reliably shift. A rider using QZ 2.21.6 on iPhone with two Ride controllers (firmware 1.4.2, hardware D.0) confirmed that closing QZ, connecting both controllers to the full Zwift app for about three minutes, closing Zwift and reopening QZ restored both controllers. Test the physical buttons against the QZ Gears tile before opening the receiving training app.
 
+**Zwift Ride shifts up but not down (or only one controller responds):** If both directions work using QZ's on-screen Gears buttons but one direction fails on the handlebars, test the controller connection before changing the trainer or gear table. For MyWhoosh, keep **Zwift Play** enabled, **Zwift Click** disabled, and **Get Gears from Zwift** disabled. Fully close QZ and MyWhoosh, connect both Ride controllers in the full Zwift app for at least 3 minutes, then fully close Zwift and reopen QZ with both controllers awake. Test the physical shift buttons against the QZ Gears tile before starting MyWhoosh. A rider with Zwift Ride and a Wahoo KICKR CORE 2 confirmed that the recommended configuration and troubleshooting resolved this symptom. The exact individual step responsible and the suspected controller lock were not independently verified.
+
 An active Zwift subscription is not required for this handshake procedure; a Zwift account that can reach the pairing flow is sufficient.
 
 ## Why can't Zwift find QZ or Wahoo KICKR 0000 when QZ is in the background on iOS?
