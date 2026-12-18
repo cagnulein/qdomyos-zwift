@@ -161,7 +161,10 @@ class ftmsbike : public bike {
     // be created without a controller.
     friend class TreadmillHeartRateTestAccess;
     friend class FtmsBikeSimulationReplayTestAccess;
-    QByteArray pendingSimulationGearReplay(bool ftmsConnected, bool replayAllowed);
+    enum class StandaloneInclinationAction { None, NewRequest, GearChange };
+    StandaloneInclinationAction standaloneInclinationForUpdate(bool ftmsConnected, bool bodytoneSlope,
+                                                               bool replayAllowed, double &grade);
+    QByteArray pendingSimulationGearReplay(bool ftmsConnected, bool replayAllowed, bool nativeGears);
     QByteArray simulationFrameWithGears(const QByteArray &frame);
     void processCharacteristic(const QBluetoothUuid &uuid, const QByteArray &newValue);
 
