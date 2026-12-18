@@ -47,6 +47,7 @@ SOURCES += \
         ToolTests/workoutimporttestsuite.cpp \
         Tools/testsettings.cpp \
         Tools/typeidgenerator.cpp \
+        Devices/TestSoleProfile.cpp \
         Devices/TestSchwinn411510EParser.cpp \
         Devices/TestSchwinnC7Resistance.cpp \
         Devices/TestVolavaUSBProtocol.cpp \
