@@ -1,6 +1,8 @@
 #ifndef IOS_ACCESSIBILITY_HELPER_H
 #define IOS_ACCESSIBILITY_HELPER_H
 
+class QObject;
+
 class ios_accessibility_helper {
   public:
     static void prepareEmbeddedWebViewForVoiceOver();
@@ -9,6 +11,13 @@ class ios_accessibility_helper {
     // VoiceOver cannot escape to elements behind the drawer.
     // When modal=false: restores normal accessibility traversal.
     static void setDrawerAccessibilityModal(bool modal);
+
+    // A modal Popup of Qt Quick Controls 2 (the list of UiComboBox) that VoiceOver sees alone
+    // while it is visible: Qt 5.15 shows VoiceOver the page under a modal Popup too
+    // (QTBUG-140200). modal=false drops it only if it is the one set, so a list that closes does
+    // not drop another that opened meanwhile. Read by the QUIView swap in ios_app_delegate.mm
+    static void setAccessibilityModalPopup(QObject *popup, bool modal);
+    static QObject *accessibilityModalPopup();
 
     // Returns true when VoiceOver is currently active.
     static bool isVoiceOverRunning();

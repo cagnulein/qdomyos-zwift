@@ -903,6 +903,9 @@ class homeform : public QObject {
     Q_INVOKABLE void notifyAccessibilityScreenChanged();
     Q_INVOKABLE void prepareEmbeddedWebViewForVoiceOver();
     Q_INVOKABLE void setDrawerAccessibilityModal(bool modal);
+    // iOS: VoiceOver sees only this modal Popup while it is visible (UiComboBox list); modal=false
+    // drops it if it is the one set (ios_accessibility_helper); nothing elsewhere
+    Q_INVOKABLE void setAccessibilityModalPopup(QObject *popup, bool modal);
 
     // Returns true when VoiceOver is active (used by QML to pick the native editor path).
     Q_INVOKABLE bool isVoiceOverRunning();

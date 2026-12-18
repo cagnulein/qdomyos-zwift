@@ -13224,6 +13224,15 @@ void homeform::setDrawerAccessibilityModal(bool modal) {
 #endif
 }
 
+void homeform::setAccessibilityModalPopup(QObject *popup, bool modal) {
+#ifdef Q_OS_IOS
+    ios_accessibility_helper::setAccessibilityModalPopup(popup, modal);
+#else
+    Q_UNUSED(popup)
+    Q_UNUSED(modal)
+#endif
+}
+
 bool homeform::isVoiceOverRunning() {
 #ifdef Q_OS_IOS
     return ios_accessibility_helper::isVoiceOverRunning();

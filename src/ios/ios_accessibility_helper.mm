@@ -5,7 +5,9 @@
 #import <WebKit/WebKit.h>
 
 #include <QAccessible>
+#include <QDebug>
 #include <QGuiApplication>
+#include <QPointer>
 #include <QWindow>
 
 static NSString *qzBool(BOOL value) {
@@ -198,6 +200,26 @@ void ios_accessibility_helper::setDrawerAccessibilityModal(bool modal) {
         return;
     QAccessibleEvent event(window, QAccessible::ObjectShow);
     QAccessible::updateAccessibility(&event);
+}
+
+static QPointer<QObject> &qzModalPopup() {
+    static QPointer<QObject> popup;
+    return popup;
+}
+
+void ios_accessibility_helper::setAccessibilityModalPopup(QObject *popup, bool modal) {
+    // No accessibility event here: the list is set on aboutToShow, and the item of the popup is
+    // shown right after it (ObjectShow, qquickpopup.cpp:438-441 of v5.15.2), which makes libqios
+    // build its elements again; it is hidden (ObjectHide, :485) before closed (:515) drops it
+    qDebug() << "QZ VoiceOver modal popup:" << popup << modal;
+    if (modal)
+        qzModalPopup() = popup;
+    else if (qzModalPopup() == popup)
+        qzModalPopup() = nullptr;
+}
+
+QObject *ios_accessibility_helper::accessibilityModalPopup() {
+    return qzModalPopup().data();
 }
 
 // Replace the QMacAccessibilityElement with zero frame (Qt's ghost element for the

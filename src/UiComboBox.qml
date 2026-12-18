@@ -393,6 +393,11 @@ T.ComboBox {
         // iOS: the open and close of the list in the debug log (see the press action above), with the item
         // that has the keyboard focus when it closes and the stack of the call that closes it
         onOpened: if (Qt.platform.os === "ios") console.log("QZ combo list opened:", control.Accessible.name)
+        // iOS: VoiceOver sees only the open list, not the page under it (Qt 5.15 shows it the page
+        // too, QTBUG-140200): the first item lies where the box is, and VoiceOver gave a touch there
+        // to the box, which closed the list. Set before the list is shown (homeform ->
+        // ios_accessibility_helper, the swap in ios_app_delegate.mm), dropped when it is closed
+        onAboutToShow: if (Qt.platform.os === "ios" && typeof rootItem !== "undefined") rootItem.setAccessibilityModalPopup(control.popup, true)
         onAboutToHide: {
             if (Qt.platform.os !== "ios")
                 return
@@ -401,6 +406,8 @@ T.ComboBox {
             console.trace()
         }
         onClosed: {
+            if (Qt.platform.os === "ios" && typeof rootItem !== "undefined")
+                rootItem.setAccessibilityModalPopup(control.popup, false)
             control.pressedItemIndex = -1
             control.previousPressedItemIndex = -1
             control.downItemIndex = -1
