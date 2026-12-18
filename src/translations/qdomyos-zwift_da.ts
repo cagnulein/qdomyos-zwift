@@ -2957,8 +2957,85 @@ Vil du opdatere QZ-indstillingerne?</translation>
         <translation>Interval {number}, {field}: {error}</translation>
     </message>
     <message>
-        <source>Total Elevation Gain</source>
-        <translation>Samlet stigning</translation>
+        <source>Average output</source>
+        <extracomment>Spoken by a screen reader for the chart summary label &quot;Avg Output&quot;: the full words, no abbreviation.</extracomment>
+        <translation>Gennemsnitlig effekt</translation>
+    </message>
+    <message>
+        <source>Average cadence</source>
+        <extracomment>Spoken by a screen reader for the chart summary label &quot;AVG Cadence&quot;: the full words, no abbreviation.</extracomment>
+        <translation>Gennemsnitlig kadence</translation>
+    </message>
+    <message>
+        <source>Average resistance</source>
+        <extracomment>Spoken by a screen reader for the chart summary label &quot;AVG Resistance&quot;: the full words, no abbreviation.</extracomment>
+        <translation>Gennemsnitlig modstand</translation>
+    </message>
+    <message>
+        <source>Average heart rate</source>
+        <extracomment>Spoken by a screen reader for the chart summary label &quot;AVG Heart Rate&quot;: the full words, no abbreviation.</extracomment>
+        <translation>Gennemsnitlig puls</translation>
+    </message>
+    <message>
+        <source>Average speed</source>
+        <extracomment>Spoken by a screen reader for the chart summary label &quot;AVG Speed&quot;: the full words, no abbreviation.</extracomment>
+        <translation>Gennemsnitlig hastighed</translation>
+    </message>
+    <message>
+        <source>Average power: {value}</source>
+        <extracomment>Spoken by a screen reader for the text under the power chart &quot;Watt AVG: {value}&quot;: the full words, no abbreviation.</extracomment>
+        <translation>Gennemsnitlig effekt: {value}</translation>
+    </message>
+    <message>
+        <source>Average heart rate: {value}</source>
+        <extracomment>Spoken by a screen reader for the text under the heart rate chart &quot;Heart Rate AVG: {value}&quot;: the full words, no abbreviation.</extracomment>
+        <translation>Gennemsnitlig puls: {value}</translation>
+    </message>
+    <message>
+        <source>{value} kilojoule</source>
+        <extracomment>Spoken by a screen reader for &quot;{value} kJ&quot;, when the number takes the plural category &quot;one&quot; of this language (CLDR: 1 in English, 1, 21, 31 in Ukrainian). Full words.</extracomment>
+        <translation>{value} kilojoule</translation>
+    </message>
+    <message>
+        <source>{value} kilojoules</source>
+        <comment>plural category few</comment>
+        <extracomment>Spoken by a screen reader for &quot;{value} kJ&quot;, plural category &quot;few&quot; of this language (CLDR: 2-4, 22-24 in Ukrainian). A language without it: as the &quot;other&quot; form.</extracomment>
+        <translation>{value} kilojoule</translation>
+    </message>
+    <message>
+        <source>{value} kilojoules</source>
+        <comment>plural category many</comment>
+        <extracomment>Spoken by a screen reader for &quot;{value} kJ&quot;, plural category &quot;many&quot; of this language (CLDR: 0, 5-20, 25-30 in Ukrainian). A language without it: as the &quot;other&quot; form.</extracomment>
+        <translation>{value} kilojoule</translation>
+    </message>
+    <message>
+        <source>{value} kilojoules</source>
+        <comment>plural category other</comment>
+        <extracomment>Spoken by a screen reader for &quot;{value} kJ&quot;, plural category &quot;other&quot; of this language (CLDR: 0, 2, 5 in English; a fraction, 12.5, in Ukrainian). Full words.</extracomment>
+        <translation>{value} kilojoule</translation>
+    </message>
+    <message>
+        <source>{value} beat per minute</source>
+        <extracomment>Spoken by a screen reader for &quot;{value} bpm&quot; (heart rate), when the number takes the plural category &quot;one&quot; of this language (CLDR: 1 in English, 1, 21, 31 in Ukrainian). Full words.</extracomment>
+        <translation>{value} slag i minuttet</translation>
+    </message>
+    <message>
+        <source>{value} beats per minute</source>
+        <comment>plural category few</comment>
+        <extracomment>Spoken by a screen reader for &quot;{value} bpm&quot; (heart rate), plural category &quot;few&quot; of this language (CLDR: 2-4, 22-24 in Ukrainian). A language without it: as the &quot;other&quot; form.</extracomment>
+        <translation>{value} slag i minuttet</translation>
+    </message>
+    <message>
+        <source>{value} beats per minute</source>
+        <comment>plural category many</comment>
+        <extracomment>Spoken by a screen reader for &quot;{value} bpm&quot; (heart rate), plural category &quot;many&quot; of this language (CLDR: 0, 5-20, 25-30 in Ukrainian). A language without it: as the &quot;other&quot; form.</extracomment>
+        <translation>{value} slag i minuttet</translation>
+    </message>
+    <message>
+        <source>{value} beats per minute</source>
+        <comment>plural category other</comment>
+        <extracomment>Spoken by a screen reader for &quot;{value} bpm&quot; (heart rate), plural category &quot;other&quot; of this language (CLDR: 0, 2, 5 in English; a fraction in Ukrainian). Full words.</extracomment>
+        <translation>{value} slag i minuttet</translation>
     </message>
     <message>
         <source>level {value}</source>
@@ -2979,6 +3056,10 @@ Vil du opdatere QZ-indstillingerne?</translation>
         <source>Training Programs</source>
         <extracomment>The title of the page with the list of training programs: a screen reader says it as the name of the page.</extracomment>
         <translation>Træningsprogrammer</translation>
+    </message>
+    <message>
+        <source>Total Elevation Gain</source>
+        <translation>Samlet stigning</translation>
     </message>
 </context>
 <context>
