@@ -128,3 +128,9 @@ This is verified driver support, not a new successful hardware test of the custo
 Yes. In **Settings > Tiles**, enable **Cadence**, **Strokes Count** and **Strokes Length** as needed. On the rowing dashboard the cadence tile is labelled **Stroke Rate**; it represents strokes per minute. The count tile shows accumulated strokes, while the length tile displays the current stroke-length metric and its average and maximum values.
 
 These tiles and their data sources are implemented in QZ's current rowing dashboard. The availability and accuracy of the readings depend on the connected rower's driver and telemetry. A stroke-length metric is not a force-versus-time curve for an individual stroke, and enabling these tiles does not create such a curve. The particular Joroto rower's stroke-length data had not yet been verified.
+
+## Can I use QZ as a local display for an Echelon ECH-ROW without an Echelon subscription?
+
+Yes, QZ has a dedicated Bluetooth driver for the **ECH-ROW**. It discovers the rower locally and reads stroke rate and resistance, calculating metrics such as distance from the local data. You do not need an Echelon cloud workout or a separate training app to display the metrics in QZ. The driver also implements resistance control; verify that this works with your particular firmware before relying on it.
+
+For a permanently mounted Android tablet, distinguish the paid Google Play app from the sideloaded GitHub trial/supporter APK, which can require online license activation. The local Bluetooth telemetry does not establish that the app can be licensed or restarted indefinitely without internet access: test the chosen installation offline after a restart before relying on it, and contact QZ support if an offline-only setup is essential. Cloud uploads still require connectivity.

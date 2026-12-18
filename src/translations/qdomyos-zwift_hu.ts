@@ -49,6 +49,10 @@
         <translation>A(z) %1 szerint ez kerékpár, nem futópad.</translation>
     </message>
     <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>A(z) %1 kerékpáradatokat küld, nem futópadadatokat. Ha kerékpár, válassza ki az FTMS-kerékpár beállításban.</translation>
+    </message>
+    <message>
         <source>No data with Bike? Then try Toorx FTMS Bike.</source>
         <translation>Nincs adat a Kerékpár választással? Akkor próbálja a Toorx FTMS-kerékpár beállítást.</translation>
     </message>
@@ -9572,6 +9576,14 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
     <message>
         <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
         <translation>Az ACSM kerékpározási modellel becsülje a kalóriákat a teljesítmény és a testsúly alapján. Kapcsolja ki a korábbi képlet használatához. A kerékpár által jelentett kalóriák és a pulzusalapú kalóriaszámítás, ha engedélyezett, továbbra is elsőbbséget élveznek.</translation>
+    </message>
+    <message>
+        <source>Native iOS Workout Session (Experimental)</source>
+        <translation>Natív iOS-edzésmunkamenet (kísérleti)</translation>
+    </message>
+    <message>
+        <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
+        <translation>Pulzusadatok fogadása támogatott AirPods eszközökről vagy más HealthKit-forrásokból akkor is, ha az iPhone képernyője ki van kapcsolva vagy zárolva van. iOS 26 vagy újabb szükséges. Ha a rendszer kéri, engedélyezze a zárolt eszköz edzésadataihoz való hozzáférést. Alapértelmezésben kikapcsolva. A módosítás után indítsa újra a QZ-t.</translation>
     </message>
     <message>
         <source>Speed Sensor Options</source>

@@ -49,6 +49,10 @@
         <translation>%1 מדווח שאלה אופניים, ולא הליכון.</translation>
     </message>
     <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 שולח נתוני אופניים, לא נתוני הליכון. אם אלה אופניים, בחר אותו ב-FTMS Bike.</translation>
+    </message>
+    <message>
         <source>No data with Bike? Then try Toorx FTMS Bike.</source>
         <translation>אין נתונים עם אופניים? נסה אז Toorx FTMS Bike.</translation>
     </message>
@@ -9430,6 +9434,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
         <translation>השתמשו במודל הרכיבה של ACSM להערכת קלוריות לפי הספק ומשקל הגוף. כבו כדי להשתמש בנוסחה הקודמת. קלוריות שמדווחות מהאופניים וקלוריות לפי דופק, כאשר האפשרות מופעלת, עדיין מקבלות עדיפות.</translation>
+    </message>
+    <message>
+        <source>Native iOS Workout Session (Experimental)</source>
+        <translation>אימון מקורי ב-iOS (ניסיוני)</translation>
+    </message>
+    <message>
+        <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
+        <translation>קבלת נתוני דופק מאוזניות AirPods נתמכות או ממקורות HealthKit אחרים, גם כאשר מסך ה-iPhone כבוי או נעול. נדרשת iOS 26 או גרסה חדשה יותר. אם מופיעה בקשה, יש לאפשר גישה לנתוני האימון כשהמכשיר נעול. כבוי כברירת מחדל. יש להפעיל מחדש את QZ לאחר שינוי ההגדרה.</translation>
     </message>
     <message>
         <source>Speed Sensor Options</source>

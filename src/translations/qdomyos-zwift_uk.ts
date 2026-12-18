@@ -49,6 +49,10 @@
         <translation>%1 повідомляє, що це велотренажер, а не бігова доріжка.</translation>
     </message>
     <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 передає дані велотренажера, а не бігової доріжки. Якщо це велотренажер, виберіть його в «Велотренажер FTMS».</translation>
+    </message>
+    <message>
         <source>No data with Bike? Then try Toorx FTMS Bike.</source>
         <translation>Немає даних із «Велотренажер»? Тоді спробуйте «Велотренажер Toorx FTMS».</translation>
     </message>
@@ -9600,6 +9604,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
         <translation>Використовуйте модель ACSM для оцінки калорій за потужністю та масою тіла. Вимкніть, щоб використовувати попередню формулу. Калорії, які повідомляє велосипед, і розрахунок за пульсом, якщо його ввімкнено, надалі мають пріоритет.</translation>
+    </message>
+    <message>
+        <source>Native iOS Workout Session (Experimental)</source>
+        <translation>Нативне тренування iOS (експериментальне)</translation>
+    </message>
+    <message>
+        <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
+        <translation>Отримуйте дані про пульс із сумісних AirPods або інших джерел HealthKit, навіть коли екран iPhone вимкнений або заблокований. Потрібна iOS 26 або новіша. Якщо з’явиться запит, дозвольте доступ до даних тренування на заблокованому пристрої. Типово вимкнено. Перезапустіть QZ після зміни налаштування.</translation>
     </message>
     <message>
         <source>Speed Sensor Options</source>

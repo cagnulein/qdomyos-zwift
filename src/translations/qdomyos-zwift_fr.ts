@@ -49,6 +49,10 @@
         <translation>%1 indique être un vélo, pas un tapis de course.</translation>
     </message>
     <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 envoie des données de vélo, pas de tapis de course. Si c&apos;est un vélo, choisissez-le dans Vélo FTMS.</translation>
+    </message>
+    <message>
         <source>No data with Bike? Then try Toorx FTMS Bike.</source>
         <translation>Aucune donnée avec Vélo ? Essayez alors Toorx FTMS Vélo.</translation>
     </message>
@@ -9636,6 +9640,14 @@ Par défaut : A = -0.96, B = 1.33</translation>
     <message>
         <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
         <translation>Utilisez le modèle cycliste ACSM pour estimer les calories à partir de la puissance et du poids corporel. Désactivez pour utiliser l'ancienne formule. Les calories transmises par le vélo et celles calculées à partir de la fréquence cardiaque, si activées, restent prioritaires.</translation>
+    </message>
+    <message>
+        <source>Native iOS Workout Session (Experimental)</source>
+        <translation>Session d’entraînement iOS native (expérimentale)</translation>
+    </message>
+    <message>
+        <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
+        <translation>Recevez la fréquence cardiaque des AirPods compatibles ou d’autres sources HealthKit même lorsque l’écran de l’iPhone est éteint ou verrouillé. Nécessite iOS 26 ou une version ultérieure. Si vous y êtes invité, autorisez l’accès aux données d’entraînement lorsque l’appareil est verrouillé. Désactivé par défaut. Redémarrez QZ après modification.</translation>
     </message>
     <message>
         <source>Speed Sensor Options</source>

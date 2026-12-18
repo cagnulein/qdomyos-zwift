@@ -49,6 +49,10 @@
         <translation>%1 melder at den er en sykkel, ikke en tredemølle.</translation>
     </message>
     <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 sender sykkeldata, ikke tredemølledata. Hvis det er en sykkel, velg den under FTMS-sykkel.</translation>
+    </message>
+    <message>
         <source>No data with Bike? Then try Toorx FTMS Bike.</source>
         <translation>Ingen data med Sykkel? Prøv da Toorx FTMS-sykkel.</translation>
     </message>
@@ -9572,6 +9576,14 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
         <translation>Bruk ACSMs sykkelmodell for å estimere kalorier fra effekt og kroppsvekt. Slå av for å bruke den gamle formelen. Kalorier rapportert av sykkelen og pulsbaserte kalorier når aktivert har fortsatt prioritet.</translation>
+    </message>
+    <message>
+        <source>Native iOS Workout Session (Experimental)</source>
+        <translation>Innebygd iOS-treningsøkt (eksperimentell)</translation>
+    </message>
+    <message>
+        <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
+        <translation>Motta puls fra kompatible AirPods eller andre HealthKit-kilder også når iPhone-skjermen er avslått eller låst. Krever iOS 26 eller nyere. Hvis du blir spurt, tillat tilgang til treningsdata når enheten er låst. Av som standard. Start QZ på nytt etter endring.</translation>
     </message>
     <message>
         <source>Speed Sensor Options</source>

@@ -214,6 +214,12 @@ The exact reason for the discovery failure is unconfirmed; successful Bonjour di
 
 **iPad receiving ROUVY:** A ProForm owner also confirmed successful pairing with QZ on an iPhone using **Rouvy Options > Rouvy Compatibility**, **Enable Virtual Device** and **Wahoo direct connect** enabled, with **Virtual Device Bluetooth** and **MyWhoosh Compatibility** disabled. Keep the existing working physical-bike connection unchanged. Temporarily turn Bluetooth off on the receiving iPad (not the iPhone), leave Wi-Fi enabled, restart ROUVY and pair the ELITE AVANTI Wi-Fi device as both Smart Trainer and Power. There is no separate Virtual Device Elite switch; ELITE AVANTI is the advertised compatibility name. Re-enable iPad Bluetooth after testing; continued operation with it restored was not independently confirmed. If the workaround fails, see [DIRCON/Wi-Fi diagnostic intake](../support-diagnostics/virtual-device-settings.md). You can re-enable Mac Bluetooth after the ride; discovery with Bluetooth restored was not tested in this case.
 
+### QZ receives trainer data, but ROUVY cannot connect after a settings change
+
+Before changing the working physical trainer or controller configuration, search QZ Settings for **Enable Virtual Device** and make sure it is on. **ROUVY Compatibility** alone does not enable the virtual device. For the Bluetooth bridge, also keep **Virtual Device Bluetooth** on; for a Wi-Fi bridge, use the DIRCON setup above instead. Fully restart QZ, confirm live power/cadence, then reopen ROUVY and pair QZ's virtual trainer as Smart Trainer and Power.
+
+A Wahoo KICKR rider with working Zwift controllers confirmed that re-enabling the previously disabled **Enable Virtual Device** restored the ROUVY connection. No trainer-driver or controller change was needed for this connection fix.
+
 ## ROUVY sees QZ's Wahoo KICKR virtual trainer but never finishes connecting. What should I check?
 
 If ROUVY on a computer detects **Wahoo KICKR 0000** from QZ but remains on the connecting spinner, check whether a **VPN is enabled on the phone running QZ**. Temporarily disable the VPN and retry the connection, keeping QZ and ROUVY on the same local network. A VPN can interfere with local-network discovery or communication even when the virtual trainer is listed.
@@ -355,6 +361,21 @@ In a confirmed support case, Kinomap had retained old connections and was interf
 Yes, with a supported bike and compatible Bluetooth power meter. Keep the bike connected as QZ's main machine, select the pedals under **Settings > Accessories > Power Sensor**, confirm the selection, and fully restart QZ. Leave **Power Sensor as a Bike** disabled when the bike itself remains the main machine. Use **Watt Gain = 1** and **Watt Offset = 0** unless you intentionally need a correction.
 
 This selects measured pedal power instead of the bike's power estimate; it does not recalibrate the bike's console. This is source-verified setup guidance, not a confirmed customer-specific calibration fix.
+
+## How can I improve ERG power matching with an external power meter?
+
+If your smart trainer or bike supports native ERG and its internal power reading consistently differs from your external power meter, QZ offers **External Power Meter ERG Bias Compensation** under **Settings > Bike Options** in builds containing [PR #4969](https://github.com/cagnulein/qdomyos-zwift/pull/4969).
+
+1. Connect the trainer as the main machine and select the external power meter in **Settings > Accessories > Power Sensor**. Restart QZ after changing the sensor selection and verify that QZ displays the external meter's live power.
+2. Enable **External Power Meter ERG Bias Compensation**. It is **off by default**, preserving the previous ERG compensation behavior. Changing this option does not require restarting QZ.
+3. Start with the existing **Zwift ERG Watt Up Filter** and **Zwift ERG Watt Down Filter** values (10 W each by default). With bias compensation enabled, these settings limit how far QZ can increase or decrease the target sent to the trainer, respectively.
+4. Compare a few steady ERG intervals with the option off and on, using the same power target, cadence and filter values. Increase the limits cautiously only if a persistent difference remains, and check that resistance stays stable.
+
+QZ uses five-second averages of the trainer's raw power and the external meter's power to estimate their difference. After a three-second settling period following a target change, it adjusts the trainer target by the estimated bias, within the configured limits. For example, if the target is 200 W, the trainer reports 200 W and the external meter reports 220 W, a 10 W Down Filter limits the corrected trainer target to 190 W rather than switching compensation off when the difference exceeds the filter. QZ continues to report the external meter's measured power.
+
+This feature is intended to correct a persistent measurement bias, especially in longer, steady ERG intervals. It is not a faster ERG controller, a trainer calibration procedure or a guarantee of exact target power. In a Saris/CycleOps Hammer hardware comparison, short 30/15-second intervals behaved similarly with compensation off and on, and the rider reported stable, usable behavior in both seated and standing efforts. Results may differ on other trainers. If the setting does not help, switch it off to restore the previous behavior immediately.
+
+For troubleshooting, see [external power-match diagnostics](../support-diagnostics/external-sensors.md#external-power-match-correction-appears-ineffective-during-erg-workouts).
 
 ## Can a Garmin watch record QZ cycling power and cadence live from an iPhone over Bluetooth?
 
