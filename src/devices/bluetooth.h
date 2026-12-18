@@ -489,6 +489,9 @@ class bluetooth : public QObject, public SignalHandler {
 
 
     QTimer discoveryTimeout;
+#ifdef Q_OS_WIN
+    QTimer windowsAccessoryTimeout;
+#endif
     bool discoveryFinishedHandled = false;
     int rescanCount = 0;
     qint64 rescanStartedMs = 0;
