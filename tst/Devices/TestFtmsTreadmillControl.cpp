@@ -74,7 +74,7 @@ TEST_F(FtmsTreadmillControlTest, SharedProcessorPreservesStartStopForwardingWith
                      [&forwarded](const QLowEnergyCharacteristic &, const QByteArray &data) {
                          forwarded.append(data);
                      });
-    for (const char *packet : {"00", "07", "0801"}) {
+    for (const char *packet : {"00", "07", "0802", "0801"}) {
         const QByteArray data = QByteArray::fromHex(packet);
         QByteArray reply;
         ASSERT_EQ(processor.writeProcess(0x2AD9, data, reply), CP_OK);
@@ -82,7 +82,7 @@ TEST_F(FtmsTreadmillControlTest, SharedProcessorPreservesStartStopForwardingWith
         EXPECT_EQ(forwarded.last(), data);
         EXPECT_EQ(reply, QByteArray::fromHex("80") + data.left(1) + QByteArray::fromHex("01"));
     }
-    EXPECT_EQ(forwarded.size(), 3);
+    EXPECT_EQ(forwarded.size(), 4);
     EXPECT_EQ(treadmill.startCalls, 0u);
     EXPECT_EQ(treadmill.stopCalls, 0u);
 }
@@ -221,14 +221,20 @@ TEST(DomyosTcFtmsControl, OtherModelsKeepLegacyPreambleDecision) {
 // retain their separate existing command paths.
 class HorizonPauseCommandTestAccess {
   public:
-    static uint8_t parameter(const QString &name) { return horizontreadmill::ftmsPauseParameter(name); }
+    static uint8_t parameter(const QString &name, bool pause) { return horizontreadmill::ftmsStopParameter(name, pause); }
 };
 
 TEST(HorizonPauseCommand, OnlyExactTm11gyUsesStopForPause) {
-    EXPECT_EQ(HorizonPauseCommandTestAccess::parameter(QStringLiteral("TM11GY")), 0x01);
-    EXPECT_EQ(HorizonPauseCommandTestAccess::parameter(QStringLiteral("tm11gy")), 0x01);
+    EXPECT_EQ(HorizonPauseCommandTestAccess::parameter(QStringLiteral("TM11GY"), true), 0x01);
+    EXPECT_EQ(HorizonPauseCommandTestAccess::parameter(QStringLiteral("tm11gy"), true), 0x01);
     for (const QString &name : {QStringLiteral("TM11GY-OTHER"), QStringLiteral("TM11G"),
                                 QStringLiteral("HORIZON"), QStringLiteral("")}) {
-        EXPECT_EQ(HorizonPauseCommandTestAccess::parameter(name), 0x02);
+        EXPECT_EQ(HorizonPauseCommandTestAccess::parameter(name, true), 0x02);
+    }
+}
+
+TEST(HorizonPauseCommand, StopRemainsStopForAllDevices) {
+    for (const QString &name : {QStringLiteral("TM11GY"), QStringLiteral("HORIZON"), QStringLiteral("")}) {
+        EXPECT_EQ(HorizonPauseCommandTestAccess::parameter(name, false), 0x01);
     }
 }
