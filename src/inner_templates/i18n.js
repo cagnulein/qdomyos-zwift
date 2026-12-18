@@ -91,10 +91,26 @@
     // a screen reader read the three labels of a row and then the three values. A table marked
     // data-qz-reader-pairs reads each value with its label, "Калорії: 341 ккал": the label cells are
     // hidden from the reader and each value cell starts with its label in a span the screen does not
-    // show. A label row: some cells with data-i18n, the others empty (a gap in the grid). Run again after
+    // show. A label row: some cells with data-i18n (on the cell or a child), the others empty (a gap in the grid). Run again after
     // the labels change (translations, below) and after the page writes the values (they replace the span)
     function isLabelCell(cell) {
-        return cell.hasAttribute('data-i18n');
+        return cell.hasAttribute('data-i18n') || cell.querySelector('[data-i18n]') !== null;
+    }
+
+    function shown(el) {
+        const style = window.getComputedStyle(el);
+        return style.display !== 'none' && style.visibility !== 'hidden';
+    }
+
+    // The label a reader hears for a cell: the cell itself, or its shown labelled child (the
+    // resistance and the elevation gain labels share a cell and one of them is hidden); empty when
+    // the label is hidden, as when there were no resistance values
+    function labelOf(cell) {
+        if (cell.hasAttribute('data-i18n')) {
+            return shown(cell) ? spokenOf(cell) : '';
+        }
+        const labels = Array.prototype.filter.call(cell.querySelectorAll('[data-i18n]'), shown);
+        return labels.length ? spokenOf(labels[0]) : '';
     }
     window.qzPairReaderLabels = function (table) {
         if (!table || !table.rows) {
@@ -116,7 +132,7 @@
                     }
                 });
                 labels[i].setAttribute('aria-hidden', 'true');
-                const label = spokenOf(labels[i]).trim();
+                const label = labelOf(labels[i]).trim();
                 if (!label) {
                     continue;
                 }
