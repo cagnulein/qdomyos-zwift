@@ -44,6 +44,8 @@ T.ComboBox {
         if (savedIndex !== undefined)
             currentIndex = savedIndex
     }
+    // iOS debug log: whether the box loses the keyboard focus around a VoiceOver double tap (see the press action)
+    onActiveFocusChanged: if (Qt.platform.os === "ios") console.log("QZ combo focus:", control.Accessible.name, control.activeFocus)
     onSavedTextChanged: control.showSaved()
     onSavedIndexChanged: control.showSaved()
     Component.onCompleted: {
@@ -55,6 +57,43 @@ T.ComboBox {
         // itself already reads its name and value. None of these boxes is editable
         if (!control.editable && control.contentItem)
             control.contentItem.Accessible.ignored = true
+        // VoiceOver: Qt 5.15 gives a combo box no press action (QAccessibleQuickItem::actionNames()),
+        // so accessibilityActivate said NO and VoiceOver fell back to a touch at the middle of the
+        // box: the tester's list did not open. With the press action a double tap opens the list. iOS only: on Android a TalkBack double tap on the box
+        // already opens it, and the press action would route it another way. Connected here, not
+        // with Accessible.onPressAction, as a handler declared in QML would give the action on
+        // every platform
+        if (Qt.platform.os === "ios")
+            control.Accessible.pressAction.connect(function() {
+                // Qt 5.15 does not tell VoiceOver a disabled box (no disabled state), so the action
+                // checks it itself; on an open list a double tap closes it, as a touch on the box does
+                // The log lines: on an iPhone a VoiceOver double tap did not open the list and VoiceOver
+                // went to the Back button at the top, while in the simulator the list opens; they show
+                // in the debug log which of these steps the device takes
+                console.log("QZ combo press:", control.Accessible.name, "enabled", control.enabled,
+                            "list visible", control.popup.visible)
+                if (!control.enabled)
+                    return
+                if (control.popup.visible)
+                    control.popup.close()
+                else
+                    control.popup.open()
+                console.log("QZ combo press done: list visible", control.popup.visible)
+            })
+    }
+
+    // Screen reader: the item of the shown value, set when the list opens; its item is selected and
+    // VoiceOver starts on it in the open list (libqios, qtbase-qz-a11y-dialog-focus.patch). -1 - none
+    property int selectedItem: -1
+    // The item showing the value: by the shown text, not currentIndex - a list bound to savedText
+    // (ValueComboBox) shows the saved value and leaves currentIndex at 0, the first item.
+    // DeviceComboBox gives its own: its rows have the signal after the name
+    function shownIndex() {
+        for (var i = 0; i < control.count; ++i) {
+            if (control.labelFor(control.textAt(i)) === control.displayText)
+                return i
+        }
+        return -1
     }
 
     // Width of the widest item, measured when the list opens (#5236); with fitWidestItem also when the
@@ -169,6 +208,17 @@ T.ComboBox {
         target: control.popup
         function onAboutToShow() {
             control.measureItems()
+            control.selectedItem = control.shownIndex()
+            // A list bound to savedText shows its value through displayText (ValueComboBox: value),
+            // and currentIndex stays where Qt put it - 0 at the start and after a new model
+            // (qquickcombobox.cpp 5.15.2:882, 1889-1891): the first item had the colour of the chosen
+            // one, and the list opened at the top - in a long list (the tile order, 100 items) the item
+            // of the value was not even made, and VoiceOver started on the first item. Set here, before
+            // the list is shown: Qt opens it at currentIndex (popupVisibleChanged, :347-350). The shown
+            // text does not change: it is set apart from currentIndex. A value not in the list (-1) leaves
+            // currentIndex as it is: Enter on a list with no current item would activate -1, an empty value
+            if (control.savedText !== undefined && !control.editable && control.selectedItem >= 0)
+                control.currentIndex = control.selectedItem
         }
     }
 
@@ -214,6 +264,10 @@ T.ComboBox {
         // window. The name is set from the text too, as in the menus of the workout history
         Accessible.name: note !== "" ? text + ", " + note : text
         Accessible.onPressAction: clicked()
+        // Screen reader: the item of the shown value is selected, VoiceOver starts on it in the
+        // open list (see selectedItem). Qt 5.15 does not give VoiceOver the selected trait, so
+        // VoiceOver does not say it
+        Accessible.selected: index === control.selectedItem
         Material.foreground: control.modern ? (control.currentIndex === index ? window.ui.accent : window.ui.textMain)
                                             : control.currentIndex === index ? ListView.view.contentItem.Material.accent : ListView.view.contentItem.Material.foreground
         highlighted: control.highlightedIndex === index
@@ -398,6 +452,16 @@ T.ComboBox {
     }
 
     popup: T.Popup {
+        // iOS: the open and close of the list in the debug log (see the press action above), with the item
+        // that has the keyboard focus when it closes and the stack of the call that closes it
+        onOpened: if (Qt.platform.os === "ios") console.log("QZ combo list opened:", control.Accessible.name)
+        onAboutToHide: {
+            if (Qt.platform.os !== "ios")
+                return
+            console.log("QZ combo list closing:", control.Accessible.name,
+                        "box focus", control.activeFocus, "focus item", control.Window.activeFocusItem)
+            console.trace()
+        }
         onClosed: {
             control.pressedItemIndex = -1
             control.previousPressedItemIndex = -1

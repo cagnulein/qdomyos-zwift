@@ -346,6 +346,8 @@ ColumnLayout {
                         gpxPage.applyFilter(filterField.displayText)
                     }
                     id: filterField
+                    // the "Filter" label next to it is not tied to the field: without a name the screen reader read only what was typed
+                    Accessible.name: qsTr("Filter") + ": " + text
                     // displayText, not text: also the word still being composed (underlined)
                     onDisplayTextChanged: updateFilter()
                 }
@@ -353,6 +355,7 @@ ColumnLayout {
                      anchors.left: mainRect.right
                      anchors.leftMargin: 5
                      text: "←"
+                     Accessible.name: qsTr("Parent folder")
                      onClicked: folderModel.folder = folderModel.parentFolder
                 }
             }
@@ -407,7 +410,8 @@ ColumnLayout {
                                 id: fileTextBox
                                 color: (!folderModel.isFolder(index)?Material.color(Material.Grey):Material.color(Material.Orange))
                                 font.pixelSize: window.textScale === 1 ? Qt.application.font.pixelSize * 1.6 : (Qt.application.font.pixelSize > 0 ? window.fontPx(window.appFontPx * 1.6) : window.plainFontPx)
-                                text: fileName.substring(0, fileName.length-4)
+                                // a folder keeps its whole name: only a file loses its ".gpx"
+                                text: folderModel.isFolder(index) ? fileName : fileName.substring(0, fileName.length-4)
                                 NumberAnimation on x {
                                     Component.onCompleted: {
                                         if(fileName.length > 30) {
@@ -429,7 +433,13 @@ ColumnLayout {
                         MouseArea {
                             anchors.fill: parent
                             z: 100
-                            onClicked: {
+                            // a screen reader presses the row as a finger does: the first press
+                            // chooses it, the second opens it
+                            Accessible.role: Accessible.Button
+                            Accessible.name: fileTextBox.text
+                            Accessible.onPressAction: activate()
+                            onClicked: activate()
+                            function activate() {
                                 console.log('onclicked ' + index+ " count "+list.count);
                                 if (index == list.currentIndex) {
                                     let fileUrl = folderModel.get(list.currentIndex, 'fileUrl') || folderModel.get(list.currentIndex, 'fileURL');

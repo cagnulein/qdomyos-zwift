@@ -436,6 +436,7 @@ ColumnLayout {
         }
         TextField {
             id: profileNameTextField
+            Accessible.name: labelProfileName.text + ": " + text
             text: settings.profile_name
             horizontalAlignment: Text.AlignRight
             Layout.fillHeight: false
@@ -446,6 +447,7 @@ ColumnLayout {
         Button {
             id: addProfileButton
             text: "+"
+            Accessible.name: qsTr("New profile")
             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
             onClicked: {
                 console.log("folder is " + rootItem.getWritableAppDir() + 'profiles')
@@ -531,7 +533,13 @@ ColumnLayout {
                         MouseArea {
                             anchors.fill: parent
                             z: 100
-                            onClicked: {
+                            // a screen reader presses the row as a finger does: the first press
+                            // chooses it, the second loads it
+                            Accessible.role: Accessible.Button
+                            Accessible.name: fileTextBox.text
+                            Accessible.onPressAction: activate()
+                            onClicked: activate()
+                            function activate() {
                                 list.clicked = true;
                                 console.log('onclicked ' + index+ " count "+list.count);
                                 if (index == list.currentIndex) {

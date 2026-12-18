@@ -1,0 +1,175 @@
+diff --git a/src/plugins/platforms/ios/qiosplatformaccessibility.mm b/src/plugins/platforms/ios/qiosplatformaccessibility.mm
+index 9a21989..2e658eb 100644
+--- a/src/plugins/platforms/ios/qiosplatformaccessibility.mm
++++ b/src/plugins/platforms/ios/qiosplatformaccessibility.mm
+@@ -44,6 +44,7 @@
+ #include <QtGui/QtGui>
+ #include "qioswindow.h"
+ #include "quiaccessibilityelement.h"
++#include "private/qaccessiblecache_p.h"
+ 
+ QIOSPlatformAccessibility::QIOSPlatformAccessibility()
+ {}
+@@ -129,12 +130,108 @@ static QT_MANGLE_NAMESPACE(QMacAccessibilityElement) *elementFor(QAccessibleInte
+             withAccessibilityContainer:view];
+ }
+ 
++// A dialog that is shown, by the visible property of its item: the state of a Qt Quick item is
++// invisible while its opacity is 0 (QAccessibleQuickItem::state()), and a Popup can fade in from 0 -
++// the combo box list of the Material style does - so the state is invisible right after it is shown.
++// So a dialog kept at opacity 0 on purpose counts as shown too.
++static bool isShownDialog(QAccessibleInterface *dialog)
++{
++    if (!dialog || !dialog->isValid() || !isScreenChangeObject(dialog))
++        return false;
++    const QVariant visible = dialog->object()->property("visible");
++    return visible.isValid() ? visible.toBool() : !dialog->state().invisible;
++}
++
++// The element for VoiceOver in a dialog that is shown: its checked or selected element (the current
++// entry of a combo box list), else its focused one, else its first one, depth first.
++static QT_MANGLE_NAMESPACE(QMacAccessibilityElement) *dialogElement(QAccessibleInterface *dialog)
++{
++    QT_MANGLE_NAMESPACE(QMacAccessibilityElement) *first = nil;
++    QT_MANGLE_NAMESPACE(QMacAccessibilityElement) *focused = nil;
++    QList<QAccessibleInterface *> stack{dialog};
++    while (!stack.isEmpty()) {
++        QAccessibleInterface *iface = stack.takeLast();
++        if (!iface || !iface->isValid() || (iface == dialog ? !isShownDialog(dialog) : iface->state().invisible))
++            continue;
++        if (auto *element = elementFor(iface)) {
++            const QAccessible::State state = iface->state();
++            if ((state.checked || state.selected) && iface->role() != QAccessible::Dialog)
++                return element;
++            if (!focused && state.focused)
++                focused = element;
++            if (!first)
++                first = element;
++        }
++        for (int i = iface->childCount() - 1; i >= 0; --i)
++            stack.append(iface->child(i));
++    }
++    return focused ? focused : first;
++}
++
++// The element VoiceOver was on when a dialog was shown, by the id of the dialog, to give it back when
++// the dialog is hidden. Retained here; the entry of a dialog that is never hidden stays until the
++// same id is shown again.
++static QHash<QAccessible::Id, id> &elementsBeforeDialog()
++{
++    static QHash<QAccessible::Id, id> elements;
++    return elements;
++}
++
++static void rememberElementBeforeDialog(QAccessible::Id dialogId)
++{
++    id focused = UIAccessibilityFocusedElement(UIAccessibilityNotificationVoiceOverIdentifier);
++    if (![focused isKindOfClass:[QT_MANGLE_NAMESPACE(QMacAccessibilityElement) class]])
++        focused = nil;
++    if (id old = elementsBeforeDialog().take(dialogId))
++        [old release];
++    if (focused)
++        elementsBeforeDialog().insert(dialogId, [focused retain]);
++}
++
++// The element VoiceOver was on before the dialog, while it is still the element of its interface: the
++// cache drops the element of a deleted interface, and can give its id to a new one
++static id takeElementBeforeDialog(QAccessible::Id dialogId)
++{
++    id element = elementsBeforeDialog().take(dialogId);
++    if (!element)
++        return nil;
++    [element autorelease];
++    const QAccessible::Id axid = [static_cast<QT_MANGLE_NAMESPACE(QMacAccessibilityElement) *>(element) axid];
++    QAccessibleInterface *iface = QAccessible::accessibleInterface(axid);
++    return iface && iface->isValid() && QAccessibleCache::instance()->elementForId(axid) == element
++            ? element : nil;
++}
++
++// VoiceOver into a dialog that is shown, on the next turn of the main queue, as the entries of a list
++// can come after the list is shown; once more on the turn after when there is still no element. With
++// no element at all VoiceOver stays where it is: ScreenChangedNotification with nil would put it on
++// the first element of the screen.
++static void postDialogShown(QAccessible::Id dialogId, bool again)
++{
++    dispatch_async(dispatch_get_main_queue(), ^{
++        QAccessibleInterface *dialog = QAccessible::accessibleInterface(dialogId);
++        const bool shown = isShownDialog(dialog);
++        if (id element = shown ? dialogElement(dialog) : nil)
++            UIAccessibilityPostNotification(UIAccessibilityScreenChangedNotification, element);
++        else if (shown && again)
++            postDialogShown(dialogId, false);
++        else
++            UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification, nil);
++    });
++}
++
+ void QIOSPlatformAccessibility::notifyAccessibilityUpdate(QAccessibleEvent *event)
+ {
+     auto *accessibleInterface = event->accessibleInterface();
+     if (!isActive() || !accessibleInterface)
+         return;
+     bool screenChange = false;
++    // Only a QWindow shown changes the screen for VoiceOver. A Qt Quick item with the dialog or the
++    // window role (any Popup of Qt Quick Controls 2, a combo box list too) is created with its page,
++    // hidden, so it changes nothing then;
++    // shown, VoiceOver goes into it; hidden, back to where it was. ScreenChangedNotification with nil
++    // put VoiceOver on the first element of the screen, the page header, on each of them.
++    id elementToFocus = nil;
+     switch (event->type()) {
+     case QAccessible::Focus:
+         // 7a512d1267 (QTBUG-114608): there is no focus notification on iOS; the argument of
+@@ -144,16 +241,32 @@ void QIOSPlatformAccessibility::notifyAccessibilityUpdate(QAccessibleEvent *even
+             UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification, element);
+         return;
+     case QAccessible::ObjectCreated:
++        readScreenChange(accessibleInterface);
++        break;
+     case QAccessible::ObjectHide:
+-        screenChange = readScreenChange(accessibleInterface);
++        if (readScreenChange(accessibleInterface)) {
++            if (qobject_cast<QWindow *>(event->object()))
++                screenChange = true;
++            else
++                elementToFocus = takeElementBeforeDialog(QAccessible::uniqueId(accessibleInterface));
++        }
+         break;
+     case QAccessible::ObjectShow:
+-        screenChange = qobject_cast<QWindow *>(event->object())
+-                || isScreenChangeObject(accessibleInterface);
++        if (qobject_cast<QWindow *>(event->object())) {
++            screenChange = true;
++        } else if (isScreenChangeObject(accessibleInterface)) {
++            const QAccessible::Id dialogId = QAccessible::uniqueId(accessibleInterface);
++            rememberElementBeforeDialog(dialogId);
++            invalidateCache(accessibleInterface);
++            postDialogShown(dialogId, true);
++            return;
++        }
+         break;
+     case QAccessible::ObjectDestroyed:
+         // No role of a destroyed object and no notification, as d6a6429906 of Qt dev
+         screenChangeObjects().remove(QAccessible::uniqueId(accessibleInterface));
++        if (id element = elementsBeforeDialog().take(QAccessible::uniqueId(accessibleInterface)))
++            [element release];
+         invalidateCache(accessibleInterface);
+         return;
+     default:
+@@ -161,11 +274,13 @@ void QIOSPlatformAccessibility::notifyAccessibilityUpdate(QAccessibleEvent *even
+     }
+     invalidateCache(accessibleInterface);
+     if (screenChange) {
+-        // Bigger changes to the UI require a full reset of VoiceOver
+-        UIAccessibilityPostNotification(UIAccessibilityScreenChangedNotification, nil);
++        // Bigger changes to the UI require a full reset of VoiceOver; the argument is the element to
++        // start from, nil for the first one
++        UIAccessibilityPostNotification(UIAccessibilityScreenChangedNotification, elementToFocus);
+     } else {
+-        // While smaller changes can be handled by re-reading the layout
+-        UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification, nil);
++        // While smaller changes can be handled by re-reading the layout; with the same element for
++        // the same interface (9a6c32bed1) VoiceOver stays where it is when the argument is nil
++        UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification, elementToFocus);
+     }
+ }
+ 

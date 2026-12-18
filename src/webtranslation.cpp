@@ -1,11 +1,24 @@
 #include "webtranslation.h"
 
 #include <QCoreApplication>
+#include <QLocale>
 
 namespace {
 struct WebTranslationEntry {
     const char *key;
     const char *source;
+};
+
+// An entry with a disambiguation: QT_TRANSLATE_NOOP3 gives {source, disambiguation} - the plural forms of a
+// spoken unit share one English text. A table of its own: the entries above stay {key, source}
+struct WebTranslationText {
+    const char *source;
+    const char *disambiguation;
+};
+
+struct WebTranslationEntryWithComment {
+    const char *key;
+    WebTranslationText text;
 };
 
 constexpr const char *context = "WebTranslations";
@@ -139,6 +152,45 @@ const WebTranslationEntry entries[] = {
     {"workoutEditor.time", QT_TRANSLATE_NOOP("WebTranslations", "Time")},
     {"workoutEditor.durationValue", QT_TRANSLATE_NOOP("WebTranslations", "Duration {value}")},
     {"workoutEditor.intervalsCount", QT_TRANSLATE_NOOP("WebTranslations", "{count} intervals")},
+    // Names read by a screen reader (TalkBack, VoiceOver) in the workout editor, not shown on screen
+    {"workoutEditor.workoutNameLabel", QT_TRANSLATE_NOOP("WebTranslations", "Workout name")},
+    {"workoutEditor.deviceTypeLabel", QT_TRANSLATE_NOOP("WebTranslations", "Workout device type")},
+    {"workoutEditor.newWorkoutLabel", QT_TRANSLATE_NOOP("WebTranslations", "Create a new workout")},
+    {"workoutEditor.pasteXmlLabel", QT_TRANSLATE_NOOP("WebTranslations", "Paste XML from the Clipboard to the Workout Editor")},
+    {"workoutEditor.saveWorkoutLabel", QT_TRANSLATE_NOOP("WebTranslations", "Save workout")},
+    {"workoutEditor.saveStartLabel", QT_TRANSLATE_NOOP("WebTranslations", "Save workout and start it")},
+    {"workoutEditor.advancedLabel", QT_TRANSLATE_NOOP("WebTranslations", "Show advanced interval fields")},
+    {"workoutEditor.controlsLabel", QT_TRANSLATE_NOOP("WebTranslations", "Workout editor controls")},
+    {"workoutEditor.addIntervalLabel", QT_TRANSLATE_NOOP("WebTranslations", "Add interval")},
+    {"workoutEditor.repeatSelectionLabel", QT_TRANSLATE_NOOP("WebTranslations", "Repeat selected intervals")},
+    {"workoutEditor.clearIntervalsLabel", QT_TRANSLATE_NOOP("WebTranslations", "Clear all intervals")},
+    {"workoutEditor.chartLabel", QT_TRANSLATE_NOOP("WebTranslations", "Workout preview chart")},
+    {"workoutEditor.legendLabel", QT_TRANSLATE_NOOP("WebTranslations", "Chart legend")},
+    {"workoutEditor.programsLabel", QT_TRANSLATE_NOOP("WebTranslations", "Saved workout programs")},
+    {"workoutEditor.loadProgramLabel", QT_TRANSLATE_NOOP("WebTranslations", "Load selected workout program")},
+    {"workoutEditor.deleteProgramLabel", QT_TRANSLATE_NOOP("WebTranslations", "Delete selected workout program")},
+    {"workoutEditor.refreshProgramsLabel", QT_TRANSLATE_NOOP("WebTranslations", "Refresh workout program list")},
+    //: Screen reader name; {number} is the interval number (1, 2, ...)
+    {"workoutEditor.selectIntervalLabel", QT_TRANSLATE_NOOP("WebTranslations", "Select interval {number}")},
+    //: Screen reader name; {number} is the interval number (1, 2, ...)
+    {"workoutEditor.moveIntervalUpLabel", QT_TRANSLATE_NOOP("WebTranslations", "Move interval {number} up")},
+    //: Screen reader name; {number} is the interval number (1, 2, ...)
+    {"workoutEditor.moveIntervalDownLabel", QT_TRANSLATE_NOOP("WebTranslations", "Move interval {number} down")},
+    //: Screen reader name; {number} is the interval number (1, 2, ...)
+    {"workoutEditor.copyIntervalLabel", QT_TRANSLATE_NOOP("WebTranslations", "Copy interval {number}")},
+    //: Screen reader name; {number} is the interval number (1, 2, ...)
+    {"workoutEditor.deleteIntervalLabel", QT_TRANSLATE_NOOP("WebTranslations", "Delete interval {number}")},
+    //: Screen reader name of a field checkbox; {field} is the field name (Duration, Power (W)...), {number} the interval number
+    {"workoutEditor.enableFieldLabel", QT_TRANSLATE_NOOP("WebTranslations", "Enable {field} for interval {number}")},
+    //: Screen reader name of a field; {field} is the field name (Duration, Power (W)...), {number} the interval number
+    {"workoutEditor.fieldLabel", QT_TRANSLATE_NOOP("WebTranslations", "{field} for interval {number}")},
+    //: Screen reader name of the - button; {field} is the field name (Duration, Power (W)...), {number} the interval number
+    {"workoutEditor.decreaseFieldLabel", QT_TRANSLATE_NOOP("WebTranslations", "Decrease {field} for interval {number}")},
+    //: Screen reader name of the + button; {field} is the field name (Duration, Power (W)...), {number} the interval number
+    {"workoutEditor.increaseFieldLabel", QT_TRANSLATE_NOOP("WebTranslations", "Increase {field} for interval {number}")},
+    //: Screen reader description of the chart; {name} is the workout name, {count} the number of intervals, {duration} like 0:45:00
+    {"workoutEditor.chartDescription", QT_TRANSLATE_NOOP("WebTranslations", "{name} preview chart. {count} intervals. Total duration {duration}.")},
+    {"common.dialogInputLabel", QT_TRANSLATE_NOOP("WebTranslations", "Dialog input")},
     {"trainingBrowser.title", QT_TRANSLATE_NOOP("WebTranslations", "Training Programs Browser")},
     {"trainingBrowser.filter", QT_TRANSLATE_NOOP("WebTranslations", "Filter:")},
     {"trainingBrowser.searchPlaceholder", QT_TRANSLATE_NOOP("WebTranslations", "Search...")},
@@ -219,6 +271,14 @@ const WebTranslationEntry entries[] = {
     {"chart.fullScreen", QT_TRANSLATE_NOOP("WebTranslations", "Full screen")},
     {"chart.exitFullScreen", QT_TRANSLATE_NOOP("WebTranslations", "Exit full screen")},
     {"chart.swipeHint", QT_TRANSLATE_NOOP("WebTranslations", "Swipe left or right to switch charts")},
+    //: Spoken by VoiceOver and TalkBack after the chart title: the length of the workout, for example "duration 32:10". Keep {value}.
+    {"chart.a11yDuration", QT_TRANSLATE_NOOP("WebTranslations", "duration {value}")},
+    //: Spoken by VoiceOver and TalkBack for a line of a chart, for example "average 150, max 310". Keep {avg} and {max}.
+    {"chart.a11yAverageMax", QT_TRANSLATE_NOOP("WebTranslations", "average {avg}, max {max}")},
+    //: Spoken by VoiceOver and TalkBack for the pace chart, where a lower value is better: "average 5:30 min/km, best 4:50 min/km". Keep {avg} and {best}.
+    {"chart.a11yAverageBest", QT_TRANSLATE_NOOP("WebTranslations", "average {avg}, best {best}")},
+    //: Spoken by VoiceOver and TalkBack for a chart without any values, for example resistance on a treadmill.
+    {"chart.a11yNoData", QT_TRANSLATE_NOOP("WebTranslations", "no data")},
     {"floating.pelotonWorkoutProgress", QT_TRANSLATE_NOOP("WebTranslations", "Peloton Workout in progress!")},
     {"floating.followResistanceQuestion", QT_TRANSLATE_NOOP("WebTranslations", "Do you want to follow the resistance?")},
     {"floating.avg", QT_TRANSLATE_NOOP("WebTranslations", "AVG")},
@@ -302,6 +362,49 @@ const WebTranslationEntry entries[] = {
     {"workoutEditor.paceFormat", QT_TRANSLATE_NOOP("WebTranslations", "Enter the pace as mm:ss, at least 1:00")},
     {"workoutEditor.fixField", QT_TRANSLATE_NOOP("WebTranslations", "Interval {number}, {field}: {error}")},
 };
+
+const WebTranslationEntryWithComment spokenEntries[] = {
+    // For a screen reader (VoiceOver, TalkBack): the full form of a short label or unit on the screen,
+    // which a speech synthesizer can read as another word. The screen keeps the short form
+    //: Spoken by a screen reader for the chart summary label "Avg Output": the full words, no abbreviation.
+    {"chart.avgOutputSpoken", {QT_TRANSLATE_NOOP("WebTranslations", "Average output"), nullptr}},
+    //: Spoken by a screen reader for the chart summary label "AVG Cadence": the full words, no abbreviation.
+    {"chart.avgCadenceSpoken", {QT_TRANSLATE_NOOP("WebTranslations", "Average cadence"), nullptr}},
+    //: Spoken by a screen reader for the chart summary label "AVG Resistance": the full words, no abbreviation.
+    {"chart.avgResistanceSpoken", {QT_TRANSLATE_NOOP("WebTranslations", "Average resistance"), nullptr}},
+    //: Spoken by a screen reader for the chart summary label "AVG Heart Rate": the full words, no abbreviation.
+    {"chart.avgHeartRateSpoken", {QT_TRANSLATE_NOOP("WebTranslations", "Average heart rate"), nullptr}},
+    //: Spoken by a screen reader for the chart summary label "AVG Speed": the full words, no abbreviation.
+    {"chart.avgSpeedSpoken", {QT_TRANSLATE_NOOP("WebTranslations", "Average speed"), nullptr}},
+    //: Spoken by a screen reader for the text under the power chart "Watt AVG: {value}": the full words, no abbreviation.
+    {"chart.wattAvgValueSpoken", {QT_TRANSLATE_NOOP("WebTranslations", "Average power: {value}"), nullptr}},
+    //: Spoken by a screen reader for the text under the heart rate chart "Heart Rate AVG: {value}": the full words, no abbreviation.
+    {"chart.heartRateAvgValueSpoken", {QT_TRANSLATE_NOOP("WebTranslations", "Average heart rate: {value}"), nullptr}},
+    //: Spoken by a screen reader for "{value} kJ", when the number takes the plural category "one" of this language (CLDR: 1 in English, 1, 21, 31 in Ukrainian). Full words.
+    {"unit.kjSpoken.one", {QT_TRANSLATE_NOOP("WebTranslations", "{value} kilojoule"), nullptr}},
+    //: Spoken by a screen reader for "{value} kJ", plural category "few" of this language (CLDR: 2-4, 22-24 in Ukrainian). A language without it: as the "other" form.
+    {"unit.kjSpoken.few", QT_TRANSLATE_NOOP3("WebTranslations", "{value} kilojoules", "plural category few")},
+    //: Spoken by a screen reader for "{value} kJ", plural category "many" of this language (CLDR: 0, 5-20, 25-30 in Ukrainian). A language without it: as the "other" form.
+    {"unit.kjSpoken.many", QT_TRANSLATE_NOOP3("WebTranslations", "{value} kilojoules", "plural category many")},
+    //: Spoken by a screen reader for "{value} kJ", plural category "other" of this language (CLDR: 0, 2, 5 in English; a fraction, 12.5, in Ukrainian). Full words.
+    {"unit.kjSpoken.other", QT_TRANSLATE_NOOP3("WebTranslations", "{value} kilojoules", "plural category other")},
+    //: Spoken by a screen reader for "{value} bpm" (heart rate), when the number takes the plural category "one" of this language (CLDR: 1 in English, 1, 21, 31 in Ukrainian). Full words.
+    {"unit.bpmSpoken.one", {QT_TRANSLATE_NOOP("WebTranslations", "{value} beat per minute"), nullptr}},
+    //: Spoken by a screen reader for "{value} bpm" (heart rate), plural category "few" of this language (CLDR: 2-4, 22-24 in Ukrainian). A language without it: as the "other" form.
+    {"unit.bpmSpoken.few", QT_TRANSLATE_NOOP3("WebTranslations", "{value} beats per minute", "plural category few")},
+    //: Spoken by a screen reader for "{value} bpm" (heart rate), plural category "many" of this language (CLDR: 0, 5-20, 25-30 in Ukrainian). A language without it: as the "other" form.
+    {"unit.bpmSpoken.many", QT_TRANSLATE_NOOP3("WebTranslations", "{value} beats per minute", "plural category many")},
+    //: Spoken by a screen reader for "{value} bpm" (heart rate), plural category "other" of this language (CLDR: 0, 2, 5 in English; a fraction in Ukrainian). Full words.
+    {"unit.bpmSpoken.other", QT_TRANSLATE_NOOP3("WebTranslations", "{value} beats per minute", "plural category other")},
+    //: Spoken by a screen reader for "{value} lvl" (the average resistance level of a workout, for example "level 12"): the full word, no abbreviation. The word goes before the number, so it takes no plural form.
+    {"unit.levelSpoken", {QT_TRANSLATE_NOOP("WebTranslations", "level {value}"), nullptr}},
+    //: The title of the chart pages (after a workout, the history, the live charts): a screen reader says it as the name of the page. As the "Charts" item of the app menu.
+    {"page.charts", {QT_TRANSLATE_NOOP("WebTranslations", "Charts"), nullptr}},
+    //: The title of the map page: a screen reader says it as the name of the page.
+    {"page.map", {QT_TRANSLATE_NOOP("WebTranslations", "Map"), nullptr}},
+    //: The title of the page with the list of training programs: a screen reader says it as the name of the page.
+    {"page.trainingPrograms", {QT_TRANSLATE_NOOP("WebTranslations", "Training Programs"), nullptr}},
+};
 } // namespace
 
 QJsonObject WebTranslation::translations() {
@@ -309,5 +412,24 @@ QJsonObject WebTranslation::translations() {
     for (const WebTranslationEntry &entry : entries) {
         out[QString::fromLatin1(entry.key)] = QCoreApplication::translate(context, entry.source);
     }
+    for (const WebTranslationEntryWithComment &entry : spokenEntries) {
+        out[QString::fromLatin1(entry.key)] =
+            QCoreApplication::translate(context, entry.text.source, entry.text.disambiguation);
+    }
+    // The code of the language of the translation (uk, pt_BR), not shown: the pages pick the plural forms of
+    // the spoken units (unit.*Spoken) by it. The text-to-speech voice of homeform is chosen by the same string
+    out[QStringLiteral("qz.languageCode")] = QCoreApplication::translate("homeform", "en", "TTS voice language").trimmed();
     return out;
+}
+
+// The start of a workout as the pages show it is QDateTime::toString(), Qt::TextDate: in Qt 5 the short
+// names of the day and the month of the system locale ("ср груд. 17 14:05:12 2026"), which a screen reader
+// reads as they are. This is the same moment in words, in the language of the translation (as the units
+// above): "середа, 17 грудня 2026 р., 14:05"
+QString WebTranslation::spokenDateTime(const QDateTime &time) {
+    if (!time.isValid())
+        return QString();
+    const QLocale locale(QCoreApplication::translate("homeform", "en", "TTS voice language").trimmed());
+    return locale.toString(time.date(), QLocale::LongFormat) + QStringLiteral(", ") +
+           locale.toString(time.time(), QLocale::ShortFormat);
 }

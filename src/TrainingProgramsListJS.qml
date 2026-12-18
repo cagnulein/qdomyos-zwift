@@ -185,6 +185,9 @@ ColumnLayout {
 
                     UiTextField {
                         id: filterField
+                        // Qt puts placeholderText into the description, not the name: without a name the
+                        // screen reader read only what was typed (VoiceOver: an empty label)
+                        Accessible.name: qsTr("Filter") + ": " + text
                         Layout.fillWidth: true
                         // Row has no fill: the modern field takes what the up button leaves. In a Row
                         // fillWidth does nothing: the classic field kept its 120 of Material and
@@ -551,25 +554,34 @@ ColumnLayout {
 
                         Item { Layout.fillWidth: true }
 
-                        UiButton {
-                            text: qsTr("Delete")
-                            visible: pendingWorkoutUrl.toString() !== ""
-                            danger: true
-                            Material.background: Material.Red
-                            onClicked: {
-                                deleteDialog.fileUrl = pendingWorkoutUrl
-                                deleteDialog.visible = true
-                            }
-                        }
+                        // Start Workout stays on the right, but is declared first: TalkBack and VoiceOver
+                        // follow the order of the children (QAccessibleQuickItem::childItems), so the main
+                        // action comes before Delete, as on TrainingProgramsList.qml. Laid out from the
+                        // right, as the buttons of UiMessageDialog
+                        RowLayout {
+                            spacing: parent.spacing
+                            layoutDirection: Qt.RightToLeft
 
-                        UiButton {
-                            text: qsTr("Start Workout")
-                            highlighted: true
-                            Material.background: Material.Green
-                            onClicked: {
-                                trainprogram_open_clicked(pendingWorkoutUrl)
-                                trainprogram_autostart_requested()
-                                stackView.pop()
+                            UiButton {
+                                text: qsTr("Start Workout")
+                                highlighted: true
+                                Material.background: Material.Green
+                                onClicked: {
+                                    trainprogram_open_clicked(pendingWorkoutUrl)
+                                    trainprogram_autostart_requested()
+                                    stackView.pop()
+                                }
+                            }
+
+                            UiButton {
+                                text: qsTr("Delete")
+                                visible: pendingWorkoutUrl.toString() !== ""
+                                danger: true
+                                Material.background: Material.Red
+                                onClicked: {
+                                    deleteDialog.fileUrl = pendingWorkoutUrl
+                                    deleteDialog.visible = true
+                                }
                             }
                         }
                     }

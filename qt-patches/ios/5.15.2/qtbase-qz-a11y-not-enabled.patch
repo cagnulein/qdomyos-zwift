@@ -1,0 +1,19 @@
+diff --git a/src/plugins/platforms/ios/quiaccessibilityelement.mm b/src/plugins/platforms/ios/quiaccessibilityelement.mm
+--- a/src/plugins/platforms/ios/quiaccessibilityelement.mm
++++ b/src/plugins/platforms/ios/quiaccessibilityelement.mm
+@@ -164,6 +164,15 @@
+     QAccessible::State state = iface->state();
+     if (state.disabled)
+         traits |= UIAccessibilityTraitNotEnabled;
++    // Qt Quick 5.15 does not set the disabled state of an item (QAccessibleQuickItem::state()
++    // in qtdeclarative v5.15.2 does not look at isEnabled(); fixed in Qt 6 by qtdeclarative
++    // 20fd2902a6), so a disabled button sounds like an enabled one. Read the enabled property
++    // of the object instead; it is the effective value (a disabled parent disables its items).
++    else if (QObject *object = iface->object()) {
++        const QVariant enabled = object->property("enabled");
++        if (enabled.isValid() && !enabled.toBool())
++            traits |= UIAccessibilityTraitNotEnabled;
++    }
+ 
+     if (state.searchEdit)
+         traits |= UIAccessibilityTraitSearchField;

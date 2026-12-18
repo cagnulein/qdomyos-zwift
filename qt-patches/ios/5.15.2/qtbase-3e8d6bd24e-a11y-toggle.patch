@@ -1,0 +1,77 @@
+diff --git a/src/plugins/platforms/ios/qiosplatformaccessibility.mm b/src/plugins/platforms/ios/qiosplatformaccessibility.mm
+index fc9f033..d269535 100644
+--- a/src/plugins/platforms/ios/qiosplatformaccessibility.mm
++++ b/src/plugins/platforms/ios/qiosplatformaccessibility.mm
+@@ -240,6 +240,23 @@ void QIOSPlatformAccessibility::notifyAccessibilityUpdate(QAccessibleEvent *even
+         if (auto *element = elementFor(accessibleInterface))
+             UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification, element);
+         return;
++    case QAccessible::StateChanged: {
++        // 3e8d6bd24e (QTBUG-145849): VoiceOver says nothing after a toggle, so the element posts
++        // LayoutChanged with itself and VoiceOver reads it again, with its new value. Narrower
++        // than there: the argument moves VoiceOver to the element, and in Qt Quick 5.15 the
++        // pressed state of every button and scroll bar changes too, and each checked item of a
++        // page being created sends its checked state (QQuickAccessibleAttached), so only the
++        // checked state of the element VoiceOver is on. ValueChanged, which 3e8d6bd24e takes
++        // too, is left out: any Qt Quick item with a value property sends it.
++        const auto *stateEvent = static_cast<QAccessibleStateChangeEvent *>(event);
++        if (!stateEvent->changedStates().checked)
++            return;
++        // The cache only, as takeElementBeforeDialog(): elementFor() creates the element if needed
++        id focused = UIAccessibilityFocusedElement(UIAccessibilityNotificationVoiceOverIdentifier);
++        if (focused && QAccessibleCache::instance()->elementForId(QAccessible::uniqueId(accessibleInterface)) == focused)
++            UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification, focused);
++        return;
++    }
+     case QAccessible::ObjectCreated:
+         readScreenChange(accessibleInterface);
+         break;
+diff --git a/src/plugins/platforms/ios/quiaccessibilityelement.mm b/src/plugins/platforms/ios/quiaccessibilityelement.mm
+index a84450f..3533ae5 100644
+--- a/src/plugins/platforms/ios/quiaccessibilityelement.mm
++++ b/src/plugins/platforms/ios/quiaccessibilityelement.mm
+@@ -116,8 +116,21 @@ QT_NAMESPACE_ALIAS_OBJC_CLASS(QMacAccessibilityElement);
+ 
+     QAccessible::State state = iface->state();
+ 
+-    if (state.checkable)
+-        return state.checked ? @"checked" : @"unchecked"; // FIXME: translation
++    if (state.checkable) {
++        // 3e8d6bd24e (QTBUG-145849): a check box or a radio button (and a switch, a role Qt 5.15
++        // does not have) has the toggle button trait
++        // and the value 1 or 0, which iOS reads as "on" or "off" in the language of the system,
++        // instead of the English "checked" or "unchecked". The trait is there since iOS 17;
++        // before it, as e9da800428 (QTBUG-139676) did: no value, and the selected trait while
++        // checked. QZ: every checkable element, not only those roles: a SwitchDelegate (and a
++        // checkable ItemDelegate) of Qt Quick Controls 2 has the ListItem role
++        // (QQuickItemDelegate::accessibleRole(), in Qt 6.8 too), the switches of the QZ settings
++        // pages, and would keep the English words here (Qt 6.2 translates them, c99849d0bc).
++        // See accessibilityTraits.
++        if (@available(iOS 17, *))
++            return state.checked ? @"1" : @"0";
++        return @"";
++    }
+ 
+     // QZ: a password field gives VoiceOver what the field shows, not the password. The text
+     // interface reads QAccessible::Value - the plain text of a Quick text input in Qt 5.15;
+@@ -181,7 +194,19 @@ QT_NAMESPACE_ALIAS_OBJC_CLASS(QMacAccessibilityElement);
+         traits |= UIAccessibilityTraitSelected;
+ 
+     const auto accessibleRole = iface->role();
+-    if (accessibleRole == QAccessible::Button) {
++    if (state.checkable) {
++        // 3e8d6bd24e (there: the CheckBox, RadioButton and Switch roles), before iOS 17 e9da800428; QZ:
++        // any role - see accessibilityValue. The toggle button trait says "button" itself; before
++        // it a checkable Button keeps the button trait
++        if (@available(iOS 17, *)) {
++            traits |= UIAccessibilityTraitToggleButton;
++        } else {
++            if (state.checked)
++                traits |= UIAccessibilityTraitSelected;
++            if (accessibleRole == QAccessible::Button)
++                traits |= UIAccessibilityTraitButton;
++        }
++    } else if (accessibleRole == QAccessible::Button) {
+         traits |= UIAccessibilityTraitButton;
+     } else if (accessibleRole == QAccessible::EditableText) {
+         static auto defaultTextFieldTraits = []{

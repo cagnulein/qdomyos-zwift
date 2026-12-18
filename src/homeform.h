@@ -685,6 +685,8 @@ class homeform : public QObject {
             return QLatin1String("");
         }
     }
+    // the same moment in words, for a screen reader on the chart pages (webtranslation.cpp)
+    QString workoutStartDateSpoken();
     QString workoutNameBasedOnBluetoothDevice() {
         if (bluetoothManager->device() && bluetoothManager->device()->deviceType() == BIKE) {
             return QStringLiteral("Ride");
@@ -916,6 +918,31 @@ class homeform : public QObject {
     Q_INVOKABLE void handleOAuthCallbackFromQml(const QString &callbackUrl);
     Q_INVOKABLE void selectGymModeDevice(const QString &deviceName);
     Q_INVOKABLE bool hasConnectedDevice() const;
+    Q_INVOKABLE bool touchExplorationActive() const;
+    // A short notice (UiNotice: "Saved!", "New lap started!") read by the screen reader, as TalkBack
+    // reads a snackbar of Android; nothing with no screen reader on
+    Q_INVOKABLE void announceNotice(const QString &text);
+    Q_INVOKABLE void notifyAccessibilityScreenChanged();
+    Q_INVOKABLE void prepareEmbeddedWebViewForVoiceOver();
+    Q_INVOKABLE void setDrawerAccessibilityModal(bool modal);
+
+    // Returns true when VoiceOver is active (used by QML to pick the native editor path).
+    Q_INVOKABLE bool isVoiceOverRunning();
+    // Presents the native full-screen modal WKWebView workout editor (iOS only).
+    Q_INVOKABLE void presentNativeWorkoutEditor();
+    // Dismisses the native modal workout editor if shown (safe no-op otherwise).
+    Q_INVOKABLE void dismissNativeWorkoutEditor();
+    // C-style trampoline invoked by the native editor's Close button.
+    static void onNativeWorkoutEditorClosedStatic();
+    // What VoiceOver says after a three-finger scroll: "Page 2 of 4" (ios_app_delegate.mm). Here and not
+    // in the .mm: lupdate of Qt 5 reads SOURCES and HEADERS of the project, not OBJECTIVE_SOURCES
+    static QString voiceOverPageText(int page, int pages);
+    // The page for that text along one axis of a Flickable: first and last - its least and greatest contentY (or
+    // contentX), view - its height (or width), now - the position. A page is the whole view, as in UIKit; content past
+    // a whole number of pages by less than 1 px is no page of its own, and the last page is the end of the content,
+    // however short. Returns {page, pages}, {0, 0} for an empty view
+    static QPair<int, int> voiceOverPage(qreal first, qreal last, qreal view, qreal now);
+
     // Contextual support: check the actual link state, not merely whether an object exists.
     Q_INVOKABLE bool supportDeviceConnected() const;
     Q_INVOKABLE bool supportMetricsActive() const;
@@ -923,6 +950,7 @@ class homeform : public QObject {
 
 private:
     void clearWebViewCache();
+    void announceToVoiceOver(const QString &text);
     void handleGarminFtpValues(int cyclingFtp, const QString &cyclingCreateTime,
                                int runningFtp, const QString &runningCreateTime);
     void markPendingGarminFtpSeen();
@@ -1701,6 +1729,8 @@ public:
 
   signals:
 
+    // Emitted (main thread) when the user closes the native modal workout editor.
+    void nativeWorkoutEditorClosed();
     void changeOfdevice();
     // sortTiles() set a new list of tiles (appModel)
     void tilesSorted();
