@@ -215,6 +215,9 @@ class QZSettings {
     static const QString zwift_erg_filter_down;
     static constexpr float default_zwift_erg_filter_down = 10.0;
 
+    static const QString external_erg_bias_compensation;
+    static constexpr bool default_external_erg_bias_compensation = false;
+
     /**
      *@brief Used to invoke a workaround whereby negative inclination is multiplied by 2.
      */
