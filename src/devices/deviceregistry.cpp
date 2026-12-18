@@ -76,6 +76,11 @@ DeviceRegistry::Context::Context(const QBluetoothDeviceInfo &device)
     power_as_treadmill =
         settings.value(QZSettings::power_sensor_as_treadmill, QZSettings::default_power_sensor_as_treadmill).toBool();
     cscName = settings.value(QZSettings::cadence_sensor_name, QZSettings::default_cadence_sensor_name).toString();
+    speedSensorName =
+        settings.value(QZSettings::speed_sensor_name, QZSettings::default_speed_sensor_name).toString();
+    speed_sensor_as_bike =
+        settings.value(QZSettings::speed_sensor_as_bike, QZSettings::default_speed_sensor_as_bike).toBool() &&
+        !speedSensorName.isEmpty() && !speedSensorName.startsWith(QStringLiteral("Disabled"));
     hammerRacerS = settings.value(QZSettings::hammer_racer_s, QZSettings::default_hammer_racer_s).toBool();
     flywheel_life_fitness_ic8 =
         settings.value(QZSettings::flywheel_life_fitness_ic8, QZSettings::default_flywheel_life_fitness_ic8).toBool();
@@ -157,6 +162,13 @@ const std::vector<DeviceRegistry::Entry> &DeviceRegistry::entries() {
     // One entry for each branch of the device chain in bluetooth::deviceDiscovered(), in its order; a driver the
     // chain reaches from two branches has two entries.
     static const std::vector<Entry> registry = {
+        // Explicit speed-as-bike selection bypasses automatic detection, even for non-matching devices.
+        {QStringLiteral("cscbike"), BIKE, [](const Context &c) {
+             return c.speed_sensor_as_bike && c.info.name().startsWith(c.speedSensorName);
+         }},
+        {QString(), UNKNOWN, [](const Context &c) {
+             return c.speed_sensor_as_bike;
+         }},
         {QStringLiteral("m3ibike"), BIKE, [](const Context &c) {
              return c.name.startsWith(QStringLiteral("M3")) && m3ibike::isCorrectUnit(c.info);
          }},
