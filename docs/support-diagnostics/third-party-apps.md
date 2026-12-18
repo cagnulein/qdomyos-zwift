@@ -399,3 +399,22 @@ If a QZ option is suspected of changing the behavior, run separate short tests w
 
 - QZ's OpenBikeControl implementation defines separate navigation and steering actions. Moving the rider laterally is not evidence that the game received a route-selection command.
 - A reviewed MyWhoosh test confirmed working steering while junction choices did not respond. Independent navigation tiles were supplied in a test build. A subsequent log showed distinct press/release events but zero connected OpenBikeControl TCP clients; it did not confirm delivery to the game or successful junction selection.
+
+## MyWhoosh and QZ show different gears, or a single shift jumps several gears
+
+### Provide first
+
+- QZ build/platform, MyWhoosh platform, trainer/controller models, exact starting gear shown by each app, and whether physical effort follows each shift.
+- Report whether the MyWhoosh Device Connection OpenBikeControl icon is active separately from the virtual trainer pairing, and record QZ's OpenBikeControl, Override Local Gear Changes, Align Gear, Gear Startup Value, Gear Gain/Offset and debouncing settings.
+- Compare one deliberate press/release of each controller button with an on-screen QZ gear change. Record the change in each gear counter, and whether a mismatch begins immediately, after reconnecting, or only partway through a ride. A controller LED alone is not evidence that input is absent.
+
+### If still unclear
+
+- With both applications fully closed, restart QZ first and reconnect MyWhoosh's OpenBikeControl explicitly. Verify that the client remains connected during the ride. Compare a short free ride with the two startup gear values matched if possible, keeping gain/offset unchanged for that comparison.
+- Capture the QZ debug log from startup through the first shift mismatch. Correlate individual physical press/release notifications, the QZ gear change, outbound OpenBikeControl events, initial gear-alignment bursts and TCP client connect/disconnect events. If more than one client connects from the same host, note whether a new synchronization burst coincides with the jump.
+- If physical presses generate repeated input notifications even without a game connection, investigate debouncing separately from duplicate events on the network path. See the [MyWhoosh FAQ](../faq/mywhoosh.md) for normal pairing; do not repeatedly unlock an already working controller.
+
+### Why it matters
+
+- In a reviewed setup, Bluetooth trainer data worked and QZ received Click presses but the OpenBikeControl client was absent in some sessions. Explicit controller connection restored game gear display, but initial gear numbers still differed.
+- A later capture showed a second TCP connection from the same host concurrent with another gear synchronization burst and a large jump in the receiving app. This is evidence for comparing connection lifecycle and event counts, not proof that every skipped gear has that cause. Matching startup gears alone did not establish a resolved fix.
