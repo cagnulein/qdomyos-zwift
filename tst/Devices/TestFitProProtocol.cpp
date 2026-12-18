@@ -191,9 +191,10 @@ TEST(FitProProtocolTest, Power545iExtendedLimitsRequireStrictReducedQuery) {
         EXPECT_TRUE(fields.empty());
     }
     EXPECT_EQ(hex("0004000000d8"), readFields(requiredLimitFields()));
-    // Synthetic response to the reduced request, using the observed
-    // machine bounds. Actual reduced reply still needs hardware validation.
-    const Bytes reduced = command(4, 2, hex("02e803000008076400"));
+    // Hardware-confirmed reduced reply from the 2026-12-18 capture.
+    const Bytes reduced = decodeReply({hex("fe021102"),
+        hex("ff110104020d040d0202e8030000080764007300")});
+    ASSERT_EQ(command(4, 2, hex("02e803000008076400")), reduced);
     ASSERT_TRUE(decodeFields(reduced, requiredLimitFields(), fields));
     EXPECT_EQ(1000u, fields.at(27));
     EXPECT_EQ(0u, fields.at(28));
@@ -217,5 +218,57 @@ TEST(FitProProtocolTest, Power545iExtendedLimitsRequireStrictReducedQuery) {
     ASSERT_TRUE(decodeFields(legacy, limitFields(), fields));
     EXPECT_EQ(1000u, fields.at(27));
     EXPECT_EQ(1800u, fields.at(30));
+}
+TEST(FitProProtocolTest, Power545iExtendedTelemetryRequiresStrictReducedQuery) {
+    // PETL79817.0, capture 2026-12-18: 52-byte valid reply to the
+    // 17-field query, while the standard decoder expects 49 bytes.
+    const Bytes captured = decodeReply({hex("fe023805"),
+        hex("0012010402340434020200000000000000000000"),
+        hex("011200000101010000000000000000000000002c"),
+        hex("02120100000000b4000000000000000000000000"),
+        hex("ff020020")});
+    ASSERT_EQ(52u, captured.size());
+    ASSERT_TRUE(successfulReply(captured, 2, 5));
+    Fields fields;
+    EXPECT_FALSE(decodeFields(captured, telemetryFields(), fields));
+    EXPECT_TRUE(fields.empty());
+    EXPECT_FALSE(decodeFields(captured, requiredTelemetryFields(), fields));
+    EXPECT_TRUE(fields.empty());
+    EXPECT_EQ(hex("0003031001"), readFields(requiredTelemetryFields()));
+
+    // Synthetic responses to the reduced query; their layout and reported
+    // values must still be confirmed on the physical Power 545i.
+    const Bytes stopped = command(4, 2, hex("0200000000010000"));
+    ASSERT_TRUE(decodeFields(stopped, requiredTelemetryFields(), fields));
+    EXPECT_EQ(0u, fields.at(0));
+    EXPECT_EQ(0u, fields.at(1));
+    EXPECT_EQ(1u, fields.at(12));
+    EXPECT_EQ(0u, fields.at(16));
+    EXPECT_EQ(0u, fields.count(10));
+
+    const Bytes running = command(4, 2, hex("02c800640002c900"));
+    ASSERT_TRUE(decodeFields(running, requiredTelemetryFields(), fields));
+    EXPECT_EQ(200u, fields.at(0));
+    EXPECT_EQ(100u, fields.at(1));
+    EXPECT_EQ(2u, fields.at(12));
+    EXPECT_EQ(201u, fields.at(16));
+    EXPECT_DOUBLE_EQ(2.0, dashboardSpeed(fields.at(12), fields.at(0)/100.0, fields.at(16)/100.0));
+    EXPECT_FALSE(decodeFields(running, telemetryFields(), fields));
+    EXPECT_TRUE(fields.empty());
+
+    const Bytes legacy = hex("04310202a00096007f000700000000000000021100000011000000106101002c014f007400b400580200005802000000e3");
+    ASSERT_TRUE(decodeFields(legacy, telemetryFields(), fields));
+    EXPECT_FALSE(decodeFields(legacy, requiredTelemetryFields(), fields));
+    EXPECT_TRUE(fields.empty());
+
+    Bytes corrupt = running;
+    corrupt.back() ^= 1;
+    for (const auto &invalid : {corrupt, command(4, 2, hex("02c800640002c9")),
+                                command(4, 2, hex("02c800640002c90000")),
+                                command(4, 2, hex("03c800640002c900")),
+                                command(4, 2, hex("02"))}) {
+        EXPECT_FALSE(decodeFields(invalid, requiredTelemetryFields(), fields));
+        EXPECT_TRUE(fields.empty());
+    }
 }
 } // namespace

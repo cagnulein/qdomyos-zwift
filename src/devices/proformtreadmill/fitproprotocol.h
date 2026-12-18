@@ -160,6 +160,8 @@ inline unsigned fieldSize(unsigned id) {
     }
 }
 inline FieldIds telemetryFields() { return {0,1,3,4,10,12,15,16,20,21,46,52,54,71,75,76,96}; }
+// Target speed, incline, workout mode and actual belt speed only.
+inline FieldIds requiredTelemetryFields() { return {0,1,12,16}; }
 inline FieldIds limitFields() { return {12,27,28,30,31,34,35,36,46,69,70,71,100}; }
 // Retry only the fields needed for safe motion bounds if an older console
 // returns a different layout for optional fields in the extended query.

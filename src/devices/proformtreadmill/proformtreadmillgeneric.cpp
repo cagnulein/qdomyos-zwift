@@ -16,6 +16,7 @@ void proformtreadmill::genericClearRequests() {
 void proformtreadmill::genericReset() {
     genericFailed=genericReady=genericArmed=genericOwned=genericStartPending=false;
     genericStopping=genericPausing=genericAwaitRunning=genericArmPartial=false;
+    genericReducedTelemetry=false;
     genericWorkoutMode=0; genericActualSpeed=0;
     genericMinSpeed=genericMaxSpeed=genericMinGrade=genericMaxGrade=0;
     genericPending=genericNext=GenericStep::None;
@@ -137,7 +138,17 @@ void proformtreadmill::genericHandleReply(GenericStep step,const Bytes &frame) {
         genericNext=GenericStep::SerialNumber; return;
     case GenericStep::SerialNumber: genericNext=GenericStep::Poll; return;
     case GenericStep::Poll: {
-        if (!decodeFields(frame,telemetryFields(),v)) { genericFail(QStringLiteral("invalid telemetry reply")); return; }
+        if (!decodeFields(frame,genericReducedTelemetry ? requiredTelemetryFields() : telemetryFields(),v)) {
+            // Only negotiate a different layout before the first valid poll,
+            // never after arming or during a workout controlled by QZ.
+            if (!genericReady && !genericReducedTelemetry) {
+                genericReducedTelemetry=true;
+                genericClearRequests();
+                emit debug(QStringLiteral("FitPro extended telemetry layout mismatch; retrying required telemetry only (read-only)"));
+                genericNext=GenericStep::Poll; return;
+            }
+            genericFail(QStringLiteral("invalid telemetry reply")); return;
+        }
         const int mode=int(v.at(12));
         const double target=v.at(0)/100.0, incline=signedHundredths(v.at(1));
         genericActualSpeed=v.at(16)/100.0;
@@ -160,7 +171,8 @@ void proformtreadmill::genericHandleReply(GenericStep step,const Bytes &frame) {
         }
         lastRefreshCharacteristicChanged=now;
         if (settings.value(QZSettings::heart_rate_belt_name,QZSettings::default_heart_rate_belt_name).toString().startsWith(QStringLiteral("Disabled"))) {
-            const uint32_t pulse=v.at(10)&255;
+            const auto pulseField=v.find(10);
+            const uint32_t pulse=pulseField==v.end() ? 0u : (pulseField->second&255u);
             if (pulse>0 && pulse<=240) Heart=pulse; else update_hr_from_external();
         }
         if (!cadenceFromAppleWatch() && speed>0 && settings.value(QZSettings::power_sensor_name,QZSettings::default_power_sensor_name).toString().startsWith(QStringLiteral("Disabled"))) {
@@ -169,7 +181,8 @@ void proformtreadmill::genericHandleReply(GenericStep step,const Bytes &frame) {
         }
         if (!genericReady) {
             genericClearRequests(); genericReady=initDone=true;
-            emit debug(QStringLiteral("FitPro generic telemetry ready"));
+            emit debug(genericReducedTelemetry ? QStringLiteral("FitPro generic reduced telemetry ready (read-only)")
+                                              : QStringLiteral("FitPro generic telemetry ready"));
             emit connectedAndDiscovered();
         }
         if (genericAwaitRunning && mode==2) { genericAwaitRunning=false; emit tapeStarted(); }
@@ -202,6 +215,18 @@ void proformtreadmill::genericUpdate() {
             genericPending=GenericStep::None; genericReply.clear(); genericWrites.clear();
             genericHandleReply(step,reply);
         } else if (genericDeadline.elapsed()>5000) genericFail(QStringLiteral("transaction timeout"));
+        return;
+    }
+    // The reduced layout is a telemetry-only compatibility fallback until
+    // validated on physical consoles. Never arm or send motion commands.
+    if (genericReducedTelemetry) {
+        genericClearRequests();
+        if (genericReady) {
+            QSettings settings;
+            update_metrics(true,watts(settings.value(QZSettings::weight,QZSettings::default_weight).toDouble()));
+        }
+        genericNext=GenericStep::None;
+        genericSend(GenericStep::Poll,4,2,readFields(requiredTelemetryFields()));
         return;
     }
     if (genericReady) {

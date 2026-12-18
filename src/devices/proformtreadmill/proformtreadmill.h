@@ -58,6 +58,7 @@ class proformtreadmill : public treadmill {
     bool genericMode=false, genericFailed=false, genericReady=false, genericArmed=false;
     bool genericOwned=false, genericStartPending=false, genericStopping=false, genericArmPartial=false;
     bool genericPausing=false, genericAwaitRunning=false;
+    bool genericReducedTelemetry=false;
     int genericWorkoutMode=0;
     double genericMinSpeed=0, genericMaxSpeed=0, genericMinGrade=0, genericMaxGrade=0, genericActualSpeed=0;
     GenericStep genericPending=GenericStep::None, genericNext=GenericStep::None;
