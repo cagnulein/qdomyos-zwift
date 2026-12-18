@@ -49,6 +49,10 @@
         <translation>%1 बताता है कि यह साइकिल है, ट्रेडमिल नहीं।</translation>
     </message>
     <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 साइकिल का डेटा भेजता है, ट्रेडमिल का नहीं। अगर यह साइकिल है, तो इसे FTMS Bike में चुनें।</translation>
+    </message>
+    <message>
         <source>No data with Bike? Then try Toorx FTMS Bike.</source>
         <translation>साइकिल के साथ डेटा नहीं? तो Toorx FTMS Bike आज़माएँ।</translation>
     </message>
@@ -4985,6 +4989,11 @@ The following questions will customize QZ for your equipment and goals.</source>
         <source>This workout sport does not match the connected device.</source>
         <translation>इस वर्कआउट का खेल कनेक्ट किए गए उपकरण से मेल नहीं खाता।</translation>
     </message>
+    <message>
+        <source>BLACK SCREEN</source>
+        <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
+        <translation>काली स्क्रीन</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5575,6 +5584,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Done</source>
         <translation>हो गया</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>काली स्क्रीन</translation>
     </message>
 </context>
 <context>
@@ -11222,6 +11235,34 @@ Default: A = -0.96, B = 1.33</source>
         <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
         <translation>पावर और शरीर के वज़न से कैलोरी का अनुमान लगाने के लिए ACSM साइकिलिंग मॉडल का उपयोग करें। पुराने फ़ॉर्मूले का उपयोग करने के लिए बंद करें। बाइक द्वारा बताई गई कैलोरी और सक्षम होने पर हृदय गति से गणना की गई कैलोरी को प्राथमिकता मिलती रहेगी।</translation>
     </message>
+    <message>
+        <source>Native iOS Workout Session (Experimental)</source>
+        <translation>नेटिव iOS वर्कआउट सत्र (प्रायोगिक)</translation>
+    </message>
+    <message>
+        <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
+        <translation>iPhone की स्क्रीन बंद या लॉक होने पर भी समर्थित AirPods या अन्य HealthKit स्रोतों से हृदय गति प्राप्त करें। iOS 26 या नया संस्करण आवश्यक है। पूछे जाने पर लॉक होने के दौरान वर्कआउट डेटा तक पहुँच की अनुमति दें। डिफ़ॉल्ट रूप से बंद है। सेटिंग बदलने के बाद QZ पुनः शुरू करें।</translation>
+    </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>गति सेंसर के विकल्प</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>गति सेंसर को बाइक के रूप में उपयोग करें</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>पहिए की गति को बाइक की मुख्य गति मानें और उससे वाट में शक्ति का अनुमान लगाएँ। अलग कैडेंस सेंसर एक सहायक उपकरण के रूप में जुड़ा रह सकता है। डिफ़ॉल्ट रूप से बंद है।</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>गति सेंसर:</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>पहिए पर लगे Bluetooth CSC गति सेंसर का चयन करें। पहिए की परिधि गियर सेटिंग से ली जाती है। वाट में शक्ति का मान एक अनुमान है और इसे ट्रेनर पर सत्यापित किया जाना चाहिए।</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -12037,6 +12078,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Tiles Options</source>
         <translation>टाइल विकल्प</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>काली स्क्रीन</translation>
+    </message>
+    <message>
+        <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
+        <translation>एक बटन टाइल जो वर्कआउट के दौरान QZ को काली परत से ढक देती है, OLED स्क्रीन के लिए। इसे हटाने के लिए कहीं भी 1.5 सेकंड तक दबाए रखें; यह रोकें दबाने पर और प्रशिक्षण कार्यक्रम के अंत में भी हट जाती है।</translation>
     </message>
 </context>
 <context>

@@ -49,6 +49,10 @@
         <translation>%1, koşu bandı değil, bisiklet olduğunu bildiriyor.</translation>
     </message>
     <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 koşu bandı değil, bisiklet verisi gönderiyor. Bisikletse FTMS bisiklet ayarında seçin.</translation>
+    </message>
+    <message>
         <source>No data with Bike? Then try Toorx FTMS Bike.</source>
         <translation>Bisiklet ile veri yok mu? O zaman Toorx FTMS bisiklet seçeneğini deneyin.</translation>
     </message>
@@ -5077,6 +5081,11 @@ This may take a few moments on first startup.</source>
         <source>This workout sport does not match the connected device.</source>
         <translation>Bu antrenmanın spor türü bağlı cihazla eşleşmiyor.</translation>
     </message>
+    <message>
+        <source>BLACK SCREEN</source>
+        <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
+        <translation>SİYAH EKRAN</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5725,6 +5734,10 @@ QZ&apos;nin bu değeri değiştirmesine izin verilsin mi?
     <message>
         <source>Done</source>
         <translation>Bitti</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Siyah ekran</translation>
     </message>
 </context>
 <context>
@@ -11415,6 +11428,34 @@ Varsayılan: A = -0.96, B = 1.33</translation>
         <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
         <translation>Güç ve vücut ağırlığından kalori tahmini yapmak için ACSM bisiklet modelini kullanın. Önceki formülü kullanmak için kapatın. Bisikletin bildirdiği kaloriler ve etkinleştirildiğinde kalp atış hızına göre hesaplanan kaloriler önceliklidir.</translation>
     </message>
+    <message>
+        <source>Native iOS Workout Session (Experimental)</source>
+        <translation>Yerel iOS Antrenman Oturumu (Deneysel)</translation>
+    </message>
+    <message>
+        <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
+        <translation>iPhone ekranı kapalı veya kilitliyken bile desteklenen AirPods ya da diğer HealthKit kaynaklarından kalp atış hızını alın. iOS 26 veya üzeri gerekir. İstenirse cihaz kilitliyken antrenman verilerine erişime izin verin. Varsayılan olarak kapalıdır. Bu ayarı değiştirdikten sonra QZ’yi yeniden başlatın.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>Hız sensörü seçenekleri</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>Bisiklet olarak hız sensörü</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>Tekerlek hızını bisikletin birincil hızı olarak kullanır ve buradan watt cinsinden gücü tahmin eder. Ayrı bir kadans sensörü aksesuar olarak bağlı kalabilir. Varsayılan olarak kapalıdır.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>Hız sensörü:</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>Tekere takılı Bluetooth CSC hız sensörünü seçin. Tekerlek çevresi vites ayarlarından alınır. Watt değeri bir tahmindir ve antrenman cihazında doğrulanmalıdır.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -12230,6 +12271,14 @@ Varsayılan: A = -0.96, B = 1.33</translation>
     <message>
         <source>km/h</source>
         <translation>km/h</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Siyah ekran</translation>
+    </message>
+    <message>
+        <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
+        <translation>Antrenman sırasında QZ&apos;yi siyah bir katmanla kaplayan düğme kutucuğu; OLED ekranlar için. Kaldırmak için herhangi bir yere 1.5 saniye uzun basın; Durdur&apos;a basıldığında ve antrenman programı sona erdiğinde de kaybolur.</translation>
     </message>
 </context>
 <context>

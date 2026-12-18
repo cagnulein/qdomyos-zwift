@@ -243,6 +243,13 @@ class bluetooth : public QObject, public SignalHandler {
      */
     void searchForDeviceList();
 
+    /**
+     * @brief recognizedMachine The kind of fitness machine (BIKE, TREADMILL, ELLIPTICAL, ...) the DeviceRegistry
+     * recognizes for a device found with this Bluetooth name, or UNKNOWN: the lists of devices show these machines
+     * first, labelled. Nothing is connected.
+     */
+    BLUETOOTH_TYPE recognizedMachine(const QString &name) const;
+
     // True when the advertised services include one of a fitness machine (FTMS, Cycling Power, Cycling Speed and
     // Cadence, the Concept2 PM5 or Echelon service), as QZ's own virtual devices and most machines advertise next
     // to Heart Rate: such a device is not offered as a heart rate sensor (heartRateSensorScan()).
@@ -462,6 +469,7 @@ class bluetooth : public QObject, public SignalHandler {
     bool heartRateBeltAvaiable();
     bool ftmsAccessoryAvaiable();
     bool cscSensorAvaiable();
+    bool speedSensorAvaiable();
     bool powerSensorAvaiable();
     bool eliteRizerAvaiable();
     bool eliteSterzoSmartAvaiable();

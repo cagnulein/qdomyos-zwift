@@ -49,6 +49,10 @@
         <translation>%1 báo rằng đây là xe đạp, không phải máy chạy bộ.</translation>
     </message>
     <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 gửi dữ liệu xe đạp, không phải dữ liệu máy chạy bộ. Nếu đây là xe đạp, hãy chọn nó trong Xe đạp FTMS.</translation>
+    </message>
+    <message>
         <source>No data with Bike? Then try Toorx FTMS Bike.</source>
         <translation>Không có dữ liệu với Xe đạp? Hãy thử Xe đạp Toorx FTMS.</translation>
     </message>
@@ -5000,6 +5004,11 @@ Các câu hỏi sau sẽ giúp tùy chỉnh QZ theo thiết bị và mục tiêu
         <source>This workout sport does not match the connected device.</source>
         <translation>Môn thể thao của bài tập này không phù hợp với thiết bị đã kết nối.</translation>
     </message>
+    <message>
+        <source>BLACK SCREEN</source>
+        <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
+        <translation>MÀN HÌNH ĐEN</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5626,6 +5635,10 @@ Nếu chọn Không, QZ sẽ bật Không dùng giao thức đường kính bán
     <message>
         <source>Done</source>
         <translation>Xong</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Màn hình đen</translation>
     </message>
 </context>
 <context>
@@ -11292,6 +11305,34 @@ Mặc định: A = -0.96, B = 1.33</translation>
         <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
         <translation>Dùng mô hình đạp xe ACSM để ước tính calo từ công suất và trọng lượng cơ thể. Tắt để dùng công thức cũ. Calo do xe đạp báo cáo và calo tính theo nhịp tim khi được bật vẫn được ưu tiên.</translation>
     </message>
+    <message>
+        <source>Native iOS Workout Session (Experimental)</source>
+        <translation>Phiên tập luyện iOS gốc (thử nghiệm)</translation>
+    </message>
+    <message>
+        <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
+        <translation>Nhận nhịp tim từ AirPods được hỗ trợ hoặc các nguồn HealthKit khác ngay cả khi màn hình iPhone tắt hoặc bị khóa. Yêu cầu iOS 26 trở lên. Nếu được hỏi, hãy cho phép truy cập dữ liệu tập luyện khi thiết bị bị khóa. Mặc định tắt. Khởi động lại QZ sau khi thay đổi cài đặt.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>Tùy chọn cảm biến tốc độ</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>Cảm biến tốc độ làm xe đạp</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>Dùng tốc độ bánh xe làm tốc độ chính của xe đạp và ước tính công suất theo watt từ tốc độ đó. Cảm biến nhịp đạp riêng có thể tiếp tục kết nối như phụ kiện. Mặc định tắt.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>Cảm biến tốc độ:</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>Chọn cảm biến tốc độ Bluetooth CSC gắn trên bánh xe. Chu vi bánh xe được lấy từ cài đặt số truyền. Công suất tính bằng watt là giá trị ước tính và cần được kiểm chứng trên bộ tập.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -12107,6 +12148,14 @@ Mặc định: A = -0.96, B = 1.33</translation>
     <message>
         <source>Tiles Options</source>
         <translation>Tùy chọn các ô</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Màn hình đen</translation>
+    </message>
+    <message>
+        <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
+        <translation>Ô dạng nút phủ một lớp đen lên QZ trong buổi tập, dành cho màn hình OLED. Nhấn giữ ở bất kỳ đâu trong 1.5 giây để gỡ bỏ; lớp này cũng biến mất khi nhấn Dừng và khi chương trình tập luyện kết thúc.</translation>
     </message>
 </context>
 <context>

@@ -6136,5 +6136,42 @@ ScrollView {
                 }
             }
         }
+
+        AccordionCheckElement {
+            id: blackScreenEnabledAccordion
+            title: qsTr("Black screen")
+            linkedBoolSetting: "tile_black_screen_enabled"
+            settings: settingsTilesPane.settings
+            card: true
+            description: qsTr("A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.")
+            accordionContent: RowLayout {
+                spacing: 10
+                Label {
+                    id: labelblackScreenOrder
+                    text: qsTr("order index:")
+                    wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                    Layout.fillWidth: true
+                    horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+                }
+                UiComboBox {
+                    id: blackScreenOrderTextField
+                    Accessible.name: blackScreenEnabledAccordion.title + ", " + labelblackScreenOrder.text + " " + displayText
+                    model: rootItem.tile_order
+                    savedText: settings.tile_black_screen_order
+                    Layout.fillHeight: false
+                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                    onActivated: {
+                        displayText = blackScreenOrderTextField.currentValue
+                     }
+                }
+                UiButton {
+                    id: okblackScreenOrderButton
+                    text: qsTr("OK")
+                    enabled: blackScreenOrderTextField.dirty
+                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                    onClicked: {settings.tile_black_screen_order = blackScreenOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                }
+            }
+        }
     }
 }

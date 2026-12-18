@@ -49,6 +49,10 @@
         <translation>%1 melaporkan bahwa ini sepeda, bukan treadmill.</translation>
     </message>
     <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 mengirim data sepeda, bukan data treadmill. Jika ini sepeda, pilih di Sepeda FTMS.</translation>
+    </message>
+    <message>
         <source>No data with Bike? Then try Toorx FTMS Bike.</source>
         <translation>Tidak ada data dengan Sepeda? Coba Toorx FTMS Bike.</translation>
     </message>
@@ -5000,6 +5004,11 @@ Pertanyaan berikut akan menyesuaikan QZ dengan alat dan tujuan Anda.</translatio
         <source>This workout sport does not match the connected device.</source>
         <translation>Jenis olahraga latihan ini tidak sesuai dengan perangkat yang terhubung.</translation>
     </message>
+    <message>
+        <source>BLACK SCREEN</source>
+        <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
+        <translation>LAYAR HITAM</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5626,6 +5635,10 @@ Jika memilih Tidak, QZ mengaktifkan Without Wheel Diameter Protocol (Pengaturan 
     <message>
         <source>Done</source>
         <translation>Selesai</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Layar hitam</translation>
     </message>
 </context>
 <context>
@@ -11292,6 +11305,34 @@ Bawaan: A = -0.96, B = 1.33</translation>
         <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
         <translation>Gunakan model bersepeda ACSM untuk memperkirakan kalori dari daya dan berat badan. Nonaktifkan untuk menggunakan rumus lama. Kalori yang dilaporkan sepeda dan kalori berdasarkan detak jantung jika diaktifkan tetap diprioritaskan.</translation>
     </message>
+    <message>
+        <source>Native iOS Workout Session (Experimental)</source>
+        <translation>Sesi latihan native iOS (eksperimental)</translation>
+    </message>
+    <message>
+        <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
+        <translation>Terima detak jantung dari AirPods yang didukung atau sumber HealthKit lain meskipun layar iPhone mati atau terkunci. Memerlukan iOS 26 atau versi lebih baru. Jika diminta, izinkan akses ke data latihan saat perangkat terkunci. Nonaktif secara default. Mulai ulang QZ setelah mengubah pengaturan ini.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>Opsi sensor kecepatan</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>Sensor kecepatan sebagai sepeda</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>Gunakan kecepatan roda sebagai kecepatan utama sepeda dan perkirakan daya dalam watt dari nilai tersebut. Sensor kadens terpisah dapat tetap terhubung sebagai aksesori. Nonaktif secara default.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>Sensor kecepatan:</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>Pilih sensor kecepatan Bluetooth CSC yang terpasang pada roda. Keliling roda diambil dari pengaturan gigi. Daya dalam watt merupakan perkiraan dan harus diverifikasi pada trainer.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -12107,6 +12148,14 @@ Bawaan: A = -0.96, B = 1.33</translation>
     <message>
         <source>Tiles Options</source>
         <translation>Opsi ubin</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Layar hitam</translation>
+    </message>
+    <message>
+        <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
+        <translation>Ubin tombol yang menutupi QZ dengan lapisan hitam selama latihan, untuk layar OLED. Tekan lama di mana saja selama 1.5 detik untuk menghilangkannya; lapisan ini juga hilang saat Hentikan ditekan dan di akhir program latihan.</translation>
     </message>
 </context>
 <context>

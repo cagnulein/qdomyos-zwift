@@ -49,6 +49,10 @@
         <translation>%1 はトレッドミルではなく、自転車だと応答しています。</translation>
     </message>
     <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 はトレッドミルではなく自転車のデータを送っています。自転車の場合は「FTMS規格対応バイクの個別選択」で選んでください。</translation>
+    </message>
+    <message>
         <source>No data with Bike? Then try Toorx FTMS Bike.</source>
         <translation>「自転車」でデータが出ない場合は、Toorx FTMS バイクを試してください。</translation>
     </message>
@@ -5085,6 +5089,11 @@ This may take a few moments on first startup.</source>
         <source>This workout sport does not match the connected device.</source>
         <translation>このワークアウトの種目は接続中の機器と一致しません。</translation>
     </message>
+    <message>
+        <source>BLACK SCREEN</source>
+        <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
+        <translation>黒い画面</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5733,6 +5742,10 @@ QZ がこの値を変更することを許可しますか？
     <message>
         <source>Done</source>
         <translation>完了</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>黒い画面</translation>
     </message>
 </context>
 <context>
@@ -11471,6 +11484,34 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
         <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
         <translation>ACSMのサイクリングモデルを使用して、パワーと体重からカロリーを推定します。オフにすると従来の計算式を使用します。自転車から報告されたカロリーと、有効な場合の心拍数によるカロリー計算が引き続き優先されます。</translation>
     </message>
+    <message>
+        <source>Native iOS Workout Session (Experimental)</source>
+        <translation>iOS ネイティブワークアウトセッション（実験的機能）</translation>
+    </message>
+    <message>
+        <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
+        <translation>iPhone の画面がオフまたはロックされていても、対応する AirPods やその他の HealthKit ソースから心拍数を取得します。iOS 26 以降が必要です。確認が表示されたら、ロック中のワークアウトデータへのアクセスを許可してください。既定ではオフです。変更後は QZ を再起動してください。</translation>
+    </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>速度センサーの設定</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>速度センサーをバイクとして使用</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>車輪の速度をバイクの主速度として使用し、それを基に出力（ワット）を推定します。別のケイデンスセンサーはアクセサリーとして接続したままにできます。既定ではオフです。</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>速度センサー：</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>車輪に取り付けた Bluetooth CSC 速度センサーを選択してください。車輪の周長はギア設定から取得します。出力（ワット）は推定値であり、トレーナーで確認する必要があります。</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -12298,6 +12339,14 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
     <message>
         <source>Shows Heart Rate Variability (HRV) from a compatible heart rate belt. Displays RMSSD value in milliseconds.</source>
         <translation>対応する心拍ベルトからの心拍変動（HRV）を表示します。RMSSD値をミリ秒で表示します。</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>黒い画面</translation>
+    </message>
+    <message>
+        <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
+        <translation>ワークアウト中にQZを黒いレイヤーで覆うボタンタイルです（OLED画面向け）。どこでも1.5秒間長押しすると解除されます。ストップを押したときや、トレーニングプログラムの終了時にも消えます。</translation>
     </message>
 </context>
 <context>

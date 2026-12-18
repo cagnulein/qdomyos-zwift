@@ -49,6 +49,10 @@
         <translation>%1 rapporterar att det är en cykel, inte ett löpband.</translation>
     </message>
     <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 skickar cykeldata, inte löpbandsdata. Om det är en cykel, välj den under FTMS-cykel.</translation>
+    </message>
+    <message>
         <source>No data with Bike? Then try Toorx FTMS Bike.</source>
         <translation>Inga data med Cykel? Prova då Toorx FTMS-cykel.</translation>
     </message>
@@ -5061,6 +5065,11 @@ Det kan ta en stund vid första starten.</translation>
         <source>This workout sport does not match the connected device.</source>
         <translation>Träningspassets sport stämmer inte överens med den anslutna enheten.</translation>
     </message>
+    <message>
+        <source>BLACK SCREEN</source>
+        <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
+        <translation>SVART SKÄRM</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5709,6 +5718,10 @@ Vill du tillåta att QZ ändrar värdet?
     <message>
         <source>Done</source>
         <translation>Klart</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Svart skärm</translation>
     </message>
 </context>
 <context>
@@ -11391,6 +11404,34 @@ Standard: A = -0.96, B = 1.33</translation>
         <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
         <translation>Använd ACSM:s cykelmodell för att uppskatta kalorier från effekt och kroppsvikt. Stäng av för att använda den tidigare formeln. Kalorier som rapporteras av cykeln och pulsbaserade kalorier när de är aktiverade har fortsatt prioritet.</translation>
     </message>
+    <message>
+        <source>Native iOS Workout Session (Experimental)</source>
+        <translation>Inbyggd iOS-träningssession (experimentell)</translation>
+    </message>
+    <message>
+        <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
+        <translation>Ta emot puls från kompatibla AirPods eller andra HealthKit-källor även när iPhone-skärmen är släckt eller låst. Kräver iOS 26 eller nyare. Tillåt åtkomst till träningsdata när enheten är låst om du får en fråga. Av som standard. Starta om QZ efter ändringen.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>Alternativ för hastighetssensor</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>Hastighetssensor som cykel</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>Använd hjulhastigheten som cykelns primära hastighet och uppskatta effekten i watt utifrån den. En separat kadenssensor kan vara ansluten som tillbehör. Av som standard.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>Hastighetssensor:</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>Välj Bluetooth CSC-hastighetssensorn som är monterad på hjulet. Hjulomkretsen hämtas från växelinställningarna. Effekten i watt är en uppskattning och bör kontrolleras på trainern.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -12206,6 +12247,14 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>km/h</source>
         <translation>km/h</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Svart skärm</translation>
+    </message>
+    <message>
+        <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
+        <translation>En knappanel som täcker QZ med ett svart lager under träningen, för OLED-skärmar. Håll ned var som helst i 1.5 sekunder för att ta bort den; den försvinner också vid Stoppa och när ett träningsprogram tar slut.</translation>
     </message>
 </context>
 <context>

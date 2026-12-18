@@ -240,6 +240,7 @@ devices/bhfitnesselliptical/bhfitnesselliptical.cpp \
 devices/bike.cpp \
 devices/bluetooth.cpp \
 devices/bluetoothdevice.cpp \
+devices/deviceregistry.cpp \
 characteristics/characteristicnotifier2a37.cpp \
 characteristics/characteristicnotifier2a63.cpp \
 characteristics/characteristicnotifier2ad2.cpp \
@@ -603,6 +604,7 @@ devices/bhfitnesselliptical/bhfitnesselliptical.h \
 devices/bike.h \
 devices/bluetooth.h \
 devices/bluetoothdevice.h \
+devices/deviceregistry.h \
 characteristics/characteristicnotifier.h \
 characteristics/characteristicnotifier2a37.h \
 characteristics/characteristicnotifier2a63.h \

@@ -49,6 +49,10 @@
         <translation>Η συσκευή %1 δηλώνει ότι είναι ποδήλατο, όχι διάδρομος.</translation>
     </message>
     <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>Η συσκευή %1 στέλνει δεδομένα ποδηλάτου, όχι διαδρόμου. Αν είναι ποδήλατο, επιλέξτε τη στο Ποδήλατο FTMS.</translation>
+    </message>
+    <message>
         <source>No data with Bike? Then try Toorx FTMS Bike.</source>
         <translation>Δεν υπάρχουν δεδομένα με το Ποδήλατο; Δοκιμάστε τότε το Ποδήλατο Toorx FTMS.</translation>
     </message>
@@ -5000,6 +5004,11 @@ The following questions will customize QZ for your equipment and goals.</source>
         <source>This workout sport does not match the connected device.</source>
         <translation>Το άθλημα αυτής της προπόνησης δεν ταιριάζει με τη συνδεδεμένη συσκευή.</translation>
     </message>
+    <message>
+        <source>BLACK SCREEN</source>
+        <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
+        <translation>ΜΑΥΡΗ ΟΘΟΝΗ</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5626,6 +5635,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Done</source>
         <translation>Τέλος</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Μαύρη οθόνη</translation>
     </message>
 </context>
 <context>
@@ -11292,6 +11305,34 @@ Default: A = -0.96, B = 1.33</source>
         <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
         <translation>Χρησιμοποιήστε το μοντέλο ACSM για εκτίμηση θερμίδων από την ισχύ και το σωματικό βάρος. Απενεργοποιήστε για χρήση του παλαιού τύπου. Οι θερμίδες του ποδηλάτου και οι θερμίδες βάσει καρδιακού ρυθμού, όταν ενεργοποιούνται, έχουν προτεραιότητα.</translation>
     </message>
+    <message>
+        <source>Native iOS Workout Session (Experimental)</source>
+        <translation>Εγγενής συνεδρία προπόνησης iOS (πειραματική)</translation>
+    </message>
+    <message>
+        <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
+        <translation>Λάβετε καρδιακούς παλμούς από συμβατά AirPods ή άλλες πηγές HealthKit ακόμη και όταν η οθόνη του iPhone είναι σβηστή ή κλειδωμένη. Απαιτεί iOS 26 ή νεότερο. Αν σας ζητηθεί, επιτρέψτε την πρόσβαση στα δεδομένα προπόνησης όταν η συσκευή είναι κλειδωμένη. Απενεργοποιημένο από προεπιλογή. Επανεκκινήστε το QZ μετά την αλλαγή.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>Επιλογές αισθητήρα ταχύτητας</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>Αισθητήρας ταχύτητας ως ποδήλατο</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>Χρησιμοποιεί την ταχύτητα του τροχού ως κύρια ταχύτητα του ποδηλάτου και εκτιμά από αυτή την ισχύ σε watt. Ένας ξεχωριστός αισθητήρας ρυθμού πεταλαρίσματος μπορεί να παραμείνει συνδεδεμένος ως αξεσουάρ. Απενεργοποιημένο από προεπιλογή.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>Αισθητήρας ταχύτητας:</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>Επιλέξτε τον αισθητήρα ταχύτητας Bluetooth CSC που είναι τοποθετημένος στον τροχό. Η περιφέρεια του τροχού λαμβάνεται από τις ρυθμίσεις σχέσεων μετάδοσης. Η ισχύς σε watt είναι εκτίμηση και πρέπει να επαληθευτεί στο προπονητήριο.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -12107,6 +12148,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Tiles Options</source>
         <translation>Επιλογές πλακιδίων</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Μαύρη οθόνη</translation>
+    </message>
+    <message>
+        <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
+        <translation>Πλακίδιο-κουμπί που καλύπτει το QZ με ένα μαύρο επίπεδο κατά την προπόνηση, για οθόνες OLED. Κρατήστε πατημένο οπουδήποτε για 1.5 δευτερόλεπτα για να το αφαιρέσετε. Εξαφανίζεται επίσης με το Στοπ και στο τέλος ενός προγράμματος προπόνησης.</translation>
     </message>
 </context>
 <context>

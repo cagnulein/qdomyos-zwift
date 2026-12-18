@@ -1839,6 +1839,7 @@ Page {
                             id: filterDeviceTextField
                             labels: ({ "Disabled": qsTr("Disabled") })
                             value: settings.filter_device
+                            recognizedFirst: true
                             Layout.fillHeight: false
                             Layout.fillWidth: true
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter

@@ -100,6 +100,27 @@ T.ComboBox {
     // box is created and when its items or font change
     property real widestItem: 0
 
+    // Roles of the model (DeviceComboBox's lists of the fitness machine), "" - none, the list as before:
+    // noteRole - a second line under the item, in the size and colour of the hints of the settings ("recognized as an
+    // elliptical"); sectionRole - a header above the first item of each group of items with the same text there
+    // ("" - no header)
+    property string noteRole: ""
+    property string sectionRole: ""
+    FontMetrics {
+        id: noteFontMetrics
+        font.pixelSize: window.fontHint
+    }
+    readonly property real noteHeight: Math.ceil(noteFontMetrics.height)
+    readonly property real sectionHeight: noteHeight + 16
+    // The height the notes and the headers add to the list, measured with the items
+    property real extraHeight: 0
+    function roleAt(i, role) {
+        if (role === "")
+            return ""
+        var item = control.delegateModel.items.get(i)
+        return item && item.model[role] ? String(item.model[role]) : ""
+    }
+
     // A list with no width of its own (the wizard): the box is as wide as its widest item, so a
     // long translation is not cut ("Metric" in Russian showed half a word in the box of 120). The
     // items are measured whenever they or the font change, not only when the list opens; a layout
@@ -158,11 +179,29 @@ T.ComboBox {
     // with fitWidestItem); DeviceComboBox calls it too: its items change while the list is open
     function measureItems() {
         var widest = 0
+        var extra = 0
+        var section = ""
         for (var i = 0; i < control.count; ++i) {
             itemMetrics.text = control.labelFor(control.textAt(i))
             widest = Math.max(widest, itemMetrics.advanceWidth)
+            var note = roleAt(i, control.noteRole)
+            if (note !== "") {
+                itemMetrics.text = note
+                widest = Math.max(widest, itemMetrics.advanceWidth)
+                extra += control.noteHeight
+            }
+            var itemSection = roleAt(i, control.sectionRole)
+            if (itemSection !== section) {
+                section = itemSection
+                if (section !== "") {
+                    itemMetrics.text = section
+                    widest = Math.max(widest, itemMetrics.advanceWidth)
+                    extra += control.sectionHeight
+                }
+            }
         }
         control.widestItem = Math.ceil(widest)
+        control.extraHeight = extra
     }
 
     Connections {
@@ -210,13 +249,20 @@ T.ComboBox {
     delegate: MenuItem {
         id: menuItem
         width: ListView.view.width
-        // Modern: exactly the height the list is cut by (itemHeight, whole pixels of the text)
-        height: control.modern ? control.itemHeight : implicitHeight
+        // noteRole: the second line under the text, "" - none
+        readonly property string note: control.noteRole !== "" && !Array.isArray(control.model) && model[control.noteRole]
+                                        ? model[control.noteRole] : ""
+        readonly property real noteExtra: note !== "" ? control.noteHeight : 0
+        // Modern: exactly the height the list is cut by (itemHeight, whole pixels of the text); a note adds its line
+        height: control.modern ? control.itemHeight + noteExtra
+                               : Math.max(implicitHeight - noteExtra, noteExtra > 0 ? Material.menuItemHeight : 0) + noteExtra
+        // the text where it is in an item without a note, the note under it
+        bottomPadding: Material.menuItemVerticalPadding + noteExtra
         text: control.labelFor(control.textRole ? (Array.isArray(control.model) ? modelData[control.textRole] : model[control.textRole]) : modelData)
         // Screen reader: Qt 5.15 gives a MenuItem no accessible action (Qt 6.5 does), so on
         // Android its node is not clickable and a TalkBack touch on an item went to the whole
         // window. The name is set from the text too, as in the menus of the workout history
-        Accessible.name: text
+        Accessible.name: note !== "" ? text + ", " + note : text
         Accessible.onPressAction: clicked()
         // Screen reader: the item of the shown value is selected, VoiceOver starts on it in the
         // open list (see selectedItem). Qt 5.15 does not give VoiceOver the selected trait, so
@@ -237,6 +283,22 @@ T.ComboBox {
                 control.downItemIndex = index
             else if (control.downItemIndex === index)
                 control.downItemIndex = -1
+        }
+
+        // noteRole: the note under the text, in the colour of the header (sectionRole): the accent is the chosen
+        // item's, so a machine recognized but not chosen does not read as chosen. The screen reader reads it with
+        // the text (Accessible.name)
+        Label {
+            visible: menuItem.note !== ""
+            x: menuItem.leftPadding
+            y: menuItem.topPadding + menuItem.availableHeight
+            width: menuItem.availableWidth
+            height: control.noteHeight
+            text: menuItem.note
+            font.pixelSize: window.fontHint
+            color: control.modern ? window.ui.textMuted : Material.hintTextColor
+            elide: Text.ElideRight
+            Accessible.ignored: true
         }
 
         // Material's MenuItem background; modern (Material 3 menu): a rounded block inset from
@@ -413,15 +475,16 @@ T.ComboBox {
                         control.Window.width - leftMargin - rightMargin)
         height: {
             var room = control.Window.height - topMargin - bottomMargin
+            // extraHeight: the notes and headers (noteRole, sectionRole), at the top of the list
             if (!control.modern)
-                return Math.min(control.count * control.Material.menuItemHeight + topPadding + bottomPadding, room)
-            var full = control.count * control.itemHeight + topPadding + bottomPadding
+                return Math.min(control.count * control.Material.menuItemHeight + control.extraHeight + topPadding + bottomPadding, room)
+            var full = control.count * control.itemHeight + control.extraHeight + topPadding + bottomPadding
             if (full <= room)
                 return full
             // Modern, a list longer than the window: the bottom at the middle of an item, so the
             // cut item shows that the list goes on (a whole item at the edge looked like its end)
-            var whole = Math.max(0, Math.floor((room - topPadding - bottomPadding) / control.itemHeight - 0.5))
-            return Math.min((whole + 0.5) * control.itemHeight + topPadding + bottomPadding, room)
+            var whole = Math.max(0, Math.floor((room - control.extraHeight - topPadding - bottomPadding) / control.itemHeight - 0.5))
+            return Math.min((whole + 0.5) * control.itemHeight + control.extraHeight + topPadding + bottomPadding, room)
         }
         transformOrigin: Item.Top
         // Modal, as the menus of the workout history, so a screen reader's touch on an item cannot
@@ -472,6 +535,32 @@ T.ComboBox {
             model: control.delegateModel
             currentIndex: control.highlightedIndex
             highlightMoveDuration: 0
+
+            // sectionRole: the header above a group of items, in the size and colour of the hints of the
+            // settings. Not an item of the list, so it cannot be picked
+            section.property: control.sectionRole
+            section.delegate: Label {
+                width: listView.width
+                height: section !== "" ? control.sectionHeight : 0
+                visible: section !== ""
+                // as the text of the items
+                leftPadding: 16
+                rightPadding: 16
+                topPadding: 8
+                text: section
+                font.pixelSize: window.fontHint
+                color: control.modern ? window.ui.textMuted : Material.hintTextColor
+                verticalAlignment: Text.AlignVCenter
+                elide: Text.ElideRight
+
+                // A thin line above it; modern: the item above has one already
+                Rectangle {
+                    visible: !control.modern
+                    width: parent.width
+                    height: 1
+                    color: control.Material.dividerColor
+                }
+            }
 
             T.ScrollIndicator.vertical: ScrollIndicator { visible: !control.modern }
 
