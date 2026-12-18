@@ -31,6 +31,9 @@ public class IQMessageReceiverWrapper extends BroadcastReceiver {
                     for (String key : intent.getExtras().keySet()) {
                         Object value = intent.getExtras().get(key);
                         QLog.d(TAG, "  Extra[" + key + "] = " + value + " (type: " + (value != null ? value.getClass().getName() : "null") + ")");
+                        if ("com.garmin.android.connectiq.EXTRA_PAYLOAD".equals(key) && value instanceof byte[]) {
+                            QLog.d(TAG, "  Incoming payload length: " + ((byte[]) value).length + " bytes");
+                        }
                     }
                 } catch (Exception e) {
                     QLog.e(TAG, "Error iterating extras: " + e.toString());
@@ -56,7 +59,7 @@ public class IQMessageReceiverWrapper extends BroadcastReceiver {
                 QLog.d(TAG, "Unknown action, no processing");
             }
 
-            QLog.d(TAG, "Calling wrapped receiver.onReceive()");
+            QLog.d(TAG, "Calling wrapped receiver.onReceive(): " + receiver.getClass().getName());
             receiver.onReceive(context, intent);
             QLog.d(TAG, "=== GARMIN INTENT DEBUG END (success) ===");
 
