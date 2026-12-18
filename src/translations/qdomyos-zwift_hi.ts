@@ -2889,6 +2889,107 @@ Do you want to update QZ settings?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Average output</source>
+        <extracomment>Spoken by a screen reader for the chart summary label &quot;Avg Output&quot;: the full words, no abbreviation.</extracomment>
+        <translation>औसत पावर</translation>
+    </message>
+    <message>
+        <source>Average cadence</source>
+        <extracomment>Spoken by a screen reader for the chart summary label &quot;AVG Cadence&quot;: the full words, no abbreviation.</extracomment>
+        <translation>औसत कैडेंस</translation>
+    </message>
+    <message>
+        <source>Average resistance</source>
+        <extracomment>Spoken by a screen reader for the chart summary label &quot;AVG Resistance&quot;: the full words, no abbreviation.</extracomment>
+        <translation>औसत प्रतिरोध</translation>
+    </message>
+    <message>
+        <source>Average heart rate</source>
+        <extracomment>Spoken by a screen reader for the chart summary label &quot;AVG Heart Rate&quot;: the full words, no abbreviation.</extracomment>
+        <translation>औसत हृदय गति</translation>
+    </message>
+    <message>
+        <source>Average speed</source>
+        <extracomment>Spoken by a screen reader for the chart summary label &quot;AVG Speed&quot;: the full words, no abbreviation.</extracomment>
+        <translation>औसत गति</translation>
+    </message>
+    <message>
+        <source>Average power: {value}</source>
+        <extracomment>Spoken by a screen reader for the text under the power chart &quot;Watt AVG: {value}&quot;: the full words, no abbreviation.</extracomment>
+        <translation>औसत पावर: {value}</translation>
+    </message>
+    <message>
+        <source>Average heart rate: {value}</source>
+        <extracomment>Spoken by a screen reader for the text under the heart rate chart &quot;Heart Rate AVG: {value}&quot;: the full words, no abbreviation.</extracomment>
+        <translation>औसत हृदय गति: {value}</translation>
+    </message>
+    <message>
+        <source>{value} kilojoule</source>
+        <extracomment>Spoken by a screen reader for &quot;{value} kJ&quot;, when the number takes the plural category &quot;one&quot; of this language (CLDR: 1 in English, 1, 21, 31 in Ukrainian). Full words.</extracomment>
+        <translation>{value} किलोजूल</translation>
+    </message>
+    <message>
+        <source>{value} kilojoules</source>
+        <comment>plural category few</comment>
+        <extracomment>Spoken by a screen reader for &quot;{value} kJ&quot;, plural category &quot;few&quot; of this language (CLDR: 2-4, 22-24 in Ukrainian). A language without it: as the &quot;other&quot; form.</extracomment>
+        <translation>{value} किलोजूल</translation>
+    </message>
+    <message>
+        <source>{value} kilojoules</source>
+        <comment>plural category many</comment>
+        <extracomment>Spoken by a screen reader for &quot;{value} kJ&quot;, plural category &quot;many&quot; of this language (CLDR: 0, 5-20, 25-30 in Ukrainian). A language without it: as the &quot;other&quot; form.</extracomment>
+        <translation>{value} किलोजूल</translation>
+    </message>
+    <message>
+        <source>{value} kilojoules</source>
+        <comment>plural category other</comment>
+        <extracomment>Spoken by a screen reader for &quot;{value} kJ&quot;, plural category &quot;other&quot; of this language (CLDR: 0, 2, 5 in English; a fraction, 12.5, in Ukrainian). Full words.</extracomment>
+        <translation>{value} किलोजूल</translation>
+    </message>
+    <message>
+        <source>{value} beat per minute</source>
+        <extracomment>Spoken by a screen reader for &quot;{value} bpm&quot; (heart rate), when the number takes the plural category &quot;one&quot; of this language (CLDR: 1 in English, 1, 21, 31 in Ukrainian). Full words.</extracomment>
+        <translation>{value} धड़कन प्रति मिनट</translation>
+    </message>
+    <message>
+        <source>{value} beats per minute</source>
+        <comment>plural category few</comment>
+        <extracomment>Spoken by a screen reader for &quot;{value} bpm&quot; (heart rate), plural category &quot;few&quot; of this language (CLDR: 2-4, 22-24 in Ukrainian). A language without it: as the &quot;other&quot; form.</extracomment>
+        <translation>{value} धड़कन प्रति मिनट</translation>
+    </message>
+    <message>
+        <source>{value} beats per minute</source>
+        <comment>plural category many</comment>
+        <extracomment>Spoken by a screen reader for &quot;{value} bpm&quot; (heart rate), plural category &quot;many&quot; of this language (CLDR: 0, 5-20, 25-30 in Ukrainian). A language without it: as the &quot;other&quot; form.</extracomment>
+        <translation>{value} धड़कन प्रति मिनट</translation>
+    </message>
+    <message>
+        <source>{value} beats per minute</source>
+        <comment>plural category other</comment>
+        <extracomment>Spoken by a screen reader for &quot;{value} bpm&quot; (heart rate), plural category &quot;other&quot; of this language (CLDR: 0, 2, 5 in English; a fraction in Ukrainian). Full words.</extracomment>
+        <translation>{value} धड़कन प्रति मिनट</translation>
+    </message>
+    <message>
+        <source>level {value}</source>
+        <extracomment>Spoken by a screen reader for &quot;{value} lvl&quot; (the average resistance level of a workout, for example &quot;level 12&quot;): the full word, no abbreviation. The word goes before the number, so it takes no plural form.</extracomment>
+        <translation>स्तर {value}</translation>
+    </message>
+    <message>
+        <source>Charts</source>
+        <extracomment>The title of the chart pages (after a workout, the history, the live charts): a screen reader says it as the name of the page. As the &quot;Charts&quot; item of the app menu.</extracomment>
+        <translation>चार्ट</translation>
+    </message>
+    <message>
+        <source>Map</source>
+        <extracomment>The title of the map page: a screen reader says it as the name of the page.</extracomment>
+        <translation>मैप</translation>
+    </message>
+    <message>
+        <source>Training Programs</source>
+        <extracomment>The title of the page with the list of training programs: a screen reader says it as the name of the page.</extracomment>
+        <translation>प्रशिक्षण कार्यक्रम</translation>
+    </message>
+    <message>
         <source>HR PID actuator</source>
         <extracomment>Workout editor field (treadmill): what the machine changes to keep the heart rate in the target zone during this interval.</extracomment>
         <translation>हृदय गति PID एक्चुएटर</translation>

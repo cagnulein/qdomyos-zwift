@@ -29,6 +29,7 @@
 #include "zwiftworkout.h"
 #include "workoutimport.h"
 #include "authutils.h"
+#include "webtranslation.h"
 
 #include <QAbstractOAuth2>
 #include <QApplication>
@@ -2155,6 +2156,10 @@ void homeform::ten_hz() {
 }
 
 QString homeform::stopColor() { return QStringLiteral("#00000000"); }
+
+QString homeform::workoutStartDateSpoken() {
+    return Session.isEmpty() ? QString() : WebTranslation::spokenDateTime(Session.constFirst().time);
+}
 
 QString homeform::startColor() {
     static uint8_t startColorToggle = 0;

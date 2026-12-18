@@ -1985,6 +1985,8 @@ void TemplateInfoSenderBuilder::buildContext(bool forceReinit) {
         obj.setProperty(QStringLiteral("kgwatts_max"), dep.max());
         obj.setProperty(QStringLiteral("workoutName"), workoutName);
         obj.setProperty(QStringLiteral("workoutStartDate"), workoutStartDate);
+        // the same date in words for a screen reader (WebTranslation::spokenDateTime)
+        obj.setProperty(QStringLiteral("workoutStartDateSpoken"), homeform::singleton()->workoutStartDateSpoken());
         obj.setProperty(QStringLiteral("instructorName"), instructorName);
         obj.setProperty(QStringLiteral("latitude"), device->currentCordinate().latitude());
         obj.setProperty(QStringLiteral("longitude"), device->currentCordinate().longitude());
@@ -2193,6 +2195,9 @@ void TemplateInfoSenderBuilder::previewSessionOnChart(QList<SessionLine> *sessio
     
     // Get properly formatted date from first session element for summary display
     const QString workoutStartDateFormatted = !session->isEmpty() ? session->first().time.toString() : QStringLiteral("");
+    // the same date in words for a screen reader
+    const QString workoutStartDateSpoken =
+        !session->isEmpty() ? WebTranslation::spokenDateTime(session->first().time) : QString();
     
     auto afterPreCalc = std::chrono::high_resolution_clock::now();
     qDebug() << "Pre-calculation took:" << std::chrono::duration_cast<std::chrono::milliseconds>(afterPreCalc - afterStats).count() << "ms";
@@ -2221,6 +2226,7 @@ void TemplateInfoSenderBuilder::previewSessionOnChart(QList<SessionLine> *sessio
         itemTemplate[QStringLiteral("stepCountLabel")] = QCoreApplication::translate("homeform", "Step Count");
     }
     itemTemplate[QStringLiteral("workoutStartDate")] = workoutStartDateFormatted;
+    itemTemplate[QStringLiteral("workoutStartDateSpoken")] = workoutStartDateSpoken;
     
     // Only the history preview uses these FIT fields. Never modify SessionLine's live metrics.
     const bool running = sport == FIT_SPORT_RUNNING || sport == FIT_SPORT_WALKING;
