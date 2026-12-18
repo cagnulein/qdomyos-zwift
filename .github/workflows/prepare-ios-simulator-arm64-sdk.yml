@@ -9,7 +9,6 @@ on:
       - '.github/workflows/prepare-ios-simulator-arm64-sdk.yml'
       - '.github/scripts/build_qt_ios_simulator_arm64.sh'
       - '.github/scripts/verify_qt_ios_simulator_arm64.sh'
-      - '.github/patches/qt-ios-simulator-duo-scene.patch'
       - '.github/scripts/ios_simulator_sdk.py'
       - 'qt-patches/ios/5.15.2/**'
       - 'src/qthttpserver'
@@ -72,7 +71,7 @@ jobs:
               "platform": "iphonesimulator",
               "deployment_target": "15.0",
               "duo_scene_patch": __import__("os").environ["QZ_DUO_SCENE_PATCH"],
-              "duo_patch_blob": run("git", "rev-parse", "HEAD:.github/patches/qt-ios-simulator-duo-scene.patch"),
+              "duo_patch_blob": run("git", "rev-parse", "HEAD:qt-patches/ios/5.15.2/qt-ios-simulator-duo-scene.patch"),
               "archive_recipe": run("git", "rev-parse", "HEAD:.github/scripts/ios_simulator_sdk.py"),
               "prefix": "/tmp/Qt-5.15.2/ios-simulator-arm64",
               "qz_commit": run("git", "rev-parse", "HEAD"),
@@ -172,7 +171,7 @@ jobs:
               "platform": "iphonesimulator",
               "deployment_target": "15.0",
               "duo_scene_patch": __import__("os").environ["QZ_DUO_SCENE_PATCH"],
-              "duo_patch_blob": run("git", "rev-parse", "HEAD:.github/patches/qt-ios-simulator-duo-scene.patch"),
+              "duo_patch_blob": run("git", "rev-parse", "HEAD:qt-patches/ios/5.15.2/qt-ios-simulator-duo-scene.patch"),
               "archive_recipe": run("git", "rev-parse", "HEAD:.github/scripts/ios_simulator_sdk.py"),
               "prefix": "/tmp/Qt-5.15.2/ios-simulator-arm64",
               "qz_commit": run("git", "rev-parse", "HEAD"),

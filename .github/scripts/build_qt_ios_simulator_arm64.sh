@@ -43,7 +43,7 @@ fi
 # The independent baseline uses exactly the same Qt inputs without this patch.
 case "${QZ_DUO_SCENE_PATCH:-1}" in
   1)
-    DUO_PATCH="$ROOT/.github/patches/qt-ios-simulator-duo-scene.patch"
+    DUO_PATCH="$PATCHES/qt-ios-simulator-duo-scene.patch"
     git -C "$WORK/qtbase" apply --check "$DUO_PATCH"
     git -C "$WORK/qtbase" apply "$DUO_PATCH"
     ;;

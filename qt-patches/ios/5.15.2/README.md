@@ -27,3 +27,11 @@ The QtBluetooth backend also contains a small Xcode 27 compatibility guard in
 deliver a duplicate connection request while the manager is busy, which was a
 fatal assertion in a Debug build on “My Mac (Designed for iPad)”. The matching
 release and Debug archives are versioned under `binary/`.
+
+## iPhone Duo simulator geometry
+
+The ARM64 simulator SDK applies `qt-ios-simulator-duo-scene.patch` after
+the shared iOS patches listed in `series`, or after `qios-uiscene.patch`
+when that list is absent. `QZ_DUO_SCENE_PATCH=0` builds the simulator
+baseline with just the shared iOS patches. The Duo patch is outside the
+shared patch list and the device archives under `binary/`.
