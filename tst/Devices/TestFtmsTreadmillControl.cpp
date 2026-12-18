@@ -216,3 +216,19 @@ TEST(DomyosTcFtmsControl, OtherModelsKeepLegacyPreambleDecision) {
         EXPECT_TRUE(DomyosTcFtmsControlTestAccess::needsPreamble(device));
     }
 }
+
+// Tests the parameter selected by the physical FTMS pause path. Stop and Start
+// retain their separate existing command paths.
+class HorizonPauseCommandTestAccess {
+  public:
+    static uint8_t parameter(const QString &name) { return horizontreadmill::ftmsPauseParameter(name); }
+};
+
+TEST(HorizonPauseCommand, OnlyExactTm11gyUsesStopForPause) {
+    EXPECT_EQ(HorizonPauseCommandTestAccess::parameter(QStringLiteral("TM11GY")), 0x01);
+    EXPECT_EQ(HorizonPauseCommandTestAccess::parameter(QStringLiteral("tm11gy")), 0x01);
+    for (const QString &name : {QStringLiteral("TM11GY-OTHER"), QStringLiteral("TM11G"),
+                                QStringLiteral("HORIZON"), QStringLiteral("")}) {
+        EXPECT_EQ(HorizonPauseCommandTestAccess::parameter(name), 0x02);
+    }
+}
