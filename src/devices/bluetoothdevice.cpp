@@ -4,6 +4,7 @@
 #include <QSettings>
 #include <QTime>
 #include <cmath>
+#include <vector>
 
 #ifdef Q_OS_ANDROID
 #include <QAndroidJniObject>
@@ -229,6 +230,43 @@ void bluetoothdevice::disconnectBluetooth() {
         m_control->disconnectFromDevice();
     }
 }
+std::function<void(bluetoothdevice &)> bluetoothdevice::captureBluetoothWorkoutState() const {
+    using Member = metric bluetoothdevice::*;
+    std::vector<std::pair<Member, metric>> saved;
+    // Keep totals and lap statistics. Do not copy pending commands or live BLE handles.
+    for (Member member : {&bluetoothdevice::elapsed, &bluetoothdevice::moving,
+                         &bluetoothdevice::KCal, &bluetoothdevice::activeKCal, &bluetoothdevice::hrKCal,
+                         &bluetoothdevice::Distance, &bluetoothdevice::Distance1s, &bluetoothdevice::m_jouls,
+                         &bluetoothdevice::elevationAcc, &bluetoothdevice::negativeElevationAcc,
+                         &bluetoothdevice::StepCount}) {
+        saved.emplace_back(member, this->*member);
+    }
+    for (Member member : {&bluetoothdevice::Speed, &bluetoothdevice::Heart, &bluetoothdevice::m_watt,
+                         &bluetoothdevice::m_rawWatt, &bluetoothdevice::WeightLoss, &bluetoothdevice::WattKg,
+                         &bluetoothdevice::Cadence, &bluetoothdevice::Resistance, &bluetoothdevice::Inclination}) {
+        metric sample = this->*member;
+        sample.resetInstantaneousForRecovery();
+        saved.emplace_back(member, sample);
+    }
+    const auto hrZones = std::vector<metric>(hrZonesSeconds, hrZonesSeconds + maxhrzone);
+    const auto heatZones = std::vector<metric>(heatZonesSeconds, heatZonesSeconds + maxheatzone);
+    const bool wasPaused = paused;
+    const bool wasAutoResistance = autoResistanceEnable;
+    return [saved, hrZones, heatZones, wasPaused, wasAutoResistance](bluetoothdevice &target) {
+        for (const auto &entry : saved)
+            target.*(entry.first) = entry.second;
+        for (size_t i = 0; i < hrZones.size(); ++i)
+            target.hrZonesSeconds[i] = hrZones[i];
+        for (size_t i = 0; i < heatZones.size(); ++i)
+            target.heatZonesSeconds[i] = heatZones[i];
+        target.setPaused(wasPaused);
+        target.setAutoResistance(wasAutoResistance);
+        // Do not integrate the time spent without telemetry.
+        target._firstUpdate = true;
+        target._lastTimeUpdate = QDateTime::currentDateTime();
+    };
+}
+
 metric bluetoothdevice::wattsMetric() { return m_watt; }
 void bluetoothdevice::setDifficult(double d) { m_difficult = d; }
 double bluetoothdevice::difficult() { return m_difficult; }

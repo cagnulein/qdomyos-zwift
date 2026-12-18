@@ -18,6 +18,7 @@
 #include <QtCore/qloggingcategory.h>
 
 #include "devices/discoveryoptions.h"
+#include "devices/androidbluetoothrecovery.h"
 #include "qzsettings.h"
 
 #include "devices/activiotreadmill/activiotreadmill.h"
@@ -511,6 +512,13 @@ class bluetooth : public QObject, public SignalHandler {
     qint64 rescanStartedMs = 0;
     // Android: while Bluetooth is off, asks the adapter every 2 s whether it is on again
     QTimer bluetoothOffPoll;
+#ifdef Q_OS_ANDROID
+    QTimer bluetoothRecoveryPoll;
+    AndroidBluetoothRecovery bluetoothRecovery;
+    std::function<void(bluetoothdevice &)> bluetoothWorkoutRecovery;
+    QBluetoothDeviceInfo bluetoothRecoveryDevice;
+    void pollBluetoothAdapterRecovery();
+#endif
     QTimer rescanTimer;
     qint64 nextRescanMs = 0;
     bool rescanStopped = false;

@@ -1,6 +1,9 @@
 package org.cagnulen.qdomyoszwift;
 
+import android.bluetooth.BluetoothAdapter;
+import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.IntentFilter;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
@@ -44,6 +47,72 @@ import java.util.WeakHashMap;
 
 public class CustomQtActivity extends QtActivity {
     private static final String TAG = "CustomQtActivity";
+
+    // Qt 5's scan-mode receiver does not reliably report adapter restarts.
+    // Keep an outage generation even when OFF -> ON happens between native polls.
+    private static boolean bluetoothRecoveryReceiverRegistered;
+    private static boolean bluetoothRecoveryWasOn;
+    private static boolean bluetoothRecoveryDown;
+    private static int bluetoothRecoveryGeneration;
+    private static int bluetoothRecoveryState = BluetoothAdapter.ERROR;
+
+    private static synchronized void observeBluetoothRecoveryState(int state) {
+        if (state == BluetoothAdapter.ERROR)
+            return;
+        bluetoothRecoveryState = state;
+        if (state == BluetoothAdapter.STATE_ON) {
+            bluetoothRecoveryWasOn = true;
+            bluetoothRecoveryDown = false;
+        } else if (bluetoothRecoveryWasOn && !bluetoothRecoveryDown &&
+                   (state == BluetoothAdapter.STATE_TURNING_OFF || state == BluetoothAdapter.STATE_OFF)) {
+            bluetoothRecoveryDown = true;
+            ++bluetoothRecoveryGeneration;
+            Log.i(TAG, "Bluetooth adapter outage generation " + bluetoothRecoveryGeneration);
+        }
+    }
+
+    private static synchronized void registerBluetoothRecoveryReceiver(Context context) {
+        if (bluetoothRecoveryReceiverRegistered)
+            return;
+        final Context app = context.getApplicationContext();
+        BroadcastReceiver receiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context ignored, Intent intent) {
+                if (BluetoothAdapter.ACTION_STATE_CHANGED.equals(intent.getAction())) {
+                    int state = intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, BluetoothAdapter.ERROR);
+                    Log.i(TAG, "Bluetooth adapter STATE_CHANGED: " + state);
+                    observeBluetoothRecoveryState(state);
+                }
+            }
+        };
+        try {
+            IntentFilter filter = new IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED);
+            // Bluetooth broadcasts may come from the privileged Bluetooth process, not UID 1000.
+            if (Build.VERSION.SDK_INT >= 33)
+                app.registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED);
+            else
+                app.registerReceiver(receiver, filter);
+            bluetoothRecoveryReceiverRegistered = true;
+        } catch (RuntimeException e) {
+            Log.w(TAG, "Bluetooth recovery receiver registration failed; using adapter polling", e);
+        }
+    }
+
+    // JNI polls one coherent snapshot on the Qt thread. Polling also covers a missed broadcast.
+    public static synchronized long bluetoothRecoveryStatus() {
+        try {
+            BluetoothAdapter adapter = BluetoothAdapter.getDefaultAdapter();
+            if (adapter == null)
+                return -1L;
+            observeBluetoothRecoveryState(adapter.getState());
+        } catch (RuntimeException e) {
+            // BLUETOOTH_CONNECT can still be awaiting permission during startup.
+            return -1L;
+        }
+        return (((long) bluetoothRecoveryGeneration) << 32)
+                | (bluetoothRecoveryState & 0xffffffffL);
+    }
+
     private static final int DOCUMENT_PICKER_PROFILE_REQUEST_CODE = 4101;
     private static final int DOCUMENT_PICKER_TRAINING_REQUEST_CODE = 4102;
     private static final int DOCUMENT_PICKER_GPX_REQUEST_CODE = 4103;
@@ -840,6 +909,7 @@ public class CustomQtActivity extends QtActivity {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         Log.d(TAG, "onCreate: CustomQtActivity initialized");
+        registerBluetoothRecoveryReceiver(this);
         dispatchOAuthCallback(getIntent());
         AgeSignalsHelper.requestAgeSignals(this);
         HealthConnectHelper.initialize(this);
