@@ -1487,11 +1487,14 @@ static void popupsOpened() {
         QObject *popup = popupItem ? popupItem->parent() : nullptr;
         if (popup && !popup->property("opened").toBool())
             continue;
-        items.removeAt(i);
         QAccessibleInterface *iface = popupItem ? QAccessible::queryAccessibleInterface(popupItem) : nullptr;
         // a popup under a modal one opened at about the same time (two questions at the start) is out of
-        // TalkBack's reach (reachableChildren): the focus goes into the one on top
-        if (!iface || !iface->isValid() || !isReachable(iface))
+        // TalkBack's reach (reachableChildren): the focus goes into the one on top, and this one stays
+        // in the list, so it gets the focus when the top one closes (ObjectHide runs this again)
+        if (iface && iface->isValid() && !isReachable(iface))
+            continue;
+        items.removeAt(i);
+        if (!iface || !iface->isValid())
             continue;
         PopupFocus found;
         findPopupFocus(iface, found);
