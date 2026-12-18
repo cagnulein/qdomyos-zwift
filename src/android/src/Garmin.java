@@ -296,8 +296,8 @@ public class Garmin {
             } else {
                 QLog.d(TAG, "registerWatchMessagesReceiver: No device found.");
             }
-        } catch (InvalidStateException e) {
-            QLog.e(TAG, e.toString());
+        } catch (InvalidStateException | ServiceUnavailableException e) {
+            QLog.e(TAG, "Failed to register Garmin app events", e);
         }
     }
 
@@ -332,8 +332,8 @@ public class Garmin {
                     connectIQ.unregisterForDeviceEvents(device);
                 }
             }
-        } catch (InvalidStateException e) {
-            QLog.e(TAG, e.toString());
+        } catch (InvalidStateException | ServiceUnavailableException e) {
+            QLog.e(TAG, "Failed to unregister Garmin app events", e);
         } catch (IllegalArgumentException e) {
             QLog.e(TAG, e.toString());
         } catch (RuntimeException e) {
