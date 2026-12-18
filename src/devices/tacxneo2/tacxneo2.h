@@ -37,11 +37,21 @@ class tacxneo2 : public bike {
   public:
     tacxneo2(bool noWriteResistance, bool noHeartService);
     void changePower(int32_t power) override;
+    // Pure computation also used by the regression tests (no Bluetooth hardware required).
+    static int32_t calibratedErgTrainerPower(int32_t target, double wattGain, double wattOffset,
+                                             double bikePowerOffset, bool thinkX,
+                                             bool externalPowerSensor, double trainerWatts,
+                                             double externalWatts);
     bool connected() override;
     resistance_t pelotonToBikeResistance(int pelotonResistance) override;
     bool inclinationAvailableBySoftware() override { return true; }
 
   private:
+    // The heart rate regression tests feed notifications by UUID: a QLowEnergyCharacteristic with a UUID cannot
+    // be created without a controller.
+    friend class TreadmillHeartRateTestAccess;
+    void processCharacteristic(const QBluetoothUuid &uuid, const QByteArray &newValue);
+
     void writeCharacteristic(uint8_t *data, uint8_t data_len, const QString &info, bool disable_log = false,
                              bool wait_for_response = false);
     void startDiscover();
@@ -81,6 +91,7 @@ class tacxneo2 : public bike {
     uint16_t CrankRevsRead = 0;
 
     double lastGearValue = -1;
+    bool lastCommandErgMode = false;
     bool resistance_received = false;
 
     bool THINK_X = false;

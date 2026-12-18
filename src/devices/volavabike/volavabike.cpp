@@ -177,9 +177,7 @@ void volavabike::characteristicChanged(const QLowEnergyCharacteristic &character
     }
 
     if (watts()) {
-        KCal += ((((0.048 * (double)watts() + 1.19) *
-                   settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-                  200.0) /
+        KCal += ((metric::cyclingCaloriesPerMinute((double)watts(), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
                  (60000.0 / (double)lastRefreshCharacteristicChanged.msecsTo(now)));
     }
 
@@ -381,6 +379,6 @@ void volavabike::controllerStateChanged(QLowEnergyController::ControllerState st
     if (state == QLowEnergyController::UnconnectedState && m_control) {
         qDebug() << QStringLiteral("volavabike: reconnecting...");
         initDone = false;
-        m_control->connectToDevice();
+        connectBackLater();
     }
 }
