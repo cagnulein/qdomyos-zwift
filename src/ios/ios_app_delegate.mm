@@ -586,7 +586,8 @@ static QQuickItem *qzModalPopupItem(QWindow *window) {
     return item && item->window() == window && item->isVisible() ? item : nullptr;
 }
 
-// Qt 5.15 shows VoiceOver the page under a modal Popup (QTBUG-140200, fixed for iOS only in Qt 6.12):
+// Qt 5.15 shows VoiceOver the page under a modal Popup (QTBUG-140200, open; Qt 6.12 prunes the elements on iOS
+// only for a popup in its own window - PopupType.Window/Native, qtbase 34eb5e3383 - not for an item popup like this list):
 // libqios makes the elements from the whole tree of the window, the items of the open list last
 // (-[QUIView initAccessibility] -> createAccessibleContainer: with accessibleRoot(),
 // quiview_accessibility.mm:57-81 of v5.15.2). The first item of a combo box list lies where the box
@@ -594,7 +595,7 @@ static QQuickItem *qzModalPopupItem(QWindow *window) {
 // (Gender could not be set back to Male on an iPhone), and in a long list VoiceOver moved to the rows
 // of the page behind it. While a modal Popup is set and shown, the elements are made from its item
 // only. createAccessibleContainer: is a method of QUIView in libqios: it is added to QUIView and
-// swapped there, UIView itself keeps no new method
+// swapped only there; UIView keeps Qt's methods as they are
 @implementation UIView (QZModalPopupAccessibility)
 
 + (void)load {
