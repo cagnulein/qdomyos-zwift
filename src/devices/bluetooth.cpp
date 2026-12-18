@@ -200,6 +200,22 @@ bluetooth::bluetooth(bool logs, const QString &deviceName, bool noWriteResistanc
 #else
         connect(&discoveryTimeout, &QTimer::timeout, this, &bluetooth::finished);
         discoveryTimeout.start(3000);
+        // Keep the accessory deadline independent of finished(), which performs
+        // its bookkeeping only once and stops discoveryTimeout.
+        windowsAccessoryTimeout.setSingleShot(true);
+        windowsAccessoryTimeout.setInterval(15000);
+        connect(&windowsAccessoryTimeout, &QTimer::timeout, this, [this]() {
+            if (this->device() || onlyDiscover || !homeformLoaded ||
+                (gymModeEnabled() && gymModeSessionDevice.isEmpty()) || devices.isEmpty())
+                return;
+
+            forceHeartBeltOffForTimeout = true;
+            debug(QStringLiteral("BTLE accessory discovery timed out; retrying cached devices"));
+            // Windows can report a trainer only once. Re-enter the standard
+            // selection path using a copy (deviceDiscovered updates devices).
+            const QBluetoothDeviceInfo cachedDevice = devices.constLast();
+            deviceDiscovered(cachedDevice);
+        });
 #endif
 #ifdef Q_OS_ANDROID
         // With Bluetooth off the scan fails at once and finished() never comes, so the rescan loop
@@ -385,7 +401,18 @@ void bluetooth::finished() {
 
     const QString manualDevice =
         settings.value(QZSettings::filter_device, QZSettings::default_filter_device).toString();
-    if (!onlyDiscover && !gymModeEnabled() &&
+    bool waitingForAccessories = false;
+#ifdef Q_OS_WIN
+    if (windowsAccessoryTimeout.isActive()) {
+        for (const QBluetoothDeviceInfo &candidate : qAsConst(devices)) {
+            if (candidate.name().compare(manualDevice, Qt::CaseInsensitive) == 0) {
+                waitingForAccessories = true;
+                break;
+            }
+        }
+    }
+#endif
+    if (!onlyDiscover && !gymModeEnabled() && !waitingForAccessories &&
         manualDevice.compare(QZSettings::default_filter_device, Qt::CaseInsensitive) != 0) {
         emit manualDeviceNotFound(manualDevice);
     }
@@ -419,7 +446,9 @@ void bluetooth::finished() {
     bool heartRateBeltFound = heartRateBeltName.startsWith(QStringLiteral("Disabled"));
     bool ftmsAccessoryFound = ftmsAccessoryName.startsWith(QStringLiteral("Disabled"));
     bool ss2k_peloton = settings.value(QZSettings::ss2k_peloton, QZSettings::default_ss2k_peloton).toBool();
+#ifndef Q_OS_WIN
     static int scanRetry = 0;
+#endif
 
     if (ss2k_peloton)
         ftmsAccessoryFound = true;
@@ -448,9 +477,16 @@ void bluetooth::finished() {
         (!cycplusBC2DeviceFound && !cycplusBC2DeviceAvaiable()) ||
         (!thinkriderDeviceFound && !thinkriderDeviceAvaiable())) {
 
+#ifdef Q_OS_WIN
+        // Do not restart an already running deadline on every advertisement.
+        if (!forceHeartBeltOffForTimeout && !windowsAccessoryTimeout.isActive() &&
+            !onlyDiscover && (!gymModeEnabled() || !gymModeSessionDevice.isEmpty()))
+            windowsAccessoryTimeout.start();
+#else
         // force heartRateBelt off
         if(scanRetry++>4)
             forceHeartBeltOffForTimeout = true;
+#endif
     }
 
     this->startDiscovery();
@@ -642,6 +678,9 @@ void bluetooth::startDiscovery() {
 }
 
 void bluetooth::stopDiscovery() {
+#ifdef Q_OS_WIN
+    windowsAccessoryTimeout.stop();
+#endif
     if (dirconDiscovery)
         dirconDiscovery->stopDiscovery();
     if (this->discoveryAgent)
@@ -1229,6 +1268,16 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                           eliteSterzoSmartFound && fitmetriaFanfitFound && zwiftDeviceFound && sramDeviceFound &&
                           cycplusBC2DeviceFound && thinkriderDeviceFound) ||
                          forceHeartBeltOffForTimeout;
+
+#ifdef Q_OS_WIN
+    if (searchDevices) {
+        windowsAccessoryTimeout.stop();
+    } else if (!windowsAccessoryTimeout.isActive()) {
+        // Arm even on reconnects, where finished() may already have run.
+        debug(QStringLiteral("BTLE waiting for configured accessories"));
+        windowsAccessoryTimeout.start();
+    }
+#endif
 
     if (searchDevices) {
         const QString effectiveFilterDevice =
@@ -4896,6 +4945,10 @@ void bluetooth::restart() {
 
     // the trainer is gone: the search still running may connect the next one
     deviceListScan = false;
+#ifdef Q_OS_WIN
+    windowsAccessoryTimeout.stop();
+    forceHeartBeltOffForTimeout = false;
+#endif
 
     if (settings.value(QZSettings::bluetooth_no_reconnection, QZSettings::default_bluetooth_no_reconnection).toBool()) {
         exit(EXIT_SUCCESS);
