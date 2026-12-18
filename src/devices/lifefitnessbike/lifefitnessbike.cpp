@@ -50,8 +50,10 @@ lifefitnessbike::IndoorBikeData lifefitnessbike::parseIndoorBikeData(const QByte
     int pos = 2;
     auto flags = qFromLittleEndian<quint16>(reinterpret_cast<const uchar *>(packet.constData()));
     // SE3HD hardware sends instantaneous cadence with bit 2 cleared.
-    // Only repair the observed 26-byte layout; a normal 0x09FA frame is 24 bytes.
-    if (flags == 0x09fa && packet.size() == 26)
+    // Repair only the two observed layouts: 26 bytes without HR, 27 with HR.
+    // Standards-compliant frames with these flags are two bytes shorter.
+    if ((flags == 0x09fa && packet.size() == 26) ||
+        (flags == 0x0bfa && packet.size() == 27))
         flags |= 0x0004;
     auto read = [&](int n, quint32 &value) {
         if (pos + n > packet.size()) return false;
