@@ -53,8 +53,8 @@ class horizontreadmill : public treadmill {
     enum { BikeDataConsoleTypeHint = 3 };
     // A Matrix CTM... console connected as a treadmill whose FTMS service has Indoor Bike Data (2AD2) but neither
     // Treadmill Data (2ACD) nor Cross Trainer Data (2ACE): the console of a bike (the treadmills share the name).
-    // Only the CTM names: bluetooth.cpp leaves them out of this driver when FTMS Bike names them, any other name
-    // stays here whatever FTMS Bike says. Not when the user picked the device in FTMS Treadmill
+    // Only the CTM names: bluetooth.cpp sends them to this driver only while no device is set in FTMS Bike, any other
+    // name stays here whatever FTMS Bike says. Not when the user picked the device in FTMS Treadmill
     static bool sendsOnlyBikeData(const QList<QBluetoothUuid> &ftmsCharacteristics, const QString &deviceName,
                                   const QString &ftmsTreadmill);
 

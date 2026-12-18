@@ -52,7 +52,7 @@ TEST(FtmsBikeDataHint, OnlyIndoorBikeData) {
     EXPECT_FALSE(horizontreadmill::sendsOnlyBikeData(QList<QBluetoothUuid>(), matrixBike, none));
 }
 
-TEST(FtmsBikeDataHint, OnlyTheNamesFtmsBikeMoves) {
+TEST(FtmsBikeDataHint, OnlyLongCtmNames) {
     const QList<QBluetoothUuid> bike = characteristics({0x2acc, 0x2ad2, 0x2ada});
     const QString none = QZSettings::default_ftms_treadmill;
     EXPECT_TRUE(horizontreadmill::sendsOnlyBikeData(bike, matrixBike.toLower(), none));

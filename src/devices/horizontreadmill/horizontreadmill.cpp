@@ -3125,7 +3125,7 @@ void horizontreadmill::deviceDiscovered(const QBluetoothDeviceInfo &device) {
 
 bool horizontreadmill::sendsOnlyBikeData(const QList<QBluetoothUuid> &ftmsCharacteristics, const QString &deviceName,
                                          const QString &ftmsTreadmill) {
-    // the same test as the CTM line of bluetooth::deviceDiscovered
+    // the same name test as the CTM line of bluetooth::deviceDiscovered
     if (!deviceName.toUpper().startsWith(QStringLiteral("CTM")) || deviceName.length() < 15 ||
         deviceName.compare(ftmsTreadmill, Qt::CaseInsensitive) == 0)
         return false;
