@@ -2,6 +2,7 @@
 #define SPORTSTECHF75TREADMILL_H
 
 #include <QByteArray>
+#include <QDateTime>
 #include <QTimer>
 
 #include "devices/treadmill.h"
@@ -15,12 +16,19 @@ class sportstechf75treadmill : public treadmill {
     ~sportstechf75treadmill() override;
 
     bool connected() override;
-    // The F75 has no independent odometer frame; Distance1s is QZ's
-    // session-integrated distance from the commanded speed.
-    double odometer() override { return currentDistance1s().value(); }
     double minStepInclination() override { return 1.0; }
     double minStepSpeed() override { return 0.1; }
     bool physicalStartNeedsDeviceCommand() override { return true; }
+
+    // Frame encoders and the key-event decoder have no device state, so the
+    // tests in tst/ can check them without the console.
+    static QByteArray startupFrame();
+    static QByteArray runningProtocolFrame(int protocolSpeed, int incline, bool allowZero = false);
+    static QByteArray commandFrame(int command, int data1, int data2);
+    // Returns the key of a valid FD 20 key-event frame, or -1.
+    static int keyFromFrame(const QByteArray &frame);
+    // Distance in km covered at speedKph during elapsedMs.
+    static double distanceIncrement(double speedKph, qint64 elapsedMs);
 
   private slots:
     void changeInclinationRequested(double grade, double percentage);
@@ -44,12 +52,11 @@ class sportstechf75treadmill : public treadmill {
     void sendRunningProtocolCommand(int protocolSpeed, int incline, bool allowZero = false);
     void publishCommandedMetrics(double speed, int incline);
     void sendCommand(int command, int data1, int data2);
-    QByteArray startupFrame() const;
+    void updateDistanceAndCalories(double weight);
     QByteArray runningFrame(double speed, int incline, bool allowZero = false) const;
-    QByteArray runningProtocolFrame(int protocolSpeed, int incline, bool allowZero = false) const;
-    QByteArray commandFrame(int command, int data1, int data2) const;
     bool serialAvailable() const;
 
+    QDateTime lastMetricsUpdate;
     QTimer *refresh = nullptr;
     QByteArray receiveBuffer;
     bool serialOpened = false;

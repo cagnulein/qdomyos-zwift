@@ -411,10 +411,13 @@ ApplicationWindow {
 
     // Physical Home on the Sportstech console returns QZ to its starting page.
     // It changes navigation only; it does not stop an active workout.
+    // Home leaves every page, so the steps inside a page (handleBack()) are skipped:
+    // a page may answer handleBack() later in a callback, and this synchronous loop
+    // would never see that page popped.
     function navigateHome() {
         drawer.close()
         while (stackView.depth > 1) {
-            if (!navigateBack(true)) {
+            if (!navigateBack(false)) {
                 break
             }
         }

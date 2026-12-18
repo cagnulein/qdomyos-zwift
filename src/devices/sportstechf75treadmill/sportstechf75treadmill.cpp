@@ -143,7 +143,7 @@ void sportstechf75treadmill::readSerial() {
 #endif
 }
 
-QByteArray sportstechf75treadmill::startupFrame() const {
+QByteArray sportstechf75treadmill::startupFrame() {
     // The vendor APK sends this immediately after opening the UART:
     // SendOtherCommand(0x20, new int[12]).  Its frame is
     // FB 5A title payload[12] checksum FC, with checksum over bytes 1..14.
@@ -167,7 +167,7 @@ void sportstechf75treadmill::sendStartupCommand() {
 #endif
 }
 
-QByteArray sportstechf75treadmill::runningProtocolFrame(int protocolSpeed, int incline, bool allowZero) const {
+QByteArray sportstechf75treadmill::runningProtocolFrame(int protocolSpeed, int incline, bool allowZero) {
     // The vendor sends this A0 running-parameter frame after the A2 countdown.
     // The first three values are workout counters; zero is safe for the first
     // control probe while the proven speed/incline fields remain at offsets 8/9.
@@ -232,7 +232,7 @@ void sportstechf75treadmill::publishCommandedMetrics(double speed, int incline) 
     inclinationSensor(incline, incline);
 }
 
-QByteArray sportstechf75treadmill::commandFrame(int command, int data1, int data2) const {
+QByteArray sportstechf75treadmill::commandFrame(int command, int data1, int data2) {
     // This is the exact six-byte frame built by the APK's SerialPort class:
     // FB command data1 data2 checksum FC, checksum over command..data2.
     // Keep zero exclusive to the explicit stop command. This guard belongs at
@@ -363,6 +363,70 @@ void sportstechf75treadmill::handlePhysicalKey(int key) {
     }
 }
 
+int sportstechf75treadmill::keyFromFrame(const QByteArray &frame) {
+    if (frame.size() != 6 || static_cast<uint8_t>(frame.at(0)) != kTelemetryStart ||
+        static_cast<uint8_t>(frame.at(1)) != kKeyEventFunction || static_cast<uint8_t>(frame.at(5)) != 0xFE) {
+        return -1;
+    }
+
+    const int function = static_cast<uint8_t>(frame.at(1));
+    const int payload = static_cast<uint8_t>(frame.at(2));
+    const int key = static_cast<uint8_t>(frame.at(3));
+    const int reportedChecksum = static_cast<uint8_t>(frame.at(4));
+    const int expectedChecksum = (function + payload + key) & 0xFF;
+    // The F75 uses the normal checksum for the other FD 20 events, but
+    // the observed Start/Stop frames use key+payload instead:
+    // FD 20 01 67 68 FE and FD 20 01 68 69 FE.
+    const bool startStopChecksum =
+        (key == kKeyEventStart || key == kKeyEventStop || key == kKeyEventEmergencyStop) &&
+        reportedChecksum == ((payload + key) & 0xFF);
+    // Tristan's isolated F75 capture reported 0x0A for Incline+, while
+    // the vendor parser documents 0x0D. That frame carries the checksum
+    // of the vendor alias (0x2E), so accept that specific observed form.
+    const bool observedInclineUpChecksum =
+        key == kKeyEventInclineUpObserved && reportedChecksum ==
+            ((function + payload + kKeyEventInclineUpVendor) & 0xFF);
+    const bool speedPresetChecksum =
+        (key == kKeyEventSpeed4 || key == kKeyEventSpeed8 || key == kKeyEventSpeed12) &&
+        reportedChecksum == ((key + 0x41) & 0xFF);
+    if (payload != 0x01 ||
+        (reportedChecksum != expectedChecksum && !startStopChecksum && !observedInclineUpChecksum &&
+         !speedPresetChecksum)) {
+        return -1;
+    }
+    return key;
+}
+
+double sportstechf75treadmill::distanceIncrement(double speedKph, qint64 elapsedMs) {
+    if (speedKph <= 0 || elapsedMs <= 0) {
+        return 0;
+    }
+    return speedKph * static_cast<double>(elapsedMs) / 3600000.0;
+}
+
+void sportstechf75treadmill::updateDistanceAndCalories(double weight) {
+    // The console sends no distance or calorie frame, so integrate them here
+    // like the other treadmills without one (e.g. bowflextreadmill).
+    const QDateTime now = QDateTime::currentDateTime();
+    if (!lastMetricsUpdate.isValid()) {
+        lastMetricsUpdate = now;
+        return;
+    }
+    const qint64 elapsedMs = lastMetricsUpdate.msecsTo(now);
+    lastMetricsUpdate = now;
+    const double speed = currentSpeed().value();
+    if (speed <= 0 || elapsedMs <= 0) {
+        return;
+    }
+
+    const double power = watts(weight);
+    if (power > 0) {
+        // ((0.048 * watts + 1.19) * weight in kg * 3.5 / 200) kcal per minute
+        KCal += (((0.048 * power + 1.19) * weight * 3.5) / 200.0) * (static_cast<double>(elapsedMs) / 60000.0);
+    }
+    Distance += distanceIncrement(speed, elapsedMs);
+}
+
 void sportstechf75treadmill::handleFrame(const QByteArray &frame) {
     qDebug() << "Sportstech F75 RX candidate" << frame.toHex(' ');
     if (frame.size() != 6 || static_cast<uint8_t>(frame.at(0)) != kTelemetryStart ||
@@ -373,30 +437,9 @@ void sportstechf75treadmill::handleFrame(const QByteArray &frame) {
 
     const int function = static_cast<uint8_t>(frame.at(1));
     if (function == kKeyEventFunction) {
-        const int payload = static_cast<uint8_t>(frame.at(2));
-        const int key = static_cast<uint8_t>(frame.at(3));
-        const int reportedChecksum = static_cast<uint8_t>(frame.at(4));
-        const int expectedChecksum = (function + payload + key) & 0xFF;
-        // The F75 uses the normal checksum for the other FD 20 events, but
-        // the observed Start/Stop frames use key+payload instead:
-        // FD 20 01 67 68 FE and FD 20 01 68 69 FE.
-        const bool startStopChecksum =
-            (key == kKeyEventStart || key == kKeyEventStop || key == kKeyEventEmergencyStop) &&
-            reportedChecksum == ((payload + key) & 0xFF);
-        // Tristan's isolated F75 capture reported 0x0A for Incline+, while
-        // the vendor parser documents 0x0D. That frame carries the checksum
-        // of the vendor alias (0x2E), so accept that specific observed form.
-        const bool observedInclineUpChecksum =
-            key == kKeyEventInclineUpObserved && reportedChecksum ==
-                ((function + payload + kKeyEventInclineUpVendor) & 0xFF);
-        const bool speedPresetChecksum =
-            (key == kKeyEventSpeed4 || key == kKeyEventSpeed8 || key == kKeyEventSpeed12) &&
-            reportedChecksum == ((key + 0x41) & 0xFF);
-        if (payload != 0x01 ||
-            (reportedChecksum != expectedChecksum && !startStopChecksum && !observedInclineUpChecksum &&
-             !speedPresetChecksum)) {
-            qWarning() << "Sportstech F75 key-event checksum error" << frame.toHex(' ')
-                       << "expected" << expectedChecksum;
+        const int key = keyFromFrame(frame);
+        if (key < 0) {
+            qWarning() << "Sportstech F75 key-event checksum error" << frame.toHex(' ');
             return;
         }
 
@@ -481,7 +524,8 @@ void sportstechf75treadmill::update() {
     parseFrames();
 
     QSettings settings;
-    update_metrics(true, watts(settings.value(QZSettings::weight, QZSettings::default_weight).toDouble()));
+    const double weight = settings.value(QZSettings::weight, QZSettings::default_weight).toDouble();
+    update_metrics(true, watts(weight));
 
     // Keep the standard QZ virtual-device behavior for treadmill profiles.
     if (!firstStateChanged && !hasVirtualDevice()) {
@@ -666,4 +710,5 @@ void sportstechf75treadmill::update() {
     }
 
     publishCommandedMetrics(commandActive ? commandSpeed : 0, commandActive ? requestedIncline : 0);
+    updateDistanceAndCalories(weight);
 }
