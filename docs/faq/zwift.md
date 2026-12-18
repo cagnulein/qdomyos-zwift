@@ -51,6 +51,19 @@ This concerns the **virtual trainer's discovery** and connection continuity, not
 
 For the **newer QZ iOS beta**, QZ and Zwift can also run **on the same iPhone or iPad** by enabling **Experimental Settings > iOS Background Keep Alive**. See the [iOS same-device FAQ](ios.md); the initial-discovery caution above still applies.
 
+## Zwift shows a "Secure Your Connection" popup when pairing to QZ on an iPad. What should I try?
+
+If Zwift detects the iPhone running QZ over Bluetooth but Power Source and Cadence remain on **Connecting**, Resistance is unavailable, or Zwift repeatedly asks for a secure connection, try QZ's Wahoo Direct Connect (DIRCON) virtual trainer over Wi-Fi instead of the phone's Bluetooth entry.
+
+1. On the iPhone running QZ, enable **Experimental Settings > Wahoo DIRCON**, restart QZ, and ensure the physical trainer is connected and live power/cadence are available in QZ.
+2. Keep QZ in the foreground and make sure the iPhone and iPad are on the same local Wi-Fi network.
+3. In Zwift on the iPad, unpair the existing phone Bluetooth entries. Open the **Power Source** device list, select **All**, and look for **Wahoo KICKR 0000** with the Wi-Fi connection icon.
+4. Pair this virtual trainer as **Power Source**, **Resistance/Controllable**, and **Cadence** if offered. If your Zwift Click was already paired directly to Zwift, keep that controller connection unchanged.
+
+**Confirmed workaround (December 2026):** A Wahoo KICKR v4 rider using QZ on an iPhone reported that switching to the DIRCON configuration resolved the pairing issue. The secure-connection popup had appeared on the iPad but not on the second iPhone used to run Zwift. This is a confirmed workaround for that setup, not proof of a universal iPad issue or of the underlying cause of the Bluetooth pairing failure.
+
+If the problem persists, report whether the popup also appears on another Zwift device, the iOS/iPadOS and Zwift versions, whether the Wi-Fi virtual trainer appears under **All**, and a QZ debug log covering the pairing attempt.
+
 ## Zwift on Windows cannot find QZ as Wahoo KICKR 0000 over Wi-Fi. What should I try?
 
 When QZ is connected to the physical trainer but Zwift on Windows lists only the phone's Bluetooth device name, or cannot connect to that entry, check the **Wahoo Direct Connect (DIRCON) Wi-Fi** path separately. The phone's Bluetooth name and **Wahoo KICKR 0000** are different virtual-trainer transports.
