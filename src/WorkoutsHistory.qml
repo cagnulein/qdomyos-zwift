@@ -16,6 +16,23 @@ Page {
     // this page; the classic look keeps them
     readonly property bool modern: window.ui.modern
 
+    // A screen reader names the page by this: the page has no title (the toolbar would show it),
+    // and without a name TalkBack stops on the whole page as "unlabelled"
+    Accessible.name: qsTr("Workout History")
+
+    // A menu or dialog of this page is open. Qt 5.15 keeps the items under a modal popup in the
+    // accessibility tree (QTBUG-140200; related changes in Qt 6.11/6.12): a screen reader touch
+    // outside the calendar put the focus on a workout, and a double tap opened it under the
+    // calendar. The pressable items of the page leave the tree while this is true.
+    // window.modalOpen also covers the drawer and the modal cards of main.qml in the modern look,
+    // such as the offer to recover a previous install, which this page asks for when it opens
+    readonly property bool popupOpen: calendarPopup.visible || importMenu.visible || modernImportMenu.visible
+                                      || uploadMenu.visible || modernUploadMenu.visible || confirmDialog.visible
+                                      || modernDeleteDialog.visible || modernInfoDialog.visible
+                                      || trainingProgramDialog.visible
+                                      || window.modalOpen
+    Accessible.ignored: popupOpen
+
 
     Settings {
         id: settings
@@ -208,6 +225,7 @@ Page {
                     }
                     Accessible.role: Accessible.Button
                     Accessible.name: qsTr("Clear Filter")
+                    Accessible.ignored: workoutHistoryPage.popupOpen
                 }
 
                 Rectangle {
@@ -256,6 +274,7 @@ Page {
                     rightPadding: 0
                     onClicked: calendarPopup.open()
                     Accessible.name: qsTr("Calendar")
+                    Accessible.ignored: workoutHistoryPage.popupOpen
                     UiIcon {
                         anchors.centerIn: parent
                         width: 22
@@ -274,7 +293,7 @@ Page {
                     // reader (Qt 5.15 does not report it as disabled)
                     enabled: !(rootItem && rootItem.fitImportRunning)
                     opacity: enabled ? 1 : 0.4
-                    Accessible.ignored: !enabled
+                    Accessible.ignored: !enabled || workoutHistoryPage.popupOpen
                     leftPadding: 0
                     rightPadding: 0
                     onClicked: modernImportMenu.openUnder(modernImportButton)
@@ -307,6 +326,7 @@ Page {
             Button {
                 id: calendarButton
                 Accessible.name: qsTr("Filter by date")
+                Accessible.ignored: workoutHistoryPage.popupOpen
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.leftMargin: window.contentSideMargin
@@ -349,6 +369,7 @@ Page {
             Button {
                 id: clearFilterButton
                 Accessible.name: qsTr("Clear Filter")
+                Accessible.ignored: workoutHistoryPage.popupOpen
                 // next to the calendar that set the filter; small, so the title keeps its room
                 anchors.left: calendarButton.right
                 anchors.verticalCenter: parent.verticalCenter
@@ -427,7 +448,7 @@ Page {
                 opacity: enabled ? 1 : 0.4
                 // Qt 5.15 does not report a disabled item to TalkBack (fixed in Qt 6 by
                 // qtdeclarative 20fd2902a6): left in, it would be read as a button that works
-                Accessible.ignored: !enabled
+                Accessible.ignored: !enabled || workoutHistoryPage.popupOpen
 
                 background: Rectangle {
                     radius: 8
@@ -562,10 +583,16 @@ Page {
                 id: swipeDelegate
                 // The row is a list item for Qt 5, which has no press action for a screen reader: with
                 // the handler a double tap opens the workout
-                Accessible.onPressAction: swipeDelegate.clicked()
+                // Not while a popup is open: the Android bridge of Qt 5.15 presses a node by its id,
+                // and the focus of a screen reader can stay on the row after the popup opens
+                Accessible.onPressAction: {
+                    if (!workoutHistoryPage.popupOpen)
+                        swipeDelegate.clicked()
+                }
                 // The row has no text of its own: without a name a screen reader stops on the texts
                 // inside it, which cannot be pressed, and the workout cannot be opened
                 Accessible.name: title + ", " + date + ", " + duration
+                Accessible.ignored: workoutHistoryPage.popupOpen
                 // The width of the list: a row filtered out or deleted is destroyed with no parent, and
                 // parent.width then logged "Cannot read property 'width' of null"
                 width: ListView.view ? ListView.view.width : 0
@@ -691,6 +718,7 @@ Page {
                         // Peloton URL button
                         Button {
                             Accessible.name: qsTr("Open on Peloton")
+                            Accessible.ignored: workoutHistoryPage.popupOpen
                             width: workoutHistoryPage.modern ? 48 : 40
                             height: workoutHistoryPage.modern ? 48 : 45
                             visible: workoutModel && workoutModel.getWorkoutSource(model.id) === "PELOTON" && 
@@ -739,6 +767,10 @@ Page {
                             }
                             
                             onClicked: {
+                                // a finger cannot press it under a modal popup, a screen reader
+                                // can: Qt 5.15 runs the action of a node it still has in focus
+                                if (workoutHistoryPage.popupOpen)
+                                    return
                                 workoutModel.openPelotonUrl(model.id)
                             }
                         }
@@ -746,6 +778,7 @@ Page {
                         // Training Program button
                         Button {
                             Accessible.name: qsTr("Load training program")
+                            Accessible.ignored: workoutHistoryPage.popupOpen
                             width: workoutHistoryPage.modern ? 48 : 40
                             height: workoutHistoryPage.modern ? 48 : 45
                             visible: workoutModel && workoutModel.hasTrainingProgram(model.id)
@@ -791,6 +824,9 @@ Page {
                             }
                             
                             onClicked: {
+                                // see the Peloton button
+                                if (workoutHistoryPage.popupOpen)
+                                    return
                                 var success = workoutModel.loadTrainingProgram(model.id)
                                 if (success) {
                                     trainingProgramDialog.title = qsTr("Success")
