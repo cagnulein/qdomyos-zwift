@@ -2703,6 +2703,9 @@ void homeform::trainProgramSignals() {
         disconnect(trainProgram, &trainprogram::stop, bluetoothManager->device(), &bluetoothdevice::stop);
         disconnect(trainProgram, &trainprogram::stop, this, &homeform::StopFromTrainProgram);
         disconnect(trainProgram, &trainprogram::lap, this, &homeform::Lap);
+#if defined(Q_OS_IOS) && !defined(IO_UNDER_QT)
+        disconnect(trainProgram, &trainprogram::healthSegmentCompleted, this, &homeform::recordHealthSegment);
+#endif
         disconnect(trainProgram, &trainprogram::programFinished, this, &homeform::blackScreenDismissRequested);
         disconnect(trainProgram, &trainprogram::changeSpeed, ((treadmill *)bluetoothManager->device()),
                    &treadmill::changeSpeed);
@@ -2766,6 +2769,9 @@ void homeform::trainProgramSignals() {
         connect(trainProgram, &trainprogram::stop, bluetoothManager->device(), &bluetoothdevice::stop);
         connect(trainProgram, &trainprogram::stop, this, &homeform::StopFromTrainProgram);
         connect(trainProgram, &trainprogram::lap, this, &homeform::Lap);
+#if defined(Q_OS_IOS) && !defined(IO_UNDER_QT)
+        connect(trainProgram, &trainprogram::healthSegmentCompleted, this, &homeform::recordHealthSegment);
+#endif
         // the end of the program removes the black layer even when "Stop at the end" is off
         connect(trainProgram, &trainprogram::programFinished, this, &homeform::blackScreenDismissRequested);
         connect(trainProgram, &trainprogram::toastRequest, this, &homeform::onToastRequested);
@@ -7749,12 +7755,24 @@ void homeform::Stop() {
     }
 }
 
+#if defined(Q_OS_IOS) && !defined(IO_UNDER_QT)
+void homeform::recordHealthSegment() {
+    if (!stopped && !paused && h && bluetoothManager && bluetoothManager->device() &&
+        bluetoothManager->device()->deviceType() == TREADMILL) {
+        h->recordHealthSegment();
+    }
+}
+#endif
+
 void homeform::Lap() {
     qDebug() << QStringLiteral("lap pressed");
     if (bluetoothManager) {
         if (bluetoothManager->device()) {
 
             bluetoothManager->device()->setLap();
+#if defined(Q_OS_IOS) && !defined(IO_UNDER_QT)
+            recordHealthSegment();
+#endif
             lapTrigger = true;
             if (trainProgram) {
                 trainProgram->advanceLapButtonStep();

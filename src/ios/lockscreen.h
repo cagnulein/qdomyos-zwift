@@ -20,6 +20,7 @@ class lockscreen {
     void setHeartRate(unsigned char heartRate);
     void startWorkout(unsigned short deviceType);
     void stopWorkout();
+    void recordHealthSegment();
     bool canWriteHistoricalWorkoutToHealthKit(unsigned short sport);
     bool saveHistoricalWorkoutToHealthKit(unsigned short sport, double startTimestamp, double endTimestamp,
                                           double distanceMeters, double calories);

@@ -1611,6 +1611,9 @@ public:
     void StartRequested();
     void StopRequested();
     void Lap();
+#if defined(Q_OS_IOS) && !defined(IO_UNDER_QT)
+    void recordHealthSegment();
+#endif
     void LargeButton(const QString &);
     void volumeDown();
     void volumeUp();
