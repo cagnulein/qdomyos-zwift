@@ -1086,11 +1086,13 @@ static NodeData nodeData(jint objectId) {
     // Qt 6.11, QTBUG-146871) is pressed by a double tap all the same (clickKind(): the space key), so
     // it is clickable for TalkBack too: else TalkBack neither stops on it nor lets a touch focus it
     // (the entries of the classic side menu)
-    data.clickable = actions.contains(QAccessibleActionInterface::pressAction()) ||
-                     actions.contains(QAccessibleActionInterface::toggleAction()) ||
-                     clickKind(iface) == ClickKind::Key;
-    data.increase = actions.contains(QAccessibleActionInterface::increaseAction());
-    data.decrease = actions.contains(QAccessibleActionInterface::decreaseAction());
+    // Under an open modal popup nothing is pressed or moved (clickKind(), scroll()): no action is shown either
+    const bool reachable = isReachable(iface);
+    data.clickable = reachable && (actions.contains(QAccessibleActionInterface::pressAction()) ||
+                                   actions.contains(QAccessibleActionInterface::toggleAction()) ||
+                                   clickKind(iface) == ClickKind::Key);
+    data.increase = reachable && actions.contains(QAccessibleActionInterface::increaseAction());
+    data.decrease = reachable && actions.contains(QAccessibleActionInterface::decreaseAction());
     data.description = accessibleDescription(iface);
     if (QAccessibleTextInterface *textIface = iface->textInterface()) {
         if (textIface->selectionCount() > 0) {
@@ -1219,7 +1221,7 @@ static jint hitTest(JNIEnv *, jclass, jfloat x, jfloat y) {
         QAccessibleInterface *root = interfaceFromId(-1);
         if (root && root->isValid()) {
             const QPoint pos = QHighDpi::fromNativePixels(QPoint(int(x), int(y)), root->window());
-            // accessibleAt(): with a modal popup open, only it and the windows over it
+            // accessibleAt(): with a modal popup open, only it and the popups opened after it
             if (QAccessibleInterface *hit = accessibleAt(pos))
                 return jint(QAccessible::uniqueId(hit));
         }
@@ -1487,7 +1489,9 @@ static void popupsOpened() {
             continue;
         items.removeAt(i);
         QAccessibleInterface *iface = popupItem ? QAccessible::queryAccessibleInterface(popupItem) : nullptr;
-        if (!iface || !iface->isValid())
+        // a popup under a modal one opened at about the same time (two questions at the start) is out of
+        // TalkBack's reach (reachableChildren): the focus goes into the one on top
+        if (!iface || !iface->isValid() || !isReachable(iface))
             continue;
         PopupFocus found;
         findPopupFocus(iface, found);
