@@ -1263,7 +1263,9 @@ void horizontreadmill::update() {
                 } else {
                     requestPause = -1;
                     Speed = 0; // forcing the speed to be sure, maybe I could remove this
-                    uint8_t writeS[] = {FTMS_STOP_PAUSE, 0x02};
+                    // TM11GY acknowledges FTMS Pause without stopping the belt. Keep QZ's
+                    // pause state, but try FTMS Stop for this exact device name.
+                    uint8_t writeS[] = {FTMS_STOP_PAUSE, ftmsPauseParameter(bluetoothDevice.name())};
 
                     writeCharacteristic(gattFTMSService, gattWriteCharControlPointId, writeS, sizeof(writeS),
                                         QStringLiteral("stop"), false, true);
@@ -2892,6 +2894,10 @@ void horizontreadmill::error(QLowEnergyController::Error err) {
     QMetaEnum metaEnum = QMetaEnum::fromType<QLowEnergyController::Error>();
     emit debug(QStringLiteral("horizontreadmill::error") + QString::fromLocal8Bit(metaEnum.valueToKey(err)) +
                m_control->errorString());
+}
+
+uint8_t horizontreadmill::ftmsPauseParameter(const QString &deviceName) {
+    return deviceName.compare(QStringLiteral("TM11GY"), Qt::CaseInsensitive) == 0 ? 0x01 : 0x02;
 }
 
 void horizontreadmill::deviceDiscovered(const QBluetoothDeviceInfo &device) {
