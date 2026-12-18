@@ -10,6 +10,8 @@
 - When a debug log is being reviewed, confirm that the log was captured **after** installing the requested build.
 - A screenshot of the installed QZ build/version screen when there is any doubt.
 
+- For Android, compare the **exact artifact variant** as well as the version: a normal phone/Bluetooth APK and a direct USB FitPro console APK can expose different options even when the update installs successfully.
+
 ### If still unclear
 
 - Restart QZ after installing the requested build and reproduce the issue once more.
@@ -17,11 +19,14 @@
 - For TestFlight, open the QZ app page and check the available builds/previous builds to verify that the requested one is the version currently installed.
 - For a nightly or GitHub Actions build, provide the release/artifact link or identifier used for installation.
 
+- If a ProForm/NordicTrack Bluetooth bike's experimental profile disappears after an APK update, verify that the artifact is the normal Bluetooth-capable build, not a FitPro USB console build. Check the persisted **TDF Companion IP** in the bike options before the replacement build and again after installation; a console build can introduce a `localhost` value that is inappropriate for the intended Bluetooth-only setup. Restore the intended setting, keeping unrelated device settings intact.
+
 ### Why it matters
 
 - A debug log from a different build cannot validate a fix or behavior change that exists only in the requested build.
 - TestFlight can expose multiple current or previous builds, so having access to a test build does not prove that it is the version currently installed.
 - Confirming the running build before collecting another log prevents repeated tests against stale code and makes comparisons between reproductions meaningful.
+- A confirmed ProForm 225 CSX report regained estimated power after installing the correct Bluetooth test variant and restoring the intended configuration. The user accepted the displayed values but the estimate differed from the console, especially at higher resistance; this does not establish accuracy or validate automatic resistance control.
 
 ## The downloaded Android APK matches, but QZ still behaves like an older build
 
