@@ -1181,7 +1181,9 @@ void DeviceTestDataIndex::Initialize() {
     // Nautilus Elliptical
     RegisterNewDeviceTestData(DeviceIndex::NautilusElliptical)
         ->expectDevice<nautiluselliptical>()
-        ->acceptDeviceNames({"NAUTILUS E", "NAUTILUS M"}, DeviceNameComparison::StartsWithIgnoreCase);
+        ->acceptDeviceNames({"NAUTILUS E", "NAUTILUS M"}, DeviceNameComparison::StartsWithIgnoreCase)
+        ->acceptDeviceName("SCHWINN 470", DeviceNameComparison::IgnoreCase)
+        ->rejectDeviceName("SCHWINN 470X", DeviceNameComparison::IgnoreCase);
 
     // Nautilus Treadmill
     RegisterNewDeviceTestData(DeviceIndex::NautilusTreadmill)

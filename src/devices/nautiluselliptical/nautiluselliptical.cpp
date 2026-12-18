@@ -436,8 +436,20 @@ void nautiluselliptical::stateChanged(QLowEnergyService::ServiceState state) {
         }
 
         gattWriteCharacteristic = gattCommunicationChannelService->characteristic(_gattWriteCharacteristicId);
+        if (bluetoothDevice.name().compare(QStringLiteral("SCHWINN 470"), Qt::CaseInsensitive) == 0 &&
+            !gattWriteCharacteristic.isValid()) {
+            gattWriteCharacteristic = gattCommunicationChannelService->characteristic(
+                QBluetoothUuid(QStringLiteral("5ec4e520-9804-11e3-b4b9-0002a5d5c51b")));
+        }
         gattNotify1Characteristic = gattCommunicationChannelService->characteristic(_gattNotify1CharacteristicId);
         gattNotify2Characteristic = gattCommunicationChannelService->characteristic(_gattNotify2CharacteristicId);
+
+        if (bluetoothDevice.name().compare(QStringLiteral("SCHWINN 470"), Qt::CaseInsensitive) == 0 &&
+            (!gattWriteCharacteristic.isValid() || !(gattWriteCharacteristic.properties() & QLowEnergyCharacteristic::Write) ||
+             !gattNotify1Characteristic.isValid() || !gattNotify2Characteristic.isValid())) {
+            emit debug(QStringLiteral("Schwinn 470: required BLE characteristics missing"));
+            return;
+        }
 
         Q_ASSERT(gattWriteCharacteristic.isValid());
         Q_ASSERT(gattNotify1Characteristic.isValid());
@@ -485,6 +497,9 @@ void nautiluselliptical::serviceScanDone(void) {
     emit debug(QStringLiteral("serviceScanDone"));
 
     QBluetoothUuid _gattCommunicationChannelServiceId(QStringLiteral("3a1a1d3f-3d83-4c43-aa7b-81664ed75ec8"));
+    if (bluetoothDevice.name().compare(QStringLiteral("SCHWINN 470"), Qt::CaseInsensitive) == 0) {
+        _gattCommunicationChannelServiceId = QBluetoothUuid(QStringLiteral("98186d60-2f47-11e6-8899-0002a5d5c51b"));
+    }
 
     gattCommunicationChannelService = m_control->createServiceObject(_gattCommunicationChannelServiceId);
 
