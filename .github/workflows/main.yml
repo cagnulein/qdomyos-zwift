@@ -247,7 +247,8 @@ jobs:
               foreach ($listener in $listeners) {
                 try {
                   $candidate = Invoke-WebRequest -Uri "http://127.0.0.1:$($listener.LocalPort)/chartjs/chart.htm" -UseBasicParsing -TimeoutSec 5
-                  if ($candidate.StatusCode -eq 200 -and $candidate.Content -match '<title>Line Chart</title>') {
+                  # The page title is translated (data-i18n), so the check looks for its key, not its text
+                  if ($candidate.StatusCode -eq 200 -and $candidate.Content.Contains('<title data-i18n="page.charts">')) {
                     $response = $candidate
                     $port = $listener.LocalPort
                     break
