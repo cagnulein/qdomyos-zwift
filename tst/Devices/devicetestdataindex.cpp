@@ -1863,7 +1863,8 @@ void DeviceTestDataIndex::Initialize() {
     // Ypoo Elliptical 2
     RegisterNewDeviceTestData(DeviceIndex::YpooElliptical2)
         ->expectDevice<ypooelliptical>()
-        ->acceptDeviceName("E35", DeviceNameComparison::StartsWithIgnoreCase)
+        ->acceptDeviceNames({"E35", "JFEPANDES7.1 "}, DeviceNameComparison::StartsWithIgnoreCase)
+        ->acceptDeviceName("JFEPANDES7.1 500", DeviceNameComparison::IgnoreCase)
         ->configureSettingsWith(QBluetoothUuid((quint16)0x1826));
 
     // Ypoo Elliptical 3
