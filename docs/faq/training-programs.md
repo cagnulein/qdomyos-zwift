@@ -114,7 +114,7 @@ By default, QZ **does not send an automatic Stop command** when the training pro
 
 To request a physical stop automatically, open **Settings > Training Program Options** and enable the option to **stop the treadmill at the end** of the program (search Settings for `stop` if needed). No extra XML attribute is required. A final XML row with `speed="0.0"` is not equivalent to sending the treadmill's Stop command.
 
-QZ's `trainprogram_stop_at_end` setting defaults to false; when enabled, the program-end path emits a device Stop request. Test with a very short low-speed program and keep the physical Stop control and safety key accessible. Do not assume every treadmill accepts remote Stop commands; this is code-verified behavior, not a confirmed automatic-stop test on the Domyos Challenge Run.
+QZ's `trainprogram_stop_at_end` setting defaults to false; when enabled, the program-end path emits a device Stop request. Test with a very short low-speed program and keep the physical Stop control and safety key accessible. A Domyos Challenge Run owner explicitly confirmed that the treadmill stopped automatically at the end of an XML workout after successfully enabling this option in an Android test build. This confirms automatic stopping on that setup, not on every treadmill or firmware. Do not assume every treadmill accepts remote Stop commands; verify the behavior safely on your own machine.
 
 ## My QZ XML resistance workout loads but stays on the first interval. How can I make it run?
 
