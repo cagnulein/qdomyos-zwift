@@ -15,6 +15,7 @@
 #include <QAccessible>
 #include <QPointer>
 #include <QQuickItem>
+#include <QQuickWindow>
 #include <QVector>
 #include <QWindow>
 
