@@ -162,6 +162,33 @@ inline unsigned fieldSize(unsigned id) {
 inline FieldIds telemetryFields() { return {0,1,3,4,10,12,15,16,20,21,46,52,54,71,75,76,96}; }
 // Target speed, incline, workout mode and actual belt speed only.
 inline FieldIds requiredTelemetryFields() { return {0,1,12,16}; }
+inline FieldIds reducedPulseTelemetryFields() { return {0,1,10,12,16}; }
+// Experimental motor control is restricted to the discovery fingerprint
+// and bounds observed on the Power 545i, not every reduced-layout console.
+// Neither the firmware fingerprint nor a reported setpoint proves belt motion.
+inline bool power545iControlCandidate(const Bytes &deviceInfo, const Bytes &versionInfo,
+                                     double minSpeed, double maxSpeed, double minGrade, double maxGrade) {
+    return deviceInfo == Bytes{0x04,0x1b,0x81,0x02,0x4e,0x01,0x03,0x00,0x00,0x00,0x00,0x00,0x0d,0xdb,0xfe,0xfb,
+                              0xdb,0xfc,0xfb,0xfb,0x0c,0xe7,0x1f,0x38,0xc0,0x02,0xae} &&
+           versionInfo == Bytes{0x04,0x1c,0x84,0x02,0x4e,0xcf,0x00,0x30,0x2e,0x31,0x2e,0x30,0x38,0x31,
+                               0x37,0x32,0x30,0x31,0x36,0x2e,0x30,0x37,0x30,0x39,0x01,0x2a,0x03,0x45} &&
+           minSpeed==1.0 && maxSpeed==18.0 && minGrade==0.0 && maxGrade==10.0;
+}
+inline bool reducedControlRunning(int mode, double target) {
+    return (mode==2 || mode==10) && target>0;
+}
+// This is console-reported idle, not physical proof of a motionless belt.
+inline bool reducedControlIdle(int mode, double target, double actual) {
+    return (mode==1 || mode==4) && target==0 && actual==0;
+}
+inline bool setpointsMatch(const Fields &expected, const Fields &observed) {
+    if (expected.empty()) return false;
+    for (const auto &f : expected) {
+        const auto it=observed.find(f.first);
+        if (it==observed.end() || it->second!=f.second) return false;
+    }
+    return true;
+}
 inline FieldIds limitFields() { return {12,27,28,30,31,34,35,36,46,69,70,71,100}; }
 // Retry only the fields needed for safe motion bounds if an older console
 // returns a different layout for optional fields in the extended query.

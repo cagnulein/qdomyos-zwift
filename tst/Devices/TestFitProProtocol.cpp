@@ -271,4 +271,73 @@ TEST(FitProProtocolTest, Power545iExtendedTelemetryRequiresStrictReducedQuery) {
         EXPECT_TRUE(fields.empty());
     }
 }
+TEST(FitProProtocolTest, Power545iRealReducedTelemetryAndSetpointControl) {
+    // All values below are actual 2026-12-18 reduced responses. The
+    // console reports running mode 10 and actual speed zero throughout.
+    struct Sample { const char *frame; unsigned speed, grade, mode; };
+    const Sample samples[]={
+        {"040c02020000000001000015",0,0,1},
+        {"040c0202c80000000a0000e6",200,0,10},
+        {"040c02022c0100000a00004b",300,0,10},
+        {"040c02022c01c8000a000013",300,200,10},
+        {"040c02029001c8000a000077",400,200,10},
+        {"040c0202900190010a000040",400,400,10},
+        {"040c020200009001030000a8",0,400,3},
+        {"040c02020000000003000017",0,0,3}
+    };
+    Fields fields;
+    for (const auto &sample : samples) {
+        ASSERT_TRUE(decodeFields(hex(sample.frame),requiredTelemetryFields(),fields));
+        EXPECT_EQ(sample.speed,fields.at(0));
+        EXPECT_EQ(sample.grade,fields.at(1));
+        EXPECT_EQ(sample.mode,fields.at(12));
+        EXPECT_EQ(0u,fields.at(16));
+        EXPECT_DOUBLE_EQ(sample.speed/100.0,dashboardSpeed(sample.mode,fields.at(0)/100.0,0.0));
+        EXPECT_EQ(sample.speed>0,reducedControlRunning(sample.mode,fields.at(0)/100.0));
+        EXPECT_EQ(sample.mode==1,reducedControlIdle(sample.mode,fields.at(0)/100.0,0.0));
+        const Fields expected{{0,sample.speed},{1,sample.grade}};
+        EXPECT_TRUE(setpointsMatch(expected,fields));
+        EXPECT_FALSE(setpointsMatch(Fields{{0,sample.speed+1}},fields));
+    }
+    EXPECT_FALSE(reducedControlIdle(1,2.0,0.0)); // zero actual speed is insufficient
+    EXPECT_FALSE(reducedControlIdle(1,0.0,0.5));
+    EXPECT_FALSE(reducedControlIdle(3,0.0,0.0)); // no remote resume
+    EXPECT_FALSE(reducedControlRunning(10,0));
+    EXPECT_FALSE(reducedControlRunning(3,2));
+    EXPECT_TRUE(reducedControlRunning(2,2));
+    EXPECT_FALSE(setpointsMatch(Fields{{0,200},{1,0}},Fields{{0,200}}));
+    EXPECT_FALSE(setpointsMatch(Fields{},fields));
+    EXPECT_EQ(hex("040b0201032c01c800000a"),command(4,2,writeFields({{0,300},{1,200}})));
+    EXPECT_EQ(hex("040902020010040025"),command(4,2,writeFields({{12,4}})));
+
+    // The two captured discovery exchanges match, not arbitrary firmware.
+    const Bytes device=hex("041b81024e010300000000000ddbfefbdbfcfbfb0ce71f38c002ae");
+    const Bytes version=hex("041c84024ecf00302e312e30383137323031362e30373039012a0345");
+    ASSERT_TRUE(power545iControlCandidate(device,version,1,18,0,10));
+    EXPECT_FALSE(power545iControlCandidate(device,version,1,20,0,10));
+    Bytes other=version; other[4]^=1; other.back()=checksum(other,other.size()-1);
+    EXPECT_FALSE(power545iControlCandidate(device,other,1,18,0,10));
+    EXPECT_FALSE(power545iControlCandidate({},version,1,18,0,10));
+}
+TEST(FitProProtocolTest, ReducedTelemetryOptionalPulseStrictLayout) {
+    EXPECT_EQ(hex("0003031401"),readFields(reducedPulseTelemetryFields()));
+    Fields fields;
+    const Bytes frame=command(4,2,hex("02c8006400780000000ac900"));
+    ASSERT_TRUE(decodeFields(frame,reducedPulseTelemetryFields(),fields));
+    EXPECT_EQ(120u,fields.at(10)&255u);
+    EXPECT_EQ(200u,fields.at(0));
+    EXPECT_EQ(100u,fields.at(1));
+    EXPECT_EQ(10u,fields.at(12));
+    EXPECT_EQ(201u,fields.at(16));
+    EXPECT_FALSE(decodeFields(frame,requiredTelemetryFields(),fields));
+    EXPECT_TRUE(fields.empty());
+    const Bytes core=hex("040c0202c80000000a0000e6");
+    EXPECT_FALSE(decodeFields(core,reducedPulseTelemetryFields(),fields));
+    EXPECT_TRUE(fields.empty());
+    EXPECT_TRUE(decodeFields(core,requiredTelemetryFields(),fields));
+    EXPECT_EQ(0u,fields.count(10));
+    Bytes invalid=frame; invalid.back()^=1;
+    EXPECT_FALSE(decodeFields(invalid,reducedPulseTelemetryFields(),fields));
+    EXPECT_TRUE(fields.empty());
+}
 } // namespace

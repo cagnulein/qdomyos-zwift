@@ -16,6 +16,35 @@ failure requires physical STOP; software cannot guarantee stopping a disconnecte
 machine. Unknown firmware, physical START takeover, and additional families
 are not yet supported.
 
+## Older Power 545i consoles (experimental)
+
+The PETL79817.0 capture confirms limits of 1–18 km/h and 0–10% incline,
+but the extended telemetry is 52 bytes rather than the expected 49 bytes.
+The adapter probes the four essential fields plus optional pulse before
+initialization, falls back to the four essential fields on an unsupported
+pulse response, and never changes telemetry layout during motor control.
+
+The physical console test on 2026-12-18 confirmed speed/incline from the
+setpoint (0/1), running mode 10 and zero setpoint after physical STOP
+(mode 3). The field 16 actual belt speed was zero in every valid sample,
+including 174 moving samples. A motor command acknowledgement or matching
+setpoint therefore does **not** establish physical motion or physical stop.
+
+A narrowly scoped **experimental** write path is enabled for the captured
+device/version fingerprint and bounds in the already opt-in generic profile.
+Other reduced-layout consoles remain read-only. Only a QZ-owned, explicitly
+started session can send speed/incline writes; mode 2 or 10 and a positive
+setpoint are required. The driver requires readback of commanded setpoints
+before additional motion changes, does not take over a physical-started
+session, and does not remotely resume from mode 3. Initial trials are limited
+to 1–4 km/h and 0–4% incline, subject to tighter QZ/user limits. Stop/pause
+readback confirms only the console state and zero setpoint, not actual motion.
+Motor-command failures are not retried. Start, unlock, writes, safety stop
+and pulse replies are **not yet hardware-validated** on this console.
+Use a supervised first test from the physical foot rails with the emergency
+key attached, verify physical response to each small change and physical STOP,
+and do not use automatic control from other apps until verified.
+
 ## Attribution
 
 The unlock computation is adapted from [OpenFit UnlockCalculator.kt](https://github.com/BaconWappedBitcoin/openfit/blob/main/android/protocol/src/main/kotlin/com/ofit/protocol/UnlockCalculator.kt)

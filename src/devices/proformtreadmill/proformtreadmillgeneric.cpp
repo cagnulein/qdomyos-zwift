@@ -16,8 +16,9 @@ void proformtreadmill::genericClearRequests() {
 void proformtreadmill::genericReset() {
     genericFailed=genericReady=genericArmed=genericOwned=genericStartPending=false;
     genericStopping=genericPausing=genericAwaitRunning=genericArmPartial=false;
-    genericReducedTelemetry=false;
-    genericWorkoutMode=0; genericActualSpeed=0;
+    genericReducedTelemetry=genericReducedPulse=genericReducedControl=genericAwaitChange=false;
+    genericExpectedSetpoints.clear();
+    genericWorkoutMode=0; genericActualSpeed=genericTargetSpeed=0;
     genericMinSpeed=genericMaxSpeed=genericMinGrade=genericMaxGrade=0;
     genericPending=genericNext=GenericStep::None;
     genericDeadline.invalidate(); genericMotionDeadline.invalidate();
@@ -30,6 +31,7 @@ void proformtreadmill::genericFail(const QString &reason) {
     if (genericFailed) return;
     emit debug(QStringLiteral("FitPro generic FAILED: ")+reason);
     genericFailed=true; genericReady=initDone=false;
+    genericAwaitChange=false; genericExpectedSetpoints.clear();
     genericPending=genericNext=GenericStep::None;
     genericWrites.clear(); genericReply.clear(); genericAssembler.reset();
     genericClearRequests();
@@ -64,6 +66,10 @@ void proformtreadmill::genericNotification(const QByteArray &value) {
     if (genericFailed || genericPending==GenericStep::None) return;
     emit debug(QStringLiteral("FitPro << ")+value.toHex(' '));
     Bytes frame=genericAssembler.append(bytes(value));
+    // A timed-out optional pulse probe may return after the core poll starts.
+    // Its longer successful reply must never be treated as the core layout.
+    if (genericPending==GenericStep::Poll && genericReducedTelemetry && !genericReducedPulse &&
+        !genericReady && frame.size()==16 && successfulReply(frame,2,5)) return;
     if (!frame.empty() && genericWriteIndex+1>=genericWrites.size() &&
         frame[0]==4 && frame[2]==genericExpectedOpcode && genericReply.empty()) genericReply=frame;
 }
@@ -72,13 +78,29 @@ void proformtreadmill::genericWriteFields(GenericStep step, const Fields &fields
     if (content.empty()) { genericFail(QStringLiteral("invalid field write")); return; }
     genericSend(step,4,2,content);
 }
+FieldIds proformtreadmill::genericPollFields() const {
+    if (!genericReducedTelemetry) return telemetryFields();
+    return genericReducedPulse ? reducedPulseTelemetryFields() : requiredTelemetryFields();
+}
+bool proformtreadmill::genericRetryWithoutPulse(GenericStep step) {
+    if (step!=GenericStep::Poll || !genericReducedTelemetry || !genericReducedPulse || genericReady) return false;
+    genericReducedPulse=false;
+    emit debug(QStringLiteral("FitPro optional pulse query unavailable; retaining essential telemetry"));
+    genericNext=GenericStep::Poll;
+    return true;
+}
+bool proformtreadmill::genericControlIdle() const {
+    return genericReducedControl ? reducedControlIdle(genericWorkoutMode,genericTargetSpeed,genericActualSpeed)
+                                 : stoppedMode(genericWorkoutMode)&&genericActualSpeed==0;
+}
 bool proformtreadmill::genericSpeedAllowed(double speed) const {
     QSettings s;
     const double userMin=s.value(QZSettings::treadmill_speed_min,QZSettings::default_treadmill_speed_min).toDouble();
     const double userMax=s.value(QZSettings::treadmill_speed_max,QZSettings::default_treadmill_speed_max).toDouble();
     if (!std::isfinite(userMin) || !std::isfinite(userMax)) return false;
     const double lo=std::max(genericMinSpeed,userMin);
-    const double hi=std::min(std::min(genericMaxSpeed,22.0),userMax);
+    // First experimental hardware trial: only the range already exercised manually.
+    const double hi=std::min(std::min(genericMaxSpeed,genericReducedControl?4.0:22.0),userMax);
     return speed>0 && within(speed,lo,hi);
 }
 bool proformtreadmill::genericGradeAllowed(double grade) const {
@@ -87,7 +109,7 @@ bool proformtreadmill::genericGradeAllowed(double grade) const {
     const double userMax=s.value(QZSettings::treadmill_incline_max,QZSettings::default_treadmill_incline_max).toDouble();
     if (!std::isfinite(userMin) || !std::isfinite(userMax)) return false;
     const double lo=std::max(std::max(genericMinGrade,-3.0),userMin);
-    const double hi=std::min(std::min(genericMaxGrade,15.0),userMax);
+    const double hi=std::min(std::min(genericMaxGrade,genericReducedControl?4.0:15.0),userMax);
     return within(grade,lo,hi);
 }
 void proformtreadmill::genericStartBelt() {
@@ -97,10 +119,12 @@ void proformtreadmill::genericStartBelt() {
     if (!genericSpeedAllowed(speed) || speed>2.0 || !genericGradeAllowed(0.0)) {
         genericFail(QStringLiteral("safe initial speed/incline unavailable")); return;
     }
+    if (genericReducedControl) genericExpectedSetpoints={{0,wireHundredths(speed)},{1,0}};
     genericWriteFields(GenericStep::Start,{{0,wireHundredths(speed)},{1,0},{12,2}});
 }
 void proformtreadmill::genericHandleReply(GenericStep step,const Bytes &frame) {
     if (!successfulReply(frame,genericExpectedOpcode,5)) {
+        if (genericRetryWithoutPulse(step)) return;
         genericFail(QStringLiteral("console rejected command 0x%1 status %2").arg(int(genericExpectedOpcode),2,16,QLatin1Char('0')).arg(int(frame[3]))); return;
     }
     // Read and write share opcode 02. A delayed telemetry frame cannot
@@ -138,13 +162,14 @@ void proformtreadmill::genericHandleReply(GenericStep step,const Bytes &frame) {
         genericNext=GenericStep::SerialNumber; return;
     case GenericStep::SerialNumber: genericNext=GenericStep::Poll; return;
     case GenericStep::Poll: {
-        if (!decodeFields(frame,genericReducedTelemetry ? requiredTelemetryFields() : telemetryFields(),v)) {
+        if (!decodeFields(frame,genericPollFields(),v)) {
+            if (genericRetryWithoutPulse(step)) return;
             // Only negotiate a different layout before the first valid poll,
             // never after arming or during a workout controlled by QZ.
             if (!genericReady && !genericReducedTelemetry) {
-                genericReducedTelemetry=true;
+                genericReducedTelemetry=genericReducedPulse=true;
                 genericClearRequests();
-                emit debug(QStringLiteral("FitPro extended telemetry layout mismatch; retrying required telemetry only (read-only)"));
+                emit debug(QStringLiteral("FitPro extended telemetry layout mismatch; probing reduced telemetry with optional pulse"));
                 genericNext=GenericStep::Poll; return;
             }
             genericFail(QStringLiteral("invalid telemetry reply")); return;
@@ -156,6 +181,7 @@ void proformtreadmill::genericHandleReply(GenericStep step,const Bytes &frame) {
             genericFail(QStringLiteral("telemetry outside machine limits")); return;
         }
         genericWorkoutMode=mode;
+        genericTargetSpeed=target;
         // Keep the previous belt-speed estimate for distance/cadence.
         // Dashboard and relative speed buttons must instead follow the console
         // setpoint while running. Actual feedback remains independent for safety.
@@ -181,25 +207,60 @@ void proformtreadmill::genericHandleReply(GenericStep step,const Bytes &frame) {
         }
         if (!genericReady) {
             genericClearRequests(); genericReady=initDone=true;
-            emit debug(genericReducedTelemetry ? QStringLiteral("FitPro generic reduced telemetry ready (read-only)")
-                                              : QStringLiteral("FitPro generic telemetry ready"));
+            genericReducedControl=genericReducedTelemetry &&
+                power545iControlCandidate(genericDeviceInfo,genericVersionInfo,genericMinSpeed,genericMaxSpeed,
+                                          genericMinGrade,genericMaxGrade);
+            if (genericReducedControl)
+                emit debug(QStringLiteral("FitPro generic reduced telemetry ready (experimental 545i setpoint control; actual belt motion unverified)"));
+            else
+                emit debug(genericReducedTelemetry ? QStringLiteral("FitPro generic reduced telemetry ready (read-only)")
+                                                   : QStringLiteral("FitPro generic telemetry ready"));
             emit connectedAndDiscovered();
         }
-        if (genericAwaitRunning && mode==2) { genericAwaitRunning=false; emit tapeStarted(); }
-        if (genericStopping && stoppedMode(mode) && genericActualSpeed==0) { genericStopping=false; genericOwned=false; }
-        if (genericPausing && mode==3 && genericActualSpeed==0) genericPausing=false;
-        if ((genericAwaitRunning||genericStopping||genericPausing) && genericMotionDeadline.isValid() && genericMotionDeadline.elapsed()>10000) {
-            genericFail(QStringLiteral("requested workout state not confirmed")); return;
+        if (genericReducedControl) {
+            const bool running=reducedControlRunning(mode,target);
+            const bool consoleAtZero=target==0 && genericActualSpeed==0;
+            if (genericAwaitRunning && running && setpointsMatch(genericExpectedSetpoints,v)) {
+                genericAwaitRunning=false; genericExpectedSetpoints.clear(); emit tapeStarted();
+                emit debug(QStringLiteral("FitPro start setpoint confirmed by console (not belt motion)"));
+            }
+            if (genericAwaitChange && running && setpointsMatch(genericExpectedSetpoints,v)) {
+                genericAwaitChange=false; genericExpectedSetpoints.clear();
+                emit debug(QStringLiteral("FitPro change setpoint confirmed by console"));
+            }
+            if ((genericStopping && (stoppedMode(mode)||mode==3) && consoleAtZero) ||
+                (genericPausing && mode==3 && consoleAtZero)) {
+                genericStopping=genericPausing=genericOwned=false;
+                genericAwaitChange=false; genericExpectedSetpoints.clear();
+                emit debug(QStringLiteral("FitPro console reports zero setpoint and stopped/paused state; verify physical stop"));
+            }
+            // A physical STOP or unexpected mode revokes ownership. Never
+            // resume from mode 3 on this firmware; require physical idle.
+            if (genericOwned && !genericAwaitRunning && !genericStopping && !genericPausing && !running) {
+                genericOwned=genericAwaitChange=false;
+                genericExpectedSetpoints.clear(); genericClearRequests();
+            }
+        } else {
+            if (genericAwaitRunning && mode==2) { genericAwaitRunning=false; emit tapeStarted(); }
+            if (genericStopping && stoppedMode(mode) && genericActualSpeed==0) { genericStopping=false; genericOwned=false; }
+            if (genericPausing && mode==3 && genericActualSpeed==0) genericPausing=false;
+            if (genericOwned && !genericAwaitRunning && !genericStopping && stoppedMode(mode)) {
+                genericOwned=false; genericClearRequests();
+            }
         }
-        if (genericOwned && !genericAwaitRunning && !genericStopping && stoppedMode(mode)) {
-            genericOwned=false; genericClearRequests();
+        if ((genericAwaitRunning||genericStopping||genericPausing||genericAwaitChange) &&
+            genericMotionDeadline.isValid() && genericMotionDeadline.elapsed()>10000) {
+            genericFail(QStringLiteral("requested workout state/setpoint not confirmed")); return;
         }
         return;
     }
     case GenericStep::Unlock: genericNext=GenericStep::ArmStart; return;
     case GenericStep::ArmStart: genericArmPartial=true; genericNext=GenericStep::ArmLockout; return;
     case GenericStep::ArmLockout: genericArmPartial=false; genericArmed=true; genericNext=GenericStep::Poll; return;
-    case GenericStep::ToIdle: case GenericStep::Change: genericNext=GenericStep::Poll; return;
+    case GenericStep::ToIdle: genericNext=GenericStep::Poll; return;
+    case GenericStep::Change:
+        if (genericReducedControl) { genericAwaitChange=true; genericMotionDeadline.start(); }
+        genericNext=GenericStep::Poll; return;
     case GenericStep::Start: genericOwned=true; genericAwaitRunning=true; genericMotionDeadline.start(); genericNext=GenericStep::Poll; return;
     case GenericStep::Stop: genericAwaitRunning=genericPausing=false; genericStopping=true; genericMotionDeadline.start(); genericNext=GenericStep::Poll; return;
     case GenericStep::Pause: genericAwaitRunning=false; genericPausing=true; genericMotionDeadline.start(); genericNext=GenericStep::Poll; return;
@@ -214,19 +275,26 @@ void proformtreadmill::genericUpdate() {
             const GenericStep step=genericPending; const Bytes reply=genericReply;
             genericPending=GenericStep::None; genericReply.clear(); genericWrites.clear();
             genericHandleReply(step,reply);
-        } else if (genericDeadline.elapsed()>5000) genericFail(QStringLiteral("transaction timeout"));
+        } else if (genericDeadline.elapsed()>5000) {
+            // Only a fully acknowledged READ probe may be abandoned. Never
+            // retry an unacknowledged BLE write or a motor/control transaction.
+            if (genericWriteIndex==genericWrites.size() && genericRetryWithoutPulse(genericPending)) {
+                genericPending=GenericStep::None; genericWrites.clear();
+                genericReply.clear(); genericAssembler.reset();
+            } else genericFail(QStringLiteral("transaction timeout"));
+        }
         return;
     }
-    // The reduced layout is a telemetry-only compatibility fallback until
-    // validated on physical consoles. Never arm or send motion commands.
-    if (genericReducedTelemetry) {
+    // Unknown reduced-layout consoles remain read-only. Negotiate pulse
+    // before initialization; only the captured firmware may enter control.
+    if (genericReducedTelemetry && !genericReducedControl) {
         genericClearRequests();
         if (genericReady) {
             QSettings settings;
             update_metrics(true,watts(settings.value(QZSettings::weight,QZSettings::default_weight).toDouble()));
         }
         genericNext=GenericStep::None;
-        genericSend(GenericStep::Poll,4,2,readFields(requiredTelemetryFields()));
+        genericSend(GenericStep::Poll,4,2,readFields(genericPollFields()));
         return;
     }
     if (genericReady) {
@@ -236,6 +304,7 @@ void proformtreadmill::genericUpdate() {
             const bool pause=requestPause!=-1 && requestSpeed!=0;
             genericStartPending=false; genericClearRequests();
             if (genericOwned) {
+                genericAwaitChange=false; genericExpectedSetpoints.clear();
                 genericNext=GenericStep::None;
                 genericWriteFields(pause?GenericStep::Pause:GenericStep::Stop,{{12,pause?3u:4u}}); return;
             }
@@ -253,40 +322,45 @@ void proformtreadmill::genericUpdate() {
     case GenericStep::Limits: genericSend(next,4,2,readFields(limitFields())); return;
     case GenericStep::RequiredLimits: genericSend(next,4,2,readFields(requiredLimitFields())); return;
     case GenericStep::SerialNumber: genericSend(next,2,0x95); return;
-    case GenericStep::Poll: genericSend(next,4,2,readFields(telemetryFields())); return;
+    case GenericStep::Poll: genericSend(next,4,2,readFields(genericPollFields())); return;
     case GenericStep::Unlock: genericSend(next,4,0x90,genericUnlock); return;
     case GenericStep::ArmStart: if (genericStartPending) genericWriteFields(next,{{108,1}}); return;
     case GenericStep::ArmLockout: if (genericStartPending) genericWriteFields(next,{{95,0}}); return;
     default: break;
     }
     if (!genericReady) return;
-    if (genericStopping||genericPausing||genericAwaitRunning) {
+    if (genericStopping||genericPausing||genericAwaitRunning||genericAwaitChange) {
         requestSpeed=-1; requestInclination=-100; requestStart=-1;
-        genericSend(GenericStep::Poll,4,2,readFields(telemetryFields())); return;
+        genericSend(GenericStep::Poll,4,2,readFields(genericPollFields())); return;
     }
     // If Stop cancelled arming after the first write, release that partial
     // state before allowing another explicit Start.
-    if (genericArmPartial && !genericStartPending && !genericOwned && stoppedMode(genericWorkoutMode) && genericActualSpeed==0) {
+    if (genericArmPartial && !genericStartPending && !genericOwned && genericControlIdle()) {
         genericWriteFields(GenericStep::Release,{{108,0}}); return;
     }
     if (requestStart!=-1) {
         requestStart=-1;
-        if ((stoppedMode(genericWorkoutMode)&&genericActualSpeed==0&&!genericOwned) ||
-            (genericWorkoutMode==3&&genericOwned&&genericActualSpeed==0)) genericStartPending=true;
+        if ((genericControlIdle()&&!genericOwned) ||
+            (!genericReducedControl&&genericWorkoutMode==3&&genericOwned&&genericActualSpeed==0)) genericStartPending=true;
     }
     if (genericStartPending) {
         if (!genericArmed) { genericSend(GenericStep::Unlock,4,0x90,genericUnlock); return; }
-        if (genericWorkoutMode==4&&genericActualSpeed==0) { genericWriteFields(GenericStep::ToIdle,{{12,1}}); return; }
-        if ((genericWorkoutMode==1||(genericOwned&&genericWorkoutMode==3))&&genericActualSpeed==0) { genericStartBelt(); return; }
+        if (genericWorkoutMode==4&&genericControlIdle()) { genericWriteFields(GenericStep::ToIdle,{{12,1}}); return; }
+        if ((genericWorkoutMode==1&&genericControlIdle()) ||
+            (!genericReducedControl&&genericOwned&&genericWorkoutMode==3&&genericActualSpeed==0)) { genericStartBelt(); return; }
         genericStartPending=false;
     }
-    if ((genericArmed||genericArmPartial)&&!genericOwned&&stoppedMode(genericWorkoutMode)&&genericActualSpeed==0) { genericWriteFields(GenericStep::Release,{{108,0}}); return; }
+    if ((genericArmed||genericArmPartial)&&!genericOwned&&genericControlIdle()) { genericWriteFields(GenericStep::Release,{{108,0}}); return; }
     Fields changes;
-    if (genericArmed&&genericOwned&&genericWorkoutMode==2&&autoResistanceEnable) {
+    const bool running=genericReducedControl ? reducedControlRunning(genericWorkoutMode,genericTargetSpeed)
+                                             : genericWorkoutMode==2;
+    if (genericArmed&&genericOwned&&running&&autoResistanceEnable) {
         if (requestSpeed!=-1&&genericSpeedAllowed(requestSpeed)) changes[0]=wireHundredths(requestSpeed);
         if (requestInclination!=-100&&genericGradeAllowed(requestInclination)) changes[1]=wireHundredths(requestInclination);
     }
     requestSpeed=-1; requestInclination=-100;
-    if (!changes.empty()) genericWriteFields(GenericStep::Change,changes);
-    else genericSend(GenericStep::Poll,4,2,readFields(telemetryFields()));
+    if (!changes.empty()) {
+        if (genericReducedControl) genericExpectedSetpoints=changes;
+        genericWriteFields(GenericStep::Change,changes);
+    } else genericSend(GenericStep::Poll,4,2,readFields(genericPollFields()));
 }

@@ -58,7 +58,10 @@ class proformtreadmill : public treadmill {
     bool genericMode=false, genericFailed=false, genericReady=false, genericArmed=false;
     bool genericOwned=false, genericStartPending=false, genericStopping=false, genericArmPartial=false;
     bool genericPausing=false, genericAwaitRunning=false;
-    bool genericReducedTelemetry=false;
+    bool genericReducedTelemetry=false, genericReducedPulse=false, genericReducedControl=false;
+    bool genericAwaitChange=false;
+    double genericTargetSpeed=0;
+    FitProProtocol::Fields genericExpectedSetpoints;
     int genericWorkoutMode=0;
     double genericMinSpeed=0, genericMaxSpeed=0, genericMinGrade=0, genericMaxGrade=0, genericActualSpeed=0;
     GenericStep genericPending=GenericStep::None, genericNext=GenericStep::None;
@@ -81,6 +84,9 @@ class proformtreadmill : public treadmill {
     bool genericSpeedAllowed(double speed) const;
     bool genericGradeAllowed(double grade) const;
     void genericStartBelt();
+    FitProProtocol::FieldIds genericPollFields() const;
+    bool genericRetryWithoutPulse(GenericStep step);
+    bool genericControlIdle() const;
 
     QTimer *refresh;
     uint8_t counterPoll = 0;
