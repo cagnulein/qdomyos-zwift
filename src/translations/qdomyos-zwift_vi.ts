@@ -49,6 +49,10 @@
         <translation>%1 báo rằng đây là xe đạp, không phải máy chạy bộ.</translation>
     </message>
     <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 gửi dữ liệu xe đạp, không phải dữ liệu máy chạy bộ. Nếu đây là xe đạp, hãy chọn nó trong Xe đạp FTMS.</translation>
+    </message>
+    <message>
         <source>No data with Bike? Then try Toorx FTMS Bike.</source>
         <translation>Không có dữ liệu với Xe đạp? Hãy thử Xe đạp Toorx FTMS.</translation>
     </message>

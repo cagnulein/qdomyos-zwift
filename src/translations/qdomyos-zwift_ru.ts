@@ -49,6 +49,10 @@
         <translation>%1 сообщает, что это велотренажёр, а не беговая дорожка.</translation>
     </message>
     <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 передаёт данные велотренажёра, а не беговой дорожки. Если это велотренажёр, выберите его в «Велотренажёр FTMS».</translation>
+    </message>
+    <message>
         <source>No data with Bike? Then try Toorx FTMS Bike.</source>
         <translation>Нет данных с «Велотренажёр»? Тогда попробуйте «Велотренажёр Toorx FTMS».</translation>
     </message>

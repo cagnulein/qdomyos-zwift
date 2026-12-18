@@ -49,6 +49,10 @@
         <translation>%1 indică faptul că este o bicicletă, nu o bandă de alergare.</translation>
     </message>
     <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 trimite date de bicicletă, nu de bandă de alergare. Dacă este o bicicletă, alegeți-o la Bicicletă FTMS.</translation>
+    </message>
+    <message>
         <source>No data with Bike? Then try Toorx FTMS Bike.</source>
         <translation>Nu apar date cu Bicicletă? Încercați atunci Toorx FTMS Bike.</translation>
     </message>

@@ -100,6 +100,7 @@ const QString QZSettings::bike_resistance_gain_f = QStringLiteral("bike_resistan
 const QString QZSettings::zwift_erg = QStringLiteral("zwift_erg");
 const QString QZSettings::zwift_erg_filter = QStringLiteral("zwift_erg_filter");
 const QString QZSettings::zwift_erg_filter_down = QStringLiteral("zwift_erg_filter_down");
+const QString QZSettings::external_erg_bias_compensation = QStringLiteral("external_erg_bias_compensation");
 const QString QZSettings::zwift_negative_inclination_x2 = QStringLiteral("zwift_negative_inclination_x2");
 const QString QZSettings::zwift_inclination_offset = QStringLiteral("zwift_inclination_offset");
 const QString QZSettings::zwift_inclination_gain = QStringLiteral("zwift_inclination_gain");
@@ -1514,6 +1515,7 @@ QVariant allSettings[][2] = {
     {QZSettings::zwift_erg, QZSettings::default_zwift_erg},
     {QZSettings::zwift_erg_filter, QZSettings::default_zwift_erg_filter},
     {QZSettings::zwift_erg_filter_down, QZSettings::default_zwift_erg_filter_down},
+    {QZSettings::external_erg_bias_compensation, QZSettings::default_external_erg_bias_compensation},
     {QZSettings::zwift_negative_inclination_x2, QZSettings::default_zwift_negative_inclination_x2},
     {QZSettings::zwift_inclination_offset, QZSettings::default_zwift_inclination_offset},
     {QZSettings::zwift_inclination_gain, QZSettings::default_zwift_inclination_gain},

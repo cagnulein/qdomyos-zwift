@@ -49,6 +49,10 @@
         <translation>%1 zgłasza, że to rower, a nie bieżnia.</translation>
     </message>
     <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 wysyła dane roweru, a nie bieżni. Jeśli to rower, wybierz go w Rower FTMS.</translation>
+    </message>
+    <message>
         <source>No data with Bike? Then try Toorx FTMS Bike.</source>
         <translation>Brak danych z opcją Rower? Spróbuj wtedy Rower Toorx FTMS.</translation>
     </message>

@@ -49,6 +49,10 @@
         <translation>%1 melder, at det er en cykel, ikke et løbebånd.</translation>
     </message>
     <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 sender cykeldata, ikke løbebåndsdata. Hvis det er en cykel, så vælg den i FTMS-cykel.</translation>
+    </message>
+    <message>
         <source>No data with Bike? Then try Toorx FTMS Bike.</source>
         <translation>Ingen data med Cykel? Prøv så Toorx FTMS-cykel.</translation>
     </message>

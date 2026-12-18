@@ -49,6 +49,10 @@
         <translation>%1 indica que es una bicicleta, no una cinta de correr.</translation>
     </message>
     <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 envía datos de bicicleta, no de cinta de correr. Si es una bicicleta, elígela en Bicicleta FTMS.</translation>
+    </message>
+    <message>
         <source>No data with Bike? Then try Toorx FTMS Bike.</source>
         <translation>¿Sin datos con Bicicleta? Prueba entonces Bicicleta Toorx FTMS.</translation>
     </message>

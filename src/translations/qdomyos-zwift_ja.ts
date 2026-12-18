@@ -49,6 +49,10 @@
         <translation>%1 はトレッドミルではなく、自転車だと応答しています。</translation>
     </message>
     <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 はトレッドミルではなく自転車のデータを送っています。自転車の場合は「FTMS規格対応バイクの個別選択」で選んでください。</translation>
+    </message>
+    <message>
         <source>No data with Bike? Then try Toorx FTMS Bike.</source>
         <translation>「自転車」でデータが出ない場合は、Toorx FTMS バイクを試してください。</translation>
     </message>

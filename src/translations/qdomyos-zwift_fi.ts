@@ -49,6 +49,10 @@
         <translation>%1 ilmoittaa olevansa kuntopyörä, ei juoksumatto.</translation>
     </message>
     <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 lähettää kuntopyörän tietoja, ei juoksumaton. Jos se on kuntopyörä, valitse se kohdassa FTMS-pyörä.</translation>
+    </message>
+    <message>
         <source>No data with Bike? Then try Toorx FTMS Bike.</source>
         <translation>Ei tietoja valinnalla Kuntopyörä? Kokeile sitten Toorx FTMS Bike.</translation>
     </message>

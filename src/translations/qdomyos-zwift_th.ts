@@ -49,6 +49,10 @@
         <translation>%1 แจ้งว่าเป็นจักรยาน ไม่ใช่ลู่วิ่ง</translation>
     </message>
     <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 ส่งข้อมูลจักรยาน ไม่ใช่ข้อมูลลู่วิ่ง ถ้าเป็นจักรยาน ให้เลือกใน “จักรยาน FTMS”</translation>
+    </message>
+    <message>
         <source>No data with Bike? Then try Toorx FTMS Bike.</source>
         <translation>ไม่มีข้อมูลเมื่อเลือก “จักรยาน”? ลอง “จักรยาน Toorx FTMS”</translation>
     </message>

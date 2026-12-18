@@ -49,6 +49,10 @@
         <translation>%1 报告它是单车，而不是跑步机。</translation>
     </message>
     <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 发送的是单车数据，而不是跑步机数据。如果它是单车，请在 FTMS 自行车 中选择它。</translation>
+    </message>
+    <message>
         <source>No data with Bike? Then try Toorx FTMS Bike.</source>
         <translation>选择“单车”后没有数据？那就试试 Toorx FTMS 自行车。</translation>
     </message>
