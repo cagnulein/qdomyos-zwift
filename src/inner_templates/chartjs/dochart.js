@@ -214,11 +214,13 @@ function t(key, fallback) {
 // A text with a form for a screen reader (i18n.js, qzSetSpokenText): the screen shows text, VoiceOver
 // and TalkBack read spoken - the abbreviations of a translation ("Сер.", "кДж") are not words to them
 function setSpoken(selector, text, spoken) {
+    // without i18n.js (a page that does not load it, tests/chart_smoothing_harness.js) – the text as before
+    if (!window.qzSetSpokenText) {
+        $(selector).text(text);
+        return;
+    }
     $(selector).each(function () {
-        if (window.qzSetSpokenText)
-            window.qzSetSpokenText(this, text, spoken);
-        else
-            this.textContent = text;
+        window.qzSetSpokenText(this, text, spoken);
     });
 }
 
