@@ -301,3 +301,101 @@ TEST(FitShowCommandQueue, NewPauseReplacesPendingPause) {
     EXPECT_EQ(1u, q.size());
     EXPECT_EQ("W 53 06", tickOnce(q)); // the ladder starts again
 }
+
+// Packet-level replay of historical captures. Times are relative to the
+// observed control write; queue ticks are simulated at the driver's nominal
+// 200 ms interval. This tests response handling, not motor motion or BLE timing.
+// Frame bodies below omit the 02 header, XOR checksum and 03 footer.
+
+TEST(FitShowCommandQueue, HistoricalFassiAnyrunSilentPause) {
+    // #646, hci.zip: after 53 06, RUNNING at +84 ms, short PAUSED
+    // at +184, +487, +784 ms. Anyrun polled at +100 and +403 ms;
+    // QZ uses its 200-ms ticks instead. The repeated status must suffice.
+    Queue q;
+    q.enqueuePause(false);
+    EXPECT_EQ("W 53 06", tickOnce(q));
+    receive(q, {0x51, 0x03, 0x0a, 0x01, 0x01, 0x39, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00});
+    receive(q, {0x51, 0x08}); // +184: before first simulated poll
+    EXPECT_TRUE(q.pausePending());
+    EXPECT_EQ(std::vector<std::string>({"P", "P"}), ticks(q, 2));
+    receive(q, {0x51, 0x08}); // +487: after second simulated poll
+    EXPECT_FALSE(q.pausePending());
+    EXPECT_EQ(std::vector<std::string>(13, "P"), ticks(q, 13));
+}
+
+TEST(FitShowCommandQueue, HistoricalTunturiT80SilentPauseAndResume) {
+    // #4524, debug-Thu_Apr_30_12_22_01_2026.log: 53 06 at 12:24:36,
+    // no echo; short PAUSED at +716 and +813 ms, START at +1198 ms.
+    Queue q;
+    q.enqueuePause(false);
+    EXPECT_EQ("W 53 06", tickOnce(q));
+    EXPECT_EQ(std::vector<std::string>(3, "P"), ticks(q, 3));
+    receive(q, {0x51, 0x08});
+    EXPECT_FALSE(q.pausePending());
+    EXPECT_EQ("P", tickOnce(q));
+    receive(q, {0x51, 0x08});
+    EXPECT_EQ("P", tickOnce(q));
+    EXPECT_FALSE(q.cancelPause());
+    q.enqueue(kStart, sizeof(kStart), "init_start");
+    EXPECT_EQ("W 53 01 00 00 00 00 00 00 00 00", tickOnce(q));
+    receive(q, {0x53, 0x01, 0x05}); // actual START response
+    EXPECT_EQ(std::vector<std::string>(13, "P"), ticks(q, 13));
+}
+
+TEST(FitShowCommandQueue, HistoricalTunturiT80DelayedPauseEcho) {
+    // #4524, same Apr 30 log: 12:23:38 pause, ACK +519 ms,
+    // short PAUSED +618 ms. No second 53 06 or fallback is needed.
+    Queue q;
+    q.enqueuePause(false);
+    EXPECT_EQ("W 53 06", tickOnce(q));
+    EXPECT_EQ(std::vector<std::string>(2, "P"), ticks(q, 2));
+    receive(q, {0x53, 0x06});
+    EXPECT_FALSE(q.pausePending());
+    EXPECT_EQ("P", tickOnce(q));
+    receive(q, {0x51, 0x08});
+    EXPECT_EQ(std::vector<std::string>(13, "P"), ticks(q, 13));
+}
+
+TEST(FitShowCommandQueue, HistoricalTunturiT80StopRetry) {
+    // #4524, Apr 30 log: 12:28:51 explicit STOP, RUNNING at +244
+    // and +320 ms, retry +403 ms, ACK +422 ms; historical ordinary
+    // retry behavior must remain unchanged.
+    Queue q;
+    q.enqueue(kStop, sizeof(kStop), "stop tape");
+    EXPECT_EQ("W 53 03", tickOnce(q));
+    EXPECT_EQ("-", tickOnce(q));
+    receive(q, {0x51, 0x03, 0x1b, 0x06, 0x05, 0x00, 0x00, 0x14, 0x00, 0x13, 0x65, 0x01, 0x00, 0x06});
+    receive(q, {0x51, 0x03, 0x1b, 0x06, 0x05, 0x01, 0x00, 0x15, 0x00, 0x13, 0x66, 0x01, 0x00, 0x06});
+    EXPECT_EQ("W 53 03", tickOnce(q));
+    receive(q, {0x53, 0x03});
+    EXPECT_EQ("P", tickOnce(q));
+}
+
+TEST(FitShowCommandQueue, HistoricalTunturiT60StopEcho) {
+    // #641, debug-Mon_Feb_7_21_52_51_2022.log: confirmed reliable
+    // session; 21:53:12 STOP, ACK +114 ms, NORMAL +313 ms.
+    Queue q;
+    q.enqueue(kStop, sizeof(kStop), "stop tape");
+    EXPECT_EQ("W 53 03", tickOnce(q));
+    receive(q, {0x53, 0x03});
+    EXPECT_EQ("P", tickOnce(q));
+    receive(q, {0x51, 0x00});
+    EXPECT_EQ(std::vector<std::string>(6, "P"), ticks(q, 6));
+}
+
+TEST(FitShowCommandQueue, HistoricalJtxFitShowStartAndSpeedEcho) {
+    // #4167, debug-Sat_Oct_10_10_47_32_2026.log: 10:47:49 START
+    // response includes countdown byte 03; 0.8 km/h target follows.
+    // This exercises queue matching only (not the separate start-speed gate).
+    Queue q;
+    const uint8_t target[] = {0x53, 0x02, 0x08, 0x00};
+    q.enqueue(kStart, sizeof(kStart), "init_start");
+    q.enqueue(target, sizeof(target), "speed");
+    EXPECT_EQ("W 53 01 00 00 00 00 00 00 00 00", tickOnce(q));
+    receive(q, {0x53, 0x01, 0x03});
+    EXPECT_EQ("W 53 02 08 00", tickOnce(q));
+    receive(q, {0x53, 0x02, 0x08, 0x00});
+    EXPECT_EQ("P", tickOnce(q));
+    receive(q, {0x51, 0x02, 0x03});
+    EXPECT_TRUE(q.isEmpty());
+}
