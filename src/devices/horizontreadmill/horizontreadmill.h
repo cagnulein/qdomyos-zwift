@@ -48,6 +48,16 @@ class horizontreadmill : public treadmill {
     bool autoPauseWhenSpeedIsZero() override;
     bool autoStartWhenSpeedIsGreaterThenZero() override;
 
+    // homeform's console type hint for a device that sends only bike data (ConsoleTypeHint.qml); 1 and 2 are
+    // trxappgateusbtreadmill::ConsoleTypeHint
+    enum { BikeDataConsoleTypeHint = 3 };
+    // A Matrix CTM... console connected as a treadmill whose FTMS service has Indoor Bike Data (2AD2) but neither
+    // Treadmill Data (2ACD) nor Cross Trainer Data (2ACE): the console of a bike (the treadmills share the name).
+    // Only the CTM names: bluetooth.cpp sends them to this driver only while no device is set in FTMS Bike, any other
+    // name stays here whatever FTMS Bike says. Not when the user picked the device in FTMS Treadmill
+    static bool sendsOnlyBikeData(const QList<QBluetoothUuid> &ftmsCharacteristics, const QString &deviceName,
+                                  const QString &ftmsTreadmill);
+
   private:
     void writeCharacteristic(QLowEnergyService *service, QLowEnergyCharacteristic characteristic, uint8_t *data,
                              uint8_t data_len, QString info, bool disable_log = false, bool wait_for_response = false);
@@ -57,6 +67,10 @@ class horizontreadmill : public treadmill {
     void setDirectDistance(double treadmillDistance, bool increment);
     // Shared production path exercised by the Bluetooth replay integration tests.
     friend class ParagonXNotificationTestAccess;
+    // The heart rate regression tests feed FTMS/RSC notifications by UUID: a QLowEnergyCharacteristic with a UUID
+    // cannot be created without a controller.
+    friend class HorizonTreadmillHeartRateTestAccess;
+    void processCharacteristic(const QBluetoothUuid &uuid, const QByteArray &newValue);
     ParagonXTelemetry::NotificationResult processParagonNotification(const QByteArray &newValue);
     void applyParagonTelemetry(const ParagonXTelemetry::Metrics &metrics);
 
@@ -85,6 +99,9 @@ class horizontreadmill : public treadmill {
     // Time (ms) of the last non-zero cadence from the treadmill (FTMS or RSC). RSC and FTMS arrive in separate packets,
     // so the cadence estimated from speed must not overwrite it while it is recent.
     qint64 lastDeviceCadenceMs = 0;
+    // Time (ms) of the last non-zero heart rate from the treadmill. Packets without it (RSC) must not replace it with
+    // the external heart rate (watch, or 0 when there is none) while it is recent.
+    qint64 lastDeviceHeartMs = 0;
     QDateTime lastDirectDistanceChanged;
     uint8_t firstStateChanged = 0;
     double lastSpeed = 0.0;
@@ -119,6 +136,7 @@ class horizontreadmill : public treadmill {
     // Permit exactly one speed-based recording start, after seeing the belt at rest.
     bool runBtInitialStartPending = true;
     bool runBtSeenZeroSpeed = false;
+    bool vision_treadmill = false;
     bool tunturi_t60_treadmill = false;
     bool trx3500_treadmill = false;
     bool sole_f85_treadmill = false;
@@ -132,11 +150,18 @@ class horizontreadmill : public treadmill {
     bool ICONCEPT_FTMS_treadmill = false;
     bool iconcept_ftms_treadmill_inclination_table = false;
     bool DOMYOS = false;
+    bool domyos_tc_treadmill = false;
+    bool consoleTypeHintSent = false;
+    // Tracks the attempted FTMS control/start preamble, not an acknowledged grant.
+    bool domyos_tc_ftms_control_requested = false;
+    bool domyosTcNeedsFtmsPreamble();
+    friend class DomyosTcFtmsControlTestAccess;
     bool domyos_treadmill_ts100 = false;
     bool SW_TREADMILL = false;
     bool SW3925EAI_TREADMILL = false;
     bool BOWFLEX_T9 = false;
     bool YPOO_MINI_PRO = false;
+    bool RENPHO_RQ004 = false;
     bool MX_TM = false;
     bool FIT = false;
     bool FIT_TM = false;
@@ -229,6 +254,8 @@ class horizontreadmill : public treadmill {
     void disconnected();
     void debug(QString string);
     void packetReceived();
+    // once per driver object, when the device sends only bike data (sendsOnlyBikeData)
+    void consoleTypeHintFound(int hint, const QString &deviceName);
 
   public slots:
     void deviceDiscovered(const QBluetoothDeviceInfo &device);

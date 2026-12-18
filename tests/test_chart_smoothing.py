@@ -98,6 +98,7 @@ def session(seconds, device_type, pause_at, pause_length, seed):
             "jouls": 123456,
             "calories": 456,
             "distance": 12.3,
+            "elevation": 42,
             "cadence_avg": 86,
             "peloton_resistance_avg": 32,
             "resistance_avg": 10,

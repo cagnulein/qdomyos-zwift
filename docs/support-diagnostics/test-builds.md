@@ -10,6 +10,8 @@
 - When a debug log is being reviewed, confirm that the log was captured **after** installing the requested build.
 - A screenshot of the installed QZ build/version screen when there is any doubt.
 
+- For Android, compare the **exact artifact variant** as well as the version: a normal phone/Bluetooth APK and a direct USB FitPro console APK can expose different options even when the update installs successfully.
+
 ### If still unclear
 
 - Restart QZ after installing the requested build and reproduce the issue once more.
@@ -17,11 +19,14 @@
 - For TestFlight, open the QZ app page and check the available builds/previous builds to verify that the requested one is the version currently installed.
 - For a nightly or GitHub Actions build, provide the release/artifact link or identifier used for installation.
 
+- If a ProForm/NordicTrack Bluetooth bike's experimental profile disappears after an APK update, verify that the artifact is the normal Bluetooth-capable build, not a FitPro USB console build. Check the persisted **TDF Companion IP** in the bike options before the replacement build and again after installation; a console build can introduce a `localhost` value that is inappropriate for the intended Bluetooth-only setup. Restore the intended setting, keeping unrelated device settings intact.
+
 ### Why it matters
 
 - A debug log from a different build cannot validate a fix or behavior change that exists only in the requested build.
 - TestFlight can expose multiple current or previous builds, so having access to a test build does not prove that it is the version currently installed.
 - Confirming the running build before collecting another log prevents repeated tests against stale code and makes comparisons between reproductions meaningful.
+- A confirmed ProForm 225 CSX report regained estimated power after installing the correct Bluetooth test variant and restoring the intended configuration. The user accepted the displayed values but the estimate differed from the console, especially at higher resistance; this does not establish accuracy or validate automatic resistance control.
 
 ## The downloaded Android APK matches, but QZ still behaves like an older build
 
@@ -49,6 +54,8 @@
 - Confirm whether the hardware is the original Peloton Bike or Bike+, and whether QZ is installed **on the bike's console** rather than on a separate tablet or phone.
 - Provide the exact installed APK filename, release date or artifact link, and running QZ build number. Confirm whether the APK matches the hardware variant.
 - State whether the failure occurs at launch/initialization or only after starting a workout, and whether any metrics appear.
+- If the report is that Peloton login succeeds but live power/cadence never appear, ask where QZ is running and whether those metrics change in **QZ on the console while pedaling**. Record successful account login separately from successful bike-data acquisition.
+- If the intended receiver is a Garmin watch, ask for the exact watch model and whether the goal is **live sensor data during an activity** or **a completed-workout upload**. Record the phone platform and where each app runs before requesting pairing screenshots.
 
 ### If still unclear
 
@@ -58,6 +65,7 @@
 
 ### Why it matters
 
+- Peloton class/account integration and the console's live bike-data path are different layers. Establishing live metrics in QZ first prevents a downstream watch-pairing investigation from hiding an upstream acquisition problem; it does not establish that a particular watch accepts those metrics.
 - The CI workflow produces separate Peloton Bike and Bike+ APKs. A correctly installed but older or wrong-variant APK can appear to be a bike initialization problem.
 - In a confirmed startup case, switching from an older original-Bike APK to the current original-Bike nightly resolved the issue immediately, without further configuration changes.
 

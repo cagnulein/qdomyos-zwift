@@ -227,11 +227,8 @@ void schwinn170bike::characteristicChanged(const QLowEnergyCharacteristic &chara
     emit debug(QStringLiteral("Current Distance: ") + QString::number(Distance.value()));
 
     if (watts() && motionElapsed > 0)
-        KCal += ((((0.048 * ((double)watts()) + 1.19) *
-                   settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-                  200.0) /
-                 (60000.0 / motionElapsed)); //(( (0.048* Output in watts +1.19) * body weight in
-                                                                  // kg * 3.5) / 200 ) / 60
+        KCal += metric::cyclingCaloriesPerMinute(static_cast<double>(watts()),
+                    settings.value(QZSettings::weight, QZSettings::default_weight).toFloat()) * motionElapsed / 60000.0;
 
     emit debug(QStringLiteral("Current KCal: ") + QString::number(KCal.value()));
 

@@ -14,6 +14,8 @@
 #include "ios/lockscreen.h"
 #include "devices/bluetoothdevice.h"
 #include <QDebug>
+#include <QSettings>
+#include "qzsettings.h"
 #include "ios/AdbClient.h"
 #include "ios/ios_eliteariafan.h"
 #include "ios/ios_echelonconnectsport.h"
@@ -183,6 +185,9 @@ void lockscreen::request()
     // just to be sure, I built the library for iOS17 only but theorically we can use any iOS version
     if (@available(iOS 17, *)) {
         workoutTracking = [[WorkoutTracking alloc] init];
+        QSettings settings;
+        [workoutTracking setExperimentalLiveWorkoutEnabled:settings.value(
+            QZSettings::ios_native_workout_session, QZSettings::default_ios_native_workout_session).toBool()];
         [WorkoutTracking requestAuth];
         _adb = [[AdbClient alloc] initWithVerbose:YES];
     }
@@ -830,6 +835,15 @@ void lockscreen::zwiftClickRemote_WriteCharacteristic(unsigned char* qdata, unsi
     if(remote) {
         [remote writeCharacteristic:qdata length:length];
     }
+}
+
+void lockscreen::zwiftClickRemote_ForceReconnect(void* deviceClass) {
+    if (!ios_zwiftClickRemotes)
+        return;
+    NSValue *key = [NSValue valueWithPointer:deviceClass];
+    ios_zwiftclickremote *remote = [ios_zwiftClickRemotes objectForKey:key];
+    if (remote)
+        [remote forceReconnect];
 }
 
 bool lockscreen::isInMultiWindowMode() {

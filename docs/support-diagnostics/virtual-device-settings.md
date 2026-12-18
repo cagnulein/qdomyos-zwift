@@ -97,6 +97,7 @@
 - If Wahoo DIRCON was disabled, enable it, fully restart QZ, and repeat only the network discovery/pairing test. Note whether the receiving app now sees or accepts the trainer.
 - Confirm the network path separately from Bluetooth pairing; check whether the receiving app has a remembered/old trainer entry before interpreting a rejected connection.
 - Collect a QZ debug log spanning virtual-device startup and the network pairing attempt, with the approximate failure time and the receiving app's message. Avoid changing trainer resistance or gear settings during this comparison.
+- For a treadmill, distinguish the receiving app's running mode from its cycling mode. Check the actual advertised treadmill instance and port separately from the bike instance, with Local Network permission enabled where applicable. Compare the receiver's LAN-only scan against Bluetooth discovery (disable Bluetooth only on a separate receiving host). If a separate computer resolves and reaches the treadmill port, check whether the running app itself opens a DIRCON client connection before investigating missing FTMS characteristics. In a reviewed MyWhoosh comparison, cycling LAN discovery worked and the treadmill service was reachable, but running LAN discovery did not open a client connection. Bluetooth speed worked; automatic incline still required a separate command-path investigation. This does not establish a general lack of DIRCON support.
 
 ### Windows / Zwift: distinguish Bluetooth selection from Bonjour discovery
 
@@ -164,3 +165,22 @@
 - Live treadmill telemetry, QZ's Bluetooth RSC advertisement, Garmin sensor pairing, and activity recording are separate stages. The first failed stage determines which evidence is useful next.
 - A confirmed watch-pairing timeout was resolved by temporarily disconnecting the watch's phone link while leaving the iPhone's Bluetooth on. This comparison helps distinguish competing phone connectivity from a missing virtual RSC advertisement, without assuming the same cause for every Garmin model.
 - Garmin's Bluetooth running sensor is different from its cycling power sensor and from uploading a completed FIT activity. See the [Garmin integration FAQ](../faq/integrations.md) for supported setup guidance.
+
+## A watch cannot discover or use QZ's virtual sensor despite working machine telemetry
+
+### Provide first
+
+- Watch model, QZ host/platform/build, physical machine and sensor models, and the watch's selected sensor type (Cycling Power or Running Speed and Cadence). Distinguish a physical footpod from the virtual sensor advertised by QZ.
+- Report whether QZ is visible in the foreground with the screen unlocked during the scan. Identify enabled virtual modes, Garmin Bluetooth Sensor and Bike Power Sensor where applicable; distinguish absence from discovery, pairing, missing measurements and failed reconnection.
+
+### If still unclear
+
+- Keep one QZ host and virtual source active. With the watch disconnected from that source, use an independent BLE scanner without name/service filters to check for the expected advertisement, service and notifications. For running data, check Running Speed and Cadence service (`0x1814`) and measurement (`0x2A53`); for cycling power see [cadence transmission intake](external-sensors.md#cadence-is-correct-in-qz-but-missing-or-intermittent-in-a-receiving-app). Disconnect the scanner before watch pairing.
+- Capture matching timestamps and a QZ debug log from startup through the scan. If the host is iOS, distinguish foreground and suspended app states; where diagnostic builds expose them, compare service registration, advertising results, GATT requests and subscriptions.
+- If pairing works but individual metrics or reconnection fail, test speed/cadence and heart rate separately with the correct watch activity/sensor role. For cycling, compare live QZ speed/distance with the watch's Indoor Bike recording, and note the power-sensor menu (for example, whether wheel size is offered). If the console itself reports zero, verify the required native workout is active before diagnosing the virtual sensor. If the watch loses the QZ sensor when its normal phone connection resumes, compare with only the watch-phone/companion link disconnected, keeping the host's Bluetooth enabled. Restore the normal link after the activity to sync. Save one log before restarting QZ and another after a reconnection attempt using the existing pairing; note whether subscriptions resume. Do not rely on incorrect heart-rate values for training decisions.
+
+### Why it matters
+
+- A valid measurement decoded by an independent scanner establishes that some virtual data is transmitted, not that the watch selects or interprets it correctly. In a reviewed COROS comparison the scanner decoded running data while the watch still had missing pace and reconnection problems; a separate HR packet correction was proposed.
+- In an iOS cycling-power discovery case, an initial scan occurred after QZ was suspended, but a controlled foreground scan still failed. Native advertising/service diagnostics were therefore needed rather than assuming app suspension was the complete explanation. A later iOS test paired the cycling power sensor successfully but reported disconnection when the normal watch-phone link returned. A separate COROS running-sensor comparison confirmed that pairing worked on the same Android phone after disconnecting its normal watch link. If an existing virtual sensor entry fails after restarting QZ, record whether a fresh pairing succeeds; do not assume every reconnect failure has the same address/privacy cause.
+- In a reviewed X24 Android case, speed and distance updated in QZ after starting a native iFIT workout, while the Garmin recorded power and cadence but no speed/distance. A power sensor can expose wheel data without the receiving watch using it for indoor distance. Check the transmitted measurement fields and receiver behavior separately; if the user's goal is a completed Garmin activity rather than live watch metrics, compare QZ's local FIT and Garmin Connect upload instead. See the [integration FAQ](../faq/integrations.md).
