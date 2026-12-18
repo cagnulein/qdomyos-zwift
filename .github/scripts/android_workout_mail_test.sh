@@ -74,7 +74,9 @@ log_pid=$!
 # Verify Start really enters an active workout (Pause is the next action).
 press Start=Pause
 wait_log 'Start pressed - paused.*true.*stopped.*true'
-press ◄=Charts Charts
+# The drawer's Charts ItemDelegate exposes its text but refuses ACTION_CLICK on Qt 5.15.
+# Tap the actual visible label (as a user would), then require chart loading and the mail gate.
+press ◄=Charts tap:Charts
 wait_log 'chartjs/chart\.htm'
 # The 10 s fallback must reach the production guard, not merely fail to open charts.
 wait_log 'sendMail ignored: workout not stopped'
