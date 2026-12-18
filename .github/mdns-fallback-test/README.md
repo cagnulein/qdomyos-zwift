@@ -11,9 +11,17 @@ The two network namespaces represent QZ and its independent peer. Both a Wi-Fi-l
 
 The historic negative and positive revisions are pinned so future merges cannot silently turn the negative control into a positive one. The current checkout is also tested once the fallback is present. If the underlying infrastructure or negative control fails, the workflow fails; it is not silently treated as a successful reproduction.
 
+## Differential legacy compatibility checks
+
+The server harness also exercises successful Qt enumeration when the Java Wi-Fi list is empty or ambiguous, the Ethernet-only model, and checks that after native restore failure the recovered socket returns to a 60-second maintenance interval. Both old and new implementations must retain the working Qt sends; the candidate must not use the native Wi-Fi fallback in those cases.
+
+The separate records job builds the actual pinned QZ provider, hostname, DNS encoder/decoder and localipaddress Qt path. It captures the actual encoded DNS response to publication, PTR browse and direct A query. It checks PTR target, SRV host/port, TXT path and the expected A address for Wi-Fi, Ethernet, missing/ambiguous JNI Wi-Fi enumeration, and the candidate's hidden Qt Wi-Fi case. The candidate's native peer-route function is compiled verbatim with only its Java address list stubbed. In overlapping subnets, a host route forces the correct Wi-Fi peer path and the interface enumeration is deliberately Ethernet-first. The candidate must return the reachable Wi-Fi address; historical overlap behavior is diagnostic, not a gate. These are Linux behavioral tests, not Android JNI execution, and the actual TCP protocol checks remain in the Android LAN suite.
+
+Known suspected regressions should fail the relevant step, not be marked expected-pass. The logs distinguish the failing record (announce, browse or host-query), actual address, and expected address.
+
 ## Remaining work
 
-The existing two-Android-emulator LAN suite remains essential for QZWS/DirCon DNS-SD and real application TCP traffic. This harness does not execute Android JNI, Bionic, Android routing policy, actual cellular hardware, Ethernet-only vendor consoles, overlapping-subnet A-record logic, or a changing Wi-Fi address. It deliberately models the missing Qt interface and a successful wrong-interface send; it does not prove that the Samsung failure is reproduced verbatim. Validate #5830 on the Galaxy A15 with Wi-Fi and mobile data simultaneously enabled; add Android multi-network preflight and A-record coverage separately.
+The existing two-Android-emulator LAN suite remains essential for QZWS/DirCon DNS-SD and real application TCP traffic. This harness does not execute Android JNI, Bionic, Android routing policy, actual cellular hardware, physical Ethernet-only vendor consoles or a changing Wi-Fi address. It deliberately models the missing Qt interface and a successful wrong-interface send; it does not prove that the Samsung failure is reproduced verbatim. Validate #5830 on the Galaxy A15 with Wi-Fi and mobile data simultaneously enabled; complete the Android multi-network preflight and test actual Android A-record behavior.
 
 ## Android exploratory dual-network job
 

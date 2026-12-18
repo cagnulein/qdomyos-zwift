@@ -71,7 +71,7 @@ sudo ip -n "$SERVER" addr > "$WORK/server-addresses.txt"
 sudo ip -n "$PEER" addr > "$WORK/peer-addresses.txt"
 run_case() {
   local mode="$1" peerpid
-  sudo ip netns exec "$PEER" python3 -u "$ROOT/.github/mdns-fallback-test/peer.py" > "$WORK/$mode-peer.txt" 2>&1 &
+  sudo ip netns exec "$PEER" python3 -u "$ROOT/.github/mdns-fallback-test/peer.py" "$mode" > "$WORK/$mode-peer.txt" 2>&1 &
   peerpid=$!
   for _ in $(seq 1 50); do
     if grep -qx READY "$WORK/$mode-peer.txt"; then break; fi
@@ -89,6 +89,21 @@ run_case normal
 wifi_packet normal qz-first
 cell_packet normal qz-first
 rx normal
+# Java absence or ambiguity must not disrupt the already working Qt path.
+for mode in java-empty java-ambiguous; do
+  run_case "$mode"
+  wifi_packet "$mode" qz-first
+  cell_packet "$mode" qz-first
+  rx "$mode"
+  grep -Fxq 'QZ_NATIVE_WIFI_SELECTIONS 0' "$WORK/$mode-server.txt"
+done
+# Model an Ethernet-only device: no Wi-Fi visible to either API; the second link
+# is the working wired/default route. Neither revision may lose this path.
+run_case ethernet-only
+cell_packet ethernet-only qz-first
+cell_packet ethernet-only qz-second
+grep -Fxq QZ_CELL_RX "$WORK/ethernet-only-server.txt"
+grep -Fxq 'QZ_NATIVE_WIFI_SELECTIONS 0' "$WORK/ethernet-only-server.txt"
 run_case hidden
 # The cellular packet proves Qt successfully sent on the wrong NIC, rather than simply failing to send.
 cell_packet hidden qz-first
@@ -115,4 +130,8 @@ else
   wifi_packet restore-fail qz-second
   rx restore-fail
   echo 'FALLBACK_PASS: hidden Wi-Fi TX/RX, SET failure and restore recovery'
+  # The fast recovery tick must not permanently replace the 60-second maintenance interval.
+  grep -Fxq 'QZ_MAINTENANCE_INTERVAL 60000' "$WORK/restore-fail-server.txt" || {
+    echo 'REGRESSION: recovery permanently changed the maintenance timer interval'; exit 1;
+  }
 fi

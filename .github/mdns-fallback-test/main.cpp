@@ -20,14 +20,18 @@ static int nativeWifiSelections = 0;
 static const QHostAddress wifi("192.0.2.1");
 static const QHostAddress peer("192.0.2.2");
 
-QList<QHostAddress> localipaddress::wifiIPv4() { return {wifi}; }
+QList<QHostAddress> localipaddress::wifiIPv4() {
+    if (mode == "ethernet-only" || mode == "java-empty") return {};
+    if (mode == "java-ambiguous") return {wifi, QHostAddress("192.0.2.99")};
+    return {wifi};
+}
 
 // GNU ld --wrap: replace only calls from the compiled application objects.
 // Qt itself and the kernel retain their real interface and socket behavior.
 extern "C" QList<QNetworkInterface> __real__ZN17QNetworkInterface13allInterfacesEv();
 extern "C" QList<QNetworkInterface> __wrap__ZN17QNetworkInterface13allInterfacesEv() {
     auto interfaces = __real__ZN17QNetworkInterface13allInterfacesEv();
-    if (mode == "normal") return interfaces;
+    if (mode == "normal" || mode == "java-empty" || mode == "java-ambiguous") return interfaces;
     for (int i = interfaces.size() - 1; i >= 0; --i)
         if (interfaces.at(i).name() == "qzwifi0") interfaces.removeAt(i);
     return interfaces;
@@ -70,11 +74,16 @@ int main(int argc, char **argv) {
     auto *d = server.findChild<QMdnsEngine::ServerPrivate *>();
     if (!d || d->ipv4Socket.state() != QAbstractSocket::BoundState) return 3;
     bool gotRx = false;
+    bool gotCellRx = false;
     QObject::connect(&server, &QMdnsEngine::Server::messageReceived, &app,
         [&](const QMdnsEngine::Message &message) {
             if (message.address() == peer && !gotRx) {
                 gotRx = true;
                 qInfo() << "QZ_WIFI_RX";
+            }
+            if (message.address() == QHostAddress("198.51.100.2") && !gotCellRx) {
+                gotCellRx = true;
+                qInfo() << "QZ_CELL_RX";
             }
         });
     const auto send = [&](const QByteArray &marker) {
@@ -85,6 +94,7 @@ int main(int argc, char **argv) {
         qInfo() << "QZ_BLOCKED_AFTER_FIRST" << d->ipv4Socket.property("androidMdnsMulticastBlocked").toBool();
     });
     QTimer::singleShot(2800, &app, [&] {
+        qInfo() << "QZ_MAINTENANCE_INTERVAL" << d->timer.interval();
         qInfo() << "QZ_BLOCKED_BEFORE_SECOND" << d->ipv4Socket.property("androidMdnsMulticastBlocked").toBool();
         send("qz-second");
     });

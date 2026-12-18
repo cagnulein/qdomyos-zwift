@@ -6,6 +6,7 @@ on:
       - 'src/localipaddress.*'
       - '.github/mdns-fallback-test/**'
       - '.github/scripts/mdns_multihomed_fault_test.sh'
+      - '.github/scripts/mdns_record_compat_test.sh'
       - '.github/workflows/mdns-multihomed-fallback.yml'
   workflow_dispatch:
 permissions:
@@ -13,7 +14,7 @@ permissions:
 jobs:
   multihomed:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
       - name: Install Linux Qt and namespace tools
@@ -40,4 +41,35 @@ jobs:
         with:
           name: mdns-multihomed-fault-diagnostics
           path: mdns-fault-artifacts/**/*.txt
+          if-no-files-found: warn
+
+  records:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Linux Qt and namespace tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qtbase5-dev qt5-qmake iproute2
+      - name: Fetch fixed historical negative and positive controls
+        run: |
+          git fetch --no-tags --depth=1 origin 329c362b245ce82726c2882669f1a5861983fccc
+          git fetch --no-tags --depth=1 origin 22753a4e720d37cb4d74a1835c47744dd64db746
+      - name: Historical record compatibility baseline
+        run: bash .github/scripts/mdns_record_compat_test.sh 329c362b245ce82726c2882669f1a5861983fccc legacy
+      - name: Exact candidate record compatibility
+        if: success() || failure()
+        run: bash .github/scripts/mdns_record_compat_test.sh 22753a4e720d37cb4d74a1835c47744dd64db746 fallback
+      - name: Validate current checkout if fallback is present
+        if: success() || failure()
+        run: |
+          if test -f src/qmdnsengine/src/src/android_multicast_wifi.h; then
+            bash .github/scripts/mdns_record_compat_test.sh HEAD fallback current
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mdns-record-compat-diagnostics
+          path: mdns-record-artifacts/**/*.txt
           if-no-files-found: warn
