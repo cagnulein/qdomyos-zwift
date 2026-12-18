@@ -228,15 +228,46 @@ uint16_t stagesbike::wattsFromResistance(double resistance) {
     return 0;
 }
 
-void stagesbike::characteristicChanged(const QLowEnergyCharacteristic &characteristic, const QByteArray &newValue) {
+bool stagesbike::isMyxSensorName(const QString &name) {
+    return name.toUpper().startsWith(QStringLiteral("BKSNSR"));
+}
+
+QByteArray stagesbike::decodeMyxPacket(const QByteArray &packet) {
+    QByteArray decoded = packet;
+    for (int i = 0; i < decoded.length(); i++) {
+        decoded[i] = (char)(((uint8_t)decoded.at(i)) ^ 0xAA);
+    }
+    // The open-source MYX bridge (github.com/bnevets27/MYX-Power-Cadence-Bridge), used with real sensors, reads
+    // fixed offsets and ignores the flags: power 2-3, crank revolutions 4-5, crank event time 6-7, energy 8-9.
+    // Set the flags that describe this layout, so the parser below reads the same fields.
+    if (decoded.length() >= 10) {
+        decoded[0] = 0x20; // crank revolution data present
+        decoded[1] = 0x08; // accumulated energy present
+        // signed power: the bridge clamps a negative reading (sensor zero offset) to 0; the parser reads it unsigned
+        const int16_t power = (int16_t)(((uint16_t)((uint8_t)decoded.at(3)) << 8) | (uint16_t)((uint8_t)decoded.at(2)));
+        if (power < 0) {
+            decoded[2] = 0;
+            decoded[3] = 0;
+        }
+    }
+    return decoded;
+}
+
+void stagesbike::characteristicChanged(const QLowEnergyCharacteristic &characteristic, const QByteArray &rawValue) {
     QDateTime now = QDateTime::currentDateTime();
-    // qDebug() << "characteristicChanged" << characteristic.uuid() << newValue << newValue.length();
+    // qDebug() << "characteristicChanged" << characteristic.uuid() << rawValue << rawValue.length();
     Q_UNUSED(characteristic);
     QSettings settings;
     QString heartRateBeltName =
         settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name).toString();
 
-    emit debug(QStringLiteral(" << ") + newValue.toHex(' '));
+    emit debug(QStringLiteral(" << ") + rawValue.toHex(' '));
+
+    const bool myxMasked = myxSensor && characteristic.uuid() == QBluetoothUuid::CyclingPowerMeasurement;
+    const QByteArray newValue = myxMasked ? decodeMyxPacket(rawValue) : rawValue;
+    if (myxMasked) {
+        emit debug(QStringLiteral(" << decoded ") + newValue.toHex(' '));
+    }
 
     if (characteristic.uuid() == QBluetoothUuid::CyclingPowerMeasurement) {
         lastPacket = newValue;
@@ -638,6 +669,11 @@ void stagesbike::deviceDiscovered(const QBluetoothDeviceInfo &device) {
         if(device.name().toUpper().contains("DR")) {
             DR = true;
             emit debug(QStringLiteral("DR device detected"));
+        }
+
+        if (isMyxSensorName(device.name())) {
+            myxSensor = true;
+            emit debug(QStringLiteral("MYX bike sensor detected: power data XOR-masked"));
         }
 
         m_control = QLowEnergyController::createCentral(bluetoothDevice, this);
