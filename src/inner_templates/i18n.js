@@ -98,9 +98,12 @@
         return cell.hasAttribute('data-i18n') || cell.querySelector('[data-i18n]') !== null;
     }
 
+    // Whether the page hides this label itself: the pages hide a label with its own style (the
+    // resistance label with visibility, the elevation gain label with display). Not the computed style:
+    // while the workout loads the history page hides the whole summary (html.qz-loading), and visibility
+    // is inherited, so every label would count as hidden and get no prefix
     function shown(el) {
-        const style = window.getComputedStyle(el);
-        return style.display !== 'none' && style.visibility !== 'hidden';
+        return el.style.display !== 'none' && el.style.visibility !== 'hidden';
     }
 
     // The label a reader hears for a cell: the cell itself, or its shown labelled child (the
