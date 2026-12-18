@@ -139,6 +139,7 @@ class ftmsbike : public bike {
     bool applyGearModifier() const override;
     bool replayResistanceOnGearChange() const override;
     void changeInclination(double grade, double percentage) override;
+    void forgetAppCommand() override;
     static bool usesSlopePowerForDevice(const QString &deviceName);
     double maxGears() override;
     double minGears() override;
@@ -159,6 +160,9 @@ class ftmsbike : public bike {
     // The heart rate regression tests feed notifications by UUID: a QLowEnergyCharacteristic with a UUID cannot
     // be created without a controller.
     friend class TreadmillHeartRateTestAccess;
+    friend class FtmsBikeSimulationReplayTestAccess;
+    QByteArray pendingSimulationGearReplay(bool ftmsConnected, bool replayAllowed);
+    QByteArray simulationFrameWithGears(const QByteArray &frame);
     void processCharacteristic(const QBluetoothUuid &uuid, const QByteArray &newValue);
 
     struct WriteRequest {
