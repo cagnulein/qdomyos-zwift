@@ -1878,8 +1878,7 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                         (b.name().toUpper().startsWith(QStringLiteral("TRUE ELLIPTICAL ")) &&
                          b.name().length() > QStringLiteral("TRUE ELLIPTICAL ").length() &&
                          QRegularExpression(QStringLiteral("TRUE ELLIPTICAL \\d{3,}$")).match(b.name().toUpper()).hasMatch()) ||  // TRUE ELLIPTICAL followed by digits
-                        (b.name().startsWith(QStringLiteral("JFEPANDES7.1 "), Qt::CaseInsensitive) &&
-                         deviceHasService(b, QBluetoothUuid((quint16)0x1826))) || // Horizon Andes 7.1
+                        b.name().startsWith(QStringLiteral("JFEPANDES7.1 "), Qt::CaseInsensitive) || // Horizon Andes 7.1
                         (b.name().toUpper().startsWith(QStringLiteral("E35")) && deviceHasService(b, QBluetoothUuid((quint16)0x1826))) ||
                         (b.name().toUpper().startsWith(QStringLiteral("E25")) && deviceHasService(b, QBluetoothUuid((quint16)0x1826))) ||
                         (b.name().startsWith(QStringLiteral("FS-")) && !fitshow_rower &&
