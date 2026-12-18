@@ -5039,8 +5039,8 @@ Não: o QZ o mantém como esteira e não pergunta de novo (uma máquina de remo 
         <translation>Compartilhar arquivo FIT</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Desbloquear blocos</translation>
+        <source>Edit tiles</source>
+        <translation>Editar blocos</translation>
     </message>
     <message>
         <source>Lock tiles</source>

@@ -4913,8 +4913,8 @@ Nej: QZ behåller den som löpband och frågar inte igen (du kan fortfarande vä
         <translation>Dela FIT-fil</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Lås upp panelerna</translation>
+        <source>Edit tiles</source>
+        <translation>Redigera panelerna</translation>
     </message>
     <message>
         <source>Lock tiles</source>

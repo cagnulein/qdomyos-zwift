@@ -5066,8 +5066,8 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation type="vanished">נעל אריחים</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>בטל נעילת אריחים</translation>
+        <source>Edit tiles</source>
+        <translation>ערוך אריחים</translation>
     </message>
     <message>
         <source>Disable auto resistance</source>

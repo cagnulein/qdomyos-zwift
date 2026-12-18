@@ -5039,8 +5039,8 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be se
         <translation>FITファイルを共有</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>タイルのロックを解除</translation>
+        <source>Edit tiles</source>
+        <translation>タイルを編集</translation>
     </message>
     <message>
         <source>Lock tiles</source>

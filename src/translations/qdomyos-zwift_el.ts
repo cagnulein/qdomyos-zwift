@@ -5117,8 +5117,8 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation type="vanished">Κλείδωμα πλακιδίων</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Ξεκλείδωμα πλακιδίων</translation>
+        <source>Edit tiles</source>
+        <translation>Επεξεργασία πλακιδίων</translation>
     </message>
     <message>
         <source>Disable auto resistance</source>

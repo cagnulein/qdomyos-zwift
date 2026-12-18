@@ -4913,8 +4913,8 @@ Nem: a QZ futópadként kezeli tovább, és többé nem kérdez rá (az evezőg�
         <translation>FIT-fájl megosztása</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Csempék feloldása</translation>
+        <source>Edit tiles</source>
+        <translation>Csempék szerkesztése</translation>
     </message>
     <message>
         <source>Lock tiles</source>

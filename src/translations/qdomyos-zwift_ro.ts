@@ -5117,8 +5117,8 @@ Dacă alegi Nu, QZ activează Fără protocolul diametrului roții (Setări &gt;
         <translation type="vanished">Blochează panourile</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Deblochează panourile</translation>
+        <source>Edit tiles</source>
+        <translation>Editează panourile</translation>
     </message>
     <message>
         <source>Disable auto resistance</source>

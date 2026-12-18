@@ -4913,8 +4913,8 @@ Nei: QZ beholder den som tredemølle og spør ikke igjen (du kan fortsatt velge 
         <translation>Del FIT-fil</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Lås opp flisene</translation>
+        <source>Edit tiles</source>
+        <translation>Rediger flisene</translation>
     </message>
     <message>
         <source>Lock tiles</source>

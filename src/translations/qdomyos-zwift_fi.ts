@@ -5117,8 +5117,8 @@ Jos valitset Ei, QZ ottaa käyttöön asetuksen ”Ilman pyörän halkaisijaa k�
         <translation type="vanished">Lukitse ruudut</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Avaa ruutujen lukitus</translation>
+        <source>Edit tiles</source>
+        <translation>Muokkaa ruutuja</translation>
     </message>
     <message>
         <source>Disable auto resistance</source>

@@ -1894,7 +1894,7 @@ ApplicationWindow {
             if (videoShown)
                 list.push({ key: "video", label: qsTr("Video"), toggle: true, active: rootItem.videoVisible })
             if (lockShown)
-                list.push({ key: "lock", label: qsTr("Unlock tiles"), toggle: true, active: window.lockTiles })
+                list.push({ key: "lock", label: qsTr("Edit tiles"), toggle: true, active: window.lockTiles })
             return list
         }
         // Modern look: load and save belong to the settings page itself. The pages opened from
@@ -2146,7 +2146,7 @@ ApplicationWindow {
             id: toolButtonLockTiles
             // Modern look, edit mode of the home page: a small filled "Done" button (Material 3, 32
             // high), the only one on the right, so the way out is in sight. The tiles are unlocked
-            // from the "⋮" menu ("Unlock tiles"), in the classic look locked there again as well
+            // from the "⋮" menu ("Edit tiles"), in the classic look locked there again as well
             readonly property bool editDone: window.ui.modern && window.lockTiles
             Accessible.name: qsTr("Done")
             // the ripple circle of the tool button does not fit the pill: the pill shows the press
@@ -2494,7 +2494,7 @@ ApplicationWindow {
         }
         Controls2.MenuItem {
             readonly property bool active: window.lockTiles
-            text: qsTr("Unlock tiles")
+            text: qsTr("Edit tiles")
             checkable: true
             checked: active
             indicator: null

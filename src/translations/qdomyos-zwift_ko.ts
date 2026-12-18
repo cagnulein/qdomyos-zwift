@@ -4929,8 +4929,8 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be se
         <translation>FIT 파일 공유</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>타일 고정 해제</translation>
+        <source>Edit tiles</source>
+        <translation>타일 편집</translation>
     </message>
     <message>
         <source>Lock tiles</source>

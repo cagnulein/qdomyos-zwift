@@ -5066,8 +5066,8 @@ Não: o QZ ativa Without Wheel Diameter Protocol (Configurações &gt; Opções 
         <translation type="vanished">Bloquear blocos</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Desbloquear blocos</translation>
+        <source>Edit tiles</source>
+        <translation>Editar blocos</translation>
     </message>
     <message>
         <source>Disable auto resistance</source>

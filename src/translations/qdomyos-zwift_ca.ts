@@ -5066,8 +5066,8 @@ Si tries No, QZ activa Without Wheel Diameter Protocol (Configuració &gt; Opcio
         <translation type="vanished">Bloca les rajoles</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Desbloca les rajoles</translation>
+        <source>Edit tiles</source>
+        <translation>Edita les rajoles</translation>
     </message>
     <message>
         <source>Disable auto resistance</source>

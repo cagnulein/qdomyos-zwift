@@ -5039,8 +5039,8 @@ Non : QZ le garde comme tapis de course et ne redemandera plus (un rameur peut t
         <translation>Partager le fichier FIT</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Déverrouiller les tuiles</translation>
+        <source>Edit tiles</source>
+        <translation>Modifier les tuiles</translation>
     </message>
     <message>
         <source>Lock tiles</source>

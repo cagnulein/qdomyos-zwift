@@ -4929,8 +4929,8 @@ Nie: QZ pozostawi je jako bieżnię i nie zapyta ponownie (ergometr wioślarski 
         <translation>Udostępnij plik FIT</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Odblokuj kafelki</translation>
+        <source>Edit tiles</source>
+        <translation>Edytuj kafelki</translation>
     </message>
     <message>
         <source>Lock tiles</source>

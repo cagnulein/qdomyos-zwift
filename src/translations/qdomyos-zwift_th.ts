@@ -5117,8 +5117,8 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation type="vanished">ล็อกไทล์</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>ปลดล็อกไทล์</translation>
+        <source>Edit tiles</source>
+        <translation>แก้ไขไทล์</translation>
     </message>
     <message>
         <source>Disable auto resistance</source>
