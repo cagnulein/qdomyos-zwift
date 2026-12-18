@@ -49,6 +49,10 @@
         <translation>%1 повідомляє, що це велотренажер, а не бігова доріжка.</translation>
     </message>
     <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 передає дані велотренажера, а не бігової доріжки. Якщо це велотренажер, виберіть його в «Велотренажер FTMS».</translation>
+    </message>
+    <message>
         <source>No data with Bike? Then try Toorx FTMS Bike.</source>
         <translation>Немає даних із «Велотренажер»? Тоді спробуйте «Велотренажер Toorx FTMS».</translation>
     </message>
@@ -4372,6 +4376,11 @@ This may take a few moments on first startup.</source>
         <translation>%1 Вт</translation>
     </message>
     <message>
+        <source>Res. %1</source>
+        <extracomment>Button of a preset tile: sets the resistance to %1 (the default label of the tile; &quot;Res.&quot; is short for resistance)</extracomment>
+        <translation>Опір %1</translation>
+    </message>
+    <message>
         <source>%1 bpm</source>
         <extracomment>Android notification: heart rate, %1 is the number</extracomment>
         <translation>%1 уд/хв</translation>
@@ -4685,6 +4694,11 @@ This may take a few moments on first startup.</source>
     <message>
         <source>This workout sport does not match the connected device.</source>
         <translation>Вид спорту цього тренування не відповідає підключеному пристрою.</translation>
+    </message>
+    <message>
+        <source>BLACK SCREEN</source>
+        <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
+        <translation>ЧОРНИЙ ЕКРАН</translation>
     </message>
 </context>
 <context>
@@ -5262,6 +5276,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Done</source>
         <translation>Готово</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Чорний екран</translation>
     </message>
 </context>
 <context>
@@ -9588,6 +9606,42 @@ Default: A = -0.96, B = 1.33</source>
         <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
         <translation>Експериментальний протокол BLE. Перезапустіть QZ. Під час першого тестування стійте збоку від бігового полотна, закріпіть ключ безпеки та скористайтеся фізичною кнопкою STOP у разі збою зв’язку.</translation>
     </message>
+    <message>
+        <source>Bike Calories from Cycling Model</source>
+        <translation>Калорії на велосипеді за моделлю велоспорту</translation>
+    </message>
+    <message>
+        <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
+        <translation>Використовуйте модель ACSM для оцінки калорій за потужністю та масою тіла. Вимкніть, щоб використовувати попередню формулу. Калорії, які повідомляє велосипед, і розрахунок за пульсом, якщо його ввімкнено, надалі мають пріоритет.</translation>
+    </message>
+    <message>
+        <source>Native iOS Workout Session (Experimental)</source>
+        <translation>Нативне тренування iOS (експериментальне)</translation>
+    </message>
+    <message>
+        <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
+        <translation>Отримуйте дані про пульс із сумісних AirPods або інших джерел HealthKit, навіть коли екран iPhone вимкнений або заблокований. Потрібна iOS 26 або новіша. Якщо з’явиться запит, дозвольте доступ до даних тренування на заблокованому пристрої. Типово вимкнено. Перезапустіть QZ після зміни налаштування.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>Налаштування датчика швидкості</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>Датчик швидкості як велосипед</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>Використовує швидкість колеса як основну швидкість велосипеда та оцінює за нею потужність у ватах. Окремий датчик каденсу може залишатися підключеним як аксесуар. Типово вимкнено.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>Датчик швидкості:</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>Виберіть датчик швидкості Bluetooth CSC, встановлений на колесі. Довжина кола колеса береться з налаштувань передач. Потужність у ватах є оцінкою, яку слід перевірити на велотренажері.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10403,6 +10457,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Shows Heart Rate Variability (HRV) from a compatible heart rate belt. Displays RMSSD value in milliseconds.</source>
         <translation>Показує варіабельність серцевого ритму (HRV) із сумісного нагрудного пульсометра. Значення RMSSD у мілісекундах.</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Чорний екран</translation>
+    </message>
+    <message>
+        <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
+        <translation>Плитка-кнопка: під час тренування закриває QZ чорним шаром, для екранів OLED. Щоб прибрати шар, натисніть будь-де й утримуйте 1.5 секунди; він зникає і кнопкою «Стоп», і наприкінці програми тренування.</translation>
     </message>
 </context>
 <context>

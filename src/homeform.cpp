@@ -739,6 +739,9 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
                              QStringLiteral("0"), true, QStringLiteral("powerAvg"), 48, labelFontSize, QStringLiteral("white"), QLatin1String(""), 0, true, tr("Off"), QStringLiteral("grey"));
     hrv = new DataObject(QString(), QStringLiteral("icons/icons/heart_red.png"),
                          QStringLiteral("0"), false, QStringLiteral("hrv"), 48, labelFontSize);
+    blackScreen = new DataObject(
+        "", "", "", false, QStringLiteral("black_screen"), 48, labelFontSize, QStringLiteral("white"),
+        QLatin1String(""), 0, true, QStringLiteral("BLACK SCREEN"), "#696969");
     pidHR = new DataObject(QString(), QStringLiteral("icons/icons/heart_red.png"),
                            QStringLiteral("0"), true, QStringLiteral("pid_hr"), 48, labelFontSize);
     extIncline = new DataObject(QString(), QStringLiteral("icons/icons/inclination.png"),
@@ -824,6 +827,36 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
         QLatin1String(""), 0, true,
         settings.value(QZSettings::tile_preset_speed_5_label, QZSettings::default_tile_preset_speed_5_label).toString(),
         settings.value(QZSettings::tile_preset_speed_5_color, QZSettings::default_tile_preset_speed_5_color)
+            .toString());
+    preset_speed_6 = new DataObject(
+        "", "", "", false, QStringLiteral("preset_speed_6"), 48, labelFontSize, QStringLiteral("white"),
+        QLatin1String(""), 0, true,
+        settings.value(QZSettings::tile_preset_speed_6_label, QZSettings::default_tile_preset_speed_6_label).toString(),
+        settings.value(QZSettings::tile_preset_speed_6_color, QZSettings::default_tile_preset_speed_6_color)
+            .toString());
+    preset_speed_7 = new DataObject(
+        "", "", "", false, QStringLiteral("preset_speed_7"), 48, labelFontSize, QStringLiteral("white"),
+        QLatin1String(""), 0, true,
+        settings.value(QZSettings::tile_preset_speed_7_label, QZSettings::default_tile_preset_speed_7_label).toString(),
+        settings.value(QZSettings::tile_preset_speed_7_color, QZSettings::default_tile_preset_speed_7_color)
+            .toString());
+    preset_speed_8 = new DataObject(
+        "", "", "", false, QStringLiteral("preset_speed_8"), 48, labelFontSize, QStringLiteral("white"),
+        QLatin1String(""), 0, true,
+        settings.value(QZSettings::tile_preset_speed_8_label, QZSettings::default_tile_preset_speed_8_label).toString(),
+        settings.value(QZSettings::tile_preset_speed_8_color, QZSettings::default_tile_preset_speed_8_color)
+            .toString());
+    preset_speed_9 = new DataObject(
+        "", "", "", false, QStringLiteral("preset_speed_9"), 48, labelFontSize, QStringLiteral("white"),
+        QLatin1String(""), 0, true,
+        settings.value(QZSettings::tile_preset_speed_9_label, QZSettings::default_tile_preset_speed_9_label).toString(),
+        settings.value(QZSettings::tile_preset_speed_9_color, QZSettings::default_tile_preset_speed_9_color)
+            .toString());
+    preset_speed_10 = new DataObject(
+        "", "", "", false, QStringLiteral("preset_speed_10"), 48, labelFontSize, QStringLiteral("white"),
+        QLatin1String(""), 0, true,
+        settings.value(QZSettings::tile_preset_speed_10_label, QZSettings::default_tile_preset_speed_10_label).toString(),
+        settings.value(QZSettings::tile_preset_speed_10_color, QZSettings::default_tile_preset_speed_10_color)
             .toString());
     preset_inclination_1 = new DataObject(
         "", "", "", false, QStringLiteral("preset_inclination_1"), 48, labelFontSize, QStringLiteral("white"),
@@ -2293,7 +2326,9 @@ void homeform::consoleTypeHintFound(int hint, const QString &deviceName) {
     QVariantMap value;
     value.insert(QStringLiteral("hint"), hint);
     value.insert(QStringLiteral("name"), deviceName);
-    value.insert(QStringLiteral("ftms"), trxappgateusbtreadmill::consoleTypeHintOffersFtms(deviceName));
+    // Toorx FTMS Bike: the iConsole hints only
+    value.insert(QStringLiteral("ftms"), hint != horizontreadmill::BikeDataConsoleTypeHint &&
+                                             trxappgateusbtreadmill::consoleTypeHintOffersFtms(deviceName));
     m_consoleTypeHint = value;
     emit consoleTypeHintChanged();
 }
@@ -2668,6 +2703,7 @@ void homeform::trainProgramSignals() {
         disconnect(trainProgram, &trainprogram::stop, bluetoothManager->device(), &bluetoothdevice::stop);
         disconnect(trainProgram, &trainprogram::stop, this, &homeform::StopFromTrainProgram);
         disconnect(trainProgram, &trainprogram::lap, this, &homeform::Lap);
+        disconnect(trainProgram, &trainprogram::programFinished, this, &homeform::blackScreenDismissRequested);
         disconnect(trainProgram, &trainprogram::changeSpeed, ((treadmill *)bluetoothManager->device()),
                    &treadmill::changeSpeed);
         disconnect(trainProgram, &trainprogram::changeSpeed, this,
@@ -2730,6 +2766,8 @@ void homeform::trainProgramSignals() {
         connect(trainProgram, &trainprogram::stop, bluetoothManager->device(), &bluetoothdevice::stop);
         connect(trainProgram, &trainprogram::stop, this, &homeform::StopFromTrainProgram);
         connect(trainProgram, &trainprogram::lap, this, &homeform::Lap);
+        // the end of the program removes the black layer even when "Stop at the end" is off
+        connect(trainProgram, &trainprogram::programFinished, this, &homeform::blackScreenDismissRequested);
         connect(trainProgram, &trainprogram::toastRequest, this, &homeform::onToastRequested);
         connect(trainProgram, &trainprogram::intervalTransitionApplied, this,
                 &homeform::onTrainingProgramIntervalTransition);
@@ -3132,7 +3170,8 @@ QStringList homeform::translatedLanguages() {
 
 // Loads the translation for the app language setting: "auto" (or empty) follows the system locale,
 // "en" is the built-in source language and needs no translator. A saved language with no translation
-// acts as "auto", which is also what the list shows for it. Called at start and on a change.
+// acts as "auto", which is also what the list shows for it. "auto" on a Chinese system picks the file by
+// script: zh_TW for Traditional, zh_CN for Simplified. Called at start and on a change.
 void homeform::loadAppTranslation(const QString &language) {
     static QTranslator *translator = nullptr;
     if (translator) {
@@ -3142,11 +3181,19 @@ void homeform::loadAppTranslation(const QString &language) {
     }
 
     QString configuredLanguage = language.trimmed();
-    QString locale = configuredLanguage.compare(QStringLiteral("auto"), Qt::CaseInsensitive) == 0 ||
-                             configuredLanguage.isEmpty()
-                         ? QLocale::system().name()
-                         : configuredLanguage;
+    const bool followSystem =
+        configuredLanguage.compare(QStringLiteral("auto"), Qt::CaseInsensitive) == 0 || configuredLanguage.isEmpty();
+    QString locale = followSystem ? QLocale::system().name() : configuredLanguage;
     locale.replace(QLatin1Char('-'), QLatin1Char('_'));
+    // The Chinese translation files go by script, zh_TW Traditional Han and zh_CN Simplified Han, while a system
+    // locale is named by region (zh_HK, zh_MO, zh_SG): QTranslator does not map one to the other either
+    // (QTBUG-147455). The locale of Android drops the script in Qt 5 ("zh-Hant-US" is zh_CN), the first entry of
+    // the system language list keeps it.
+    if (followSystem && QLocale::system().language() == QLocale::Chinese) {
+        const QLocale first(QLocale::system().uiLanguages().value(0));
+        const QLocale chinese = first.language() == QLocale::Chinese ? first : QLocale::system();
+        locale = chinese.script() == QLocale::TraditionalHanScript ? QStringLiteral("zh_TW") : QStringLiteral("zh_CN");
+    }
 
     auto tryLoadTranslation = [&](const QString &localeKey, const QString &sourceLabel) -> bool {
         if (localeKey.isEmpty()) {
@@ -3179,7 +3226,7 @@ void homeform::loadAppTranslation(const QString &language) {
         if (!loaded && (languageCode == QStringLiteral("nb") || languageCode == QStringLiteral("nn"))) {
             loaded = tryLoadTranslation(QStringLiteral("no"), QStringLiteral("language"));
         }
-        if (!loaded && locale != QLocale::system().name()) {
+        if (!loaded && !followSystem) {
             loadAppTranslation(QStringLiteral("auto"));
             return;
         }
@@ -3287,6 +3334,9 @@ void homeform::setTileNames() {
     autoVirtualShiftingSprint->setLargeButtonLabel(tr("Sprint"));
     //: Button tile on the home page: turns the ERG mode (the trainer holds the target power) on and off
     ergMode->setLargeButtonLabel(tr("ERG MODE"));
+    //: Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold
+    //: anywhere to remove it
+    blackScreen->setLargeButtonLabel(tr("BLACK SCREEN"));
     powerAvg->setName(tr("Power Avg"));
     hrv->setName(tr("HRV (ms)"));
     pidHR->setName(tr("PID Heart"));
@@ -3333,6 +3383,53 @@ void homeform::setTileNames() {
         QZSettings::default_tile_preset_speed_5_label,
         settings.value(QZSettings::tile_preset_speed_5_value, QZSettings::default_tile_preset_speed_5_value).toDouble(),
         miles));
+    preset_speed_6->setLargeButtonLabel(speedPresetTileLabel(
+        settings.value(QZSettings::tile_preset_speed_6_label, QZSettings::default_tile_preset_speed_6_label).toString(),
+        QZSettings::default_tile_preset_speed_6_label,
+        settings.value(QZSettings::tile_preset_speed_6_value, QZSettings::default_tile_preset_speed_6_value).toDouble(),
+        miles));
+    preset_speed_7->setLargeButtonLabel(speedPresetTileLabel(
+        settings.value(QZSettings::tile_preset_speed_7_label, QZSettings::default_tile_preset_speed_7_label).toString(),
+        QZSettings::default_tile_preset_speed_7_label,
+        settings.value(QZSettings::tile_preset_speed_7_value, QZSettings::default_tile_preset_speed_7_value).toDouble(),
+        miles));
+    preset_speed_8->setLargeButtonLabel(speedPresetTileLabel(
+        settings.value(QZSettings::tile_preset_speed_8_label, QZSettings::default_tile_preset_speed_8_label).toString(),
+        QZSettings::default_tile_preset_speed_8_label,
+        settings.value(QZSettings::tile_preset_speed_8_value, QZSettings::default_tile_preset_speed_8_value).toDouble(),
+        miles));
+    preset_speed_9->setLargeButtonLabel(speedPresetTileLabel(
+        settings.value(QZSettings::tile_preset_speed_9_label, QZSettings::default_tile_preset_speed_9_label).toString(),
+        QZSettings::default_tile_preset_speed_9_label,
+        settings.value(QZSettings::tile_preset_speed_9_value, QZSettings::default_tile_preset_speed_9_value).toDouble(),
+        miles));
+    preset_speed_10->setLargeButtonLabel(speedPresetTileLabel(
+        settings.value(QZSettings::tile_preset_speed_10_label, QZSettings::default_tile_preset_speed_10_label).toString(),
+        QZSettings::default_tile_preset_speed_10_label,
+        settings.value(QZSettings::tile_preset_speed_10_value, QZSettings::default_tile_preset_speed_10_value).toDouble(),
+        miles));
+
+    // The resistance preset buttons: the default label follows the language and the resistance of the tile
+    preset_resistance_1->setLargeButtonLabel(resistancePresetTileLabel(
+        settings.value(QZSettings::tile_preset_resistance_1_label, QZSettings::default_tile_preset_resistance_1_label).toString(),
+        QZSettings::default_tile_preset_resistance_1_label,
+        settings.value(QZSettings::tile_preset_resistance_1_value, QZSettings::default_tile_preset_resistance_1_value).toDouble()));
+    preset_resistance_2->setLargeButtonLabel(resistancePresetTileLabel(
+        settings.value(QZSettings::tile_preset_resistance_2_label, QZSettings::default_tile_preset_resistance_2_label).toString(),
+        QZSettings::default_tile_preset_resistance_2_label,
+        settings.value(QZSettings::tile_preset_resistance_2_value, QZSettings::default_tile_preset_resistance_2_value).toDouble()));
+    preset_resistance_3->setLargeButtonLabel(resistancePresetTileLabel(
+        settings.value(QZSettings::tile_preset_resistance_3_label, QZSettings::default_tile_preset_resistance_3_label).toString(),
+        QZSettings::default_tile_preset_resistance_3_label,
+        settings.value(QZSettings::tile_preset_resistance_3_value, QZSettings::default_tile_preset_resistance_3_value).toDouble()));
+    preset_resistance_4->setLargeButtonLabel(resistancePresetTileLabel(
+        settings.value(QZSettings::tile_preset_resistance_4_label, QZSettings::default_tile_preset_resistance_4_label).toString(),
+        QZSettings::default_tile_preset_resistance_4_label,
+        settings.value(QZSettings::tile_preset_resistance_4_value, QZSettings::default_tile_preset_resistance_4_value).toDouble()));
+    preset_resistance_5->setLargeButtonLabel(resistancePresetTileLabel(
+        settings.value(QZSettings::tile_preset_resistance_5_label, QZSettings::default_tile_preset_resistance_5_label).toString(),
+        QZSettings::default_tile_preset_resistance_5_label,
+        settings.value(QZSettings::tile_preset_resistance_5_value, QZSettings::default_tile_preset_resistance_5_value).toDouble()));
 
     // The power zone preset buttons: the default label follows the language
     //: Button of a preset tile: sets the power target to power zone %1 (the default label of the tile)
@@ -3352,6 +3449,15 @@ void homeform::setTileNames() {
         powerZonePresets[i].first->setLargeButtonLabel(
             zonePresetTileLabel(settings.value(key, defaultLabel).toString(), defaultLabel, powerZone.arg(i + 1)));
     }
+}
+
+QString homeform::resistancePresetTileLabel(const QString &label, const QString &defaultLabel, double resistance) {
+    if (label != defaultLabel) {
+        return label;
+    }
+    // the resistance the button sets: the tile passes the value to changeResistance(resistance_t), a whole number
+    //: Button of a preset tile: sets the resistance to %1 (the default label of the tile; "Res." is short for resistance)
+    return tr("Res. %1").arg(static_cast<resistance_t>(resistance));
 }
 
 // The heart rate zone tiles show the time in zone N and above ("N+"), or in zone N only
@@ -3613,6 +3719,11 @@ bool homeform::fillTiles(QList<QObject *> &list, bool all) {
                 hrv->setGridId(i);
                 addTile(list, hrv, QZSettings::tile_hrv_enabled, QZSettings::tile_hrv_order);
             }
+            if ((all || settings.value(QZSettings::tile_black_screen_enabled, QZSettings::default_tile_black_screen_enabled).toBool()) &&
+                settings.value(QZSettings::tile_black_screen_order, QZSettings::default_tile_black_screen_order).toInt() == i) {
+                blackScreen->setGridId(i);
+                addTile(list, blackScreen, QZSettings::tile_black_screen_enabled, QZSettings::tile_black_screen_order);
+            }
 
             if ((all || settings.value(QZSettings::tile_fan_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_fan_order, 0).toInt() == i) {
@@ -3741,6 +3852,41 @@ bool homeform::fillTiles(QList<QObject *> &list, bool all) {
                         .toInt() == i) {
                 preset_speed_5->setGridId(i);
                 addTile(list, preset_speed_5, QZSettings::tile_preset_speed_5_enabled, QZSettings::tile_preset_speed_5_order);
+            }
+            if ((all || settings.value(QZSettings::tile_preset_speed_6_enabled, QZSettings::default_tile_preset_speed_6_enabled)
+                    .toBool()) &&
+                settings.value(QZSettings::tile_preset_speed_6_order, QZSettings::default_tile_preset_speed_6_order)
+                        .toInt() == i) {
+                preset_speed_6->setGridId(i);
+                addTile(list, preset_speed_6, QZSettings::tile_preset_speed_6_enabled, QZSettings::tile_preset_speed_6_order);
+            }
+            if ((all || settings.value(QZSettings::tile_preset_speed_7_enabled, QZSettings::default_tile_preset_speed_7_enabled)
+                    .toBool()) &&
+                settings.value(QZSettings::tile_preset_speed_7_order, QZSettings::default_tile_preset_speed_7_order)
+                        .toInt() == i) {
+                preset_speed_7->setGridId(i);
+                addTile(list, preset_speed_7, QZSettings::tile_preset_speed_7_enabled, QZSettings::tile_preset_speed_7_order);
+            }
+            if ((all || settings.value(QZSettings::tile_preset_speed_8_enabled, QZSettings::default_tile_preset_speed_8_enabled)
+                    .toBool()) &&
+                settings.value(QZSettings::tile_preset_speed_8_order, QZSettings::default_tile_preset_speed_8_order)
+                        .toInt() == i) {
+                preset_speed_8->setGridId(i);
+                addTile(list, preset_speed_8, QZSettings::tile_preset_speed_8_enabled, QZSettings::tile_preset_speed_8_order);
+            }
+            if ((all || settings.value(QZSettings::tile_preset_speed_9_enabled, QZSettings::default_tile_preset_speed_9_enabled)
+                    .toBool()) &&
+                settings.value(QZSettings::tile_preset_speed_9_order, QZSettings::default_tile_preset_speed_9_order)
+                        .toInt() == i) {
+                preset_speed_9->setGridId(i);
+                addTile(list, preset_speed_9, QZSettings::tile_preset_speed_9_enabled, QZSettings::tile_preset_speed_9_order);
+            }
+            if ((all || settings.value(QZSettings::tile_preset_speed_10_enabled, QZSettings::default_tile_preset_speed_10_enabled)
+                    .toBool()) &&
+                settings.value(QZSettings::tile_preset_speed_10_order, QZSettings::default_tile_preset_speed_10_order)
+                        .toInt() == i) {
+                preset_speed_10->setGridId(i);
+                addTile(list, preset_speed_10, QZSettings::tile_preset_speed_10_enabled, QZSettings::tile_preset_speed_10_order);
             }
             if ((all || settings
                     .value(QZSettings::tile_preset_inclination_1_enabled,
@@ -4008,6 +4154,11 @@ bool homeform::fillTiles(QList<QObject *> &list, bool all) {
                 hrv->setGridId(i);
                 addTile(list, hrv, QZSettings::tile_hrv_enabled, QZSettings::tile_hrv_order);
             }
+            if ((all || settings.value(QZSettings::tile_black_screen_enabled, QZSettings::default_tile_black_screen_enabled).toBool()) &&
+                settings.value(QZSettings::tile_black_screen_order, QZSettings::default_tile_black_screen_order).toInt() == i) {
+                blackScreen->setGridId(i);
+                addTile(list, blackScreen, QZSettings::tile_black_screen_enabled, QZSettings::tile_black_screen_order);
+            }
 
             if ((all || settings.value(QZSettings::tile_fan_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_fan_order, 0).toInt() == i) {
@@ -4136,6 +4287,41 @@ bool homeform::fillTiles(QList<QObject *> &list, bool all) {
                         .toInt() == i) {
                 preset_speed_5->setGridId(i);
                 addTile(list, preset_speed_5, QZSettings::tile_preset_speed_5_enabled, QZSettings::tile_preset_speed_5_order);
+            }
+            if ((all || settings.value(QZSettings::tile_preset_speed_6_enabled, QZSettings::default_tile_preset_speed_6_enabled)
+                    .toBool()) &&
+                settings.value(QZSettings::tile_preset_speed_6_order, QZSettings::default_tile_preset_speed_6_order)
+                        .toInt() == i) {
+                preset_speed_6->setGridId(i);
+                addTile(list, preset_speed_6, QZSettings::tile_preset_speed_6_enabled, QZSettings::tile_preset_speed_6_order);
+            }
+            if ((all || settings.value(QZSettings::tile_preset_speed_7_enabled, QZSettings::default_tile_preset_speed_7_enabled)
+                    .toBool()) &&
+                settings.value(QZSettings::tile_preset_speed_7_order, QZSettings::default_tile_preset_speed_7_order)
+                        .toInt() == i) {
+                preset_speed_7->setGridId(i);
+                addTile(list, preset_speed_7, QZSettings::tile_preset_speed_7_enabled, QZSettings::tile_preset_speed_7_order);
+            }
+            if ((all || settings.value(QZSettings::tile_preset_speed_8_enabled, QZSettings::default_tile_preset_speed_8_enabled)
+                    .toBool()) &&
+                settings.value(QZSettings::tile_preset_speed_8_order, QZSettings::default_tile_preset_speed_8_order)
+                        .toInt() == i) {
+                preset_speed_8->setGridId(i);
+                addTile(list, preset_speed_8, QZSettings::tile_preset_speed_8_enabled, QZSettings::tile_preset_speed_8_order);
+            }
+            if ((all || settings.value(QZSettings::tile_preset_speed_9_enabled, QZSettings::default_tile_preset_speed_9_enabled)
+                    .toBool()) &&
+                settings.value(QZSettings::tile_preset_speed_9_order, QZSettings::default_tile_preset_speed_9_order)
+                        .toInt() == i) {
+                preset_speed_9->setGridId(i);
+                addTile(list, preset_speed_9, QZSettings::tile_preset_speed_9_enabled, QZSettings::tile_preset_speed_9_order);
+            }
+            if ((all || settings.value(QZSettings::tile_preset_speed_10_enabled, QZSettings::default_tile_preset_speed_10_enabled)
+                    .toBool()) &&
+                settings.value(QZSettings::tile_preset_speed_10_order, QZSettings::default_tile_preset_speed_10_order)
+                        .toInt() == i) {
+                preset_speed_10->setGridId(i);
+                addTile(list, preset_speed_10, QZSettings::tile_preset_speed_10_enabled, QZSettings::tile_preset_speed_10_order);
             }
             if ((all || settings
                     .value(QZSettings::tile_preset_inclination_1_enabled,
@@ -4402,6 +4588,11 @@ bool homeform::fillTiles(QList<QObject *> &list, bool all) {
                 settings.value(QZSettings::tile_hrv_order, QZSettings::default_tile_hrv_order).toInt() == i) {
                 hrv->setGridId(i);
                 addTile(list, hrv, QZSettings::tile_hrv_enabled, QZSettings::tile_hrv_order);
+            }
+            if ((all || settings.value(QZSettings::tile_black_screen_enabled, QZSettings::default_tile_black_screen_enabled).toBool()) &&
+                settings.value(QZSettings::tile_black_screen_order, QZSettings::default_tile_black_screen_order).toInt() == i) {
+                blackScreen->setGridId(i);
+                addTile(list, blackScreen, QZSettings::tile_black_screen_enabled, QZSettings::tile_black_screen_order);
             }
 
             if ((all || settings.value(QZSettings::tile_fan_enabled, true).toBool()) &&
@@ -4883,6 +5074,11 @@ bool homeform::fillTiles(QList<QObject *> &list, bool all) {
                 hrv->setGridId(i);
                 addTile(list, hrv, QZSettings::tile_hrv_enabled, QZSettings::tile_hrv_order);
             }
+            if ((all || settings.value(QZSettings::tile_black_screen_enabled, QZSettings::default_tile_black_screen_enabled).toBool()) &&
+                settings.value(QZSettings::tile_black_screen_order, QZSettings::default_tile_black_screen_order).toInt() == i) {
+                blackScreen->setGridId(i);
+                addTile(list, blackScreen, QZSettings::tile_black_screen_enabled, QZSettings::tile_black_screen_order);
+            }
 
             if ((all || settings.value(QZSettings::tile_fan_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_fan_order, 0).toInt() == i) {
@@ -5256,6 +5452,11 @@ bool homeform::fillTiles(QList<QObject *> &list, bool all) {
                 hrv->setGridId(i);
                 addTile(list, hrv, QZSettings::tile_hrv_enabled, QZSettings::tile_hrv_order);
             }
+            if ((all || settings.value(QZSettings::tile_black_screen_enabled, QZSettings::default_tile_black_screen_enabled).toBool()) &&
+                settings.value(QZSettings::tile_black_screen_order, QZSettings::default_tile_black_screen_order).toInt() == i) {
+                blackScreen->setGridId(i);
+                addTile(list, blackScreen, QZSettings::tile_black_screen_enabled, QZSettings::tile_black_screen_order);
+            }
 
             if ((all || settings.value(QZSettings::tile_fan_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_fan_order, 0).toInt() == i) {
@@ -5625,6 +5826,11 @@ bool homeform::fillTiles(QList<QObject *> &list, bool all) {
                 hrv->setGridId(i);
                 addTile(list, hrv, QZSettings::tile_hrv_enabled, QZSettings::tile_hrv_order);
             }
+            if ((all || settings.value(QZSettings::tile_black_screen_enabled, QZSettings::default_tile_black_screen_enabled).toBool()) &&
+                settings.value(QZSettings::tile_black_screen_order, QZSettings::default_tile_black_screen_order).toInt() == i) {
+                blackScreen->setGridId(i);
+                addTile(list, blackScreen, QZSettings::tile_black_screen_enabled, QZSettings::tile_black_screen_order);
+            }
 
             if ((all || settings.value(QZSettings::tile_fan_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_fan_order, 0).toInt() == i) {
@@ -5975,7 +6181,7 @@ void homeform::deviceConnected(QBluetoothDeviceInfo b) {
     if (bluetoothManager->device() == nullptr)
         return;
 
-    // an iConsole console connected as a treadmill that says it is a bike or an elliptical. Before the guard
+    // a console connected as a treadmill that is a bike or an elliptical (iConsole, Matrix). Before the guard
     // below: the driver is created again in the same session (Bluetooth off and on), and a bar about the previous
     // device doesn't stay
     if (!m_consoleTypeHint.isEmpty()) {
@@ -5984,6 +6190,10 @@ void homeform::deviceConnected(QBluetoothDeviceInfo b) {
     }
     if (trxappgateusbtreadmill *trx = qobject_cast<trxappgateusbtreadmill *>(bluetoothManager->device()))
         connect(trx, &trxappgateusbtreadmill::consoleTypeHintFound, this, &homeform::consoleTypeHintFound,
+                Qt::UniqueConnection);
+    // a Matrix CTM... bike connected as a treadmill (horizontreadmill::sendsOnlyBikeData)
+    if (horizontreadmill *horizon = qobject_cast<horizontreadmill *>(bluetoothManager->device()))
+        connect(horizon, &horizontreadmill::consoleTypeHintFound, this, &homeform::consoleTypeHintFound,
                 Qt::UniqueConnection);
 
     // if the device reconnects in the same session, the tiles shouldn't be created again
@@ -6028,17 +6238,8 @@ void homeform::deviceConnected(QBluetoothDeviceInfo b) {
         floatingOpen();
     }
 
-    if (!settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name)
-             .toString()
-             .compare(QZSettings::default_heart_rate_belt_name) &&
-        !settings.value(QZSettings::ant_heart, QZSettings::default_ant_heart).toBool()) {
-        QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/WearableController", "start",
-                                                  "(Landroid/content/Context;)V", QtAndroid::androidContext().object());
-        const bool firstWearHeartSetup = !wearHeartUsed;
-        wearHeartUsed = true;
-        if (firstWearHeartSetup && watchAutoSleep())
-            setWatchAwake(false); // the watch sleeps until a workout starts
-    }
+    startWearHeart(
+        settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name).toString());
 #endif
 
     if (settings.value(QZSettings::gears_restore_value, QZSettings::default_gears_restore_value).toBool() ||
@@ -6083,6 +6284,11 @@ void homeform::deviceFound(const QString &name) {
 void homeform::LargeButton(const QString &name) {
     QSettings settings;
     qDebug() << QStringLiteral("LargeButton") << name;
+    // the black layer does not need a device
+    if (name == QStringLiteral("black_screen")) {
+        emit blackScreenRequested();
+        return;
+    }
     if (!bluetoothManager || !bluetoothManager->device())
         return;
 
@@ -6192,30 +6398,55 @@ void homeform::LargeButton(const QString &name) {
                                         .toDouble());
         }
     } else if (bluetoothManager->device()->deviceType() == TREADMILL) {
-        if (name.contains(QStringLiteral("preset_speed_1"))) {
+        if (name == QStringLiteral("preset_speed_1")) {
             ((treadmill *)bluetoothManager->device())
                 ->changeSpeed(
                     settings.value(QZSettings::tile_preset_speed_1_value, QZSettings::default_tile_preset_speed_1_value)
                         .toDouble());
-        } else if (name.contains(QStringLiteral("preset_speed_2"))) {
+        } else if (name == QStringLiteral("preset_speed_2")) {
             ((treadmill *)bluetoothManager->device())
                 ->changeSpeed(
                     settings.value(QZSettings::tile_preset_speed_2_value, QZSettings::default_tile_preset_speed_2_value)
                         .toDouble());
-        } else if (name.contains(QStringLiteral("preset_speed_3"))) {
+        } else if (name == QStringLiteral("preset_speed_3")) {
             ((treadmill *)bluetoothManager->device())
                 ->changeSpeed(
                     settings.value(QZSettings::tile_preset_speed_3_value, QZSettings::default_tile_preset_speed_3_value)
                         .toDouble());
-        } else if (name.contains(QStringLiteral("preset_speed_4"))) {
+        } else if (name == QStringLiteral("preset_speed_4")) {
             ((treadmill *)bluetoothManager->device())
                 ->changeSpeed(
                     settings.value(QZSettings::tile_preset_speed_4_value, QZSettings::default_tile_preset_speed_4_value)
                         .toDouble());
-        } else if (name.contains(QStringLiteral("preset_speed_5"))) {
+        } else if (name == QStringLiteral("preset_speed_5")) {
             ((treadmill *)bluetoothManager->device())
                 ->changeSpeed(
                     settings.value(QZSettings::tile_preset_speed_5_value, QZSettings::default_tile_preset_speed_5_value)
+                        .toDouble());
+        } else if (name == QStringLiteral("preset_speed_6")) {
+            ((treadmill *)bluetoothManager->device())
+                ->changeSpeed(
+                    settings.value(QZSettings::tile_preset_speed_6_value, QZSettings::default_tile_preset_speed_6_value)
+                        .toDouble());
+        } else if (name == QStringLiteral("preset_speed_7")) {
+            ((treadmill *)bluetoothManager->device())
+                ->changeSpeed(
+                    settings.value(QZSettings::tile_preset_speed_7_value, QZSettings::default_tile_preset_speed_7_value)
+                        .toDouble());
+        } else if (name == QStringLiteral("preset_speed_8")) {
+            ((treadmill *)bluetoothManager->device())
+                ->changeSpeed(
+                    settings.value(QZSettings::tile_preset_speed_8_value, QZSettings::default_tile_preset_speed_8_value)
+                        .toDouble());
+        } else if (name == QStringLiteral("preset_speed_9")) {
+            ((treadmill *)bluetoothManager->device())
+                ->changeSpeed(
+                    settings.value(QZSettings::tile_preset_speed_9_value, QZSettings::default_tile_preset_speed_9_value)
+                        .toDouble());
+        } else if (name == QStringLiteral("preset_speed_10")) {
+            ((treadmill *)bluetoothManager->device())
+                ->changeSpeed(
+                    settings.value(QZSettings::tile_preset_speed_10_value, QZSettings::default_tile_preset_speed_10_value)
                         .toDouble());
         } else if (name.contains(QStringLiteral("preset_inclination_1"))) {
             ((treadmill *)bluetoothManager->device())
@@ -6513,6 +6744,16 @@ bool homeform::handleKeyboardShortcut(const QString &sequence) {
         LargeButton(QStringLiteral("preset_speed_4"));
     } else if (matches(QZSettings::shortcut_preset_speed_5, QZSettings::default_shortcut_preset_speed_5)) {
         LargeButton(QStringLiteral("preset_speed_5"));
+    } else if (matches(QZSettings::shortcut_preset_speed_6, QZSettings::default_shortcut_preset_speed_6)) {
+        LargeButton(QStringLiteral("preset_speed_6"));
+    } else if (matches(QZSettings::shortcut_preset_speed_7, QZSettings::default_shortcut_preset_speed_7)) {
+        LargeButton(QStringLiteral("preset_speed_7"));
+    } else if (matches(QZSettings::shortcut_preset_speed_8, QZSettings::default_shortcut_preset_speed_8)) {
+        LargeButton(QStringLiteral("preset_speed_8"));
+    } else if (matches(QZSettings::shortcut_preset_speed_9, QZSettings::default_shortcut_preset_speed_9)) {
+        LargeButton(QStringLiteral("preset_speed_9"));
+    } else if (matches(QZSettings::shortcut_preset_speed_10, QZSettings::default_shortcut_preset_speed_10)) {
+        LargeButton(QStringLiteral("preset_speed_10"));
     } else if (matches(QZSettings::shortcut_preset_inclination_1,
                        QZSettings::default_shortcut_preset_inclination_1)) {
         LargeButton(QStringLiteral("preset_inclination_1"));
@@ -7219,6 +7460,15 @@ void homeform::releaseTargetPower() {
     }
 }
 
+void homeform::syncTreadmillStateFromDevice(bool running) {
+    if (stopped || running == !paused) {
+        return;
+    }
+
+    qDebug() << QStringLiteral("Synchronizing treadmill state from telemetry - running") << running;
+    Start_inner(false);
+}
+
 void homeform::Start_inner(bool send_event_to_device) {
     QSettings settings;
     qDebug() << QStringLiteral("Start pressed - paused") << paused << QStringLiteral("stopped") << stopped;
@@ -7386,6 +7636,9 @@ void homeform::StopFromTrainProgram(bool paused) {
 
 void homeform::Stop() {
     QSettings settings;
+
+    // a stop from the app, the console or a remote removes the black layer
+    emit blackScreenDismissRequested();
 
     m_startRequested = false;
     // like Start/Pause, Stop gives the load back to the external app or the bike
@@ -7637,6 +7890,25 @@ void homeform::handleRestoreDefaultWheelDiameter() {
             kickrBike->restoreDefaultWheelDiameter();
         }
     }
+}
+
+// Heart rate from the QZ app for Wear OS: used when no heart rate sensor is chosen (Disabled) and not ANT+. Called
+// when the machine connects and when Disabled is chosen in the settings, so that no restart is needed.
+// beltName: the sensor chosen, given by the caller (the QML Settings stores a new choice only a moment later).
+void homeform::startWearHeart(const QString &beltName) {
+#ifdef Q_OS_ANDROID
+    QSettings settings;
+    if (wearHeartUsed || beltName.compare(QZSettings::default_heart_rate_belt_name) ||
+        settings.value(QZSettings::ant_heart, QZSettings::default_ant_heart).toBool())
+        return;
+    QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/WearableController", "start",
+                                              "(Landroid/content/Context;)V", QtAndroid::androidContext().object());
+    wearHeartUsed = true;
+    if (watchAutoSleep())
+        setWatchAwake(false); // the watch sleeps until a workout starts
+#else
+    Q_UNUSED(beltName);
+#endif
 }
 
 // QZ for Wear OS sends heart rate only during a workout: awake from Start (or the equipment
@@ -8096,7 +8368,9 @@ void homeform::update() {
             QObject::tr("AVG: ") + QString::number(bluetoothManager->device()->currentMETS().average(), 'f', 1) +
             QObject::tr(" MAX: ") + QString::number(bluetoothManager->device()->currentMETS().max(), 'f', 1));
         lapElapsed->setValue(bluetoothManager->device()->lapElapsedTime().toString(QStringLiteral("h:mm:ss")));
-        lapElapsed->setSecondLine(QString::number(bluetoothManager->device()->lapOdometer() * unit_conversion, 'f', 2));
+        // the same unit strings as the tile names in homeform::setTileNames()
+        lapElapsed->setSecondLine(QString::number(bluetoothManager->device()->lapOdometer() * unit_conversion, 'f', 2) +
+                                  QLatin1Char(' ') + (miles ? tr("mi") : tr("km")));
         avgWatt->setValue(QString::number(bluetoothManager->device()->wattsMetric().average(), 'f', 0));
         avgWattLap->setValue(QString::number(bluetoothManager->device()->wattsMetric().lapAverage(), 'f', 0));
         wattKg->setValue(QString::number(bluetoothManager->device()->wattKg().value(), 'f', 1));
@@ -8588,19 +8862,16 @@ void homeform::update() {
                                                                                     : QStringLiteral(""))
                         .arg(trainProgram->resistanceOffsetForTrainingProgram()));
             } else {
+                // the difficulty gain that the + and - buttons of the tile change (bike::changeResistance)
                 this->target_resistance->setSecondLine(
-                    QString::number(bluetoothManager->device()->difficult() * 100.0, 'f', 0) + QStringLiteral("% @0%=") +
-                    QString::number(
-                        bluetoothManager->device()->difficult() *
-                            settings.value(QZSettings::bike_resistance_gain_f, QZSettings::default_bike_resistance_gain_f)
-                                .toDouble() +
-                            settings.value(QZSettings::bike_resistance_offset, QZSettings::default_bike_resistance_offset)
-                                .toDouble(),
-                        'f', 0));
+                    QString::number(qRound(bluetoothManager->device()->difficult() * 100.0)) + QLatin1Char('%'));
             }
 
+            // degrees from every steering source (Elite Sterzo, Elite Rizer, Trixter); the degree sign as
+            // QChar, so the source stays ASCII
             this->steeringAngle->setValue(
-                QString::number(((bike *)bluetoothManager->device())->currentSteeringAngle().value(), 'f', 1));
+                QString::number(((bike *)bluetoothManager->device())->currentSteeringAngle().value(), 'f', 1) +
+                QChar(0x00B0));
 
             if (updateTargetPowerOverride((bike *)bluetoothManager->device())) {
                 qDebug() << QStringLiteral("using target power tile for ERG workout manually");
@@ -8757,15 +9028,9 @@ void homeform::update() {
                 QString::number(((rower *)bluetoothManager->device())->pelotonResistance().average(), 'f', 0) +
                 QObject::tr(" MAX: ") +
                 QString::number(((rower *)bluetoothManager->device())->pelotonResistance().max(), 'f', 0));
+            // the difficulty gain that the + and - buttons of the tile change (rower::changeResistance)
             this->target_resistance->setSecondLine(
-                QString::number(bluetoothManager->device()->difficult() * 100.0, 'f', 0) + QStringLiteral("% @0%=") +
-                QString::number(
-                    bluetoothManager->device()->difficult() *
-                        settings.value(QZSettings::bike_resistance_gain_f, QZSettings::default_bike_resistance_gain_f)
-                            .toDouble() *
-                        settings.value(QZSettings::bike_resistance_offset, QZSettings::default_bike_resistance_offset)
-                            .toDouble(),
-                    'f', 0));
+                QString::number(qRound(bluetoothManager->device()->difficult() * 100.0)) + QLatin1Char('%'));
             this->strokesLength->setSecondLine(
                 QObject::tr("AVG: ") +
                 QString::number(((rower *)bluetoothManager->device())->currentStrokesLength().average(), 'f', 1) +
@@ -8863,15 +9128,10 @@ void homeform::update() {
                 QString::number(((elliptical *)bluetoothManager->device())->pelotonResistance().average(), 'f', 0) +
                 QObject::tr(" MAX: ") +
                 QString::number(((elliptical *)bluetoothManager->device())->pelotonResistance().max(), 'f', 0));
+            // the difficulty set by the + and - buttons of the tile; elliptical::changeResistance does not apply it,
+            // only drivers that read difficult() do
             this->target_resistance->setSecondLine(
-                QString::number(bluetoothManager->device()->difficult() * 100.0, 'f', 0) + QStringLiteral("% @0%=") +
-                QString::number(
-                    bluetoothManager->device()->difficult() *
-                        settings.value(QZSettings::bike_resistance_gain_f, QZSettings::default_bike_resistance_gain_f)
-                            .toDouble() *
-                        settings.value(QZSettings::bike_resistance_offset, QZSettings::default_bike_resistance_offset)
-                            .toDouble(),
-                    'f', 0));
+                QString::number(qRound(bluetoothManager->device()->difficult() * 100.0)) + QLatin1Char('%'));
             inclination = ((elliptical *)bluetoothManager->device())->currentInclination().value();
             this->inclination->setValue(QString::number(inclination, 'f', 1));
             this->inclination->setSecondLine(
@@ -8900,7 +9160,7 @@ void homeform::update() {
                 QString::number(bluetoothManager->device()->negativeElevationGain().rate1s() * 60.0 *
                                     meter_feet_conversion,
                                 'f', (miles ? 0 : 1)) +
-                " /min");
+                tr(" /min"));
         } else {
             this->negative_inclination->setSecondLine("");
         }
@@ -8916,7 +9176,7 @@ void homeform::update() {
                 QString::number(bluetoothManager->device()->elevationGain().rate1s() * 60.0 *
                                     meter_feet_conversion,
                                 'f', (miles ? 0 : 1)) +
-                " /min");
+                tr(" /min"));
         } else {
             elevation->setSecondLine("");
         }
@@ -9264,7 +9524,9 @@ void homeform::update() {
                 100;
         }
         pidHR->setValue(QString::number(treadmill_pid_heart_zone));
-        pidHR->setSecondLine(QString::number(hrCurrentZoneRangeMin) + "-" + QString::number(hrCurrentZoneRangeMax));
+        // whole beats: the zone limits are a percentage of the max heart rate, often x.5
+        pidHR->setSecondLine(tr("%1 bpm").arg(QString::number(qRound(hrCurrentZoneRangeMin)) + QLatin1Char('-') +
+                                              QString::number(qRound(hrCurrentZoneRangeMax))));
         switch (treadmill_pid_heart_zone) {
         case 5:
             pidHR->setValueFontColor(QStringLiteral("red"));
@@ -13803,11 +14065,12 @@ void homeform::clearFiles() {
 }
 
 int homeform::preview_workout_points() {
+    int total = 0;
     if (previewTrainProgram) {
-        QTime d = previewTrainProgram->duration();
-        return (d.hour() * 3600) + (d.minute() * 60) + d.second();
+        for (const trainrow &row : qAsConst(previewTrainProgram->loadedRows))
+            total += trainprogram::previewRowDurationSeconds(row);
     }
-    return 0;
+    return total;
 }
 
 #if defined(Q_OS_WIN) || (defined(Q_OS_MAC) && !defined(Q_OS_IOS)) || (defined(Q_OS_ANDROID) && defined(LICENSE))

@@ -3,6 +3,7 @@
 
 #include <QByteArray>
 #include <QString>
+#include <QList>
 #include <QtGlobal>
 
 namespace BkoolCadence {
@@ -18,6 +19,12 @@ constexpr double kCustomCadenceScale = 36.0;
 inline bool prefersCustomCadence(const QString &name) {
     return name.startsWith(QStringLiteral("BKOOLFITNESSBIKE"), Qt::CaseInsensitive) ||
            name.startsWith(QStringLiteral("BKOOLSMARTPRO"), Qt::CaseInsensitive);
+}
+
+// Smart Pro 2 only: the final byte of f03ee006 tracks plausible pedal RPM
+// in the 2026-12-15 direct ROUVY capture (#6284). Other models retain /36.
+inline bool isSmartPro2(const QString &name) {
+    return name.compare(QStringLiteral("BkoolSmartPro2"), Qt::CaseInsensitive) == 0;
 }
 
 inline quint16 readLe16(const QByteArray &data, int index) {
@@ -43,6 +50,68 @@ inline double parseCustomCadence(const QByteArray &data, bool preferCustomCadenc
     // old <255 rpm acceptance for other devices.
     const bool withinRange = preferCustomCadence ? cadence <= kMaxCadenceRpm : cadence < 255.0;
     return cadence > 0.0 && withinRange ? cadence : -1.0;
+}
+
+inline double parseModelCustomCadence(const QByteArray &data, bool preferCustomCadence, bool smartPro2) {
+    if (!smartPro2)
+        return parseCustomCadence(data, preferCustomCadence);
+    if (data.size() != 5)
+        return -1.0;
+    const auto rpm = static_cast<quint8>(data.at(4));
+    return rpm <= kMaxCadenceRpm ? static_cast<double>(rpm) : -1.0;
+}
+
+inline quint16 reportedPower(quint16 power, double cadence, bool smartPro2) {
+    return smartPro2 || cadence != 0 ? power : 0;
+}
+
+// FE-C-style payloads observed on the proprietary BLE control characteristic.
+// Pro 2 uses 0x50 for rolling resistance; preserve the historical 0xa0 elsewhere.
+inline QByteArray gradeCommand(double inclination, bool smartPro2) {
+    QByteArray packet = QByteArray::fromHex("3325ffffff204ea0");
+    const auto encoded = static_cast<quint16>(qBound(0.0, (inclination + 200.0) * 100.0, 40000.0));
+    packet[5] = static_cast<char>(encoded & 0xff);
+    packet[6] = static_cast<char>(encoded >> 8);
+    if (smartPro2)
+        packet[7] = static_cast<char>(0x50);
+    return packet;
+}
+
+inline QByteArray smartPro2UserConfiguration(double weightKg, double bikeWeightKg) {
+    // FE-C page 0x37: user weight in 0.01 kg, bike weight in 0.05 kg,
+    // wheel diameter 0.667 m and unspecified gear ratio as in the trace.
+    QByteArray packet = QByteArray::fromHex("372523ff67094200");
+    const auto user = static_cast<quint16>(qBound(0.0, weightKg * 100.0 + 0.5, 65534.0));
+    const auto bike = static_cast<quint16>(qBound(0.0, bikeWeightKg * 20.0 + 0.5, 4094.0));
+    packet[1] = static_cast<char>(user & 0xff);
+    packet[2] = static_cast<char>(user >> 8);
+    packet[4] = static_cast<char>(((bike & 0xf) << 4) | 7);
+    packet[5] = static_cast<char>(bike >> 4);
+    return packet;
+}
+
+// Keep initialization bytes in a pure helper so regression tests exercise
+// the same command sequence actually passed to the BLE write queue.
+inline QList<QByteArray> initializationPackets(bool smartPro2, bool fitnessBike,
+                                                double weightKg, double bikeWeightKg) {
+    if (smartPro2) {
+        return {QByteArray::fromHex("3025ffffffff0000"),
+                smartPro2UserConfiguration(weightKg, bikeWeightKg),
+                gradeCommand(0.0, true),
+                QByteArray::fromHex("3225ffffff297f64")};
+    }
+    QList<QByteArray> packets = {QByteArray::fromHex("3025ffffffffff00"),
+                                 QByteArray::fromHex("3225ffffff1e7f00"),
+                                 QByteArray::fromHex("3325ffffff204e00"),
+                                 QByteArray::fromHex("374c1dff800c4621")};
+    if (fitnessBike) {
+        packets.append(QByteArray::fromHex("37c819ffe00a4621"));
+        packets.append(QByteArray::fromHex("37c819ffe00a4621"));
+        packets.append(QByteArray::fromHex("3225ffffff257f00"));
+    } else {
+        packets.append(QByteArray::fromHex("37ee16ff800c4621"));
+    }
+    return packets;
 }
 
 struct Counter {

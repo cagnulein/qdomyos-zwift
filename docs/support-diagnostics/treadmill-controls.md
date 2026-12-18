@@ -173,6 +173,8 @@
 - Report whether QZ Start works and whether the **physical** Stop/safety key works. Do not rely on QZ to stop the treadmill.
 - Identify which actions fail separately: QZ Stop, QZ Pause, Resume after Pause, and automatic completion of a short structured workout. For each, distinguish QZ's timer/session state, the treadmill's own display, audible feedback and actual belt motion.
 
+- For automatic program completion specifically, record the value of the **stop the treadmill at the end of the program** option in Training Program Options separately from the final row's speed target. See the [training-program FAQ](../faq/training-programs.md#why-does-my-treadmill-not-stop-automatically-when-a-qz-interval-program-finishes).
+
 ### If still unclear
 
 - Only if the physical stop and safety key are available, perform short controlled tests with **nobody on the belt**, at the lowest available speed, staying beside the physical stop. Stop physically immediately if the belt does not respond as expected; do not continue testing if it is unsafe.
@@ -183,6 +185,7 @@
 
 - QZ session state, device feedback, motor response and accumulated workout data are distinct. A successful command write or periodic status request is not proof of a physical stop.
 - A reviewed FitShow case was diagnosed by comparing complete native-app and QZ traces rather than isolated command bytes; all four scenarios were subsequently confirmed with a test build. Recording the actual belt response and preserved totals was essential to checking the fix.
+- A follow-up XML workout test explicitly confirmed physical stopping after enabling the program-end stop option. This is distinct from merely setting a zero-speed row, and does not establish that manual Pause/Stop works on every machine.
 
 ## Speed updates only when a treadmill console button is pressed, then returns to zero
 
@@ -190,7 +193,7 @@
 
 - Exact machine and console model, QZ build/platform and active driver; report whether virtual device options are enabled.
 - Compare the physical belt movement, console speed, QZ speed and recording timer immediately after a small console speed change, after holding the same speed, and after physical Stop.
-- If the console display blanks or changes when QZ connects, state whether that happens at connection or only at workout Start, and whether closing QZ restores it.
+- If the console display blanks or changes when QZ connects, state whether that happens at connection or only at workout Start, whether physical controls remain functional, and whether closing QZ restores the display. Compare with the official app alone if it is already available, without connecting both apps simultaneously. Stop using the machine if its physical safety controls do not respond normally.
 
 ### If still unclear
 
@@ -201,4 +204,4 @@
 ### Why it matters
 
 - Correct speed immediately after a console adjustment does not establish correct handling of later status packets. A frozen display, a zero-speed overwrite and a real belt stop are different observations.
-- A reviewed Echelon Stride 40 Sport log showed valid speed updates at console changes followed by zero in regular status messages; the rider also reported a console-display change. A model-specific correction was offered, but its hardware validation and the display behavior remained unresolved.
+- A reviewed Echelon Stride 40 Sport log showed valid speed updates at console changes followed by zero in regular status messages; the rider also reported a console-display change. A follow-up hardware test confirmed that the corrected build retained speed during movement and reported zero at physical Stop. The entire console display also blanked when the official Echelon app connected, while the physical buttons remained functional. For that model and setup, the display behavior was not specific to QZ; do not assume the same behavior is normal on other consoles.

@@ -288,7 +288,7 @@ If a QZ option is suspected of changing the behavior, run separate short tests w
 - If QZ metrics also stop, compare one ride with QZ alone in the foreground and the screen awake, with optional Bluetooth accessories disconnected. Then restore the receiving app and accessories one at a time, recording which change first reproduces the failure.
 - Confirm that no manufacturer app or second phone is also connected directly to the physical machine. Record whether the receiving app uses QZ's virtual Bluetooth device or a network connection.
 - Capture one QZ debug log that includes a disconnection, and provide the approximate elapsed time of the failure and whether the QZ metrics stopped. Keep the test configuration unchanged.
-- If QZ continues to receive live metrics, capture the receiving app's pairing/disconnection screen and retry its virtual-device connection separately before changing machine-specific settings. If discovery does not recover after forgetting the virtual trainer, record whether fully closing and restarting QZ restores advertising. For a two-phone setup, a later controlled comparison can swap the QZ and receiving-app hosts, then substitute one host at a time if available; keep the machine and other settings unchanged and identify the role of each phone in each log. This is an isolation test, not a confirmed workaround.
+- If QZ continues to receive live metrics, capture the receiving app's pairing/disconnection screen and retry its virtual-device connection separately before changing machine-specific settings. If discovery does not recover after forgetting the virtual trainer, record whether fully closing and restarting QZ restores advertising. For a two-phone setup, a later controlled comparison can swap the QZ and receiving-app hosts, then substitute one host at a time if available; keep the machine and other settings unchanged and identify the role of each phone in each log. This is an isolation test, not a universal workaround. In a subsequent two-phone bike report, changing host roles was followed by several rides without the previous connection dropouts, although one app crash still occurred. Record each device's role, OS/build and number of successful sessions; the observation does not identify a specific Android Bluetooth defect.
 - For a session with missing distance or time in the receiving app, also provide QZ's original FIT recording and the receiving app's workout summary from that **same session**, including units and approximate interruption/recovery times. Compare the QZ recording against the external summary and the QZ debug log's virtual link/subscription events before changing sensor settings. Share files privately. A FIT file supplements, but does not replace, the debug log.
 - If the receiving app initially controls speed but later rejects the virtual treadmill, record the QZ build source and version, the FTMS treadmill selection, and whether QZ's **own** speed/incline buttons still control the machine after the warning. Capture one timed debug log spanning the warning.
 
@@ -399,3 +399,22 @@ If a QZ option is suspected of changing the behavior, run separate short tests w
 
 - QZ's OpenBikeControl implementation defines separate navigation and steering actions. Moving the rider laterally is not evidence that the game received a route-selection command.
 - A reviewed MyWhoosh test confirmed working steering while junction choices did not respond. Independent navigation tiles were supplied in a test build. A subsequent log showed distinct press/release events but zero connected OpenBikeControl TCP clients; it did not confirm delivery to the game or successful junction selection.
+
+## MyWhoosh and QZ show different gears, or a single shift jumps several gears
+
+### Provide first
+
+- QZ build/platform, MyWhoosh platform, trainer/controller models, exact starting gear shown by each app, and whether physical effort follows each shift.
+- Report whether the MyWhoosh Device Connection OpenBikeControl icon is active separately from the virtual trainer pairing, and record QZ's OpenBikeControl, Override Local Gear Changes, Align Gear, Gear Startup Value, Gear Gain/Offset and debouncing settings.
+- Compare one deliberate press/release of each controller button with an on-screen QZ gear change. Record the change in each gear counter, and whether a mismatch begins immediately, after reconnecting, or only partway through a ride. A controller LED alone is not evidence that input is absent.
+
+### If still unclear
+
+- With both applications fully closed, restart QZ first and reconnect MyWhoosh's OpenBikeControl explicitly. Verify that the client remains connected during the ride. Compare a short free ride with the two startup gear values matched if possible, keeping gain/offset unchanged for that comparison.
+- Capture the QZ debug log from startup through the first shift mismatch. Correlate individual physical press/release notifications, the QZ gear change, outbound OpenBikeControl events, initial gear-alignment bursts and TCP client connect/disconnect events. If more than one client connects from the same host, note whether a new synchronization burst coincides with the jump.
+- If physical presses generate repeated input notifications even without a game connection, investigate debouncing separately from duplicate events on the network path. See the [MyWhoosh FAQ](../faq/mywhoosh.md) for normal pairing; do not repeatedly unlock an already working controller.
+
+### Why it matters
+
+- In a reviewed setup, Bluetooth trainer data worked and QZ received Click presses but the OpenBikeControl client was absent in some sessions. Explicit controller connection restored game gear display, but initial gear numbers still differed.
+- A later capture showed a second TCP connection from the same host concurrent with another gear synchronization burst and a large jump in the receiving app. This is evidence for comparing connection lifecycle and event counts, not proof that every skipped gear has that cause. Matching startup gears alone did not establish a resolved fix.

@@ -167,6 +167,17 @@ void DeviceTestDataIndex::Initialize() {
             info.setValue(QZSettings::cadence_sensor_as_bike, enable);
         });
 
+    // Explicit speed sensor mode must not require a separate cadence sensor.
+    const QString cscSpeedName = QStringLiteral("WheelSpeedSensor-");
+    RegisterNewDeviceTestData(DeviceIndex::CSCSpeedBike)
+        ->expectDevice<cscbike>()
+        ->acceptDeviceName(cscSpeedName, DeviceNameComparison::StartsWith)
+        ->rejectDeviceName("X" + cscSpeedName, DeviceNameComparison::Exact)
+        ->configureSettingsWith([cscSpeedName](DeviceDiscoveryInfo &info, bool enable) -> void {
+            info.setValue(QZSettings::speed_sensor_name, enable ? cscSpeedName : QStringLiteral("Disabled"));
+            info.setValue(QZSettings::speed_sensor_as_bike, enable);
+        });
+
     // CSafe Rower
     RegisterNewDeviceTestData(DeviceIndex::CSafeRower)
         ->expectDevice<csaferower>()
@@ -234,7 +245,8 @@ void DeviceTestDataIndex::Initialize() {
     // Domyos bike
     RegisterNewDeviceTestData(DeviceIndex::DomyosBike)
         ->expectDevice<domyosbike>()        
-        ->acceptDeviceName("Domyos-Bike", DeviceNameComparison::StartsWith)
+        ->acceptDeviceName("Domyos-Bike", DeviceNameComparison::StartsWithIgnoreCase)
+        ->acceptDeviceName("Domyos-EB", DeviceNameComparison::StartsWithIgnoreCase)
         ->rejectDeviceName("DomyosBridge", DeviceNameComparison::StartsWith)
         ->configureSettingsWith([](const DeviceDiscoveryInfo& info, bool enable, std::vector<DeviceDiscoveryInfo>& configurations)->void{
             DeviceDiscoveryInfo config(info);
@@ -271,7 +283,13 @@ void DeviceTestDataIndex::Initialize() {
     RegisterNewDeviceTestData(DeviceIndex::DomyosRower)
         ->expectDevice<domyosrower>()        
         ->acceptDeviceName("DOMYOS-ROW", DeviceNameComparison::StartsWithIgnoreCase)
-        ->rejectDeviceName("DomyosBridge", DeviceNameComparison::StartsWith);
+        ->acceptDeviceName("DOMYOS-WR", DeviceNameComparison::StartsWithIgnoreCase)
+        ->rejectDeviceName("DomyosBridge", DeviceNameComparison::StartsWith)
+        ->configureSettingsWith([](const DeviceDiscoveryInfo &info, bool enable,
+                                   std::vector<DeviceDiscoveryInfo> &configurations) {
+            if (enable)
+                configurations.push_back(info);
+        });
 
 
     // Domyos Treadmill
@@ -280,6 +298,8 @@ void DeviceTestDataIndex::Initialize() {
         ->acceptDeviceName("Domyos", DeviceNameComparison::StartsWith)
         ->rejectDeviceName("DomyosBr", DeviceNameComparison::StartsWith)
         ->rejectDeviceName("DOMYOS-BIKING-", DeviceNameComparison::StartsWith)
+        ->rejectDeviceName("Domyos-EB", DeviceNameComparison::StartsWithIgnoreCase)
+        ->rejectDeviceName("Domyos-WR", DeviceNameComparison::StartsWithIgnoreCase)
         ->excluding<domyoselliptical>()
         ->excluding<domyosbike>()
         ->excluding<domyosrower>()
@@ -833,6 +853,18 @@ void DeviceTestDataIndex::Initialize() {
             info.includeBluetoothService(QBluetoothUuid((quint16)0x1826), true);
         })
         ->excluding<trxappgateusbtreadmill>();
+
+    // Sportstech walking pads and treadmills (FTMS, recognized by name like FIT-).
+    RegisterNewDeviceTestData(DeviceIndex::HorizonTreadmill_Sportstech)
+        ->expectDevice<horizontreadmill>()
+        ->acceptDeviceNames({"SWALK-", "SWALK PLUS-", "SWALK LITE PLUS-", "SWALK FOLD-", "SPAD500-", "SPAD1000-",
+                             "SPRORUN-", "STREAD FOLD PRO-", "WALKMATE-", "WOODPAD-", "F10-", "F31S-", "F37S-"},
+                            DeviceNameComparison::StartsWithIgnoreCase)
+        ->configureSettingsWith([](const DeviceDiscoveryInfo &info, bool enable,
+                                   std::vector<DeviceDiscoveryInfo> &configurations) {
+            if (enable)
+                configurations.push_back(info);
+        });
 
     // Horizon Treadmill (Toorx)
     RegisterNewDeviceTestData(DeviceIndex::HorizonTreadmill_Toorx)
@@ -1823,6 +1855,9 @@ void DeviceTestDataIndex::Initialize() {
         ->rejectDeviceName("QMSEG", DeviceNameComparison::IgnoreCase)
         ->expectDevice<ypooelliptical>()        
         ->acceptDeviceNames({"YPOO-U3-", "SCH_590E", "KETTLER ELLIPTICAL"}, DeviceNameComparison::StartsWithIgnoreCase)
+        // Horizon Andes 7.1: BLE name is sufficient, including scans without FTMS UUID.
+        ->acceptDeviceName("JFEPANDES7.1 ", DeviceNameComparison::StartsWithIgnoreCase)
+        ->acceptDeviceName("JFEPANDES7.1 500", DeviceNameComparison::IgnoreCase)
         // FED Fitness app (Feier / YOSUDA) elliptical name list
         ->acceptDeviceNames({"FEIER-EM-", "YOSUDA-EM", "NICEDAY-EM", "UPGO-EM", "YSD-EM", "ND-EM", "FED_EM", "FED-TYJ-EV"}, DeviceNameComparison::StartsWithIgnoreCase)
         ->rejectDeviceName("KETTLER TREADMILL", DeviceNameComparison::IgnoreCase)

@@ -1184,7 +1184,8 @@ void ypooelliptical::deviceDiscovered(const QBluetoothDeviceInfo &device) {
         }
 
         QString ftms_elliptical_setting = settings.value(QZSettings::ftms_elliptical, QZSettings::default_ftms_elliptical).toString();
-        if(ftms_elliptical_setting != QStringLiteral("Disabled") && device.name().toUpper() == ftms_elliptical_setting.toUpper()) {
+        if(device.name().startsWith(QStringLiteral("JFEPANDES7.1 "), Qt::CaseInsensitive) ||
+           (ftms_elliptical_setting != QStringLiteral("Disabled") && device.name().toUpper() == ftms_elliptical_setting.toUpper())) {
             FTMS = true;
             qDebug() << "FTMS Elliptical workaround ON!";
         }

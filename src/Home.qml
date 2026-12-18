@@ -1030,9 +1030,13 @@ HomeForm {
                         // icon and name of its own, so its card said only "Zone 1" or "3%")
                         readonly property string presetType: tile ? tilePresetType(tile.identificator, tile.largeButton) : ""
                         readonly property bool tonal: tile ? tilePresetTonal(presetType, tile.largeButtonColor) : false
-                        readonly property color cardFill: tile && presetType !== "" ? tilePresetFill(tonal, tile.largeButtonColor)
-                                                                            : window.ui.surfaceHigh
-                        readonly property color cardInk: presetType !== "" ? tilePresetInk(tonal, cardFill) : window.ui.textMuted
+                        // Black screen too: a dark grey button with only a label on the home page; as a
+                        // white card with a grey label it did not look like the tile it adds
+                        readonly property bool asButton: presetType !== "" || (tile !== null && tile !== undefined
+                                                                               && tile.identificator === "black_screen")
+                        readonly property color cardFill: tile && asButton ? tilePresetFill(tonal, tile.largeButtonColor)
+                                                                           : window.ui.surfaceHigh
+                        readonly property color cardInk: asButton ? tilePresetInk(tonal, cardFill) : window.ui.textMuted
 
                         // The tile as it will look once added: its icon, name and the value of this ride.
                         // An outlined card of Material 3 (the surface of the section, a 1 dp
@@ -1048,8 +1052,8 @@ HomeForm {
                                 height: 123 * hiddenTile.zoom
                                 radius: 16 * hiddenTile.zoom
                                 fill: hiddenTile.cardFill
-                                // a preset as its button: filled, no outline
-                                stroke: hiddenTile.presetType !== "" ? "transparent" : window.ui.outline
+                                // a preset (and Black screen) as its button: filled, no outline
+                                stroke: hiddenTile.asButton ? "transparent" : window.ui.outline
                                 strokeWidth: 1
                                 Accessible.ignored: true
                             }
