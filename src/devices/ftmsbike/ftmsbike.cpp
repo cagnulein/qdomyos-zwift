@@ -1323,26 +1323,23 @@ void ftmsbike::update() {
         
         } // Opted-in physical gear relative controller
 
-        // gpx scenario for example
+        // Standalone GPX/training-program grade and software gear changes.
         bool inclinationSent = false;
-        if(!bodytoneSlope && (!virtualBike || !virtualBike->ftmsDeviceConnected())) {
-            if ((requestInclination != -100 || (lastGearValue != gears() && requestInclination != -100))) {
+        double standaloneGrade = 0.0;
+        const auto standaloneAction = standaloneInclinationForUpdate(
+            virtualBike && virtualBike->ftmsDeviceConnected(), bodytoneSlope, replayGearChange, standaloneGrade);
+        if (standaloneAction != StandaloneInclinationAction::None) {
+            if (standaloneAction == StandaloneInclinationAction::NewRequest)
                 emit debug(QStringLiteral("writing inclination ") + QString::number(requestInclination));
-                forceInclination(requestInclination + gearsModifier()); // since this bike doesn't have the concept of resistance,
-                                                                // i'm using the gears in the inclination
-                inclinationSent = true;
+            forceInclination(standaloneGrade);
+            inclinationSent = true;
+            if (standaloneAction == StandaloneInclinationAction::NewRequest)
                 requestInclination = -100;
-            } else if (!FS_IB50 && replayGearChange && lastGearValue != gears() &&
-                       lastRawRequestedInclinationValue != -100) {
-                // Non-FS-IB50 bikes keep the legacy immediate gear-only update.
-                forceInclination(lastRawRequestedInclinationValue + gearsModifier()); // since this bike doesn't have the concept of resistance,
-                                                                // i'm using the gears in the inclination
-                inclinationSent = true;
-            }
         }
 
         const QByteArray gearReplay = pendingSimulationGearReplay(
-            ftmsConnected, replayGearChange && !domyosKnob && !bodytoneSlope);
+            ftmsConnected, replayGearChange && !domyosKnob && !bodytoneSlope,
+            zwiftPlayService && gears_zwift_ratio);
         if (!gearReplay.isEmpty()) {
             qDebug() << "injecting fake ftms frame in order to send the new gear value ASAP" << gearReplay.toHex(' ');
             ftmsCharacteristicChanged(QLowEnergyCharacteristic(), gearReplay);
@@ -2831,13 +2828,27 @@ void ftmsbike::stateChanged(QLowEnergyService::ServiceState state) {
     // ********************************************************************************************************
 }
 
+// Keep the pre-existing standalone choice separate from virtual FTMS replay.
+ftmsbike::StandaloneInclinationAction ftmsbike::standaloneInclinationForUpdate(
+    bool ftmsConnected, bool bodytoneSlope, bool replayAllowed, double &grade) {
+    if (ftmsConnected || bodytoneSlope)
+        return StandaloneInclinationAction::None;
+    if (requestInclination != -100) {
+        grade = requestInclination + gearsModifier();
+        return StandaloneInclinationAction::NewRequest;
+    }
+    if (!FS_IB50 && replayAllowed && lastGearValue != gears() && lastRawRequestedInclinationValue != -100) {
+        grade = lastRawRequestedInclinationValue + gearsModifier();
+        return StandaloneInclinationAction::GearChange;
+    }
+    return StandaloneInclinationAction::None;
+}
+
 // The virtual FTMS client owns simulation while connected. Its changeSlope()
 // callback also sets requestInclination, which is consumed only by the standalone
- // (e.g. GPX) path. That pending value must not suppress a software gear shift.
-QByteArray ftmsbike::pendingSimulationGearReplay(bool ftmsConnected, bool replayAllowed) {
+// (e.g. GPX) path. That pending value must not suppress a software gear shift.
+QByteArray ftmsbike::pendingSimulationGearReplay(bool ftmsConnected, bool replayAllowed, bool nativeGears) {
     QSettings settings;
-    const bool nativeGears = zwiftPlayService &&
-        settings.value(QZSettings::gears_zwift_ratio, QZSettings::default_gears_zwift_ratio).toBool();
     const bool ergMode = settings.value(QZSettings::zwift_erg, QZSettings::default_zwift_erg).toBool();
     if (!ftmsConnected || !autoResistance() || !replayAllowed || FS_IB50 || R200_nativeGearObserved ||
         nativeGears || ergMode || lastGearValue == gears() || lastPacketFromFTMS.size() < 7 ||
