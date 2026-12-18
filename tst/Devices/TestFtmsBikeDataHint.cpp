@@ -52,6 +52,17 @@ TEST(FtmsBikeDataHint, OnlyIndoorBikeData) {
     EXPECT_FALSE(horizontreadmill::sendsOnlyBikeData(QList<QBluetoothUuid>(), matrixBike, none));
 }
 
+TEST(FtmsBikeDataHint, OnlyTheNamesFtmsBikeMoves) {
+    const QList<QBluetoothUuid> bike = characteristics({0x2acc, 0x2ad2, 0x2ada});
+    const QString none = QZSettings::default_ftms_treadmill;
+    EXPECT_TRUE(horizontreadmill::sendsOnlyBikeData(bike, matrixBike.toLower(), none));
+    // another name of this driver stays here whatever FTMS Bike says (FtmsBikeConnectsTheMatrixBike)
+    EXPECT_FALSE(horizontreadmill::sendsOnlyBikeData(bike, QStringLiteral("ND-TM1234"), none));
+    // bluetooth.cpp takes CTM names from 15 characters
+    EXPECT_FALSE(horizontreadmill::sendsOnlyBikeData(bike, QStringLiteral("CTM55012345678"), none));
+    EXPECT_TRUE(horizontreadmill::sendsOnlyBikeData(bike, QStringLiteral("CTM550123456789"), none));
+}
+
 TEST(FtmsBikeDataHint, NotWhenPickedInFtmsTreadmill) {
     const QList<QBluetoothUuid> bike = characteristics({0x2ad2, 0x2ad9});
     // ellipticals with only 2AD2 are connected through FTMS Treadmill on purpose
@@ -90,6 +101,15 @@ TEST(FtmsBikeDataHint, FtmsBikeConnectsTheMatrixBike) {
         ASSERT_NE(device, nullptr);
         EXPECT_NE(dynamic_cast<ftmsbike *>(device), nullptr);
         EXPECT_EQ(dynamic_cast<horizontreadmill *>(device), nullptr);
+        bluetoothDevice.restart();
+    }
+    {
+        // another name of this driver: FTMS Bike doesn't move it, so the bar is not shown for it
+        const QString other = QStringLiteral("ND-TM1234");
+        bluetooth bluetoothDevice(options);
+        bluetoothdevice *device = routeWithFtmsBike(testSettings, bluetoothDevice, other, other);
+        ASSERT_NE(device, nullptr);
+        EXPECT_NE(dynamic_cast<horizontreadmill *>(device), nullptr);
         bluetoothDevice.restart();
     }
 

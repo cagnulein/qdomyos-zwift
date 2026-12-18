@@ -3727,8 +3727,9 @@ class QZSettings {
     static const QString android_live_update_chip_metric_treadmill;
     static const QString default_android_live_update_chip_metric_treadmill;
 
-    // iConsole consoles (TOORX, I-CONSOLE+, ICONSOLE+) for which "Don't ask again" was tapped on the hint that the
-    // console is a bike or an elliptical, not a treadmill (homeform::consoleTypeHintFound): names separated by ","
+    // iConsole (TOORX, I-CONSOLE+, ICONSOLE+) and Matrix (CTM...) consoles for which "Don't ask again" was tapped on
+    // the hint that the console is a bike or an elliptical, not a treadmill (homeform::consoleTypeHintFound): names
+    // separated by ","
     static const QString console_type_hint_dismissed;
     static const QString default_console_type_hint_dismissed;
 

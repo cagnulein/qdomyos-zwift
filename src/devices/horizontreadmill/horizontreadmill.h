@@ -48,11 +48,13 @@ class horizontreadmill : public treadmill {
     bool autoPauseWhenSpeedIsZero() override;
     bool autoStartWhenSpeedIsGreaterThenZero() override;
 
-    // homeform's console type hint for a device that sends only bike data (ConsoleTypeHint.qml)
-    static const int BikeDataConsoleTypeHint = 3;
-    // An FTMS device connected as a treadmill whose FTMS service has Indoor Bike Data (2AD2) but neither Treadmill
-    // Data (2ACD) nor Cross Trainer Data (2ACE): a bike, as the Matrix CTM... consoles of the bikes. Not when the
-    // user picked the device in FTMS Treadmill: ellipticals with only 2AD2 are connected so on purpose
+    // homeform's console type hint for a device that sends only bike data (ConsoleTypeHint.qml); 1 and 2 are
+    // trxappgateusbtreadmill::ConsoleTypeHint
+    enum { BikeDataConsoleTypeHint = 3 };
+    // A Matrix CTM... console connected as a treadmill whose FTMS service has Indoor Bike Data (2AD2) but neither
+    // Treadmill Data (2ACD) nor Cross Trainer Data (2ACE): the console of a bike (the treadmills share the name).
+    // Only the CTM names: bluetooth.cpp leaves them out of this driver when FTMS Bike names them, any other name
+    // stays here whatever FTMS Bike says. Not when the user picked the device in FTMS Treadmill
     static bool sendsOnlyBikeData(const QList<QBluetoothUuid> &ftmsCharacteristics, const QString &deviceName,
                                   const QString &ftmsTreadmill);
 
@@ -252,7 +254,7 @@ class horizontreadmill : public treadmill {
     void disconnected();
     void debug(QString string);
     void packetReceived();
-    // once per connection, when the device sends only bike data (sendsOnlyBikeData)
+    // once per driver object, when the device sends only bike data (sendsOnlyBikeData)
     void consoleTypeHintFound(int hint, const QString &deviceName);
 
   public slots:

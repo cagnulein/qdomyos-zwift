@@ -2323,7 +2323,9 @@ void homeform::consoleTypeHintFound(int hint, const QString &deviceName) {
     QVariantMap value;
     value.insert(QStringLiteral("hint"), hint);
     value.insert(QStringLiteral("name"), deviceName);
-    value.insert(QStringLiteral("ftms"), trxappgateusbtreadmill::consoleTypeHintOffersFtms(deviceName));
+    // Toorx FTMS Bike: the iConsole hints only
+    value.insert(QStringLiteral("ftms"), hint != horizontreadmill::BikeDataConsoleTypeHint &&
+                                             trxappgateusbtreadmill::consoleTypeHintOffersFtms(deviceName));
     m_consoleTypeHint = value;
     emit consoleTypeHintChanged();
 }
@@ -6140,7 +6142,7 @@ void homeform::deviceConnected(QBluetoothDeviceInfo b) {
     if (bluetoothManager->device() == nullptr)
         return;
 
-    // an iConsole console connected as a treadmill that says it is a bike or an elliptical. Before the guard
+    // a console connected as a treadmill that is a bike or an elliptical (iConsole, Matrix). Before the guard
     // below: the driver is created again in the same session (Bluetooth off and on), and a bar about the previous
     // device doesn't stay
     if (!m_consoleTypeHint.isEmpty()) {

@@ -6,7 +6,7 @@ import QtQuick.Controls.Material 2.12
 
 // An iConsole console (TOORX, I-CONSOLE+, ICONSOLE+) that QZ connected as a treadmill says in its answer to the first
 // command that it is a bike or an elliptical (homeform::consoleTypeHint, trxappgateusbtreadmill::consoleTypeHint), or
-// an FTMS device connected as a treadmill sends only bike data (horizontreadmill::sendsOnlyBikeData).
+// a Matrix console connected as an FTMS treadmill sends only bike data (horizontreadmill::sendsOnlyBikeData).
 // QZ changes nothing by itself: the working setting differs from console to console, so the bar asks and opens the
 // settings at the switch to try first. The look is the one of the heart rate sensor bar (HeartRateSuggestion.qml):
 // the choice in its own row from the left, "Not now" and "Don't ask again" in the next one on the right.
@@ -18,7 +18,7 @@ UiFrame {
 
     readonly property var hint: window.rootReady ? rootItem.consoleTypeHint : ({})
     // trxappgateusbtreadmill::ConsoleTypeHint: 1 a bike or an elliptical (meter 01), 2 a bike (meter C8);
-    // 3 an FTMS device with only Indoor Bike Data (horizontreadmill::BikeDataConsoleTypeHint)
+    // 3 a Matrix console with only Indoor Bike Data (horizontreadmill::BikeDataConsoleTypeHint)
     readonly property int kind: hint && hint.hint ? hint.hint : 0
     readonly property string deviceName: hint && hint.name ? hint.name : ""
     // Toorx FTMS Bike doesn't connect I-CONSOLE+ consoles

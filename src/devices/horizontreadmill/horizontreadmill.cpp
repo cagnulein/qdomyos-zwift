@@ -2604,7 +2604,7 @@ void horizontreadmill::stateChanged(QLowEnergyService::ServiceState state) {
 
     qDebug() << QStringLiteral("all services discovered!");
 
-    // a bike connected as a treadmill: QZ changes nothing by itself, homeform asks to set it in FTMS Bike
+    // a Matrix bike connected as a treadmill: QZ changes nothing by itself, homeform asks to set it in FTMS Bike
     if (!consoleTypeHintSent) {
         for (QLowEnergyService *s : qAsConst(gattCommunicationChannelService)) {
             if (s->state() != QLowEnergyService::ServiceDiscovered ||
@@ -3125,7 +3125,9 @@ void horizontreadmill::deviceDiscovered(const QBluetoothDeviceInfo &device) {
 
 bool horizontreadmill::sendsOnlyBikeData(const QList<QBluetoothUuid> &ftmsCharacteristics, const QString &deviceName,
                                          const QString &ftmsTreadmill) {
-    if (deviceName.isEmpty() || deviceName.compare(ftmsTreadmill, Qt::CaseInsensitive) == 0)
+    // the same test as the CTM line of bluetooth::deviceDiscovered
+    if (!deviceName.toUpper().startsWith(QStringLiteral("CTM")) || deviceName.length() < 15 ||
+        deviceName.compare(ftmsTreadmill, Qt::CaseInsensitive) == 0)
         return false;
     return ftmsCharacteristics.contains(QBluetoothUuid((quint16)0x2AD2)) &&
            !ftmsCharacteristics.contains(QBluetoothUuid((quint16)0x2ACD)) &&
