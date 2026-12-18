@@ -126,3 +126,11 @@ A Domyos EB 520 B rider initially ran QZ on a Redmi Note 11 (Android 13) and MyW
 Try running QZ on a compatible smartphone instead of the Chromebook. Close QZ on ChromeOS so it does not hold the rower's Bluetooth connection, connect the rower to QZ on the phone, and check its live rowing metrics before pairing MyWhoosh to QZ's virtual rower. See the [MyWhoosh virtual rower setup](rowing.md#mywhoosh-does-not-see-or-use-qzs-virtual-rower-correctly-what-should-i-try) for the Virtual Rower and PM5 options.
 
 A Joroto MR280 Pro owner reported that the Chromebook setup did not work but that moving QZ to a smartphone made the MyWhoosh setup work perfectly. The specific cause on ChromeOS was not isolated; this is an alternative setup rather than a statement that all Chromebooks are incompatible.
+
+## Why does my MyWhoosh avatar ride much slower than the speed shown in QZ?
+
+MyWhoosh calculates virtual speed from the power it receives, the route gradient and its own simulation parameters. The bike's reported speed in QZ can therefore differ from the avatar's speed.
+
+If the avatar is unusually slow, check **Watt Gain** and **Watt Offset** in QZ's advanced settings before changing speed settings. Unless you intentionally calibrated the power against a reference, use **Watt Gain = 1.0** and **Watt Offset = 0**. For example, a gain of 0.1 reduces the reported power to one tenth of its unscaled value (before offset). Keep any required bike-specific power calculation enabled.
+
+A Toputure TEB5 rider confirmed that the setup worked after receiving this correction together with the [separate GPX gearing advice](training-programs.md#a-gpx-route-makes-my-bikes-resistance-too-high-on-climbs-can-i-make-it-easier). See [the Watt Gain explanation](zwift.md#why-did-zwift-become-slower-after-i-lowered-watt-gain-even-though-speed-gain-is-still-1) for the distinction between power calibration and measured speed, and [the Toputure setup](bike-troubleshooting.md#my-toputure-teb5-reports-unrealistically-high-watts-in-qz-or-mywhoosh-is-there-a-dedicated-power-formula) for the model-specific option.
