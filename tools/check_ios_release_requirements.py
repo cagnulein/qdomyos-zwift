@@ -161,9 +161,26 @@ class IOSReleaseRequirementsTests(unittest.TestCase):
         self.assertIn("@objc var experimentalLiveWorkoutEnabled = false", swift)
         start = swift.split("@objc func startWorkOut(deviceType: UInt16) {", 1)[1].split("@objc func stopWorkOut()", 1)[0]
         self.assertIn("if #available(iOS 26.0, *), experimentalLiveWorkoutEnabled,", start)
-        self.assertIn("WorkoutTracking.sport == 2, startNativeCyclingWorkout()", start)
-        self.assertLess(start.index("startNativeCyclingWorkout()"), start.index("startHeartRateStreamingQuery()"))
+        self.assertIn("(0...4).contains(WorkoutTracking.sport), startNativeWorkout()", start)
+        self.assertLess(start.index("startNativeWorkout()"), start.index("startHeartRateStreamingQuery()"))
         self.assertIn("WorkoutTracking.workoutBuilder.beginCollection", start)
+
+    def test_native_workout_all_sports_and_summary_metrics(self) -> None:
+        swift = self.read("src/ios/WorkoutTracking.swift")
+        for activity in ("walking", "running", "cycling", "rowing", "elliptical"):
+            self.assertIn(f"activityType = HKWorkoutActivityType.{activity}", swift)
+        finish = swift.split("private func finishNativeWorkout", 1)[1].split("func workoutSession(", 1)[0]
+        self.assertIn("appendSummary(.activeEnergyBurned", finish)
+        self.assertIn("if WorkoutTracking.sport == 0 || WorkoutTracking.sport == 1", finish)
+        for metric in ("stepCount", "distanceWalkingRunning", "flightsClimbed"):
+            self.assertIn(f"appendSummary(.{metric}", finish)
+        for incremental_distance in ("distanceCycling", "distanceRowing"):
+            self.assertNotIn(f"appendSummary(.{incremental_distance}", finish)
+        self.assertLess(finish.index("builder.add(samples)"), finish.rindex("addMetadata()"))
+        lockscreen = self.read("src/ios/lockscreen.mm")
+        for function in ("startWorkout(", "stopWorkout(", "workoutTrackingUpdate("):
+            body = lockscreen.split(f"void lockscreen::{function}", 1)[1].split("\n}", 1)[0]
+            self.assertIn("!appleWatchAppInstalled()", body)
 
     def test_native_workout_hr_source_and_lifecycle_guards(self) -> None:
         # Source-level safety guards; the actual HealthKit callbacks require an iPhone.
@@ -177,7 +194,7 @@ class IOSReleaseRequirementsTests(unittest.TestCase):
         self.assertIn("if toState == .stopped", swift)
         self.assertIn("!nativeWorkoutStopping && !nativeWorkoutFinishing", swift)
         self.assertIn("!nativeWorkoutFinishing else { return }", swift)
-        finish = swift.split("private func finishNativeCyclingWorkout", 1)[1].split("func workoutSession(", 1)[0]
+        finish = swift.split("private func finishNativeWorkout", 1)[1].split("func workoutSession(", 1)[0]
         self.assertLess(finish.index("builder.endCollection"), finish.index("builder.finishWorkout"))
         self.assertLess(finish.index("builder.finishWorkout"), finish.index("session.end()"))
 

@@ -21430,7 +21430,7 @@ import AndroidStatusBar 1.0
 
                     Label {
                         visible: Qt.platform.os === "ios"
-                        text: qsTr("iOS 26 or newer, cycling only. Try native HealthKit workout sessions for heart rate from AirPods while the iPhone is locked. Allow access to workout data when locked if iOS asks. Default is off. Restart QZ after changing this setting.")
+                        text: qsTr("Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.")
                         font.bold: !window.ui.modern
                         font.italic: !window.ui.modern
                         font.pixelSize: window.fontHint

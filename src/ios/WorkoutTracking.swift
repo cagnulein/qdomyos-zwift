@@ -307,7 +307,7 @@ extension WorkoutTracking: WorkoutTrackingProtocol {
         }
         configWorkout()
         if #available(iOS 26.0, *), experimentalLiveWorkoutEnabled,
-           WorkoutTracking.sport == 2, startNativeCyclingWorkout() {
+           (0...4).contains(WorkoutTracking.sport), startNativeWorkout() {
             return
         }
         // Always start HealthKit HR query (will be stopped if Bluetooth HR arrives)
@@ -872,7 +872,7 @@ extension WorkoutTracking: WorkoutTrackingProtocol {
 // Keep this path separate from the legacy builder/anchored-query lifecycle.
 @available(iOS 26.0, *)
 extension WorkoutTracking: HKWorkoutSessionDelegate, HKLiveWorkoutBuilderDelegate {
-    private func startNativeCyclingWorkout() -> Bool {
+    private func startNativeWorkout() -> Bool {
         guard let heartRateType = heartRateType else { return false }
         do {
             let session = try HKWorkoutSession(healthStore: WorkoutTracking.healthStore,
@@ -895,7 +895,7 @@ extension WorkoutTracking: HKWorkoutSessionDelegate, HKLiveWorkoutBuilderDelegat
             WorkoutTracking.isUsingBluetoothHR = false
             WorkoutTracking.workoutBuilder = builder
             let start = WorkoutTracking.sessionStartDate
-            SwiftDebug.qtDebug("WorkoutTracking: iOS 26 native cycling session starting")
+            SwiftDebug.qtDebug("WorkoutTracking: iOS 26 native workout session starting (sport: \(WorkoutTracking.sport))")
             session.prepare()
             session.startActivity(with: start)
             builder.beginCollection(withStart: start) { [weak self] success, error in
@@ -929,7 +929,7 @@ extension WorkoutTracking: HKWorkoutSessionDelegate, HKLiveWorkoutBuilderDelegat
         session.end()
     }
 
-    private func finishNativeCyclingWorkout(_ session: HKWorkoutSession, date: Date) {
+    private func finishNativeWorkout(_ session: HKWorkoutSession, date: Date) {
         guard nativeWorkoutSession === session, !nativeWorkoutFinishing else { return }
         nativeWorkoutFinishing = true
         nativeWorkoutStopping = true
@@ -939,10 +939,23 @@ extension WorkoutTracking: HKWorkoutSessionDelegate, HKLiveWorkoutBuilderDelegat
         let elevation = WorkoutTracking.elevationGain
         let start = builder.startDate ?? WorkoutTracking.sessionStartDate
         var samples: [HKSample] = []
-        if let type = HKQuantityType.quantityType(forIdentifier: .activeEnergyBurned), date >= start {
+        func appendSummary(_ identifier: HKQuantityTypeIdentifier, unit: HKUnit, value: Double) {
+            guard date >= start, value.isFinite,
+                  let type = HKQuantityType.quantityType(forIdentifier: identifier) else { return }
             samples.append(HKCumulativeQuantitySeriesSample(type: type,
-                           quantity: HKQuantity(unit: .kilocalorie(), doubleValue: max(0, calories)),
+                           quantity: HKQuantity(unit: unit, doubleValue: max(0, value)),
                            start: start, end: date))
+        }
+        appendSummary(.activeEnergyBurned, unit: .kilocalorie(), value: calories)
+        // The legacy walking/running path records these totals only at Stop.
+        // Cycling, rowing and elliptical distances are already written as deltas
+        // in addMetrics; do not write their full distance again.
+        if WorkoutTracking.sport == 0 || WorkoutTracking.sport == 1 {
+            appendSummary(.stepCount, unit: .count(), value: Double(WorkoutTracking.steps))
+            appendSummary(.distanceWalkingRunning, unit: .meter(), value: WorkoutTracking.distance)
+            if WorkoutTracking.flightsClimbed > 0 {
+                appendSummary(.flightsClimbed, unit: .count(), value: WorkoutTracking.flightsClimbed)
+            }
         }
 
         // Wait for pending summary writes before ending collection, then finish exactly once.
@@ -986,7 +999,7 @@ extension WorkoutTracking: HKWorkoutSessionDelegate, HKLiveWorkoutBuilderDelegat
         } else {
             builder.add(samples) { _, error in
                 if let error = error {
-                    SwiftDebug.qtDebug("WorkoutTracking: Native active calories: \(error)")
+                    SwiftDebug.qtDebug("WorkoutTracking: Native summary samples: \(error)")
                 }
                 addMetadata()
             }
@@ -999,7 +1012,7 @@ extension WorkoutTracking: HKWorkoutSessionDelegate, HKLiveWorkoutBuilderDelegat
         DispatchQueue.main.async { [weak self] in
             guard let self = self, self.nativeWorkoutSession === workoutSession else { return }
             if toState == .stopped {
-                self.finishNativeCyclingWorkout(workoutSession, date: date)
+                self.finishNativeWorkout(workoutSession, date: date)
             } else if toState == .ended && !self.nativeWorkoutFinishing {
                 self.abortNativeWorkout(workoutSession, builder: workoutSession.associatedWorkoutBuilder())
             }

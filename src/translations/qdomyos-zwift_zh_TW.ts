@@ -9501,6 +9501,14 @@ Stryd 感測器請使用：A = -0.96, B = 1.33
         <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
         <translation>使用 ACSM 騎乘模型根據功率與體重估算熱量。關閉後使用舊公式。自行車回報的熱量以及啟用時依心率計算的熱量仍然優先。</translation>
     </message>
+    <message>
+        <source>Native iOS Workout Session (Experimental)</source>
+        <translation>iOS 原生體能訓練工作階段（實驗性）</translation>
+    </message>
+    <message>
+        <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
+        <translation>即使 iPhone 螢幕關閉或鎖定，也能接收相容 AirPods 或其他 HealthKit 來源的心率資料。需要 iOS 26 或更新版本。若出現提示，請允許裝置鎖定時存取訓練資料。預設關閉。變更此設定後請重新啟動 QZ。</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
