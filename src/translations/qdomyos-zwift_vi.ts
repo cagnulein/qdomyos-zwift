@@ -49,6 +49,10 @@
         <translation>%1 báo rằng đây là xe đạp, không phải máy chạy bộ.</translation>
     </message>
     <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 gửi dữ liệu xe đạp, không phải dữ liệu máy chạy bộ. Nếu đây là xe đạp, hãy chọn nó trong Xe đạp FTMS.</translation>
+    </message>
+    <message>
         <source>No data with Bike? Then try Toorx FTMS Bike.</source>
         <translation>Không có dữ liệu với Xe đạp? Hãy thử Xe đạp Toorx FTMS.</translation>
     </message>
@@ -9509,6 +9513,14 @@ Mặc định: A = -0.96, B = 1.33</translation>
     <message>
         <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
         <translation>Dùng mô hình đạp xe ACSM để ước tính calo từ công suất và trọng lượng cơ thể. Tắt để dùng công thức cũ. Calo do xe đạp báo cáo và calo tính theo nhịp tim khi được bật vẫn được ưu tiên.</translation>
+    </message>
+    <message>
+        <source>Native iOS Workout Session (Experimental)</source>
+        <translation>Phiên tập luyện iOS gốc (thử nghiệm)</translation>
+    </message>
+    <message>
+        <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
+        <translation>Nhận nhịp tim từ AirPods được hỗ trợ hoặc các nguồn HealthKit khác ngay cả khi màn hình iPhone tắt hoặc bị khóa. Yêu cầu iOS 26 trở lên. Nếu được hỏi, hãy cho phép truy cập dữ liệu tập luyện khi thiết bị bị khóa. Mặc định tắt. Khởi động lại QZ sau khi thay đổi cài đặt.</translation>
     </message>
 </context>
 <context>

@@ -9,6 +9,8 @@
 - Report the current **Fetch Garmin Workouts on Startup** and Garmin integration enablement values, and whether login finished before or after QZ started.
 - Describe the first missing stage: no download notification, a workout saved but no playback prompt, or a program loaded but not controlling the machine. Quote any visible error without credentials or verification codes.
 
+- If the workout was fetched and the Load/Discard (Yes/No) prompt exists but cannot be activated with VoiceOver, report the selected QZ interface, whether the prompt is behind other content, the focus order and the actual activation result for each button. This is different from a missing download.
+
 ### If still unclear
 
 - With login completed and the workout scheduled, compare one fresh QZ launch, leaving other settings unchanged and allowing the startup download check to run. Report whether a saved-workout notification or playback prompt appears.
@@ -20,6 +22,7 @@
 - Authentication success alone does not establish that the startup download ran. The current startup check also requires the Garmin integration and workout-fetch option to be enabled and an authenticated connection when the check executes.
 - QZ queries today's calendar using the QZ device's local date; a library-only workout or a date mismatch is distinct from a login failure.
 - Calendar lookup, workout retrieval, XML saving, playback, and physical control are separate stages. A saved-workout notification narrows the next investigation to later stages rather than proving that the machine followed the workout.
+- A reviewed iOS beta report confirmed the scheduled-workout prompt was discoverable but its actions could not be activated in the Modern interface with VoiceOver. Further authentication tests would not isolate that reported presentation/activation failure.
 
 ## A GPX route appears to change treadmill speed unexpectedly
 
@@ -160,12 +163,14 @@
 - Provide a QZ debug log starting **before the XML is loaded** and ending after the expected transition. Include the visible row/timer and actual bike resistance at that time.
 - Compare the log's parsed row targets and program-running state with resistance commands **actually sent** to the bike before investigating a rejected command.
 
+- For an imported ZWO as well as XML on Android, record whether **Other folders** returns directly to the dashboard or opens the workout preview, whether **Start Workout** was pressed, and whether Pause/Resume is needed before countdown and target changes begin. Compare the same file via the usual preview path rather than editing valid intervals.
+
 ### Why it matters
 
 - A valid imported program and an active general workout timer do not establish that the training-program playback has started.
 - In a confirmed bike case, the XML contained alternating resistance targets but no commands were issued until the session was restarted; a subsequent log showed both targets sent and acknowledged by the bike.
 - This intake distinguishes a program start-state problem from malformed XML, disabled auto-resistance, and a physical bike-control failure. See the [XML playback FAQ](../faq/training-programs.md) for the known workaround.
-
+- A reviewed Android ZWO import reached the dashboard without the expected program-start flow; a test build was prepared to restore the preview/start path. Validation was still pending, so do not generalize the behavior to all file imports.
 
 ## ERG intervals work, but resistance or virtual gears stop responding in Free Ride blocks
 
@@ -175,6 +180,8 @@
 - The exact **interval sequence** that fails (for example, ERG → Free Ride → ERG), which mode works initially, and the first transition where control stops.
 - During the Free Ride block, state whether the QZ **Gears** tile changes on each press and whether **physical resistance** changes. Confirm whether the next ERG block resumes control.
 - A screenshot of the workout's ERG and Free Ride blocks and the relevant QZ workout/ERG and virtual-gearing settings, without changing them between tests.
+
+- During a structured power interval, record both the Gear value and Target Power before and after each gear-button press; changing the target watts instead of the displayed gear may be intended during ERG. Record whether the behavior differs once a genuine Free Ride block begins.
 
 ### If still unclear
 
@@ -278,3 +285,20 @@
 ### Why it matters
 
 - Route visualization and physical resistance scheduling are separate. A reviewed ProForm Sport RL XML test confirmed programmed resistance before a map was available; a subsequent test build displayed the route in both map modes while retaining the timed resistance changes. Distance-based progression was proposed for further testing, not yet validated in that report.
+
+## An XML workout updates Target Resistance but physical resistance follows only in one interface
+
+### Provide first
+
+- Machine, installed QZ build/platform, active Classic/Default or Modern interface, identical anonymized XML containing at least two resistance targets, and **Auto Resistance** state before starting.
+- During the same interval transition compare the program row/timer, Target Resistance tile, actual Resistance tile and physical console response. Separately test a small manual resistance change with the program stopped.
+- If safe and accessible, repeat the same program in the other interface without changing driver or resistance settings. Report whether the physical machine follows the same target in both.
+
+### If still unclear
+
+- Capture a short debug log from startup through one interval change and a manual resistance change. If screen-reader navigation makes logging difficult, ask first for the smallest reproducible comparison and then guide the user through the [debug log collection instructions](../qz_faq_public.md#9-getting-a-debug-log).
+- Compare program state, automatic-control state, calculated resistance, outbound control commands and actual machine response in both interfaces. Do not assume a UI-specific driver defect from the screen alone.
+
+### Why it matters
+
+- In a reported elliptical comparison, the Modern interface showed changing XML targets but physical resistance did not follow; manual resistance control worked and the same workout controlled the machine in the Default interface. This separates parsing and general control capability from automatic target application. The underlying difference remained unexplained without a matching log.

@@ -49,6 +49,10 @@
         <translation>%1 meldet sich als Fahrrad, nicht als Laufband.</translation>
     </message>
     <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 sendet Fahrraddaten, keine Laufbanddaten. Wenn es ein Fahrrad ist, wähle es unter FTMS Fahrrad.</translation>
+    </message>
+    <message>
         <source>No data with Bike? Then try Toorx FTMS Bike.</source>
         <translation>Keine Daten mit Fahrrad? Dann Toorx FTMS Fahrrad versuchen.</translation>
     </message>
@@ -9625,6 +9629,14 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
         <translation>Verwende das ACSM-Radsportmodell zur Schätzung der Kalorien anhand von Leistung und Körpergewicht. Deaktivieren, um die bisherige Formel zu verwenden. Vom Fahrrad gemeldete Kalorien und die aktivierte herzfrequenzbasierte Berechnung haben Vorrang.</translation>
+    </message>
+    <message>
+        <source>Native iOS Workout Session (Experimental)</source>
+        <translation>Native iOS-Trainingseinheit (experimentell)</translation>
+    </message>
+    <message>
+        <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
+        <translation>Empfange Herzfrequenzdaten von kompatiblen AirPods oder anderen HealthKit-Quellen auch bei ausgeschaltetem oder gesperrtem iPhone-Bildschirm. Erfordert iOS 26 oder neuer. Erlaube bei Aufforderung den Zugriff auf Trainingsdaten bei gesperrtem Gerät. Standardmäßig deaktiviert. Starte QZ nach der Änderung neu.</translation>
     </message>
 </context>
 <context>

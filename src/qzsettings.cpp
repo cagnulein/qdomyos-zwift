@@ -1248,6 +1248,7 @@ const QString QZSettings::zwiftplay_gear_lb = QStringLiteral("zwiftplay_gear_lb"
 const QString QZSettings::zwiftplay_gear_rb = QStringLiteral("zwiftplay_gear_rb");
 
 const QString QZSettings::ios_background_keepalive = QStringLiteral("ios_background_keepalive");
+const QString QZSettings::ios_native_workout_session = QStringLiteral("ios_native_workout_session");
 const QString QZSettings::renpho_bike_knob_gears = QStringLiteral("renpho_bike_knob_gears");
 
 // MyWhoosh Link settings
@@ -2626,6 +2627,7 @@ QVariant allSettings[][2] = {
      QZSettings::default_android_live_update_chip_metric_treadmill},
     {QZSettings::console_type_hint_dismissed, QZSettings::default_console_type_hint_dismissed},
     {QZSettings::nordictrack_tseries8_treadmill, QZSettings::default_nordictrack_tseries8_treadmill},
+    {QZSettings::ios_native_workout_session, QZSettings::default_ios_native_workout_session},
     {QZSettings::tile_black_screen_enabled, QZSettings::default_tile_black_screen_enabled},
     {QZSettings::tile_black_screen_order, QZSettings::default_tile_black_screen_order},
 };

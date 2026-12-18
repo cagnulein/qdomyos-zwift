@@ -29,6 +29,8 @@ These checks identify whether a control is discoverable, can be activated throug
 - Name the control (checkbox, text field, dropdown), what VoiceOver announces, and whether a normal double-tap changes its value or opens an editor.
 - Say whether VoiceOver focus moves to an off-screen option while the **visible settings page fails to scroll**, jumps back to the top, or whether the page scrolls but the control still cannot be activated. For a long expanded section, compare one-finger sequential focus navigation and three-finger vertical scrolling separately.
 
+- For a dropdown, report the saved value, whether the list opens at that value, whether VoiceOver focus enters the list or returns to the Back button, and whether a different value can be selected. A click sound is not proof that the list opened.
+
 ### If still unclear
 
 - Provide a short sequence of gestures, the initial and final control value, and—if possible—a screen recording showing visible scrolling versus VoiceOver focus movement.
@@ -36,10 +38,13 @@ These checks identify whether a control is discoverable, can be activated throug
 - Check whether the same type of control behaves differently on another settings page or the other device used for testing. Do not send credentials or personal data from text fields.
 - Collect a QZ debug log only if a setting appears to save but the resulting machine behavior is wrong; UI focus/scrolling defects may not be represented in Bluetooth logs.
 
+- Compare the same gestures in the existing interface and the affected interface where accessible. Test one-finger sequential navigation, three-finger page scrolling (including spoken page number and first item), and dropdown activation independently; report the exact announcement and focus destination.
+
 ### Why it matters
 
 - VoiceOver navigation, scrolling a QML settings view, and activating a checkbox/text field are distinct interactions.
 - Identifying which step fails is more useful for reproducing an accessibility defect than collecting unrelated fitness-machine logs.
+- A reviewed Modern-interface test confirmed stable scrolling and page announcements while tile-order and gender dropdowns still returned focus to Back and never opened. Validate each interaction independently rather than treating improved scrolling as confirmation that all editors work.
 
 ## Android settings switches appear disabled or do not respond in right-to-left layouts
 

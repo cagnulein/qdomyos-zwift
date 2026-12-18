@@ -49,6 +49,10 @@
         <translation>%1 报告它是单车，而不是跑步机。</translation>
     </message>
     <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 发送的是单车数据，而不是跑步机数据。如果它是单车，请在 FTMS 自行车 中选择它。</translation>
+    </message>
+    <message>
         <source>No data with Bike? Then try Toorx FTMS Bike.</source>
         <translation>选择“单车”后没有数据？那就试试 Toorx FTMS 自行车。</translation>
     </message>
@@ -9661,6 +9665,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
         <translation>使用 ACSM 骑行模型根据功率和体重估算热量。关闭后使用旧公式。自行车报告的热量以及启用时基于心率计算的热量仍然优先。</translation>
+    </message>
+    <message>
+        <source>Native iOS Workout Session (Experimental)</source>
+        <translation>iOS 原生体能训练会话（实验性）</translation>
+    </message>
+    <message>
+        <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
+        <translation>即使 iPhone 屏幕关闭或锁定，也可接收兼容 AirPods 或其他 HealthKit 来源的心率数据。需要 iOS 26 或更高版本。如有提示，请允许在设备锁定时访问训练数据。默认关闭。更改此设置后请重启 QZ。</translation>
     </message>
 </context>
 <context>

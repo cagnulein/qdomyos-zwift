@@ -49,6 +49,10 @@
         <translation>%1 indică faptul că este o bicicletă, nu o bandă de alergare.</translation>
     </message>
     <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 trimite date de bicicletă, nu de bandă de alergare. Dacă este o bicicletă, alegeți-o la Bicicletă FTMS.</translation>
+    </message>
+    <message>
         <source>No data with Bike? Then try Toorx FTMS Bike.</source>
         <translation>Nu apar date cu Bicicletă? Încercați atunci Toorx FTMS Bike.</translation>
     </message>
@@ -9509,6 +9513,14 @@ Implicit: A = -0.96, B = 1.33</translation>
     <message>
         <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
         <translation>Utilizați modelul de ciclism ACSM pentru a estima caloriile pe baza puterii și greutății corporale. Dezactivați pentru a utiliza formula anterioară. Caloriile raportate de bicicletă și cele bazate pe puls, când sunt activate, au în continuare prioritate.</translation>
+    </message>
+    <message>
+        <source>Native iOS Workout Session (Experimental)</source>
+        <translation>Sesiune de antrenament nativă iOS (experimentală)</translation>
+    </message>
+    <message>
+        <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
+        <translation>Primește ritmul cardiac de la AirPods compatibile sau alte surse HealthKit chiar și când ecranul iPhone-ului este stins sau blocat. Necesită iOS 26 sau o versiune mai nouă. Dacă ți se solicită, permite accesul la datele de antrenament când dispozitivul este blocat. Dezactivată implicit. Repornește QZ după modificare.</translation>
     </message>
 </context>
 <context>
