@@ -4262,6 +4262,11 @@ Seuraavien kysymysten avulla QZ mukautetaan laitteeseesi ja tavoitteisiisi.</tra
         <translation>%1 W</translation>
     </message>
     <message>
+        <source>Res. %1</source>
+        <extracomment>Button of a preset tile: sets the resistance to %1 (the default label of the tile; &quot;Res.&quot; is short for resistance)</extracomment>
+        <translation>Vast. %1</translation>
+    </message>
+    <message>
         <source>%1 bpm</source>
         <extracomment>Android notification: heart rate, %1 is the number</extracomment>
         <translation>%1 bpm</translation>
@@ -9487,6 +9492,14 @@ Oletus: A = -0.96, B = 1.33</translation>
     <message>
         <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
         <translation>Kokeellinen BLE-protokolla. Käynnistä QZ uudelleen. Seiso ensimmäisen testin aikana juoksumaton sivulla, kiinnitä turva-avain ja käytä fyysistä STOP-painiketta, jos yhteys katkeaa tai tiedonsiirto epäonnistuu.</translation>
+    </message>
+    <message>
+        <source>Bike Calories from Cycling Model</source>
+        <translation>Pyöräilyn kalorit pyöräilymallin mukaan</translation>
+    </message>
+    <message>
+        <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
+        <translation>Arvioi kalorit tehon ja kehon painon perusteella ACSM:n pyöräilymallilla. Poista käytöstä, jos haluat käyttää aiempaa kaavaa. Pyörän ilmoittamat kalorit ja käyttöön otettu sykeperusteinen kalorilaskenta ovat edelleen etusijalla.</translation>
     </message>
 </context>
 <context>

@@ -4247,6 +4247,11 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>%1 واط</translation>
     </message>
     <message>
+        <source>Res. %1</source>
+        <extracomment>Button of a preset tile: sets the resistance to %1 (the default label of the tile; &quot;Res.&quot; is short for resistance)</extracomment>
+        <translation>مقاومة %1</translation>
+    </message>
+    <message>
         <source>%1 bpm</source>
         <extracomment>Android notification: heart rate, %1 is the number</extracomment>
         <translation>%1 نبضة/د</translation>
@@ -9417,6 +9422,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
         <translation>بروتوكول BLE تجريبي. أعد تشغيل QZ. عند الاختبار الأول، قف بجانب سير جهاز المشي، وثبّت مفتاح الأمان، واستخدم زر STOP الفعلي إذا تعطل الاتصال.</translation>
+    </message>
+    <message>
+        <source>Bike Calories from Cycling Model</source>
+        <translation>سعرات الدراجة وفق نموذج ركوب الدراجات</translation>
+    </message>
+    <message>
+        <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
+        <translation>استخدم نموذج ACSM لتقدير السعرات من القدرة ووزن الجسم. عطّل الخيار لاستخدام المعادلة السابقة. تظل الأولوية للسعرات التي تبلغ عنها الدراجة وللسعرات المستندة إلى معدل ضربات القلب عند تفعيلها.</translation>
     </message>
 </context>
 <context>

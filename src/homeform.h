@@ -304,7 +304,8 @@ class homeform : public QObject {
             bluetoothManager->searchForDeviceList();
     }
     // Heart rate sensor chosen in the settings (name) or a tap on the heart rate tile or the Bluetooth icon (no
-    // name, the saved one): connect it without a restart. With none chosen and the machine connected, the tap
+    // name, the saved one): connect it without a restart; Disabled chosen drops it and turns to the Wear OS watch
+    // (startWearHeart()), also without a restart. With none chosen and the machine connected, the tap
     // searches for one to offer, also with heart_rate_belt_suggest off, and offers again the sensors hidden with Not
     // now (the user asks for it); with no machine the icon searches for the machine only, and Not now stays.
     Q_INVOKABLE void reconnectHeartRateBelt(const QString &name = QString()) {
@@ -312,6 +313,7 @@ class homeform : public QObject {
             heartRateSensorsDismissed.clear();
         if (bluetoothManager)
             bluetoothManager->reconnectHeartRateBelt(name);
+        startWearHeart(name);
     }
     QVariantList heartRateSensorSuggestions() const { return m_heartRateSensorSuggestions; }
     // The bar shows a sensor found by the search a tap started: the user asked, so no "Don't ask again"
@@ -332,6 +334,11 @@ class homeform : public QObject {
     // console_type_hint_dismissed: the names separated by ","
     static bool consoleTypeHintDismissed(const QString &dismissed, const QString &deviceName);
     static QString consoleTypeHintDismissedWith(const QString &dismissed, const QString &deviceName);
+
+    // The text of a resistance preset tile. The default label ("Res. 10", the same in qzsettings.cpp and
+    // settings.qml) is English: while the user keeps it, the tile shows the resistance it sets in the language
+    // of the app. Any other label is shown as it is.
+    static QString resistancePresetTileLabel(const QString &label, const QString &defaultLabel, double resistance);
 
     Q_INVOKABLE void save_screenshot() {
 
@@ -1064,10 +1071,10 @@ public:
         QList<double> l;
         if (!previewTrainProgram)
             return l;
-        QTime d = previewTrainProgram->duration();
-        l.reserve((d.hour() * 3600) + (d.minute() * 60) + d.second() + 1);
-        foreach (trainrow r, previewTrainProgram->loadedRows) {
-            for (int i = 0; i < (r.duration.hour() * 3600) + (r.duration.minute() * 60) + r.duration.second(); i++) {
+        l.reserve(preview_workout_points());
+        for (const trainrow &r : qAsConst(previewTrainProgram->loadedRows)) {
+            const int seconds = trainprogram::previewRowDurationSeconds(r);
+            for (int i = 0; i < seconds; i++) {
                 l.append(r.power);
             }
         }
@@ -1078,10 +1085,10 @@ public:
         QList<double> l;
         if (!previewTrainProgram)
             return l;
-        QTime d = previewTrainProgram->duration();
-        l.reserve((d.hour() * 3600) + (d.minute() * 60) + d.second() + 1);
-        foreach (trainrow r, previewTrainProgram->loadedRows) {
-            for (int i = 0; i < (r.duration.hour() * 3600) + (r.duration.minute() * 60) + r.duration.second(); i++) {
+        l.reserve(preview_workout_points());
+        for (const trainrow &r : qAsConst(previewTrainProgram->loadedRows)) {
+            const int seconds = trainprogram::previewRowDurationSeconds(r);
+            for (int i = 0; i < seconds; i++) {
                 l.append(r.speed);
             }
         }
@@ -1092,10 +1099,10 @@ public:
         QList<double> l;
         if (!previewTrainProgram)
             return l;
-        QTime d = previewTrainProgram->duration();
-        l.reserve((d.hour() * 3600) + (d.minute() * 60) + d.second() + 1);
-        foreach (trainrow r, previewTrainProgram->loadedRows) {
-            for (int i = 0; i < (r.duration.hour() * 3600) + (r.duration.minute() * 60) + r.duration.second(); i++) {
+        l.reserve(preview_workout_points());
+        for (const trainrow &r : qAsConst(previewTrainProgram->loadedRows)) {
+            const int seconds = trainprogram::previewRowDurationSeconds(r);
+            for (int i = 0; i < seconds; i++) {
                 l.append(r.inclination);
             }
         }
@@ -1106,10 +1113,10 @@ public:
         QList<double> l;
         if (!previewTrainProgram)
             return l;
-        QTime d = previewTrainProgram->duration();
-        l.reserve((d.hour() * 3600) + (d.minute() * 60) + d.second() + 1);
-        foreach (trainrow r, previewTrainProgram->loadedRows) {
-            for (int i = 0; i < (r.duration.hour() * 3600) + (r.duration.minute() * 60) + r.duration.second(); i++) {
+        l.reserve(preview_workout_points());
+        for (const trainrow &r : qAsConst(previewTrainProgram->loadedRows)) {
+            const int seconds = trainprogram::previewRowDurationSeconds(r);
+            for (int i = 0; i < seconds; i++) {
                 l.append(r.resistance);
             }
         }
@@ -1120,10 +1127,10 @@ public:
         QList<double> l;
         if (!previewTrainProgram)
             return l;
-        QTime d = previewTrainProgram->duration();
-        l.reserve((d.hour() * 3600) + (d.minute() * 60) + d.second() + 1);
-        foreach (trainrow r, previewTrainProgram->loadedRows) {
-            for (int i = 0; i < (r.duration.hour() * 3600) + (r.duration.minute() * 60) + r.duration.second(); i++) {
+        l.reserve(preview_workout_points());
+        for (const trainrow &r : qAsConst(previewTrainProgram->loadedRows)) {
+            const int seconds = trainprogram::previewRowDurationSeconds(r);
+            for (int i = 0; i < seconds; i++) {
                 l.append(r.cadence);
             }
         }
@@ -1235,6 +1242,11 @@ public:
     DataObject *preset_speed_3;
     DataObject *preset_speed_4;
     DataObject *preset_speed_5;
+    DataObject *preset_speed_6;
+    DataObject *preset_speed_7;
+    DataObject *preset_speed_8;
+    DataObject *preset_speed_9;
+    DataObject *preset_speed_10;
     DataObject *preset_inclination_1;
     DataObject *preset_inclination_2;
     DataObject *preset_inclination_3;
@@ -1349,6 +1361,7 @@ public:
     QDateTime watchActiveAt; // last time the equipment moved or Start was pressed
     void setWatchAwake(bool awake, bool start = false);
     bool watchAutoSleep() const;
+    void startWearHeart(const QString &beltName);
     bool watchLongBreak(const QDateTime &now) const;
     void watchHeartTick();
     qint64 currentUpdateJitter = 0;
@@ -1557,6 +1570,7 @@ public:
     static void loadSettings(const QUrl &filename);
     void deleteSettings(const QUrl &filename);
     void restoreSettings();
+    void syncTreadmillStateFromDevice(bool running);
     void saveProfile(QString profilename);
     void restart();
     bool pelotonAskStart() { return m_pelotonAskStart; }

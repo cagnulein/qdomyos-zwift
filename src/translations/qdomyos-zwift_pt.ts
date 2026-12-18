@@ -4380,6 +4380,11 @@ Isso pode levar alguns instantes na primeira inicialização.</translation>
         <translation>%1 W</translation>
     </message>
     <message>
+        <source>Res. %1</source>
+        <extracomment>Button of a preset tile: sets the resistance to %1 (the default label of the tile; &quot;Res.&quot; is short for resistance)</extracomment>
+        <translation>Resist. %1</translation>
+    </message>
+    <message>
         <source>%1 bpm</source>
         <extracomment>Android notification: heart rate, %1 is the number</extracomment>
         <translation>%1 bpm</translation>
@@ -9607,6 +9612,14 @@ Padrão: A = -0.96, B = 1.33</translation>
     <message>
         <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
         <translation>Protocolo BLE experimental. Reinicie o QZ. Durante o primeiro teste, coloque-se ao lado da passadeira, prenda a chave de segurança e utilize o botão físico STOP se a comunicação falhar.</translation>
+    </message>
+    <message>
+        <source>Bike Calories from Cycling Model</source>
+        <translation>Calorias da bicicleta segundo o modelo de ciclismo</translation>
+    </message>
+    <message>
+        <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
+        <translation>Utilize o modelo de ciclismo ACSM para estimar calorias a partir da potência e do peso corporal. Desative para utilizar a fórmula anterior. As calorias comunicadas pela bicicleta e as calculadas pela frequência cardíaca, quando ativadas, continuam a ter prioridade.</translation>
     </message>
 </context>
 <context>

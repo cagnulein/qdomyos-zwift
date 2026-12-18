@@ -33,10 +33,13 @@ SOURCES += \
         ToolTests/metrictestsuite.cpp \
         ToolTests/treadmillrunnclosedlooptests.cpp \
         ToolTests/treadmillcaloriestests.cpp \
+        ToolTests/strydbatterytoasttests.cpp \
+        ToolTests/corospod2protocoltests.cpp \
         ToolTests/ksespinclinationtests.cpp \
         ToolTests/fitshowstartspeedgatetests.cpp \
         ToolTests/fitshowadvertisementtests.cpp \
         ToolTests/targetzonetiletests.cpp \
+        ToolTests/resistancepresettilelabeltests.cpp \
         ToolTests/testsettingstestsuite.cpp \
         ToolTests/testsettingssecuritytestsuite.cpp \
         ToolTests/testtrainingloadtestsuite.cpp \

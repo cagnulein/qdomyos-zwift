@@ -4292,6 +4292,11 @@ Az első indításkor ez eltarthat néhány pillanatig.</translation>
         <translation>%1 W</translation>
     </message>
     <message>
+        <source>Res. %1</source>
+        <extracomment>Button of a preset tile: sets the resistance to %1 (the default label of the tile; &quot;Res.&quot; is short for resistance)</extracomment>
+        <translation>Ell. %1</translation>
+    </message>
+    <message>
         <source>%1 bpm</source>
         <extracomment>Android notification: heart rate, %1 is the number</extracomment>
         <translation>%1 bpm</translation>
@@ -9559,6 +9564,14 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
     <message>
         <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
         <translation>Kísérleti BLE-protokoll. Indítsa újra a QZ-t. Az első teszteléskor álljon a futószalag mellé, rögzítse a biztonsági kulcsot, és kommunikációs hiba esetén használja a fizikai STOP gombot.</translation>
+    </message>
+    <message>
+        <source>Bike Calories from Cycling Model</source>
+        <translation>Kerékpáros kalóriák kerékpározási modell alapján</translation>
+    </message>
+    <message>
+        <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
+        <translation>Az ACSM kerékpározási modellel becsülje a kalóriákat a teljesítmény és a testsúly alapján. Kapcsolja ki a korábbi képlet használatához. A kerékpár által jelentett kalóriák és a pulzusalapú kalóriaszámítás, ha engedélyezett, továbbra is elsőbbséget élveznek.</translation>
     </message>
 </context>
 <context>

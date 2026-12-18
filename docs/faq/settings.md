@@ -63,3 +63,9 @@ Yes, on builds with the new text-scaling controls. Open **Settings > General UI 
 To choose a separate size for QZ, turn **Use System Text Size** off, then set **Text size** to a value between 80% and 170% and confirm the change. Start at 100% if labels or switches do not fit comfortably on the screen. If the setting is missing, check whether your installed build includes the newer UI text-scaling controls.
 
 The options and supported range are verified in the current settings UI. This is a general configuration feature, not a confirmed workaround for every layout or accessibility issue.
+
+## Can I reset modified QZ settings without reinstalling the app?
+
+Yes, in builds with the **Changed** filter in QZ Settings. First save a backup of your current settings using the [settings transfer procedure](#how-can-i-transfer-qz-settings-to-a-new-phone). Open **Settings**, clear the search field and select **Changed** to list modified settings. Tap **Reset all**, review the confirmation showing the number of affected settings, and confirm **Reset**. Restart QZ if prompted and reconfigure the equipment and integrations you need.
+
+The reset applies to the modified settings shown by the current filter, not every setting in every profile. If a search term is still present, only matching listed settings are reset. You can instead create a fresh default profile if you want to keep your existing setup intact. This behavior is verified in QZ's current Settings UI; it is not a factory reset of the fitness machine or an instruction to delete workout history.

@@ -4308,6 +4308,11 @@ Bij de eerste start kan dit even duren.</translation>
         <translation>%1 W</translation>
     </message>
     <message>
+        <source>Res. %1</source>
+        <extracomment>Button of a preset tile: sets the resistance to %1 (the default label of the tile; &quot;Res.&quot; is short for resistance)</extracomment>
+        <translation>Weerst. %1</translation>
+    </message>
+    <message>
         <source>%1 bpm</source>
         <extracomment>Android notification: heart rate, %1 is the number</extracomment>
         <translation>%1 bpm</translation>
@@ -9583,6 +9588,14 @@ Standaard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
         <translation>Experimenteel BLE-protocol. Start QZ opnieuw. Ga bij de eerste test naast de loopband staan, bevestig de veiligheidssleutel en gebruik de fysieke STOP-knop als de communicatie mislukt.</translation>
+    </message>
+    <message>
+        <source>Bike Calories from Cycling Model</source>
+        <translation>Fietscalorieën volgens fietsmodel</translation>
+    </message>
+    <message>
+        <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
+        <translation>Gebruik het ACSM-fietsmodel om calorieën te schatten op basis van vermogen en lichaamsgewicht. Schakel uit om de oude formule te gebruiken. Door de fiets gemelde calorieën en ingeschakelde hartslagcalorieën behouden voorrang.</translation>
     </message>
 </context>
 <context>
