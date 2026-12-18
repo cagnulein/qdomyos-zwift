@@ -1396,6 +1396,10 @@ jobs:
             # tree is read without pause, then accessibility turned on and off 20 times
             sh .github/scripts/android_accessibility_stress_test.sh 40 20
 
+            # Real QZ workout email lifecycle on a representative, stable emulator.
+            # The test uses the fake bike, actual Charts/Stop UI and a debug-only SMTP probe.
+            if [ "${{ matrix.api-level }}" -eq 35 ]; then bash .github/scripts/android_workout_mail_test.sh; fi
+
             # Keep the email integration test LAST: it intentionally opens an
             # Android resolver / fake mail Activity and should not leave QZ's
             # existing startup, Health Connect, orientation or a11y tests in a
@@ -1431,6 +1435,7 @@ jobs:
             qdomyos_logcat.txt
             profile_import_evidence/**
             support_email_evidence/**
+            workout_mail_evidence/**
             split_bluetooth_evidence/**
             training_import_evidence/**
           if-no-files-found: warn                

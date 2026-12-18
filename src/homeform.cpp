@@ -379,12 +379,21 @@ QByteArray gzipCompress(const QByteArray &data, bool *ok) {
 class MailSenderThread : public QThread {
   public:
     MailSenderThread(MimeMessage *message, const QString &filenameJPG, const QList<QString> &chartImagesFilenamesForMail,
-                     const QList<QString> &temporaryFilesForMail, QObject *toastTarget)
+                     const QList<QString> &temporaryFilesForMail, QObject *toastTarget, bool probeOnly)
         : message(message), filenameJPG(filenameJPG), chartImagesFilenamesForMail(chartImagesFilenamesForMail),
-          temporaryFilesForMail(temporaryFilesForMail), toastTarget(toastTarget) {}
+          temporaryFilesForMail(temporaryFilesForMail), toastTarget(toastTarget), probeOnly(probeOnly) {}
 
   protected:
     void run() override {
+#if defined(Q_OS_ANDROID) && !defined(QT_NO_DEBUG)
+        // The real Android workout-mail path reached the transport boundary.
+        // Never open an SMTP connection for the emulator's reserved test recipient.
+        if (probeOnly) {
+            qInfo() << QStringLiteral("QZ_WORKOUT_MAIL_TEST: dispatch reached (SMTP suppressed)");
+            cleanupMail();
+            return;
+        }
+#endif
         auto showToast = [this](const QString &msg) {
             QMetaObject::invokeMethod(toastTarget, "setToastRequested", Qt::QueuedConnection,
                                      Q_ARG(QString, msg));
@@ -452,6 +461,11 @@ class MailSenderThread : public QThread {
         else
             showToast(QObject::tr("Failed to send workout email"));
 
+        cleanupMail();
+    }
+
+  private:
+    void cleanupMail() {
         if (!filenameJPG.isEmpty())
             QFile::remove(filenameJPG);
         for (const QString &f : qAsConst(chartImagesFilenamesForMail)) {
@@ -463,12 +477,12 @@ class MailSenderThread : public QThread {
         delete message;
     }
 
-  private:
     MimeMessage *message;
     QString filenameJPG;
     QList<QString> chartImagesFilenamesForMail;
     QList<QString> temporaryFilesForMail;
     QObject *toastTarget;
+    const bool probeOnly;
 };
 } // namespace
 
@@ -13765,7 +13779,13 @@ void homeform::sendMail() {
         message->addPart(log);
     }
 
-    MailSenderThread *mailThread = new MailSenderThread(message, filenameJPG, chartImagesFilenamesForMail, temporaryFilesForMail, this);
+    bool probeOnly = false;
+#if defined(Q_OS_ANDROID) && !defined(QT_NO_DEBUG)
+    // An explicitly reserved .invalid address, only recognized in Android debug builds.
+    probeOnly = settings.value(QZSettings::user_email).toString() == QStringLiteral("qz-workout-ci@example.invalid");
+#endif
+    MailSenderThread *mailThread = new MailSenderThread(message, filenameJPG, chartImagesFilenamesForMail,
+                                                       temporaryFilesForMail, this, probeOnly);
     QObject::connect(mailThread, &QThread::finished, mailThread, &QObject::deleteLater);
     mailThread->start();
 }
