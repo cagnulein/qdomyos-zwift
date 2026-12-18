@@ -39,6 +39,8 @@ Yes. This is a different configuration from the OpenBikeControl setup above: QZ 
 
 A rider confirmed single-step shifting after configuring the controller and later confirmed that physical effort changed while shifting on a nearly flat MyWhoosh route. In this mode, read the current gear in QZ; MyWhoosh's own gear display is not necessarily synchronized.
 
+If the Ride handlebars shift up but not down while both directions work using QZ's on-screen buttons, see [the Zwift controller handshake troubleshooting](zwift.md#zwift-click-v2-disconnects-or-freezes-about-one-minute-after-qz-connects-on-ios-what-should-i-try). This controller-side check applies before troubleshooting MyWhoosh's gear forwarding or the trainer's resistance.
+
 ## HAMMER SX8 BT connects to QZ, but MyWhoosh cannot find QZ or the metrics stop. What setup worked?
 
 A rider confirmed a two-device Android setup with a **HAMMER SX8 BT**. QZ connected to the bike through its i-Console Bluetooth service (the tested session advertised `i-Console+0716`; the suffix can vary). Starting the bike from its console and using the following QZ options restored live values in QZ and allowed the MyWhoosh avatar to move:
