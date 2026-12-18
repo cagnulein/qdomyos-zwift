@@ -39,6 +39,53 @@
     </message>
 </context>
 <context>
+    <name>ConsoleTypeHint</name>
+    <message>
+        <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
+        <translation>%1 はトレッドミルではなく、自転車またはエリプティカルだと応答しています。どちらですか？</translation>
+    </message>
+    <message>
+        <source>%1 says it is a bike, not a treadmill.</source>
+        <translation>%1 はトレッドミルではなく、自転車だと応答しています。</translation>
+    </message>
+    <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 はトレッドミルではなく自転車のデータを送っています。自転車の場合は「FTMS規格対応バイクの個別選択」で選んでください。</translation>
+    </message>
+    <message>
+        <source>No data with Bike? Then try Toorx FTMS Bike.</source>
+        <translation>「自転車」でデータが出ない場合は、Toorx FTMS バイクを試してください。</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike, then Toorx FTMS Bike.</source>
+        <translation>JLL IC400 Bike を試し、次に Toorx FTMS バイクを試してください。</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike.</source>
+        <translation>JLL IC400 Bike を試してください。</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>自転車</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>エリプティカル</translation>
+    </message>
+    <message>
+        <source>Open settings</source>
+        <translation>設定を開く</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>後で</translation>
+    </message>
+    <message>
+        <source>Don&apos;t ask again</source>
+        <translation>今後表示しない</translation>
+    </message>
+</context>
+<context>
     <name>Credits</name>
     <message>
         <source>Credits</source>
@@ -2570,6 +2617,61 @@ QZの設定を更新しますか?</translation>
         <translation>ギア +</translation>
     </message>
     <message>
+        <source>No connection to QZ</source>
+        <extracomment>Status chip over the metrics of the floating window opened in a web browser: the page has lost its connection to QZ (for example, QZ was closed), so the numbers shown are not live.</extracomment>
+        <translation>QZ に接続されていません</translation>
+    </message>
+    <message>
+        <source>%1+ / %1-: larger or smaller tiles</source>
+        <extracomment>Second line of the tooltip of the full screen button of the floating window opened in a web browser on a computer: the keys that zoom the page, so more or fewer tiles fit. %1 is the key Ctrl (or the Command key symbol on a Mac); keep %1+ and %1- as they are.</extracomment>
+        <translation>%1+ / %1-：タイルを大きく・小さく</translation>
+    </message>
+    <message>
+        <source>Layout</source>
+        <extracomment>Name of the button and of the menu that choose how the floating window opened in a web browser lays out the metrics (tiles, compact rows or the original table); the tooltip of the button adds the current one: &quot;Layout: Tiles&quot;.</extracomment>
+        <translation>レイアウト</translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: the page picks tiles or compact rows by itself, by the size of the window.</extracomment>
+        <translation>自動</translation>
+    </message>
+    <message>
+        <source>Tiles or compact rows by the size of the window</source>
+        <extracomment>Second line of the Auto item of the Layout menu of the floating window in a web browser.</extracomment>
+        <translation>ウィンドウの大きさに応じてタイルまたはコンパクト表示</translation>
+    </message>
+    <message>
+        <source>Tiles</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: each metric in a large card, as on the main screen of the app.</extracomment>
+        <translation>タイル</translation>
+    </message>
+    <message>
+        <source>Large tiles, as the main screen of QZ</source>
+        <extracomment>Second line of the Tiles item of the Layout menu of the floating window in a web browser.</extracomment>
+        <translation>QZのメイン画面と同じ大きなタイル</translation>
+    </message>
+    <message>
+        <source>Compact</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: one line per metric, in the colours of the app.</extracomment>
+        <translation>コンパクト</translation>
+    </message>
+    <message>
+        <source>One line per metric, as dense as Classic</source>
+        <extracomment>Second line of the Compact item of the Layout menu of the floating window in a web browser; Classic is the name of the next item.</extracomment>
+        <translation>1項目1行、クラシックと同じ密度</translation>
+    </message>
+    <message>
+        <source>Classic</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: the original table of the page, as before the modern look.</extracomment>
+        <translation>クラシック</translation>
+    </message>
+    <message>
+        <source>The original table</source>
+        <extracomment>Second line of the Classic item of the Layout menu of the floating window in a web browser.</extracomment>
+        <translation>元の表</translation>
+    </message>
+    <message>
         <source>Select metrics to display</source>
         <translation>表示する指標を選択</translation>
     </message>
@@ -3519,6 +3621,18 @@ This may take a few moments on first startup.</source>
         <translation>速度 (%1/h)</translation>
     </message>
     <message>
+        <source>Resize window</source>
+        <translation>ウィンドウのサイズを変更</translation>
+    </message>
+    <message>
+        <source>Larger window</source>
+        <translation>ウィンドウを大きくする</translation>
+    </message>
+    <message>
+        <source>Smaller window</source>
+        <translation>ウィンドウを小さくする</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation>傾斜度 (%)</translation>
     </message>
@@ -4270,6 +4384,11 @@ This may take a few moments on first startup.</source>
         <translation>%1 W</translation>
     </message>
     <message>
+        <source>Res. %1</source>
+        <extracomment>Button of a preset tile: sets the resistance to %1 (the default label of the tile; &quot;Res.&quot; is short for resistance)</extracomment>
+        <translation>負荷 %1</translation>
+    </message>
+    <message>
         <source>%1 bpm</source>
         <extracomment>Android notification: heart rate, %1 is the number</extracomment>
         <translation>%1 bpm</translation>
@@ -4583,6 +4702,11 @@ This may take a few moments on first startup.</source>
     <message>
         <source>This workout sport does not match the connected device.</source>
         <translation>このワークアウトの種目は接続中の機器と一致しません。</translation>
+    </message>
+    <message>
+        <source>BLACK SCREEN</source>
+        <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
+        <translation>黒い画面</translation>
     </message>
 </context>
 <context>
@@ -5160,6 +5284,10 @@ QZ がこの値を変更することを許可しますか？
     <message>
         <source>Done</source>
         <translation>完了</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>黒い画面</translation>
     </message>
 </context>
 <context>
@@ -6276,7 +6404,7 @@ QZ がこの値を変更することを許可しますか？
     </message>
     <message>
         <source>Android Only: width of the floating window.</source>
-        <translation>Androidのみ：フローティングウィンドウの幅を設定します</translation>
+        <translation type="vanished">Androidのみ：フローティングウィンドウの幅を設定します</translation>
     </message>
     <message>
         <source>Floating Window Height:</source>
@@ -6284,7 +6412,7 @@ QZ がこの値を変更することを許可しますか？
     </message>
     <message>
         <source>Android Only: height of the floating window.</source>
-        <translation>Androidのみ：フローティングウィンドウの高さを設定します</translation>
+        <translation type="vanished">Androidのみ：フローティングウィンドウの高さを設定します</translation>
     </message>
     <message>
         <source>Floating Window % Transparency:</source>
@@ -6937,6 +7065,22 @@ QZ がこの値を変更することを許可しますか？
     <message>
         <source>Reset section</source>
         <translation>セクションをリセット</translation>
+    </message>
+    <message>
+        <source>Android Only: width of the floating window in dp (density-independent pixels). Default is 370.</source>
+        <translation>Androidのみ：フローティングウィンドウの幅をdp（密度非依存ピクセル）で設定します。デフォルトは370です。</translation>
+    </message>
+    <message>
+        <source>Android Only: height of the floating window in dp (density-independent pixels). Default is 210.</source>
+        <translation>Androidのみ：フローティングウィンドウの高さをdp（密度非依存ピクセル）で設定します。デフォルトは210です。</translation>
+    </message>
+    <message>
+        <source>Android Live Update Metric (treadmill):</source>
+        <translation>トレッドミルの Live Update の指標 (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 以降: トレッドミルでは、ステータスバーのチップに「Live Update の指標 (Android)」の代わりにこの指標を表示します。既定値は総走行距離です。</translation>
     </message>
     <message>
         <source>Minimum speed for Peloton walking sessions. Set to 0 to disable. Applied to all speed targets in walking workouts.</source>
@@ -9103,8 +9247,20 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
         <translation>仮想デバイス（バイク）のシミュレート</translation>
     </message>
     <message>
+        <source>Fake Device (Bike)</source>
+        <translation>仮想デバイス（バイク）のシミュレート</translation>
+    </message>
+    <message>
         <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>QZが自転車に接続されている状態をシミュレートします。これをオンにすると、QZは心拍数に基づいてKCalを計算します。この設定を使用する例：○ 機器を使わないPelotonクラスのデータを取得する場合（例：筋力またはヨガのワークアウト）。○ 機器に接続せずにQZダッシュボードのタイルを配置する場合。○ 機器に接続せずにQZ Apple Watchアプリを使用する場合。</translation>
+    </message>
+    <message>
+        <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>走行するには、画面タイル表示設定で「目標パワー（W）」タイルをオンにし、メイン画面の「目標パワー(W)」タイルの + を押してください。</translation>
+    </message>
+    <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>トレーニングが一時停止中または停止中の場合は、先に「スタート」を押してください。</translation>
     </message>
     <message>
         <source>Fake Treadmill</source>
@@ -9113,6 +9269,10 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a treadmill.</source>
         <translation>上記の仮想デバイス設定と同様ですが&#x3000;バイクの代わりにトレッドミルが接続されている状態をシミュレートします</translation>
+    </message>
+    <message>
+        <source>To move, press + on the Speed tile on the main screen.</source>
+        <translation>動かすには、メイン画面の「速度」タイルの + を押してください。</translation>
     </message>
     <message>
         <source>Use Apple Watch Cadence for Fake Treadmill Speed</source>
@@ -9131,12 +9291,20 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
         <translation>上記の仮想デバイス設定と同様ですが&#x3000;バイクの代わりにエリプティカルが接続されている状態をシミュレートします</translation>
     </message>
     <message>
+        <source>It does not move by itself.</source>
+        <translation>自動では動きません。</translation>
+    </message>
+    <message>
         <source>Fake Rower</source>
         <translation>仮想ローイングマシンのシミュレート</translation>
     </message>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a rower.</source>
         <translation>上記の仮想デバイス設定と同様ですが&#x3000;バイクの代わりにローイングマシンが接続されている状態をシミュレートします</translation>
+    </message>
+    <message>
+        <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>漕ぐには、画面タイル表示設定で「目標パワー（W）」タイルをオンにし、メイン画面の「目標パワー(W)」タイルの + を押してください。</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
@@ -9493,6 +9661,42 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
     <message>
         <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
         <translation>試験的な BLE プロトコルです。QZ を再起動してください。初回のテストではベルトの横に立ち、安全キーを取り付け、通信に失敗した場合は物理的な STOP ボタンを使用してください。</translation>
+    </message>
+    <message>
+        <source>Bike Calories from Cycling Model</source>
+        <translation>自転車のカロリーをサイクリングモデルで計算</translation>
+    </message>
+    <message>
+        <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
+        <translation>ACSMのサイクリングモデルを使用して、パワーと体重からカロリーを推定します。オフにすると従来の計算式を使用します。自転車から報告されたカロリーと、有効な場合の心拍数によるカロリー計算が引き続き優先されます。</translation>
+    </message>
+    <message>
+        <source>Native iOS Workout Session (Experimental)</source>
+        <translation>iOS ネイティブワークアウトセッション（実験的機能）</translation>
+    </message>
+    <message>
+        <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
+        <translation>iPhone の画面がオフまたはロックされていても、対応する AirPods やその他の HealthKit ソースから心拍数を取得します。iOS 26 以降が必要です。確認が表示されたら、ロック中のワークアウトデータへのアクセスを許可してください。既定ではオフです。変更後は QZ を再起動してください。</translation>
+    </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>速度センサーの設定</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>速度センサーをバイクとして使用</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>車輪の速度をバイクの主速度として使用し、それを基に出力（ワット）を推定します。別のケイデンスセンサーはアクセサリーとして接続したままにできます。既定ではオフです。</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>速度センサー：</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>車輪に取り付けた Bluetooth CSC 速度センサーを選択してください。車輪の周長はギア設定から取得します。出力（ワット）は推定値であり、トレーナーで確認する必要があります。</translation>
     </message>
 </context>
 <context>
@@ -10321,6 +10525,14 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
     <message>
         <source>Shows Heart Rate Variability (HRV) from a compatible heart rate belt. Displays RMSSD value in milliseconds.</source>
         <translation>対応する心拍ベルトからの心拍変動（HRV）を表示します。RMSSD値をミリ秒で表示します。</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>黒い画面</translation>
+    </message>
+    <message>
+        <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
+        <translation>ワークアウト中にQZを黒いレイヤーで覆うボタンタイルです（OLED画面向け）。どこでも1.5秒間長押しすると解除されます。ストップを押したときや、トレーニングプログラムの終了時にも消えます。</translation>
     </message>
 </context>
 <context>

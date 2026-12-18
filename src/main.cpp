@@ -12,6 +12,7 @@
 #include <unistd.h> // _exit
 #endif
 #include <QQmlContext>
+#include <qz_build_info.h>
 #include <QTranslator>
 #include <QLocale>
 #include "logwriter.h"
@@ -1723,6 +1724,8 @@ int main(int argc, char *argv[]) {
     // Before the QML is loaded, so a new install opens in the modern look at once; after the message handler, so
     // the decision is in the debug log
     homeform::startModernForNewInstall();
+    // Before the QML is loaded too: settings.qml would save the default floating window size in dp first
+    homeform::migrateFloatingSize();
 
     // myMessageOutput() drops every message when the log is off (same condition as there), so don't
     // build the messages nobody reads: the dump of all the settings and the Qt Bluetooth debug output,
@@ -2033,6 +2036,8 @@ int main(int argc, char *argv[]) {
 #ifdef Q_OS_ANDROID
         engine.rootContext()->setContextProperty("fontManager", &fontManager);
 #endif
+        engine.rootContext()->setContextProperty("qzBuildCommit", QStringLiteral(QZ_BUILD_COMMIT));
+        engine.rootContext()->setContextProperty("qzBuildUtc", QStringLiteral(QZ_BUILD_UTC));
         // Expose FileSearcher for fast recursive file searching
         FileSearcher fileSearcher;
         engine.rootContext()->setContextProperty("fileSearcher", &fileSearcher);

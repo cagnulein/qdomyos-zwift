@@ -16,6 +16,12 @@ Popup {
     // Modern look: the corner of the card. A dialog takes 28, as UiMessageDialog
     property real modernRadius: 20
 
+    // A modal one moves the web views off the screen while it is open (main.qml, popupsOverNativeViews)
+    property bool movesNativeViews: true
+    onAboutToShow: window.popupOverNativeViewsShown(control)
+    onAboutToHide: window.popupOverNativeViewsHidden(control)
+    Component.onDestruction: window.popupOverNativeViewsHidden(control)
+
     // Material dims with a light veil in the dark theme, and the page looks washed out:
     // the modern look darkens it. Classic: the Material Popup overlay as is.
     Overlay.modal: Rectangle {

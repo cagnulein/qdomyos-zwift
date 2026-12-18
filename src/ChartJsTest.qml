@@ -22,7 +22,8 @@ ColumnLayout {
     // hiding takes the view out of the window (QAndroidPlatformForeignWindow::setVisible destroys
     // its surface), the page was laid out for a wrong width and opened zoomed in
     property bool pageShown: !window.ui.modern
-    readonly property real offScreen: pageShown ? 0 : Screen.width + Screen.height
+    // Off the screen too while a QML popup is open over it (main.qml, popupsOverNativeViews)
+    readonly property real offScreen: pageShown && window.nativeViewOffset === 0 ? 0 : Screen.width + Screen.height
     // A chart spread over the page (chartfullscreen.js): the page tells it to QZ in a message. The
     // app header folds away then (main.qml, headerToolbar.folded) and the page takes its room too
     property bool chartFullscreen: false
