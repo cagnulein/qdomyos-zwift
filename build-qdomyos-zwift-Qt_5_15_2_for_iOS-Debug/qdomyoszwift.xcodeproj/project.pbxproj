@@ -78,6 +78,7 @@
 		61EEC397DC8556BF8C4E36A7 /* ImageIO.framework in Link Binary With Libraries */ = {isa = PBXBuildFile; fileRef = 3A8EF9C62A8D4790CBB89CEA /* ImageIO.framework */; };
 		62D26402BFE7552BD542F6DF /* echelonconnectsport.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 05E49719C55F36AF26811317 /* echelonconnectsport.cpp */; settings = {ATTRIBUTES = (); }; };
 		5358E0010000000000000001 /* echelonunlock.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 5358E0020000000000000002 /* echelonunlock.cpp */; settings = {ATTRIBUTES = (); }; };
+		DE5ECE010000000000000001 /* deviceregistry.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = DE5ECE020000000000000002 /* deviceregistry.cpp */; settings = {ATTRIBUTES = (); }; };
 		6361329E515248BB41640C07 /* homeform.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = 43B640BF6D577F6B03F84A64 /* homeform.cpp */; settings = {ATTRIBUTES = (); }; };
 		692540CF811B06A8710A0A52 /* moc_mainwindow.cpp in Compile Sources */ = {isa = PBXBuildFile; fileRef = A406BF2677B8A6421FC836FE /* moc_mainwindow.cpp */; settings = {ATTRIBUTES = (); }; };
 		693874FE709E4AC66646624E /* Qt5Bluetooth in Link Binary With Libraries */ = {isa = PBXBuildFile; fileRef = D53B44F1A36DBDF71393476C /* Qt5Bluetooth */; };
@@ -850,6 +851,8 @@
 		05E49719C55F36AF26811317 /* echelonconnectsport.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = echelonconnectsport.cpp; path = "/Users/cagnulein/qdomyos-zwift/src/devices/echelonconnectsport/echelonconnectsport.cpp"; sourceTree = "<absolute>"; };
 		5358E0020000000000000002 /* echelonunlock.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = echelonunlock.cpp; path = ../src/devices/echelonconnectsport/echelonunlock.cpp; sourceTree = "<group>"; };
 		5358E0030000000000000003 /* echelonunlock.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = echelonunlock.h; path = ../src/devices/echelonconnectsport/echelonunlock.h; sourceTree = "<group>"; };
+		DE5ECE020000000000000002 /* deviceregistry.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = deviceregistry.cpp; path = ../src/devices/deviceregistry.cpp; sourceTree = "<group>"; };
+		DE5ECE030000000000000003 /* deviceregistry.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = deviceregistry.h; path = ../src/devices/deviceregistry.h; sourceTree = "<group>"; };
 		065DDC58C9522E1543A947AA /* moc_homeform.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = moc_homeform.cpp; path = "/Users/cagnulein/qdomyos-zwift/build-qdomyos-zwift-Qt_5_15_2_for_iOS-Debug/moc_homeform.cpp"; sourceTree = "<absolute>"; };
 		069A8AD683D05D500F8DEC03 /* Qt5QuickControls2 */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = Qt5QuickControls2; path = "$(QZ_QT_ROOT)/lib/libQt5QuickControls2$(QT_LIBRARY_SUFFIX).a"; sourceTree = "<absolute>"; };
 		06BE5EDC8785D846B747D8E0 /* fit.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = fit.hpp; path = "/Users/cagnulein/qdomyos-zwift/src/fit-sdk/fit.hpp"; sourceTree = "<absolute>"; };
@@ -3092,6 +3095,7 @@
 				5316C24095FFE9C3C9ECA922 /* bike.cpp */,
 				B0BE11FB9531A6AD480B20E7 /* bluetooth.cpp */,
 				4820A6CE9EED8109189EB2E7 /* bluetoothdevice.cpp */,
+				DE5ECE020000000000000002 /* deviceregistry.cpp */,
 				844F0603BC6EA83EF920104F /* domyostreadmill.cpp */,
 				05E49719C55F36AF26811317 /* echelonconnectsport.cpp */,
 				5358E0020000000000000002 /* echelonunlock.cpp */,
@@ -3115,6 +3119,7 @@
 				D1C9B603026AB12395E6AC08 /* bike.h */,
 				F87046DE0CFAC61EB6CFC66B /* bluetooth.h */,
 				A606E3B1B35A677B552BC3CA /* bluetoothdevice.h */,
+				DE5ECE030000000000000003 /* deviceregistry.h */,
 				2F875FD21B3CE91076B48D2D /* domyostreadmill.h */,
 				D95B4E8B3F1AEB4D59A86FDE /* echelonconnectsport.h */,
 				5358E0030000000000000003 /* echelonunlock.h */,
@@ -4044,6 +4049,7 @@
 				87DA62AA2D2305F5008ADA0F /* characteristicwriteprocessor0003.cpp in Compile Sources */,
 				87DA62AB2D2305F5008ADA0F /* characteristicnotifier0002.cpp in Compile Sources */,
 				20A50533946A39CBD2C89104 /* bluetoothdevice.cpp in Compile Sources */,
+				DE5ECE010000000000000001 /* deviceregistry.cpp in Compile Sources */,
 				87C5F0D126285E7E0067A1B5 /* moc_stagesbike.cpp in Compile Sources */,
 				877486F02FA8E80000A02AFD /* moc_kettlerc12bike.cpp in Compile Sources */,
 				873824E927E647A8004F1B46 /* mdns.cpp in Compile Sources */,

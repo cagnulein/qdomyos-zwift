@@ -16937,6 +16937,7 @@ import AndroidStatusBar 1.0
                             id: filterDeviceTextField
                             labels: ({ "Disabled": qsTr("Disabled") })
                             savedText: settings.filter_device
+                            recognizedFirst: true
                             Layout.fillHeight: false
                             Layout.fillWidth: true
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
