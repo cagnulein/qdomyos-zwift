@@ -49,6 +49,10 @@
         <translation>Η συσκευή %1 δηλώνει ότι είναι ποδήλατο, όχι διάδρομος.</translation>
     </message>
     <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>Η συσκευή %1 στέλνει δεδομένα ποδηλάτου, όχι διαδρόμου. Αν είναι ποδήλατο, επιλέξτε τη στο Ποδήλατο FTMS.</translation>
+    </message>
+    <message>
         <source>No data with Bike? Then try Toorx FTMS Bike.</source>
         <translation>Δεν υπάρχουν δεδομένα με το Ποδήλατο; Δοκιμάστε τότε το Ποδήλατο Toorx FTMS.</translation>
     </message>

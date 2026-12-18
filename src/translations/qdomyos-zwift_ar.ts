@@ -49,6 +49,10 @@
         <translation>يُفيد %1 بأنه دراجة، وليس جهاز مشي.</translation>
     </message>
     <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>يُرسل %1 بيانات دراجة، وليس بيانات جهاز مشي. إذا كان دراجة، فاختره في FTMS Bike.</translation>
+    </message>
+    <message>
         <source>No data with Bike? Then try Toorx FTMS Bike.</source>
         <translation>لا توجد بيانات مع «دراجة»؟ جرّب إذن Toorx FTMS Bike.</translation>
     </message>

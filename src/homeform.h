@@ -237,8 +237,9 @@ class homeform : public QObject {
     Q_PROPERTY(QVariantList heartRateSensorSuggestions READ heartRateSensorSuggestions NOTIFY
                    heartRateSensorSuggestionsChanged)
     Q_PROPERTY(bool heartRateSensorOfferOnTap READ heartRateSensorOfferOnTap NOTIFY heartRateSensorSuggestionsChanged)
-    // an iConsole console QZ connected as a treadmill says it is a bike or an elliptical:
-    // {hint: trxappgateusbtreadmill::ConsoleTypeHint, name, ftms: Toorx FTMS Bike is worth a try}; empty: no hint
+    // an iConsole console QZ connected as a treadmill says it is a bike or an elliptical, or a Matrix console sends
+    // only bike data: {hint: trxappgateusbtreadmill::ConsoleTypeHint or horizontreadmill::BikeDataConsoleTypeHint,
+    // name, ftms: Toorx FTMS Bike is worth a try (iConsole only)}; empty: no hint
     Q_PROPERTY(QVariantMap consoleTypeHint READ consoleTypeHint NOTIFY consoleTypeHintChanged)
     Q_PROPERTY(bool targetPowerReleaseVisible READ targetPowerReleaseVisible NOTIFY targetPowerReleaseVisibleChanged)
 
