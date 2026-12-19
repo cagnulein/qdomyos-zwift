@@ -8,6 +8,7 @@ import com.garmin.android.connectiq.IQDevice;
 
 import android.os.Build;
 import android.os.SystemClock;
+import android.os.Bundle;
 
 import org.cagnulen.qdomyoszwift.QLog;
 
@@ -19,15 +20,9 @@ public class IQMessageReceiverWrapper extends BroadcastReceiver {
     private static final String APPLICATION_ID = "com.garmin.android.connectiq.EXTRA_APPLICATION_ID";
     private static final String PAYLOAD = "com.garmin.android.connectiq.EXTRA_PAYLOAD";
 
-    // One finite diagnostic run per receiver, confined to the affected Android
-    // version and the registered QZ app/watch. Unrelated broadcasts retain the
-    // existing workaround, and a working receiver never needs to rotate modes.
-    private GarminIncomingMessageDiagnostics diagnostics = new GarminIncomingMessageDiagnostics();
-    private GarminIncomingMessageDiagnostics.Mode lastMode;
-    private boolean lastConfirmed;
-    private boolean registrationFallbackAttempted;
-    private boolean installedRegistrationActive;
-    private boolean exhaustionLogged;
+    private GarminIncomingMessageCompatibility compatibility;
+    private GarminIncomingMessageCompatibility.Mode lastMode;
+    private long registrationGeneration = -1;
 
     public IQMessageReceiverWrapper(BroadcastReceiver receiver) {
         this.receiver = receiver;
@@ -35,9 +30,7 @@ public class IQMessageReceiverWrapper extends BroadcastReceiver {
 
     @Override
     public void onReceive(Context context, Intent intent) {
-        GarminIncomingMessageDiagnostics.Mode diagnosticMode = null;
-        long callbacksBefore = Garmin.getAppCallbackCount();
-        long successesBefore = Garmin.getSuccessfulAppCallbackCount();
+        GarminIncomingMessageCompatibility.Mode incomingMode = null;
         try {
             QLog.d(TAG, "=== GARMIN INTENT DEBUG START ===");
             QLog.d(TAG, "Action: " + intent.getAction());
@@ -49,9 +42,6 @@ public class IQMessageReceiverWrapper extends BroadcastReceiver {
                     for (String key : intent.getExtras().keySet()) {
                         Object value = intent.getExtras().get(key);
                         QLog.d(TAG, "  Extra[" + key + "] = " + value + " (type: " + (value != null ? value.getClass().getName() : "null") + ")");
-                        if ("com.garmin.android.connectiq.EXTRA_PAYLOAD".equals(key) && value instanceof byte[]) {
-                            QLog.d(TAG, "  Incoming payload length: " + ((byte[]) value).length + " bytes");
-                        }
                     }
                 } catch (Exception e) {
                     QLog.e(TAG, "Error iterating extras: " + e.toString());
@@ -72,48 +62,31 @@ public class IQMessageReceiverWrapper extends BroadcastReceiver {
                 replaceIQDeviceById(intent, "com.garmin.android.connectiq.EXTRA_REMOTE_DEVICE");
             } else if (INCOMING.equals(intent.getAction())) {
                 QLog.d(TAG, "Processing INCOMING_MESSAGE");
-                if (isEligibleForDiagnostics(intent)) {
-                    diagnosticMode = chooseMode();
-                    // No replay or mutation of the original broadcast; the SDK
-                    // sees exactly one representation of each real message.
+                incomingMode = selectIncomingMode(intent);
+                if (incomingMode != null) {
+                    // The SDK gets exactly one fresh broadcast. Copy it before
+                    // applying the historical workaround; do not mutate the
+                    // original broadcast or its UUID/payload.
                     intent = new Intent(intent);
-                    if (diagnosticMode.convertDevice) replaceIQDeviceById(intent, REMOTE_DEVICE);
-                    if (diagnosticMode.appIdFormat != GarminIncomingMessageDiagnostics.AppIdFormat.AS_RECEIVED) {
-                        String originalId = intent.getStringExtra(APPLICATION_ID);
-                        String formattedId = GarminIncomingMessageDiagnostics.formatAppId(
-                            originalId, diagnosticMode.appIdFormat);
-                        intent.putExtra(APPLICATION_ID, formattedId);
+                    if (incomingMode == GarminIncomingMessageCompatibility.Mode.LEGACY_LONG) {
+                        replaceIQDeviceById(intent, REMOTE_DEVICE);
                     }
-                    Object actualRemote = intent.getExtras().get(REMOTE_DEVICE);
-                    QLog.d(TAG, "Diagnostic dispatch: mode=" + diagnosticMode
-                        + ", actual device extra type=" + (actualRemote != null ? actualRemote.getClass().getName() : "null")
-                        + ", registration=" + (installedRegistrationActive ? "installed IQApp" : "constructed IQApp")
-                        + ", attempt=" + diagnostics.attempts()
-                        + ", app ID=" + intent.getStringExtra(APPLICATION_ID)
-                        + ", callbacks before=" + callbacksBefore
-                        + ", successes before=" + successesBefore);
                 } else {
+                    // Unrelated apps/devices, already-Long intents and older
+                    // or malformed messages retain the historical behavior.
                     replaceIQDeviceById(intent, REMOTE_DEVICE);
                 }
             } else {
                 QLog.d(TAG, "Unknown action, no processing");
             }
 
-            QLog.d(TAG, "Calling wrapped receiver.onReceive(): " + receiver.getClass().getName());
+            QLog.d(TAG, "Calling wrapped receiver.onReceive()");
             receiver.onReceive(context, intent);
-            if (diagnosticMode != null) {
-                QLog.d(TAG, "Diagnostic return: mode=" + diagnosticMode
-                    + ", synchronous callback delta=" + (Garmin.getAppCallbackCount() - callbacksBefore)
-                    + ", synchronous success delta=" + (Garmin.getSuccessfulAppCallbackCount() - successesBefore)
-                    + " (asynchronous callbacks evaluated before the next broadcast)");
-            }
             QLog.d(TAG, "=== GARMIN INTENT DEBUG END (success) ===");
 
         } catch (Exception e) {
-            if (diagnosticMode != null) {
-                diagnostics.receiverThrew();
-                QLog.d(TAG, "Diagnostic mode threw: " + diagnosticMode
-                    + "; advance on next fresh message unless a success callback arrives");
+            if (incomingMode != null) {
+                compatibility.receiverThrew();
             }
             QLog.e(TAG, "=== EXCEPTION in wrapper (BEFORE or DURING receiver call) ===");
             QLog.e(TAG, "Exception type: " + e.getClass().getName());
@@ -123,68 +96,42 @@ public class IQMessageReceiverWrapper extends BroadcastReceiver {
         }
     }
 
-    private boolean isEligibleForDiagnostics(Intent intent) {
-        if (Build.VERSION.SDK_INT != 30) return false;
+    private GarminIncomingMessageCompatibility.Mode selectIncomingMode(Intent intent) {
         try {
-            if (intent.getExtras() == null) return false;
-            Object remote = intent.getExtras().get(REMOTE_DEVICE);
-            Object appId = intent.getExtras().get(APPLICATION_ID);
-            Object payload = intent.getExtras().get(PAYLOAD);
-            long registered = Garmin.getRegisteredDeviceId();
-            Long received = remote instanceof IQDevice ? Long.valueOf(((IQDevice) remote).getDeviceIdentifier())
-                : remote instanceof Long ? (Long) remote : null;
-            boolean deviceMatches = received != null && received == registered && registered != -1;
-            boolean appMatches = appId instanceof String
-                && GarminIncomingMessageDiagnostics.sameAppId((String) appId, Garmin.WATCH_APP_ID);
-            boolean usablePayload = payload instanceof byte[] && ((byte[]) payload).length > 0;
-            QLog.d(TAG, "Diagnostic identity: registered=" + registered + ", incoming=" + received
-                + ", signed 32-bit view=" + (received != null ? received.intValue() : "null")
-                + ", device matches=" + deviceMatches + ", app matches=" + appMatches
-                + ", non-empty byte payload=" + usablePayload);
-            // The alternate device representation requires an actual IQDevice.
-            return deviceMatches && appMatches && usablePayload && remote instanceof IQDevice;
-        } catch (Exception e) {
-            QLog.e(TAG, "Diagnostic identity unavailable; using legacy path", e);
-            return false;
-        }
-    }
+            Bundle extras = intent.getExtras();
+            if (extras == null) return null;
+            Object remote = extras.get(REMOTE_DEVICE);
+            Object appId = extras.get(APPLICATION_ID);
+            Object payload = extras.get(PAYLOAD);
+            // Only choose between representations of an actual IQDevice for
+            // the registered QZ app/watch. In particular, never turn an
+            // existing Long into a synthetic IQDevice.
+            if (!(remote instanceof IQDevice)
+                    || !(appId instanceof String)
+                    || !(payload instanceof byte[]) || ((byte[]) payload).length == 0
+                    || !GarminIncomingMessageCompatibility.sameAppId((String) appId, Garmin.WATCH_APP_ID)) {
+                return null;
+            }
+            long registered = Garmin.getRegisteredWatchId();
+            if (registered == -1 || ((IQDevice) remote).getDeviceIdentifier() != registered) return null;
 
-    private GarminIncomingMessageDiagnostics.Mode chooseMode() {
-        long successes = Garmin.getSuccessfulAppCallbackCount();
-        long now = SystemClock.elapsedRealtime();
-        GarminIncomingMessageDiagnostics.Mode mode = diagnostics.next(successes, now);
-        if (diagnostics.isExhausted() && !registrationFallbackAttempted) {
-            registrationFallbackAttempted = true;
-            QLog.d(TAG, "All constructed-IQApp modes exhausted; testing SDK-returned IQApp registration");
-            if (Garmin.tryRegisterInstalledAppForDiagnostics()) {
-                installedRegistrationActive = true;
-                diagnostics = new GarminIncomingMessageDiagnostics();
-                mode = diagnostics.next(Garmin.getSuccessfulAppCallbackCount(), now);
+            long generation = Garmin.getAppRegistrationGeneration();
+            if (compatibility == null || registrationGeneration != generation) {
+                compatibility = new GarminIncomingMessageCompatibility(Build.VERSION.SDK_INT);
+                registrationGeneration = generation;
                 lastMode = null;
-                lastConfirmed = false;
             }
-        }
-        if (diagnostics.isExhausted() && !exhaustionLogged) {
-            exhaustionLogged = true;
-            if (installedRegistrationActive) {
-                Garmin.restoreConstructedAppForDiagnostics();
-                installedRegistrationActive = false;
+            GarminIncomingMessageCompatibility.Mode mode = compatibility.next(
+                    Garmin.getSuccessfulAppCallbackCount(), SystemClock.elapsedRealtime());
+            if (mode != lastMode) {
+                QLog.d(TAG, "Garmin incoming compatibility: " + lastMode + " -> " + mode);
+                lastMode = mode;
             }
-            QLog.d(TAG, "Garmin diagnostic scenarios exhausted; restored legacy Long path; "
-                + "callbacks=" + Garmin.getAppCallbackCount()
-                + ", successes=" + Garmin.getSuccessfulAppCallbackCount());
+            return mode;
+        } catch (Exception e) {
+            QLog.e(TAG, "Garmin incoming compatibility check failed; retaining legacy path", e);
+            return null;
         }
-        if (mode != lastMode) {
-            QLog.d(TAG, "Diagnostic mode transition: " + lastMode + " -> " + mode);
-            lastMode = mode;
-            lastConfirmed = false;
-        }
-        if (diagnostics.isConfirmed() && !lastConfirmed) {
-            QLog.d(TAG, "Diagnostic mode observed successful callback: " + mode
-                + " (possibly asynchronous; retaining this mode)");
-            lastConfirmed = true;
-        }
-        return mode;
     }
 
     private static void replaceIQDeviceById(Intent intent, String extraName) {

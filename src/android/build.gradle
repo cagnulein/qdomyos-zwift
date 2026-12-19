@@ -21,7 +21,6 @@ apply plugin: 'com.android.application'
 apply plugin: 'com.google.protobuf'
 
 def amazon = System.getenv('AMAZON')
-def garminSdkDependency = "com.garmin.connectiq:ciq-companion-app-sdk:2.4.0@aar"
 def androidCompileSdk = (project.findProperty('androidCompileSdkVersion') ?: '35').toString()
 def qtAndroidDir = project.findProperty('qt5AndroidDir') ?: System.getenv('QT_ANDROID_DIR')
 println(amazon)
@@ -69,7 +68,7 @@ dependencies {
     implementation 'com.jakewharton.timber:timber:5.0.1'
     implementation 'org.bouncycastle:bcpkix-jdk15on:1.60'
     implementation 'org.bouncycastle:bcprov-jdk15on:1.60'
-    implementation(garminSdkDependency)
+    implementation("com.garmin.connectiq:ciq-companion-app-sdk:2.4.0@aar")
 
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.jetbrains.kotlin:kotlin-test-junit:2.2.10'
@@ -213,59 +212,4 @@ task copyArm32Directory(type: Copy) {
     from "libs/armeabi-v7a/"
     include '*armeabi-v7a.so'
     into "libs/arm64-v8a/"
-}
-
-
-// Temporary investigation for PR #6350. Inspect the exact SDK used by the
-// debug APK, not a simulator stub or a different SDK version. Emit only the
-// relevant receiver/registration method references, not a whole disassembly.
-// The diagnostic must never prevent an Android APK from building.
-if (System.getenv('GITHUB_ACTIONS') == 'true') {
-    def garminDiagnosticSdk = configurations.detachedConfiguration(dependencies.create(garminSdkDependency))
-    garminDiagnosticSdk.transitive = false
-    tasks.matching { it.name == 'compileDebugJavaWithJavac' }.configureEach { compileTask ->
-        compileTask.doFirst {
-            try {
-                def aar = garminDiagnosticSdk.singleFile
-                def sdkJar = new File(compileTask.temporaryDir, 'garmin-diagnostic-classes.jar')
-                new java.util.zip.ZipFile(aar).withCloseable { zip ->
-                    def entry = zip.getEntry('classes.jar')
-                    if (entry == null) throw new GradleException('Garmin AAR missing classes.jar')
-                    zip.getInputStream(entry).withCloseable { input ->
-                        sdkJar.withOutputStream { output -> output << input }
-                    }
-                }
-                def javap = new File(System.getProperty('java.home'), 'bin/javap' + (Os.isFamily(Os.FAMILY_WINDOWS) ? '.exe' : ''))
-                if (!javap.isFile()) throw new GradleException('javap not available in Gradle JDK')
-                println("GARMIN SDK BYTECODE DIAGNOSTICS: " + aar.name)
-                def classNames = []
-                new java.util.jar.JarFile(sdkJar).withCloseable { jar ->
-                    jar.entries().each { entry ->
-                        def name = entry.name
-                        if (name.startsWith('com/garmin/android/connectiq/') &&
-                                name.endsWith('.class') && !name.contains('$') &&
-                                (name.contains('IQMessageReceiver') || name.contains('ConnectIQ') || name.endsWith('/IQApp.class'))) {
-                            classNames.add(name.substring(0, name.length() - 6).replace('/', '.'))
-                        }
-                    }
-                }
-                classNames.sort().each { className ->
-                    def process = new ProcessBuilder([javap.absolutePath, '-classpath', sdkJar.absolutePath,
-                        '-c', '-p', className]).redirectErrorStream(true).start()
-                    def lines = process.inputStream.getText('UTF-8').readLines()
-                    if (process.waitFor() != 0) {
-                        println("GARMIN SDK: javap failed for " + className)
-                    } else {
-                        println("GARMIN SDK CLASS: " + className)
-                        def relevant = lines.findAll { line ->
-                            line =~ /EXTRA_(REMOTE_DEVICE|APPLICATION_ID|REMOTE_APPLICATION|PAYLOAD)|get(Long|Int|Parcelable|String|Serializable|ByteArray)Extra|getDeviceIdentifier|getApplicationId|getApplicationID|Bundle\.(getLong|getInt|getParcelable|getString|getByteArray)|Long\.(valueOf|longValue|intValue)|Integer\.(valueOf|intValue)|onMessageReceived|registerForAppEvents|unregisterForApp|Map\.(get|put)|HashMap\.(get|put)|String\.(toUpperCase|toLowerCase|replace|equals)|UUID\.fromString/
-                        }
-                        relevant.take(120).each { line -> println("GARMIN SDK: " + line.trim()) }
-                    }
-                }
-            } catch (Exception e) {
-                println("GARMIN SDK BYTECODE DIAGNOSTICS unavailable: " + e.class.simpleName + ": " + e.message)
-            }
-        }
-    }
 }

@@ -40,19 +40,13 @@ public class Garmin {
 
     private static IQDevice deviceCache;
     static final String WATCH_APP_ID = "feec8674-2795-4e03-a283-0b69a0a291e3";
-    private static volatile IQDevice registeredDevice;
-    private static volatile IQApp registeredApp;
-    private static volatile IQApp installedWatchApp;
-    private static volatile IQDevice installedWatchDevice;
-    private static final AtomicLong appCallbacks = new AtomicLong();
+    private static volatile long registeredWatchId = -1;
+    private static volatile long appRegistrationGeneration;
     private static final AtomicLong successfulAppCallbacks = new AtomicLong();
 
-    static long getAppCallbackCount() { return appCallbacks.get(); }
+    static long getRegisteredWatchId() { return registeredWatchId; }
+    static long getAppRegistrationGeneration() { return appRegistrationGeneration; }
     static long getSuccessfulAppCallbackCount() { return successfulAppCallbacks.get(); }
-    static long getRegisteredDeviceId() {
-        IQDevice device = registeredDevice;
-        return device != null ? device.getDeviceIdentifier() : -1;
-    }
 
     public static Boolean connectIqReady = false;
     private static Boolean connectIqInitializing = false;
@@ -93,25 +87,13 @@ public class Garmin {
             return;
         }
         connectIqInitializing = true;
-        registeredDevice = null;
-        registeredApp = null;
-        installedWatchApp = null;
-        installedWatchDevice = null;
-        appCallbacks.set(0);
-        successfulAppCallbacks.set(0);
+        registeredWatchId = -1;
 
         new Handler(Looper.getMainLooper()).post(new Runnable() {
             @Override
             public void run() {
             // Create wrapped context BEFORE getInstance to ensure all SDK operations use it
             context = createWrappedContext(c);
-            QLog.d(TAG, "Initializing Garmin on Android API " + Build.VERSION.SDK_INT);
-            try {
-                QLog.d(TAG, "Garmin Connect Mobile version: " + c.getPackageManager()
-                    .getPackageInfo("com.garmin.android.apps.connectmobile", 0).versionName);
-            } catch (Exception e) {
-                QLog.d(TAG, "Garmin Connect Mobile version unavailable: " + e.getClass().getSimpleName());
-            }
 
             connectIQ = ConnectIQ.getInstance(context, ConnectIQ.IQConnectType.WIRELESS);
 
@@ -140,6 +122,7 @@ public class Garmin {
                 public void onSdkShutDown() {
                     connectIqInitializing = false;
                     connectIqReady = false;
+                    registeredWatchId = -1;
                 }
             });
             }
@@ -195,7 +178,6 @@ public class Garmin {
 
             @Override
             public Intent registerReceiver(final BroadcastReceiver receiver, IntentFilter filter) {
-                QLog.d(TAG, "Wrapping SDK receiver: " + receiver.getClass().getName());
                 BroadcastReceiver wrappedRecv = new IQMessageReceiverWrapper(receiver);
                 synchronized (receiverToWrapper) {
                     receiverToWrapper.put(receiver, wrappedRecv);
@@ -236,17 +218,11 @@ public class Garmin {
 
     private static void isWatchAppAvailable() {
         try {
-            final IQDevice queriedDevice = getDevice();
-            if (queriedDevice == null) return;
-            connectIQ.getApplicationInfo(WATCH_APP_ID, queriedDevice, new ConnectIQ.IQApplicationInfoListener() {
+            connectIQ.getApplicationInfo(WATCH_APP_ID, getDevice(), new ConnectIQ.IQApplicationInfoListener() {
 
                 @Override
                 public void onApplicationInfoReceived(IQApp app) {
-                    installedWatchDevice = queriedDevice;
-                    installedWatchApp = app;
-                    QLog.d(TAG, "App installed. SDK returned IQApp=" + (app != null)
-                        + ", device ID=" + queriedDevice.getDeviceIdentifier()
-                        + ", status=" + (app != null ? app.getStatus() : "null"));
+                    QLog.d(TAG, "App installed.");
                 }
 
                 @Override
@@ -281,115 +257,65 @@ public class Garmin {
         }
     }
 
-    private static void registerWatchMessagesReceiver() {
+    private static void registerWatchMessagesReceiver(){
         QLog.d(TAG, "registerWatchMessageReceiver");
         IQDevice device = getDevice();
-        if (device == null) {
-            QLog.d(TAG, "registerWatchMessagesReceiver: No device found.");
-            return;
-        }
         try {
-            registerAppEvents(device, getApp(), "constructed IQApp");
+            if (device != null) {
+                final long watchId = device.getDeviceIdentifier();
+                connectIQ.registerForAppEvents(device, getApp(), new ConnectIQ.IQApplicationEventListener() {
+                    @Override
+                    public void onMessageReceived(IQDevice device, IQApp app, List<Object> message, ConnectIQ.IQMessageStatus status) {
+                        if (status == ConnectIQ.IQMessageStatus.SUCCESS) {
+                            // Track SDK transport success independently of metric values:
+                            // a legitimate message can contain HR=0.
+                            if (registeredWatchId == watchId
+                                    && (device == null || device.getDeviceIdentifier() == watchId)) {
+                                successfulAppCallbacks.incrementAndGet();
+                            }
+                            try {
+                                if (message == null || message.isEmpty() || message.get(0) == null) {
+                                    QLog.d(TAG, "Garmin callback has no metrics");
+                                    return;
+                                }
+                                QLog.d(TAG, "onMessageReceived, status: " + status + message.get(0));
+                                String var[] = message.toArray()[0].toString().split(",");
+                                HR = Integer.parseInt(var[0].replaceAll("\\[", "").replaceAll("\\]", "").replaceAll("\\{", "").replaceAll("\\}", "").replaceAll(" ", "").split("=")[1]);
+                                if(var.length > 1) {
+                                    FootCad = Integer.parseInt(var[1].replaceAll("\\[", "").replaceAll("\\]", "").replaceAll("\\{", "").replaceAll("\\}", "").replaceAll(" ", "").split("=")[1]);
+                                }
+                                if(var.length > 2) {
+                                    Power = Integer.parseInt(var[2].replaceAll("\\[", "").replaceAll("\\]", "").replaceAll("\\{", "").replaceAll("\\}", "").replaceAll(" ", "").split("=")[1]);
+                                }
+                                if(var.length > 3) {
+                                    Speed = Double.parseDouble(var[3].replaceAll("\\[", "").replaceAll("\\]", "").replaceAll("\\{", "").replaceAll("\\}", "").replaceAll(" ", "").split("=")[1]);
+                                }
+                                QLog.d(TAG, "HR " + HR);
+                                QLog.d(TAG, "FootCad " + FootCad);
+                                QLog.d(TAG, "Power " + Power);
+                                QLog.d(TAG, "Speed " + Speed);
+                            } catch (Exception e) {
+                                QLog.e(TAG, "Processing error", e);
+                            }
+                        } else {
+                            QLog.d(TAG, "onMessageReceived error, status: " + status);
+                        }
+                    }
+                });
+                registeredWatchId = watchId;
+                appRegistrationGeneration++;
+            } else {
+                QLog.d(TAG, "registerWatchMessagesReceiver: No device found.");
+            }
         } catch (InvalidStateException | ServiceUnavailableException e) {
             QLog.e(TAG, "Failed to register Garmin app events", e);
-        }
-    }
-
-    private static void registerAppEvents(IQDevice device, IQApp appToRegister, String source)
-            throws InvalidStateException, ServiceUnavailableException {
-        QLog.d(TAG, "Registering app events for IQDevice ID: " + device.getDeviceIdentifier()
-            + ", signed 32-bit view=" + (int) device.getDeviceIdentifier()
-            + ", app ID=" + WATCH_APP_ID + ", source=" + source);
-        connectIQ.registerForAppEvents(device, appToRegister, new ConnectIQ.IQApplicationEventListener() {
-            @Override
-            public void onMessageReceived(IQDevice device, IQApp app, List<Object> message, ConnectIQ.IQMessageStatus status) {
-                long callbackNumber = appCallbacks.incrementAndGet();
-                if (status == ConnectIQ.IQMessageStatus.SUCCESS) {
-                    successfulAppCallbacks.incrementAndGet();
-                }
-                QLog.d(TAG, "App event delivered #" + callbackNumber + ": device ID=" + (device != null ? device.getDeviceIdentifier() : "null")
-                    + ", status=" + status + ", message items=" + (message != null ? message.size() : 0));
-                if (status == ConnectIQ.IQMessageStatus.SUCCESS) {
-                    //MessageHandler.getInstance().handleMessageFromWatchUsingCIQ(message, status, context);
-                    try {
-                        if (message == null || message.isEmpty() || message.get(0) == null) {
-                            QLog.d(TAG, "Successful Garmin callback with empty payload");
-                            return;
-                        }
-                        QLog.d(TAG, "onMessageReceived, status: " + status.toString() + message.get(0));
-                        String var[] = message.toArray()[0].toString().split(",");
-                        HR = Integer.parseInt(var[0].replaceAll("\\[", "").replaceAll("\\]", "").replaceAll("\\{", "").replaceAll("\\}", "").replaceAll(" ", "").split("=")[1]);
-                        if(var.length > 1) {
-                            FootCad = Integer.parseInt(var[1].replaceAll("\\[", "").replaceAll("\\]", "").replaceAll("\\{", "").replaceAll("\\}", "").replaceAll(" ", "").split("=")[1]);
-                        }
-                        if(var.length > 2) {
-                            Power = Integer.parseInt(var[2].replaceAll("\\[", "").replaceAll("\\]", "").replaceAll("\\{", "").replaceAll("\\}", "").replaceAll(" ", "").split("=")[1]);
-                        }
-                        if(var.length > 3) {
-                            Speed = Double.parseDouble(var[3].replaceAll("\\[", "").replaceAll("\\]", "").replaceAll("\\{", "").replaceAll("\\}", "").replaceAll(" ", "").split("=")[1]);
-                        }
-                        QLog.d(TAG, "HR " + HR);
-                        QLog.d(TAG, "FootCad " + FootCad);
-                        QLog.d(TAG, "Power " + Power);
-                        QLog.d(TAG, "Speed " + Speed);
-                    } catch (Exception e) {
-                        QLog.e(TAG, "Processing error", e);
-                    }
-                } else {
-                    QLog.d(TAG, "onMessageReceived error, status: " + status);
-                }
-            }
-        });
-        registeredDevice = device;
-        registeredApp = appToRegister;
-        QLog.d(TAG, "registerForAppEvents completed: " + source);
-    }
-
-    // Diagnostic fallback: Garmin documents that registerForAppEvents replaces
-    // the previous registration. Use its fully populated IQApp for the very
-    // same watch/app; never unregister a working listener or replay a message.
-    static boolean tryRegisterInstalledAppForDiagnostics() {
-        IQDevice device = registeredDevice;
-        IQDevice queriedDevice = installedWatchDevice;
-        IQApp app = installedWatchApp;
-        if (!connectIqReady || device == null || queriedDevice == null || app == null
-                || device.getDeviceIdentifier() != queriedDevice.getDeviceIdentifier()) {
-            QLog.d(TAG, "Diagnostic registration fallback unavailable: no matching installed IQApp");
-            return false;
-        }
-        if (app == registeredApp) {
-            QLog.d(TAG, "Diagnostic registration fallback already active");
-            return false;
-        }
-        try {
-            registerAppEvents(device, app, "SDK installed IQApp");
-            return true;
-        } catch (InvalidStateException | ServiceUnavailableException | RuntimeException e) {
-            QLog.e(TAG, "Diagnostic registration fallback failed", e);
-            // Restore the original listener on a fresh registration in case the
-            // SDK partially changed its registration before throwing.
-            try {
-                registerAppEvents(device, getApp(), "restore constructed IQApp");
-            } catch (InvalidStateException | ServiceUnavailableException | RuntimeException restoreError) {
-                QLog.e(TAG, "Diagnostic original registration restore failed", restoreError);
-            }
-            return false;
-        }
-    }
-
-    static void restoreConstructedAppForDiagnostics() {
-        IQDevice device = registeredDevice;
-        if (device == null || !connectIqReady) return;
-        try {
-            registerAppEvents(device, getApp(), "restore original registration after diagnostics");
-        } catch (InvalidStateException | ServiceUnavailableException | RuntimeException e) {
-            QLog.e(TAG, "Diagnostic original registration restore failed", e);
         }
     }
 
     public void shutdown(Context applicationContext) {
         connectIqReady = false;
         unregisterApp(connectIQ);
+        registeredWatchId = -1;
 
         try {
             if (context != null) {
@@ -414,8 +340,7 @@ public class Garmin {
             if (connectIQ != null) {
                 IQDevice device = getDevice();
                 if (device != null) {
-                    IQApp app = registeredApp;
-                    connectIQ.unregisterForApplicationEvents(device, app != null ? app : getApp());
+                    connectIQ.unregisterForApplicationEvents(device, getApp());
                     connectIQ.unregisterForDeviceEvents(device);
                 }
             }
