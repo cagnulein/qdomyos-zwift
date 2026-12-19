@@ -135,7 +135,7 @@ class KettlerUSB : public QThread {
     QString deviceFilename;
 #ifdef WIN32
     HANDLE devicePort = INVALID_HANDLE_VALUE;
-    DCB deviceSettings;
+    DCB deviceSettings = {};
 #else
     int devicePort = -1;
     struct termios deviceSettings;

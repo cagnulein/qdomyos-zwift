@@ -17,6 +17,7 @@
 #include "KettlerUSB.h"
 
 #include <QRegularExpression>
+#include <string>
 
 #ifdef Q_OS_ANDROID
 #include <QtAndroid>
@@ -80,13 +81,23 @@ bool KettlerUSB::initSequence() {
     extendedHandshakeAttempted = false;
 
     const QStringList commands = {"VE", "ID", "VE", "KI", "CA", "RS", "CM", "SP1"};
+#ifdef WIN32
+    qDebug() << "Kettler Windows serial initialization started";
+#endif
     for (const QString &command : commands) {
-        if (sendCommand(command) < 0)
+        if (sendCommand(command) < 0) {
+#ifdef WIN32
+            qWarning() << "Kettler Windows initialization command failed:" << command;
+#endif
             return false;
+        }
         KettlerSleeper::msleep(150);
     }
     KettlerSleeper::msleep(500);
     flushSerialBuffer();
+#ifdef WIN32
+    qDebug() << "Kettler Windows serial initialization commands completed";
+#endif
     return true;
 }
 
@@ -281,7 +292,11 @@ void KettlerUSB::run() {
     pvars.unlock();
 
     // Open the device
-    if (openPort()) {
+    if (const int openError = openPort()) {
+#ifdef WIN32
+        qWarning() << "Kettler Windows serial worker stopped before initialization:" << deviceFilename
+                   << "open result:" << openError;
+#endif
         pvars.lock();
         deviceStatus = 0;
         pvars.unlock();
@@ -424,6 +439,9 @@ int KettlerUSB::sendCommand(const QString &command) {
 QString KettlerUSB::readResponse() {
     QElapsedTimer timeout;
     timeout.start();
+#ifdef WIN32
+    int receivedBytes = 0;
+#endif
 
     while (timeout.elapsed() < KETTLER_READTIMEOUT) {
         QString response;
@@ -432,6 +450,9 @@ QString KettlerUSB::readResponse() {
 
         const QString chunk = rawRead();
         if (!chunk.isEmpty()) {
+#ifdef WIN32
+            receivedBytes += chunk.size();
+#endif
             rxBuffer.append(chunk.toLatin1());
             // Android USB reads can block up to the configured timeout.
             // A complete line arriving on that read is still a valid reply.
@@ -442,6 +463,10 @@ QString KettlerUSB::readResponse() {
         }
     }
 
+#ifdef WIN32
+    qDebug() << "Kettler Windows serial response timeout:" << "bytes received:" << receivedBytes
+             << "partial bytes buffered:" << rxBuffer.size() << "elapsed ms:" << timeout.elapsed();
+#endif
     // Keep a partial CRLF frame for the next poll; bound stale input.
     if (rxBuffer.size() > 1024)
         rxBuffer.clear();
@@ -455,10 +480,15 @@ int KettlerUSB::closePort() {
 #elif defined(WIN32)
     if (devicePort == INVALID_HANDLE_VALUE)
         return 0;
-    const int result = (int)!CloseHandle(devicePort);
+    const BOOL closed = CloseHandle(devicePort);
+    const DWORD error = closed ? ERROR_SUCCESS : GetLastError();
     devicePort = INVALID_HANDLE_VALUE;
     rxBuffer.clear();
-    return result;
+    if (closed)
+        qDebug() << "Kettler Windows serial closed:" << deviceFilename;
+    else
+        qWarning() << "Kettler CloseHandle failed:" << deviceFilename << "Win32 error:" << error;
+    return closed ? 0 : -1;
 #else
     if (devicePort < 0)
         return 0;
@@ -540,58 +570,102 @@ int KettlerUSB::openPort() {
 
     tcflush(devicePort, TCIOFLUSH);
 #else
-    // WINDOWS IMPLEMENTATION
-    COMMTIMEOUTS timeouts;
-    QString portSpec;
-    int portnum = deviceFilename.midRef(3).toString().toInt();
-    if (portnum < 10)
-        portSpec = deviceFilename;
-    else
-        portSpec = "\\\\.\\" + deviceFilename;
-
-    wchar_t deviceFilenameW[32];
-    MultiByteToWideChar(CP_ACP, 0, portSpec.toLatin1(), -1, (LPWSTR)deviceFilenameW, sizeof(deviceFilenameW));
-
-    devicePort = CreateFile(deviceFilenameW, GENERIC_READ | GENERIC_WRITE,
-                            FILE_SHARE_DELETE | FILE_SHARE_WRITE | FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
-
-    if (devicePort == INVALID_HANDLE_VALUE)
-        return -1;
-
-    if (GetCommState(devicePort, &deviceSettings) == false) {
-        CloseHandle(devicePort);
-        devicePort = INVALID_HANDLE_VALUE;
+    // Use a canonical Win32 device path for every numbered COM port.
+    QString portSpec = deviceFilename.trimmed();
+    if (portSpec.isEmpty()) {
+        qWarning() << "Kettler serial port is not configured";
         return -1;
     }
 
-    // Convert int baudrate to Windows CBR constant
+    const QString devicePrefix = QStringLiteral("\\\\.\\");
+    const QString portName = portSpec.startsWith(devicePrefix) ? portSpec.mid(devicePrefix.size()) : portSpec;
+    if (portName.startsWith(QStringLiteral("COM"), Qt::CaseInsensitive)) {
+        bool validPortNumber = false;
+        const int portNumber = portName.mid(3).toInt(&validPortNumber);
+        if (!validPortNumber || portNumber < 1) {
+            qWarning() << "Kettler invalid Windows COM port:" << deviceFilename;
+            return -1;
+        }
+        const QString dosName = QStringLiteral("COM%1").arg(portNumber);
+        portSpec = devicePrefix + dosName;
+        const std::wstring wideDosName = dosName.toStdWString();
+        wchar_t target[1024] = {};
+        const DWORD mappingLength = QueryDosDeviceW(wideDosName.c_str(), target, DWORD(sizeof(target) / sizeof(target[0])));
+        const DWORD mappingError = mappingLength ? ERROR_SUCCESS : GetLastError();
+        if (mappingLength)
+            qDebug() << "Kettler Windows COM mapping present:" << dosName;
+        else
+            qWarning() << "Kettler QueryDosDeviceW failed:" << dosName << "Win32 error:" << mappingError;
+    }
+
+    const std::wstring widePortSpec = portSpec.toStdWString();
+    qDebug() << "Kettler CreateFileW starting:" << "configured:" << deviceFilename << "path:" << portSpec
+             << "requested baud:" << baudrate << "PID:" << GetCurrentProcessId() << "exclusive read/write";
+    devicePort = CreateFileW(widePortSpec.c_str(), GENERIC_READ | GENERIC_WRITE,
+                             0, nullptr, OPEN_EXISTING, 0, nullptr);
+    const DWORD openError = devicePort == INVALID_HANDLE_VALUE ? GetLastError() : ERROR_SUCCESS;
+    if (devicePort == INVALID_HANDLE_VALUE) {
+        qWarning() << "Kettler CreateFileW failed:" << portSpec << "Win32 error:" << openError;
+        return -1;
+    }
+    qDebug() << "Kettler CreateFileW succeeded:" << portSpec;
+
+    deviceSettings = {};
+    deviceSettings.DCBlength = sizeof(deviceSettings);
+    if (!GetCommState(devicePort, &deviceSettings)) {
+        const DWORD error = GetLastError();
+        qWarning() << "Kettler GetCommState failed:" << portSpec << "Win32 error:" << error;
+        closePort();
+        return -1;
+    }
+    qDebug() << "Kettler GetCommState succeeded:" << "previous baud:" << deviceSettings.BaudRate;
+
+    // Preserve the configurable 9600/57600 baud modes; use 8N1 without flow control.
     switch (baudrate) {
         case 57600: deviceSettings.BaudRate = CBR_57600; break;
         case 9600:
         default: deviceSettings.BaudRate = CBR_9600; break;
     }
-    deviceSettings.fParity = NOPARITY;
+    deviceSettings.Parity = NOPARITY;
+    deviceSettings.fParity = FALSE;
     deviceSettings.ByteSize = 8;
     deviceSettings.StopBits = ONESTOPBIT;
-    deviceSettings.fBinary = true;
-    deviceSettings.fOutX = 0;
-    deviceSettings.fInX = 0;
+    deviceSettings.fBinary = TRUE;
+    deviceSettings.fOutX = FALSE;
+    deviceSettings.fInX = FALSE;
+    deviceSettings.fOutxCtsFlow = FALSE;
+    deviceSettings.fOutxDsrFlow = FALSE;
+    deviceSettings.fDsrSensitivity = FALSE;
     deviceSettings.fRtsControl = RTS_CONTROL_ENABLE;
     deviceSettings.fDtrControl = DTR_CONTROL_ENABLE;
-    deviceSettings.fOutxCtsFlow = FALSE;
 
-    if (SetCommState(devicePort, &deviceSettings) == false) {
-        CloseHandle(devicePort);
-        devicePort = INVALID_HANDLE_VALUE;
+    if (!SetCommState(devicePort, &deviceSettings)) {
+        const DWORD error = GetLastError();
+        qWarning() << "Kettler SetCommState failed:" << portSpec << "Win32 error:" << error;
+        closePort();
         return -1;
     }
 
-    timeouts.ReadIntervalTimeout = 0;
-    timeouts.ReadTotalTimeoutConstant = 2000;
-    timeouts.ReadTotalTimeoutMultiplier = 50;
+    qDebug() << "Kettler SetCommState succeeded:" << "baud:" << deviceSettings.BaudRate
+             << "8N1, no flow control, DTR and RTS enabled";
+
+    // The existing readResponse() loop assembles partial frames and owns the
+    // response deadline, so ReadFile must return available bytes immediately.
+    COMMTIMEOUTS timeouts = {};
+    timeouts.ReadIntervalTimeout = MAXDWORD;
+    timeouts.ReadTotalTimeoutConstant = 0;
+    timeouts.ReadTotalTimeoutMultiplier = 0;
     timeouts.WriteTotalTimeoutConstant = 2000;
     timeouts.WriteTotalTimeoutMultiplier = 0;
-    SetCommTimeouts(devicePort, &timeouts);
+    if (!SetCommTimeouts(devicePort, &timeouts)) {
+        const DWORD error = GetLastError();
+        qWarning() << "Kettler SetCommTimeouts failed:" << portSpec << "Win32 error:" << error;
+        closePort();
+        return -1;
+    }
+
+    qDebug() << "Kettler SetCommTimeouts succeeded: immediate read, 2000 ms write timeout";
+    qDebug() << "Kettler Windows serial opened:" << portSpec << "baud:" << deviceSettings.BaudRate;
 #endif
 
     rxBuffer.clear();
@@ -613,8 +687,15 @@ int KettlerUSB::rawWrite(const char *bytes, int size) {
     env->DeleteLocalRef(d);
 #elif defined(WIN32)
     DWORD cBytes = 0;
-    if (!WriteFile(devicePort, bytes, size, &cBytes, NULL) || cBytes != static_cast<DWORD>(size))
+    if (!WriteFile(devicePort, bytes, static_cast<DWORD>(size), &cBytes, nullptr)) {
+        const DWORD error = GetLastError();
+        qWarning() << "Kettler WriteFile failed:" << "requested bytes:" << size << "Win32 error:" << error;
         return -1;
+    }
+    if (cBytes != static_cast<DWORD>(size)) {
+        qWarning() << "Kettler serial short write:" << cBytes << "of" << size;
+        return -1;
+    }
     return static_cast<int>(cBytes);
 #else
     rc = write(devicePort, bytes, size);
@@ -651,10 +732,13 @@ QString KettlerUSB::rawRead() {
     }
 #elif defined(WIN32)
     char buffer[256];
-    DWORD cBytes;
-    if (ReadFile(devicePort, buffer, sizeof(buffer) - 1, &cBytes, NULL) && cBytes > 0) {
-        buffer[cBytes] = '\0';
-        result = QString::fromLatin1(buffer);
+    DWORD cBytes = 0;
+    if (!ReadFile(devicePort, buffer, sizeof(buffer), &cBytes, nullptr)) {
+        const DWORD error = GetLastError();
+        qWarning() << "Kettler ReadFile failed:" << "buffered bytes:" << rxBuffer.size()
+                   << "Win32 error:" << error;
+    } else if (cBytes > 0) {
+        result = QString::fromLatin1(buffer, static_cast<int>(cBytes));
     }
 #else
     char buffer[256];
@@ -681,7 +765,12 @@ void KettlerUSB::flushSerialBuffer() {
     // Read and discard any pending data
     QAndroidJniObject::callStaticObjectMethod("org/cagnulen/qdomyoszwift/Usbserial", "read", "()[B");
 #elif defined(WIN32)
-    PurgeComm(devicePort, PURGE_RXCLEAR | PURGE_TXCLEAR);
+    if (!PurgeComm(devicePort, PURGE_RXCLEAR | PURGE_TXCLEAR)) {
+        const DWORD error = GetLastError();
+        qWarning() << "Kettler PurgeComm failed: Win32 error:" << error;
+    } else {
+        qDebug() << "Kettler Windows serial buffers cleared";
+    }
 #else
     tcflush(devicePort, TCIOFLUSH);
 #endif
