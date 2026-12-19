@@ -39,6 +39,53 @@
     </message>
 </context>
 <context>
+    <name>ConsoleTypeHint</name>
+    <message>
+        <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
+        <translation>%1, koşu bandı değil, bisiklet veya eliptik bisiklet olduğunu bildiriyor. Hangisi?</translation>
+    </message>
+    <message>
+        <source>%1 says it is a bike, not a treadmill.</source>
+        <translation>%1, koşu bandı değil, bisiklet olduğunu bildiriyor.</translation>
+    </message>
+    <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 koşu bandı değil, bisiklet verisi gönderiyor. Bisikletse FTMS bisiklet ayarında seçin.</translation>
+    </message>
+    <message>
+        <source>No data with Bike? Then try Toorx FTMS Bike.</source>
+        <translation>Bisiklet ile veri yok mu? O zaman Toorx FTMS bisiklet seçeneğini deneyin.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike, then Toorx FTMS Bike.</source>
+        <translation>JLL IC400 Bike seçeneğini, ardından Toorx FTMS bisiklet seçeneğini deneyin.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike.</source>
+        <translation>JLL IC400 Bike seçeneğini deneyin.</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Bisiklet</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Eliptik bisiklet</translation>
+    </message>
+    <message>
+        <source>Open settings</source>
+        <translation>Ayarları aç</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>Şimdi değil</translation>
+    </message>
+    <message>
+        <source>Don&apos;t ask again</source>
+        <translation>Bir daha sorma</translation>
+    </message>
+</context>
+<context>
     <name>Credits</name>
     <message>
         <source>Credits</source>
@@ -2582,6 +2629,61 @@ QZ ayarları güncellensin mi?</translation>
         <translation>VİTES +</translation>
     </message>
     <message>
+        <source>No connection to QZ</source>
+        <extracomment>Status chip over the metrics of the floating window opened in a web browser: the page has lost its connection to QZ (for example, QZ was closed), so the numbers shown are not live.</extracomment>
+        <translation>QZ ile bağlantı yok</translation>
+    </message>
+    <message>
+        <source>%1+ / %1-: larger or smaller tiles</source>
+        <extracomment>Second line of the tooltip of the full screen button of the floating window opened in a web browser on a computer: the keys that zoom the page, so more or fewer tiles fit. %1 is the key Ctrl (or the Command key symbol on a Mac); keep %1+ and %1- as they are.</extracomment>
+        <translation>%1+ / %1-: daha büyük veya daha küçük kutucuklar</translation>
+    </message>
+    <message>
+        <source>Layout</source>
+        <extracomment>Name of the button and of the menu that choose how the floating window opened in a web browser lays out the metrics (tiles, compact rows or the original table); the tooltip of the button adds the current one: &quot;Layout: Tiles&quot;.</extracomment>
+        <translation>Düzen</translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: the page picks tiles or compact rows by itself, by the size of the window.</extracomment>
+        <translation>Otomatik</translation>
+    </message>
+    <message>
+        <source>Tiles or compact rows by the size of the window</source>
+        <extracomment>Second line of the Auto item of the Layout menu of the floating window in a web browser.</extracomment>
+        <translation>Pencere boyutuna göre kutucuklar veya kompakt satırlar</translation>
+    </message>
+    <message>
+        <source>Tiles</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: each metric in a large card, as on the main screen of the app.</extracomment>
+        <translation>Kutucuklar</translation>
+    </message>
+    <message>
+        <source>Large tiles, as the main screen of QZ</source>
+        <extracomment>Second line of the Tiles item of the Layout menu of the floating window in a web browser.</extracomment>
+        <translation>QZ ana ekranındaki gibi büyük kutucuklar</translation>
+    </message>
+    <message>
+        <source>Compact</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: one line per metric, in the colours of the app.</extracomment>
+        <translation>Kompakt</translation>
+    </message>
+    <message>
+        <source>One line per metric, as dense as Classic</source>
+        <extracomment>Second line of the Compact item of the Layout menu of the floating window in a web browser; Classic is the name of the next item.</extracomment>
+        <translation>Her ölçüm için bir satır, Klasik kadar yoğun</translation>
+    </message>
+    <message>
+        <source>Classic</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: the original table of the page, as before the modern look.</extracomment>
+        <translation>Klasik</translation>
+    </message>
+    <message>
+        <source>The original table</source>
+        <extracomment>Second line of the Classic item of the Layout menu of the floating window in a web browser.</extracomment>
+        <translation>Özgün tablo</translation>
+    </message>
+    <message>
         <source>Select metrics to display</source>
         <translation>Gösterilecek ölçümleri seçin</translation>
     </message>
@@ -3519,6 +3621,18 @@ This may take a few moments on first startup.</source>
         <translation>Hız (%1/h)</translation>
     </message>
     <message>
+        <source>Resize window</source>
+        <translation>Pencereyi yeniden boyutlandır</translation>
+    </message>
+    <message>
+        <source>Larger window</source>
+        <translation>Pencereyi büyüt</translation>
+    </message>
+    <message>
+        <source>Smaller window</source>
+        <translation>Pencereyi küçült</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation>Eğim (%)</translation>
     </message>
@@ -4198,6 +4312,11 @@ This may take a few moments on first startup.</source>
         <translation>%1 W</translation>
     </message>
     <message>
+        <source>Res. %1</source>
+        <extracomment>Button of a preset tile: sets the resistance to %1 (the default label of the tile; &quot;Res.&quot; is short for resistance)</extracomment>
+        <translation>Dir. %1</translation>
+    </message>
+    <message>
         <source>%1 bpm</source>
         <extracomment>Android notification: heart rate, %1 is the number</extracomment>
         <translation>%1 bpm</translation>
@@ -4576,6 +4695,11 @@ This may take a few moments on first startup.</source>
         <source>This workout sport does not match the connected device.</source>
         <translation>Bu antrenmanın spor türü bağlı cihazla eşleşmiyor.</translation>
     </message>
+    <message>
+        <source>BLACK SCREEN</source>
+        <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
+        <translation>SİYAH EKRAN</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -4814,8 +4938,8 @@ Hayır: QZ cihazı koşu bandı olarak tutar ve bir daha sormaz (kürek makinesi
         <translation>FIT dosyasını paylaş</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Kutucukların kilidini aç</translation>
+        <source>Edit tiles</source>
+        <translation>Kutucukları düzenle</translation>
     </message>
     <message>
         <source>Lock tiles</source>
@@ -4828,6 +4952,10 @@ Hayır: QZ cihazı koşu bandı olarak tutar ve bir daha sormaz (kürek makinesi
     <message>
         <source>Enable auto resistance</source>
         <translation>Otomatik direnci aç</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>Diğer seçenekler</translation>
     </message>
     <message>
         <source>Profile: </source>
@@ -5152,6 +5280,10 @@ QZ&apos;nin bu değeri değiştirmesine izin verilsin mi?
     <message>
         <source>Done</source>
         <translation>Bitti</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Siyah ekran</translation>
     </message>
 </context>
 <context>
@@ -6536,7 +6668,7 @@ QZ&apos;nin bu değeri değiştirmesine izin verilsin mi?
     </message>
     <message>
         <source>Android Only: width of the floating window.</source>
-        <translation>Yalnızca Android: kayan pencerenin genişliği.</translation>
+        <translation type="vanished">Yalnızca Android: kayan pencerenin genişliği.</translation>
     </message>
     <message>
         <source>Floating Window Height:</source>
@@ -6544,7 +6676,7 @@ QZ&apos;nin bu değeri değiştirmesine izin verilsin mi?
     </message>
     <message>
         <source>Android Only: height of the floating window.</source>
-        <translation>Yalnızca Android: kayan pencerenin yüksekliği.</translation>
+        <translation type="vanished">Yalnızca Android: kayan pencerenin yüksekliği.</translation>
     </message>
     <message>
         <source>Floating Window % Transparency:</source>
@@ -7742,6 +7874,22 @@ Kodu aşağıya girin:</translation>
         <translation>Strava aktivitesine sanal aktivite etiketi eklenir</translation>
     </message>
     <message>
+        <source>Android Only: width of the floating window in dp (density-independent pixels). Default is 370.</source>
+        <translation>Yalnızca Android: kayan pencerenin dp cinsinden genişliği (yoğunluktan bağımsız piksel). Varsayılan: 370.</translation>
+    </message>
+    <message>
+        <source>Android Only: height of the floating window in dp (density-independent pixels). Default is 210.</source>
+        <translation>Yalnızca Android: kayan pencerenin dp cinsinden yüksekliği (yoğunluktan bağımsız piksel). Varsayılan: 210.</translation>
+    </message>
+    <message>
+        <source>Android Live Update Metric (treadmill):</source>
+        <translation>Koşu bandı için Live Update ölçümü (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 ve sonrası: koşu bandında durum çubuğundaki çip “Live Update ölçümü (Android)” yerine bunu gösterir. Varsayılan: toplam mesafe.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation>Strava koşu bandı etiketi</translation>
     </message>
@@ -8486,8 +8634,20 @@ Varsayılan: A = -0.96, B = 1.33</translation>
         <translation>Simüle cihaz</translation>
     </message>
     <message>
+        <source>Fake Device (Bike)</source>
+        <translation>Simüle cihaz (bisiklet)</translation>
+    </message>
+    <message>
         <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>QZ&apos;nin bir bisiklete bağlıymış gibi davranmasını sağlar. Açık olduğunda QZ kaloriyi nabzınıza göre hesaplar. Bu ayarın kullanım örnekleri: ○ Ekipman gerektirmeyen Peloton derslerinin (ör. kuvvet veya yoga antrenmanı) verilerini kaydetmek için. ○ Cihazınıza bağlanmadan QZ panelindeki kutucukları düzenlemek için. ○ Cihazınıza bağlanmadan QZ Apple Watch uygulamasını kullanmak için.</translation>
+    </message>
+    <message>
+        <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>Pedal çevirmek için Kutucuk seçenekleri&apos;nde Hedef güç kutucuğunu açın ve ana ekrandaki Hedef güç (W) kutucuğunda + düğmesine basın.</translation>
+    </message>
+    <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>Antrenman duraklatıldıysa veya durdurulduysa önce Başlat&apos;a basın.</translation>
     </message>
     <message>
         <source>Fake Treadmill</source>
@@ -8496,6 +8656,10 @@ Varsayılan: A = -0.96, B = 1.33</translation>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a treadmill.</source>
         <translation>&quot;Simüle cihaz&quot; ile aynı, ancak bisiklet yerine koşu bandı simüle eder.</translation>
+    </message>
+    <message>
+        <source>To move, press + on the Speed tile on the main screen.</source>
+        <translation>Hareket etmek için ana ekrandaki Hız kutucuğunda + düğmesine basın.</translation>
     </message>
     <message>
         <source>Use Apple Watch Cadence for Fake Treadmill Speed</source>
@@ -8514,12 +8678,20 @@ Varsayılan: A = -0.96, B = 1.33</translation>
         <translation>&quot;Simüle cihaz&quot; ile aynı, ancak bisiklet yerine eliptik bisiklet simüle eder.</translation>
     </message>
     <message>
+        <source>It does not move by itself.</source>
+        <translation>Kendi kendine hareket etmez.</translation>
+    </message>
+    <message>
         <source>Fake Rower</source>
         <translation>Simüle kürek makinesi</translation>
     </message>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a rower.</source>
         <translation>&quot;Simüle cihaz&quot; ile aynı, ancak bisiklet yerine kürek makinesi simüle eder.</translation>
+    </message>
+    <message>
+        <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>Kürek çekmek için Kutucuk seçenekleri&apos;nde Hedef güç kutucuğunu açın ve ana ekrandaki Hedef güç (W) kutucuğunda + düğmesine basın.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
@@ -9434,6 +9606,42 @@ Varsayılan: A = -0.96, B = 1.33</translation>
         <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
         <translation>Deneysel BLE protokolü. QZ&apos;yi yeniden başlatın. İlk test sırasında koşu bandının yan tarafında durun, güvenlik anahtarını takın ve iletişim başarısız olursa fiziksel STOP düğmesini kullanın.</translation>
     </message>
+    <message>
+        <source>Bike Calories from Cycling Model</source>
+        <translation>Bisiklet modeline göre kalori hesabı</translation>
+    </message>
+    <message>
+        <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
+        <translation>Güç ve vücut ağırlığından kalori tahmini yapmak için ACSM bisiklet modelini kullanın. Önceki formülü kullanmak için kapatın. Bisikletin bildirdiği kaloriler ve etkinleştirildiğinde kalp atış hızına göre hesaplanan kaloriler önceliklidir.</translation>
+    </message>
+    <message>
+        <source>Native iOS Workout Session (Experimental)</source>
+        <translation>Yerel iOS Antrenman Oturumu (Deneysel)</translation>
+    </message>
+    <message>
+        <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
+        <translation>iPhone ekranı kapalı veya kilitliyken bile desteklenen AirPods ya da diğer HealthKit kaynaklarından kalp atış hızını alın. iOS 26 veya üzeri gerekir. İstenirse cihaz kilitliyken antrenman verilerine erişime izin verin. Varsayılan olarak kapalıdır. Bu ayarı değiştirdikten sonra QZ’yi yeniden başlatın.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>Hız sensörü seçenekleri</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>Bisiklet olarak hız sensörü</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>Tekerlek hızını bisikletin birincil hızı olarak kullanır ve buradan watt cinsinden gücü tahmin eder. Ayrı bir kadans sensörü aksesuar olarak bağlı kalabilir. Varsayılan olarak kapalıdır.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>Hız sensörü:</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>Tekere takılı Bluetooth CSC hız sensörünü seçin. Tekerlek çevresi vites ayarlarından alınır. Watt değeri bir tahmindir ve antrenman cihazında doğrulanmalıdır.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10249,6 +10457,14 @@ Varsayılan: A = -0.96, B = 1.33</translation>
     <message>
         <source>km/h</source>
         <translation>km/h</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Siyah ekran</translation>
+    </message>
+    <message>
+        <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
+        <translation>Antrenman sırasında QZ&apos;yi siyah bir katmanla kaplayan düğme kutucuğu; OLED ekranlar için. Kaldırmak için herhangi bir yere 1.5 saniye uzun basın; Durdur&apos;a basıldığında ve antrenman programı sona erdiğinde de kaybolur.</translation>
     </message>
 </context>
 <context>

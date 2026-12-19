@@ -39,6 +39,53 @@
     </message>
 </context>
 <context>
+    <name>ConsoleTypeHint</name>
+    <message>
+        <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
+        <translation>%1 повідомляє, що це велотренажер або орбітрек, а не бігова доріжка. Що саме?</translation>
+    </message>
+    <message>
+        <source>%1 says it is a bike, not a treadmill.</source>
+        <translation>%1 повідомляє, що це велотренажер, а не бігова доріжка.</translation>
+    </message>
+    <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 передає дані велотренажера, а не бігової доріжки. Якщо це велотренажер, виберіть його в «Велотренажер FTMS».</translation>
+    </message>
+    <message>
+        <source>No data with Bike? Then try Toorx FTMS Bike.</source>
+        <translation>Немає даних із «Велотренажер»? Тоді спробуйте «Велотренажер Toorx FTMS».</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike, then Toorx FTMS Bike.</source>
+        <translation>Спробуйте JLL IC400 Bike, потім «Велотренажер Toorx FTMS».</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike.</source>
+        <translation>Спробуйте JLL IC400 Bike.</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Велотренажер</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Орбітрек</translation>
+    </message>
+    <message>
+        <source>Open settings</source>
+        <translation>Відкрити налаштування</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>Не зараз</translation>
+    </message>
+    <message>
+        <source>Don&apos;t ask again</source>
+        <translation>Більше не питати</translation>
+    </message>
+</context>
+<context>
     <name>Credits</name>
     <message>
         <source>Credits</source>
@@ -2570,6 +2617,61 @@ Do you want to update QZ settings?</source>
         <translation>ПЕРЕДАЧА +</translation>
     </message>
     <message>
+        <source>No connection to QZ</source>
+        <extracomment>Status chip over the metrics of the floating window opened in a web browser: the page has lost its connection to QZ (for example, QZ was closed), so the numbers shown are not live.</extracomment>
+        <translation>Немає зв’язку з QZ</translation>
+    </message>
+    <message>
+        <source>%1+ / %1-: larger or smaller tiles</source>
+        <extracomment>Second line of the tooltip of the full screen button of the floating window opened in a web browser on a computer: the keys that zoom the page, so more or fewer tiles fit. %1 is the key Ctrl (or the Command key symbol on a Mac); keep %1+ and %1- as they are.</extracomment>
+        <translation>%1+ / %1-: плитки більші або менші</translation>
+    </message>
+    <message>
+        <source>Layout</source>
+        <extracomment>Name of the button and of the menu that choose how the floating window opened in a web browser lays out the metrics (tiles, compact rows or the original table); the tooltip of the button adds the current one: &quot;Layout: Tiles&quot;.</extracomment>
+        <translation>Розкладка</translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: the page picks tiles or compact rows by itself, by the size of the window.</extracomment>
+        <translation>Авто</translation>
+    </message>
+    <message>
+        <source>Tiles or compact rows by the size of the window</source>
+        <extracomment>Second line of the Auto item of the Layout menu of the floating window in a web browser.</extracomment>
+        <translation>Плитки або компактні рядки за розміром вікна</translation>
+    </message>
+    <message>
+        <source>Tiles</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: each metric in a large card, as on the main screen of the app.</extracomment>
+        <translation>Плитки</translation>
+    </message>
+    <message>
+        <source>Large tiles, as the main screen of QZ</source>
+        <extracomment>Second line of the Tiles item of the Layout menu of the floating window in a web browser.</extracomment>
+        <translation>Великі плитки, як на головному екрані QZ</translation>
+    </message>
+    <message>
+        <source>Compact</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: one line per metric, in the colours of the app.</extracomment>
+        <translation>Компактний</translation>
+    </message>
+    <message>
+        <source>One line per metric, as dense as Classic</source>
+        <extracomment>Second line of the Compact item of the Layout menu of the floating window in a web browser; Classic is the name of the next item.</extracomment>
+        <translation>По рядку на показник, щільно, як у класичному</translation>
+    </message>
+    <message>
+        <source>Classic</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: the original table of the page, as before the modern look.</extracomment>
+        <translation>Класичний</translation>
+    </message>
+    <message>
+        <source>The original table</source>
+        <extracomment>Second line of the Classic item of the Layout menu of the floating window in a web browser.</extracomment>
+        <translation>Початкова таблиця</translation>
+    </message>
+    <message>
         <source>Select metrics to display</source>
         <translation>Виберіть показники</translation>
     </message>
@@ -3519,6 +3621,18 @@ This may take a few moments on first startup.</source>
         <translation>Швидкість (%1/год)</translation>
     </message>
     <message>
+        <source>Resize window</source>
+        <translation>Змінити розмір вікна</translation>
+    </message>
+    <message>
+        <source>Larger window</source>
+        <translation>Збільшити вікно</translation>
+    </message>
+    <message>
+        <source>Smaller window</source>
+        <translation>Зменшити вікно</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation>Нахил (%)</translation>
     </message>
@@ -4262,6 +4376,11 @@ This may take a few moments on first startup.</source>
         <translation>%1 Вт</translation>
     </message>
     <message>
+        <source>Res. %1</source>
+        <extracomment>Button of a preset tile: sets the resistance to %1 (the default label of the tile; &quot;Res.&quot; is short for resistance)</extracomment>
+        <translation>Опір %1</translation>
+    </message>
+    <message>
         <source>%1 bpm</source>
         <extracomment>Android notification: heart rate, %1 is the number</extracomment>
         <translation>%1 уд/хв</translation>
@@ -4575,6 +4694,11 @@ This may take a few moments on first startup.</source>
     <message>
         <source>This workout sport does not match the connected device.</source>
         <translation>Вид спорту цього тренування не відповідає підключеному пристрою.</translation>
+    </message>
+    <message>
+        <source>BLACK SCREEN</source>
+        <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
+        <translation>ЧОРНИЙ ЕКРАН</translation>
     </message>
 </context>
 <context>
@@ -4916,8 +5040,8 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be se
         <translation>Поділитися файлом FIT</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Відкріпити плитки</translation>
+        <source>Edit tiles</source>
+        <translation>Змінити плитки</translation>
     </message>
     <message>
         <source>Lock tiles</source>
@@ -4930,6 +5054,10 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be se
     <message>
         <source>Enable auto resistance</source>
         <translation>Увімкнути автоопір</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>Інші параметри</translation>
     </message>
     <message>
         <source>Profile: </source>
@@ -5152,6 +5280,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Done</source>
         <translation>Готово</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Чорний екран</translation>
     </message>
 </context>
 <context>
@@ -6668,7 +6800,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     </message>
     <message>
         <source>Android Only: width of the floating window.</source>
-        <translation>Лише Android: ширина плаваючого вікна.</translation>
+        <translation type="vanished">Лише Android: ширина плаваючого вікна.</translation>
     </message>
     <message>
         <source>Floating Window Height:</source>
@@ -6676,7 +6808,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     </message>
     <message>
         <source>Android Only: height of the floating window.</source>
-        <translation>Лише Android: висота плаваючого вікна.</translation>
+        <translation type="vanished">Лише Android: висота плаваючого вікна.</translation>
     </message>
     <message>
         <source>Floating Window % Transparency:</source>
@@ -8659,6 +8791,22 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Потужність</translation>
     </message>
     <message>
+        <source>Android Only: width of the floating window in dp (density-independent pixels). Default is 370.</source>
+        <translation>Лише Android: ширина плаваючого вікна в dp (пікселях, незалежних від щільності екрана). Типово – 370.</translation>
+    </message>
+    <message>
+        <source>Android Only: height of the floating window in dp (density-independent pixels). Default is 210.</source>
+        <translation>Лише Android: висота плаваючого вікна в dp (пікселях, незалежних від щільності екрана). Типово – 210.</translation>
+    </message>
+    <message>
+        <source>Android Live Update Metric (treadmill):</source>
+        <translation>Показник Live Update для доріжки (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 і новіші: на біговій доріжці значок у рядку стану виводить цей показник замість «Показник Live Update (Android)». За замовчуванням – пробіг.</translation>
+    </message>
+    <message>
         <source>Manual</source>
         <translation>Вручну</translation>
     </message>
@@ -9047,8 +9195,20 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Фіктивний пристрій</translation>
     </message>
     <message>
+        <source>Fake Device (Bike)</source>
+        <translation>Фіктивний пристрій (велотренажер)</translation>
+    </message>
+    <message>
         <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>Імітує під’єднання QZ до велотренажера. Коли ввімкнено, QZ рахує калорії за пульсом. Коли це потрібно: ○ Щоб записати дані заняття Peloton, для якого не потрібне обладнання (наприклад, силового тренування чи йоги). ○ Щоб розставити плитки на панелі QZ, не під’єднуючи тренажер. ○ Щоб користуватися застосунком QZ для Apple Watch, не під’єднуючи тренажер.</translation>
+    </message>
+    <message>
+        <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>Щоб поїхати, увімкніть плитку «Цільова потужність» у «Параметрах плиток» і натисніть + на плитці «Ц.потужн. (Вт)» на головному екрані.</translation>
+    </message>
+    <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>Якщо тренування на паузі або зупинене, спершу натисніть «Старт».</translation>
     </message>
     <message>
         <source>Fake Treadmill</source>
@@ -9057,6 +9217,10 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a treadmill.</source>
         <translation>Те саме, що «Фіктивний пристрій», але імітує бігову доріжку, а не велотренажер.</translation>
+    </message>
+    <message>
+        <source>To move, press + on the Speed tile on the main screen.</source>
+        <translation>Щоб запустити полотно, натисніть + на плитці «Швидкість» на головному екрані.</translation>
     </message>
     <message>
         <source>Use Apple Watch Cadence for Fake Treadmill Speed</source>
@@ -9075,12 +9239,20 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Те саме, що «Фіктивний пристрій», але імітує орбітрек, а не велотренажер.</translation>
     </message>
     <message>
+        <source>It does not move by itself.</source>
+        <translation>Сам по собі не рухається.</translation>
+    </message>
+    <message>
         <source>Fake Rower</source>
         <translation>Фіктивний гребний тренажер</translation>
     </message>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a rower.</source>
         <translation>Те саме, що «Фіктивний пристрій», але імітує гребний тренажер, а не велотренажер.</translation>
+    </message>
+    <message>
+        <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>Щоб веслувати, увімкніть плитку «Цільова потужність» у «Параметрах плиток» і натисніть + на плитці «Ц.потужн. (Вт)» на головному екрані.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
@@ -9437,6 +9609,42 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
         <translation>Експериментальний протокол BLE. Перезапустіть QZ. Під час першого тестування стійте збоку від бігового полотна, закріпіть ключ безпеки та скористайтеся фізичною кнопкою STOP у разі збою зв’язку.</translation>
+    </message>
+    <message>
+        <source>Bike Calories from Cycling Model</source>
+        <translation>Калорії на велосипеді за моделлю велоспорту</translation>
+    </message>
+    <message>
+        <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
+        <translation>Використовуйте модель ACSM для оцінки калорій за потужністю та масою тіла. Вимкніть, щоб використовувати попередню формулу. Калорії, які повідомляє велосипед, і розрахунок за пульсом, якщо його ввімкнено, надалі мають пріоритет.</translation>
+    </message>
+    <message>
+        <source>Native iOS Workout Session (Experimental)</source>
+        <translation>Нативне тренування iOS (експериментальне)</translation>
+    </message>
+    <message>
+        <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
+        <translation>Отримуйте дані про пульс із сумісних AirPods або інших джерел HealthKit, навіть коли екран iPhone вимкнений або заблокований. Потрібна iOS 26 або новіша. Якщо з’явиться запит, дозвольте доступ до даних тренування на заблокованому пристрої. Типово вимкнено. Перезапустіть QZ після зміни налаштування.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>Налаштування датчика швидкості</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>Датчик швидкості як велосипед</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>Використовує швидкість колеса як основну швидкість велосипеда та оцінює за нею потужність у ватах. Окремий датчик каденсу може залишатися підключеним як аксесуар. Типово вимкнено.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>Датчик швидкості:</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>Виберіть датчик швидкості Bluetooth CSC, встановлений на колесі. Довжина кола колеса береться з налаштувань передач. Потужність у ватах є оцінкою, яку слід перевірити на велотренажері.</translation>
     </message>
 </context>
 <context>
@@ -10253,6 +10461,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Shows Heart Rate Variability (HRV) from a compatible heart rate belt. Displays RMSSD value in milliseconds.</source>
         <translation>Показує варіабельність серцевого ритму (HRV) із сумісного нагрудного пульсометра. Значення RMSSD у мілісекундах.</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Чорний екран</translation>
+    </message>
+    <message>
+        <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
+        <translation>Плитка-кнопка: під час тренування закриває QZ чорним шаром, для екранів OLED. Щоб прибрати шар, натисніть будь-де й утримуйте 1.5 секунди; він зникає і кнопкою «Стоп», і наприкінці програми тренування.</translation>
     </message>
 </context>
 <context>

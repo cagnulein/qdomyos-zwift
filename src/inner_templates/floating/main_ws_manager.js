@@ -1,5 +1,7 @@
 let main_ws = null;
 let main_ws_queue = [];
+// the last socket closed (QZ closed or not reachable): false while the first one opens
+let main_ws_closed = false;
 
 class MainWSQueueElement {
     constructor(msg_to_send, _inner_process, timeout, retry_num) {
@@ -103,15 +105,27 @@ function main_ws_queue_process(msg) {
 }
 
 
+// "qz-ws-state" on the document when the socket to QZ opens or closes (main_ws_closed): the page shows
+// that it has no connection (floating.htm in a browser window)
+function main_ws_state_changed() {
+    let event = document.createEvent('Event');
+    event.initEvent('qz-ws-state', false, false);
+    document.dispatchEvent(event);
+}
+
 function main_ws_connect() {
     let socket = new WebSocket((location.protocol == 'https:'?'wss://' : 'ws://') + host_url + '/' + get_template_name() + '-ws');
     socket.onopen = function (event) {
         console.log('Upgrade HTTP connection OK');
         main_ws = socket;
+        main_ws_closed = false;
+        main_ws_state_changed();
         main_ws_queue_process();
     };
     socket.onclose = function(e) {
         main_ws = null;
+        main_ws_closed = true;
+        main_ws_state_changed();
         console.log('Socket is closed. Reconnect will be attempted in 30 second.', e.reason);
         setTimeout(function() {
             main_ws_connect();

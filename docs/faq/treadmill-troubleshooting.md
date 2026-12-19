@@ -130,7 +130,7 @@ Set **Inclination Step** in QZ's advanced treadmill settings to match the smalle
 
 QZ uses this setting to round requested incline values to a supported step before sending them to the treadmill. For example, with a 1% step, half-percent targets are rounded to whole-percent commands instead of repeatedly requesting an unsupported intermediate value.
 
-This was confirmed in a support case where treadmill incline control was working but 0.5% changes were not: the treadmill itself only adjusted in 1% intervals, so setting the QZ inclination step to 1 matched the hardware behavior.
+This was confirmed in a support case where treadmill incline control was working but 0.5% changes were not: the treadmill itself only adjusted in 1% intervals, so setting the QZ inclination step to 1 matched the hardware behavior. A LifeSmart treadmill owner also confirmed that changing Inclination Step from 0.5 to 1, saving and restarting QZ restored physical incline control. Previously QZ repeatedly requested 0.5% while the treadmill reported 0%. The separate Garmin heart-rate connection was not resolved by this setting. A BGYM DD05 FTMS walking-pad owner also confirmed that setting Inclination Step to 1 restored manual incline control; the machine did not respond correctly to fractional incline requests.
 
 ## Can Zwift automatically control both treadmill incline and speed through QZ?
 
@@ -192,11 +192,11 @@ The QZ settings UI exposes `treadmill_step_speed`; the speed-control code uses t
 **Yes.** QZ has built-in **Preset Speed** dashboard tiles, so you do not need to program a workout or modify the treadmill's physical console buttons to create quick speed targets.
 
 1. Open **QZ Settings > Tiles Options**.
-2. Find **Preset Speed 1**, **Preset Speed 2**, etc. Enable the presets you want displayed. QZ provides **five** configurable preset-speed tiles.
+2. Find **Preset Speed 1**, **Preset Speed 2**, etc. Enable the presets you want displayed. QZ provides **ten** configurable preset-speed tiles.
 3. For each enabled preset, set the target **speed** and a descriptive **label** (for example, `5 km/h` and `10 km/h`), then save the fields using **OK**.
 4. Return to the QZ dashboard and use those preset tiles to request the configured speed on a connected, controllable treadmill.
 
-This capability is **verified in QZ code**: `settings-tiles.qml` defines the five preset-speed values/labels and `homeform.cpp` routes a pressed preset to the treadmill's `changeSpeed()` function. It was discussed in support as an alternative to customizing the treadmill's physical buttons, but it was **not separately validated on that customer's specific device**.
+This capability is **verified in QZ code**: `settings-tiles.qml` defines the ten preset-speed values/labels and `homeform.cpp` routes a pressed preset to the treadmill's `changeSpeed()` function. It was discussed in support as an alternative to customizing the treadmill's physical buttons, but it was **not separately validated on that customer's specific device**.
 
 **Safety:** Preset buttons can request a substantial speed change. Start with modest targets and test with the belt clear of people before using them while running. Actual behavior depends on whether the treadmill supports speed commands from QZ and on its acceleration behavior.
 
@@ -235,7 +235,9 @@ This setting prevents the HR PID incline-compensation path from recalculating sp
 
 **Confirmed result:** In a fixed-speed training program, QZ previously requested 9.0 km/h after the workout requested 4.5 km/h when incline changed, despite the Treadmill Auto-adjust speed by power option already being off. With **PID Ignore Inclination** enabled, the treadmill held **3.0 km/h** through incline steps from **0% to 12% and back**. This is a verified workaround, not a complete code fix: see [issue #5520](https://github.com/cagnulein/qdomyos-zwift/issues/5520) for protecting explicit workout targets from accidental PID overrides.
 
-If you intentionally want speed to change to preserve running power during a climb, leave the PID inclination compensation active only when that behavior is desired, and verify it cautiously.
+**Also check power-following mode:** For a workout with explicit speed and incline targets, disable **Settings > Treadmill Options > Treadmill Auto-adjust speed by power** and enable **Training Program Options > PID Ignore Inclination**, then restart QZ. A Body Power FT80 owner reported unexpected speed reductions and incorrect recovery speeds during programmed intervals. After changing the settings, the rider confirmed that both speed and incline followed the program; the new log showed stable interval speeds and correct recovery targets. The support thread does not isolate the effect of every setting. Start with a short, low-speed test and keep the physical emergency stop accessible.
+
+If you intentionally want speed to change to preserve running power during a climb, leave power-following or PID inclination compensation active only when that behavior is desired, and verify it cautiously.
 
 
 ## My Reebok FR30Z shows speed in QZ but QZ cannot change the treadmill speed. Can I force FTMS?
@@ -320,3 +322,48 @@ If QZ on an iPhone already reads and controls your Freemotion 790 Interactive tr
 A Freemotion 790 owner confirmed that both Kinomap and BitGym received live speed after following this configuration. The rider also reported that Kinomap appeared to control the treadmill's incline. The individual contribution of each setting and long-session incline reliability were not isolated.
 
 If the console and receiving apps show 2.8 mph but QZ shows approximately 4.5, first check **General Options > Use Miles unit in UI**: 2.8 mph is about 4.5 km/h. The rider identified this display-unit mismatch in the confirmed setup. Do not change Speed Gain merely to convert the display from km/h to mph.
+
+## Can I manually enter my running speed for Zwift if the gym treadmill has no Bluetooth or footpod?
+
+Yes. QZ's **Fake Treadmill** mode creates a simulated treadmill without a physical fitness-device connection. It accepts manually selected speed and incline and can advertise a virtual treadmill over Bluetooth.
+
+1. In **Settings > Experimental Settings**, enable **Fake Treadmill** and the normal virtual-device and Bluetooth options. Leave **Treadmill as a Bike** disabled when you want running rather than cycling.
+2. Restart QZ, start the QZ session and use its speed and incline tile controls to match the values on the gym treadmill. The values in QZ are simulated; adjust them whenever you change the physical treadmill.
+3. Run Zwift on a second device, select running mode, and pair the virtual running speed source advertised by QZ. Check that the avatar moves at the entered speed.
+
+The manual speed and incline behavior and creation of the virtual treadmill are implemented in QZ's current Fake Treadmill driver. The specific customer's setup had not yet been tested, and compatibility with MyWhoosh Running or simultaneous watch pairing was not confirmed. Fake Treadmill cannot physically control a disconnected treadmill or independently measure belt speed. Use the actual treadmill controls and safety stop.
+
+## Can I estimate treadmill calories using a walking/running model instead of estimated watts?
+
+Yes, in builds that include **Treadmill Calories from Walking/Running Model**. Search QZ Settings for this option and enable it, then check your profile's weight, height, age and sex and verify the live speed and incline. The option is disabled by default.
+
+When applicable, QZ estimates energy expenditure using belt speed, incline and those personal parameters, selecting a walking or running model according to a height-dependent transition speed. Turning the option off restores the default power-based calculation. If the console supplies calories or an external sensor supplies measured power, those sources retain priority; heart-rate-based calorie calculation also takes priority when enabled and valid heart rate is available.
+
+This is verified in the current settings and treadmill calorie implementation. It does not guarantee that the result matches the treadmill's own calorie counter or actual energy expenditure. The Horizon 7.0AT-02 support case that prompted this question had not yet confirmed the results of changing this setting.
+
+## How can I see my distance during a treadmill workout?
+
+Enable **Odometer** in **Settings > Tiles Options** and adjust its order to place it prominently on the dashboard. The tile displays the distance accumulated by QZ in the selected distance units, rather than a countdown to the next interval. Its name, visibility and treadmill distance update are implemented in the current QZ dashboard code.
+
+If the tile appears but its value remains zero while the belt is moving, check the session and direct-distance settings described above rather than assuming a hidden tile is the cause.
+
+## My BGYM DD05 returns to the previous speed when a training-program row changes speed and incline. Is there a workaround?
+
+On the tested DD05 with QZ 2.22 (build 1448), the treadmill accepted both speed and incline commands, but returned to its previous speed immediately after receiving the incline command. Manual control worked with **Inclination Step = 1**. This differs from QZ's PID incline compensation: the reported test had heart-rate PID disabled.
+
+Split a combined speed/incline step into two consecutive XML rows: first change only incline, then request the new speed while keeping the same incline. For example, instead of a single 60-second step, the tested workaround used:
+
+```xml
+<rows>
+    <row duration="00:00:10" inclination="8" forcespeed="0" />
+    <row duration="00:00:50" speed="3.5" inclination="8" forcespeed="1" />
+</rows>
+```
+
+Adapt the values and durations to your workout and equipment. Test at a comfortable low speed with the physical stop control accessible. The first row intentionally leaves speed unchanged for ten seconds. The owner confirmed that the split-row program followed both targets correctly. A device-specific software correction was being tested separately; this workaround does not establish that the correction is available in every release.
+
+## My Echelon Stride 40 Sport console goes blank when QZ connects. Is there a way to restore the display?
+
+In a confirmed Stride 40 Sport setup, the entire physical display went blank when QZ connected, while the physical Start/Stop and other buttons continued to work. The same behavior occurred with the official Echelon app, which displayed the workout metrics on its own screen. Closing QZ restored the physical console display.
+
+If you see the same behavior, use the app dashboard to view the workout metrics while connected. Stop the workout normally before closing QZ if you want to return to the physical console display. This observation is specific to the tested model and does not establish that every blank display is normal. If physical controls stop responding or the treadmill does not operate as expected, stop using it and investigate separately.

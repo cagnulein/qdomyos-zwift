@@ -39,6 +39,53 @@
     </message>
 </context>
 <context>
+    <name>ConsoleTypeHint</name>
+    <message>
+        <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
+        <translation>%1 melder at den er en sykkel eller ellipsemaskin, ikke en tredemølle. Hvilken er det?</translation>
+    </message>
+    <message>
+        <source>%1 says it is a bike, not a treadmill.</source>
+        <translation>%1 melder at den er en sykkel, ikke en tredemølle.</translation>
+    </message>
+    <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 sender sykkeldata, ikke tredemølledata. Hvis det er en sykkel, velg den under FTMS-sykkel.</translation>
+    </message>
+    <message>
+        <source>No data with Bike? Then try Toorx FTMS Bike.</source>
+        <translation>Ingen data med Sykkel? Prøv da Toorx FTMS-sykkel.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike, then Toorx FTMS Bike.</source>
+        <translation>Prøv JLL IC400 Bike, deretter Toorx FTMS-sykkel.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike.</source>
+        <translation>Prøv JLL IC400 Bike.</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Sykkel</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Ellipsemaskin</translation>
+    </message>
+    <message>
+        <source>Open settings</source>
+        <translation>Åpne innstillinger</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>Ikke nå</translation>
+    </message>
+    <message>
+        <source>Don&apos;t ask again</source>
+        <translation>Ikke spør igjen</translation>
+    </message>
+</context>
+<context>
     <name>Credits</name>
     <message>
         <source>Credits</source>
@@ -2566,6 +2613,61 @@ Vil du oppdatere QZ-innstillingene?</translation>
         <translation>GIR +</translation>
     </message>
     <message>
+        <source>No connection to QZ</source>
+        <extracomment>Status chip over the metrics of the floating window opened in a web browser: the page has lost its connection to QZ (for example, QZ was closed), so the numbers shown are not live.</extracomment>
+        <translation>Ingen tilkobling til QZ</translation>
+    </message>
+    <message>
+        <source>%1+ / %1-: larger or smaller tiles</source>
+        <extracomment>Second line of the tooltip of the full screen button of the floating window opened in a web browser on a computer: the keys that zoom the page, so more or fewer tiles fit. %1 is the key Ctrl (or the Command key symbol on a Mac); keep %1+ and %1- as they are.</extracomment>
+        <translation>%1+ / %1-: større eller mindre fliser</translation>
+    </message>
+    <message>
+        <source>Layout</source>
+        <extracomment>Name of the button and of the menu that choose how the floating window opened in a web browser lays out the metrics (tiles, compact rows or the original table); the tooltip of the button adds the current one: &quot;Layout: Tiles&quot;.</extracomment>
+        <translation>Oppsett</translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: the page picks tiles or compact rows by itself, by the size of the window.</extracomment>
+        <translation>Automatisk</translation>
+    </message>
+    <message>
+        <source>Tiles or compact rows by the size of the window</source>
+        <extracomment>Second line of the Auto item of the Layout menu of the floating window in a web browser.</extracomment>
+        <translation>Fliser eller kompakte rader etter vindusstørrelsen</translation>
+    </message>
+    <message>
+        <source>Tiles</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: each metric in a large card, as on the main screen of the app.</extracomment>
+        <translation>Fliser</translation>
+    </message>
+    <message>
+        <source>Large tiles, as the main screen of QZ</source>
+        <extracomment>Second line of the Tiles item of the Layout menu of the floating window in a web browser.</extracomment>
+        <translation>Store fliser, som på hovedskjermen i QZ</translation>
+    </message>
+    <message>
+        <source>Compact</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: one line per metric, in the colours of the app.</extracomment>
+        <translation>Kompakt</translation>
+    </message>
+    <message>
+        <source>One line per metric, as dense as Classic</source>
+        <extracomment>Second line of the Compact item of the Layout menu of the floating window in a web browser; Classic is the name of the next item.</extracomment>
+        <translation>Én linje per måling, like tett som Klassisk</translation>
+    </message>
+    <message>
+        <source>Classic</source>
+        <extracomment>Item of the Layout menu of the floating window in a web browser: the original table of the page, as before the modern look.</extracomment>
+        <translation>Klassisk</translation>
+    </message>
+    <message>
+        <source>The original table</source>
+        <extracomment>Second line of the Classic item of the Layout menu of the floating window in a web browser.</extracomment>
+        <translation>Den opprinnelige tabellen</translation>
+    </message>
+    <message>
         <source>Select metrics to display</source>
         <translation>Velg måleverdier som skal vises</translation>
     </message>
@@ -3503,6 +3605,18 @@ Dette kan ta litt tid ved første oppstart.</translation>
         <translation>Fart (%1/h)</translation>
     </message>
     <message>
+        <source>Resize window</source>
+        <translation>Endre størrelse på vinduet</translation>
+    </message>
+    <message>
+        <source>Larger window</source>
+        <translation>Gjør vinduet større</translation>
+    </message>
+    <message>
+        <source>Smaller window</source>
+        <translation>Gjør vinduet mindre</translation>
+    </message>
+    <message>
         <source>Inclination (%)</source>
         <translation>Stigning (%)</translation>
     </message>
@@ -4182,6 +4296,11 @@ Dette kan ta litt tid ved første oppstart.</translation>
         <translation>%1 W</translation>
     </message>
     <message>
+        <source>Res. %1</source>
+        <extracomment>Button of a preset tile: sets the resistance to %1 (the default label of the tile; &quot;Res.&quot; is short for resistance)</extracomment>
+        <translation>Motst. %1</translation>
+    </message>
+    <message>
         <source>%1 bpm</source>
         <extracomment>Android notification: heart rate, %1 is the number</extracomment>
         <translation>%1 bpm</translation>
@@ -4560,6 +4679,11 @@ Dette kan ta litt tid ved første oppstart.</translation>
         <source>This workout sport does not match the connected device.</source>
         <translation>Treningsøktens idrett samsvarer ikke med den tilkoblede enheten.</translation>
     </message>
+    <message>
+        <source>BLACK SCREEN</source>
+        <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
+        <translation>SVART SKJERM</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -4798,8 +4922,8 @@ Nei: QZ beholder den som tredemølle og spør ikke igjen (du kan fortsatt velge 
         <translation>Del FIT-fil</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Lås opp flisene</translation>
+        <source>Edit tiles</source>
+        <translation>Rediger flisene</translation>
     </message>
     <message>
         <source>Lock tiles</source>
@@ -4812,6 +4936,10 @@ Nei: QZ beholder den som tredemølle og spør ikke igjen (du kan fortsatt velge 
     <message>
         <source>Enable auto resistance</source>
         <translation>Slå på automatisk motstand</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>Flere alternativer</translation>
     </message>
     <message>
         <source>Profile: </source>
@@ -5136,6 +5264,10 @@ Skal QZ få endre denne verdien?
     <message>
         <source>Done</source>
         <translation>Ferdig</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Svart skjerm</translation>
     </message>
 </context>
 <context>
@@ -6496,7 +6628,7 @@ Skal QZ få endre denne verdien?
     </message>
     <message>
         <source>Android Only: width of the floating window.</source>
-        <translation>Bare Android: bredden på det flytende vinduet.</translation>
+        <translation type="vanished">Bare Android: bredden på det flytende vinduet.</translation>
     </message>
     <message>
         <source>Floating Window Height:</source>
@@ -6504,7 +6636,7 @@ Skal QZ få endre denne verdien?
     </message>
     <message>
         <source>Android Only: height of the floating window.</source>
-        <translation>Bare Android: høyden på det flytende vinduet.</translation>
+        <translation type="vanished">Bare Android: høyden på det flytende vinduet.</translation>
     </message>
     <message>
         <source>Floating Window % Transparency:</source>
@@ -7694,6 +7826,22 @@ Skriv den inn nedenfor:</translation>
         <translation>Legger til merket for virtuell aktivitet på Strava-aktiviteten.</translation>
     </message>
     <message>
+        <source>Android Only: width of the floating window in dp (density-independent pixels). Default is 370.</source>
+        <translation>Bare Android: bredden på det flytende vinduet i dp (tetthetsuavhengige piksler). Standard: 370.</translation>
+    </message>
+    <message>
+        <source>Android Only: height of the floating window in dp (density-independent pixels). Default is 210.</source>
+        <translation>Bare Android: høyden på det flytende vinduet i dp (tetthetsuavhengige piksler). Standard: 210.</translation>
+    </message>
+    <message>
+        <source>Android Live Update Metric (treadmill):</source>
+        <translation>Live Update-måling for tredemølle (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 og nyere: på en tredemølle viser brikken i statuslinjen denne målingen i stedet for «Live Update-måling (Android)». Standard er total distanse.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation>Strava-merke for tredemølle</translation>
     </message>
@@ -8438,8 +8586,20 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Simulert enhet</translation>
     </message>
     <message>
+        <source>Fake Device (Bike)</source>
+        <translation>Simulert enhet (sykkel)</translation>
+    </message>
+    <message>
         <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>Simulerer at QZ er koblet til en sykkel. Når dette er på, beregner QZ kcal ut fra pulsen. Eksempler på når du kan bruke innstillingen: ○ For å registrere data fra Peloton-timer uten tilkoblet utstyr (f.eks. en styrke- eller yogaøkt). ○ For å ordne flisene på QZ-dashbordet uten å koble til utstyret. ○ For å bruke QZ-appen for Apple Watch uten å koble til utstyret.</translation>
+    </message>
+    <message>
+        <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>For å sykle slår du på flisen Måleffekt under Flisalternativer og trykker på + på flisen Måleffekt (W) på hovedskjermen.</translation>
+    </message>
+    <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>Hvis økten er satt på pause eller stoppet, trykker du først på Start.</translation>
     </message>
     <message>
         <source>Fake Treadmill</source>
@@ -8448,6 +8608,10 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a treadmill.</source>
         <translation>Samme som Simulert enhet, men simulerer en tredemølle i stedet for en sykkel.</translation>
+    </message>
+    <message>
+        <source>To move, press + on the Speed tile on the main screen.</source>
+        <translation>For å komme i gang trykker du på + på flisen Fart på hovedskjermen.</translation>
     </message>
     <message>
         <source>Use Apple Watch Cadence for Fake Treadmill Speed</source>
@@ -8466,12 +8630,20 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Samme som Simulert enhet, men simulerer en ellipsemaskin i stedet for en sykkel.</translation>
     </message>
     <message>
+        <source>It does not move by itself.</source>
+        <translation>Den beveger seg ikke av seg selv.</translation>
+    </message>
+    <message>
         <source>Fake Rower</source>
         <translation>Simulert romaskin</translation>
     </message>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a rower.</source>
         <translation>Samme som Simulert enhet, men simulerer en romaskin i stedet for en sykkel.</translation>
+    </message>
+    <message>
+        <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>For å ro slår du på flisen Måleffekt under Flisalternativer og trykker på + på flisen Måleffekt (W) på hovedskjermen.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
@@ -9410,6 +9582,42 @@ Standard: A = -0.96, B = 1.33</translation>
         <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
         <translation>Eksperimentell BLE-protokoll. Start QZ på nytt. Ved første test skal du stå ved siden av løpebåndet, feste sikkerhetsnøkkelen og bruke den fysiske STOP-knappen hvis kommunikasjonen svikter.</translation>
     </message>
+    <message>
+        <source>Bike Calories from Cycling Model</source>
+        <translation>Sykkelkalorier fra sykkelmodell</translation>
+    </message>
+    <message>
+        <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
+        <translation>Bruk ACSMs sykkelmodell for å estimere kalorier fra effekt og kroppsvekt. Slå av for å bruke den gamle formelen. Kalorier rapportert av sykkelen og pulsbaserte kalorier når aktivert har fortsatt prioritet.</translation>
+    </message>
+    <message>
+        <source>Native iOS Workout Session (Experimental)</source>
+        <translation>Innebygd iOS-treningsøkt (eksperimentell)</translation>
+    </message>
+    <message>
+        <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
+        <translation>Motta puls fra kompatible AirPods eller andre HealthKit-kilder også når iPhone-skjermen er avslått eller låst. Krever iOS 26 eller nyere. Hvis du blir spurt, tillat tilgang til treningsdata når enheten er låst. Av som standard. Start QZ på nytt etter endring.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>Innstillinger for hastighetssensor</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>Hastighetssensor som sykkel</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>Bruk hjulhastigheten som sykkelens primære hastighet og estimer effekten i watt ut fra den. En separat kadenssensor kan fortsatt være tilkoblet som tilbehør. Av som standard.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>Hastighetssensor:</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>Velg Bluetooth CSC-hastighetssensoren som er montert på hjulet. Hjulomkretsen hentes fra girinnstillingene. Effekten i watt er et estimat og bør kontrolleres på sykkelrullen.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10225,6 +10433,14 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>km/h</source>
         <translation>km/h</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Svart skjerm</translation>
+    </message>
+    <message>
+        <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
+        <translation>En knappflis som dekker QZ med et svart lag under treningen, for OLED-skjermer. Trykk og hold hvor som helst i 1.5 sekunder for å fjerne det; det forsvinner også ved Stopp og når et treningsprogram er ferdig.</translation>
     </message>
 </context>
 <context>
