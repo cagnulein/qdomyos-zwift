@@ -363,9 +363,9 @@ void domyostreadmill::update() {
                 updateDisplay(elapsed.value());
             }
         } else {
-            if (incompletePackets == false) {
-                writeCharacteristic(noOpData, sizeof(noOpData), QStringLiteral("noOp"), false, true,
-                                    DomyosWriteKind::KeepAlive);
+            if (incompletePackets == false && !isWriting && writeQueue.isEmpty()) {
+                // A no-op is only needed when the transport has no other work.
+                writeCharacteristic(noOpData, sizeof(noOpData), QStringLiteral("noOp"), false, true);
             }
         }
 

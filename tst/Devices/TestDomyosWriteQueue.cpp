@@ -35,15 +35,19 @@ TEST(DomyosWriteQueue, PreservesStartedFrameTailAndCommands) {
     EXPECT_EQ(q.dequeue().value, 3);
 }
 
-TEST(DomyosWriteQueue, KeepsAtMostOnePendingKeepAlive) {
+TEST(DomyosWriteQueue, PreservesEveryNonDisplayWriteInOrder) {
     QQueue<Request> q;
-    for (int i = 0; i < 100; ++i) {
-        enqueueDomyosWrite(q, Request{DomyosWriteKind::KeepAlive, i});
-        enqueueDomyosWrite(q, Request{DomyosWriteKind::Display, i});
-    }
-    ASSERT_EQ(q.size(), 2);
-    EXPECT_EQ(q.dequeue().value, 99);
-    EXPECT_EQ(q.dequeue().value, 99);
+    enqueueDomyosWrite(q, Request{DomyosWriteKind::Command, 1}); // speed
+    enqueueDomyosWrite(q, Request{DomyosWriteKind::Display, 30});
+    enqueueDomyosWrite(q, Request{DomyosWriteKind::Command, 2}); // incline
+    enqueueDomyosWrite(q, Request{DomyosWriteKind::Display, 31});
+    enqueueDomyosWrite(q, Request{DomyosWriteKind::Command, 3}); // stop
+    enqueueDomyosWrite(q, Request{DomyosWriteKind::Display, 33});
+    ASSERT_EQ(q.size(), 4);
+    EXPECT_EQ(q.dequeue().value, 1);
+    EXPECT_EQ(q.dequeue().value, 2);
+    EXPECT_EQ(q.dequeue().value, 3);
+    EXPECT_EQ(q.dequeue().value, 33);
 }
 
 TEST(DomyosWriteQueue, SplitsFrameAndPreservesTailWhenNewDisplayArrives) {
@@ -88,10 +92,12 @@ TEST(DomyosWriteGate, LateTransportCompletionReleasesOnlyLatestDisplay) {
     for (int i = 0; i < 100; ++i) {
         EXPECT_FALSE(gate.timeoutMayAdvance());
         enqueueDomyosWrite(q, Request{DomyosWriteKind::Display, i});
-        enqueueDomyosWrite(q, Request{DomyosWriteKind::KeepAlive, i});
+        if (i == 0 || i == 50)
+            enqueueDomyosWrite(q, Request{DomyosWriteKind::Command, i});
     }
     EXPECT_TRUE(gate.acknowledged());
-    ASSERT_EQ(q.size(), 2);
-    EXPECT_EQ(q.dequeue().value, 99);
+    ASSERT_EQ(q.size(), 3);
+    EXPECT_EQ(q.dequeue().value, 0);
+    EXPECT_EQ(q.dequeue().value, 50);
     EXPECT_EQ(q.dequeue().value, 99);
 }

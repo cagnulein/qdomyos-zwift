@@ -3,11 +3,11 @@
 
 // A display item is a complete, not-yet-started frame. Its second fragment is
 // converted to Command before the first fragment is sent and cannot be replaced.
-enum class DomyosWriteKind { Command, Display, KeepAlive };
+enum class DomyosWriteKind { Command, Display };
 
 template <typename Queue, typename Request>
 void enqueueDomyosWrite(Queue &queue, const Request &request) {
-    if (request.kind != DomyosWriteKind::Command) {
+    if (request.kind == DomyosWriteKind::Display) {
         auto it = queue.begin();
         while (it != queue.end()) {
             if (it->kind == request.kind)
