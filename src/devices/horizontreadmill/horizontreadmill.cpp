@@ -1193,11 +1193,13 @@ void horizontreadmill::update() {
                 write[0] = {FTMS_START_RESUME};
                 writeCharacteristic(gattFTMSService, gattWriteCharControlPointId, write, sizeof(write),
                                     "start simulation", false, false);
+                applyQueuedProgramSpeed();
             }
             horizonPaused = false;
             lastStart = QDateTime::currentMSecsSinceEpoch();
         }
         if (requestStop != -1) {
+            queuedProgramSpeed = -1;
             emit debug(QStringLiteral("stopping..."));
 
             if (gattCustomService) {
@@ -2896,6 +2898,21 @@ void horizontreadmill::error(QLowEnergyController::Error err) {
                m_control->errorString());
 }
 
+void horizontreadmill::queueProgramSpeedAfterStart(double speed) {
+    if (bluetoothDevice.name().compare(QStringLiteral("TM11GY"), Qt::CaseInsensitive) == 0 &&
+        qIsFinite(speed) && speed > 0.0 && speed <= 22.0)
+        queuedProgramSpeed = speed;
+}
+
+void horizontreadmill::applyQueuedProgramSpeed() {
+    const double speed = queuedProgramSpeed;
+    queuedProgramSpeed = -1;
+    // Keep an explicit newer speed request, and let changeSpeed apply QZ's
+    // normal gain, limits and auto-control settings exactly once.
+    if (speed > 0.0 && requestSpeed == -1 && requestStop == -1)
+        changeSpeed(speed);
+}
+
 uint8_t horizontreadmill::ftmsStopParameter(const QString &deviceName, bool pause) {
     return pause && deviceName.compare(QStringLiteral("TM11GY"), Qt::CaseInsensitive) != 0 ? 0x02 : 0x01;
 }
@@ -3150,8 +3167,10 @@ bool horizontreadmill::connected() {
 
 void horizontreadmill::controllerStateChanged(QLowEnergyController::ControllerState state) {
     qDebug() << QStringLiteral("controllerStateChanged") << state;
-    if (state == QLowEnergyController::UnconnectedState)
+    if (state == QLowEnergyController::UnconnectedState) {
         domyos_tc_ftms_control_requested = false;
+        queuedProgramSpeed = -1;
+    }
     if (state == QLowEnergyController::UnconnectedState && m_control) {
         qDebug() << QStringLiteral("trying to connect back again...");
 

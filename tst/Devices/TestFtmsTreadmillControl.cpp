@@ -238,3 +238,47 @@ TEST(HorizonPauseCommand, StopRemainsStopForAllDevices) {
         EXPECT_EQ(HorizonPauseCommandTestAccess::parameter(name, false), 0x01);
     }
 }
+
+class HorizonResumeSpeedTestAccess {
+  public:
+    static void setName(horizontreadmill &device, const QString &name) {
+        device.bluetoothDevice = QBluetoothDeviceInfo(QBluetoothAddress(QStringLiteral("01:02:03:04:05:06")), name, 0);
+    }
+    static void apply(horizontreadmill &device) { device.applyQueuedProgramSpeed(); }
+};
+
+TEST(HorizonResumeSpeed, AppliesQueuedTargetOnceOnlyForTm11gy) {
+    TestSettings settings{QStringLiteral("QZTests"), QStringLiteral("HorizonResumeSpeed")};
+    settings.activate();
+    horizontreadmill device(false, false);
+    HorizonResumeSpeedTestAccess::setName(device, QStringLiteral("TM11GY"));
+    device.queueProgramSpeedAfterStart(4.1);
+    EXPECT_DOUBLE_EQ(device.requestedSpeed(), -1);
+    HorizonResumeSpeedTestAccess::apply(device);
+    EXPECT_NEAR(device.requestedSpeed(), 4.1, 0.001);
+    HorizonResumeSpeedTestAccess::apply(device);
+    EXPECT_NEAR(device.requestedSpeed(), 4.1, 0.001);
+    horizontreadmill other(false, false);
+    HorizonResumeSpeedTestAccess::setName(other, QStringLiteral("HORIZON"));
+    other.queueProgramSpeedAfterStart(4.1);
+    HorizonResumeSpeedTestAccess::apply(other);
+    EXPECT_DOUBLE_EQ(other.requestedSpeed(), -1);
+}
+
+TEST(HorizonResumeSpeed, PreservesNewerSpeedAndRejectsInvalidTargets) {
+    TestSettings settings{QStringLiteral("QZTests"), QStringLiteral("HorizonResumeSpeed")};
+    settings.activate();
+    horizontreadmill device(false, false);
+    HorizonResumeSpeedTestAccess::setName(device, QStringLiteral("TM11GY"));
+    device.queueProgramSpeedAfterStart(4.1);
+    device.changeSpeed(2.0);
+    HorizonResumeSpeedTestAccess::apply(device);
+    EXPECT_NEAR(device.requestedSpeed(), 2.0, 0.001);
+    horizontreadmill invalid(false, false);
+    HorizonResumeSpeedTestAccess::setName(invalid, QStringLiteral("TM11GY"));
+    invalid.queueProgramSpeedAfterStart(-1);
+    invalid.queueProgramSpeedAfterStart(0);
+    invalid.queueProgramSpeedAfterStart(23);
+    HorizonResumeSpeedTestAccess::apply(invalid);
+    EXPECT_DOUBLE_EQ(invalid.requestedSpeed(), -1);
+}
