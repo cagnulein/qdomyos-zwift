@@ -556,9 +556,9 @@ HomeForm {
     function finish_stop() {
         rootItem.save_screenshot();
         if(CHARTJS)
-            stackView.push("ChartJsTest.qml")
+            stackView.push("ChartJsTest.qml", { sendWorkoutMail: true })
         else
-            stackView.push("ChartsEndWorkout.qml")
+            stackView.push("ChartsEndWorkout.qml", { sendWorkoutMail: true })
     }
 
     start.onClicked: { start_clicked(); }

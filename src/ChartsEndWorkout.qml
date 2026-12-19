@@ -1,6 +1,8 @@
 import QtQuick 2.4
 
 ChartsEndWorkoutForm {
+    // The drawer opens the same page, but must never schedule an email.
+    property bool sendWorkoutMail: false
     Timer {
         id: timer
 
@@ -54,6 +56,8 @@ ChartsEndWorkoutForm {
         //rootItem.update_chart(cadenceChart);
         //rootItem.update_axes(valueAxisXCadence, valueAxisYCadence);
 
-        timer.startTimer(saveScreenshot, 100);
+        console.log("Workout charts opened; mail enabled: " + sendWorkoutMail)
+        if (sendWorkoutMail)
+            timer.startTimer(saveScreenshot, 100);
     }
 }
