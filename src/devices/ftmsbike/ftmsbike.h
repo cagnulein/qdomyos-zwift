@@ -178,7 +178,10 @@ class ftmsbike : public bike {
         bool write_without_response = false;
     };
 
-    bool writeCharacteristic(uint8_t *data, uint8_t data_len, const QString &info, bool disable_log = false,
+    // Hardware boundary: tests exercise update and control routing with no radio.
+    virtual QLowEnergyController::ControllerState trainerControllerState() const;
+    virtual bool trainerControlPointAvailable() const;
+    virtual bool writeCharacteristic(uint8_t *data, uint8_t data_len, const QString &info, bool disable_log = false,
                              bool wait_for_response = false);
     void writeCharacteristicZwiftPlay(uint8_t *data, uint8_t data_len, const QString &info, bool disable_log = false,
                              bool wait_for_response = false);

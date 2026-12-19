@@ -1014,11 +1014,20 @@ void ftmsbike::sendZwiftPlayInclination(double inclination) {
     gearInclinationSent = true;
 }
 
+QLowEnergyController::ControllerState ftmsbike::trainerControllerState() const {
+    return m_control ? m_control->state() : QLowEnergyController::UnconnectedState;
+}
+
+bool ftmsbike::trainerControlPointAvailable() const {
+    return gattWriteCharControlPointId.isValid();
+}
+
 void ftmsbike::update() {
 
     QSettings settings;
+    const auto controllerState = trainerControllerState();
 
-    if (m_control->state() == QLowEnergyController::UnconnectedState) {
+    if (controllerState == QLowEnergyController::UnconnectedState) {
         if (uses16BitResistanceForDevice(bluetoothDevice.name())) {
             matrixControlPointIndicationsReady = false;
             matrixControlGranted = false;
@@ -1039,7 +1048,7 @@ void ftmsbike::update() {
 
         initRequest = false;
     } else if (bluetoothDevice.isValid() &&
-               m_control->state() == QLowEnergyController::DiscoveredState //&&
+               controllerState == QLowEnergyController::DiscoveredState //&&
                                                                            // gattCommunicationChannelService &&
                                                                            // gattWriteCharacteristic.isValid() &&
                                                                            // gattNotify1Characteristic.isValid() &&
@@ -2886,6 +2895,13 @@ QByteArray ftmsbike::simulationFrameWithGears(const QByteArray &frame) {
 
 void ftmsbike::forgetAppCommand() {
     bike::forgetAppCommand();
+    // Once the external controller leaves, its pending grade must not fall
+    // through into the standalone GPX path on the next update.
+    if (!lastPacketFromFTMS.isEmpty() || (VirtualBike() && VirtualBike()->ftmsDeviceConnected())) {
+        requestInclination = -100;
+        lastRawRequestedInclinationValue = -100;
+        requestPower = -1;
+    }
     lastPacketFromFTMS.clear();
 }
 
@@ -2983,7 +2999,7 @@ void ftmsbike::ftmsCharacteristicChanged(const QLowEnergyCharacteristic &charact
     QByteArray b = newValue;
     bool gears_zwift_ratio = settings.value(QZSettings::gears_zwift_ratio, QZSettings::default_gears_zwift_ratio).toBool();
 
-    if (gattWriteCharControlPointId.isValid()) {
+    if (trainerControlPointAvailable()) {
         qDebug() << "routing FTMS packet to the bike from virtualbike" << characteristic.uuid() << newValue.toHex(' ');
 
         // D500V2 workaround: track request control (0x00) and start simulation (0x07) commands
