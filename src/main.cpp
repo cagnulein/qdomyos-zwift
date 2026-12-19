@@ -628,7 +628,7 @@ static qreal coveredTop(QQuickItem *flickable) {
         covered = qMax(covered, bottom);
     }
     // under half of the view, so a page scrolled past it still moves forward
-    return qMin(covered, half - 1);
+    return qMax(qreal(0), qMin(covered, half - 1));
 }
 
 // Android scrolls its own lists to the item TalkBack moves to, Qt 5.15 does not: TalkBack would

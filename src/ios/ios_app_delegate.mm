@@ -370,7 +370,7 @@ static qreal qzCoveredTop(QQuickItem *flickable, QQuickItem *content) {
         covered = qMax(covered, bottom);
     }
     // under half of the view, so a page turned past it still moves on
-    return qMin(covered, half - 1);
+    return qMax(qreal(0), qMin(covered, half - 1));
 }
 
 // "Page k of N" of the Flickable along the axis it was turned, for the PageScrolled notification - what UIKit's
