@@ -570,6 +570,13 @@ public class CustomQtActivity extends QtActivity {
                     if (node == null) {
                         return;
                     }
+                    // a page TalkBack scrolled (main.cpp, scrollPage()) has no value: TalkBack reads the
+                    // item it goes on to
+                    CharSequence className = node.getClassName();
+                    if (className != null && "android.widget.ScrollView".contentEquals(className)) {
+                        node.recycle();
+                        return;
+                    }
                     CharSequence name = node.getContentDescription();
                     if (name == null || name.length() == 0) {
                         name = node.getText();
