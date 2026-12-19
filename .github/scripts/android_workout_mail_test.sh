@@ -187,16 +187,24 @@ adb shell mkdir -p "$fixture_dir"
 adb push "$EVIDENCE/000QzMailAuto.xml" "$fixture_dir/000QzMailAuto.xml"
 adb shell ls -l "$fixture_dir" > "$EVIDENCE/training-fixture.txt"
 before_auto=$(wc -l < "$LOG")
-# FolderListModel initially reports "No workouts here" while the asynchronous
-# folder load completes. The previous failure screenshot already showed the
-# fixture as the first row; allow the model to settle before looking it up.
-# Keep each real accessibility action and all subsequent program/Stop assertions.
+# Qt's accessibility tree for this classic list can remain stale ("No
+# workouts here") even when the screenshots show all the rows. Use actual
+# touches on the first row of the CI's fixed portrait Nexus 6 profile.
+# The unique folder sorts first and contains exactly one file; also require the
+# production preview log to prove that the correct file was selected.
 press ◄=Open_Train_Program tap:Open_Train_Program
 sleep 10
-press tap:000MailRegression
+adb exec-out screencap -p > "$EVIDENCE/training_folder_list.png"
+test "$(adb shell wm size | tail -n 1 | tr -d '\r' | awk '{print $NF}')" = 1440x2560
+echo "UI tap: first training folder (000MailRegression)"
+adb shell input tap 500 530
 sleep 10
-press tap:000QzMailAuto
+adb exec-out screencap -p > "$EVIDENCE/training_file_list.png"
+echo "UI tap: first workout (000QzMailAuto)"
+adb shell input tap 500 530
+wait_after 'trainprogram_preview.*000QzMailAuto' "$before_auto"
 sleep 5
+adb exec-out screencap -p > "$EVIDENCE/training_preview.png"
 press tap:Start_Workout
 wait_after 'trainprogram_open_clicked.*000QzMailAuto' "$before_auto"
 wait_after 'trainprogram_autostart_requested' "$before_auto"
