@@ -187,9 +187,16 @@ adb shell mkdir -p "$fixture_dir"
 adb push "$EVIDENCE/000QzMailAuto.xml" "$fixture_dir/000QzMailAuto.xml"
 adb shell ls -l "$fixture_dir" > "$EVIDENCE/training-fixture.txt"
 before_auto=$(wc -l < "$LOG")
-press ◄=Open_Train_Program tap:Open_Train_Program=000MailRegression
-press tap:000MailRegression=000QzMailAuto
-press tap:000QzMailAuto=Start_Workout
+# FolderListModel initially reports "No workouts here" while the asynchronous
+# folder load completes. The previous failure screenshot already showed the
+# fixture as the first row; allow the model to settle before looking it up.
+# Keep each real accessibility action and all subsequent program/Stop assertions.
+press ◄=Open_Train_Program tap:Open_Train_Program
+sleep 10
+press tap:000MailRegression
+sleep 10
+press tap:000QzMailAuto
+sleep 5
 press tap:Start_Workout
 wait_after 'trainprogram_open_clicked.*000QzMailAuto' "$before_auto"
 wait_after 'trainprogram_autostart_requested' "$before_auto"
