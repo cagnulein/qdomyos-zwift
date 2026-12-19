@@ -605,59 +605,59 @@ static void contentYRange(QQuickItem *flickable, qreal *top, qreal *bottom) {
                              flickable->property("bottomMargin").toReal() - flickable->height());
 }
 
-// How much of the top of a Flickable an item laid on the Flickable itself, not on its content, hides:
-// the modern look keeps a short copy of the header of the open section there, with the rows fading
-// out under it (UiStickyHeader.qml, created on the Flickable). Items declared in a Flickable go to its
-// contentItem, so another child of it is such an overlay; a narrow one (a scroll bar) hides no rows.
+// How much of the top of a Flickable an item drawn over its content hides: a child of the Flickable itself,
+// not of its contentItem, starting at the top and shorter than half the view (the copy of the header of the
+// open section in the modern look, UiStickyHeader.qml; a scroll bar runs the whole height and is not
+// counted), as qzCoveredTop() of ios_app_delegate.mm for VoiceOver
 static qreal coveredTop(QQuickItem *flickable) {
     QQuickItem *content = qvariant_cast<QQuickItem *>(flickable->property("contentItem"));
-    const QRectF view(0, 0, flickable->width(), flickable->height());
-    qreal cover = 0;
+    qreal covered = 0;
     const auto children = flickable->childItems();
     for (QQuickItem *child : children) {
         if (child == content || !child->isVisible() || child->opacity() <= 0)
             continue;
-        QRectF rect = child->mapRectToItem(flickable, QRectF(0, 0, child->width(), child->height()));
-        if (rect.top() > 0.5 || rect.bottom() <= 0 || rect.width() < view.width() / 2)
-            continue;
-        const auto parts = child->childItems();
-        for (QQuickItem *part : parts)
-            if (part->isVisible() && part->opacity() > 0)
-                rect |= part->mapRectToItem(flickable, QRectF(0, 0, part->width(), part->height()));
-        cover = qMax(cover, rect.bottom());
+        if (child->y() <= 1 && child->height() < flickable->height() / 2)
+            covered = qMax(covered, child->y() + child->height());
     }
-    // never more than half of the view: what is left is still the page
-    return qMin(cover, view.height() / 2);
+    return covered;
 }
 
 // Android scrolls its own lists to the item TalkBack moves to, Qt 5.15 does not: TalkBack would
 // stop on an item below the screen, draw its frame there and miss it with a double tap. Each
-// Flickable around the item (a ScrollView, a ListView in it) is scrolled just enough to show it.
-// One that is not interactive is left alone, unless the page scrolls it with a MouseArea of its own
-// and says so with scrolledByPage: true (the grid of the home page while its tiles are moved).
+// Flickable whose content holds the item (a ScrollView, a ListView in it) is scrolled just enough to
+// show it below what covers its top (coveredTop()), not under it; an item drawn over the view (the
+// header copy) does not scroll with the content and moves nothing. One that is not interactive is left
+// alone, unless the page scrolls it with a MouseArea of its own and says so with scrolledByPage: true
+// (the grid of the home page while its tiles are moved).
 static bool scrollItemIntoView(QQuickItem *item) {
     bool scrolled = false;
     for (QQuickItem *flickable = item->parentItem(); flickable; flickable = flickable->parentItem()) {
         if (!scrollsForScreenReader(flickable))
             continue;
-        const QRectF rect = item->mapRectToItem(flickable, QRectF(0, 0, item->width(), item->height()));
-        const qreal height = flickable->height();
-        // an item under what covers the top of the view (coveredTop()) is not on the screen either
-        const qreal cover = coveredTop(flickable);
-        // as Android's ScrollView: an item that already covers the whole view stays where it is,
-        // one taller than the view is shown from its top
-        qreal delta = 0;
-        if (rect.top() < cover && rect.bottom() <= height)
-            delta = rect.top() - cover;
-        else if (rect.top() > cover && rect.bottom() > height)
-            delta = qMin(rect.bottom() - height, rect.top() - cover);
-        if (delta == 0)
+        QQuickItem *content = qvariant_cast<QQuickItem *>(flickable->property("contentItem"));
+        QQuickItem *up = item->parentItem();
+        while (up && up != content)
+            up = up->parentItem();
+        if (!up)
             continue;
-        const qreal contentY = flickable->property("contentY").toReal();
+        const qreal height = flickable->height();
         qreal top, bottom;
         contentYRange(flickable, &top, &bottom);
-        const qreal target = qMax(top, qMin(contentY + delta, bottom));
-        if (target != contentY) {
+        // measured again once after a move: the header copy over the new place can be taller
+        for (int i = 0; i < 2; ++i) {
+            const QRectF rect = item->mapRectToItem(flickable, QRectF(0, 0, item->width(), item->height()));
+            const qreal cover = coveredTop(flickable);
+            // as Android's ScrollView: an item that already covers the whole view stays where it is,
+            // one taller than the view is shown from its top
+            qreal delta = 0;
+            if (rect.top() < cover - 1 && rect.bottom() <= height)
+                delta = rect.top() - cover;
+            else if (rect.top() > cover + 1 && rect.bottom() > height + 1)
+                delta = qMin(rect.bottom() - height, rect.top() - cover);
+            const qreal contentY = flickable->property("contentY").toReal();
+            const qreal target = qMax(top, qMin(contentY + delta, bottom));
+            if (qAbs(target - contentY) < 1)
+                break;
             flickable->setProperty("contentY", target);
             scrolled = true;
         }
@@ -1172,19 +1172,20 @@ static void scrollPage(jint objectId, bool forward) {
             flickable->setProperty("contentY", target);
         return;
     }
-    // the copy of the section header appears and shrinks as the page goes up (UiStickyHeader.qml,
-    // update() on contentYChanged), so what covers the top is measured where the page comes to
-    // (at the end of the page it stays at the end: stepping back would leave it short of the end, and
-    // the next scroll forward would come back to the same place)
     const qreal target = qMin(contentY + height, bottom);
     if (target != contentY)
         flickable->setProperty("contentY", target);
-    if (target >= bottom)
-        return;
-    // the cover is at most half of the view (coveredTop()), so the page still moves forward
-    const qreal back = qMax(top, target - coveredTop(flickable));
-    if (back != target)
+    // the copy of the section header is known only where the page comes to (UiStickyHeader.qml follows
+    // contentY at once, and its height with it): the row right below the old screen must not stay under
+    // it. Measured again once after the step back, as the copy there can be taller (as qzTurnPage() of
+    // ios_app_delegate.mm). The cover is under half of the view, so the page still moves forward.
+    for (int i = 0; i < 2; ++i) {
+        const qreal at = flickable->property("contentY").toReal();
+        const qreal back = qMin(at, contentY + height - coveredTop(flickable));
+        if (back >= at || back <= contentY + 1)
+            break;
         flickable->setProperty("contentY", back);
+    }
 }
 
 // Runs a press or a scroll later on the Qt thread, as the press of a finger would
