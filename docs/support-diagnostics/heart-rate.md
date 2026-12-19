@@ -139,6 +139,7 @@
 - If using direct Bluetooth broadcasting, verify that the specific watch model supports **Bluetooth** HR broadcast (not only ANT+) and check for its advertised name with a Bluetooth scanner before requesting QZ logs.
 - If using QZ Garmin Companion, confirm the companion app is open on the watch, QZ's companion option is enabled, and **Heart Rate Belt Name** is disabled; note whether opening the watch app alone changes the phone's HR tile. Report whether Garmin Connect on the phone recognizes the watch.
 - If HR still stays at zero, send screenshots of the relevant QZ settings and a short QZ debug log covering watch-app startup and a live HR reading. Include the build source if a beta was recently installed.
+- If the same Garmin Companion watch sends HR to one phone but not another, confirm the watch is currently connected in Garmin Connect on the intended phone, not merely listed. Temporarily disconnect the competing phone's Bluetooth without deleting saved pairings, then compare the affected QZ profile's Companion and HR-source settings. Capture the phone log while opening the watch app only if the problem persists; a working strap-to-watch path does not prove delivery to both phones.
 
 ### Why it matters
 
@@ -176,9 +177,12 @@
 
 - With the same equipment and workout conditions, compare a short session with the intended external belt explicitly selected against the previous configuration. Record whether the zeros recur; change only the source selection.
 - If the issue persists, provide a short debug log or workout chart with approximate dropout and control-action timestamps. For a watch broadcasting HR, note whether its own activity or broadcast mode changes near the last notification. Compare a few minutes of manually enabled HR broadcasting before beginning the machine workout, then during the workout. Distinguish loss of HR notifications without a disconnect event from an explicit BLE link loss.
+- If iPhone HR freezes only while locked, distinguish stale nonzero readings from zero readings and compare QZ's HR tile/log, receiving-app HR, and other live machine metrics. For supported AirPods and iOS builds, verify **Native iOS Workout Session (Experimental)** is actually enabled (off by default), separately from iOS Background Keep Alive. Follow the [iOS FAQ](../faq/ios.md) for permissions and activation. Compare short foreground and locked-screen intervals without a second HR relay app, then restore audio playback if relevant; record whether changing HR continues in the receiver.
 
 ### Why it matters
 
 - In a confirmed intermittent-dropout case, explicitly selecting the external belt stopped the zeros. That observation does not establish that speed commands caused the dropouts.
 - In a reviewed rower session, the watch initially supplied HR notifications and then stopped sending them without an explicit disconnect, while rower telemetry continued. A follow-up short test in which the user kept the watch in its HR broadcast mode and let its display turn off automatically recorded valid HR throughout. Previously the user had returned to the watch face manually. This is a useful controlled comparison, not proof of long-session reliability or a general display-related defect. A watch display or a remembered connection alone does not establish continued BLE delivery.
 - Continuous non-HR telemetry helps separate an HR-source issue from a loss of the primary machine connection. See the [heart-rate FAQ](../faq/heart-rate.md) for the confirmed setting guidance.
+- A reviewed AirPods cycling test held the same HR samples during two screen locks while bike data continued. The experimental native session was not active. After enabling it and restarting, the user confirmed changing HR reached MyWhoosh in a longer ride, including with Spotify playing and the screen locked. This confirms the tested configuration, not every HR source or sport.
+
