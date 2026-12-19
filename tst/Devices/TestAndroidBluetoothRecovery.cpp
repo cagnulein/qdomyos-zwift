@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 #include "devices/androidbluetoothrecovery.h"
 #include "devices/bike.h"
+#include "devices/ftmsbike/ftmsbike.h"
 #include "Tools/testsettings.h"
 #include "templateinfosenderbuilder.h"
 #include <QDir>
@@ -113,4 +114,36 @@ TEST(AndroidBluetoothRecovery, RestartsTemplateWebserverOnSamePort) {
         EXPECT_TRUE(reachable());
     }
     builder->stop();
+}
+
+// Exercise the real FTMS callback: after recovery QZ constructs a new trainer, and
+// connectedAndDiscovered must fire again so its external power sensor is reattached.
+class FtmsBikeRecoveryTestAccess {
+  public:
+    static void descriptorWritten(ftmsbike &trainer) {
+        trainer.descriptorWritten(QLowEnergyDescriptor(), QByteArray::fromHex("0100"));
+    }
+};
+
+TEST(AndroidBluetoothRecovery, FtmsBikeAnnouncesEachRecreatedInstanceOnce) {
+    TestSettings settings{QStringLiteral("QZTests"), QStringLiteral("FtmsBikeRecovery")};
+    settings.activate();
+    settings.qsettings.clear();
+    int announcements = 0;
+    {
+        ftmsbike original(false, false, 0, 1.0);
+        QObject::connect(&original, &bluetoothdevice::connectedAndDiscovered,
+                         [&announcements]() { ++announcements; });
+        FtmsBikeRecoveryTestAccess::descriptorWritten(original);
+        FtmsBikeRecoveryTestAccess::descriptorWritten(original);
+        EXPECT_EQ(announcements, 1);
+    }
+    {
+        ftmsbike replacement(false, false, 0, 1.0);
+        QObject::connect(&replacement, &bluetoothdevice::connectedAndDiscovered,
+                         [&announcements]() { ++announcements; });
+        FtmsBikeRecoveryTestAccess::descriptorWritten(replacement);
+        FtmsBikeRecoveryTestAccess::descriptorWritten(replacement);
+        EXPECT_EQ(announcements, 2);
+    }
 }

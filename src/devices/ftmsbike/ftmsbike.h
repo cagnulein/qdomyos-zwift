@@ -156,6 +156,10 @@ class ftmsbike : public bike {
     bool inclinationAvailableBySoftware() override { return !resistance_lvl_mode; }
 
   private:
+    // Access the descriptor callback in the Bluetooth recovery regression test.
+    friend class FtmsBikeRecoveryTestAccess;
+    bool connectedAndDiscoveredOk = false;
+
     // The heart rate regression tests feed notifications by UUID: a QLowEnergyCharacteristic with a UUID cannot
     // be created without a controller.
     friend class TreadmillHeartRateTestAccess;
