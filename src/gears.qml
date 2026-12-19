@@ -27,6 +27,7 @@ ScrollView {
         id: kickrExperimentalSettings
         category: "KickrExperimental"
         property bool fastGrade: false
+        property bool shiftFeedback: false
     }
 
     property int selectedCranksetSize: settings.gear_crankset_size
@@ -416,7 +417,36 @@ ScrollView {
 
                 Label {
                     Accessible.focusable: true
-                    text: qsTr("For older Wahoo KICKR trainers using Without Wheel Diameter Protocol. Sends the latest gradient up to four times per second without waiting for the trainer acknowledgement. Restart QZ after changing this option. Default is off.")
+                    text: qsTr("For older Wahoo KICKR trainers using Without Wheel Diameter Protocol. Gear changes are prioritized immediately; terrain updates briefly wait if the trainer is slow to acknowledge. Sends at most four times per second. Restart QZ after changing this option. Default is off.")
+                    wrapMode: Text.WordWrap
+                    Layout.fillWidth: true
+                    Layout.maximumWidth: chainringColumn.width - 20
+                    font.pixelSize: window.fontHint
+                    bottomPadding: window.hintGap
+                    color: Material.accent
+                }
+
+                IndicatorOnlySwitch {
+                    text: qsTr("Experimental KICKR Shift Feedback")
+                    Accessible.name: text
+                    Accessible.checkable: true
+                    Accessible.checked: checked
+                    Accessible.onPressAction: {
+                        checked = !checked
+                        clicked()
+                    }
+                    Layout.fillWidth: true
+                    enabled: kickrExperimentalSettings.fastGrade
+                    checked: kickrExperimentalSettings.shiftFeedback
+                    onClicked: {
+                        kickrExperimentalSettings.shiftFeedback = checked
+                        kickrExperimentalSettings.sync()
+                    }
+                }
+
+                Label {
+                    Accessible.focusable: true
+                    text: qsTr("Adds a small temporary resistance change during a virtual gear shift, then restores the normal gradient. Requires Experimental KICKR Fast Grade Updates. Restart QZ after changing this option. Default is off.")
                     wrapMode: Text.WordWrap
                     Layout.fillWidth: true
                     Layout.maximumWidth: chainringColumn.width - 20

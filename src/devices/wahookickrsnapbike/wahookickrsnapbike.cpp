@@ -17,10 +17,6 @@
 
 using namespace std::chrono_literals;
 
-namespace {
-constexpr double fastGradeTerrainDeadband = 0.05; // Percentage points of simulated grade.
-}
-
 wahookickrsnapbike::wahookickrsnapbike(bool noWriteResistance, bool noHeartService, int8_t bikeResistanceOffset,
                                        double bikeResistanceGain) {
     ergModeSupported = true; // IMPORTANT, only for this bike
@@ -44,6 +40,14 @@ wahookickrsnapbike::wahookickrsnapbike(bool noWriteResistance, bool noHeartServi
     refresh->start(settings.value(QZSettings::poll_device_time, QZSettings::default_poll_device_time).toInt());
 
     experimentalFastGradeEnabled = settings.value(QStringLiteral("KickrExperimental/fastGrade"), false).toBool();
+    experimentalShiftFeedbackEnabled = settings.value(QStringLiteral("KickrExperimental/shiftFeedback"), false).toBool();
+    fastGradeClock.start();
+    // bike::setGears emits these before assigning m_gears. Queue the slot so
+    // the final internal gear (and Zwift gear mapping) is available.
+    if (experimentalFastGradeEnabled) {
+        connect(this, &bike::gearOkUp, this, &wahookickrsnapbike::fastGradeGearChanged, Qt::QueuedConnection);
+        connect(this, &bike::gearOkDown, this, &wahookickrsnapbike::fastGradeGearChanged, Qt::QueuedConnection);
+    }
     fastGradeTimer = new QTimer(this);
     fastGradeTimer->setSingleShot(true);
     fastGradeTimer->setTimerType(Qt::PreciseTimer);
@@ -97,13 +101,13 @@ void wahookickrsnapbike::restoreDefaultWheelDiameter() {
 bool wahookickrsnapbike::writeCharacteristic(uint8_t *data, uint8_t data_len, QString info, bool disable_log,
                                              bool wait_for_response, uint8_t response_opcode, uint8_t coalesce_key,
                                              const double *fastGradeTerrain) {
-    const bool fastGrade = experimentalFastGradeEnabled && WAHOO_KICKR && !KICKR_BIKE && !KICKR_SNAP &&
-        fastGradeTerrain;
+    const bool fastGrade = fastGradeTerrain && fastGradeActive();
 
     // Do not let a pending experimental grade delay a change out of SIM mode.
     if (experimentalFastGradeEnabled && data_len &&
         (data[0] == _setResistanceMode || data[0] == _setStandardMode || data[0] == _setErgMode)) {
-        hasLastFastGradeTarget = false;
+        fastGradePolicy.cancelTarget();
+        fastGradeTimer->stop();
         for (auto it = writeQueue.begin(); it != writeQueue.end();) {
             if (it->experimentalFastGrade)
                 it = writeQueue.erase(it);
@@ -140,9 +144,39 @@ bool wahookickrsnapbike::writeCharacteristic(uint8_t *data, uint8_t data_len, QS
     return true;
 }
 
+bool wahookickrsnapbike::fastGradeActive() const {
+    QSettings settings;
+    return KickrFastGradePolicy::enabledFor(experimentalFastGradeEnabled, WAHOO_KICKR, KICKR_BIKE, KICKR_SNAP,
+        settings.value(QZSettings::wahoo_without_wheel_diameter, QZSettings::default_wahoo_without_wheel_diameter).toBool());
+}
+
+void wahookickrsnapbike::fastGradeGearChanged() {
+    if (!fastGradeActive() || initRequest || !fastGradePolicy.hasTarget() ||
+        lastCommandErgMode || lastCommandResistanceMode || requestPower != -1 ||
+        !m_control || m_control->state() != QLowEnergyController::DiscoveredState ||
+        lastGearValue == gears())
+        return;
+    auto virtualBike = VirtualBike();
+    if (!virtualBike || !virtualBike->ftmsDeviceConnected())
+        return;
+    emit debug(QStringLiteral("KICKR immediate gear update ") + QString::number(gears()));
+    inclinationChanged(lastGrade, lastGrade);
+    lastGearValue = gears();
+    lastGearModifierValue = gearsModifier();
+}
+
 void wahookickrsnapbike::processWriteQueue() {
-    // If already writing or queue is empty, do nothing
-    if (isWriting || writeQueue.isEmpty()) {
+    // A pulse must return to the steady target even when Zwift sends nothing.
+    if (isWriting)
+        return;
+    if (writeQueue.isEmpty()) {
+        if (fastGradePolicy.hasPulse() && fastGradeActive() && !initRequest && requestPower == -1 &&
+            !lastCommandErgMode && !lastCommandResistanceMode && m_control &&
+            m_control->state() == QLowEnergyController::DiscoveredState) {
+            QByteArray data = setSimGrade(lastGrade + gearsModifier());
+            writeCharacteristic(reinterpret_cast<uint8_t *>(data.data()), data.size(), "setSimGrade (restore feedback)",
+                                false, true, _setSimGrade, _inclinationCommandGroup, &lastGrade);
+        }
         return;
     }
 
@@ -168,25 +202,22 @@ void wahookickrsnapbike::processWriteQueue() {
         (!m_control || m_control->state() != QLowEnergyController::DiscoveredState))
         return;
 
-    // Rate-limit actual sends, not requests. The queue continues coalescing grades while waiting.
-    if (writeQueue.head().experimentalFastGrade && lastFastGradeSent.isValid()) {
-        const qint64 remaining = 250 - lastFastGradeSent.elapsed();
-        if (remaining > 0) {
-            fastGradeTimer->start(static_cast<int>(remaining));
+    fastGradeTimer->stop();
+    double fastGradeGearModifier = 0.0;
+    KickrFastGradePolicy::Decision decision{KickrFastGradePolicy::Skip, 0, 0.0, false};
+    if (writeQueue.head().experimentalFastGrade) {
+        // Resolve the gear at send time, including when a terrain packet was queued first.
+        fastGradeGearModifier = gearsModifier();
+        decision = fastGradePolicy.decide(fastGradeClock.elapsed(), writeQueue.head().terrainGrade,
+                                         fastGradeGearModifier, experimentalShiftFeedbackEnabled);
+        if (decision.action == KickrFastGradePolicy::Wait) {
+            fastGradeTimer->start(static_cast<int>(decision.delayMs));
             return;
         }
-    }
-    fastGradeTimer->stop();
-
-    double fastGradeGearModifier = 0.0;
-    if (writeQueue.head().experimentalFastGrade) {
-        // Resolve the gear at send time so a shift takes precedence over any queued terrain update.
-        fastGradeGearModifier = gearsModifier();
-        if (hasLastFastGradeTarget && fastGradeGearModifier == lastFastGradeGearModifierSent &&
-            qAbs(writeQueue.head().terrainGrade - lastFastGradeTerrainSent) < fastGradeTerrainDeadband - 1e-9) {
+        if (decision.action == KickrFastGradePolicy::Skip) {
             writeQueue.dequeue();
-            if (writeQueue.isEmpty())
-                return;
+            processWriteQueue();
+            return;
         }
     }
 
@@ -199,10 +230,9 @@ void wahookickrsnapbike::processWriteQueue() {
     currentWriteInfo = request.info;
 
     if (request.experimentalFastGrade) {
-        request.data = setSimGrade(request.terrainGrade + fastGradeGearModifier);
-        lastFastGradeTerrainSent = request.terrainGrade;
-        lastFastGradeGearModifierSent = fastGradeGearModifier;
-        hasLastFastGradeTarget = true;
+        request.data = setSimGrade(decision.grade);
+        if (decision.pulse)
+            emit debug(QStringLiteral("KICKR shift feedback pulse grade ") + QString::number(decision.grade));
     }
 
     // Update write buffer
@@ -215,14 +245,17 @@ void wahookickrsnapbike::processWriteQueue() {
         currentWriteTimer.start();
 
     if (currentWriteIsFastGrade) {
-        lastFastGradeSent.start();
         emit debug(QStringLiteral("KICKR fast grade TX ") + writeBuffer->toHex(' ') +
                    QStringLiteral(" (4 Hz max; no device ACK gate)"));
     }
     // Arm the experimental timer before submitting the BLE write, so even a
     // synchronous completion cannot leave a stale timeout behind.
-    if (currentWriteIsFastGrade)
+    if (currentWriteIsFastGrade) {
         writeTimeoutTimer->start(3000);
+        const auto encoded = static_cast<uint16_t>(static_cast<uint8_t>(request.data.at(1)) |
+                             (static_cast<uint16_t>(static_cast<uint8_t>(request.data.at(2))) << 8));
+        fastGradePolicy.sent(fastGradeClock.elapsed(), request.terrainGrade, fastGradeGearModifier, decision.pulse, encoded);
+    }
 
     // Write the characteristic
     gattPowerChannelService->writeCharacteristic(gattWriteCharacteristic, *writeBuffer);
@@ -641,9 +674,15 @@ void wahookickrsnapbike::handleCharacteristicValueChanged(const QBluetoothUuid &
     const QBluetoothUuid wahooControlPoint(QStringLiteral("A026E005-0A7D-4AB3-97FA-F1500F9FEB8B"));
     // Log the raw responses independently: pipelined commands have no sequence ID,
     // so an ACK cannot always be assigned unambiguously to an individual send.
+    bool fastGradeAck = false;
     if (experimentalFastGradeEnabled && WAHOO_KICKR && uuid == wahooControlPoint && newValue.size() >= 2 &&
         static_cast<uint8_t>(newValue.at(0)) == 0x01 && static_cast<uint8_t>(newValue.at(1)) == _setSimGrade) {
         emit debug(QStringLiteral("KICKR experimental grade response ") + newValue.toHex(' '));
+        if (newValue.size() >= 6 && newValue.at(2) == 0x01 && newValue.at(3) == 0x00) {
+            const auto encoded = static_cast<uint16_t>(static_cast<uint8_t>(newValue.at(4)) |
+                                 (static_cast<uint16_t>(static_cast<uint8_t>(newValue.at(5))) << 8));
+            fastGradeAck = fastGradePolicy.acknowledged(fastGradeClock.elapsed(), encoded);
+        }
     }
     const bool matchingLegacyControlResponse =
         writeBuffer && !writeBuffer->isEmpty() && uuid == wahooControlPoint && newValue.size() >= 2 &&
@@ -661,6 +700,9 @@ void wahookickrsnapbike::handleCharacteristicValueChanged(const QBluetoothUuid &
         currentWriteWaitingForResponse = false;
         currentWriteResponseOpcode = 0;
         currentWriteInfo.clear();
+        processWriteQueue();
+    } else if (fastGradeAck) {
+        // Wake a deferred terrain request, while preserving the BLE write gate.
         processWriteQueue();
     }
 
@@ -1187,8 +1229,7 @@ void wahookickrsnapbike::controllerStateChanged(QLowEnergyController::Controller
             currentWriteResponseOpcode = 0;
             currentWriteIsFastGrade = false;
             currentWriteInfo.clear();
-            lastFastGradeSent.invalidate();
-            hasLastFastGradeTarget = false;
+            fastGradePolicy.reset();
         }
         initDone = false;
         connectBackLater();

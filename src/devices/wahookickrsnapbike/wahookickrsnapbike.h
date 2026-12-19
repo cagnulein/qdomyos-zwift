@@ -12,6 +12,7 @@
 #include <QtBluetooth/qlowenergyservicedata.h>
 #include <QtCore/qbytearray.h>
 #include <QtCore/qelapsedtimer.h>
+#include "kickrfastgradepolicy.h"
 
 #ifndef Q_OS_ANDROID
 #include <QtCore/qcoreapplication.h>
@@ -104,6 +105,8 @@ class wahookickrsnapbike : public bike {
                              uint8_t coalesce_key = _noCommandGroup,
                              const double *fastGradeTerrain = nullptr);
     void processWriteQueue();
+    bool fastGradeActive() const;
+    void fastGradeGearChanged();
     bool isExpectedCommandResponse(const QBluetoothUuid &uuid, const QByteArray &value) const;
     void logCommandResponse(const QByteArray &value);
     uint16_t wattsFromResistance(double resistance);
@@ -133,10 +136,9 @@ class wahookickrsnapbike : public bike {
     bool experimentalFastGradeEnabled = false;
     bool currentWriteIsFastGrade = false;
     QTimer *fastGradeTimer = nullptr;
-    QElapsedTimer lastFastGradeSent;
-    bool hasLastFastGradeTarget = false;
-    double lastFastGradeTerrainSent = 0.0;
-    double lastFastGradeGearModifierSent = 0.0;
+    bool experimentalShiftFeedbackEnabled = false;
+    QElapsedTimer fastGradeClock;
+    KickrFastGradePolicy fastGradePolicy;
 
     uint8_t sec1Update = 0;
     QByteArray lastPacket;
