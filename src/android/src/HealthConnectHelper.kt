@@ -39,6 +39,7 @@ class HealthConnectHelper {
         private const val PREFS_NAME = "qz_health_connect"
         private const val PREF_PERMISSION_PROMPT_PENDING = "permission_prompt_pending_v2"
         private const val MIN_HRV_RMSSD_MILLIS = 1.0
+        private const val MAX_HRV_RMSSD_MILLIS = 200.0
 
         private var initialized = false
 
@@ -364,7 +365,7 @@ class HealthConnectHelper {
                         stepsCadenceSamples += StepsCadenceRecord.Sample(time = time, rate = cadence)
                     }
                 }
-                if (hasHrv && hrv >= MIN_HRV_RMSSD_MILLIS) {
+                if (hasHrv && hrv in MIN_HRV_RMSSD_MILLIS..MAX_HRV_RMSSD_MILLIS) {
                     hrvRecords += HeartRateVariabilityRmssdRecord(
                         time = time,
                         zoneOffset = zoneOffset,
