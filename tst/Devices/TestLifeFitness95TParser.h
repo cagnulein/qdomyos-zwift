@@ -356,6 +356,7 @@ protected:
     }
     void receive(Bike &bike, const char *hex) { bike.receiveData(QByteArray::fromHex(hex)); }
     void tick(Bike &bike) { bike.phase = lifefitnessbike::Phase::Ready; bike.update(); }
+    void disconnect(Bike &bike) { bike.clearServices(); }
     bool hadBelt = false;
     QVariant oldBelt;
 };
@@ -397,4 +398,15 @@ TEST_F(LifeFitnessSE3HDHeartTest, UpdatesIosMetricsWhileKeepingBikeHeart) {
     tick(bike);
     EXPECT_EQ(bike.externalCalls, 2);
     EXPECT_TRUE(bike.lastUpdateHeart);
+}
+
+TEST_F(LifeFitnessSE3HDHeartTest, DisconnectClearsOnlyBikeOwnedHeart) {
+    Bike bike;
+    receive(bike, "fa0b640a7f098c008700bc00000d008a0072000400ffffff5d1d00");
+    disconnect(bike);
+    EXPECT_EQ(bike.currentHeart().value(), 0);
+    receive(bike, "fa0b640a7f098c008700bc00000d008a0072000400ffffff5d1d00");
+    bike.heartRate(145);
+    disconnect(bike);
+    EXPECT_EQ(bike.currentHeart().value(), 145);
 }

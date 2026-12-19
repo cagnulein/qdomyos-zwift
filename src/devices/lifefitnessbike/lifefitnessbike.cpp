@@ -137,6 +137,9 @@ void lifefitnessbike::clearServices() {
     ftms = login = profile = nullptr;
     lastData.invalidate();
     lastSpeedSample.invalidate();
+    if (bikeHeartActive && Heart.updateSequence() == bikeHeartSequence)
+        Heart = 0;
+    bikeHeartActive = false;
     reportedDistance = reportedEnergy = false;
     crankFraction = 0;
     Speed = 0; Cadence = 0; m_watt = 0;
