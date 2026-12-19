@@ -43,10 +43,8 @@ class stagesbike : public bike {
     bool inclinationAvailableBySoftware() override { return true; }
 
     // MYX bike sensor (name "BKSNSR..."): a Cycling Power Measurement with every byte XOR 0xAA.
-    // decodeMyxPacket() unmasks it and, for a packet of 10 bytes or more, sets the flags to the fixed layout
-    // power / crank revolutions / crank event time / energy, and a negative power reading to 0.
+    // Shared by bluetooth::deviceDiscovered() and DeviceRegistry.
     static bool isMyxSensorName(const QString &name);
-    static QByteArray decodeMyxPacket(const QByteArray &packet);
 
   private:
     void writeCharacteristic(QLowEnergyService *service, QLowEnergyCharacteristic characteristic,
