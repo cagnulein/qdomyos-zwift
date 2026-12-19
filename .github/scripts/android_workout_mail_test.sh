@@ -178,44 +178,110 @@ cat > "$EVIDENCE/000QzMailAuto.xml" <<'EOF'
   <row duration="00:00:25" resistance="5"/>
 </rows>
 EOF
-# The default training library puts all folders before files; a root-level
-# fixture would be below the scroll area even with a name beginning with 000.
-# Use an ordinary first-sorted folder so both taps are visible in the list.
-training=/storage/emulated/0/Documents/QZ/training
-fixture_dir="$training/000MailRegression"
-# Android scoped storage can show a shell-created folder while hiding its
-# non-media XML from QZ. Create the fixture with QZ's own UID instead of
-# adb-pushing directly into shared storage, and prove that UID can read it.
-adb push "$EVIDENCE/000QzMailAuto.xml" /data/local/tmp/000QzMailAuto.xml
-adb shell "run-as $PKG mkdir -p '$fixture_dir'"
-adb shell "run-as $PKG cp /data/local/tmp/000QzMailAuto.xml '$fixture_dir/000QzMailAuto.xml'"
-adb shell "run-as $PKG ls -l '$fixture_dir'" > "$EVIDENCE/training-fixture.txt"
-adb exec-out run-as "$PKG" cat "$fixture_dir/000QzMailAuto.xml" > "$EVIDENCE/training-fixture-readback.xml"
-cmp "$EVIDENCE/000QzMailAuto.xml" "$EVIDENCE/training-fixture-readback.xml"
-echo "Training fixture read back successfully as QZ UID $app_uid" | tee -a "$EVIDENCE/training-fixture.txt"
+# On Android 14+ the default Documents/QZ folder is scoped storage. An
+# adb-pushed XML there can be invisible to QZ despite a visible directory,
+# and run-as does not have the live app's external-storage mount. Use the
+# same real system file picker a user would use to import a downloaded XML.
+adb shell mkdir -p /sdcard/Download
+adb push "$EVIDENCE/000QzMailAuto.xml" /sdcard/Download/000QzMailAuto.xml
+adb shell ls -l /sdcard/Download/000QzMailAuto.xml > "$EVIDENCE/training-fixture.txt"
+adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE \
+  -d file:///sdcard/Download/000QzMailAuto.xml || true
 before_auto=$(wc -l < "$LOG")
-# Qt's accessibility tree for this classic list can remain stale ("No
-# workouts here") even when the screenshots show all the rows. Use actual
-# touches on the first row of the CI's fixed portrait Nexus 6 profile.
-# The unique folder sorts first and contains exactly one file; also require the
-# production preview log to prove that the correct file was selected.
 press ◄=Open_Train_Program tap:Open_Train_Program
-sleep 10
+sleep 5
 adb exec-out screencap -p > "$EVIDENCE/training_folder_list.png"
 test "$(adb shell wm size | tail -n 1 | tr -d '\r' | awk '{print $NF}')" = 1440x2560
-echo "UI tap: first training folder (000MailRegression)"
-adb shell input tap 500 530
-sleep 10
-adb exec-out screencap -p > "$EVIDENCE/training_file_list.png"
-echo "UI tap: first workout (000QzMailAuto)"
-adb shell input tap 500 530
-wait_after 'trainprogram_preview.*000QzMailAuto' "$before_auto"
+# The classic Qt accessibility tree can be stale on this page. The Other
+# folders button is visibly at bottom-left on the fixed Nexus 6 profile.
+echo "UI tap: Other folders (normal Android document import)"
+adb shell input tap 350 2390
+sleep 3
+
+# Interact with DocumentsUI/chooser using its native accessibility hierarchy,
+# retaining the XML and screenshots from each decision for failed runs.
+selected=false
+for ((i=1; i<=15; i++)); do
+  xml="$EVIDENCE/training-picker-$i.xml"
+  adb exec-out screencap -p > "$EVIDENCE/training-picker-$i.png"
+  adb shell rm -f /data/local/tmp/qz-training-picker.xml
+  if ! timeout 15 adb shell uiautomator dump /data/local/tmp/qz-training-picker.xml; then
+    sleep 2
+    continue
+  fi
+  adb exec-out cat /data/local/tmp/qz-training-picker.xml > "$xml"
+  action=$(python3 - "$xml" <<'PY'
+import re
+import sys
+import xml.etree.ElementTree as ET
+
+root = ET.parse(sys.argv[1]).getroot()
+parents = {child: parent for parent in root.iter() for child in parent}
+# A file name is allowed even if its TextView is not itself clickable;
+# for navigation and chooser items require a clickable node/ancestor so a
+# toolbar heading such as "Downloads" is not mistaken for a selectable root.
+for label in ("000QzMailAuto.xml", "Just once", "Only this time", "Files",
+              "Downloads", "Show roots", "Show navigation drawer",
+              "Open navigation drawer"):
+    for node in root.iter("node"):
+        if (node.get("text") != label and node.get("content-desc") != label):
+            continue
+        if node.get("enabled") != "true":
+            continue
+        parent = node
+        while parent is not None and parent.get("clickable") != "true":
+            parent = parents.get(parent)
+        if parent is None and label != "000QzMailAuto.xml":
+            continue
+        match = re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", node.get("bounds", ""))
+        if match:
+            left, top, right, bottom = map(int, match.groups())
+            if right > left and bottom > top:
+                print(f"{(left+right)//2} {(top+bottom)//2} {label}")
+                sys.exit(0)
+PY
+  )
+  if [ -z "$action" ]; then
+    sleep 2
+    continue
+  fi
+  read -r x y label <<< "$action"
+  echo "Android picker tap: $label"
+  adb shell input tap "$x" "$y"
+  if [ "$label" = 000QzMailAuto.xml ]; then
+    selected=true
+    break
+  fi
+  sleep 2
+done
+test "$selected" = true
+# The actual app copies the normal document URI into its training folder and
+# loads the XML, returning to Home without autostart. Confirm that import,
+# then reopen the real preview and select Start Workout explicitly.
+wait_after 'trainprogram_open_clicked.*000QzMailAuto' "$before_auto"
+press see:Start
+if tail -n "+$((before_auto + 1))" "$LOG" | grep -E 'Start pressed|trainprogram_autostart_requested'; then
+  echo "Unexpected start during document import"
+  exit 1
+fi
+before_preview=$(wc -l < "$LOG")
+press ◄=Open_Train_Program tap:Open_Train_Program
+sleep 5
+# Search by the unique imported name instead of scrolling past bundled
+# folders. These are real touches/typing on the visible classic UI.
+adb shell input tap 310 310
+adb shell input text 000QzMailAuto
+sleep 5
+adb exec-out screencap -p > "$EVIDENCE/training_search_results.png"
+adb shell input tap 500 510
+wait_after 'trainprogram_preview.*000QzMailAuto' "$before_preview"
 sleep 5
 adb exec-out screencap -p > "$EVIDENCE/training_preview.png"
+before_start_workout=$(wc -l < "$LOG")
 press tap:Start_Workout
-wait_after 'trainprogram_open_clicked.*000QzMailAuto' "$before_auto"
-wait_after 'trainprogram_autostart_requested' "$before_auto"
-wait_after 'Start pressed - paused.*stopped.*true' "$before_auto"
+wait_after 'trainprogram_open_clicked.*000QzMailAuto' "$before_start_workout"
+wait_after 'trainprogram_autostart_requested' "$before_start_workout"
+wait_after 'Start pressed - paused.*stopped.*true' "$before_start_workout"
 wait_after 'trainprogram ends!' "$before_auto"
 wait_after 'Training program completed - stopping app' "$before_auto"
 wait_after 'Stop pressed - paused.*false.*stopped.*false' "$before_auto"
