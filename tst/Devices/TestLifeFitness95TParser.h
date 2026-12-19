@@ -1,6 +1,8 @@
 #pragma once
 
 #include <QByteArray>
+#include <QSettings>
+#include "qzsettings.h"
 #include <gtest/gtest.h>
 
 #include "devices/lifefitnesstreadmill/lifefitnesstreadmill.h"
@@ -327,4 +329,72 @@ TEST(LifeFitnessSE3HDBikeTest, StandardHeartRateLayoutsRemainUnchanged) {
     ASSERT_TRUE(d.hasEnergy); EXPECT_EQ(d.energy, 2);
     ASSERT_TRUE(d.hasHeart); EXPECT_EQ(d.heart, 82);
     EXPECT_FALSE(lifefitnessbike::parseIndoorBikeData(standard.chopped(1)).valid);
+}
+
+class LifeFitnessSE3HDHeartTest : public ::testing::Test {
+protected:
+    class Bike : public lifefitnessbike {
+    public:
+        Bike() : lifefitnessbike(false) {}
+        int externalCalls = 0;
+        bool lastUpdateHeart = false;
+        void update_hr_from_external(bool updateHeart = true) override {
+            ++externalCalls;
+            lastUpdateHeart = updateHeart;
+        }
+    };
+    void SetUp() override {
+        QSettings settings;
+        hadBelt = settings.contains(QZSettings::heart_rate_belt_name);
+        oldBelt = settings.value(QZSettings::heart_rate_belt_name);
+        settings.setValue(QZSettings::heart_rate_belt_name, QStringLiteral("Disabled"));
+    }
+    void TearDown() override {
+        QSettings settings;
+        if (hadBelt) settings.setValue(QZSettings::heart_rate_belt_name, oldBelt);
+        else settings.remove(QZSettings::heart_rate_belt_name);
+    }
+    void receive(Bike &bike, const char *hex) { bike.receiveData(QByteArray::fromHex(hex)); }
+    void tick(Bike &bike) { bike.phase = lifefitnessbike::Phase::Ready; bike.update(); }
+    bool hadBelt = false;
+    QVariant oldBelt;
+};
+
+TEST_F(LifeFitnessSE3HDHeartTest, ReleasesBikeHeartOnlyForCompleteNoHeartFrame) {
+    Bike bike;
+    receive(bike, "fa0b640a7f098c008700bc00000d008a0072000400ffffff5d1d00");
+    EXPECT_EQ(bike.currentHeart().value(), 93);
+    // Split and truncated notifications are not proof that the grips were released.
+    receive(bike, "41008a00");
+    receive(bike, "fa090005");
+    EXPECT_EQ(bike.currentHeart().value(), 93);
+    receive(bike, "fa090005a70b3c009a00ee020011001900c7001300ffffff5b00");
+    EXPECT_EQ(bike.currentHeart().value(), 0);
+    receive(bike, "fa0b640a7f098c008700bc00000d008a0072000400ffffff5d1d00");
+    EXPECT_EQ(bike.currentHeart().value(), 93);
+}
+
+TEST_F(LifeFitnessSE3HDHeartTest, DoesNotClearOrOverrideExternalHeart) {
+    Bike bike;
+    receive(bike, "fa0b640a7f098c008700bc00000d008a0072000400ffffff5d1d00");
+    bike.heartRate(145); // An external source supplied a newer measurement.
+    receive(bike, "fa090005a70b3c009a00ee020011001900c7001300ffffff5b00");
+    EXPECT_EQ(bike.currentHeart().value(), 145);
+    QSettings().setValue(QZSettings::heart_rate_belt_name, QStringLiteral("External sensor"));
+    receive(bike, "fa0b640a7f098c008700bc00000d008a0072000400ffffff5d1d00");
+    receive(bike, "fa090005a70b3c009a00ee020011001900c7001300ffffff5b00");
+    EXPECT_EQ(bike.currentHeart().value(), 145);
+}
+
+TEST_F(LifeFitnessSE3HDHeartTest, UpdatesIosMetricsWhileKeepingBikeHeart) {
+    Bike bike;
+    receive(bike, "fa0b640a7f098c008700bc00000d008a0072000400ffffff5d1d00");
+    tick(bike);
+    EXPECT_EQ(bike.externalCalls, 1);
+    EXPECT_FALSE(bike.lastUpdateHeart);
+    EXPECT_EQ(bike.currentHeart().value(), 93);
+    receive(bike, "fa090005a70b3c009a00ee020011001900c7001300ffffff5b00");
+    tick(bike);
+    EXPECT_EQ(bike.externalCalls, 2);
+    EXPECT_TRUE(bike.lastUpdateHeart);
 }

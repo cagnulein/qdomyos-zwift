@@ -427,9 +427,23 @@ void lifefitnessbike::receiveData(const QByteArray &value) {
         m_watt = qMax(0, d.power);
     if (d.hasResistance) { Resistance = d.resistance; emit resistanceRead(Resistance.value()); }
     if (d.hasEnergy) { reportedEnergy = true; KCal = d.energy; }
-    if (d.hasHeart &&
-        settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name).toString().startsWith(QStringLiteral("Disabled")))
+    const bool bikeHeartAllowed =
+        settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name)
+            .toString().startsWith(QStringLiteral("Disabled"));
+    if (!bikeHeartAllowed) {
+        bikeHeartActive = false;
+    } else if (d.hasHeart) {
         Heart = d.heart;
+        bikeHeartActive = true;
+        bikeHeartSequence = Heart.updateSequence();
+    } else if (bikeHeartActive && value.size() == 26 &&
+               quint8(value.at(0)) == 0xfa && quint8(value.at(1)) == 0x09) {
+        // This complete SE3HD layout loses the HR field when the grips are released.
+        // Leave an external update alone if it has replaced the bike reading.
+        if (Heart.updateSequence() == bikeHeartSequence)
+            Heart = 0;
+        bikeHeartActive = false;
+    }
 }
 
 void lifefitnessbike::update() {
@@ -454,6 +468,6 @@ void lifefitnessbike::update() {
     } else crankFraction = 0;
     if (!reportedEnergy && watts() > 0)
         KCal += (watts() * 0.2) / 4184.0 / 0.24;
-    if (Heart.value() == 0) update_hr_from_external();
+    update_hr_from_external(Heart.value() == 0);
     update_metrics(false, watts());
 }

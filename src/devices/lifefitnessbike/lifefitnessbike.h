@@ -97,6 +97,7 @@ class lifefitnessbike : public bike {
     void changeInclination(double, double) override {}
 
   private:
+    friend class LifeFitnessSE3HDHeartTest;
     enum class Phase { Idle, Discovering, StateSubscription, StartDelay, Start, Profile, ProfileDelay, Finish, DataSubscription, Ready, Failed };
     struct Subscription { QLowEnergyService *service; QLowEnergyDescriptor descriptor; };
     struct Write { QLowEnergyService *service; QLowEnergyCharacteristic characteristic; QByteArray value; };
@@ -126,6 +127,8 @@ class lifefitnessbike : public bike {
     LoginAttempts loginAttempts;
     QTimer operationTimer, reconnectTimer, refresh;
     QElapsedTimer lastData, lastSpeedSample;
+    bool bikeHeartActive = false;
+    quint64 bikeHeartSequence = 0;
     bool reportedDistance = false;
     bool reportedEnergy = false;
     double crankFraction = 0;
