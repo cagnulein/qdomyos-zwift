@@ -482,7 +482,10 @@ public class CustomQtActivity extends QtActivity {
             final CharSequence title = activity.getTitle();
             titleChanged = true;
             activity.setTitle((title == null ? "" : String.valueOf(title)) + "\u200B");
-            host.postDelayed(new Runnable() {
+            // On the main looper, not on the host view: a view detached when this is posted keeps the
+            // runnable until it is attached again (View.postDelayed), maybe never, leaving the
+            // zero-width space in the title
+            new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
                 @Override
                 public void run() {
                     activity.setTitle(title);

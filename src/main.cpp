@@ -1082,15 +1082,10 @@ static NodeData nodeData(jint objectId) {
     data.valid = true;
     const QAccessible::State state = iface->state();
     const QStringList actions = effectiveActionNames(iface);
-    // A Qt Quick Controls button whose role has no press (an ItemDelegate is a ListItem, still so in
-    // Qt 6.11, QTBUG-146871) is pressed by a double tap all the same (clickKind(): the space key), so
-    // it is clickable for TalkBack too: else TalkBack neither stops on it nor lets a touch focus it
-    // (the entries of the classic side menu)
     // Under an open modal popup nothing is pressed or moved (clickKind(), scroll()): no action is shown either
     const bool reachable = isReachable(iface);
     data.clickable = reachable && (actions.contains(QAccessibleActionInterface::pressAction()) ||
-                                   actions.contains(QAccessibleActionInterface::toggleAction()) ||
-                                   clickKind(iface) == ClickKind::Key);
+                                   actions.contains(QAccessibleActionInterface::toggleAction()));
     data.increase = reachable && actions.contains(QAccessibleActionInterface::increaseAction());
     data.decrease = reachable && actions.contains(QAccessibleActionInterface::decreaseAction());
     data.description = accessibleDescription(iface);
