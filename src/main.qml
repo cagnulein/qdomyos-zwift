@@ -1962,19 +1962,21 @@ ApplicationWindow {
                 moreAction(key)
         }
         // The items of the menu as it opens, in this order. toggle: the item turns a view on or
-        // off; active: that view is on now (drawn in the accent, as the chosen item of a list)
+        // off; active: that view is on now (drawn in the accent, as the chosen item of a list);
+        // icon: the UiIcon of the item in the modern menu (as the old buttons of the bar; Edit
+        // tiles - edit_note, for its label, where the lock button had lock / lock_open)
         function moreItems() {
             var list = []
             if (floatingShown)
-                list.push({ key: "floating", label: OS_VERSION === "iOS" ? qsTr("Floating Metrics (Picture in Picture)") : qsTr("Floating window"), toggle: false, active: false })
+                list.push({ key: "floating", label: OS_VERSION === "iOS" ? qsTr("Floating Metrics (Picture in Picture)") : qsTr("Floating window"), toggle: false, active: false, icon: "picture_in_picture_alt" })
             if (chartShown)
-                list.push({ key: "chart", label: qsTr("Chart"), toggle: true, active: rootItem.chartFooterVisible })
+                list.push({ key: "chart", label: qsTr("Chart"), toggle: true, active: rootItem.chartFooterVisible, icon: "show_chart" })
             if (mapsShown)
-                list.push({ key: "maps", label: qsTr("Map"), toggle: false, active: false })
+                list.push({ key: "maps", label: qsTr("Map"), toggle: false, active: false, icon: "map" })
             if (videoShown)
-                list.push({ key: "video", label: qsTr("Video"), toggle: true, active: rootItem.videoVisible })
+                list.push({ key: "video", label: qsTr("Video"), toggle: true, active: rootItem.videoVisible, icon: "videocam" })
             if (lockShown)
-                list.push({ key: "lock", label: qsTr("Edit tiles"), toggle: true, active: window.lockTiles })
+                list.push({ key: "lock", label: qsTr("Edit tiles"), toggle: true, active: window.lockTiles, icon: "edit_note" })
             return list
         }
         // Modern look: load and save belong to the settings page itself. The pages opened from
@@ -2497,7 +2499,8 @@ ApplicationWindow {
 
         // The Material menu is 200 wide whatever its items (the implicitWidth of its background),
         // and a longer text, as the iOS PiP item or a translation, ended in "…": as wide as the
-        // longest item instead, with the 16 of padding on each side of a MenuItem
+        // longest item instead, with the 16 of padding on each side of a MenuItem and its icon
+        // (24, and the spacing of 16 before the text)
         TextMetrics {
             id: moreMenuClassicMetrics
             font: moreMenuClassic.font
@@ -2510,7 +2513,7 @@ ApplicationWindow {
                 moreMenuClassicMetrics.text = list[i].label
                 widest = Math.max(widest, moreMenuClassicMetrics.advanceWidth)
             }
-            width = Math.min(Math.max(Math.ceil(widest) + 32, 200), parent.width - 16)
+            width = Math.min(Math.max(Math.ceil(widest) + 32 + 40, 200), parent.width - 16)
             // The menu keeps the row of the last item pressed highlighted at the next opening,
             // which read as one more "on" item
             currentIndex = -1
@@ -2523,9 +2526,12 @@ ApplicationWindow {
         // A MenuItem has no press action for a screen reader in Qt 5 (its role is reset to
         // MenuItem): it is read, but a double tap does nothing without the handler. The name is
         // set as well: the one Qt takes from the text was empty for TalkBack on a phone. A hidden
-        // item has no height, or the list keeps an empty row for it
+        // item has no height, or the list keeps an empty row for it. The icons are those of the
+        // buttons the bar had; the Material MenuItem tints them with its foreground (the accent
+        // of an item that is on)
         Controls2.MenuItem {
             text: OS_VERSION === "iOS" ? qsTr("Floating Metrics (Picture in Picture)") : qsTr("Floating window")
+            icon.source: "icons/icons/mini-display.png"
             Accessible.name: text
             Accessible.onPressAction: triggered()
             visible: headerToolbar.floatingShown
@@ -2535,6 +2541,7 @@ ApplicationWindow {
         Controls2.MenuItem {
             readonly property bool active: window.rootReady && rootItem.chartFooterVisible
             text: qsTr("Chart")
+            icon.source: "icons/icons/chart.png"
             checkable: true
             checked: active
             indicator: null
@@ -2550,6 +2557,7 @@ ApplicationWindow {
         }
         Controls2.MenuItem {
             text: qsTr("Map")
+            icon.source: "icons/icons/maps-icon-16.png"
             Accessible.name: text
             Accessible.onPressAction: triggered()
             visible: headerToolbar.mapsShown
@@ -2559,6 +2567,7 @@ ApplicationWindow {
         Controls2.MenuItem {
             readonly property bool active: window.rootReady && rootItem.videoVisible
             text: qsTr("Video")
+            icon.source: "icons/icons/video.png"
             checkable: true
             checked: active
             indicator: null
@@ -2575,6 +2584,7 @@ ApplicationWindow {
         Controls2.MenuItem {
             readonly property bool active: window.lockTiles
             text: qsTr("Edit tiles")
+            icon.source: active ? "icons/icons/unlock.png" : "icons/icons/lock.png"
             checkable: true
             checked: active
             indicator: null
@@ -2592,8 +2602,9 @@ ApplicationWindow {
 
     // The same menu in the modern look: a Material 3 menu under the button (UiMenuBackground), as
     // the import menu of the workout history: as wide as the longest item, 112 to 280 with the
-    // padding of 8; the item of a view that is on is a block of the accent at 14 % with its text
-    // in the accent, as the chosen item of a UiComboBox list
+    // padding of 8; each item has an icon before the text (moreItems()); the item of a
+    // view that is on is a block of the accent at 14 % with its text and icon in the accent, as
+    // the chosen item of a UiComboBox list
     UiPopup {
         id: moreMenuModern
         parent: Overlay.overlay
@@ -2622,7 +2633,8 @@ ApplicationWindow {
                 moreMenuMetrics.text = items[i].label
                 widest = Math.max(widest, moreMenuMetrics.advanceWidth)
             }
-            itemWidth = Math.min(Math.max(Math.ceil(widest) + 16, 112 - 16), 280 - 16, parent.width - 32)
+            // the text from 48 (the icon at 12, 24 wide, 12 before the text) and 8 after it
+            itemWidth = Math.min(Math.max(Math.ceil(widest) + 56, 112 - 16), 280 - 16, parent.width - 32)
             var p = item.mapToItem(parent, 0, item.height)
             x = Math.max(8, Math.min(p.x + item.width - width, parent.width - width - 8))
             y = p.y + 4
@@ -2652,9 +2664,11 @@ ApplicationWindow {
                         color: modelData.active ? window.ui.alpha(window.ui.accent, 0.14)
                              : moreModernItem.down ? window.ui.alpha(window.ui.textMain, 0.10) : "transparent"
                     }
+                    // A Material 3 menu item with a leading icon: the icon at 12, the text at 48,
+                    // both in the colour of the item
                     contentItem: Text {
                         id: moreModernText
-                        leftPadding: 8
+                        leftPadding: 48
                         rightPadding: 8
                         text: modelData.label
                         font.pixelSize: window.ui.fontBody
@@ -2662,6 +2676,14 @@ ApplicationWindow {
                         verticalAlignment: Text.AlignVCenter
                         elide: Text.ElideRight
                         Accessible.ignored: true
+                        UiIcon {
+                            x: 12
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 24
+                            height: 24
+                            name: modelData.icon
+                            color: moreModernText.color
+                        }
                     }
                     onClicked: {
                         checked = Qt.binding(function() { return modelData.active })
