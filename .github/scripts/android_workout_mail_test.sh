@@ -178,11 +178,18 @@ cat > "$EVIDENCE/000QzMailAuto.xml" <<'EOF'
   <row duration="00:00:25" resistance="5"/>
 </rows>
 EOF
+# The default training library puts all folders before files; a root-level
+# fixture would be below the scroll area even with a name beginning with 000.
+# Use an ordinary first-sorted folder so both taps are visible in the list.
 training=/storage/emulated/0/Documents/QZ/training
-adb shell mkdir -p "$training"
-adb push "$EVIDENCE/000QzMailAuto.xml" "$training/000QzMailAuto.xml"
+fixture_dir="$training/000MailRegression"
+adb shell mkdir -p "$fixture_dir"
+adb push "$EVIDENCE/000QzMailAuto.xml" "$fixture_dir/000QzMailAuto.xml"
+adb shell ls -l "$fixture_dir" > "$EVIDENCE/training-fixture.txt"
 before_auto=$(wc -l < "$LOG")
-press ◄=Open_Train_Program tap:Open_Train_Program tap:000QzMailAuto=Start_Workout
+press ◄=Open_Train_Program tap:Open_Train_Program=000MailRegression
+press tap:000MailRegression=000QzMailAuto
+press tap:000QzMailAuto=Start_Workout
 press tap:Start_Workout
 wait_after 'trainprogram_open_clicked.*000QzMailAuto' "$before_auto"
 wait_after 'trainprogram_autostart_requested' "$before_auto"
