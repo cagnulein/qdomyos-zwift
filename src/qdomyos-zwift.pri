@@ -542,6 +542,7 @@ devices/mepanelbike/mepanelbike.h \
 devices/nautilusbike/nautilusbike.h \
 devices/nordictrackelliptical/nordictrackelliptical.h \
 devices/nordictrackifitadbbike/nordictrackifitadbbike.h \
+devices/nordictrackifitadbbike/x24ergcurve.h \
 devices/nordictrackifitadbtreadmill/nordictrackifitadbtreadmill.h \
 devices/octaneelliptical/octaneelliptical.h \
 devices/octanetreadmill/octanetreadmill.h \

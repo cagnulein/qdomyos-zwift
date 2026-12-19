@@ -98,6 +98,10 @@ bool bike::releaseTargetPowerToApp() {
 }
 
 void bike::forgetAppCommand() {
+    if (m_lastAppCommand == AppCommand::Power && !m_targetPowerOverrideActive &&
+        m_lastAppPower > 0 && RequestedPower.value() == m_lastAppPower) {
+        clearAppTargetPower();
+    }
     if (m_lastAppCommand != AppCommand::None) {
         qDebug() << QStringLiteral("app disconnected: stored app command dropped");
     }

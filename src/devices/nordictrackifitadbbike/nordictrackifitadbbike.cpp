@@ -8,6 +8,7 @@
 #include <QMetaEnum>
 #include <QProcess>
 #include <QSettings>
+#include <QScopedValueRollback>
 #include <QThread>
 #include <chrono>
 #include <math.h>
@@ -811,6 +812,8 @@ void nordictrackifitadbbike::update() {
             }
         }
 
+        updateContinuousErg(now);
+
         // Update lastGearValue for gear change detection (only if not using debounced mode)
         if (!nordictrackadbbike_gear_resistance_mode || !gearChangesPending) {
             lastGearValue = gears();
@@ -1057,7 +1060,7 @@ void nordictrackifitadbbike::startGrpcMetricsUpdates() {
     if (grpcInitialized) {
         QAndroidJniObject::callStaticMethod<void>(
             "org/cagnulen/qdomyoszwift/GrpcTreadmillService",
-            "startMetricsUpdates",
+            "startBikeMetricsUpdates",
             "()V"
         );
         emit debug("Started gRPC metrics updates");
@@ -1171,11 +1174,12 @@ double nordictrackifitadbbike::getGrpcHeartRate() {
 void nordictrackifitadbbike::setGrpcResistance(double resistance) {
 #ifdef Q_OS_ANDROID
     if (grpcInitialized) {
+        const bool absolute = getX24ErgResistanceLimit() > 0;
         QAndroidJniObject::callStaticMethod<void>(
             "org/cagnulen/qdomyoszwift/GrpcTreadmillService",
-            "adjustResistance",
+            absolute ? "setResistance" : "adjustResistance",
             "(D)V",
-            resistance - Resistance.value()
+            absolute ? resistance : resistance - Resistance.value()
         );
         emit debug(QString("Set gRPC resistance to: %1").arg(resistance));
     }
@@ -1225,11 +1229,57 @@ void nordictrackifitadbbike::disableGrpcWatts() {
 #endif
 }
 
+void nordictrackifitadbbike::clearAppTargetPower() {
+    if (getX24ErgResistanceLimit() <= 0) {
+        return;
+    }
+
+    QSettings settings;
+    settings.setValue(QZSettings::zwift_erg, false);
+    RequestedPower = 0;
+    requestPower = -1;
+    lastErgTargetPower = 0;
+    ergTargetTransitionPending = false;
+    lastErgMeasuredResistance = -1;
+    lastErgStep = {};
+    ergResistanceAttempts = 0;
+    if (hasActiveWattsTarget) {
+        disableGrpcWatts();
+    }
+}
+
 void nordictrackifitadbbike::changePower(int32_t power) {
-    // Call base class implementation first to set RequestedPower
+#ifdef Q_OS_ANDROID
+    if (getX24ErgResistanceLimit() > 0) {
+        if (power <= 0) {
+            clearAppTargetPower();
+            return;
+        }
+        // Keep the target bookkeeping without queueing generic resistance.
+        {
+            QScopedValueRollback<bool> hardwareErg(ergModeSupported, true);
+            bike::changePower(power);
+        }
+        if (hasActiveWattsTarget) {
+            disableGrpcWatts();
+        }
+        if (lastErgTargetPower != power) {
+            // Arm immediately only when entering continuous ERG. Even a new target
+            // must respect the settling time of an already-issued command.
+            if (lastErgTargetPower <= 0) {
+                lastErgAdjustment = QDateTime::currentDateTime().addMSecs(-x24ergcurve::settlingMs);
+            }
+            lastErgTargetPower = power;
+            ergTargetTransitionPending = true;
+            lastErgStep = {};
+            ergResistanceAttempts = 0;
+            emit debug(QString("changePower: Armed continuous ERG control for %1W").arg(power));
+        }
+        return;
+    }
+#endif
+
     bike::changePower(power);
-    
-    // If gRPC is available, use it to set the power directly
 #ifdef Q_OS_ANDROID
     if (grpcInitialized && power > 0) {
         setGrpcWatts(static_cast<double>(power));
@@ -1239,6 +1289,130 @@ void nordictrackifitadbbike::changePower(int32_t power) {
     }
 #else
     emit debug(QString("changePower: Power request %1W (Android gRPC not available)").arg(power));
+#endif
+}
+
+int nordictrackifitadbbike::getX24ErgResistanceLimit() const {
+#ifdef Q_OS_ANDROID
+    if (grpcInitialized) {
+        return QAndroidJniObject::callStaticMethod<jint>(
+            "org/cagnulen/qdomyoszwift/GrpcTreadmillService", "getX24ErgResistanceLimit", "()I");
+    }
+#endif
+    return 0;
+}
+
+void nordictrackifitadbbike::updateContinuousErg(const QDateTime &now) {
+#ifdef Q_OS_ANDROID
+    if (!grpcInitialized || !autoResistance() || lastRequestedPower().value() <= 0) {
+        lastErgTargetPower = 0;
+        ergTargetTransitionPending = false;
+        lastErgMeasuredResistance = -1;
+        lastErgStep = {};
+        ergResistanceAttempts = 0;
+        return;
+    }
+
+    const int resistanceLimit = getX24ErgResistanceLimit();
+    if (resistanceLimit <= 0) {
+        lastErgStep = {};
+        return;
+    }
+    if (hasActiveWattsTarget) {
+        // A target received before console identification used native watts.
+        // Release it before the continuous controller can send resistance.
+        disableGrpcWatts();
+    }
+
+    const double cadence = Cadence.value();
+    const bool levelIncline = std::abs(Inclination.value()) < 0.1;
+    if (!levelIncline || cadence < 50) {
+        lastErgStep = {};
+    }
+    if (cadence < 30) {
+        return;
+    }
+
+    const int targetPower = qRound(lastRequestedPower().value());
+    if (targetPower != lastErgTargetPower) {
+        lastErgTargetPower = targetPower;
+        ergTargetTransitionPending = true;
+        lastErgStep = {};
+        ergResistanceAttempts = 0;
+    }
+
+    if (Resistance.value() < 1) {
+        return;
+    }
+    const int currentResistance = qRound(Resistance.value());
+    if (currentResistance != lastErgMeasuredResistance) {
+        // Start settling on telemetry confirmation, not only on RPC dispatch.
+        if (lastErgMeasuredResistance >= 1) {
+            lastErgAdjustment = now;
+        }
+        if (currentResistance != lastErgStep.to) {
+            lastErgStep = {};
+        }
+        lastErgMeasuredResistance = currentResistance;
+        ergResistanceAttempts = 0;
+    }
+    if (lastErgAdjustment.msecsTo(now) < x24ergcurve::settlingMs) {
+        return;
+    }
+    const int measuredPower = qRound(m_watt.average5s());
+    if (measuredPower <= 0) {
+        return;
+    }
+
+    QSettings settings;
+    const double upperDeadband = settings.value(
+        QZSettings::zwift_erg_filter, QZSettings::default_zwift_erg_filter).toDouble();
+    const double lowerDeadband = settings.value(
+        QZSettings::zwift_erg_filter_down, QZSettings::default_zwift_erg_filter_down).toDouble();
+
+    // Keep target transitions progressive while allowing a settled step to hold.
+    const int fineResistance = x24ergcurve::nextResistance(
+        cadence, levelIncline, targetPower, measuredPower,
+        currentResistance, resistanceLimit, upperDeadband, lowerDeadband, lastErgStep);
+    int nextResistance = fineResistance;
+    if (ergTargetTransitionPending) {
+        nextResistance = x24ergcurve::transitionResistance(
+            cadence, levelIncline, targetPower, currentResistance, resistanceLimit, fineResistance);
+        if (nextResistance == fineResistance) {
+            // At or near the predicted load (or outside calibration), hand
+            // control back to the existing single-step feedback controller.
+            ergTargetTransitionPending = false;
+        }
+    }
+    if (nextResistance == currentResistance) {
+        lastErgAdjustment = now;
+        emit debug(QString("continuous ERG: target %1W, measured %2W, holding resistance %3")
+                       .arg(targetPower).arg(measuredPower).arg(currentResistance));
+        return;
+    }
+
+    // A successful RPC doesn't confirm movement. Allow two retries after the
+    // settling delay while the bike still reports the same resistance.
+    constexpr int maxAttempts = 3;
+    if (ergResistanceAttempts < maxAttempts) {
+        ++ergResistanceAttempts;
+        if (levelIncline && cadence >= 50 && std::abs(nextResistance - currentResistance) == 1) {
+            lastErgStep = {currentResistance, nextResistance, measuredPower, cadence};
+        } else {
+            lastErgStep = {};
+        }
+        emit debug(QString("continuous ERG: cadence %1 rpm, target %2W, measured %3W, resistance %4 -> %5")
+                       .arg(cadence).arg(targetPower).arg(measuredPower)
+                       .arg(currentResistance).arg(nextResistance));
+        if (ergResistanceAttempts > 1) {
+            emit debug(QString("continuous ERG: resistance still %1, attempt %2 of %3")
+                           .arg(currentResistance).arg(ergResistanceAttempts).arg(maxAttempts));
+        }
+        forceResistance(nextResistance);
+    }
+    lastErgAdjustment = now;
+#else
+    Q_UNUSED(now)
 #endif
 }
 

@@ -76,6 +76,8 @@ class bike : public bluetoothdevice {
     void changeResistanceFromApp(resistance_t resistance);
     // target power sent by the app (ERG); the tile's own target doesn't come through here
     void rememberAppPower(int32_t power);
+    // Drivers with persistent ERG state can leave it without issuing a new power command.
+    virtual void clearAppTargetPower() {}
     // stops the override and re-applies the app's last command; false if the app sent none
     bool releaseTargetPowerToApp();
     // the app's client disconnected (BLE, DIRCON, iOS bridge): drops the stored command, so another app that
