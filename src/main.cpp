@@ -608,18 +608,27 @@ static void contentYRange(QQuickItem *flickable, qreal *top, qreal *bottom) {
 // How much of the top of a Flickable an item drawn over its content hides: a child of the Flickable itself,
 // not of its contentItem, starting at the top and shorter than half the view (the copy of the header of the
 // open section in the modern look, UiStickyHeader.qml; a scroll bar runs the whole height and is not
-// counted), as qzCoveredTop() of ios_app_delegate.mm for VoiceOver
+// counted), with the parts of it shown below its edge (the rows fade out under the copy while the section
+// goes on below it), as qzCoveredTop() of ios_app_delegate.mm for VoiceOver
 static qreal coveredTop(QQuickItem *flickable) {
     QQuickItem *content = qvariant_cast<QQuickItem *>(flickable->property("contentItem"));
+    const qreal half = flickable->height() / 2;
     qreal covered = 0;
     const auto children = flickable->childItems();
     for (QQuickItem *child : children) {
         if (child == content || !child->isVisible() || child->opacity() <= 0)
             continue;
-        if (child->y() <= 1 && child->height() < flickable->height() / 2)
-            covered = qMax(covered, child->y() + child->height());
+        if (child->y() > 1 || child->height() >= half)
+            continue;
+        qreal bottom = child->y() + child->height();
+        const auto parts = child->childItems();
+        for (QQuickItem *part : parts)
+            if (part->isVisible() && part->opacity() > 0 && part->height() < half)
+                bottom = qMax(bottom, child->y() + part->y() + part->height());
+        covered = qMax(covered, bottom);
     }
-    return covered;
+    // under half of the view, so a page scrolled past it still moves forward
+    return qMin(covered, half - 1);
 }
 
 // Android scrolls its own lists to the item TalkBack moves to, Qt 5.15 does not: TalkBack would
