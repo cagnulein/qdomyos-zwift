@@ -1114,7 +1114,12 @@ static NodeData nodeData(jint objectId) {
     data.focusable = state.focusable || (iface->role() == QAccessible::StaticText && !data.description.isEmpty() &&
                                          !insideActionable(iface) && !coveredByActionable(iface, data.description));
     data.focused = state.focused;
-    data.visible = !state.invisible;
+    // Nothing under an open modal popup is visible to TalkBack either, as in Qt 6.12.1 (qtbase
+    // c33aab9c6b, QTBUG-140200): TalkBack keeps nodes of the page it read before the popup opened, and
+    // CustomQtActivity gives no focus to such a node. Android 9+ only: CustomQtActivity drops the
+    // nodes cached as not visible with a pane change when the popup hides, and there is none before
+    static const bool paneChanges = QtAndroid::androidSdkVersion() >= 28;
+    data.visible = !state.invisible && (reachable || !paneChanges);
     QQuickItem *item = qobject_cast<QQuickItem *>(iface->object());
     data.editableText = iface->role() == QAccessible::EditableText && state.editable && !state.readOnly &&
                         (!item || item->isEnabled());
@@ -1535,8 +1540,13 @@ static void androidAccessibilityUpdate(QAccessibleEvent *event) {
         // the popup and the list of popups opening are read and changed on the Qt thread only
         const bool onQtThread = QThread::currentThread() == timer->thread();
         if (event->type() == QAccessible::ObjectShow) {
+            QObject *popup = onQtThread ? popupItem->parent() : nullptr;
+            // modal from its show: the page under it is out of reach from then (reachableChildren), not
+            // only once it opened (a popup closed before its enter transition ends, or with no stop)
+            const bool modal = popup && popup->property("modal").toBool();
             QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity",
-                                                      "accessibilityPopupShown", "(I)V", key);
+                                                      "accessibilityPopupShown", "(IZ)V", key,
+                                                      jboolean(modal));
             if (onQtThread && !watchedPopupItems().contains(popupItem)) {
                 watchedPopupItems().insert(popupItem);
                 QObject::connect(popupItem, &QObject::destroyed, [key](QObject *item) {
@@ -1549,8 +1559,7 @@ static void androidAccessibilityUpdate(QAccessibleEvent *event) {
                     }
                 });
             }
-            QObject *popup = onQtThread ? popupItem->parent() : nullptr;
-            if (popup && popup->property("modal").toBool()) {
+            if (modal) {
                 const QMetaObject *meta = popup->metaObject();
                 const int opened = meta->indexOfSignal("opened()");
                 const int start = timer->metaObject()->indexOfSlot("start()");
