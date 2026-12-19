@@ -6813,20 +6813,19 @@ bool homeform::handleKeyboardShortcut(const QString &sequence) {
 // on the bike: the app sends its target only when it changes, and virtualbike::bikeProvider re-sends the last
 // requested power with the same check (virtualbike::resendLastTargetPower), also after Pause/Start or a power
 // zone preset. appErgMode is zwift_erg as it was before this press, as an applied T.Zone press sets it to true.
-// Whether the tile holds a target: bike::targetZoneTileHoldsTarget and bike::targetZoneProgramStopsHold.
+// Whether the tile holds a target: bike::targetZoneTileHoldsTarget, and no running program (bike::trainingProgramRuns,
+// the same rule as the T.Power(W) loop in updateTargetPowerOverride).
 static int32_t targetZoneBasePower(bike *dev, bool overridePower, trainprogram *program, double ftp,
                                    bool appErgMode) {
-    const bool programStarted = program && program->isStarted();
-    const bool programPower = programStarted && program->currentRow().power != -1;
+    const bool programRuns = program && bike::trainingProgramRuns(program->isStarted(), !program->rows.isEmpty());
+    const bool programPower = programRuns && program->currentRow().power != -1;
     virtualbike *virtualBike = dev->VirtualBike();
     const qint64 lastAppFrame = virtualBike ? virtualBike->whenLastFTMSFrameReceived() : 0;
     const bool appActive = lastAppFrame > 0 && QDateTime::currentMSecsSinceEpoch() <= lastAppFrame + 2000;
     const bool appErg = lastAppFrame > 0 && appErgMode;
     const bool ownErg = dev->ergModeSupportedAvailableBySoftware();
     const bool tileHolds = bike::targetZoneTileHoldsTarget(overridePower, ownErg, appActive);
-    const bool programStopsHold =
-        bike::targetZoneProgramStopsHold(programStarted, programStarted && !program->rows.isEmpty(), ownErg);
-    return bike::targetZoneStartPower(tileHolds, programStopsHold, programPower, appErg,
+    return bike::targetZoneStartPower(tileHolds, programRuns, programPower, appErg,
                                       dev->lastRequestedPower().value(), dev->wattsMetric().average5s(), ftp);
 }
 
@@ -7494,9 +7493,11 @@ void homeform::setTargetPowerReleaseVisible(bool value) {
 bool homeform::updateTargetPowerOverride(bike *device) {
     // the condition of the T.Power(W) loop in update(); also called right after +/- on the tile, so the app's
     // resistance is held from the first press and not only from the next update() tick.
-    // A program without rows is no program: Start after Pause or Stop marks even the empty one as started
-    // (restart() and bikeStarted -> onTapeStarted()), and the loop would stay off until QZ is restarted.
-    const bool programRunning = trainProgram && trainProgram->isStarted() && !trainProgram->rows.isEmpty();
+    // A program without rows is no program (bike::trainingProgramRuns): Start after Pause or Stop marks even the
+    // empty one as started (restart() and bikeStarted -> onTapeStarted()), and the loop would stay off until QZ is
+    // restarted.
+    const bool programRunning =
+        trainProgram && bike::trainingProgramRuns(trainProgram->isStarted(), !trainProgram->rows.isEmpty());
     const bool loop = !programRunning && !device->ergModeSupportedAvailableBySoftware() &&
                       device->lastRequestedPower().value() > 0 && m_overridePower;
     device->setTargetPowerOverrideActive(loop);

@@ -10,9 +10,9 @@
 namespace {
 const double kFtp = 200;
 
-int start(bool tileHolds, bool programStopsHold, bool programRowHasPower, bool appSendsPower, double requested,
+int start(bool tileHolds, bool programRuns, bool programRowHasPower, bool appSendsPower, double requested,
           double ridden) {
-    return bike::targetZoneStartPower(tileHolds, programStopsHold, programRowHasPower, appSendsPower, requested,
+    return bike::targetZoneStartPower(tileHolds, programRuns, programRowHasPower, appSendsPower, requested,
                                       ridden, kFtp);
 }
 } // namespace
@@ -94,23 +94,19 @@ TEST(TargetZoneStart, OwnErgBikeQuickPressesStepFromTheTarget) {
 }
 
 TEST(TargetZoneStart, ProgramWithRowsStopsTheHold) {
-    // the program sends its own power every second, with or without its own ERG
-    EXPECT_TRUE(bike::targetZoneProgramStopsHold(true, true, false));
-    EXPECT_TRUE(bike::targetZoneProgramStopsHold(true, true, true));
-    EXPECT_FALSE(bike::targetZoneProgramStopsHold(false, false, false));
-    EXPECT_FALSE(bike::targetZoneProgramStopsHold(false, false, true));
+    // the program sends its own power every second: the tile's old target is not the start
+    EXPECT_TRUE(bike::trainingProgramRuns(true, true));
+    EXPECT_FALSE(bike::trainingProgramRuns(false, false));
+    EXPECT_FALSE(bike::trainingProgramRuns(false, true));
+    EXPECT_EQ(start(true, bike::trainingProgramRuns(true, true), false, false, 200, 170), 170);
 }
 
-TEST(TargetZoneStart, EmptyProgramAfterPauseStartStopsTheLoopOnly) {
-    // Start after Pause or Stop marks the empty program as started. Without its own ERG the T.Power(W) loop
-    // stops, nothing re-sends the old target, so the press starts from the power ridden
-    const bool stopsLoop = bike::targetZoneProgramStopsHold(true, false, false);
-    EXPECT_TRUE(stopsLoop);
-    EXPECT_EQ(start(true, stopsLoop, false, false, 200, 170), 170);
-    // a bike with its own ERG still keeps 200 W while ramping up: quick presses step from it, as on T.Power(W)
-    const bool stopsOwnErg = bike::targetZoneProgramStopsHold(true, false, true);
-    EXPECT_FALSE(stopsOwnErg);
-    EXPECT_EQ(start(true, stopsOwnErg, false, false, 200, 170), 200);
+TEST(TargetZoneStart, EmptyProgramAfterPauseStartKeepsTheHold) {
+    // Start after Pause or Stop marks the empty program as started: it is no program, the T.Power(W) loop keeps
+    // running (homeform::updateTargetPowerOverride), and the press steps from the held target
+    const bool runs = bike::trainingProgramRuns(true, false);
+    EXPECT_FALSE(runs);
+    EXPECT_EQ(start(true, runs, false, false, 200, 170), 200);
 }
 
 TEST(TargetZoneStart, SmallFtpStillNeedsSomePower) {
