@@ -3,6 +3,7 @@
 #include "devices/fitshowrower/fitshowrower.h"
 #include "devices/m3ibike/m3ibike.h"
 #include "devices/sportsplusbike/sportsplusbike.h"
+#include "devices/stagesbike/stagesbike.h"
 #include "devices/trxappgateusbtreadmill/trxappgateusbtreadmill.h"
 #include "devices/yesoulbike/yesoulbike.h"
 #include "qzsettings.h"
@@ -784,7 +785,7 @@ const std::vector<DeviceRegistry::Entry> &DeviceRegistry::entries() {
                      ((c.upperName.startsWith("KU")) && c.name.length() == 2) ||
                      (c.upperName.startsWith("ELITETRAINER")) || (c.upperName.startsWith("MISURO B+")) ||
                      (c.upperName.startsWith("TOUR 600")) || (c.upperName.startsWith("SMART+ #")) ||
-                     (c.upperName.startsWith("PHANTOM+ #")) ||
+                     (c.upperName.startsWith("PHANTOM+ #")) || stagesbike::isMyxSensorName(c.name) ||
                      (c.upperName.startsWith(QStringLiteral("QD")) && c.name.length() == 2) ||
                      (c.upperName.startsWith(QStringLiteral("RM")) && c.name.length() == 2) ||
                      (c.upperName.startsWith(QStringLiteral("DR")) && c.name.length() == 2) ||
