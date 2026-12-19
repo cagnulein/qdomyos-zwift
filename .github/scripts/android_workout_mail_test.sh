@@ -64,6 +64,9 @@ adb shell settings put system accelerometer_rotation 0 || true
 adb shell settings put system user_rotation 0 || true
 # Begin paused/stopped to explicitly exercise Start. The recipient is fake;
 # the emulator firewall independently prevents all real transport traffic.
+# The fake bike produces zero speed without pedaling telemetry. The normal
+# Continuous Moving setting lets the real training-program timer advance in
+# that case; it still respects pause and must finish the genuine 25s XML.
 cat > "$EVIDENCE/qz.conf" <<'EOF'
 [General]
 applewatch_fakedevice=true
@@ -73,6 +76,7 @@ ui_modern_new_install_checked=true
 ui_modern=false
 app_language=en
 pause_on_start=true
+continuous_moving=true
 top_bar_enabled=true
 confirm_stop_workout=false
 rpe_feel_popup_enabled=false
@@ -89,6 +93,10 @@ pid=$(adb shell pidof "$PKG" | tr -d '\r' | awk '{print $1}')
 test -n "$pid"
 adb logcat --pid="$pid" -v threadtime > "$LOG" &
 log_pid=$!
+
+# Check the production startup settings log, not just the written fixture.
+wait_after '"continuous_moving".*true' 0
+wait_after '"trainprogram_stop_at_end".*true' 0
 
 # The UI uses the identical Charts page in both contexts. A chart opened before
 # Start (stopped=true) must not send either: this catches a stopped-only guard.
@@ -280,6 +288,7 @@ adb exec-out screencap -p > "$EVIDENCE/training_preview.png"
 before_start_workout=$(wc -l < "$LOG")
 press tap:Start_Workout
 wait_after 'trainprogram_open_clicked.*000QzMailAuto' "$before_start_workout"
+wait_after 'duration = 00:00:25.*resistance = 5' "$before_start_workout"
 wait_after 'trainprogram_autostart_requested' "$before_start_workout"
 wait_after 'Start pressed - paused.*stopped.*true' "$before_start_workout"
 wait_after 'trainprogram ends!' "$before_auto"
