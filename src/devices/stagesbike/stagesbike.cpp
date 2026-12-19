@@ -233,9 +233,16 @@ bool stagesbike::isMyxSensorName(const QString &name) {
 }
 
 void stagesbike::characteristicChanged(const QLowEnergyCharacteristic &characteristic, const QByteArray &rawValue) {
+    processCharacteristic(characteristic.uuid(), rawValue);
+
+    if (m_control->error() != QLowEnergyController::NoError) {
+        qDebug() << QStringLiteral("QLowEnergyController ERROR!!") << m_control->errorString();
+    }
+}
+
+void stagesbike::processCharacteristic(const QBluetoothUuid &uuid, const QByteArray &rawValue) {
     QDateTime now = QDateTime::currentDateTime();
-    // qDebug() << "characteristicChanged" << characteristic.uuid() << rawValue << rawValue.length();
-    Q_UNUSED(characteristic);
+    // qDebug() << "characteristicChanged" << uuid << rawValue << rawValue.length();
     QSettings settings;
     QString heartRateBeltName =
         settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name).toString();
@@ -244,14 +251,14 @@ void stagesbike::characteristicChanged(const QLowEnergyCharacteristic &character
 
     // MYX bike sensor: a standard Cycling Power Measurement with every byte XOR 0xAA; unmask it and parse it as usual
     QByteArray newValue = rawValue;
-    if (myxSensor && characteristic.uuid() == QBluetoothUuid::CyclingPowerMeasurement) {
+    if (myxSensor && uuid == QBluetoothUuid::CyclingPowerMeasurement) {
         for (int i = 0; i < newValue.length(); i++) {
             newValue[i] = (char)(((uint8_t)newValue.at(i)) ^ 0xAA);
         }
         emit debug(QStringLiteral(" << unmasked ") + newValue.toHex(' '));
     }
 
-    if (characteristic.uuid() == QBluetoothUuid::CyclingPowerMeasurement) {
+    if (uuid == QBluetoothUuid::CyclingPowerMeasurement) {
         lastPacket = newValue;
 
         uint16_t flags = (((uint16_t)((uint8_t)newValue.at(1)) << 8) | (uint16_t)((uint8_t)newValue.at(0)));
@@ -456,9 +463,6 @@ void stagesbike::characteristicChanged(const QLowEnergyCharacteristic &character
     emit debug(QStringLiteral("Current CrankRevs: ") + QString::number(CrankRevs));
     emit debug(QStringLiteral("Last CrankEventTime: ") + QString::number(LastCrankEventTime));
 
-    if (m_control->error() != QLowEnergyController::NoError) {
-        qDebug() << QStringLiteral("QLowEnergyController ERROR!!") << m_control->errorString();
-    }
 }
 
 void stagesbike::stateChanged(QLowEnergyService::ServiceState state) {                                                   
