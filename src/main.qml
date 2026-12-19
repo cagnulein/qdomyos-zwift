@@ -1963,7 +1963,8 @@ ApplicationWindow {
         }
         // The items of the menu as it opens, in this order. toggle: the item turns a view on or
         // off; active: that view is on now (drawn in the accent, as the chosen item of a list);
-        // icon: the UiIcon of the item in the modern menu (the buttons of the bar had the same)
+        // icon: the UiIcon of the item in the modern menu (as the old buttons of the bar; Edit
+        // tiles - edit_note, for its label, where the lock button had lock / lock_open)
         function moreItems() {
             var list = []
             if (floatingShown)
@@ -2601,7 +2602,7 @@ ApplicationWindow {
 
     // The same menu in the modern look: a Material 3 menu under the button (UiMenuBackground), as
     // the import menu of the workout history: as wide as the longest item, 112 to 280 with the
-    // padding of 8; each item has the icon of its old bar button before the text; the item of a
+    // padding of 8; each item has an icon before the text (moreItems()); the item of a
     // view that is on is a block of the accent at 14 % with its text and icon in the accent, as
     // the chosen item of a UiComboBox list
     UiPopup {
