@@ -1158,6 +1158,7 @@ DISTFILES += \
 	android/src/org/qtproject/qt/android/purchasing/Base64DecoderException.java \
 	ios/AppDelegate.swift \
 	ios/BLEPeripheralManager.swift \
+	ios/BleScanner.swift \
 	ios/LiveActivityManager.swift
 
 win32: DISTFILES += \
@@ -1179,6 +1180,7 @@ ios {
     ios/ios_eliteariafan.mm \
     ios/ios_app_delegate.mm \
     ios/ios_background_keepalive.mm \
+    ios/ios_blescanner.mm \
     ios/ios_liveactivity.mm \
     ios/ios_floating_metrics.mm \
 	 fit-sdk/FitDecode.mm \
@@ -1193,6 +1195,7 @@ ios {
     SOURCES += ios/M3iNSQT.cpp
 
     OBJECTIVE_HEADERS += ios/M3iNS.h \
+    ios/ios_blescanner.h \
     ios/ios_liveactivity.h \
     ios/ios_floating_metrics.h \
     ios/ios_background_keepalive.h
