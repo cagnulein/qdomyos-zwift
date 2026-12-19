@@ -356,6 +356,8 @@ A useful two-device setup is:
 
 In a confirmed support case, Kinomap had retained old connections and was interfering with the intended QZ bridge. Cleaning up those saved connections and using the FTMS path restored the expected connection and resistance behavior.
 
+For a treadmill, select the treadmill equipment type in Kinomap. If QZ is receiving live speed but Kinomap on the second device cannot discover the virtual FTMS treadmill, ensure **Enable Virtual Device** and **Virtual Device Bluetooth** are enabled. On Android, the [short device-name workaround](../qz_faq_public.md#24-ble-advertising-error-on-android-cannot-start-advertising-in-closingstate) can help discovery even if no advertising error is visible to the user. A Merach T12 owner confirmed that changing the Android device name to four characters restored the Kinomap connection. Automatic incline remained unverified, so treat incline control separately.
+
 ## Can I use power-meter pedals instead of my connected bike's reported watts?
 
 Yes, with a supported bike and compatible Bluetooth power meter. Keep the bike connected as QZ's main machine, select the pedals under **Settings > Accessories > Power Sensor**, confirm the selection, and fully restart QZ. Leave **Power Sensor as a Bike** disabled when the bike itself remains the main machine. Use **Watt Gain = 1** and **Watt Offset = 0** unless you intentionally need a correction.
