@@ -7,16 +7,19 @@
 #include <QEventLoop>
 #include <QHostAddress>
 #include <QElapsedTimer>
+#include <QEvent>
 #include <QTcpServer>
 #include <QTcpSocket>
 
 namespace {
 
-void processEventsFor(int milliseconds) {
+template <typename Predicate>
+bool waitFor(Predicate ready) {
     QElapsedTimer timer;
     timer.start();
-    while (timer.elapsed() < milliseconds)
+    while (!ready() && timer.elapsed() < 1000)
         QCoreApplication::processEvents(QEventLoop::AllEvents, 1);
+    return ready();
 }
 
 } // namespace
@@ -56,7 +59,7 @@ TEST_F(DirconTestSuite, QueuedDataCallbackAfterDisconnectIsSafe) {
     QTcpSocket clientSocket;
     clientSocket.connectToHost(QHostAddress::LocalHost, server->serverPort());
     ASSERT_TRUE(clientSocket.waitForConnected(1000));
-    processEventsFor(1); // Let tcpNewConnection() create the server-side client.
+    ASSERT_TRUE(waitFor([&] { return processor.hasClients(); }));
 
     const auto serverSockets = server->findChildren<QTcpSocket *>();
     ASSERT_EQ(serverSockets.size(), 1);
@@ -69,7 +72,19 @@ TEST_F(DirconTestSuite, QueuedDataCallbackAfterDisconnectIsSafe) {
     ASSERT_TRUE(QObject::connect(serverSocket, SIGNAL(disconnected()), &processor,
                                  SLOT(tcpDataAvailable()), Qt::QueuedConnection));
 
+    bool serverReceivedFrame = false;
+    QObject::connect(serverSocket, &QTcpSocket::readyRead, &processor,
+                     [&] { serverReceivedFrame = true; });
     ASSERT_EQ(clientSocket.write(frame), frame.size());
-    clientSocket.abort();
-    processEventsFor(20);
+    ASSERT_TRUE(waitFor([&] { return serverReceivedFrame; }));
+    clientSocket.disconnectFromHost();
+    ASSERT_TRUE(waitFor([&] { return !processor.hasClients(); }));
+    QCoreApplication::sendPostedEvents(&processor, QEvent::MetaCall);
+}
+
+TEST_F(DirconTestSuite, QueuedCallbackWithoutSocketIsSafe) {
+    DirconProcessor processor({}, QStringLiteral("test-dircon"), 0, QStringLiteral("test"),
+                              QStringLiteral("00:00:00:00:00:00"));
+    ASSERT_TRUE(QMetaObject::invokeMethod(&processor, "tcpDataAvailable", Qt::QueuedConnection));
+    QCoreApplication::sendPostedEvents(&processor, QEvent::MetaCall);
 }

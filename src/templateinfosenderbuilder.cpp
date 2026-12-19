@@ -1,4 +1,6 @@
 #include "templateinfosenderbuilder.h"
+#include "fithistorygrade.h"
+#include "localipaddress.h"
 #include "webtranslation.h"
 #include "devices/bike.h"
 #include "treadmill.h"
@@ -18,6 +20,7 @@
 #include <QQmlFile>
 #include <algorithm>
 #include <limits>
+#include <cmath>
 #ifdef Q_HTTPSERVER
 #include "webserverinfosender.h"
 #endif
@@ -25,6 +28,7 @@
 #include "tcpclientinfosender.h"
 #include "trainprogram.h"
 #include "zwiftworkout.h"
+#include "workoutimport.h"
 #include "qzsettings.h"
 #include <chrono>
 
@@ -34,9 +38,9 @@ namespace {
 constexpr int OPEN_ENDED_PREVIEW_SECONDS = 60;
 
 int rowDurationSecondsForPreview(const trainrow &row) {
-    const int explicitDuration = QTime(0, 0, 0).secsTo(row.duration);
-    if (explicitDuration > 0)
-        return explicitDuration;
+    const int duration = trainprogram::previewRowDurationSeconds(row);
+    if (duration > 0)
+        return duration;
     if (trainprogram::isBlockingTransitionRow(row))
         return OPEN_ENDED_PREVIEW_SECONDS;
     return 0;
@@ -67,6 +71,7 @@ QString openEndedRowLabel(const trainrow &row) {
     item[QStringLiteral("speed")] = row.speed;                                                              \
     item[QStringLiteral("minSpeed")] = row.minSpeed;                                                        \
     item[QStringLiteral("maxSpeed")] = row.maxSpeed;                                                        \
+    item[QStringLiteral("maxInclination")] = row.maxInclination; \
     item[QStringLiteral("fanspeed")] = row.fanspeed;                                                        \
     if (row.inclination >= -50) {\
         item[QStringLiteral("inclination")] = row.inclination;\
@@ -81,6 +86,9 @@ QString openEndedRowLabel(const trainrow &row) {
     item[QStringLiteral("lower_requested_peloton_resistance")] = row.lower_requested_peloton_resistance;    \
     item[QStringLiteral("upper_requested_peloton_resistance")] = row.upper_requested_peloton_resistance;    \
     item[QStringLiteral("power")] = row.power;                                                              \
+    item[QStringLiteral("rampIsFtpFraction")] = row.rampIsFtpFraction;                                      \
+    item[QStringLiteral("rampPowerFromOriginal")] = row.rampPowerFromOriginal;                               \
+    item[QStringLiteral("rampPowerToOriginal")] = row.rampPowerToOriginal;                                   \
     item[QStringLiteral("cadence")] = row.cadence;                                                          \
     item[QStringLiteral("lower_cadence")] = row.lower_cadence;                                              \
     item[QStringLiteral("upper_cadence")] = row.upper_cadence;                                              \
@@ -89,6 +97,7 @@ QString openEndedRowLabel(const trainrow &row) {
     item[QStringLiteral("zoneHR")] = row.zoneHR;                                                            \
     item[QStringLiteral("HRmin")] = row.HRmin;                                                              \
     item[QStringLiteral("HRmax")] = row.HRmax;                                                              \
+    item[QStringLiteral("pidHRMode")] = trainprogram::pidHrModeToString(row.pidHrMode);\
     item[QStringLiteral("HRabove")] = row.HRabove;                                                          \
     item[QStringLiteral("HRbelow")] = row.HRbelow;                                                          \
     item[QStringLiteral("latitude")] = row.latitude;                                                        \
@@ -98,14 +107,7 @@ QString openEndedRowLabel(const trainrow &row) {
 
 namespace {
 QString sanitizeTrainingProgramName(const QString &input) {
-    QString trimmed = input.trimmed();
-    if (trimmed.isEmpty()) {
-        trimmed = QStringLiteral("Workout");
-    }
-    QRegularExpression invalid(QStringLiteral("[^A-Za-z0-9_\\- ]"));
-    trimmed.replace(invalid, QStringLiteral("_"));
-    trimmed.replace(QRegularExpression(QStringLiteral("\\s+")), QStringLiteral("_"));
-    return trimmed;
+    return homeform::safeFileName(input, QStringLiteral("Workout"));
 }
 
 QString uniqueTrainingProgramName(const QString &trainingDir, const QString &baseName) {
@@ -238,11 +240,8 @@ void TemplateInfoSenderBuilder::load(const QString &idInfo, const QStringList &f
     if (!globalFolderList.isEmpty()) {
         QStringList addressList;
         qDebug() << QStringLiteral("Folder List") << globalFolderList;
-        const QHostAddress &localhost = QHostAddress(QHostAddress::LocalHost);
-        for (auto &address : QNetworkInterface::allAddresses()) {
-            if (address.protocol() == QAbstractSocket::IPv4Protocol && address != localhost) {
-                addressList += address.toString();
-            }
+        for (const QHostAddress &address : localipaddress::allIPv4()) {
+            addressList += address.toString();
         }
         qDebug() << QStringLiteral("addressList ") << addressList;
         QString templateId = idInfo + "_" + QStringLiteral(TEMPLATE_PRIVATE_WEBSERVER_ID);
@@ -338,10 +337,12 @@ void TemplateInfoSenderBuilder::onGetSettings(const QJsonValue &val, TemplateInf
                 outObj.insert(key, 1);
                 QRegExp regex(key.mid(1));
                 for (auto &keypresent : settings.allKeys()) {
-                    if (regex.indexIn(keypresent) >= 0) {
+                    if (regex.indexIn(keypresent) >= 0 && !QZSettings::isSensitiveSettingKey(keypresent)) {
                         outObj.insert(keypresent, QJsonValue::fromVariant(settings.value(keypresent)));
                     }
                 }
+            } else if (QZSettings::isSensitiveSettingKey(key)) {
+                continue;
             } else if (settings.contains(key)) {
                 outObj.insert(key, QJsonValue::fromVariant(settings.value(key)));
             } else {
@@ -350,7 +351,9 @@ void TemplateInfoSenderBuilder::onGetSettings(const QJsonValue &val, TemplateInf
         }
     } else {
         for (auto &key : settings.allKeys()) {
-            outObj.insert(key, QJsonValue::fromVariant(settings.value(key)));
+            if (!QZSettings::isSensitiveSettingKey(key)) {
+                outObj.insert(key, QJsonValue::fromVariant(settings.value(key)));
+            }
         }
     }
     QJsonObject main;
@@ -490,6 +493,9 @@ void TemplateInfoSenderBuilder::onSetSettings(const QJsonValue &msgContent, Temp
     QJsonObject outObj;
     QSettings settings;
     for (auto &key : keys) {
+        if (QZSettings::isSensitiveSettingKey(key)) {
+            continue;
+        }
         val = obj[key];
         valConv = val.toVariant();
         if (settings.contains(key)) {
@@ -530,7 +536,8 @@ void TemplateInfoSenderBuilder::onLoadTrainingPrograms(const QJsonValue &msgCont
     // The Workout Editor needs to see workouts saved in source/type subfolders
     // such as ride/Garmin and run/Garmin, not only files in training/.
     QDirIterator it(fullPath,
-                    QStringList() << QStringLiteral("*.xml") << QStringLiteral("*.zwo"),
+                    QStringList() << QStringLiteral("*.xml") << QStringLiteral("*.zwo")
+                                  << QStringLiteral("*.fit") << QStringLiteral("*.FIT"),
                     QDir::Files | QDir::NoDotAndDotDot,
                     QDirIterator::Subdirectories);
     QList<QFileInfo> files;
@@ -571,25 +578,80 @@ void TemplateInfoSenderBuilder::onGetTrainingProgram(const QJsonValue &msgConten
     QJsonArray outArr;
     QJsonObject outObj;
     QString fileXml;
-    if (homeform::singleton() && homeform::singleton()->trainingProgram()) {
-        QList<trainrow> lst = homeform::singleton()->trainingProgram()->loadedRows;
-        for (auto &row : lst) {
-            QJsonObject item;
-            TRAINPROGRAM_FIELD_TO_STRING();
-            if (!row.textEvents.isEmpty()) {
-                QJsonArray textEvents;
-                for (const auto &evt : row.textEvents) {
-                    QJsonObject textEvent;
-                    textEvent[QStringLiteral("timeoffset")] = static_cast<int>(evt.timeoffset);
-                    textEvent[QStringLiteral("message")] = evt.message;
-                    textEvents.append(textEvent);
-                }
-                item[QStringLiteral("textEvents")] = textEvents;
-            }
-            outArr.append(item);
+    QList<trainrow> lst;
+    BLUETOOTH_TYPE programDevice = UNKNOWN;
+    const QString requestedUrl = msgContent.toObject().value(QStringLiteral("url")).toString();
+    if (!requestedUrl.isEmpty()) {
+        // Read a FIT for editing without replacing the active workout or requiring a matching device.
+        // Accept only files inside the training directory, including its subfolders.
+        const QString root = QDir(homeform::getWritableAppDir() + QStringLiteral("training")).canonicalPath();
+        const QFileInfo info(QQmlFile::urlToLocalFileOrQrc(QUrl(requestedUrl)));
+        const QString path = info.canonicalFilePath();
+        if (!root.isEmpty() && !path.isEmpty() && info.isFile() &&
+            path.startsWith(root + QStringLiteral("/")) &&
+            info.suffix().compare(QStringLiteral("FIT"), Qt::CaseInsensitive) == 0) {
+            lst = workoutimport::load(path, QStringLiteral("FIT"), nullptr, &programDevice);
+            fileXml = QDir(root).relativeFilePath(path);
         }
-        outObj[QStringLiteral("device")] =
-            trainprogram::deviceTypeToXmlKey(homeform::singleton()->trainingProgram()->loadedDeviceType);
+    } else if (homeform::singleton() && homeform::singleton()->trainingProgram()) {
+        lst = homeform::singleton()->trainingProgram()->loadedRows;
+        programDevice = homeform::singleton()->trainingProgram()->loadedDeviceType;
+    }
+    if (!lst.isEmpty()) {
+        int idx = 0;
+        while (idx < lst.size()) {
+            const trainrow &curRow = lst[idx];
+            if (curRow.rampPowerFromOriginal >= 0.0) {
+                double fromOrig = curRow.rampPowerFromOriginal;
+                double toOrig = curRow.rampPowerToOriginal;
+                bool isFtp = curRow.rampIsFtpFraction;
+                trainrow firstRow = curRow;
+                int totalSecs = 0;
+                while (idx < lst.size() &&
+                       lst[idx].rampPowerFromOriginal == fromOrig &&
+                       lst[idx].rampPowerToOriginal == toOrig) {
+                    totalSecs += QTime(0,0,0).secsTo(lst[idx].duration);
+                    idx++;
+                }
+                QJsonObject item;
+                {
+                    trainrow compactRow = firstRow;
+                    compactRow.duration = QTime(0,0,0).addSecs(totalSecs);
+                    compactRow.rampPowerFromOriginal = -1.0;
+                    compactRow.rampPowerToOriginal = -1.0;
+                    const trainrow &row = compactRow;
+                    TRAINPROGRAM_FIELD_TO_STRING();
+                }
+                item[QStringLiteral("duration")] = QTime(0,0,0).addSecs(totalSecs).toString(QStringLiteral("hh:mm:ss"));
+                if (isFtp) {
+                    item[QStringLiteral("powerzonefrom")] = fromOrig;
+                    item[QStringLiteral("powerzoneto")] = toOrig;
+                    item[QStringLiteral("powerrampunit")] = QStringLiteral("% FTP");
+                } else {
+                    item[QStringLiteral("powerfrom")] = (int)fromOrig;
+                    item[QStringLiteral("powerto")] = (int)toOrig;
+                    item[QStringLiteral("powerrampunit")] = QStringLiteral("W");
+                }
+                outArr.append(item);
+            } else {
+                QJsonObject item;
+                const trainrow &row = curRow;
+                TRAINPROGRAM_FIELD_TO_STRING();
+                if (!curRow.textEvents.isEmpty()) {
+                    QJsonArray textEvents;
+                    for (const auto &evt : curRow.textEvents) {
+                        QJsonObject textEvent;
+                        textEvent[QStringLiteral("timeoffset")] = static_cast<int>(evt.timeoffset);
+                        textEvent[QStringLiteral("message")] = evt.message;
+                        textEvents.append(textEvent);
+                    }
+                    item[QStringLiteral("textEvents")] = textEvents;
+                }
+                outArr.append(item);
+                idx++;
+            }
+        }
+        outObj[QStringLiteral("device")] = trainprogram::deviceTypeToXmlKey(programDevice);
     }
     outObj[QStringLiteral("list")] = outArr;
     outObj[QStringLiteral("name")] = fileXml;
@@ -617,7 +679,11 @@ void TemplateInfoSenderBuilder::onTrainingProgramPreview(const QJsonValue &msgCo
     QJsonObject main;
     QJsonObject outObj;
 
-    if (zwiftworkout::isZwiftWorkoutFile(filePath, extension)) {
+    if (extension == QStringLiteral("FIT")) {
+        BLUETOOTH_TYPE fitDevice = UNKNOWN;
+        rows = workoutimport::load(filePath, extension, &description, &fitDevice);
+        outObj[QStringLiteral("device")] = trainprogram::deviceTypeToXmlKey(fitDevice);
+    } else if (zwiftworkout::isZwiftWorkoutFile(filePath, extension)) {
         rows = zwiftworkout::load(filePath, &description, &tags);
     } else {
         const BLUETOOTH_TYPE fallback = device ? device->deviceType() : BIKE;
@@ -878,6 +944,7 @@ void TemplateInfoSenderBuilder::onWorkoutEditorEnv(TemplateInfoSender *tempSende
     QSettings settings;
     bool miles = settings.value(QZSettings::miles_unit, QZSettings::default_miles_unit).toBool();
     outObj[QStringLiteral("miles")] = miles;
+    outObj[QStringLiteral("ftp")] = settings.value(QZSettings::ftp, QZSettings::default_ftp).toDouble();
     if (device) {
         outObj[QStringLiteral("device")] = trainprogram::deviceTypeToXmlKey(device->deviceType());
     } else {
@@ -964,6 +1031,66 @@ void TemplateInfoSenderBuilder::onWebTranslations(TemplateInfoSender *tempSender
     tempSender->send(out.toJson());
 }
 
+// The theme of the app for a page opened by its address in a browser of another device, where the URL has no
+// theme fragment (floating.htm typed on a PC): the object of window.ui.webTheme in main.qml, as
+// webThemeFragment() gives it to a page opened by QZ; null in the classic look
+void TemplateInfoSenderBuilder::onGetTheme(TemplateInfoSender *tempSender) {
+    QJsonObject main;
+    main[QStringLiteral("content")] = webTheme();
+    main[QStringLiteral("msg")] = QStringLiteral("R_gettheme");
+    QJsonDocument out(main);
+    tempSender->send(out.toJson());
+}
+
+QJsonValue TemplateInfoSenderBuilder::webTheme() {
+    QQmlApplicationEngine *engine = homeform::singleton() ? homeform::singleton()->getEngine() : nullptr;
+    if (engine && !engine->rootObjects().isEmpty()) {
+        QObject *ui = engine->rootObjects().constFirst()->property("ui").value<QObject *>();
+        if (ui) {
+            QVariant value = ui->property("webTheme");
+            // the object of a var property: read as a map, through a QJSValue if it comes as one
+            if (value.userType() == qMetaTypeId<QJSValue>())
+                value = value.value<QJSValue>().toVariant();
+            QVariantMap map = value.toMap();
+            if (!map.isEmpty())
+                return QJsonObject::fromVariantMap(map);
+        }
+    }
+    return QJsonValue();
+}
+
+static QByteArray webThemeKey(const QJsonValue &theme) {
+    return QJsonDocument(QJsonObject{{QStringLiteral("theme"), theme}}).toJson(QJsonDocument::Compact);
+}
+
+// ui of main.qml (homeform): a change of its webTheme goes to the pages, see onWebThemeChanged()
+void TemplateInfoSenderBuilder::followWebTheme(QObject *ui) {
+    lastWebTheme = webThemeKey(webTheme());
+    connect(ui, SIGNAL(webThemeChanged()), this, SLOT(onWebThemeChanged()));
+}
+
+// A change of theme, accent or look (ui.webTheme of main.qml) while a page is open: "theme" to every page, as
+// floating.htm in a browser read its theme only when it loaded (the overlay is opened again by
+// homeform::floatingRestyle()). Sent only when the theme really changed: the binding of webTheme can give
+// the same object again. Only to the web server: a TCP client template gets what its own template writes, not
+// the messages of the pages
+void TemplateInfoSenderBuilder::onWebThemeChanged() {
+    QJsonValue theme = webTheme();
+    QByteArray now = webThemeKey(theme);
+    if (now == lastWebTheme)
+        return;
+    lastWebTheme = now;
+#ifdef Q_HTTPSERVER
+    QJsonObject main;
+    main[QStringLiteral("content")] = theme;
+    main[QStringLiteral("msg")] = QStringLiteral("theme");
+    QString out = QJsonDocument(main).toJson();
+    for (TemplateInfoSender *sender : qAsConst(templateInfoMap))
+        if (sender->inherits("WebServerInfoSender"))
+            sender->send(out);
+#endif
+}
+
 void TemplateInfoSenderBuilder::onAppendActivityDescription(const QJsonValue &msgContent,
                                                             TemplateInfoSender *tempSender) {
     QJsonObject content;
@@ -993,10 +1120,24 @@ void TemplateInfoSenderBuilder::onGetPreviewSessionArray(TemplateInfoSender *tem
     tempSender->send(out.toJson());
 }
 
-void TemplateInfoSenderBuilder::onGetSessionArray(TemplateInfoSender *tempSender) {
+void TemplateInfoSenderBuilder::onGetSessionArray(const QJsonValue &msgContent, TemplateInfoSender *tempSender) {
     QJsonObject main;
-    main[QStringLiteral("content")] = sessionArray;
-    main[QStringLiteral("msg")] = QStringLiteral("R_getsessionarray");
+    // {"from": n} asks only for the points from index n on (the live update of the charts page):
+    // the whole session of a long workout is megabytes. A part has its own answer name with
+    // "from": the answer goes to every open page, and the other pages take R_getsessionarray
+    // as the whole session
+    int from = msgContent.toObject().value(QStringLiteral("from")).toInt(-1);
+    if (from >= 0 && from <= sessionArray.size()) {
+        QJsonArray part;
+        for (int i = from; i < sessionArray.size(); i++)
+            part.append(sessionArray.at(i));
+        main[QStringLiteral("content")] = part;
+        main[QStringLiteral("from")] = from;
+        main[QStringLiteral("msg")] = QStringLiteral("R_getsessionarraypart");
+    } else {
+        main[QStringLiteral("content")] = sessionArray;
+        main[QStringLiteral("msg")] = QStringLiteral("R_getsessionarray");
+    }
     QJsonDocument out(main);
     tempSender->send(out.toJson());
 }
@@ -1103,6 +1244,9 @@ void TemplateInfoSenderBuilder::onSaveTrainingProgram(const QJsonValue &msgConte
             if (row.contains(QStringLiteral("maxSpeed"))) {
                 tR.maxSpeed = row[QStringLiteral("maxSpeed")].toDouble();
             }
+            if (row.contains(QStringLiteral("maxInclination"))) {
+                tR.maxInclination = row[QStringLiteral("maxInclination")].toDouble();
+            }
             if (row.contains(QStringLiteral("fanspeed"))) {
                 tR.fanspeed = row[QStringLiteral("fanspeed")].toInt();
             }
@@ -1121,14 +1265,41 @@ void TemplateInfoSenderBuilder::onSaveTrainingProgram(const QJsonValue &msgConte
             if (row.contains(QStringLiteral("power"))) {
                 tR.power = row[QStringLiteral("power")].toInt();
             }
+            if (row.contains(QStringLiteral("powerfrom")) && row.contains(QStringLiteral("powerto"))) {
+                double from = row[QStringLiteral("powerfrom")].toDouble();
+                double to = row[QStringLiteral("powerto")].toDouble();
+                tR.power = (int)from;
+                tR.rampPowerFromOriginal = from;
+                tR.rampPowerToOriginal = to;
+                tR.rampIsFtpFraction = false;
+            }
+            if (row.contains(QStringLiteral("powerzonefrom")) && row.contains(QStringLiteral("powerzoneto"))) {
+                QSettings localSettings;
+                double from = row[QStringLiteral("powerzonefrom")].toDouble();
+                double to = row[QStringLiteral("powerzoneto")].toDouble();
+                double ftp = localSettings.value(QZSettings::ftp, QZSettings::default_ftp).toDouble();
+                tR.power = (int)(from * ftp);
+                tR.rampPowerFromOriginal = from;
+                tR.rampPowerToOriginal = to;
+                tR.rampIsFtpFraction = true;
+            }
             if (row.contains(QStringLiteral("cadence"))) {
                 tR.cadence = row[QStringLiteral("cadence")].toInt();
+            }
+            if (row.contains(QStringLiteral("lower_cadence"))) {
+                tR.lower_cadence = row[QStringLiteral("lower_cadence")].toInt();
+            }
+            if (row.contains(QStringLiteral("upper_cadence"))) {
+                tR.upper_cadence = row[QStringLiteral("upper_cadence")].toInt();
             }
             if (row.contains(QStringLiteral("mets"))) {
                 tR.mets = row[QStringLiteral("mets")].toInt();
             }
             if (row.contains(QStringLiteral("forcespeed"))) {
                 tR.forcespeed = row.value(QStringLiteral("forcespeed")).toVariant().toBool();
+            }
+            if (row.contains(QStringLiteral("waitForLap"))) {
+                tR.waitForLap = row.value(QStringLiteral("waitForLap")).toBool();
             }
             if (row.contains(QStringLiteral("loopTimeHR"))) {
                 tR.loopTimeHR = row[QStringLiteral("loopTimeHR")].toInt();
@@ -1141,6 +1312,9 @@ void TemplateInfoSenderBuilder::onSaveTrainingProgram(const QJsonValue &msgConte
             }
             if (row.contains(QStringLiteral("HRmax"))) {
                 tR.HRmax = row[QStringLiteral("HRmax")].toInt();
+            }
+            if (row.contains(QStringLiteral("pidHRMode"))) {
+                tR.pidHrMode = trainprogram::pidHrModeFromString(row[QStringLiteral("pidHRMode")].toString());
             }
             if (row.contains(QStringLiteral("HRabove"))) {
                 tR.HRabove = row[QStringLiteral("HRabove")].toInt();
@@ -1183,6 +1357,9 @@ void TemplateInfoSenderBuilder::onSaveTrainingProgram(const QJsonValue &msgConte
     if (!dir.exists()) {
         dir.mkpath(QStringLiteral("."));
     }
+    // Explicit Save on a FIT creates an editable XML copy; never replace an unrelated XML.
+    if (content.value(QStringLiteral("sourceFit")).toBool())
+        fileName = uniqueTrainingProgramName(trainingDir, fileName);
     outObj[QStringLiteral("name")] = fileName;
     if (trainprogram::saveXML(trainingDir + fileName + QStringLiteral(".xml"), trainRows, programDevice)) {
         outObj[QStringLiteral("list")] = trainRows.size();
@@ -1293,6 +1470,7 @@ void TemplateInfoSenderBuilder::onDeleteTrainingProgram(const QJsonValue &msgCon
             if (markerFile.open(QIODevice::WriteOnly)) {
                 markerFile.write("This file was intentionally deleted by the user");
                 markerFile.close();
+                homeform::hideDeletionMarker(markerPath);
                 qDebug() << "onDeleteTrainingProgram: created deletion marker at" << markerPath;
             } else {
                 qDebug() << "onDeleteTrainingProgram: failed to create deletion marker at" << markerPath;
@@ -1449,6 +1627,19 @@ void TemplateInfoSenderBuilder::onAutoresistance(const QJsonValue &msgContent, T
     tempSender->send(out.toJson());
 }
 
+// A chart page tells here, not in its title, that a chart is spread over it: the iOS web view of
+// Qt 5.15 sends titleChanged only when a load ends (qtwebview b8573d6247, QTBUG-114495, fixed in
+// Qt 6.5.2). The answer carries the state back, so the page knows which of its messages it answers
+void TemplateInfoSenderBuilder::onChartFullscreen(const QJsonValue &msgContent, TemplateInfoSender *tempSender) {
+    bool fullscreen = msgContent.toBool();
+    emit chartFullscreenChanged(fullscreen);
+    QJsonObject main;
+    main[QStringLiteral("msg")] = QStringLiteral("R_chartfullscreen");
+    main[QStringLiteral("content")] = fullscreen;
+    QJsonDocument out(main);
+    tempSender->send(out.toJson());
+}
+
 void TemplateInfoSenderBuilder::onSaveChart(const QJsonValue &msgContent, TemplateInfoSender *tempSender) {
     QString filename;
     QString image;
@@ -1560,6 +1751,16 @@ void TemplateInfoSenderBuilder::onDataReceived(const QByteArray &data) {
                 } else if (msg == QStringLiteral("webtranslations")) {
                     onWebTranslations(sender);
                     return;
+                } else if (msg == QStringLiteral("gettheme")) {
+                    onGetTheme(sender);
+                    return;
+                } else if (msg == QStringLiteral("ping")) {
+                    // floating.htm in a browser asks every few seconds: no answer means the link is gone even
+                    // when the socket has not closed (the phone left the network)
+                    QJsonObject main;
+                    main[QStringLiteral("msg")] = QStringLiteral("R_ping");
+                    sender->send(QJsonDocument(main).toJson());
+                    return;
                 } else if (msg == QStringLiteral("appendactivitydescription")) {
                     onAppendActivityDescription(jsonObject[QStringLiteral("content")], sender);
                     return;
@@ -1623,8 +1824,11 @@ void TemplateInfoSenderBuilder::onDataReceived(const QByteArray &data) {
                 } else if (msg == QStringLiteral("autoresistance")) {
                     onAutoresistance(jsonObject[QStringLiteral("content")], sender);
                     return;
+                } else if (msg == QStringLiteral("chartfullscreen")) {
+                    onChartFullscreen(jsonObject[QStringLiteral("content")], sender);
+                    return;
                 } else if (msg == QStringLiteral("getsessionarray")) {
-                    onGetSessionArray(sender);
+                    onGetSessionArray(jsonObject[QStringLiteral("content")], sender);
                     return;
                 } else if (msg == QStringLiteral("getpreviewsessionarray")) {
                     onGetPreviewSessionArray(sender);
@@ -1899,6 +2103,8 @@ void TemplateInfoSenderBuilder::buildContext(bool forceReinit) {
             obj.setProperty(QStringLiteral("target_inclination"),
                             ((treadmill *)device)->lastRequestedInclination().value());
             obj.setProperty(QStringLiteral("cadence"), (dep = ((treadmill *)device)->currentCadence()).value());
+            obj.setProperty(QStringLiteral("stepCount"), ((treadmill *)device)->currentStepCount().value());
+            obj.setProperty(QStringLiteral("stepCountLabel"), QCoreApplication::translate("homeform", "Step Count"));
             obj.setProperty(QStringLiteral("cadence_color"), homeform::singleton()->cadence->valueFontColor());
             obj.setProperty(QStringLiteral("cadence_avg"), dep.average());
             obj.setProperty(QStringLiteral("cadence_lapavg"), dep.lapAverage());
@@ -2010,8 +2216,18 @@ void TemplateInfoSenderBuilder::previewSessionOnChart(QList<SessionLine> *sessio
     itemTemplate[QStringLiteral("nickName")] = displayNickName;
     itemTemplate[QStringLiteral("cadence_avg")] = avgCadence;
     itemTemplate[QStringLiteral("cadence_max")] = maxCadence;
+    if (!session->isEmpty() && (sport == FIT_SPORT_RUNNING || sport == FIT_SPORT_WALKING)) {
+        itemTemplate[QStringLiteral("stepCount")] = session->last().stepCount;
+        itemTemplate[QStringLiteral("stepCountLabel")] = QCoreApplication::translate("homeform", "Step Count");
+    }
     itemTemplate[QStringLiteral("workoutStartDate")] = workoutStartDateFormatted;
     
+    // Only the history preview uses these FIT fields. Never modify SessionLine's live metrics.
+    const bool running = sport == FIT_SPORT_RUNNING || sport == FIT_SPORT_WALKING;
+    if (running && std::isfinite(session->last().fitPreviewTotalAscent))
+        itemTemplate[QStringLiteral("total_ascent")] = session->last().fitPreviewTotalAscent;
+    FitHistoryGrade historyGrade;
+
     // Simple optimized loop - no coordinates
     for (const SessionLine &s : *session) {
         QJsonObject item = itemTemplate; // Copy template (includes workoutStartDate)
@@ -2039,8 +2255,10 @@ void TemplateInfoSenderBuilder::previewSessionOnChart(QList<SessionLine> *sessio
             item[QStringLiteral("resistance")] = s.resistance;
             item[QStringLiteral("strokescount")] = static_cast<int>(s.totalStrokes);
             item[QStringLiteral("strokeslength")] = static_cast<double>(s.avgStrokesLength);
-        } else if (sport == FIT_SPORT_RUNNING || sport == FIT_SPORT_WALKING) {
-            item[QStringLiteral("inclination")] = s.inclination;
+        } else if (running) {
+            const double grade = historyGrade.add(s.fitPreviewDistance, s.fitPreviewAltitude, s.fitPreviewGrade);
+            if (std::isfinite(grade))
+                item[QStringLiteral("inclination")] = grade;
             item[QStringLiteral("stridelength")] = s.instantaneousStrideLengthCM;
             item[QStringLiteral("groundcontact")] = s.groundContactMS;
             item[QStringLiteral("verticaloscillation")] = s.verticalOscillationMM;

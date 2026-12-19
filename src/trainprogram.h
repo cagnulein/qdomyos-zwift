@@ -1,6 +1,7 @@
 #ifndef TRAINPROGRAM_H
 #define TRAINPROGRAM_H
 #include "bluetooth.h"
+#include "workoutpreviewduration.h"
 #include <QGeoCoordinate>
 #include <QMutex>
 #include <QObject>
@@ -18,6 +19,12 @@
 #ifdef Q_CC_MSVC
 #include "zwift-api/zwift_messages.pb.h"
 #endif
+
+enum class treadmill_pid_hr_mode : int8_t {
+    Default = -1,
+    Speed = 0,
+    Inclination = 1
+};
 
 class trainrow {
   public:
@@ -52,12 +59,17 @@ class trainrow {
     int8_t zoneHR = -1;
     int16_t HRmin = -1;
     int16_t HRmax = -1;
+    treadmill_pid_hr_mode pidHrMode = treadmill_pid_hr_mode::Default;
     int16_t HRabove = -1;
     int16_t HRbelow = -1;
     double maxSpeed = -1;
     double minSpeed = -1;
+    double maxInclination = -1;
     int8_t maxResistance = -1;
     int32_t power = -1;
+    bool rampIsFtpFraction = false;
+    double rampPowerFromOriginal = -1.0;
+    double rampPowerToOriginal = -1.0;
     int32_t mets = -1;
     bool waitForLap = false;
     QTime rampDuration = QTime(0, 0, 0, 0); // QZ split the ramp in 1 second segments. This field will tell you how long
@@ -119,11 +131,21 @@ class trainprogram : public QObject {
     double medianInclination(int step);
     bool adjustPowerOffsetForTrainingProgram(int32_t delta);
     int32_t powerOffsetForTrainingProgram() const { return trainingProgramPowerOffset; }
+    bool adjustResistanceOffsetForTrainingProgram(int32_t delta);
+    int32_t resistanceOffsetForTrainingProgram() const { return trainingProgramResistanceOffset; }
     bool overrideZoneHRForCurrentRow(uint8_t zone);
     bool advanceLapButtonStep();
     static int firstBlockingLapButtonRow(const QList<trainrow> &rows, int currentStep, int candidateStep);
     static int firstBlockingTransitionRow(const QList<trainrow> &rows, int currentStep, int candidateStep);
+    static bool shouldSendGpxInclination(double lastSentInclination, double nextInclination, double filter);
     static bool isBlockingTransitionRow(const trainrow &row);
+    static int previewRowDurationSeconds(const trainrow &row) {
+        return workoutpreview::rowSeconds(QTime(0, 0, 0).secsTo(row.duration), row.distance,
+                                          row.speed, isBlockingTransitionRow(row));
+    }
+    static QString pidHrModeToString(treadmill_pid_hr_mode mode);
+    static treadmill_pid_hr_mode pidHrModeFromString(const QString &value);
+    static treadmill_pid_hr_mode effectivePidHrMode(const trainrow &row, treadmill_pid_hr_mode globalMode);
     bool powerzoneWorkout() {
         foreach(trainrow r, rows) {
             if(r.power != -1) return true;
@@ -147,6 +169,8 @@ class trainprogram : public QObject {
     QList<trainrow> rows;
     QList<trainrow> loadedRows; // rows as loaded
     BLUETOOTH_TYPE loadedDeviceType = UNKNOWN;
+    bool isFitWorkout = false;
+    bool fitWorkoutMatchesDevice() const;
     QString description = "";
     QString tags = "";
     bool enabled = true;
@@ -184,6 +208,8 @@ private slots:
     void toastRequest(QString message);
     void zwiftLoginState(bool ok);
     void intervalTransitionApplied();
+    // the program reached its end (not a circuit restart), whether or not "Stop at the end" stops the workout
+    void programFinished();
 
   private:
     void end();
@@ -213,6 +239,7 @@ private slots:
     double lastCurrentStepDistance = 0.0;
     QTime lastCurrentStepTime = QTime(0, 0, 0);
     int32_t trainingProgramPowerOffset = 0;
+    int32_t trainingProgramResistanceOffset = 0;
     int lastLapButtonToastStep = -1;
     int lastLapButtonToastTick = -30;
     

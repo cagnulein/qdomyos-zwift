@@ -5,6 +5,7 @@
 #include <QBluetoothLocalDevice>
 #include <QDateTime>
 #include <QFile>
+#include <QGuiApplication>
 #include <QMetaEnum>
 #include <QSettings>
 #include <QThread>
@@ -19,6 +20,12 @@
 
 using namespace std::chrono_literals;
 
+namespace {
+const QBluetoothUuid corosServiceUuid(QStringLiteral("75f50001-e97c-43f9-9a1d-bd83438f6b99"));
+const QBluetoothUuid corosNotifyUuid(QStringLiteral("75f50002-e97c-43f9-9a1d-bd83438f6b99"));
+const QBluetoothUuid corosCommandUuid(QStringLiteral("75f50003-e97c-43f9-9a1d-bd83438f6b99"));
+}
+
 #ifdef Q_OS_IOS
 extern quint8 QZ_EnableDiscoveryCharsAndDescripttors;
 #endif
@@ -29,6 +36,7 @@ strydrunpowersensor::strydrunpowersensor(bool noWriteResistance, bool noHeartSer
 #endif
     m_watt.setType(metric::METRIC_WATT, deviceType());
     Speed.setType(metric::METRIC_SPEED);
+    batteryToastClock.start();
     refresh = new QTimer(this);
     this->noWriteResistance = noWriteResistance;
     this->noHeartService = noHeartService;
@@ -65,9 +73,59 @@ if(!disable_log)
 loop.exec();
 }*/
 
+void strydrunpowersensor::sendCorosCommand() {
+    if (!corosService || !corosCommandChar.isValid() ||
+        corosService->state() != QLowEnergyService::ServiceDiscovered)
+        return;
+    // Read the primary treadmill's actual motion, not the accessory's speed
+    // (COROS deliberately does not publish speed). This also works for Zwift.
+    auto *home = homeform::singleton();
+    const bool running = home && home->currentSpeed() > 0.0;
+    const auto command = corosProtocol.nextCommand(running);
+    const auto mode = (corosCommandChar.properties() & QLowEnergyCharacteristic::Write)
+                          ? QLowEnergyService::WriteWithResponse : QLowEnergyService::WriteWithoutResponse;
+    corosService->writeCharacteristic(corosCommandChar,
+        QByteArray(reinterpret_cast<const char *>(command.bytes.data()), int(command.length)), mode);
+    corosCommandClock.restart();
+}
+
+void strydrunpowersensor::resetCorosConnection() {
+    corosCommandClock.invalidate();
+    corosCadenceClock.invalidate();
+    corosProtocol.reset();
+    if (Cadence.value() != 0) {
+        Cadence = 0;
+        emit cadenceChanged(0);
+    }
+    corosSubscriptionRequested = false;
+    corosNotifyChar = QLowEnergyCharacteristic();
+    corosCommandChar = QLowEnergyCharacteristic();
+    corosService = nullptr;
+    for (auto *service : qAsConst(gattCommunicationChannelService)) {
+        service->disconnect(this);
+        service->deleteLater();
+    }
+    gattCommunicationChannelService.clear();
+}
+
 void strydrunpowersensor::update() {
+    if (!m_control)
+        return;
     if (m_control->state() == QLowEnergyController::UnconnectedState) {
         emit disconnected();
+        return;
+    }
+
+    if (corosPod) {
+        // Never publish speculative speed or power to the treadmill.
+        if (corosCadenceClock.isValid() && corosCadenceClock.elapsed() > 3000) {
+            corosCadenceClock.invalidate();
+            corosProtocol.clearFeedback();
+            Cadence = 0;
+            emit cadenceChanged(0);
+        }
+        if (corosCommandClock.isValid() && corosCommandClock.elapsed() >= 900)
+            sendCorosCommand();
         return;
     }
 
@@ -79,6 +137,7 @@ void strydrunpowersensor::update() {
                                                                            // gattWriteCharacteristic.isValid() &&
                                                                            // gattNotify1Characteristic.isValid() &&
                /*initDone*/) {
+        publishBatteryToast();
         QSettings settings;
         bool cadence_as_treadmill = settings
                                         .value(QZSettings::cadence_sensor_as_treadmill,
@@ -110,7 +169,38 @@ void strydrunpowersensor::update() {
             sec1Update = 0;
             // updateDisplay(elapsed);
         }
+
+        if (strydIndoorModeRequested && !strydIndoorModeConfirmed && strydIndoorModeRetries < 3 &&
+            strydIndoorModeRequestedAt.msecsTo(QDateTime::currentDateTime()) > 1000) {
+            qDebug() << QStringLiteral("Stryd5: no ack for Indoor mode switch, retrying");
+            requestStrydIndoorMode();
+        }
     }
+}
+
+void strydrunpowersensor::publishBatteryToast() {
+    // Do not enqueue QML toasts while the app is inactive or overwrite an
+    // unrelated pending notification. update() retries with the latest value.
+    auto *form = homeform::singleton();
+    if (!form || QGuiApplication::applicationState() != Qt::ApplicationActive ||
+        !form->toastRequested().isEmpty())
+        return;
+
+    const int battery = batteryToastPolicy.take(batteryToastClock.elapsed(), true);
+    if (battery >= 0)
+        form->setToastRequested(
+            QObject::tr("%1 Battery Level %2 %").arg(bluetoothDevice.name(), QString::number(battery)));
+}
+
+void strydrunpowersensor::requestStrydIndoorMode() {
+    if (!strydIndoorModeService || !strydIndoorModeChar.isValid())
+        return;
+
+    qDebug() << QStringLiteral("Stryd5: switching power mode to Indoor");
+    strydIndoorModeService->writeCharacteristic(strydIndoorModeChar, QByteArray::fromHex("1500"));
+    strydIndoorModeRequested = true;
+    strydIndoorModeRequestedAt = QDateTime::currentDateTime();
+    strydIndoorModeRetries++;
 }
 
 void strydrunpowersensor::serviceDiscovered(const QBluetoothUuid &gatt) {
@@ -119,6 +209,20 @@ void strydrunpowersensor::serviceDiscovered(const QBluetoothUuid &gatt) {
 
 void strydrunpowersensor::characteristicChanged(const QLowEnergyCharacteristic &characteristic,
                                                 const QByteArray &newValue) {
+    if (corosPod) {
+        if (characteristic.uuid() != corosNotifyUuid)
+            return;
+        double cadence = 0;
+        if (corosProtocol.decodeCadence(reinterpret_cast<const uint8_t *>(newValue.constData()),
+                                       std::size_t(newValue.size()), cadence)) {
+            corosCadenceClock.start();
+            Cadence = cadence;
+            emit cadenceChanged(static_cast<uint8_t>(qRound(cadence)));
+            emit debug(QStringLiteral("COROS POD 2 cadence: ") + QString::number(cadence));
+        }
+        return;
+    }
+
     qDebug() << "<<" << characteristic.uuid() << newValue.toHex(' ') << newValue.length();
     Q_UNUSED(characteristic);
     QDateTime now = QDateTime::currentDateTime();
@@ -137,15 +241,11 @@ void strydrunpowersensor::characteristicChanged(const QLowEnergyCharacteristic &
     charNotified = true;
 
     if (characteristic.uuid() == QBluetoothUuid((quint16)0x2A19)) {
-        uint8_t battery = newValue.at(0);
-        if (battery != battery_level) {
-            if (homeform::singleton()) {
-                homeform::singleton()->setToastRequested(bluetoothDevice.name() + QStringLiteral(" Battery Level ") +
-                                                         QString::number(battery) + " %");
-            }
+        const int battery = newValue.isEmpty() ? -1 : static_cast<quint8>(newValue.at(0));
+        if (batteryToastPolicy.observe(battery)) {
+            qDebug() << QStringLiteral("battery: ") << battery;
+            publishBatteryToast();
         }
-        battery_level = battery;
-        qDebug() << QStringLiteral("battery: ") << battery;
         return;
     }
 
@@ -506,6 +606,18 @@ void strydrunpowersensor::characteristicChanged(const QLowEnergyCharacteristic &
             //emit verticalOscillationChanged(VerticalOscillationMM.value());
             qDebug() << QStringLiteral("Current GroundContactMS:") << GroundContactMS.value();
             qDebug() << QStringLiteral("Current VerticalOscillationMM:") << VerticalOscillationMM.value();
+        } else if (strydIndoorModeRequested && newValue.length() >= 3 && (uint8_t)newValue.at(0) == 0x15 &&
+                   (uint8_t)newValue.at(1) == 0x00) {
+            // ack of the 15 00/15 01 mode switch written to 7e78aa20: byte 2 echoes back the confirmed
+            // mode (0x00 = Indoor, 0x01 = Outdoor)
+            uint8_t confirmedMode = (uint8_t)newValue.at(2);
+            if (confirmedMode == 0x00) {
+                strydIndoorModeConfirmed = true;
+                qDebug() << QStringLiteral("Stryd5: Indoor mode confirmed by the pod");
+            } else {
+                qDebug() << QStringLiteral("Stryd5: pod acked mode ") << confirmedMode
+                          << QStringLiteral(" instead of Indoor, will retry");
+            }
         }
     }
 
@@ -544,6 +656,27 @@ void strydrunpowersensor::characteristicChanged(const QLowEnergyCharacteristic &
 }
 
 void strydrunpowersensor::stateChanged(QLowEnergyService::ServiceState state) {
+    if (corosPod) {
+        if (sender() != corosService || state != QLowEnergyService::ServiceDiscovered ||
+            corosSubscriptionRequested)
+            return;
+        corosNotifyChar = corosService->characteristic(corosNotifyUuid);
+        corosCommandChar = corosService->characteristic(corosCommandUuid);
+        const auto ccc = corosNotifyChar.descriptor(QBluetoothUuid::ClientCharacteristicConfiguration);
+        if (!corosNotifyChar.isValid() || !corosCommandChar.isValid() || !ccc.isValid() ||
+            !(corosNotifyChar.properties() & QLowEnergyCharacteristic::Notify) ||
+            !(corosCommandChar.properties() & (QLowEnergyCharacteristic::Write | QLowEnergyCharacteristic::WriteNoResponse))) {
+            emit debug(QStringLiteral("COROS POD 2: required GATT characteristics unavailable"));
+            return;
+        }
+        connect(corosService, &QLowEnergyService::characteristicChanged, this, &strydrunpowersensor::characteristicChanged);
+        connect(corosService, &QLowEnergyService::descriptorWritten, this, &strydrunpowersensor::descriptorWritten);
+        connect(corosService, static_cast<void (QLowEnergyService::*)(QLowEnergyService::ServiceError)>(&QLowEnergyService::error),
+                this, &strydrunpowersensor::errorService);
+        corosSubscriptionRequested = true;
+        corosService->writeDescriptor(ccc, QByteArray::fromHex("0100"));
+        return;
+    }
     QMetaEnum metaEnum = QMetaEnum::fromType<QLowEnergyService::ServiceState>();
     emit debug(QStringLiteral("BTLE stateChanged ") + QString::fromLocal8Bit(metaEnum.valueToKey(state)));
 
@@ -585,6 +718,19 @@ void strydrunpowersensor::stateChanged(QLowEnergyService::ServiceState state) {
                 if (c.uuid() == QBluetoothUuid::CSCMeasurement) {
                     cadenceChar = c;
                 }
+
+                // Stryd 5 broadcasts a power value that already reacts to the incline it detects on its own
+                // (confirmed via BLE sniffing, see #4480), which conflicts with QZ's own inclination gain
+                // formula. Switching the pod to Indoor mode makes it stop compensating for incline on its
+                // own, leaving QZ's formula as the only source of the incline adjustment.
+                if (bluetoothDevice.name().startsWith(QStringLiteral("Stryd5"), Qt::CaseInsensitive) &&
+                    c.uuid() == QBluetoothUuid(QStringLiteral("7e78aa20-72cd-d3b8-a81f-5b7e589bea0f")) &&
+                    (c.properties() & QLowEnergyCharacteristic::Write)) {
+                    strydIndoorModeService = s;
+                    strydIndoorModeChar = c;
+                    requestStrydIndoorMode();
+                }
+
                 qDebug() << QStringLiteral("char uuid") << c.uuid() << QStringLiteral("handle") << c.handle();
                 auto descriptors_list = c.descriptors();
                 for (const QLowEnergyDescriptor &d : qAsConst(descriptors_list)) {
@@ -675,6 +821,16 @@ void strydrunpowersensor::changeInclinationRequested(double grade, double percen
 }
 
 void strydrunpowersensor::descriptorWritten(const QLowEnergyDescriptor &descriptor, const QByteArray &newValue) {
+    if (corosPod) {
+        if (sender() == corosService && descriptor.uuid() == QBluetoothUuid::ClientCharacteristicConfiguration &&
+            newValue == QByteArray::fromHex("0100") && !corosCommandClock.isValid()) {
+            corosCommandClock.start();
+            sendCorosCommand();
+            emit debug(QStringLiteral("COROS POD 2: notifications enabled, starting handshake"));
+            emit connectedAndDiscovered();
+        }
+        return;
+    }
     emit debug(QStringLiteral("descriptorWritten ") + descriptor.name() + QStringLiteral(" ") + newValue.toHex(' '));
 
     initRequest = true;
@@ -701,6 +857,18 @@ void strydrunpowersensor::serviceScanDone(void) {
     emit debug(QStringLiteral("serviceScanDone"));
 
     auto services_list = m_control->services();
+    corosPod = noVirtualDevice && bluetoothDevice.name().startsWith(QStringLiteral("COROS POD 2"), Qt::CaseInsensitive) && services_list.contains(corosServiceUuid);
+    if (corosPod) {
+        corosService = m_control->createServiceObject(corosServiceUuid, this);
+        if (!corosService) {
+            emit debug(QStringLiteral("COROS POD 2: could not create GATT service"));
+            return;
+        }
+        gattCommunicationChannelService.append(corosService);
+        connect(corosService, &QLowEnergyService::stateChanged, this, &strydrunpowersensor::stateChanged);
+        corosService->discoverDetails();
+        return;
+    }
     bool isZwiftPod = bluetoothDevice.name().contains(QStringLiteral("Zwift RunPod"), Qt::CaseInsensitive);
 
     for (const QBluetoothUuid &s : qAsConst(services_list)) {
@@ -785,8 +953,11 @@ uint16_t strydrunpowersensor::watts() { return m_watt.value(); }
 void strydrunpowersensor::controllerStateChanged(QLowEnergyController::ControllerState state) {
     qDebug() << QStringLiteral("controllerStateChanged") << state;
     if (state == QLowEnergyController::UnconnectedState && m_control) {
+        batteryToastPolicy.invalidateLatest();
         qDebug() << QStringLiteral("trying to connect back again...");
         initDone = false;
-        m_control->connectToDevice();
+        if (corosPod)
+            resetCorosConnection();
+        connectBackLater();
     }
 }
