@@ -13378,11 +13378,7 @@ void homeform::sendMail() {
         return;
     }
 
-    const auto request = requestWorkoutMail(stopped, mailSent);
-    if (request == WorkoutMailRequest::WorkoutNotStopped) {
-        qDebug() << QStringLiteral("sendMail ignored: workout not stopped");
-        return;
-    }
+    const auto request = requestWorkoutMail(mailSent);
     if (request == WorkoutMailRequest::Duplicate) {
         qDebug() << QStringLiteral("sendMail already requested, ignoring duplicate");
         return;
