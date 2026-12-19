@@ -3,6 +3,12 @@ package org.qz.mdnsprobe;
 import android.app.Instrumentation;
 import android.app.Activity;
 import android.content.Context;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.net.NetworkRequest;
+import android.net.LinkProperties;
+import android.net.LinkAddress;
 import android.net.nsd.NsdManager;
 import android.net.nsd.NsdServiceInfo;
 import android.net.wifi.WifiManager;
@@ -207,6 +213,70 @@ public final class LanProbe extends Instrumentation {
             require(("echo:" + token).equals(input.readUTF()), "Native TCP echo mismatch");
         }
     }
+    // Hold a real cellular Network request while the QZ process uses normal routing.
+    // No process or QZ socket is bound to an artificial Network.
+    private String dualTransport(ConnectivityManager cm, InetAddress expected) {
+        String wifi = null, cell = null;
+        for (Network network : cm.getAllNetworks()) {
+            NetworkCapabilities caps = cm.getNetworkCapabilities(network);
+            LinkProperties props = cm.getLinkProperties(network);
+            if (caps == null || props == null) continue;
+            for (LinkAddress link : props.getLinkAddresses()) {
+                InetAddress address = link.getAddress();
+                if (!(address instanceof Inet4Address) || address.isLoopbackAddress() ||
+                    address.isLinkLocalAddress() || address.isAnyLocalAddress()) continue;
+                if (caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) && expected.equals(address))
+                    wifi = props.getInterfaceName() + "/" + address.getHostAddress();
+                if (caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) && !expected.equals(address))
+                    cell = props.getInterfaceName() + "/" + address.getHostAddress();
+            }
+        }
+        if (wifi == null || cell == null || wifi.split("/")[0].equals(cell.split("/")[0])) return null;
+        return "wifi=" + wifi + " cellular=" + cell;
+    }
+    private void multinetHold(InetAddress expected, String token) throws Exception {
+        ConnectivityManager cm = (ConnectivityManager) getTargetContext().getSystemService(Context.CONNECTIVITY_SERVICE);
+        NetworkRequest request = new NetworkRequest.Builder()
+            .addTransportType(NetworkCapabilities.TRANSPORT_CELLULAR)
+            .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET).build();
+        ConnectivityManager.NetworkCallback callback = new ConnectivityManager.NetworkCallback() {};
+        cm.requestNetwork(request, callback);
+        ScheduledExecutorService check = Executors.newSingleThreadScheduledExecutor();
+        java.util.concurrent.atomic.AtomicBoolean lost = new java.util.concurrent.atomic.AtomicBoolean(false);
+        try {
+            String state = null;
+            for (int i = 0; i < 30 && state == null; i++) {
+                state = dualTransport(cm, expected);
+                if (state == null) Thread.sleep(2000);
+            }
+            require(state != null, "INFRASTRUCTURE_PREFLIGHT_FAIL: no independent Wi-Fi and cellular IPv4 transports");
+            progress("QZ_MULTINET_READY " + state);
+            check.scheduleAtFixedRate(new Runnable() {
+                @Override public void run() {
+                try {
+                    String current = dualTransport(cm, expected);
+                    if (current == null) {
+                        lost.set(true);
+                        android.util.Log.e("QzLanProbe", "QZ_MULTINET_LOST");
+                    } else android.util.Log.i("QzLanProbe", "QZ_MULTINET_ACTIVE " + current);
+                } catch (Exception e) {
+                    lost.set(true);
+                    android.util.Log.e("QzLanProbe", "QZ_MULTINET_LOST", e);
+                }
+                }
+            }, 0, 1, TimeUnit.SECONDS);
+            preflightServer(expected, token);
+            // The shell stops this instrumentation only after the independent QZ probe finishes.
+            progress("QZ_MULTINET_PREFLIGHT_DONE");
+            for (int i = 0; i < 300; i++) {
+                require(!lost.get(), "INFRASTRUCTURE_PREFLIGHT_FAIL: dual transport lost");
+                Thread.sleep(1000);
+            }
+        } finally {
+            check.shutdownNow();
+            cm.unregisterNetworkCallback(callback);
+        }
+    }
     @Override public void onStart() {
         Bundle result = new Bundle();
         WifiManager.MulticastLock lock = null;
@@ -224,6 +294,14 @@ public final class LanProbe extends Instrumentation {
             InetAddress expected = InetAddress.getByName(args.getString("serverIp"));
             require(expected instanceof Inet4Address, "Expected Wi-Fi IPv4");
             String mode = args.getString("mode");
+            if ("multinet-hold".equals(mode)) {
+                String token = args.getString("token");
+                require(token != null && !token.isEmpty(), "Missing multinet token");
+                multinetHold(expected, token);
+                result.putString("stream", "QZ_MULTINET_HOLD_FINISHED\n");
+                finish(Activity.RESULT_OK, result);
+                return;
+            }
             if ("preflight-server".equals(mode) || "preflight-client".equals(mode)) {
                 String token = args.getString("token");
                 require(token != null && !token.isEmpty(), "Missing preflight token");

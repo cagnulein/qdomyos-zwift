@@ -3,6 +3,8 @@
 set -euo pipefail
 API="${1:?Android API required}"
 APK="${2:?QZ APK required}"
+MODE="${3:-wifi-only}"
+[[ "$MODE" == wifi-only || "$MODE" == multinet ]]
 SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:?Android SDK required}}"
 # Hosted runners may not expose SDK platform-tools on PATH.
 export PATH="$SDK/platform-tools:$PATH"
@@ -235,4 +237,44 @@ adb -s "$CLIENT" shell ping -c 2 -W 3 "$SERVER_IP" | tee "$WORK/reconnect-ping.t
 adb -s "$SERVER" shell pidof "$PKG"
 native_preflight reconnect
 probe wifi-reconnect "$SERVER_IP"
-echo "QZ LAN regression passed on Android API $API"
+# Experimental real Android dual-transport phase, opt-in and separate from the green baseline.
+if [[ "$MODE" == multinet ]]; then
+  adb -s "$SERVER" shell service check phone | tr -d '\r' | grep -Fxq 'Service phone: found' || {
+    echo 'INFRASTRUCTURE_PREFLIGHT_FAIL: emulator has no phone service'; exit 1;
+  }
+  adb -s "$SERVER" shell svc data enable
+  TOKEN=$(openssl rand -hex 8)
+  adb -s "$SERVER" logcat -c
+  timeout 410 adb -s "$SERVER" shell am instrument -w -e mode multinet-hold -e serverIp "$SERVER_IP" -e token "$TOKEN" "$PROBE/.LanProbe" > "$WORK/multinet-hold.txt" 2>&1 &
+  HOLD_PID=$!
+  for _ in $(seq 1 50); do
+    if grep -Fq "QZ_PREFLIGHT_READY $TOKEN" "$WORK/multinet-hold.txt"; then break; fi
+    if ! kill -0 "$HOLD_PID" 2>/dev/null; then break; fi
+    sleep 2
+  done
+  cat "$WORK/multinet-hold.txt"
+  grep -Fq 'QZ_MULTINET_READY wifi=' "$WORK/multinet-hold.txt" || {
+    echo 'INFRASTRUCTURE_PREFLIGHT_FAIL: independent cellular and Wi-Fi IPv4 were not established'; exit 1;
+  }
+  grep -Fq "QZ_PREFLIGHT_READY $TOKEN" "$WORK/multinet-hold.txt"
+  adb -s "$SERVER" shell dumpsys connectivity > "$WORK/multinet-connectivity-before.txt"
+  timeout 125 adb -s "$CLIENT" shell am instrument -w -e mode preflight-client -e serverIp "$SERVER_IP" -e token "$TOKEN" "$PROBE/.LanProbe" | tee "$WORK/multinet-preflight-client.txt"
+  grep -Fq 'QZ_PREFLIGHT_PASS: preflight-client' "$WORK/multinet-preflight-client.txt"
+  if grep -Fq 'QZ_LAN_FAIL:' "$WORK/multinet-preflight-client.txt"; then exit 1; fi
+  # Exercise startup with both transports already active, without binding QZ to Wi-Fi.
+  adb -s "$SERVER" shell am force-stop "$PKG"
+  adb -s "$SERVER" shell am start -n "$PKG/$PKG.CustomQtActivity"
+  adb -s "$CLIENT" shell am force-stop "$PROBE"
+  probe multinet "$SERVER_IP"
+  kill -0 "$HOLD_PID"
+  adb -s "$SERVER" shell dumpsys connectivity > "$WORK/multinet-connectivity-after.txt"
+  adb -s "$SERVER" logcat -d -s QzLanProbe > "$WORK/multinet-network-monitor.txt"
+  grep -Fq 'QZ_MULTINET_ACTIVE' "$WORK/multinet-network-monitor.txt"
+  if grep -Fq 'QZ_MULTINET_LOST' "$WORK/multinet-network-monitor.txt"; then
+    echo 'INFRASTRUCTURE_PREFLIGHT_FAIL: dual transport lost during QZ probe'; exit 1
+  fi
+  adb -s "$SERVER" shell am force-stop "$PROBE"
+  wait "$HOLD_PID" || true
+  echo 'QZ_MULTINET_PASS: independently verified dual transport, native DNS-SD/TCP and QZ LAN protocols'
+fi
+echo "QZ LAN regression passed on Android API $API ($MODE)"
