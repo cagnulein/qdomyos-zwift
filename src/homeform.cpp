@@ -6813,7 +6813,7 @@ bool homeform::handleKeyboardShortcut(const QString &sequence) {
 // on the bike: the app sends its target only when it changes, and virtualbike::bikeProvider re-sends the last
 // requested power with the same check (virtualbike::resendLastTargetPower), also after Pause/Start or a power
 // zone preset. appErgMode is zwift_erg as it was before this press, as an applied T.Zone press sets it to true.
-// Whether the tile holds a target: bike::targetZoneTileHoldsTarget.
+// Whether the tile holds a target: bike::targetZoneTileHoldsTarget and bike::targetZoneProgramStopsHold.
 static int32_t targetZoneBasePower(bike *dev, bool overridePower, trainprogram *program, double ftp,
                                    bool appErgMode) {
     const bool programStarted = program && program->isStarted();
@@ -6822,9 +6822,11 @@ static int32_t targetZoneBasePower(bike *dev, bool overridePower, trainprogram *
     const qint64 lastAppFrame = virtualBike ? virtualBike->whenLastFTMSFrameReceived() : 0;
     const bool appActive = lastAppFrame > 0 && QDateTime::currentMSecsSinceEpoch() <= lastAppFrame + 2000;
     const bool appErg = lastAppFrame > 0 && appErgMode;
-    const bool tileHolds =
-        bike::targetZoneTileHoldsTarget(overridePower, dev->ergModeSupportedAvailableBySoftware(), appActive);
-    return bike::targetZoneStartPower(tileHolds, programStarted, programPower, appErg,
+    const bool ownErg = dev->ergModeSupportedAvailableBySoftware();
+    const bool tileHolds = bike::targetZoneTileHoldsTarget(overridePower, ownErg, appActive);
+    const bool programStopsHold =
+        bike::targetZoneProgramStopsHold(programStarted, programStarted && !program->rows.isEmpty(), ownErg);
+    return bike::targetZoneStartPower(tileHolds, programStopsHold, programPower, appErg,
                                       dev->lastRequestedPower().value(), dev->wattsMetric().average5s(), ftp);
 }
 

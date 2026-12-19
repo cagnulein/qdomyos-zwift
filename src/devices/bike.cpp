@@ -64,17 +64,26 @@ bool bike::targetZoneTileHoldsTarget(bool overridePower, bool bikeHasOwnErg, boo
     return overridePower && (!bikeHasOwnErg || !appActive);
 }
 
-int bike::targetZoneStartPower(bool tileHoldsTarget, bool programStarted, bool programRowHasPower,
+bool bike::targetZoneProgramStopsHold(bool programStarted, bool programHasRows, bool bikeHasOwnErg) {
+    // T.Zone +/-: whether a started training program keeps the last requested power from being the tile's held
+    // target. Without its own ERG the T.Power(W) loop in homeform::update() runs only without a started program
+    // (homeform::updateTargetPowerOverride), and Start after Pause or Stop marks even the empty program as
+    // started, so nothing re-sends the target then. A bike with its own ERG keeps the last power it was asked
+    // for by itself: only a program with rows, which sends its own power every second, replaces it.
+    return bikeHasOwnErg ? programStarted && programHasRows : programStarted;
+}
+
+int bike::targetZoneStartPower(bool tileHoldsTarget, bool programStopsHold, bool programRowHasPower,
                                bool appSendsPower, double lastRequestedPower, double ridden5s, double ftp) {
     // T.Zone +/-: the watts the step starts from, 0 when there is nothing to start from (the press is ignored).
-    // The last requested power, when it is a real target: the tile holds it (free ride: the T.Power(W) loop in
-    // homeform::update() runs only without a started program), the program row sets the power, or the app is in
-    // ERG and QZ keeps that power on the bike. Otherwise the power ridden now: in free ride the app may send only a
-    // grade, the last requested power is then 0 or an old value, and the tile would hold that.
+    // The last requested power, when it is a real target: the tile holds it and no program stops that
+    // (targetZoneProgramStopsHold), the program row sets the power, or the app is in ERG and QZ keeps that power
+    // on the bike. Otherwise the power ridden now: in free ride the app may send only a grade, the last requested
+    // power is then 0 or an old value, and the tile would hold that.
     // Below 10% of FTP (coasting) there is no start: the tile would hold almost no load.
     const int requested = qRound(lastRequestedPower);
     // a held target is above 0, as the loop needs (homeform::updateTargetPowerOverride)
-    if ((tileHoldsTarget && !programStarted && requested > 0) || programRowHasPower ||
+    if ((tileHoldsTarget && !programStopsHold && requested > 0) || programRowHasPower ||
         (appSendsPower && requested > 0)) {
         return requested;
     }

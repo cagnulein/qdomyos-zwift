@@ -10,9 +10,9 @@
 namespace {
 const double kFtp = 200;
 
-int start(bool tileHolds, bool programStarted, bool programRowHasPower, bool appSendsPower, double requested,
+int start(bool tileHolds, bool programStopsHold, bool programRowHasPower, bool appSendsPower, double requested,
           double ridden) {
-    return bike::targetZoneStartPower(tileHolds, programStarted, programRowHasPower, appSendsPower, requested,
+    return bike::targetZoneStartPower(tileHolds, programStopsHold, programRowHasPower, appSendsPower, requested,
                                       ridden, kFtp);
 }
 } // namespace
@@ -91,6 +91,26 @@ TEST(TargetZoneStart, OwnErgBikeQuickPressesStepFromTheTarget) {
     // target 200 W, the bike still ramps up, 170 W ridden: "-" lowers the target, not the power ridden
     const bool holds = bike::targetZoneTileHoldsTarget(true, true, false);
     EXPECT_EQ(start(holds, false, false, false, 200, 170), 200);
+}
+
+TEST(TargetZoneStart, ProgramWithRowsStopsTheHold) {
+    // the program sends its own power every second, with or without its own ERG
+    EXPECT_TRUE(bike::targetZoneProgramStopsHold(true, true, false));
+    EXPECT_TRUE(bike::targetZoneProgramStopsHold(true, true, true));
+    EXPECT_FALSE(bike::targetZoneProgramStopsHold(false, false, false));
+    EXPECT_FALSE(bike::targetZoneProgramStopsHold(false, false, true));
+}
+
+TEST(TargetZoneStart, EmptyProgramAfterPauseStartStopsTheLoopOnly) {
+    // Start after Pause or Stop marks the empty program as started. Without its own ERG the T.Power(W) loop
+    // stops, nothing re-sends the old target, so the press starts from the power ridden
+    const bool stopsLoop = bike::targetZoneProgramStopsHold(true, false, false);
+    EXPECT_TRUE(stopsLoop);
+    EXPECT_EQ(start(true, stopsLoop, false, false, 200, 170), 170);
+    // a bike with its own ERG still keeps 200 W while ramping up: quick presses step from it, as on T.Power(W)
+    const bool stopsOwnErg = bike::targetZoneProgramStopsHold(true, false, true);
+    EXPECT_FALSE(stopsOwnErg);
+    EXPECT_EQ(start(true, stopsOwnErg, false, false, 200, 170), 200);
 }
 
 TEST(TargetZoneStart, SmallFtpStillNeedsSomePower) {
