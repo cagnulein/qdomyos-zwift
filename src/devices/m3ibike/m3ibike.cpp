@@ -684,9 +684,7 @@ void m3ibike::processAdvertising(const QByteArray &data) {
             KCal = k3.calorie;
         } else {
             if (watts())
-                KCal += ((((0.048 * ((double)watts()) + 1.19) *
-                           settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-                          200.0) /
+                KCal += ((metric::cyclingCaloriesPerMinute(((double)watts()), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
                          (60000.0 / ((double)lastRefreshCharacteristicChanged.msecsTo(QDateTime::currentDateTime()))));
         }
         Distance = k3.distance;
@@ -718,6 +716,10 @@ void m3ibike::processAdvertising(const QByteArray &data) {
         else
 #endif
         {
+            // read again: a heart rate sensor chosen or Disabled in the settings applies without a restart
+            heartRateBeltDisabled = settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name)
+                                        .toString()
+                                        .startsWith(QStringLiteral("Disabled"));
             if (heartRateBeltDisabled && (k3.pulse == 0 || settings.value(QZSettings::heart_ignore_builtin, QZSettings::default_heart_ignore_builtin).toBool())) {
                 update_hr_from_external();
             } else if(!heartRateBeltDisabled) {
@@ -728,6 +730,43 @@ void m3ibike::processAdvertising(const QByteArray &data) {
         }
 
 #if defined(Q_OS_IOS) && !defined(IO_UNDER_QT)
+        if (h) {
+            bool activeOnly = settings.value(QZSettings::calories_active_only, QZSettings::default_calories_active_only).toBool();
+            if (activeOnly) {
+                h->setKcal(calories().value());
+                h->setTotalKcal(totalCalories().value());
+            } else {
+                h->setKcal(calories().value());
+            }
+            h->setDistance(Distance.value());
+            h->setSpeed(Speed.value());
+            h->setPower(m_watt.value());
+            h->setCadence(Cadence.value());
+            h->setSteps(StepCount.value());
+            h->setElevationGain(elevationGain().value());
+
+            bool useMiles = settings.value(QZSettings::miles_unit, QZSettings::default_miles_unit).toBool();
+            QString compactLeadingMetric =
+                settings.value(QZSettings::ios_live_activity_compact_leading_metric,
+                               QZSettings::default_ios_live_activity_compact_leading_metric)
+                    .toString();
+            QString compactTrailingMetric =
+                settings.value(QZSettings::ios_live_activity_compact_trailing_metric,
+                               QZSettings::default_ios_live_activity_compact_trailing_metric)
+                    .toString();
+            QByteArray compactLeadingMetricUtf8 = compactLeadingMetric.toUtf8();
+            QByteArray compactTrailingMetricUtf8 = compactTrailingMetric.toUtf8();
+            const uint8_t liveActivityHeartRate = (uint8_t)Heart.value();
+            const uint8_t workoutHeartRate = heartRateIsFromHealthKit() ? 0 : liveActivityHeartRate;
+            const double currentElevationGain = elevationGain().value();
+
+            h->workoutTrackingUpdate(Speed.value(), Cadence.value(), (uint16_t)m_watt.value(), calories().value(),
+                                     StepCount.value(), deviceType(), odometer() * 1000.0, totalCalories().value(),
+                                     currentElevationGain, useMiles, workoutHeartRate, liveActivityHeartRate, compactLeadingMetricUtf8.constData(),
+                                     metricValueForSetting(compactLeadingMetric), compactTrailingMetricUtf8.constData(),
+                                     metricValueForSetting(compactTrailingMetric));
+        }
+
         bool cadence = settings.value(QZSettings::bike_cadence_sensor, QZSettings::default_bike_cadence_sensor).toBool();
         bool ios_peloton_workaround = settings.value(QZSettings::ios_peloton_workaround, QZSettings::default_ios_peloton_workaround).toBool();
         if (ios_peloton_workaround && cadence && h) {

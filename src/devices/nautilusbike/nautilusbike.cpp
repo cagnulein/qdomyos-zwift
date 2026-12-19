@@ -171,10 +171,9 @@ void nautilusbike::characteristicChanged(const QLowEnergyCharacteristic &charact
     double speed = GetSpeedFromPacket(newValue);
     m_watt = GetWattFromPacket(newValue);
     if (watts())
-        KCal += ((((0.048 * ((double)watts()) + 1.19) * weight * 3.5) / 200.0) /
+        KCal += ((metric::cyclingCaloriesPerMinute(((double)watts()), weight)) /
                  (60000.0 / ((double)lastRefreshCharacteristicChanged.msecsTo(
-                                now)))); //(( (0.048* Output in watts +1.19) * body weight in
-                                                                  // kg * 3.5) / 200 ) / 60
+                                now))));
     // double kcal = GetKcalFromPacket(newValue);
     // double distance = GetDistanceFromPacket(newValue) *
     // settings.value(QZSettings::domyos_elliptical_speed_ratio,
@@ -212,14 +211,21 @@ void nautilusbike::characteristicChanged(const QLowEnergyCharacteristic &charact
 }
 
 double nautilusbike::GetSpeedFromPacket(const QByteArray &packet) {
-
     const double miles = 1.60934;
     uint16_t convertedData = 0;
     double data = 0;
     convertedData = (packet.at(4) << 8) | ((uint8_t)packet.at(3));
     data = (double)convertedData / 100.0f;
-    if (!B616)
+    if (B616) {
+        // B616 sends speed in km/h, but in mph when the bike unit is set to miles
+        QSettings settings;
+        const bool milesUnit = settings.value(QZSettings::miles_unit, QZSettings::default_miles_unit).toBool();
+        if (milesUnit)
+            data = data * miles;
+    } else {
+        // B628 and other models always send speed in mph; convert to km/h
         data = data * miles;
+    }
 
     return data;
 }
@@ -411,7 +417,7 @@ void nautilusbike::controllerStateChanged(QLowEnergyController::ControllerState 
         qDebug() << QStringLiteral("trying to connect back again...");
 
         initDone = false;
-        m_control->connectToDevice();
+        connectBackLater();
     }
 }
 

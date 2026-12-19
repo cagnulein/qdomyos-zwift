@@ -1,7 +1,9 @@
 #include "fakebike.h"
+#include "homeform.h"
 #include "virtualdevices/virtualbike.h"
 
 #include <QBluetoothLocalDevice>
+#include <QCoreApplication>
 #include <QDateTime>
 #include <QFile>
 #include <QMetaEnum>
@@ -26,10 +28,20 @@ fakebike::fakebike(bool noWriteResistance, bool noHeartService, bool noVirtualDe
     initDone = false;
     connect(refresh, &QTimer::timeout, this, &fakebike::update);
     refresh->start(200ms);
+
+    QTimer::singleShot(5000, this, []() {
+        if (homeform::singleton()) {
+            homeform::singleton()->setToastRequested(
+                QCoreApplication::translate("main", "Fake device (%1) is active. If this was unintentional, disable it in Settings.")
+                    .arg(QCoreApplication::translate("main", "Bike")));
+        }
+    });
 }
 
 void fakebike::update() {
     QSettings settings;
+    const bool virtualEchelonEnabled =
+        settings.value(QZSettings::virtual_device_echelon, QZSettings::default_virtual_device_echelon).toBool();
     QString heartRateBeltName =
         settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name).toString();
     /*
@@ -46,7 +58,13 @@ void fakebike::update() {
     Speed.value(),fabs(QDateTime::currentDateTime().msecsTo(Speed.lastChanged()) / 1000.0), speedLimit());
     */
 
-    if (requestPower != -1) {
+    if (paused && requestPower != -1) {
+        // the rider stops pedalling while the workout is paused or stopped; on resume the requested
+        // power drives the bike again. Without a request the values come from the sensors: kept
+        m_watt = 0;
+        Cadence = 0;
+        Speed = 0;
+    } else if (requestPower != -1) {
         // bepo70: don't know if this conversion is really needed, i would do it anyway.
         m_watt = (double)requestPower * (1.0 + (((double)rand() / RAND_MAX) * 0.4 - 0.2));
         if(requestPower)
@@ -68,10 +86,9 @@ void fakebike::update() {
     double weight = settings.value(QZSettings::weight, QZSettings::default_weight).toFloat();
     if (watts())
         KCal +=
-            ((((0.048 * ((double)watts()) + 1.19) * weight * 3.5) / 200.0) /
+            ((metric::cyclingCaloriesPerMinute(((double)watts()), weight)) /
              (60000.0 / ((double)lastRefreshCharacteristicChanged.msecsTo(
-                            QDateTime::currentDateTime())))); //(( (0.048* Output in watts +1.19) * body weight in
-                                                              // kg * 3.5) / 200 ) / 60
+                            QDateTime::currentDateTime()))));
     
     if (Cadence.value() > 0) {
         CrankRevs++;
@@ -114,11 +131,7 @@ void fakebike::update() {
 #endif
 #endif
             if (virtual_device_enabled) {
-            emit debug(QStringLiteral("creating virtual bike interface..."));
-            auto virtualBike = new virtualbike(this, noWriteResistance, noHeartService);
-            connect(virtualBike, &virtualbike::changeInclination, this, &fakebike::changeInclinationRequested);
-            connect(virtualBike, &virtualbike::ftmsCharacteristicChanged, this, &fakebike::ftmsCharacteristicChanged);
-            this->setVirtualDevice(virtualBike, VIRTUAL_DEVICE_MODE::PRIMARY);
+            createVirtualBike();
         }
     }
     if (!firstStateChanged)
@@ -161,11 +174,70 @@ void fakebike::update() {
         Resistance = requestResistance;
         m_pelotonResistance = requestResistance;
     }
+
+    maybePromptForClassicBridge(virtualEchelonEnabled);
 }
 
 void fakebike::ftmsCharacteristicChanged(const QLowEnergyCharacteristic &characteristic, const QByteArray &newValue) {
     QByteArray b = newValue;
     qDebug() << "routing FTMS packet to the bike from virtualbike" << characteristic.uuid() << newValue.toHex(' ');
+}
+
+void fakebike::createVirtualBike(bool forceClassicMode, DirconManager *existingDirconManager) {
+    emit debug(QStringLiteral("creating virtual bike interface..."));
+    auto virtualBike = new virtualbike(this, noWriteResistance, noHeartService, 4, 1.0, forceClassicMode,
+                                       existingDirconManager);
+    connect(virtualBike, &virtualbike::changeInclination, this, &fakebike::changeInclinationRequested);
+    connect(virtualBike, &virtualbike::ftmsCharacteristicChanged, this, &fakebike::ftmsCharacteristicChanged);
+    this->setVirtualDevice(virtualBike, VIRTUAL_DEVICE_MODE::PRIMARY);
+}
+
+void fakebike::switchToClassicVirtualBikeBridge() {
+    if (classicVirtualBridgeActive) {
+        return;
+    }
+
+    classicVirtualBridgeActive = true;
+    if (homeform::singleton()) {
+        homeform::singleton()->setEchelonBridgeSwitchPromptRequested(false);
+        homeform::singleton()->setToastRequested(QObject::tr("Switching to classic Bluetooth bridge"));
+    }
+
+#ifdef Q_OS_IOS
+#ifndef IO_UNDER_QT
+    QSettings settings;
+    const bool cadence =
+        settings.value(QZSettings::bike_cadence_sensor, QZSettings::default_bike_cadence_sensor).toBool();
+    const bool ios_peloton_workaround =
+        settings.value(QZSettings::ios_peloton_workaround, QZSettings::default_ios_peloton_workaround).toBool();
+    if (ios_peloton_workaround && cadence) {
+        this->setVirtualDevice(nullptr, VIRTUAL_DEVICE_MODE::NONE);
+        if (!h) {
+            qDebug() << "ios_peloton_workaround activated!";
+            h = new lockscreen();
+        }
+        h->virtualbike_ios();
+        return;
+    }
+#endif
+#endif
+
+    DirconManager *existingDirconManager = nullptr;
+    if (auto *virtualBike = dynamic_cast<virtualbike *>(VirtualBike())) {
+        existingDirconManager = virtualBike->detachDirconManager();
+    }
+
+    createVirtualBike(true, existingDirconManager);
+}
+
+void fakebike::maybePromptForClassicBridge(bool virtualEchelonEnabled) {
+    if (!virtualEchelonEnabled || classicVirtualBridgeActive || classicBridgePromptShown || Cadence.value() <= 0 ||
+        !homeform::singleton()) {
+        return;
+    }
+
+    classicBridgePromptShown = true;
+    homeform::singleton()->setEchelonBridgeSwitchPromptRequested(true);
 }
 
 void fakebike::changeInclinationRequested(double grade, double percentage) {

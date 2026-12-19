@@ -168,15 +168,15 @@ octanetreadmill::octanetreadmill(uint32_t pollDeviceTime, bool noConsole, bool n
 
     actualPaceSign.clear();
     actualPace2Sign.clear();
+    actualPace3Sign.clear();
 
     // ZR_PACE
     actualPaceSign.append(0x02);
     actualPaceSign.append(0x23);
-    actualPace2Sign.append(0x03);
     actualPace2Sign.append(0x01);
     actualPace2Sign.append(0x23);
-    cadenceSign.append(0x2c);
-    cadenceSign.append(0x01);
+    actualPace3Sign.append((char)0x00);
+    actualPace3Sign.append(0x23);    
     cadenceSign.append(0x3A);
 
     m_watt.setType(metric::METRIC_WATT, deviceType());
@@ -259,9 +259,25 @@ void octanetreadmill::changeInclinationRequested(double grade, double percentage
 }
 
 void octanetreadmill::update() {
+    if(!m_control)
+        return;
+
     if (m_control->state() == QLowEnergyController::UnconnectedState) {
         emit disconnected();
         return;
+    }
+
+    // ZR8: Check if cadence has been missing for too long (indicates treadmill stopped)
+    if (ZR8 && !lastValidCadenceTime.isNull()) {
+        qint64 secondsSinceLastMotion = lastValidCadenceTime.secsTo(QDateTime::currentDateTime());
+        if (secondsSinceLastMotion > 30 && Speed.value() > 0) {
+            emit debug(QStringLiteral("ZR8: No valid motion telemetry received for ") + QString::number(secondsSinceLastMotion) +
+                       QStringLiteral(" seconds, resetting speed and cadence to 0"));
+            Speed = 0;
+            Cadence = 0;
+            emit speedChanged(0);
+            lastValidCadenceTime = QDateTime();  // Reset to avoid repeated logging
+        }
     }
 
     qDebug() << m_control->state() << bluetoothDevice.isValid() << gattCommunicationChannelService
@@ -350,41 +366,151 @@ void octanetreadmill::characteristicChanged(const QLowEnergyCharacteristic &char
         emit debug(QStringLiteral("resetting speed"));
         Speed = 0;
         Cadence = 0;
-    } else if (ZR8 == true && Speed.lastChanged().secsTo(QDateTime::currentDateTime()) > 15 &&
-               Cadence.lastChanged().secsTo(QDateTime::currentDateTime()) > 15) {
-        emit debug(QStringLiteral("resetting speed"));
-        Speed = 0;
-        Cadence = 0;
     }
 
-    if ((newValue.length() != 20))
-        return;
-
-    if (ZR8 && newValue.contains(cadenceSign)) {
-        int16_t i = newValue.indexOf(cadenceSign) + 3;
-
-        if (i >= newValue.length())
+    double speed = 0.0;
+    if (ZR8) {
+        if (newValue.isEmpty())
             return;
 
-        Cadence = ((uint8_t)newValue.at(i));
+        // Octane frames are A5, payload length, typed fields, 01, checksum.
+        // BLE notifications are padded to 20 bytes; the length excludes A5 and
+        // the length byte itself. Both historical and recent captures confirm
+        // that the sum of the payload bytes (including checksum) is zero.
+        const auto validFrame = [](const QByteArray &frame) {
+            if (frame.size() < 4 || uint8_t(frame.at(0)) != 0xa5 ||
+                frame.size() != int(uint8_t(frame.at(1))) + 2 ||
+                uint8_t(frame.at(frame.size() - 2)) != 0x01)
+                return false;
+            unsigned sum = 0;
+            for (int pos = 2; pos < frame.size(); ++pos)
+                sum += uint8_t(frame.at(pos));
+            return (sum & 0xff) == 0;
+        };
+
+        // Prefer completing a pending frame, even if its continuation happens
+        // to start with A5. A new header can resync after a dropped fragment.
+        if (!packetBuffer.isEmpty()) {
+            packetBuffer.append(newValue);
+            if (expectedPacketLength > 0 && packetBuffer.size() >= expectedPacketLength &&
+                validFrame(packetBuffer.left(expectedPacketLength))) {
+                value = packetBuffer.left(expectedPacketLength);
+                packetBuffer.clear();
+                expectedPacketLength = 0;
+            } else if (uint8_t(newValue.at(0)) == 0xa5) {
+                packetBuffer.clear();
+                expectedPacketLength = 0;
+            } else if (packetBuffer.size() >= expectedPacketLength) {
+                packetBuffer.clear();
+                expectedPacketLength = 0;
+                return;
+            } else {
+                return;
+            }
+        }
+        if (expectedPacketLength == 0 && !validFrame(value)) {
+            if (newValue.size() < 2 || uint8_t(newValue.at(0)) != 0xa5)
+                return;
+            expectedPacketLength = int(uint8_t(newValue.at(1))) + 2;
+            if (expectedPacketLength < 4) {
+                expectedPacketLength = 0;
+                return;
+            }
+            packetBuffer = newValue;
+            if (packetBuffer.size() < expectedPacketLength)
+                return;
+            value = packetBuffer.left(expectedPacketLength);
+            packetBuffer.clear();
+            expectedPacketLength = 0;
+        }
+        if (!validFrame(value))
+            return;
+
+        // Only decode known telemetry fields at field boundaries. Gait
+        // coordinate frames (22), ACKs and unknown fields must never be
+        // searched for embedded pace/cadence bytes.
+        int rawCadence = -1;
+        int rawPace = -1;
+        const int payloadEnd = value.size() - 2;
+        for (int pos = 2; pos < payloadEnd;) {
+            const uint8_t tag = uint8_t(value.at(pos));
+            int width = 0;
+            switch (tag) {
+            case 0x06: width = 8; break; // workout time
+            case 0x03: width = 1; break; // state
+            case 0x3a: // cadence
+            case 0x23: // instantaneous pace
+            case 0x24: // average pace (not instantaneous)
+            case 0x0b: // distance
+            case 0x0d: // calories
+            case 0xdf: width = 2; break;
+            case 0x0e: width = 6; break;
+            case 0x39:
+            case 0x20: width = 4; break;
+            default: break;
+            }
+            // Do not guess the length of an unknown field or scan its data.
+            if (width == 0 || pos + 1 + width > payloadEnd)
+                break;
+            if (tag == 0x3a || tag == 0x23) {
+                const int decoded = uint8_t(value.at(pos + 1)) |
+                                    (int(uint8_t(value.at(pos + 2))) << 8);
+                if (tag == 0x3a)
+                    rawCadence = decoded;
+                else
+                    rawPace = decoded;
+            }
+            pos += 1 + width;
+        }
+
+        const QDateTime now = QDateTime::currentDateTime();
+        bool explicitStop = false;
+        if (rawCadence >= 20 && rawCadence <= 200) {
+            Cadence = rawCadence;
+            lastValidCadenceTime = now;
+            lastCadenceZeroTime = QDateTime();
+            zr8StoppedByCadence = false;
+            emit debug(QStringLiteral("ZR8: Cadence parsed: ") + QString::number(rawCadence));
+        } else if (rawCadence == 0) {
+            explicitStop = true;
+        } else if (rawCadence > 0 && rawCadence < 20) {
+            if (lastCadenceZeroTime.isNull())
+                lastCadenceZeroTime = now;
+            else if (lastCadenceZeroTime.secsTo(now) >= 5)
+                explicitStop = true;
+        }
+
+        if (explicitStop) {
+            zr8StoppedByCadence = true;
+            Cadence = 0;
+            emit debug(QStringLiteral("ZR8: Cadence indicates stop"));
+            // Do not allow a stale pace in this same frame to undo the stop.
+            speed = 0.0;
+        } else {
+            if (zr8StoppedByCadence || rawPace <= 0)
+                return;
+            speed = 3600.0 / double(rawPace);
+            if (speed > 40.0)
+                return;
+            lastValidCadenceTime = now; // valid motion, even without cadence
+        }
+    } else {
+        // Preserve the legacy ZR7 path and its existing heuristics.
+        if (value.length() != 20)
+            return;
+        if (uint8_t(value.at(0)) == 0xa5 && value.at(1) == 0x17)
+            return;
+        int16_t i = value.indexOf(actualPaceSign) + 2;
+        if (i <= 1)
+            i = value.indexOf(actualPace2Sign) + 2;
+        if (i <= 1)
+            i = value.indexOf(actualPace3Sign) + 2;
+        if (i <= 1 || i + 1 >= value.length())
+            return;
+        speed = GetSpeedFromPacket(value, i);
+        if (isinf(speed))
+            return;
     }
-
-    if ((uint8_t)newValue[0] == 0xa5 && newValue[1] == 0x17)
-        return;
-
-    if (!newValue.contains(actualPaceSign) && !newValue.contains(actualPace2Sign))
-        return;
-
-    int16_t i = newValue.indexOf(actualPaceSign) + 2;
-    if (i <= 1)
-        i = newValue.indexOf(actualPace2Sign) + 3;
-
-    if (i + 1 >= newValue.length())
-        return;
-
-    double speed = GetSpeedFromPacket(value, i);
-    if (isinf(speed))
-        return;
 
 #ifdef Q_OS_ANDROID
     if (settings.value(QZSettings::ant_heart, QZSettings::default_ant_heart).toBool())
@@ -433,8 +559,9 @@ void octanetreadmill::characteristicChanged(const QLowEnergyCharacteristic &char
 
     emit debug(QStringLiteral("Current Distance Calculated: ") + QString::number(Distance.value()));
     emit debug(QStringLiteral("Current KCal: ") + QString::number(KCal.value()));
+    emit debug(QStringLiteral("Current Cadence: ") + QString::number(Cadence.value()));
 
-    if (m_control->error() != QLowEnergyController::NoError) {
+    if (m_control && m_control->error() != QLowEnergyController::NoError) {
         qDebug() << QStringLiteral("QLowEnergyController ERROR!!") << m_control->errorString();
     }
 
@@ -573,7 +700,18 @@ void octanetreadmill::controllerStateChanged(QLowEnergyController::ControllerSta
     if (state == QLowEnergyController::UnconnectedState && m_control) {
         qDebug() << QStringLiteral("trying to connect back again...");
         initDone = false;
-        m_control->connectToDevice();
+        if (ZR8) {
+            packetBuffer.clear();
+            expectedPacketLength = 0;
+            lastCadenceZeroTime = QDateTime();
+            lastValidCadenceTime = QDateTime();
+            zr8StoppedByCadence = false;
+            Speed = 0;
+            Cadence = 0;
+            firstCharacteristicChanged = true;
+            emit speedChanged(0);
+        }
+        connectBackLater();
     }
 }
 

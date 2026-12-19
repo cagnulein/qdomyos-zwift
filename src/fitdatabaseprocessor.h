@@ -23,9 +23,17 @@ class FitDatabaseProcessor : public QObject {
 
     static const QString DB_CONNECTION_NAME;
 
+  public slots:
+    // Adds the given .fit files to the history, in the worker thread (call it queued);
+    // reports each file as it starts with progress() and the outcome with importFinished().
+    void importFiles(const QStringList& filePaths);
+
   signals:
+    void importFinished(int added, int alreadyInHistory, int unreadable, bool databaseOpen);
     void processingStopped();
     void fileProcessed(const QString& filename);
+    // Sent as a file starts (importFiles, and the pass at start over the new files only):
+    // processedFiles counts from 1 up to totalFiles, the file under way included.
     void progress(int processedFiles, int totalFiles);
     void error(const QString& errorMessage);
 
@@ -50,9 +58,15 @@ class FitDatabaseProcessor : public QObject {
                      const QString& pelotonUrl = "",
                      const QString& trainingProgramFile = "");
 
+    // Helper methods for path handling
+    QString makeRelativePath(const QString& absolutePath);
+    QString makeAbsolutePath(const QString& relativePath);
+    bool migrateOldPaths();
+
     QThread workerThread;
     QString dbPath;
     QString currentDirPath;
+    QString basePath;  // Base directory for relative paths
     QAtomicInt stopRequested;
     QMutex mutex;
     QSqlDatabase db;

@@ -31,6 +31,7 @@ class WatchKitConnection: NSObject {
     static var power = 0.0
     static var cadence = 0.0
     static var steps = 0
+    static var elevationGain = 0.0
     
     private override init() {
         super.init()
@@ -122,6 +123,9 @@ extension WatchKitConnection: WCSessionDelegate {
     func session(_ session: WCSession, didReceiveMessage message: [String : Any]) {
         print("didReceiveMessage")
         print(message)
+        if let watchDebug = message["watchDebug"] as? String {
+            SwiftDebug.qtDebug("Watch debug: \(watchDebug)")
+        }
     }
     
     func session(_ session: WCSession, didReceiveMessage message: [String : Any], replyHandler: @escaping ([String : Any]) -> Void) {
@@ -129,6 +133,13 @@ extension WatchKitConnection: WCSessionDelegate {
         
         print("didReceiveMessage with reply")
         print(message)
+        
+        SwiftDebug.qtDebug("WatchKitConnection received payload: \(message)")
+
+        if let watchDebug = message["watchDebug"] as? String {
+            SwiftDebug.qtDebug("Watch debug: \(watchDebug)")
+        }
+        
         if(message.keys.first?.description == "heartRate") {
             guard let heartReate = message.values.first as? String else {
                 return
@@ -146,13 +157,15 @@ extension WatchKitConnection: WCSessionDelegate {
         
         replyValues["distance"] = WatchKitConnection.distance
         replyValues["kcal"] = WatchKitConnection.kcal
+        replyValues["totalKcal"] = WatchKitConnection.totalKcal
         replyValues["cadence"] = WatchKitConnection.cadence
         replyValues["power"] = WatchKitConnection.power
         replyValues["speed"] = WatchKitConnection.speed
         replyValues["steps"] = Double(WatchKitConnection.steps)
-        
+        replyValues["elevationGain"] = WatchKitConnection.elevationGain
+
         SwiftDebug.qtDebug(replyValues.debugDescription)
-        
+
         replyHandler(replyValues)
                 
         //LocalNotificationHelper.fireHeartRate(heartReateDouble)

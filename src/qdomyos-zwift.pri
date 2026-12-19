@@ -2,6 +2,8 @@ include(../defaults.pri)
 QT += bluetooth widgets xml positioning quick networkauth websockets texttospeech location multimedia
 QTPLUGIN += qavfmediaplayer
 QT+= charts core-private sql concurrent
+# Android: Qt's accessibility functions for Java run on the Qt thread (main.cpp, androidAccessibility)
+android: QT += gui-private
 
 qtHaveModule(httpserver) {
     QT += httpserver
@@ -23,7 +25,25 @@ qtHaveModule(httpserver) {
 #		}
 }
 
+# Native iOS mail composer (also compiled with IO_UNDER_QT).
+ios: {
+    OBJECTIVE_SOURCES += ios/support_email.mm
+    LIBS += -framework MessageUI
+}
+
 CONFIG += c++17 console app_bundle optimize_full ltcg
+
+# Embed the checkout and UTC time when qmake configures the build.
+QZ_BUILD_COMMIT = $$system(git -C $$system_quote($$PWD) rev-parse --short=12 HEAD 2>$$QMAKE_SYSTEM_NULL_DEVICE)
+equals(QMAKE_HOST.os, Windows) {
+    QZ_BUILD_UTC = $$system(powershell -NoProfile -Command $$system_quote("[DateTime]::UtcNow.ToString('yyyy-MM-dd HH:mm:ss')"))
+} else {
+    QZ_BUILD_UTC = $$system(date -u $$system_quote("+%Y-%m-%d %H:%M:%S"))
+}
+QZ_BUILD_INFO = "$${LITERAL_HASH}define QZ_BUILD_COMMIT \"$${QZ_BUILD_COMMIT}\""
+QZ_BUILD_INFO += "$${LITERAL_HASH}define QZ_BUILD_UTC \"$${QZ_BUILD_UTC}\""
+!write_file($$OUT_PWD/qz_build_info.h, QZ_BUILD_INFO): error(Cannot write qz_build_info.h)
+INCLUDEPATH += $$OUT_PWD
 
 CONFIG += qmltypes
 
@@ -94,6 +114,7 @@ SOURCES += \
     $$PWD/devices/jumprope.cpp \
     $$PWD/devices/kineticinroadbike/SmartControl.cpp \
     $$PWD/devices/kineticinroadbike/kineticinroadbike.cpp \
+    $$PWD/devices/lifespanbike/lifespanbike.cpp \
     $$PWD/devices/lifespantreadmill/lifespantreadmill.cpp \
     $$PWD/devices/moxy5sensor/moxy5sensor.cpp \
     $$PWD/devices/nordictrackifitadbelliptical/nordictrackifitadbelliptical.cpp \
@@ -101,16 +122,27 @@ SOURCES += \
     $$PWD/devices/pitpatbike/pitpatbike.cpp \
     $$PWD/devices/speraxtreadmill/speraxtreadmill.cpp \
     $$PWD/devices/sportsplusrower/sportsplusrower.cpp \
+    $$PWD/devices/sportstechrower/sportstechrower.cpp \
     $$PWD/devices/sportstechelliptical/sportstechelliptical.cpp \
+    $$PWD/devices/cycplusbc2controller/cycplusbc2controller.cpp \
     $$PWD/devices/sramAXSController/sramAXSController.cpp \
+    $$PWD/devices/shimanoDi2Controller/shimanoDi2Controller.cpp \
+    $$PWD/devices/thinkridercontroller/thinkridercontroller.cpp \
     $$PWD/devices/stairclimber.cpp \
     $$PWD/devices/echelonstairclimber/echelonstairclimber.cpp \
+    $$PWD/devices/sunnyfitstepper/sunnyfitstepper.cpp \
     $$PWD/devices/technogymbike/technogymbike.cpp \
+    $$PWD/devices/trixterxdreambike/activationmonitor.cpp \
+    $$PWD/devices/trixterxdreambike/trixterxdreambike.cpp \
+    $$PWD/devices/trixterxdreambike/trixterxdreamclient.cpp \
+    $$PWD/devices/trixterxdreambike/trixterxdreamserial.cpp \
+    $$PWD/devices/trixterxdreambike/trixterxdreamsettings.cpp \
     $$PWD/devices/trxappgateusbelliptical/trxappgateusbelliptical.cpp \
     $$PWD/fitdatabaseprocessor.cpp \
     $$PWD/devices/trxappgateusbrower/trxappgateusbrower.cpp \
     $$PWD/logwriter.cpp \
     $$PWD/fitbackupwriter.cpp \
+    $$PWD/filesearcher.cpp \
     $$PWD/mqtt/qmqttauthenticationproperties.cpp \
     $$PWD/mqtt/qmqttclient.cpp \
     $$PWD/mqtt/qmqttconnection.cpp \
@@ -144,6 +176,7 @@ virtualdevices/virtualdevice.cpp \
 androidactivityresultreceiver.cpp \
 androidadblog.cpp \
 devices/apexbike/apexbike.cpp \
+devices/volavabike/volavabike.cpp \
 handleurl.cpp \
 devices/iconceptelliptical/iconceptelliptical.cpp \
 localipaddress.cpp \
@@ -155,6 +188,10 @@ devices/ypooelliptical/ypooelliptical.cpp \
 devices/ziprotreadmill/ziprotreadmill.cpp \
 zwift_play/zwiftclickremote.cpp \
 devices/computrainerbike/Computrainer.cpp \
+devices/kettlerusbbike/KettlerUSB.cpp \
+devices/daumbike/DaumUSB.cpp \
+devices/freebeatbike/FreebeatUSB.cpp \
+devices/freebeatboombike/freebeatboombike.cpp \
 PathController.cpp \
 characteristics/characteristicnotifier2a53.cpp \
 characteristics/characteristicnotifier2a5b.cpp \
@@ -164,8 +201,13 @@ characteristics/characteristicnotifier2ad9.cpp \
 characteristics/characteristicwriteprocessor.cpp \
 characteristics/characteristicwriteprocessore005.cpp \
 devices/computrainerbike/computrainerbike.cpp \
+devices/volavausbbike/volavausbbike.cpp \
+devices/kettlerusbbike/kettlerusbbike.cpp \
+devices/daumbike/daumbike.cpp \
+devices/freebeatbike/freebeatbike.cpp \
 devices/fakeelliptical/fakeelliptical.cpp \
 devices/faketreadmill/faketreadmill.cpp \
+devices/lifefitnesstreadmill/lifefitnessworkout.cpp \
 devices/lifefitnesstreadmill/lifefitnesstreadmill.cpp \
 devices/mepanelbike/mepanelbike.cpp \
 devices/nautilusbike/nautilusbike.cpp \
@@ -198,6 +240,7 @@ devices/bhfitnesselliptical/bhfitnesselliptical.cpp \
 devices/bike.cpp \
 devices/bluetooth.cpp \
 devices/bluetoothdevice.cpp \
+devices/deviceregistry.cpp \
 characteristics/characteristicnotifier2a37.cpp \
 characteristics/characteristicnotifier2a63.cpp \
 characteristics/characteristicnotifier2ad2.cpp \
@@ -207,12 +250,16 @@ devices/bowflextreadmill/bowflextreadmill.cpp \
 devices/chronobike/chronobike.cpp \
 devices/concept2skierg/concept2skierg.cpp \
 devices/cscbike/cscbike.cpp \
+devices/dircon/dircondiscovery.cpp \
 devices/dircon/dirconmanager.cpp \
 devices/dircon/dirconpacket.cpp \
 devices/dircon/dirconprocessor.cpp \
+devices/dircon/wahoodirconbike.cpp \
+devices/dircon/wahoodircontreadmill.cpp \
 devices/domyoselliptical/domyoselliptical.cpp \
 devices/domyosrower/domyosrower.cpp \
 devices/domyostreadmill/domyostreadmill.cpp \
+devices/echelonconnectsport/echelonunlock.cpp \
 devices/echelonconnectsport/echelonconnectsport.cpp \
 devices/echelonrower/echelonrower.cpp \
 devices/echelonstride/echelonstride.cpp \
@@ -224,6 +271,8 @@ devices/fakebike/fakebike.cpp \
 filedownloader.cpp \
 devices/fitmetria_fanfit/fitmetria_fanfit.cpp \
 devices/fitplusbike/fitplusbike.cpp \
+devices/fitplusrower/fitplusrower.cpp \
+devices/fitshowrower/fitshowrower.cpp \
 devices/fitshowtreadmill/fitshowtreadmill.cpp \
 fit-sdk/fit.cpp \
 fit-sdk/fit_accumulated_field.cpp \
@@ -256,9 +305,16 @@ gpx.cpp \
 devices/heartratebelt/heartratebelt.cpp \
 homefitnessbuddy.cpp \
 homeform.cpp \
+mywhooshlink.cpp \
+garminconnect.cpp \
 devices/horizongr7bike/horizongr7bike.cpp \
 devices/horizontreadmill/horizontreadmill.cpp \
+devices/ypootreadmill/ypootreadmill.cpp \
 devices/iconceptbike/iconceptbike.cpp \
+devices/kettlerclassicbike/kettlerclassicbike.cpp \
+devices/kettlercoachrower/kettlercoachrower.cpp \
+devices/kettlerclassicbike/kettlerclassicprotocol.cpp \
+devices/kettlerrun7treadmill/kettlerrun7treadmill.cpp \
 devices/inspirebike/inspirebike.cpp \
 keepawakehelper.cpp \
 devices/keepbike/keepbike.cpp \
@@ -271,12 +327,14 @@ devices/nautiluselliptical/nautiluselliptical.cpp \
 devices/nautilustreadmill/nautilustreadmill.cpp \
 devices/npecablebike/npecablebike.cpp \
 devices/pafersbike/pafersbike.cpp \
+devices/pafersrower/pafersrower.cpp \
 devices/paferstreadmill/paferstreadmill.cpp \
 peloton.cpp \
 powerzonepack.cpp \
 devices/proformbike/proformbike.cpp \
 devices/proformelliptical/proformelliptical.cpp \
 devices/proformtreadmill/proformtreadmill.cpp \
+devices/proformtreadmill/proformtreadmillgeneric.cpp \
 qfit.cpp \
 qzsettings.cpp \
 devices/renphobike/renphobike.cpp \
@@ -290,6 +348,7 @@ simplecrypt.cpp \
 devices/skandikawiribike/skandikawiribike.cpp \
 devices/smartrowrower/smartrowrower.cpp \
 devices/smartspin2k/smartspin2k.cpp \
+devices/waterrowerusb/waterrowerusb.cpp \
 smtpclient/src/emailaddress.cpp \
 smtpclient/src/mimeattachment.cpp \
 smtpclient/src/mimecontentformatter.cpp \
@@ -316,15 +375,22 @@ devices/technogymmyruntreadmill/technogymmyruntreadmill.cpp \
 devices/technogymmyruntreadmillrfcomm/technogymmyruntreadmillrfcomm.cpp \
 templateinfosender.cpp \
 templateinfosenderbuilder.cpp \
+webtranslation.cpp \
 devices/stagesbike/stagesbike.cpp \
+devices/kettlerc12bike/kettlerc12bike.cpp \
 devices/toorxtreadmill/toorxtreadmill.cpp \
+devices/iconsolebike/iconsolebike.cpp \
 devices/treadmill.cpp \
 devices/truetreadmill/truetreadmill.cpp \
 devices/trxappgateusbbike/trxappgateusbbike.cpp \
 devices/ultrasportbike/ultrasportbike.cpp \
+devices/xcxbike/xcxbike.cpp \
 virtualdevices/virtualrower.cpp \
 devices/wahookickrsnapbike/wahookickrsnapbike.cpp \
+devices/wahookickruntreadmill/wahookickruntreadmill.cpp \
 devices/yesoulbike/yesoulbike.cpp \
+devices/trixterxdreambike/qserialdatasource.cpp \
+devices/trixterxdreambike/serialdatasource.cpp \
 trainprogram.cpp \
 devices/trxappgateusbtreadmill/trxappgateusbtreadmill.cpp \
 virtualdevices/virtualbike.cpp \
@@ -333,6 +399,7 @@ devices/m3ibike/m3ibike.cpp \
 devices/domyosbike/domyosbike.cpp \
 scanrecordresult.cpp \
 windows_zwift_incline_paddleocr_thread.cpp \
+workoutimport.cpp \
 zwiftworkout.cpp
    
 macx: SOURCES += macos/lockscreen.mm
@@ -363,11 +430,13 @@ HEADERS += \
     $$PWD/devices/cycleopsphantombike/cycleopsphantombike.h \
     $$PWD/devices/deeruntreadmill/deerruntreadmill.h \
     $$PWD/devices/echelonstairclimber/echelonstairclimber.h \
+    $$PWD/devices/sunnyfitstepper/sunnyfitstepper.h \
     $$PWD/devices/elitesquarecontroller/elitesquarecontroller.h \
     $$PWD/devices/focustreadmill/focustreadmill.h \
     $$PWD/devices/jumprope.h \
     $$PWD/devices/kineticinroadbike/SmartControl.h \
     $$PWD/devices/kineticinroadbike/kineticinroadbike.h \
+    $$PWD/devices/lifespanbike/lifespanbike.h \
     $$PWD/devices/lifespantreadmill/lifespantreadmill.h \
     $$PWD/devices/moxy5sensor/moxy5sensor.h \
     $$PWD/devices/nordictrackifitadbelliptical/nordictrackifitadbelliptical.h \
@@ -375,10 +444,20 @@ HEADERS += \
     $$PWD/devices/pitpatbike/pitpatbike.h \
     $$PWD/devices/speraxtreadmill/speraxtreadmill.h \
     $$PWD/devices/sportsplusrower/sportsplusrower.h \
+    $$PWD/devices/sportstechrower/sportstechrower.h \
     $$PWD/devices/sportstechelliptical/sportstechelliptical.h \
+    $$PWD/devices/cycplusbc2controller/cycplusbc2controller.h \
     $$PWD/devices/sramAXSController/sramAXSController.h \
+    $$PWD/devices/shimanoDi2Controller/shimanoDi2Controller.h \
+    $$PWD/devices/shimanoDi2Controller/di2DflyParser.h \
+    $$PWD/devices/thinkridercontroller/thinkridercontroller.h \
     $$PWD/devices/stairclimber.h \
     $$PWD/devices/technogymbike/technogymbike.h \
+    $$PWD/devices/trixterxdreambike/activationmonitor.h \
+    $$PWD/devices/trixterxdreambike/trixterxdreambike.h \
+    $$PWD/devices/trixterxdreambike/trixterxdreamclient.h \
+    $$PWD/devices/trixterxdreambike/trixterxdreamserial.h \
+    $$PWD/devices/trixterxdreambike/trixterxdreamsettings.h \
     $$PWD/devices/trxappgateusbelliptical/trxappgateusbelliptical.h \
     $$PWD/devices/trxappgateusbrower/trxappgateusbrower.h \
     $$PWD/ergtable.h \
@@ -386,6 +465,7 @@ HEADERS += \
     $$PWD/inclinationresistancetable.h \
     $$PWD/logwriter.h \
     $$PWD/fitbackupwriter.h \
+    $$PWD/filesearcher.h \
     $$PWD/osc.h \
     $$PWD/oscpp/client.hpp \
     $$PWD/oscpp/detail/endian.hpp \
@@ -415,6 +495,7 @@ HEADERS += \
     $$PWD/mqtt/qmqtttopicname.h \
     $$PWD/mqtt/qmqtttype.h \
     $$PWD/treadmillErgTable.h \
+    $$PWD/rouvygearing.h \
     $$PWD/wheelcircumference.h \
     $$PWD/workoutloaderworker.h \
     $$PWD/workoutmodel.h \
@@ -444,6 +525,7 @@ virtualdevices/virtualdevice.h \
 androidactivityresultreceiver.h \
 androidadblog.h \
 devices/apexbike/apexbike.h \
+devices/volavabike/volavabike.h \
 devices/discoveryoptions.h \
 handleurl.h \
 devices/iconceptelliptical/iconceptelliptical.h \
@@ -454,6 +536,11 @@ devices/wahookickrheadwind/wahookickrheadwind.h \
 devices/ypooelliptical/ypooelliptical.h \
 devices/ziprotreadmill/ziprotreadmill.h \
 devices/computrainerbike/Computrainer.h \
+devices/trixterxdreambike/qserialdatasource.h \
+devices/trixterxdreambike/serialdatasource.h \
+devices/kettlerusbbike/KettlerUSB.h \
+devices/daumbike/DaumUSB.h \
+devices/freebeatbike/FreebeatUSB.h \
 PathController.h \
 characteristics/characteristicnotifier2a53.h \
 characteristics/characteristicnotifier2a5b.h \
@@ -462,9 +549,17 @@ characteristics/characteristicnotifier2acd.h \
 characteristics/characteristicnotifier2ad9.h \
 characteristics/characteristicwriteprocessore005.h \
 devices/computrainerbike/computrainerbike.h \
+devices/volavausbbike/volavausbbike.h \
+devices/volavausbbike/volavaprotocol.h \
+devices/volavausbbike/volavapower.h \
+devices/kettlerusbbike/kettlerusbbike.h \
+devices/daumbike/daumbike.h \
+devices/freebeatbike/freebeatbike.h \
+devices/freebeatboombike/freebeatboombike.h \
 definitions.h \
 devices/fakeelliptical/fakeelliptical.h \
 devices/faketreadmill/faketreadmill.h \
+devices/lifefitnesstreadmill/lifefitnessworkout.h \
 devices/lifefitnesstreadmill/lifefitnesstreadmill.h \
 devices/mepanelbike/mepanelbike.h \
 devices/nautilusbike/nautilusbike.h \
@@ -509,6 +604,7 @@ devices/bhfitnesselliptical/bhfitnesselliptical.h \
 devices/bike.h \
 devices/bluetooth.h \
 devices/bluetoothdevice.h \
+devices/deviceregistry.h \
 characteristics/characteristicnotifier.h \
 characteristics/characteristicnotifier2a37.h \
 characteristics/characteristicnotifier2a63.h \
@@ -520,12 +616,16 @@ devices/bowflextreadmill/bowflextreadmill.h \
 devices/chronobike/chronobike.h \
 devices/concept2skierg/concept2skierg.h \
 devices/cscbike/cscbike.h \
+devices/dircon/dircondiscovery.h \
 devices/dircon/dirconmanager.h \
 devices/dircon/dirconpacket.h \
 devices/dircon/dirconprocessor.h \
+devices/dircon/wahoodirconbike.h \
+devices/dircon/wahoodircontreadmill.h \
 devices/domyoselliptical/domyoselliptical.h \
 devices/domyosrower/domyosrower.h \
 devices/domyostreadmill/domyostreadmill.h \
+devices/echelonconnectsport/echelonunlock.h \
 devices/echelonconnectsport/echelonconnectsport.h \
 devices/echelonrower/echelonrower.h \
 devices/echelonstride/echelonstride.h \
@@ -537,10 +637,16 @@ devices/fakebike/fakebike.h \
 filedownloader.h \
 devices/fitmetria_fanfit/fitmetria_fanfit.h \
 devices/fitplusbike/fitplusbike.h \
+devices/fitplusrower/fitplusrower.h \
+devices/fitshowrower/fitshowrower.h \
 devices/ftmsrower/ftmsrower.h \
 homefitnessbuddy.h \
 devices/horizongr7bike/horizongr7bike.h \
 devices/iconceptbike/iconceptbike.h \
+devices/kettlerclassicbike/kettlerclassicbike.h \
+devices/kettlercoachrower/kettlercoachrower.h \
+devices/kettlerclassicbike/kettlerclassicprotocol.h \
+devices/kettlerrun7treadmill/kettlerrun7treadmill.h \
 devices/keepbike/keepbike.h \
 devices/kingsmithr1protreadmill/kingsmithr1protreadmill.h \
 devices/kingsmithr2treadmill/kingsmithr2treadmill.h \
@@ -765,9 +871,16 @@ fit-sdk/fit_zones_target_mesg.hpp \
 fit-sdk/fit_zones_target_mesg_listener.hpp \
 devices/flywheelbike/flywheelbike.h \
 devices/ftmsbike/ftmsbike.h \
+devices/ftmsbike/horizon5r_defaults.h \
+devices/ftmsbike/speedracex_defaults.h \
 devices/heartratebelt/heartratebelt.h \
 homeform.h \
+mywhooshlink.h \
+garminconnect.h \
 devices/horizontreadmill/horizontreadmill.h \
+devices/ypootreadmill/ypootreadmill.h \
+devices/ypootreadmill/ypoom5control.h \
+devices/ypootreadmill/ypoom5distance.h \
 devices/inspirebike/inspirebike.h \
 ios/lockscreen.h \
 keepawakehelper.h \
@@ -780,12 +893,14 @@ devices/nautiluselliptical/nautiluselliptical.h \
 devices/nautilustreadmill/nautilustreadmill.h \
 devices/npecablebike/npecablebike.h \
 devices/pafersbike/pafersbike.h \
+devices/pafersrower/pafersrower.h \
 devices/paferstreadmill/paferstreadmill.h \
 peloton.h \
 powerzonepack.h \
 devices/proformbike/proformbike.h \
 devices/proformelliptical/proformelliptical.h \
 devices/proformtreadmill/proformtreadmill.h \
+devices/proformtreadmill/fitproprotocol.h \
 qdebugfixup.h \
 qfit.h \
 qmdnsengine_export.h \
@@ -801,6 +916,7 @@ simplecrypt.h \
 devices/skandikawiribike/skandikawiribike.h \
 devices/smartrowrower/smartrowrower.h \
 devices/smartspin2k/smartspin2k.h \
+devices/waterrowerusb/waterrowerusb.h \
 smtpclient/src/SmtpMime \
 smtpclient/src/emailaddress.h \
 smtpclient/src/mimeattachment.h \
@@ -829,26 +945,34 @@ devices/technogymmyruntreadmill/technogymmyruntreadmill.h \
 devices/technogymmyruntreadmillrfcomm/technogymmyruntreadmillrfcomm.h \
 templateinfosender.h \
 templateinfosenderbuilder.h \
+webtranslation.h \
 devices/stagesbike/stagesbike.h \
+devices/kettlerc12bike/kettlerc12bike.h \
 devices/toorxtreadmill/toorxtreadmill.h \
+devices/iconsolebike/iconsolebike.h \
 gpx.h \
 devices/treadmill.h \
+devices/treadmillcalories.h \
 mainwindow.h \
 trainprogram.h \
 devices/truetreadmill/truetreadmill.h \
 devices/trxappgateusbbike/trxappgateusbbike.h \
 devices/trxappgateusbtreadmill/trxappgateusbtreadmill.h \
 devices/ultrasportbike/ultrasportbike.h \
+devices/xcxbike/xcxbike.h \
 virtualdevices/virtualbike.h \
 virtualdevices/virtualrower.h \
+virtualdevices/virtualrowercadence.h \
 virtualdevices/virtualtreadmill.h \
 devices/domyosbike/domyosbike.h \
 devices/wahookickrsnapbike/wahookickrsnapbike.h \
+devices/wahookickruntreadmill/wahookickruntreadmill.h \
 wobjectdefs.h \
 wobjectimpl.h \
 devices/yesoulbike/yesoulbike.h \
 scanrecordresult.h \
 windows_zwift_incline_paddleocr_thread.h \
+workoutimport.h \
 zwiftworkout.h
 
 
@@ -860,9 +984,95 @@ exists(secret.h): HEADERS += secret.h
    charts.ui \
 	mainwindow.ui
 
+# Translation files - 30 most used languages worldwide
+CONFIG += lrelease
+LRELEASE_DIR = $$PWD/translations
+
+TRANSLATIONS += \
+    $$PWD/translations/qdomyos-zwift_it.ts \
+    $$PWD/translations/qdomyos-zwift_de.ts \
+    $$PWD/translations/qdomyos-zwift_fr.ts \
+    $$PWD/translations/qdomyos-zwift_es.ts \
+    $$PWD/translations/qdomyos-zwift_pt.ts \
+    $$PWD/translations/qdomyos-zwift_pt_BR.ts \
+    $$PWD/translations/qdomyos-zwift_ru.ts \
+    $$PWD/translations/qdomyos-zwift_zh_CN.ts \
+    $$PWD/translations/qdomyos-zwift_zh_TW.ts \
+    $$PWD/translations/qdomyos-zwift_ja.ts \
+    $$PWD/translations/qdomyos-zwift_ko.ts \
+    $$PWD/translations/qdomyos-zwift_ar.ts \
+    $$PWD/translations/qdomyos-zwift_hi.ts \
+    $$PWD/translations/qdomyos-zwift_tr.ts \
+    $$PWD/translations/qdomyos-zwift_vi.ts \
+    $$PWD/translations/qdomyos-zwift_pl.ts \
+    $$PWD/translations/qdomyos-zwift_uk.ts \
+    $$PWD/translations/qdomyos-zwift_nl.ts \
+    $$PWD/translations/qdomyos-zwift_th.ts \
+    $$PWD/translations/qdomyos-zwift_id.ts \
+    $$PWD/translations/qdomyos-zwift_ro.ts \
+    $$PWD/translations/qdomyos-zwift_cs.ts \
+    $$PWD/translations/qdomyos-zwift_el.ts \
+    $$PWD/translations/qdomyos-zwift_sv.ts \
+    $$PWD/translations/qdomyos-zwift_hu.ts \
+    $$PWD/translations/qdomyos-zwift_fi.ts \
+    $$PWD/translations/qdomyos-zwift_no.ts \
+    $$PWD/translations/qdomyos-zwift_da.ts \
+    $$PWD/translations/qdomyos-zwift_he.ts \
+    $$PWD/translations/qdomyos-zwift_ca.ts
+
+# Qt compiles .ts to .qm files before building the resource file.
+# .qm files are ignored by git and embedded through translations.qrc.
+
 RESOURCES += \
    icons.qrc \
-	qml.qrc
+	qml.qrc \
+	translations.qrc
+
+# The two largest settings pages (settings.qml about 1.1 MB, settings-tiles.qml about 285 KB)
+# are compiled at build time: otherwise their first open after an install or an update compiles
+# them right then and the app freezes (for seconds with settings.qml). The engine takes a unit
+# compiled ahead by its qrc path before the source (QQmlTypeLoader::getType, Qt 5.15).
+# Not CONFIG += qtquickcompiler: it removes every .qml and .js file from the resources, and the
+# settings search reads qrc:/settings.qml as text, the charts read the templates in
+# inner_templates/. So the pages stay in qml.qrc, at the same paths as in settings-qmlcache.qrc,
+# which only lists them for qmlcachegen: the qrc path of each page and the loader (not a resource).
+# The source in qml.qrc is also what the engine falls back to when the compiled unit does not
+# match the Qt version (no error then, the page is compiled at run time as before).
+# Adding a page: the same file in SETTINGS_QMLCACHE_FILES and in settings-qmlcache.qrc (missing
+# in the first, the link fails; missing in the second, qmlcachegen fails), and in qml.qrc.
+# iOS builds from the committed Xcode project, not from this file: the new qmlcache_<page>_qml.cpp
+# goes into its target next to settings_qmlcache_loader.cpp (missing there, the iOS link fails),
+# and a qmlcachegen line for it into build-qrc-qml.sh (the local iOS build).
+# Do not combine with CONFIG += qtquickcompiler: both would define the same compiled units.
+SETTINGS_QMLCACHE_QRC = $$PWD/settings-qmlcache.qrc
+SETTINGS_QMLCACHE_FILES = $$PWD/settings.qml $$PWD/settings-tiles.qml
+qtPrepareTool(SETTINGS_QMLCACHEGEN, qmlcachegen)
+
+settings_qmlcache.input = SETTINGS_QMLCACHE_FILES
+settings_qmlcache.output = qmlcache_${QMAKE_FILE_BASE}_qml$${first(QMAKE_EXT_CPP)}
+settings_qmlcache.commands = $$SETTINGS_QMLCACHEGEN --resource=$$shell_quote($$SETTINGS_QMLCACHE_QRC) -o ${QMAKE_FILE_OUT} ${QMAKE_FILE_IN}
+settings_qmlcache.depends = $$SETTINGS_QMLCACHE_QRC
+settings_qmlcache.name = qmlcachegen ${QMAKE_FILE_IN}
+settings_qmlcache.variable_out = GENERATED_SOURCES
+settings_qmlcache.dependency_type = TYPE_C
+
+# registers the compiled pages with the engine at start-up; the output name has to end with
+# qmlcache_loader.cpp, that is how qmlcachegen knows it writes the loader
+settings_qmlcache_loader.input = SETTINGS_QMLCACHE_QRC
+settings_qmlcache_loader.output = settings_qmlcache_loader.cpp
+settings_qmlcache_loader.commands = $$SETTINGS_QMLCACHEGEN --resource-file-mapping=$$shell_quote($$SETTINGS_QMLCACHE_QRC) -o ${QMAKE_FILE_OUT} ${QMAKE_FILE_IN}
+settings_qmlcache_loader.name = qmlcachegen loader ${QMAKE_FILE_IN}
+settings_qmlcache_loader.variable_out = SOURCES
+settings_qmlcache_loader.dependency_type = TYPE_C
+settings_qmlcache_loader.CONFIG = combine
+
+# rebuilt by a new qmlcachegen (another Qt), as qtquickcompiler.prf does
+unix {
+    settings_qmlcache.depends += $$SETTINGS_QMLCACHEGEN
+    settings_qmlcache_loader.depends += $$SETTINGS_QMLCACHEGEN
+}
+
+QMAKE_EXTRA_COMPILERS += settings_qmlcache settings_qmlcache_loader
 
 DISTFILES += \
     $$PWD/android/libs/android_antlib_4-16-0.aar \
@@ -901,6 +1111,14 @@ DISTFILES += \
 	android/gradlew.bat \
    android/res/layout/floating_layout.xml \
 	android/res/values/libs.xml \
+	android/res/values/ids.xml \
+	android/res/drawable/ic_launcher_background.xml \
+	android/res/drawable/ic_launcher_foreground.xml \
+	android/res/drawable/ic_launcher_monochrome.xml \
+	android/res/mipmap-anydpi-v26/ic_launcher.xml \
+	android/res/mipmap-anydpi-v26/ic_launcher_round.xml \
+	android/res/mipmap-anydpi-v33/ic_launcher.xml \
+	android/res/mipmap-anydpi-v33/ic_launcher_round.xml \
 	android/src/Ant.java \
 	android/src/ChannelService.java \
    android/src/FloatingHandler.java \
@@ -955,11 +1173,16 @@ ios {
 }
 
 ios {
+    # AVFoundation is used by the background keep alive (silent audio session)
+    LIBS += -framework AVFoundation -framework AVKit -framework CoreMedia -framework CoreVideo
+
     OBJECTIVE_SOURCES += ios/lockscreen.mm \
     ios/ios_eliteariafan.mm \
     ios/ios_app_delegate.mm \
-    ios/ios_liveactivity.mm \
+    ios/ios_background_keepalive.mm \
     ios/ios_blescanner.mm \
+    ios/ios_liveactivity.mm \
+    ios/ios_floating_metrics.mm \
 	 fit-sdk/FitDecode.mm \
 	 fit-sdk/FitDeveloperField.mm \
 	 fit-sdk/FitEncode.mm \
@@ -972,8 +1195,10 @@ ios {
     SOURCES += ios/M3iNSQT.cpp
 
     OBJECTIVE_HEADERS += ios/M3iNS.h \
+    ios/ios_blescanner.h \
     ios/ios_liveactivity.h \
-    ios/ios_blescanner.h
+    ios/ios_floating_metrics.h \
+    ios/ios_background_keepalive.h
 
     QMAKE_INFO_PLIST = ios/Info.plist
 	 QMAKE_ASSET_CATALOGS = $$PWD/ios/Images.xcassets
@@ -982,6 +1207,9 @@ ios {
 
     TARGET = qdomyoszwift
 	 QMAKE_TARGET_BUNDLE_PREFIX = org.cagnulein
+    
+    # iOS Code Signing Configuration - handled manually in Xcode project
+    
     DEFINES+=_Nullable_result=_Nullable NS_FORMAT_ARGUMENT\\(A\\)=
 }
 
@@ -1001,4 +1229,5 @@ INCLUDEPATH += purchasing/inapp
 
 WINRT_MANIFEST = AppxManifest.xml
 
-VERSION = 2.20.14
+VERSION = 2.22.0
+

@@ -1,4 +1,5 @@
 #include "bkoolbike.h"
+#include "bkoolcadenceparser.h"
 #include "virtualdevices/virtualbike.h"
 #include <QBluetoothLocalDevice>
 #include <QDateTime>
@@ -16,6 +17,14 @@
 
 using namespace std::chrono_literals;
 
+namespace {
+bool hasExternalCadenceSensor(const QSettings &settings) {
+    return !settings.value(QZSettings::cadence_sensor_name, QZSettings::default_cadence_sensor_name)
+                .toString()
+                .startsWith(QStringLiteral("Disabled"));
+}
+} // namespace
+
 bkoolbike::bkoolbike(bool noWriteResistance, bool noHeartService) {
     m_watt.setType(metric::METRIC_WATT, deviceType());
     refresh = new QTimer(this);
@@ -24,44 +33,90 @@ bkoolbike::bkoolbike(bool noWriteResistance, bool noHeartService) {
     initDone = false;
     connect(refresh, &QTimer::timeout, this, &bkoolbike::update);
     refresh->start(200ms);
+
+    writeTimeoutTimer = new QTimer(this);
+    writeTimeoutTimer->setSingleShot(true);
+    connect(writeTimeoutTimer, &QTimer::timeout, this, &bkoolbike::completeCurrentWrite);
+}
+
+bool bkoolbike::customServiceReady() const {
+    return m_control && m_control->state() == QLowEnergyController::DiscoveredState &&
+           gattCustomService && gattCustomService->state() == QLowEnergyService::ServiceDiscovered &&
+           gattWriteCharCustomId.isValid();
+}
+
+void bkoolbike::clearServices() {
+    initRequest = false;
+    initDone = false;
+    writeTimeoutTimer->stop();
+    writeQueue.clear();
+    writeInProgress = false;
+    currentWriteWaitingForResponse = false;
+    gattCustomService.clear();
+    gattPowerService = nullptr;
+    gattWriteCharCustomId = QLowEnergyCharacteristic();
+    gattWriteCharControlPointId = QLowEnergyCharacteristic();
+
+    // Do not retain service objects from a previous BLE connection.
+    const auto oldServices = gattCommunicationChannelService;
+    gattCommunicationChannelService.clear();
+    for (QLowEnergyService *service : oldServices) {
+        disconnect(service, nullptr, this, nullptr);
+        service->deleteLater();
+    }
 }
 
 void bkoolbike::writeCharacteristic(uint8_t *data, uint8_t data_len, const QString &info, bool disable_log,
                                     bool wait_for_response) {
-    QEventLoop loop;
-    QTimer timeout;
-
-    if (!gattCustomService) {
-        qDebug() << QStringLiteral("ERROR: no gattCustomService!");
+    if (!customServiceReady()) {
+        qDebug() << QStringLiteral("BKOOL: custom service not ready");
         return;
     }
 
-    if (wait_for_response) {
-        connect(gattCustomService, &QLowEnergyService::characteristicChanged, &loop, &QEventLoop::quit);
-        timeout.singleShot(300ms, &loop, &QEventLoop::quit);
-    } else {
-        connect(gattCustomService, &QLowEnergyService::characteristicWritten, &loop, &QEventLoop::quit);
-        timeout.singleShot(300ms, &loop, &QEventLoop::quit);
+    WriteRequest request;
+    request.data = QByteArray(reinterpret_cast<const char *>(data), data_len);
+    request.info = info;
+    request.disableLog = disable_log;
+    request.waitForResponse = wait_for_response;
+    writeQueue.enqueue(request);
+    processWriteQueue();
+}
+
+void bkoolbike::processWriteQueue() {
+    if (writeInProgress || writeQueue.isEmpty()) {
+        return;
+    }
+    if (!customServiceReady()) {
+        writeQueue.clear();
+        return;
     }
 
-    if (writeBuffer) {
-        delete writeBuffer;
-    }
-    writeBuffer = new QByteArray((const char *)data, data_len);
-
+    const WriteRequest request = writeQueue.dequeue();
+    writeInProgress = true;
+    currentWriteWaitingForResponse = request.waitForResponse;
+    // Keep the original response/timeout pacing, without a nested event loop.
+    writeTimeoutTimer->start(300);
     if (gattWriteCharCustomId.properties() & QLowEnergyCharacteristic::WriteNoResponse) {
-        gattCustomService->writeCharacteristic(gattWriteCharCustomId, *writeBuffer,
-                                                             QLowEnergyService::WriteWithoutResponse);
+        gattCustomService->writeCharacteristic(gattWriteCharCustomId, request.data,
+                                               QLowEnergyService::WriteWithoutResponse);
     } else {
-        gattCustomService->writeCharacteristic(gattWriteCharCustomId, *writeBuffer);
-    }    
-
-    if (!disable_log) {
-        emit debug(QStringLiteral(" >> ") + writeBuffer->toHex(' ') +
-                   QStringLiteral(" // ") + info);
+        gattCustomService->writeCharacteristic(gattWriteCharCustomId, request.data);
     }
 
-    loop.exec();
+    if (!request.disableLog) {
+        emit debug(QStringLiteral(" >> ") + request.data.toHex(' ') + QStringLiteral(" // ") + request.info);
+    }
+}
+
+void bkoolbike::completeCurrentWrite() {
+    if (!writeInProgress) {
+        return;
+    }
+    writeTimeoutTimer->stop();
+    writeInProgress = false;
+    currentWriteWaitingForResponse = false;
+    // Dispatch the next packet after the current BLE callback has returned.
+    QTimer::singleShot(0, this, &bkoolbike::processWriteQueue);
 }
 
 void bkoolbike::changePower(int32_t power) {
@@ -71,6 +126,10 @@ void bkoolbike::changePower(int32_t power) {
         power = 0;
     }
 
+    if (!initDone || !customServiceReady()) {
+        requestPower = power;
+        return;
+    }
     forcePower(power);
 }
 
@@ -79,14 +138,18 @@ void bkoolbike::forcePower(int32_t power) {
     // Power is sent in 1/4 watt units (0.25W resolution)
     // Bytes: [0x31][0x25][0xFF][0xFF][0xFF][0xFF][power_low][power_high]
 
-    uint16_t power_quarter_watts = (uint16_t)(power * 4);
+    QSettings settings;
+    const double watt_gain = settings.value(QZSettings::watt_gain, QZSettings::default_watt_gain).toDouble();
+    const double watt_offset = settings.value(QZSettings::watt_offset, QZSettings::default_watt_offset).toDouble();
+    const double adjusted_power = (power / watt_gain) - watt_offset;
+    const uint16_t power_quarter_watts = (uint16_t)(adjusted_power * 4);
 
     uint8_t power_cmd[] = {0x31, 0x25, 0xff, 0xff, 0xff, 0xff, 0x00, 0x00};
     power_cmd[6] = (uint8_t)(power_quarter_watts & 0xFF);        // Low byte
     power_cmd[7] = (uint8_t)((power_quarter_watts >> 8) & 0xFF); // High byte
 
     writeCharacteristic(power_cmd, sizeof(power_cmd),
-                       QStringLiteral("forcePower ") + QString::number(power) + QStringLiteral("W"),
+                       QStringLiteral("forcePower ") + QString::number(adjusted_power) + QStringLiteral("W"),
                        false, false);
 }
 
@@ -103,61 +166,47 @@ void bkoolbike::forceInclination(double inclination) {
     else
         Resistance = inclination;
 
-    inclination += 200;
-    inclination = inclination * 100;
-    uint8_t inc[] = {0x33, 0x25, 0xff, 0xff, 0xff, 0x6d, 0x4f, 0xa0};
-    inc[5] = (uint8_t)(((uint16_t)inclination) & 0xFF);
-    inc[6] = (uint8_t)(((uint16_t)inclination) >> 8);
+    const auto virtualBike = VirtualBike();
+    Resistance = displayedResistance(Resistance.value(), lastLocalResistanceCommand,
+                                     !autoResistance() || (virtualBike && virtualBike->ftmsDeviceConnected()));
 
-    writeCharacteristic(inc, sizeof(inc), QStringLiteral("changeInclination"), false, false);
+    QByteArray inc = BkoolCadence::gradeCommand(inclination, bkool_smart_pro_2);
+    writeCharacteristic(reinterpret_cast<uint8_t *>(inc.data()), inc.size(), QStringLiteral("changeInclination"), false, false);
 }
 
 void bkoolbike::update() {
+    if (!m_control) {
+        return;
+    }
     if (m_control->state() == QLowEnergyController::UnconnectedState) {
         emit disconnected();
         return;
     }
 
-    if (initRequest) {
+    if (initRequest && customServiceReady()) {
         initRequest = false;
+        initDone = true;
         QSettings settings;
         bool tacx_neo2_peloton =
             settings.value(QZSettings::tacx_neo2_peloton, QZSettings::default_tacx_neo2_peloton).toBool();
         if (tacx_neo2_peloton)
             requestInclination = 0;
 
-        uint8_t init1[] = {0x30, 0x25, 0xff, 0xff, 0xff, 0xff, 0xff, 0x00};
-        uint8_t init2[] = {0x32, 0x25, 0xff, 0xff, 0xff, 0x1e, 0x7f, 0x00};
-        uint8_t init3[] = {0x33, 0x25, 0xff, 0xff, 0xff, 0x20, 0x4e, 0x00};
-        writeCharacteristic(init1, sizeof(init1), QStringLiteral("init1"), false, false);
-        writeCharacteristic(init2, sizeof(init2), QStringLiteral("init2"), false, false);
-        writeCharacteristic(init3, sizeof(init3), QStringLiteral("init3"), false, false);
-
-        if (bkool_fitness_bike) {
-            // BKOOLFITNESSBIKE specific init packets
-            uint8_t init4[] = {0x37, 0x4c, 0x1d, 0xff, 0x80, 0x0c, 0x46, 0x21};
-            uint8_t init5[] = {0x37, 0xc8, 0x19, 0xff, 0xe0, 0x0a, 0x46, 0x21};
-            uint8_t init6[] = {0x37, 0xc8, 0x19, 0xff, 0xe0, 0x0a, 0x46, 0x21};
-            uint8_t init7[] = {0x32, 0x25, 0xff, 0xff, 0xff, 0x25, 0x7f, 0x00};
-            writeCharacteristic(init4, sizeof(init4), QStringLiteral("init4"), false, true);
-            writeCharacteristic(init5, sizeof(init5), QStringLiteral("init5"), false, true);
-            writeCharacteristic(init6, sizeof(init6), QStringLiteral("init6"), false, true);
-            writeCharacteristic(init7, sizeof(init7), QStringLiteral("init7"), false, false);
-        } else {
-            // BKOOLSMARTPRO init packets
-            uint8_t init4[] = {0x37, 0x4c, 0x1d, 0xff, 0x80, 0x0c, 0x46, 0x21};
-            uint8_t init5[] = {0x37, 0xee, 0x16, 0xff, 0x80, 0x0c, 0x46, 0x21};
-            writeCharacteristic(init4, sizeof(init4), QStringLiteral("init4"), false, true);
-            writeCharacteristic(init5, sizeof(init5), QStringLiteral("init5"), false, true);
+        const double weight = settings.value(QZSettings::weight, QZSettings::default_weight).toDouble();
+        const double bikeWeight = settings.value(QZSettings::bike_weight, QZSettings::default_bike_weight).toDouble();
+        const auto packets = BkoolCadence::initializationPackets(
+            bkool_smart_pro_2, bkool_fitness_bike, weight, bikeWeight > 0 ? bikeWeight : 7.5);
+        int packetIndex = 0;
+        for (auto packet : packets) {
+            const bool waitForResponse = !bkool_smart_pro_2 && packet.at(0) == 0x37;
+            writeCharacteristic(reinterpret_cast<uint8_t *>(packet.data()), packet.size(),
+                                QStringLiteral("init") + QString::number(++packetIndex), false, waitForResponse);
         }
 
-    } else if (bluetoothDevice.isValid() &&
-               m_control->state() == QLowEnergyController::DiscoveredState //&&
-                                                                           // gattCommunicationChannelService &&
-                                                                           // gattWriteCharacteristic.isValid() &&
-                                                                           // gattNotify1Characteristic.isValid() &&
-               /*initDone*/) {
+    } else if (bluetoothDevice.isValid() && customServiceReady() && initDone) {
         update_metrics(false, watts());
+        if (writeInProgress || !writeQueue.isEmpty())
+            return;
 
         // updating the treadmill console every second
         if (sec1Update++ == (500 / refresh->interval())) {
@@ -172,27 +221,41 @@ void bkoolbike::update() {
             writeCharacteristic(poll, sizeof(poll), QStringLiteral("poll"), false, false);
         }*/
 
+        auto virtualBike = this->VirtualBike();
+        const bool externalFtmsConnected = virtualBike && virtualBike->ftmsDeviceConnected();
+        if (externalFtmsConnected || requestPower > 0) {
+            // Do not restore an obsolete local resistance after external/ERG control.
+            lastLocalResistanceCommand = -1;
+        }
+
         if (requestResistance != -1) {
-            if (requestResistance != currentResistance().value() || lastGearValue != gears()) {
+            // When standalone, telemetry is an estimate and cannot tell whether
+            // the last locally requested resistance has already been written.
+            if (!externalFtmsConnected || requestResistance != currentResistance().value() ||
+                lastGearValue != gears()) {
                 emit debug(QStringLiteral("writing resistance ") + QString::number(requestResistance));
-                auto virtualBike = this->VirtualBike();
-                if (((virtualBike && !virtualBike->ftmsDeviceConnected()) || !virtualBike) &&
-                    (requestPower == 0 || requestPower == -1)) {
+                if (!externalFtmsConnected && (requestPower == 0 || requestPower == -1)) {
+                    // bike::changeResistance already applies difficulty and gears
+                    // to requestResistance. Display the original QZ tile value to
+                    // avoid accumulating the gear modifier on every +/- press.
+                    lastLocalResistanceCommand = lastRawRequestedResistanceValue;
                     requestInclination = requestResistance / 10.0;
                 }
                 // forceResistance(requestResistance);;
-            }            
+            }
             requestResistance = -1;
         }
 
-        if(lastGearValue != gears() && requestInclination == -100) {
-            // if only gears changed, we need to update the inclination to match the gears
-            requestInclination = lastRawRequestedInclinationValue;
+        if (lastGearValue != gears() && requestInclination == -100) {
+            // If the user only changes gears before ever touching inclination/resistance,
+            // we still need a baseline command; otherwise no packet is sent at all.
+            requestInclination =
+                (lastRawRequestedInclinationValue != -100) ? lastRawRequestedInclinationValue : 0.0;
         }
 
         if (requestInclination != -100) {
             emit debug(QStringLiteral("writing inclination ") + QString::number(requestInclination));
-            forceInclination(requestInclination + gears()); // since this bike doesn't have the concept of resistance,
+            forceInclination(requestInclination + gearsModifier()); // since this bike doesn't have the concept of resistance,
                                                             // i'm using the gears in the inclination
             requestInclination = -100;
         }
@@ -234,6 +297,9 @@ void bkoolbike::serviceDiscovered(const QBluetoothUuid &gatt) {
 }
 
 void bkoolbike::characteristicChanged(const QLowEnergyCharacteristic &characteristic, const QByteArray &newValue) {
+    if (writeInProgress && currentWriteWaitingForResponse && sender() == gattCustomService.data()) {
+        completeCurrentWrite();
+    }
     QDateTime now = QDateTime::currentDateTime();
     // qDebug() << "characteristicChanged" << characteristic.uuid() << newValue << newValue.length();
     Q_UNUSED(characteristic);
@@ -249,60 +315,63 @@ void bkoolbike::characteristicChanged(const QLowEnergyCharacteristic &characteri
     if (characteristic.uuid() == QBluetoothUuid((quint16)0x2A5B)) {
         lastPacket = newValue;
 
-        uint8_t index = 1;
+        // Only parse and update cadence from internal CSC if no external cadence sensor configured
+        if (!hasExternalCadenceSensor(settings)) {
+            uint8_t index = 1;
 
-        if (newValue.at(0) == 0x02 && newValue.length() < 4) {
-            emit debug(QStringLiteral("Crank revolution data present with wrong bytes ") +
-                       QString::number(newValue.length()));
-            return;
-        } else if (newValue.at(0) == 0x01 && newValue.length() < 6) {
-            emit debug(QStringLiteral("Wheel revolution data present with wrong bytes ") +
-                       QString::number(newValue.length()));
-            return;
-        } else if (newValue.at(0) == 0x00) {
-            emit debug(QStringLiteral("Cadence sensor notification without datas ") +
-                       QString::number(newValue.length()));
-            return;
-        }
-
-        if (newValue.at(0) == 0x02) {
-            CrankRevsRead =
-                (((uint16_t)((uint8_t)newValue.at(index + 1)) << 8) | (uint16_t)((uint8_t)newValue.at(index)));
-        } else if (newValue.at(0) == 0x03) {
-            index += 6;
-            CrankRevsRead =
-                (((uint16_t)((uint8_t)newValue.at(index + 1)) << 8) | (uint16_t)((uint8_t)newValue.at(index)));
-        } else {
-            return;
-            // CrankRevsRead = (((uint32_t)((uint8_t)newValue.at(index + 3)) << 24) |
-            // ((uint32_t)((uint8_t)newValue.at(index + 2)) << 16) | ((uint32_t)((uint8_t)newValue.at(index + 1)) << 8)
-            // | (uint32_t)((uint8_t)newValue.at(index)));
-        }
-        if (newValue.at(0) == 0x01) {
-            index += 4;
-        } else {
-            index += 2;
-        }
-        uint16_t LastCrankEventTimeRead =
-            (((uint16_t)((uint8_t)newValue.at(index + 1)) << 8) | (uint16_t)((uint8_t)newValue.at(index)));
-
-        int16_t deltaT = LastCrankEventTimeRead - oldLastCrankEventTime;
-        if (deltaT < 0) {
-            deltaT = LastCrankEventTimeRead + 65535 - oldLastCrankEventTime;
-        }
-
-        if (CrankRevsRead != oldCrankRevs && deltaT) {
-            double cadence = (((double)CrankRevsRead - (double)oldCrankRevs) / (double)deltaT) * 1024.0 * 60.0;
-            if (cadence >= 0 && cadence < 255) {
-                Cadence = cadence;
+            if (newValue.at(0) == 0x02 && newValue.length() < 4) {
+                emit debug(QStringLiteral("Crank revolution data present with wrong bytes ") +
+                           QString::number(newValue.length()));
+                return;
+            } else if (newValue.at(0) == 0x01 && newValue.length() < 6) {
+                emit debug(QStringLiteral("Wheel revolution data present with wrong bytes ") +
+                           QString::number(newValue.length()));
+                return;
+            } else if (newValue.at(0) == 0x00) {
+                emit debug(QStringLiteral("Cadence sensor notification without datas ") +
+                           QString::number(newValue.length()));
+                return;
             }
-            lastGoodCadence = now;
-        } else if (lastGoodCadence.msecsTo(now) > 2000) {
-            Cadence = 0;
-        }
 
-        oldLastCrankEventTime = LastCrankEventTimeRead;
-        oldCrankRevs = CrankRevsRead;
+            if (newValue.at(0) == 0x02) {
+                CrankRevsRead =
+                    (((uint16_t)((uint8_t)newValue.at(index + 1)) << 8) | (uint16_t)((uint8_t)newValue.at(index)));
+            } else if (newValue.at(0) == 0x03) {
+                index += 6;
+                CrankRevsRead =
+                    (((uint16_t)((uint8_t)newValue.at(index + 1)) << 8) | (uint16_t)((uint8_t)newValue.at(index)));
+            } else {
+                return;
+                // CrankRevsRead = (((uint32_t)((uint8_t)newValue.at(index + 3)) << 24) |
+                // ((uint32_t)((uint8_t)newValue.at(index + 2)) << 16) | ((uint32_t)((uint8_t)newValue.at(index + 1)) << 8)
+                // | (uint32_t)((uint8_t)newValue.at(index)));
+            }
+            if (newValue.at(0) == 0x01) {
+                index += 4;
+            } else {
+                index += 2;
+            }
+            uint16_t LastCrankEventTimeRead =
+                (((uint16_t)((uint8_t)newValue.at(index + 1)) << 8) | (uint16_t)((uint8_t)newValue.at(index)));
+
+            int16_t deltaT = LastCrankEventTimeRead - oldLastCrankEventTime;
+            if (deltaT < 0) {
+                deltaT = LastCrankEventTimeRead + 65535 - oldLastCrankEventTime;
+            }
+
+            if (CrankRevsRead != oldCrankRevs && deltaT) {
+                double cadence = (((double)CrankRevsRead - (double)oldCrankRevs) / (double)deltaT) * 1024.0 * 60.0;
+                if (cadence >= 0 && cadence < 255) {
+                    Cadence = cadence;
+                }
+                lastGoodCadence = now;
+            } else if (lastGoodCadence.msecsTo(now) > 2000) {
+                Cadence = 0;
+            }
+
+            oldLastCrankEventTime = LastCrankEventTimeRead;
+            oldCrankRevs = CrankRevsRead;
+        }
 
         Speed = Cadence.value() *
                 settings.value(QZSettings::cadence_sensor_speed_ratio, QZSettings::default_cadence_sensor_speed_ratio)
@@ -336,16 +405,16 @@ void bkoolbike::characteristicChanged(const QLowEnergyCharacteristic &characteri
                 settings.value(QZSettings::peloton_offset, QZSettings::default_peloton_offset).toDouble();
             Resistance = m_pelotonResistance;
         }
+        const auto virtualBike = VirtualBike();
+        Resistance = displayedResistance(Resistance.value(), lastLocalResistanceCommand,
+                                         !autoResistance() || (virtualBike && virtualBike->ftmsDeviceConnected()));
         emit resistanceRead(Resistance.value());
 
         if (watts())
             KCal +=
-                ((((0.048 * ((double)watts()) + 1.19) *
-                   settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-                  200.0) /
+                ((metric::cyclingCaloriesPerMinute(((double)watts()), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
                  (60000.0 / ((double)lastRefreshCharacteristicChanged.msecsTo(
-                                now)))); //(( (0.048* Output in watts +1.19) * body weight in
-                                                                  // kg * 3.5) / 200 ) / 60
+                                now))));
         lastRefreshCharacteristicChanged = now;
 
         emit debug(QStringLiteral("Current CrankRevsRead: ") + QString::number(CrankRevsRead));
@@ -354,6 +423,17 @@ void bkoolbike::characteristicChanged(const QLowEnergyCharacteristic &characteri
         emit debug(QStringLiteral("Current Speed: ") + QString::number(Speed.value()));
         emit debug(QStringLiteral("Current Distance: ") + QString::number(Distance.value()));
         emit debug(QStringLiteral("Current KCal: ") + QString::number(KCal.value()));
+    } else if (characteristic.uuid() == QBluetoothUuid(QStringLiteral("f03ee006-4910-473c-be46-960948c2f59c"))) {
+        const double customCadence = BkoolCadence::parseModelCustomCadence(newValue, bkool_prefer_custom_cadence, bkool_smart_pro_2);
+        if (!hasExternalCadenceSensor(settings)) {
+            if (customCadence >= 0.0) {
+                Cadence = customCadence;
+                lastGoodCadence = now;
+                emit debug(QStringLiteral("Bkool Custom Cadence: ") + QString::number(Cadence.value()));
+            } else {
+                emit debug(QStringLiteral("Bkool Custom Cadence rejected: ") + newValue.toHex(' '));
+            }
+        }
     } else if (characteristic.uuid() == QBluetoothUuid::HeartRateMeasurement) {
         if (newValue.length() > 1) {
             Heart = newValue[1];
@@ -361,16 +441,20 @@ void bkoolbike::characteristicChanged(const QLowEnergyCharacteristic &characteri
 
         emit debug(QStringLiteral("Current heart: ") + QString::number(Heart.value()));
     } else if (characteristic.uuid() == QBluetoothUuid::CyclingPowerMeasurement) {
+        // Flags and instantaneous power require at least four bytes.
+        if (newValue.size() < 4) {
+            emit debug(QStringLiteral("Bkool Cycling Power packet too short: ") + newValue.toHex(' '));
+            return;
+        }
         uint16_t flags = (((uint16_t)((uint8_t)newValue.at(1)) << 8) | (uint16_t)((uint8_t)newValue.at(0)));
-        bool cadence_present = false;
-        bool wheel_revs = false;
-        uint16_t time_division = 1024;
-        uint8_t index = 4;
+        const bool cadence_present = (flags & 0x30u) != 0u;
+        int index = 4;
 
         if (newValue.length() > 3) {
             m_watt = (((uint16_t)((uint8_t)newValue.at(3)) << 8) | (uint16_t)((uint8_t)newValue.at(2)));
         }
 
+        lastPowerSample = now;
         emit powerChanged(m_watt.value());
         emit debug(QStringLiteral("Current watt: ") + QString::number(m_watt.value()));
 
@@ -389,54 +473,47 @@ void bkoolbike::characteristicChanged(const QLowEnergyCharacteristic &characteri
         {
         }
 
-        if ((flags & 0x10) == 0x10) // Wheel Revolution Data Present
-        {
-            cadence_present = true;
-            wheel_revs = true;
-            time_division = 2048;
-        } else if ((flags & 0x20) == 0x20) // Crank Revolution Data Present
-        {
-            cadence_present = true;
-        }
-
         if (cadence_present) {
-            if (!wheel_revs) {
-                CrankRevs =
-                    (((uint16_t)((uint8_t)newValue.at(index + 1)) << 8) | (uint16_t)((uint8_t)newValue.at(index)));
-                index += 2;
-            } else {
-                CrankRevs =
-                    (((uint32_t)((uint8_t)newValue.at(index + 3)) << 24) |
-                     ((uint32_t)((uint8_t)newValue.at(index + 2)) << 16) |
-                     ((uint32_t)((uint8_t)newValue.at(index + 1)) << 8) | (uint32_t)((uint8_t)newValue.at(index)));
-                index += 4;
-            }
-            LastCrankEventTime =
-                (((uint16_t)((uint8_t)newValue.at(index + 1)) << 8) | (uint16_t)((uint8_t)newValue.at(index)));
-
-            int16_t deltaT = LastCrankEventTime - oldLastCrankEventTime;
-            if (deltaT < 0) {
-                deltaT = LastCrankEventTime + time_division - oldLastCrankEventTime;
+            const BkoolCadence::PowerSample sample =
+                BkoolCadence::parsePowerSample(newValue, flags, index, bkool_prefer_custom_cadence,
+                                               !bkool_fitness_bike);
+            // Retain the existing revolution/timestamp publication for virtual
+            // CSC/DirCon clients, even when the advertised crank data is empty.
+            if (sample.hasPublicationCounter) {
+                CrankRevs = sample.publicationCounter.revolutions;
+                LastCrankEventTime = sample.publicationCounter.eventTime;
             }
 
-            if (settings.value(QZSettings::cadence_sensor_name, QZSettings::default_cadence_sensor_name)
-                    .toString()
-                    .startsWith(QStringLiteral("Disabled"))) {
-                if (CrankRevs != oldCrankRevs && deltaT) {
-                    double cadence = ((CrankRevs - oldCrankRevs) / deltaT) * time_division * 60;
-                    if (cadence >= 0) {
-                        Cadence = cadence;
+            if (!hasExternalCadenceSensor(settings)) {
+                if (sample.emptyCrankFields) {
+                    emit debug(QStringLiteral("Bkool Cycling Power crank fields are empty, waiting for custom cadence"));
+                }
+                if (sample.hasCadenceCounter) {
+                    // The first cumulative reading is a baseline, not a
+                    // revolution since the bike was connected. Wheel and crank
+                    // counters also need independent baselines on source switches.
+                    if (powerCadenceBaselineValid &&
+                        powerCadencePrevious.isWheel == sample.cadenceCounter.isWheel) {
+                        const double cadence = BkoolCadence::cadenceFromCounters(
+                            powerCadencePrevious, sample.cadenceCounter,
+                            bkool_prefer_custom_cadence ? BkoolCadence::kMaxCadenceRpm : 0.0);
+                        if (cadence > 0.0) {
+                            Cadence = cadence;
+                            lastGoodCadence = now;
+                        }
                     }
-                    lastGoodCadence = now;
-                } else if (lastGoodCadence.msecsTo(now) > 2000) {
+                    powerCadencePrevious = sample.cadenceCounter;
+                    powerCadenceBaselineValid = true;
+                }
+                // Smart Pro notifications can be more than 2 seconds apart.
+                // Keep the existing Smart Bike v1 timeout; allow jitter on Smart Pro.
+                const int cadenceTimeoutMs = bkool_prefer_custom_cadence && !bkool_fitness_bike ? 3000 : 2000;
+                if (lastGoodCadence.msecsTo(now) > cadenceTimeoutMs) {
                     Cadence = 0;
                 }
             }
 
             emit debug(QStringLiteral("Current Cadence: ") + QString::number(Cadence.value()));
-
-            oldLastCrankEventTime = LastCrankEventTime;
-            oldCrankRevs = CrankRevs;
 
             if (!settings.value(QZSettings::speed_power_based, QZSettings::default_speed_power_based).toBool()) {
                 Speed = Cadence.value() * settings
@@ -490,17 +567,18 @@ void bkoolbike::characteristicChanged(const QLowEnergyCharacteristic &characteri
                 Resistance = pelotonToBikeResistance(m_pelotonResistance.value());
             else
                 Resistance = m_pelotonResistance;
+            const auto virtualBike = VirtualBike();
+            Resistance = displayedResistance(Resistance.value(), lastLocalResistanceCommand,
+                                             !autoResistance() || (virtualBike && virtualBike->ftmsDeviceConnected()));
             emit resistanceRead(Resistance.value());
             qDebug() << QStringLiteral("Current Resistance Calculated: ") + QString::number(Resistance.value());
 
             if (watts())
                 KCal +=
-                    ((((0.048 * ((double)watts()) + 1.19) *
-                       settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-                      200.0) /
+                    ((metric::cyclingCaloriesPerMinute(((double)watts()), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
                      (60000.0 / ((double)lastRefreshCharacteristicChanged.msecsTo(
-                                    now)))); //(( (0.048* Output in watts +1.19) * body weight
-                                                                      // in kg * 3.5) / 200 ) / 60
+                                    now))));
+            lastRefreshCharacteristicChanged = now;
             emit debug(QStringLiteral("Current KCal: ") + QString::number(KCal.value()));
         }
     }
@@ -540,6 +618,9 @@ void bkoolbike::characteristicChanged(const QLowEnergyCharacteristic &characteri
 }
 
 void bkoolbike::stateChanged(QLowEnergyService::ServiceState state) {
+    if (!m_control || m_control->state() != QLowEnergyController::DiscoveredState) {
+        return;
+    }
     QMetaEnum metaEnum = QMetaEnum::fromType<QLowEnergyService::ServiceState>();
     emit debug(QStringLiteral("BTLE stateChanged ") + QString::fromLocal8Bit(metaEnum.valueToKey(state)));
 
@@ -664,7 +745,9 @@ void bkoolbike::stateChanged(QLowEnergyService::ServiceState state) {
 void bkoolbike::descriptorWritten(const QLowEnergyDescriptor &descriptor, const QByteArray &newValue) {
     emit debug(QStringLiteral("descriptorWritten ") + descriptor.name() + " " + newValue.toHex(' '));
 
-    initRequest = true;
+    if (!initDone) {
+        initRequest = true;
+    }
     emit connectedAndDiscovered();
 }
 
@@ -673,7 +756,10 @@ void bkoolbike::descriptorRead(const QLowEnergyDescriptor &descriptor, const QBy
 }
 
 void bkoolbike::characteristicWritten(const QLowEnergyCharacteristic &characteristic, const QByteArray &newValue) {
-    Q_UNUSED(characteristic);
+    if (writeInProgress && !currentWriteWaitingForResponse && sender() == gattCustomService.data() &&
+        characteristic == gattWriteCharCustomId) {
+        completeCurrentWrite();
+    }
     emit debug(QStringLiteral("characteristicWritten ") + newValue.toHex(' '));
 }
 
@@ -692,12 +778,18 @@ void bkoolbike::serviceScanDone(void) {
     m_control->requestConnectionUpdate(c);
 #endif
 
-    auto services = m_control->services();
+    clearServices();
+    const auto services = m_control->services();
     for (const QBluetoothUuid &s : services) {
-        gattCommunicationChannelService.append(m_control->createServiceObject(s));
-        connect(gattCommunicationChannelService.constLast(), &QLowEnergyService::stateChanged, this,
-                &bkoolbike::stateChanged);
-        gattCommunicationChannelService.constLast()->discoverDetails();
+        auto *service = m_control->createServiceObject(s, this);
+        if (!service) {
+            continue;
+        }
+        gattCommunicationChannelService.append(service);
+        connect(service, &QLowEnergyService::stateChanged, this, &bkoolbike::stateChanged);
+    }
+    for (QLowEnergyService *service : qAsConst(gattCommunicationChannelService)) {
+        service->discoverDetails();
     }
 }
 
@@ -719,9 +811,11 @@ void bkoolbike::deviceDiscovered(const QBluetoothDeviceInfo &device) {
     {
         bluetoothDevice = device;
 
-        // Check if this is BKOOLFITNESSBIKE model
-        if (device.name().toUpper().startsWith(QStringLiteral("BKOOLFITNESSBIKE"))) {
-            bkool_fitness_bike = true;
+        // Keep the model-specific initialization independent of cadence policy.
+        bkool_fitness_bike = device.name().startsWith(QStringLiteral("BKOOLFITNESSBIKE"), Qt::CaseInsensitive);
+        bkool_prefer_custom_cadence = BkoolCadence::prefersCustomCadence(device.name());
+        bkool_smart_pro_2 = BkoolCadence::isSmartPro2(device.name());
+        if (bkool_fitness_bike) {
             emit debug(QStringLiteral("BKOOLFITNESSBIKE model detected"));
         }
 
@@ -764,19 +858,23 @@ bool bkoolbike::connected() {
 }
 
 uint16_t bkoolbike::watts() {
-    if (currentCadence().value() == 0) {
+    // A valid Smart Pro 2 power reading is independent of cadence.
+    // Avoid publishing stale power when notifications stop.
+    if (bkool_smart_pro_2 && (!lastPowerSample.isValid() ||
+        lastPowerSample.msecsTo(QDateTime::currentDateTime()) > 5000))
         return 0;
-    }
-
-    return m_watt.value();
+    return BkoolCadence::reportedPower(static_cast<quint16>(m_watt.value()), currentCadence().value(), bkool_smart_pro_2);
 }
 
 void bkoolbike::controllerStateChanged(QLowEnergyController::ControllerState state) {
     qDebug() << QStringLiteral("controllerStateChanged") << state;
     if (state == QLowEnergyController::UnconnectedState && m_control) {
+        powerCadenceBaselineValid = false;
+        lastPowerSample = QDateTime();
+        clearServices();
         qDebug() << QStringLiteral("trying to connect back again...");
         initDone = false;
-        m_control->connectToDevice();
+        connectBackLater();
     }
 }
 

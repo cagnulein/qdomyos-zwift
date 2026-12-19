@@ -16,6 +16,10 @@ ColumnLayout {
     WebView {
         id: webView
         anchors.fill: parent
+        // Off the screen while a QML popup is open over it (main.qml, popupsOverNativeViews).
+        // Moved, not hidden: a hidden native view loses its surface (see ChartJsTest.qml)
+        anchors.leftMargin: -window.nativeViewOffset
+        anchors.rightMargin: window.nativeViewOffset
         url: "http://80.211.67.253:3001/qz-classifica"
         visible: true
         onLoadingChanged: {
@@ -28,7 +32,7 @@ ColumnLayout {
         id: closeButton
         height: 50
         width: parent.width
-        text: "Close"
+        text: qsTr("Close")
         Layout.alignment: Qt.AlignCenter | Qt.AlignVCenter
         onClicked: {
             popupclose();

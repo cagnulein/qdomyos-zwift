@@ -37,17 +37,19 @@ class WorkoutTracking: NSObject {
     public static var steps = Int()
     public static var cadence = Double()
     public static var lastDateMetric = Date()
+    public static var flightsClimbed = Double()
+    public static var elevationGain = Double()
     var sport: Int = 0
     let healthStore = HKHealthStore()
     let configuration = HKWorkoutConfiguration()
     var workoutSession: HKWorkoutSession!
     var workoutBuilder: HKLiveWorkoutBuilder!
-    
+
     weak var delegate: WorkoutTrackingDelegate?
-    
+
     override init() {
         super.init()
-    }        
+    }
 }
 
 extension WorkoutTracking {
@@ -160,7 +162,7 @@ extension WorkoutTracking: WorkoutTrackingProtocol {
             
             var infoToShare: Set<HKSampleType> = []
             
-            if #available(watchOSApplicationExtension 10.0, *) {
+            if #available(watchOSApplicationExtension 11.0, *) {
                 infoToShare = Set([
                     HKSampleType.quantityType(forIdentifier: .stepCount)!,
                     HKSampleType.quantityType(forIdentifier: .heartRate)!,
@@ -177,6 +179,29 @@ extension WorkoutTracking: WorkoutTrackingProtocol {
                     HKSampleType.quantityType(forIdentifier: .runningVerticalOscillation)!,
                     HKSampleType.quantityType(forIdentifier: .walkingSpeed)!,
                     HKSampleType.quantityType(forIdentifier: .walkingStepLength)!,
+                    HKSampleType.quantityType(forIdentifier: .distanceRowing)!,
+                    HKSampleType.quantityType(forIdentifier: .rowingSpeed)!,
+                    HKSampleType.quantityType(forIdentifier: .flightsClimbed)!,
+                    HKSampleType.workoutType()
+                    ])
+            } else if #available(watchOSApplicationExtension 10.0, *) {
+                infoToShare = Set([
+                    HKSampleType.quantityType(forIdentifier: .stepCount)!,
+                    HKSampleType.quantityType(forIdentifier: .heartRate)!,
+                    HKSampleType.quantityType(forIdentifier: .distanceCycling)!,
+                    HKSampleType.quantityType(forIdentifier: .distanceWalkingRunning)!,
+                    HKSampleType.quantityType(forIdentifier: .activeEnergyBurned)!,
+                    HKSampleType.quantityType(forIdentifier: .basalEnergyBurned)!,
+                    HKSampleType.quantityType(forIdentifier: .cyclingPower)!,
+                    HKSampleType.quantityType(forIdentifier: .cyclingSpeed)!,
+                    HKSampleType.quantityType(forIdentifier: .cyclingCadence)!,
+                    HKSampleType.quantityType(forIdentifier: .runningPower)!,
+                    HKSampleType.quantityType(forIdentifier: .runningSpeed)!,
+                    HKSampleType.quantityType(forIdentifier: .runningStrideLength)!,
+                    HKSampleType.quantityType(forIdentifier: .runningVerticalOscillation)!,
+                    HKSampleType.quantityType(forIdentifier: .walkingSpeed)!,
+                    HKSampleType.quantityType(forIdentifier: .walkingStepLength)!,
+                    HKSampleType.quantityType(forIdentifier: .flightsClimbed)!,
                     HKSampleType.workoutType()
                     ])
             } else {
@@ -188,6 +213,7 @@ extension WorkoutTracking: WorkoutTrackingProtocol {
                     HKSampleType.quantityType(forIdentifier: .distanceWalkingRunning)!,
                     HKSampleType.quantityType(forIdentifier: .activeEnergyBurned)!,
                     HKSampleType.quantityType(forIdentifier: .basalEnergyBurned)!,
+                    HKSampleType.quantityType(forIdentifier: .flightsClimbed)!,
                     HKSampleType.workoutType()
                     ])
             }
@@ -206,6 +232,11 @@ extension WorkoutTracking: WorkoutTrackingProtocol {
     
     func startWorkOut() {
         WorkoutTracking.lastDateMetric = Date()
+        // Reset flights climbed and elevation gain for new workout
+        WorkoutTracking.flightsClimbed = 0
+        WorkoutTracking.elevationGain = 0
+        WorkoutTracking.totalKcal = 0
+        WatchKitConnection.totalKcal = 0
         print("Start workout")
         configWorkout()
         workoutSession.startActivity(with: Date())
@@ -221,37 +252,75 @@ extension WorkoutTracking: WorkoutTrackingProtocol {
         }
     }
     
+    // Preserve the protocol's no-argument entry point for existing callers.
     func stopWorkOut() {
+        stopWorkOut(saveToHealth: true)
+    }
+
+    func stopWorkOut(saveToHealth: Bool) {
+        guard let workoutSession = workoutSession, let workoutBuilder = workoutBuilder else {
+            print("Cannot stop workout: no active HealthKit session")
+            return
+        }
         print("Stop workout")
+        WorkoutTracking.kcal = WatchKitConnection.kcal
+        WorkoutTracking.totalKcal = WatchKitConnection.totalKcal
+        WatchKitConnection.shared.sendDebug("stop pressed local watchKcal=\(WatchKitConnection.kcal) watchTotalKcal=\(WatchKitConnection.totalKcal) trackingKcal=\(WorkoutTracking.kcal) trackingTotalKcal=\(WorkoutTracking.totalKcal)")
         workoutSession.stopActivity(with: Date())
+        if !saveToHealth {
+            // Do not finish the builder: that would persist the workout and its samples.
+            workoutBuilder.discardWorkout()
+            workoutSession.end()
+            WorkoutTracking.flightsClimbed = 0
+            WorkoutTracking.elevationGain = 0
+            WatchKitConnection.shared.sendDebug("watch workout discarded without saving to Apple Health")
+            return
+        }
         workoutSession.end()
         
-        // Write active calories
+        // Write active and basal calories
         guard let activeQuantityType = HKQuantityType.quantityType(
           forIdentifier: .activeEnergyBurned) else {
           return
         }
-            
+
         let unit = HKUnit.kilocalorie()
         let activeEnergyBurned = WorkoutTracking.kcal
         let activeQuantity = HKQuantity(unit: unit,
                                        doubleValue: activeEnergyBurned)
-        
+        let basalEnergyBurned = max(WorkoutTracking.totalKcal - activeEnergyBurned, 0)
+        WatchKitConnection.shared.sendDebug("stop energy samples active=\(activeEnergyBurned) total=\(WorkoutTracking.totalKcal) basal=\(basalEnergyBurned)")
+
         let startDate = workoutSession.startDate ?? WorkoutTracking.lastDateMetric
-        
+
         let activeSample = HKCumulativeQuantitySeriesSample(type: activeQuantityType,
                                                            quantity: activeQuantity,
                                                            start: startDate,
                                                            end: Date())
-        
-        workoutBuilder.add([activeSample]) {(success, error) in
+        var energySamples = [activeSample]
+
+        if basalEnergyBurned > 0,
+           let basalQuantityType = HKQuantityType.quantityType(forIdentifier: .basalEnergyBurned) {
+            let basalQuantity = HKQuantity(unit: unit,
+                                           doubleValue: basalEnergyBurned)
+            let basalSample = HKCumulativeQuantitySeriesSample(type: basalQuantityType,
+                                                               quantity: basalQuantity,
+                                                               start: startDate,
+                                                               end: Date())
+            energySamples.append(basalSample)
+        }
+
+        workoutBuilder.add(energySamples) {(success, error) in
             if let error = error {
-                print("WatchWorkoutTracking active calories: \(error.localizedDescription)")
+                print("WatchWorkoutTracking energy calories: \(error.localizedDescription)")
+                WatchKitConnection.shared.sendDebug("stop energy add error=\(error.localizedDescription) active=\(activeEnergyBurned) total=\(WorkoutTracking.totalKcal) basal=\(basalEnergyBurned)")
+            } else {
+                WatchKitConnection.shared.sendDebug("stop energy add success=\(success) active=\(activeEnergyBurned) total=\(WorkoutTracking.totalKcal) basal=\(basalEnergyBurned)")
             }
         }
                     
         let unitDistance = HKUnit.mile()
-        let miles = WorkoutTracking.distance
+        let miles = WorkoutTracking.distance * 0.621371
         let quantityMiles = HKQuantity(unit: unitDistance,
                                   doubleValue: miles)
         
@@ -271,6 +340,13 @@ extension WorkoutTracking: WorkoutTrackingProtocol {
             workoutBuilder.add([sampleDistance]) {(success, error) in
                 if let error = error {
                     print(error)
+                }
+                if WorkoutTracking.elevationGain > 0 {
+                    self.workoutBuilder.addMetadata([HKMetadataKeyElevationAscended: HKQuantity(unit: HKUnit.meter(), doubleValue: WorkoutTracking.elevationGain)]) { (_, error) in
+                        if let error = error {
+                            print("WatchWorkoutTracking elevation metadata: \(error.localizedDescription)")
+                        }
+                    }
                 }
                 self.workoutBuilder.endCollection(withEnd: Date()) { (success, error) in
                     if let error = error {
@@ -311,16 +387,10 @@ extension WorkoutTracking: WorkoutTrackingProtocol {
                  }
              }
              
-             // Per il rowing, HealthKit utilizza un tipo specifico di distanza
-             // Se non esiste un tipo specifico per il rowing, possiamo usare un tipo generico di distanza
-             var quantityTypeDistance: HKQuantityType?
-             
-             // In watchOS 10 e versioni successive, possiamo usare un tipo specifico se disponibile
-             if #available(watchOSApplicationExtension 10.0, *) {
-                 // Verifica se esiste un tipo specifico per il rowing, altrimenti utilizza un tipo generico
-                 quantityTypeDistance = HKQuantityType.quantityType(forIdentifier: .distanceSwimming)
+             let quantityTypeDistance: HKQuantityType?
+             if #available(watchOSApplicationExtension 11.0, *) {
+                 quantityTypeDistance = HKQuantityType.quantityType(forIdentifier: .distanceRowing)
              } else {
-                 // Nelle versioni precedenti, usa il tipo generico
                  quantityTypeDistance = HKQuantityType.quantityType(forIdentifier: .distanceWalkingRunning)
              }
              
@@ -336,6 +406,13 @@ extension WorkoutTracking: WorkoutTrackingProtocol {
              workoutBuilder.add([sampleDistance]) {(success, error) in
                  if let error = error {
                      print(error)
+                 }
+                 if WorkoutTracking.elevationGain > 0 {
+                     self.workoutBuilder.addMetadata([HKMetadataKeyElevationAscended: HKQuantity(unit: HKUnit.meter(), doubleValue: WorkoutTracking.elevationGain)]) { (_, error) in
+                         if let error = error {
+                             print("WatchWorkoutTracking elevation metadata: \(error.localizedDescription)")
+                         }
+                     }
                  }
                  self.workoutBuilder.endCollection(withEnd: Date()) { (success, error) in
                      if let error = error {
@@ -354,7 +431,7 @@ extension WorkoutTracking: WorkoutTrackingProtocol {
                  }
              }
         } else {
-            
+
             // Guard to check if steps quantity type is available
             guard let quantityTypeSteps = HKQuantityType.quantityType(
                 forIdentifier: .stepCount) else {
@@ -362,7 +439,7 @@ extension WorkoutTracking: WorkoutTrackingProtocol {
             }
 
             let stepsQuantity = HKQuantity(unit: HKUnit.count(), doubleValue: Double(WorkoutTracking.steps))
-            
+
             // Create a sample for total steps
             let sampleSteps = HKCumulativeQuantitySeriesSample(
                 type: quantityTypeSteps,
@@ -370,55 +447,68 @@ extension WorkoutTracking: WorkoutTrackingProtocol {
                 start: startDate,
                 end: Date())
 
-            // Add the steps sample to workout builder
-            workoutBuilder.add([sampleSteps]) { (success, error) in
+            // Guard to check if distance quantity type is available
+            guard let quantityTypeDistance = HKQuantityType.quantityType(
+                forIdentifier: .distanceWalkingRunning) else {
+                return
+            }
+
+            let sampleDistance = HKCumulativeQuantitySeriesSample(type: quantityTypeDistance,
+                                                          quantity: quantityMiles,
+                                                          start: startDate,
+                                                          end: Date())
+
+            // Create flights climbed sample if available
+            var samplesToAdd: [HKCumulativeQuantitySeriesSample] = [sampleSteps, sampleDistance]
+
+            if WorkoutTracking.flightsClimbed > 0 {
+                if let quantityTypeFlights = HKQuantityType.quantityType(forIdentifier: .flightsClimbed) {
+                    let flightsQuantity = HKQuantity(unit: HKUnit.count(), doubleValue: WorkoutTracking.flightsClimbed)
+                    let sampleFlights = HKCumulativeQuantitySeriesSample(
+                        type: quantityTypeFlights,
+                        quantity: flightsQuantity,
+                        start: startDate,
+                        end: Date())
+                    samplesToAdd.append(sampleFlights)
+                    print("WatchWorkoutTracking: Adding flights climbed to workout: \(WorkoutTracking.flightsClimbed)")
+                }
+            }
+
+            // Add all samples to the workout builder
+            workoutBuilder.add(samplesToAdd) { (success, error) in
                 if let error = error {
                     print(error)
                 }
-                
+
+                if WorkoutTracking.elevationGain > 0 {
+                    self.workoutBuilder.addMetadata([HKMetadataKeyElevationAscended: HKQuantity(unit: HKUnit.meter(), doubleValue: WorkoutTracking.elevationGain)]) { (_, error) in
+                        if let error = error {
+                            print("WatchWorkoutTracking elevation metadata: \(error.localizedDescription)")
+                        }
+                    }
+                }
+
                 // End the data collection
                 self.workoutBuilder.endCollection(withEnd: Date()) { (success, error) in
                     if let error = error {
                         print(error)
                     }
-                    
-                    // Finish the workout and save total steps
+
+                    // Finish the workout and save metrics
                     self.workoutBuilder.finishWorkout { (workout, error) in
                         if let error = error {
                             print(error)
                         }
                         workout?.setValue(stepsQuantity, forKey: "totalSteps")
-                    }
-                }
-            }
-            
-            guard let quantityTypeDistance = HKQuantityType.quantityType(
-                forIdentifier: .distanceWalkingRunning) else {
-              return
-            }
-      
-            let sampleDistance = HKCumulativeQuantitySeriesSample(type: quantityTypeDistance,
-                                                          quantity: quantityMiles,
-                                                          start: startDate,
-                                                          end: Date())
-            
-            workoutBuilder.add([sampleDistance]) {(success, error) in
-                if let error = error {
-                    print(error)
-                }
-                self.workoutBuilder.endCollection(withEnd: Date()) { (success, error) in
-                    if let error = error {
-                        print(error)
-                    }
-                    self.workoutBuilder.finishWorkout{ (workout, error) in
-                        if let error = error {
-                            print(error)
-                        }
                         workout?.setValue(quantityMiles, forKey: "totalDistance")
                         // Set total energy burned on the workout
                         let totalEnergy = WorkoutTracking.totalKcal > 0 ? WorkoutTracking.totalKcal : activeEnergyBurned
                         let totalEnergyQuantity = HKQuantity(unit: unit, doubleValue: totalEnergy)
                         workout?.setValue(totalEnergyQuantity, forKey: "totalEnergyBurned")
+
+                        // Reset flights climbed and elevation gain for next workout
+                        WorkoutTracking.flightsClimbed = 0
+                        WorkoutTracking.elevationGain = 0
                     }
                 }
             }
@@ -433,7 +523,7 @@ extension WorkoutTracking: WorkoutTrackingProtocol {
         }
         let startOfDay = Calendar.current.startOfDay(for: Date())
         let predicate = HKQuery.predicateForSamples(withStart: startOfDay, end: Date(), options: .strictStartDate)
-        
+
         let query = HKStatisticsQuery(quantityType: stepCounts, quantitySamplePredicate: predicate, options: .cumulativeSum) { [weak self] (_, result, error) in
             guard let weakSelf = self else {
                 return
@@ -443,7 +533,7 @@ extension WorkoutTracking: WorkoutTrackingProtocol {
                 print("Failed to fetch steps rate")
                 return
             }
-            
+
             if let sum = result.sumQuantity() {
                 resultCount = sum.doubleValue(for: HKUnit.count())
                 weakSelf.delegate?.didReceiveHealthKitStepCounts(resultCount)

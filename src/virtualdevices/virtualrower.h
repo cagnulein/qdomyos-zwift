@@ -34,17 +34,58 @@ class virtualrower : public virtualdevice {
   public:
     virtualrower(bluetoothdevice *t, bool noWriteResistance = false, bool noHeartService = false);
     bool connected() override;
+    class FtmsDistance {
+      public:
+        QByteArray field(bluetoothdevice &device);
+
+      private:
+        bool initialized = false;
+        double lastRawKm = 0.0;
+        double totalKm = 0.0;
+    };
+    class FtmsStrokeCount {
+      public:
+        QByteArray field(metric strokes, uint32_t fallback);
+
+      private:
+        bool initialized = false;
+        double lastRaw = 0.0;
+        double total = 0.0;
+    };
+    void relayEchelonPacket(const QBluetoothUuid &sourceUuid, const QByteArray &value);
 
   private:
     QLowEnergyController *leController = nullptr;
     QLowEnergyService *serviceHR = nullptr;
     QLowEnergyService *serviceBattery = nullptr;
     QLowEnergyService *serviceFIT = nullptr;
+    QLowEnergyService *servicePM5Rowing = nullptr;
+    QLowEnergyService *servicePM5DeviceInfo = nullptr;
+    QLowEnergyService *servicePM5GAP = nullptr;
+    QLowEnergyService *servicePM5Control = nullptr;
+    QLowEnergyService *serviceEchelonDiscovery = nullptr;
+    QLowEnergyService *serviceEchelon = nullptr;
+    QLowEnergyService *serviceEchelonDIS = nullptr;
+    QLowEnergyService *serviceEchelonDFU = nullptr;
     QLowEnergyAdvertisingData advertisingData;
     QLowEnergyServiceData serviceDataHR;
     QLowEnergyServiceData serviceDataFIT;
+    QLowEnergyServiceData serviceDataPM5Rowing;
+    QLowEnergyServiceData serviceDataPM5DeviceInfo;
+    QLowEnergyServiceData serviceDataPM5GAP;
+    QLowEnergyServiceData serviceDataPM5Control;
+    QLowEnergyServiceData serviceDataEchelonDiscovery;
+    QLowEnergyServiceData serviceDataEchelon;
+    QLowEnergyServiceData serviceDataEchelonDIS;
+    QLowEnergyServiceData serviceDataEchelonDFU;
     QTimer rowerTimer;
     bluetoothdevice *Rower;
+
+    FtmsDistance ftmsDistance;
+    FtmsStrokeCount ftmsStrokeCount;
+    bool pm5Mode = false;
+    double virtualRowerCadenceGain = 1.0;
+    double virtualRowerCadenceOffset = 0.0;
 
     uint16_t lastWheelTime = 0;
     uint32_t wheelRevs = 0;
@@ -52,8 +93,19 @@ class virtualrower : public virtualdevice {
 
     bool noHeartService = false;
 
+    bool echelonInitDone = false;
+    int echelonLastResistance = -1;
+
     void writeCharacteristic(QLowEnergyService *service, const QLowEnergyCharacteristic &characteristic,
                              const QByteArray &value);
+    void echelonWriteStatus();
+    void echelonWriteResistance();
+    void setupPM5Services();
+    QByteArray buildPM5GeneralStatus();
+    QByteArray buildPM5AdditionalStatus();
+    QByteArray buildPM5AdditionalStatus2();
+    QByteArray buildPM5StrokeData();
+    QByteArray buildPM5AdditionalStrokeData();
 
 #ifdef Q_OS_IOS
     lockscreen *h = 0;

@@ -10,6 +10,7 @@
 
 #include <QThread>
 #include <math.h>
+#include <limits>
 #ifdef Q_OS_ANDROID
 #include "keepawakehelper.h"
 #include <QLowEnergyConnectionParameters>
@@ -253,12 +254,9 @@ void schwinnic4bike::characteristicChanged(const QLowEnergyCharacteristic &chara
     } else {
         if (watts())
             KCal +=
-                ((((0.048 * ((double)watts()) + 1.19) *
-                   settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-                  200.0) /
+                ((metric::cyclingCaloriesPerMinute(((double)watts()), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
                  (60000.0 / ((double)lastRefreshCharacteristicChanged.msecsTo(
-                                now)))); //(( (0.048* Output in watts +1.19) * body weight in
-                                                                  // kg * 3.5) / 200 ) / 60
+                                now))));
     }
 
     emit debug(QStringLiteral("Current KCal: ") + QString::number(KCal.value()));
@@ -334,7 +332,12 @@ void schwinnic4bike::characteristicChanged(const QLowEnergyCharacteristic &chara
     }
 
     if(ResistanceFromFTMSAccessory.value() == 0) {
-        if (qFabs(resistance - Resistance.value()) >=
+        if (shouldUseBikeFtmsResistance(bluetoothDevice.name(), Flags.resistanceLvl, Resistance.value())) {
+            // Bowflex C7: preserve the actual FTMS resistance instead of inferring it
+            // from cadence and watts (which drifts at low cadence).
+            m_pelotonResistance = bikeResistanceToPeloton(Resistance.value());
+            emit resistanceRead(Resistance.value());
+        } else if (qFabs(resistance - Resistance.value()) >=
             (double)settings.value(QZSettings::schwinn_resistance_smooth, QZSettings::default_schwinn_resistance_smooth)
                 .toInt()) {
             Resistance = resistance;
@@ -349,12 +352,16 @@ void schwinnic4bike::characteristicChanged(const QLowEnergyCharacteristic &chara
         emit resistanceRead(Resistance.value());
     } else {
         Resistance = ResistanceFromFTMSAccessory.value();
+        m_pelotonResistance = bikeResistanceToPeloton(ResistanceFromFTMSAccessory.value());
     }
 
     lastRefreshCharacteristicChanged = now;
 
+    bool disable_hr_frommachinery =
+        settings.value(QZSettings::heart_ignore_builtin, QZSettings::default_heart_ignore_builtin).toBool();
+
     if (heartRateBeltName.startsWith(QStringLiteral("Disabled"))) {
-        if (heart == 0.0) {
+        if (heart == 0.0 || disable_hr_frommachinery) {
             update_hr_from_external();
         } else {
             Heart = heart;
@@ -562,7 +569,7 @@ void schwinnic4bike::controllerStateChanged(QLowEnergyController::ControllerStat
         qDebug() << QStringLiteral("trying to connect back again...");
 
         initDone = false;
-        m_control->connectToDevice();
+        connectBackLater();
     }
 }
 
@@ -626,6 +633,21 @@ uint16_t schwinnic4bike::wattsFromResistance(double resistance) {
 void schwinnic4bike::resistanceFromFTMSAccessory(resistance_t res) {
     ResistanceFromFTMSAccessory = res;
     qDebug() << QStringLiteral("resistanceFromFTMSAccessory") << res;
+}
+
+double schwinnic4bike::bikeResistanceToPeloton(double bikeResistance) {
+    // brute-force inverse of pelotonToBikeResistance with current settings
+    double bestPeloton = 0;
+    double bestDiff = std::numeric_limits<double>::max();
+    for (int peloton = 0; peloton <= 100; peloton++) {
+        resistance_t converted = pelotonToBikeResistance(peloton);
+        double diff = qFabs((double)converted - bikeResistance);
+        if (diff < bestDiff) {
+            bestDiff = diff;
+            bestPeloton = peloton;
+        }
+    }
+    return bestPeloton;
 }
 
 /*

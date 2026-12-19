@@ -30,18 +30,43 @@
 class trxappgateusbtreadmill : public treadmill {
     Q_OBJECT
   public:
+    struct FlowFitnessMetrics {
+        bool valid = false;
+        double speed = 0.0;
+        double inclination = 0.0;
+        double kcal = 0.0;
+        double distance = 0.0;
+        uint16_t heart = 0;
+        uint16_t elapsed = 0;
+    };
+
     trxappgateusbtreadmill();
     bool connected() override;
 
     double minStepInclination() override;
     bool canHandleSpeedChange() override { return false; }
 
+    static QByteArray flowFitnessStartPacket();
+    static QByteArray flowFitnessStopPacket();
+    static FlowFitnessMetrics flowFitnessMetricsFromPacket(const QByteArray &packet);
+    static bool isFlowFitnessDeviceName(const QString &deviceName);
+
+    // What an iConsole console (TOORX, I-CONSOLE+, ICONSOLE+) says it is in its answer F0 B0 <client> <meter> <sum>
+    // to the first F0 A0. The iConsole+ app picks the type only from this meter ID and can't tell a bike from an
+    // elliptical either. Only the answers seen in the logs of the issues give a hint: 01 (bikes and ellipticals)
+    // and C8 (bikes); D3 is a treadmill, anything else is left alone
+    enum ConsoleTypeHint { NoConsoleTypeHint = 0, BikeOrEllipticalConsole = 1, BikeConsole = 2 };
+    static ConsoleTypeHint consoleTypeHint(const QByteArray &frame, const QString &deviceName);
+    // Toorx FTMS Bike takes only TOORX and ICONSOLE+ names: an I-CONSOLE+ console doesn't connect with it
+    static bool consoleTypeHintOffersFtms(const QString &deviceName);
+
   private:
-    double GetSpeedFromPacket(const QByteArray &packet);
-    double GetInclinationFromPacket(const QByteArray &packet);
-    double GetKcalFromPacket(const QByteArray &packet);
-    double GetDistanceFromPacket(const QByteArray &packet);
-    uint16_t GetElapsedFromPacket(const QByteArray &packet);
+    static double GetSpeedFromPacket(const QByteArray &packet);
+    static double GetInclinationFromPacket(const QByteArray &packet);
+    static double GetKcalFromPacket(const QByteArray &packet);
+    static double GetDistanceFromPacket(const QByteArray &packet);
+    static uint16_t GetHeartFromPacket(const QByteArray &packet);
+    static uint16_t GetElapsedFromPacket(const QByteArray &packet);
     void forceSpeed(double requestSpeed);
     void forceIncline(double requestIncline);
     void updateDisplay(uint16_t elapsed);
@@ -50,8 +75,6 @@ class trxappgateusbtreadmill : public treadmill {
                              bool wait_for_response);
     void waitForAPacket();
     void startDiscover();
-    double DistanceCalculated = 0;
-
     QTimer *refresh;
 
     uint8_t firstVirtualTreadmill = 0;
@@ -68,14 +91,17 @@ class trxappgateusbtreadmill : public treadmill {
     bool initDone = false;
     bool initRequest = false;
     bool readyToStart = false;
+    bool consoleTypeHintSent = false;
 
-    typedef enum TYPE { TRXAPPGATE = 0, IRUNNING = 1, REEBOK = 2, DKN = 3, DKN_2 = 4, IRUNNING_2 = 5, ADIDAS = 6, REEBOK_2 = 7, DKN_3 = 8 } TYPE;
+    typedef enum TYPE { TRXAPPGATE = 0, IRUNNING = 1, REEBOK = 2, DKN = 3, DKN_2 = 4, IRUNNING_2 = 5, ADIDAS = 6, REEBOK_2 = 7, DKN_3 = 8, FLOW_FITNESS = 9 } TYPE;
     TYPE treadmill_type = TRXAPPGATE;
 
   signals:
     void disconnected();
     void debug(QString string);
     void packetReceived();
+    // once, for a hint that QZ connected a bike or an elliptical as a treadmill
+    void consoleTypeHintFound(int hint, const QString &deviceName);
 
   public slots:
     void deviceDiscovered(const QBluetoothDeviceInfo &device);

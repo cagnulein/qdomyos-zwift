@@ -41,6 +41,11 @@ class cycleopsphantombike : public bike {
     resistance_t pelotonToBikeResistance(int pelotonResistance) override;
 
   private:
+    // The heart rate regression tests feed notifications by UUID: a QLowEnergyCharacteristic with a UUID cannot
+    // be created without a controller.
+    friend class TreadmillHeartRateTestAccess;
+    void processCharacteristic(const QBluetoothUuid &uuid, const QByteArray &newValue);
+
     enum class ControlMode : uint8_t {
         Headless = 0x00,
         ManualPower = 0x01,

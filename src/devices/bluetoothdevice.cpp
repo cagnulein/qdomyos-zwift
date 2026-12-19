@@ -3,6 +3,7 @@
 #include <QFile>
 #include <QSettings>
 #include <QTime>
+#include <cmath>
 
 #ifdef Q_OS_ANDROID
 #include <QAndroidJniObject>
@@ -177,8 +178,10 @@ bool bluetoothdevice::changeFanSpeed(uint8_t speed) {
 }
 bool bluetoothdevice::connected() { return false; }
 metric bluetoothdevice::elevationGain() { return elevationAcc; }
+metric bluetoothdevice::negativeElevationGain() { return negativeElevationAcc; }
 void bluetoothdevice::heartRate(uint8_t heart) {
     Heart.setValue(heart);
+    heartRateFromHealthKit = false;
 #ifdef Q_OS_IOS
 #ifndef IO_UNDER_QT
     // Write heart rate from Bluetooth to Apple Health during workout
@@ -191,6 +194,36 @@ void bluetoothdevice::heartRate(uint8_t heart) {
 void bluetoothdevice::coreBodyTemperature(double coreBodyTemperature) { CoreBodyTemperature.setValue(coreBodyTemperature); }
 void bluetoothdevice::skinTemperature(double skinTemperature) { SkinTemperature.setValue(skinTemperature); }
 void bluetoothdevice::heatStrainIndex(double heatStrainIndex) { HeatStrainIndex.setValue(heatStrainIndex); }
+void bluetoothdevice::coreTemperatureCelsius(bool celsius) { CoreTemperatureCelsius = celsius; }
+void bluetoothdevice::rrIntervalReceived(double rrInterval) {
+    // RR-interval is in milliseconds
+    // Add to buffer for RMSSD calculation (keep max 30 samples for real-time HRV display)
+    // Using 30 samples (~20-30 seconds of data) gives more responsive and accurate HRV
+    // than using longer windows which can include heart rate transitions
+    rrIntervals.append(rrInterval);
+    while (rrIntervals.size() > 30) {
+        rrIntervals.removeFirst();
+    }
+
+    // Also add to FIT file buffer (will be cleared when SessionLine is created)
+    rrIntervalsForFit.append(rrInterval);
+
+    // Calculate RMSSD when we have at least 5 RR-intervals
+    if (rrIntervals.size() >= 5) {
+        double sumSquaredDiff = 0.0;
+        int count = 0;
+        for (int i = 1; i < rrIntervals.size(); i++) {
+            double diff = rrIntervals.at(i) - rrIntervals.at(i - 1);
+            sumSquaredDiff += diff * diff;
+            count++;
+        }
+        if (count > 0) {
+            double rmssd = sqrt(sumSquaredDiff / count);
+            HRV.setValue(rmssd);
+            qDebug() << "HRV (RMSSD):" << rmssd << "ms from" << rrIntervals.size() << "RR-intervals";
+        }
+    }
+}
 void bluetoothdevice::disconnectBluetooth() {
     if (m_control) {
         m_control->disconnectFromDevice();
@@ -214,6 +247,17 @@ void bluetoothdevice::groundContactSensor(double groundContact) { Q_UNUSED(groun
 void bluetoothdevice::verticalOscillationSensor(double verticalOscillation) { Q_UNUSED(verticalOscillation); }
 
 bool bluetoothdevice::hasVirtualDevice() { return this->virtualDevice!=nullptr; }
+
+void bluetoothdevice::connectBackLater() {
+    if (connectBackPending)
+        return;
+    connectBackPending = true;
+    QTimer::singleShot(1000, this, [this]() {
+        connectBackPending = false;
+        if (m_control && m_control->state() == QLowEnergyController::UnconnectedState)
+            m_control->connectToDevice();
+    });
+}
 
 double bluetoothdevice::calculateMETS() { return ((0.048 * m_watt.value()) + 1.19); }
 
@@ -286,21 +330,32 @@ void bluetoothdevice::update_metrics(bool watt_calc, const double watts, const b
     METS = calculateMETS();
     if (currentInclination().value() > 0)
         elevationAcc += (currentSpeed().value() / 3600.0) * 1000.0 * (currentInclination().value() / 100.0) * deltaTime;
+    else if (currentInclination().value() < 0)
+        negativeElevationAcc += (currentSpeed().value() / 3600.0) * 1000.0 * fabs(currentInclination().value() / 100.0) * deltaTime;
 
     _lastTimeUpdate = current;
     _firstUpdate = false;
+
+    // Update iOS Live Activity with throttling only for the primary device.
+    if (!from_accessory)
+        update_ios_live_activity();
 }
 
-void bluetoothdevice::update_hr_from_external() {
+void bluetoothdevice::update_hr_from_external(bool updateHeart) {
     QSettings settings;
     if(settings.value(QZSettings::garmin_companion, QZSettings::default_garmin_companion).toBool()) {
+        if (!updateHeart) {
+            return;
+        }
 #ifdef Q_OS_ANDROID
         Heart = QAndroidJniObject::callStaticMethod<jint>("org/cagnulen/qdomyoszwift/Garmin", "getHR", "()I");
+        heartRateFromHealthKit = false;
 #endif
 #ifdef Q_OS_IOS
 #ifndef IO_UNDER_QT
         lockscreen h;
         Heart = h.getHR();
+        heartRateFromHealthKit = false;
 #endif
 #endif
         qDebug() << "Garmin Companion Heart:" << Heart.value();
@@ -325,27 +380,91 @@ void bluetoothdevice::update_hr_from_external() {
             h.setPower(m_watt.value());
             h.setCadence(Cadence.value());
             h.setSteps(StepCount.value());
-            Heart = appleWatchHeartRate;
-            qDebug() << "Current Heart from Apple Watch: " << QString::number(appleWatchHeartRate);
+            h.setElevationGain(elevationGain().value());
+            if (updateHeart) {
+                Heart = appleWatchHeartRate;
+                heartRateFromHealthKit = appleWatchHeartRate > 0;
+                healthKitHeartUpdateSequence = Heart.updateSequence();
+                qDebug() << "Current Heart from Apple Watch: " << QString::number(appleWatchHeartRate);
+            }
 #endif
 #endif
 #ifdef Q_OS_ANDROID
-    if (!settings.value(QZSettings::ant_heart, QZSettings::default_ant_heart).toBool()) {
+    if (updateHeart && !settings.value(QZSettings::ant_heart, QZSettings::default_ant_heart).toBool()) {
         Heart = QAndroidJniObject::callStaticMethod<jint>("org/cagnulen/qdomyoszwift/WearableController", "getHeart", "()I");
+        heartRateFromHealthKit = false;
         qDebug() << "WearOS Companion Heart:" << Heart.value();
     }
 #endif
     }
+    // Note: workoutTrackingUpdate is now called from update_ios_live_activity() with throttling
+}
+
+void bluetoothdevice::updateHeartFromDeviceOrExternal(double deviceHeart) {
+    QSettings settings;
+    if (!settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name)
+             .toString()
+             .startsWith(QStringLiteral("Disabled"))) {
+        return;
+    }
+    bool ignoreBuiltin =
+        settings.value(QZSettings::heart_ignore_builtin, QZSettings::default_heart_ignore_builtin).toBool();
+    qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
+    if (deviceHeart > 0 && !ignoreBuiltin) {
+        Heart = deviceHeart;
+        lastDeviceHeartRateMs = nowMs;
+    } else {
+        bool deviceHeartRecent = !ignoreBuiltin && lastDeviceHeartRateMs > 0 && nowMs - lastDeviceHeartRateMs < 3000;
+        update_hr_from_external(!deviceHeartRecent);
+    }
+}
+
+bool bluetoothdevice::heartRateIsFromHealthKit() {
+    // Detect HR supplied directly by a device driver, even if its BPM value is unchanged.
+    if (heartRateFromHealthKit && Heart.updateSequence() != healthKitHeartUpdateSequence) {
+        qDebug() << "Heart rate source changed from HealthKit to device";
+        heartRateFromHealthKit = false;
+    }
+    return heartRateFromHealthKit;
+}
+
+void bluetoothdevice::update_ios_live_activity() {
     #ifdef Q_OS_IOS
     #ifndef IO_UNDER_QT
-    lockscreen h;
-    double kcal = calories().value();
-    if(kcal < 0)
-        kcal = 0;
-    bool useMiles = settings.value(QZSettings::miles_unit, QZSettings::default_miles_unit).toBool();
-    h.workoutTrackingUpdate(Speed.value(), Cadence.value(), (uint16_t)m_watt.value(), kcal, StepCount.value(), deviceType(), odometer() * 1000.0, totalCalories().value(), useMiles);
+    static QDateTime lastUpdate;
+    QDateTime current = QDateTime::currentDateTime();
+
+    // Throttle updates: only update if at least 1 second has passed since last update
+    if (!lastUpdate.isValid() || lastUpdate.msecsTo(current) >= 1000) {
+        QSettings settings;
+        lockscreen h;
+        double kcal = calories().value();
+        if(kcal < 0)
+            kcal = 0;
+        bool useMiles = settings.value(QZSettings::miles_unit, QZSettings::default_miles_unit).toBool();
+        QString compactLeadingMetric =
+            settings.value(QZSettings::ios_live_activity_compact_leading_metric,
+                           QZSettings::default_ios_live_activity_compact_leading_metric)
+                .toString();
+        QString compactTrailingMetric =
+            settings.value(QZSettings::ios_live_activity_compact_trailing_metric,
+                           QZSettings::default_ios_live_activity_compact_trailing_metric)
+                .toString();
+        QByteArray compactLeadingMetricUtf8 = compactLeadingMetric.toUtf8();
+        QByteArray compactTrailingMetricUtf8 = compactTrailingMetric.toUtf8();
+        const uint8_t liveActivityHeartRate = (uint8_t)Heart.value();
+        const uint8_t workoutHeartRate = heartRateIsFromHealthKit() ? 0 : liveActivityHeartRate;
+        const double currentElevationGain = elevationGain().value();
+        qDebug() << "Apple Health workout elevation gain:" << currentElevationGain;
+        h.workoutTrackingUpdate(Speed.value(), Cadence.value(), (uint16_t)m_watt.value(), kcal, StepCount.value(),
+                                deviceType(), odometer() * 1000.0, totalCalories().value(), currentElevationGain, useMiles,
+                                workoutHeartRate, liveActivityHeartRate, compactLeadingMetricUtf8.constData(),
+                                metricValueForSetting(compactLeadingMetric), compactTrailingMetricUtf8.constData(),
+                                metricValueForSetting(compactTrailingMetric));
+        lastUpdate = current;
+    }
     #endif
-    #endif    
+    #endif
 }
 
 void bluetoothdevice::clearStats() {
@@ -358,9 +477,12 @@ void bluetoothdevice::clearStats() {
     activeKCal.clear(true);
     Distance.clear(true);
     Distance1s.clear(true);
+    // StepCount, like Distance, is a workout total and must start at zero for a new session.
+    StepCount.clear(true);
     Heart.clear(false);
     m_jouls.clear(true);
     elevationAcc = 0;
+    negativeElevationAcc = 0;
     m_watt.clear(false);
     m_rawWatt.clear(false);
     WeightLoss.clear(false);
@@ -368,6 +490,7 @@ void bluetoothdevice::clearStats() {
     Cadence.clear(false);
     for(int i=0; i<maxHeartZone(); i++) {
         hrZonesSeconds[i].clear(false);
+        hrZonesSeconds[i].setValue(0);
     }
     for(int i=0; i<maxHeatZone(); i++) {
         heatZonesSeconds[i].clear(false);
@@ -453,6 +576,7 @@ QStringList bluetoothdevice::metrics() {
     r.append(QStringLiteral("Target Peloton Resistance"));
     r.append(QStringLiteral("Target Cadence"));
     r.append(QStringLiteral("Target Power"));
+    r.append(QStringLiteral("Gear"));
     r.append(QStringLiteral("Watt/Kg"));
     return r;
 }
@@ -464,82 +588,64 @@ uint8_t bluetoothdevice::metrics_override_heartrate() {
     QSettings settings;
     QString setting =
         settings.value(QZSettings::peloton_heartrate_metric, QZSettings::default_peloton_heartrate_metric).toString();
+    return static_cast<uint8_t>(qBound(0, metricValueForSetting(setting), 255));
+}
+
+int bluetoothdevice::metricValueForSetting(const QString &setting) {
     if (!setting.compare(QStringLiteral("Heart Rate"))) {
-        return currentHeart().value();
+        return qRound(currentHeart().value());
     } else if (!setting.compare(QStringLiteral("Speed"))) {
-
-        return currentSpeed().value();
+        return qRound(currentSpeed().value());
     } else if (!setting.compare(QStringLiteral("Inclination"))) {
-
         return 0;
     } else if (!setting.compare(QStringLiteral("Cadence"))) {
-
         return 0;
     } else if (!setting.compare(QStringLiteral("Elevation"))) {
-
-        return elevationGain().value();
+        return qRound(elevationGain().value());
     } else if (!setting.compare(QStringLiteral("Calories"))) {
-
-        return calories().value();
+        return qRound(calories().value());
     } else if (!setting.compare(QStringLiteral("Odometer"))) {
-
-        return odometer();
+        return qRound(odometer());
     } else if (!setting.compare(QStringLiteral("Pace"))) {
-
         return currentPace().second();
     } else if (!setting.compare(QStringLiteral("Resistance"))) {
-
         return 0;
     } else if (!setting.compare(QStringLiteral("Watt"))) {
-
-        return wattsMetric().value();
+        return qRound(wattsMetric().value());
     } else if (!setting.compare(QStringLiteral("Weight Loss"))) {
-
-        return weightLoss();
+        return qRound(weightLoss());
     } else if (!setting.compare(QLatin1String("Watt/Kg"))) {
-
-        return wattKg().value();
+        return qRound(wattKg().value());
     } else if (!setting.compare(QStringLiteral("AVG Watt"))) {
-
-        return wattsMetric().average();
+        return qRound(wattsMetric().average());
     } else if (!setting.compare(QStringLiteral("FTP"))) {
-
         return 0;
     } else if (!setting.compare(QStringLiteral("Fan"))) {
-
         return 0;
     } else if (!setting.compare(QStringLiteral("Jouls"))) {
-
-        return jouls().value();
+        return qRound(jouls().value());
     } else if (!setting.compare(QStringLiteral("Lap Elapsed"))) {
-
         return lapElapsedTime().second();
     } else if (!setting.compare(QStringLiteral("Elapsed"))) {
-
-        return elapsed.value();
+        return qRound(elapsed.value());
     } else if (!setting.compare(QStringLiteral("Moving Time"))) {
-
         return movingTime().second();
     } else if (!setting.compare(QStringLiteral("Peloton Offset"))) {
-
         return 0;
     } else if (!setting.compare(QStringLiteral("Peloton Resistance"))) {
-
         return 0;
     } else if (!setting.compare(QStringLiteral("Date Time"))) {
-
         return 0;
     } else if (!setting.compare(QStringLiteral("Target Resistance"))) {
-
         return 0;
     } else if (!setting.compare(QStringLiteral("Target Peloton Resistance"))) {
-
         return 0;
     } else if (!setting.compare(QStringLiteral("Target Power"))) {
-
+        return 0;
+    } else if (!setting.compare(QStringLiteral("Target Cadence"))) {
         return 0;
     }
-    return currentHeart().value();
+    return qRound(currentHeart().value());
 }
 
 void bluetoothdevice::changeGeoPosition(QGeoCoordinate p, double azimuth, double avgAzimuthNext300Meters) {

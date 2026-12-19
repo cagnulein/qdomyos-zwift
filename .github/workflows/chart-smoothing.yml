@@ -1,0 +1,43 @@
+name: Chart smoothing
+
+on:
+  pull_request:
+    paths:
+      - 'src/inner_templates/chartjs/dochart.js'
+      - 'tests/test_chart_smoothing.py'
+      - 'tests/chart_smoothing_harness.js'
+      - 'tests/fixtures/chart_smoothing_master.json'
+      - 'src/inner_templates/chartjs/livesmooth.js'
+      - 'src/inner_templates/chartjs/dochartlive.js'
+      - 'src/inner_templates/chartjs/dotreadmillchartlive.js'
+      - 'src/inner_templates/chartjs/dochartliveheart.js'
+      - 'src/inner_templates/chartjs/chartlive.htm'
+      - 'src/inner_templates/chartjs/treadmillchartlive.htm'
+      - 'src/qml.qrc'
+      - 'tests/test_live_chart_smoothing.py'
+      - 'tests/live_chart_smoothing_harness.js'
+      - '.github/workflows/chart-smoothing.yml'
+  workflow_dispatch:
+
+jobs:
+  chart-smoothing:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      # Smooth Chart Lines off must draw the Charts page and the charts of the workout email
+      # exactly as before; on, only the power, cadence and speed lines change
+      - name: Test the smoothing of the chart lines
+        run: python3 -m unittest -v tests/test_chart_smoothing.py
+
+      # the live charts of a workout: off draws the raw points as before; on, the power and the
+      # speed line are the trailing moving average
+      - name: Test the smoothing of the live charts
+        run: python3 -m unittest -v tests/test_live_chart_smoothing.py

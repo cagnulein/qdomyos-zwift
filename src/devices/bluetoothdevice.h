@@ -58,6 +58,14 @@ class bluetoothdevice : public QObject {
 
     ~bluetoothdevice() override;
 
+    struct VirtualTreadmillControl {
+        bool enabled = false;
+        QByteArray speedRange;
+        QByteArray inclineRange;
+    };
+    // Opt-in FTMS forwarding and six-byte FTMS range values; disabled for existing drivers.
+    virtual VirtualTreadmillControl virtualTreadmillControl() const { return {}; }
+
     /**
      * @brief currentHeart Gets a metric object for getting and setting the current heart rate. Units: beats per minute
      */
@@ -232,12 +240,23 @@ class bluetoothdevice : public QObject {
 
     /**
      * @brief wattsMetricforUi Show the wattage applying averaging in case the user requested this.  Units: watts
+     * While paused it returns 0 unless instant_power_on_pause is enabled: update_metrics() zeroes m_watt on pause,
+     * but drivers that read the power from the device packets write it back on every packet, so the raw value
+     * alternates between 0 and the real power.
      */
     double wattsMetricforUI() {
         QSettings settings;
+        if (paused) {
+            if (settings.value(QZSettings::instant_power_on_pause, QZSettings::default_instant_power_on_pause).toBool())
+                return wattsMetric().value();
+            return 0;
+        }
+        bool power3s = settings.value(QZSettings::power_avg_3s, QZSettings::default_power_avg_3s).toBool();
         bool power5s = settings.value(QZSettings::power_avg_5s, QZSettings::default_power_avg_5s).toBool();
-        if (power5s)
-            return wattsMetric().average5s();
+        if (power3s)
+            return wattsMetric().average3sHarmonic();
+        else if (power5s)
+            return wattsMetric().average5sHarmonic();
         else
             return wattsMetric().value();
     }
@@ -252,6 +271,11 @@ class bluetoothdevice : public QObject {
      * @brief elevationGain Gets a metric object to get and set the elevation gain. Units: ?
      */
     virtual metric elevationGain();
+
+    /**
+     * @brief negativeElevationGain Gets a metric object to get and set the negative elevation gain (descents). Units: ?
+     */
+    virtual metric negativeElevationGain();
 
     /**
      * @brief clearStats Clear the statistics.
@@ -472,6 +496,11 @@ class bluetoothdevice : public QObject {
     virtual uint8_t metrics_override_heartrate();
 
     /**
+     * @brief metricValueForSetting Returns the current value for a metric selected by name.
+     */
+    virtual int metricValueForSetting(const QString &setting);
+
+    /**
      * @brief Overridden in subclasses to specify the maximum resistance level supported by the device.
      */
     virtual resistance_t maxResistance();
@@ -480,17 +509,35 @@ class bluetoothdevice : public QObject {
     metric CoreBodyTemperature;  // Core body temperature in °C or °F
     metric SkinTemperature;      // Skin temperature in °C or °F
     metric HeatStrainIndex;      // Heat Strain Index (0-25.4, scaled by 10)
+    bool CoreTemperatureCelsius = true; // Unit of the two temperatures above, as the CORE sensor reports it
+
+    /**
+     * @brief HRV Heart Rate Variability metric (RMSSD). Unit: milliseconds
+     */
+    metric currentHRV() { return HRV; }
+
+    /**
+     * @brief Get and clear accumulated RR-intervals for FIT file saving
+     * @return List of RR-intervals in milliseconds
+     */
+    QList<double> getRRIntervalsAndClear() {
+        QList<double> intervals = rrIntervalsForFit;
+        rrIntervalsForFit.clear();
+        return intervals;
+    }
 
   public Q_SLOTS:
     virtual void start();
     virtual void stop(bool pause);
     virtual void heartRate(uint8_t heart);
+    virtual void rrIntervalReceived(double rrInterval);
     virtual void cadenceSensor(uint8_t cadence);
     virtual void powerSensor(uint16_t power);
     virtual void speedSensor(double speed);
     virtual void coreBodyTemperature(double coreBodyTemperature);
     virtual void skinTemperature(double skinTemperature);
     virtual void heatStrainIndex(double heatStrainIndex);
+    virtual void coreTemperatureCelsius(bool celsius);
     virtual void inclinationSensor(double grade, double inclination);
     virtual void changeResistance(resistance_t res);
     virtual void changePower(int32_t power);
@@ -543,6 +590,15 @@ class bluetoothdevice : public QObject {
     QLowEnergyController *m_control = nullptr;
 
     /**
+     * @brief connectBackLater Reconnects m_control 1 s later, if it is still unconnected then.
+     * Called from the UnconnectedState handler instead of m_control->connectToDevice(): with the phone's
+     * Bluetooth off, Android refuses the connection inside connectToDevice() itself, the handler runs
+     * again from there, and the nested retries overflowed the stack (StackOverflowError in
+     * QtBluetoothLE.connect). Retrying every second also reconnects once Bluetooth is back on.
+     */
+    void connectBackLater();
+
+    /**
      * @brief elapsed A metric object to get and set the elapsed time for the session. Units: seconds
      */
     metric elapsed;
@@ -584,6 +640,23 @@ class bluetoothdevice : public QObject {
      * @brief Heart rate. Unit: beats per minute
      */
     metric Heart;
+    bool heartRateFromHealthKit = false;
+    quint64 healthKitHeartUpdateSequence = 0;
+
+    /**
+     * @brief HRV Heart Rate Variability (RMSSD). Unit: milliseconds
+     */
+    metric HRV;
+
+    /**
+     * @brief RR-intervals buffer for HRV calculation
+     */
+    QList<double> rrIntervals;
+
+    /**
+     * @brief RR-intervals buffer for FIT file saving (cleared after each SessionLine)
+     */
+    QList<double> rrIntervalsForFit;
 
     int8_t requestStart = -1;
     int8_t requestStop = -1;
@@ -627,6 +700,11 @@ class bluetoothdevice : public QObject {
      * @brief elevationAcc The elevation gain. Units: meters
      */
     metric elevationAcc;
+
+    /**
+     * @brief negativeElevationAcc The negative elevation gain (descents). Units: meters
+     */
+    metric negativeElevationAcc;
 
     /**
      * @brief m_watt Metric to get and set the power read from the trainer or from the power sensor Unit: watts
@@ -784,8 +862,28 @@ class bluetoothdevice : public QObject {
 
     /**
      * @brief update_hr_from_external Updates heart rate from Garmin Companion App or Apple Watch
+     * @param updateHeart false keeps the current heart rate (the device sent a recent one): on iOS the workout values
+     * are still sent to the watch, nothing else is done.
+     * Virtual only so that the regression tests can stand in for the platform sources (Wear OS, Apple Watch, Garmin),
+     * which are not built on Linux.
      */
-    void update_hr_from_external();
+    virtual void update_hr_from_external(bool updateHeart = true);
+
+    /**
+     * @brief updateHeartFromDeviceOrExternal Sets the heart rate at the end of a notification when no BLE heart rate
+     * belt is selected: the device value, or the external one (update_hr_from_external()).
+     * Devices that send their heart rate only in some packets call it on every packet: a packet without it (0) keeps
+     * a device value received in the last 3 seconds instead of replacing it with the external one (a watch, or 0
+     * when there is no watch). With Ignore built-in HR the external source is always used.
+     * @param deviceHeart The heart rate in this packet, 0 when the packet has none. Unit: beats per minute
+     */
+    void updateHeartFromDeviceOrExternal(double deviceHeart);
+
+    /**
+     * @brief update_ios_live_activity Updates iOS Live Activity with throttling (max 1 update per second)
+     */
+    void update_ios_live_activity();
+    bool heartRateIsFromHealthKit();
 
     /**
      * @brief calculateMETS Calculate the METS (Metabolic Equivalent of Tasks)
@@ -814,9 +912,15 @@ class bluetoothdevice : public QObject {
     VIRTUAL_DEVICE_MODE virtualDeviceMode = VIRTUAL_DEVICE_MODE::NONE;
     virtualdevice *virtualDevice = nullptr;
 
+    // a connectBackLater() retry is already scheduled
+    bool connectBackPending = false;
+
   protected:
     // useful to understand if a power sensor device for treadmill, it's a real one like the stryd or it's a dumb one like the runpod from Zwift
     bool powerReceivedFromPowerSensor = false;
+
+    // Time (ms) of the last non-zero device heart rate set by updateHeartFromDeviceOrExternal().
+    qint64 lastDeviceHeartRateMs = 0;
 };
 
 #endif // BLUETOOTHDEVICE_H

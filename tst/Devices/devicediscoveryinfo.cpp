@@ -12,8 +12,11 @@ void InitializeTrackedSettings()
 
     trackedSettings.insert(QZSettings::antbike, QZSettings::default_antbike);
     trackedSettings.insert(QZSettings::applewatch_fakedevice, QZSettings::default_applewatch_fakedevice);
+    trackedSettings.insert(QZSettings::bh_spada_2, QZSettings::default_bh_spada_2);
     trackedSettings.insert(QZSettings::cadence_sensor_as_bike, QZSettings::default_cadence_sensor_as_bike);
     trackedSettings.insert(QZSettings::cadence_sensor_name, QZSettings::default_cadence_sensor_name);
+    trackedSettings.insert(QZSettings::speed_sensor_name, QZSettings::default_speed_sensor_name);
+    trackedSettings.insert(QZSettings::speed_sensor_as_bike, QZSettings::default_speed_sensor_as_bike);
     trackedSettings.insert(QZSettings::csafe_rower, QZSettings::default_csafe_rower);
     trackedSettings.insert(QZSettings::csafe_elliptical_port, QZSettings::default_csafe_elliptical_port);
     trackedSettings.insert(QZSettings::computrainer_serialport, QZSettings::default_computrainer_serialport);
@@ -29,12 +32,14 @@ void InitializeTrackedSettings()
     trackedSettings.insert(QZSettings::ftms_accessory_name, QZSettings::default_ftms_accessory_name);
     trackedSettings.insert(QZSettings::ftms_bike, QZSettings::default_ftms_bike);
     trackedSettings.insert(QZSettings::ftms_treadmill, QZSettings::default_ftms_treadmill);
+    trackedSettings.insert(QZSettings::gymstick_gx6_0_elliptical, QZSettings::default_gymstick_gx6_0_elliptical);
     trackedSettings.insert(QZSettings::hammer_racer_s, QZSettings::default_hammer_racer_s);
     trackedSettings.insert(QZSettings::horizon_treadmill_force_ftms, QZSettings::default_horizon_treadmill_force_ftms);
     trackedSettings.insert(QZSettings::iconcept_elliptical, QZSettings::default_iconcept_elliptical);
     trackedSettings.insert(QZSettings::iconsole_elliptical, QZSettings::default_iconsole_elliptical);
     trackedSettings.insert(QZSettings::nordictrack_2950_ip, QZSettings::default_nordictrack_2950_ip);
     trackedSettings.insert(QZSettings::pafers_treadmill, QZSettings::default_pafers_treadmill);
+    trackedSettings.insert(QZSettings::pafers_rower, QZSettings::default_pafers_rower);
     trackedSettings.insert(QZSettings::pafers_treadmill_bh_iboxster_plus, QZSettings::default_pafers_treadmill_bh_iboxster_plus);
     trackedSettings.insert(QZSettings::power_sensor_as_bike, QZSettings::default_power_sensor_as_bike);
     trackedSettings.insert(QZSettings::power_sensor_as_treadmill, QZSettings::default_power_sensor_as_treadmill);
@@ -52,6 +57,8 @@ void InitializeTrackedSettings()
     trackedSettings.insert(QZSettings::toorx_bike, QZSettings::default_toorx_bike);
     trackedSettings.insert(QZSettings::toorx_ftms, QZSettings::default_toorx_ftms);
     trackedSettings.insert(QZSettings::toorx_ftms_treadmill, QZSettings::default_toorx_ftms_treadmill);
+    trackedSettings.insert(QZSettings::trixter_xdream_bike_enabled, QZSettings::default_trixter_xdream_bike_enabled);
+    trackedSettings.insert(QZSettings::virtufit_etappe, QZSettings::default_virtufit_etappe);
 };
 
 static void AssertKeyIsTracked(const QString& key) {

@@ -42,14 +42,21 @@ class ypooelliptical : public elliptical {
     bool connected() override;
     double minStepInclination() override;
     bool inclinationSeparatedFromResistance() override;
+    bool inclinationAvailableByHardware() override;
 
   private:
+    // The heart rate regression tests feed notifications by UUID: a QLowEnergyCharacteristic with a UUID cannot
+    // be created without a controller. They also select the FTMS elliptical mode (FTMS).
+    friend class TreadmillHeartRateTestAccess;
+    void processCharacteristic(const QBluetoothUuid &uuid, const QByteArray &newValue);
+
     void writeCharacteristic(QLowEnergyCharacteristic* characteristic, QLowEnergyService *service, uint8_t *data, uint8_t data_len, const QString &info, bool disable_log = false,
                              bool wait_for_response = false);
     void startDiscover();
     uint16_t watts();
     void forceResistance(resistance_t requestResistance);
     void forceInclination(double inclination);
+    void evaluateStepCount();
 
     QTimer *refresh;
 
@@ -90,7 +97,10 @@ class ypooelliptical : public elliptical {
     bool DOMYOS = false;
     bool FEIER = false;
     bool MX_AS = false;
+    bool TRUE_ELLIPTICAL = false;
     bool FTMS = false;
+    bool SOLE_E25 = false;
+    bool GYMSTICK_GX60 = false;
 
 #ifdef Q_OS_IOS
     lockscreen *h = 0;

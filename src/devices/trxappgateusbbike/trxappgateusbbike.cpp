@@ -10,6 +10,7 @@
 #include <QEventLoop>
 #include <QFile>
 #include <QMetaEnum>
+#include <QRegularExpression>
 #include <QSettings>
 #include <QThread>
 #include <chrono>
@@ -77,12 +78,16 @@ void trxappgateusbbike::forceResistance(resistance_t requestResistance) {
         resistance[2] = 0x02;
     } else if (bike_type == VIRTUFIT || bike_type == VIRTUFIT_2) {
         resistance[2] = 0x1e;
-    } else if (bike_type == HOP_SPORT_HS_090H) {
+    } else if (bike_type == ADIDAS_C1) {
+        resistance[2] = 0x5b;
+    } else if (bike_type == HOP_SPORT_HS_090H || bike_type == HOP_SPORT_HS_090H_2) {
         resistance[2] = 0x3f;
     } else if (bike_type == TOORX_SRX_500) {
         resistance[2] = 0x23;
     } else if (bike_type == FAL_SPORTS) {
         resistance[2] = 0x1b;
+    } else if (bike_type == BODYSCULPTURE203) {
+        resistance[2] = 0x0d;
     }
 
     resistance[4] = requestResistance + 1;
@@ -126,9 +131,12 @@ void trxappgateusbbike::update() {
 
         QSettings settings;
         bool toorx30 = settings.value(QZSettings::toorx_3_0, QZSettings::default_toorx_3_0).toBool();
-        if (toorx30 == false &&
-            (bike_type == TYPE::IRUNNING || bike_type == TYPE::IRUNNING_2 || bike_type == TYPE::ICONSOLE || bike_type == TYPE::ICONSOLE_2 ||
-             bike_type == TYPE::HERTZ_XR_770 || bike_type == TYPE::HERTZ_XR_770_2 || bike_type == PASYOU)) {
+        if (bike_type == TYPE::BODYSCULPTURE203) {
+            const uint8_t noOpData[] = {0xf0, 0xa2, 0x0d, 0x01, 0xa0};
+            writeCharacteristic((uint8_t *)noOpData, sizeof(noOpData), QStringLiteral("noOp"), false, true);
+        } else if (toorx30 == false &&
+                   (bike_type == TYPE::IRUNNING || bike_type == TYPE::IRUNNING_2 || bike_type == TYPE::ICONSOLE || bike_type == TYPE::ICONSOLE_2 ||
+                    bike_type == TYPE::HERTZ_XR_770 || bike_type == TYPE::HERTZ_XR_770_2 || bike_type == PASYOU)) {
 
             const uint8_t noOpData[] = {0xf0, 0xa2, 0x01, 0x01, 0x94};
             writeCharacteristic((uint8_t *)noOpData, sizeof(noOpData), QStringLiteral("noOp"), false, true);
@@ -164,7 +172,11 @@ void trxappgateusbbike::update() {
 
             const uint8_t noOpData[] = {0xf0, 0xa2, 0x32, 0x01, 0xc5};
             writeCharacteristic((uint8_t *)noOpData, sizeof(noOpData), QStringLiteral("noOp"), false, true);
-        } else if (bike_type == TYPE::HOP_SPORT_HS_090H) {
+        } else if (bike_type == TYPE::ADIDAS_C1) {
+
+            const uint8_t noOpData[] = {0xf0, 0xa2, 0x5b, 0x01, 0xee};
+            writeCharacteristic((uint8_t *)noOpData, sizeof(noOpData), QStringLiteral("noOp"), false, true);
+        } else if (bike_type == TYPE::HOP_SPORT_HS_090H || bike_type == TYPE::HOP_SPORT_HS_090H_2) {
 
             const uint8_t noOpData[] = {0xf0, 0xa2, 0x3f, 0x01, 0xd2};
             writeCharacteristic((uint8_t *)noOpData, sizeof(noOpData), QStringLiteral("noOp"), false, true);
@@ -252,23 +264,17 @@ void trxappgateusbbike::characteristicChanged(const QLowEnergyCharacteristic &ch
         speed = cadence * 0.37407407407407407407407407407407;
         watt = GetWattFromPacketFytter(newValue);
         if (watt)
-            KCal += ((((0.048 * ((double)watts()) + 1.19) *
-                                     settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-                                    200.0) /
+            KCal += ((metric::cyclingCaloriesPerMinute(((double)watts()), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
                                    (60000.0 / ((double)lastTimeCharChanged.msecsTo(
-                                                  now)))); //(( (0.048* Output in watts +1.19) *
-                                                                            // body weight in kg * 3.5) / 200 ) / 60
+                                                  now))));
     } else if (bike_type == TUNTURI || bike_type == TUNTURI_2 || bike_type == FAL_SPORTS) {
         speed = cadence * 0.37407407407407407407407407407407;
         resistance = GetResistanceFromPacket(newValue);
         watt = GetWattFromPacket(newValue);
         if (watt)
-            KCal += ((((0.048 * ((double)watts()) + 1.19) *
-                                     settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-                                    200.0) /
+            KCal += ((metric::cyclingCaloriesPerMinute(((double)watts()), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
                                    (60000.0 / ((double)lastTimeCharChanged.msecsTo(
-                                                  now)))); //(( (0.048* Output in watts +1.19) *
-                                                                            // body weight in kg * 3.5) / 200 ) / 60
+                                                  now))));
     } else if (bike_type != JLL_IC400 && bike_type != ASVIVA && bike_type != HAMMER_SPEED_BIKE_S) {
 
         speed = GetSpeedFromPacket(newValue);
@@ -278,12 +284,9 @@ void trxappgateusbbike::characteristicChanged(const QLowEnergyCharacteristic &ch
             KCal = GetKcalFromPacket(newValue);
         else {
             if (watt)
-                KCal += ((((0.048 * ((double)watts()) + 1.19) *
-                                      settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-                                     200.0) /
+                KCal += ((metric::cyclingCaloriesPerMinute(((double)watts()), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
                                     (60000.0 / ((double)lastTimeCharChanged.msecsTo(
-                                                   now)))); //(( (0.048* Output in watts +1.19) * body
-                                                                             // weight in kg * 3.5) / 200 ) / 60
+                                                   now))));
         }
     } else {
 
@@ -292,12 +295,9 @@ void trxappgateusbbike::characteristicChanged(const QLowEnergyCharacteristic &ch
             watt = wattFromHR(true);
 
             if (watt)
-                KCal += ((((0.048 * ((double)watt) + 1.19) *
-                                      settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-                                     200.0) /
+                KCal += ((metric::cyclingCaloriesPerMinute(((double)watt), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
                                     (60000.0 / ((double)lastTimeCharChanged.msecsTo(
-                                                   now)))); //(( (0.048* Output in watts +1.19) *
-                                                                             // body weight in kg * 3.5) / 200 ) / 60
+                                                   now))));
         }
     }
 
@@ -353,6 +353,10 @@ void trxappgateusbbike::characteristicChanged(const QLowEnergyCharacteristic &ch
             .toString()
             .startsWith(QStringLiteral("Disabled"))) {
         Cadence = cadence;
+        if (Cadence.value() > 0) {
+            CrankRevs++;
+            LastCrankEventTime += (uint16_t)(1024.0 / (((double)(Cadence.value())) / 60.0));
+        }
     }
 
     if (settings.value(QZSettings::power_sensor_name, QZSettings::default_power_sensor_name)
@@ -502,7 +506,27 @@ void trxappgateusbbike::btinit(bool startTape) {
         if (bike_type == TYPE::IRUNNING || bike_type == TYPE::IRUNNING_2 || bike_type == PASYOU) {
             QThread::msleep(400);
         }
-    } else if (bike_type == TYPE::HOP_SPORT_HS_090H) {
+    } else if (bike_type == TYPE::BODYSCULPTURE203) {
+        const uint8_t initData1[] = {0xf0, 0xa0, 0x01, 0x00, 0x91};
+        const uint8_t initData2[] = {0xf0, 0xa0, 0x0d, 0x01, 0x9e};
+        const uint8_t initData3[] = {0xf0, 0xa1, 0x0d, 0x01, 0x9f};
+        const uint8_t initData4[] = {0xf0, 0xa3, 0x0d, 0x01, 0x01, 0xa2};
+        const uint8_t initData5[] = {0xf0, 0xa4, 0x0d, 0x01, 0x01, 0x01, 0x01, 0x01,
+                                     0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0xac};
+        const uint8_t initData6[] = {0xf0, 0xa5, 0x0d, 0x01, 0x02, 0xa5};
+        const uint8_t noOpData[] = {0xf0, 0xa2, 0x0d, 0x01, 0xa0};
+
+        writeCharacteristic((uint8_t *)initData1, sizeof(initData1), QStringLiteral("init"), false, true);
+        writeCharacteristic((uint8_t *)initData2, sizeof(initData2), QStringLiteral("init"), false, true);
+        writeCharacteristic((uint8_t *)initData3, sizeof(initData3), QStringLiteral("init"), false, true);
+        writeCharacteristic((uint8_t *)initData2, sizeof(initData2), QStringLiteral("init"), false, true);
+        writeCharacteristic((uint8_t *)initData3, sizeof(initData3), QStringLiteral("init"), false, true);
+        writeCharacteristic((uint8_t *)initData2, sizeof(initData2), QStringLiteral("init"), false, true);
+        writeCharacteristic((uint8_t *)initData4, sizeof(initData4), QStringLiteral("init"), false, true);
+        writeCharacteristic((uint8_t *)initData5, sizeof(initData5), QStringLiteral("init"), false, true);
+        writeCharacteristic((uint8_t *)initData6, sizeof(initData6), QStringLiteral("init"), false, true);
+        writeCharacteristic((uint8_t *)noOpData, sizeof(noOpData), QStringLiteral("noOp-init"), false, true);
+    } else if (bike_type == TYPE::HOP_SPORT_HS_090H || bike_type == TYPE::HOP_SPORT_HS_090H_2) {
         const uint8_t initData1[] = {0xf0, 0xa0, 0x01, 0x00, 0x91};
         const uint8_t initData2[] = {0xf0, 0xa0, 0x3f, 0x01, 0xd0};
         const uint8_t initData3[] = {0xf0, 0xa1, 0x3f, 0x01, 0xd1};
@@ -717,6 +741,23 @@ void trxappgateusbbike::btinit(bool startTape) {
         QThread::msleep(400);
         writeCharacteristic((uint8_t *)initData4, sizeof(initData4), QStringLiteral("init"), false, true);
         QThread::msleep(400);
+    } else if (bike_type == TYPE::ADIDAS_C1) {
+        const uint8_t initData1[] = {0xf0, 0xa0, 0x01, 0x01, 0x92};
+        const uint8_t initData2[] = {0xf0, 0xa0, 0x5b, 0x01, 0xec};
+        const uint8_t initData3[] = {0xf0, 0xa1, 0x5b, 0x01, 0xed};
+        const uint8_t initData4[] = {0xf0, 0xa3, 0x5b, 0x01, 0x01, 0xf0};
+        const uint8_t initData5[] = {0xf0, 0xa5, 0x5b, 0x01, 0x02, 0xf3};
+
+        writeCharacteristic((uint8_t *)initData1, sizeof(initData1), QStringLiteral("init"), false, true);
+        QThread::msleep(400);
+        writeCharacteristic((uint8_t *)initData2, sizeof(initData2), QStringLiteral("init"), false, true);
+        QThread::msleep(400);
+        writeCharacteristic((uint8_t *)initData3, sizeof(initData3), QStringLiteral("init"), false, true);
+        QThread::msleep(400);
+        writeCharacteristic((uint8_t *)initData4, sizeof(initData4), QStringLiteral("init"), false, true);
+        QThread::msleep(400);
+        writeCharacteristic((uint8_t *)initData5, sizeof(initData5), QStringLiteral("init"), false, true);
+        QThread::msleep(400);
     } else if (bike_type == TYPE::TUNTURI || bike_type == TYPE::TUNTURI_2) {
         const uint8_t initData1[] = {0xf0, 0xa0, 0x01, 0x01, 0x92};
         const uint8_t initData2[] = {0xf0, 0xa0, 0x03, 0x01, 0x94};
@@ -885,7 +926,8 @@ void trxappgateusbbike::stateChanged(QLowEnergyService::ServiceState state) {
             bike_type == TYPE::JLL_IC400 || bike_type == TYPE::DKN_MOTION_2 || bike_type == TYPE::FYTTER_RI08 ||
             bike_type == TYPE::HERTZ_XR_770_2 || bike_type == TYPE::VIRTUFIT_2 || bike_type == TYPE::TUNTURI ||
             bike_type == TYPE::FITHIWAY || bike_type == TYPE::ENERFIT_SPX_9500_2 || bike_type == TYPE::REEBOK_2 ||
-            bike_type == TYPE::FAL_SPORTS || bike_type == TYPE::TRXAPPGATE_TC || bike_type == HAMMER_SPEED_BIKE_S) {
+            bike_type == TYPE::FAL_SPORTS || bike_type == TYPE::TRXAPPGATE_TC || bike_type == HAMMER_SPEED_BIKE_S ||
+            bike_type == TYPE::HOP_SPORT_HS_090H_2 || bike_type == TYPE::BODYSCULPTURE203) {
             uuidWrite = QStringLiteral("49535343-8841-43f4-a8d4-ecbe34729bb3");
             uuidNotify1 = QStringLiteral("49535343-1E4D-4BD9-BA61-23C647249616");
             uuidNotify2 = QStringLiteral("49535343-4c8a-39b3-2f49-511cff073b7e");
@@ -977,7 +1019,7 @@ void trxappgateusbbike::serviceScanDone(void) {
     if (bike_type == TYPE::IRUNNING || bike_type == TYPE::CHANGYOW || bike_type == TYPE::ICONSOLE ||
         bike_type == TYPE::JLL_IC400 || bike_type == TYPE::FYTTER_RI08 || bike_type == TYPE::TUNTURI ||
         bike_type == TYPE::FITHIWAY || bike_type == TYPE::FAL_SPORTS || bike_type == TYPE::TRXAPPGATE_TC ||
-        bike_type == HAMMER_SPEED_BIKE_S) {
+        bike_type == HAMMER_SPEED_BIKE_S || bike_type == TYPE::BODYSCULPTURE203) {
         uuid = uuid2;
     }
 
@@ -1093,6 +1135,20 @@ void trxappgateusbbike::serviceScanDone(void) {
             bike_type = IRUNNING_2;
             uuid = uuid3;
         }
+    } else if (bike_type == HOP_SPORT_HS_090H) {
+
+        bool found = false;
+        foreach (QBluetoothUuid s, m_control->services()) {
+
+            if (s == QBluetoothUuid::fromString(uuid)) {
+                found = true;
+                break;
+            }
+        }
+        if (!found) {
+            bike_type = HOP_SPORT_HS_090H_2;
+            uuid = uuid2;
+        }
     }
 
     QBluetoothUuid _gattCommunicationChannelServiceId(uuid);
@@ -1137,6 +1193,10 @@ void trxappgateusbbike::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                device.address().toString() + ')');
     const QString deviceName = device.name();
     const QString upperDeviceName = deviceName.toUpper();
+    const bool isAdidasC1Name =
+        QRegularExpression(QStringLiteral("^ADIDAS\\d{4,}$"), QRegularExpression::CaseInsensitiveOption)
+            .match(deviceName)
+            .hasMatch();
     bool isTrxAppGateTcName = false;
     if (upperDeviceName.startsWith(QStringLiteral("TC")) && deviceName.length() == 5) {
         isTrxAppGateTcName = true;
@@ -1199,6 +1259,9 @@ void trxappgateusbbike::deviceDiscovered(const QBluetoothDeviceInfo &device) {
 
             bike_type = TYPE::TAURUA_IC90;
             qDebug() << QStringLiteral("TAURUA_IC90 bike found");
+        } else if (isAdidasC1Name) {
+            bike_type = TYPE::ADIDAS_C1;
+            qDebug() << QStringLiteral("ADIDAS_C1 bike found");
         } else if (upperDeviceName.startsWith(QStringLiteral("REEBOK"))) {
             bike_type = TYPE::REEBOK;
             qDebug() << QStringLiteral("REEBOK bike found");
@@ -1214,6 +1277,9 @@ void trxappgateusbbike::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                    upperDeviceName.startsWith(QStringLiteral("FIT HI WAY"))) {
             bike_type = TYPE::FITHIWAY;
             qDebug() << QStringLiteral("FITHIWAY bike found");           
+        } else if (upperDeviceName.startsWith(QStringLiteral("CARE11216+"))) {
+            bike_type = TYPE::ICONSOLE;
+            qDebug() << QStringLiteral("ICONSOLE bike found");
         } else if (device.address().toString().toUpper().startsWith(QStringLiteral("E8"))) {
 
             bike_type = TYPE::CHANGYOW;
@@ -1250,6 +1316,10 @@ void trxappgateusbbike::deviceDiscovered(const QBluetoothDeviceInfo &device) {
 
             bike_type = TYPE::FAL_SPORTS;
             qDebug() << QStringLiteral("FAL-SPORTS bike found");
+        } else if (upperDeviceName.startsWith(QStringLiteral("BODYSCULPTURE"))) {
+
+            bike_type = TYPE::BODYSCULPTURE203;
+            qDebug() << QStringLiteral("BODYSCULPTURE203 bike found");
         }
 
         bluetoothDevice = device;
@@ -1308,7 +1378,7 @@ void trxappgateusbbike::controllerStateChanged(QLowEnergyController::ControllerS
         qDebug() << QStringLiteral("trying to connect back again...");
 
         initDone = false;
-        m_control->connectToDevice();
+        connectBackLater();
     }
 }
 

@@ -1,4 +1,5 @@
 #include "yesoulbike.h"
+#include "homeform.h"
 
 #ifdef Q_OS_ANDROID
 #include "keepawakehelper.h"
@@ -144,12 +145,9 @@ void yesoulbike::characteristicChanged(const QLowEnergyCharacteristic &character
     }
     if (watts())
         KCal +=
-            ((((0.048 * ((double)watts()) + 1.19) *
-               settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-              200.0) /
+            ((metric::cyclingCaloriesPerMinute(((double)watts()), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
              (60000.0 / ((double)lastRefreshCharacteristicChanged.msecsTo(
-                            now)))); //(( (0.048* Output in watts +1.19) * body weight in kg
-                                                              //* 3.5) / 200 ) / 60
+                            now))));
     Distance += ((Speed.value() / 3600000.0) *
                  ((double)lastRefreshCharacteristicChanged.msecsTo(now)));
 
@@ -240,8 +238,11 @@ void yesoulbike::stateChanged(QLowEnergyService::ServiceState state) {
 
         gattWriteCharacteristic = gattCommunicationChannelService->characteristic(_gattWriteCharacteristicId);
         gattNotify1Characteristic = gattCommunicationChannelService->characteristic(_gattNotify1CharacteristicId);
-        Q_ASSERT(gattWriteCharacteristic.isValid());
-        Q_ASSERT(gattNotify1Characteristic.isValid());
+        if (!gattWriteCharacteristic.isValid() || !gattNotify1Characteristic.isValid()) {
+            emit debug(QStringLiteral("yesoulbike missing required characteristics, disconnecting gracefully"));
+            emit disconnected();
+            return;
+        }
 
         // establish hook into notifications
         connect(gattCommunicationChannelService, &QLowEnergyService::characteristicChanged, this,
@@ -310,6 +311,28 @@ void yesoulbike::serviceScanDone(void) {
     QBluetoothUuid _gattCommunicationChannelServiceId((quint16)0xFFF0);
 
     gattCommunicationChannelService = m_control->createServiceObject(_gattCommunicationChannelServiceId);
+    if (!gattCommunicationChannelService) {
+        emit debug(QStringLiteral("yesoulbike missing 0xFFF0 service"));
+
+        if (!bluetoothDevice.name().compare(QStringLiteral("YESOUL"), Qt::CaseInsensitive)) {
+            QBluetoothUuid ftmsServiceId((quint16)0x1826);
+            QLowEnergyService *ftmsService = m_control->createServiceObject(ftmsServiceId);
+            if (ftmsService) {
+                QSettings settings;
+                settings.setValue(QZSettings::ftms_treadmill, bluetoothDevice.name());
+                qDebug() << "forcing FTMS treadmill for YESOUL device exposing FTMS service";
+                if (homeform::singleton()) {
+                    homeform::singleton()->setToastRequested(
+                        QObject::tr("FTMS treadmill found, restart the app to apply the change"));
+                }
+                delete ftmsService;
+            }
+        }
+
+        emit disconnected();
+        return;
+    }
+
     connect(gattCommunicationChannelService, &QLowEnergyService::stateChanged, this, &yesoulbike::stateChanged);
     gattCommunicationChannelService->discoverDetails();
 }
@@ -390,6 +413,6 @@ void yesoulbike::controllerStateChanged(QLowEnergyController::ControllerState st
     if (state == QLowEnergyController::UnconnectedState && m_control) {
         qDebug() << QStringLiteral("trying to connect back again...");
         initDone = false;
-        m_control->connectToDevice();
+        connectBackLater();
     }
 }

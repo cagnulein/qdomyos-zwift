@@ -359,16 +359,16 @@ void nordictrackifitadbbike::processPendingDatagrams() {
                     if (inc != currentInclination().value()) {
                         bool proform_studio = settings.value(QZSettings::proform_studio, QZSettings::default_proform_studio).toBool();
                         int x1 = 75;
-                        int y2 = (int)(616.18 - (17.223 * (inc + gears())));
+                        int y2 = (int)(616.18 - (17.223 * (inc + gearsModifier())));
                         int y1Resistance = (int)(616.18 - (17.223 * currentInclination().value()));
 
                         if(proform_studio || freemotion_coachbike_b22_7) {
                             x1 = 1827;
-                            y2 = (int)(806 - (21.375 * (inc + gears())));
+                            y2 = (int)(806 - (21.375 * (inc + gearsModifier())));
                             y1Resistance = (int)(806 - (21.375 * currentInclination().value()));
                         } else if(proform_tdf_10_0) {
                             x1 = 75;
-                            y2 = (int)(477 - (12.5 * (inc + gears())));
+                            y2 = (int)(477 - (12.5 * (inc + gearsModifier())));
                             y1Resistance = (int)(477 - (12.5 * currentInclination().value()));
                         }
 
@@ -404,7 +404,7 @@ void nordictrackifitadbbike::processPendingDatagrams() {
             // inclination
             else if (lastInclinationChanged.secsTo(now) > inclination_delay_seconds) {
                 lastInclinationChanged = now;
-                double r = currentResistance().value() + difficult() + gears();
+                double r = currentResistance().value() + difficult() + gearsModifier();
                 QByteArray message = (QString::number(requestInclination).toLocal8Bit()) + ";" + QString::number(r).toLocal8Bit();
                 requestInclination = -100;
                 int ret = socket->writeDatagram(message, message.size(), sender, 8003);
@@ -414,10 +414,9 @@ void nordictrackifitadbbike::processPendingDatagrams() {
 
         if (watts())
             KCal +=
-                ((((0.048 * ((double)watts()) + 1.19) * weight * 3.5) / 200.0) /
+                ((metric::cyclingCaloriesPerMinute(((double)watts()), weight)) /
                  (60000.0 / ((double)lastRefreshCharacteristicChanged.msecsTo(
-                                now)))); //(( (0.048* Output in watts +1.19) * body weight in
-                                                                  // kg * 3.5) / 200 ) / 60
+                                now))));
         // KCal = (((uint16_t)((uint8_t)newValue.at(15)) << 8) + (uint16_t)((uint8_t) newValue.at(14)));
         Distance += ((Speed.value() / 3600000.0) *
                      ((double)lastRefreshCharacteristicChanged.msecsTo(now)));

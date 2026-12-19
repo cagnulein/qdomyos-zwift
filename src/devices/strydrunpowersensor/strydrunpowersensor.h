@@ -23,10 +23,13 @@
 #include <QtCore/qtimer.h>
 
 #include <QDateTime>
+#include <QElapsedTimer>
+#include "corospod2protocol.h"
 #include <QObject>
 #include <QString>
 
 #include "treadmill.h"
+#include "strydbatterytoastpolicy.h"
 
 
 #ifdef Q_OS_IOS
@@ -38,6 +41,10 @@ class strydrunpowersensor : public treadmill {
   public:
     strydrunpowersensor(bool noWriteResistance, bool noHeartService, bool noVirtualDevice);
     bool connected() override;
+
+  protected:
+    // used as a treadmill, the Stryd measures the watts itself: keep the power-based calories
+    bool externalPowerMeasured() override { return powerReceived || treadmill::externalPowerMeasured(); }
 
   private:
     void writeCharacteristic(uint8_t *data, uint8_t data_len, QString info, bool disable_log = false,
@@ -56,6 +63,13 @@ class strydrunpowersensor : public treadmill {
     QDateTime lastRefreshPowerChanged = QDateTime::currentDateTime();
     QDateTime lastGoodCadence = QDateTime::currentDateTime();
     uint8_t firstStateChanged = 0;
+    bool charNotified = false;
+    bool readMethod = false;
+    StrydBatteryToastPolicy batteryToastPolicy;
+    QElapsedTimer batteryToastClock;
+    void publishBatteryToast();
+    QLowEnergyService *cadenceService = nullptr;
+    QLowEnergyCharacteristic cadenceChar;
 
     bool initDone = false;
     bool initRequest = false;
@@ -72,6 +86,26 @@ class strydrunpowersensor : public treadmill {
     bool powerReceived = false;
 
     bool FORERUNNER = false;
+
+    // COROS is a cadence-only accessory on the existing Power Sensor path.
+    bool corosPod = false;
+    bool corosSubscriptionRequested = false;
+    QLowEnergyService *corosService = nullptr;
+    QLowEnergyCharacteristic corosNotifyChar;
+    QLowEnergyCharacteristic corosCommandChar;
+    CorosPod2Protocol corosProtocol;
+    QElapsedTimer corosCommandClock;
+    QElapsedTimer corosCadenceClock;
+    void sendCorosCommand();
+    void resetCorosConnection();
+
+    QLowEnergyService *strydIndoorModeService = nullptr;
+    QLowEnergyCharacteristic strydIndoorModeChar;
+    bool strydIndoorModeRequested = false;
+    bool strydIndoorModeConfirmed = false;
+    uint8_t strydIndoorModeRetries = 0;
+    QDateTime strydIndoorModeRequestedAt;
+    void requestStrydIndoorMode();
 
 #ifdef Q_OS_IOS
     lockscreen *h = 0;

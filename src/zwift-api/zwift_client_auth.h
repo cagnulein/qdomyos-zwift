@@ -44,22 +44,33 @@ public:
             return access_token;
         } else {
             updateTokenData();
-            return access_token;
+            return QString(); // Never reuse an expired bearer token while refreshing.
         }
     }
 
+    void invalidateAccessToken() {
+        access_token_expiration = 0;
+        updateTokenData();
+    }
+
+signals:
+    void tokenReceived(bool success, const QString& message);
+
 public slots:
     void updateTokenData() {
+        if (refreshInProgress)
+            return;
+        refreshInProgress = true;
         if (haveValidRefreshToken()) {
             QUrl url("https://secure.zwift.com/auth/realms/zwift/tokens/access/codes");
-            QUrlQuery query;
-            query.addQueryItem("refresh_token", refresh_token);
-            query.addQueryItem("grant_type", "refresh_token");
-            query.addQueryItem("client_id", "Zwift_Mobile_Link");
-            url.setQuery(query);
+            QUrlQuery postData;
+            postData.addQueryItem("refresh_token", refresh_token);
+            postData.addQueryItem("grant_type", "refresh_token");
+            postData.addQueryItem("client_id", "Zwift_Mobile_Link");
 
             QNetworkRequest request(url);
-            QNetworkReply* reply = networkManager.get(request);
+            request.setHeader(QNetworkRequest::ContentTypeHeader, "application/x-www-form-urlencoded");
+            QNetworkReply* reply = networkManager.post(request, postData.toString(QUrl::FullyEncoded).toUtf8());
             connect(reply, &QNetworkReply::finished, [=]() {
                 handleTokenResponse(reply);
             });
@@ -82,6 +93,7 @@ public slots:
 
 private slots:
     void handleTokenResponse(QNetworkReply* reply) {
+        refreshInProgress = false;
         if (reply->error() == QNetworkReply::NoError) {
             QByteArray responseData = reply->readAll();
             QJsonDocument jsonDocument = QJsonDocument::fromJson(responseData);
@@ -101,14 +113,17 @@ private slots:
             refresh_token_expiration = now.toMSecsSinceEpoch() + (refresh_expires_in - 5) * 1000;
 
             qDebug() << "Access Token received successfully";
+            emit tokenReceived(true, QObject::tr("Zwift Login OK!"));
         } else {
             qDebug() << "Error fetching token: " << reply->errorString();
+            emit tokenReceived(false, QObject::tr("Zwift Auth Failed!"));
         }
 
         reply->deleteLater();
     }
 
 private:
+    bool refreshInProgress = false;
     QNetworkAccessManager networkManager;
 };
 
