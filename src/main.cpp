@@ -994,6 +994,33 @@ static QQuickItem *pageFlickable(QAccessibleInterface *iface) {
     return item;
 }
 
+// Whether an accessible object is a page (pageFlickable()) with something to scroll, wherever it is now
+static bool scrollingPage(QAccessibleInterface *iface) {
+    QQuickItem *flickable = iface && iface->isValid() ? pageFlickable(iface) : nullptr;
+    if (!flickable)
+        return false;
+    qreal top, bottom;
+    contentYRange(flickable, &top, &bottom);
+    return bottom > top + 0.5;
+}
+
+// The vertical scroll bar of a page that scrolls (scrollingPage()). It is no node for TalkBack, as Android's
+// ScrollView exposes none: TalkBack scrolls a page only when the next item it would focus is not in it
+// (isAutoScrollEdgeListItem() of TalkBack's TraversalStrategyUtils), and the scroll bar, on the screen and
+// after the items, took the swipe past the last item on the screen; a swipe from it scrolled the page to
+// its end, past the items that came into view, as they come before the bar in TalkBack's order. So the page does not list it
+// (childIdListForAccessibleObject()) and a touch finds what is under it (hitTest()): focused, it would be
+// no item of TalkBack's traversal, and the next swipe would find nothing.
+static bool pageScrollBar(QAccessibleInterface *iface) {
+    if (!iface || !iface->isValid() || iface->role() != QAccessible::ScrollBar)
+        return false;
+    QObject *bar = iface->object();
+    // Qt::Vertical
+    if (!bar || bar->property("orientation").toInt() != 2)
+        return false;
+    return scrollingPage(iface->parent());
+}
+
 // Whether an ancestor of this accessible object is a stop of TalkBack's own: focusable, or pressed by a
 // double tap (clickKind()); the text in it is then read with that ancestor, as Android does with the
 // text of a clickable view's children
@@ -1167,7 +1194,7 @@ static jintArray childIdListForAccessibleObject(JNIEnv *env, jclass, jint object
             const int count = iface->childCount();
             for (int i = 0; i < count; ++i) {
                 QAccessibleInterface *child = iface->child(i);
-                if (child && child->isValid())
+                if (child && child->isValid() && !pageScrollBar(child))
                     ids.append(jint(QAccessible::uniqueId(child)));
             }
         }
@@ -1209,12 +1236,36 @@ static jobject screenRect(JNIEnv *env, jclass, jint objectId) {
     return env->NewObject(rectClass, rectConstructor, rect.left(), rect.top(), rect.right(), rect.bottom());
 }
 
+// What childAt() finds under a point (the deepest visible object, QAccessibleQuickItem::childAt() of
+// 5.15.0), but not the scroll bar of a page (pageScrollBar()): then the visible child of the page under it,
+// from the last child, or else the page itself
+static QAccessibleInterface *touchedChildAt(QAccessibleInterface *iface, const QPoint &pos) {
+    QAccessibleInterface *child = iface->childAt(pos.x(), pos.y());
+    if (!pageScrollBar(child))
+        return child;
+    QAccessibleInterface *page = child->parent();
+    for (int i = page->childCount() - 1; i >= 0; --i) {
+        QAccessibleInterface *other = page->child(i);
+        if (other && other->isValid() && !other->state().invisible && !pageScrollBar(other) &&
+            other->rect().contains(pos))
+            return other;
+    }
+    return page;
+}
+
 static jint hitTest(JNIEnv *, jclass, jfloat x, jfloat y) {
     return runOnQtThread(jint(-1), [x, y] {
         QAccessibleInterface *root = interfaceFromId(-1);
         if (root && root->isValid()) {
             const QPoint pos = QHighDpi::fromNativePixels(QPoint(int(x), int(y)), root->window());
-            if (QAccessibleInterface *hit = accessibleAt(pos))
+            // as accessibleAt(), past the scroll bar of a page
+            QAccessibleInterface *hit = nullptr;
+            QAccessibleInterface *child = touchedChildAt(root, pos);
+            while (child && child != hit) {
+                hit = child;
+                child = touchedChildAt(child, pos);
+            }
+            if (hit)
                 return jint(QAccessible::uniqueId(hit));
         }
         return jint(-1);
