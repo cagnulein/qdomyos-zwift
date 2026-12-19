@@ -29,6 +29,7 @@
 #include <QObject>
 
 #include "treadmill.h"
+#include "domyoswritequeue.h"
 
 #ifdef Q_OS_IOS
 #include "ios/lockscreen.h"
@@ -51,6 +52,7 @@ class domyostreadmill : public treadmill {
         QString info;
         bool disable_log;
         bool wait_for_response;
+        DomyosWriteKind kind = DomyosWriteKind::Command;
     };
     bool sendChangeFanSpeed(uint8_t speed);
     double GetSpeedFromPacket(const QByteArray &packet);
@@ -61,7 +63,7 @@ class domyostreadmill : public treadmill {
     void updateDisplay(uint16_t elapsed);
     void btinit(bool startTape);
     void writeCharacteristic(uint8_t *data, uint8_t data_len, const QString &info, bool disable_log = false,
-                             bool wait_for_response = false);
+                             bool wait_for_response = false, DomyosWriteKind kind = DomyosWriteKind::Command);
     void processWriteQueue();
     void startDiscover();
     volatile bool incompletePackets = false;

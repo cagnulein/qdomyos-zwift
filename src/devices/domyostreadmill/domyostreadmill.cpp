@@ -100,15 +100,16 @@ domyostreadmill::domyostreadmill(uint32_t pollDeviceTime, bool noConsole, bool n
 }
 
 void domyostreadmill::writeCharacteristic(uint8_t *data, uint8_t data_len, const QString &info, bool disable_log,
-                                          bool wait_for_response) {
+                                          bool wait_for_response, DomyosWriteKind kind) {
     // Create write request and add to queue
     WriteRequest request;
     request.data = QByteArray((const char *)data, data_len);
     request.info = info;
     request.disable_log = disable_log;
     request.wait_for_response = wait_for_response;
+    request.kind = kind;
 
-    writeQueue.enqueue(request);
+    enqueueDomyosWrite(writeQueue, request);
 
     // Start processing if not already writing
     processWriteQueue();
@@ -141,6 +142,8 @@ void domyostreadmill::processWriteQueue() {
 
     // Get next request from queue
     WriteRequest request = writeQueue.dequeue();
+    // Once the first fragment is sent, its matching tail must be sent too.
+    splitDomyosDisplayWrite(writeQueue, request);
     isWriting = true;
     currentWriteWaitingForResponse = request.wait_for_response;
 
@@ -239,9 +242,9 @@ void domyostreadmill::updateDisplay(uint16_t elapsed) {
         display[26] += display[i]; // the last byte is a sort of a checksum
     }
 
-    writeCharacteristic(display, 20, QStringLiteral("updateDisplay elapsed=") + QString::number(elapsed), false, false);
-    writeCharacteristic(&display[20], sizeof(display) - 20,
-                        QStringLiteral("updateDisplay elapsed=") + QString::number(elapsed), false, true);
+    // Queue the complete frame as one replaceable item; split it only when sending.
+    writeCharacteristic(display, sizeof(display), QStringLiteral("updateDisplay elapsed=") + QString::number(elapsed),
+                        false, false, DomyosWriteKind::Display);
 }
 
 void domyostreadmill::forceSpeedOrIncline(double requestSpeed, double requestIncline) {
@@ -362,7 +365,8 @@ void domyostreadmill::update() {
             }
         } else {
             if (incompletePackets == false) {
-                writeCharacteristic(noOpData, sizeof(noOpData), QStringLiteral("noOp"), false, true);
+                writeCharacteristic(noOpData, sizeof(noOpData), QStringLiteral("noOp"), false, true,
+                                    DomyosWriteKind::KeepAlive);
             }
         }
 
