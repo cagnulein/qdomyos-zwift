@@ -21,6 +21,8 @@ Yes. QZ includes a dedicated BKOOL bike implementation, and a confirmed support 
 
 This confirms the basic bike-to-QZ and QZ-to-training-app path. It does not imply that MyWhoosh virtual gear difficulty will feel identical to the bike's previous native integration; gear-range or resistance-feel tuning should be treated separately if needed.
 
+If QZ crashes immediately after discovering the BKOOL Smart Bike v1 on iOS, update to a recent build containing the BKOOL Bluetooth service-readiness fix. A user on older TestFlight build 1582 confirmed the bike worked again after updating to a corrected TestFlight build. The current driver checks that the custom service is ready before writing commands; support for the bike was not removed. If the crash persists, provide the QZ build number and crash report.
+
 ## My older Kettler bike is missing from nRF Connect or uses Bluetooth 2.0. How can QZ discover it?
 
 Some older Kettler bikes, including **RACER S** models that connect through **MyHomeFIT**, communicate over **Bluetooth Classic (Bluetooth 2.0 / SPP)** rather than Bluetooth Low Energy (BLE). **nRF Connect for Mobile scans BLE devices**, so a Bluetooth Classic-only bike may not appear there. Not appearing in nRF Connect is a clue, **not proof**, that the bike uses Bluetooth Classic.
@@ -245,3 +247,21 @@ QZ has an **experimental USB-serial driver** for the original Volava spin bike w
 5. The serial stream does not report measured watts. QZ estimates power using the original Volava empirical lookup table based on cadence and resistance; a configured external power sensor takes precedence. The estimate still needs validation on real hardware. Speed is cadence-derived, and the USB driver only reads telemetry; it does not remotely change physical resistance.
 
 This setup is code-verified and has passed the relevant Android build and emulator checks, but real-bike compatibility and power accuracy are not yet confirmed. It is not intended for the Volava Bluetooth model or iOS. If the readings are incorrect or QZ cannot connect, provide a QZ debug log.
+
+## Can QZ connect to the Horizon Andes 7 elliptical?
+
+Yes, a Horizon Andes 7 owner confirmed connection using QZ's generic FTMS elliptical driver.
+
+1. Wake the elliptical and disconnect other apps (including nRF Connect if you used it to inspect the Bluetooth services).
+2. In **Settings > Elliptical Options > FTMS Elliptical**, refresh the device list if needed, select the elliptical, and press **OK**.
+3. Fully restart QZ and check the live metrics while exercising.
+
+The user confirmed that this manual FTMS selection worked. Automatic discovery and physical resistance control were not independently confirmed in that test; the result does not guarantee every Andes 7 firmware supports automatic resistance changes.
+
+## Which profile should I select for a NordicTrack T Series 8 treadmill?
+
+Use the dedicated **NordicTrack T Series 8** profile under **Settings > Treadmill Options > ProForm/NordicTrack Options**, not the similarly named **NordicTrack T8.5s** profile. Support was added in [PR #5132](https://github.com/cagnulein/qdomyos-zwift/pull/5132). If the exact profile is absent from an older store version, update to a QZ build containing it.
+
+Save the selection, fully restart QZ, close other apps connected to the treadmill, and verify speed and incline readings and physical response to QZ controls. Test at low speed with nobody on the belt and with the physical Stop control and safety key accessible.
+
+An iOS beta tester confirmed speed and incline control, including automatic changes during custom workouts, and subsequently confirmed that the physical console buttons worked normally. Starting the treadmill manually before launching the QZ workout was needed in that setup. An Android user also confirmed control using the December 18 nightly and successfully ran a Garmin workout. These are confirmed setups, not a guarantee of all console revisions or every remote Start/Stop behavior.
