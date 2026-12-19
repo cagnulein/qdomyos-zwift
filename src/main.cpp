@@ -1004,7 +1004,9 @@ static bool scrollingPage(QAccessibleInterface *iface) {
     return bottom > top + 0.5;
 }
 
-// The vertical scroll bar of a page that scrolls (scrollingPage()). It is no node for TalkBack, as Android's
+// The vertical scroll bar of a page that scrolls (scrollingPage()), and its horizontal one when that has
+// nothing to scroll (size 1: ScrollView makes both, the horizontal one is in the tree even when not shown,
+// and it took the swipe past the last item in the same way). It is no node for TalkBack, as Android's
 // ScrollView exposes none: TalkBack scrolls a page only when the next item it would focus is not in it
 // (isAutoScrollEdgeListItem() of TalkBack's TraversalStrategyUtils), and the scroll bar, on the screen and
 // after the items, took the swipe past the last item on the screen; a swipe from it scrolled the page to
@@ -1015,8 +1017,10 @@ static bool pageScrollBar(QAccessibleInterface *iface) {
     if (!iface || !iface->isValid() || iface->role() != QAccessible::ScrollBar)
         return false;
     QObject *bar = iface->object();
-    // Qt::Vertical
-    if (!bar || bar->property("orientation").toInt() != 2)
+    if (!bar)
+        return false;
+    // Qt::Vertical; a horizontal bar with something to scroll stays: it is the only way to scroll sideways
+    if (bar->property("orientation").toInt() != 2 && bar->property("size").toReal() < 1.0)
         return false;
     return scrollingPage(iface->parent());
 }
