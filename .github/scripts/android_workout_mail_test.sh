@@ -183,9 +183,16 @@ EOF
 # Use an ordinary first-sorted folder so both taps are visible in the list.
 training=/storage/emulated/0/Documents/QZ/training
 fixture_dir="$training/000MailRegression"
-adb shell mkdir -p "$fixture_dir"
-adb push "$EVIDENCE/000QzMailAuto.xml" "$fixture_dir/000QzMailAuto.xml"
-adb shell ls -l "$fixture_dir" > "$EVIDENCE/training-fixture.txt"
+# Android scoped storage can show a shell-created folder while hiding its
+# non-media XML from QZ. Create the fixture with QZ's own UID instead of
+# adb-pushing directly into shared storage, and prove that UID can read it.
+adb push "$EVIDENCE/000QzMailAuto.xml" /data/local/tmp/000QzMailAuto.xml
+adb shell "run-as $PKG mkdir -p '$fixture_dir'"
+adb shell "run-as $PKG cp /data/local/tmp/000QzMailAuto.xml '$fixture_dir/000QzMailAuto.xml'"
+adb shell "run-as $PKG ls -l '$fixture_dir'" > "$EVIDENCE/training-fixture.txt"
+adb exec-out run-as "$PKG" cat "$fixture_dir/000QzMailAuto.xml" > "$EVIDENCE/training-fixture-readback.xml"
+cmp "$EVIDENCE/000QzMailAuto.xml" "$EVIDENCE/training-fixture-readback.xml"
+echo "Training fixture read back successfully as QZ UID $app_uid" | tee -a "$EVIDENCE/training-fixture.txt"
 before_auto=$(wc -l < "$LOG")
 # Qt's accessibility tree for this classic list can remain stale ("No
 # workouts here") even when the screenshots show all the rows. Use actual
