@@ -76,6 +76,7 @@ pause_on_start=true
 top_bar_enabled=true
 confirm_stop_workout=false
 rpe_feel_popup_enabled=false
+trainprogram_stop_at_end=true
 log_debug=true
 user_email=qz-workout-ci@example.invalid
 EOF
@@ -144,8 +145,88 @@ test "$live" -lt "$paused"
 test "$paused" -lt "$stop"
 test "$stop" -lt "$final"
 test "$final" -lt "$dispatch"
+if awk -v stop="$stop" 'NR < stop' "$LOG" | grep -E 'Workout mail chart image received|Workout email worker started|trying to send email #'; then
+  echo "Unexpected dispatch before manual Stop"
+  exit 1
+fi
+adb exec-out screencap -p > "$EVIDENCE/stopped_charts.png"
+
+# Opening the same Charts page again from the menu after Stop must not dispatch
+# or even produce mail images (the workout is stopped but this is not a summary).
+after_manual_stop=$(wc -l < "$LOG")
+adb shell input keyevent KEYCODE_BACK
+press see:Start
+press ◄=Charts tap:Charts
+wait_after 'Workout charts opened; mail enabled: false' "$after_manual_stop"
+wait_after 'chartjs/chart\\.htm' "$after_manual_stop"
+sleep 13
+if tail -n "+$((after_manual_stop + 1))" "$LOG" | grep -E 'Workout mail chart image received|Workout email worker started|trying to send email #'; then
+  echo "Unexpected dispatch after reopening manual Charts after Stop"
+  exit 1
+fi
+test "$(grep -Fc "$worker_log" "$LOG")" -eq 1
+adb exec-out screencap -p > "$EVIDENCE/manual_charts_4.png"
+adb shell input keyevent KEYCODE_BACK
+press see:Start
+
+# Second real workout in the SAME app process: import a short local bike
+# program via the normal training folder, then use the real program screen.
+# Its timer must expire and call StopFromTrainProgram; do not press Stop.
+cat > "$EVIDENCE/000QzMailAuto.xml" <<'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<rows>
+  <row duration="00:00:25" resistance="5"/>
+</rows>
+EOF
+training=/storage/emulated/0/Documents/QZ/training
+adb shell mkdir -p "$training"
+adb push "$EVIDENCE/000QzMailAuto.xml" "$training/000QzMailAuto.xml"
+before_auto=$(wc -l < "$LOG")
+press ◄=Open_Train_Program tap:Open_Train_Program tap:000QzMailAuto=Start_Workout
+press tap:Start_Workout
+wait_after 'trainprogram_open_clicked.*000QzMailAuto' "$before_auto"
+wait_after 'trainprogram_autostart_requested' "$before_auto"
+wait_after 'Start pressed - paused.*stopped.*true' "$before_auto"
+wait_after 'trainprogram ends!' "$before_auto"
+wait_after 'Training program completed - stopping app' "$before_auto"
+wait_after 'Stop pressed - paused.*false.*stopped.*false' "$before_auto"
+wait_after 'Workout charts opened; mail enabled: true' "$before_auto"
+wait_after 'chartjs/chart\\.htm' "$before_auto"
+wait_after 'Workout mail chart image received' "$before_auto"
+wait_after "$worker_log" "$before_auto"
+sleep 15
+
+# Check order and negative assertions against this session's log interval, not
+# previous successful workout lines. A new Start must reset the duplicate gate.
+line_after() {
+  local pattern=$1 after=$2
+  awk -v after="$after" -v pattern="$pattern" 'NR > after && $0 ~ pattern { print NR; found=1; exit } END { if (!found) exit 1 }' "$LOG"
+}
+auto_start=$(line_after 'Start pressed - paused.*stopped.*true' "$before_auto")
+program_end=$(line_after 'trainprogram ends!' "$before_auto")
+auto_callback=$(line_after 'Training program completed - stopping app' "$before_auto")
+auto_stop=$(line_after 'Stop pressed - paused.*false.*stopped.*false' "$before_auto")
+auto_final=$(line_after 'Workout charts opened; mail enabled: true' "$before_auto")
+auto_image=$(line_after 'Workout mail chart image received' "$before_auto")
+auto_dispatch=$(line_after "$worker_log" "$before_auto")
+test "$auto_start" -lt "$program_end"
+test "$program_end" -lt "$auto_callback"
+test "$auto_callback" -lt "$auto_stop"
+test "$auto_stop" -lt "$auto_final"
+test "$auto_final" -lt "$auto_image"
+test "$auto_image" -lt "$auto_dispatch"
+if awk -v after="$after_manual_stop" -v stop="$auto_stop" 'NR > after && NR < stop' "$LOG" | grep -E 'Workout mail chart image received|Workout email worker started|trying to send email #'; then
+  echo "Unexpected dispatch before automatic Stop"
+  exit 1
+fi
+test "$(grep -Fc 'Workout charts opened; mail enabled: false' "$LOG")" -eq 4
+test "$(grep -Fc 'Workout charts opened; mail enabled: true' "$LOG")" -eq 2
+test "$(grep -Fc "$worker_log" "$LOG")" -eq 2
+test "$(grep -Ec 'Stop pressed - paused.*false.*stopped.*false' "$LOG")" -eq 2
+test "$(adb shell pidof "$PKG" | tr -d '\r' | awk '{print $1}')" = "$pid"
+adb exec-out screencap -p > "$EVIDENCE/automatic_stop_charts.png"
+
 for firewall in iptables ip6tables; do
   adb shell "$firewall -C OUTPUT -m owner --uid-owner $app_uid ! -o lo -j REJECT"
 done
-adb exec-out screencap -p > "$EVIDENCE/stopped_charts.png"
-printf 'PASS: manual Charts before Start, live and paused never dispatch; final Charts after Stop starts exactly one normal email worker; IPv4/IPv6 egress blocked\n' | tee "$EVIDENCE/results.txt"
+printf 'PASS: four manual Charts before Start, live, paused and after Stop never dispatch; manual Stop and natural program completion in consecutive workouts start exactly one normal email worker each; IPv4/IPv6 egress blocked\n' | tee "$EVIDENCE/results.txt"
