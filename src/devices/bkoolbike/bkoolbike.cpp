@@ -208,6 +208,12 @@ void bkoolbike::update() {
         if (writeInProgress || !writeQueue.isEmpty())
             return;
 
+        // Do not consume pending control requests while the initialization or
+        // previous write is still queued. Telemetry continues to update.
+        if (writeInProgress || !writeQueue.isEmpty()) {
+            return;
+        }
+
         // updating the treadmill console every second
         if (sec1Update++ == (500 / refresh->interval())) {
             sec1Update = 0;
@@ -874,6 +880,7 @@ void bkoolbike::controllerStateChanged(QLowEnergyController::ControllerState sta
         clearServices();
         qDebug() << QStringLiteral("trying to connect back again...");
         initDone = false;
+        clearServices();
         connectBackLater();
     }
 }
