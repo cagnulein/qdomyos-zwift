@@ -42,6 +42,8 @@ class horizontreadmill : public treadmill {
     bool connected() override;
     void forceSpeed(double requestSpeed);
     void forceIncline(double requestIncline);
+    // Queue the active program speed for the next successful TM11GY Start path.
+    void queueProgramSpeedAfterStart(double speed);
     double minStepInclination() override;
     double minStepSpeed() override;
 
@@ -59,6 +61,11 @@ class horizontreadmill : public treadmill {
                                   const QString &ftmsTreadmill);
 
   private:
+    static uint8_t ftmsStopParameter(const QString &deviceName, bool pause);
+    void applyQueuedProgramSpeed();
+    double queuedProgramSpeed = -1;
+    friend class HorizonPauseCommandTestAccess;
+    friend class HorizonResumeSpeedTestAccess;
     void writeCharacteristic(QLowEnergyService *service, QLowEnergyCharacteristic characteristic, uint8_t *data,
                              uint8_t data_len, QString info, bool disable_log = false, bool wait_for_response = false);
     void waitForAPacket();

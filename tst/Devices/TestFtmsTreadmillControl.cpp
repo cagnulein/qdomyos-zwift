@@ -74,7 +74,7 @@ TEST_F(FtmsTreadmillControlTest, SharedProcessorPreservesStartStopForwardingWith
                      [&forwarded](const QLowEnergyCharacteristic &, const QByteArray &data) {
                          forwarded.append(data);
                      });
-    for (const char *packet : {"00", "07", "0801"}) {
+    for (const char *packet : {"00", "07", "0802", "0801"}) {
         const QByteArray data = QByteArray::fromHex(packet);
         QByteArray reply;
         ASSERT_EQ(processor.writeProcess(0x2AD9, data, reply), CP_OK);
@@ -82,7 +82,7 @@ TEST_F(FtmsTreadmillControlTest, SharedProcessorPreservesStartStopForwardingWith
         EXPECT_EQ(forwarded.last(), data);
         EXPECT_EQ(reply, QByteArray::fromHex("80") + data.left(1) + QByteArray::fromHex("01"));
     }
-    EXPECT_EQ(forwarded.size(), 3);
+    EXPECT_EQ(forwarded.size(), 4);
     EXPECT_EQ(treadmill.startCalls, 0u);
     EXPECT_EQ(treadmill.stopCalls, 0u);
 }
@@ -215,4 +215,70 @@ TEST(DomyosTcFtmsControl, OtherModelsKeepLegacyPreambleDecision) {
         DomyosTcFtmsControlTestAccess::report(device, machine, machine);
         EXPECT_TRUE(DomyosTcFtmsControlTestAccess::needsPreamble(device));
     }
+}
+
+// Tests the parameter selected by the physical FTMS pause path. Stop and Start
+// retain their separate existing command paths.
+class HorizonPauseCommandTestAccess {
+  public:
+    static uint8_t parameter(const QString &name, bool pause) { return horizontreadmill::ftmsStopParameter(name, pause); }
+};
+
+TEST(HorizonPauseCommand, OnlyExactTm11gyUsesStopForPause) {
+    EXPECT_EQ(HorizonPauseCommandTestAccess::parameter(QStringLiteral("TM11GY"), true), 0x01);
+    EXPECT_EQ(HorizonPauseCommandTestAccess::parameter(QStringLiteral("tm11gy"), true), 0x01);
+    for (const QString &name : {QStringLiteral("TM11GY-OTHER"), QStringLiteral("TM11G"),
+                                QStringLiteral("HORIZON"), QStringLiteral("")}) {
+        EXPECT_EQ(HorizonPauseCommandTestAccess::parameter(name, true), 0x02);
+    }
+}
+
+TEST(HorizonPauseCommand, StopRemainsStopForAllDevices) {
+    for (const QString &name : {QStringLiteral("TM11GY"), QStringLiteral("HORIZON"), QStringLiteral("")}) {
+        EXPECT_EQ(HorizonPauseCommandTestAccess::parameter(name, false), 0x01);
+    }
+}
+
+class HorizonResumeSpeedTestAccess {
+  public:
+    static void setName(horizontreadmill &device, const QString &name) {
+        device.bluetoothDevice = QBluetoothDeviceInfo(QBluetoothAddress(QStringLiteral("01:02:03:04:05:06")), name, 0);
+    }
+    static void apply(horizontreadmill &device) { device.applyQueuedProgramSpeed(); }
+};
+
+TEST(HorizonResumeSpeed, AppliesQueuedTargetOnceOnlyForTm11gy) {
+    TestSettings settings{QStringLiteral("QZTests"), QStringLiteral("HorizonResumeSpeed")};
+    settings.activate();
+    horizontreadmill device(false, false);
+    HorizonResumeSpeedTestAccess::setName(device, QStringLiteral("TM11GY"));
+    device.queueProgramSpeedAfterStart(4.1);
+    EXPECT_DOUBLE_EQ(device.requestedSpeed(), -1);
+    HorizonResumeSpeedTestAccess::apply(device);
+    EXPECT_NEAR(device.requestedSpeed(), 4.1, 0.001);
+    HorizonResumeSpeedTestAccess::apply(device);
+    EXPECT_NEAR(device.requestedSpeed(), 4.1, 0.001);
+    horizontreadmill other(false, false);
+    HorizonResumeSpeedTestAccess::setName(other, QStringLiteral("HORIZON"));
+    other.queueProgramSpeedAfterStart(4.1);
+    HorizonResumeSpeedTestAccess::apply(other);
+    EXPECT_DOUBLE_EQ(other.requestedSpeed(), -1);
+}
+
+TEST(HorizonResumeSpeed, PreservesNewerSpeedAndRejectsInvalidTargets) {
+    TestSettings settings{QStringLiteral("QZTests"), QStringLiteral("HorizonResumeSpeed")};
+    settings.activate();
+    horizontreadmill device(false, false);
+    HorizonResumeSpeedTestAccess::setName(device, QStringLiteral("TM11GY"));
+    device.queueProgramSpeedAfterStart(4.1);
+    device.changeSpeed(2.0);
+    HorizonResumeSpeedTestAccess::apply(device);
+    EXPECT_NEAR(device.requestedSpeed(), 2.0, 0.001);
+    horizontreadmill invalid(false, false);
+    HorizonResumeSpeedTestAccess::setName(invalid, QStringLiteral("TM11GY"));
+    invalid.queueProgramSpeedAfterStart(-1);
+    invalid.queueProgramSpeedAfterStart(0);
+    invalid.queueProgramSpeedAfterStart(23);
+    HorizonResumeSpeedTestAccess::apply(invalid);
+    EXPECT_DOUBLE_EQ(invalid.requestedSpeed(), -1);
 }
