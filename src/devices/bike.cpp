@@ -65,7 +65,7 @@ bool bike::targetZoneTileHoldsTarget(bool overridePower, bool bikeHasOwnErg, boo
 }
 
 bool bike::trainingProgramRuns(bool programStarted, bool programHasRows) {
-    // Whether a training program sends its own power, so T.Power(W) and T.Zone don't hold theirs: the T.Power(W)
+    // Whether a training program with rows is running, so it, not T.Power(W) or T.Zone, drives the bike: the T.Power(W)
     // loop (homeform::updateTargetPowerOverride) and the T.Zone start (homeform.cpp, targetZoneBasePower). A
     // program without rows is no program: Start after Pause or Stop marks even the empty one as started
     // (trainprogram::restart()), and the loop would stay off until QZ is restarted.

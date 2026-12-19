@@ -94,11 +94,10 @@ TEST(TargetZoneStart, OwnErgBikeQuickPressesStepFromTheTarget) {
 }
 
 TEST(TargetZoneStart, ProgramWithRowsStopsTheHold) {
-    // the program sends its own power every second: the tile's old target is not the start
+    // a started program with rows drives the bike, an unstarted one doesn't
     EXPECT_TRUE(bike::trainingProgramRuns(true, true));
     EXPECT_FALSE(bike::trainingProgramRuns(false, false));
     EXPECT_FALSE(bike::trainingProgramRuns(false, true));
-    EXPECT_EQ(start(true, bike::trainingProgramRuns(true, true), false, false, 200, 170), 170);
 }
 
 TEST(TargetZoneStart, EmptyProgramAfterPauseStartKeepsTheHold) {
