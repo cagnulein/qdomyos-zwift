@@ -236,6 +236,25 @@ class ChartSmoothingTest(unittest.TestCase):
         cls.expected = json.loads(FINGERPRINT.read_text(encoding="utf-8"))
         cls.off = {name: run_page(points, None) for name, points in SESSIONS.items()}
 
+    def test_only_final_charts_request_mail_images(self):
+        points = session(60, 0, 100, 0, 42)
+        for running in (True, False):
+            with self.subTest(running=running):
+                request = request_for(OFF, DOCHART, points)
+                request.update(running=running, captureChartMail=True)
+                # A normal Charts page may be opened before Start, live, paused,
+                # or after Stop. Its animation completions never request mail images.
+                manual = harness(request)
+                self.assertEqual(manual["chartMailRequests"], [])
+                self.assertTrue(manual["renders"][0]["charts"])
+        request = request_for(OFF, DOCHART, points)
+        request.update(captureChartMail=True, search="?workoutMail=1")
+        final = harness(request)
+        self.assertIn("power", final["chartMailRequests"])
+        self.assertIn("power_badge", final["chartMailRequests"])
+        self.assertIn("heart", final["chartMailRequests"])
+        self.assertEqual(len(final["chartMailRequests"]), len(set(final["chartMailRequests"])))
+
     def test_off_is_master(self):
         """Off, not saved yet, or an unknown value: the charts and texts of master."""
         for name, points in SESSIONS.items():

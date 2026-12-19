@@ -20,6 +20,8 @@ const vm = require('vm');
 
 const input = JSON.parse(fs.readFileSync(0, 'utf8'));
 const renders = [];
+const chartMailRequests = [];
+const animationCallbacks = [];
 let current = null;
 
 function render() {
@@ -63,6 +65,9 @@ function canvas(id) {
 const canvases = {};
 const theme = {
     create(ctx, config) {
+        if (input.captureChartMail && config.options && config.options.animation &&
+            typeof config.options.animation.onComplete === 'function')
+            animationCallbacks.push(config.options.animation.onComplete);
         render().charts.push({
             canvas: ctx.canvas.id,
             type: config.type,
@@ -81,7 +86,7 @@ const theme = {
     restyle() {},
     image() { return ''; },
     sportIcon() {},
-    withLight() {},
+    withLight(chart, capture) { return capture(); },
     snapshotOptions() { return {}; },
     background() { return ''; },
 };
@@ -95,7 +100,10 @@ function MainWSQueueElement(request, handler) {
             answer = { msg: 'R_getsettings', content: input.settings };
         else if (msg === 'getsessionarray')
             answer = { msg: 'R_getsessionarray', content: input.session };
-        else if (msg === null)
+        else if (msg === 'savechart') {
+            chartMailRequests.push(request.content.name);
+            answer = { msg: 'R_savechart', content: { name: request.content.name } };
+        } else if (msg === null)
             answer = { msg: 'workout', content: { deviceId: 1, deviceConnected: true, devicePaused: !input.running } };
         if (answer === null)
             return new Promise(function () {}); // no reply (the Peloton picture), as without a class
@@ -108,7 +116,8 @@ const timers = []; // {id, fn}: run by runTimers(), not by time
 let timerId = 0;
 const cancelled = new Set(); // ids given to clearTimeout
 const errors = []; // console.error of the page
-const window = { innerWidth: 1080, innerHeight: 2400, addEventListener() {} };
+const window = { innerWidth: 1080, innerHeight: 2400, addEventListener() {},
+    location: { search: input.search || '' } };
 const context = {
     window: window,
     document: {
@@ -121,6 +130,7 @@ const context = {
         },
     },
     $: jquery,
+    html2canvas() { return Promise.resolve({ toDataURL() { return 'data:image/png;base64,test'; } }); },
     // no chart is open on a canvas, so every redraw makes the chart anew (makeChart), and its
     // points are what create() gets; the page updates an open chart in place (updateInPlace)
     Chart: { getChart() { return undefined; } },
@@ -159,6 +169,12 @@ async function runTimers(rounds) {
     context.dochart_init();
     for (let i = 0; i < 20; i++)
         await settle();
+    // Chart.js calls onComplete after each chart has been constructed; run those
+    // exact callbacks to observe requests to the real savechart WebSocket path.
+    for (const callback of animationCallbacks.splice(0))
+        callback();
+    for (let i = 0; i < 10; i++)
+        await settle();
     let windows = null;
     if (input.windowsFor) {
         // smoothWindow() for workouts of these lengths, the workout running or not
@@ -182,7 +198,7 @@ async function runTimers(rounds) {
         input.running = false;
         await runTimers(6);
     }
-    process.stdout.write(JSON.stringify({ renders: renders, errors: errors, windows: windows, stopAt: stopAt }));
+    process.stdout.write(JSON.stringify({ renders: renders, errors: errors, windows: windows, stopAt: stopAt, chartMailRequests: chartMailRequests }));
 })().catch(function (err) {
     process.stderr.write(String(err && err.stack || err));
     process.exit(1);

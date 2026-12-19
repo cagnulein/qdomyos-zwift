@@ -1604,6 +1604,9 @@ public:
     void handleOAuthCallbackUrl(const QString &callbackUrl);
     void handleAndroidDocumentPicked(int requestCode, const QString &uriString);
 
+  private:
+    void stopWithWorkoutSummary();
+
   private slots:
     void Start();
     void Stop();

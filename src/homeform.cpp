@@ -1,4 +1,5 @@
 #include "homeform.h"
+#include "workoutmailgate.h"
 #include <QTranslator>
 #include "devices/lifefitnesstreadmill/lifefitnessworkout.h"
 #include "devices/echelonconnectsport/echelonconnectsport.h"
@@ -384,6 +385,7 @@ class MailSenderThread : public QThread {
 
   protected:
     void run() override {
+        qDebug() << QStringLiteral("Workout email worker started");
         auto showToast = [this](const QString &msg) {
             QMetaObject::invokeMethod(toastTarget, "setToastRequested", Qt::QueuedConnection,
                                      Q_ARG(QString, msg));
@@ -1615,6 +1617,7 @@ JNIEXPORT void JNICALL
 void homeform::setActivityDescription(QString desc) { activityDescription = desc; }
 
 void homeform::chartSaved(QString fileName) {
+    qDebug() << QStringLiteral("Workout mail chart image received") << fileName;
     if (!stopped)
         return;
     chartImagesFilenames.append(fileName);
@@ -7594,8 +7597,11 @@ void homeform::PauseFromDevice() {
 
 void homeform::StopFromDevice() {
     qDebug() << QStringLiteral("Physical stop button pressed on device - stopping app");
+    stopWithWorkoutSummary();
+}
 
-    // An idle/repeated status notification must not open an empty workout summary.
+void homeform::stopWithWorkoutSummary() {
+    // An idle/repeated stop must not open an empty workout summary.
     // Keep the same no-workout guards used by Stop(), before entering the QML UI flow.
     auto *device = bluetoothManager ? bluetoothManager->device() : nullptr;
     if (stopped || !device)
@@ -7607,15 +7613,15 @@ void homeform::StopFromDevice() {
 
     // Home.qml::inner_stop() invokes the normal Stop() slot, then displays the
     // workout summary (or the optional RPE/feel dialog). Calling Stop() alone
-    // saves the session but misses that UI flow. Physical Stop is definitive,
-    // so there is no need for an additional confirmation dialog.
+    // saves the session but misses that UI flow. A physical or automatic program
+    // stop is definitive, so there is no need for additional confirmation.
     QObject *home = engine && !engine->rootObjects().isEmpty()
                         ? engine->rootObjects().constFirst()->findChild<QObject *>(QStringLiteral("home"))
                         : nullptr;
     if (home && QMetaObject::invokeMethod(home, "inner_stop", Qt::DirectConnection))
         return;
 
-    qWarning() << QStringLiteral("Physical stop: Home.qml unavailable, saving workout without summary");
+    qWarning() << QStringLiteral("Stop: Home.qml unavailable, saving workout without summary");
     Stop();
 }
 
@@ -7635,7 +7641,9 @@ void homeform::StopRequested() {
 }
 
 void homeform::StopFromTrainProgram(bool paused) {
-    Stop();
+    Q_UNUSED(paused);
+    qDebug() << QStringLiteral("Training program completed - stopping app");
+    stopWithWorkoutSummary();
 }
 
 void homeform::Stop() {
@@ -13369,17 +13377,16 @@ void homeform::sendMail() {
     QString weightLossUnit = tr("Kg");
     double WeightLoss = 0;
 
-    // TODO: add a condition to avoid sending mail when the user look at the chart while is riding
     if (settings.value(QZSettings::user_email, QZSettings::default_user_email).toString().length() == 0 ||
         !bluetoothManager->device()) {
         return;
     }
 
-    if (mailSent) {
+    const auto request = requestWorkoutMail(mailSent);
+    if (request == WorkoutMailRequest::Duplicate) {
         qDebug() << QStringLiteral("sendMail already requested, ignoring duplicate");
         return;
     }
-    mailSent = true;
 
     if (miles) {
         unit_conversion = 0.621371; // clang, don't touch it!
