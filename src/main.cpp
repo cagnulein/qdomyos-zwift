@@ -1011,8 +1011,8 @@ static bool scrollingPage(QAccessibleInterface *iface) {
 // (isAutoScrollEdgeListItem() of TalkBack's TraversalStrategyUtils), and the scroll bar, on the screen and
 // after the items, took the swipe past the last item on the screen; a swipe from it scrolled the page to
 // its end, past the items that came into view, as they come before the bar in TalkBack's order. So the
-// page does not list it (childIdListForAccessibleObject()) and a touch finds what is under it (hitTest()): focused, it would be
-// no item of TalkBack's traversal, and the next swipe would find nothing.
+// page does not list it (childIdListForAccessibleObject()) and a touch finds what is under it (hitTest()):
+// focused, it would be no item of TalkBack's traversal, and the next swipe would find nothing.
 static bool pageScrollBar(QAccessibleInterface *iface) {
     if (!iface || !iface->isValid() || iface->role() != QAccessible::ScrollBar)
         return false;
