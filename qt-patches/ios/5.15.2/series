@@ -15,3 +15,4 @@ qtbase-5c4766ce2d-a11y-more-traits.patch
 qtbase-qz-a11y-not-enabled.patch
 qtbase-3e8d6bd24e-a11y-toggle.patch
 qtbase-6d0c380ac1-a11y-name-changed.patch
+qtbase-qz-a11y-page-order.patch
