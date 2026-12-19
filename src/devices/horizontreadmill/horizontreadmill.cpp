@@ -2549,7 +2549,7 @@ void horizontreadmill::processCharacteristic(const QBluetoothUuid &uuid, const Q
         if (!hasPowerSensor && !garminCompanion) {
             double calculatedCadence = calculateCadenceFromSpeed(Speed.value());
             if (calculatedCadence > 0) {
-                evaluateStepCount();
+                evaluateStepCount(true);
                 parseCadence(calculatedCadence);
                 emit debug(QStringLiteral("Current Cadence (calculated from speed): ") + QString::number(Cadence.value()));
             }
