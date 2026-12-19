@@ -13,11 +13,15 @@ Rectangle {
     property int depth: nested ? 2 : 1
     // "expand_more" turns over when the section opens; "chevron_right" opens a page
     property string chevron: "expand_more"
+    // Name of a leading icon (a key of UiIcons.codes); empty - no icon, the title starts at 16
+    property string iconName: ""
     signal clicked()
 
     Layout.fillWidth: true
-    Layout.leftMargin: nested ? 0 : 8
-    Layout.rightMargin: nested ? 0 : 8
+    // On the margin of its page: the block of the section is as wide as
+    // the cards of the page (was 8 in from them)
+    Layout.leftMargin: 0
+    Layout.rightMargin: 0
     Layout.topMargin: nested ? 2 : 6
     implicitHeight: Math.max(nested ? 48 : 56, headerTitle.implicitHeight + 24)
     radius: nested ? 12 : 16
@@ -27,8 +31,9 @@ Rectangle {
          : window.ui.surface
 
     Accessible.role: Accessible.Button
-    Accessible.name: title
-    Accessible.description: chevron === "expand_more" ? (isOpen ? qsTr("Expanded") : qsTr("Collapsed")) : ""
+    // A header that opens in place says its state in the name: on Android Qt reads the description
+    // only when the name is empty (QTBUG-128494, fixed in Qt 6.10 by joining them with ", ")
+    Accessible.name: chevron === "expand_more" ? title + ", " + (isOpen ? qsTr("Expanded") : qsTr("Collapsed")) : title
     Accessible.onPressAction: header.clicked()
 
     Rectangle {
@@ -42,16 +47,36 @@ Rectangle {
         color: window.ui.accent
     }
 
+    // Leading icon, so a section is found by eye in the long list: Material 3 list item - 24 icon
+    // 16 in from the edge and 16 to the text; muted as the icons of the drawer, accent when open.
+    // In the middle of a title of one or two lines; with three and more (large text, a long translation)
+    // at the middle of its first line, as the content of a three-line list item stands at the top
+    UiIcon {
+        id: headerIcon
+        visible: header.iconName !== ""
+        anchors.left: parent.left
+        anchors.leftMargin: 16
+        y: headerTitle.lineCount >= 3
+           ? Math.round(headerTitle.y + (headerTitle.contentHeight / headerTitle.lineCount - height) / 2)
+           : Math.round((parent.height - height) / 2)
+        width: 24
+        height: 24
+        name: header.iconName
+        color: header.isOpen ? window.ui.accent : window.ui.textMuted
+    }
+
     Label {
         id: headerTitle
-        anchors.left: parent.left
-        anchors.leftMargin: header.nested ? 16 : 18
+        anchors.left: headerIcon.visible ? headerIcon.right : parent.left
+        // 16 in from the edge, as the text of a setting from the edge of its frame (was 18 at the
+        // top level); 16 from the icon when there is one
+        anchors.leftMargin: 16
         anchors.right: headerChevron.left
         anchors.rightMargin: 8
         anchors.verticalCenter: parent.verticalCenter
         text: window.ui.plainTitle(header.title)
         wrapMode: Text.WordWrap
-        font.pixelSize: header.nested ? window.ui.fontLabel : window.ui.fontBody
+        font.pixelSize: header.nested ? window.ui.fontLabelLarge : window.ui.fontBody // nested: Title Small 14
         font.weight: Font.Medium
         color: header.isOpen ? window.ui.accent : window.ui.textMain
     }

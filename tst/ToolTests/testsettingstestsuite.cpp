@@ -150,4 +150,23 @@ void TestSettingsTestSuite::test_longTranslatedSwitchLabelsWrap(){
     EXPECT_TRUE(settingsSource.contains("id: showLogs"));
 }
 
+void TestSettingsTestSuite::test_uiButtonScreenReaderPress(){
+    // The real UiButton in an isolated GUI subprocess, as test_longTranslatedSwitchLabelsWrap() does.
+    // Exit codes of runUiButtonPressProbe() (main.cpp): 23 - the press did not click the button,
+    // 24/25 - it clicked a disabled/hidden one, 26 - a checkable one clicked without changing its state first,
+    // 20-22 - the button or its accessible object is missing
+    QProcess probe;
+    QProcessEnvironment environment = QProcessEnvironment::systemEnvironment();
+    environment.insert("QT_QPA_PLATFORM", "offscreen");
+    probe.setProcessEnvironment(environment);
+    probe.start(QCoreApplication::applicationFilePath(), QStringList() << "--ui-button-press-probe");
+
+    ASSERT_TRUE(probe.waitForStarted(10000));
+    ASSERT_TRUE(probe.waitForFinished(30000));
+
+    const QByteArray probeOutput = probe.readAllStandardError() + probe.readAllStandardOutput();
+    EXPECT_EQ(probe.exitStatus(), QProcess::NormalExit) << probeOutput.constData();
+    EXPECT_EQ(probe.exitCode(), 0) << probeOutput.constData();
+}
+
 

@@ -30,10 +30,30 @@ T.Button {
     property bool saveGated: false
     readonly property bool gated: savedField !== null || saveGated
     readonly property bool savePending: modern && gated && enabled
-    // After the list's own onActivated (it sets displayText, which the OK handler reads)
+    // After the list's own onActivated (it sets displayText, which the OK handler reads).
+    // Only while the OK is enabled, that is the list holds a change: ComboBox emits activated
+    // again when the picked item is the current one, and clicked() from here would save it
+    // and show "Setting saved!" though nothing changed
     function applySelection() {
-        if (control.modern && control.applyOnSelect)
+        if (control.modern && control.applyOnSelect && control.enabled)
             control.clicked()
+    }
+    // A screen reader's press (VoiceOver's double tap: accessibilityActivate() runs the press action
+    // and answers YES, quiaccessibilityelement.mm v5.15.2:170-183) did nothing: a Qt 5.15 button has
+    // no accessible press. As Qt 6.5+ does (qtdeclarative 705659eaaf, accessiblePressAction() ->
+    // trigger(), qquickabstractbutton.cpp v6.8.0:371-383, 1339-1343): clicked() while enabled. Not while
+    // hidden, as a finger cannot tap it either. A checkable button (Changed on the settings page) first
+    // changes its state as a finger's release does (nextCheckState(), v5.15.2:176-177, 1151-1155: a checked
+    // auto-exclusive one stays checked), so onClicked reads the new checked. A UiButton given an action
+    // would need action.trigger() here: clicked() does not trigger it.
+    // Not needed from Qt 6.5 (there this handler, when set, runs instead of trigger(): no double click).
+    // TalkBack does not come here: main.cpp presses a button with the space key (clickKind())
+    Accessible.onPressAction: {
+        if (!control.enabled || !control.visible)
+            return
+        if (control.checkable && !(control.checked && control.autoExclusive))
+            control.toggle()
+        control.clicked()
     }
     Component.onCompleted: {
         if (!parent)
@@ -68,8 +88,12 @@ T.Button {
     // font itself: in Qt 5 a write of one attribute keeps the size the button inherits at
     // that moment, and a button made at another text size kept it after the size or the
     // look changed. A weight set on an instance (font.bold) still wins
+    // Modern: Label Large 14 on a settings page, whose rows are Body Large 16 (ui.labelPx);
+    // elsewhere the size it inherits, as before
+    readonly property bool inTypeScalePage: modern && window.ui.onTypeScalePage(control)
     readonly property font labelFont: !modern ? font : Qt.font({
-        family: font.family, pixelSize: font.pixelSize, italic: font.italic,
+        family: font.family, pixelSize: inTypeScalePage ? window.ui.labelPx(font.pixelSize) : font.pixelSize,
+        italic: font.italic,
         letterSpacing: font.letterSpacing, hintingPreference: font.hintingPreference,
         weight: font.weight !== Font.Normal ? font.weight : Font.DemiBold,
         capitalization: Font.MixedCase
@@ -92,11 +116,32 @@ T.Button {
     // Classic look: wraps as well while the text size is not 100 % (a button of a settings
     // section: one line at 170 % made the whole section wider than the screen)
     property bool wrapsScaled: false
+    // Modern look: a button on an inverse surface - the textMain fill of UiNotice and of the heart
+    // rate sensor bar (HeartRateSuggestion). The accent of the page reads poorly there (violet
+    // #B69DF8 on #E4E6EB is about 1.8 : 1), so it takes the accent of the opposite theme, which
+    // is made to read on that kind of surface; the tonal pill is the page colour at 12 %.
+    // The classic look ignores it
+    property bool inverse: false
+    readonly property bool modernInverse: modern && inverse
     // Modern look: a tonal pill on a card or a question (surfaceHigh). The surfaceHighest of the pill
     // is about 1.1 : 1 there and the pill is not seen, so it takes textMain at 10 % (12 % in the
     // dark), like the danger pill takes the danger colour at 16 %. The classic look ignores it
     property bool cardSurface: false
-    readonly property color labelColor: control.modern
+    // the accent of the same name in the opposite theme
+    readonly property color inverseAccent: {
+        const u = window.ui
+        if (!modernInverse)
+            return u.accent
+        const set = u.dark ? u.lightAccents : u.accents
+        return set[u.accentName] || set["violet"]
+    }
+    // the accentInk of the opposite theme
+    readonly property color inverseAccentInk: window.ui.dark ? "#FFFFFF" : "#12101A"
+    readonly property color labelColor: control.modernInverse
+               ? (!control.enabled ? window.ui.alpha(window.ui.bg, 0.5)
+                  : control.highlighted && !control.flat ? control.inverseAccentInk
+                  : control.flat ? control.inverseAccent : window.ui.bg)
+               : control.modern
                ? (!control.enabled ? (control.gated ? window.ui.alpha(window.ui.textMuted, 0.55)
                                                          : window.ui.textMuted)
                   : control.savePending ? window.ui.accentInk
@@ -143,7 +188,11 @@ T.Button {
         implicitHeight: control.Material.buttonHeight
 
         radius: control.modern ? height / 2 : 2
-        color: control.modern
+        color: control.modernInverse
+               ? (control.flat ? "transparent"
+                  : !control.enabled ? window.ui.alpha(window.ui.bg, 0.08)
+                  : control.highlighted ? control.inverseAccent : window.ui.alpha(window.ui.bg, 0.12))
+               : control.modern
                ? (control.flat ? "transparent"
                   : !control.enabled ? window.ui.alpha(window.ui.textMain, 0.08)
                   : control.savePending ? window.ui.accent
@@ -177,10 +226,18 @@ T.Button {
             clipRadius: control.modern ? height / 2 : 2
             width: parent.width
             height: parent.height
-            pressed: control.pressed
+            // Modern: no wave, only the pressed tint. Qt 5.15 clips the wave by the bounding
+            // rectangle (qquickmaterialripple.cpp, clipNode->setRadius is commented out, QTBUG-51894;
+            // fixed in Qt 6.5) - clipRadius rounds the tint, not the wave, and a pill showed square
+            // corners
+            pressed: control.modern ? false : control.pressed
             anchor: control
             active: control.down || control.visualFocus || control.hovered
-            color: control.flat && control.highlighted ? control.Material.highlightedRippleColor : control.Material.rippleColor
+            // Modern: the Material 3 state layer - the label colour at 10 %, so a dark label darkens
+            // the pill and a light one lightens it on any fill (the Qt 5 ripple is black 6 % or white
+            // 12.5 % by the theme alone, whatever the pill)
+            color: control.modern ? window.ui.alpha(control.labelColor, 0.10)
+                 : control.flat && control.highlighted ? control.Material.highlightedRippleColor : control.Material.rippleColor
         }
     }
 }

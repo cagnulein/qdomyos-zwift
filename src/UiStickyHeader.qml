@@ -138,16 +138,31 @@ Item {
                 color: window.ui.accent
             }
 
-            Text {
+            // The leading icon of the real header, where it stands there (the copy is 1 wider on
+            // each side), so the title does not jump when the copy takes over
+            UiIcon {
+                id: copyIcon
+                readonly property string iconName: sticky.header && sticky.header.item
+                                                   ? sticky.header.item.iconName : ""
+                visible: iconName !== ""
                 anchors.left: parent.left
-                anchors.leftMargin: 18
+                anchors.leftMargin: 17
+                anchors.verticalCenter: parent.verticalCenter
+                width: 24
+                height: 24
+                name: iconName
+                color: window.ui.accent
+            }
+            Text {
+                anchors.left: copyIcon.visible ? copyIcon.right : parent.left
+                anchors.leftMargin: copyIcon.visible ? 16 : 18
                 anchors.right: parent.right
                 anchors.rightMargin: 14
                 anchors.verticalCenter: parent.verticalCenter
                 text: window.ui.plainTitle(sticky.section.title)
                 elide: Text.ElideRight
                 // From the size of the real header down to the compact one as the copy shrinks
-                font.pixelSize: parent.height > sticky.compactHeight + 6 ? window.ui.fontBody : window.ui.fontLabel
+                font.pixelSize: parent.height > sticky.compactHeight + 6 ? window.ui.fontBody : window.ui.fontLabelLarge // compact: Title Small 14
                 font.weight: Font.Medium
                 color: window.ui.accent
             }

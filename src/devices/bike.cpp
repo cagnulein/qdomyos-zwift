@@ -56,6 +56,64 @@ bool bike::targetPowerOverridesExternalApp(qint64 lastAppFrame, qint64 now, bool
     return autoResistance && externalControllerActive && !appErgMode;
 }
 
+bool bike::targetPowerReleaseAvailable() {
+    return targetPowerReleaseSupported() && m_targetPowerOverrideActive && autoResistanceEnable &&
+           m_lastAppCommand != AppCommand::None;
+}
+
+void bike::changeResistanceFromApp(resistance_t resistance) {
+    const bool appErgActive = m_lastAppCommand == AppCommand::Power && m_lastAppPower > 0 &&
+                              RequestedPower.value() == m_lastAppPower;
+    m_lastAppCommand = AppCommand::Resistance;
+    m_lastAppResistance = resistance;
+    // with auto resistance off changeResistance() only records the request, as before
+    if (targetPowerReleaseSupported() && m_targetPowerOverrideActive && autoResistanceEnable) {
+        qDebug() << QStringLiteral("app resistance kept for Return to app, target power tile in control")
+                 << resistance;
+        return;
+    }
+    // A slope-based driver can already have queued power for the new grade.
+    const bool slopePowerActive = m_slopeControlEnabled && m_lastSlopeTargetPower == RequestedPower.value();
+    if (autoResistanceEnable && !m_targetPowerOverrideActive && appErgActive && !slopePowerActive) {
+        // Release the outgoing ERG target before applying the app's new load.
+        RequestedPower = 0;
+        requestPower = -1;
+    }
+    changeResistance(resistance);
+}
+
+void bike::rememberAppPower(int32_t power) {
+    m_lastSlopeTargetPower = -1;
+    m_lastAppCommand = AppCommand::Power;
+    m_lastAppPower = power;
+}
+
+bool bike::releaseTargetPowerToApp() {
+    m_targetPowerOverrideActive = false;
+    QSettings settings;
+    if (m_lastAppCommand == AppCommand::Resistance) {
+        qDebug() << QStringLiteral("Return to app: app resistance restored") << m_lastAppResistance;
+        settings.setValue(QZSettings::zwift_erg, false);
+        changeResistance(m_lastAppResistance);
+        return true;
+    }
+    if (m_lastAppCommand == AppCommand::Power) {
+        qDebug() << QStringLiteral("Return to app: app target power restored") << m_lastAppPower;
+        settings.setValue(QZSettings::zwift_erg, true);
+        changePower(m_lastAppPower);
+        return true;
+    }
+    qDebug() << QStringLiteral("Return to app: no app command to restore");
+    return false;
+}
+
+void bike::forgetAppCommand() {
+    if (m_lastAppCommand != AppCommand::None) {
+        qDebug() << QStringLiteral("app disconnected: stored app command dropped");
+    }
+    m_lastAppCommand = AppCommand::None;
+}
+
 virtualbike *bike::VirtualBike() { return dynamic_cast<virtualbike*>(this->VirtualDevice()); }
 
 void bike::changeResistance(resistance_t resistance) {
@@ -104,6 +162,19 @@ uint16_t bike::powerFromResistanceRequest(resistance_t requestResistance) {
 
 void bike::changeRequestedPelotonResistance(int8_t resistance) { RequestedPelotonResistance = resistance; }
 void bike::changeCadence(int16_t cadence) { RequestedCadence = cadence; }
+int32_t bike::powerTargetWithExternalSensorDelta(int32_t target, double referencePower,
+                                                  double externalPower, double maxDifference) {
+    if (target <= 0 || referencePower <= 0 || externalPower <= 0 || maxDifference <= 0 ||
+        !std::isfinite(referencePower) || !std::isfinite(externalPower)) {
+        return target;
+    }
+
+    const double delta = referencePower - externalPower;
+    if (std::abs(delta) >= maxDifference)
+        return target;
+    return static_cast<int32_t>(target + delta);
+}
+
 void bike::changePower(int32_t power) {
 
     RequestedPower = power; // in order to paint in any case the request power on the charts
@@ -129,12 +200,55 @@ void bike::changePower(int32_t power) {
 
     requestPower = power; // used by some bikes that have ERG mode builtin
     
-    if(power_sensor && ergModeSupported && m_rawWatt.value() > 0 && m_watt.value() > 0 && fabs(requestPower - m_watt.average5s()) < qMax(erg_filter_upper, erg_filter_lower)) {
-        qDebug() << "applying delta watt to power request m_rawWatt" << m_rawWatt.average5s() << "watt" << m_watt.average5s() << "req" << requestPower;
-        // the concept here is to trying to add or decrease the delta from the power sensor
-        requestPower += (requestPower - m_watt.average5s());
+    // With native ERG plus an external power meter, compensate the systematic
+    // difference between the external meter and the trainer's own power reading.
+    // Using external-vs-raw bias avoids chasing rider/transient power directly.
+    // The existing ERG filters limit the correction in each direction and the
+    // settling period prevents averages from the previous interval being used.
+    const bool biasCompensation = settings.value(QZSettings::external_erg_bias_compensation,
+                                                 QZSettings::default_external_erg_bias_compensation).toBool();
+    if (power_sensor && ergModeSupported && m_rawWatt.value() > 0 && m_watt.value() > 0) {
+        if (!biasCompensation) {
+            // Preserve the original native ERG compensation exactly when disabled.
+            const int32_t corrected = powerTargetWithExternalSensorDelta(
+                requestPower, requestPower, m_watt.average5s(), qMax(erg_filter_upper, erg_filter_lower));
+            if (corrected != requestPower) {
+                qDebug() << "applying delta watt to power request m_rawWatt" << m_rawWatt.average5s()
+                         << "watt" << m_watt.average5s() << "req" << requestPower;
+                requestPower = corrected;
+            }
+        } else {
+            const qint64 targetAgeMs = RequestedPower.valueChanged().msecsTo(QDateTime::currentDateTime());
+            const bool settling = targetAgeMs >= 0 && targetAgeMs < 3000;
+            const double rawPower = m_rawWatt.average5s();
+            const double externalPower = m_watt.average5s();
+
+            if (!settling && rawPower > 0 && externalPower > 0) {
+                const double sensorBias = externalPower - rawPower;
+                const double maxCorrectionUp = qMax(0.0, erg_filter_upper);
+                const double maxCorrectionDown = qMax(0.0, erg_filter_lower);
+                const double correction = qBound(-maxCorrectionDown, -sensorBias, maxCorrectionUp);
+                const double compensatedPower = qMax(0.0, requestPower + correction);
+
+                qDebug() << "external ERG bias compensation"
+                         << "target" << requestPower
+                         << "raw" << rawPower
+                         << "external" << externalPower
+                         << "bias" << sensorBias
+                         << "correction" << correction
+                         << "final" << compensatedPower;
+
+                requestPower = compensatedPower;
+            } else {
+                qDebug() << "external ERG bias settling"
+                         << "target" << requestPower
+                         << "raw" << rawPower
+                         << "external" << externalPower
+                         << "targetAgeMs" << targetAgeMs;
+            }
+        }
     }
-        
+
     bool force_resistance =
         settings.value(QZSettings::virtualbike_forceresistance, QZSettings::default_virtualbike_forceresistance)
             .toBool();
@@ -337,7 +451,7 @@ void bike::setGears(double gears) {
     if (settings.value(QZSettings::gears_restore_value, QZSettings::default_gears_restore_value).toBool())
         settings.setValue(QZSettings::gears_current_value, m_gears);
 
-    if (lastRawRequestedResistanceValue != -1) {
+    if (replayResistanceOnGearChange() && lastRawRequestedResistanceValue != -1) {
         changeResistance(lastRawRequestedResistanceValue);
     }
 }
@@ -385,6 +499,7 @@ void bike::clearStats() {
     WattKg.clear(false);
     for(int i=0; i<maxHeartZone(); i++) {
         hrZonesSeconds[i].clear(false);
+        hrZonesSeconds[i].setValue(0);
     }    
 }
 
