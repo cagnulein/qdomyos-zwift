@@ -2375,7 +2375,7 @@ void horizontreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
         if (!hasPowerSensor && !garminCompanion) {
             double calculatedCadence = calculateCadenceFromSpeed(Speed.value());
             if (calculatedCadence > 0) {
-                evaluateStepCount(true);
+                evaluateStepCount();
                 parseCadence(calculatedCadence);
                 emit debug(QStringLiteral("Current Cadence (calculated from speed): ") + QString::number(Cadence.value()));
             }
