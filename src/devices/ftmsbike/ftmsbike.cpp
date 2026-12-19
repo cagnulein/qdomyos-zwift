@@ -321,6 +321,10 @@ void ftmsbike::zwiftPlayInit() {
 }
 
 void ftmsbike::forcePower(int16_t requestPower) {
+    if (SMB1 && !ergModeSupported) {
+        // Local workouts must not bypass the software ERG fallback.
+        return;
+    }
     if((resistance_lvl_mode || TITAN_7000) && !MAGNUS && !SS2K) {
         const resistance_t targetResistance = resistanceFromPowerRequest(requestPower);
         forceResistance(targetResistance);
@@ -1995,6 +1999,19 @@ void ftmsbike::ftmsCharacteristicChanged(const QLowEnergyCharacteristic &charact
                             .toString()
                             .startsWith(QStringLiteral("Disabled"));
     
+    const auto smbRouting = smb1Routing(SMB1, autoResistance(), newValue);
+    if (smbRouting == Smb1Routing::DropNativePower) {
+        // The virtual control-point processor calls changePower separately.
+        // Never forward the native target, including the first packet.
+        return;
+    }
+    if (smbRouting == Smb1Routing::ResumeSimulation) {
+        // A new simulation command exits software ERG; discard stale requests.
+        requestPower = -1;
+        requestResistance = -1;
+        RequestedPower = 0;
+    }
+
     bool ergModeNotSupported = (requestPower > 0 && !ergModeSupported);
     bool isPowerCommand = (newValue.length() > 0 && (uint8_t)newValue.at(0) == FTMS_SET_TARGET_POWER);
     

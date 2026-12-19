@@ -78,6 +78,18 @@ class ftmsbike : public bike {
                                            qint64 msecsSinceInclinationCommand,
                                            qint64 msecsSinceInclinationMetricChange, resistance_t *delta);
     static double applyFsIb50GearGain(resistance_t gearDelta, double gearsGain);
+    // SMB1 uses software ERG but retains native simulation routing.
+    enum class Smb1Routing { Default, DropNativePower, ResumeSimulation };
+    static Smb1Routing smb1Routing(bool smb1, bool autoResistance, const QByteArray &packet) {
+        if (!smb1 || !autoResistance || packet.isEmpty())
+            return Smb1Routing::Default;
+        const auto opcode = static_cast<quint8>(packet.at(0));
+        if (opcode == FTMS_SET_TARGET_POWER)
+            return Smb1Routing::DropNativePower;
+        if (opcode == FTMS_SET_INDOOR_BIKE_SIMULATION_PARAMS && packet.size() >= 7)
+            return Smb1Routing::ResumeSimulation;
+        return Smb1Routing::Default;
+    }
     bool connected() override;
 
     resistance_t pelotonToBikeResistance(int pelotonResistance) override;
