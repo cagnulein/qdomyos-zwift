@@ -19,6 +19,32 @@ void enqueueDomyosWrite(Queue &queue, const Request &request) {
     queue.enqueue(request);
 }
 
+// BLE completion and treadmill response are independent events. Never advance
+// on a timeout while Qt still owns the preceding write.
+class DomyosWriteGate {
+public:
+    void begin(bool responseRequired) {
+        transportPending = true;
+        waitResponse = responseRequired;
+        responseReceived = false;
+    }
+    void reset() { transportPending = waitResponse = responseReceived = false; }
+    bool response() {
+        responseReceived = true;
+        return !transportPending && waitResponse;
+    }
+    bool acknowledged() {
+        transportPending = false;
+        return !waitResponse || responseReceived;
+    }
+    bool timeoutMayAdvance() const { return !transportPending; }
+    bool isTransportPending() const { return transportPending; }
+private:
+    bool transportPending = false;
+    bool waitResponse = false;
+    bool responseReceived = false;
+};
+
 template <typename Queue, typename Request>
 void splitDomyosDisplayWrite(Queue &queue, Request &request) {
     if (request.kind != DomyosWriteKind::Display)

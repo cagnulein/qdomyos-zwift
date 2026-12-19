@@ -91,7 +91,7 @@ class domyostreadmill : public treadmill {
     // Async write queue management
     QQueue<WriteRequest> writeQueue;
     bool isWriting = false;
-    bool currentWriteWaitingForResponse = false;
+    DomyosWriteGate writeGate;
     QTimer *writeTimeoutTimer = nullptr;
 
 #ifdef Q_OS_IOS

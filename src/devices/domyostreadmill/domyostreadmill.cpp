@@ -78,22 +78,21 @@ domyostreadmill::domyostreadmill(uint32_t pollDeviceTime, bool noConsole, bool n
     writeTimeoutTimer = new QTimer(this);
     writeTimeoutTimer->setSingleShot(true);
     connect(writeTimeoutTimer, &QTimer::timeout, this, [this]() {
-        qDebug() << QStringLiteral("writeCharacteristic timeout - processing next in queue");
+        if (!writeGate.timeoutMayAdvance()) {
+            qDebug() << QStringLiteral("writeCharacteristic transport stalled; holding queue");
+            return;
+        }
+        qDebug() << QStringLiteral("writeCharacteristic response timeout - processing next in queue");
         isWriting = false;
-        currentWriteWaitingForResponse = false;
+        writeGate.reset();
         processWriteQueue();
     });
 
-    // Connect packetReceived signal to handle wait_for_response = true case
     connect(this, &domyostreadmill::packetReceived, this, [this]() {
-        // Only process if we were waiting for a response
-        if (currentWriteWaitingForResponse && isWriting) {
-            // Stop timeout timer
+        if (isWriting && writeGate.response()) {
             writeTimeoutTimer->stop();
-
-            // Mark writing as complete and process next item in queue
             isWriting = false;
-            currentWriteWaitingForResponse = false;
+            writeGate.reset();
             processWriteQueue();
         }
     });
@@ -145,7 +144,7 @@ void domyostreadmill::processWriteQueue() {
     // Once the first fragment is sent, its matching tail must be sent too.
     splitDomyosDisplayWrite(writeQueue, request);
     isWriting = true;
-    currentWriteWaitingForResponse = request.wait_for_response;
+    writeGate.begin(request.wait_for_response);
 
     // Update write buffer
     if (writeBuffer) {
@@ -897,19 +896,20 @@ void domyostreadmill::descriptorWritten(const QLowEnergyDescriptor &descriptor, 
 
 void domyostreadmill::characteristicWritten(const QLowEnergyCharacteristic &characteristic,
                                             const QByteArray &newValue) {
-    Q_UNUSED(characteristic);
     emit debug(QStringLiteral("characteristicWritten ") + newValue.toHex(' '));
-
-    // If the current write is NOT waiting for a response, we can process the next one
-    if (!currentWriteWaitingForResponse) {
-        // Stop timeout timer
-        writeTimeoutTimer->stop();
-
-        // Mark writing as complete and process next item in queue
-        isWriting = false;
-        processWriteQueue();
+    if (!isWriting || !writeGate.isTransportPending() || !writeBuffer || characteristic.uuid() != gattWriteCharacteristic.uuid() ||
+        newValue != *writeBuffer) {
+        return;
     }
-    // Otherwise, we need to wait for packetReceived signal
+    writeTimeoutTimer->stop();
+    if (!writeGate.acknowledged()) {
+        // Start the treadmill response timeout only after transport completion.
+        writeTimeoutTimer->start(300);
+        return;
+    }
+    isWriting = false;
+    writeGate.reset();
+    processWriteQueue();
 }
 
 void domyostreadmill::serviceScanDone(void) {
@@ -983,6 +983,10 @@ void domyostreadmill::controllerStateChanged(QLowEnergyController::ControllerSta
         qDebug() << QStringLiteral("trying to connect back again...");
 
         initDone = false;
+        writeTimeoutTimer->stop();
+        writeQueue.clear();
+        isWriting = false;
+        writeGate.reset();
         connectBackLater();
     }
 }

@@ -60,3 +60,38 @@ TEST(DomyosWriteQueue, SplitsFrameAndPreservesTailWhenNewDisplayArrives) {
     EXPECT_TRUE(tail.wait_for_response);
     EXPECT_EQ(q.dequeue().value, 3);
 }
+
+TEST(DomyosWriteGate, TransportTimeoutAndEarlyResponseDoNotAdvance) {
+    DomyosWriteGate gate;
+    gate.begin(true);
+    EXPECT_FALSE(gate.timeoutMayAdvance());
+    EXPECT_FALSE(gate.response());
+    EXPECT_FALSE(gate.timeoutMayAdvance());
+    EXPECT_TRUE(gate.acknowledged());
+}
+
+TEST(DomyosWriteGate, ResponseTimeoutStartsOnlyAfterTransportAck) {
+    DomyosWriteGate gate;
+    gate.begin(true);
+    EXPECT_FALSE(gate.acknowledged());
+    EXPECT_TRUE(gate.timeoutMayAdvance());
+    gate.reset();
+    gate.begin(false);
+    EXPECT_FALSE(gate.timeoutMayAdvance());
+    EXPECT_TRUE(gate.acknowledged());
+}
+
+TEST(DomyosWriteGate, LateTransportCompletionReleasesOnlyLatestDisplay) {
+    DomyosWriteGate gate;
+    QQueue<Request> q;
+    gate.begin(false);
+    for (int i = 0; i < 100; ++i) {
+        EXPECT_FALSE(gate.timeoutMayAdvance());
+        enqueueDomyosWrite(q, Request{DomyosWriteKind::Display, i});
+        enqueueDomyosWrite(q, Request{DomyosWriteKind::KeepAlive, i});
+    }
+    EXPECT_TRUE(gate.acknowledged());
+    ASSERT_EQ(q.size(), 2);
+    EXPECT_EQ(q.dequeue().value, 99);
+    EXPECT_EQ(q.dequeue().value, 99);
+}
