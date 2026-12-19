@@ -125,6 +125,9 @@ public final class LanProbe extends Instrumentation {
             require(response.startsWith("HTTP/1.1 101") || response.startsWith("HTTP/1.0 101"), "WebSocket upgrade: " + response);
             require(response.toLowerCase(java.util.Locale.ROOT).contains("sec-websocket-accept: s3pplmbitxaq9kygzzhzrbk+xoo="),
                 "Incorrect WebSocket accept");
+            // QZ can publish DNS-SD before the fake device starts producing telemetry.
+            // Keep the JSON assertion, but allow a slower emulator to complete startup.
+            s.setSoTimeout(60000);
             for (int i = 0; i < 30; i++) {
                 int flags = in.readUnsignedByte(), size = in.readUnsignedByte();
                 require((size & 128) == 0, "Server frame must be unmasked");
