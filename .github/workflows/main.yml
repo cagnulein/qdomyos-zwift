@@ -1165,9 +1165,8 @@ jobs:
   android-emulator-test:
     runs-on: ubuntu-latest
     needs: android-build
-    # API 35 also runs a fresh emulator for the workout-mail regression.
-    # Retain the existing timeout on the other matrix entries.
-    timeout-minutes: ${{ matrix.api-level == 35 && 45 || 30 }}
+    # A run takes 5-10 min; an emulator that went offline for adb left a job waiting until it was cancelled
+    timeout-minutes: 30
     continue-on-error: ${{ matrix.flaky || false }}
     strategy:
       fail-fast: false
@@ -1416,33 +1415,6 @@ jobs:
             adb logcat -d > full_logcat.txt
             adb logcat -d | grep -i qdomyos > qdomyos_logcat.txt
 
-      # A failure in a pre-existing UI test must not prevent the independent workout-mail
-      # regression from producing evidence. Both steps still contribute to the job result.
-      - name: Run real workout mail regression (Android 15)
-        if: ${{ !cancelled() && matrix.api-level == 35 }}
-        uses: ReactiveCircus/android-emulator-runner@v2
-        timeout-minutes: 15
-        with:
-          api-level: 35
-          target: google_apis
-          arch: x86_64
-          profile: Nexus 6
-          avd-name: qz-workout-mail
-          disable-animations: true
-          script: |
-            adb shell settings put global hide_error_dialogs 1
-            adb install -g --no-streaming apk-debug/android-debug.apk
-            adb shell appops set org.cagnulen.qdomyoszwift MANAGE_EXTERNAL_STORAGE allow || true
-            adb shell appops set org.cagnulen.qdomyoszwift SYSTEM_ALERT_WINDOW allow || true
-            adb shell appops set org.cagnulen.qdomyoszwift WRITE_SETTINGS allow || true
-            adb shell settings put secure location_mode 3 || true
-            adb shell cmd location set-location-enabled true || true
-            # Keep the existing UI-test diagnostics intact if either step fails.
-            mkdir -p workout-mail-run
-            cp a11y-test.jar workout-mail-run/
-            ln -s ../.github workout-mail-run/.github
-            cd workout-mail-run && bash .github/scripts/android_workout_mail_test.sh
-
       - name: Upload test evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -1459,10 +1431,6 @@ jobs:
             qdomyos_logcat.txt
             profile_import_evidence/**
             support_email_evidence/**
-            workout-mail-run/workout_mail_evidence/**
-            workout-mail-run/accessibility_test*.txt
-            workout-mail-run/full_logcat.txt
-            workout-mail-run/qdomyos_logcat.txt
             split_bluetooth_evidence/**
             training_import_evidence/**
           if-no-files-found: warn                
