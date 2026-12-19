@@ -85,7 +85,7 @@ class bike : public bluetoothdevice {
     bool releaseTargetPowerToApp();
     // the app's client disconnected (BLE, DIRCON, iOS bridge): drops the stored command, so another app that
     // connects next can't get it back with Return to app; the app that comes back is followed from its next command
-    void forgetAppCommand();
+    virtual void forgetAppCommand();
 
   public Q_SLOTS:
     void changeResistance(resistance_t res) override;
