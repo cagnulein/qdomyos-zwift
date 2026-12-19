@@ -3,6 +3,7 @@ import QtQml 2.15
 import QtQuick.Layouts 1.3
 import QtQuick.Controls 2.15
 import QtQuick.Controls.Material 2.0
+import Qt.labs.settings 1.0 as LocalSettings
 
 ScrollView {
     contentWidth: -1
@@ -20,6 +21,14 @@ ScrollView {
     // for all the settings pages, so a page no longer writes back an old copy of what another
     // page changed
     property var settings
+
+    // Separate temporary A/B preference; no change to the shared settings property order.
+    LocalSettings.Settings {
+        id: kickrExperimentalSettings
+        category: "KickrExperimental"
+        property bool fastGrade: false
+        property bool shiftFeedback: false
+    }
 
     property int selectedCranksetSize: settings.gear_crankset_size
     property int selectedCogSize: settings.gear_cog_size
@@ -381,6 +390,63 @@ ScrollView {
                     // a stop of its own: otherwise TalkBack reads the whole group in one go
                     Accessible.focusable: true
                     text: qsTr("Enable this for simplified Wahoo protocol that adds gears directly to grade instead of using wheel diameter changes. Default is false.")
+                    wrapMode: Text.WordWrap
+                    Layout.fillWidth: true
+                    Layout.maximumWidth: chainringColumn.width - 20
+                    font.pixelSize: window.fontHint
+                    bottomPadding: window.hintGap
+                    color: Material.accent
+                }
+
+                IndicatorOnlySwitch {
+                    text: qsTr("Experimental KICKR Fast Grade Updates")
+                    Accessible.name: text
+                    Accessible.checkable: true
+                    Accessible.checked: checked
+                    Accessible.onPressAction: {
+                        checked = !checked
+                        clicked()
+                    }
+                    Layout.fillWidth: true
+                    checked: kickrExperimentalSettings.fastGrade
+                    onClicked: {
+                        kickrExperimentalSettings.fastGrade = checked
+                        kickrExperimentalSettings.sync()
+                    }
+                }
+
+                Label {
+                    Accessible.focusable: true
+                    text: qsTr("For older Wahoo KICKR trainers using Without Wheel Diameter Protocol. Gear changes are prioritized immediately; terrain updates briefly wait if the trainer is slow to acknowledge. Sends at most four times per second. Restart QZ after changing this option. Default is off.")
+                    wrapMode: Text.WordWrap
+                    Layout.fillWidth: true
+                    Layout.maximumWidth: chainringColumn.width - 20
+                    font.pixelSize: window.fontHint
+                    bottomPadding: window.hintGap
+                    color: Material.accent
+                }
+
+                IndicatorOnlySwitch {
+                    text: qsTr("Experimental KICKR Shift Feedback")
+                    Accessible.name: text
+                    Accessible.checkable: true
+                    Accessible.checked: checked
+                    Accessible.onPressAction: {
+                        checked = !checked
+                        clicked()
+                    }
+                    Layout.fillWidth: true
+                    enabled: kickrExperimentalSettings.fastGrade
+                    checked: kickrExperimentalSettings.shiftFeedback
+                    onClicked: {
+                        kickrExperimentalSettings.shiftFeedback = checked
+                        kickrExperimentalSettings.sync()
+                    }
+                }
+
+                Label {
+                    Accessible.focusable: true
+                    text: qsTr("Adds a small temporary resistance change during a virtual gear shift, then restores the normal gradient. Requires Experimental KICKR Fast Grade Updates. Restart QZ after changing this option. Default is off.")
                     wrapMode: Text.WordWrap
                     Layout.fillWidth: true
                     Layout.maximumWidth: chainringColumn.width - 20

@@ -53,6 +53,7 @@ SOURCES += \
         Devices/TestKeepBikeParser.cpp \
         Devices/TestSportsPlusBikeParser.cpp \
         Devices/TestWahooKickrRunParser.cpp \
+        Devices/TestKickrFastGradePolicy.cpp \
         Devices/TestLifeFitness95TParser.cpp \
         Devices/TestLifeFitnessWorkout.cpp \
         Devices/TestRenphoBikeKnobGears.cpp \
