@@ -81,7 +81,7 @@ class DirconProcessor : public QObject {
     QMdnsEngine::Server *mdnsServer = 0;
     QMdnsEngine::Provider *mdnsProvider = 0;
     QMdnsEngine::Hostname *mdnsHostname = 0;
-    QHash<QTcpSocket *, DirconProcessorClient *> clientsMap;
+    QHash<QObject *, DirconProcessorClient *> clientsMap;
     bool rouvy_compatibility = false;
     // Read once like rouvy_compatibility: the setting applies after a restart, and
     // sendCharacteristicNotification() runs for every characteristic on every bikeTimer tick.

@@ -29,6 +29,7 @@ SOURCES += \
         GarminConnect/garminconnecttestsuite.cpp \
         TrainingProgram/trainprogramtestsuite.cpp \
         TrainingProgram/trainingprogrampathtests.cpp \
+        ToolTests/dircontestsuite.cpp \
         ToolTests/qfittestsuite.cpp \
         ToolTests/metrictestsuite.cpp \
         ToolTests/treadmillrunnclosedlooptests.cpp \
@@ -151,6 +152,7 @@ HEADERS += \
     Erg/ergtabletestsuite.h \
     GarminConnect/garminconnecttestsuite.h \
     TrainingProgram/trainprogramtestsuite.h \
+    ToolTests/dircontestsuite.h \
     ToolTests/qfittestsuite.h \
     ToolTests/testsettingstestsuite.h \
     ToolTests/testtrainingloadtestsuite.h \
