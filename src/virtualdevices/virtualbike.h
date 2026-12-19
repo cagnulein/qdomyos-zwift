@@ -62,6 +62,13 @@ class virtualbike : public virtualdevice {
                                     const QByteArray &latestFrame, qint64 lastFrame, qint64 now);
 
   private:
+    friend class FtmsBikeSimulationReplayTestAccess;
+    // Keep platform transport bookkeeping at the same boundary as the received control frame.
+    int receiveBleFtmsFrame(const QLowEnergyCharacteristic &characteristic, const QByteArray &frame,
+                            QByteArray &reply, bool forward);
+    QByteArray decodeBleZwiftLoad(const QByteArray &receivedData);
+    void receiveIosFtmsFrame(const QByteArray &frame, bool &ergMode);
+    void dirconClientDisconnected();
     QLowEnergyController *leController = nullptr;
     QLowEnergyService *serviceHR = nullptr;
     QLowEnergyService *serviceBattery = nullptr;
@@ -117,6 +124,7 @@ class virtualbike : public virtualdevice {
     void echelonWriteResistance();
     void echelonWriteStatus();
     bool isEchelonVirtualEnabled() const;
+    bool garminPowerMeter() const;
     void attachDirconManager(DirconManager *manager);
 
     void writeCharacteristic(QLowEnergyService *service, const QLowEnergyCharacteristic &characteristic,
@@ -144,7 +152,6 @@ class virtualbike : public virtualdevice {
        int bytesRead;
     };
     VarintResult decodeVarint(const QByteArray& bytes, int startIndex);
-    qint32 decodeSInt(const QByteArray& bytes);
     
   signals:
     void changeInclination(double grade, double percentage);

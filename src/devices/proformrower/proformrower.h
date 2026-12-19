@@ -88,6 +88,8 @@ class proformrower : public rower {
 
     bool initDone = false;
     bool initRequest = false;
+    bool sportRlPfrw48120 = false;
+    bool sportRlSecurityAccepted = false;
 
     bool noWriteResistance = false;
     bool noHeartService = false;

@@ -33,6 +33,18 @@ ios: {
 
 CONFIG += c++17 console app_bundle optimize_full ltcg
 
+# Embed the checkout and UTC time when qmake configures the build.
+QZ_BUILD_COMMIT = $$system(git -C $$system_quote($$PWD) rev-parse --short=12 HEAD 2>$$QMAKE_SYSTEM_NULL_DEVICE)
+equals(QMAKE_HOST.os, Windows) {
+    QZ_BUILD_UTC = $$system(powershell -NoProfile -Command $$system_quote("[DateTime]::UtcNow.ToString('yyyy-MM-dd HH:mm:ss')"))
+} else {
+    QZ_BUILD_UTC = $$system(date -u $$system_quote("+%Y-%m-%d %H:%M:%S"))
+}
+QZ_BUILD_INFO = "$${LITERAL_HASH}define QZ_BUILD_COMMIT \"$${QZ_BUILD_COMMIT}\""
+QZ_BUILD_INFO += "$${LITERAL_HASH}define QZ_BUILD_UTC \"$${QZ_BUILD_UTC}\""
+!write_file($$OUT_PWD/qz_build_info.h, QZ_BUILD_INFO): error(Cannot write qz_build_info.h)
+INCLUDEPATH += $$OUT_PWD
+
 CONFIG += qmltypes
 
 #win32: CONFIG += webengine
@@ -68,8 +80,6 @@ win32: CONFIG += debug
 macx: CONFIG += static
 macx {
     QMAKE_INFO_PLIST = macx/Info.plist
-    # Native macOS desktop builds are always trial builds. Never apply this to iOS.
-    !ios: DEFINES += LICENSE
 }
 INCLUDEPATH += qmdnsengine/src/include
 
@@ -116,11 +126,17 @@ SOURCES += \
     $$PWD/devices/sportstechelliptical/sportstechelliptical.cpp \
     $$PWD/devices/cycplusbc2controller/cycplusbc2controller.cpp \
     $$PWD/devices/sramAXSController/sramAXSController.cpp \
+    $$PWD/devices/shimanoDi2Controller/shimanoDi2Controller.cpp \
     $$PWD/devices/thinkridercontroller/thinkridercontroller.cpp \
     $$PWD/devices/stairclimber.cpp \
     $$PWD/devices/echelonstairclimber/echelonstairclimber.cpp \
     $$PWD/devices/sunnyfitstepper/sunnyfitstepper.cpp \
     $$PWD/devices/technogymbike/technogymbike.cpp \
+    $$PWD/devices/trixterxdreambike/activationmonitor.cpp \
+    $$PWD/devices/trixterxdreambike/trixterxdreambike.cpp \
+    $$PWD/devices/trixterxdreambike/trixterxdreamclient.cpp \
+    $$PWD/devices/trixterxdreambike/trixterxdreamserial.cpp \
+    $$PWD/devices/trixterxdreambike/trixterxdreamsettings.cpp \
     $$PWD/devices/trxappgateusbelliptical/trxappgateusbelliptical.cpp \
     $$PWD/fitdatabaseprocessor.cpp \
     $$PWD/devices/trxappgateusbrower/trxappgateusbrower.cpp \
@@ -185,6 +201,7 @@ characteristics/characteristicnotifier2ad9.cpp \
 characteristics/characteristicwriteprocessor.cpp \
 characteristics/characteristicwriteprocessore005.cpp \
 devices/computrainerbike/computrainerbike.cpp \
+devices/volavausbbike/volavausbbike.cpp \
 devices/kettlerusbbike/kettlerusbbike.cpp \
 devices/daumbike/daumbike.cpp \
 devices/freebeatbike/freebeatbike.cpp \
@@ -223,6 +240,7 @@ devices/bhfitnesselliptical/bhfitnesselliptical.cpp \
 devices/bike.cpp \
 devices/bluetooth.cpp \
 devices/bluetoothdevice.cpp \
+devices/deviceregistry.cpp \
 characteristics/characteristicnotifier2a37.cpp \
 characteristics/characteristicnotifier2a63.cpp \
 characteristics/characteristicnotifier2ad2.cpp \
@@ -254,6 +272,7 @@ filedownloader.cpp \
 devices/fitmetria_fanfit/fitmetria_fanfit.cpp \
 devices/fitplusbike/fitplusbike.cpp \
 devices/fitplusrower/fitplusrower.cpp \
+devices/fitshowrower/fitshowrower.cpp \
 devices/fitshowtreadmill/fitshowtreadmill.cpp \
 fit-sdk/fit.cpp \
 fit-sdk/fit_accumulated_field.cpp \
@@ -295,6 +314,7 @@ devices/iconceptbike/iconceptbike.cpp \
 devices/kettlerclassicbike/kettlerclassicbike.cpp \
 devices/kettlercoachrower/kettlercoachrower.cpp \
 devices/kettlerclassicbike/kettlerclassicprotocol.cpp \
+devices/kettlerrun7treadmill/kettlerrun7treadmill.cpp \
 devices/inspirebike/inspirebike.cpp \
 keepawakehelper.cpp \
 devices/keepbike/keepbike.cpp \
@@ -314,6 +334,7 @@ powerzonepack.cpp \
 devices/proformbike/proformbike.cpp \
 devices/proformelliptical/proformelliptical.cpp \
 devices/proformtreadmill/proformtreadmill.cpp \
+devices/proformtreadmill/proformtreadmillgeneric.cpp \
 qfit.cpp \
 qzsettings.cpp \
 devices/renphobike/renphobike.cpp \
@@ -368,6 +389,8 @@ virtualdevices/virtualrower.cpp \
 devices/wahookickrsnapbike/wahookickrsnapbike.cpp \
 devices/wahookickruntreadmill/wahookickruntreadmill.cpp \
 devices/yesoulbike/yesoulbike.cpp \
+devices/trixterxdreambike/qserialdatasource.cpp \
+devices/trixterxdreambike/serialdatasource.cpp \
 trainprogram.cpp \
 devices/trxappgateusbtreadmill/trxappgateusbtreadmill.cpp \
 virtualdevices/virtualbike.cpp \
@@ -425,9 +448,16 @@ HEADERS += \
     $$PWD/devices/sportstechelliptical/sportstechelliptical.h \
     $$PWD/devices/cycplusbc2controller/cycplusbc2controller.h \
     $$PWD/devices/sramAXSController/sramAXSController.h \
+    $$PWD/devices/shimanoDi2Controller/shimanoDi2Controller.h \
+    $$PWD/devices/shimanoDi2Controller/di2DflyParser.h \
     $$PWD/devices/thinkridercontroller/thinkridercontroller.h \
     $$PWD/devices/stairclimber.h \
     $$PWD/devices/technogymbike/technogymbike.h \
+    $$PWD/devices/trixterxdreambike/activationmonitor.h \
+    $$PWD/devices/trixterxdreambike/trixterxdreambike.h \
+    $$PWD/devices/trixterxdreambike/trixterxdreamclient.h \
+    $$PWD/devices/trixterxdreambike/trixterxdreamserial.h \
+    $$PWD/devices/trixterxdreambike/trixterxdreamsettings.h \
     $$PWD/devices/trxappgateusbelliptical/trxappgateusbelliptical.h \
     $$PWD/devices/trxappgateusbrower/trxappgateusbrower.h \
     $$PWD/ergtable.h \
@@ -465,6 +495,7 @@ HEADERS += \
     $$PWD/mqtt/qmqtttopicname.h \
     $$PWD/mqtt/qmqtttype.h \
     $$PWD/treadmillErgTable.h \
+    $$PWD/rouvygearing.h \
     $$PWD/wheelcircumference.h \
     $$PWD/workoutloaderworker.h \
     $$PWD/workoutmodel.h \
@@ -505,6 +536,8 @@ devices/wahookickrheadwind/wahookickrheadwind.h \
 devices/ypooelliptical/ypooelliptical.h \
 devices/ziprotreadmill/ziprotreadmill.h \
 devices/computrainerbike/Computrainer.h \
+devices/trixterxdreambike/qserialdatasource.h \
+devices/trixterxdreambike/serialdatasource.h \
 devices/kettlerusbbike/KettlerUSB.h \
 devices/daumbike/DaumUSB.h \
 devices/freebeatbike/FreebeatUSB.h \
@@ -516,6 +549,9 @@ characteristics/characteristicnotifier2acd.h \
 characteristics/characteristicnotifier2ad9.h \
 characteristics/characteristicwriteprocessore005.h \
 devices/computrainerbike/computrainerbike.h \
+devices/volavausbbike/volavausbbike.h \
+devices/volavausbbike/volavaprotocol.h \
+devices/volavausbbike/volavapower.h \
 devices/kettlerusbbike/kettlerusbbike.h \
 devices/daumbike/daumbike.h \
 devices/freebeatbike/freebeatbike.h \
@@ -568,6 +604,7 @@ devices/bhfitnesselliptical/bhfitnesselliptical.h \
 devices/bike.h \
 devices/bluetooth.h \
 devices/bluetoothdevice.h \
+devices/deviceregistry.h \
 characteristics/characteristicnotifier.h \
 characteristics/characteristicnotifier2a37.h \
 characteristics/characteristicnotifier2a63.h \
@@ -601,6 +638,7 @@ filedownloader.h \
 devices/fitmetria_fanfit/fitmetria_fanfit.h \
 devices/fitplusbike/fitplusbike.h \
 devices/fitplusrower/fitplusrower.h \
+devices/fitshowrower/fitshowrower.h \
 devices/ftmsrower/ftmsrower.h \
 homefitnessbuddy.h \
 devices/horizongr7bike/horizongr7bike.h \
@@ -608,6 +646,7 @@ devices/iconceptbike/iconceptbike.h \
 devices/kettlerclassicbike/kettlerclassicbike.h \
 devices/kettlercoachrower/kettlercoachrower.h \
 devices/kettlerclassicbike/kettlerclassicprotocol.h \
+devices/kettlerrun7treadmill/kettlerrun7treadmill.h \
 devices/keepbike/keepbike.h \
 devices/kingsmithr1protreadmill/kingsmithr1protreadmill.h \
 devices/kingsmithr2treadmill/kingsmithr2treadmill.h \
@@ -861,6 +900,7 @@ powerzonepack.h \
 devices/proformbike/proformbike.h \
 devices/proformelliptical/proformelliptical.h \
 devices/proformtreadmill/proformtreadmill.h \
+devices/proformtreadmill/fitproprotocol.h \
 qdebugfixup.h \
 qfit.h \
 qmdnsengine_export.h \
@@ -912,6 +952,7 @@ devices/toorxtreadmill/toorxtreadmill.h \
 devices/iconsolebike/iconsolebike.h \
 gpx.h \
 devices/treadmill.h \
+devices/treadmillcalories.h \
 mainwindow.h \
 trainprogram.h \
 devices/truetreadmill/truetreadmill.h \
@@ -1070,6 +1111,7 @@ DISTFILES += \
 	android/gradlew.bat \
    android/res/layout/floating_layout.xml \
 	android/res/values/libs.xml \
+	android/res/values/ids.xml \
 	android/res/drawable/ic_launcher_background.xml \
 	android/res/drawable/ic_launcher_foreground.xml \
 	android/res/drawable/ic_launcher_monochrome.xml \
@@ -1185,3 +1227,4 @@ INCLUDEPATH += purchasing/inapp
 WINRT_MANIFEST = AppxManifest.xml
 
 VERSION = 2.22.0
+

@@ -108,6 +108,7 @@ class lockscreen {
     // Zwift Click Remote
     void zwiftClickRemote(const char* Name, const char* UUID, void* deviceClass);
     void zwiftClickRemote_WriteCharacteristic(unsigned char* qdata, unsigned char length, void* deviceClass);
+    void zwiftClickRemote_ForceReconnect(void* deviceClass);
     
     // Zwift API
     void zwift_api_decodemessage_player(const char* data, int len);
@@ -153,8 +154,15 @@ class lockscreen {
     // (status bar shown or hidden, the phone turned, the app window resized on an iPad)
     static void setSafeAreaChangedCallback(void (*callback)());
 
+    // callback on the main thread each time the system switches between light and dark appearance
+    // (iOS 13+) while the app runs; systemDarkMode() may answer differently then
+    static void setSystemThemeChangedCallback(void (*callback)());
+
     // the share sheet with a file (a saved workout)
     static void shareFile(const char* path);
+
+    // says a short text (a toast) with VoiceOver, when it is on
+    static void announceForAccessibility(const char* text);
 };
 
 #endif // LOCKSCREEN_H

@@ -1,9 +1,7 @@
 # Native macOS Bluetooth Classic / RFCOMM validation
 
 QZ builds a native desktop DMG for Apple Silicon (`QZ-macos-apple-silicon-trial.dmg`) using Qt 5.15.19.
-It is not an iPad app. The desktop Mac build always has `LICENSE` defined in qmake and
-the existing ten-minute trial / Patreon license handling remains active. CI checks that
-`-DLICENSE` appears in the macOS compiler flags and fails the build if it is absent.
+It is not an iPad app. Existing macOS trial and Patreon license handling is unchanged.
 
 ## Scope
 
@@ -35,15 +33,15 @@ additional device-specific change.
    `macOS Bluetooth discovery error` and driver-specific RFCOMM errors in logs.
 5. Turn Bluetooth off, then on; retry. Check an ordinary BLE FTMS device still
    discovers and connects as before.
-6. Keep QZ running for over ten minutes without a valid supporter license and verify
-   the existing trial expiry prompt is still enforced. With a valid supporter email,
-   verify that the existing license check still approves it.
 
 ## CI limitations
 
-The macOS DMG smoke job verifies app architecture, packaging, QML startup, and the
-compile-time `LICENSE` definition. GitHub-hosted macOS runners have no paired fitness
+The macOS DMG smoke job verifies app architecture, packaging, QML startup, and existing packaging checks. GitHub-hosted macOS runners have no paired fitness
 hardware; successful CI does **not** prove Classic inquiry, SDP, RFCOMM pairing,
 telemetry or control work end-to-end. Those need a physical Mac and device.
 
 Do not merge on CI alone if the target device has not been tested on macOS.
+
+## Hardware follow-up (2026-12-19)
+
+On November 22, a Mac mini M4 / Technogym MyRun user confirmed RFCOMM connection and manual speed and incline control. Reconnection after treadmill restart was unreliable. A subsequent build added bounded reconnect attempts and a connected toast only after handshake and status data; these changes still require hardware confirmation. The user plans to resume testing after the holidays. Automatic Zwift incline is tracked separately in #5879. The license changes were dropped because master already enforces macOS licensing independently of LICENSE.

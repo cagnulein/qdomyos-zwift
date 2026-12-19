@@ -18,6 +18,8 @@ T.ComboBox {
     id: control
 
     readonly property bool modern: window.ui.modern
+    // on a settings page of the modern look (the items Label Large)
+    readonly property bool inTypeScalePage: modern && window.ui.onTypeScalePage(control)
 
     // Shown text for a raw value: ValueComboBox puts its translated labels here; values
     // missing from the map are shown unchanged
@@ -46,6 +48,8 @@ T.ComboBox {
     onSavedIndexChanged: control.showSaved()
     Component.onCompleted: {
         control.showSaved()
+        if (control.fitWidestItem)
+            control.measureItems()
         // Screen reader: the text inside the box (the Material style's TextField) is a node of
         // its own, so a TalkBack swipe also stopped on it and read the bare value ("75"); the box
         // itself already reads its name and value. None of these boxes is editable
@@ -53,8 +57,41 @@ T.ComboBox {
             control.contentItem.Accessible.ignored = true
     }
 
-    // Width of the widest item, measured when the list opens (#5236)
+    // Width of the widest item, measured when the list opens (#5236); with fitWidestItem also when the
+    // box is created and when its items or font change
     property real widestItem: 0
+
+    // Roles of the model (DeviceComboBox's lists of the fitness machine), "" - none, the list as before:
+    // noteRole - a second line under the item, in the size and colour of the hints of the settings ("recognized as an
+    // elliptical"); sectionRole - a header above the first item of each group of items with the same text there
+    // ("" - no header)
+    property string noteRole: ""
+    property string sectionRole: ""
+    FontMetrics {
+        id: noteFontMetrics
+        font.pixelSize: window.fontHint
+    }
+    readonly property real noteHeight: Math.ceil(noteFontMetrics.height)
+    readonly property real sectionHeight: noteHeight + 16
+    // The height the notes and the headers add to the list, measured with the items
+    property real extraHeight: 0
+    function roleAt(i, role) {
+        if (role === "")
+            return ""
+        var item = control.delegateModel.items.get(i)
+        return item && item.model[role] ? String(item.model[role]) : ""
+    }
+
+    // A list with no width of its own (the wizard): the box is as wide as its widest item, so a
+    // long translation is not cut ("Metric" in Russian showed half a word in the box of 120). The
+    // items are measured whenever they or the font change, not only when the list opens; a layout
+    // still keeps the box inside its column
+    property bool fitWidestItem: false
+    // (a new font - in itemMetrics below: TextMetrics updates its metrics before fontChanged, so the
+    // items are measured with the new font)
+    onCountChanged: if (fitWidestItem) measureItems()
+    onModelChanged: if (fitWidestItem) measureItems()
+    onItemLabelsChanged: if (fitWidestItem) measureItems()
 
     // Modern: the two items of the list pressed last while it is open (-1 - none) - they keep the
     // rounded mask of their ripple (see the delegate)
@@ -70,7 +107,10 @@ T.ComboBox {
 
     TextMetrics {
         id: itemMetrics
-        font: control.font
+        // the font of the items: the one of the list on a settings page of the modern look
+        font: control.inTypeScalePage ? control.popup.font : control.font
+        // fitWidestItem: measured again with the new font (the text size changed while the page is open)
+        onFontChanged: if (control.fitWidestItem) control.measureItems()
     }
 
     // Modern: the height of an item of the list - Material's 48, or more with a bigger text: the
@@ -86,18 +126,43 @@ T.ComboBox {
 
     // With a bigger text the label left of the box wraps, but the row still shared its width as
     // if the label were one line, and squeezed the box: the shown item was cut in the middle of
-    // a word. The box keeps the width of its text (at most half the window); 0 is the default
-    Layout.minimumWidth: window.textScale !== 1 ? Math.min(implicitWidth, window.width / 2) : 0
+    // a word. The box keeps the width of its text (at most half the window); 0 is the default.
+    // Modern look: always - the chosen value is the setting, it is not cut
+    Layout.minimumWidth: modern || window.textScale !== 1 ? Math.min(implicitWidth, window.width / 2) : 0
+    // On a settings page the box wants the width of its value (its field, below), at most half the
+    // window as well, so a button next to it in a row "list (fillWidth) + button" keeps its room:
+    // the button has no minimum width of its own. -1 - the implicit width, as before
+    Layout.preferredWidth: inTypeScalePage ? Math.min(implicitWidth, window.width / 2) : -1
+    // A stacked UiSettingsRow (the label above): the list across the free width
+    Layout.fillWidth: !!parent && parent.stackedRow === true
 
-    // Width of the widest item for the list width (#5236), measured when the list opens;
-    // DeviceComboBox calls it too: its items change while the list is open
+    // Width of the widest item for the list width (#5236), measured when the list opens (and earlier
+    // with fitWidestItem); DeviceComboBox calls it too: its items change while the list is open
     function measureItems() {
         var widest = 0
+        var extra = 0
+        var section = ""
         for (var i = 0; i < control.count; ++i) {
             itemMetrics.text = control.labelFor(control.textAt(i))
             widest = Math.max(widest, itemMetrics.advanceWidth)
+            var note = roleAt(i, control.noteRole)
+            if (note !== "") {
+                itemMetrics.text = note
+                widest = Math.max(widest, itemMetrics.advanceWidth)
+                extra += control.noteHeight
+            }
+            var itemSection = roleAt(i, control.sectionRole)
+            if (itemSection !== section) {
+                section = itemSection
+                if (section !== "") {
+                    itemMetrics.text = section
+                    widest = Math.max(widest, itemMetrics.advanceWidth)
+                    extra += control.sectionHeight
+                }
+            }
         }
         control.widestItem = Math.ceil(widest)
+        control.extraHeight = extra
     }
 
     Connections {
@@ -134,13 +199,20 @@ T.ComboBox {
     delegate: MenuItem {
         id: menuItem
         width: ListView.view.width
-        // Modern: exactly the height the list is cut by (itemHeight, whole pixels of the text)
-        height: control.modern ? control.itemHeight : implicitHeight
+        // noteRole: the second line under the text, "" - none
+        readonly property string note: control.noteRole !== "" && !Array.isArray(control.model) && model[control.noteRole]
+                                        ? model[control.noteRole] : ""
+        readonly property real noteExtra: note !== "" ? control.noteHeight : 0
+        // Modern: exactly the height the list is cut by (itemHeight, whole pixels of the text); a note adds its line
+        height: control.modern ? control.itemHeight + noteExtra
+                               : Math.max(implicitHeight - noteExtra, noteExtra > 0 ? Material.menuItemHeight : 0) + noteExtra
+        // the text where it is in an item without a note, the note under it
+        bottomPadding: Material.menuItemVerticalPadding + noteExtra
         text: control.labelFor(control.textRole ? (Array.isArray(control.model) ? modelData[control.textRole] : model[control.textRole]) : modelData)
         // Screen reader: Qt 5.15 gives a MenuItem no accessible action (Qt 6.5 does), so on
         // Android its node is not clickable and a TalkBack touch on an item went to the whole
         // window. The name is set from the text too, as in the menus of the workout history
-        Accessible.name: text
+        Accessible.name: note !== "" ? text + ", " + note : text
         Accessible.onPressAction: clicked()
         Material.foreground: control.modern ? (control.currentIndex === index ? window.ui.accent : window.ui.textMain)
                                             : control.currentIndex === index ? ListView.view.contentItem.Material.accent : ListView.view.contentItem.Material.foreground
@@ -157,6 +229,22 @@ T.ComboBox {
                 control.downItemIndex = index
             else if (control.downItemIndex === index)
                 control.downItemIndex = -1
+        }
+
+        // noteRole: the note under the text, in the colour of the header (sectionRole): the accent is the chosen
+        // item's, so a machine recognized but not chosen does not read as chosen. The screen reader reads it with
+        // the text (Accessible.name)
+        Label {
+            visible: menuItem.note !== ""
+            x: menuItem.leftPadding
+            y: menuItem.topPadding + menuItem.availableHeight
+            width: menuItem.availableWidth
+            height: control.noteHeight
+            text: menuItem.note
+            font.pixelSize: window.fontHint
+            color: control.modern ? window.ui.textMuted : Material.hintTextColor
+            elide: Text.ElideRight
+            Accessible.ignored: true
         }
 
         // Material's MenuItem background; modern (Material 3 menu): a rounded block inset from
@@ -249,6 +337,14 @@ T.ComboBox {
         rightPadding: control.editable ? 2 : control.mirrored ? (control.modern ? 16 : 12) : 0
 
         text: control.editable ? control.editText : control.displayText
+        // On a settings page of the modern look the box is as wide as its value. A
+        // TextField has no implicit width of its own (Qt 5.15.0 qquicktextfield.cpp:440
+        // setImplicitResizeEnabled(false), 307-310), so the box kept 120 of its background and cut
+        // a longer value; the width of the text as TextField.qml of Material does (47-48).
+        // A list with fitWidestItem (both looks): the widest item, so the box does not change its
+        // width with the choice. Elsewhere and in the classic 0, as before
+        implicitWidth: control.inTypeScalePage ? contentWidth + leftPadding + rightPadding
+                     : control.fitWidestItem ? control.widestItem + leftPadding + rightPadding : 0
 
         enabled: control.editable
         autoScroll: control.editable
@@ -315,15 +411,16 @@ T.ComboBox {
                         control.Window.width - leftMargin - rightMargin)
         height: {
             var room = control.Window.height - topMargin - bottomMargin
+            // extraHeight: the notes and headers (noteRole, sectionRole), at the top of the list
             if (!control.modern)
-                return Math.min(control.count * control.Material.menuItemHeight + topPadding + bottomPadding, room)
-            var full = control.count * control.itemHeight + topPadding + bottomPadding
+                return Math.min(control.count * control.Material.menuItemHeight + control.extraHeight + topPadding + bottomPadding, room)
+            var full = control.count * control.itemHeight + control.extraHeight + topPadding + bottomPadding
             if (full <= room)
                 return full
             // Modern, a list longer than the window: the bottom at the middle of an item, so the
             // cut item shows that the list goes on (a whole item at the edge looked like its end)
-            var whole = Math.max(0, Math.floor((room - topPadding - bottomPadding) / control.itemHeight - 0.5))
-            return Math.min((whole + 0.5) * control.itemHeight + topPadding + bottomPadding, room)
+            var whole = Math.max(0, Math.floor((room - control.extraHeight - topPadding - bottomPadding) / control.itemHeight - 0.5))
+            return Math.min((whole + 0.5) * control.itemHeight + control.extraHeight + topPadding + bottomPadding, room)
         }
         transformOrigin: Item.Top
         // Modal, as the menus of the workout history, so a screen reader's touch on an item cannot
@@ -340,6 +437,12 @@ T.ComboBox {
         Material.theme: control.Material.theme
         Material.accent: control.Material.accent
         Material.primary: control.Material.primary
+
+        // A popup takes the window font, not the one of its field (Qt 5.15.0
+        // QQuickPopupItemPrivate::resolveFont, qquickpopupitem.cpp:100-105). On a settings page
+        // of the modern look the items are Label Large, the field Body Large; elsewhere
+        // and in the classic the window font, as before
+        font: control.inTypeScalePage ? window.ui.fontOf(control.font, window.ui.labelPx(control.font.pixelSize)) : window.font
 
         // Modern: the list keeps clear of the rounded corners, the highlight of the first and
         // the last item was a square block in them
@@ -368,6 +471,32 @@ T.ComboBox {
             model: control.delegateModel
             currentIndex: control.highlightedIndex
             highlightMoveDuration: 0
+
+            // sectionRole: the header above a group of items, in the size and colour of the hints of the
+            // settings. Not an item of the list, so it cannot be picked
+            section.property: control.sectionRole
+            section.delegate: Label {
+                width: listView.width
+                height: section !== "" ? control.sectionHeight : 0
+                visible: section !== ""
+                // as the text of the items
+                leftPadding: 16
+                rightPadding: 16
+                topPadding: 8
+                text: section
+                font.pixelSize: window.fontHint
+                color: control.modern ? window.ui.textMuted : Material.hintTextColor
+                verticalAlignment: Text.AlignVCenter
+                elide: Text.ElideRight
+
+                // A thin line above it; modern: the item above has one already
+                Rectangle {
+                    visible: !control.modern
+                    width: parent.width
+                    height: 1
+                    color: control.Material.dividerColor
+                }
+            }
 
             T.ScrollIndicator.vertical: ScrollIndicator { visible: !control.modern }
 
