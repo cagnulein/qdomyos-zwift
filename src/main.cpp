@@ -854,7 +854,7 @@ static QAccessibleInterface *interfaceFromId(jint objectId) {
 // the content were set as children of the page, not as they are shown: the footer came before the
 // content and the header last (QTBUG-75042). TalkBack read the buttons at the bottom of the support
 // dialog first, and after the close button of its header it found nothing more: the swipe was lost.
-// As Qt does since 5.15.3 and 6.0.1 (qtquickcontrols2 4b1acb290d, QAccessibleQuickPage), the header
+// As Qt does since 5.15.3 and 6.0.2 (qtquickcontrols2 4b1acb290d, QAccessibleQuickPage), the header
 // comes first and the footer last, the rest keeps its order. Unlike Qt, a child goes by the part of
 // the page it is in, not only when it is that part: a header or a footer that is a plain Item is no
 // accessible object, and its buttons and texts are children of the page one by one (Qt 6 leaves those

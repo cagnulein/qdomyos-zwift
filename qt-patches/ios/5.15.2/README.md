@@ -94,7 +94,7 @@ The VoiceOver fixes (`qtbase-<hash>-…` is a Qt commit backported to 5.15.2,
   within half a second are read as one; text, text fields and checkable
   elements are left out (the patch above reads a toggle).
 - `qtbase-qz-a11y-page-order.patch` is a QDomyos-Zwift change (QTBUG-75042,
-  fixed in qtquickcontrols2 `4b1acb290d` for 5.15.3 and 6.0.1): the children of
+  fixed in qtquickcontrols2 `4b1acb290d` for 5.15.3 and 6.0.2): the children of
   a Qt Quick Controls `Page`, and so of a `Dialog`, are read from the header to
   the footer. Qt Quick 5.15 gives them in the order the parts became children
   of the page: the footer before the content and the header last, so VoiceOver
