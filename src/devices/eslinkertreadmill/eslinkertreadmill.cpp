@@ -12,62 +12,6 @@
 
 using namespace std::chrono_literals;
 
-class CRC8
-{
-  public:
-    CRC8(quint8 polynomial = 0x07, quint8 init = 0x00, bool refIn = false, bool refOut = false, quint8 xorOut = 0x00)
-        : m_polynomial(polynomial), m_init(init), m_refIn(refIn), m_refOut(refOut), m_xorOut(xorOut)
-    {
-        generateTable();
-    }
-
-    quint8 calculate(const QByteArray &data)
-    {
-        quint8 crc = m_init;
-        for (char c : data) {
-            if (m_refIn)
-                c = reflect8(c);
-            crc = m_table[crc ^ static_cast<quint8>(c)];
-        }
-        if (m_refOut)
-            crc = reflect8(crc);
-        return crc ^ m_xorOut;
-    }
-
-  private:
-    quint8 m_polynomial;
-    quint8 m_init;
-    bool m_refIn;
-    bool m_refOut;
-    quint8 m_xorOut;
-    quint8 m_table[256];
-
-    void generateTable()
-    {
-        for (int i = 0; i < 256; ++i) {
-            quint8 crc = static_cast<quint8>(i);
-            for (int j = 0; j < 8; ++j) {
-                if (crc & 0x80)
-                    crc = (crc << 1) ^ m_polynomial;
-                else
-                    crc <<= 1;
-            }
-            m_table[i] = crc;
-        }
-    }
-
-    quint8 reflect8(quint8 value)
-    {
-        quint8 reflected = 0;
-        for (int i = 0; i < 8; ++i) {
-            if (value & 0x01)
-                reflected |= (1 << (7 - i));
-            value >>= 1;
-        }
-        return reflected;
-    }
-};
-
 
 eslinkertreadmill::eslinkertreadmill(uint32_t pollDeviceTime, bool noConsole, bool noHeartService,
                                      double forceInitSpeed, double forceInitInclination) {
@@ -356,33 +300,24 @@ void eslinkertreadmill::characteristicChanged(const QLowEnergyCharacteristic &ch
             lastPairFrame = newValue;
             qDebug() << "lastPairFrame" << lastPairFrame;
 
-            uint8_t initData6[] = {0xa9, 0x08, 0x04, 0x0c, 0x06, 0x48, 0x12, 0xf5};
-
-            if(lastPairFrame.length() < 3) {
+            QByteArray initData6 = pairReply(lastPairFrame, QRandomGenerator::global()->bounded(1, 16),
+                                             QRandomGenerator::global()->bounded(1, 16));
+            if(initData6.isEmpty()) {
                 qDebug() << "ERROR! Pair code!";
                 return;
             }
-            QByteArray crypto = cryptographicArray(lastPairFrame.at(3));
-            initData6[3] = crypto.at(0);
-            initData6[4] = crypto.at(1);
-            initData6[5] = crypto.at(2);
-            initData6[6] = crypto.at(3);
-            CRC8 crc8;
-            initData6[7] = crc8.calculate(QByteArray((const char*)&initData6[3], 4));
 
-            writeCharacteristic(initData6, sizeof(initData6), QStringLiteral("init"), false, true);
+            writeCharacteristic((uint8_t *)initData6.data(), initData6.length(), QStringLiteral("init"), false, true);
 
             emit pairPacketReceived();
         } else if((uint8_t)newValue.at(0) == 0xa9 && (uint8_t)newValue.at(1) == 0x08 &&
                    (uint8_t)newValue.at(2) == 0x01 && (uint8_t)newValue.at(3) == 0xff && (uint8_t)newValue.at(4) == 0x5f) { // handshake request
             qDebug() << "handshake";
 
-            uint8_t initData5[] = {0xa9, 0x08, 0x01, 0xad, 0x0d};
-            initData5[3] = QRandomGenerator::global()->bounded(256);
-            CRC8 crc8;
-            initData5[4] = crc8.calculate(QByteArray((const char*)&initData5[3], 1));
+            // 0..254 as in the app: 0xff would echo the treadmill's own request a9 08 01 ff 5f
+            QByteArray initData5 = handshakeReply(QRandomGenerator::global()->bounded(255));
 
-            writeCharacteristic(initData5, sizeof(initData5), QStringLiteral("init"), false, true);
+            writeCharacteristic((uint8_t *)initData5.data(), initData5.length(), QStringLiteral("init"), false, true);
 
             emit handshakePacketReceived();
         }
@@ -850,11 +785,41 @@ bool eslinkertreadmill::autoStartWhenSpeedIsGreaterThenZero() {
         return false;
 }
 
-QByteArray eslinkertreadmill::cryptographicArray(quint8 b2) {
+uint8_t eslinkertreadmill::xorChecksum(const QByteArray &data) {
+    uint8_t checksum = 0;
+    for (char c : data) {
+        checksum ^= static_cast<uint8_t>(c);
+    }
+    return checksum;
+}
+
+QByteArray eslinkertreadmill::handshakeReply(quint8 random) {
+    QByteArray reply;
+    reply.append(static_cast<char>(0xa9));
+    reply.append(static_cast<char>(0x08));
+    reply.append(static_cast<char>(0x01));
+    reply.append(static_cast<char>(random));
+    reply.append(static_cast<char>(xorChecksum(reply)));
+    return reply;
+}
+
+QByteArray eslinkertreadmill::pairReply(const QByteArray &pairFrame, int nextInt, int nextInt2) {
+    // a9 08 04 b0 b1 b2 b3 checksum: the seed is the byte before the checksum
+    if (pairFrame.length() < 5) {
+        return QByteArray();
+    }
+    QByteArray reply;
+    reply.append(static_cast<char>(0xa9));
+    reply.append(static_cast<char>(0x08));
+    reply.append(static_cast<char>(0x04));
+    reply.append(cryptographicArray(pairFrame.at(pairFrame.length() - 2), nextInt, nextInt2));
+    reply.append(static_cast<char>(xorChecksum(reply)));
+    return reply;
+}
+
+// nextInt and nextInt2 are random values from 1 to 15
+QByteArray eslinkertreadmill::cryptographicArray(quint8 b2, int nextInt, int nextInt2) {
     int i = b2 % 6;
-    QRandomGenerator *random = QRandomGenerator::global();
-    int nextInt = random->bounded(1, 16);  // 1 to 15
-    int nextInt2 = random->bounded(1, 16); // 1 to 15
 
     QByteArray bArr(4, 0);
 
