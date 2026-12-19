@@ -27,6 +27,7 @@
 #include <QObject>
 
 #include "fitshowadvertisement.h"
+#include "fitshowcommandqueue.h"
 #include "fitshowstartspeedgate.h"
 #include "fitshowstopcommand.h"
 #include "treadmill.h"
@@ -92,18 +93,16 @@ class fitshowtreadmill : public treadmill {
     bool checkIncomingPacket(const uint8_t *data, uint8_t data_len) const;
     void forceSpeedOrIncline(double requestSpeed, double requestIncline);
     void cancelPendingStartTarget(const QString &reason);
+    void cancelPendingPause(const QString &reason);
     void btinit(bool startTape);
     void writeCharacteristic(const uint8_t *data, uint8_t data_len, const QString &info = QString());
     bool writePayload(const uint8_t *data, uint8_t data_len, const QString &info = QString());
     void scheduleWrite(const uint8_t *data, uint8_t data_len, const QString &info = QString());
     void startDiscover();
     void sendSportData();
-    void removeFromBuffer();
     void askFitshowBikeQuestion(const QString &reason);
     void askFitshowRowerQuestion();
     QBluetoothUuid serviceId;
-    int retrySend = 0;
-    bool pauseFallbackAllowed = false;
     bool noHeartService = false;
     bool anyrun = false;
     bool truetimer = false;
@@ -144,8 +143,7 @@ class fitshowtreadmill : public treadmill {
     int INDOORRUN_PARAM_NUM = 0;
     int INDOORRUN_DISTANCE_DATA = 0;
     int RUN_WAY = 0;
-    QStringList debugMsgs;
-    QByteArray bufferWrite;
+    FitShowCommandQueue m_writeQueue;
 
     QTimer *refresh;
 

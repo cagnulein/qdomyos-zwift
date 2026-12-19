@@ -75,19 +75,7 @@ TEST(FitShowStopCommand, OrdinaryPauseAndMerachPauseAreUnchanged) {
     EXPECT_EQ(0x0a, fitshowStopCommand(true, true));
 }
 
-TEST(FitShowStopCommand, TimedOutStandardPauseFallsBackToPhysicalStop) {
-    EXPECT_TRUE(fitshowShouldFallbackToStop(FITSHOW_CONTROL_PAUSE, true));
-    EXPECT_EQ(0x50, 0x53 ^ FITSHOW_CONTROL_STOP); // 02 53 03 50 03
-}
-
-TEST(FitShowStopCommand, SupersededPauseDoesNotFallBack) {
-    EXPECT_FALSE(fitshowShouldFallbackToStop(FITSHOW_CONTROL_PAUSE, false));
-}
-
-TEST(FitShowStopCommand, MerachAndStopDoNotFallBack) {
-    EXPECT_FALSE(fitshowShouldFallbackToStop(FITSHOW_STATUS_PAUSED, true));
-    EXPECT_FALSE(fitshowShouldFallbackToStop(FITSHOW_CONTROL_STOP, true));
-}
+// The Pause fallback to Stop is covered by FitShowCommandQueue tests.
 
 TEST(FitShowStopCommand, StopAfterPauseDoesNotReusePauseCommand) {
     EXPECT_EQ(0x06, fitshowStopCommand(true, false));
