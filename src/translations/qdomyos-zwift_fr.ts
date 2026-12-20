@@ -97,6 +97,37 @@
     </message>
 </context>
 <context>
+    <name>DeviceComboBox</name>
+    <message>
+        <source>recognized as a bike</source>
+        <translation>reconnu comme un vélo</translation>
+    </message>
+    <message>
+        <source>recognized as a treadmill</source>
+        <translation>reconnu comme un tapis de course</translation>
+    </message>
+    <message>
+        <source>recognized as an elliptical</source>
+        <translation>reconnu comme un elliptique</translation>
+    </message>
+    <message>
+        <source>recognized as a rower</source>
+        <translation>reconnu comme un rameur</translation>
+    </message>
+    <message>
+        <source>recognized as a stair climber</source>
+        <translation>reconnu comme un appareil à escaliers</translation>
+    </message>
+    <message>
+        <source>recognized as a jump rope</source>
+        <translation>reconnu comme une corde à sauter</translation>
+    </message>
+    <message>
+        <source>All other Bluetooth devices found</source>
+        <translation>Tous les autres appareils Bluetooth détectés</translation>
+    </message>
+</context>
+<context>
     <name>GPXList</name>
     <message>
         <source>Please choose a file</source>
@@ -5293,6 +5324,14 @@ Autoriser QZ à modifier cette valeur ?
         <source>Black screen</source>
         <translation>Écran noir</translation>
     </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation>Version %1 · %2 UTC</translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation>Version %1 UTC</translation>
+    </message>
 </context>
 <context>
     <name>peloton</name>
@@ -9228,7 +9267,7 @@ Par défaut : A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Fake Device</source>
-        <translation>Périphérique factice</translation>
+        <translation type="vanished">Périphérique factice</translation>
     </message>
     <message>
         <source>Fake Device (Bike)</source>
@@ -9652,7 +9691,7 @@ Par défaut : A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
-        <translation>Utilisez le modèle cycliste ACSM pour estimer les calories à partir de la puissance et du poids corporel. Désactivez pour utiliser l'ancienne formule. Les calories transmises par le vélo et celles calculées à partir de la fréquence cardiaque, si activées, restent prioritaires.</translation>
+        <translation>Utilisez le modèle cycliste ACSM pour estimer les calories à partir de la puissance et du poids corporel. Désactivez pour utiliser l&apos;ancienne formule. Les calories transmises par le vélo et celles calculées à partir de la fréquence cardiaque, si activées, restent prioritaires.</translation>
     </message>
     <message>
         <source>Native iOS Workout Session (Experimental)</source>
@@ -9681,6 +9720,30 @@ Par défaut : A = -0.96, B = 1.33</translation>
     <message>
         <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
         <translation>Sélectionnez le capteur de vitesse Bluetooth CSC monté sur la roue. La circonférence de la roue provient des paramètres des vitesses. La puissance en watts est une estimation à vérifier sur le home trainer.</translation>
+    </message>
+    <message>
+        <source>External Power Meter ERG Bias Compensation</source>
+        <translation>Compensation de l’écart ERG du capteur de puissance externe</translation>
+    </message>
+    <message>
+        <source>For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).</source>
+        <translation>Pour les vélos avec ERG natif et capteur de puissance externe, compense la différence entre les mesures du home trainer et du capteur. Les filtres de watts à la hausse et à la baisse limitent la correction dans chaque sens. Désactivé par défaut (compensation précédente).</translation>
+    </message>
+    <message>
+        <source>Volava USB Bike Options</source>
+        <translation>Options du vélo Volava USB</translation>
+    </message>
+    <message>
+        <source>ADC at minimum resistance:</source>
+        <translation>ADC à la résistance minimale :</translation>
+    </message>
+    <message>
+        <source>ADC at maximum resistance:</source>
+        <translation>ADC à la résistance maximale :</translation>
+    </message>
+    <message>
+        <source>Nordictrack T Series 8</source>
+        <translation>Nordictrack T Series 8</translation>
     </message>
 </context>
 <context>
@@ -10517,6 +10580,26 @@ Par défaut : A = -0.96, B = 1.33</translation>
     <message>
         <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
         <translation>Une tuile bouton qui recouvre QZ d&apos;un calque noir pendant l&apos;entraînement, pour les écrans OLED. Maintenez appuyé n&apos;importe où pendant 1,5 seconde pour le retirer ; il disparaît aussi avec Arrêter et à la fin d&apos;un programme d&apos;entraînement.</translation>
+    </message>
+    <message>
+        <source>Preset Speed 6</source>
+        <translation>Vitesse prédéfinie 6</translation>
+    </message>
+    <message>
+        <source>Preset Speed 7</source>
+        <translation>Vitesse prédéfinie 7</translation>
+    </message>
+    <message>
+        <source>Preset Speed 8</source>
+        <translation>Vitesse prédéfinie 8</translation>
+    </message>
+    <message>
+        <source>Preset Speed 9</source>
+        <translation>Vitesse prédéfinie 9</translation>
+    </message>
+    <message>
+        <source>Preset Speed 10</source>
+        <translation>Vitesse prédéfinie 10</translation>
     </message>
 </context>
 <context>

@@ -97,6 +97,37 @@
     </message>
 </context>
 <context>
+    <name>DeviceComboBox</name>
+    <message>
+        <source>recognized as a bike</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>recognized as a treadmill</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>recognized as an elliptical</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>recognized as a rower</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>recognized as a stair climber</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>recognized as a jump rope</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All other Bluetooth devices found</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>GPXList</name>
     <message>
         <source>Please choose a file</source>
@@ -5162,6 +5193,14 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <source>Black screen</source>
         <translation>מסך שחור</translation>
     </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>peloton</name>
@@ -8340,10 +8379,6 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Fake Device</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Fake Device (Bike)</source>
         <translation>Fake Device (אופניים)</translation>
     </message>
@@ -9476,6 +9511,30 @@ Default: A = -0.96, B = 1.33</source>
         <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
         <translation>בחר את חיישן המהירות Bluetooth CSC המותקן על הגלגל. היקף הגלגל נלקח מהגדרות ההילוכים. ההספק בוואט הוא הערכה ויש לאמת אותו על מתקן האימון.</translation>
     </message>
+    <message>
+        <source>External Power Meter ERG Bias Compensation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Volava USB Bike Options</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>ADC at minimum resistance:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>ADC at maximum resistance:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nordictrack T Series 8</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10299,6 +10358,26 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
         <translation>אריח כפתור שמכסה את QZ בשכבה שחורה במהלך האימון, למסכי OLED. לחיצה ארוכה בכל מקום למשך 1.5 שניות מסירה אותה; היא נעלמת גם בלחיצה על עצור ובסוף תוכנית אימון.</translation>
+    </message>
+    <message>
+        <source>Preset Speed 6</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Preset Speed 7</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Preset Speed 8</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Preset Speed 9</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Preset Speed 10</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>

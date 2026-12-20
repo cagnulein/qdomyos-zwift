@@ -97,6 +97,37 @@
     </message>
 </context>
 <context>
+    <name>DeviceComboBox</name>
+    <message>
+        <source>recognized as a bike</source>
+        <translation>herkend als fiets</translation>
+    </message>
+    <message>
+        <source>recognized as a treadmill</source>
+        <translation>herkend als loopband</translation>
+    </message>
+    <message>
+        <source>recognized as an elliptical</source>
+        <translation>herkend als crosstrainer</translation>
+    </message>
+    <message>
+        <source>recognized as a rower</source>
+        <translation>herkend als roeitrainer</translation>
+    </message>
+    <message>
+        <source>recognized as a stair climber</source>
+        <translation>herkend als stepper</translation>
+    </message>
+    <message>
+        <source>recognized as a jump rope</source>
+        <translation>herkend als springtouw</translation>
+    </message>
+    <message>
+        <source>All other Bluetooth devices found</source>
+        <translation>Alle overige gevonden Bluetooth-apparaten</translation>
+    </message>
+</context>
+<context>
     <name>GPXList</name>
     <message>
         <source>Please choose a file</source>
@@ -5285,6 +5316,14 @@ Mag QZ deze waarde wijzigen?
         <source>Black screen</source>
         <translation>Zwart scherm</translation>
     </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation>Build %1 · %2 UTC</translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation>Build %1 UTC</translation>
+    </message>
 </context>
 <context>
     <name>peloton</name>
@@ -8631,7 +8670,7 @@ Standaard: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Fake Device</source>
-        <translation>Gesimuleerd apparaat</translation>
+        <translation type="vanished">Gesimuleerd apparaat</translation>
     </message>
     <message>
         <source>Fake Device (Bike)</source>
@@ -9642,6 +9681,30 @@ Standaard: A = -0.96, B = 1.33</translation>
         <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
         <translation>Selecteer de Bluetooth CSC-snelheidssensor op het wiel. De wielomtrek wordt uit de versnellingsinstellingen gehaald. Het vermogen in watt is een schatting en moet op de trainer worden gecontroleerd.</translation>
     </message>
+    <message>
+        <source>External Power Meter ERG Bias Compensation</source>
+        <translation>ERG-afwijkingscompensatie voor externe vermogensmeter</translation>
+    </message>
+    <message>
+        <source>For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).</source>
+        <translation>Compenseert bij fietsen met ingebouwde ERG-modus en een externe vermogensmeter het verschil tussen de metingen van de trainer en de vermogensmeter. De wattfilters voor verhoging en verlaging beperken de correctie in elke richting. Standaard uit (oude compensatiemethode).</translation>
+    </message>
+    <message>
+        <source>Volava USB Bike Options</source>
+        <translation>Volava USB-fietsopties</translation>
+    </message>
+    <message>
+        <source>ADC at minimum resistance:</source>
+        <translation>ADC bij minimale weerstand:</translation>
+    </message>
+    <message>
+        <source>ADC at maximum resistance:</source>
+        <translation>ADC bij maximale weerstand:</translation>
+    </message>
+    <message>
+        <source>Nordictrack T Series 8</source>
+        <translation>Nordictrack T Series 8</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10465,6 +10528,26 @@ Standaard: A = -0.96, B = 1.33</translation>
     <message>
         <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
         <translation>Een knoptegel die QZ tijdens de training bedekt met een zwarte laag, voor OLED-schermen. Houd 1.5 seconde ergens ingedrukt om hem te verwijderen; hij verdwijnt ook bij Stop en aan het einde van een trainingsprogramma.</translation>
+    </message>
+    <message>
+        <source>Preset Speed 6</source>
+        <translation>Voorinstelling snelheid 6</translation>
+    </message>
+    <message>
+        <source>Preset Speed 7</source>
+        <translation>Voorinstelling snelheid 7</translation>
+    </message>
+    <message>
+        <source>Preset Speed 8</source>
+        <translation>Voorinstelling snelheid 8</translation>
+    </message>
+    <message>
+        <source>Preset Speed 9</source>
+        <translation>Voorinstelling snelheid 9</translation>
+    </message>
+    <message>
+        <source>Preset Speed 10</source>
+        <translation>Voorinstelling snelheid 10</translation>
     </message>
 </context>
 <context>

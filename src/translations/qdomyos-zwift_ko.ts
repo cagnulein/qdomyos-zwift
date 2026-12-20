@@ -97,6 +97,37 @@
     </message>
 </context>
 <context>
+    <name>DeviceComboBox</name>
+    <message>
+        <source>recognized as a bike</source>
+        <translation>자전거로 인식됨</translation>
+    </message>
+    <message>
+        <source>recognized as a treadmill</source>
+        <translation>트레드밀로 인식됨</translation>
+    </message>
+    <message>
+        <source>recognized as an elliptical</source>
+        <translation>일립티컬로 인식됨</translation>
+    </message>
+    <message>
+        <source>recognized as a rower</source>
+        <translation>로잉 머신으로 인식됨</translation>
+    </message>
+    <message>
+        <source>recognized as a stair climber</source>
+        <translation>스텝퍼로 인식됨</translation>
+    </message>
+    <message>
+        <source>recognized as a jump rope</source>
+        <translation>줄넘기로 인식됨</translation>
+    </message>
+    <message>
+        <source>All other Bluetooth devices found</source>
+        <translation>발견된 기타 모든 Bluetooth 기기</translation>
+    </message>
+</context>
+<context>
     <name>GPXList</name>
     <message>
         <source>Please choose a file</source>
@@ -5285,6 +5316,14 @@ QZ가 이 값을 변경하도록 허용하시겠습니까?
         <source>Black screen</source>
         <translation>검은 화면</translation>
     </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation>빌드 %1 · %2 UTC</translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation>빌드 %1 UTC</translation>
+    </message>
 </context>
 <context>
     <name>peloton</name>
@@ -8631,7 +8670,7 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
     </message>
     <message>
         <source>Fake Device</source>
-        <translation>시뮬레이션 기기</translation>
+        <translation type="vanished">시뮬레이션 기기</translation>
     </message>
     <message>
         <source>Fake Device (Bike)</source>
@@ -9642,6 +9681,30 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
         <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
         <translation>휠에 장착된 Bluetooth CSC 속도 센서를 선택하세요. 휠 둘레는 기어 설정에서 가져옵니다. 와트 단위의 파워는 추정값이며 트레이너에서 검증해야 합니다.</translation>
     </message>
+    <message>
+        <source>External Power Meter ERG Bias Compensation</source>
+        <translation>외부 파워 미터 ERG 편차 보정</translation>
+    </message>
+    <message>
+        <source>For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).</source>
+        <translation>기본 ERG 모드와 외부 파워 미터를 사용하는 자전거에서 트레이너와 파워 미터 측정값의 차이를 보정합니다. 와트 증가 및 감소 필터는 각 방향의 보정량을 제한합니다. 기본값은 꺼짐(기존 보정 방식)입니다.</translation>
+    </message>
+    <message>
+        <source>Volava USB Bike Options</source>
+        <translation>Volava USB 자전거 옵션</translation>
+    </message>
+    <message>
+        <source>ADC at minimum resistance:</source>
+        <translation>최소 저항에서의 ADC:</translation>
+    </message>
+    <message>
+        <source>ADC at maximum resistance:</source>
+        <translation>최대 저항에서의 ADC:</translation>
+    </message>
+    <message>
+        <source>Nordictrack T Series 8</source>
+        <translation>Nordictrack T Series 8</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10465,6 +10528,26 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
     <message>
         <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
         <translation>운동 중 QZ를 검은 레이어로 덮는 버튼 타일로, OLED 화면용입니다. 아무 곳이나 1.5초 동안 길게 누르면 해제되며, [중지]를 누르거나 훈련 프로그램이 끝날 때도 사라집니다.</translation>
+    </message>
+    <message>
+        <source>Preset Speed 6</source>
+        <translation>속도 프리셋 6</translation>
+    </message>
+    <message>
+        <source>Preset Speed 7</source>
+        <translation>속도 프리셋 7</translation>
+    </message>
+    <message>
+        <source>Preset Speed 8</source>
+        <translation>속도 프리셋 8</translation>
+    </message>
+    <message>
+        <source>Preset Speed 9</source>
+        <translation>속도 프리셋 9</translation>
+    </message>
+    <message>
+        <source>Preset Speed 10</source>
+        <translation>속도 프리셋 10</translation>
     </message>
 </context>
 <context>
