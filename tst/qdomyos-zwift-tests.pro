@@ -34,6 +34,7 @@ SOURCES += \
         ToolTests/treadmillrunnclosedlooptests.cpp \
         ToolTests/treadmillcaloriestests.cpp \
         ToolTests/ksespinclinationtests.cpp \
+        ToolTests/nordictrackgrpchellipticaltests.cpp \
         ToolTests/fitshowstartspeedgatetests.cpp \
         ToolTests/targetzonetiletests.cpp \
         ToolTests/testsettingstestsuite.cpp \
