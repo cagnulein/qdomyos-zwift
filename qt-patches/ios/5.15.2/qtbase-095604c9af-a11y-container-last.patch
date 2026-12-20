@@ -3,7 +3,7 @@ From: =?UTF-8?q?Tor=20Arne=20Vestb=C3=B8?= <tor.arne.vestbo@qt.io>
 Date: Thu, 15 Dec 2022 12:25:52 +0100
 Subject: [PATCH] iOS a11y: Ensure parent elements are stacked below their children
 
-Backport of qtbase 095604c9af (QTBUG-108848, Qt 6.5) to 5.15.2, on top of
+Backport of qtbase 095604c9af (QTBUG-108848; in Qt 6.2.8, 6.4.3 and 6.5) to 5.15.2, on top of
 qtbase-qz-a11y-page-order.patch (the children go in the order of
 qt_ios_accessibleChildren()). The check for an invisible container that Qt 6
 has here comes from c6f323f4d4 and is not taken: a dialog is invisible while it
