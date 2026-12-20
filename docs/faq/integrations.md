@@ -82,6 +82,8 @@ If a trainer or smart roller suddenly applies unexpectedly high physical resista
 
 In another confirmed support case, QZ could see the physical trainer/power source but was not exposing the expected bike data path until **Power Sensor as a Bike** was enabled; after enabling it, the setup began working.
 
+A BKOOL Air rider also confirmed that QZ could record power, cadence, calculated speed and distance with the BKOOL Air selected as the power sensor and a separate cadence sensor supplying cadence. For this sensor-only arrangement, use the power sensor as the bike, keep the separate cadence sensor as an accessory rather than the primary bike, and use speed calculated from power. That test confirms local data collection, not automatic resistance control or a completed MyWhoosh ride.
+
 ## Can QZ send live cycling cadence and power to an Apple Fitness+ workout using an Apple Watch?
 
 Yes. QZ can expose a standard Bluetooth Cycling Power sensor to the Apple Watch so Fitness+ can receive cycling metrics during its own workout, rather than requiring a separate QZ-recorded Apple Health workout.
@@ -525,3 +527,11 @@ The confirmation covers live speed and recorded distance, not external heart-rat
 On a compatible Garmin watch, open **Settings > Sensors & Accessories** and verify that both the bike's power and cadence sensors are connected while pedaling. In a gym with identical bikes, make sure the sensors belong to the bike you are using. Then open and start **QZ Companion** on the watch itself. There is no need to start a separate Spin activity or pair the sensors a second time inside Companion.
 
 A Technogym gym-bike user with a Fenix 7S confirmed that both power and cadence appeared on the watch's QZ Companion screen after this sequence. This confirms the watch-side sensor input only. For the separate watch-to-QZ workflow, enable **Garmin Companion** and **Ant+ Bike Over Garmin Watch** in QZ on the phone and restart it. Verify the phone's live metrics before pairing another training app. The phone relay and Zwift connection were not yet confirmed in that case; resistance on a manually controlled gym bike remains manual.
+
+## My ProForm bike no longer changes physical incline in Incyclist. Can switching the virtual connection help?
+
+If QZ connects to the ProForm bike over Wi-Fi and the bike's own incline buttons still work, leave the physical bike-to-QZ connection unchanged.
+
+In Incyclist, check the **Resistance** device. If QZ is selected as the Wi-Fi Wahoo KICKR 0000 but incline no longer follows the route, try selecting QZ's **Bluetooth virtual bike** in that same Resistance field instead. Keep QZ's virtual Bluetooth enabled, and test a short hill to check physical tilt.
+
+A ProForm rider confirmed that switching the Incyclist-to-QZ Resistance connection from Wi-Fi to Bluetooth restored automatic incline/decline. The physical bike remained connected to QZ over Wi-Fi. This confirms a transport workaround; it does not establish which app caused the missing Wi-Fi gradient commands.
