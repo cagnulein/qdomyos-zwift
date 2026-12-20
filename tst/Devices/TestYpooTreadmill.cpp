@@ -350,3 +350,20 @@ TEST_F(YpooTreadmillTest, MissingCounterPacketsDoNotMixSpeedDistanceIntoCounterM
     YpooTreadmillTestPeer::telemetry(device, distancePacket(1000, 110), 2000);
     EXPECT_NEAR(device.odometer(), 0.01, 1e-12);
 }
+
+
+TEST(TreadmillStepCountTest, SpeedDerivedWalkingCadenceIsAlreadyStepsPerMinute) {
+    EXPECT_NEAR(treadmill::stepCountIncrement(2.0, 45.9, 61000, 1.0, true), 46.665, 1e-9);
+    EXPECT_NEAR(treadmill::stepCountIncrement(2.0, 45.9, 61000, 1.0), 93.33, 1e-9);
+    EXPECT_NEAR(treadmill::stepCountIncrement(2.0, 45.9, 180000, 1.48, true), 203.796, 1e-9);
+}
+
+TEST(TreadmillStepCountTest, SpeedDerivedRunningAndExternalSensorThresholds) {
+    EXPECT_DOUBLE_EQ(treadmill::stepCountIncrement(7.0, 110, 60000, 1, true), 110);
+    EXPECT_DOUBLE_EQ(treadmill::stepCountIncrement(7.0, 110, 60000, 1), 220);
+    EXPECT_DOUBLE_EQ(treadmill::stepCountIncrement(7.0, 120, 60000, 1), 120);
+    EXPECT_DOUBLE_EQ(treadmill::stepCountIncrement(6.0, 59, 60000, 1), 118);
+    EXPECT_DOUBLE_EQ(treadmill::stepCountIncrement(6.0, 60, 60000, 1), 60);
+    EXPECT_DOUBLE_EQ(treadmill::stepCountIncrement(0, 45, 60000, 1), 45);
+    EXPECT_DOUBLE_EQ(treadmill::stepCountIncrement(2, 0, 60000, 1, true), 0);
+}
