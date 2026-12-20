@@ -13904,7 +13904,15 @@ void homeform::loadSettings(const QUrl &filename) {
                 } else {
                     SimpleCrypt crypt;
                     crypt.setKey(cryptoKeySettingsProfiles());
-                    settings.setValue(s, crypt.decryptToString(settings2Load.value(s).toString()));
+                    const QString value = crypt.decryptToString(settings2Load.value(s).toString());
+                    // A file encrypted with another key (another installation) does not decrypt: SimpleCrypt
+                    // returns an empty string, which would replace the current value (an empty peloton_password
+                    // opens the Peloton authentication question at the start). Keep the current value instead
+                    if (crypt.lastError() == SimpleCrypt::ErrorNoError) {
+                        settings.setValue(s, value);
+                    } else {
+                        qDebug() << "homeform::loadSettings" << s << "not decrypted, current value kept";
+                    }
                 }
             }
         }
