@@ -7,6 +7,45 @@
 #include <QScopedPointer>
 #include <QTimer>
 #include "Devices/devicetestdataindex.h"
+#include "../src/mqttpublisher.h"
+#include <QJsonArray>
+
+class MqttDiscoveryTest : public ::testing::Test {
+protected:
+    QJsonObject info(const MQTTPublisher &publisher) { return publisher.getDeviceInfo(); }
+};
+
+TEST_F(MqttDiscoveryTest, KeepsIdentityWhenEquipmentAppearsAndDisappears) {
+    MQTTPublisher publisher("127.0.0.1", 1);
+    publisher.stop();
+    const QJsonArray initial = info(publisher)["identifiers"].toArray();
+    ASSERT_EQ(initial.size(), 1);
+    bike equipment;
+    equipment.bluetoothDevice = QBluetoothDeviceInfo(QBluetoothAddress("12:34:56:78:9A:BC"), "Garage bike", 0);
+    publisher.setDevice(&equipment);
+    const auto connected = info(publisher);
+    EXPECT_EQ(connected["identifiers"].toArray(), initial);
+    EXPECT_EQ(connected["model"].toString(), QString("Garage bike"));
+    const auto connection = connected["connections"].toArray().at(0).toArray();
+    EXPECT_EQ(connection.at(0).toString(), QString("bluetooth"));
+    EXPECT_EQ(connection.at(1).toString(), QString("12:34:56:78:9A:BC"));
+    publisher.setDevice(nullptr);
+    EXPECT_EQ(info(publisher)["identifiers"].toArray(), initial);
+    EXPECT_FALSE(info(publisher).contains("connections"));
+}
+
+TEST_F(MqttDiscoveryTest, KeepsIdentityAcrossEquipmentReplacement) {
+    MQTTPublisher publisher("127.0.0.1", 1);
+    publisher.stop();
+    bike first;
+    bike second;
+    publisher.setDevice(&first);
+    const auto initial = info(publisher)["identifiers"].toArray();
+    publisher.setDevice(&second);
+    EXPECT_EQ(info(publisher)["identifiers"].toArray(), initial);
+    EXPECT_FALSE(info(publisher).contains("connections"));
+}
+
 
 // https://forum.qt.io/topic/84229/is-there-a-canonical-way-to-set-up-qapplication-and-google-test-together/2
 
