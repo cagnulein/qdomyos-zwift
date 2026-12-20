@@ -2,6 +2,7 @@
 #include <memory>
 #include "devices/androidbluetoothrecovery.h"
 #include "devices/bike.h"
+#include "devices/bluetooth.h"
 #include "devices/ftmsbike/ftmsbike.h"
 #include "Tools/testsettings.h"
 #include "templateinfosenderbuilder.h"
@@ -149,8 +150,6 @@ TEST(AndroidBluetoothRecovery, FtmsBikeAnnouncesEachRecreatedInstanceOnce) {
     }
 }
 
-#include "devices/bluetooth.h"
-
 class BluetoothPowerRecoveryTestAccess {
   public:
     static void start(bluetooth &manager, const QBluetoothDeviceInfo &trainer) {
@@ -177,10 +176,16 @@ class PowerSensorRecoveryTest : public ::testing::Test {
   protected:
     TestSettings settings{QStringLiteral("QZTests"), QStringLiteral("PowerSensorRecovery")};
     std::unique_ptr<bluetooth> manager;
-    const QBluetoothDeviceInfo trainer{QBluetoothAddress(QStringLiteral("11:22:33:44:55:66")),
-                                        QStringLiteral("Recovery trainer"), 0};
-    const QBluetoothDeviceInfo left{QBluetoothAddress(QStringLiteral("11:22:33:44:55:67")),
-                                     QStringLiteral("AssiomaPRO17155L"), 0};
+    static QBluetoothDeviceInfo makeDevice(QString address, const QString &name) {
+        QBluetoothDeviceInfo info(QBluetoothAddress(address), name, 0);
+        // Apple identifies devices by UUID rather than Bluetooth address.
+        info.setDeviceUuid(QBluetoothUuid(QStringLiteral("00000000-0000-0000-0000-") + address.remove(QLatin1Char(':'))));
+        return info;
+    }
+    const QBluetoothDeviceInfo trainer = makeDevice(QStringLiteral("11:22:33:44:55:66"),
+                                                     QStringLiteral("Recovery trainer"));
+    const QBluetoothDeviceInfo left = makeDevice(QStringLiteral("11:22:33:44:55:67"),
+                                                  QStringLiteral("AssiomaPRO17155L"));
     void SetUp() override {
         settings.activate();
         settings.qsettings.clear();
@@ -195,8 +200,8 @@ class PowerSensorRecoveryTest : public ::testing::Test {
 TEST_F(PowerSensorRecoveryTest, LateLeftAdvertisementAttachesWithoutRebuildingTrainer) {
     auto *original = manager->device();
     BluetoothPowerRecoveryTestAccess::start(*manager, trainer);
-    manager->deviceDiscovered(QBluetoothDeviceInfo(QBluetoothAddress(QStringLiteral("11:22:33:44:55:68")),
-                                                  QStringLiteral("AssiomaPRO17156R"), 0));
+    manager->deviceDiscovered(makeDevice(QStringLiteral("11:22:33:44:55:68"),
+                                          QStringLiteral("AssiomaPRO17156R")));
     EXPECT_TRUE(BluetoothPowerRecoveryTestAccess::active(*manager));
     EXPECT_FALSE(BluetoothPowerRecoveryTestAccess::hasPowerSensor(*manager));
     manager->deviceDiscovered(left);
