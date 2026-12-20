@@ -3759,7 +3759,8 @@ class QZSettings {
     static void qDebugAllSettings(bool showDefaults = false);
 
     /**
-     * @brief Restore the default value to all the settings
+     * @brief Restore the default value to all the settings, except cryptoKeySettingsProfiles: the profiles saved
+     * before keep being decrypted with it
      */
     static void restoreAll();
 };
