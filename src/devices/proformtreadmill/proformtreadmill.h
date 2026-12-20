@@ -40,6 +40,13 @@ class proformtreadmill : public treadmill {
     proformtreadmill(bool noWriteResistance, bool noHeartService);
     bool connected() override;
     double minStepSpeed() override { return 0.1; }
+    // The 105 CST has a manually adjusted deck; this is user-entered, not telemetry.
+    bool setManual105CstInclination(double value) {
+        if (!proform_treadmill_105_cst || genericMode)
+            return false;
+        Inclination = qBound(0.0, value, 15.0);
+        return true;
+    }
 
   private:
     double GetDistanceFromPacket(QByteArray packet);
@@ -92,6 +99,8 @@ class proformtreadmill : public treadmill {
     QByteArray lastPacket;
     QDateTime lastRefreshCharacteristicChanged = QDateTime::currentDateTime();
     uint8_t firstStateChanged = 0;
+    bool initialStateReported = false;
+    bool tseries8WorkoutStarted = false;
     uint16_t m_watts = 0;
 
     bool initDone = false;
@@ -147,6 +156,7 @@ class proformtreadmill : public treadmill {
     bool proform_treadmill_c700 = false;
     bool proform_treadmill_c960i = false;
     bool nordictrack_tseries5_treadmill = false;
+    bool nordictrack_tseries8_treadmill = false;
     bool proform_carbon_tl_PFTL59722c = false;
     bool proform_treadmill_1500_pro = false;
     bool proform_505_cst_80_44 = false;

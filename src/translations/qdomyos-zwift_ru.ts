@@ -39,6 +39,53 @@
     </message>
 </context>
 <context>
+    <name>ConsoleTypeHint</name>
+    <message>
+        <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
+        <translation>%1 сообщает, что это велотренажёр или эллиптический тренажёр, а не беговая дорожка. Что именно?</translation>
+    </message>
+    <message>
+        <source>%1 says it is a bike, not a treadmill.</source>
+        <translation>%1 сообщает, что это велотренажёр, а не беговая дорожка.</translation>
+    </message>
+    <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 передаёт данные велотренажёра, а не беговой дорожки. Если это велотренажёр, выберите его в «Велотренажёр FTMS».</translation>
+    </message>
+    <message>
+        <source>No data with Bike? Then try Toorx FTMS Bike.</source>
+        <translation>Нет данных с «Велотренажёр»? Тогда попробуйте «Велотренажёр Toorx FTMS».</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike, then Toorx FTMS Bike.</source>
+        <translation>Попробуйте JLL IC400 Bike, потом «Велотренажёр Toorx FTMS».</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike.</source>
+        <translation>Попробуйте JLL IC400 Bike.</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Велотренажёр</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Эллиптический тренажёр</translation>
+    </message>
+    <message>
+        <source>Open settings</source>
+        <translation>Открыть настройки</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>Не сейчас</translation>
+    </message>
+    <message>
+        <source>Don&apos;t ask again</source>
+        <translation>Больше не спрашивать</translation>
+    </message>
+</context>
+<context>
     <name>Credits</name>
     <message>
         <source>Credits</source>
@@ -47,6 +94,37 @@
     <message>
         <source>A very big thanks to&lt;br&gt;all the developers&lt;br&gt;(alphabetical sorted):</source>
         <translation>Огромное спасибо&lt;br&gt;всем разработчикам&lt;br&gt;(в алфавитном порядке):</translation>
+    </message>
+</context>
+<context>
+    <name>DeviceComboBox</name>
+    <message>
+        <source>recognized as a bike</source>
+        <translation>распознано как велотренажёр</translation>
+    </message>
+    <message>
+        <source>recognized as a treadmill</source>
+        <translation>распознано как беговая дорожка</translation>
+    </message>
+    <message>
+        <source>recognized as an elliptical</source>
+        <translation>распознано как эллиптический тренажёр</translation>
+    </message>
+    <message>
+        <source>recognized as a rower</source>
+        <translation>распознано как гребной тренажёр</translation>
+    </message>
+    <message>
+        <source>recognized as a stair climber</source>
+        <translation>распознано как степпер</translation>
+    </message>
+    <message>
+        <source>recognized as a jump rope</source>
+        <translation>распознано как скакалка</translation>
+    </message>
+    <message>
+        <source>All other Bluetooth devices found</source>
+        <translation>Все остальные обнаруженные устройства Bluetooth</translation>
     </message>
 </context>
 <context>
@@ -4329,6 +4407,11 @@ This may take a few moments on first startup.</source>
         <translation>%1 Вт</translation>
     </message>
     <message>
+        <source>Res. %1</source>
+        <extracomment>Button of a preset tile: sets the resistance to %1 (the default label of the tile; &quot;Res.&quot; is short for resistance)</extracomment>
+        <translation>Сопр. %1</translation>
+    </message>
+    <message>
         <source>%1 bpm</source>
         <extracomment>Android notification: heart rate, %1 is the number</extracomment>
         <translation>%1 уд/мин</translation>
@@ -4642,6 +4725,11 @@ This may take a few moments on first startup.</source>
     <message>
         <source>This workout sport does not match the connected device.</source>
         <translation>Вид спорта этой тренировки не соответствует подключённому устройству.</translation>
+    </message>
+    <message>
+        <source>BLACK SCREEN</source>
+        <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
+        <translation>ЧЁРНЫЙ ЭКРАН</translation>
     </message>
 </context>
 <context>
@@ -4983,8 +5071,8 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be se
         <translation>Поделиться файлом FIT</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Открепить плитки</translation>
+        <source>Edit tiles</source>
+        <translation>Изменить плитки</translation>
     </message>
     <message>
         <source>Lock tiles</source>
@@ -4997,6 +5085,10 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be se
     <message>
         <source>Enable auto resistance</source>
         <translation>Включить автосопротивление</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>Другие параметры</translation>
     </message>
     <message>
         <source>Profile: </source>
@@ -5219,6 +5311,18 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Done</source>
         <translation>Готово</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Чёрный экран</translation>
+    </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation>Сборка %1 · %2 UTC</translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation>Сборка %1 UTC</translation>
     </message>
 </context>
 <context>
@@ -9127,7 +9231,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Fake Device</source>
-        <translation>Фиктивное устройство</translation>
+        <translation type="vanished">Фиктивное устройство</translation>
     </message>
     <message>
         <source>Fake Device (Bike)</source>
@@ -9544,6 +9648,66 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
         <translation>Экспериментальный протокол BLE. Перезапустите QZ. При первом тестировании стойте сбоку от бегового полотна, закрепите ключ безопасности и при сбое связи используйте физическую кнопку STOP.</translation>
+    </message>
+    <message>
+        <source>Bike Calories from Cycling Model</source>
+        <translation>Калории на велосипеде по модели велоспорта</translation>
+    </message>
+    <message>
+        <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
+        <translation>Используйте модель ACSM для оценки калорий по мощности и массе тела. Отключите, чтобы использовать прежнюю формулу. Калории, передаваемые велосипедом, и расчёт по пульсу, если он включён, по-прежнему имеют приоритет.</translation>
+    </message>
+    <message>
+        <source>Native iOS Workout Session (Experimental)</source>
+        <translation>Нативная тренировка iOS (экспериментально)</translation>
+    </message>
+    <message>
+        <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
+        <translation>Получайте данные о пульсе с совместимых AirPods или других источников HealthKit, даже когда экран iPhone выключен или заблокирован. Требуется iOS 26 или новее. При запросе разрешите доступ к данным тренировки на заблокированном устройстве. По умолчанию выключено. Перезапустите QZ после изменения настройки.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>Настройки датчика скорости</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>Датчик скорости как велосипед</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>Использует скорость колеса как основную скорость велосипеда и оценивает по ней мощность в ваттах. Отдельный датчик каденса может оставаться подключённым как аксессуар. По умолчанию выключено.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>Датчик скорости:</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>Выберите датчик скорости Bluetooth CSC, установленный на колесе. Длина окружности колеса берётся из настроек передач. Мощность в ваттах является оценочной и должна быть проверена на велотренажёре.</translation>
+    </message>
+    <message>
+        <source>External Power Meter ERG Bias Compensation</source>
+        <translation>Компенсация отклонения ERG по внешнему измерителю мощности</translation>
+    </message>
+    <message>
+        <source>For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).</source>
+        <translation>Для велотренажёров со встроенным режимом ERG и внешним измерителем мощности компенсирует разницу между показаниями тренажёра и измерителя мощности. Фильтры повышения и понижения мощности в ваттах ограничивают коррекцию в каждом направлении. По умолчанию выключено (прежний способ компенсации).</translation>
+    </message>
+    <message>
+        <source>Volava USB Bike Options</source>
+        <translation>Параметры велотренажёра Volava USB</translation>
+    </message>
+    <message>
+        <source>ADC at minimum resistance:</source>
+        <translation>АЦП при минимальном сопротивлении:</translation>
+    </message>
+    <message>
+        <source>ADC at maximum resistance:</source>
+        <translation>АЦП при максимальном сопротивлении:</translation>
+    </message>
+    <message>
+        <source>Nordictrack T Series 8</source>
+        <translation>Nordictrack T Series 8</translation>
     </message>
 </context>
 <context>
@@ -10360,6 +10524,34 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Shows Heart Rate Variability (HRV) from a compatible heart rate belt. Displays RMSSD value in milliseconds.</source>
         <translation>Показывает вариабельность сердечного ритма (HRV) с совместимого нагрудного пульсометра. Значение RMSSD в миллисекундах.</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Чёрный экран</translation>
+    </message>
+    <message>
+        <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
+        <translation>Плитка-кнопка: во время тренировки закрывает QZ чёрным слоем, для экранов OLED. Чтобы убрать слой, нажмите в любом месте и удерживайте 1.5 секунды; он исчезает и по кнопке «Стоп», и в конце программы тренировки.</translation>
+    </message>
+    <message>
+        <source>Preset Speed 6</source>
+        <translation>Предустановка скорости 6</translation>
+    </message>
+    <message>
+        <source>Preset Speed 7</source>
+        <translation>Предустановка скорости 7</translation>
+    </message>
+    <message>
+        <source>Preset Speed 8</source>
+        <translation>Предустановка скорости 8</translation>
+    </message>
+    <message>
+        <source>Preset Speed 9</source>
+        <translation>Предустановка скорости 9</translation>
+    </message>
+    <message>
+        <source>Preset Speed 10</source>
+        <translation>Предустановка скорости 10</translation>
     </message>
 </context>
 <context>

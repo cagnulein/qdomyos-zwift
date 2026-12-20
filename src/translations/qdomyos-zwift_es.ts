@@ -39,6 +39,53 @@
     </message>
 </context>
 <context>
+    <name>ConsoleTypeHint</name>
+    <message>
+        <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
+        <translation>%1 indica que es una bicicleta o una elíptica, no una cinta de correr. ¿Cuál es?</translation>
+    </message>
+    <message>
+        <source>%1 says it is a bike, not a treadmill.</source>
+        <translation>%1 indica que es una bicicleta, no una cinta de correr.</translation>
+    </message>
+    <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 envía datos de bicicleta, no de cinta de correr. Si es una bicicleta, elígela en Bicicleta FTMS.</translation>
+    </message>
+    <message>
+        <source>No data with Bike? Then try Toorx FTMS Bike.</source>
+        <translation>¿Sin datos con Bicicleta? Prueba entonces Bicicleta Toorx FTMS.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike, then Toorx FTMS Bike.</source>
+        <translation>Prueba JLL IC400 Bike y luego Bicicleta Toorx FTMS.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike.</source>
+        <translation>Prueba JLL IC400 Bike.</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Bicicleta</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Elíptica</translation>
+    </message>
+    <message>
+        <source>Open settings</source>
+        <translation>Abrir ajustes</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>Ahora no</translation>
+    </message>
+    <message>
+        <source>Don&apos;t ask again</source>
+        <translation>No volver a preguntar</translation>
+    </message>
+</context>
+<context>
     <name>Credits</name>
     <message>
         <source>Credits</source>
@@ -47,6 +94,37 @@
     <message>
         <source>A very big thanks to&lt;br&gt;all the developers&lt;br&gt;(alphabetical sorted):</source>
         <translation>Muchísimas gracias a&lt;br&gt;todos los desarrolladores&lt;br&gt;(en orden alfabético):</translation>
+    </message>
+</context>
+<context>
+    <name>DeviceComboBox</name>
+    <message>
+        <source>recognized as a bike</source>
+        <translation>reconocido como bicicleta</translation>
+    </message>
+    <message>
+        <source>recognized as a treadmill</source>
+        <translation>reconocido como cinta de correr</translation>
+    </message>
+    <message>
+        <source>recognized as an elliptical</source>
+        <translation>reconocido como elíptica</translation>
+    </message>
+    <message>
+        <source>recognized as a rower</source>
+        <translation>reconocido como máquina de remo</translation>
+    </message>
+    <message>
+        <source>recognized as a stair climber</source>
+        <translation>reconocido como máquina de escaleras</translation>
+    </message>
+    <message>
+        <source>recognized as a jump rope</source>
+        <translation>reconocido como cuerda de saltar</translation>
+    </message>
+    <message>
+        <source>All other Bluetooth devices found</source>
+        <translation>Todos los demás dispositivos Bluetooth encontrados</translation>
     </message>
 </context>
 <context>
@@ -4337,6 +4415,11 @@ Esto puede tardar un poco en el primer inicio.</translation>
         <translation>%1 W</translation>
     </message>
     <message>
+        <source>Res. %1</source>
+        <extracomment>Button of a preset tile: sets the resistance to %1 (the default label of the tile; &quot;Res.&quot; is short for resistance)</extracomment>
+        <translation>Res. %1</translation>
+    </message>
+    <message>
         <source>%1 bpm</source>
         <extracomment>Android notification: heart rate, %1 is the number</extracomment>
         <translation>%1 ppm</translation>
@@ -4650,6 +4733,11 @@ Esto puede tardar un poco en el primer inicio.</translation>
     <message>
         <source>This workout sport does not match the connected device.</source>
         <translation>El deporte de este entrenamiento no coincide con el dispositivo conectado.</translation>
+    </message>
+    <message>
+        <source>BLACK SCREEN</source>
+        <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
+        <translation>PANTALLA NEGRA</translation>
     </message>
 </context>
 <context>
@@ -4991,8 +5079,8 @@ No: QZ lo mantiene como cinta de correr y no volverá a preguntar (la máquina d
         <translation>Compartir archivo FIT</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Desbloquear mosaicos</translation>
+        <source>Edit tiles</source>
+        <translation>Editar mosaicos</translation>
     </message>
     <message>
         <source>Lock tiles</source>
@@ -5005,6 +5093,10 @@ No: QZ lo mantiene como cinta de correr y no volverá a preguntar (la máquina d
     <message>
         <source>Enable auto resistance</source>
         <translation>Activar resistencia automática</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>Más opciones</translation>
     </message>
     <message>
         <source>Profile: </source>
@@ -5227,6 +5319,18 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Done</source>
         <translation>Listo</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Pantalla negra</translation>
+    </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation>Versión %1 · %2 UTC</translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation>Versión %1 UTC</translation>
     </message>
 </context>
 <context>
@@ -9151,7 +9255,7 @@ Predeterminado: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Fake Device</source>
-        <translation>Dispositivo falso</translation>
+        <translation type="vanished">Dispositivo falso</translation>
     </message>
     <message>
         <source>Fake Device (Bike)</source>
@@ -9568,6 +9672,66 @@ Predeterminado: A = -0.96, B = 1.33</translation>
     <message>
         <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
         <translation>Protocolo BLE experimental. Reinicia QZ. Para la primera prueba, colócate al lado de la cinta, acopla la llave de seguridad y utiliza el botón físico STOP si falla la comunicación.</translation>
+    </message>
+    <message>
+        <source>Bike Calories from Cycling Model</source>
+        <translation>Calorías de bicicleta según el modelo de ciclismo</translation>
+    </message>
+    <message>
+        <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
+        <translation>Usa el modelo de ciclismo ACSM para estimar las calorías a partir de la potencia y el peso corporal. Desactívalo para usar la fórmula anterior. Las calorías proporcionadas por la bicicleta y las calculadas por frecuencia cardíaca, si están activadas, siguen teniendo prioridad.</translation>
+    </message>
+    <message>
+        <source>Native iOS Workout Session (Experimental)</source>
+        <translation>Sesión de entrenamiento nativa de iOS (experimental)</translation>
+    </message>
+    <message>
+        <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
+        <translation>Recibe la frecuencia cardíaca de AirPods compatibles u otras fuentes de HealthKit incluso con la pantalla del iPhone apagada o bloqueada. Requiere iOS 26 o posterior. Si se solicita, permite el acceso a los datos del entrenamiento con el dispositivo bloqueado. Desactivado de forma predeterminada. Reinicia QZ después de cambiar este ajuste.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>Opciones del sensor de velocidad</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>Sensor de velocidad como bicicleta</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>Usa la velocidad de la rueda como velocidad principal de la bicicleta y estima la potencia en vatios a partir de ella. Un sensor de cadencia independiente puede seguir conectado como accesorio. Desactivado de forma predeterminada.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>Sensor de velocidad:</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>Selecciona el sensor de velocidad Bluetooth CSC montado en la rueda. La circunferencia de la rueda se toma de los ajustes de marchas. La potencia en vatios es una estimación que debe verificarse en el rodillo.</translation>
+    </message>
+    <message>
+        <source>External Power Meter ERG Bias Compensation</source>
+        <translation>Compensación de diferencia ERG del potenciómetro externo</translation>
+    </message>
+    <message>
+        <source>For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).</source>
+        <translation>Para bicicletas con ERG nativo y un potenciómetro externo, compensa la diferencia entre las lecturas del rodillo y del potenciómetro. Los filtros de vatios de subida y bajada limitan la corrección en cada dirección. Desactivado por defecto (compensación anterior).</translation>
+    </message>
+    <message>
+        <source>Volava USB Bike Options</source>
+        <translation>Opciones de bicicleta Volava USB</translation>
+    </message>
+    <message>
+        <source>ADC at minimum resistance:</source>
+        <translation>ADC con resistencia mínima:</translation>
+    </message>
+    <message>
+        <source>ADC at maximum resistance:</source>
+        <translation>ADC con resistencia máxima:</translation>
+    </message>
+    <message>
+        <source>Nordictrack T Series 8</source>
+        <translation>Nordictrack T Series 8</translation>
     </message>
 </context>
 <context>
@@ -10400,6 +10564,34 @@ Predeterminado: A = -0.96, B = 1.33</translation>
     <message>
         <source>Shows Heart Rate Variability (HRV) from a compatible heart rate belt. Displays RMSSD value in milliseconds.</source>
         <translation>Muestra la Variabilidad de la Frecuencia Cardíaca (HRV) de un cinturón de frecuencia cardíaca compatible. Muestra el valor RMSSD en milisegundos.</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Pantalla negra</translation>
+    </message>
+    <message>
+        <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
+        <translation>Un mosaico de botón que cubre QZ con una capa negra durante el entrenamiento, para pantallas OLED. Mantén pulsado en cualquier lugar durante 1.5 segundos para quitarla; también desaparece con Detener y al terminar un programa de entrenamiento.</translation>
+    </message>
+    <message>
+        <source>Preset Speed 6</source>
+        <translation>Velocidad predefinida 6</translation>
+    </message>
+    <message>
+        <source>Preset Speed 7</source>
+        <translation>Velocidad predefinida 7</translation>
+    </message>
+    <message>
+        <source>Preset Speed 8</source>
+        <translation>Velocidad predefinida 8</translation>
+    </message>
+    <message>
+        <source>Preset Speed 9</source>
+        <translation>Velocidad predefinida 9</translation>
+    </message>
+    <message>
+        <source>Preset Speed 10</source>
+        <translation>Velocidad predefinida 10</translation>
     </message>
 </context>
 <context>

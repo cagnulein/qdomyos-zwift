@@ -39,6 +39,53 @@
     </message>
 </context>
 <context>
+    <name>ConsoleTypeHint</name>
+    <message>
+        <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
+        <translation>%1 ilmoittaa olevansa kuntopyörä tai crosstrainer, ei juoksumatto. Kumpi se on?</translation>
+    </message>
+    <message>
+        <source>%1 says it is a bike, not a treadmill.</source>
+        <translation>%1 ilmoittaa olevansa kuntopyörä, ei juoksumatto.</translation>
+    </message>
+    <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 lähettää kuntopyörän tietoja, ei juoksumaton. Jos se on kuntopyörä, valitse se kohdassa FTMS-pyörä.</translation>
+    </message>
+    <message>
+        <source>No data with Bike? Then try Toorx FTMS Bike.</source>
+        <translation>Ei tietoja valinnalla Kuntopyörä? Kokeile sitten Toorx FTMS Bike.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike, then Toorx FTMS Bike.</source>
+        <translation>Kokeile JLL IC400 Bike, sitten Toorx FTMS Bike.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike.</source>
+        <translation>Kokeile JLL IC400 Bike.</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Kuntopyörä</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Crosstrainer</translation>
+    </message>
+    <message>
+        <source>Open settings</source>
+        <translation>Avaa asetukset</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>Ei nyt</translation>
+    </message>
+    <message>
+        <source>Don&apos;t ask again</source>
+        <translation>Älä kysy uudelleen</translation>
+    </message>
+</context>
+<context>
     <name>Credits</name>
     <message>
         <source>Credits</source>
@@ -47,6 +94,37 @@
     <message>
         <source>A very big thanks to&lt;br&gt;all the developers&lt;br&gt;(alphabetical sorted):</source>
         <translation>Suuret kiitokset&lt;br&gt;kaikille kehittäjille&lt;br&gt;(aakkosjärjestyksessä):</translation>
+    </message>
+</context>
+<context>
+    <name>DeviceComboBox</name>
+    <message>
+        <source>recognized as a bike</source>
+        <translation>tunnistettu pyöräksi</translation>
+    </message>
+    <message>
+        <source>recognized as a treadmill</source>
+        <translation>tunnistettu juoksumatoksi</translation>
+    </message>
+    <message>
+        <source>recognized as an elliptical</source>
+        <translation>tunnistettu crosstraineriksi</translation>
+    </message>
+    <message>
+        <source>recognized as a rower</source>
+        <translation>tunnistettu soutulaitteeksi</translation>
+    </message>
+    <message>
+        <source>recognized as a stair climber</source>
+        <translation>tunnistettu porraskoneeksi</translation>
+    </message>
+    <message>
+        <source>recognized as a jump rope</source>
+        <translation>tunnistettu hyppynaruksi</translation>
+    </message>
+    <message>
+        <source>All other Bluetooth devices found</source>
+        <translation>Kaikki muut löydetyt Bluetooth-laitteet</translation>
     </message>
 </context>
 <context>
@@ -4219,6 +4297,11 @@ Seuraavien kysymysten avulla QZ mukautetaan laitteeseesi ja tavoitteisiisi.</tra
         <translation>%1 W</translation>
     </message>
     <message>
+        <source>Res. %1</source>
+        <extracomment>Button of a preset tile: sets the resistance to %1 (the default label of the tile; &quot;Res.&quot; is short for resistance)</extracomment>
+        <translation>Vast. %1</translation>
+    </message>
+    <message>
         <source>%1 bpm</source>
         <extracomment>Android notification: heart rate, %1 is the number</extracomment>
         <translation>%1 bpm</translation>
@@ -4592,6 +4675,11 @@ Seuraavien kysymysten avulla QZ mukautetaan laitteeseesi ja tavoitteisiisi.</tra
     <message>
         <source>This workout sport does not match the connected device.</source>
         <translation>Harjoituksen laji ei vastaa yhdistettyä laitetta.</translation>
+    </message>
+    <message>
+        <source>BLACK SCREEN</source>
+        <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
+        <translation>MUSTA NÄYTTÖ</translation>
     </message>
 </context>
 <context>
@@ -5069,8 +5157,8 @@ Jos valitset Ei, QZ ottaa käyttöön asetuksen ”Ilman pyörän halkaisijaa k�
         <translation type="vanished">Lukitse ruudut</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Avaa ruutujen lukitus</translation>
+        <source>Edit tiles</source>
+        <translation>Muokkaa ruutuja</translation>
     </message>
     <message>
         <source>Disable auto resistance</source>
@@ -5079,6 +5167,10 @@ Jos valitset Ei, QZ ottaa käyttöön asetuksen ”Ilman pyörän halkaisijaa k�
     <message>
         <source>Enable auto resistance</source>
         <translation>Ota automaattinen vastus käyttöön</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>Lisää vaihtoehtoja</translation>
     </message>
     <message>
         <source>Disconnect from Strava</source>
@@ -5147,6 +5239,18 @@ Jos valitset Ei, QZ ottaa käyttöön asetuksen ”Ilman pyörän halkaisijaa k�
     <message>
         <source>Done</source>
         <translation>Valmis</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Musta näyttö</translation>
+    </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation>Koontiversio %1 · %2 UTC</translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation>Koontiversio %1 UTC</translation>
     </message>
 </context>
 <context>
@@ -8346,7 +8450,7 @@ Oletus: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Fake Device</source>
-        <translation>Simuloitu laite</translation>
+        <translation type="vanished">Simuloitu laite</translation>
     </message>
     <message>
         <source>Fake Device (Bike)</source>
@@ -9445,6 +9549,66 @@ Oletus: A = -0.96, B = 1.33</translation>
         <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
         <translation>Kokeellinen BLE-protokolla. Käynnistä QZ uudelleen. Seiso ensimmäisen testin aikana juoksumaton sivulla, kiinnitä turva-avain ja käytä fyysistä STOP-painiketta, jos yhteys katkeaa tai tiedonsiirto epäonnistuu.</translation>
     </message>
+    <message>
+        <source>Bike Calories from Cycling Model</source>
+        <translation>Pyöräilyn kalorit pyöräilymallin mukaan</translation>
+    </message>
+    <message>
+        <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
+        <translation>Arvioi kalorit tehon ja kehon painon perusteella ACSM:n pyöräilymallilla. Poista käytöstä, jos haluat käyttää aiempaa kaavaa. Pyörän ilmoittamat kalorit ja käyttöön otettu sykeperusteinen kalorilaskenta ovat edelleen etusijalla.</translation>
+    </message>
+    <message>
+        <source>Native iOS Workout Session (Experimental)</source>
+        <translation>iOS:n natiivi harjoituskerta (kokeellinen)</translation>
+    </message>
+    <message>
+        <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
+        <translation>Vastaanota syketietoja yhteensopivista AirPods-kuulokkeista tai muista HealthKit-lähteistä, vaikka iPhonen näyttö olisi sammutettu tai lukittu. Vaatii iOS 26:n tai uudemman. Salli pyydettäessä harjoitustietojen käyttö laitteen ollessa lukittuna. Oletusarvoisesti pois käytöstä. Käynnistä QZ uudelleen asetuksen muuttamisen jälkeen.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>Nopeusanturin asetukset</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>Nopeusanturi pyöränä</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>Käytä pyörän ensisijaisena nopeutena renkaan nopeutta ja arvioi teho watteina sen perusteella. Erillinen poljinkierrosanturi voi pysyä yhdistettynä lisälaitteena. Oletusarvoisesti pois käytöstä.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>Nopeusanturi:</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>Valitse renkaaseen asennettu Bluetooth CSC -nopeusanturi. Renkaan ympärysmitta haetaan vaihdeasetuksista. Teho watteina on arvio, joka tulee tarkistaa harjoitusvastuksella.</translation>
+    </message>
+    <message>
+        <source>External Power Meter ERG Bias Compensation</source>
+        <translation>Ulkoisen tehomittarin ERG-poikkeaman kompensointi</translation>
+    </message>
+    <message>
+        <source>For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).</source>
+        <translation>Kompensoi sisäistä ERG-tilaa ja ulkoista tehomittaria käyttävissä pyörissä harjoitusvastuksen ja tehomittarin lukemien välinen ero. Tehon nosto- ja laskusuodattimet rajoittavat korjausta kumpaankin suuntaan. Oletusarvoisesti pois käytöstä (aiempi kompensointi).</translation>
+    </message>
+    <message>
+        <source>Volava USB Bike Options</source>
+        <translation>Volava USB -pyörän asetukset</translation>
+    </message>
+    <message>
+        <source>ADC at minimum resistance:</source>
+        <translation>ADC pienimmällä vastuksella:</translation>
+    </message>
+    <message>
+        <source>ADC at maximum resistance:</source>
+        <translation>ADC suurimmalla vastuksella:</translation>
+    </message>
+    <message>
+        <source>Nordictrack T Series 8</source>
+        <translation>Nordictrack T Series 8</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10260,6 +10424,34 @@ Oletus: A = -0.96, B = 1.33</translation>
     <message>
         <source>Tiles Options</source>
         <translation>Ruutujen asetukset</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Musta näyttö</translation>
+    </message>
+    <message>
+        <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
+        <translation>Painikeruutu, joka peittää QZ:n mustalla tasolla harjoituksen aikana, OLED-näyttöjä varten. Poista se painamalla mitä tahansa kohtaa pitkään 1.5 sekunnin ajan; se katoaa myös Pysäytä-painikkeesta ja harjoitusohjelman päättyessä.</translation>
+    </message>
+    <message>
+        <source>Preset Speed 6</source>
+        <translation>Esiasetettu nopeus 6</translation>
+    </message>
+    <message>
+        <source>Preset Speed 7</source>
+        <translation>Esiasetettu nopeus 7</translation>
+    </message>
+    <message>
+        <source>Preset Speed 8</source>
+        <translation>Esiasetettu nopeus 8</translation>
+    </message>
+    <message>
+        <source>Preset Speed 9</source>
+        <translation>Esiasetettu nopeus 9</translation>
+    </message>
+    <message>
+        <source>Preset Speed 10</source>
+        <translation>Esiasetettu nopeus 10</translation>
     </message>
 </context>
 <context>

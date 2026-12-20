@@ -26,6 +26,7 @@
 #include <QElapsedTimer>
 #include <QObject>
 #include <QString>
+#include <cmath>
 
 #include "devices/rower.h"
 #include "virtualdevices/virtualbike.h"
@@ -134,12 +135,58 @@ private:
     unsigned retries = 0;
 };
 
+// Estimates workout totals from sampled cadence; no hardware stroke counter is claimed.
+class DknTc174StrokeTotals {
+public:
+    void interrupt() { lastMs = -1; previousCadence = 0; }
+    void reset() {
+        interrupt();
+        strokes = 0;
+        metres = 0;
+        previousMetres = 0;
+    }
+
+    void update(qint64 nowMs, double cadence, int distanceMetres) {
+        if (nowMs < 0 || !std::isfinite(cadence) || cadence < 0 || distanceMetres < 0) {
+            interrupt();
+            return;
+        }
+        // Duplicate/out-of-order notifications must not replace the integration baseline.
+        if (lastMs >= 0 && nowMs <= lastMs)
+            return;
+        if (lastMs >= 0) {
+            const qint64 deltaMs = nowMs - lastMs;
+            // Same freshness limit as the DKN telemetry watchdog. Rebaseline after a gap
+            // or console counter reset instead of inventing unobserved strokes/distance.
+            if (deltaMs <= 2000 && distanceMetres >= previousMetres && previousCadence > 0) {
+                strokes += previousCadence * double(deltaMs) / 60000.0;
+                metres += distanceMetres - previousMetres;
+            }
+        }
+        lastMs = nowMs;
+        previousCadence = cadence;
+        previousMetres = distanceMetres;
+    }
+
+    double count() const { return std::floor(strokes + 1e-9); }
+    double averageMetres() const { return count() >= 1.0 ? metres / strokes : 0; }
+
+private:
+    qint64 lastMs = -1;
+    double previousCadence = 0;
+    int previousMetres = 0;
+    double strokes = 0;
+    double metres = 0;
+};
+
 class trxappgateusbrower : public rower {
     Q_OBJECT
   public:
     trxappgateusbrower(bool noWriteResistance = false, bool noHeartService = false, int8_t bikeResistanceOffset = 4,
                    double bikeResistanceGain = 1.0, bool dknTc174 = false);
     bool connected() override;
+    void clearStats() override;
+    void setPaused(bool p) override;
     resistance_t maxResistance() override;
 
     struct IConsoleRowerMetrics {
@@ -185,6 +232,7 @@ class trxappgateusbrower : public rower {
 
     const bool dknTc174;
     DknTc174Protocol dknProtocol;
+    DknTc174StrokeTotals dknStrokeTotals;
     QElapsedTimer dknClock;
     qint64 dknLastTelemetry = -1;
     void sendDknCommand(DknTc174Protocol::Command command);
@@ -230,3 +278,4 @@ class trxappgateusbrower : public rower {
 };
 
 #endif // TRXAPPGATEUSBROWER_H
+

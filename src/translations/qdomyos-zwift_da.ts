@@ -39,6 +39,53 @@
     </message>
 </context>
 <context>
+    <name>ConsoleTypeHint</name>
+    <message>
+        <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
+        <translation>%1 melder, at det er en cykel eller en crosstrainer, ikke et løbebånd. Hvilken er det?</translation>
+    </message>
+    <message>
+        <source>%1 says it is a bike, not a treadmill.</source>
+        <translation>%1 melder, at det er en cykel, ikke et løbebånd.</translation>
+    </message>
+    <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 sender cykeldata, ikke løbebåndsdata. Hvis det er en cykel, så vælg den i FTMS-cykel.</translation>
+    </message>
+    <message>
+        <source>No data with Bike? Then try Toorx FTMS Bike.</source>
+        <translation>Ingen data med Cykel? Prøv så Toorx FTMS-cykel.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike, then Toorx FTMS Bike.</source>
+        <translation>Prøv JLL IC400 Bike, derefter Toorx FTMS-cykel.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike.</source>
+        <translation>Prøv JLL IC400 Bike.</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Cykel</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Crosstrainer</translation>
+    </message>
+    <message>
+        <source>Open settings</source>
+        <translation>Åbn indstillinger</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>Ikke nu</translation>
+    </message>
+    <message>
+        <source>Don&apos;t ask again</source>
+        <translation>Spørg ikke igen</translation>
+    </message>
+</context>
+<context>
     <name>Credits</name>
     <message>
         <source>Credits</source>
@@ -47,6 +94,37 @@
     <message>
         <source>A very big thanks to&lt;br&gt;all the developers&lt;br&gt;(alphabetical sorted):</source>
         <translation>Tusind tak til&lt;br&gt;alle udviklerne&lt;br&gt;(i alfabetisk rækkefølge):</translation>
+    </message>
+</context>
+<context>
+    <name>DeviceComboBox</name>
+    <message>
+        <source>recognized as a bike</source>
+        <translation>genkendt som en cykel</translation>
+    </message>
+    <message>
+        <source>recognized as a treadmill</source>
+        <translation>genkendt som et løbebånd</translation>
+    </message>
+    <message>
+        <source>recognized as an elliptical</source>
+        <translation>genkendt som en crosstrainer</translation>
+    </message>
+    <message>
+        <source>recognized as a rower</source>
+        <translation>genkendt som en romaskine</translation>
+    </message>
+    <message>
+        <source>recognized as a stair climber</source>
+        <translation>genkendt som en trappemaskine</translation>
+    </message>
+    <message>
+        <source>recognized as a jump rope</source>
+        <translation>genkendt som et sjippetov</translation>
+    </message>
+    <message>
+        <source>All other Bluetooth devices found</source>
+        <translation>Alle andre fundne Bluetooth-enheder</translation>
     </message>
 </context>
 <context>
@@ -2598,7 +2676,7 @@ Vil du opdatere QZ-indstillingerne?</translation>
     <message>
         <source>Large tiles, as the main screen of QZ</source>
         <extracomment>Second line of the Tiles item of the Layout menu of the floating window in a web browser.</extracomment>
-        <translation>Store felter som på QZ's hovedskærm</translation>
+        <translation>Store felter som på QZ&apos;s hovedskærm</translation>
     </message>
     <message>
         <source>Compact</source>
@@ -4249,6 +4327,11 @@ Det kan tage et øjeblik ved første start.</translation>
         <translation>%1 W</translation>
     </message>
     <message>
+        <source>Res. %1</source>
+        <extracomment>Button of a preset tile: sets the resistance to %1 (the default label of the tile; &quot;Res.&quot; is short for resistance)</extracomment>
+        <translation>Modst. %1</translation>
+    </message>
+    <message>
         <source>%1 bpm</source>
         <extracomment>Android notification: heart rate, %1 is the number</extracomment>
         <translation>%1 bpm</translation>
@@ -4627,6 +4710,11 @@ Det kan tage et øjeblik ved første start.</translation>
         <source>This workout sport does not match the connected device.</source>
         <translation>Træningens sportsgren passer ikke til den tilsluttede enhed.</translation>
     </message>
+    <message>
+        <source>BLACK SCREEN</source>
+        <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
+        <translation>SORT SKÆRM</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -4865,8 +4953,8 @@ Nej: QZ beholder den som løbebånd og spørger ikke igen (en romaskine kan stad
         <translation>Del FIT-fil</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Lås felterne op</translation>
+        <source>Edit tiles</source>
+        <translation>Rediger felterne</translation>
     </message>
     <message>
         <source>Lock tiles</source>
@@ -4879,6 +4967,10 @@ Nej: QZ beholder den som løbebånd og spørger ikke igen (en romaskine kan stad
     <message>
         <source>Enable auto resistance</source>
         <translation>Aktivér automatisk modstand</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>Flere muligheder</translation>
     </message>
     <message>
         <source>Profile: </source>
@@ -5203,6 +5295,18 @@ Må QZ ændre værdien?
     <message>
         <source>Done</source>
         <translation>Færdig</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Sort skærm</translation>
+    </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation>Build %1 · %2 UTC</translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation>Build %1 UTC</translation>
     </message>
 </context>
 <context>
@@ -8518,7 +8622,7 @@ Standard: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Fake Device</source>
-        <translation>Simuleret enhed</translation>
+        <translation type="vanished">Simuleret enhed</translation>
     </message>
     <message>
         <source>Fake Device (Bike)</source>
@@ -9517,6 +9621,66 @@ Standard: A = -0.96, B = 1.33</translation>
         <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
         <translation>Eksperimentel BLE-protokol. Genstart QZ. Ved første test skal du stå ved siden af løbebåndet, fastgøre sikkerhedsnøglen og bruge den fysiske STOP-knap, hvis kommunikationen svigter.</translation>
     </message>
+    <message>
+        <source>Bike Calories from Cycling Model</source>
+        <translation>Cykelkalorier fra cykelmodel</translation>
+    </message>
+    <message>
+        <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
+        <translation>Brug ACSM&apos;s cykelmodel til at estimere kalorier ud fra effekt og kropsvægt. Slå fra for at bruge den tidligere formel. Kalorier rapporteret af cyklen og pulsbaserede kalorier, når de er aktiveret, har prioritet.</translation>
+    </message>
+    <message>
+        <source>Native iOS Workout Session (Experimental)</source>
+        <translation>Indbygget iOS-træningssession (eksperimentel)</translation>
+    </message>
+    <message>
+        <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
+        <translation>Modtag puls fra understøttede AirPods eller andre HealthKit-kilder, selv når iPhone-skærmen er slukket eller låst. Kræver iOS 26 eller nyere. Tillad adgang til træningsdata, mens enheden er låst, hvis du bliver bedt om det. Slået fra som standard. Genstart QZ efter ændring.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>Indstillinger for hastighedssensor</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>Hastighedssensor som cykel</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>Brug hjulhastigheden som cyklens primære hastighed, og beregn et estimat af effekten i watt ud fra den. En separat kadencesensor kan forblive tilsluttet som tilbehør. Slået fra som standard.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>Hastighedssensor:</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>Vælg Bluetooth CSC-hastighedssensoren monteret på hjulet. Hjulets omkreds hentes fra gearindstillingerne. Effekten i watt er et estimat, som bør kontrolleres på hometraineren.</translation>
+    </message>
+    <message>
+        <source>External Power Meter ERG Bias Compensation</source>
+        <translation>ERG-kompensation for afvigelse i ekstern wattmåler</translation>
+    </message>
+    <message>
+        <source>For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).</source>
+        <translation>For cykler med indbygget ERG og en ekstern wattmåler kompenseres forskellen mellem trænerens og wattmålerens aflæsninger. Wattfiltrene for op og ned begrænser korrektionen i hver retning. Som standard slået fra (tidligere kompensation).</translation>
+    </message>
+    <message>
+        <source>Volava USB Bike Options</source>
+        <translation>Volava USB-cykelindstillinger</translation>
+    </message>
+    <message>
+        <source>ADC at minimum resistance:</source>
+        <translation>ADC ved minimal modstand:</translation>
+    </message>
+    <message>
+        <source>ADC at maximum resistance:</source>
+        <translation>ADC ved maksimal modstand:</translation>
+    </message>
+    <message>
+        <source>Nordictrack T Series 8</source>
+        <translation>Nordictrack T Series 8</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10332,6 +10496,34 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>km/h</source>
         <translation>km/t</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Sort skærm</translation>
+    </message>
+    <message>
+        <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
+        <translation>Et knapfelt, der dækker QZ med et sort lag under træningen, til OLED-skærme. Hold nede et vilkårligt sted i 1.5 sekunder for at fjerne det; det forsvinder også ved Stop, og når et træningsprogram slutter.</translation>
+    </message>
+    <message>
+        <source>Preset Speed 6</source>
+        <translation>Forudindstillet hastighed 6</translation>
+    </message>
+    <message>
+        <source>Preset Speed 7</source>
+        <translation>Forudindstillet hastighed 7</translation>
+    </message>
+    <message>
+        <source>Preset Speed 8</source>
+        <translation>Forudindstillet hastighed 8</translation>
+    </message>
+    <message>
+        <source>Preset Speed 9</source>
+        <translation>Forudindstillet hastighed 9</translation>
+    </message>
+    <message>
+        <source>Preset Speed 10</source>
+        <translation>Forudindstillet hastighed 10</translation>
     </message>
 </context>
 <context>

@@ -16,9 +16,18 @@ on:
         description: 'Build and publish the full nightly release (master only)'
         type: boolean
         default: false
+      build_macos:
+        description: 'Build macOS Intel/ARM and run DMG smoke tests'
+        type: boolean
+        default: false
+      build_ios:
+        description: 'Build iOS and run iOS simulator tests'
+        type: boolean
+        default: false
   push:
     branches: [ master,  github-workflow-playground ]
   pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
   schedule:
     - cron: "0 0 * * *"
 
@@ -600,15 +609,15 @@ jobs:
 
 
   macos-intel-build:
-    # Build the macOS trial on Intel for nightly/manual runs and trusted in-repo PRs.
+    # Build the macOS trial on Intel for nightlies and explicit opt-in runs.
     # Fork PRs have no access to the signing/trial secrets.
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && inputs.publish_nightly) || (github.event_name == 'workflow_dispatch' && inputs.build_macos) || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (contains(github.event.pull_request.labels.*.name, 'ci:macos') || contains(github.event.pull_request.labels.*.name, 'ci:apple')))
     runs-on: macos-15-intel
     timeout-minutes: 120
     permissions:
       contents: read
     env:
-      HOMEBREW_NO_AUTO_UPDATE: '1'
+      DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
       QT_MAC_VERSION: '5.15.19'
     steps:
       - name: Checkout with project submodules
@@ -616,25 +625,19 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Install native Qt 5 for Intel macOS
-        run: |
-          set -euo pipefail
-          test "$(uname -m)" = "x86_64"
-          brew install qt@5
-          QT_DIR="$(brew --prefix qt@5)"
-          echo "QT_ROOT_DIR=$QT_DIR" >> "$GITHUB_ENV"
-          echo "$QT_DIR/bin" >> "$GITHUB_PATH"
-          "$QT_DIR/bin/qmake" -v
-          test "$("$QT_DIR/bin/qmake" -query QT_VERSION)" = "$QT_MAC_VERSION"
-          test -x "$QT_DIR/bin/macdeployqt"
-          lipo "$QT_DIR/lib/QtCore.framework/QtCore" -verify_arch x86_64
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+
+      - name: Install verified Qt 5 SDK
+        run: bash .github/scripts/macos-qt5-sdk/install-release.sh x86_64 195f25605b7955ed4ab05f61c7c1f5e3a1278680a2daa1f88f2194a59dff6035
 
       - name: Build Qt HttpServer for Intel macOS
         run: |
           set -euo pipefail
           cp qHttpServerBin/5.15.2/headers/* src/qthttpserver/src/3rdparty/http-parser/
           cd src/qthttpserver
-          "$QT_ROOT_DIR/bin/qmake"
+          "$QT_ROOT_DIR/bin/qmake" 'QMAKE_APPLE_DEVICE_ARCHS=x86_64'
           make -j3
           make install
           test -f "$QT_ROOT_DIR/lib/QtHttpServer.framework/Versions/5/QtHttpServer"
@@ -666,7 +669,7 @@ jobs:
           MACOSX_DEPLOYMENT_TARGET: '11.0'
         run: |
           cd src
-          qmake qdomyos-zwift.pro "CONFIG-=debug" "CONFIG+=release" "CONFIG-=static"
+          "$QT_ROOT_DIR/bin/qmake" qdomyos-zwift.pro 'QMAKE_APPLE_DEVICE_ARCHS=x86_64' "QMAKE_RPATHDIR+=$QT_ROOT_DIR/lib" 'CONFIG-=debug' "CONFIG+=release" "CONFIG-=static"
           make -j3
           test -x qdomyos-zwift.app/Contents/MacOS/qdomyos-zwift
           lipo qdomyos-zwift.app/Contents/MacOS/qdomyos-zwift -verify_arch x86_64
@@ -674,8 +677,12 @@ jobs:
 
       - name: Deploy Qt dependencies and package DMG
         run: |
+          set -euo pipefail
           cd src
-          macdeployqt qdomyos-zwift.app -qmldir="$GITHUB_WORKSPACE/src" -verbose=2
+          "$QT_ROOT_DIR/bin/macdeployqt" qdomyos-zwift.app -qmldir="$GITHUB_WORKSPACE/src" "-libpath=$QT_ROOT_DIR/lib" -verbose=2
+          python3 "$GITHUB_WORKSPACE/.github/scripts/macos-qt5-sdk/check_bundle.py" qdomyos-zwift.app "$QT_ROOT_DIR"
+          codesign --force --deep --sign - qdomyos-zwift.app
+          codesign --verify --deep --strict --verbose=2 qdomyos-zwift.app
           bash "$GITHUB_WORKSPACE/.github/scripts/macos_hdiutil_create_with_retry.sh" hdiutil create -srcfolder qdomyos-zwift.app -volname 'QZ Intel' -format UDZO -ov qdomyos-zwift.dmg
           test -f qdomyos-zwift.app/Contents/Frameworks/QtHttpServer.framework/Versions/5/QtHttpServer
           test -s qdomyos-zwift.dmg
@@ -703,14 +710,14 @@ jobs:
 
   macos-apple-silicon-build:
     # Native arm64 DMG, separate from the Intel artifact.
-    # Run on schedule/dispatch and on trusted in-repo PRs.
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+    # Nightlies always build; other runs require an explicit opt-in.
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && inputs.publish_nightly) || (github.event_name == 'workflow_dispatch' && inputs.build_macos) || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (contains(github.event.pull_request.labels.*.name, 'ci:macos') || contains(github.event.pull_request.labels.*.name, 'ci:apple')))
     runs-on: macos-15
     timeout-minutes: 120
     permissions:
       contents: read
     env:
-      HOMEBREW_NO_AUTO_UPDATE: '1'
+      DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
       QT_MAC_VERSION: '5.15.19'
     steps:
       - name: Checkout with project submodules
@@ -718,28 +725,19 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Install native Qt 5 for Apple Silicon
-        run: |
-          set -euo pipefail
-          test "$(uname -m)" = arm64
-          # Qt 5.15.2's official macOS clang_64 distribution is Intel-only.
-          # Homebrew Qt 5 provides the native arm64 QtCharts, NetworkAuth,
-          # TextToSpeech, Bluetooth, QML, Multimedia and other QZ modules.
-          brew install qt@5
-          QT_DIR="$(brew --prefix qt@5)"
-          echo "QT_ROOT_DIR=$QT_DIR" >> "$GITHUB_ENV"
-          echo "$QT_DIR/bin" >> "$GITHUB_PATH"
-          "$QT_DIR/bin/qmake" -v
-          test "$("$QT_DIR/bin/qmake" -query QT_VERSION)" = "$QT_MAC_VERSION"
-          test -x "$QT_DIR/bin/macdeployqt"
-          lipo "$QT_DIR/lib/QtCore.framework/QtCore" -verify_arch arm64
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+
+      - name: Install verified Qt 5 SDK
+        run: bash .github/scripts/macos-qt5-sdk/install-release.sh arm64 4891baad31e989d51a6f9b66dfd9f9dac0946e385fd08a7b202bc2a1e3bf4862
 
       - name: Build Qt HttpServer for Apple Silicon
         run: |
           set -euo pipefail
           cp qHttpServerBin/5.15.2/headers/* src/qthttpserver/src/3rdparty/http-parser/
           cd src/qthttpserver
-          "$QT_ROOT_DIR/bin/qmake"
+          "$QT_ROOT_DIR/bin/qmake" 'QMAKE_APPLE_DEVICE_ARCHS=arm64'
           make -j2
           make install
           test -f "$QT_ROOT_DIR/lib/QtHttpServer.framework/Versions/5/QtHttpServer"
@@ -771,7 +769,7 @@ jobs:
         run: |
           set -euo pipefail
           cd src
-          "$QT_ROOT_DIR/bin/qmake" qdomyos-zwift.pro 'QMAKE_APPLE_DEVICE_ARCHS=arm64' 'CONFIG-=debug' 'CONFIG+=release' 'CONFIG-=static'
+          "$QT_ROOT_DIR/bin/qmake" qdomyos-zwift.pro 'QMAKE_APPLE_DEVICE_ARCHS=arm64' "QMAKE_RPATHDIR+=$QT_ROOT_DIR/lib" 'CONFIG-=debug' 'CONFIG+=release' 'CONFIG-=static'
           make -j2
           test -x qdomyos-zwift.app/Contents/MacOS/qdomyos-zwift
           lipo qdomyos-zwift.app/Contents/MacOS/qdomyos-zwift -verify_arch arm64
@@ -781,27 +779,8 @@ jobs:
         run: |
           set -euo pipefail
           cd src
-          # macdeployqt rewrites framework and plugin load paths. On Apple
-          # Silicon these modifications can invalidate pre-existing ad-hoc
-          # Mach-O signatures, which makes dyld refuse the Cocoa QPA plugin.
-          # Deploy first, then sign *all nested code*, then create the DMG
-          # without running macdeployqt a second time.
-          "$QT_ROOT_DIR/bin/macdeployqt" qdomyos-zwift.app -qmldir="$GITHUB_WORKSPACE/src" -verbose=2
-
-          # macdeployqt bundles libbrotlidec, but does not always discover its
-          # transitive @rpath/libbrotlicommon.1.dylib dependency (confirmed by
-          # the arm64 GUI smoke log in Actions run 42049399580).
-          # Bundle it explicitly so Cocoa can load on Macs without Homebrew.
-          brotli_lib="$(brew --prefix brotli)/lib/libbrotlicommon.1.dylib"
-          test -f "$brotli_lib"
-          mkdir -p qdomyos-zwift.app/Contents/Frameworks
-          cp -L "$brotli_lib" qdomyos-zwift.app/Contents/Frameworks/libbrotlicommon.1.dylib
-          lipo qdomyos-zwift.app/Contents/Frameworks/libbrotlicommon.1.dylib -verify_arch arm64
-          test -f qdomyos-zwift.app/Contents/Frameworks/libbrotlidec.1.dylib
-          otool -L qdomyos-zwift.app/Contents/Frameworks/libbrotlidec.1.dylib
-
-          # Re-sign after all deployment and dependency copies.
-          codesign --force --sign - qdomyos-zwift.app/Contents/Frameworks/libbrotlicommon.1.dylib
+          "$QT_ROOT_DIR/bin/macdeployqt" qdomyos-zwift.app -qmldir="$GITHUB_WORKSPACE/src" "-libpath=$QT_ROOT_DIR/lib" -verbose=2
+          python3 "$GITHUB_WORKSPACE/.github/scripts/macos-qt5-sdk/check_bundle.py" qdomyos-zwift.app "$QT_ROOT_DIR"
           codesign --force --deep --sign - qdomyos-zwift.app
           codesign --verify --deep --strict --verbose=2 qdomyos-zwift.app
           test -f qdomyos-zwift.app/Contents/Frameworks/QtHttpServer.framework/Versions/5/QtHttpServer
@@ -1045,22 +1024,21 @@ jobs:
       - name: Build QZ for Android (4 ABIs)
         run: |
           lrelease src/qdomyos-zwift.pri
-          # CONFIG+=debug matches the real reference build validated against the Mac-built
-          # APK: it keeps .so unstripped (matching the reference almost byte-for-byte) and,
-          # with this custom Qt, naturally leaves android-extra-libs unset - the bundled
-          # android_openssl libs are not 16K-page-aligned, so we must NOT inject them (see
-          # below); Qt's own QtNetwork already has openssl linked in.
+          # Keep the validated 16K Qt overlay and build order, but optimize QZ's native code.
+          # Keep full qDebug source/function context and Qt assertions as in the old debug build.
+          # Never reintroduce the non-16K android_openssl libraries; QtNetwork provides OpenSSL.
           # The ABIs are built one after another: with Qt 5.15.0 every ABI writes the same
           # src/qdomyos-zwift_metatypes.json, qdomyos-zwift.qmltypes and
           # qdomyos-zwift_qmltyperegistrations.cpp, and with a plain make -j4 two ABIs can
           # write them at the same time ("Error parsing qdomyos-zwift_metatypes.json").
-          qmake -spec android-clang 'ANDROID_ABIS=armeabi-v7a arm64-v8a x86 x86_64' 'ANDROID_NDK_ROOT=/usr/local/lib/android/sdk/ndk/21.1.6352462' 'CONFIG+=debug'
+          qmake -spec android-clang 'ANDROID_ABIS=armeabi-v7a arm64-v8a x86 x86_64' 'ANDROID_NDK_ROOT=/usr/local/lib/android/sdk/ndk/21.1.6352462' 'CONFIG-=debug' 'CONFIG+=release' 'DEFINES+=QT_MESSAGELOGCONTEXT QT_FORCE_ASSERTS'
           make qmake_all
           for abi in armeabi-v7a arm64-v8a x86 x86_64; do
             make -j4 -C src -f Makefile.qdomyos-zwift "$abi-all"
           done
           make -j4 && make INSTALL_ROOT=${{ github.workspace }}/output/android/ install
           cat src/android-qdomyos-zwift-deployment-settings.json
+          python3 -c 'import json; d=json.load(open("src/android-qdomyos-zwift-deployment-settings.json")); assert not d.get("android-extra-libs"), "Unexpected android-extra-libs in validated 16K build"'
 
       - name: Cache Gradle
         uses: actions/cache@v4
@@ -1098,6 +1076,7 @@ jobs:
             unzip -q /tmp/gradle-9.3.1-bin.zip -d ${{ github.workspace }}
           fi
           "$GRADLE_DIST_DIR/bin/gradle" -g "$GRADLE_USER_HOME" --no-daemon -p ${{ github.workspace }}/output/android assembleDebug bundleDebug
+          "$GRADLE_DIST_DIR/bin/gradle" -g "$GRADLE_USER_HOME" --no-daemon -p ${{ github.workspace }}/output/android testDebugUnitTest --tests org.cagnulen.qdomyoszwift.GarminIncomingMessageCompatibilityTest
 
       - name: Re-sign APK for stable App Links fingerprint
         run: |
@@ -1138,6 +1117,41 @@ jobs:
         with:
           name: android-debug-bundle
           path: ${{ github.workspace }}/output/android/build/outputs/bundle/debug/android-debug.aab
+          if-no-files-found: error
+
+      # Opt-in validation for Android packaging PRs: reuse the same four native
+      # libraries and Gradle project, never publish or use Play credentials here.
+      - name: Build unsigned Play release candidate and measure split download sizes
+        if: github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'CI')
+        run: |
+          set -euo pipefail
+          export GRADLE_USER_HOME="${{ github.workspace }}/.gradle-android"
+          export GRADLE_OPTS="-Dgradle.user.home=$GRADLE_USER_HOME"
+          export QT_ANDROID_DIR="${{ github.workspace }}/output/android/Qt/5.15.0/android"
+          GRADLE_DIST_DIR="${{ github.workspace }}/gradle-9.3.1"
+          "$GRADLE_DIST_DIR/bin/gradle" -g "$GRADLE_USER_HOME" --no-daemon -p "${{ github.workspace }}/output/android" assembleRelease bundleRelease
+          AAB="${{ github.workspace }}/output/android/build/outputs/bundle/release/android-release.aab"
+          APK="${{ github.workspace }}/output/android/build/outputs/apk/release/android-release-unsigned.apk"
+          mkdir -p android-release-validation
+          NDK_BIN=/usr/local/lib/android/sdk/ndk/21.1.6352462/toolchains/llvm/prebuilt/linux-x86_64/bin
+          python3 .github/scripts/android_native_package_report.py "$NDK_BIN/llvm-readelf" "$AAB" "$APK" | tee android-release-validation/native-sizes.txt
+          WORK=$(mktemp -d)
+          trap 'rm -rf "$WORK"' EXIT
+          curl -fL --retry 3 -o "$WORK/bundletool.jar" https://github.com/google/bundletool/releases/download/1.18.1/bundletool-all-1.18.1.jar
+          java -jar "$WORK/bundletool.jar" validate --bundle="$AAB"
+          keytool -genkeypair -keyalg RSA -keysize 2048 -validity 2 -alias test -keystore "$WORK/test.keystore" -storepass changeit -keypass changeit -dname "CN=QZ CI Size Test" -noprompt
+          java -jar "$WORK/bundletool.jar" build-apks --bundle="$AAB" --output="$WORK/qz.apks" --ks="$WORK/test.keystore" --ks-key-alias=test --ks-pass=pass:changeit --key-pass=pass:changeit
+          java -jar "$WORK/bundletool.jar" get-size total --apks="$WORK/qz.apks" --dimensions=ABI | tee android-release-validation/download-sizes.csv
+
+      - name: Archive unsigned Play release validation
+        if: github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'CI')
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-release-validation
+          path: |
+            android-release-validation/
+            ${{ github.workspace }}/output/android/build/outputs/bundle/release/android-release.aab
+            ${{ github.workspace }}/output/android/build/outputs/apk/release/android-release-unsigned.apk
           if-no-files-found: error
 
   # Independent LAN regression for #5830 and #5806; keep the existing UI matrix unchanged.
@@ -1317,6 +1331,10 @@ jobs:
             # First test real split APKs with no Location permission, then uninstall.
             if [ "${{ matrix.api-level }}" -ge 30 ]; then bash .github/scripts/android_split_bluetooth_test.sh; fi
 
+            # Native release qDebug must still write the real support log when enabled.
+            # Run on fresh, isolated installs; the normal emulator scenarios remain unchanged.
+            if [ "${{ matrix.api-level }}" = "31" ] || [ "${{ matrix.api-level }}" = "36" ]; then bash .github/scripts/android_debug_log_test.sh apk-debug/android-debug.apk; fi
+
             # Install the APK. Not streamed: on API 24 the stream through the adbd pty sometimes loses a few bytes
             # and the install waits for them until the step limit; adb push and pm install from the file do not
             adb install --no-streaming apk-debug/android-debug.apk
@@ -1403,6 +1421,16 @@ jobs:
             # picked (the field itself is tapped, as TalkBack does: Qt 5.15 gives a ComboBox no
             # press), and the switch of a tile that is off turns it on, which shows its order field
             sh .github/scripts/android_accessibility_test.sh ◄=Settings tap:Settings=Tiles_Options told:General_Options,_Collapsed=General_Options,_Expanded told:General_Options,_Expanded=General_Options,_Collapsed Tiles_Options=Speed,_order_index: see:Speed,_order_index:_0 none:0 tap:Speed,_order_index:_0 2=Speed,_order_index:_2 Gears=Gears,_order_index:_26
+            # The settings search, back on the settings page: the search field is read with its
+            # name and the text typed. Back with the "◄" of the toolbar (the search button shows
+            # only on the settings page), and the text is typed only once the search bar shows
+            # ("Changed"). On some API levels the field still drops the first keys for a while
+            # after it shows, so the first letter is typed again until the field reads it, then
+            # the rest
+            sh .github/scripts/android_accessibility_test.sh ◄=Search_settings Search_settings=Changed
+            for i in 1 2 3 4 5; do adb shell input text m; if sh .github/scripts/android_accessibility_test.sh see:Search_settings:_m; then break; fi; done
+            adb shell input text aps
+            sh .github/scripts/android_accessibility_test.sh see:Search_settings:_maps
             # Accessibility stress test: the tile settings page opened and closed 40 times while the
             # tree is read without pause, then accessibility turned on and off 20 times
             sh .github/scripts/android_accessibility_stress_test.sh 40 20
@@ -1444,10 +1472,12 @@ jobs:
             support_email_evidence/**
             split_bluetooth_evidence/**
             training_import_evidence/**
+            debug_log_evidence/**
           if-no-files-found: warn                
 
   ios-build:
-    # The type of runner that the job will run on
+    # Nightlies always build; other runs require an explicit opt-in.
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && inputs.publish_nightly) || (github.event_name == 'workflow_dispatch' && inputs.build_ios) || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (contains(github.event.pull_request.labels.*.name, 'ci:ios') || contains(github.event.pull_request.labels.*.name, 'ci:apple')))
     runs-on: macos-15-intel
     permissions:
       contents: write
@@ -1510,6 +1540,7 @@ jobs:
     # Builds the app the way Xcode Cloud builds the App Store version (the scripts in
     # build-qdomyos-zwift-Qt_5_15_2_for_iOS-Debug/ci_scripts, the committed Xcode project, Release),
     # but for the iOS simulator; then starts it there and keeps screenshots and logs
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && inputs.publish_nightly) || (github.event_name == 'workflow_dispatch' && inputs.build_ios) || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (contains(github.event.pull_request.labels.*.name, 'ci:ios') || contains(github.event.pull_request.labels.*.name, 'ci:apple')))
     runs-on: macos-26
     timeout-minutes: 120
     continue-on-error: true
@@ -3439,7 +3470,7 @@ jobs:
   macos-dmg-clean-smoke:
     # Exercise the exact artifacts users download on fresh macOS hosts, without
     # installing Homebrew Qt or the Qt SDK in the test job.
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && inputs.publish_nightly) || (github.event_name == 'workflow_dispatch' && inputs.build_macos) || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (contains(github.event.pull_request.labels.*.name, 'ci:macos') || contains(github.event.pull_request.labels.*.name, 'ci:apple')))
     needs: [macos-intel-build, macos-apple-silicon-build]
     strategy:
       fail-fast: false

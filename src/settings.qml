@@ -359,7 +359,8 @@ import AndroidStatusBar 1.0
             settingsSearchActive = false
             settingsSearchPending = false
             dropTextFocus()
-            searchReturn = kept
+            // Opened from outside (openSetting): back leaves the page, there is no search to bring up
+            searchReturn = entry.fromOutside ? null : kept
 
             var container = page.contentItem
             var switchedOff = null
@@ -413,9 +414,9 @@ import AndroidStatusBar 1.0
             if (!target && findItem(container, named)) {
                 for (var k = 0; k < opened.length; k++)
                     opened[k].isOpen = false
-                if (searchReturn.viaPush)
+                if (kept.viaPush)
                     stackView.pop()
-                else
+                else if (searchReturn)
                     restoreSearch()
                 toast.show(qsTr("Hidden on its page with the current settings"))
                 return
@@ -706,6 +707,27 @@ import AndroidStatusBar 1.0
             scrollTimer.start()
         }
 
+        // Opened from outside (the hint that an iConsole console is a bike or an elliptical): one setting by its
+        // key, as a search result opens it. The catalog comes in the background: the key waits for it
+        property string pendingSettingKey: ""
+        function openSetting(key) {
+            if (!settingsCatalogLoaded) {
+                pendingSettingKey = key
+                loadSettingsCatalog()
+                return
+            }
+            var list = settingsCatalog.settings || []
+            for (var i = 0; i < list.length; i++) {
+                if (list[i].key === key) {
+                    // A copy that says where it came from: the mark goes with the jump, also when the jump waits
+                    // for the index (pendingJump) and is dropped there
+                    jumpToSetting(Object.assign({}, list[i], { fromOutside: true }))
+                    return
+                }
+            }
+            toast.show(qsTr("This setting was not found on the settings pages"))
+        }
+
         // A section that opens by itself: the open state of a section with a switch
         // (AccordionCheckElement) is the value of its setting, which the new page reads anew
         function isPlainSection(item) {
@@ -849,6 +871,15 @@ import AndroidStatusBar 1.0
                         settingsCatalogError = "Unable to build the settings list"
                         console.log(settingsCatalogError + ": " + e)
                     }
+                    if (pendingSettingKey.length > 0) {
+                        var key = pendingSettingKey
+                        pendingSettingKey = ""
+                        openSetting(key)
+                    }
+                } else if (pendingSettingKey.length > 0) {
+                    // No catalog, no place of the setting: said, not a page opened at its top in silence
+                    pendingSettingKey = ""
+                    toast.show(qsTr("This setting was not found on the settings pages"))
                 }
             }
             xhr.send()
@@ -3101,6 +3132,49 @@ import AndroidStatusBar 1.0
             property string volava_usb_serialport: ""
             property int volava_usb_adc_high_resistance: 580
             property int volava_usb_adc_low_resistance: 1820
+            property string console_type_hint_dismissed: ""
+            property bool proform_rower_sport_rl_pfrw48120: false
+            // Additional treadmill speed presets (append-only to preserve persisted settings order)
+            property bool tile_preset_speed_6_enabled: false
+            property int tile_preset_speed_6_order: 80
+            property real tile_preset_speed_6_value: 13.0
+            property string tile_preset_speed_6_label: "13 km/h"
+            property string tile_preset_speed_6_color: "grey"
+            property bool tile_preset_speed_7_enabled: false
+            property int tile_preset_speed_7_order: 81
+            property real tile_preset_speed_7_value: 14.0
+            property string tile_preset_speed_7_label: "14 km/h"
+            property string tile_preset_speed_7_color: "grey"
+            property bool tile_preset_speed_8_enabled: false
+            property int tile_preset_speed_8_order: 82
+            property real tile_preset_speed_8_value: 15.0
+            property string tile_preset_speed_8_label: "15 km/h"
+            property string tile_preset_speed_8_color: "grey"
+            property bool tile_preset_speed_9_enabled: false
+            property int tile_preset_speed_9_order: 83
+            property real tile_preset_speed_9_value: 16.0
+            property string tile_preset_speed_9_label: "16 km/h"
+            property string tile_preset_speed_9_color: "grey"
+            property bool tile_preset_speed_10_enabled: false
+            property int tile_preset_speed_10_order: 84
+            property real tile_preset_speed_10_value: 17.0
+            property string tile_preset_speed_10_label: "17 km/h"
+            property string tile_preset_speed_10_color: "grey"
+            property string shortcut_preset_speed_6: ""
+            property string shortcut_preset_speed_7: ""
+            property string shortcut_preset_speed_8: ""
+            property string shortcut_preset_speed_9: ""
+            property string shortcut_preset_speed_10: ""
+            property bool nordictrack_vx450: false
+            property bool nordictrack_tseries8_treadmill: false
+            property bool bike_calories_model: false
+            property bool external_erg_bias_compensation: false
+            property bool ios_native_workout_session: false
+            property bool tile_black_screen_enabled: false
+            property int tile_black_screen_order: 85
+            property string speed_sensor_name: "Disabled"
+            property bool speed_sensor_as_bike: false
+
             property bool dkn_h2o_ar_tc174: false
 
         }
@@ -3125,6 +3199,8 @@ import AndroidStatusBar 1.0
             target: rootItem
             function onHeartRateSensorChosenFromOffer(name) { settings.heart_rate_belt_name = name }
             function onHeartRateSensorOfferTurnedOff() { settings.heart_rate_belt_suggest = false }
+            // the console type bar (ConsoleTypeHint.qml) is drawn over this page too: keep its Don't ask again
+            function onConsoleTypeHintDismissedSaved(dismissed) { settings.console_type_hint_dismissed = dismissed }
         }
 
         // The same for the Wahoo wheel circumference question (main.qml): No turns on the option from C++
@@ -3282,6 +3358,15 @@ import AndroidStatusBar 1.0
                     id: settingsSearchTextField
                     Layout.fillWidth: true
                     placeholderText: qsTr("Search settings")
+                    // A text field has no accessible name, only its placeholder as the
+                    // description. Android reads the first of name, description and value that is
+                    // not empty (accessibleDescription() of main.cpp, as Qt 5.15 does), so
+                    // TalkBack read "Search settings" and never the text typed: with a text the
+                    // name carries both, as in the fields of the tiles. Empty name otherwise, the
+                    // same as no name: the empty field reads its placeholder as before, and iOS,
+                    // macOS and Windows read the text as the value of the field themselves
+                    Accessible.name: Qt.platform.os === "android" && displayText.length > 0
+                                     ? placeholderText + ": " + displayText : ""
                     selectByMouse: true
                     inputMethodHints: Qt.ImhNoPredictiveText
                     leftPadding: window.ui.modern ? 44 : undefined
@@ -3291,12 +3376,15 @@ import AndroidStatusBar 1.0
                     onTextEdited: {
                         settingsPane.searchReturn = null
                         settingsPane.pendingJump = null
+                        // nor the setting opened from outside before the catalog came
+                        settingsPane.pendingSettingKey = ""
                     }
                     // textEdited does not come for a word still being composed
                     onPreeditTextChanged: {
                         if (preeditText.length > 0) {
                             settingsPane.searchReturn = null
                             settingsPane.pendingJump = null
+                            settingsPane.pendingSettingKey = ""
                         }
                     }
                     // The text the search below was last started for
@@ -3352,6 +3440,7 @@ import AndroidStatusBar 1.0
                         function clear() {
                             settingsPane.searchReturn = null
                             settingsPane.pendingJump = null
+                            settingsPane.pendingSettingKey = ""
                             // clear(), not text = "": with only a word being composed text is already
                             // "", setting it does nothing and the word stays. clear() resets the input
                             // method first (on Android that commits the word into text) and then
@@ -4689,6 +4778,36 @@ import AndroidStatusBar 1.0
                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
                     }
 
+                    IndicatorOnlySwitch {
+                        id: switchBikeCaloriesModelDelegate
+                        text: qsTr("Bike Calories from Cycling Model")
+                        spacing: 0
+                        bottomPadding: 0
+                        topPadding: 0
+                        rightPadding: 0
+                        leftPadding: 0
+                        clip: false
+                        checked: settings.bike_calories_model
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        onClicked: settings.bike_calories_model = checked
+                        Accessible.onPressAction: { toggle(); settings.bike_calories_model = checked }
+                    }
+
+                    Label {
+                        text: qsTr("Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.")
+                        font.bold: !window.ui.modern
+                        font.italic: !window.ui.modern
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+
                     Label {
                         id: labelHeartRateBelt
                         text: qsTr("Heart Belt Name:")
@@ -4717,7 +4836,7 @@ import AndroidStatusBar 1.0
                             text: qsTr("OK")
                             enabled: heartBeltNameTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.heart_rate_belt_name = stripRssi(heartBeltNameTextField.value); heartBeltNameTextField.showSaved(); rootItem.reconnectHeartRateBelt(settings.heart_rate_belt_name); if (settings.heart_rate_belt_name === "Disabled") window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+                            onClicked: { settings.heart_rate_belt_name = stripRssi(heartBeltNameTextField.value); heartBeltNameTextField.showSaved(); rootItem.reconnectHeartRateBelt(settings.heart_rate_belt_name); toast.show(qsTr("Setting saved!")); }
                         }
                     }
 
@@ -5854,6 +5973,35 @@ import AndroidStatusBar 1.0
 
                     Label {
                         text: qsTr("(for bikes and treadmills when using “treadmill as a bike” setting). This setting scales the resistance from your bike or the speed from your treadmill before sending it to Zwift. Default is 1.")
+                        font.bold: !window.ui.modern
+                        font.italic: !window.ui.modern
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+
+                    IndicatorOnlySwitch {
+                        id: externalErgBiasCompensationDelegate
+                        text: qsTr("External Power Meter ERG Bias Compensation")
+                        spacing: 0
+                        bottomPadding: 0
+                        topPadding: 0
+                        rightPadding: 0
+                        leftPadding: 0
+                        clip: false
+                        checked: settings.external_erg_bias_compensation
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        onClicked: settings.external_erg_bias_compensation = checked
+                    }
+
+                    Label {
+                        text: qsTr("For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).")
                         font.bold: !window.ui.modern
                         font.italic: !window.ui.modern
                         font.pixelSize: window.fontHint
@@ -7077,7 +7225,7 @@ import AndroidStatusBar 1.0
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                                 Layout.fillWidth: true
                                 onClicked: settings.trixter_xdream_bike_enabled = checked
-                                Accessible.onPressAction: clicked()
+                                Accessible.onPressAction: { toggle(); clicked(); }
                             }
                             RowLayout {
                                 id: trixterXDreambikeConnection
@@ -7119,7 +7267,7 @@ import AndroidStatusBar 1.0
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                                 Layout.fillWidth: true
                                 onClicked: settings.trixter_xdream_bike_heartrate_enabled = checked
-                                Accessible.onPressAction: clicked()
+                                Accessible.onPressAction: { toggle(); clicked(); }
                             }
                             SwitchDelegate {
                                 id: trixterXDreamSteering
@@ -7137,7 +7285,7 @@ import AndroidStatusBar 1.0
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                                 Layout.fillWidth: true
                                 onClicked: settings.trixter_xdream_bike_steering_enabled = checked
-                                Accessible.onPressAction: clicked()
+                                Accessible.onPressAction: { toggle(); clicked(); }
                             }
                             ColumnLayout {
                                 id: trixterXDreamCalibration
@@ -7684,7 +7832,8 @@ import AndroidStatusBar 1.0
                                     "Nordictrack GX 4.5 Pro",
                                     "Proform 325 CSX PFEX439210 INT.0",
                                     "NordicTrack VR21",
-                                    "NordicTrack GX LE"
+                                    "NordicTrack GX LE",
+                                    "NordicTrack VX450"
                                 ]
 
                                 // Initialize when the accordion content becomes visible
@@ -7724,7 +7873,8 @@ import AndroidStatusBar 1.0
                                                     settings.nordictrack_gx_4_5_pro ? 20 :
                                                     settings.proform_bike_325_csx_PFEX439210INT_0 ? 21 : 
                                                     settings.nordictrack_vr21 ? 22 :
-                                                    settings.nordictrack_gx_le ? 23 : 0;
+                                                    settings.nordictrack_gx_le ? 23 :
+                                                    settings.nordictrack_vx450 ? 24 : 0;
 
                                     console.log("bikeModelComboBox selected model: " + selectedModel);
                                     if (selectedModel >= 0) {
@@ -7762,6 +7912,7 @@ import AndroidStatusBar 1.0
                                     settings.proform_bike_325_csx_PFEX439210INT_0 = false;
                                     settings.nordictrack_gx_4_5_pro = false;
                                     settings.nordictrack_gx_le = false;
+                                    settings.nordictrack_vx450 = false;
 
                                     // Set corresponding setting for selected model
                                     switch (currentIndex) {
@@ -7788,6 +7939,7 @@ import AndroidStatusBar 1.0
                                         case 21: settings.proform_bike_325_csx_PFEX439210INT_0 = true; break;
                                         case 22: settings.nordictrack_vr21 = true; break;
                                         case 23: settings.nordictrack_gx_le = true; break;
+                                        case 24: settings.nordictrack_vx450 = true; break;
                                     }
 
                                     window.settings_restart_to_apply = true;
@@ -9148,3867 +9300,9 @@ import AndroidStatusBar 1.0
                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
                     }
 
-                    Label {
-                        text: qsTr("Allows continuous display of the Start/Pause and Stop buttons across the top of the screen during your workouts. Default is on.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    RowLayout {
-                        spacing: 10
-                        Label {
-                            id: labelFloatingWidth
-                            text: qsTr("Floating Window Width:")
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                        }
-                        SettingsNumberField {
-                            id: floatingWidthField
-                            minimum: 1
-                            decimals: 0
-                            savedText: settings.floating_width_v2
-                            horizontalAlignment: Text.AlignRight
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onAccepted: if (valid) { settings.floating_width_v2 = value; settingsPane.floatingSettingChanged("floating_width_v2", value) }
-                            onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                        }
-                        UiButton {
-                            id: okFloatingWidthButton
-                            text: qsTr("OK")
-                            enabled: floatingWidthField.valid && floatingWidthField.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.floating_width_v2 = floatingWidthField.value; settingsPane.floatingSettingChanged("floating_width_v2", floatingWidthField.value); toast.show(qsTr("Setting saved!")); }
-                        }
-                    }
-
-                    Label {
-                        text: qsTr("Android Only: width of the floating window in dp (density-independent pixels). Default is 370.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    // The Horizontal window (hfloating.htm) takes its height from its bar, not from this setting
-                    RowLayout {
-                        visible: settings.floatingwindow_type === 0
-                        spacing: 10
-                        Label {
-                            id: labelFloatingHeight
-                            text: qsTr("Floating Window Height:")
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                        }
-                        SettingsNumberField {
-                            id: floatingHeightField
-                            minimum: 1
-                            decimals: 0
-                            savedText: settings.floating_height_v2
-                            horizontalAlignment: Text.AlignRight
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onAccepted: if (valid) { settings.floating_height_v2 = value; settingsPane.floatingSettingChanged("floating_height_v2", value) }
-                            onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                        }
-                        UiButton {
-                            id: okFloatingHeightButton
-                            text: qsTr("OK")
-                            enabled: floatingHeightField.valid && floatingHeightField.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.floating_height_v2 = floatingHeightField.value; settingsPane.floatingSettingChanged("floating_height_v2", floatingHeightField.value); toast.show(qsTr("Setting saved!")); }
-                        }
-                    }
-
-                    Label {
-                        text: qsTr("Android Only: height of the floating window in dp (density-independent pixels). Default is 210.")
-                        visible: settings.floatingwindow_type === 0
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    RowLayout {
-                        spacing: 10
-                        Label {
-                            id: labelFloatingTransparency
-                            text: qsTr("Floating Window % Transparency:")
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                        }
-                        SettingsNumberField {
-                            id: floatingTransparencyField
-                            decimals: 0
-                            maximum: 100
-                            savedText: settings.floating_transparency
-                            horizontalAlignment: Text.AlignRight
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onAccepted: if (valid) { settings.floating_transparency = value; settingsPane.floatingSettingChanged("floating_transparency", value) }
-                            onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                        }
-                        UiButton {
-                            id: okFloatingTransparencyButton
-                            text: qsTr("OK")
-                            enabled: floatingTransparencyField.valid && floatingTransparencyField.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.floating_transparency = floatingTransparencyField.value; settingsPane.floatingSettingChanged("floating_transparency", floatingTransparencyField.value); toast.show(qsTr("Setting saved!")); }
-                        }
-                    }
-
-                    Label {
-                        text: qsTr("Android Only: transparency percentage of the floating window.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    IndicatorOnlySwitch {
-                        id: floatingStartupDelegate
-                        text: qsTr("Floating Window Startup")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.floating_startup
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: settings.floating_startup = checked
-                    }
-
-                    Label {
-                        text: qsTr("Android Only: if enabled the floating window will start as soon as the fitness devices is connected.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    UiButton {
-                        wrapsText: true
-                        text: qsTr("Open Floating on a Browser")
-                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                        // Modern look: no wider than the section. A button keeps its text on one
-                        // line, and at a large text size a long translation made the whole section
-                        // wider than its card
-                        Layout.maximumWidth: window.ui.modern ? parent.width : Number.POSITIVE_INFINITY
-                        onClicked: openFloatingWindowBrowser();
-                    }
-
-                    UiSettingsRow {
-                        spacing: 10
-                        Label {
-                            Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                            id: labelChartDisplayMode
-                            text: qsTr("Chart Display Mode:")
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                        }
-                        UiComboBox {
-                            id: chartDisplayModeComboBox
-                            model: [qsTr("Both Charts"), qsTr("Heart Rate Only"), qsTr("Power Only")]
-                            savedIndex: settings.chart_display_mode
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onActivated: {
-                                console.log("chart_display_mode activated" + chartDisplayModeComboBox.currentIndex)
-                            }
-                        }
-                        UiButton {
-                            id: okChartDisplayModeButton
-                            text: qsTr("OK")
-                            enabled: chartDisplayModeComboBox.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.chart_display_mode = chartDisplayModeComboBox.currentIndex; toast.show(qsTr("Setting saved!")); }
-                        }
-                    }
-
-                    Label {
-                        text: qsTr("Choose which charts to display in the footer: both heart rate and power charts, only heart rate chart, or only power chart.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    UiSettingsRow {
-                        spacing: 10
-                        Label {
-                            Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                            id: labelChartSmoothLines
-                            text: qsTr("Smooth Chart Lines:")
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                        }
-                        UiComboBox {
-                            id: chartSmoothLinesComboBox
-                            // the order is the index saved in chart_smooth_lines, read by
-                            // SMOOTH_WINDOWS in inner_templates/chartjs/dochart.js and
-                            // LIVE_SMOOTH_WINDOWS in inner_templates/chartjs/livesmooth.js
-                            model: [qsTr("Off"), qsTr("Auto"), qsTr("%1 s").arg(3), qsTr("%1 s").arg(5),
-                                qsTr("%1 s").arg(10), qsTr("%1 s").arg(15), qsTr("%1 s").arg(30)]
-                            savedIndex: settings.chart_smooth_lines
-                            // the label already ends with ":" and is translated
-                            Accessible.name: labelChartSmoothLines.text + " " + displayText
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                        }
-                        UiButton {
-                            id: okChartSmoothLinesButton
-                            text: qsTr("OK")
-                            enabled: chartSmoothLinesComboBox.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.chart_smooth_lines = chartSmoothLinesComboBox.currentIndex; toast.show(qsTr("Setting saved!")); }
-                        }
-                    }
-
-                    Label {
-                        text: qsTr("On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    // Workout History (not the live charts): customize the order of saved workout graphs.
-                    AccordionElement {
-                        id: historyChartsAccordion
-                        title: qsTr("Workout History Charts")
-                        indicatRectColor: Material.color(Material.Grey)
-                        textColor: Material.color(Material.Grey)
-                        color: Material.backgroundColor
-                        accordionContent: ColumnLayout {
-                            id: historyChartOrderEditor
-                            spacing: 8
-                            Layout.fillWidth: true
-
-                            readonly property var defaultChartIds: [
-                                "power", "heart", "resistance", "pelotonResistance",
-                                "cadence", "powerDistribution", "speedInclination",
-                                "heartDistribution", "powerCurve", "pace"
-                            ]
-                            property var chartOrder: []
-
-                            function currentOrder() {
-                                var positions = [
-                                    settings.history_chart_power_order,
-                                    settings.history_chart_heart_order,
-                                    settings.history_chart_resistance_order,
-                                    settings.history_chart_peloton_resistance_order,
-                                    settings.history_chart_cadence_order,
-                                    settings.history_chart_power_distribution_order,
-                                    settings.history_chart_speed_inclination_order,
-                                    settings.history_chart_heart_distribution_order,
-                                    settings.history_chart_power_curve_order,
-                                    settings.history_chart_pace_order
-                                ]
-                                var order = defaultChartIds.slice()
-                                order.sort(function(a, b) {
-                                    var ai = defaultChartIds.indexOf(a)
-                                    var bi = defaultChartIds.indexOf(b)
-                                    return positions[ai] - positions[bi] || ai - bi
-                                })
-                                return order
-                            }
-
-                            function saveOrder() {
-                                settings.history_chart_power_order = chartOrder.indexOf("power")
-                                settings.history_chart_heart_order = chartOrder.indexOf("heart")
-                                settings.history_chart_resistance_order = chartOrder.indexOf("resistance")
-                                settings.history_chart_peloton_resistance_order = chartOrder.indexOf("pelotonResistance")
-                                settings.history_chart_cadence_order = chartOrder.indexOf("cadence")
-                                settings.history_chart_power_distribution_order = chartOrder.indexOf("powerDistribution")
-                                settings.history_chart_speed_inclination_order = chartOrder.indexOf("speedInclination")
-                                settings.history_chart_heart_distribution_order = chartOrder.indexOf("heartDistribution")
-                                settings.history_chart_power_curve_order = chartOrder.indexOf("powerCurve")
-                                settings.history_chart_pace_order = chartOrder.indexOf("pace")
-                            }
-
-                            function chartLabel(chartId) {
-                                switch (chartId) {
-                                case "power": return qsTr("Power")
-                                case "heart": return qsTr("Heart Rate")
-                                case "resistance": return qsTr("Resistance vs Target Resistance")
-                                case "pelotonResistance": return qsTr("Peloton Resistance")
-                                case "cadence": return qsTr("Cadence")
-                                case "powerDistribution": return qsTr("Power Distribution")
-                                case "speedInclination": return qsTr("Speed and Inclination")
-                                case "heartDistribution": return qsTr("Heart Rate Distribution")
-                                case "powerCurve": return qsTr("Power Curve")
-                                case "pace": return qsTr("Pace")
-                                default: return chartId
-                                }
-                            }
-
-                            function moveChart(index, delta) {
-                                var destination = index + delta
-                                if (destination < 0 || destination >= chartOrder.length)
-                                    return
-                                var updated = chartOrder.slice()
-                                var item = updated[index]
-                                updated[index] = updated[destination]
-                                updated[destination] = item
-                                chartOrder = updated
-                                saveOrder()
-                            }
-
-                            Component.onCompleted: chartOrder = currentOrder()
-
-                            Label {
-                                text: qsTr("Move the charts up or down to choose their order in Workout History. Changes are saved automatically.")
-                                // modern: a hint, Body Small in the muted colour as the other hints; the classic keeps
-                                // the font of the page, as before (window.font, as the root of the page sets it). A
-                                // binding, not a Binding element: turned off, a Binding would write back the size it
-                                // found, the Body Large of the modern page, and the classic would keep it
-                                font: window.ui.modern ? Qt.font({ pixelSize: window.fontHint }) : window.font
-                                wrapMode: Text.WordWrap
-                                Layout.fillWidth: true
-                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                            }
-
-                            Repeater {
-                                model: historyChartOrderEditor.chartOrder.length
-                                delegate: RowLayout {
-                                    Layout.fillWidth: true
-                                    spacing: 8
-
-                                    Label {
-                                        text: historyChartOrderEditor.chartLabel(historyChartOrderEditor.chartOrder[index])
-                                        Layout.fillWidth: true
-                                        elide: Text.ElideRight
-                                        wrapMode: Text.NoWrap
-                                    }
-                                    UiButton {
-                                        text: "↑"
-                                        enabled: index > 0
-                                        Accessible.name: qsTr("Move up") + ": " +
-                                                         historyChartOrderEditor.chartLabel(historyChartOrderEditor.chartOrder[index])
-                                        onClicked: historyChartOrderEditor.moveChart(index, -1)
-                                    }
-                                    UiButton {
-                                        text: "↓"
-                                        enabled: index < historyChartOrderEditor.chartOrder.length - 1
-                                        Accessible.name: qsTr("Move down") + ": " +
-                                                         historyChartOrderEditor.chartLabel(historyChartOrderEditor.chartOrder[index])
-                                        onClicked: historyChartOrderEditor.moveChart(index, 1)
-                                    }
-                                }
-                            }
-
-                            UiButton {
-                                text: qsTr("Restore default order")
-                                Layout.alignment: Qt.AlignRight
-                                enabled: historyChartOrderEditor.chartOrder.join(",") !==
-                                         historyChartOrderEditor.defaultChartIds.join(",")
-                                onClicked: {
-                                    var defaults = historyChartOrderEditor.defaultChartIds.slice()
-                                    historyChartOrderEditor.chartOrder = defaults
-                                    historyChartOrderEditor.saveOrder()
-                                }
-                            }
-                        }
-                    }
-
-                    UiSettingsRow {
-                        spacing: 10
-                        Label {
-                            Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                            text: qsTr("iOS Live Activity Left Metric:")
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                        }
-                        ValueComboBox {
-                            id: iosLiveActivityCompactLeadingMetricComboBox
-                            model: rootItem.metrics
-                            labels: metricLabels
-                            savedText: settings.ios_live_activity_compact_leading_metric
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                        }
-                        UiButton {
-                            text: qsTr("OK")
-                            enabled: iosLiveActivityCompactLeadingMetricComboBox.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.ios_live_activity_compact_leading_metric = iosLiveActivityCompactLeadingMetricComboBox.value; toast.show(qsTr("Setting saved!")); }
-                        }
-                    }
-
-                    UiSettingsRow {
-                        spacing: 10
-                        Label {
-                            Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                            text: qsTr("iOS Live Activity Right Metric:")
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                        }
-                        ValueComboBox {
-                            id: iosLiveActivityCompactTrailingMetricComboBox
-                            model: rootItem.metrics
-                            labels: metricLabels
-                            savedText: settings.ios_live_activity_compact_trailing_metric
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                        }
-                        UiButton {
-                            text: qsTr("OK")
-                            enabled: iosLiveActivityCompactTrailingMetricComboBox.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.ios_live_activity_compact_trailing_metric = iosLiveActivityCompactTrailingMetricComboBox.value; toast.show(qsTr("Setting saved!")); }
-                        }
-                    }
-
-                    Label {
-                        text: qsTr("iOS only: choose which two metrics are shown in the compact Dynamic Island bar for Live Activities. Default is Heart Rate on the left and Watt on the right.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    UiSettingsRow {
-                        spacing: 10
-                        Label {
-                            Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                            text: qsTr("Android Live Update Metric:")
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                        }
-                        ValueComboBox {
-                            id: androidLiveUpdateChipMetricComboBox
-                            model: rootItem.metrics
-                            labels: metricLabels
-                            savedText: settings.android_live_update_chip_metric
-                            // the label already ends with ":" - its translation is reused for the screen reader
-                            Accessible.name: qsTr("Android Live Update Metric:") + " " + displayText
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                        }
-                        UiButton {
-                            text: qsTr("OK")
-                            enabled: androidLiveUpdateChipMetricComboBox.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.android_live_update_chip_metric = androidLiveUpdateChipMetricComboBox.value; toast.show(qsTr("Setting saved!")); }
-                        }
-                    }
-
-                    Label {
-                        text: qsTr("Android 16 and newer: the metric shown in the status bar chip of the QZ notification during a workout. Without a value (for example no heart rate sensor) the chip shows the workout time. Default is Heart Rate.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    UiSettingsRow {
-                        spacing: 10
-                        Label {
-                            Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                            text: qsTr("Android Live Update Metric (treadmill):")
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                        }
-                        ValueComboBox {
-                            id: androidLiveUpdateChipMetricTreadmillComboBox
-                            model: rootItem.metrics
-                            labels: metricLabels
-                            savedText: settings.android_live_update_chip_metric_treadmill
-                            // the label already ends with ":" - its translation is reused for the screen reader
-                            Accessible.name: qsTr("Android Live Update Metric (treadmill):") + " " + displayText
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                        }
-                        UiButton {
-                            text: qsTr("OK")
-                            enabled: androidLiveUpdateChipMetricTreadmillComboBox.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.android_live_update_chip_metric_treadmill = androidLiveUpdateChipMetricTreadmillComboBox.value; toast.show(qsTr("Setting saved!")); }
-                        }
-                    }
-
-                    Label {
-                        text: qsTr("Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    AccordionElement {
-                        id: themesOptionsAccordion
-                        title: qsTr("UI Themes")
-                        indicatRectColor: Material.color(Material.Grey)
-                        textColor: Material.color(Material.Yellow)
-                        color: Material.backgroundColor
-                        accordionContent: ColumnLayout {
-                            spacing: 0
-                            IndicatorOnlySwitch {
-                                id: tilesIconsDelegate
-                                text: qsTr("Tiles Icons")
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.theme_tile_icon_enabled
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                onClicked: settings.theme_tile_icon_enabled = checked
-                            }
-
-                            RowLayout {
-                                spacing: 10
-                                Label {
-                                    text: qsTr("Background Color:")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                SettingsTextField {
-                                      id: backgroundColorTextField
-                                      savedText: settings.theme_background_color
-                                      Layout.fillHeight: false
-                                      Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                      onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                      onPressed: {
-                                          if(OS_VERSION !== "Android") backgroundColorDialog.visible = true
-                                      }
-                                }
-                                UiButton {
-                                    id: okBackgroundColor
-                                    text: qsTr("OK")
-                                    enabled: backgroundColorTextField.dirty
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onClicked: { settings.theme_background_color = backgroundColorTextField.text; toast.show(qsTr("Setting saved!")); }
-                                }
-                                ColorDialog {
-                                    id: backgroundColorDialog
-                                    title: qsTr("Please choose a color")
-                                    onAccepted: {
-                                        backgroundColorTextField.text = this.color
-                                        visible = false;
-                                    }
-                                    onRejected: visible = false;
-                                }
-                            }
-
-                            RowLayout {
-                                spacing: 10
-                                Label {
-                                    id: labelBackgroundColor
-                                    text: qsTr("Tiles Background Color:")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                SettingsTextField {
-                                      id: tilebackgroundColorTextField
-                                      savedText: settings.theme_tile_background_color
-                                      Layout.fillHeight: false
-                                      Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                      onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                      onPressed: {
-                                          if(OS_VERSION !== "Android") tilebackgroundColorDialog.visible = true
-                                      }
-                                }
-                                UiButton {
-                                    id: oktileBackgroundColor
-                                    text: qsTr("OK")
-                                    enabled: tilebackgroundColorTextField.dirty
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onClicked: { settings.theme_tile_background_color = tilebackgroundColorTextField.text; toast.show(qsTr("Setting saved!")); }
-                                }
-                                ColorDialog {
-                                    id: tilebackgroundColorDialog
-                                    title: qsTr("Please choose a color")
-                                    onAccepted: {
-                                        tilebackgroundColorTextField.text = this.color
-                                        visible = false;
-                                    }
-                                    onRejected: visible = false;
-                                }
-                            }
-
-                            IndicatorOnlySwitch {
-                                text: qsTr("Tiles Shadow")
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.theme_tile_shadow_enabled
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                onClicked: settings.theme_tile_shadow_enabled = checked
-                            }
-
-                            RowLayout {
-                                spacing: 10
-                                Label {
-                                    text: qsTr("Tiles Shadow Color:")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                SettingsTextField {
-                                      id: tileShadowColorTextField
-                                      savedText: settings.theme_tile_shadow_color
-                                      Layout.fillHeight: false
-                                      Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                      onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                      onPressed: {
-                                          if(OS_VERSION !== "Android") tileShadowColorDialog.visible = true
-                                      }
-                                }
-                                UiButton {
-                                    id: oktileShadowColor
-                                    text: qsTr("OK")
-                                    enabled: tileShadowColorTextField.dirty
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onClicked: { settings.theme_tile_shadow_color = tileShadowColorTextField.text; toast.show(qsTr("Setting saved!")); }
-                                }
-                                ColorDialog {
-                                    id: tileShadowColorDialog
-                                    title: qsTr("Please choose a color")
-                                    onAccepted: {
-                                        tileShadowColorTextField.text = this.color
-                                        visible = false;
-                                    }
-                                    onRejected: visible = false;
-                                }
-                            }
-
-                            RowLayout {
-                                spacing: 10
-                                Label {
-                                    text: qsTr("Statusbar Background Color:")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                SettingsTextField {
-                                      id: statusbarbackgroundColorTextField
-                                      savedText: settings.theme_status_bar_background_color
-                                      Layout.fillHeight: false
-                                      Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                      onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                      onPressed: {
-                                          if(OS_VERSION !== "Android") statusbarbackgroundColorDialog.visible = true
-                                      }
-                                }
-                                UiButton {
-                                    id: okStatusbarBackgroundColor
-                                    text: qsTr("OK")
-                                    enabled: statusbarbackgroundColorTextField.dirty
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onClicked: { settings.theme_status_bar_background_color = statusbarbackgroundColorTextField.text; toast.show(qsTr("Setting saved!")); }
-                                }
-                                ColorDialog {
-                                    id: statusbarbackgroundColorDialog
-                                    title: qsTr("Please choose a color")
-                                    onAccepted: {
-                                        statusbarbackgroundColorTextField.text = this.color
-                                        visible = false;
-                                    }
-                                    onRejected: visible = false;
-                                }
-                            }
-
-                            RowLayout {
-                                spacing: 10
-                                Label {
-                                    text: qsTr("2nd line tile text size:")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                SettingsNumberField {
-                                    id: secondLineTextSizeField
-                                    minimum: 1
-                                    maximum: 100
-                                    decimals: 0
-                                    savedText: settings.theme_tile_secondline_textsize
-                                    horizontalAlignment: Text.AlignRight
-                                    Layout.fillHeight: false
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onAccepted: if (valid) { settings.theme_tile_secondline_textsize = value; }
-                                    onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                }
-                                UiButton {
-                                    text: qsTr("OK")
-                                    enabled: secondLineTextSizeField.valid && secondLineTextSizeField.dirty
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onClicked: { settings.theme_tile_secondline_textsize = secondLineTextSizeField.value; toast.show(qsTr("Setting saved!")); }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            AccordionElement {
-                id: pelotonAccordion
-                title: qsTr("Peloton Options") + "\uD83E\uDD47"
-                iconName: "live_tv"
-                indicatRectColor: Material.color(Material.Grey)
-                textColor: Material.color(Material.Grey)
-                color: Material.backgroundColor
-                accordionContent: ColumnLayout {
-                    spacing: 0
-/*
-                    UiSettingsRow {
-                        spacing: 10
-                        Label {
-                            Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                            id: labelPelotonUsername
-                            text: qsTr("Username:")
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                        }
-                        SettingsTextField {
-                            id: pelotonUsernameTextField
-                            savedText: settings.peloton_username
-                            horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onAccepted: { settings.peloton_username = text; window.settings_restart_to_apply = true; }
-                            onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                        }
-                        UiButton {
-                            id: okPelotonUsernameButton
-                            text: qsTr("OK")
-                            enabled: pelotonUsernameTextField.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.peloton_username = pelotonUsernameTextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
-                        }
-                    }
-
-
-                    Label {
-                        text: qsTr("Enter the email address you use to login to Peloton (NOT your leaderboard name). Ensure there are no spaces before or after your email. Click OK.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    UiSettingsRow {
-                        spacing: 10
-                        Label {
-                            Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                            id: labelPelotonPassword
-                            text: qsTr("Password:") + ((rootItem.pelotonLogin===-1 || Qt.platform.os === "android")?"":(rootItem.pelotonLogin===1?"\u2705":"\u274c"))
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                            // Android has no reliable emoji font for the login result, so it is drawn
-                            ShapeIcon {
-                                visible: Qt.platform.os === "android" && rootItem.pelotonLogin !== -1
-                                x: parent.contentWidth + 4
-                                anchors.verticalCenter: parent.verticalCenter
-                                name: rootItem.pelotonLogin === 1 ? "check_circle" : "cancel"
-                                size: 18
-                                color: window.ui.modern ? (rootItem.pelotonLogin === 1 ? window.ui.ok : window.ui.danger) : (rootItem.pelotonLogin === 1 ? "#4caf50" : "#f44336")
-                            }
-                        }
-                        SettingsTextField {
-                            id: pelotonPasswordTextField
-                            savedText: settings.peloton_password
-                            horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            inputMethodHints: Qt.ImhHiddenText
-                            echoMode: TextInput.PasswordEchoOnEdit
-                            onAccepted: { settings.peloton_password = text; window.settings_restart_to_apply = true; }
-                            onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                        }
-                        UiButton {
-                            id: okPelotonPasswordButton
-                            text: qsTr("OK")
-                            enabled: pelotonPasswordTextField.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.peloton_password = pelotonPasswordTextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
-                        }
-                    }
-
-                    Label {
-                        text: qsTr("Enter the password you use to login to Peloton. Click OK. If you have entered the correct login credentials and the QZ is able to access your account, you will see a when you reopen QZ. This is a secure login, not accessible by anyone but you.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-*/
-
-                    ItemDelegate {
-                        Image {
-                            anchors.left: parent.left;
-                            anchors.verticalCenter: parent.verticalCenter
-                            source: "icons/icons/Button_Connect_Rect_DarkMode.png"
-                            fillMode: Image.PreserveAspectFit
-                            visible: true
-                            width: parent.width
-                        }
-                        Layout.fillWidth: true
-                        onClicked: {
-                            peloton_connect_clicked()
-                        }
-                    }
-
-                    RowLayout {
-                        spacing: 10
-                        Label {
-                            id: labelPelotonDifficulty
-                            text: qsTr("Difficulty:")
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                        }
-                        ValueComboBox {
-                            id: pelotonDifficultyTextField
-                            model: [ "lower", "upper", "average" ]
-                            labels: ({ "lower": qsTr("lower"), "upper": qsTr("upper"), "average": qsTr("average") })
-                            savedText: settings.peloton_difficulty
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onActivated: {
-                                console.log("combomodel activated" + pelotonDifficultyTextField.currentIndex)
-                             }
-
-                        }
-                        UiButton {
-                            id: okPelotonDifficultyButton
-                            text: qsTr("OK")
-                            enabled: pelotonDifficultyTextField.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.peloton_difficulty = pelotonDifficultyTextField.value; toast.show(qsTr("Setting saved!")); }
-                        }
-                    }
-
-                    Label {
-                        text: qsTr("Typically, Peloton coaches call out a range for target incline, resistance and/or speed. Use this setting to choose the difficulty of the target QZ communicates. Difficulty level can be set to lower, upper or average. Click OK.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    UiSettingsRow {
-                        spacing: 10
-                        Label {
-                            Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                            text: qsTr("Treadmill Level:")
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                        }
-                        UiComboBox {
-                            id: pelotonTreadmillLevelTextField
-                            model: [ "1", "2", "3", "4", "5", "6", "7", "8", "9", "10" ]
-                            savedText: settings.peloton_treadmill_level
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onActivated: {
-                                console.log("combomodel activated" + pelotonTreadmillLevelTextField.currentIndex)
-                                displayText = pelotonTreadmillLevelTextField.currentValue
-                             }
-
-                        }
-                        UiButton {
-                            text: qsTr("OK")
-                            enabled: pelotonTreadmillLevelTextField.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.peloton_treadmill_level = parseInt(pelotonTreadmillLevelTextField.displayText); toast.show(qsTr("Setting saved!")); }
-                        }
-                    }
-
-                    Label {
-                        text: qsTr("Difficulty level for Peloton treadmill classes. 1 is easy 10 is hard.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    UiSettingsRow {
-                        spacing: 10
-                        Label {
-                            Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                            text: qsTr("Treadmill Walk Level:")
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                        }
-                        UiComboBox {
-                            id: pelotonTreadmillWalkLevelTextField
-                            model: [ "1", "2", "3", "4", "5", "6", "7", "8", "9", "10" ]
-                            savedText: settings.peloton_treadmill_walk_level
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onActivated: {
-                                console.log("combomodel activated" + pelotonTreadmillWalkLevelTextField.currentIndex)
-                                displayText = pelotonTreadmillWalkLevelTextField.currentValue
-                             }
-
-                        }
-                        UiButton {
-                            text: qsTr("OK")
-                            enabled: pelotonTreadmillWalkLevelTextField.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.peloton_treadmill_walk_level = parseInt(pelotonTreadmillWalkLevelTextField.displayText); toast.show(qsTr("Setting saved!")); }
-                        }
-                    }
-
-                    Label {
-                        text: qsTr("Difficulty level for Peloton treadmill walking classes. 1 is easy 10 is hard.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    RowLayout {
-                        spacing: 10
-                        Label {
-                            text: qsTr("Walking Min Speed:") + " (" + (settings.miles_unit ? qsTr("mph") : qsTr("km/h")) + ")"
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                        }
-                        SettingsNumberField {
-                            id: pelotonTreadmillWalkingMinSpeedTextField
-                            savedText: (settings.miles_unit ? settings.peloton_treadmill_walking_min_speed * 0.621371 : settings.peloton_treadmill_walking_min_speed).toFixed(1)
-                            horizontalAlignment: Text.AlignRight
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            inputMethodHints: Qt.ImhFormattedNumbersOnly
-                        }
-                        UiButton {
-                            text: qsTr("OK")
-                            enabled: pelotonTreadmillWalkingMinSpeedTextField.valid && pelotonTreadmillWalkingMinSpeedTextField.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.peloton_treadmill_walking_min_speed = (settings.miles_unit ? pelotonTreadmillWalkingMinSpeedTextField.value / 0.621371 : pelotonTreadmillWalkingMinSpeedTextField.value); toast.show(qsTr("Setting saved!")); }
-                        }
-                    }
-
-                    Label {
-                        text: qsTr("Minimum speed for Peloton walking sessions. Set to 0 to disable. Applied to all speed targets in walking workouts.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    RowLayout {
-                        spacing: 10
-                        Label {
-                            text: qsTr("Running Min Speed:") + " (" + (settings.miles_unit ? qsTr("mph") : qsTr("km/h")) + ")"
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                        }
-                        SettingsNumberField {
-                            id: pelotonTreadmillRunningMinSpeedTextField
-                            savedText: (settings.miles_unit ? settings.peloton_treadmill_running_min_speed * 0.621371 : settings.peloton_treadmill_running_min_speed).toFixed(1)
-                            horizontalAlignment: Text.AlignRight
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            inputMethodHints: Qt.ImhFormattedNumbersOnly
-                        }
-                        UiButton {
-                            text: qsTr("OK")
-                            enabled: pelotonTreadmillRunningMinSpeedTextField.valid && pelotonTreadmillRunningMinSpeedTextField.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.peloton_treadmill_running_min_speed = (settings.miles_unit ? pelotonTreadmillRunningMinSpeedTextField.value / 0.621371 : pelotonTreadmillRunningMinSpeedTextField.value); toast.show(qsTr("Setting saved!")); }
-                        }
-                    }
-
-                    Label {
-                        text: qsTr("Minimum speed for Peloton running sessions. Set to 0 to disable. Applied to all speed targets in running workouts.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    UiSettingsRow {
-                        spacing: 10
-                        Label {
-                            Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                            text: qsTr("Rower Level:")
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                        }
-                        UiComboBox {
-                            id: pelotonRowerLevelTextField
-                            model: [ "1", "2", "3", "4", "5", "6", "7", "8", "9", "10" ]
-                            savedText: settings.peloton_rower_level
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onActivated: {
-                                console.log("combomodel activated" + pelotonRowerLevelTextField.currentIndex)
-                                displayText = pelotonRowerLevelTextField.currentValue
-                             }
-
-                        }
-                        UiButton {
-                            text: qsTr("OK")
-                            enabled: pelotonRowerLevelTextField.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.peloton_rower_level = parseInt(pelotonRowerLevelTextField.displayText); toast.show(qsTr("Setting saved!")); }
-                        }
-                    }
-
-                    Label {
-                        text: qsTr("Difficulty level for Peloton rower classes. 1 is easy 10 is hard.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    UiSettingsRow {
-                        spacing: 10
-                        Label {
-                            Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                            id: labelPZPUsername
-                            text: qsTr("PZP Username:")
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                        }
-                        SettingsTextField {
-                            id: pzpUsernameTextField
-                            savedText: settings.pzp_username
-                            horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onAccepted: settings.pzp_username = text
-                            onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                        }
-                        UiButton {
-                            id: okPZPUsernameButton
-                            text: qsTr("OK")
-                            enabled: pzpUsernameTextField.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.pzp_username = pzpUsernameTextField.text; toast.show(qsTr("Setting saved!")); }
-                        }
-                    }
-
-                    Label {
-                        text: qsTr("As of 4/1/2022, this feature is broken due to a Power Zone Pack (PZP) website change. Leave (or change back to) the default of “username” (without quotation marks, all lowercase and all one word) until further notice.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    UiSettingsRow {
-                        spacing: 10
-                        Label {
-                            Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                            id: labelPZPPassword
-                            text: qsTr("PZP Password:") + ((rootItem.pzpLogin===-1 || Qt.platform.os === "android")?"":(rootItem.pzpLogin===1?"\u2705":"\u274c"))
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                            // Android has no reliable emoji font for the login result, so it is drawn
-                            ShapeIcon {
-                                visible: Qt.platform.os === "android" && rootItem.pzpLogin !== -1
-                                x: parent.contentWidth + 4
-                                anchors.verticalCenter: parent.verticalCenter
-                                name: rootItem.pzpLogin === 1 ? "check_circle" : "cancel"
-                                size: 18
-                                color: window.ui.modern ? (rootItem.pzpLogin === 1 ? window.ui.ok : window.ui.danger) : (rootItem.pzpLogin === 1 ? "#4caf50" : "#f44336")
-                            }
-                        }
-                        SettingsTextField {
-                            id: pzpPasswordTextField
-                            savedText: settings.pzp_password
-                            horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            inputMethodHints: Qt.ImhHiddenText
-                            echoMode: TextInput.PasswordEchoOnEdit
-                            onAccepted: settings.pzp_password = text
-                            onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                        }
-                        UiButton {
-                            id: okPZPPasswordButton
-                            text: qsTr("OK")
-                            enabled: pzpPasswordTextField.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.pzp_password = pzpPasswordTextField.text; toast.show(qsTr("Setting saved!")); }
-                        }
-                    }
-
-                    Label {
-                        text: qsTr("As of 4/1/2022, this feature is broken due to a Power Zone Pack (PZP) website change. Leave this setting blank until further notice.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    RowLayout {
-                        spacing: 10
-                        Label {
-                            id: labelPelotonGain
-                            text: qsTr("Conversion Gain:")
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                        }
-                        SettingsNumberField {
-                            id: pelotonGainTextField
-                            savedText: settings.peloton_gain
-                            horizontalAlignment: Text.AlignRight
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            //inputMethodHints: Qt.ImhFormattedNumbersOnly
-                            onAccepted: settings.peloton_gain = value
-                            onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                        }
-                        UiButton {
-                            id: okPelotonGainButton
-                            text: qsTr("OK")
-                            enabled: pelotonGainTextField.valid && pelotonGainTextField.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.peloton_gain = pelotonGainTextField.value; toast.show(qsTr("Setting saved!")); }
-                        }
-                    }
-
-                    Label {
-                        text: qsTr("Conversion gain is a multiplier. Use this setting to align the Peloton resistance calculated by QZ with the relative effort required by your bike. In most cases the default values will be correct.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    RowLayout {
-                        spacing: 10
-                        Label {
-                            id: labelPelotonOffset
-                            text: qsTr("Conversion Offset:")
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                        }
-                        SettingsNumberField {
-                            id: pelotonOffsetTextField
-                            signed: true
-                            savedText: settings.peloton_offset
-                            horizontalAlignment: Text.AlignRight
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            inputMethodHints: Qt.ImhFormattedNumbersOnly
-                            onAccepted: settings.peloton_offset = value
-                            onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                        }
-                        UiButton {
-                            id: okPelotonOffsetButton
-                            text: qsTr("OK")
-                            enabled: pelotonOffsetTextField.valid && pelotonOffsetTextField.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.peloton_offset = pelotonOffsetTextField.value; toast.show(qsTr("Setting saved!")); }
-                        }
-                    }
-
-                    Label {
-                        text: qsTr("Increases the resistance that QZ displays in the Peloton Resistance tile. If QZ’s calculated conversion from your bike’s resistance scale to Peloton’s seems too low, the number you enter here will be added to the calculated resistance without increasing your effort or actual resistance. (Example: If QZ displays Peloton resistance of 30 and you enter 5, QZ will display 35.)")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    IndicatorOnlySwitch {
-                        id: cadenceSensorDelegate
-                        text: qsTr("Cycling/Running Sensor (Peloton compatibility)")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.bike_cadence_sensor
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: { settings.bike_cadence_sensor = checked; window.settings_restart_to_apply = true; }
-                    }
-
-                    Label {
-                        text: qsTr("Turn this on compatibility to Peloton over Bluetooth. Default is off.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }                    
-
-                    IndicatorOnlySwitch {
-                        text: qsTr("Auto Start (with intro)")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.peloton_auto_start_with_intro
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: { settings.peloton_auto_start_with_intro = checked; if(settings.peloton_auto_start_with_intro === true) { settings.peloton_auto_start_without_intro = false; } }
-                    }
-
-                    Label {
-                        text: qsTr("Turn this on to start a workout automatically when you start a workout on Peloton (waiting the intro). Default is off.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    IndicatorOnlySwitch {
-                        text: qsTr("Auto Start (without intro)")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.peloton_auto_start_without_intro
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: { settings.peloton_auto_start_without_intro = checked; if(settings.peloton_auto_start_without_intro === true) { settings.peloton_auto_start_with_intro = false; } }
-                    }
-
-                    Label {
-                        text: qsTr("Turn this on to start a workout automatically when you start a workout on Peloton (skipping the intro). Default is off.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    /*
-                    UiSettingsRow {
-                        spacing: 10
-                        Label {
-                            Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                            id: labelPelotonCadenceMetric
-                            text: qsTr("Override Cadence Metric:")
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                        }
-                        UiComboBox {
-                            id: pelotonCadenceMetricTextField
-                            model: rootItem.metrics
-                            savedText: settings.peloton_cadence_metric
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onActivated: {
-                                console.log("combomodel activated" + pelotonCadenceMetricTextField.currentIndex)
-                                displayText = pelotonCadenceMetricTextField.currentValue
-                             }
-
-                        }
-                        UiButton {
-                            id: okPelotonCadenceMetric
-                            text: qsTr("OK")
-                            enabled: pelotonCadenceMetricTextField.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: settings.peloton_cadence_metric = pelotonCadenceMetricTextField.displayText;
-                        }
-                    }*/
-
-                    UiSettingsRow {
-                        spacing: 10
-                        Label {
-                            Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                            id: labelPelotonHeartRateMetric
-                            text: qsTr("Override HR Metric:")
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                        }
-                        ValueComboBox {
-                            id: pelotonHeartRateMetricTextField
-                            model: rootItem.metrics
-                            labels: metricLabels
-                            savedText: settings.peloton_heartrate_metric
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onActivated: {
-                                console.log("combomodel activated" + pelotonHeartRateMetricTextField.currentIndex)
-                             }
-
-                        }
-                        UiButton {
-                            id: okPelotonHeartRateMetric
-                            text: qsTr("OK")
-                            enabled: pelotonHeartRateMetricTextField.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.peloton_heartrate_metric = pelotonHeartRateMetricTextField.value; toast.show(qsTr("Setting saved!")); }
-                        }
-                    }
-
-                    Label {
-                        text: qsTr("By default, QZ communicates heart rate to Peloton. Use this setting to change the metric that appears on the Peloton screen.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    RowLayout {
-                        spacing: 10
-                        Label {
-                            id: labelpelotonDateOnStrava
-                            text: qsTr("Date on Strava:")
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                        }
-                        ValueComboBox {
-                            id: pelotonDateOnStravaTextField
-                            model: [ "Before Title", "After Title", "Disabled" ]
-                            labels: ({ "Before Title": qsTr("Before Title"), "After Title": qsTr("After Title"), "Disabled": qsTr("Disabled") })
-                            savedText: settings.peloton_date
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onActivated: {
-                                console.log("combomodel activated" + pelotonDateOnStravaTextField.currentIndex)
-                            }
-
-                        }
-                        UiButton {
-                            id: okPelotonDateOnStrava
-                            text: qsTr("OK")
-                            enabled: pelotonDateOnStravaTextField.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.peloton_date = pelotonDateOnStravaTextField.value; toast.show(qsTr("Setting saved!")); }
-                        }
-                    }
-
-                    Label {
-                        text: qsTr("Allows you to choose whether you would like the Peloton class air date to display before or after the class title on Strava.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    UiSettingsRow {
-                        spacing: 10
-                        Label {
-                            Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                            text: qsTr("Date Format:")
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                        }
-                        UiComboBox {
-                            id: pelotonDateFormatTextField
-                            model: [ "MM/dd/yy", "yy/MM/dd" ]
-                            savedText: settings.peloton_date_format
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onActivated: {
-                                console.log("combomodel activated" + pelotonDateFormatTextField.currentIndex)
-                                displayText = pelotonDateFormatTextField.currentValue
-                            }
-
-                        }
-                        UiButton {
-                            text: qsTr("OK")
-                            enabled: pelotonDateFormatTextField.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.peloton_date_format = pelotonDateFormatTextField.displayText; toast.show(qsTr("Setting saved!")); }
-                        }
-                    }
-
-                    IndicatorOnlySwitch {
-                        id: pelotonDescriptionLinkDelegate
-                        text: qsTr("Activity Link in Strava")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.peloton_description_link
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: settings.peloton_description_link = checked
-                    }
-
-                    Label {
-                        text: qsTr("Turn this on if you want QZ to capture a link to the Peloton class and display it in Strava.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    IndicatorOnlySwitch {
-                        text: qsTr("Spinups Autoresistance")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.peloton_spinups_autoresistance
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: settings.peloton_spinups_autoresistance = checked
-                    }
-
-                    Label {
-                        text: qsTr("By default, QZ treats Spin-UPS in Power Zone rides as an increasing ramp to warm you up. You can disable this, to leave the resistance up to you.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    IndicatorOnlySwitch {
-                        id: pelotonWorkoutOCRDelegate
-                        text: qsTr("Peloton Auto Sync (Experimental)")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.peloton_workout_ocr
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: { settings.peloton_workout_ocr = checked; window.settings_restart_to_apply = true; }
-                    }
-
-                    Label {
-                        text: qsTr("Only for Android where QZ is running on the same Peloton device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Peloton workout screen and will adjust the Peloton offset in order to stay in sync in realtime with your Peloton workout. A popup about screen recording will appear in order to notify this.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    IndicatorOnlySwitch {
-                        text: qsTr("Peloton Auto Sync Companion (Exp.)")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.peloton_companion_workout_ocr
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: { settings.peloton_companion_workout_ocr = checked; window.settings_restart_to_apply = true; }
-                    }
-
-                    Label {
-                        text: qsTr("This setting enables the AI (Artificial Intelligence) on the QZ Companion AI app that will read the Peloton workout screen and will adjust the Peloton offset in order to stay in sync in realtime with your Peloton workout.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-                    /*
-                    IndicatorOnlySwitch {
-                        id: pelotonBikeOCRDelegate
-                        text: qsTr("Peloton Bike/Bike+ (Experimental)")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.peloton_bike_ocr
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: { settings.peloton_bike_ocr = checked; window.settings_restart_to_apply = true; }
-                    }
-
-                    Label {
-                        text: qsTr("Only if you are on a real Peloton Bike/Bike+! This will allow QZ to collect metrics from your Bike/Bike+ and send it to Zwift. Peloton Free ride must running.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }*/
-                }
-            }
-
-            AccordionElement {
-                title: qsTr("Zwift Options") + "\uD83E\uDD47"
-                iconName: "sports_esports"
-                indicatRectColor: Material.color(Material.Grey)
-                textColor: Material.color(Material.Grey)
-                color: Material.backgroundColor
-                accordionContent: ColumnLayout {
-                    spacing: 0
-
-                    UiSettingsRow {
-                        spacing: 10
-                        Label {
-                            Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                            text: qsTr("Username:")
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                        }
-                        SettingsTextField {
-                            id: zwiftUsernameTextField
-                            savedText: settings.zwift_username
-                            horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onAccepted: { settings.zwift_username = text; window.settings_restart_to_apply = true; }
-                            onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                        }
-                        UiButton {
-                            id: okZwiftUsernameButton
-                            text: qsTr("OK")
-                            enabled: zwiftUsernameTextField.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.zwift_username = zwiftUsernameTextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
-                        }
-                    }
-
-
-                    Label {
-                        text: qsTr("Enter the email address you use to login to Zwift. Ensure there are no spaces before or after your email. Click OK.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    UiSettingsRow {
-                        spacing: 10
-                        Label {
-                            Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                            id: labelZwiftPassword
-                            text: qsTr("Password:") + ((rootItem.zwiftLogin===-1 || Qt.platform.os === "android")?"":(rootItem.zwiftLogin===1?"\u2705":"\u274c"))
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                            // Android has no reliable emoji font for the login result, so it is drawn
-                            ShapeIcon {
-                                visible: Qt.platform.os === "android" && rootItem.zwiftLogin !== -1
-                                x: parent.contentWidth + 4
-                                anchors.verticalCenter: parent.verticalCenter
-                                name: rootItem.zwiftLogin === 1 ? "check_circle" : "cancel"
-                                size: 18
-                                color: window.ui.modern ? (rootItem.zwiftLogin === 1 ? window.ui.ok : window.ui.danger) : (rootItem.zwiftLogin === 1 ? "#4caf50" : "#f44336")
-                            }
-                        }
-                        SettingsTextField {
-                            id: zwiftPasswordTextField
-                            savedText: settings.zwift_password
-                            horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            inputMethodHints: Qt.ImhHiddenText
-                            echoMode: TextInput.PasswordEchoOnEdit
-                            onAccepted: { settings.zwift_password = text; window.settings_restart_to_apply = true; }
-                            onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                        }
-                        UiButton {
-                            id: okZwiftPasswordButton
-                            text: qsTr("OK")
-                            enabled: zwiftPasswordTextField.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.zwift_password = zwiftPasswordTextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
-                        }
-                    }
-
-                    Label {
-                        //text: qsTr("Enter the password you use to login to Zwift. Click OK. If you have entered the correct login credentials and the QZ is able to access your account, you will see a when you reopen QZ. This is a secure login, not accessible by anyone but you.")
-                        text: qsTr("Enter the password you use to login to Zwift. Click OK.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }              
-
-                    UiMessageDialog {
-                        id: zwiftPlaySettingsDialog
-                        text: qsTr("Zwift Play & Click Settings")
-                        informativeText: qsTr("Would you like to disable Zwift Play and Zwift Click settings? Having them enabled together with 'Get gears from Zwift' may cause conflicts.")
-                        buttons: (MessageDialog.Yes | MessageDialog.No)
-                        onYesClicked: {
-                            settings.zwift_play = false;
-                            settings.zwift_click = false;
-                            settings.zwift_play_emulator = true;
-                            window.settings_restart_to_apply = true;
-                        }
-                        visible: false
-                    }
-
-                    IndicatorOnlySwitch {
-                        text: qsTr("Get Gears from Zwift")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.zwift_play_emulator
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: {
-                             if (checked && !settings.zwift_play_emulator) {  // Only show dialog when enabling
-                                 if (settings.zwift_play || settings.zwift_click) {
-                                     zwiftPlaySettingsDialog.visible = true;
-                                 }
-                                 settings.watt_bike_emulator = false;
-                             }
-                             window.settings_restart_to_apply = true;
-                             settings.zwift_play_emulator = checked;
-                         }
-                    }
-
-                    Label {
-                        text: qsTr("This setting bring virtual gearing from zwift to all the bikes directly from the Zwift interface. You have to configure Zwift: Wahoo virtual device from QZ as for power and cadence, and your QZ device as resistance. MUST be disabled for Mywhoosh app. Default: disabled.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-/*
-                    IndicatorOnlySwitch {
-                        text: qsTr("Show Gears to Zwift Only")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.watt_bike_emulator
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: { settings.watt_bike_emulator = checked; if(checked) { settings.zwift_play_emulator = false; } window.settings_restart_to_apply = true; }
-                    }
-
-                    Label {
-                        text: qsTr("This setting shows the actual gear from QZ to Zwift. Negative values are not displayed on Zwift and it could have also limitation to higher gain value. Default: disabled.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-*/
-
-                    IndicatorOnlySwitch {
-                        text: qsTr("Align Gear Value on Both Zwift and QZ")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.zwift_gear_ui_aligned
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: { settings.zwift_gear_ui_aligned = checked; }
-                    }
-
-                    Label {
-                        text: qsTr("By default QZ is showing the actual gears from the bike. Enabling this, QZ will show the same gears that you see on Zwift. This doesn't affect the real gear value one the bike. Default: disabled.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    RowLayout {
-                        spacing: 10
-                        Label {
-                            text: qsTr("Poll Time:")
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                        }
-                        SettingsNumberField {
-                            id: zwiftPollTimeTextField
-                            minimum: 1
-                            decimals: 0
-                            savedText: settings.zwift_api_poll
-                            horizontalAlignment: Text.AlignRight
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onAccepted: if (valid) { settings.zwift_api_poll = value; }
-                            onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                        }
-                        UiButton {
-                            text: qsTr("OK")
-                            enabled: zwiftPollTimeTextField.valid && zwiftPollTimeTextField.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.zwift_api_poll = zwiftPollTimeTextField.value; toast.show(qsTr("Setting saved!")); }
-                        }
-                    }
-
-
-                    Label {
-                        text: qsTr("Define the number of delay seconds between each inclination change from Zwift. This value can't be less than 5. Default: 5")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }               
-
-                    IndicatorOnlySwitch {
-                        text: qsTr("Zwift Treadmill Auto Inclination")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.zwift_api_autoinclination
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: { settings.zwift_api_autoinclination = checked; }
-                    }
-
-                    Label {
-                        text: qsTr("Only for Android and iOS: QZ will read the inclination in real time from the Zwift app and will adjust the inclination on your treadmill. It doesn't work on workout")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    IndicatorOnlySwitch {
-                        text: qsTr("Zwift Treadmill Auto Inclination")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.zwift_ocr
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: { settings.zwift_ocr = checked; settings.zwift_workout_ocr = false; settings.zwift_ocr_climb_portal = false; settings.android_notification_v2 = true; window.settings_restart_to_apply = true; }
-                    }
-
-                    Label {
-                        text: qsTr("Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    IndicatorOnlySwitch {
-                        text: qsTr("Zwift Treadmill Climb Portal")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.zwift_ocr_climb_portal
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: { settings.zwift_ocr_climb_portal = checked; settings.zwift_workout_ocr = false; settings.zwift_ocr = false; settings.android_notification_v2 = true; window.settings_restart_to_apply = true; }
-                    }
-
-                    IndicatorOnlySwitch {
-                        text: qsTr("Zwift Treadmill Auto Workout")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.zwift_workout_ocr
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: { settings.zwift_workout_ocr = checked; settings.zwift_ocr = false; settings.zwift_ocr_climb_portal = false; settings.android_notification_v2 = true; window.settings_restart_to_apply = true; }
-                    }
-
-                    Label {
-                        text: qsTr("Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination and speed from the Zwift app during a workout and will adjust the inclination and the speed on your treadmill. A popup about screen recording will appear in order to notify this.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-                }
-            }
-
-            AccordionElement {
-                title: qsTr("Rouvy Options") + "\uD83E\uDD47"
-                iconName: "landscape"
-                indicatRectColor: Material.color(Material.Grey)
-                textColor: Material.color(Material.Grey)
-                color: Material.backgroundColor
-                accordionContent: ColumnLayout {
-                    spacing: 0
-
-                    IndicatorOnlySwitch {
-                        text: qsTr("Rouvy Compatibility")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.rouvy_compatibility
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: { settings.rouvy_compatibility = checked; window.settings_restart_to_apply = true; }
-                    }
-
-                    Label {
-                        text: qsTr("Wifi Compatibility for Rouvy")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-                    Label {
-                        text: qsTr("Virtual Gearing Profile")
-                        Layout.fillWidth: true
-                    }
-                    ComboBox {
-                        Accessible.name: qsTr("Virtual Gearing Profile") + ": " + displayText
-                        Layout.fillWidth: true
-                        model: [qsTr("Mixed Terrain (1×24)"), qsTr("Flat"),
-                                qsTr("All-Arounder"), qsTr("Climbing")]
-                        currentIndex: settings.rouvy_virtual_gearing_profile
-                        onActivated: settings.rouvy_virtual_gearing_profile = currentIndex
-                    }
-                    Label {
-                        text: qsTr("Select the same sequential gearing profile as in Rouvy.")
-                        wrapMode: Text.WordWrap
-                        Layout.fillWidth: true
-                        color: Material.color(Material.Lime)
-                    }
-
-                }
-            }
-
-            AccordionElement {
-                id: garminOptionsAccordion
-                title: qsTr("Garmin Options") + "\uD83E\uDD47"
-                iconName: "watch"
-                indicatRectColor: Material.color(Material.Grey)
-                textColor: Material.color(Material.Grey)
-                color: Material.backgroundColor
-                accordionContent: ColumnLayout {
-                    spacing: 0
-
-                    IndicatorOnlySwitch {
-                        text: qsTr("Garmin Bluetooth Sensor")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.garmin_bluetooth_compatibility
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: { settings.garmin_bluetooth_compatibility = checked; window.settings_restart_to_apply = true; }
-                    }
-
-                    Label {
-                        text: qsTr("Lets your Garmin or another sports watch use QZ as a Bluetooth sensor: a foot pod with a treadmill, a power meter with a bike (on Android, also turn on Bike Power Sensor). The watch needs a Bluetooth pairing with the phone or tablet that runs QZ: if it does not find QZ, pair them once, then add the sensor on the watch and accept the pairing request. If Garmin Connect on the same phone is linked to the watch, force stop it two or three times while the watch is connecting; a separate phone or tablet without Garmin Connect is easier. While QZ works as a sensor for the watch, Zwift over Bluetooth sees it only as a foot pod or a power meter, not as a machine it can control.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    IndicatorOnlySwitch {
-                        text: qsTr("Enable Companion App")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.garmin_companion
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: { settings.garmin_companion = checked; window.settings_restart_to_apply = true; }
-                    }
-
-                    Label {
-                        text: qsTr("You have to install the QZ Companion App on your Garmin Watch/Computer first.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    IndicatorOnlySwitch {
-                        text: qsTr("Ant+ Bike Over Garmin Watch")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.antbike
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: { settings.antbike = checked; window.settings_restart_to_apply = true; }
-                    }
-
-                    Label {
-                        text: qsTr("Use your garmin watch to get the ANT+ metrics from a bike")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    Label {
-                        id: garminConnectLabel
-                        // Classic only: the modern look shows the subheader below. A font written here for the
-                        // classic look would not be the one the label inherits
-                        visible: !window.ui.modern
-                        text: "Garmin Connect"
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                    }
-
-                    Label {
-                        // Modern look: a subheader of the section, as "Gear Controls" - Title Small 14, Medium,
-                        // in the accent. The size with the weight: in Qt 5 a write of the weight alone keeps the
-                        // size the label inherits at that moment
-                        visible: window.ui.modern
-                        text: garminConnectLabel.text
-                        font.pixelSize: window.ui.fontLabelLarge
-                        font.weight: Font.Medium
-                        color: window.ui.accent
-                        Layout.fillWidth: true
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                    }
-
-                    IndicatorOnlySwitch {
-                        text: qsTr("Enable Garmin Upload")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.garmin_upload_enabled
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: { settings.garmin_upload_enabled = checked; }
-                    }
-
-                    Label {
-                        text: qsTr("Enable automatic upload of FIT files to Garmin Connect after workouts.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    IndicatorOnlySwitch {
-                        text: qsTr("Ask RPE / Feeling after workout")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.rpe_feel_popup_enabled
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: { settings.rpe_feel_popup_enabled = checked; }
-                    }
-
-                    Label {
-                        text: qsTr("Show a popup after Stop to rate perceived exertion (RPE) and how you felt; the values are saved into the FIT file and shown in Garmin Connect.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    IndicatorOnlySwitch {
-                        text: qsTr("Fetch Garmin Workouts on Startup")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.garmin_download_workouts_on_start
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: { settings.garmin_download_workouts_on_start = checked; }
-                    }
-
-                    Label {
-                        text: qsTr("Enable automatic download of today's Garmin workout when QZ starts. Default: enabled.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    UiSettingsRow {
-                        spacing: 10
-                        Label {
-                            Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                            text: qsTr("Garmin Email:")
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                        }
-                        SettingsTextField {
-                            id: garminEmailTextField
-                            savedText: settings.garmin_email
-                            horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            validator: EmailValidator {}
-                            inputMethodHints: Qt.ImhEmailCharactersOnly | Qt.ImhNoAutoUppercase
-                            onAccepted: { rootItem.garmin_connect_logout(); settings.garmin_email = text; }
-                            onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                        }
-                        UiButton {
-                            text: qsTr("OK")
-                            enabled: garminEmailTextField.acceptableInput && garminEmailTextField.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: {
-                                rootItem.garmin_connect_logout();
-                                settings.garmin_email = garminEmailTextField.text;
-                                toast.show(qsTr("Setting saved!"));
-                            }
-                        }
-                    }
-
-                    UiSettingsRow {
-                        spacing: 10
-                        Label {
-                            Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                            text: qsTr("Garmin Password:")
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                        }
-                        SettingsTextField {
-                            id: garminPasswordTextField
-                            savedText: settings.garmin_password
-                            echoMode: TextInput.Password
-                            horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onAccepted: { rootItem.garmin_connect_logout(); settings.garmin_password = text; }
-                            onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                        }
-                        UiButton {
-                            text: qsTr("OK")
-                            enabled: garminPasswordTextField.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: {
-                                rootItem.garmin_connect_logout();
-                                settings.garmin_password = garminPasswordTextField.text;
-                                toast.show(qsTr("Setting saved!"));
-                            }
-                        }
-                    }
-
-                    UiSettingsRow {
-                        spacing: 10
-                        Label {
-                            Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                            text: qsTr("Garmin Server:")
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                        }
-                        UiComboBox {
-                            id: garminServerComboBox
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            model: [qsTr("Global (garmin.com)"), qsTr("China (garmin.cn)")]
-                            currentIndex: settings.garmin_domain === "garmin.cn" ? 1 : 0
-                            // Only a choice of the user: a change of language rebuilds the list and
-                            // moves it to the first item, which must not log out and switch servers
-                            onActivated: {
-                                var newDomain = currentIndex === 1 ? "garmin.cn" : "garmin.com";
-                                if (newDomain !== settings.garmin_domain) {
-                                    rootItem.garmin_connect_logout();
-                                    settings.garmin_domain = newDomain;
-                                    window.settings_restart_to_apply = true;
-                                }
-                            }
-                        }
-                    }
-
-                    UiButton {
-                        text: qsTr("Test Garmin Login")
-                        Layout.alignment: Qt.AlignHCenter
-                        onClicked: { rootItem.garmin_connect_login(); }
-                    }
-
-                    // MFA Dialog
-                    UiPopup {
-                        id: garminMfaDialog
-                        modal: true
-                        focus: true
-                        closePolicy: Popup.CloseOnEscape
-                        // In the overlay, like the other popups: centred in Overlay.overlay from inside a
-                        // StackView page, Qt 5.15.0 (Android) crashes on exit while the popup is open -
-                        // it repositions against the overlay already destroyed (QTBUG-84579, fixed in 5.15.1)
-                        parent: Overlay.overlay
-                        // The keyboard up: centred in the part of the window above it (below)
-                        anchors.centerIn: keyboardUp ? undefined : parent
-                        x: Math.round((parent.width - width) / 2)
-                        // the top of the card not above that part (the card can be taller - below)
-                        y: Math.round(insetTop + Math.max(0, (visibleBottom - insetTop - height) / 2))
-                        readonly property bool modern: window.ui.modern
-                        // Modern: the card of UiMessageDialog, 24 from the screen edges, the corner of 28
-                        width: modern ? Math.min(parent.width - 48, 440) : Math.min(parent.width * 0.9, 400)
-                        modernRadius: 28
-                        // Modern: the Material 3 dialog - 24 on every side (the buttons and the field
-                        // bring 6 of it with their insets, UiButton.qml / UiTextField.qml); classic: the
-                        // padding of the Material Popup (Popup.qml v5.15.0:52)
-                        padding: modern ? 24 : 12
-                        bottomPadding: modern ? 24 - submitButton.bottomInset : 12
-
-                        // Its own height, no taller than the room between the system bars: without it the
-                        // popup takes the height of its content, and with a large font the buttons went
-                        // below the window - the positioner shrinks the popup to the
-                        // window and the content runs out of it (qquickpopuppositioner.cpp v5.15.0:221-237).
-                        // The text scrolls instead; the field and the buttons stay on the card. With the
-                        // keyboard up the room is the part above it, and the card can be taller (below)
-                        readonly property real insetTop: visible ? window.getTopPadding() : 0
-                        readonly property real insetBottom: visible ? window.getBottomPadding() : 0
-
-                        // The keyboard comes up with the focus in the code field and covered Cancel and
-                        // Submit: the popup is centred in the part of the window above it instead.
-                        // Android: the window is not resized for a field no taller than Qt's estimate of
-                        // the part above the keyboard (3/5 of the screen in portrait before the first
-                        // keyboard): Qt sets SOFT_INPUT_ADJUST_PAN, not RESIZE (QtActivityDelegate.java
-                        // v5.15.0:270-288), and the keyboard covers its lower part. keyboardRectangle.y is
-                        // the top of the keyboard in the window (:809-817), but in physical pixels
-                        // (QTBUG-50756, the same in Qt 6): divided by the pixel ratio. Its height is not
-                        // taken - it may be wrong with the navigation bar (QTBUG-81036).
-                        // iOS: keyboardRectangle is in window coordinates (qiosinputcontext.mm
-                        // v5.15.2:429-432). Qt's scroll of the window to the cursor (:496-529) does not
-                        // happen in this build: with qt-patches/ios/5.15.2/qios-uiscene.patch the scene's
-                        // window does not exist yet when Qt adds the keyboard's gesture to it (:336-339),
-                        // so there is no view to scroll (:463-464, 486-488). Qt 6.8 adds the gesture to the
-                        // focus window instead (qtbase f480b59914): if the patch takes that, Qt scrolls
-                        // again when the cursor (with 20 pt around it) is under the keyboard (:509-528), and
-                        // the popup has to take the scroll into account. While the keyboard comes in,
-                        // its rectangle is the one it starts from (:400, animating - :421) and the popup
-                        // waits in the centre. Only a keyboard docked at the bottom (its bottom at or below
-                        // the window's: a maximized window, the classic look, ends above the home
-                        // indicator), and not in an iPad window of Split View, Slide Over or Stage Manager
-                        // (not tested there). The card is never shorter than its
-                        // smallest content (the text at the minimum height its Flickable already has -
-                        // 3 x 16 px, scaled with the text size - the field and the buttons); when the part
-                        // above the keyboard is shorter than that (landscape), the card starts at its top
-                        // and its lower part stays under the keyboard
-                        readonly property rect keyboard: Qt.inputMethod.keyboardRectangle
-                        readonly property bool ios: Qt.platform.os === "ios"
-                        readonly property bool android: Qt.platform.os === "android"
-                        readonly property real keyboardTop: android ? keyboard.y / Screen.devicePixelRatio : keyboard.y
-                        readonly property bool keyboardUp: visible && Qt.inputMethod.visible && keyboard.y > 0
-                                                           && keyboardTop < parent.height
-                                                           && (ios ? !Qt.inputMethod.animating && !window.iosMultiWindowMode
-                                                                     && keyboard.y + keyboard.height >= parent.height - 1
-                                                                   : android)
-                        readonly property real visibleBottom: keyboardUp ? keyboardTop : parent.height
-                        readonly property real room: keyboardUp
-                                                     ? visibleBottom - insetTop - (modern ? 48 : 24)
-                                                     : parent.height - 2 * Math.max(insetTop, insetBottom) - (modern ? 48 : 24)
-                        readonly property real smallestCard: topPadding + bottomPadding
-                                                             + Math.min(mfaTextColumn.implicitHeight, window.fontPx(16) * 3)
-                                                             + fieldGap.height + mfaFieldBlock.height + buttonsGap.height + mfaButtons.height
-                        height: Math.min(implicitHeight, keyboardUp ? Math.max(room, smallestCard) : room)
-
-                        visible: rootItem.garminMfaRequested
-
-                        contentItem: Column {
-                            // Gaps of the Material 3 dialog: the text 16 above the field, the buttons
-                            // 24 below the hint (less the insets of the field and of the buttons);
-                            // classic: 20 between all, as the ColumnLayout before
-                            Flickable {
-                                id: mfaTextFlick
-                                width: parent.width
-                                height: Math.min(mfaTextColumn.implicitHeight,
-                                                 Math.max(window.fontPx(16) * 3,
-                                                          garminMfaDialog.room - garminMfaDialog.topPadding
-                                                          - garminMfaDialog.bottomPadding - fieldGap.height
-                                                          - mfaFieldBlock.height - buttonsGap.height - mfaButtons.height))
-                                contentHeight: mfaTextColumn.implicitHeight
-                                clip: contentHeight > height
-                                boundsBehavior: Flickable.StopAtBounds
-
-                                Column {
-                                    id: mfaTextColumn
-                                    width: parent.width
-                                    spacing: garminMfaDialog.modern ? 16 : 20
-
-                                    Label {
-                                        width: parent.width
-                                        text: qsTr("Garmin MFA Required")
-                                        // Modern: a long translation ("Потрібен код підтвердження Garmin") in the
-                                        // larger title font ran out of the card; classic: one line (NoWrap of Label)
-                                        wrapMode: garminMfaDialog.modern ? Text.Wrap : Text.NoWrap
-                                        // Modern: the title of UiMessageDialog, at the start as in a Material 3 dialog
-                                        font.pixelSize: garminMfaDialog.modern ? window.ui.fontTitle : window.fontPx(18)
-                                        font.weight: garminMfaDialog.modern ? Font.DemiBold : Font.Bold
-                                        color: garminMfaDialog.modern ? window.ui.textMain : window.ui.ink(Material.foreground)
-                                        horizontalAlignment: garminMfaDialog.modern ? Text.AlignLeft : Text.AlignHCenter
-                                    }
-
-                                    Label {
-                                        width: parent.width
-                                        text: qsTr("Garmin has sent a verification code to your email.\nPlease enter it below:")
-                                        wrapMode: Text.WordWrap
-                                        // Modern: the body text of UiMessageDialog; classic: the font of the style
-                                        Binding on font.pixelSize { when: garminMfaDialog.modern; value: window.ui.fontBody; restoreMode: Binding.RestoreBindingOrValue }
-                                        lineHeight: garminMfaDialog.modern ? 1.15 : 1
-                                        // Modern: room for the scroll bar when the text scrolls (UiMessageDialog)
-                                        rightPadding: garminMfaDialog.modern ? 12 : 0
-                                        color: garminMfaDialog.modern ? window.ui.textMuted : window.ui.ink(Material.foreground)
-                                        horizontalAlignment: garminMfaDialog.modern ? Text.AlignLeft : Text.AlignHCenter
-                                    }
-
-                                    // Classic: the hint above the field (modern: under it, mfaHintModern)
-                                    Label {
-                                        width: parent.width
-                                        visible: !garminMfaDialog.modern
-                                        text: qsTr("If you don't receive the code, please enable 2FA in your Garmin profile privacy settings.")
-                                        wrapMode: Text.WordWrap
-                                        horizontalAlignment: Text.AlignHCenter
-                                        font.pixelSize: window.fontPx(12)
-                                        font.italic: true
-                                        color: Material.color(Material.Grey)
-                                    }
-                                }
-                                ScrollIndicator.vertical: ScrollIndicator {
-                                    active: mfaTextFlick.contentHeight > mfaTextFlick.height
-                                }
-                            }
-
-                            Item {
-                                id: fieldGap
-                                width: 1
-                                height: garminMfaDialog.modern ? 16 - mfaCodeTextField.topInset : 20
-                            }
-
-                            Item {
-                                id: mfaFieldBlock
-                                width: parent.width
-                                height: mfaHintModern.visible ? mfaHintModern.y + mfaHintModern.height : mfaCodeTextField.height
-
-                                UiTextField {
-                                    id: mfaCodeTextField
-                                    width: parent.width
-                                    // Modern: the height and the font of UiTextField
-                                    height: garminMfaDialog.modern ? implicitHeight : window.fontPx(40)
-                                    placeholderText: qsTr("Enter MFA code")
-                                    horizontalAlignment: garminMfaDialog.modern ? Text.AlignLeft : Text.AlignHCenter
-                                    font.pixelSize: garminMfaDialog.modern ? window.ui.fontBase : window.fontPx(16)
-
-                                    onAccepted: {
-                                        if (text.length > 0) {
-                                            rootItem.garmin_submit_mfa_code(text);
-                                            text = "";
-                                        }
-                                    }
-                                }
-
-                                // Modern: the supporting text of the field in Material 3 - 4 under the box,
-                                // 16 in from its start
-                                Label {
-                                    id: mfaHintModern
-                                    visible: garminMfaDialog.modern
-                                    x: 16
-                                    y: mfaCodeTextField.height - mfaCodeTextField.bottomInset + 4
-                                    width: parent.width - 32
-                                    text: qsTr("If you don't receive the code, please enable 2FA in your Garmin profile privacy settings.")
-                                    wrapMode: Text.Wrap
-                                    font.pixelSize: window.ui.fontCaption
-                                    color: window.ui.textMuted
-                                }
-                            }
-
-                            Item {
-                                id: buttonsGap
-                                width: 1
-                                height: garminMfaDialog.modern ? 24 - submitButton.topInset : 20
-                            }
-
-                            // Modern: the buttons at the end, 8 apart, one under the other when a translation
-                            // with a large font does not fit one row (Material 3); classic: two halves, as before
-                            GridLayout {
-                                id: mfaButtons
-                                width: parent.width
-                                // two gaps: the spacer is a column of its own; the layout rounds the widths up
-                                // (qquicklayout.cpp v5.15.0:1081)
-                                readonly property bool oneRow: Math.ceil(cancelButton.implicitWidth) + Math.ceil(submitButton.implicitWidth)
-                                                               + 2 * columnSpacing <= width
-                                columns: !garminMfaDialog.modern ? 2 : oneRow ? 3 : 1
-                                columnSpacing: garminMfaDialog.modern ? 8 : 10
-                                rowSpacing: 8 - submitButton.topInset - submitButton.bottomInset
-
-                                // pushes the buttons to the end (an invisible item is out of the layout,
-                                // qquicklayout.cpp v5.15.0:776)
-                                Item {
-                                    visible: garminMfaDialog.modern && mfaButtons.oneRow
-                                    Layout.fillWidth: true
-                                }
-
-                                UiButton {
-                                    id: cancelButton
-                                    text: qsTr("Cancel")
-                                    cardSurface: true
-                                    Layout.fillWidth: !garminMfaDialog.modern
-                                    Layout.alignment: Qt.AlignRight
-                                    onClicked: {
-                                        mfaCodeTextField.text = "";
-                                        rootItem.garminMfaRequested = false;
-                                    }
-                                }
-
-                                UiButton {
-                                    id: submitButton
-                                    text: qsTr("Submit")
-                                    highlighted: true
-                                    Layout.fillWidth: !garminMfaDialog.modern
-                                    Layout.alignment: Qt.AlignRight
-                                    onClicked: {
-                                        rootItem.garmin_submit_mfa_code(mfaCodeTextField.text);
-                                        mfaCodeTextField.text = "";
-                                    }
-                                }
-                            }
-                        }
-
-                        onVisibleChanged: {
-                            if (visible) {
-                                mfaCodeTextField.forceActiveFocus();
-                            }
-                        }
-                    }
-
-                    Label {
-                        text: qsTr("Enter your Garmin Connect credentials to enable automatic upload. Your password is stored locally and securely.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    IndicatorOnlySwitch {
-                        text: qsTr("Use Garmin device in the FIT file")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.fit_file_garmin_device_training_effect
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: { settings.fit_file_garmin_device_training_effect = checked; window.settings_restart_to_apply = false; }
-                    }
-
-                    Label {
-                        text: qsTr("With this enabled, QZ will write the FIT file as a Garmin device so Garmin will consider this fit file for the training effect. Default: disabled.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    Label {
-                        text: qsTr("Garmin device for FIT file")
-                        wrapMode: window.labelWrap
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                    }
-
-                    UiComboBox {
-                        id: garminDeviceComboBoxDelegate
-                        model: [
-                            "Approach G10",
-                            "Approach G80",
-                            "Approach J1",
-                            "Approach S10",
-                            "Approach S12",
-                            "Approach S20",
-                            "Approach S40",
-                            "Approach S42",
-                            "Approach S6",
-                            "Approach S60",
-                            "Approach S70",
-                            "Approach S72 43mm",
-                            "Approach S72 47mm",
-                            "Approach X10",
-                            "Approach X40",
-                            "Approach Z80",
-                            "Approachs44",
-                            "Approachs50",
-                            "D2 Air X10",
-                            "D2 Air X15",
-                            "D2 Bravo",
-                            "D2 Bravo Titanium",
-                            "D2 Mach1 Pro",
-                            "D2 Mach2",
-                            "D2 Mach2 Pro",
-                            "D2Airvenu",
-                            "D2Charlie",
-                            "Descent",
-                            "Descent G1",
-                            "Descent G2",
-                            "Descent Mk2",
-                            "Descent Mk2s",
-                            "Descent Mk3",
-                            "Descent Mk3i",
-                            "Descent X10",
-                            "Edge 1030",
-                            "Edge 1030 Plus",
-                            "Edge 1040",
-                            "Edge 1050",
-                            "Edge 1060",
-                            "Edge 130",
-                            "Edge 130 Plus",
-                            "Edge 520 Plus",
-                            "Edge 530",
-                            "Edge 540",
-                            "Edge 550",
-                            "Edge 820",
-                            "Edge 830",
-                            "Edge 840",
-                            "Edge 850",
-                            "Edge Explore",
-                            "Edge Explore 1000",
-                            "Edge Explore 820",
-                            "Edge Explore2",
-                            "Edge Explore3",
-                            "Edge Explore3 Plus",
-                            "Edge Mtb",
-                            "Edge Remote",
-                            "Edge Touring",
-                            "Edge1000",
-                            "Edge20",
-                            "Edge200",
-                            "Edge25",
-                            "Edge500",
-                            "Edge510",
-                            "Edge520",
-                            "Edge800",
-                            "Edge810",
-                            "Enduro",
-                            "Enduro2",
-                            "Enduro3",
-                            "Enduro4",
-                            "Epix",
-                            "Epix Gen2",
-                            "Epix Gen2 Apac",
-                            "Epix Gen2 Pro 42",
-                            "Epix Gen2 Pro 47",
-                            "Epix Gen2 Pro 51",
-                            "Epix Japan",
-                            "Epix Korea",
-                            "Fenix",
-                            "Fenix E",
-                            "Fenix2",
-                            "Fenix3",
-                            "Fenix3 Chronos",
-                            "Fenix3 Hr",
-                            "Fenix5",
-                            "Fenix5 Plus",
-                            "Fenix5S",
-                            "Fenix5S Plus",
-                            "Fenix5X",
-                            "Fenix5X Plus",
-                            "Fenix6",
-                            "Fenix6 Sport",
-                            "Fenix6S",
-                            "Fenix6S Sport",
-                            "Fenix6X",
-                            "Fenix7",
-                            "Fenix7 Pro Solar",
-                            "Fenix7 Pro Solar No Wifi",
-                            "Fenix7S",
-                            "Fenix7S Pro Solar",
-                            "Fenix7X",
-                            "Fenix7X Pro Solar",
-                            "Fenix8",
-                            "Fenix8 Pro",
-                            "Fenix8 Small",
-                            "Fenix8 Solar",
-                            "Fenix8 Solar Large",
-                            "Fenix9",
-                            "Fenix9 43mm",
-                            "Fenix9 Pro 43mm",
-                            "Fenix9 Pro 47mm",
-                            "Fenix9 Pro 51mm",
-                            "Fenix9 Pro Solar 47mm",
-                            "Fenix9 Pro Solar 51mm",
-                            "Forerunner 10",
-                            "Forerunner 110",
-                            "Forerunner 15",
-                            "Forerunner 165",
-                            "Forerunner 165 Music",
-                            "Forerunner 170",
-                            "Forerunner 170 Music",
-                            "Forerunner 220",
-                            "Forerunner 225",
-                            "Forerunner 230",
-                            "Forerunner 235",
-                            "Forerunner 245",
-                            "Forerunner 245 Music",
-                            "Forerunner 25",
-                            "Forerunner 255",
-                            "Forerunner 255 Music",
-                            "Forerunner 255 Small",
-                            "Forerunner 255 Small Music",
-                            "Forerunner 265 Large",
-                            "Forerunner 265 Small",
-                            "Forerunner 30",
-                            "Forerunner 310Xt",
-                            "Forerunner 310Xt 4T",
-                            "Forerunner 35",
-                            "Forerunner 405",
-                            "Forerunner 45",
-                            "Forerunner 50",
-                            "Forerunner 55",
-                            "Forerunner 570 Large",
-                            "Forerunner 570 Small",
-                            "Forerunner 60",
-                            "Forerunner 610",
-                            "Forerunner 620",
-                            "Forerunner 630",
-                            "Forerunner 645",
-                            "Forerunner 645M",
-                            "Forerunner 70",
-                            "Forerunner 70 2026",
-                            "Forerunner 735Xt",
-                            "Forerunner 745",
-                            "Forerunner 910Xt",
-                            "Forerunner 920Xt",
-                            "Forerunner 935",
-                            "Forerunner 945",
-                            "Forerunner 945 Lte",
-                            "Forerunner 955",
-                            "Forerunner 965",
-                            "Forerunner 970",
-                            "Instinct 2",
-                            "Instinct 2s",
-                            "Instinct 2x",
-                            "Instinct Crossover",
-                            "Instinct Crossover Amoled",
-                            "Instinct Esports",
-                            "Instinct Solar",
-                            "Instinct3 Amoled 45mm",
-                            "Instinct3 Amoled 50mm",
-                            "Instinct3 Solar 45mm",
-                            "Instinct3 Solar 50mm",
-                            "Instincte 40mm",
-                            "Instincte 45mm",
-                            "Legacy Captain Marvel",
-                            "Legacy Darth Vader",
-                            "Legacy First Avenger",
-                            "Legacy Rey",
-                            "Lily",
-                            "Lily Athlete",
-                            "Lily2",
-                            "Marq Adventurer",
-                            "Marq Athlete",
-                            "Marq Aviator",
-                            "Marq Captain",
-                            "Marq Commander",
-                            "Marq Driver",
-                            "Marq Expedition",
-                            "Marq Gen2",
-                            "Marq Gen2 Aviator",
-                            "Marq Gen2 Commander",
-                            "Marq Golfer",
-                            "Marq3",
-                            "Swim",
-                            "Swim2",
-                            "Tactix7",
-                            "Tactix8 Amoled",
-                            "Tactix8 Solar",
-                            "Tacx",
-                            "Venu",
-                            "Venu Sq",
-                            "Venu Sq Music",
-                            "Venu Sq Music V2",
-                            "Venu Sq2",
-                            "Venu Sq2Music",
-                            "Venu X1",
-                            "Venu2",
-                            "Venu2 Plus",
-                            "Venu2S",
-                            "Venu3",
-                            "Venu3S",
-                            "Venu4",
-                            "Venu4S",
-                            "Vivo Active",
-                            "Vivo Active Hr",
-                            "Vivo Move",
-                            "Vivo Move Hr",
-                            "Vivo Move Sport",
-                            "Vivo Move3",
-                            "Vivo Move3 Premium",
-                            "Vivoactive 3",
-                            "Vivoactive 3M L",
-                            "Vivoactive 3M W",
-                            "Vivoactive 4 Large",
-                            "Vivoactive 4 Small",
-                            "Vivoactive 5",
-                            "Vivoactive 6",
-                            "Vivomove Trend",
-                            "Zwift"
-                        ]
-                        currentIndex: {
-                            if (settings.fit_file_garmin_device_training_effect_device === 1405) return 0;  // APPROACH_G10
-                            if (settings.fit_file_garmin_device_training_effect_device === 3085) return 1;  // APPROACH_G80
-                            if (settings.fit_file_garmin_device_training_effect_device === 4825) return 2;  // APPROACH_J1
-                            if (settings.fit_file_garmin_device_training_effect_device === 3049) return 3;  // APPROACH_S10
-                            if (settings.fit_file_garmin_device_training_effect_device === 3823) return 4;  // APPROACH_S12
-                            if (settings.fit_file_garmin_device_training_effect_device === 2266) return 5;  // APPROACH_S20
-                            if (settings.fit_file_garmin_device_training_effect_device === 3314) return 6;  // APPROACH_S40
-                            if (settings.fit_file_garmin_device_training_effect_device === 3934) return 7;  // APPROACH_S42
-                            if (settings.fit_file_garmin_device_training_effect_device === 1936) return 8;  // APPROACH_S6
-                            if (settings.fit_file_garmin_device_training_effect_device === 2656) return 9;  // APPROACH_S60
-                            if (settings.fit_file_garmin_device_training_effect_device === 4233) return 10;  // APPROACH_S70
-                            if (settings.fit_file_garmin_device_training_effect_device === 4874) return 11;  // APPROACH_S72_43MM
-                            if (settings.fit_file_garmin_device_training_effect_device === 4875) return 12;  // APPROACH_S72_47MM
-                            if (settings.fit_file_garmin_device_training_effect_device === 2962) return 13;  // APPROACH_X10
-                            if (settings.fit_file_garmin_device_training_effect_device === 2292) return 14;  // APPROACH_X40
-                            if (settings.fit_file_garmin_device_training_effect_device === 2806) return 15;  // APPROACH_Z80
-                            if (settings.fit_file_garmin_device_training_effect_device === 4647) return 16;  // APPROACHS44
-                            if (settings.fit_file_garmin_device_training_effect_device === 4656) return 17;  // APPROACHS50
-                            if (settings.fit_file_garmin_device_training_effect_device === 4125) return 18;  // D2_AIR_X10
-                            if (settings.fit_file_garmin_device_training_effect_device === 4944) return 19;  // D2_AIR_X15
-                            if (settings.fit_file_garmin_device_training_effect_device === 2262) return 20;  // D2_BRAVO
-                            if (settings.fit_file_garmin_device_training_effect_device === 2547) return 21;  // D2_BRAVO_TITANIUM
-                            if (settings.fit_file_garmin_device_training_effect_device === 4556) return 22;  // D2_MACH1_PRO
-                            if (settings.fit_file_garmin_device_training_effect_device === 4879) return 23;  // D2_MACH2
-                            if (settings.fit_file_garmin_device_training_effect_device === 5056) return 24;  // D2_MACH2_PRO
-                            if (settings.fit_file_garmin_device_training_effect_device === 2187) return 25;  // D2AIRVENU
-                            if (settings.fit_file_garmin_device_training_effect_device === 2819) return 26;  // D2CHARLIE
-                            if (settings.fit_file_garmin_device_training_effect_device === 2859) return 27;  // DESCENT
-                            if (settings.fit_file_garmin_device_training_effect_device === 4005) return 28;  // DESCENT_G1
-                            if (settings.fit_file_garmin_device_training_effect_device === 4588) return 29;  // DESCENT_G2
-                            if (settings.fit_file_garmin_device_training_effect_device === 3258) return 30;  // DESCENT_MK2
-                            if (settings.fit_file_garmin_device_training_effect_device === 3542) return 31;  // DESCENT_MK2S
-                            if (settings.fit_file_garmin_device_training_effect_device === 4222) return 32;  // DESCENT_MK3
-                            if (settings.fit_file_garmin_device_training_effect_device === 4223) return 33;  // DESCENT_MK3I
-                            if (settings.fit_file_garmin_device_training_effect_device === 5026) return 34;  // DESCENT_X10
-                            if (settings.fit_file_garmin_device_training_effect_device === 2713) return 35;  // EDGE_1030
-                            if (settings.fit_file_garmin_device_training_effect_device === 3570) return 36;  // EDGE_1030_PLUS
-                            if (settings.fit_file_garmin_device_training_effect_device === 3843) return 37;  // EDGE_1040
-                            if (settings.fit_file_garmin_device_training_effect_device === 4440) return 38;  // EDGE_1050
-                            if (settings.fit_file_garmin_device_training_effect_device === 4962) return 39;  // EDGE_1060
-                            if (settings.fit_file_garmin_device_training_effect_device === 2909) return 40;  // EDGE_130
-                            if (settings.fit_file_garmin_device_training_effect_device === 3558) return 41;  // EDGE_130_PLUS
-                            if (settings.fit_file_garmin_device_training_effect_device === 3112) return 42;  // EDGE_520_PLUS
-                            if (settings.fit_file_garmin_device_training_effect_device === 3121) return 43;  // EDGE_530
-                            if (settings.fit_file_garmin_device_training_effect_device === 4061) return 44;  // EDGE_540
-                            if (settings.fit_file_garmin_device_training_effect_device === 4633) return 45;  // EDGE_550
-                            if (settings.fit_file_garmin_device_training_effect_device === 2530) return 46;  // EDGE_820
-                            if (settings.fit_file_garmin_device_training_effect_device === 3122) return 47;  // EDGE_830
-                            if (settings.fit_file_garmin_device_training_effect_device === 4062) return 48;  // EDGE_840
-                            if (settings.fit_file_garmin_device_training_effect_device === 4634) return 49;  // EDGE_850
-                            if (settings.fit_file_garmin_device_training_effect_device === 3011) return 50;  // EDGE_EXPLORE
-                            if (settings.fit_file_garmin_device_training_effect_device === 2204) return 51;  // EDGE_EXPLORE_1000
-                            if (settings.fit_file_garmin_device_training_effect_device === 2531) return 52;  // EDGE_EXPLORE_820
-                            if (settings.fit_file_garmin_device_training_effect_device === 4169) return 53;  // EDGE_EXPLORE2
-                            if (settings.fit_file_garmin_device_training_effect_device === 4970) return 54;  // EDGE_EXPLORE3
-                            if (settings.fit_file_garmin_device_training_effect_device === 4972) return 55;  // EDGE_EXPLORE3_PLUS
-                            if (settings.fit_file_garmin_device_training_effect_device === 4655) return 56;  // EDGE_MTB
-                            if (settings.fit_file_garmin_device_training_effect_device === 10014) return 57;  // EDGE_REMOTE
-                            if (settings.fit_file_garmin_device_training_effect_device === 1736) return 58;  // EDGE_TOURING
-                            if (settings.fit_file_garmin_device_training_effect_device === 1836) return 59;  // EDGE1000
-                            if (settings.fit_file_garmin_device_training_effect_device === 2238) return 60;  // EDGE20
-                            if (settings.fit_file_garmin_device_training_effect_device === 1325) return 61;  // EDGE200
-                            if (settings.fit_file_garmin_device_training_effect_device === 2147) return 62;  // EDGE25
-                            if (settings.fit_file_garmin_device_training_effect_device === 1036) return 63;  // EDGE500
-                            if (settings.fit_file_garmin_device_training_effect_device === 1561) return 64;  // EDGE510
-                            if (settings.fit_file_garmin_device_training_effect_device === 2067) return 65;  // EDGE520
-                            if (settings.fit_file_garmin_device_training_effect_device === 1169) return 66;  // EDGE800
-                            if (settings.fit_file_garmin_device_training_effect_device === 1567) return 67;  // EDGE810
-                            if (settings.fit_file_garmin_device_training_effect_device === 3638) return 68;  // ENDURO
-                            if (settings.fit_file_garmin_device_training_effect_device === 4341) return 69;  // ENDURO2
-                            if (settings.fit_file_garmin_device_training_effect_device === 4575) return 70;  // ENDURO3
-                            if (settings.fit_file_garmin_device_training_effect_device === 5169) return 71;  // ENDURO4
-                            if (settings.fit_file_garmin_device_training_effect_device === 1988) return 72;  // EPIX
-                            if (settings.fit_file_garmin_device_training_effect_device === 3943) return 73;  // EPIX_GEN2
-                            if (settings.fit_file_garmin_device_training_effect_device === 3944) return 74;  // EPIX_GEN2_APAC
-                            if (settings.fit_file_garmin_device_training_effect_device === 4312) return 75;  // EPIX_GEN2_PRO_42
-                            if (settings.fit_file_garmin_device_training_effect_device === 4313) return 76;  // EPIX_GEN2_PRO_47
-                            if (settings.fit_file_garmin_device_training_effect_device === 4314) return 77;  // EPIX_GEN2_PRO_51
-                            if (settings.fit_file_garmin_device_training_effect_device === 2332) return 78;  // EPIX_JAPAN
-                            if (settings.fit_file_garmin_device_training_effect_device === 2457) return 79;  // EPIX_KOREA
-                            if (settings.fit_file_garmin_device_training_effect_device === 1551) return 80;  // FENIX
-                            if (settings.fit_file_garmin_device_training_effect_device === 4666) return 81;  // FENIX_E
-                            if (settings.fit_file_garmin_device_training_effect_device === 1967) return 82;  // FENIX2
-                            if (settings.fit_file_garmin_device_training_effect_device === 2050) return 83;  // FENIX3
-                            if (settings.fit_file_garmin_device_training_effect_device === 2432) return 84;  // FENIX3_CHRONOS
-                            if (settings.fit_file_garmin_device_training_effect_device === 2413) return 85;  // FENIX3_HR
-                            if (settings.fit_file_garmin_device_training_effect_device === 2697) return 86;  // FENIX5
-                            if (settings.fit_file_garmin_device_training_effect_device === 3110) return 87;  // FENIX5_PLUS
-                            if (settings.fit_file_garmin_device_training_effect_device === 2544) return 88;  // FENIX5S
-                            if (settings.fit_file_garmin_device_training_effect_device === 2900) return 89;  // FENIX5S_PLUS
-                            if (settings.fit_file_garmin_device_training_effect_device === 2604) return 90;  // FENIX5X
-                            if (settings.fit_file_garmin_device_training_effect_device === 3111) return 91;  // FENIX5X_PLUS
-                            if (settings.fit_file_garmin_device_training_effect_device === 3290) return 92;  // FENIX6
-                            if (settings.fit_file_garmin_device_training_effect_device === 3289) return 93;  // FENIX6_SPORT
-                            if (settings.fit_file_garmin_device_training_effect_device === 3288) return 94;  // FENIX6S
-                            if (settings.fit_file_garmin_device_training_effect_device === 3287) return 95;  // FENIX6S_SPORT
-                            if (settings.fit_file_garmin_device_training_effect_device === 3291) return 96;  // FENIX6X
-                            if (settings.fit_file_garmin_device_training_effect_device === 3906) return 97;  // FENIX7
-                            if (settings.fit_file_garmin_device_training_effect_device === 4375) return 98;  // FENIX7_PRO_SOLAR
-                            if (settings.fit_file_garmin_device_training_effect_device === 4595) return 99;  // FENIX7_PRO_SOLAR_NO_WIFI
-                            if (settings.fit_file_garmin_device_training_effect_device === 3905) return 100;  // FENIX7S
-                            if (settings.fit_file_garmin_device_training_effect_device === 4374) return 101;  // FENIX7S_PRO_SOLAR
-                            if (settings.fit_file_garmin_device_training_effect_device === 3907) return 102;  // FENIX7X
-                            if (settings.fit_file_garmin_device_training_effect_device === 4376) return 103;  // FENIX7X_PRO_SOLAR
-                            if (settings.fit_file_garmin_device_training_effect_device === 4536) return 104;  // FENIX8
-                            if (settings.fit_file_garmin_device_training_effect_device === 4631) return 105;  // FENIX8_PRO
-                            if (settings.fit_file_garmin_device_training_effect_device === 4534) return 106;  // FENIX8_SMALL
-                            if (settings.fit_file_garmin_device_training_effect_device === 4532) return 107;  // FENIX8_SOLAR
-                            if (settings.fit_file_garmin_device_training_effect_device === 4533) return 108;  // FENIX8_SOLAR_LARGE
-                            if (settings.fit_file_garmin_device_training_effect_device === 5134) return 109;  // FENIX9
-                            if (settings.fit_file_garmin_device_training_effect_device === 5133) return 110;  // FENIX9_43MM
-                            if (settings.fit_file_garmin_device_training_effect_device === 4952) return 111;  // FENIX9_PRO_43MM
-                            if (settings.fit_file_garmin_device_training_effect_device === 4953) return 112;  // FENIX9_PRO_47MM
-                            if (settings.fit_file_garmin_device_training_effect_device === 4954) return 113;  // FENIX9_PRO_51MM
-                            if (settings.fit_file_garmin_device_training_effect_device === 4955) return 114;  // FENIX9_PRO_SOLAR_47MM
-                            if (settings.fit_file_garmin_device_training_effect_device === 4956) return 115;  // FENIX9_PRO_SOLAR_51MM
-                            if (settings.fit_file_garmin_device_training_effect_device === 1482) return 116;  // FR10
-                            if (settings.fit_file_garmin_device_training_effect_device === 1124) return 117;  // FR110
-                            if (settings.fit_file_garmin_device_training_effect_device === 1903) return 118;  // FR15
-                            if (settings.fit_file_garmin_device_training_effect_device === 4432) return 119;  // FR165
-                            if (settings.fit_file_garmin_device_training_effect_device === 4433) return 120;  // FR165_MUSIC
-                            if (settings.fit_file_garmin_device_training_effect_device === 4815) return 121;  // FR170
-                            if (settings.fit_file_garmin_device_training_effect_device === 4814) return 122;  // FR170_MUSIC
-                            if (settings.fit_file_garmin_device_training_effect_device === 1632) return 123;  // FR220
-                            if (settings.fit_file_garmin_device_training_effect_device === 2153) return 124;  // FR225
-                            if (settings.fit_file_garmin_device_training_effect_device === 2157) return 125;  // FR230
-                            if (settings.fit_file_garmin_device_training_effect_device === 2431) return 126;  // FR235
-                            if (settings.fit_file_garmin_device_training_effect_device === 3076) return 127;  // FR245
-                            if (settings.fit_file_garmin_device_training_effect_device === 3077) return 128;  // FR245_MUSIC
-                            if (settings.fit_file_garmin_device_training_effect_device === 2148) return 129;  // FR25
-                            if (settings.fit_file_garmin_device_training_effect_device === 3992) return 130;  // FR255
-                            if (settings.fit_file_garmin_device_training_effect_device === 3990) return 131;  // FR255_MUSIC
-                            if (settings.fit_file_garmin_device_training_effect_device === 3993) return 132;  // FR255_SMALL
-                            if (settings.fit_file_garmin_device_training_effect_device === 3991) return 133;  // FR255_SMALL_MUSIC
-                            if (settings.fit_file_garmin_device_training_effect_device === 4257) return 134;  // FR265_LARGE
-                            if (settings.fit_file_garmin_device_training_effect_device === 4258) return 135;  // FR265_SMALL
-                            if (settings.fit_file_garmin_device_training_effect_device === 2891) return 136;  // FR30
-                            if (settings.fit_file_garmin_device_training_effect_device === 1018) return 137;  // FR310XT
-                            if (settings.fit_file_garmin_device_training_effect_device === 1446) return 138;  // FR310XT_4T
-                            if (settings.fit_file_garmin_device_training_effect_device === 2503) return 139;  // FR35
-                            if (settings.fit_file_garmin_device_training_effect_device === 717) return 140;  // FR405
-                            if (settings.fit_file_garmin_device_training_effect_device === 3282) return 141;  // FR45
-                            if (settings.fit_file_garmin_device_training_effect_device === 782) return 142;  // FR50
-                            if (settings.fit_file_garmin_device_training_effect_device === 3869) return 143;  // FR55
-                            if (settings.fit_file_garmin_device_training_effect_device === 4570) return 144;  // FR570_LARGE
-                            if (settings.fit_file_garmin_device_training_effect_device === 4574) return 145;  // FR570_SMALL
-                            if (settings.fit_file_garmin_device_training_effect_device === 988) return 146;  // FR60
-                            if (settings.fit_file_garmin_device_training_effect_device === 1345) return 147;  // FR610
-                            if (settings.fit_file_garmin_device_training_effect_device === 1623) return 148;  // FR620
-                            if (settings.fit_file_garmin_device_training_effect_device === 2156) return 149;  // FR630
-                            if (settings.fit_file_garmin_device_training_effect_device === 2886) return 150;  // FR645
-                            if (settings.fit_file_garmin_device_training_effect_device === 2888) return 151;  // FR645M
-                            if (settings.fit_file_garmin_device_training_effect_device === 1436) return 152;  // FR70
-                            if (settings.fit_file_garmin_device_training_effect_device === 4916) return 153;  // FR70_2026
-                            if (settings.fit_file_garmin_device_training_effect_device === 2158) return 154;  // FR735XT
-                            if (settings.fit_file_garmin_device_training_effect_device === 3589) return 155;  // FR745
-                            if (settings.fit_file_garmin_device_training_effect_device === 1328) return 156;  // FR910XT
-                            if (settings.fit_file_garmin_device_training_effect_device === 1765) return 157;  // FR920XT
-                            if (settings.fit_file_garmin_device_training_effect_device === 2691) return 158;  // FR935
-                            if (settings.fit_file_garmin_device_training_effect_device === 3113) return 159;  // FR945
-                            if (settings.fit_file_garmin_device_training_effect_device === 3652) return 160;  // FR945_LTE
-                            if (settings.fit_file_garmin_device_training_effect_device === 4024) return 161;  // FR955
-                            if (settings.fit_file_garmin_device_training_effect_device === 4315) return 162;  // FR965
-                            if (settings.fit_file_garmin_device_training_effect_device === 4565) return 163;  // FR970
-                            if (settings.fit_file_garmin_device_training_effect_device === 3888) return 164;  // INSTINCT_2
-                            if (settings.fit_file_garmin_device_training_effect_device === 3889) return 165;  // INSTINCT_2S
-                            if (settings.fit_file_garmin_device_training_effect_device === 4394) return 166;  // INSTINCT_2X
-                            if (settings.fit_file_garmin_device_training_effect_device === 4155) return 167;  // INSTINCT_CROSSOVER
-                            if (settings.fit_file_garmin_device_training_effect_device === 4678) return 168;  // INSTINCT_CROSSOVER_AMOLED
-                            if (settings.fit_file_garmin_device_training_effect_device === 3126) return 169;  // INSTINCT_ESPORTS
-                            if (settings.fit_file_garmin_device_training_effect_device === 3466) return 170;  // INSTINCT_SOLAR
-                            if (settings.fit_file_garmin_device_training_effect_device === 4586) return 171;  // INSTINCT3_AMOLED_45MM
-                            if (settings.fit_file_garmin_device_training_effect_device === 4587) return 172;  // INSTINCT3_AMOLED_50MM
-                            if (settings.fit_file_garmin_device_training_effect_device === 4585) return 173;  // INSTINCT3_SOLAR_45MM
-                            if (settings.fit_file_garmin_device_training_effect_device === 4759) return 174;  // INSTINCT3_SOLAR_50MM
-                            if (settings.fit_file_garmin_device_training_effect_device === 4583) return 175;  // INSTINCTE_40MM
-                            if (settings.fit_file_garmin_device_training_effect_device === 4584) return 176;  // INSTINCTE_45MM
-                            if (settings.fit_file_garmin_device_training_effect_device === 3500) return 177;  // LEGACY_CAPTAIN_MARVEL
-                            if (settings.fit_file_garmin_device_training_effect_device === 3499) return 178;  // LEGACY_DARTH_VADER
-                            if (settings.fit_file_garmin_device_training_effect_device === 3501) return 179;  // LEGACY_FIRST_AVENGER
-                            if (settings.fit_file_garmin_device_training_effect_device === 3498) return 180;  // LEGACY_REY
-                            if (settings.fit_file_garmin_device_training_effect_device === 3615) return 181;  // LILY
-                            if (settings.fit_file_garmin_device_training_effect_device === 4477) return 182;  // LILY_ATHLETE
-                            if (settings.fit_file_garmin_device_training_effect_device === 4380) return 183;  // LILY2
-                            if (settings.fit_file_garmin_device_training_effect_device === 3624) return 184;  // MARQ_ADVENTURER
-                            if (settings.fit_file_garmin_device_training_effect_device === 3251) return 185;  // MARQ_ATHLETE
-                            if (settings.fit_file_garmin_device_training_effect_device === 3247) return 186;  // MARQ_AVIATOR
-                            if (settings.fit_file_garmin_device_training_effect_device === 3248) return 187;  // MARQ_CAPTAIN
-                            if (settings.fit_file_garmin_device_training_effect_device === 3249) return 188;  // MARQ_COMMANDER
-                            if (settings.fit_file_garmin_device_training_effect_device === 3246) return 189;  // MARQ_DRIVER
-                            if (settings.fit_file_garmin_device_training_effect_device === 3250) return 190;  // MARQ_EXPEDITION
-                            if (settings.fit_file_garmin_device_training_effect_device === 4105) return 191;  // MARQ_GEN2
-                            if (settings.fit_file_garmin_device_training_effect_device === 4124) return 192;  // MARQ_GEN2_AVIATOR
-                            if (settings.fit_file_garmin_device_training_effect_device === 4472) return 193;  // MARQ_GEN2_COMMANDER
-                            if (settings.fit_file_garmin_device_training_effect_device === 3739) return 194;  // MARQ_GOLFER
-                            if (settings.fit_file_garmin_device_training_effect_device === 5000) return 195;  // MARQ3
-                            if (settings.fit_file_garmin_device_training_effect_device === 1499) return 196;  // SWIM
-                            if (settings.fit_file_garmin_device_training_effect_device === 3405) return 197;  // SWIM2
-                            if (settings.fit_file_garmin_device_training_effect_device === 4135) return 198;  // TACTIX7
-                            if (settings.fit_file_garmin_device_training_effect_device === 4775) return 199;  // TACTIX8_AMOLED
-                            if (settings.fit_file_garmin_device_training_effect_device === 4776) return 200;  // TACTIX8_SOLAR
-                            if (settings.fit_file_garmin_device_training_effect_device === 88888) return 201;  // Tacx
-                            if (settings.fit_file_garmin_device_training_effect_device === 3226) return 202;  // VENU
-                            if (settings.fit_file_garmin_device_training_effect_device === 3600) return 203;  // VENUSQ
-                            if (settings.fit_file_garmin_device_training_effect_device === 3596) return 204;  // VENUSQ_MUSIC
-                            if (settings.fit_file_garmin_device_training_effect_device === 3599) return 205;  // VENUSQ_MUSIC_V2
-                            if (settings.fit_file_garmin_device_training_effect_device === 4115) return 206;  // VENUSQ2
-                            if (settings.fit_file_garmin_device_training_effect_device === 4116) return 207;  // VENUSQ2MUSIC
-                            if (settings.fit_file_garmin_device_training_effect_device === 4603) return 208;  // VENU_X1
-                            if (settings.fit_file_garmin_device_training_effect_device === 3703) return 209;  // VENU2
-                            if (settings.fit_file_garmin_device_training_effect_device === 3851) return 210;  // VENU2_PLUS
-                            if (settings.fit_file_garmin_device_training_effect_device === 3704) return 211;  // VENU2S
-                            if (settings.fit_file_garmin_device_training_effect_device === 4260) return 212;  // VENU3
-                            if (settings.fit_file_garmin_device_training_effect_device === 4261) return 213;  // VENU3S
-                            if (settings.fit_file_garmin_device_training_effect_device === 4643) return 214;  // VENU4
-                            if (settings.fit_file_garmin_device_training_effect_device === 4644) return 215;  // VENU4S
-                            if (settings.fit_file_garmin_device_training_effect_device === 1907) return 216;  // VIVO_ACTIVE
-                            if (settings.fit_file_garmin_device_training_effect_device === 2337) return 217;  // VIVO_ACTIVE_HR
-                            if (settings.fit_file_garmin_device_training_effect_device === 2368) return 218;  // VIVO_MOVE
-                            if (settings.fit_file_garmin_device_training_effect_device === 2772) return 219;  // VIVO_MOVE_HR
-                            if (settings.fit_file_garmin_device_training_effect_device === 3982) return 220;  // VIVO_MOVE_SPORT
-                            if (settings.fit_file_garmin_device_training_effect_device === 3378) return 221;  // VIVO_MOVE3
-                            if (settings.fit_file_garmin_device_training_effect_device === 3308) return 222;  // VIVO_MOVE3_PREMIUM
-                            if (settings.fit_file_garmin_device_training_effect_device === 2700) return 223;  // VIVOACTIVE3
-                            if (settings.fit_file_garmin_device_training_effect_device === 3066) return 224;  // VIVOACTIVE3M_L
-                            if (settings.fit_file_garmin_device_training_effect_device === 2988) return 225;  // VIVOACTIVE3M_W
-                            if (settings.fit_file_garmin_device_training_effect_device === 3225) return 226;  // VIVOACTIVE4_LARGE
-                            if (settings.fit_file_garmin_device_training_effect_device === 3224) return 227;  // VIVOACTIVE4_SMALL
-                            if (settings.fit_file_garmin_device_training_effect_device === 4426) return 228;  // VIVOACTIVE5
-                            if (settings.fit_file_garmin_device_training_effect_device === 4625) return 229;  // VIVOACTIVE6
-                            if (settings.fit_file_garmin_device_training_effect_device === 3983) return 230;  // VIVOMOVE_TREND
-                            if (settings.fit_file_garmin_device_training_effect_device === 99999) return 231;  // Zwift
-                            return 47;  // Default to Edge 830
-                        }
-                        onActivated: {
-                            switch(currentIndex) {
-                                case 0: settings.fit_file_garmin_device_training_effect_device = 1405; break;  // APPROACH_G10
-                                case 1: settings.fit_file_garmin_device_training_effect_device = 3085; break;  // APPROACH_G80
-                                case 2: settings.fit_file_garmin_device_training_effect_device = 4825; break;  // APPROACH_J1
-                                case 3: settings.fit_file_garmin_device_training_effect_device = 3049; break;  // APPROACH_S10
-                                case 4: settings.fit_file_garmin_device_training_effect_device = 3823; break;  // APPROACH_S12
-                                case 5: settings.fit_file_garmin_device_training_effect_device = 2266; break;  // APPROACH_S20
-                                case 6: settings.fit_file_garmin_device_training_effect_device = 3314; break;  // APPROACH_S40
-                                case 7: settings.fit_file_garmin_device_training_effect_device = 3934; break;  // APPROACH_S42
-                                case 8: settings.fit_file_garmin_device_training_effect_device = 1936; break;  // APPROACH_S6
-                                case 9: settings.fit_file_garmin_device_training_effect_device = 2656; break;  // APPROACH_S60
-                                case 10: settings.fit_file_garmin_device_training_effect_device = 4233; break;  // APPROACH_S70
-                                case 11: settings.fit_file_garmin_device_training_effect_device = 4874; break;  // APPROACH_S72_43MM
-                                case 12: settings.fit_file_garmin_device_training_effect_device = 4875; break;  // APPROACH_S72_47MM
-                                case 13: settings.fit_file_garmin_device_training_effect_device = 2962; break;  // APPROACH_X10
-                                case 14: settings.fit_file_garmin_device_training_effect_device = 2292; break;  // APPROACH_X40
-                                case 15: settings.fit_file_garmin_device_training_effect_device = 2806; break;  // APPROACH_Z80
-                                case 16: settings.fit_file_garmin_device_training_effect_device = 4647; break;  // APPROACHS44
-                                case 17: settings.fit_file_garmin_device_training_effect_device = 4656; break;  // APPROACHS50
-                                case 18: settings.fit_file_garmin_device_training_effect_device = 4125; break;  // D2_AIR_X10
-                                case 19: settings.fit_file_garmin_device_training_effect_device = 4944; break;  // D2_AIR_X15
-                                case 20: settings.fit_file_garmin_device_training_effect_device = 2262; break;  // D2_BRAVO
-                                case 21: settings.fit_file_garmin_device_training_effect_device = 2547; break;  // D2_BRAVO_TITANIUM
-                                case 22: settings.fit_file_garmin_device_training_effect_device = 4556; break;  // D2_MACH1_PRO
-                                case 23: settings.fit_file_garmin_device_training_effect_device = 4879; break;  // D2_MACH2
-                                case 24: settings.fit_file_garmin_device_training_effect_device = 5056; break;  // D2_MACH2_PRO
-                                case 25: settings.fit_file_garmin_device_training_effect_device = 2187; break;  // D2AIRVENU
-                                case 26: settings.fit_file_garmin_device_training_effect_device = 2819; break;  // D2CHARLIE
-                                case 27: settings.fit_file_garmin_device_training_effect_device = 2859; break;  // DESCENT
-                                case 28: settings.fit_file_garmin_device_training_effect_device = 4005; break;  // DESCENT_G1
-                                case 29: settings.fit_file_garmin_device_training_effect_device = 4588; break;  // DESCENT_G2
-                                case 30: settings.fit_file_garmin_device_training_effect_device = 3258; break;  // DESCENT_MK2
-                                case 31: settings.fit_file_garmin_device_training_effect_device = 3542; break;  // DESCENT_MK2S
-                                case 32: settings.fit_file_garmin_device_training_effect_device = 4222; break;  // DESCENT_MK3
-                                case 33: settings.fit_file_garmin_device_training_effect_device = 4223; break;  // DESCENT_MK3I
-                                case 34: settings.fit_file_garmin_device_training_effect_device = 5026; break;  // DESCENT_X10
-                                case 35: settings.fit_file_garmin_device_training_effect_device = 2713; break;  // EDGE_1030
-                                case 36: settings.fit_file_garmin_device_training_effect_device = 3570; break;  // EDGE_1030_PLUS
-                                case 37: settings.fit_file_garmin_device_training_effect_device = 3843; break;  // EDGE_1040
-                                case 38: settings.fit_file_garmin_device_training_effect_device = 4440; break;  // EDGE_1050
-                                case 39: settings.fit_file_garmin_device_training_effect_device = 4962; break;  // EDGE_1060
-                                case 40: settings.fit_file_garmin_device_training_effect_device = 2909; break;  // EDGE_130
-                                case 41: settings.fit_file_garmin_device_training_effect_device = 3558; break;  // EDGE_130_PLUS
-                                case 42: settings.fit_file_garmin_device_training_effect_device = 3112; break;  // EDGE_520_PLUS
-                                case 43: settings.fit_file_garmin_device_training_effect_device = 3121; break;  // EDGE_530
-                                case 44: settings.fit_file_garmin_device_training_effect_device = 4061; break;  // EDGE_540
-                                case 45: settings.fit_file_garmin_device_training_effect_device = 4633; break;  // EDGE_550
-                                case 46: settings.fit_file_garmin_device_training_effect_device = 2530; break;  // EDGE_820
-                                case 47: settings.fit_file_garmin_device_training_effect_device = 3122; break;  // EDGE_830
-                                case 48: settings.fit_file_garmin_device_training_effect_device = 4062; break;  // EDGE_840
-                                case 49: settings.fit_file_garmin_device_training_effect_device = 4634; break;  // EDGE_850
-                                case 50: settings.fit_file_garmin_device_training_effect_device = 3011; break;  // EDGE_EXPLORE
-                                case 51: settings.fit_file_garmin_device_training_effect_device = 2204; break;  // EDGE_EXPLORE_1000
-                                case 52: settings.fit_file_garmin_device_training_effect_device = 2531; break;  // EDGE_EXPLORE_820
-                                case 53: settings.fit_file_garmin_device_training_effect_device = 4169; break;  // EDGE_EXPLORE2
-                                case 54: settings.fit_file_garmin_device_training_effect_device = 4970; break;  // EDGE_EXPLORE3
-                                case 55: settings.fit_file_garmin_device_training_effect_device = 4972; break;  // EDGE_EXPLORE3_PLUS
-                                case 56: settings.fit_file_garmin_device_training_effect_device = 4655; break;  // EDGE_MTB
-                                case 57: settings.fit_file_garmin_device_training_effect_device = 10014; break;  // EDGE_REMOTE
-                                case 58: settings.fit_file_garmin_device_training_effect_device = 1736; break;  // EDGE_TOURING
-                                case 59: settings.fit_file_garmin_device_training_effect_device = 1836; break;  // EDGE1000
-                                case 60: settings.fit_file_garmin_device_training_effect_device = 2238; break;  // EDGE20
-                                case 61: settings.fit_file_garmin_device_training_effect_device = 1325; break;  // EDGE200
-                                case 62: settings.fit_file_garmin_device_training_effect_device = 2147; break;  // EDGE25
-                                case 63: settings.fit_file_garmin_device_training_effect_device = 1036; break;  // EDGE500
-                                case 64: settings.fit_file_garmin_device_training_effect_device = 1561; break;  // EDGE510
-                                case 65: settings.fit_file_garmin_device_training_effect_device = 2067; break;  // EDGE520
-                                case 66: settings.fit_file_garmin_device_training_effect_device = 1169; break;  // EDGE800
-                                case 67: settings.fit_file_garmin_device_training_effect_device = 1567; break;  // EDGE810
-                                case 68: settings.fit_file_garmin_device_training_effect_device = 3638; break;  // ENDURO
-                                case 69: settings.fit_file_garmin_device_training_effect_device = 4341; break;  // ENDURO2
-                                case 70: settings.fit_file_garmin_device_training_effect_device = 4575; break;  // ENDURO3
-                                case 71: settings.fit_file_garmin_device_training_effect_device = 5169; break;  // ENDURO4
-                                case 72: settings.fit_file_garmin_device_training_effect_device = 1988; break;  // EPIX
-                                case 73: settings.fit_file_garmin_device_training_effect_device = 3943; break;  // EPIX_GEN2
-                                case 74: settings.fit_file_garmin_device_training_effect_device = 3944; break;  // EPIX_GEN2_APAC
-                                case 75: settings.fit_file_garmin_device_training_effect_device = 4312; break;  // EPIX_GEN2_PRO_42
-                                case 76: settings.fit_file_garmin_device_training_effect_device = 4313; break;  // EPIX_GEN2_PRO_47
-                                case 77: settings.fit_file_garmin_device_training_effect_device = 4314; break;  // EPIX_GEN2_PRO_51
-                                case 78: settings.fit_file_garmin_device_training_effect_device = 2332; break;  // EPIX_JAPAN
-                                case 79: settings.fit_file_garmin_device_training_effect_device = 2457; break;  // EPIX_KOREA
-                                case 80: settings.fit_file_garmin_device_training_effect_device = 1551; break;  // FENIX
-                                case 81: settings.fit_file_garmin_device_training_effect_device = 4666; break;  // FENIX_E
-                                case 82: settings.fit_file_garmin_device_training_effect_device = 1967; break;  // FENIX2
-                                case 83: settings.fit_file_garmin_device_training_effect_device = 2050; break;  // FENIX3
-                                case 84: settings.fit_file_garmin_device_training_effect_device = 2432; break;  // FENIX3_CHRONOS
-                                case 85: settings.fit_file_garmin_device_training_effect_device = 2413; break;  // FENIX3_HR
-                                case 86: settings.fit_file_garmin_device_training_effect_device = 2697; break;  // FENIX5
-                                case 87: settings.fit_file_garmin_device_training_effect_device = 3110; break;  // FENIX5_PLUS
-                                case 88: settings.fit_file_garmin_device_training_effect_device = 2544; break;  // FENIX5S
-                                case 89: settings.fit_file_garmin_device_training_effect_device = 2900; break;  // FENIX5S_PLUS
-                                case 90: settings.fit_file_garmin_device_training_effect_device = 2604; break;  // FENIX5X
-                                case 91: settings.fit_file_garmin_device_training_effect_device = 3111; break;  // FENIX5X_PLUS
-                                case 92: settings.fit_file_garmin_device_training_effect_device = 3290; break;  // FENIX6
-                                case 93: settings.fit_file_garmin_device_training_effect_device = 3289; break;  // FENIX6_SPORT
-                                case 94: settings.fit_file_garmin_device_training_effect_device = 3288; break;  // FENIX6S
-                                case 95: settings.fit_file_garmin_device_training_effect_device = 3287; break;  // FENIX6S_SPORT
-                                case 96: settings.fit_file_garmin_device_training_effect_device = 3291; break;  // FENIX6X
-                                case 97: settings.fit_file_garmin_device_training_effect_device = 3906; break;  // FENIX7
-                                case 98: settings.fit_file_garmin_device_training_effect_device = 4375; break;  // FENIX7_PRO_SOLAR
-                                case 99: settings.fit_file_garmin_device_training_effect_device = 4595; break;  // FENIX7_PRO_SOLAR_NO_WIFI
-                                case 100: settings.fit_file_garmin_device_training_effect_device = 3905; break;  // FENIX7S
-                                case 101: settings.fit_file_garmin_device_training_effect_device = 4374; break;  // FENIX7S_PRO_SOLAR
-                                case 102: settings.fit_file_garmin_device_training_effect_device = 3907; break;  // FENIX7X
-                                case 103: settings.fit_file_garmin_device_training_effect_device = 4376; break;  // FENIX7X_PRO_SOLAR
-                                case 104: settings.fit_file_garmin_device_training_effect_device = 4536; break;  // FENIX8
-                                case 105: settings.fit_file_garmin_device_training_effect_device = 4631; break;  // FENIX8_PRO
-                                case 106: settings.fit_file_garmin_device_training_effect_device = 4534; break;  // FENIX8_SMALL
-                                case 107: settings.fit_file_garmin_device_training_effect_device = 4532; break;  // FENIX8_SOLAR
-                                case 108: settings.fit_file_garmin_device_training_effect_device = 4533; break;  // FENIX8_SOLAR_LARGE
-                                case 109: settings.fit_file_garmin_device_training_effect_device = 5134; break;  // FENIX9
-                                case 110: settings.fit_file_garmin_device_training_effect_device = 5133; break;  // FENIX9_43MM
-                                case 111: settings.fit_file_garmin_device_training_effect_device = 4952; break;  // FENIX9_PRO_43MM
-                                case 112: settings.fit_file_garmin_device_training_effect_device = 4953; break;  // FENIX9_PRO_47MM
-                                case 113: settings.fit_file_garmin_device_training_effect_device = 4954; break;  // FENIX9_PRO_51MM
-                                case 114: settings.fit_file_garmin_device_training_effect_device = 4955; break;  // FENIX9_PRO_SOLAR_47MM
-                                case 115: settings.fit_file_garmin_device_training_effect_device = 4956; break;  // FENIX9_PRO_SOLAR_51MM
-                                case 116: settings.fit_file_garmin_device_training_effect_device = 1482; break;  // FR10
-                                case 117: settings.fit_file_garmin_device_training_effect_device = 1124; break;  // FR110
-                                case 118: settings.fit_file_garmin_device_training_effect_device = 1903; break;  // FR15
-                                case 119: settings.fit_file_garmin_device_training_effect_device = 4432; break;  // FR165
-                                case 120: settings.fit_file_garmin_device_training_effect_device = 4433; break;  // FR165_MUSIC
-                                case 121: settings.fit_file_garmin_device_training_effect_device = 4815; break;  // FR170
-                                case 122: settings.fit_file_garmin_device_training_effect_device = 4814; break;  // FR170_MUSIC
-                                case 123: settings.fit_file_garmin_device_training_effect_device = 1632; break;  // FR220
-                                case 124: settings.fit_file_garmin_device_training_effect_device = 2153; break;  // FR225
-                                case 125: settings.fit_file_garmin_device_training_effect_device = 2157; break;  // FR230
-                                case 126: settings.fit_file_garmin_device_training_effect_device = 2431; break;  // FR235
-                                case 127: settings.fit_file_garmin_device_training_effect_device = 3076; break;  // FR245
-                                case 128: settings.fit_file_garmin_device_training_effect_device = 3077; break;  // FR245_MUSIC
-                                case 129: settings.fit_file_garmin_device_training_effect_device = 2148; break;  // FR25
-                                case 130: settings.fit_file_garmin_device_training_effect_device = 3992; break;  // FR255
-                                case 131: settings.fit_file_garmin_device_training_effect_device = 3990; break;  // FR255_MUSIC
-                                case 132: settings.fit_file_garmin_device_training_effect_device = 3993; break;  // FR255_SMALL
-                                case 133: settings.fit_file_garmin_device_training_effect_device = 3991; break;  // FR255_SMALL_MUSIC
-                                case 134: settings.fit_file_garmin_device_training_effect_device = 4257; break;  // FR265_LARGE
-                                case 135: settings.fit_file_garmin_device_training_effect_device = 4258; break;  // FR265_SMALL
-                                case 136: settings.fit_file_garmin_device_training_effect_device = 2891; break;  // FR30
-                                case 137: settings.fit_file_garmin_device_training_effect_device = 1018; break;  // FR310XT
-                                case 138: settings.fit_file_garmin_device_training_effect_device = 1446; break;  // FR310XT_4T
-                                case 139: settings.fit_file_garmin_device_training_effect_device = 2503; break;  // FR35
-                                case 140: settings.fit_file_garmin_device_training_effect_device = 717; break;  // FR405
-                                case 141: settings.fit_file_garmin_device_training_effect_device = 3282; break;  // FR45
-                                case 142: settings.fit_file_garmin_device_training_effect_device = 782; break;  // FR50
-                                case 143: settings.fit_file_garmin_device_training_effect_device = 3869; break;  // FR55
-                                case 144: settings.fit_file_garmin_device_training_effect_device = 4570; break;  // FR570_LARGE
-                                case 145: settings.fit_file_garmin_device_training_effect_device = 4574; break;  // FR570_SMALL
-                                case 146: settings.fit_file_garmin_device_training_effect_device = 988; break;  // FR60
-                                case 147: settings.fit_file_garmin_device_training_effect_device = 1345; break;  // FR610
-                                case 148: settings.fit_file_garmin_device_training_effect_device = 1623; break;  // FR620
-                                case 149: settings.fit_file_garmin_device_training_effect_device = 2156; break;  // FR630
-                                case 150: settings.fit_file_garmin_device_training_effect_device = 2886; break;  // FR645
-                                case 151: settings.fit_file_garmin_device_training_effect_device = 2888; break;  // FR645M
-                                case 152: settings.fit_file_garmin_device_training_effect_device = 1436; break;  // FR70
-                                case 153: settings.fit_file_garmin_device_training_effect_device = 4916; break;  // FR70_2026
-                                case 154: settings.fit_file_garmin_device_training_effect_device = 2158; break;  // FR735XT
-                                case 155: settings.fit_file_garmin_device_training_effect_device = 3589; break;  // FR745
-                                case 156: settings.fit_file_garmin_device_training_effect_device = 1328; break;  // FR910XT
-                                case 157: settings.fit_file_garmin_device_training_effect_device = 1765; break;  // FR920XT
-                                case 158: settings.fit_file_garmin_device_training_effect_device = 2691; break;  // FR935
-                                case 159: settings.fit_file_garmin_device_training_effect_device = 3113; break;  // FR945
-                                case 160: settings.fit_file_garmin_device_training_effect_device = 3652; break;  // FR945_LTE
-                                case 161: settings.fit_file_garmin_device_training_effect_device = 4024; break;  // FR955
-                                case 162: settings.fit_file_garmin_device_training_effect_device = 4315; break;  // FR965
-                                case 163: settings.fit_file_garmin_device_training_effect_device = 4565; break;  // FR970
-                                case 164: settings.fit_file_garmin_device_training_effect_device = 3888; break;  // INSTINCT_2
-                                case 165: settings.fit_file_garmin_device_training_effect_device = 3889; break;  // INSTINCT_2S
-                                case 166: settings.fit_file_garmin_device_training_effect_device = 4394; break;  // INSTINCT_2X
-                                case 167: settings.fit_file_garmin_device_training_effect_device = 4155; break;  // INSTINCT_CROSSOVER
-                                case 168: settings.fit_file_garmin_device_training_effect_device = 4678; break;  // INSTINCT_CROSSOVER_AMOLED
-                                case 169: settings.fit_file_garmin_device_training_effect_device = 3126; break;  // INSTINCT_ESPORTS
-                                case 170: settings.fit_file_garmin_device_training_effect_device = 3466; break;  // INSTINCT_SOLAR
-                                case 171: settings.fit_file_garmin_device_training_effect_device = 4586; break;  // INSTINCT3_AMOLED_45MM
-                                case 172: settings.fit_file_garmin_device_training_effect_device = 4587; break;  // INSTINCT3_AMOLED_50MM
-                                case 173: settings.fit_file_garmin_device_training_effect_device = 4585; break;  // INSTINCT3_SOLAR_45MM
-                                case 174: settings.fit_file_garmin_device_training_effect_device = 4759; break;  // INSTINCT3_SOLAR_50MM
-                                case 175: settings.fit_file_garmin_device_training_effect_device = 4583; break;  // INSTINCTE_40MM
-                                case 176: settings.fit_file_garmin_device_training_effect_device = 4584; break;  // INSTINCTE_45MM
-                                case 177: settings.fit_file_garmin_device_training_effect_device = 3500; break;  // LEGACY_CAPTAIN_MARVEL
-                                case 178: settings.fit_file_garmin_device_training_effect_device = 3499; break;  // LEGACY_DARTH_VADER
-                                case 179: settings.fit_file_garmin_device_training_effect_device = 3501; break;  // LEGACY_FIRST_AVENGER
-                                case 180: settings.fit_file_garmin_device_training_effect_device = 3498; break;  // LEGACY_REY
-                                case 181: settings.fit_file_garmin_device_training_effect_device = 3615; break;  // LILY
-                                case 182: settings.fit_file_garmin_device_training_effect_device = 4477; break;  // LILY_ATHLETE
-                                case 183: settings.fit_file_garmin_device_training_effect_device = 4380; break;  // LILY2
-                                case 184: settings.fit_file_garmin_device_training_effect_device = 3624; break;  // MARQ_ADVENTURER
-                                case 185: settings.fit_file_garmin_device_training_effect_device = 3251; break;  // MARQ_ATHLETE
-                                case 186: settings.fit_file_garmin_device_training_effect_device = 3247; break;  // MARQ_AVIATOR
-                                case 187: settings.fit_file_garmin_device_training_effect_device = 3248; break;  // MARQ_CAPTAIN
-                                case 188: settings.fit_file_garmin_device_training_effect_device = 3249; break;  // MARQ_COMMANDER
-                                case 189: settings.fit_file_garmin_device_training_effect_device = 3246; break;  // MARQ_DRIVER
-                                case 190: settings.fit_file_garmin_device_training_effect_device = 3250; break;  // MARQ_EXPEDITION
-                                case 191: settings.fit_file_garmin_device_training_effect_device = 4105; break;  // MARQ_GEN2
-                                case 192: settings.fit_file_garmin_device_training_effect_device = 4124; break;  // MARQ_GEN2_AVIATOR
-                                case 193: settings.fit_file_garmin_device_training_effect_device = 4472; break;  // MARQ_GEN2_COMMANDER
-                                case 194: settings.fit_file_garmin_device_training_effect_device = 3739; break;  // MARQ_GOLFER
-                                case 195: settings.fit_file_garmin_device_training_effect_device = 5000; break;  // MARQ3
-                                case 196: settings.fit_file_garmin_device_training_effect_device = 1499; break;  // SWIM
-                                case 197: settings.fit_file_garmin_device_training_effect_device = 3405; break;  // SWIM2
-                                case 198: settings.fit_file_garmin_device_training_effect_device = 4135; break;  // TACTIX7
-                                case 199: settings.fit_file_garmin_device_training_effect_device = 4775; break;  // TACTIX8_AMOLED
-                                case 200: settings.fit_file_garmin_device_training_effect_device = 4776; break;  // TACTIX8_SOLAR
-                                case 201: settings.fit_file_garmin_device_training_effect_device = 88888; break;  // Tacx
-                                case 202: settings.fit_file_garmin_device_training_effect_device = 3226; break;  // VENU
-                                case 203: settings.fit_file_garmin_device_training_effect_device = 3600; break;  // VENUSQ
-                                case 204: settings.fit_file_garmin_device_training_effect_device = 3596; break;  // VENUSQ_MUSIC
-                                case 205: settings.fit_file_garmin_device_training_effect_device = 3599; break;  // VENUSQ_MUSIC_V2
-                                case 206: settings.fit_file_garmin_device_training_effect_device = 4115; break;  // VENUSQ2
-                                case 207: settings.fit_file_garmin_device_training_effect_device = 4116; break;  // VENUSQ2MUSIC
-                                case 208: settings.fit_file_garmin_device_training_effect_device = 4603; break;  // VENU_X1
-                                case 209: settings.fit_file_garmin_device_training_effect_device = 3703; break;  // VENU2
-                                case 210: settings.fit_file_garmin_device_training_effect_device = 3851; break;  // VENU2_PLUS
-                                case 211: settings.fit_file_garmin_device_training_effect_device = 3704; break;  // VENU2S
-                                case 212: settings.fit_file_garmin_device_training_effect_device = 4260; break;  // VENU3
-                                case 213: settings.fit_file_garmin_device_training_effect_device = 4261; break;  // VENU3S
-                                case 214: settings.fit_file_garmin_device_training_effect_device = 4643; break;  // VENU4
-                                case 215: settings.fit_file_garmin_device_training_effect_device = 4644; break;  // VENU4S
-                                case 216: settings.fit_file_garmin_device_training_effect_device = 1907; break;  // VIVO_ACTIVE
-                                case 217: settings.fit_file_garmin_device_training_effect_device = 2337; break;  // VIVO_ACTIVE_HR
-                                case 218: settings.fit_file_garmin_device_training_effect_device = 2368; break;  // VIVO_MOVE
-                                case 219: settings.fit_file_garmin_device_training_effect_device = 2772; break;  // VIVO_MOVE_HR
-                                case 220: settings.fit_file_garmin_device_training_effect_device = 3982; break;  // VIVO_MOVE_SPORT
-                                case 221: settings.fit_file_garmin_device_training_effect_device = 3378; break;  // VIVO_MOVE3
-                                case 222: settings.fit_file_garmin_device_training_effect_device = 3308; break;  // VIVO_MOVE3_PREMIUM
-                                case 223: settings.fit_file_garmin_device_training_effect_device = 2700; break;  // VIVOACTIVE3
-                                case 224: settings.fit_file_garmin_device_training_effect_device = 3066; break;  // VIVOACTIVE3M_L
-                                case 225: settings.fit_file_garmin_device_training_effect_device = 2988; break;  // VIVOACTIVE3M_W
-                                case 226: settings.fit_file_garmin_device_training_effect_device = 3225; break;  // VIVOACTIVE4_LARGE
-                                case 227: settings.fit_file_garmin_device_training_effect_device = 3224; break;  // VIVOACTIVE4_SMALL
-                                case 228: settings.fit_file_garmin_device_training_effect_device = 4426; break;  // VIVOACTIVE5
-                                case 229: settings.fit_file_garmin_device_training_effect_device = 4625; break;  // VIVOACTIVE6
-                                case 230: settings.fit_file_garmin_device_training_effect_device = 3983; break;  // VIVOMOVE_TREND
-                                case 231: settings.fit_file_garmin_device_training_effect_device = 99999; break;  // Zwift
-                            }
-                        }
-                        Layout.fillWidth: true
-                    }
-
-                    Label {
-                        text: qsTr("Garmin device UNIT ID")
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        wrapMode: window.labelWrap
-                    }
-
-                    RowLayout {
-                        spacing: 10
-                        UiTextField {
-                            id: garminDeviceSerialTextField
-                            text: settings.garmin_device_serial
-                            Layout.fillWidth: true
-                            Layout.preferredWidth: 250
-                            horizontalAlignment: Text.AlignLeft
-                            inputMethodHints: Qt.ImhDigitsOnly
-                            onTextChanged: {
-                                settings.garmin_device_serial = text;
-                            }
-                        }
-                    }
-
-                    Label {
-                        text: qsTr("IMPORTANT: You must set your real Garmin device UNIT ID here to see your actual device in Garmin Connect. You can find your device UNIT ID in the Garmin Connect app. The default value (3313379353) is just a placeholder. If you want to see also the Acute load in Garmin Connect leave the default Unit ID here.")
-                        font.bold: true
-                        font.italic: true
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.warning : Material.color(Material.Orange)
-                    }
-                }
-            }
-
-            AccordionElement {
-                id: trainingProgramOptionsAccordion
-                title: qsTr("Training Program Options")
-                iconName: "list_alt"
-                indicatRectColor: Material.color(Material.Grey)
-                textColor: Material.color(Material.Grey)
-                color: Material.backgroundColor
-                //width: 640
-                //anchors.top: acc1.bottom
-                //anchors.topMargin: 10               
-
-                accordionContent: ColumnLayout {
-                    spacing: 0
-
-                    IndicatorOnlySwitch {
-                        id: trainprogramStopAtEndDelegate
-                        text: qsTr("Stop Treadmill at the End")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.trainprogram_stop_at_end
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: settings.trainprogram_stop_at_end = checked
-                    }
-
-                    Label {
-                        text: qsTr("Treadmill only: enabling this if you want that QZ will stop the tape at the end of the current train program.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    IndicatorOnlySwitch {
-                        text: qsTr("Enable Clipboard Workouts")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.trainprogram_clipboard_workout_enabled
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: settings.trainprogram_clipboard_workout_enabled = checked
-                    }
-
-                    Label {
-                        text: qsTr("Enable detection of ZWO/XML workouts copied to the clipboard. Default: disabled.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    IndicatorOnlySwitch {
-                        text: qsTr("Sound on Segment Change")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.trainprogram_sound_on_segment
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: settings.trainprogram_sound_on_segment = checked
-                    }
-
-                    Label {
-                        text: qsTr("Play a short sound when a training program starts a new row. Default: disabled.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    IndicatorOnlySwitch {
-                        id: trainprogramAutoLapOnSegmentDelegate
-                        text: qsTr("Auto Lap on Segment")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.trainprogram_auto_lap_on_segment
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: settings.trainprogram_auto_lap_on_segment = checked
-                    }
-
-                    Label {
-                        text: qsTr("Automatically trigger a lap when completing each workout segment/row. For ramp segments, lap is triggered only at the end of the ramp to avoid creating a lap every second.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    IndicatorOnlySwitch {
-                        text: qsTr("Treadmill Auto-adjust speed by power")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.treadmill_follow_wattage
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: settings.treadmill_follow_wattage = checked
-                    }
-
-                    Label {
-                        text: qsTr("Treadmill only: Automatically adjusts speed to maintain consistent power output. Speed adjustments occur on incline changes and adapt to manual speed modifications.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    RowLayout {
-                        spacing: 10
-                        Label {
-                            id: labelTreadmillPidHR
-                            text: qsTr("PID on Heart Zone:")
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                        }
-                        ValueComboBox {
-                            id: treadmillPidHRTextField
-                            model: [ "Disabled", "1", "2","3","4","5" ]
-                            labels: ({ "Disabled": qsTr("Disabled") })
-                            savedText: settings.treadmill_pid_heart_zone
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onActivated: {
-                                console.log("combomodel activated" + treadmillPidHRTextField.currentIndex)
-                             }
-
-                        }
-                        UiButton {
-                            id: okTreadmillPidHR
-                            text: qsTr("OK")
-                            enabled: treadmillPidHRTextField.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.treadmill_pid_heart_zone = treadmillPidHRTextField.value; toast.show(qsTr("Setting saved!")); }
-                        }
-                    }
-
-                    RowLayout {
-                        spacing: 10
-                        Label {
-                            id: labelTreadmillPidHRControl
-                            text: qsTr("PID HR actuator:")
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                        }
-                        ValueComboBox {
-                            id: treadmillPidHRControlTextField
-                            model: [ "Speed", "Inclination" ]
-                            labels: ({ "Speed": qsTr("Speed"), "Inclination": qsTr("Inclination") })
-                            savedText: settings.treadmill_pid_heart_control
-                            currentIndex: settings.treadmill_pid_heart_control === "Inclination" ? 1 : 0
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                        }
-                        UiButton {
-                            text: qsTr("OK")
-                            enabled: treadmillPidHRControlTextField.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: {
-                                settings.treadmill_pid_heart_control = treadmillPidHRControlTextField.value;
-                                toast.show(qsTr("Setting saved!"));
-                            }
-                        }
-                    }
-
-                    Label {
-                        text: qsTr("QZ controls your treadmill or bike to keep you within a chosen Heart Rate Zone. The global PID HR actuator setting selects speed or inclination for treadmills; a workout interval can override it in the Workout Editor. The PID HR tile changes only the target HR zone.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    RowLayout {
-                        spacing: 10
-                        Label {
-                            text: qsTr("PID on HR min:")
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                        }
-                        SettingsNumberField {
-                            id: treadmillPidHRminTextField
-                            minimum: 0
-                            maximum: 250
-                            decimals: 0
-                            savedText: settings.treadmill_pid_heart_min
-                            horizontalAlignment: Text.AlignRight
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            //inputMethodHints: Qt.ImhDigitsOnly
-                            onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                        }
-                        UiButton {
-                            text: qsTr("OK")
-                            enabled: treadmillPidHRminTextField.valid && treadmillPidHRminTextField.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.treadmill_pid_heart_min = treadmillPidHRminTextField.value ; toast.show(qsTr("Setting saved!")); }
-                        }
-                    }
-
-                    RowLayout {
-                        spacing: 10
-                        Label {
-                            text: qsTr("PID on HR max:")
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                        }
-                        SettingsNumberField {
-                            id: treadmillPidHRmaxTextField
-                            minimum: 0
-                            maximum: 250
-                            decimals: 0
-                            savedText: settings.treadmill_pid_heart_max
-                            horizontalAlignment: Text.AlignRight
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            //inputMethodHints: Qt.ImhDigitsOnly
-                            onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                        }
-                        UiButton {
-                            text: qsTr("OK")
-                            enabled: treadmillPidHRmaxTextField.valid && treadmillPidHRmaxTextField.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.treadmill_pid_heart_max = treadmillPidHRmaxTextField.value ; toast.show(qsTr("Setting saved!")); }
-                        }
-                    }
-
-                    Label {
-                        text: qsTr("Alternatively to 'PID on Heart Zone' setting you can use this couple of settings in order to specify a HR range.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    IndicatorOnlySwitch {
-                        text: qsTr("PID 'Pushy'")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.trainprogram_pid_pushy
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: settings.trainprogram_pid_pushy = checked
-                    }
-
-                    Label {
-                        text: qsTr("Enabling this the PID is trying to motivate yourself to always increase a little the effort trying anyway to keep you in the zone. Default: Enabled.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    RowLayout {
-                        spacing: 10
-                        Label {
-                            text: qsTr("PID Recovery Zone Lower Limit (%):")
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                        }
-                        SettingsNumberField {
-                            id: pidHrRecoveryZoneLimitTextField
-                            maximum: 100
-                            savedText: settings.trainprogram_pid_hr_recovery_zone_limit
-                            horizontalAlignment: Text.AlignRight
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                        }
-                        UiButton {
-                            text: qsTr("OK")
-                            enabled: pidHrRecoveryZoneLimitTextField.valid && pidHrRecoveryZoneLimitTextField.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.trainprogram_pid_hr_recovery_zone_limit = pidHrRecoveryZoneLimitTextField.value; toast.show(qsTr("Setting saved!")); }
-                        }
-                    }
-
-                    Label {
-                        text: qsTr("Lower HR boundary (% of max HR) that defines the bottom of Zone 1 for 'Pushy' mode. Below this percentage the treadmill is at the bottom of the recovery area. Default: 60.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    RowLayout {
-                        spacing: 10
-                        Label {
-                            text: qsTr("PID Pushy Zone Limit:")
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                        }
-                        SettingsNumberField {
-                            id: pidHrPushyZoneLimitTextField
-                            savedText: settings.trainprogram_pid_hr_pushy_zone_limit
-                            horizontalAlignment: Text.AlignRight
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                        }
-                        UiButton {
-                            text: qsTr("OK")
-                            enabled: pidHrPushyZoneLimitTextField.valid && pidHrPushyZoneLimitTextField.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.trainprogram_pid_hr_pushy_zone_limit = pidHrPushyZoneLimitTextField.value; toast.show(qsTr("Setting saved!")); }
-                        }
-                    }
-
-                    Label {
-                        text: qsTr("Fraction of zone above the target zone where 'Pushy' mode stops pushing. 0.8 means the PID stops pushing at zone+0.8. Default: 0.8.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    IndicatorOnlySwitch {
-                        text: qsTr("PID Ignore Inclination")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.trainprogram_pid_ignore_inclination
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: settings.trainprogram_pid_ignore_inclination = checked
-                    }
-
-                    Label {
-                        text: qsTr("Enabling this the PID will ignore the inclination changes. Default: Disabled.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    RowLayout {
-                        spacing: 10
-                        Label {
-                            id: labelTrainProgramPace1mile
-                            text: qsTr("1 mile pace (total time):")
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                        }
-                        SettingsFormatField {
+       
+... 250180 bytes omitted ...
+ormatField {
                             id: trainProgramPace1mileTextField
                             format: "time"
                             savedText: (paddingZeros(formatLimitDecimals((settings.pacef_1mile * 1.60934) / 3600,0).toString(), 2) + ":" + paddingZeros(formatLimitDecimals(((settings.pacef_1mile * 1.60934) / 60) % 60,0).toString(), 2) + ":" + paddingZeros(formatLimitDecimals((((settings.pacef_1mile * 1.60934) % 60)),0).toString(), 2))
@@ -14317,6 +10611,7 @@ import AndroidStatusBar 1.0
                                     "Proform Sport 6.0",
                                      "ProForm 505 CST PFTL59420 (iFIT 2026)",
                                     qsTr("ProForm/NordicTrack Generic (Experimental)"),
+                                    qsTr("Nordictrack T Series 8"),
                                 ]
 
                                 // Initialize when the accordion content becomes visible
@@ -14404,7 +10699,8 @@ import AndroidStatusBar 1.0
                                                     settings.proform_treadmill_sport_55 ? 68 :
                                                     settings.proform_treadmill_sport_6_0 ? 69 :
                                                      settings.proform_treadmill_cst_505_pftl59420_2026 ? 70 :
-                                                    settings.proform_treadmill_generic ? 71 : 0;
+                                                    settings.proform_treadmill_generic ? 71 :
+                                                    settings.nordictrack_tseries8_treadmill ? 72 : 0;
 
                                     console.log("treadmillModelComboBox selected model: " + selectedModel);
                                     if (selectedModel >= 0) {
@@ -14490,6 +10786,7 @@ import AndroidStatusBar 1.0
                                     settings.proform_treadmill_sport_6_0 = false;
                                      settings.proform_treadmill_cst_505_pftl59420_2026 = false;
                                     settings.proform_treadmill_generic = false;
+                                    settings.nordictrack_tseries8_treadmill = false;
 
                                     // Set new setting based on selection
                                     switch (currentIndex) {
@@ -14564,6 +10861,7 @@ import AndroidStatusBar 1.0
                                         case 69: settings.proform_treadmill_sport_6_0 = true; break;
                                          case 70: settings.proform_treadmill_cst_505_pftl59420_2026 = true; break;
                                         case 71: settings.proform_treadmill_generic = true; break;
+                                        case 72: settings.nordictrack_tseries8_treadmill = true; break;
                                     }
 
                                     window.settings_restart_to_apply = true;
@@ -16361,7 +12659,33 @@ import AndroidStatusBar 1.0
                                 checked: settings.proform_rower_sport_rl
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                                 Layout.fillWidth: true
-                                onClicked: { settings.proform_rower_sport_rl = checked; window.settings_restart_to_apply = true; }
+                                onClicked: {
+                                    settings.proform_rower_sport_rl = checked;
+                                    if (checked) {
+                                        settings.proform_rower_sport_rl_pfrw48120 = false;
+                                    }
+                                    window.settings_restart_to_apply = true;
+                                }
+                            }
+                            IndicatorOnlySwitch {
+                                text: "ProForm Sport RL (PFRW48120-INT.0)"
+                                spacing: 0
+                                bottomPadding: 0
+                                topPadding: 0
+                                rightPadding: 0
+                                leftPadding: 0
+                                clip: false
+                                checked: settings.proform_rower_sport_rl_pfrw48120
+                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                                Layout.fillWidth: true
+                                onClicked: {
+                                    settings.proform_rower_sport_rl_pfrw48120 = checked;
+                                    if (checked) {
+                                        settings.proform_rower_sport_rl = false;
+                                        settings.proform_rower_750r = false;
+                                    }
+                                    window.settings_restart_to_apply = true;
+                                }
                             }
                             IndicatorOnlySwitch {
                                 text: "Proform Rower 750R"
@@ -16378,6 +12702,7 @@ import AndroidStatusBar 1.0
                                     settings.proform_rower_750r = checked;
                                     if (checked) {
                                         settings.proform_rower_sport_rl = false;
+                                        settings.proform_rower_sport_rl_pfrw48120 = false;
                                     }
                                     window.settings_restart_to_apply = true;
                                 }
@@ -16775,6 +13100,7 @@ import AndroidStatusBar 1.0
                             id: filterDeviceTextField
                             labels: ({ "Disabled": qsTr("Disabled") })
                             savedText: settings.filter_device
+                            recognizedFirst: true
                             Layout.fillHeight: false
                             Layout.fillWidth: true
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
@@ -17938,8 +14264,10 @@ import AndroidStatusBar 1.0
                                 Layout.fillWidth: true
                                 onClicked: {
                                     settings.cadence_sensor_as_bike = checked;
-                                    if (checked)
+                                    if (checked) {
                                         settings.cadence_sensor_as_treadmill = false;
+                                        settings.speed_sensor_as_bike = false;
+                                    }
                                     window.settings_restart_to_apply = true;
                                 }
                             }
@@ -17958,8 +14286,10 @@ import AndroidStatusBar 1.0
                                 Layout.fillWidth: true
                                 onClicked: {
                                     settings.cadence_sensor_as_treadmill = checked;
-                                    if (checked)
+                                    if (checked) {
                                         settings.cadence_sensor_as_bike = false;
+                                        settings.speed_sensor_as_bike = false;
+                                    }
                                     window.settings_restart_to_apply = true;
                                 }
                             }
@@ -18247,6 +14577,104 @@ import AndroidStatusBar 1.0
                     }
 
                     AccordionElement {
+                        id: speedSensorOptionsAccordion
+                        title: qsTr("Speed Sensor Options")
+                        indicatRectColor: Material.color(Material.Grey)
+                        textColor: Material.color(Material.Yellow)
+                        color: Material.backgroundColor
+                        accordionContent: ColumnLayout {
+                            spacing: 0
+
+                            IndicatorOnlySwitch {
+                                id: speedSensorAsBikeDelegate
+                                text: qsTr("Speed Sensor as a Bike")
+                                Accessible.onPressAction: { toggle(); clicked(); }
+                                spacing: 0
+                                bottomPadding: 0
+                                topPadding: 0
+                                rightPadding: 0
+                                leftPadding: 0
+                                clip: false
+                                checked: settings.speed_sensor_as_bike
+                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                                Layout.fillWidth: true
+                                onClicked: {
+                                    settings.speed_sensor_as_bike = checked;
+                                    if (checked) {
+                                        settings.cadence_sensor_as_bike = false;
+                                        settings.cadence_sensor_as_treadmill = false;
+                                        settings.power_sensor_as_bike = false;
+                                        settings.power_sensor_as_treadmill = false;
+                                    }
+                                    window.settings_restart_to_apply = true;
+                                }
+                            }
+                            Label {
+                                text: qsTr("Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.")
+                                font.bold: !window.ui.modern
+                                font.italic: !window.ui.modern
+                                font.pixelSize: window.fontHint
+                                bottomPadding: window.hintGap
+                                textFormat: Text.PlainText
+                                wrapMode: Text.WordWrap
+                                Layout.fillWidth: true
+                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                            }
+                            Label {
+                                id: labelSpeedSensorName
+                                text: qsTr("Speed Sensor:")
+                                topPadding: window.ui.modern ? 16 : 0
+                                Layout.fillWidth: true
+                                wrapMode: window.labelWrap
+                            }
+                            RowLayout {
+                                spacing: 10
+                                DeviceComboBox {
+                                    id: speedSensorNameTextField
+                                    Accessible.name: labelSpeedSensorName.text + " " + displayText
+                                    labels: ({ "Disabled": qsTr("Disabled") })
+                                    savedText: settings.speed_sensor_name
+                                    Layout.fillHeight: false
+                                    Layout.fillWidth: true
+                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                }
+                                UiButton {
+                                    applyOnSelect: false
+                                    id: okSpeedSensorNameButton
+                                    text: qsTr("OK")
+                                    enabled: speedSensorNameTextField.dirty
+                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                    onClicked: {
+                                        settings.speed_sensor_name = stripRssi(speedSensorNameTextField.value);
+                                        speedSensorNameTextField.showSaved();
+                                        window.settings_restart_to_apply = true;
+                                        toast.show(qsTr("Setting saved!"));
+                                    }
+                                }
+                            }
+                            UiButton {
+                                id: refreshSpeedSensorNameButton
+                                wrapsText: true
+                                text: qsTr("Refresh Devices List")
+                                Layout.maximumWidth: window.ui.modern ? parent.width : Number.POSITIVE_INFINITY
+                                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                onClicked: refresh_bluetooth_devices_clicked();
+                            }
+                            Label {
+                                text: qsTr("Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.")
+                                font.bold: !window.ui.modern
+                                font.italic: !window.ui.modern
+                                font.pixelSize: window.fontHint
+                                bottomPadding: window.hintGap
+                                textFormat: Text.PlainText
+                                wrapMode: Text.WordWrap
+                                Layout.fillWidth: true
+                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                            }
+                        }
+                    }
+
+                    AccordionElement {
                         id: powerSensorOptionsAccordion
                         title: qsTr("Power Sensor Options")
                         indicatRectColor: Material.color(Material.Grey)
@@ -18266,7 +14694,7 @@ import AndroidStatusBar 1.0
                                 checked: settings.power_sensor_as_bike
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                                 Layout.fillWidth: true
-                                onClicked: { settings.power_sensor_as_bike = checked; window.settings_restart_to_apply = true; }
+                                onClicked: { settings.power_sensor_as_bike = checked; if (checked) settings.speed_sensor_as_bike = false; window.settings_restart_to_apply = true; }
                             }
 
                             Label {
@@ -18295,7 +14723,7 @@ import AndroidStatusBar 1.0
                                 checked: settings.power_sensor_as_treadmill
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                                 Layout.fillWidth: true
-                                onClicked: { settings.power_sensor_as_treadmill = checked; window.settings_restart_to_apply = true; }
+                                onClicked: { settings.power_sensor_as_treadmill = checked; if (checked) settings.speed_sensor_as_bike = false; window.settings_restart_to_apply = true; }
                             }
 
                             Label {
@@ -21284,6 +17712,36 @@ import AndroidStatusBar 1.0
                     }
 
                     IndicatorOnlySwitch {
+                        visible: Qt.platform.os === "ios"
+                        text: qsTr("Native iOS Workout Session (Experimental)")
+                        spacing: 0
+                        bottomPadding: 0
+                        topPadding: 0
+                        rightPadding: 0
+                        leftPadding: 0
+                        clip: false
+                        checked: settings.ios_native_workout_session
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        onClicked: { settings.ios_native_workout_session = checked; window.settings_restart_to_apply = true; }
+                    }
+
+                    Label {
+                        visible: Qt.platform.os === "ios"
+                        text: qsTr("Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.")
+                        font.bold: !window.ui.modern
+                        font.italic: !window.ui.modern
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+
+                    IndicatorOnlySwitch {
                         id: appleWatchFakeDeviceDelegate
                         text: qsTr("Fake Device (Bike)")
                         spacing: 0
@@ -21616,3 +18074,4 @@ Designer {
     D{i:0;formeditorZoom:0.6600000262260437}
 }
 ##^##*/
+

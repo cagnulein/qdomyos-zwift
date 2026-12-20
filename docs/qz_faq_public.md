@@ -14,7 +14,7 @@ Then update the app from the Play Store as usual.
 
 Nightly debug builds are published here (replace the date with a recent one):
 https://github.com/cagnulein/qdomyos-zwift/releases/download/nightly-YYYY-MM-DD/android-debug.apk
-Normally you can install this over your existing app without losing your settings. If Android reports that the new APK conflicts with the existing package, see the [Android test-build installation FAQ](faq/android.md) before uninstalling: uninstalling may erase local QZ settings and workouts.
+When switching from an installed QZ app to a GitHub test APK, export your settings and copy the backup outside the app's data folder. Separately save any profiles and workouts you need. Verify the backup, uninstall the existing app, install the APK, restore your settings, and restart QZ. See the [Android test-build installation FAQ](faq/android.md) for details.
 
 ---
 

@@ -48,6 +48,16 @@ class horizontreadmill : public treadmill {
     bool autoPauseWhenSpeedIsZero() override;
     bool autoStartWhenSpeedIsGreaterThenZero() override;
 
+    // homeform's console type hint for a device that sends only bike data (ConsoleTypeHint.qml); 1 and 2 are
+    // trxappgateusbtreadmill::ConsoleTypeHint
+    enum { BikeDataConsoleTypeHint = 3 };
+    // A Matrix CTM... console connected as a treadmill whose FTMS service has Indoor Bike Data (2AD2) but neither
+    // Treadmill Data (2ACD) nor Cross Trainer Data (2ACE): the console of a bike (the treadmills share the name).
+    // Only the CTM names: bluetooth.cpp sends them to this driver only while no device is set in FTMS Bike, any other
+    // name stays here whatever FTMS Bike says. Not when the user picked the device in FTMS Treadmill
+    static bool sendsOnlyBikeData(const QList<QBluetoothUuid> &ftmsCharacteristics, const QString &deviceName,
+                                  const QString &ftmsTreadmill);
+
   private:
     void writeCharacteristic(QLowEnergyService *service, QLowEnergyCharacteristic characteristic, uint8_t *data,
                              uint8_t data_len, QString info, bool disable_log = false, bool wait_for_response = false);
@@ -60,7 +70,21 @@ class horizontreadmill : public treadmill {
     // The heart rate regression tests feed FTMS/RSC notifications by UUID: a QLowEnergyCharacteristic with a UUID
     // cannot be created without a controller.
     friend class HorizonTreadmillHeartRateTestAccess;
+    friend class HorizonT20204TestAccess;
     void processCharacteristic(const QBluetoothUuid &uuid, const QByteArray &newValue);
+
+    bool HORIZON_T202_04 = false;
+    QList<uint16_t> horizonT20204PendingAcks; // (type << 8) | cmd
+    int8_t horizonT20204Metric = -1;          // console units: -1 unknown, 0 mph, 1 km/h
+    QList<uint16_t> horizonT20204ImperialSpeeds;
+    QList<QByteArray> horizonT20204SentFrames; // last frames sent, for the tests
+    void horizonT20204SendFrame(uint8_t type, uint8_t cmd, const uint8_t *payload, uint8_t len, const QString &info);
+    void horizonT20204SendPendingAcks();
+    void horizonT20204LearnUnits(uint16_t rawSpeed);
+    void horizonT20204ForceSpeed(double requestSpeed);
+    void horizonT20204ForceIncline(double requestIncline);
+    void horizonT20204Start();
+    void horizonT20204Stop(bool pause);
     ParagonXTelemetry::NotificationResult processParagonNotification(const QByteArray &newValue);
     void applyParagonTelemetry(const ParagonXTelemetry::Metrics &metrics);
 
@@ -141,6 +165,7 @@ class horizontreadmill : public treadmill {
     bool iconcept_ftms_treadmill_inclination_table = false;
     bool DOMYOS = false;
     bool domyos_tc_treadmill = false;
+    bool consoleTypeHintSent = false;
     // Tracks the attempted FTMS control/start preamble, not an acknowledged grant.
     bool domyos_tc_ftms_control_requested = false;
     bool domyosTcNeedsFtmsPreamble();
@@ -243,6 +268,8 @@ class horizontreadmill : public treadmill {
     void disconnected();
     void debug(QString string);
     void packetReceived();
+    // once per driver object, when the device sends only bike data (sendsOnlyBikeData)
+    void consoleTypeHintFound(int hint, const QString &deviceName);
 
   public slots:
     void deviceDiscovered(const QBluetoothDeviceInfo &device);

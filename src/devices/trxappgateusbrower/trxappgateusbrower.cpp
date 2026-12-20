@@ -31,6 +31,21 @@ trxappgateusbrower::trxappgateusbrower(bool noWriteResistance, bool noHeartServi
     refresh->start(200ms);
 }
 
+void trxappgateusbrower::clearStats() {
+    rower::clearStats();
+    if (dknTc174) {
+        dknStrokeTotals.reset();
+        StrokesCount = 0;
+        StrokesLength = 0;
+    }
+}
+
+void trxappgateusbrower::setPaused(bool p) {
+    if (dknTc174 && p != paused)
+        dknStrokeTotals.interrupt();
+    rower::setPaused(p);
+}
+
 void trxappgateusbrower::writeCharacteristic(uint8_t *data, uint8_t data_len, const QString &info, bool disable_log,
                                             bool wait_for_response) {
     QEventLoop loop;
@@ -95,6 +110,7 @@ void trxappgateusbrower::update() {
             const auto now = dknClock.elapsed();
             sendDknCommand(dknProtocol.tick(now));
             if (dknLastTelemetry >= 0 && now - dknLastTelemetry > 2000) {
+                dknStrokeTotals.interrupt();
                 Speed = 0;
                 Cadence = 0;
                 m_watt = 0;
@@ -235,6 +251,13 @@ void trxappgateusbrower::characteristicChanged(const QLowEnergyCharacteristic &c
         Cadence = metrics.cadence > 0 ? metrics.cadence * cadenceGain + cadenceOffset : 0;
         Speed = metrics.speed;
         Distance = metrics.distanceMeters / 1000.0;
+        if (paused) {
+            dknStrokeTotals.interrupt();
+        } else {
+            dknStrokeTotals.update(now, Cadence.value(), metrics.distanceMeters);
+            StrokesCount = dknStrokeTotals.count();
+            StrokesLength = dknStrokeTotals.averageMetres();
+        }
         // The trace does not contain measured watts. Reuse QZ's rowing
         // pace-to-power estimate, not the unrelated iConsole watt fields.
         m_watt = metrics.speed > 0 ? rower::calculateWattsFromPace(metrics.paceSeconds) : 0;
@@ -257,9 +280,9 @@ void trxappgateusbrower::characteristicChanged(const QLowEnergyCharacteristic &c
         }
         lastPacket = newValue;
         lastRefreshCharacteristicChanged = QDateTime::currentDateTime();
-        emit debug(QStringLiteral("DKN TC174 decoded pace=%1 cadence=%2 distanceMeters=%3 heart=%4 estimatedWatts=%5")
+        emit debug(QStringLiteral("DKN TC174 decoded pace=%1 cadence=%2 distanceMeters=%3 heart=%4 estimatedWatts=%5 estimatedStrokes=%6 averageMetresPerStroke=%7")
                        .arg(metrics.paceSeconds).arg(metrics.cadence).arg(metrics.distanceMeters)
-                       .arg(metrics.heart).arg(watts()));
+                       .arg(metrics.heart).arg(watts()).arg(StrokesCount.value()).arg(StrokesLength.value()));
         return;
     }
     // qDebug() << "characteristicChanged" << characteristic.uuid() << newValue << newValue.length();
@@ -550,6 +573,7 @@ void trxappgateusbrower::serviceScanDone(void) {
     if (dknTc174) {
         dknProtocol.reset();
         dknClock.invalidate();
+        dknStrokeTotals.interrupt();
         dknLastTelemetry = -1;
         gattWriteCharacteristic = QLowEnergyCharacteristic();
         gattNotify1Characteristic = QLowEnergyCharacteristic();
@@ -652,6 +676,7 @@ void trxappgateusbrower::controllerStateChanged(QLowEnergyController::Controller
         if (dknTc174) {
             dknProtocol.reset();
             dknClock.invalidate();
+            dknStrokeTotals.interrupt();
             dknLastTelemetry = -1;
             Speed = 0;
             Cadence = 0;
@@ -667,4 +692,5 @@ uint16_t trxappgateusbrower::watts() { return m_watt.value(); }
 
 
 void trxappgateusbrower::searchingStop() { searchStopped = true; }
+
 

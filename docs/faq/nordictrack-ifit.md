@@ -112,6 +112,10 @@ The X24 owner confirmed that physical resistance responded in both directions wi
 
 If iFIT is running at the same time, it may keep control of the USB hardware and prevent QZ from communicating correctly.
 
+### Older NordicTrack Commercial S22i (NTEX02117)
+
+An owner of the older S22i console running Android 5.1.1 confirmed that QZ 2.22.0 installed directly on the console using **android-debug-fitpro-bike.apk**, with both resistance and physical incline control working. Use the FitPro USB procedure above, stopping iFIT completely before using QZ and closing QZ before returning to iFIT. This is a confirmed model/build combination, not a guarantee of compatibility with every S22i revision. The same owner later confirmed importing a personal GPX route and following it using the 2D map. The 3D map did not work on that older console; use the 2D view as a fallback. Automatic simultaneous resistance and incline changes from GPX routes were not confirmed on this model.
+
 ## How can I hide the iFIT overlay when using QZ as the main console dashboard (gRPC)?
 
 On newer iFIT consoles, try the built-in iFIT display controls rather than stopping the iFIT application:

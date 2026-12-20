@@ -62,6 +62,8 @@ bool bike::targetPowerReleaseAvailable() {
 }
 
 void bike::changeResistanceFromApp(resistance_t resistance) {
+    const bool appErgActive = m_lastAppCommand == AppCommand::Power && m_lastAppPower > 0 &&
+                              RequestedPower.value() == m_lastAppPower;
     m_lastAppCommand = AppCommand::Resistance;
     m_lastAppResistance = resistance;
     // with auto resistance off changeResistance() only records the request, as before
@@ -70,10 +72,18 @@ void bike::changeResistanceFromApp(resistance_t resistance) {
                  << resistance;
         return;
     }
+    // A slope-based driver can already have queued power for the new grade.
+    const bool slopePowerActive = m_slopeControlEnabled && m_lastSlopeTargetPower == RequestedPower.value();
+    if (autoResistanceEnable && !m_targetPowerOverrideActive && appErgActive && !slopePowerActive) {
+        // Release the outgoing ERG target before applying the app's new load.
+        RequestedPower = 0;
+        requestPower = -1;
+    }
     changeResistance(resistance);
 }
 
 void bike::rememberAppPower(int32_t power) {
+    m_lastSlopeTargetPower = -1;
     m_lastAppCommand = AppCommand::Power;
     m_lastAppPower = power;
 }
@@ -190,17 +200,55 @@ void bike::changePower(int32_t power) {
 
     requestPower = power; // used by some bikes that have ERG mode builtin
     
+    // With native ERG plus an external power meter, compensate the systematic
+    // difference between the external meter and the trainer's own power reading.
+    // Using external-vs-raw bias avoids chasing rider/transient power directly.
+    // The existing ERG filters limit the correction in each direction and the
+    // settling period prevents averages from the previous interval being used.
+    const bool biasCompensation = settings.value(QZSettings::external_erg_bias_compensation,
+                                                 QZSettings::default_external_erg_bias_compensation).toBool();
     if (power_sensor && ergModeSupported && m_rawWatt.value() > 0 && m_watt.value() > 0) {
-        // Preserve the existing FTMS delta/threshold calculation, now shared with Tacx-style trainers.
-        const int32_t corrected = powerTargetWithExternalSensorDelta(
-            requestPower, requestPower, m_watt.average5s(), qMax(erg_filter_upper, erg_filter_lower));
-        if (corrected != requestPower) {
-            qDebug() << "applying delta watt to power request m_rawWatt" << m_rawWatt.average5s()
-                     << "watt" << m_watt.average5s() << "req" << requestPower;
-            requestPower = corrected;
+        if (!biasCompensation) {
+            // Preserve the original native ERG compensation exactly when disabled.
+            const int32_t corrected = powerTargetWithExternalSensorDelta(
+                requestPower, requestPower, m_watt.average5s(), qMax(erg_filter_upper, erg_filter_lower));
+            if (corrected != requestPower) {
+                qDebug() << "applying delta watt to power request m_rawWatt" << m_rawWatt.average5s()
+                         << "watt" << m_watt.average5s() << "req" << requestPower;
+                requestPower = corrected;
+            }
+        } else {
+            const qint64 targetAgeMs = RequestedPower.valueChanged().msecsTo(QDateTime::currentDateTime());
+            const bool settling = targetAgeMs >= 0 && targetAgeMs < 3000;
+            const double rawPower = m_rawWatt.average5s();
+            const double externalPower = m_watt.average5s();
+
+            if (!settling && rawPower > 0 && externalPower > 0) {
+                const double sensorBias = externalPower - rawPower;
+                const double maxCorrectionUp = qMax(0.0, erg_filter_upper);
+                const double maxCorrectionDown = qMax(0.0, erg_filter_lower);
+                const double correction = qBound(-maxCorrectionDown, -sensorBias, maxCorrectionUp);
+                const double compensatedPower = qMax(0.0, requestPower + correction);
+
+                qDebug() << "external ERG bias compensation"
+                         << "target" << requestPower
+                         << "raw" << rawPower
+                         << "external" << externalPower
+                         << "bias" << sensorBias
+                         << "correction" << correction
+                         << "final" << compensatedPower;
+
+                requestPower = compensatedPower;
+            } else {
+                qDebug() << "external ERG bias settling"
+                         << "target" << requestPower
+                         << "raw" << rawPower
+                         << "external" << externalPower
+                         << "targetAgeMs" << targetAgeMs;
+            }
         }
     }
-        
+
     bool force_resistance =
         settings.value(QZSettings::virtualbike_forceresistance, QZSettings::default_virtualbike_forceresistance)
             .toBool();
