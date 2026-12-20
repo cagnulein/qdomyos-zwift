@@ -351,17 +351,26 @@ static QQuickItem *qzTurnPageAbove(QQuickItem *item, UIAccessibilityScrollDirect
 
 // How much of the top of the view an item drawn over the content hides: a child of the Flickable itself, not of its
 // contentItem, starting at the top and shorter than half the view (the section header copy of UiStickyHeader; a
-// ScrollBar runs the whole height and is not counted)
+// ScrollBar runs the whole height and is not counted), with the parts of it shown below its edge (the rows fade out
+// under the copy while the section goes on below it)
 static qreal qzCoveredTop(QQuickItem *flickable, QQuickItem *content) {
+    const qreal half = flickable->height() / 2;
     qreal covered = 0;
     const QList<QQuickItem *> children = flickable->childItems();
     for (QQuickItem *child : children) {
         if (child == content || !child->isVisible() || child->opacity() <= 0)
             continue;
-        if (child->y() <= 1 && child->height() < flickable->height() / 2)
-            covered = qMax(covered, child->y() + child->height());
+        if (child->y() > 1 || child->height() >= half)
+            continue;
+        qreal bottom = child->y() + child->height();
+        const QList<QQuickItem *> parts = child->childItems();
+        for (QQuickItem *part : parts)
+            if (part->isVisible() && part->opacity() > 0 && part->height() < half)
+                bottom = qMax(bottom, child->y() + part->y() + part->height());
+        covered = qMax(covered, bottom);
     }
-    return covered;
+    // under half of the view, so a page turned past it still moves on
+    return qMax(qreal(0), qMin(covered, half - 1));
 }
 
 // "Page k of N" of the Flickable along the axis it was turned, for the PageScrolled notification - what UIKit's

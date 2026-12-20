@@ -321,7 +321,10 @@ public class CustomQtActivity extends QtActivity {
         @Override
         public AccessibilityNodeInfo createAccessibilityNodeInfo(int virtualViewId) {
             AccessibilityNodeInfo node = qt.createAccessibilityNodeInfo(virtualViewId);
-            if (node != null && virtualViewId != View.NO_ID && node.isScrollable() && node.getChildCount() == 0) {
+            // a page main.cpp named a scroll view (populateNode()) stays one, even with no child listed:
+            // it does not list its scroll bar
+            if (node != null && virtualViewId != View.NO_ID && node.isScrollable() && node.getChildCount() == 0
+                    && !isPage(node)) {
                 node.setClassName("android.widget.SeekBar");
             }
             if (node != null && virtualViewId != View.NO_ID && virtualViewId == focusedId) {
@@ -330,6 +333,12 @@ public class CustomQtActivity extends QtActivity {
                 focusedName = text == null || text.length() == 0 ? null : text.toString();
             }
             return node;
+        }
+
+        // A page that scrolls: main.cpp names it a scroll view (populateNode())
+        private static boolean isPage(AccessibilityNodeInfo node) {
+            CharSequence className = node.getClassName();
+            return className != null && "android.widget.ScrollView".contentEquals(className);
         }
 
         @Override
@@ -686,6 +695,12 @@ public class CustomQtActivity extends QtActivity {
                 public void run() {
                     AccessibilityNodeInfo node = delayedNode(virtualViewId);
                     if (node == null) {
+                        return;
+                    }
+                    // a page TalkBack scrolled (main.cpp, scrollPage()) has no value: TalkBack reads the
+                    // item it goes on to
+                    if (isPage(node)) {
+                        node.recycle();
                         return;
                     }
                     CharSequence name = node.getContentDescription();
